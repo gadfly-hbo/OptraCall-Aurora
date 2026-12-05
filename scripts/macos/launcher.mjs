@@ -101,7 +101,8 @@ async function stop() {
       unlinkSync(join(stateDir,'instance.json'));
       say({event:'stopped',pid:value.pid}); return;
     }
-    if (!matchesProcess(value,currentProcess.snapshot)) throw new Error('PID changed during shutdown; no further signal sent.');
+    // macOS may briefly replace an exiting process's command before reaping it.
+    // Keep observing under the lock; never signal a changed/reused PID again.
     await delay(100);
   }
   throw new Error('Graceful stop timed out; no force kill. Inspect the preserved Host log.');
@@ -199,10 +200,10 @@ try {
     try {failure.currentHead=git('rev-parse','HEAD');} catch {failure.currentHead='unknown';}
     try {
       const current=stateDir ? record() : null;
-      failure.running = current ? await health(current) : {event:stateDir ? 'stopped' : 'unknown'};
+      failure.running = current ? await health(current) : {event:locked ? 'stopped' : 'unknown'};
     } catch {failure.running={event:'unknown'};}
-    failure.lockPreserved=preserveLock;
-    if (preserveLock) failure.lockDirectory=lockDir;
+    failure.lockPreserved=preserveLock || Boolean(!locked && lockDir && existsSync(lockDir));
+    if (failure.lockPreserved) failure.lockDirectory=lockDir;
   }
   say(failure);
   process.exitCode=1;

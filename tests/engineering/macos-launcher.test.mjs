@@ -70,7 +70,12 @@ syncBuiltinESMExports();`);
   rmSync(join(data,'launcher/instance.json')); unrelated.kill('SIGTERM'); await new Promise(r=>unrelated.once('exit',r));
   // An existing operation lock fails closed and is never removed by a non-owner.
   mkdirSync(join(data,'launcher/operation.lock'));
-  assert.equal(entry('启动').status,1); assert.ok(existsSync(join(data,'launcher/operation.lock'))); rmSync(join(data,'launcher/operation.lock'),{recursive:true});
+  assert.equal(entry('启动').status,1); assert.ok(existsSync(join(data,'launcher/operation.lock')));
+  const otherOperation=entry('更新并启动'); assert.equal(otherOperation.status,1);
+  const otherFailure=JSON.parse(otherOperation.stdout.trim());
+  assert.equal(otherFailure.lockPreserved,true); assert.equal(otherFailure.lockDirectory,join(data,'launcher/operation.lock'));
+  assert.equal(otherFailure.running.event,'unknown');
+  rmSync(join(data,'launcher/operation.lock'),{recursive:true});
   const concurrent=()=>new Promise(resolve=>{
     const child=spawn('/bin/bash',[join(repo,'启动 OptraCall-Aurora.command')],{cwd:root,env}); let output=''; child.stdout.on('data',c=>output+=c); child.on('exit',code=>resolve({code,output}));
   });
