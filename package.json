@@ -16,6 +16,7 @@
     "test": "node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs",
     "build": "node scripts/build.mjs",
     "smoke": "node scripts/smoke.mjs",
+    "test:browser": "node --test tests/browser/*.test.mjs",
     "check": "npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke",
     "setup:cloud": "bash scripts/codex-setup.sh"
   },
@@ -29,6 +30,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "esbuild": "0.28.2",
+    "playwright": "1.57.0",
     "typescript": "7.0.2"
   },
   "allowScripts": {

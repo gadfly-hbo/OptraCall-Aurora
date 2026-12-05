@@ -4,7 +4,7 @@ import { dirname, join, parse, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { WorkspaceInfo } from '../shared/contracts.ts';
 import { validateDataDirectory } from './config.ts';
-import { ROOT_SCHEMA, SCHEMA_VERSION, WORKSPACE_SCHEMA, hasExpectedSchema } from './root-schema.ts';
+import { CASE_PROJECT_SCHEMA, ROOT_SCHEMA, SCHEMA_VERSION, WORKSPACE_SCHEMA, hasExpectedSchema } from './root-schema.ts';
 import { createRootCommands, rootStorageAvailable } from './root-commands.ts';
 import type { RootCommands } from './root-commands.ts';
 import type { LocalActor } from '../shared/root-contracts.ts';
@@ -85,7 +85,7 @@ function readWorkspace(database: DatabaseSync): WorkspaceInfo {
 
 function validateDatabase(database: DatabaseSync): { version: number; workspace: WorkspaceInfo } {
   const version = Number(database.prepare('PRAGMA user_version').get()?.user_version);
-  if (version !== 1 && version !== SCHEMA_VERSION) throw new StorageInitializationError('Unsupported Aurora schema version.');
+  if (![1, 2, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
   if (database.prepare('PRAGMA application_id').get()?.application_id !== APPLICATION_ID) {
     throw new StorageInitializationError('Existing database is not an Aurora storage database.');
   }
@@ -136,17 +136,20 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
         database.prepare('INSERT INTO workspaces (singleton, id, name, created_at) VALUES (1, ?, ?, ?)')
           .run(randomUUID(), 'Aurora', new Date().toISOString());
         database.exec(ROOT_SCHEMA);
+        database.exec(CASE_PROJECT_SCHEMA);
         database.exec(`PRAGMA application_id = ${APPLICATION_ID}; PRAGMA user_version = ${SCHEMA_VERSION}; COMMIT`);
       } catch (error) {
         database.exec('ROLLBACK');
         throw error;
       }
-    } else if (validateDatabase(database).version === 1) {
+    } else if (validateDatabase(database).version < SCHEMA_VERSION) {
       database.exec('BEGIN IMMEDIATE');
       try {
         // Recheck under the write lock; another Host may already have upgraded.
-        if (validateDatabase(database).version === 1) {
-          database.exec(ROOT_SCHEMA);
+        const version = validateDatabase(database).version;
+        if (version < SCHEMA_VERSION) {
+          if (version === 1) database.exec(ROOT_SCHEMA);
+          database.exec(CASE_PROJECT_SCHEMA);
           database.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
         }
         validateDatabase(database);

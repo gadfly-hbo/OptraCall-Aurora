@@ -1,0 +1,93 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { WorkspaceInfo } from '../shared/contracts.ts';
+import type { LocalActor, CreateCaseInput, CreateProjectInput, EditRootInput, CloseRootInput, LifecycleInput, CaseStatusInput } from '../shared/root-contracts.ts';
+import type { ManagementDirectory, ManagementDetail } from '../shared/management-contracts.ts';
+import { RootCommandError } from './root-commands.ts';
+import type { RootCommands } from './root-commands.ts';
+
+function json(response: ServerResponse, status: number, body: unknown) {
+  response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+  response.end(JSON.stringify(body));
+}
+class RequestError extends Error {
+  status: number; code: string;
+  constructor(status: number, code: string) { super(code); this.status = status; this.code = code; }
+}
+async function body(request: IncomingMessage): Promise<Record<string, unknown>> {
+  if (request.headers.origin !== `http://${request.headers.host}` || request.headers['x-aurora-request'] !== '1'
+    || (request.headers['sec-fetch-site'] !== undefined && request.headers['sec-fetch-site'] !== 'same-origin')) throw new RequestError(403, 'INVALID_ORIGIN');
+  if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/iu.test(request.headers['content-type'] ?? '')) throw new RequestError(415, 'INVALID_MEDIA_TYPE');
+  const chunks: Buffer[] = []; let length = 0;
+  if (Number(request.headers['content-length']) > 128 * 1024) throw new RequestError(413, 'BODY_TOO_LARGE');
+  for await (const chunk of request) {
+    length += (chunk as Buffer).length;
+    if (length > 128 * 1024) throw new RequestError(413, 'BODY_TOO_LARGE');
+    chunks.push(chunk as Buffer);
+  }
+  try {
+    const value: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)));
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
+    return value as Record<string, unknown>;
+  } catch { throw new RequestError(400, 'INVALID_INPUT'); }
+}
+
+export async function handleManagementRequest(request: IncomingMessage, response: ServerResponse, context: {
+  commands: RootCommands; workspace: WorkspaceInfo; actor: LocalActor;
+}): Promise<boolean> {
+  const pathname = request.url?.split('?', 1)[0] ?? '';
+  const match = /^\/api\/(cases|projects)(?:\/([0-9a-f-]{36})(?:\/(update|status|close|reopen))?)?$/u.exec(pathname);
+  const operationMatch = /^\/api\/operations\/([0-9a-f-]{36})$/u.exec(pathname);
+  if (!match && !operationMatch && pathname !== '/api/management') return false;
+  const { commands: c, workspace, actor } = context;
+  try {
+    if (operationMatch) {
+      if (request.method !== 'GET') throw new RequestError(405, 'METHOD_NOT_ALLOWED');
+      const item = c.operationResult(workspace.id, operationMatch[1]!);
+      json(response, 200, { contract: 'aurora.operation/1', state: item ? 'committed' : 'not_found', item }); return true;
+    }
+    const tasks = () => c.list('task', workspace.id);
+    const counts = (rootId: string, kind: 'case' | 'project') => {
+      const selected = tasks().filter(task => kind === 'case' ? task.caseId === rootId : task.projectId === rootId);
+      return { total: selected.length, done: selected.filter(task => task.status === 'done').length, review: selected.filter(task => task.status === 'review').length,
+        unfinished: selected.filter(task => !['done', 'terminated'].includes(task.status)).length };
+    };
+    if (request.method === 'GET' && pathname === '/api/management') {
+      const cases = c.list('case', workspace.id), projects = c.list('project', workspace.id);
+      const projection: ManagementDirectory = { contract: 'aurora.management/1', workspace, actor, cases, projects,
+        taskCounts: Object.fromEntries([...cases, ...projects].map(item => [item.id, counts(item.id, item.kind)])) };
+      json(response, 200, projection); return true;
+    }
+    const kind = match?.[1] === 'cases' ? 'case' : 'project';
+    const id = match?.[2], action = match?.[3];
+    if (request.method === 'GET' && id && !action) {
+      const item = c.get(kind, workspace.id, id);
+      const caseId = item.kind === 'case' ? item.id : item.caseId;
+      const detail: ManagementDetail = { contract: 'aurora.detail/1', item,
+        parent: item.kind === 'project' ? c.get('case', workspace.id, item.caseId) : null,
+        projects: c.list('project', workspace.id).filter(project => project.caseId === caseId), taskSummary: counts(id, kind),
+        events: c.events(workspace.id, caseId).filter(event => kind === 'case' || event.projectId === id), closures: c.closures(kind, workspace.id, id) };
+      json(response, 200, detail); return true;
+    }
+    if (request.method !== 'POST' || pathname === '/api/management' || (id && !action) || (!id && action)) {
+      response.setHeader('Allow', 'GET, POST'); throw new RequestError(405, 'METHOD_NOT_ALLOWED');
+    }
+    const payload = await body(request);
+    if (Object.hasOwn(payload, 'id')) throw new RequestError(400, 'INVALID_INPUT');
+    let item;
+    if (!id) item = kind === 'case' ? c.createCase(payload as unknown as CreateCaseInput) : c.createProject(payload as unknown as CreateProjectInput);
+    else if (action === 'update') item = c.update(kind, { ...payload, id } as unknown as EditRootInput);
+    else if (action === 'close') item = c.closeRoot(kind, { ...payload, id } as unknown as CloseRootInput);
+    else if (action === 'reopen') item = c.reopenRoot(kind, { ...payload, id } as unknown as LifecycleInput);
+    else if (action === 'status' && kind === 'case') item = c.setCaseStatus({ ...payload, id } as unknown as CaseStatusInput);
+    else throw new RequestError(404, 'NOT_FOUND');
+    json(response, id ? 200 : 201, { contract: 'aurora.mutation/1', item }); return true;
+  } catch (error) {
+    const known = error instanceof RootCommandError || error instanceof RequestError;
+    const code = known ? error.code : 'INTERNAL_ERROR';
+    const status = error instanceof RequestError ? error.status : error instanceof RootCommandError
+      ? ({ INVALID_INPUT: 400, FORBIDDEN: 403, NOT_FOUND: 404, PARENT_CLOSED: 409, INVALID_STATE: 409, REVISION_CONFLICT: 409, OPERATION_CONFLICT: 409, STORAGE_UNKNOWN: 503 }[error.code]) : 500;
+    if (!response.headersSent && !response.destroyed) json(response, status, { contract: 'aurora.error/1', error: { code, message: 'The management request could not be completed.' },
+      ...(error instanceof RootCommandError && error.current ? { current: error.current } : {}) });
+    request.resume(); return true;
+  }
+}

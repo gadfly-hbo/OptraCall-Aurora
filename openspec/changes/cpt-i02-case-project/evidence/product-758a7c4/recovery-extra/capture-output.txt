@@ -1,0 +1,9 @@
+✔ browser: pending lifecycle and edit receipts stay reachable after refresh changes available actions (3947.907891ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4471.883766

@@ -1,0 +1,22 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://127.0.0.1:37885",
+      "localStorage": [
+        {
+          "name": "aurora.draft.18704ae0-a626-4283-aff7-a882ede9f1f7.project.edit.c8baf166-44fb-420e-9586-a6c48458eb2a",
+          "value": "{\"initial\":{\"name\":\"更正后的项目名称\",\"background\":\"\",\"expectedOutcome\":\"\",\"scope\":\"人工管理合成工作范围\",\"expectedDelivery\":\"合成预期交付\",\"owner\":\"agent\",\"dueDate\":\"2027-01-18\",\"priority\":\"normal\",\"reason\":\"\",\"outcome\":\"completed\"},\"values\":{\"name\":\"更正后的项目名称\",\"background\":\"\",\"expectedOutcome\":\"\",\"scope\":\"人工管理合成工作范围\",\"expectedDelivery\":\"合成预期交付\",\"owner\":\"agent\",\"dueDate\":\"2027-01-18\",\"priority\":\"normal\",\"reason\":\"\",\"outcome\":\"completed\"},\"revision\":4,\"pending\":null}"
+        },
+        {
+          "name": "aurora.tab.18704ae0-a626-4283-aff7-a882ede9f1f7.3f3dfe6b-c189-40c1-b45d-42e3a152a978",
+          "value": "\"overview\""
+        },
+        {
+          "name": "aurora.theme",
+          "value": "\"bad\""
+        }
+      ]
+    }
+  ]
+}

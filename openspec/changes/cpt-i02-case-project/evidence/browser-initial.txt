@@ -1,0 +1,15 @@
+
+> optracall-aurora@0.1.0 test:browser
+> node --test tests/browser/*.test.mjs
+
+✔ browser: real C/P save, reload, close/reopen, responsive light/dark and keyboard focus (3892.507475ms)
+✔ browser: conflict keeps draft and applies only explicitly edited fields against reviewed current revision (1865.323473ms)
+✔ browser: lost response after real commit preserves pending operation across reload and resolves without duplicate writes (1831.953903ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8181.094319

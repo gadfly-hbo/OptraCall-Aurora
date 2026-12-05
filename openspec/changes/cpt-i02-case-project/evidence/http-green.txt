@@ -1,0 +1,12 @@
+✔ I02 HTTP: real C/P creation, explicit owner and idempotent original receipt persist across Host reopen (92.699703ms)
+✔ I02 HTTP: revision conflicts preserve input/current basis; no-op does not add event (34.443582ms)
+✔ I02 HTTP: close/reopen retains rounds, does not cascade and rechecks closed parent for new work (56.511314ms)
+✔ I02 HTTP: write guards reject forged scope/actor, absent or hostile Origin, wrong media/header and malformed/oversize JSON (33.371286ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 381.800062

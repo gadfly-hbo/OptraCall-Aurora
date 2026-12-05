@@ -1,0 +1,53 @@
+{
+  "case": {
+    "kind": "case",
+    "id": "3f3dfe6b-c189-40c1-b45d-42e3a152a978",
+    "workspaceId": "18704ae0-a626-4283-aff7-a882ede9f1f7",
+    "code": "C-000001",
+    "name": "独立复核 Case",
+    "creator": {
+      "kind": "local",
+      "id": "local:1000",
+      "name": "agent"
+    },
+    "owner": {
+      "kind": "local",
+      "id": "local:1000",
+      "name": "agent"
+    },
+    "revision": 1,
+    "createdAt": "2026-12-05T11:40:14.221Z",
+    "updatedAt": "2026-12-05T11:40:14.221Z",
+    "background": "合成业务背景，仅验证管理路径。",
+    "expectedOutcome": "完成独立可观察验证。",
+    "priority": "high",
+    "status": "active",
+    "round": 1
+  },
+  "project": {
+    "kind": "project",
+    "id": "c8baf166-44fb-420e-9586-a6c48458eb2a",
+    "workspaceId": "18704ae0-a626-4283-aff7-a882ede9f1f7",
+    "code": "P-000001",
+    "name": "独立复核项目",
+    "creator": {
+      "kind": "local",
+      "id": "local:1000",
+      "name": "agent"
+    },
+    "owner": {
+      "kind": "local",
+      "id": "local:1000",
+      "name": "agent"
+    },
+    "revision": 1,
+    "createdAt": "2026-12-05T11:40:18.840Z",
+    "updatedAt": "2026-12-05T11:40:18.840Z",
+    "caseId": "3f3dfe6b-c189-40c1-b45d-42e3a152a978",
+    "scope": "人工管理合成工作范围",
+    "expectedDelivery": "合成预期交付",
+    "dueDate": "2027-01-18",
+    "status": "active",
+    "round": 1
+  }
+}

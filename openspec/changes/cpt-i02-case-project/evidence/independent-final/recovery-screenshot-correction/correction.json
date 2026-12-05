@@ -1,0 +1,17 @@
+{
+  "originalResults": "../lifecycle-results.json",
+  "missingOriginalCapture": {
+    "name": "project-reopen-pending-1440",
+    "sha256": "24868ba30c6144bbc8a3dd991fa0f3750160356730559a599fb51d806baff153",
+    "state": "NOT_PRESERVED",
+    "reason": "The subsequent Project edit-after-parent-close capture used the same filename and overwrote the original Project reopen image."
+  },
+  "preservedLaterCapture": {
+    "path": "../project-reopen-pending-1440.png",
+    "actualState": "Project edit committed UNKNOWN after parent Case closed",
+    "sha256": "ce32e1d964fbb1aa70d2fe9e57f5d8c3842c959d76f91a011aecb8fddc24a516"
+  },
+  "additionalCapture": "project-reopen-pending-1440.png",
+  "additionalMetadata": "metadata.json",
+  "note": "Additional capture is from the same frozen production candidate 64a71e043ec46c36f76c743a10ba7702a4fd47a9 with a new synthetic object and a later timestamp. It does not reconstruct the lost original capture. Behaviour assertions and original JSON/log remain unchanged."
+}

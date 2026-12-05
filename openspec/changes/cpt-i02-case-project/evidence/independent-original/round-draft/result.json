@@ -1,0 +1,33 @@
+{
+  "project": {
+    "kind": "project",
+    "id": "02d7de88-e2f2-4645-86c5-f3c012e6a692",
+    "workspaceId": "18704ae0-a626-4283-aff7-a882ede9f1f7",
+    "code": "P-000003",
+    "name": "独立轮次草稿项目",
+    "creator": {
+      "kind": "local",
+      "id": "local:1000",
+      "name": "agent"
+    },
+    "owner": {
+      "kind": "local",
+      "id": "local:1000",
+      "name": "agent"
+    },
+    "revision": 3,
+    "createdAt": "2026-12-05T11:51:24.238Z",
+    "updatedAt": "2026-12-05T11:51:25.446Z",
+    "caseId": "458bff69-6220-494f-83ac-014bd04d3e5e",
+    "scope": "",
+    "expectedDelivery": "",
+    "dueDate": null,
+    "status": "active",
+    "round": 2
+  },
+  "observedReason": "仅用于第一轮的结束草稿",
+  "expected": "new round close form must not reuse round1 reason draft",
+  "draftKeys": [
+    "aurora.draft.18704ae0-a626-4283-aff7-a882ede9f1f7.project.close.02d7de88-e2f2-4645-86c5-f3c012e6a692"
+  ]
+}

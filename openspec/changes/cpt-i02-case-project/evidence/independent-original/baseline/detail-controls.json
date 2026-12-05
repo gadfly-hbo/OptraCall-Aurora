@@ -1,0 +1,257 @@
+[
+  {
+    "text": "",
+    "action": "close-menu"
+  },
+  {
+    "text": "澄澄川零售本地工作空间",
+    "action": "workspace-info"
+  },
+  {
+    "text": "工作台"
+  },
+  {
+    "text": "Case"
+  },
+  {
+    "text": "任务2"
+  },
+  {
+    "text": "战略与目标"
+  },
+  {
+    "text": "知识资产"
+  },
+  {
+    "text": "",
+    "action": "pins-manage"
+  },
+  {
+    "text": "提升新客 30 日复购"
+  },
+  {
+    "text": "推进华东门店体验升级"
+  },
+  {
+    "text": "验证会员权益新方案"
+  },
+  {
+    "text": "设置"
+  },
+  {
+    "text": "",
+    "action": "demo-help"
+  },
+  {
+    "text": "",
+    "action": "toggle-menu"
+  },
+  {
+    "text": "搜索工作空间⌘ K",
+    "action": "open-search"
+  },
+  {
+    "text": "",
+    "action": "toggle-theme"
+  },
+  {
+    "text": "",
+    "action": "notifications"
+  },
+  {
+    "text": "悦",
+    "action": "workspace-info"
+  },
+  {
+    "text": "返回上个位置",
+    "action": "nav-back"
+  },
+  {
+    "text": "已关注",
+    "action": "pin-toggle"
+  },
+  {
+    "text": "页面帮助",
+    "action": "help-current-page"
+  },
+  {
+    "text": "Decision Case"
+  },
+  {
+    "text": "编辑事项",
+    "action": "edit-case"
+  },
+  {
+    "text": "Case 助手",
+    "action": "case-assistant"
+  },
+  {
+    "text": "新建任务",
+    "action": "new-task"
+  },
+  {
+    "text": "推进中",
+    "action": "case-change-status"
+  },
+  {
+    "text": "待观察",
+    "action": "case-change-status"
+  },
+  {
+    "text": "概览",
+    "action": "case-tab"
+  },
+  {
+    "text": "任务 4",
+    "action": "case-tab"
+  },
+  {
+    "text": "项目 1",
+    "action": "case-tab"
+  },
+  {
+    "text": "决策与反馈",
+    "action": "case-tab"
+  },
+  {
+    "text": "历史",
+    "action": "case-tab"
+  },
+  {
+    "text": "结束 Case",
+    "action": "close-case"
+  },
+  {
+    "text": "编辑",
+    "action": "edit-case"
+  },
+  {
+    "text": "查看全部",
+    "action": "c-open-inbox"
+  },
+  {
+    "text": "需我处理 4",
+    "action": "case-reminder-scope"
+  },
+  {
+    "text": "全部相关 4",
+    "action": "case-reminder-scope"
+  },
+  {
+    "text": "设计首购后 7 日触达方案",
+    "action": "inbox-source"
+  },
+  {
+    "text": "提升新客 30 日复购"
+  },
+  {
+    "text": "核对知识变化",
+    "action": "inbox-source"
+  },
+  {
+    "text": "标为已读",
+    "action": "inbox-read"
+  },
+  {
+    "text": "稍后",
+    "action": "inbox-later"
+  },
+  {
+    "text": "",
+    "action": "inbox-hide"
+  },
+  {
+    "text": "完成新客访谈并整理需求",
+    "action": "inbox-source"
+  },
+  {
+    "text": "提升新客 30 日复购"
+  },
+  {
+    "text": "处理澄清",
+    "action": "inbox-source"
+  },
+  {
+    "text": "标为已读",
+    "action": "inbox-read"
+  },
+  {
+    "text": "稍后",
+    "action": "inbox-later"
+  },
+  {
+    "text": "",
+    "action": "inbox-hide"
+  },
+  {
+    "text": "设计首购后 7 日触达方案",
+    "action": "inbox-source"
+  },
+  {
+    "text": "提升新客 30 日复购"
+  },
+  {
+    "text": "查看交付",
+    "action": "inbox-source"
+  },
+  {
+    "text": "标为已读",
+    "action": "inbox-read"
+  },
+  {
+    "text": "稍后",
+    "action": "inbox-later"
+  },
+  {
+    "text": "",
+    "action": "inbox-hide"
+  },
+  {
+    "text": "查看任务",
+    "action": "case-tasks"
+  },
+  {
+    "text": "4项任务",
+    "action": "case-tasks"
+  },
+  {
+    "text": "1项待验收任务",
+    "action": "case-tasks"
+  },
+  {
+    "text": "1个可选项目",
+    "action": "c-case-projects"
+  },
+  {
+    "text": "查看全部",
+    "action": "case-tab"
+  },
+  {
+    "text": "先验证服务体验，再扩大优惠投入",
+    "action": "c-record-open"
+  },
+  {
+    "text": "记录反馈",
+    "action": "case-feedback"
+  },
+  {
+    "text": "调整关联",
+    "action": "link-case-goal"
+  },
+  {
+    "text": "新客 30 日复购率",
+    "action": "case-goal-detail"
+  },
+  {
+    "text": "管理参考",
+    "action": "case-references"
+  },
+  {
+    "text": "选择准确记录",
+    "action": "k-curate"
+  },
+  {
+    "text": "AI 助手",
+    "action": "open-assistant"
+  }
+]

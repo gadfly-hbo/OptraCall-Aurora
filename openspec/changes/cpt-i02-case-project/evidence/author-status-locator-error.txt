@@ -1,0 +1,21 @@
+✖ browser: UNKNOWN quick status remains reachable after ordinary in-app navigation (7510.039915ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8218.878056
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:451:1
+✖ browser: UNKNOWN quick status remains reachable after ordinary in-app navigation (7510.039915ms)
+  locator.waitFor: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for getByText('保存结果尚未明确') to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:456:54) {
+    name: 'TimeoutError'
+  }

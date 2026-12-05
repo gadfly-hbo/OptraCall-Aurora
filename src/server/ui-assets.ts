@@ -1,0 +1,25 @@
+import { readFileSync } from 'node:fs';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+
+/** Fixed product routes and build assets only; never resolves a client-supplied filesystem path. */
+export function serveProductUi(request: IncomingMessage, response: ServerResponse): boolean {
+  if (request.method !== 'GET') return false;
+  const path = request.url?.split('?', 1)[0] ?? '';
+  const isPage = path === '/cases' || /^\/(cases|projects)\/[0-9a-f-]{36}$/u.test(path);
+  const asset = path === '/assets/app.js' ? ['app.js', 'text/javascript; charset=utf-8']
+    : path === '/assets/app.css' ? ['app.css', 'text/css; charset=utf-8']
+      : isPage ? ['index.html', 'text/html; charset=utf-8'] : undefined;
+  if (!asset) return false;
+  try {
+    const bytes = readFileSync(new URL(`../../dist/client/${asset[0]}`, import.meta.url));
+    response.writeHead(200, { 'Content-Type': asset[1]!, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+      'Referrer-Policy': 'no-referrer',
+    });
+    response.end(bytes);
+  } catch {
+    response.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    response.end(JSON.stringify({ contract: 'aurora.error/1', error: { code: 'UI_UNAVAILABLE', message: 'The product build is not available.' } }));
+  }
+  return true;
+}

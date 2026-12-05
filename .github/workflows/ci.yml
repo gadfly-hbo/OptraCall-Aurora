@@ -15,7 +15,8 @@ concurrency:
 jobs:
   check:
     name: check (Node ${{ matrix.node }})
-    runs-on: ubuntu-latest
+    # Playwright 1.57.0 supports Ubuntu 24.04; latest moved to unsupported 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -30,3 +31,13 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm audit --audit-level=high
+      - if: matrix.node == '26.14.0'
+        name: Verify existing runner Chrome
+        run: |
+          test -x /usr/bin/google-chrome
+          /usr/bin/google-chrome --version
+      - if: matrix.node == '26.14.0'
+        run: npm run test:browser
+        env:
+          AURORA_BROWSER_EXECUTABLE: /usr/bin/google-chrome
+          AURORA_BROWSER_BUNDLED: '1'

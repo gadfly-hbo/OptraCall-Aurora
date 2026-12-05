@@ -3,10 +3,11 @@ import type { DatabaseSync, SQLInputValue, SQLOutputValue } from 'node:sqlite';
 import type {
   CreateCaseInput, CreateProjectInput, CreateTaskInput, LocalActor, ManagementRoot,
   RenameRootInput, RootByKind, RootEvent, RootKind, RootOwner,
+  EditRootInput, LifecycleInput, CloseRootInput, CaseStatusInput, RootClosure,
 } from '../shared/root-contracts.ts';
 
 export type RootErrorCode = 'INVALID_INPUT' | 'FORBIDDEN' | 'NOT_FOUND' | 'PARENT_CLOSED'
-  | 'REVISION_CONFLICT' | 'OPERATION_CONFLICT' | 'STORAGE_UNKNOWN';
+  | 'REVISION_CONFLICT' | 'OPERATION_CONFLICT' | 'STORAGE_UNKNOWN' | 'INVALID_STATE';
 export class RootCommandError extends Error {
   readonly code: RootErrorCode;
   readonly current: ManagementRoot | undefined;
@@ -79,7 +80,7 @@ function fromRow<K extends RootKind>(kind: K, row: Row): RootByKind[K] {
   const details = kind === 'case'
     ? { background: row.background, expectedOutcome: row.expected_outcome, priority: row.priority, status: row.status, round: row.round }
     : kind === 'project'
-      ? { caseId: row.case_id, scope: row.scope, expectedDelivery: row.expected_delivery, dueDate: row.due_date, status: row.status }
+      ? { caseId: row.case_id, scope: row.scope, expectedDelivery: row.expected_delivery, dueDate: row.due_date, status: row.status, round: Number(row.round) }
       : { caseId: row.case_id, projectId: row.project_id, summary: row.summary, purpose: row.purpose, dueDate: row.due_date, priority: row.priority, status: row.status };
   return { ...base, ...details } as unknown as RootByKind[K];
 }
@@ -106,6 +107,13 @@ function repository<K extends RootKind>(db: DatabaseSync, workspaceId: string, k
       if (result.changes !== 1) fail('REVISION_CONFLICT', this.get(before.id));
       return this.get(before.id);
     },
+    update(before: RootByKind[K], fields: Record<string, SQLInputValue>, time: string): RootByKind[K] {
+      const columns = Object.keys(fields);
+      const result = db.prepare(`UPDATE ${table} SET ${columns.map(column => `${column}=?`).join(',')},revision=revision+1,updated_at=? WHERE workspace_id=? AND id=? AND revision=?`)
+        .run(...Object.values(fields), time, workspaceId, before.id, before.revision);
+      if (result.changes !== 1) fail('REVISION_CONFLICT', this.get(before.id));
+      return this.get(before.id);
+    },
   };
 }
 
@@ -118,6 +126,12 @@ export interface RootCommands {
   list<K extends RootKind>(kind: K, workspaceId: string): RootByKind[K][];
   rename<K extends RootKind>(kind: K, input: RenameRootInput): RootByKind[K];
   events(workspaceId: string, caseId: string): RootEvent[];
+  update<K extends 'case' | 'project'>(kind: K, input: EditRootInput): RootByKind[K];
+  setCaseStatus(input: CaseStatusInput): RootByKind['case'];
+  closeRoot<K extends 'case' | 'project'>(kind: K, input: CloseRootInput): RootByKind[K];
+  reopenRoot<K extends 'case' | 'project'>(kind: K, input: LifecycleInput): RootByKind[K];
+  closures(kind: 'case' | 'project', workspaceId: string, id: string): RootClosure[];
+  operationResult(workspaceId: string, operationId: string): ManagementRoot | null;
 }
 
 /** Call only from trusted Host composition. This capability is never serialized to HTTP/Pi. */
@@ -210,8 +224,65 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
       return result;
     });
   }
+  function baseline(kind: 'case' | 'project', input: { id: string; expectedRevision: number }) {
+    if (kind !== 'case' && kind !== 'project') fail('INVALID_INPUT');
+    if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 1) fail('INVALID_INPUT');
+    const before = repos[kind].get(uuid(input.id));
+    if (before.revision !== input.expectedRevision) fail('REVISION_CONFLICT', before);
+    return before;
+  }
+  function cpEvent(root: RootByKind['case'] | RootByKind['project'], op: string, action: RootEvent['action'], changes: RootEvent['changes'], reason?: string, recordId?: string) {
+    db.prepare('INSERT INTO cp_events VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(randomUUID(), workspaceId,
+      root.kind, root.id, root.kind === 'case' ? root.id : root.caseId, root.kind === 'project' ? root.id : null,
+      root.revision, action, actor.id, actor.name, op, JSON.stringify(changes), root.updatedAt, reason ?? null, recordId ?? null);
+  }
+  function changedRoot(kind: 'case' | 'project', before: RootByKind['case'] | RootByKind['project'], fields: Record<string, SQLInputValue>) {
+    return repos[kind].update(before as never, fields, new Date().toISOString());
+  }
+  function qualifyEdit(before: RootByKind['case'] | RootByKind['project'], fields: string[], reason: string | undefined) {
+    const parentClosed = before.kind === 'project' && repos.case.get(before.caseId).status === 'closed';
+    if (before.status === 'closed' || parentClosed) {
+      if (fields.some(field => field !== 'name')) fail('PARENT_CLOSED');
+      if (!reason) fail('INVALID_INPUT');
+    }
+  }
+  function lifecycle<K extends 'case' | 'project'>(kind: K, input: CloseRootInput | LifecycleInput, action: 'close' | 'reopen'): RootByKind[K] {
+    scope(input.workspaceId);
+    keys(input, ['workspaceId', 'operationId', 'id', 'expectedRevision', 'reason', ...(action === 'close' ? ['outcome'] : [])]);
+    const reason = text(input.reason, 5000).trim();
+    const outcome = 'outcome' in input ? input.outcome : null;
+    if (action === 'close' && outcome !== 'completed' && outcome !== 'terminated') fail('INVALID_INPUT');
+    return operation(input.operationId, { action, kind, id: uuid(input.id), expectedRevision: input.expectedRevision, reason, outcome }, () => {
+      const before = baseline(kind, input);
+      if ((action === 'close') === (before.status === 'closed')) fail('INVALID_STATE');
+      if (action === 'reopen' && before.kind === 'project') parents(before.caseId, null);
+      const after = changedRoot(kind, before, { status: action === 'close' ? 'closed' : 'active', ...(action === 'reopen' ? { round: before.round + 1 } : {}) });
+      const recordId = randomUUID();
+      if (action === 'close') {
+        const caseId = before.kind === 'case' ? before.id : before.caseId;
+        const unfinishedTasks = repos.task.list().filter(task => task.caseId === caseId && (before.kind === 'case' || task.projectId === before.id) && !['done', 'terminated'].includes(task.status)).length;
+        const unfinishedProjects = before.kind === 'case' ? repos.project.list().filter(project => project.caseId === before.id && project.status !== 'closed').length : 0;
+        db.prepare('INSERT INTO root_closures VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(recordId, workspaceId, kind, before.id,
+          caseId, before.kind === 'project' ? before.id : null, before.round, after.revision, String(outcome), reason, actor.id, actor.name, after.updatedAt,
+          JSON.stringify({ unfinishedTasks, unfinishedProjects }));
+      } else {
+        const closure = db.prepare('SELECT id FROM root_closures WHERE workspace_id=? AND kind=? AND root_id=? AND round=?').get(workspaceId, kind, before.id, before.round);
+        if (!closure) fail('INVALID_STATE');
+        db.prepare('INSERT INTO root_reopens VALUES (?,?,?,?,?,?,?,?)').run(recordId, workspaceId, String(closure.id), after.round, reason, actor.id, actor.name, after.updatedAt);
+      }
+      cpEvent(after, input.operationId, action === 'close' ? 'closed' : 'reopened', {
+        status: { before: before.status, after: after.status }, round: { before: before.round, after: after.round },
+      }, reason, recordId);
+      return after as RootByKind[K];
+    });
+  }
   return {
     newOperationId: () => randomUUID(),
+    operationResult(targetWorkspace, operationId) {
+      scope(targetWorkspace);
+      const row = db.prepare('SELECT result_json FROM root_operations WHERE workspace_id=? AND actor_id=? AND id=?').get(workspaceId, actor.id, uuid(operationId));
+      return row ? JSON.parse(String(row.result_json)) as ManagementRoot : null;
+    },
     createCase: input => create('case', input),
     createProject: input => create('project', input),
     createTask: input => create('task', input),
@@ -225,28 +296,92 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     },
     rename(kind, input) {
       rootKind(kind); scope(input.workspaceId);
-      keys(input, ['workspaceId', 'operationId', 'id', 'expectedRevision', 'name']);
+      keys(input, ['workspaceId', 'operationId', 'id', 'expectedRevision', 'name', 'reason']);
       const id = uuid(input.id), name = text(input.name).trim();
+      const reason = input.reason === undefined ? undefined : text(input.reason, 5000).trim();
       if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 1) fail('INVALID_INPUT');
-      return operation(input.operationId, { action: 'rename', kind, id, name, expectedRevision: input.expectedRevision }, () => {
+      return operation(input.operationId, { action: 'rename', kind, id, name, expectedRevision: input.expectedRevision, ...(reason === undefined ? {} : { reason }) }, () => {
         const repo = repos[kind];
         const before = repo.get(id);
         if (before.revision !== input.expectedRevision) fail('REVISION_CONFLICT', before);
         // Name correction remains possible for closed parents; no status/new-work mutation.
         if (before.name === name) return before as RootByKind[typeof kind];
+        if (before.kind !== 'task') qualifyEdit(before, ['name'], reason);
         const after = repo.rename(before as never, name, new Date().toISOString());
-        appendEvent(after, input.operationId, before.name);
+        if (after.kind !== 'task' && reason) cpEvent(after, input.operationId, 'updated', { name: { before: before.name, after: after.name } }, reason);
+        else appendEvent(after, input.operationId, before.name);
         return after as RootByKind[typeof kind];
       });
     },
+    update(kind, input) {
+      scope(input.workspaceId);
+      if (kind !== 'case' && kind !== 'project') fail('INVALID_INPUT');
+      const editable = kind === 'case' ? ['name', 'background', 'expectedOutcome', 'owner', 'priority'] : ['name', 'scope', 'expectedDelivery', 'owner', 'dueDate'];
+      keys(input, ['workspaceId', 'operationId', 'id', 'expectedRevision', 'reason', ...editable]);
+      const values: Record<string, unknown> = {};
+      for (const field of editable) {
+        if (!Object.hasOwn(input, field)) continue;
+        const value = (input as unknown as Record<string, unknown>)[field];
+        values[field] = field === 'owner' ? owner(value) : field === 'priority' ? priority(value) : field === 'dueDate' ? date(value)
+          : text(value, field === 'name' ? 200 : 20000, field !== 'name');
+        if (field === 'name') values[field] = String(values[field]).trim();
+      }
+      const reason = input.reason === undefined ? undefined : text(input.reason, 5000).trim();
+      return operation(input.operationId, { action: 'edit', kind, id: uuid(input.id), expectedRevision: input.expectedRevision, values, reason: reason ?? null }, () => {
+        const before = baseline(kind, input);
+        const changes: RootEvent['changes'] = {};
+        const fields: Record<string, SQLInputValue> = {};
+        const columns: Record<string, string> = { name: 'name', owner: 'owner_json', background: 'background', expectedOutcome: 'expected_outcome', priority: 'priority', scope: 'scope', expectedDelivery: 'expected_delivery', dueDate: 'due_date' };
+        for (const [field, value] of Object.entries(values)) {
+          const old = (before as unknown as Record<string, unknown>)[field];
+          if (canonical(old) === canonical(value)) continue;
+          changes[field] = { before: old, after: value };
+          fields[columns[field]!] = field === 'owner' && value !== null ? JSON.stringify(value) : value as SQLInputValue;
+        }
+        if (!Object.keys(changes).length) return before as RootByKind[typeof kind];
+        qualifyEdit(before, Object.keys(changes), reason);
+        const after = changedRoot(kind, before, fields);
+        cpEvent(after, input.operationId, 'updated', changes, reason);
+        return after as RootByKind[typeof kind];
+      });
+    },
+    setCaseStatus(input) {
+      scope(input.workspaceId); keys(input, ['workspaceId', 'operationId', 'id', 'expectedRevision', 'status']);
+      if (input.status !== 'active' && input.status !== 'observing') fail('INVALID_INPUT');
+      return operation(input.operationId, { action: 'case-status', id: uuid(input.id), status: input.status, expectedRevision: input.expectedRevision }, () => {
+        const before = baseline('case', input) as RootByKind['case'];
+        if (before.status === 'closed') fail('PARENT_CLOSED');
+        if (before.status === input.status) return before;
+        const after = changedRoot('case', before, { status: input.status }) as RootByKind['case'];
+        cpEvent(after, input.operationId, 'status_changed', { status: { before: before.status, after: after.status } });
+        return after;
+      });
+    },
+    closeRoot: (kind, input) => lifecycle(kind, input, 'close'),
+    reopenRoot: (kind, input) => lifecycle(kind, input, 'reopen'),
+    closures(kind, targetWorkspace, id) {
+      scope(targetWorkspace); baseline(kind, { id, expectedRevision: repos[kind].get(id).revision });
+      return db.prepare(`SELECT c.*,r.id AS reopen_id,r.new_round,r.reason AS reopen_reason,r.actor_id AS reopen_actor_id,r.actor_name AS reopen_actor_name,r.occurred_at AS reopened_at
+        FROM root_closures c LEFT JOIN root_reopens r ON r.workspace_id=c.workspace_id AND r.closure_id=c.id
+        WHERE c.workspace_id=? AND c.kind=? AND c.root_id=? ORDER BY c.round DESC`).all(workspaceId, kind, id).map(row => ({
+          id: String(row.id), workspaceId, kind, rootId: id, round: Number(row.round), revision: Number(row.revision),
+          outcome: row.outcome as RootClosure['outcome'], reason: String(row.reason), occurredAt: String(row.occurred_at),
+          actor: { kind: 'local', id: String(row.actor_id), name: String(row.actor_name) }, snapshot: JSON.parse(String(row.snapshot_json)) as RootClosure['snapshot'],
+          reopen: row.reopen_id === null ? null : { id: String(row.reopen_id), newRound: Number(row.new_round), reason: String(row.reopen_reason),
+            actor: { kind: 'local', id: String(row.reopen_actor_id), name: String(row.reopen_actor_name) }, occurredAt: String(row.reopened_at) },
+        }));
+    },
     events(targetWorkspace, caseId) {
       scope(targetWorkspace); repos.case.get(caseId);
-      return db.prepare('SELECT * FROM root_events WHERE workspace_id=? AND case_id=? ORDER BY occurred_at,id').all(workspaceId, caseId).map(row => ({
+      return db.prepare(`SELECT *,NULL AS reason,NULL AS record_id FROM root_events WHERE workspace_id=? AND case_id=?
+        UNION ALL SELECT id,workspace_id,kind,subject_id,case_id,project_id,NULL AS task_id,revision,action,actor_id,actor_name,operation_id,changes_json,occurred_at,reason,record_id
+        FROM cp_events WHERE workspace_id=? AND case_id=? ORDER BY occurred_at DESC,id DESC`).all(workspaceId, caseId, workspaceId, caseId).map(row => ({
         id: String(row.id), workspaceId, kind: row.kind as RootKind, subjectId: String(row.subject_id),
         caseId: String(row.case_id), projectId: row.project_id as string | null, taskId: row.task_id as string | null,
         revision: Number(row.revision), action: row.action as RootEvent['action'],
         actor: { kind: 'local', id: String(row.actor_id), name: String(row.actor_name) },
         operationId: String(row.operation_id), occurredAt: String(row.occurred_at), changes: JSON.parse(String(row.changes_json)) as RootEvent['changes'],
+        ...(row.reason === null ? {} : { reason: String(row.reason) }), ...(row.record_id === null ? {} : { recordId: String(row.record_id) }),
       }));
     },
   };

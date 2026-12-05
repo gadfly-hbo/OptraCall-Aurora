@@ -15,7 +15,7 @@ export interface CaseRoot extends RootBase {
 }
 export interface ProjectRoot extends RootBase {
   kind: 'project'; caseId: string; scope: string; expectedDelivery: string;
-  dueDate: string | null; status: 'active' | 'closed';
+  dueDate: string | null; status: 'active' | 'closed'; round: number;
 }
 export interface TaskRoot extends RootBase {
   kind: 'task'; caseId: string; projectId: string | null; summary: string; purpose: string;
@@ -31,11 +31,28 @@ export interface CreateCaseInput extends CreateRootInput { background?: string; 
 export interface CreateProjectInput extends CreateRootInput { caseId: string; scope?: string; expectedDelivery?: string; dueDate?: string | null }
 export interface CreateTaskInput extends CreateRootInput { caseId: string; projectId?: string | null; summary?: string; purpose?: string; dueDate?: string | null; priority?: Priority }
 export interface RenameRootInput {
-  workspaceId: string; operationId: string; id: string; expectedRevision: number; name: string;
+  workspaceId: string; operationId: string; id: string; expectedRevision: number; name: string; reason?: string;
 }
 export interface RootEvent {
   id: string; workspaceId: string; kind: RootKind; subjectId: string;
   caseId: string; projectId: string | null; taskId: string | null;
-  revision: number; action: 'created' | 'renamed'; actor: LocalActor;
-  operationId: string; occurredAt: string; changes: { name: { before: string | null; after: string } };
+  revision: number; action: 'created' | 'renamed' | 'updated' | 'status_changed' | 'closed' | 'reopened'; actor: LocalActor;
+  operationId: string; occurredAt: string; changes: Record<string, { before: unknown; after: unknown }>;
+  reason?: string; recordId?: string;
+}
+
+export interface EditRootInput {
+  workspaceId: string; operationId: string; id: string; expectedRevision: number;
+  name?: string; owner?: RootOwner | null; background?: string; expectedOutcome?: string;
+  scope?: string; expectedDelivery?: string; dueDate?: string | null; priority?: Priority; reason?: string;
+}
+export interface LifecycleInput { workspaceId: string; operationId: string; id: string; expectedRevision: number; reason: string }
+export interface CloseRootInput extends LifecycleInput { outcome: 'completed' | 'terminated' }
+export interface CaseStatusInput { workspaceId: string; operationId: string; id: string; expectedRevision: number; status: 'active' | 'observing' }
+export interface RootClosure {
+  id: string; workspaceId: string; kind: 'case' | 'project'; rootId: string;
+  round: number; revision: number; outcome: 'completed' | 'terminated'; reason: string;
+  actor: LocalActor; occurredAt: string;
+  snapshot: { unfinishedTasks: number; unfinishedProjects: number };
+  reopen: { id: string; newRound: number; reason: string; actor: LocalActor; occurredAt: string } | null;
 }

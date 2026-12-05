@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 export const WORKSPACE_SCHEMA = `CREATE TABLE workspaces (
   singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
   id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),
@@ -95,6 +95,55 @@ CREATE TRIGGER ${table}_immutable BEFORE UPDATE ON ${table} BEGIN SELECT RAISE(A
 CREATE TRIGGER ${table}_no_delete BEFORE DELETE ON ${table} BEGIN SELECT RAISE(ABORT,'immutable history'); END;`).join('\n')}
 `;
 
+/** Additive v2→v3 migration: preserve all I01 roots, events and receipts verbatim. */
+export const CASE_PROJECT_SCHEMA = `
+ALTER TABLE projects ADD COLUMN round INTEGER NOT NULL DEFAULT 1 CHECK(round>=1);
+CREATE TABLE cp_events (
+ id TEXT NOT NULL PRIMARY KEY,
+ workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,
+ kind TEXT NOT NULL CHECK(kind IN ('case','project')), subject_id TEXT NOT NULL,
+ case_id TEXT NOT NULL, project_id TEXT,
+ revision INTEGER NOT NULL CHECK(revision>=1),
+ action TEXT NOT NULL CHECK(action IN ('updated','status_changed','closed','reopened')),
+ actor_id TEXT NOT NULL, actor_name TEXT NOT NULL,
+ operation_id TEXT NOT NULL, changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),
+ occurred_at TEXT NOT NULL, reason TEXT, record_id TEXT,
+ UNIQUE(workspace_id,kind,subject_id,revision),
+ CHECK((kind='case' AND subject_id=case_id AND project_id IS NULL) OR (kind='project' AND subject_id=project_id)),
+ FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT,
+ FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,
+ FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED
+) STRICT;
+CREATE INDEX cp_events_by_case ON cp_events(workspace_id,case_id,occurred_at,id);
+CREATE TABLE root_closures (
+ id TEXT NOT NULL PRIMARY KEY,
+ workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,
+ kind TEXT NOT NULL CHECK(kind IN ('case','project')), root_id TEXT NOT NULL,
+ case_id TEXT NOT NULL, project_id TEXT,
+ round INTEGER NOT NULL CHECK(round>=1), revision INTEGER NOT NULL CHECK(revision>=1),
+ outcome TEXT NOT NULL CHECK(outcome IN ('completed','terminated')),
+ reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 1 AND 5000),
+ actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, occurred_at TEXT NOT NULL,
+ snapshot_json TEXT NOT NULL CHECK(json_valid(snapshot_json)),
+ UNIQUE(workspace_id,id), UNIQUE(workspace_id,kind,root_id,round),
+ CHECK((kind='case' AND root_id=case_id AND project_id IS NULL) OR (kind='project' AND root_id=project_id)),
+ FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT,
+ FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT
+) STRICT;
+CREATE TABLE root_reopens (
+ id TEXT NOT NULL PRIMARY KEY,
+ workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,
+ closure_id TEXT NOT NULL UNIQUE,
+ new_round INTEGER NOT NULL CHECK(new_round>=2),
+ reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 1 AND 5000),
+ actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, occurred_at TEXT NOT NULL,
+ FOREIGN KEY(workspace_id,closure_id) REFERENCES root_closures(workspace_id,id) ON DELETE RESTRICT
+) STRICT;
+${['cp_events', 'root_closures', 'root_reopens'].map(table => `
+CREATE TRIGGER ${table}_immutable BEFORE UPDATE ON ${table} BEGIN SELECT RAISE(ABORT,'immutable history'); END;
+CREATE TRIGGER ${table}_no_delete BEFORE DELETE ON ${table} BEGIN SELECT RAISE(ABORT,'immutable history'); END;`).join('\n')}
+`;
+
 function signature(db: DatabaseSync): string {
   return JSON.stringify(db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY type,name").all()
     .map(row => ({ ...row, sql: String(row.sql).replace(/\s+/gu, ' ').trim() })));
@@ -106,7 +155,8 @@ export function hasExpectedSchema(db: DatabaseSync, version: number): boolean {
     const reference = new DatabaseSync(':memory:');
     try {
       reference.exec(WORKSPACE_SCHEMA);
-      if (version === SCHEMA_VERSION) reference.exec(ROOT_SCHEMA);
+      if (version >= 2) reference.exec(ROOT_SCHEMA);
+      if (version >= 3) reference.exec(CASE_PROJECT_SCHEMA);
       expected.set(version, signature(reference));
     } finally { reference.close(); }
   }

@@ -1,0 +1,28 @@
+✖ browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds (2146.527906ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2743.910611
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:318:1
+✖ browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds (2146.527906ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '只属于第一轮的普通草稿' !== ''
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:339:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '只属于第一轮的普通草稿',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,360 @@
+[
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "action": "close-menu",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "澄澄川零售本地工作空间",
+    "action": "workspace-info",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "工作台",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Case",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "任务2",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "战略与目标",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "知识资产",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "action": "pins-manage",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "提升新客 30 日复购",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "推进华东门店体验升级",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "验证会员权益新方案",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "设置",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "action": "demo-help",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "action": "toggle-menu",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "搜索工作空间⌘ K",
+    "action": "open-search",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "action": "toggle-theme",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "action": "notifications",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "悦",
+    "action": "workspace-info",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "返回上个位置",
+    "action": "nav-back",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "页面帮助",
+    "action": "help-current-page",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "新建 Case",
+    "action": "new-case",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Case 4",
+    "action": "case-index",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "全部项目 2",
+    "action": "case-index",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "INPUT",
+    "text": "",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "action": "case-view",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "action": "case-view",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "最近业务变化业务优先级名称",
+    "name": "",
+    "options": [
+      [
+        "recent",
+        "最近业务变化"
+      ],
+      [
+        "priority",
+        "业务优先级"
+      ],
+      [
+        "title",
+        "名称"
+      ]
+    ]
+  },
+  {
+    "tag": "BUTTON",
+    "text": "全部",
+    "action": "case-scope",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "我负责",
+    "action": "case-scope",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "我关注",
+    "action": "case-scope",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "全部状态",
+    "action": "case-filter",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "全部未结束",
+    "action": "case-filter",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "推进中",
+    "action": "case-filter",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "待观察",
+    "action": "case-filter",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "已结束",
+    "action": "case-filter",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "提升新客 30 日复购",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "4 项任务",
+    "action": "case-tasks",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "1 项待验收任务",
+    "action": "case-tasks",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "4 条需我处理",
+    "action": "c-open-inbox",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "推进华东门店体验升级",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "1 项任务",
+    "action": "case-tasks",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "验证会员权益新方案",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "1 项任务",
+    "action": "case-tasks",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "1 项待验收任务",
+    "action": "case-tasks",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "1 条需我处理",
+    "action": "c-open-inbox",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "梳理企业业务口径",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "1 项任务",
+    "action": "case-tasks",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "name": "",
+    "options": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "AI 助手",
+    "action": "open-assistant",
+    "name": "",
+    "options": null
+  }
+]

@@ -1,0 +1,86 @@
+✖ I02 HTTP: real C/P creation, explicit owner and idempotent original receipt persist across Host reopen (53.381113ms)
+✖ I02 HTTP: revision conflicts preserve input/current basis; no-op does not add event (19.730057ms)
+✖ I02 HTTP: close/reopen retains rounds, does not cascade and rechecks closed parent for new work (11.110582ms)
+✖ I02 HTTP: write guards reject forged scope/actor, absent or hostile Origin, wrong media/header and malformed/oversize JSON (10.738864ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 371.302834
+
+✖ failing tests:
+
+test at tests/server/management-http.test.ts:23:1
+✖ I02 HTTP: real C/P creation, explicit owner and idempotent original receipt persist across Host reopen (53.381113ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/management-http.test.ts:26:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/management-http.test.ts:44:1
+✖ I02 HTTP: revision conflicts preserve input/current basis; no-op does not add event (19.730057ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  405 !== 201
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/management-http.test.ts:46:64)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 405,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/management-http.test.ts:59:1
+✖ I02 HTTP: close/reopen retains rounds, does not cascade and rechecks closed parent for new work (11.110582ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  405 !== 201
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/management-http.test.ts:61:64)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 405,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/management-http.test.ts:86:1
+✖ I02 HTTP: write guards reject forged scope/actor, absent or hostile Origin, wrong media/header and malformed/oversize JSON (10.738864ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  405 !== 201
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/management-http.test.ts:88:64)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 405,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

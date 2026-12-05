@@ -1,0 +1,38 @@
+{
+  "capturedAt": "2026-12-05T12:19:23.648Z",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "url": "http://127.0.0.1:41715/projects/aa484884-7664-4f93-b887-2d9bc39cbe27",
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "64a71e043ec46c36f76c743a10ba7702a4fd47a9"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 3
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "sha256": "103f1ddcc939bc500d665fc88013f4dcb475cde2b932ebb2c899f6cdbb0090dc",
+  "note": "Additional capture after detecting a filename collision in the original lifecycle capture script; does not reconstruct or replace the lost original image."
+}

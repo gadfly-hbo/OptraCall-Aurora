@@ -1,0 +1,78 @@
+import { useEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
+import type { CaseRoot, ProjectRoot } from '../shared/root-contracts.ts';
+
+const paths: Record<string, ReactNode> = {
+  case: <><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 11h16M8 15h3m-3 3h6"/></>,
+  folder: <path d="M3 8V5h6l2 3h10v12H3z"/>,
+  home: <><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/></>,
+  task: <><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 9 2 2 4-4m-6 9h8"/></>,
+  target: <><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></>,
+  book: <><path d="M3 4c5 0 7 2 9 3 2-1 4-3 9-3v15c-5 0-7 1-9 3-2-2-4-3-9-3zM12 7v15"/></>,
+  search: <><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></>,
+  moon: <path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/>,
+  sun: <><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></>,
+  bell: <><path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4zM10 21h4"/></>,
+  menu: <path d="M4 6h16M4 12h16M4 18h16"/>,
+  plus: <path d="M12 4v16M4 12h16"/>,
+  close: <path d="m5 5 14 14M5 19 19 5"/>,
+  arrow: <path d="M5 12h14m-5-5 5 5-5 5"/>,
+  back: <path d="M19 12H5m5-5-5 5 5 5"/>,
+  chevron: <path d="m9 5 7 7-7 7"/>,
+  list: <path d="M8 6h13M8 12h13M8 18h13M3 6h1m-1 6h1m-1 6h1"/>,
+  grid: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,
+  edit: <><path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/></>,
+  help: <><circle cx="12" cy="12" r="9"/><path d="M9 8a3 3 0 0 1 6 1c0 2-3 2-3 5m0 3h.01"/></>,
+  sparkle: <path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>,
+  settings: <><circle cx="12" cy="12" r="4"/><path d="m8 3 1-2h6l1 2 3 2 2 1v6l-2 1-2 3-1 3H9l-1-3-3-2-2-1V7l2-1z"/></>,
+};
+export function Icon({ name, size = 16 }: { name: string; size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] ?? paths.case}</svg>;
+}
+export function formatTime(value: string): string {
+  return new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(value));
+}
+export function Status({ item }: { item: CaseRoot | ProjectRoot }) {
+  return <span className={`badge status-${item.status}`}><i/>{item.status === 'closed' ? '已结束' : item.status === 'observing' ? '待观察' : '推进中'}</span>;
+}
+export function Person({ name }: { name: string | undefined }) { return <span className="person">{name && <span className="avatar">{name.slice(0, 1)}</span>}<span className="person-name">{name || '待指定'}</span></span>; }
+export function Panel({ title, action, children, className = '' }: { title: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
+  return <section className={`card ${className}`}><header className="card-header"><h2>{title}</h2>{action}</header>{children}</section>;
+}
+export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
+  return <div className="empty"><span className="empty-icon"><Icon name="folder" size={24}/></span><h3>{title}</h3><p>{children}</p>{action}</div>;
+}
+export function Dialog({ title, description, children, onClose, busy = false, wide = false }: {
+  title: string; description?: string | undefined; children: ReactNode; onClose(): void; busy?: boolean; wide?: boolean;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const returnFocus = useRef<Element | null>(null);
+  const titleId = 'active-dialog-title';
+  useEffect(() => {
+    returnFocus.current = document.activeElement;
+    dialog.current?.showModal();
+    dialog.current?.querySelector<HTMLElement>('input,select,textarea')?.focus();
+    return () => { if (returnFocus.current instanceof HTMLElement && returnFocus.current.isConnected) returnFocus.current.focus({ preventScroll: true }); };
+  }, []);
+  return <dialog ref={dialog} className={`dialog ${wide ? 'dialog-wide' : ''}`} aria-labelledby={titleId}
+    onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
+    <header className="dialog-header"><div><h2 id={titleId}>{title}</h2>{description && <p>{description}</p>}</div><button className="icon-btn" aria-label="关闭弹窗" disabled={busy} onClick={onClose}><Icon name="close"/></button></header>{children}
+  </dialog>;
+}
+export function readPreference<T>(key: string, fallback: T, validate: (value: unknown) => value is T): T {
+  try { const value: unknown = JSON.parse(localStorage.getItem(key) ?? 'null'); return validate(value) ? value : fallback; } catch { return fallback; }
+}
+export function savePreference(key: string, value: unknown): boolean {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+}
+export const errorText: Record<string, string> = {
+  NETWORK_ERROR: '暂时无法连接本地服务。已有内容和当前输入已保留，可以重试。',
+  INVALID_RESPONSE: '暂时无法读取有效内容。已有内容已保留，请重试。',
+  NOT_FOUND: '此对象不存在。请保留原定位并返回目录核对。',
+  PARENT_CLOSED: '所属 Case 或项目已结束。新工作需先恢复；名称纠错可通过专门入口处理。',
+  INVALID_STATE: '对象状态已变化，请刷新并核对当前状态。当前输入已保留。',
+  INVALID_INPUT: '请核对必填内容、完整日期和所选范围。当前输入已保留。',
+  FORBIDDEN: '当前范围不能完成此操作。当前输入已保留。',
+  OPERATION_CONFLICT: '本次保存的输入与原请求不一致，请核对原保存结果。',
+  OUTCOME_UNKNOWN: '上次保存结果待核对。当前输入已保留，请核对原结果后继续。',
+};

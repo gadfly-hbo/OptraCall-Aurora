@@ -1,0 +1,22 @@
+✖ browser: pending lifecycle and edit receipts stay reachable after refresh changes available actions (7872.164951ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8783.567864
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:380:1
+✖ browser: pending lifecycle and edit receipts stay reachable after refresh changes available actions (7872.164951ms)
+  locator.waitFor: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: '核对结束 Case 原结果' }) to be visible[22m
+  
+      at recover (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:386:67)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:397:3) {
+    name: 'TimeoutError'
+  }

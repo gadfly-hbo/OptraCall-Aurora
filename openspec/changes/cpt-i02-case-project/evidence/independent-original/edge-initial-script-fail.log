@@ -1,0 +1,16 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: modal has scrollable content
+    at ok (file:///workspace/scratch/aurora-i02-independent/edge.mjs:1:524)
+    at file:///workspace/scratch/aurora-i02-independent/edge.mjs:4:228 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.14.0

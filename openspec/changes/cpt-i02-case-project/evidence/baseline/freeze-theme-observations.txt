@@ -1,0 +1,3 @@
+MOBILE false
+DARK dark None
+TOKENS {'--canvas': '#17161e', '--surface': '#201f2a', '--ink': '#f1eff8', '--muted': '#b7b1c8', '--line': '#373242', '--accent': '#baa7ff'}

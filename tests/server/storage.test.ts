@@ -28,8 +28,8 @@ test('bootstrap persists one workspace and no business seed across reopen', (t) 
   assert.deepEqual(reopened.workspace, original, 'workspace identity and creation time must survive a restart');
   const database = new DatabaseSync(join(dataDir, 'aurora.sqlite'), { readOnly: true });
   try {
-    assert.equal(database.prepare('PRAGMA user_version').get()?.user_version, 2);
-    assert.deepEqual(database.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map((row) => row.name), ['cases', 'projects', 'root_counters', 'root_events', 'root_operations', 'tasks', 'workspaces']);
+    assert.equal(database.prepare('PRAGMA user_version').get()?.user_version, 3);
+    assert.deepEqual(database.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map((row) => row.name), ['cases', 'cp_events', 'projects', 'root_closures', 'root_counters', 'root_events', 'root_operations', 'root_reopens', 'tasks', 'workspaces']);
     assert.equal(database.prepare('SELECT count(*) AS count FROM workspaces').get()?.count, 1);
   } finally {
     database.close();

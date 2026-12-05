@@ -1,0 +1,13 @@
+{
+  "inputs": {
+    "reference/optracall/docs/prototypes/management-hub-v13/index.html": true,
+    "reference/optracall/openspec/changes/management-hub-case-c-v4/spec.md": true,
+    "reference/optracall/openspec/changes/management-hub-project-p-v5/spec.md": true,
+    "reference/optracall/openspec/changes/management-hub-cpt-model-services/spec.md": true,
+    "docs/brand-visual-delta.md": true,
+    "openspec/changes/cpt-i02-case-project/spec.md": true,
+    "docs/engineering-workflow.md": true,
+    "AGENTS.md": true
+  },
+  "allInputsUnchanged": true
+}

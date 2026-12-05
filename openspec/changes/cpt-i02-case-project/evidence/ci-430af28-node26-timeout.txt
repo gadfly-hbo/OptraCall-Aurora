@@ -1,0 +1,509 @@
+﻿2026-12-05T11:38:35.6520950Z Current runner version: '2.338.2'
+2026-12-05T11:38:35.6539391Z ##[group]Runner Image Provisioner
+2026-12-05T11:38:35.6539972Z Hosted Compute Agent
+2026-12-05T11:38:35.6540400Z Version: 20261111.635
+2026-12-05T11:38:35.6540794Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T11:38:35.6541233Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T11:38:35.6541921Z Worker ID: {c05eb09e-9f06-426b-916d-79e23e0835fc}
+2026-12-05T11:38:35.6542366Z Region: southcentralus
+2026-12-05T11:38:35.6542798Z Cloud: Azure
+2026-12-05T11:38:35.6543146Z ##[endgroup]
+2026-12-05T11:38:35.6544139Z ##[group]Operating System
+2026-12-05T11:38:35.6544608Z Ubuntu
+2026-12-05T11:38:35.6544942Z 24.04.5
+2026-12-05T11:38:35.6545288Z LTS
+2026-12-05T11:38:35.6545632Z ##[endgroup]
+2026-12-05T11:38:35.6545974Z ##[group]Runner Image
+2026-12-05T11:38:35.6546414Z Image: ubuntu-24.04
+2026-12-05T11:38:35.6546774Z Version: 20261129.29.1
+2026-12-05T11:38:35.6547593Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-05T11:38:35.6548474Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-05T11:38:35.6549410Z ##[endgroup]
+2026-12-05T11:38:35.6550103Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T11:38:35.6551678Z Contents: read
+2026-12-05T11:38:35.6552039Z Metadata: read
+2026-12-05T11:38:35.6552461Z ##[endgroup]
+2026-12-05T11:38:35.6553907Z Secret source: Actions
+2026-12-05T11:38:35.6554528Z Cache mode: write
+2026-12-05T11:38:35.6554994Z Prepare workflow directory
+2026-12-05T11:38:35.6763769Z Prepare all required actions
+2026-12-05T11:38:35.6816686Z Getting action download info
+2026-12-05T11:38:35.9253498Z Download action repository 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)
+2026-12-05T11:38:36.0039841Z Download action repository 'actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38' (SHA:249970729cb0ef3589644e2896645e5dc5ba9c38)
+2026-12-05T11:38:36.1715732Z Complete job name: check (Node 26.14.0)
+2026-12-05T11:38:36.2286683Z ##[group]Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+2026-12-05T11:38:36.2287224Z with:
+2026-12-05T11:38:36.2287483Z   repository: gadfly-hbo/OptraCall-Aurora
+2026-12-05T11:38:36.2289734Z   token: ***
+2026-12-05T11:38:36.2289970Z   ssh-strict: true
+2026-12-05T11:38:36.2290216Z   ssh-user: git
+2026-12-05T11:38:36.2290463Z   persist-credentials: true
+2026-12-05T11:38:36.2290733Z   clean: true
+2026-12-05T11:38:36.2290986Z   sparse-checkout-cone-mode: true
+2026-12-05T11:38:36.2291407Z   fetch-depth: 1
+2026-12-05T11:38:36.2291648Z   fetch-tags: false
+2026-12-05T11:38:36.2291894Z   show-progress: true
+2026-12-05T11:38:36.2292143Z   lfs: false
+2026-12-05T11:38:36.2292371Z   submodules: false
+2026-12-05T11:38:36.2292621Z   set-safe-directory: true
+2026-12-05T11:38:36.2292908Z   allow-unsafe-pr-checkout: false
+2026-12-05T11:38:36.2293270Z ##[endgroup]
+2026-12-05T11:38:36.4238547Z Syncing repository: gadfly-hbo/OptraCall-Aurora
+2026-12-05T11:38:36.4240407Z ##[group]Getting Git version info
+2026-12-05T11:38:36.4240890Z Working directory is '/home/runner/work/OptraCall-Aurora/OptraCall-Aurora'
+2026-12-05T11:38:36.4242061Z [command]/usr/bin/git version
+2026-12-05T11:38:36.4298403Z git version 2.56.1
+2026-12-05T11:38:36.4315796Z ##[endgroup]
+2026-12-05T11:38:36.4328852Z Temporarily overriding HOME='/home/runner/work/_temp/22ed391c-f178-482d-a224-b49ebcdf4398' before making global git config changes
+2026-12-05T11:38:36.4330309Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T11:38:36.4343468Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/OptraCall-Aurora/OptraCall-Aurora
+2026-12-05T11:38:36.4395061Z Deleting the contents of '/home/runner/work/OptraCall-Aurora/OptraCall-Aurora'
+2026-12-05T11:38:36.4399241Z ##[group]Determining repository object format
+2026-12-05T11:38:36.4401175Z ##[endgroup]
+2026-12-05T11:38:36.4402134Z ##[group]Initializing the repository
+2026-12-05T11:38:36.4405422Z [command]/usr/bin/git init /home/runner/work/OptraCall-Aurora/OptraCall-Aurora
+2026-12-05T11:38:36.4510686Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-05T11:38:36.4511875Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-05T11:38:36.4512751Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-05T11:38:36.4513409Z hint: call:
+2026-12-05T11:38:36.4513771Z hint:
+2026-12-05T11:38:36.4514254Z hint: 	git config --global init.defaultBranch <name>
+2026-12-05T11:38:36.4514852Z hint:
+2026-12-05T11:38:36.4515330Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-05T11:38:36.4516168Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-05T11:38:36.4516927Z hint:
+2026-12-05T11:38:36.4517302Z hint: 	git branch -m <name>
+2026-12-05T11:38:36.4517741Z hint:
+2026-12-05T11:38:36.4518443Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-05T11:38:36.4519651Z Initialized empty Git repository in /home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git/
+2026-12-05T11:38:36.4543151Z [command]/usr/bin/git remote add origin https://github.com/gadfly-hbo/OptraCall-Aurora
+2026-12-05T11:38:36.4576388Z ##[endgroup]
+2026-12-05T11:38:36.4576879Z ##[group]Disabling automatic garbage collection
+2026-12-05T11:38:36.4586758Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-05T11:38:36.4622752Z ##[endgroup]
+2026-12-05T11:38:36.4623865Z ##[group]Setting up auth
+2026-12-05T11:38:36.4624376Z Removing SSH command configuration
+2026-12-05T11:38:36.4629807Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T11:38:36.4668813Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T11:38:36.4978210Z Removing HTTP extra header
+2026-12-05T11:38:36.4984716Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T11:38:36.5024307Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T11:38:36.5213585Z Removing includeIf entries pointing to credentials config files
+2026-12-05T11:38:36.5218719Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T11:38:36.5259898Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T11:38:36.5462499Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-1b52fe1a-0932-4f4d-898a-874d5f472cd0.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-05T11:38:36.5507766Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git.path /home/runner/work/_temp/git-credentials-1b52fe1a-0932-4f4d-898a-874d5f472cd0.config
+2026-12-05T11:38:36.5546224Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-1b52fe1a-0932-4f4d-898a-874d5f472cd0.config
+2026-12-05T11:38:36.5584930Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-1b52fe1a-0932-4f4d-898a-874d5f472cd0.config
+2026-12-05T11:38:36.5629241Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-1b52fe1a-0932-4f4d-898a-874d5f472cd0.config
+2026-12-05T11:38:36.5663198Z ##[endgroup]
+2026-12-05T11:38:36.5663631Z ##[group]Fetching the repository
+2026-12-05T11:38:36.5669398Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +430af283f7c380404dc4804b8134c20b7c20bfdc:refs/remotes/origin/codex/cpt-i02-case-project
+2026-12-05T11:38:37.5440989Z From https://github.com/gadfly-hbo/OptraCall-Aurora
+2026-12-05T11:38:37.5443274Z  * [new ref]         430af283f7c380404dc4804b8134c20b7c20bfdc -> origin/codex/cpt-i02-case-project
+2026-12-05T11:38:37.5448315Z [command]/usr/bin/git branch --list --remote origin/codex/cpt-i02-case-project
+2026-12-05T11:38:37.5485548Z   origin/codex/cpt-i02-case-project
+2026-12-05T11:38:37.5491973Z [command]/usr/bin/git rev-parse refs/remotes/origin/codex/cpt-i02-case-project
+2026-12-05T11:38:37.5519002Z 430af283f7c380404dc4804b8134c20b7c20bfdc
+2026-12-05T11:38:37.5524479Z ##[endgroup]
+2026-12-05T11:38:37.5525431Z ##[group]Determining the checkout info
+2026-12-05T11:38:37.5526655Z ##[endgroup]
+2026-12-05T11:38:37.5527452Z [command]/usr/bin/git sparse-checkout disable
+2026-12-05T11:38:37.5577173Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-05T11:38:37.5609843Z ##[group]Checking out the ref
+2026-12-05T11:38:37.5612083Z [command]/usr/bin/git checkout --progress --force -B codex/cpt-i02-case-project refs/remotes/origin/codex/cpt-i02-case-project
+2026-12-05T11:38:37.7219263Z Switched to a new branch 'codex/cpt-i02-case-project'
+2026-12-05T11:38:37.7222777Z branch 'codex/cpt-i02-case-project' set up to track 'origin/codex/cpt-i02-case-project'.
+2026-12-05T11:38:37.7243156Z ##[endgroup]
+2026-12-05T11:38:37.7290731Z [command]/usr/bin/git log -1 --format=%H
+2026-12-05T11:38:37.7323645Z 430af283f7c380404dc4804b8134c20b7c20bfdc
+2026-12-05T11:38:37.7601169Z ##[group]Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+2026-12-05T11:38:37.7602286Z with:
+2026-12-05T11:38:37.7602785Z   node-version: 26.14.0
+2026-12-05T11:38:37.7603347Z   cache: npm
+2026-12-05T11:38:37.7603862Z   check-latest: false
+2026-12-05T11:38:37.7609660Z   token: ***
+2026-12-05T11:38:37.7610205Z   package-manager-cache: true
+2026-12-05T11:38:37.7610837Z ##[endgroup]
+2026-12-05T11:38:37.8554281Z Attempting to download 26.14.0...
+2026-12-05T11:38:38.6369948Z Acquiring 26.14.0 - x64 from https://github.com/actions/node-versions/releases/download/26.14.0-46561881984/node-26.14.0-linux-x64.tar.gz
+2026-12-05T11:38:39.1401443Z Extracting ...
+2026-12-05T11:38:39.1568136Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/4ec9c9b8-de73-427d-a7f8-5441813ccd07 -f /home/runner/work/_temp/4dbb06ca-a022-4d49-97d5-812f4dce3e02
+2026-12-05T11:38:40.1548563Z Adding to the cache ...
+2026-12-05T11:38:41.8532421Z ##[group]Environment details
+2026-12-05T11:38:42.0176721Z node: v26.14.0
+2026-12-05T11:38:42.0177001Z npm: 11.21.3
+2026-12-05T11:38:42.0177125Z yarn: 1.22.22
+2026-12-05T11:38:42.0177638Z ##[endgroup]
+2026-12-05T11:38:42.0189650Z [command]/opt/hostedtoolcache/node/26.14.0/x64/bin/npm config get cache
+2026-12-05T11:38:42.0887677Z /home/runner/.npm
+2026-12-05T11:38:42.2451775Z Cache hit for: node-cache-Linux-x64-npm-a683379aaa2082c1f22c03bbe5cf781de417fcd600462c4e5767e8f0187098a4
+2026-12-05T11:38:42.9581481Z Received 20066429 of 20066429 (100.0%), 35.7 MBs/sec
+2026-12-05T11:38:42.9581851Z Cache Size: ~19 MB (20066429 B)
+2026-12-05T11:38:42.9686804Z [command]/usr/bin/tar -xf /home/runner/work/_temp/3928f891-94e5-4a66-802d-b55f08a08383/cache.tzst -P -C /home/runner/work/OptraCall-Aurora/OptraCall-Aurora --use-compress-program unzstd
+2026-12-05T11:38:42.9970646Z Cache restored successfully
+2026-12-05T11:38:42.9983649Z Cache restored from key: node-cache-Linux-x64-npm-a683379aaa2082c1f22c03bbe5cf781de417fcd600462c4e5767e8f0187098a4
+2026-12-05T11:38:43.0155931Z ##[group]Run npm ci
+2026-12-05T11:38:43.0156158Z [36;1mnpm ci[0m
+2026-12-05T11:38:43.0195443Z shell: /usr/bin/bash -e {0}
+2026-12-05T11:38:43.0195621Z ##[endgroup]
+2026-12-05T11:38:43.6838148Z 
+2026-12-05T11:38:43.6845060Z > optracall-aurora@0.1.0 preinstall
+2026-12-05T11:38:43.6845405Z > node scripts/check-node.mjs
+2026-12-05T11:38:43.6845534Z 
+2026-12-05T11:38:43.7129236Z 
+2026-12-05T11:38:43.7130130Z added 18 packages, and audited 19 packages in 648ms
+2026-12-05T11:38:43.7135740Z 
+2026-12-05T11:38:43.7136340Z found 0 vulnerabilities
+2026-12-05T11:38:43.7518646Z ##[group]Run npm run check
+2026-12-05T11:38:43.7518836Z [36;1mnpm run check[0m
+2026-12-05T11:38:43.7554661Z shell: /usr/bin/bash -e {0}
+2026-12-05T11:38:43.7554835Z ##[endgroup]
+2026-12-05T11:38:43.8268709Z 
+2026-12-05T11:38:43.8269411Z > optracall-aurora@0.1.0 check
+2026-12-05T11:38:43.8270039Z > npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke
+2026-12-05T11:38:43.8270343Z 
+2026-12-05T11:38:43.8925272Z 
+2026-12-05T11:38:43.8925998Z > optracall-aurora@0.1.0 typecheck
+2026-12-05T11:38:43.8926313Z > tsc --noEmit
+2026-12-05T11:38:43.8926468Z 
+2026-12-05T11:38:44.2151404Z 
+2026-12-05T11:38:44.2152164Z > optracall-aurora@0.1.0 check:boundaries
+2026-12-05T11:38:44.2152614Z > node scripts/check-boundaries.mjs
+2026-12-05T11:38:44.2152784Z 
+2026-12-05T11:38:44.3439251Z Source layer and current SDK-import boundaries passed.
+2026-12-05T11:38:44.4206910Z 
+2026-12-05T11:38:44.4207563Z > optracall-aurora@0.1.0 test
+2026-12-05T11:38:44.4208303Z > node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs
+2026-12-05T11:38:44.4208578Z 
+2026-12-05T11:38:44.5742965Z ✔ uses read-only same-origin routes and preserves explicit integration states (28.972887ms)
+2026-12-05T11:38:44.5744145Z ✔ rejects incompatible health contracts and misleading integration readiness (2.058629ms)
+2026-12-05T11:38:44.5772833Z ✔ rejects invalid workspace identity and metadata instead of inventing defaults (1.669432ms)
+2026-12-05T11:38:44.5798272Z ✔ reports HTTP failure safely without echoing a response body or retrying (0.283368ms)
+2026-12-05T11:38:44.5822564Z ✔ distinguishes invalid JSON from transport failure without leaking errors (0.429659ms)
+2026-12-05T11:38:44.5835217Z ✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.266222ms)
+2026-12-05T11:38:44.5872292Z ✔ an already cancelled request performs no network work (0.205951ms)
+2026-12-05T11:38:44.5902546Z ✔ an explicit service URL is used without copying credentials or query data (4.147234ms)
+2026-12-05T11:38:44.5939288Z ✔ the explicit React boundary provides transport without markup or network side effects (6.031489ms)
+2026-12-05T11:38:44.5957740Z ✔ separate React boundaries preserve separately supplied clients (3.361407ms)
+2026-12-05T11:38:44.5958983Z ✔ a consumer outside an explicit boundary cannot silently create a global client (0.524622ms)
+2026-12-05T11:38:44.7562514Z ✔ the typed client reads the real local service and preserves workspace identity after restart (144.403798ms)
+2026-12-05T11:38:44.7903543Z ✔ management client rejects misleading event actor, parent/Case assignment and invalid metadata before rendering (38.63572ms)
+2026-12-05T11:38:44.7942887Z ✔ management client marks a lost write response UNKNOWN and checks the original operation without automatic duplicate writes (1.369378ms)
+2026-12-05T11:38:44.7973374Z ✔ management client never turns an arbitrary server error field into its public error code/message (0.509289ms)
+2026-12-05T11:38:44.7987650Z ✔ client cannot reach host storage or Node resources, including dynamic imports (44.144164ms)
+2026-12-05T11:38:44.8003233Z ✔ shared contracts stay browser-safe; only future approved Pi adapter can import Runtime (2.781822ms)
+2026-12-05T11:38:44.8004198Z ✔ relative same-layer and shared imports pass; computed imports fail closed (5.060272ms)
+2026-12-05T11:38:44.8004987Z ✔ server cannot bypass source boundaries through absolute paths or module URLs (4.124438ms)
+2026-12-05T11:38:44.8005779Z ✔ only exact main push CI and both successful matrix jobs authorize adoption (0.882383ms)
+2026-12-05T11:38:44.8006507Z ✔ PID is insufficient: process command, token and start time must match (0.17239ms)
+2026-12-05T11:38:44.8007183Z ✔ setup success proves its owned process group has exited (10.392856ms)
+2026-12-05T11:38:48.1590194Z ✔ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (3382.998219ms)
+2026-12-05T11:38:48.1668632Z ✔ I02: recognized I01 schema2 upgrades without rewriting roots, old events or receipts (131.463274ms)
+2026-12-05T11:38:48.1670317Z ✔ defaults are independent Aurora user data paths on Linux and macOS (1.260163ms)
+2026-12-05T11:38:48.1670854Z ✔ invalid data paths, ports and bind hosts are rejected (1.660938ms)
+2026-12-05T11:38:48.1671582Z ✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (33.168027ms)
+2026-12-05T11:38:48.1672145Z ✔ Host composes trusted root commands, persists them across restart and exposes no incomplete HTTP create (24.833381ms)
+2026-12-05T11:38:48.1672654Z ✔ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (12.321954ms)
+2026-12-05T11:38:48.1673076Z ✔ Host and Origin are restricted to the actual loopback host and port (29.57435ms)
+2026-12-05T11:38:48.1673474Z ✔ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (23.394612ms)
+2026-12-05T11:38:48.1673934Z ✔ close is idempotent, releases the listener and preserves workspace identity for restart (13.843517ms)
+2026-12-05T11:38:48.1674352Z ✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (11.967914ms)
+2026-12-05T11:38:48.1674739Z ✔ failed listener startup releases storage for the next isolated attempt (23.008259ms)
+2026-12-05T11:38:48.1675123Z ✔ importing CLI is inert and invalid configuration reports a safe fixed error (279.940705ms)
+2026-12-05T11:38:48.1675500Z ✔ CLI emits JSON listening receipt and exits cleanly after SIGTERM (213.991623ms)
+2026-12-05T11:38:48.1675975Z ✔ I02 HTTP: real C/P creation, explicit owner and idempotent original receipt persist across Host reopen (82.761402ms)
+2026-12-05T11:38:48.1676428Z ✔ I02 HTTP: revision conflicts preserve input/current basis; no-op does not add event (39.865728ms)
+2026-12-05T11:38:48.1676874Z ✔ I02 HTTP: close/reopen retains rounds, does not cascade and rechecks closed parent for new work (60.493631ms)
+2026-12-05T11:38:48.1677409Z ✔ I02 HTTP: write guards reject forged scope/actor, absent or hostile Origin, wrong media/header and malformed/oversize JSON (46.365248ms)
+2026-12-05T11:38:48.1677984Z ✔ I02 HTTP: business event failure rolls back closure, state, revision and operation; original operation can then be retried (18.230869ms)
+2026-12-05T11:38:48.1678528Z ✔ roots have independent identity/numbering and Case-direct or optional-Project tasks without model/session (39.382883ms)
+2026-12-05T11:38:48.1678998Z ✔ owner precedence preserves explicit null and distinguishes manual name from identity (27.290746ms)
+2026-12-05T11:38:48.1679479Z ✔ wrong workspace, missing Case, foreign Project and hidden identity fields are rejected without changing input (15.740147ms)
+2026-12-05T11:38:48.1680005Z ✔ strict creation rejects impossible dates, invalid owner/priority/status/model but accepts complete leap date (8.946582ms)
+2026-12-05T11:38:48.1680508Z ✔ two connections use revision CAS, no-op keeps revision/history, replay returns original exact result (12.392266ms)
+2026-12-05T11:38:48.1680978Z ✔ roots, events and idempotent creation results survive close/reopen without following latest (23.07525ms)
+2026-12-05T11:38:48.1681602Z ✔ database constraints enforce same workspace/Case and immutable root identity independently of commands (12.866682ms)
+2026-12-05T11:38:48.1682097Z ✔ parent qualification is checked inside creation while closed-parent name correction stays possible (11.511295ms)
+2026-12-05T11:38:48.1682500Z ✔ event write failure rolls back root, number and receipt together (18.795676ms)
+2026-12-05T11:38:48.1682952Z ✔ lost COMMIT acknowledgement quarantines all capabilities; reopen resolves original operation without replay (10.006102ms)
+2026-12-05T11:38:50.8035107Z ✔ I01: new workspace has independent empty roots and current schema3 (10.769264ms)
+2026-12-05T11:38:50.8035944Z ✔ I01: known skeleton v1 upgrades without replacing workspace or metadata (15.605649ms)
+2026-12-05T11:38:50.8037616Z ✔ I01: unexpected trigger in v1 is rejected before any schema upgrade (8.36297ms)
+2026-12-05T11:38:50.8038770Z ✔ I01: write-lock failure during upgrade preserves v1 bytes; a later explicit open can upgrade (5026.142779ms)
+2026-12-05T11:38:50.8039260Z ✔ I01: failed writable reopen preserves the real initialization error instead of double-close masking it (4.40968ms)
+2026-12-05T11:38:50.8115284Z ✔ bootstrap persists one workspace and no business seed across reopen (15.507631ms)
+2026-12-05T11:38:50.8115877Z ✔ unsupported schema is rejected without modifying the existing database (9.2498ms)
+2026-12-05T11:38:50.8116403Z ✔ corrupt and foreign databases are rejected in place (3.957046ms)
+2026-12-05T11:38:50.8116898Z ✔ invalid directory and symlink paths preserve their original targets (0.899839ms)
+2026-12-05T11:38:50.8117429Z ✔ normal close is idempotent and does not read sibling legacy data (5.127634ms)
+2026-12-05T11:38:50.8117999Z ✔ invalid workspace metadata and missing singleton are not silently rebuilt (18.567492ms)
+2026-12-05T11:38:50.8118669Z ✔ reserved file directories and database symbolic links cannot redirect writes (1.458924ms)
+2026-12-05T11:38:50.8119306Z ✔ a foreign hot rollback journal is rejected without recovery or any byte changes (288.159812ms)
+2026-12-05T11:38:50.8119848Z ✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (14.583785ms)
+2026-12-05T11:38:50.8120303Z ✔ a symbolic-link ancestor is rejected before creating any target directories or files (0.579014ms)
+2026-12-05T11:38:50.8120608Z ℹ tests 66
+2026-12-05T11:38:50.8120739Z ℹ suites 0
+2026-12-05T11:38:50.8120861Z ℹ pass 66
+2026-12-05T11:38:50.8120977Z ℹ fail 0
+2026-12-05T11:38:50.8121092Z ℹ cancelled 0
+2026-12-05T11:38:50.8121219Z ℹ skipped 0
+2026-12-05T11:38:50.8121464Z ℹ todo 0
+2026-12-05T11:38:50.8121661Z ℹ duration_ms 6368.065186
+2026-12-05T11:38:50.8796841Z 
+2026-12-05T11:38:50.8797419Z > optracall-aurora@0.1.0 build
+2026-12-05T11:38:50.8797666Z > node scripts/build.mjs
+2026-12-05T11:38:50.8797755Z 
+2026-12-05T11:38:51.1011747Z Built local host, typed client module and Case/Project React product UI.
+2026-12-05T11:38:51.1789983Z 
+2026-12-05T11:38:51.1790667Z > optracall-aurora@0.1.0 smoke
+2026-12-05T11:38:51.1791087Z > node scripts/smoke.mjs
+2026-12-05T11:38:51.1791499Z 
+2026-12-05T11:38:51.3659418Z Built CLI, exact UI asset hashes/CSP, real C/P HTTP persistence, SIGTERM and workspace reopening passed.
+2026-12-05T11:38:51.3843010Z ##[group]Run npm audit --audit-level=high
+2026-12-05T11:38:51.3843214Z [36;1mnpm audit --audit-level=high[0m
+2026-12-05T11:38:51.3878974Z shell: /usr/bin/bash -e {0}
+2026-12-05T11:38:51.3879124Z ##[endgroup]
+2026-12-05T11:38:51.7473874Z found 0 vulnerabilities
+2026-12-05T11:38:51.7562436Z ##[group]Run npx playwright install --with-deps chromium
+2026-12-05T11:38:51.7562690Z [36;1mnpx playwright install --with-deps chromium[0m
+2026-12-05T11:38:51.7597390Z shell: /usr/bin/bash -e {0}
+2026-12-05T11:38:51.7597538Z ##[endgroup]
+2026-12-05T11:38:52.2209118Z Installing dependencies...
+2026-12-05T11:38:52.2287235Z Switching to root user to install dependencies...
+2026-12-05T11:38:52.2842149Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-05T11:38:52.3377086Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-12-05T11:38:52.3858116Z Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [903 kB]
+2026-12-05T11:38:52.3974603Z Get:8 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [825 kB]
+2026-12-05T11:38:52.4360227Z Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+2026-12-05T11:38:52.4367525Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-12-05T11:38:52.4415863Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-12-05T11:38:52.4416641Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-12-05T11:38:52.5166056Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1540 kB]
+2026-12-05T11:38:52.5241674Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [326 kB]
+2026-12-05T11:38:52.5250165Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1730 kB]
+2026-12-05T11:38:52.5319116Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [348 kB]
+2026-12-05T11:38:52.5339046Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2069 kB]
+2026-12-05T11:38:52.5442550Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [470 kB]
+2026-12-05T11:38:52.5455993Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [59.6 kB]
+2026-12-05T11:38:52.5462493Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [15.1 kB]
+2026-12-05T11:38:52.5613839Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [31.2 kB]
+2026-12-05T11:38:52.5983665Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1264 kB]
+2026-12-05T11:38:52.6473068Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [250 kB]
+2026-12-05T11:38:52.6473812Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1258 kB]
+2026-12-05T11:38:52.6504942Z Get:21 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [257 kB]
+2026-12-05T11:38:52.6522455Z Get:22 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1916 kB]
+2026-12-05T11:38:52.6575573Z Get:23 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [435 kB]
+2026-12-05T11:38:52.6592323Z Get:24 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
+2026-12-05T11:38:52.6598567Z Get:25 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.2 kB]
+2026-12-05T11:38:55.8730640Z Fetched 14.1 MB in 1s (13.0 MB/s)
+2026-12-05T11:38:56.7149128Z Reading package lists...
+2026-12-05T11:38:56.7444684Z Reading package lists...
+2026-12-05T11:38:56.9539158Z Building dependency tree...
+2026-12-05T11:38:56.9544558Z Reading state information...
+2026-12-05T11:38:57.0692069Z libatk-bridge2.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-05T11:38:57.0692798Z libatk-bridge2.0-0t64 set to manually installed.
+2026-12-05T11:38:57.0693348Z libatk1.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-05T11:38:57.0693841Z libatk1.0-0t64 set to manually installed.
+2026-12-05T11:38:57.0694380Z libatspi2.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-05T11:38:57.0695641Z libatspi2.0-0t64 set to manually installed.
+2026-12-05T11:38:57.0696166Z libcairo2 is already the newest version (1.18.0-3build1).
+2026-12-05T11:38:57.0696643Z libcairo2 set to manually installed.
+2026-12-05T11:38:57.0697160Z libcups2t64 is already the newest version (2.4.7-1.2ubuntu7.14).
+2026-12-05T11:38:57.0697657Z libcups2t64 set to manually installed.
+2026-12-05T11:38:57.0698129Z libdbus-1-3 is already the newest version (1.14.10-4ubuntu4.1).
+2026-12-05T11:38:57.0698575Z libdbus-1-3 set to manually installed.
+2026-12-05T11:38:57.0698991Z libdrm2 is already the newest version (2.4.125-1ubuntu0.1~24.04.2).
+2026-12-05T11:38:57.0699449Z libdrm2 set to manually installed.
+2026-12-05T11:38:57.0699876Z libgbm1 is already the newest version (25.2.8-0ubuntu0.24.04.5).
+2026-12-05T11:38:57.0700315Z libgbm1 set to manually installed.
+2026-12-05T11:38:57.0700788Z libglib2.0-0t64 is already the newest version (2.80.0-6ubuntu3.10).
+2026-12-05T11:38:57.0701367Z libglib2.0-0t64 set to manually installed.
+2026-12-05T11:38:57.0701840Z libnspr4 is already the newest version (2:4.35-1.1build1).
+2026-12-05T11:38:57.0702267Z libnspr4 set to manually installed.
+2026-12-05T11:38:57.0702703Z libnss3 is already the newest version (2:3.98-1ubuntu0.3).
+2026-12-05T11:38:57.0703132Z libnss3 set to manually installed.
+2026-12-05T11:38:57.0703591Z libpango-1.0-0 is already the newest version (1.52.1+ds-1build1).
+2026-12-05T11:38:57.0704236Z libpango-1.0-0 set to manually installed.
+2026-12-05T11:38:57.0704553Z libx11-6 is already the newest version (2:1.8.7-1ubuntu0.1).
+2026-12-05T11:38:57.0704840Z libx11-6 set to manually installed.
+2026-12-05T11:38:57.0705122Z libxcb1 is already the newest version (1.15-1ubuntu2).
+2026-12-05T11:38:57.0705332Z libxcb1 set to manually installed.
+2026-12-05T11:38:57.0705541Z libxcomposite1 is already the newest version (1:0.4.5-1build3).
+2026-12-05T11:38:57.0705760Z libxcomposite1 set to manually installed.
+2026-12-05T11:38:57.0705971Z libxdamage1 is already the newest version (1:1.1.6-1build1).
+2026-12-05T11:38:57.0706177Z libxdamage1 set to manually installed.
+2026-12-05T11:38:57.0706380Z libxext6 is already the newest version (2:1.3.4-1build2).
+2026-12-05T11:38:57.0706626Z libxext6 set to manually installed.
+2026-12-05T11:38:57.0706927Z libxfixes3 is already the newest version (1:6.0.0-2build1).
+2026-12-05T11:38:57.0707126Z libxfixes3 set to manually installed.
+2026-12-05T11:38:57.0707342Z libxkbcommon0 is already the newest version (1.6.0-1build1).
+2026-12-05T11:38:57.0707545Z libxkbcommon0 set to manually installed.
+2026-12-05T11:38:57.0707753Z libxrandr2 is already the newest version (2:1.5.2-2build1).
+2026-12-05T11:38:57.0707952Z libxrandr2 set to manually installed.
+2026-12-05T11:38:57.0708154Z xvfb is already the newest version (2:21.1.12-1ubuntu1.9).
+2026-12-05T11:38:57.0708521Z fonts-noto-color-emoji is already the newest version (2.047-0ubuntu0.24.04.1).
+2026-12-05T11:38:57.0708813Z libfontconfig1 is already the newest version (2.15.0-1.1ubuntu2).
+2026-12-05T11:38:57.0709031Z libfontconfig1 set to manually installed.
+2026-12-05T11:38:57.0709260Z libfreetype6 is already the newest version (2.13.2+dfsg-1ubuntu0.2).
+2026-12-05T11:38:57.0709478Z libfreetype6 set to manually installed.
+2026-12-05T11:38:57.0709696Z fonts-liberation is already the newest version (1:2.1.5-3).
+2026-12-05T11:38:57.0709943Z fonts-liberation set to manually installed.
+2026-12-05T11:38:57.0710257Z The following additional packages will be installed:
+2026-12-05T11:38:57.0710573Z   libasound2-data xfonts-encodings xfonts-utils
+2026-12-05T11:38:57.0710822Z Suggested packages:
+2026-12-05T11:38:57.0711037Z   alsa-utils libasound2-plugins
+2026-12-05T11:38:57.0711248Z Recommended packages:
+2026-12-05T11:38:57.0711671Z   fonts-ipafont-mincho fonts-tlwg-loma alsa-ucm-conf alsa-topology-conf
+2026-12-05T11:38:57.0866574Z The following NEW packages will be installed:
+2026-12-05T11:38:57.0866912Z   fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
+2026-12-05T11:38:57.0872342Z   fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable
+2026-12-05T11:38:57.0872549Z   xfonts-utils
+2026-12-05T11:38:57.0874690Z The following packages will be upgraded:
+2026-12-05T11:38:57.0878317Z   libasound2-data libasound2t64
+2026-12-05T11:38:57.1035859Z 2 upgraded, 9 newly installed, 0 to remove and 55 not upgraded.
+2026-12-05T11:38:57.1036246Z Need to get 21.5 MB of archives.
+2026-12-05T11:38:57.1036650Z After this operation, 79.5 MB of additional disk space will be used.
+2026-12-05T11:38:57.1037107Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-05T11:38:57.1242480Z Get:2 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-ipafont-gothic all 00303-21ubuntu1 [3513 kB]
+2026-12-05T11:38:57.1385728Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 fonts-freefont-ttf all 20211204+svn4273-2 [5641 kB]
+2026-12-05T11:38:57.1850776Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-tlwg-loma-otf all 1:0.7.3-1 [107 kB]
+2026-12-05T11:38:57.1868610Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-unifont all 1:15.1.01-1build1 [2993 kB]
+2026-12-05T11:38:57.2133976Z Get:6 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-wqy-zenhei all 0.9.45-8 [7472 kB]
+2026-12-05T11:38:57.2746101Z Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2t64 amd64 1.2.11-1ubuntu0.6 [397 kB]
+2026-12-05T11:38:57.2789859Z Get:8 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2-data all 1.2.11-1ubuntu0.6 [21.8 kB]
+2026-12-05T11:38:57.2803923Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-encodings all 1:1.0.5-0ubuntu2 [578 kB]
+2026-12-05T11:38:57.2866109Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-utils amd64 1:7.7+6build3 [94.4 kB]
+2026-12-05T11:38:57.2885538Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 xfonts-cyrillic all 1:1.0.5+nmu1 [384 kB]
+2026-12-05T11:38:57.2925829Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-scalable all 1:1.0.3-1.3 [304 kB]
+2026-12-05T11:38:57.4860430Z Fetched 21.5 MB in 0s (107 MB/s)
+2026-12-05T11:38:57.5034455Z Selecting previously unselected package fonts-ipafont-gothic.
+2026-12-05T11:38:57.5224925Z (Reading database ... 
+2026-12-05T11:38:57.5225230Z (Reading database ... 5%
+2026-12-05T11:38:57.5225448Z (Reading database ... 10%
+2026-12-05T11:38:57.5225703Z (Reading database ... 15%
+2026-12-05T11:38:57.5225859Z (Reading database ... 20%
+2026-12-05T11:38:57.5226006Z (Reading database ... 25%
+2026-12-05T11:38:57.5226157Z (Reading database ... 30%
+2026-12-05T11:38:57.5226348Z (Reading database ... 35%
+2026-12-05T11:38:57.5226529Z (Reading database ... 40%
+2026-12-05T11:38:57.5226682Z (Reading database ... 45%
+2026-12-05T11:38:57.5226813Z (Reading database ... 50%
+2026-12-05T11:38:57.5258798Z (Reading database ... 55%
+2026-12-05T11:38:57.5713654Z (Reading database ... 60%
+2026-12-05T11:38:57.6631532Z (Reading database ... 65%
+2026-12-05T11:38:57.7620898Z (Reading database ... 70%
+2026-12-05T11:38:58.0063662Z (Reading database ... 75%
+2026-12-05T11:38:58.1172040Z (Reading database ... 80%
+2026-12-05T11:38:58.2203799Z (Reading database ... 85%
+2026-12-05T11:38:58.2753885Z (Reading database ... 90%
+2026-12-05T11:38:58.3839495Z (Reading database ... 95%
+2026-12-05T11:38:58.3839713Z (Reading database ... 100%
+2026-12-05T11:38:58.3839950Z (Reading database ... 217194 files and directories currently installed.)
+2026-12-05T11:38:58.3876829Z Preparing to unpack .../00-fonts-ipafont-gothic_00303-21ubuntu1_all.deb ...
+2026-12-05T11:38:58.3969817Z Unpacking fonts-ipafont-gothic (00303-21ubuntu1) ...
+2026-12-05T11:38:58.6108626Z Selecting previously unselected package fonts-freefont-ttf.
+2026-12-05T11:38:58.6216433Z Preparing to unpack .../01-fonts-freefont-ttf_20211204+svn4273-2_all.deb ...
+2026-12-05T11:38:58.6224015Z Unpacking fonts-freefont-ttf (20211204+svn4273-2) ...
+2026-12-05T11:38:58.7092406Z Selecting previously unselected package fonts-tlwg-loma-otf.
+2026-12-05T11:38:58.7201755Z Preparing to unpack .../02-fonts-tlwg-loma-otf_1%3a0.7.3-1_all.deb ...
+2026-12-05T11:38:58.7207680Z Unpacking fonts-tlwg-loma-otf (1:0.7.3-1) ...
+2026-12-05T11:38:58.7412309Z Selecting previously unselected package fonts-unifont.
+2026-12-05T11:38:58.7519772Z Preparing to unpack .../03-fonts-unifont_1%3a15.1.01-1build1_all.deb ...
+2026-12-05T11:38:58.7526642Z Unpacking fonts-unifont (1:15.1.01-1build1) ...
+2026-12-05T11:38:58.9425501Z Selecting previously unselected package fonts-wqy-zenhei.
+2026-12-05T11:38:58.9534397Z Preparing to unpack .../04-fonts-wqy-zenhei_0.9.45-8_all.deb ...
+2026-12-05T11:38:58.9621044Z Unpacking fonts-wqy-zenhei (0.9.45-8) ...
+2026-12-05T11:38:59.3935295Z Preparing to unpack .../05-libasound2t64_1.2.11-1ubuntu0.6_amd64.deb ...
+2026-12-05T11:38:59.3963014Z Unpacking libasound2t64:amd64 (1.2.11-1ubuntu0.6) over (1.2.11-1ubuntu0.5) ...
+2026-12-05T11:38:59.4339870Z Preparing to unpack .../06-libasound2-data_1.2.11-1ubuntu0.6_all.deb ...
+2026-12-05T11:38:59.4358424Z Unpacking libasound2-data (1.2.11-1ubuntu0.6) over (1.2.11-1ubuntu0.5) ...
+2026-12-05T11:38:59.4744372Z Selecting previously unselected package xfonts-encodings.
+2026-12-05T11:38:59.4855813Z Preparing to unpack .../07-xfonts-encodings_1%3a1.0.5-0ubuntu2_all.deb ...
+2026-12-05T11:38:59.4862218Z Unpacking xfonts-encodings (1:1.0.5-0ubuntu2) ...
+2026-12-05T11:38:59.5112757Z Selecting previously unselected package xfonts-utils.
+2026-12-05T11:38:59.5223599Z Preparing to unpack .../08-xfonts-utils_1%3a7.7+6build3_amd64.deb ...
+2026-12-05T11:38:59.5229492Z Unpacking xfonts-utils (1:7.7+6build3) ...
+2026-12-05T11:38:59.5519786Z Selecting previously unselected package xfonts-cyrillic.
+2026-12-05T11:38:59.5629621Z Preparing to unpack .../09-xfonts-cyrillic_1%3a1.0.5+nmu1_all.deb ...
+2026-12-05T11:38:59.5635126Z Unpacking xfonts-cyrillic (1:1.0.5+nmu1) ...
+2026-12-05T11:38:59.5912917Z Selecting previously unselected package xfonts-scalable.
+2026-12-05T11:38:59.6021954Z Preparing to unpack .../10-xfonts-scalable_1%3a1.0.3-1.3_all.deb ...
+2026-12-05T11:38:59.6027562Z Unpacking xfonts-scalable (1:1.0.3-1.3) ...
+2026-12-05T11:38:59.6414089Z Setting up fonts-wqy-zenhei (0.9.45-8) ...
+2026-12-05T11:38:59.6507468Z Setting up fonts-freefont-ttf (20211204+svn4273-2) ...
+2026-12-05T11:38:59.6520348Z Setting up libasound2-data (1.2.11-1ubuntu0.6) ...
+2026-12-05T11:38:59.6532681Z Setting up libasound2t64:amd64 (1.2.11-1ubuntu0.6) ...
+2026-12-05T11:38:59.6545264Z Setting up fonts-tlwg-loma-otf (1:0.7.3-1) ...
+2026-12-05T11:38:59.6558077Z Setting up xfonts-encodings (1:1.0.5-0ubuntu2) ...
+2026-12-05T11:38:59.6571517Z Setting up fonts-ipafont-gothic (00303-21ubuntu1) ...
+2026-12-05T11:38:59.6619436Z update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+2026-12-05T11:38:59.6630953Z Setting up fonts-unifont (1:15.1.01-1build1) ...
+2026-12-05T11:38:59.6643057Z Setting up xfonts-utils (1:7.7+6build3) ...
+2026-12-05T11:38:59.6675241Z Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
+2026-12-05T11:38:59.6904505Z Setting up xfonts-scalable (1:1.0.3-1.3) ...
+2026-12-05T11:38:59.7120476Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2026-12-05T11:38:59.8535244Z Processing triggers for man-db (2.12.0-4build2) ...
+2026-12-05T11:38:59.8553827Z Not building database; man-db/auto-update is not 'true'.
+2026-12-05T11:38:59.8564940Z Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
+2026-12-05T11:39:00.3706676Z 
+2026-12-05T11:39:00.3707219Z Running kernel seems to be up-to-date.
+2026-12-05T11:39:00.3707490Z 
+2026-12-05T11:39:00.3707706Z No services need to be restarted.
+2026-12-05T11:39:00.3707886Z 
+2026-12-05T11:39:00.3708024Z No containers need to be restarted.
+2026-12-05T11:39:00.3708180Z 
+2026-12-05T11:39:00.3708326Z No user sessions are running outdated binaries.
+2026-12-05T11:39:00.3708507Z 
+2026-12-05T11:39:00.3708757Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-05T11:39:01.2153728Z Downloading Chromium 143.0.7499.4 (playwright build v1200) from https://cdn.playwright.dev/dbazure/download/playwright/builds/chromium/1200/chromium-linux.zip
+2026-12-05T11:39:01.4238392Z |                                                                                |   0% of 164.7 MiB
+2026-12-05T11:39:01.5582174Z |■■■■■■■■                                                                        |  10% of 164.7 MiB
+2026-12-05T11:39:01.6023472Z |■■■■■■■■■■■■■■■■                                                                |  20% of 164.7 MiB
+2026-12-05T11:39:01.6411920Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 164.7 MiB
+2026-12-05T11:39:01.6948084Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 164.7 MiB
+2026-12-05T11:39:01.7285985Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 164.7 MiB
+2026-12-05T11:39:01.7788112Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 164.7 MiB
+2026-12-05T11:39:01.8198655Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 164.7 MiB
+2026-12-05T11:39:01.8775557Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 164.7 MiB
+2026-12-05T11:39:01.9183993Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 164.7 MiB
+2026-12-05T11:39:01.9607909Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 164.7 MiB
+2026-12-05T11:53:47.8511510Z ##[error]The operation was canceled.
+2026-12-05T11:53:47.8597020Z Post job cleanup.
+2026-12-05T11:53:47.9137352Z [command]/usr/bin/git version
+2026-12-05T11:53:47.9170343Z git version 2.56.1
+2026-12-05T11:53:47.9196421Z Temporarily overriding HOME='/home/runner/work/_temp/d33d6bdf-770d-469a-8414-b07d838b2f1b' before making global git config changes
+2026-12-05T11:53:47.9197207Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T11:53:47.9198929Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/OptraCall-Aurora/OptraCall-Aurora
+2026-12-05T11:53:47.9226255Z Removing SSH command configuration
+2026-12-05T11:53:47.9230253Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T11:53:47.9258093Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T11:53:47.9488677Z Removing HTTP extra header
+2026-12-05T11:53:47.9494726Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T11:53:47.9530918Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T11:53:47.9734339Z Removing includeIf entries pointing to credentials config files
+2026-12-05T11:53:47.9746913Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T11:53:47.9791753Z includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git.path
+2026-12-05T11:53:47.9792519Z includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git/worktrees/*.path
+2026-12-05T11:53:47.9793162Z includeif.gitdir:/github/workspace/.git.path
+2026-12-05T11:53:47.9794437Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-05T11:53:47.9804903Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git.path
+2026-12-05T11:53:47.9832087Z /home/runner/work/_temp/git-credentials-1b52fe1a-0932-4f4d-898a-874d5f472cd0.config
+2026-12-05T11:53:47.9841545Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git.path /home/runner/work/_temp/git-credentials-1b52fe1a-0932-4f4d-898a-874d5f472cd0.config
+2026-12-05T11:53:47.9918018Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git/worktrees/*.path
+2026-12-05T11:53:47.9946624Z /home/runner/work/_temp/git-credentials-1b52fe1a-0932-4f4d-898a-874d5f472cd0.config
+2026-12-05T11:53:47.9953727Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-1b52fe1a-0932-4f4d-898a-874d5f472cd0.config
+2026-12-05T11:53:47.9989828Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-05T11:53:48.0016851Z /github/runner_temp/git-credentials-1b52fe1a-0932-4f4d-898a-874d5f472cd0.config
+2026-12-05T11:53:48.0022981Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-1b52fe1a-0932-4f4d-898a-874d5f472cd0.config
+2026-12-05T11:53:48.0059435Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-05T11:53:48.0087610Z /github/runner_temp/git-credentials-1b52fe1a-0932-4f4d-898a-874d5f472cd0.config
+2026-12-05T11:53:48.0093615Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-1b52fe1a-0932-4f4d-898a-874d5f472cd0.config
+2026-12-05T11:53:48.0136353Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T11:53:48.0323649Z Removing credentials config '/home/runner/work/_temp/git-credentials-1b52fe1a-0932-4f4d-898a-874d5f472cd0.config'
+2026-12-05T11:53:48.0454028Z Cleaning up orphan processes
+2026-12-05T11:53:48.0614898Z Terminate orphan process: pid (3269) (npm exec playwright install --with-deps chromium)
+2026-12-05T11:53:48.0652708Z Terminate orphan process: pid (3281) (sh)
+2026-12-05T11:53:48.0667561Z Terminate orphan process: pid (3282) (node-MainThread)
+2026-12-05T11:53:48.0688968Z Terminate orphan process: pid (3893) (node-MainThread)
+
