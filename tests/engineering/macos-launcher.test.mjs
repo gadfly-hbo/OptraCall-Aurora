@@ -6,6 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createServer } from 'node:net';
+import { createHash } from 'node:crypto';
+import { openProductPage } from '../../scripts/macos/open-product.mjs';
 const source = fileURLToPath(new URL('../../', import.meta.url));
 const run = (cmd,args,options={}) => spawnSync(cmd,args,{encoding:'utf8',timeout:30_000,...options});
 async function freePort() {
@@ -23,7 +25,13 @@ test('real command entries: isolated persistent Host, concurrency, identity, fai
   for (const args of [['init','-b','main'],['add','.'],['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture']]) assert.equal(run('git',args,{cwd:repo}).status,0);
   const build=run(process.execPath,['scripts/build.mjs'],{cwd:repo}); assert.equal(build.status,0,build.stderr);
   const port=await freePort(); const data=join(root,'data');
-  const env={...process.env,PATH:'/usr/bin:/bin',AURORA_DATA_DIR:data,AURORA_PORT:String(port)};
+  const nativeOpenLog=join(root,'native-open.txt'),nativeOpen=join(root,'native-open.mjs');
+  writeFileSync(nativeOpen,`import childProcess from 'node:child_process';
+import {appendFileSync} from 'node:fs';import {syncBuiltinESMExports} from 'node:module';
+const original=childProcess.execFile;childProcess.execFile=(file,args,options,callback)=>{
+if(file==='/usr/bin/open'){appendFileSync(${JSON.stringify(nativeOpenLog)},JSON.stringify({file,args})+'\\n');callback(null,'','');return {};}
+return original(file,args,options,callback);};syncBuiltinESMExports();`);
+  const env={...process.env,PATH:'/usr/bin:/bin',AURORA_DATA_DIR:data,AURORA_PORT:String(port),NODE_OPTIONS:`--import=${pathToFileURL(nativeOpen).href}`};
   const entry=(name,extra={})=>run('/bin/bash',[join(repo,`${name} OptraCall-Aurora.command`)],{cwd:root,env,...extra});
   const receipt=()=>JSON.parse(readFileSync(join(data,'launcher/instance.json'),'utf8'));
   let initialInstance;
@@ -40,6 +48,17 @@ test('real command entries: isolated persistent Host, concurrency, identity, fai
   const instance=receipt(); assert.equal(instance.repo,repo); assert.equal(instance.port,port);
   initialInstance=instance;
   const workspace=JSON.parse(first.stdout.trim()).workspace;
+  assert.equal(JSON.parse(first.stdout.trim()).url,`http://127.0.0.1:${port}/cases`);
+  for(let attempt=0;attempt<120&&!readFileSync(join(data,'launcher/host.log'),'utf8').includes('"event":"product_page"');attempt++) await new Promise(r=>setTimeout(r,50));
+  const pageEvents=()=>readFileSync(join(data,'launcher/host.log'),'utf8').split('\n').filter(line=>line.includes('"event":"product_page"')).map(JSON.parse);
+  assert.equal(pageEvents().length,1);assert.equal(pageEvents()[0].url,`http://127.0.0.1:${port}/cases`);
+  const otherPort=await freePort();
+  const actualPort=entry('启动',{env:{...env,AURORA_PORT:String(otherPort)}});
+  assert.equal(actualPort.status,0,actualPort.stdout);assert.equal(JSON.parse(actualPort.stdout.trim()).browser.url,`http://127.0.0.1:${port}/cases`);
+  assert.equal(pageEvents().length,1,'reopening must not spawn a second worker');
+  const failedOpen=await openProductPage(instance,{platform:'darwin',execute:async()=>{throw new Error('synthetic native open failure');}});
+  assert.equal(failedOpen.state,'manual');assert.equal(failedOpen.reason,'automatic_open_failed');
+  assert.equal((await(await fetch(`http://127.0.0.1:${port}/api/health`)).json()).status,'ok');process.kill(instance.pid,0);
   assert.equal(entry('启动').status,0); assert.equal(receipt().pid,instance.pid);
   const originalReceipt=readFileSync(join(data,'launcher/instance.json'),'utf8');
   const localizedEnv={...env,LANG:'zh_CN.UTF-8',LC_ALL:'zh_CN.UTF-8',LC_TIME:'zh_CN.UTF-8',TZ:'UTC'};
@@ -123,4 +142,52 @@ syncBuiltinESMExports();`);
   t.after(()=>{try {process.kill(-lockOwner.setupProcessGroup,'SIGTERM');} catch(error) {if(error.code!=='ESRCH')throw error;}});
   process.kill(Number(readFileSync(setupChildFile,'utf8').trim()),0);
   assert.equal(entry('启动').status,1); assert.ok(existsSync(join(data,'launcher/operation.lock')));
+});
+
+test('first update from the actual old launcher opens through the new worker without a second click', async t => {
+  const root=realpathSync(mkdtempSync(join(tmpdir(),'aurora-first-ui-'))),repo=join(root,'repo with spaces'),publisher=join(root,'publisher'),remote=join(root,'remote.git');
+  mkdirSync(repo);
+  for(const [file,hash] of [['macos-api-launcher.mjs.txt','6b726e2618712d59746b7e536f068578e9241b167bc324eeba1bad73ecf15afe'],['macos-api-instance.mjs.txt','e35948a37a609666c46217abe4ccb73738d6c5daeb1123e06effc8cdb2049d11']]) assert.equal(createHash('sha256').update(readFileSync(join(source,'tests/fixtures',file))).digest('hex'),hash);
+  for(const path of ['scripts','src','package.json','.gitignore','启动 OptraCall-Aurora.command','停止 OptraCall-Aurora.command','更新并启动 OptraCall-Aurora.command']) cpSync(join(source,path),join(repo,path),{recursive:true});
+  cpSync(join(source,'tests/fixtures/macos-api-launcher.mjs.txt'),join(repo,'scripts/macos/launcher.mjs'));
+  cpSync(join(source,'tests/fixtures/macos-api-instance.mjs.txt'),join(repo,'scripts/macos/instance.mjs'));
+  rmSync(join(repo,'scripts/macos/open-product.mjs'));
+  writeFileSync(join(repo,'.node-version'),`${process.versions.node}\n`);
+  // Prebuild the exact target outside the setup group; this fixture validates
+  // adoption, while the permanent setup-group test owns descendant failures.
+  writeFileSync(join(repo,'scripts/codex-setup.sh'),`#!/bin/bash\nset -e\n/bin/cp -R '${publisher}/dist/.' dist/\n`);
+  symlinkSync(join(source,'node_modules'),join(repo,'node_modules'),'dir');
+  const bin=join(repo,'.local/toolchain',`node-v${process.versions.node}-${process.platform==='darwin'?'darwin':'linux'}-${process.arch}`,'bin');mkdirSync(bin,{recursive:true});symlinkSync(process.execPath,join(bin,'node'));
+  const port=await freePort(),data=join(root,'data');
+  const stub=join(root,'native-open.mjs');writeFileSync(stub,`import cp from 'node:child_process';import{syncBuiltinESMExports}from'node:module';const original=cp.execFile;cp.execFile=(file,args,options,callback)=>{if(file==='/usr/bin/open'){callback(null,'','');return {};}return original(file,args,options,callback);};syncBuiltinESMExports();`);
+  const env={...process.env,PATH:'/usr/bin:/bin',AURORA_DATA_DIR:data,AURORA_PORT:String(port),NODE_OPTIONS:`--import=${pathToFileURL(stub).href}`};
+  const entry=name=>run('/bin/bash',[join(repo,`${name} OptraCall-Aurora.command`)],{cwd:root,env});
+  t.after(()=>{entry('停止');rmSync(root,{recursive:true,force:true});});
+  for(const args of [['init','-b','main'],['add','.'],['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','old API launcher']]) assert.equal(run('git',args,{cwd:repo}).status,0);
+  assert.equal(run(process.execPath,['scripts/build.mjs'],{cwd:repo}).status,0);
+  const first=entry('启动');assert.equal(first.status,0,first.stdout+first.stderr);const workspace=JSON.parse(first.stdout.trim()).workspace;
+  assert.equal(readFileSync(join(data,'launcher/host.log'),'utf8').includes('"event":"product_page"'),false);
+  const realGit=run('which',['git']).stdout.trim();
+  assert.equal(run(realGit,['clone','--bare',repo,remote]).status,0);assert.equal(run(realGit,['clone',remote,publisher]).status,0);
+  for(const file of ['launcher.mjs','instance.mjs','open-product.mjs']) cpSync(join(source,'scripts/macos',file),join(publisher,'scripts/macos',file));
+  assert.equal(run(realGit,['add','.'],{cwd:publisher}).status,0);
+  assert.equal(run(realGit,['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','new UI worker'],{cwd:publisher}).status,0);
+  const target=run(realGit,['rev-parse','HEAD'],{cwd:publisher}).stdout.trim();assert.equal(run(realGit,['push','origin','main'],{cwd:publisher}).status,0);
+  if(!existsSync(join(publisher,'node_modules'))) symlinkSync(join(source,'node_modules'),join(publisher,'node_modules'),'dir');
+  const built=run(process.execPath,['scripts/build.mjs'],{cwd:publisher});assert.equal(built.status,0,built.stderr);
+  for(const args of [['remote','add','origin','https://github.com/gadfly-hbo/OptraCall-Aurora.git'],['config',`url.${remote}.insteadOf`,'https://github.com/gadfly-hbo/OptraCall-Aurora.git']]) assert.equal(run(realGit,args,{cwd:repo}).status,0);
+  writeFileSync(join(bin,'git'),`#!/bin/sh\nif [ "$3" = remote ] && [ "$4" = get-url ]; then echo https://github.com/gadfly-hbo/OptraCall-Aurora.git; else exec '${realGit}' "$@"; fi\n`,{mode:0o755});
+  const ci={id:1,head_sha:target,head_branch:'main',event:'push',path:'.github/workflows/ci.yml',status:'completed',conclusion:'success',html_url:'controlled-local-ci-fixture'};
+  const jobs=['25.9.0','26.14.0'].map(v=>({name:`check (Node ${v})`,status:'completed',conclusion:'success'}));
+  writeFileSync(join(bin,'gh'),`#!/bin/sh\ncase "$*" in *'/jobs?'*) echo '${JSON.stringify({jobs})}' ;; *) echo '${JSON.stringify({workflow_runs:[ci]})}' ;; esac\n`,{mode:0o755});
+  // The running update module is the old file; fast-forward replaces its worker on disk.
+  const updated=entry('更新并启动');assert.equal(updated.status,0,updated.stdout+updated.stderr);
+  const receipt=JSON.parse(readFileSync(join(data,'launcher/instance.json'),'utf8'));assert.equal(receipt.commit,target);
+  const health=await(await fetch(`http://127.0.0.1:${port}/api/health`)).json();assert.equal(health.runtime.commit,target);
+  const reopened=await(await fetch(`http://127.0.0.1:${port}/api/workspace`)).json();assert.equal(reopened.workspace.id,workspace);
+  const events=()=>readFileSync(join(data,'launcher/host.log'),'utf8').split('\n').filter(line=>line.includes('"event":"product_page"')).map(JSON.parse);
+  for(let attempt=0;attempt<120&&!events().length;attempt++) await new Promise(r=>setTimeout(r,50));
+  assert.equal(events().length,1);assert.equal(events()[0].url,`http://127.0.0.1:${port}/cases`);
+  assert.ok(['requested','manual'].includes(events()[0].state));assert.notEqual(events()[0].reason,'product_unavailable');
+  assert.equal(entry('停止').status,0);assert.equal(events().length,1,'stop must not request a page');
 });

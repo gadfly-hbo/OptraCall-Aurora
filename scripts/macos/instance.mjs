@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { processIdentityEnvironment } from './guards.mjs';
+import { openProductPage } from './open-product.mjs';
 const [token, repo, stateDir] = process.argv.slice(2);
 const manifest = JSON.parse(readFileSync(join(repo, 'dist/build.json'), 'utf8'));
 const entry = join(repo, 'dist/server/main.mjs');
@@ -13,3 +14,6 @@ if (manifest.hostSha256 !== digest) throw new Error('Built Host checksum mismatc
 const snapshot = execFileSync('/bin/ps', ['-ww', '-p', String(process.pid), '-o', 'lstart=', '-o', 'command='], {encoding:'utf8',env:processIdentityEnvironment()}).trim();
 writeFileSync(join(stateDir, 'instance.json'), JSON.stringify({pid:process.pid, token, repo, worker:process.argv[1], snapshot, commit:manifest.commit, hostSha256:digest, port:Number(process.env.AURORA_PORT), dataDir:process.env.AURORA_DATA_DIR}), {mode:0o600});
 await (await import(pathToFileURL(entry).href)).runLocalHost();
+// The updated worker is loaded even when an older launcher initiated this update.
+// Existing-instance reopening belongs to launcher.mjs, so a new instance requests once.
+console.log(JSON.stringify({event:'product_page',...await openProductPage({port:Number(process.env.AURORA_PORT),commit:manifest.commit})}));

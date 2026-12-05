@@ -1,0 +1,36 @@
+✖ first update from the actual old launcher opens through the new worker without a second click (1919.745443ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2024.629157
+
+✖ failing tests:
+
+test at ../scratch/macos-ui-first-update-old-probe.test.mjs:147:1
+✖ first update from the actual old launcher opens through the new worker without a second click (1919.745443ms)
+  AssertionError [ERR_ASSERTION]: {"event":"update_preflight_passed","target":"0b23ec961ebd479cd987969b4746b55b2e8415f8","ci":"controlled-local-ci-fixture"}
+  {"event":"stopped","pid":113057}
+  Built local host, typed client module and Case/Project React product UI.
+  {"event":"failed","action":"update","message":"Update/start failed; no automatic rollback or replay. Setup exited but its process group may still exist. Operation lock retained.","currentHead":"0b23ec961ebd479cd987969b4746b55b2e8415f8","running":{"event":"stopped"},"lockPreserved":true,"lockDirectory":"/tmp/aurora-first-ui-G6a3I1/data/launcher/operation.lock"}
+  From /tmp/aurora-first-ui-G6a3I1/remote
+   * branch            main       -> FETCH_HEAD
+   * [new branch]      main       -> origin/main
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/macos-ui-first-update-old-probe.test.mjs:180:39)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,26 @@
+✖ first update from the actual old launcher opens through the new worker without a second click (1611.665991ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1740.846309
+
+✖ failing tests:
+
+test at tests/engineering/macos-launcher.test.mjs:147:1
+✖ first update from the actual old launcher opens through the new worker without a second click (1611.665991ms)
+  Error: EEXIST: file already exists, symlink '/workspace/OptraCall-Aurora/node_modules' -> '/tmp/aurora-first-ui-c66PlR/publisher/node_modules'
+      at symlinkSync (node:fs:2362:11)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/engineering/macos-launcher.test.mjs:176:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    errno: -17,
+    code: 'EEXIST',
+    syscall: 'symlink',
+    path: '/workspace/OptraCall-Aurora/node_modules',
+    dest: '/tmp/aurora-first-ui-c66PlR/publisher/node_modules'
+  }

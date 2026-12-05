@@ -1,0 +1,31 @@
+✖ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (1283.241727ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1382.843317
+
+✖ failing tests:
+
+test at tests/engineering/macos-launcher.test.mjs:15:1
+✖ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (1283.241727ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'http://127.0.0.1:44089/cases'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/engineering/macos-launcher.test.mjs:43:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'http://127.0.0.1:44089/cases',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
