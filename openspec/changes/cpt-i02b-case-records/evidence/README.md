@@ -10,4 +10,4 @@
 | [independent](independent/manifest.json) | 独立上下文原样公开包：完整报告/逐项矩阵、独立操作脚本/输出/图、升级对照、原失败及固定hash。DB/浏览器storage-state/旧源码checkout未入包。first-captures保原失败/过渡身份，不冒充最终对照图。 |
 | [ci](ci/i02b-ci-bc6e7d0.json) | 真实2f及bc6分支push CI的headSha/event/jobs原回执；后续PR/head/main另记。 |
 
-维护者为本任务PM/root；独立报告署名及摘要保持原样。必要原图/文本随本分支推送到唯一origin，GitHub分支路径为接收方可实际读取位置；本地scratch不作唯一长期副本。用户截图确认在展示后按工单记录明确候选、原意及时间；此时仍待执行。普通检查及CI不能代替该门禁。
+维护者为本任务PM/root；独立报告署名及摘要保持原样。必要原图/文本随本分支推送到唯一origin，GitHub分支路径为接收方可实际读取位置；本地scratch不作唯一长期副本。用户截图确认在展示后按工单记录明确候选、原意及时间；现已确认b7实物并授权PR/合并；实际Git/CI及设备采用另记。普通检查及CI不能代替该门禁。
