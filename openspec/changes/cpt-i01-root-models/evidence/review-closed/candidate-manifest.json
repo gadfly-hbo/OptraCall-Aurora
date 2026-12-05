@@ -1,0 +1,259 @@
+{
+  "baseline": "8873b36877a4c38d36382e3b818dd1d9b177540e",
+  "initial": "4020dbc7f2aaf890d07338c59e59f66b0bf9b852",
+  "candidate": "531e59ea0c2e154b81120f8894c3c19cb423d9a5",
+  "actualHead": "531e59ea0c2e154b81120f8894c3c19cb423d9a5",
+  "statusPorcelain": "",
+  "changedFileCount": 41,
+  "repairChangedFiles": [
+    "openspec/changes/cpt-i01-root-models/evidence/author-health-probe.txt",
+    "openspec/changes/cpt-i01-root-models/evidence/author-repair-check.txt",
+    "openspec/changes/cpt-i01-root-models/evidence/review-initial/README.md",
+    "openspec/changes/cpt-i01-root-models/evidence/review-initial/audit.json",
+    "openspec/changes/cpt-i01-root-models/evidence/review-initial/candidate-manifest.json",
+    "openspec/changes/cpt-i01-root-models/evidence/review-initial/format-filtered.txt",
+    "openspec/changes/cpt-i01-root-models/evidence/review-initial/format-full.txt",
+    "openspec/changes/cpt-i01-root-models/evidence/review-initial/full-check.txt",
+    "openspec/changes/cpt-i01-root-models/evidence/review-initial/health-probe.ts",
+    "openspec/changes/cpt-i01-root-models/evidence/review-initial/health-probe.txt",
+    "openspec/changes/cpt-i01-root-models/evidence/review-initial/independent-tests.txt",
+    "openspec/changes/cpt-i01-root-models/evidence/review-initial/independent.test.ts",
+    "openspec/changes/cpt-i01-root-models/evidence/review-initial/open-readonly-probe.ts",
+    "openspec/changes/cpt-i01-root-models/evidence/review-initial/open-readonly-probe.txt",
+    "openspec/changes/cpt-i01-root-models/evidence/review-initial/reopen-failure-probe.ts",
+    "openspec/changes/cpt-i01-root-models/evidence/review-initial/reopen-failure-probe.txt",
+    "openspec/changes/cpt-i01-root-models/evidence/review-initial/report.md",
+    "openspec/changes/cpt-i01-root-models/evidence/review-initial/verify-candidate.py",
+    "openspec/changes/cpt-i01-root-models/evidence/review-repair-green.txt",
+    "openspec/changes/cpt-i01-root-models/evidence/review-repair-red.txt",
+    "openspec/changes/cpt-i01-root-models/result.md",
+    "src/server/local-host.ts",
+    "src/server/root-commands.ts",
+    "src/server/storage.ts",
+    "tests/server/local-host.test.ts",
+    "tests/server/root-schema.test.ts"
+  ],
+  "files": [
+    {
+      "path": "docs/development-plan.md",
+      "bytes": 5142,
+      "sha256": "a132f7ca2964fb54ade1cf9d98317014b3b7647666dafbb521546dabd5096c5f"
+    },
+    {
+      "path": "docs/engineering-foundation.md",
+      "bytes": 5890,
+      "sha256": "c76a0bbb49592c8f94f228ba4a34ba3006c56ab594845c74b528c4c1990c70d8"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/audit.json",
+      "bytes": 361,
+      "sha256": "a59830d3d86d9110a2c23766f668115f1f2aa96a50182a297d19aab04ebf0cea"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/author-check.txt",
+      "bytes": 6186,
+      "sha256": "7d1b259f65cc9c87ceb3c61ab6b837af567ccbf5fc38131022d16798f2b0fde0"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/author-health-probe.txt",
+      "bytes": 449,
+      "sha256": "98915305addd5627c92d5f52778623444b845ded6aaf90b574e65b39f2466390"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/author-repair-check.txt",
+      "bytes": 6426,
+      "sha256": "d9f838fca1d89a51a807598182dea58e71118f6cc94d59ed148b7bbb069f3799"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-initial/README.md",
+      "bytes": 643,
+      "sha256": "8690112b5c35f890f5e323d5140cbeb7b291ade6a019615680a10849438796a4"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-initial/audit.json",
+      "bytes": 361,
+      "sha256": "a59830d3d86d9110a2c23766f668115f1f2aa96a50182a297d19aab04ebf0cea"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-initial/candidate-manifest.json",
+      "bytes": 3969,
+      "sha256": "92531fb0d3e88650b44e8ab5e60b1ccaa7c13f15f1ec33609c75cabcbaaed0a0"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-initial/format-filtered.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-initial/format-full.txt",
+      "bytes": 360,
+      "sha256": "dc0a56433b66257c7d181cc1f6e5181d35dc7a98f4f7b24bde06132f9c7f9d36"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-initial/full-check.txt",
+      "bytes": 6181,
+      "sha256": "d2591d19776c8e4b52b32e4b946a8f3229b2aa0ad4b41336ee0ad9001a151566"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-initial/health-probe.ts",
+      "bytes": 1037,
+      "sha256": "00b9a3d4bb135d77a2e816b0000aa336681d4355d5963ffb86bb90f60825d58b"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-initial/health-probe.txt",
+      "bytes": 465,
+      "sha256": "d1f5e5ca519042a72512e8fc3b1824e80437333e24dd07f962c8459360dfda60"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-initial/independent-tests.txt",
+      "bytes": 1453,
+      "sha256": "7bba67b7e8bf483bdf3695a415987e7e26faccce51dc98933f1b3a37e01c5bbf"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-initial/independent.test.ts",
+      "bytes": 13008,
+      "sha256": "f9ee4134194be19e86722f7295bda6ccf6ca1f4fe2d51d84a33b3642c8b36767"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-initial/open-readonly-probe.ts",
+      "bytes": 943,
+      "sha256": "02a0fa483233379344665f0feb25b2af155d5e1a4518da2d20ad4bb83d236338"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-initial/open-readonly-probe.txt",
+      "bytes": 159,
+      "sha256": "a632df2712617652f2a3dc19fb81fbd310131cdcee330bc2ac0d8a909c6fb137"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-initial/reopen-failure-probe.ts",
+      "bytes": 1081,
+      "sha256": "abde893d200d6c03d2b5cf7c2152449123a702411367913620e7bbc000b611a6"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-initial/reopen-failure-probe.txt",
+      "bytes": 134,
+      "sha256": "fa51400db26cce08d7ce6f3bc1e9617327f1201c66ee65ab5ad1dab9da32fd03"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-initial/report.md",
+      "bytes": 15876,
+      "sha256": "1ca0b89bfea85ffe6710b73419adf6fbcd12f786f50ee0dff5406ab2413e927b"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-initial/verify-candidate.py",
+      "bytes": 1943,
+      "sha256": "11257f7ab00f1e9a4b6a9338dcde44d96ab7766ebd1a43422bd43a30b89adef4"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-repair-green.txt",
+      "bytes": 357,
+      "sha256": "0b2ccc9f13fe0148a0ecd88709b2b4d7ea9b404da0a12c416607683626343f0e"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-repair-red.txt",
+      "bytes": 2747,
+      "sha256": "167063a166c090bfa7bcdb65024ca058cfcbbd1357dda9f73b423171fe2f87ca"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/schema-red.txt",
+      "bytes": 2874,
+      "sha256": "4d074792db6b49838576454d2663e9feb007e685eab37ba61288203b456c0086"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/result.md",
+      "bytes": 5182,
+      "sha256": "ecc52c8a9694e4e59ba1b99c10905fd9dac8c40b70bd9a2f566bf2445d9e5309"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/reuse.md",
+      "bytes": 2673,
+      "sha256": "0c310932bf69ee75122f35afcfdabce6ab44a0a6c8aed7118df686d9def2a472"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/spec.md",
+      "bytes": 3751,
+      "sha256": "3f06281dafe29952a2d1d5a8f59c14cf7a5afa9c31d944d349d75d6e3ce92c6b"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/tasks.md",
+      "bytes": 916,
+      "sha256": "750ee71ae6d2b86d770561de0c4bd9e0f6fc6b5baf9e00d140103b78cc57935b"
+    },
+    {
+      "path": "src/client/api.ts",
+      "bytes": 4834,
+      "sha256": "ea614b86ede248b9f3089c0c0c685e884810a299ce6b7c2db6cb4e3fcbf410a4"
+    },
+    {
+      "path": "src/server/local-host.ts",
+      "bytes": 6340,
+      "sha256": "a0040c21f44aeebbf1b29b11ef3692cb86657d5d1b88aef1bf16cf6c3f2b0412"
+    },
+    {
+      "path": "src/server/root-commands.ts",
+      "bytes": 14392,
+      "sha256": "9567cdd113548e9b0aea4b9b469b3ec78b5ded80bca559ca8af24950fa9f3038"
+    },
+    {
+      "path": "src/server/root-schema.ts",
+      "bytes": 6090,
+      "sha256": "74b5489d8e207973f4974b599b19eb459b1e652677c7164814e8ad3b0744b5bf"
+    },
+    {
+      "path": "src/server/storage.ts",
+      "bytes": 8411,
+      "sha256": "c799ba6ccef3c185e8e2ba147b00d5b3e90f8daae7ab044d1f5f5632b4216934"
+    },
+    {
+      "path": "src/shared/contracts.ts",
+      "bytes": 1066,
+      "sha256": "649e9b67894e9638e68a6609ad379af6b509b1c4c63cb7fa222c8e99b200a0ae"
+    },
+    {
+      "path": "src/shared/root-contracts.ts",
+      "bytes": 2386,
+      "sha256": "e1511f8f38569a78e9f370d4d8b585ca267fcd37f2cd3ec6bd7e709a79915532"
+    },
+    {
+      "path": "tests/client/api.test.ts",
+      "bytes": 6158,
+      "sha256": "0bfcf287656f3c580b6ec88f20261d390f97af0d1e28c0ac6731ef0acd985e61"
+    },
+    {
+      "path": "tests/server/local-host.test.ts",
+      "bytes": 9046,
+      "sha256": "f13a75d2e2e117b867008e0108f0acbd79088ea29abd1bdc07a7bb73c21da514"
+    },
+    {
+      "path": "tests/server/root-commands.test.ts",
+      "bytes": 12019,
+      "sha256": "82d0f3842e29d62c7d964310f869dd34e4ff1031da9008de2b3787c3f7724633"
+    },
+    {
+      "path": "tests/server/root-schema.test.ts",
+      "bytes": 4621,
+      "sha256": "d71cf310cb91cbbccf289fcc0bbcf315c8b71a95f011badd02d5494ba44a571c"
+    },
+    {
+      "path": "tests/server/storage.test.ts",
+      "bytes": 9424,
+      "sha256": "6b4954b2f2e6f45d34c4c36efbdfa6185f9b98d2790f9895aa553528fd8b5f76"
+    }
+  ],
+  "utf8": "PASS",
+  "brokenChangedMarkdownLinks": [
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/review-initial/report.md",
+      "target": "source-case-store.ts"
+    }
+  ],
+  "diffCheckFullExit": 2,
+  "diffCheckExceptPreservedRawLogsExit": 0,
+  "rawLogExceptions": [
+    "openspec/changes/cpt-i01-root-models/evidence/schema-red.txt",
+    "openspec/changes/cpt-i01-root-models/evidence/review-repair-red.txt",
+    "openspec/changes/cpt-i01-root-models/evidence/review-initial/format-full.txt"
+  ],
+  "referenceProvenanceDiffExit": 0,
+  "protectedRuntimeUnchangedInRepairExit": 0
+}

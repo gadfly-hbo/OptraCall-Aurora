@@ -1,0 +1,24 @@
+openspec/changes/cpt-i01-root-models/evidence/review-initial/format-full.txt:2: trailing whitespace.
+++  
+openspec/changes/cpt-i01-root-models/evidence/review-initial/format-full.txt:4: trailing whitespace.
+++  
+openspec/changes/cpt-i01-root-models/evidence/review-initial/format-full.txt:6: trailing whitespace.
+++  
+openspec/changes/cpt-i01-root-models/evidence/review-initial/format-full.txt:8: trailing whitespace.
+++  
+openspec/changes/cpt-i01-root-models/evidence/review-repair-red.txt:17: trailing whitespace.
++  
+openspec/changes/cpt-i01-root-models/evidence/review-repair-red.txt:19: trailing whitespace.
++  
+openspec/changes/cpt-i01-root-models/evidence/review-repair-red.txt:35: trailing whitespace.
++  
+openspec/changes/cpt-i01-root-models/evidence/review-repair-red.txt:37: trailing whitespace.
++  
+openspec/changes/cpt-i01-root-models/evidence/schema-red.txt:18: trailing whitespace.
++  
+openspec/changes/cpt-i01-root-models/evidence/schema-red.txt:20: trailing whitespace.
++  
+openspec/changes/cpt-i01-root-models/evidence/schema-red.txt:37: trailing whitespace.
++  
+openspec/changes/cpt-i01-root-models/evidence/schema-red.txt:39: trailing whitespace.
++  

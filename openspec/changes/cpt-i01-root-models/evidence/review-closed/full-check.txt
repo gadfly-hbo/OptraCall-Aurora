@@ -1,0 +1,92 @@
+
+> optracall-aurora@0.1.0 check
+> npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke
+
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+
+> optracall-aurora@0.1.0 check:boundaries
+> node scripts/check-boundaries.mjs
+
+Source layer and current SDK-import boundaries passed.
+
+> optracall-aurora@0.1.0 test
+> node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs
+
+✔ uses read-only same-origin routes and preserves explicit integration states (49.553049ms)
+✔ rejects incompatible health contracts and misleading integration readiness (7.347434ms)
+✔ rejects invalid workspace identity and metadata instead of inventing defaults (0.874172ms)
+✔ reports HTTP failure safely without echoing a response body or retrying (0.320621ms)
+✔ distinguishes invalid JSON from transport failure without leaking errors (0.585552ms)
+✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.58652ms)
+✔ an already cancelled request performs no network work (0.19908ms)
+✔ an explicit service URL is used without copying credentials or query data (0.846942ms)
+✔ the explicit React boundary provides transport without markup or network side effects (8.58793ms)
+✔ separate React boundaries preserve separately supplied clients (2.033625ms)
+✔ a consumer outside an explicit boundary cannot silently create a global client (1.081959ms)
+✔ the typed client reads the real local service and preserves workspace identity after restart (75.376044ms)
+✔ client cannot reach host storage or Node resources, including dynamic imports (27.927066ms)
+✔ shared contracts stay browser-safe; only future approved Pi adapter can import Runtime (4.413069ms)
+✔ relative same-layer and shared imports pass; computed imports fail closed (8.157063ms)
+✔ server cannot bypass source boundaries through absolute paths or module URLs (6.111132ms)
+✔ only exact main push CI and both successful matrix jobs authorize adoption (1.532096ms)
+✔ PID is insufficient: process command, token and start time must match (0.161191ms)
+✔ setup success proves its owned process group has exited (12.452383ms)
+✔ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (4712.158753ms)
+✔ defaults are independent Aurora user data paths on Linux and macOS (1.540512ms)
+✔ invalid data paths, ports and bind hosts are rejected (1.083776ms)
+✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (34.39631ms)
+✔ Host composes trusted root commands, persists them across restart and exposes no incomplete HTTP create (28.389639ms)
+✔ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (10.634568ms)
+✔ Host and Origin are restricted to the actual loopback host and port (24.3676ms)
+✔ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (19.536427ms)
+✔ close is idempotent, releases the listener and preserves workspace identity for restart (12.992882ms)
+✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (12.14674ms)
+✔ failed listener startup releases storage for the next isolated attempt (18.197213ms)
+✔ importing CLI is inert and invalid configuration reports a safe fixed error (458.431115ms)
+✔ CLI emits JSON listening receipt and exits cleanly after SIGTERM (362.868824ms)
+✔ roots have independent identity/numbering and Case-direct or optional-Project tasks without model/session (32.203502ms)
+✔ owner precedence preserves explicit null and distinguishes manual name from identity (42.700635ms)
+✔ wrong workspace, missing Case, foreign Project and hidden identity fields are rejected without changing input (15.394592ms)
+✔ strict creation rejects impossible dates, invalid owner/priority/status/model but accepts complete leap date (10.573033ms)
+✔ two connections use revision CAS, no-op keeps revision/history, replay returns original exact result (19.78511ms)
+✔ roots, events and idempotent creation results survive close/reopen without following latest (36.405254ms)
+✔ database constraints enforce same workspace/Case and immutable root identity independently of commands (32.588306ms)
+✔ parent qualification is checked inside creation while closed-parent name correction stays possible (59.490922ms)
+✔ event write failure rolls back root, number and receipt together (15.07234ms)
+✔ lost COMMIT acknowledgement quarantines all capabilities; reopen resolves original operation without replay (11.487782ms)
+✔ I01: new workspace has independent empty roots and schema2 (15.500481ms)
+✔ I01: known skeleton v1 upgrades without replacing workspace or metadata (37.95715ms)
+✔ I01: unexpected trigger in v1 is rejected before any schema upgrade (21.683341ms)
+✔ I01: write-lock failure during upgrade preserves v1 bytes; a later explicit open can upgrade (5041.280286ms)
+✔ I01: failed writable reopen preserves the real initialization error instead of double-close masking it (6.727044ms)
+✔ bootstrap persists one workspace and no business seed across reopen (13.820329ms)
+✔ unsupported schema is rejected without modifying the existing database (9.662311ms)
+✔ corrupt and foreign databases are rejected in place (6.368666ms)
+✔ invalid directory and symlink paths preserve their original targets (1.628609ms)
+✔ normal close is idempotent and does not read sibling legacy data (9.564695ms)
+✔ invalid workspace metadata and missing singleton are not silently rebuilt (20.598023ms)
+✔ reserved file directories and database symbolic links cannot redirect writes (1.610125ms)
+✔ a foreign hot rollback journal is rejected without recovery or any byte changes (342.171614ms)
+✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (24.007177ms)
+✔ a symbolic-link ancestor is rejected before creating any target directories or files (2.135106ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 57
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6373.587319
+
+> optracall-aurora@0.1.0 build
+> node scripts/build.mjs
+
+Built local host and browser-targeted React/client module. No product page is implemented.
+
+> optracall-aurora@0.1.0 smoke
+> node scripts/smoke.mjs
+
+Built CLI startup, real HTTP, graceful SIGTERM and persisted workspace reopening passed.

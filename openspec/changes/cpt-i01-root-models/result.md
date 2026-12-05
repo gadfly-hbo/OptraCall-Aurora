@@ -1,6 +1,6 @@
 # CPT-I01 实施结果与证据
 
-2026-12-05；[工单6](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/6)。基线 `8873b36877a4c38d36382e3b818dd1d9b177540e`。本文件记录本次候选已发生的验证，非作者复核、PR/head/main CI尚待实际回执，不预填PASS。
+2026-12-05；[工单6](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/6)。基线 `8873b36877a4c38d36382e3b818dd1d9b177540e`。代码候选531e已独立复验PASS；本文件记录实际验证及历史失败，最终证据映射/PR/head/main CI仍按工单实际回执，不预填未来PASS。
 
 | 范围 | 当前事实与证据 |
 | --- | --- |
@@ -28,3 +28,11 @@ UI与四原则作者核查：只有内部根存储/Host资格与短事务，无�
 两项永久回归先实际[RED](evidence/review-repair-red.txt)，再[GREEN](evidence/review-repair-green.txt)。修复仅增加动态存储availability（含poisoned/closed）、health不可用时固定503错误；关闭只读连接后清引用，外层清理保护原始初始化cause。真实库文件保全及UNKNOWN回读语义不变。作者修复后完整57项/typecheck/边界/build/smoke通过，见[author-repair-check.txt](evidence/author-repair-check.txt)；修复候选非作者重验仍待执行。
 
 初轮15份报告/脚本/输出已与隔离原件逐bytes比较后归档。原报告里的临时fixture路径仅描述当时合成实验，非必须长期业务证据。其旧完整源码隔离副本不重复搬入仓库；必要来源以本任务reuse.md的固定GitHub链接及双指纹提供，两位Agent均已实际读取。降UID真实权限探针被环境spawn EPERM阻断的NOT_PROVED保留，未冒称该特定OS路径通过。原始失败日志空白行尾空格保原字节，其他源码/文档格式独立检查。
+
+## 独立关闭与最终映射
+
+受验完整代码候选 **`531e59ea0c2e154b81120f8894c3c19cb423d9a5`** 的[非作者复验报告](evidence/review-closed/report.md)已PASS，两P2关闭。报告SHA-256 `d04e209ffeff0604f9dac1ed0667d7d336586b4e374dba610c561b0abb5026b8`，连同原探针/额外测试/检查输出逐bytes归档。非作者实际完整57项、两永久回归、原11组合反例、新availability/cleanup三边界及审计0漏洞通过；原探针分别health503、StorageInitializationError保真实unable-to-open cause。源码/测试/规格只读，原FAIL与NOT_PROVED保持。
+
+本候选UI无可见影响、截图门禁不适用与四原则均经非作者核定PASS。真实分支push双Node CI：[47508927237](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47508927237)，绑定531e，锁安装/check/audit成功；PR/head及main CI仍按其实际SHA另核。
+
+随后仅归档上述原报告/证据、更新本结果/tasks/开发进度，不改变运行源码、测试、schema/spec验收、依赖/锁、构建、配置或输入。因此产品验证仍绑定531e；最终完整候选身份和纯文档差异的非作者映射在工单6回填。真实PR/head CI/squash/main push CI、工程结案也在工单6实际执行后回执，设备及产品体验不由这些结果替代。
