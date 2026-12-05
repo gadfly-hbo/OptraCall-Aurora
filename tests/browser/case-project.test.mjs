@@ -376,3 +376,89 @@ test('browser: round-bound drafts isolate old input while UNKNOWN keeps its exac
   assert.equal(await page.locator('input[name=name]').inputValue(), '已提交的第二轮名称');
   assert.equal(await page.locator('input[name=name]').isDisabled(), false);
 });
+
+test('browser: pending lifecycle and edit receipts stay reachable after refresh changes available actions', async t => {
+  const { page, host, createCase, shot } = await fixture(t);
+  const id = await createCase('生命周期待核入口');
+  async function drop(action) { await page.route(`**/api/cases/${id}/${action}`, async route => { await route.fetch(); await route.abort('failed'); }, { times: 1 }); }
+  async function recover(label) {
+    await page.reload();
+    await page.getByRole('button', { name: label, exact: false }).waitFor();
+    await shot(`pending-${label.includes('结束') ? 'close' : 'reopen'}-1440-light`);
+    await page.getByRole('button', { name: label, exact: false }).click();
+    await page.getByRole('button', { name: '核对原结果并重试', exact: true }).click();
+    await page.locator('dialog').waitFor({ state: 'detached' });
+  }
+  await drop('close');
+  await page.getByRole('button', { name: '结束 Case', exact: true }).click();
+  await page.locator('textarea[name=reason]').fill('结束已落盘但确认丢失');
+  await page.getByRole('button', { name: '确认结束', exact: true }).click();
+  await page.getByRole('button', { name: '核对原结果并重试', exact: true }).waitFor();
+  await recover('核对结束 Case 原结果');
+  await drop('reopen');
+  await page.getByRole('button', { name: '重新推进 Case', exact: true }).click();
+  await page.locator('textarea[name=reason]').fill('重开已落盘但确认丢失');
+  await page.getByRole('button', { name: '确认重开新一轮', exact: true }).click();
+  await page.getByRole('button', { name: '核对原结果并重试', exact: true }).waitFor();
+  await recover('核对重新推进 Case 原结果');
+  await drop('update');
+  await page.getByRole('button', { name: '编辑事项', exact: true }).click();
+  await page.locator('input[name=name]').fill('编辑确认丢失后又被结束');
+  await page.getByRole('button', { name: '保存修改', exact: true }).click();
+  await page.getByRole('button', { name: '核对原结果并重试', exact: true }).waitFor();
+  const workspaceId = (await (await page.request.get(host.origin + '/api/workspace')).json()).workspace.id;
+  const response = await page.request.post(`${host.origin}/api/cases/${id}/close`, { headers: { Origin: host.origin, 'X-Aurora-Request': '1' }, data: { workspaceId, operationId: crypto.randomUUID(), expectedRevision: 4, outcome: 'terminated', reason: '另一窗口结束第二轮' } });
+  assert.equal(response.status(), 200);
+  await recover('核对编辑 Case 原结果');
+  const detail = await (await page.request.get(`${host.origin}/api/cases/${id}`)).json();
+  assert.equal(detail.item.revision, 5); assert.equal(detail.item.status, 'closed');
+  assert.equal(detail.events.filter(event => event.action === 'closed').length, 2);
+  assert.equal(detail.events.filter(event => event.action === 'reopened').length, 1);
+  assert.equal(detail.events.filter(event => event.action === 'updated').length, 1);
+});
+
+test('browser: pending creation stays reachable from directory and after its parent closes', async t => {
+  const { page, host } = await fixture(t);
+  await page.goto(host.origin + '/cases');
+  await page.route('**/api/cases', async route => { await route.fetch(); await route.abort('failed'); }, { times: 1 });
+  await page.getByRole('button', { name: '新建 Case', exact: true }).first().click();
+  await page.locator('input[name=name]').fill('创建回执待核');
+  await page.getByRole('button', { name: '创建 Case', exact: true }).click();
+  await page.getByRole('button', { name: '核对原结果并重试', exact: true }).waitFor();
+  await page.reload();
+  await page.getByRole('button', { name: '核对新建 Case 原结果', exact: false }).click();
+  await page.getByRole('button', { name: '核对原结果并重试', exact: true }).click();
+  await page.waitForURL(/\/cases\/[0-9a-f-]{36}$/);
+  const id = page.url().split('/').at(-1);
+  await page.getByRole('button', { name: '项目 0', exact: true }).click();
+  await page.getByRole('button', { name: '新建项目', exact: true }).first().click();
+  await page.locator('input[name=name]').fill('父级结束后仍可核对');
+  await page.route('**/api/projects', async route => { await route.fetch(); await route.abort('failed'); }, { times: 1 });
+  await page.getByRole('button', { name: '创建项目', exact: true }).click();
+  await page.getByRole('button', { name: '核对原结果并重试', exact: true }).waitFor();
+  const workspaceId = (await (await page.request.get(host.origin + '/api/workspace')).json()).workspace.id;
+  const response = await page.request.post(`${host.origin}/api/cases/${id}/close`, { headers: { Origin: host.origin, 'X-Aurora-Request': '1' }, data: { workspaceId, operationId: crypto.randomUUID(), expectedRevision: 1, outcome: 'terminated', reason: '另一窗口结束父Case' } });
+  assert.equal(response.status(), 200);
+  await page.reload();
+  await page.getByRole('button', { name: '核对新建项目原结果', exact: false }).click();
+  await page.getByRole('button', { name: '核对原结果并重试', exact: true }).click();
+  await page.waitForURL(/\/projects\/[0-9a-f-]{36}$/);
+  const data = await (await page.request.get(host.origin + '/api/management')).json();
+  assert.equal(data.cases.length, 1); assert.equal(data.projects.length, 1);
+  assert.equal(data.cases[0].status, 'closed'); assert.equal(data.projects[0].status, 'active');
+});
+
+test('browser: UNKNOWN quick status remains reachable after ordinary in-app navigation', async t => {
+  const { page, host, createCase } = await fixture(t);
+  const id = await createCase('状态待核导航');
+  await page.route(`**/api/cases/${id}/status`, async route => { await route.fetch(); await route.abort('failed'); }, { times: 1 });
+  await page.getByRole('button', { name: '待观察', exact: true }).click();
+  await page.getByRole('button', { name: /核对原结果并重试|核对原推进状态结果/ }).waitFor();
+  await page.locator('.primary-nav').getByRole('button', { name: 'Case', exact: true }).click();
+  const recovery = page.getByRole('button', { name: /核对原结果并重试|核对原推进状态结果/ });
+  assert.equal(await recovery.count(), 1);
+  await recovery.click();
+  const detail = await (await page.request.get(`${host.origin}/api/cases/${id}`)).json();
+  assert.equal(detail.item.status, 'observing'); assert.equal(detail.item.revision, 2);
+  assert.equal(detail.events.filter(event => event.action === 'status_changed').length, 1);
+});

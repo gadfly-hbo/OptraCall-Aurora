@@ -1,0 +1,1028 @@
+{
+  "count": 146,
+  "allComparedMatch": true,
+  "files": [
+    {
+      "path": "edge.mjs",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "d11c9b1b1a98c00e2ad9929c20a6ddcfac5aeedbfa9353f415bba93c8698c26c"
+    },
+    {
+      "path": "long.mjs",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "f6ac28cb3bbaeec3cca6e30c27106ac2b7e6a836c524fbdf236fe244224dd863"
+    },
+    {
+      "path": "screenshot-manifest.json",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "93fef26b50290102c5a7e67f78a563a003b2ca4474d13298bfba447167a1b930"
+    },
+    {
+      "path": "api-check.mjs",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "dce74852cb1e82c1591f6fee1654963cf3edb4ab7171616f9364e81b2855f0e0"
+    },
+    {
+      "path": "baseline-extra.mjs",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "c9e5f611e7769e7fadad9f3c3ce9bfe1f88ddd066ee02ae79b2534ed6d6f99be"
+    },
+    {
+      "path": "long.log",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "6b46244430f7b7fb0c76befca9881851d14bd94d609b77002c573233eb6aab36"
+    },
+    {
+      "path": "card-content.json",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "1d3cc2349a49eaf2e9eebf2a414aba4b1e52dd80e0c9091d2b5527f87e48be71"
+    },
+    {
+      "path": "storage-probe.mjs",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "a749880877be24f44be038386edf3337aba2554be15f55228013303ab151095e"
+    },
+    {
+      "path": "baseline.mjs",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "4dcd95ae5188ade175d2fd900609cb9657c5fc0241b4287d695624bc3a5ca5d3"
+    },
+    {
+      "path": "findings-original.md",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "a555dbf17c1704b3d1ce49b5da2b521354d110568749bcd993d53846df3b927b"
+    },
+    {
+      "path": "baseline-roundtrip.log",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "edge-results.json",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "9df3d9807c5263225d761953d2a91fcc08f8960c5482d9189993f2fdf5cdf824"
+    },
+    {
+      "path": "input-hashes.json",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "851c27a3b74787d82f00a8d7fe876b5a61c44944e36d7eb684d2554987ff3fff"
+    },
+    {
+      "path": "baseline-full.mjs",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "6ac0b4c8245609253cd7dcfff523bbfde7540ed2166fcb4ae91242ce59f94690"
+    },
+    {
+      "path": "product-state.json",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "2652e40452c4a7dc5e8efc11e70a906ab38bcd2086b62569252b95cca709a981"
+    },
+    {
+      "path": "long-results.json",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "160178dd37d16d35166cc6e72bda15b7f340b014f1a84ca3471db79d634d3490"
+    },
+    {
+      "path": "edge-second-script-fail.log",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "5f31ea4d79904acca896cb9b68406bc07f99dc7013c8107e9dc0cfab58e3e00e"
+    },
+    {
+      "path": "candidate-manifest.json",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "daa5cd0a52eebd775bc69af2e9b1a8277bc21444ca2de72771c2ba16ab8b6c91"
+    },
+    {
+      "path": "storage-probe.log",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "ffc8ab212738ef1c6c59d1de4c1e6f45f4d6d6ccf2f419ed821cc3efd3188e47"
+    },
+    {
+      "path": "api-check.log",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "47ae46233a548bf7a4b67d5bbc3546a158f3ff8d6c513420ccb186018c28c140"
+    },
+    {
+      "path": "api-results.json",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "babbadfd9a34182b521113088a0af0e07c86b11fa301f11f10960d36fd2008e3"
+    },
+    {
+      "path": "continue.log",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "14202bed23adc283080370369727c98ebb4a7e3d81d96a3548867e8ee5df2a27"
+    },
+    {
+      "path": "continue.mjs",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "30370e3cdec05a69af8810f1b51f14ceb4109633ca68c0aba2776a0da6a181d8"
+    },
+    {
+      "path": "browser-results.json",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "9b7953ef16ddba5715678833498fd4b6807d0cfcfd0f0157463ddc4ffdee668c"
+    },
+    {
+      "path": "ids.json",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "fd9c248f2a93db97df4138c0c08dbb1fa95f28670ce168464ddf45b94614761c"
+    },
+    {
+      "path": "baseline-roundtrip.mjs",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "605a3eef14293e40a24f761bc36d95d70f30cea4801da7251b3b3ec3c6030787"
+    },
+    {
+      "path": "storage-results.json",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "3bba80da0ab80e5425e6c155e55c6d29190325f412a87983a0d3cd50452f95a6"
+    },
+    {
+      "path": "product.mjs",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "9b803e39c1a10cb55fad6a165f4e8f7de6886247999b3f5b25b09c704b8e73cb"
+    },
+    {
+      "path": "report-original.md",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "2844244b507ff439d71b09b693df8cdb7a500d03d4546552c86363736518ef75"
+    },
+    {
+      "path": "edge-initial-script-fail.log",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "068fd30d67dfcef59d5a8622b8b1f4ae1dd9ea3f000f7c70691a2d5d1e5a7080"
+    },
+    {
+      "path": "edge.log",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "ffc8ab212738ef1c6c59d1de4c1e6f45f4d6d6ccf2f419ed821cc3efd3188e47"
+    },
+    {
+      "path": "product/project-parent-closed-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "df9cdcdd38e8c14a69e47efb9e80bb686126bcefb9cd5ecc3df16e38165daf12"
+    },
+    {
+      "path": "product/long-owner-directory-cards-390.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "36ca6698a3474034972ed26ce62954f155394e39665b20c716a67fbcfecddee6"
+    },
+    {
+      "path": "product/new-case-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "805c93b53710d03ab34ffa11be8175b1f4f30e36f1b5363fabe4807c3cd8813e"
+    },
+    {
+      "path": "product/project-closed-parent-closed-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "1778d85a3b5609d8f8899f5bb517ed824abc2305e5e539504004974f128a3799"
+    },
+    {
+      "path": "product/case-390-dark.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "a09a984b6c6cc17280437564c71664732ec30605b00261ee3c5d2c9b59903c8c"
+    },
+    {
+      "path": "product/projects-cards-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "b31d96771da97455ae68fa6ce30827ee6964c39ca147bebe20d29139e1658e68"
+    },
+    {
+      "path": "product/case-390-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "1166b11c36cf3ea8c3ebd06e09194470cecae3a7d4799e0b0b6a598975323740"
+    },
+    {
+      "path": "product/case-1024-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "5e700da09118b5c6cbc293fa22f5adcdfe09bfaef74e13685039422a86ec257a"
+    },
+    {
+      "path": "product/case-1024-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "89281157af3ddcb9ea4abfbc22369bf2dc459e4fb9081417889c29576c7595e0"
+    },
+    {
+      "path": "product/edit-scroll-390-short-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "9ae4aac55b845cd69c1f2a7169c6fe3342d6fbe2b768167a96146a9489da716e"
+    },
+    {
+      "path": "product/project-390-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "3c8626663b878bff4d4204108f39b4a57c50bddc05f011e5690963fb8ef5734c"
+    },
+    {
+      "path": "product/project-390-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "256b4a36c883350e76202beffade9e695bb365d621d3ff0b009f293c97226ab8"
+    },
+    {
+      "path": "product/empty-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "aa9bd7b76f3fa32849c4152bc16095bacedde06f59be947d600c53e6d9dff43d"
+    },
+    {
+      "path": "product/storage-failure-390-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "287dfea7fc23bf10b6854cda56049e8140f783090cb9a65cc596477f6f6cba7c"
+    },
+    {
+      "path": "product/case-history-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "5111eaf17b9b36060dfb61455315770d44aafc59ff744c896f22287538b82487"
+    },
+    {
+      "path": "product/case-1024-dark.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "d2f3cc354282d35c6ab638c7de42c74ef46e09b9221adc38c44c8e2b35a50703"
+    },
+    {
+      "path": "product/case-1440-dark.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "5e700da09118b5c6cbc293fa22f5adcdfe09bfaef74e13685039422a86ec257a"
+    },
+    {
+      "path": "product/new-case-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "c764485c2e1a9b163cba2da892ffb1ae17f90bea67917a88ce3e631f57eb9549"
+    },
+    {
+      "path": "product/case-1024-dark.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "5e700da09118b5c6cbc293fa22f5adcdfe09bfaef74e13685039422a86ec257a"
+    },
+    {
+      "path": "product/case-390-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "a79bff1643cf75a3a0290e00281496c3694d6a77882163663c605af873c3d342"
+    },
+    {
+      "path": "product/project-1440-dark.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "0959f81d38836b2e0b8080a313b466b8f7cbe1ff46b5d66fd72448accf28883a"
+    },
+    {
+      "path": "product/project-1024-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "0959f81d38836b2e0b8080a313b466b8f7cbe1ff46b5d66fd72448accf28883a"
+    },
+    {
+      "path": "product/empty-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "81593a22027e94e0b826917dd12cca933c815ba24bd64f7c295eafa40c58647b"
+    },
+    {
+      "path": "product/project-closed-parent-closed-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "b24d49ba4c113615f8ddd3f6a3094c5b274df9bc9992253b8a7a45274e0a3ef1"
+    },
+    {
+      "path": "product/project-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "0959f81d38836b2e0b8080a313b466b8f7cbe1ff46b5d66fd72448accf28883a"
+    },
+    {
+      "path": "product/project-390-dark.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "4a8b2d0c1108c359801862ff8682b361618bfeafc646e363b8f7cc5013a8e234"
+    },
+    {
+      "path": "product/case-history-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "f53e7c15bd787258e59b6e825b124061e7a8fdefa7fe1a7a9b912d4581d90105"
+    },
+    {
+      "path": "product/not-found-390-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "de427e9808018f29907162e8a50b0fec79c80c1f74a991664efdbe4a5e79efe4"
+    },
+    {
+      "path": "product/failed-refresh-390-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "9213e5b47292231ebc276b77de634b06d85ea0990a80d6e5ed833f1172ab8afd"
+    },
+    {
+      "path": "product/case-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "1abf34ec648e00c0f6ab76f4a97de51f4e757ac2493109c7febc14da19fe3579"
+    },
+    {
+      "path": "product/project-history-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "83fe0a412137602d1e68c1b853bd1467a4d7222b364613e365179d79f535610c"
+    },
+    {
+      "path": "product/case-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "5e700da09118b5c6cbc293fa22f5adcdfe09bfaef74e13685039422a86ec257a"
+    },
+    {
+      "path": "product/project-1024-dark.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "48f3115bcc6314f5d087424f1b6c9a2e7e28be50a60ec1a09a5a99fdda90fede"
+    },
+    {
+      "path": "product/long-owner-detail-390.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "2e8e273489848b628ba7690b2f08aeb08b46b9eda729887a064edfd9a8e2ec50"
+    },
+    {
+      "path": "product/unknown-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "1cad2dd2f41faa88255ad9044c55e9b5b4b4981f9e57bc400e0f0e54af4f2974"
+    },
+    {
+      "path": "product/close-case-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "6766e60af2a97278912377e9c0064a9d616f01c52867a4a5dee7d9b9231e4e1f"
+    },
+    {
+      "path": "product/cases-cards-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "b961c8e8b6d0b19c16cbd3092857673f6a73c5d70e6b4d5864e3b7327995336c"
+    },
+    {
+      "path": "product/project-1440-dark.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "d9a1e583411e93c90ac5d2ed1891573d50066424d470bd2983d0997659d2c9d4"
+    },
+    {
+      "path": "product/project-parent-closed-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "5706aad30aa6a88e01c67f38ce547d70250cdaf1bc84ab3bd3271f627930b264"
+    },
+    {
+      "path": "product/cases-cards-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "782d1e17722151e888bed05e65507b06a90c92cd53b3e72f0ad975f0c1c793c4"
+    },
+    {
+      "path": "product/new-project-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "fd5acb9762dc04b4b1172884757b35050588b5b35a2036e7cc9be3c89cad3306"
+    },
+    {
+      "path": "product/case-390-dark.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "a79bff1643cf75a3a0290e00281496c3694d6a77882163663c605af873c3d342"
+    },
+    {
+      "path": "product/close-case-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "2ee707827dca0f17f8d9461339c022954f15beeca97711cc4c1d6e6f01ca4688"
+    },
+    {
+      "path": "product/long-owner-directory-list-390.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "d5e51b714a71d7af964f461eb286e647dfd78a4cd087a861b951c5d939a5b528"
+    },
+    {
+      "path": "product/not-found-390-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "97e36b3b0420f4b7d6cf0ac29c377a18f9d036f954fdd860494471628ea9461f"
+    },
+    {
+      "path": "product/project-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "c95c8fe3e9cb242073ddc0ba7c77d72a01b11fade6e384dcf0ebd01a70193626"
+    },
+    {
+      "path": "product/edit-scroll-390-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "7c325a722e7010b8e8a58ad91be334ecb0beb237bb50bc03547780761af4cf08"
+    },
+    {
+      "path": "product/project-history-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "ffee0102c6a0be12bff66d28ca4b889881c80e6c484cb6697dba76c446ac2725"
+    },
+    {
+      "path": "product/failed-refresh-390-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "88a8d0c31e59845719ef67691262d26f33a61ce9db36e5402fd42cde830594c7"
+    },
+    {
+      "path": "product/filtered-empty-390-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "21b367a312af1f9c598bfb74ce638824e152c14000756667570379e01169f7d6"
+    },
+    {
+      "path": "product/unknown-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "9935391746ceae9c9f04e153815eecf75a820c4befb0a509eb3c0c4a67e195b4"
+    },
+    {
+      "path": "product/project-390-dark.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "3c8626663b878bff4d4204108f39b4a57c50bddc05f011e5690963fb8ef5734c"
+    },
+    {
+      "path": "product/projects-cards-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "de6421a63d34d27682b1cdd2bb19287ae52afabfd6a7ed62e41dfe0863e1ec7b"
+    },
+    {
+      "path": "product/project-1024-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "8410cefbb44aa84ced2144fae61c18a9499376451ed41c5460468119eb12193f"
+    },
+    {
+      "path": "product/duplicate-name-form-390-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "2723e2bbb2abf01f679f5c7fe28fe5880345bfe7a3c9a7a71ea5553b95f35f5f"
+    },
+    {
+      "path": "product/case-1440-dark.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "6ef14c093d3380f8f2022caadb931045fbdf9c759ed6c6af0dc40f8a32f67040"
+    },
+    {
+      "path": "product/conflict-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "705057adf3968a761fe8612ba322e1f4293d78b2318109de7e42ea5d7c87b58f"
+    },
+    {
+      "path": "product/new-project-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "8b6cd5a9b291d074e61270690cbcc8e60e36c3261bcf92ebd8544798f237e925"
+    },
+    {
+      "path": "product/project-1024-dark.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "0959f81d38836b2e0b8080a313b466b8f7cbe1ff46b5d66fd72448accf28883a"
+    },
+    {
+      "path": "product/conflict-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "1fe3fef7dbb7a9407886eec165b9d1e8ec977f2d120fe0fe450f0e85cc8ccfde"
+    },
+    {
+      "path": "baseline/project-detail-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "2192e1752ef087f95dc034b391e9705d83ae652129041fb3b741da5b9735eefc"
+    },
+    {
+      "path": "baseline/cases-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "93d35a2aad5507bf5bc850651de0b1f23132fe3ad525c677b61d7fb6847b1dc0"
+    },
+    {
+      "path": "baseline/new-case-1440.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "96fea06015511f57c120b1c46dd32f12fd54e2b8170571d53873be3399a4c1db"
+    },
+    {
+      "path": "baseline/case-390-dark.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "7e585e20be7e5e33b20ade4fb43350130558a98cc692c142d8a96e7b00a099f8"
+    },
+    {
+      "path": "baseline/project-detail-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "6e8ffa70c29302eae3a21404cd6c236d5e34c5e8b1b770a47490c16f9513ad31"
+    },
+    {
+      "path": "baseline/projects-cards-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "4ad935d0b79fabaae479da8f1ae4f98cb4135cacf8de9e320d16a2b5cc88ac6a"
+    },
+    {
+      "path": "baseline/case-390-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "ff2b230a02c376512a522ddc6a28e5415775384951edbda27af7d09f7b1208f6"
+    },
+    {
+      "path": "baseline/case-1024-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "b634c5b262f6ecbec38bcb69171966e7ada0cd1ed84a43d78770cd291c5344a0"
+    },
+    {
+      "path": "baseline/case-1024-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "6c86a3713b6ad7d3ed1c09c7dc04e16bea42d13e554fd977c31d68ceecfd68b7"
+    },
+    {
+      "path": "baseline/project-390-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "fde33551f6bf8838d01684bc3420222cf6283cd7501a71cf252e7e16739eff26"
+    },
+    {
+      "path": "baseline/edit-case-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "ac8415ee2d2babdb6e562b4cdf67724c8b8f7d27217211e8a473b0909a68ea07"
+    },
+    {
+      "path": "baseline/dom.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "517eacb585a21709b837abd3b3c7fd6c8f323523a7bf7d79a941e9f528a225de"
+    },
+    {
+      "path": "baseline/project-390-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "5176a319da47dad996a4548882c0061ffdb873cdad56900edeaee8bdf61efcbb"
+    },
+    {
+      "path": "baseline/project-cards-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "87a73c56d20831c92a9d2bf058beb9ec88b28912ef0e4e109b7e39de452935ef"
+    },
+    {
+      "path": "baseline/case-1024-dark.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "349fa4550788ce0abd0cc0a3e015286cd1b2f44318958ece842f75ec8a744a31"
+    },
+    {
+      "path": "baseline/case-1440-dark.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "b634c5b262f6ecbec38bcb69171966e7ada0cd1ed84a43d78770cd291c5344a0"
+    },
+    {
+      "path": "baseline/roundtrip.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "7561f3cca2e375c2178870568e476428418ec8b8006b2e4f089baa246b09a4f8"
+    },
+    {
+      "path": "baseline/roundtrip-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "6616f38bf928b130f01e468a0629b6ce9fb8b54d7ee5d0a03fcf7ba4fe3d9f1e"
+    },
+    {
+      "path": "baseline/case-1024-dark.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "b634c5b262f6ecbec38bcb69171966e7ada0cd1ed84a43d78770cd291c5344a0"
+    },
+    {
+      "path": "baseline/case-390-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "3b9ae600b2c6f8d18022b38e81d69cf6404091c4ce198b4794bb0904645c9dcf"
+    },
+    {
+      "path": "baseline/project-1440-dark.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "ee226a1793fbe5591118823cdf1a6736fb0321495b5bcfe7c4ddcd3212aa5e7d"
+    },
+    {
+      "path": "baseline/project-1024-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "ee226a1793fbe5591118823cdf1a6736fb0321495b5bcfe7c4ddcd3212aa5e7d"
+    },
+    {
+      "path": "baseline/edit-case-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "660eb1dafefd3012c90470e120ff275d8f3541fe2f659d000beb9dae1aa7851f"
+    },
+    {
+      "path": "baseline/project-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "ee226a1793fbe5591118823cdf1a6736fb0321495b5bcfe7c4ddcd3212aa5e7d"
+    },
+    {
+      "path": "baseline/project-390-dark.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "e7373b5a64fd4773d2ef339a28eaadc6103c091916791e93b329560b559cab83"
+    },
+    {
+      "path": "baseline/project-cards-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "246d1487f56f4532de2952be1c74729f9af2ce34f1e2cc902d879dcfab6ac1aa"
+    },
+    {
+      "path": "baseline/case-detail-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "1de43e70cf9aaf9e2b76bb48b08b186aa4aa2c5dc27d34b22c9c1e8bcd240ec1"
+    },
+    {
+      "path": "baseline/case-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "b3fb91b2bdc5e9d6d4811deedcec82c09a2748bda0bf92374b3f05e9b1e530a7"
+    },
+    {
+      "path": "baseline/case-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "b634c5b262f6ecbec38bcb69171966e7ada0cd1ed84a43d78770cd291c5344a0"
+    },
+    {
+      "path": "baseline/project-1024-dark.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "83d454f4d72c726384c72ee6a3bce2f810157a4effb7ff022938c9a806729769"
+    },
+    {
+      "path": "baseline/close-case-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "1c53b0781ffc618a270928de7f92ac6e8ce935de33c64a41d43438aac61e7ac4"
+    },
+    {
+      "path": "baseline/cases-cards-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "73f53a7e6ec8cbc3e70ddb9e8b145836df5ee111c28b843b43495bfb10f566fb"
+    },
+    {
+      "path": "baseline/project-1440-dark.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "578dd2d57b207e6a964c01f1ee16fd2b77e92e28402c7307a967b56f109da53a"
+    },
+    {
+      "path": "baseline/state.json",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "b80a4fcc175142fa2529a3eba2380d6235771419c4b8e4e53580facd92fb9b40"
+    },
+    {
+      "path": "baseline/detail-controls.json",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "e223a2846c1cf46b9f587dd53d10d110a6c6eb76504a4b65c62b2f92657e3809"
+    },
+    {
+      "path": "baseline/cases-cards-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "be2695c587a88069707abb92176902cbe64a76261e15fe0ecd1cd600751d4f0a"
+    },
+    {
+      "path": "baseline/controls.json",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "904f7a0b0cd62fbc0e4163e5ecdde1f93b8eef5c0c5b168d85ae748710dfb656"
+    },
+    {
+      "path": "baseline/case-390-dark.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "3b9ae600b2c6f8d18022b38e81d69cf6404091c4ce198b4794bb0904645c9dcf"
+    },
+    {
+      "path": "baseline/close-case-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "990843513c4a82028e7094bcc1e19e6e36c87585d40a2d32f39f9f29fa7a252f"
+    },
+    {
+      "path": "baseline/theme-selector.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "310f1a119c0fb8a86f57065efd0e221b77a4cce3b3f190cb656327ef534c7b05"
+    },
+    {
+      "path": "baseline/case-detail-1440-light.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "a031dc09e8a842b870b54f169522e28b175d8c5a0477498ce0a449163a678fe0"
+    },
+    {
+      "path": "baseline/project-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "df70adc6897bf5860c02e16a3c3597584b0489f107e79f5cbd5179ac8943209e"
+    },
+    {
+      "path": "baseline/theme-selector.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "a8787af44f8b1aa63ccf826b640c51f6f17fb227df58c3148439d61062710cbe"
+    },
+    {
+      "path": "baseline/reopen-controls.json",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "5e43fa7e5261e8ac40c5644402bc3e193d6c93679b2c71cbc847d25c1dc07390"
+    },
+    {
+      "path": "baseline/project-390-dark.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "fde33551f6bf8838d01684bc3420222cf6283cd7501a71cf252e7e16739eff26"
+    },
+    {
+      "path": "baseline/projects-cards-1440-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "54c917dff5b33f03527b12feb9e69cff0d16765efa444b540ab79ef0ab4a4de7"
+    },
+    {
+      "path": "baseline/project-1024-light.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "d316419ff174d70a983e4d802b7e22dbffc874cedfd92570ed98f4a7247f6a46"
+    },
+    {
+      "path": "baseline/case-1440-dark.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "02c5d769f59624e3753b8fefc4badb47f29c7c88ba35e0ed459e1e78584779be"
+    },
+    {
+      "path": "baseline/new-case-1440.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "37748ef8510f3dbee6d7886ace4c76d4d24afffe6a9156571c5d9120c5d1ea50"
+    },
+    {
+      "path": "baseline/project-1024-dark.txt",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "ee226a1793fbe5591118823cdf1a6736fb0321495b5bcfe7c4ddcd3212aa5e7d"
+    },
+    {
+      "path": "round-draft/probe.log",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "67e877a3797a13d8fb0d699357f886a2c372733738a1e39e3f90e2ae03ca2e8a"
+    },
+    {
+      "path": "round-draft/probe.mjs",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "6138f328118e1edfc22c4f426cf35a25c8f43700788f75139a321cd06db5e5c8"
+    },
+    {
+      "path": "round-draft/result.json",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "d8b87be894338f868b7f2f22a18d3d0b042dc7dfc0a80839dd1facda07ecac81"
+    },
+    {
+      "path": "round-draft/stale-round1-close-draft-in-round2.png",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "302373032f90e129f47aa0ee07057c60ca37886cffa4a725baf4c90943eb11ed"
+    },
+    {
+      "path": "round-draft/finding.md",
+      "readable": true,
+      "sourceExists": true,
+      "matches": true,
+      "sha256": "49ebbc67aca42eba3466c898feec22fa443c4b232c3d387080576eb498a55226"
+    }
+  ]
+}

@@ -8,6 +8,29 @@ import { Dialog, errorText, savePreference } from './ui.tsx';
 export type FormRequest = { kind: 'case' | 'project'; mode: 'create' | 'edit' | 'correct' | 'close' | 'reopen'; item?: CaseRoot | ProjectRoot; parent?: CaseRoot; detail?: ManagementDetail };
 type Fields = { name: string; background: string; expectedOutcome: string; scope: string; expectedDelivery: string; owner: string; dueDate: string; priority: string; reason: string; outcome: string };
 type Pending = { path: string; payload: Record<string, unknown> & { operationId: string } };
+export type PendingSave = { kind: 'case' | 'project'; mode: FormRequest['mode']; subjectId: string; operationId: string; draftName: string | null };
+/** Discover receipts, including modes no longer offered by the current business state. No writes or retries. */
+export function readPendingSaves(workspaceId: string): { pending: PendingSave[]; unavailable: boolean } {
+  const found = new Map<string, PendingSave>(); let unavailable = false;
+  const pattern = new RegExp(`^aurora\\.draft\\.${workspaceId}\\.(case|project)\\.(create|edit|correct|close|reopen)\\.([0-9a-f-]{36}|new)(?:\\.pending)?$`, 'u');
+  try {
+    for (let index = 0; index < localStorage.length; index++) {
+      const key = localStorage.key(index), match = key && pattern.exec(key); if (!match) continue;
+      try {
+        const value = JSON.parse(localStorage.getItem(key!) ?? 'null') as { pending?: Pending } | null;
+        const pending = value?.pending; if (!pending) continue;
+        const kind = match[1] as PendingSave['kind'], mode = match[2] as PendingSave['mode'], subjectId = match[3]!;
+        const collection = kind === 'case' ? 'cases' : 'projects';
+        const expectedPath = `/api/${collection}${mode === 'create' ? '' : `/${subjectId}/${mode === 'correct' || mode === 'edit' ? 'update' : mode}`}`;
+        if (pending.path !== expectedPath || !pending.payload || pending.payload.workspaceId !== workspaceId
+          || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u.test(pending.payload.operationId)
+          || (mode === 'create' && kind === 'project' && pending.payload.caseId !== subjectId)) { unavailable = true; continue; }
+        found.set(pending.payload.operationId, { kind, mode, subjectId, operationId: pending.payload.operationId, draftName: typeof pending.payload.name === 'string' ? pending.payload.name : null });
+      } catch { unavailable = true; }
+    }
+  } catch { unavailable = true; }
+  return { pending: [...found.values()], unavailable };
+}
 const api = createManagementClient();
 const empty: Fields = { name: '', background: '', expectedOutcome: '', scope: '', expectedDelivery: '', owner: '', dueDate: '', priority: 'normal', reason: '', outcome: 'completed' };
 function defaults(request: FormRequest, directory: ManagementDirectory): Fields {

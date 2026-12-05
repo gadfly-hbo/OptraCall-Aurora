@@ -18,8 +18,12 @@ TDD及检查：初轮HTTP四行为在原骨架真实RED，[http-red](evidence/ht
 
 追加F04原[独立FAIL](evidence/independent-original/round-draft/finding.md)：普通结束草稿跨轮次恢复。作者[真实RED](evidence/review-f04-red.txt)后把普通稿绑定对象/自身及适用父Case轮次、保准确revision；稳定pending槽跨轮次保原operation/输入。此前轮次待核只允许核原结果，不允许采用当前revision把旧输入重提；明确未提交时保旧稿，关闭后另开当前轮次表单。无轮次普通旧稿不恢复、不删除；旧pending仍可核。作者core66及browser9通过，含已commit/未commit两种UNKNOWN跨轮、无重复写、普通旧稿隔离；独立最终复验待完成。
 
+非作者在ffb4ea7对F01–04独立复验37项PASS，但追加F05：结束已commit/回执丢失后刷新，业务状态改变导致原表单入口消失、待核动作无法打开。该轮原字节证据在[evidence/independent-ffb4ea7](evidence/independent-ffb4ea7/results.json)，不是最终全PASS。已补workspace待核入口，按原mode/对象读当前上下文后打开原请求表单，不自动POST；父Case关闭后创建项目、关闭后编辑、结束/重开后刷新均可核。作者另真实复现原候选状态UNKNOWN导航后入口丢失并补固定恢复入口，[原RED](evidence/review-f05-status-red.txt)及JSON保留。状态测试最初两次定位文本错误单列author-status-locator-error(-2)，不冒充产品RED。最新core66/check/smoke和browser12作者通过，独立最终复验及新固定候选截图待完成。原作者CP02/CP04/CP07泛PASS的缺口同时更正，原矩阵/原记录保留。
+
 首轮真实branch CI run[47515402353](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47515402353)：Node25 PASS；Node26核心check/audit PASS，但ubuntu-latest已转26.04、Playwright1.57.0不支持，浏览器安装FAIL/实跑未执行，保留[原日志](evidence/ci-42957e2-node26-fail.txt)。CI固定受支持ubuntu-24.04（`430af283f7c380404dc4804b8134c20b7c20bfdc`），第二run47515499180尚在执行；不以本地browser PASS代CI。
 
 第二run[47515499180](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47515499180)：Node25 PASS；Node26核心check/audit PASS，Chromium下载100%后安装未完成直到15min job超时cancel，browser未执行，[原日志](evidence/ci-430af28-node26-timeout.txt)保留。已核runner官方软件清单，改为核验并复用已有Google Chrome、输出实际版本及运行production bundle browser suite；Playwright精确锁不变，修复候选真实CI仍待执行。
+
+第三run[47517200870](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47517200870)，ffb4ea7：两Node核心及audit PASS，Node26 Google Chrome158.0.8127.88实际production browser9 PASS，[日志](evidence/ci-ffb4ea7-node26-pass.txt)。这不覆盖后来F05修复及browser12，最新分支CI待执行。
 
 数据/副作用：没有Mac访问/采用、真实业务/凭据/模型调用；所有验证资料合成。schema3升级后旧代码不能回读；代码回退不回滚数据，不删库或旧快照覆盖。I06一致备份/恢复仍未实现，待恢复侧文件继续保全拒绝，不自动重放操作。

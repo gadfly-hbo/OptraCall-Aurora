@@ -1,0 +1,19 @@
+{"count":0,"expected":1,"detail":{"contract":"aurora.detail/1","item":{"kind":"case","id":"5c21feb8-2c23-4f54-889c-916fe5e01cdc","workspaceId":"ff703496-c693-4013-ab1d-c7734e436183","code":"C-000001","name":"原候选状态导航待核","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"local","id":"local:1000","name":"agent"},"revision":2,"createdAt":"2026-12-05T12:07:38.329Z","updatedAt":"2026-12-05T12:07:38.576Z","background":"","expectedOutcome":"","priority":"normal","status":"observing","round":1},"parent":null,"projects":[],"taskSummary":{"total":0,"done":0,"review":0,"unfinished":0},"events":[{"id":"88f852a1-20d0-453e-b66f-d767bd9ab737","workspaceId":"ff703496-c693-4013-ab1d-c7734e436183","kind":"case","subjectId":"5c21feb8-2c23-4f54-889c-916fe5e01cdc","caseId":"5c21feb8-2c23-4f54-889c-916fe5e01cdc","projectId":null,"taskId":null,"revision":2,"action":"status_changed","actor":{"kind":"local","id":"local:1000","name":"agent"},"operationId":"0a8ef944-6e5b-4e81-b709-8c6fb410ea23","occurredAt":"2026-12-05T12:07:38.576Z","changes":{"status":{"before":"active","after":"observing"}}},{"id":"98e6f62d-635d-4aa9-8074-d271b47e5f5a","workspaceId":"ff703496-c693-4013-ab1d-c7734e436183","kind":"case","subjectId":"5c21feb8-2c23-4f54-889c-916fe5e01cdc","caseId":"5c21feb8-2c23-4f54-889c-916fe5e01cdc","projectId":null,"taskId":null,"revision":1,"action":"created","actor":{"kind":"local","id":"local:1000","name":"agent"},"operationId":"878b4d29-8464-4bf4-95de-f66d0a1fe0c2","occurredAt":"2026-12-05T12:07:38.329Z","changes":{"name":{"before":null,"after":"原候选状态导航待核"}}}],"closures":[]},"health":{"contract":"aurora.health/1","service":"optracall-aurora-local","status":"ok","runtime":{"commit":"42957e269c79846af0251ce5b84f7df064245959"},"storage":{"state":"ready","schemaVersion":3},"integrations":{"pi":{"targetVersion":"1.4.0","state":"not_connected"},"semantica":{"targetVersion":"0.7.0","state":"not_connected"},"cloudKnowledge":{"state":"not_configured"},"externalExecution":{"state":"not_configured"}}},"viewport":{"width":1280,"height":720},"time":"2026-12-05T12:07:38.725Z"}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Original committed UNKNOWN must remain reachable after navigation
+
+0 !== 1
+
+    at file:///workspace/scratch/aurora-i02-status-original-red.mjs:15:199 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.14.0

@@ -1,0 +1,49 @@
+{
+  "id": "ae0fab38-8d20-47c2-86c1-aa7dbb7f5847",
+  "body": "跳到主要内容\nOptraCall-Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n\n工作空间\n\n工作台\nCase\n任务\n战略与目标\n知识资产\n\n我的关注\n\n关注后可以从这里继续推进\n\n本地存储\n让每一次推进都有迹可循\n设置\nCase\n搜索工作空间\n⌘ K\nt\n返回上个位置\n关注此 Case\n页面帮助\nDecision Case\nC-000003\n已结束\n普通\nC-000003\n第 1 轮推进\n生命周期UNKNOWN独立检查\na\nagent\n最近变化 12/05 19:59\n名称纠错\nCase助手\n新建任务\n已结束 · 完成\n\n已提交但结束回执丢失 既有工作和历史继续保留。\n\n重新推进 Case\n概览\n任务 0\n项目 0\n决策与反馈\n历史\n背景与预期结果\n名称纠错\n为什么持续推进\n\n背景可以在推进中逐步补充。\n\n希望得到什么结果\n\n预期结果待补充。\n\n本 Case 待处理\n待处理信息暂不可得。任务管理与外部协作接通后，可在这里处理对应事项。\n工作概况\n查看任务\n0\n项任务\n0\n项待验收任务\n0\n个可选项目\n0\n项任务已完成\n\n任务完成数用于了解工作进展，业务结果另有观察与判断。\n\n当前业务结果\n尚未提供结果摘要\n\n后续可记录实际反馈，并指定准确反馈作为当前摘要。\n\n结果摘要与任务完成数分别记录，不自动判定经营效果。\n\n主目标 可选\n未关联正式目标，也可以持续推进此 Case。\n其他参考\n准确参考关联暂未开放；关联不代表云端授权。\nAI 助手",
+  "resolveButtonCount": 0,
+  "localPending": [
+    {
+      "key": "aurora.draft.ccdb649a-3e18-4b3f-b8ce-b3881f515d2a.case.close.ae0fab38-8d20-47c2-86c1-aa7dbb7f5847.pending",
+      "value": {
+        "initial": {
+          "name": "生命周期UNKNOWN独立检查",
+          "background": "",
+          "expectedOutcome": "",
+          "scope": "",
+          "expectedDelivery": "",
+          "owner": "agent",
+          "dueDate": "",
+          "priority": "normal",
+          "reason": "",
+          "outcome": "completed"
+        },
+        "values": {
+          "name": "生命周期UNKNOWN独立检查",
+          "background": "",
+          "expectedOutcome": "",
+          "scope": "",
+          "expectedDelivery": "",
+          "owner": "agent",
+          "dueDate": "",
+          "priority": "normal",
+          "reason": "已提交但结束回执丢失",
+          "outcome": "completed"
+        },
+        "revision": 1,
+        "pending": {
+          "path": "/api/cases/ae0fab38-8d20-47c2-86c1-aa7dbb7f5847/close",
+          "payload": {
+            "workspaceId": "ccdb649a-3e18-4b3f-b8ce-b3881f515d2a",
+            "operationId": "e2f88b15-4cc0-4c48-b791-879478bac8de",
+            "expectedRevision": 1,
+            "reason": "已提交但结束回执丢失",
+            "outcome": "completed"
+          }
+        },
+        "context": "1:0",
+        "draftKey": "aurora.draft.ccdb649a-3e18-4b3f-b8ce-b3881f515d2a.case.close.ae0fab38-8d20-47c2-86c1-aa7dbb7f5847.round.1:0"
+      }
+    }
+  ]
+}

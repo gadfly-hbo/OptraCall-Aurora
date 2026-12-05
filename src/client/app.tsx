@@ -3,8 +3,8 @@ import { createRoot } from 'react-dom/client';
 import type { CaseRoot, ProjectRoot, RootEvent } from '../shared/root-contracts.ts';
 import type { ManagementDirectory, ManagementDetail } from '../shared/management-contracts.ts';
 import { createManagementClient, ManagementClientError } from './management-api.ts';
-import { ManagementForm } from './forms.tsx';
-import type { FormRequest } from './forms.tsx';
+import { ManagementForm, readPendingSaves } from './forms.tsx';
+import type { FormRequest, PendingSave } from './forms.tsx';
 import { Dialog, Empty, Icon, Panel, Person, Status, errorText, formatTime, readPreference, savePreference } from './ui.tsx';
 import './app.css';
 
@@ -197,6 +197,23 @@ function App() {
     setQuickPending(pending); if (pending) setNotice(errorText.OUTCOME_UNKNOWN!);
   }, [directory?.workspace.id]);
   const current = detail && detail.path === path.split('?')[0] ? detail.value : null;
+  const pendingSaves = directory ? readPendingSaves(directory.workspace.id) : { pending: [], unavailable: false };
+  const pendingLabel = (saved: PendingSave) => `核对${({ create: '新建', edit: '编辑', correct: '名称纠错', close: '结束', reopen: saved.kind === 'case' ? '重新推进' : '恢复' })[saved.mode]}${saved.kind === 'case' ? ' Case 原结果' : '项目原结果'}`;
+  const pendingName = (saved: PendingSave) => saved.mode === 'create' && saved.kind === 'case' ? saved.draftName
+    : (saved.kind === 'case' || saved.mode === 'create' ? directory?.cases : directory?.projects)?.find(item => item.id === saved.subjectId)?.name;
+  async function recoverSaved(saved: PendingSave) {
+    if (!directory || busy) return;
+    setBusy(true);
+    try {
+      if (saved.mode === 'create' && saved.kind === 'case') setForm({ kind: 'case', mode: 'create' });
+      else {
+        const target = await api.detail(saved.mode === 'create' ? 'case' : saved.kind, saved.subjectId);
+        if (saved.mode === 'create' && target.item.kind === 'case') setForm({ kind: 'project', mode: 'create', parent: target.item, detail: target });
+        else setForm({ kind: saved.kind, mode: saved.mode, item: target.item, detail: target });
+      }
+    } catch (error) { setNotice(errorText[error instanceof ManagementClientError ? error.code : 'NETWORK_ERROR'] ?? '待核对象暂不可读，原操作仍已保留。'); }
+    finally { setBusy(false); }
+  }
   const nav: Navigate = target => { setMenu(false); setNotice(''); navigate(target); };
   async function setStatus(value: 'active' | 'observing', resolve = false) {
     if (!directory || (!current && !quickPending) || busy) return;
@@ -205,7 +222,8 @@ function App() {
     setBusy(true);
     try {
       if (resolve) await api.resolve(operation.path, operation.payload); else await api.write(operation.path, operation.payload);
-      localStorage.removeItem(`aurora.pending.status.${directory.workspace.id}`); setQuickPending(null); setNotice('推进状态已保存。'); setRefresh(n => n + 1);
+      try { localStorage.removeItem(`aurora.pending.status.${directory.workspace.id}`); } catch { /* Keep the exact receipt; a preference cleanup failure does not undo a committed status. */ }
+      setQuickPending(null); setNotice('推进状态已保存。'); setRefresh(n => n + 1);
     } catch (error) {
       const problem = error as ManagementClientError;
       setNotice(errorText[problem.code] ?? '状态未保存，请刷新并核对。');
@@ -221,8 +239,11 @@ function App() {
       <div className="workspace-switcher"><span className="workspace-avatar">{directory?.workspace.name.slice(0, 1) ?? 'A'}</span><span><strong>{directory?.workspace.name ?? '本地工作空间'}</strong><small>本地工作空间</small></span></div><p className="nav-heading">工作空间</p><nav className="primary-nav">{[['home', '工作台'], ['case', 'Case'], ['task', '任务'], ['target', '战略与目标'], ['book', '知识资产']].map(([icon, label]) => <button className={`nav-item ${icon === 'case' ? 'active' : ''}`} key={icon} disabled={icon !== 'case'} title={icon !== 'case' ? unavailable : undefined} aria-current={icon === 'case' ? 'page' : undefined} onClick={() => nav('/cases')}><Icon name={icon!} size={18}/><span>{label}</span></button>)}</nav><div className="sidebar-rule"/><p className="nav-heading">我的关注 {pinned.length || ''}</p><div className="pin-list">{directory?.cases.filter(item => pinned.includes(item.id)).map(item => <button key={item.id} onClick={() => nav(routeFor(item))}><i/>{item.name}</button>)}{!pinned.length && <p className="faint small">关注后可以从这里继续推进</p>}</div><div className="sidebar-spacer"/><div className="sidebar-note"><strong><i className={directoryError ? 'offline' : ''}/>{directoryError ? '本地连接待恢复' : '本地存储'}</strong><span>让每一次推进都有迹可循</span></div><footer className="sidebar-footer"><button className="nav-item" disabled title={unavailable}><Icon name="settings"/>设置</button><button className="icon-btn" disabled aria-label="帮助中心" title={unavailable}><Icon name="help"/></button></footer></aside>
     <div className="workspace-main"><header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu" aria-label="打开导航" aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon name="menu" size={20}/></button><span>{current?.item.kind === 'project' ? '项目' : 'Case'}</span></div><div className="topbar-right"><button className="global-search" disabled title={unavailable}><Icon name="search"/><span>搜索工作空间</span><kbd>⌘ K</kbd></button><button className="icon-btn" aria-label="外观" onClick={() => { setThemeDraft(theme); setThemeDialog(true); }}><Icon name={theme === 'dark' ? 'sun' : 'moon'}/></button><button className="icon-btn" disabled title={unavailable} aria-label="查看待处理事项"><Icon name="bell"/></button><span className="user-avatar" title={directory?.actor.name}>{directory?.actor.name.slice(-1) ?? '我'}</span></div></header>
       <main className="content" id="main-content" tabIndex={-1}><div className="context-bar"><button className="text-link small" onClick={goBack}><Icon name="back" size={13}/>返回上个位置</button><div className="context-actions">{current?.item.kind === 'case' && <button className="btn secondary small" onClick={togglePin} aria-pressed={pinned.includes(current.item.id)}>{pinned.includes(current.item.id) ? '已关注' : '关注此 Case'}</button>}<button className="text-link small" disabled title={unavailable}><Icon name="help" size={13}/>页面帮助</button></div></div>
-        {notice && <div className={acknowledged ? 'notice-toast' : `callout ${quickPending ? 'warning' : ''}`} role="status">{notice}{quickPending && <button className="btn secondary small" disabled={busy} onClick={() => { void setStatus('active', true); }}>核对原结果并重试</button>}</div>}
+        {notice && <div className={acknowledged ? 'notice-toast' : `callout ${quickPending ? 'warning' : ''}`} role="status">{notice}</div>}
         {directoryError && <ErrorNotice error={directoryError} retry={() => setRefresh(n => n + 1)}/>}
+        {quickPending && <section className="callout warning" role="status"><p>推进状态的保存结果尚待核对。页面导航不会取消原请求。</p><button className="btn secondary small" disabled={busy} onClick={() => { void setStatus('active', true); }}>核对原推进状态结果</button></section>}
+        {pendingSaves.unavailable && <p className="callout warning" role="alert">当前设备的待核保存信息暂不可读。请恢复浏览器存储后重试，未自动重放操作。</p>}
+        {!!pendingSaves.pending.length && <section className="callout warning" aria-label="待核保存结果"><p>有 {pendingSaves.pending.length} 项保存结果尚待核对。请核对原结果，无需重新执行结束、重开或创建。</p><ul className="pending-saves">{pendingSaves.pending.map(saved => <li key={saved.operationId}><button className="text-link" disabled={busy} onClick={() => { void recoverSaved(saved); }}>{pendingLabel(saved)}{pendingName(saved) ? ` · ${saved.mode === 'create' && saved.kind === 'project' ? '所属 Case：' : ''}${pendingName(saved)}` : ''}</button></li>)}</ul></section>}
         {!directory && !directoryError && <p role="status" className="loading">正在读取本地工作空间…</p>}
         {directory && !route && <Directory key={type} data={directory} type={type} navigate={nav} pinned={pinned} create={() => setForm({ kind: 'case', mode: 'create' })}/>}
         {directory && route && <>{detailError && <ErrorNotice error={detailError} retry={() => setRefresh(n => n + 1)}/>}{current ? <DetailPage key={current.item.id} detail={current} navigate={nav} form={setForm} pinned={pinned.includes(current.item.id)} togglePin={togglePin} status={value => { void setStatus(value); }} busy={busy || !!quickPending}/> : !detailError && <p role="status" className="loading">正在读取详情…</p>}</>}
