@@ -27,3 +27,5 @@
 并发双击立即报告已有操作，不争抢锁。若操作被强行中断，异常锁保留：先查看 owner.json，核该 PID 的启动时间及命令、确认没有安装/更新/启停正在进行，再由工程 Agent 清理**该精确锁目录**。不要按锁龄判断安全，不要删除数据库或 SQLite 侧文件，不要 pkill node。端口占用时不杀占用者；身份回执损坏或不匹配时停止并检查。
 
 终端窗口保留操作结果，按回车关闭。权限可用 `test -x "启动 OptraCall-Aurora.command"` 检查；Git 保留三文件的 executable mode。Finder 真实双击结果必须在实际设备单独记录，SSH 和终端运行不能代替。
+
+setup 使用独立进程组，owner.json 记录 setupPID/setupProcessGroup；成功后还核该组已退出。setup 非零退出、超时或身份无法确认时保留操作锁，即使启动器进程已退出也不能据此认为子孙已停。超时只对本次 setup shell 发 SIGTERM，不强杀子孙；后续操作拒绝进入。由工程 Agent 核日志、owner、精确进程组及其子进程结束后，再清理该锁。更新失败回执同时输出 currentHead、实际 health 已核 running／确认 stopped／无法确认 unknown，以及锁是否保留。

@@ -6,9 +6,11 @@ import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { verifyCI, matchesProcess } from './guards.mjs';
+import { runSetup } from './setup-process.mjs';
 const repo = realpathSync(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const action = process.argv[2];
 let locked = false;
+let preserveLock = false;
 let lockDir;
 const say = value => console.log(JSON.stringify(value));
 const git = (...args) => execFileSync('git', ['-C', repo, ...args], {encoding:'utf8', timeout:30_000}).trim();
@@ -45,8 +47,10 @@ function processState(pid) {
   try {
     const output = execFileSync('/bin/ps', ['-ww','-p',String(pid),'-o','stat=','-o','lstart=','-o','command='], {encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
     const match = output.match(/^(\S+)\s+(.+)$/);
-    return match ? {status:match[1], snapshot:match[2]} : null;
-  } catch {return null;}
+    if (match) return {status:match[1], snapshot:match[2]};
+  } catch { /* A failed observation is not evidence of exit. */ }
+  if (!alive(pid)) return null;
+  throw new Error('Process observation failed while PID may still exist; receipt and operation state preserved.');
 }
 function cleanMain() {
   if (git('remote','get-url','--all','origin') !== 'https://github.com/gadfly-hbo/OptraCall-Aurora.git'
@@ -158,7 +162,13 @@ async function update() {
   await stop();
   git('merge','--ff-only',target);
   if (git('rev-parse','HEAD') !== target) throw new Error('Adopted HEAD differs from verified SHA.');
-  execFileSync('/bin/bash',[join(repo,'scripts/codex-setup.sh')], {cwd:repo,stdio:'inherit',timeout:600_000});
+  // Failed setup may leave descendants alive. Keep the lock until the exact
+  // recorded process group has been inspected, rather than guessing cleanup.
+  preserveLock = true;
+  await runSetup(repo, setupPID => {
+    writeFileSync(join(lockDir,'owner.json'), JSON.stringify({pid:process.pid,repo,snapshot:snapshot(process.pid),phase:'setup',setupPID,setupProcessGroup:setupPID}), {mode:0o600});
+  });
+  preserveLock = false;
   await start();
 }
 try {
@@ -167,8 +177,9 @@ try {
   const config = existsSync(configPath) ? readJSON(configPath) : {};
   const configuredData = process.env.AURORA_DATA_DIR ?? config.dataDir ?? join(homedir(), process.platform === 'darwin' ? 'Library/Application Support/OptraCall-Aurora' : '.local/share/OptraCall-Aurora');
   if (typeof configuredData !== 'string' || !isAbsolute(configuredData)) throw new Error('Data directory must be absolute.');
-  dataDir = safeDirectory(resolve(configuredData));
-  if (dataDir === repo || dataDir.startsWith(`${repo}/`)) throw new Error('Persistent data must be outside the source repository.');
+  const resolvedData = resolve(configuredData);
+  if (resolvedData === repo || resolvedData.startsWith(`${repo}/`)) throw new Error('Persistent data must be outside the source repository.');
+  dataDir = safeDirectory(resolvedData);
   const portText = String(process.env.AURORA_PORT ?? config.port ?? 4319);
   if (!/^[1-9]\d{0,4}$/.test(portText) || Number(portText)>65535) throw new Error('Launcher port must be 1–65535.');
   port = Number(portText);
@@ -183,8 +194,18 @@ try {
   else if (action==='stop') await stop();
   else await update();
 } catch(error) {
-  say({event:'failed',action,message:action==='update' ? `Update/start failed; no automatic rollback or replay. ${error.message}` : error.message});
+  const failure = {event:'failed',action,message:action==='update' ? `Update/start failed; no automatic rollback or replay. ${error.message}` : error.message};
+  if (action === 'update') {
+    try {failure.currentHead=git('rev-parse','HEAD');} catch {failure.currentHead='unknown';}
+    try {
+      const current=stateDir ? record() : null;
+      failure.running = current ? await health(current) : {event:stateDir ? 'stopped' : 'unknown'};
+    } catch {failure.running={event:'unknown'};}
+    failure.lockPreserved=preserveLock;
+    if (preserveLock) failure.lockDirectory=lockDir;
+  }
+  say(failure);
   process.exitCode=1;
 } finally {
-  if (locked) {unlinkSync(join(lockDir,'owner.json'));rmdirSync(lockDir);}
+  if (locked && !preserveLock) {unlinkSync(join(lockDir,'owner.json'));rmdirSync(lockDir);}
 }
