@@ -67,6 +67,8 @@
 
 原报告“自身脚本3次错误均保原日志”的笼统句在此更正：初轮product的revision假设错误只通过工具返回，未保原生日志文件，只有本chat实际session9183/chunk d7e49a回执及明确标识的reviewer-harness-tool-receipt.md转录；不冒充原生日志/不重跑伪造。两次edge定位/滚动假设错误有原生日志。它们均为复核脚本自身错误，解释后修改验证脚本，非产品RED；原产品F01–05 FAIL和作者修复RED均独立保留。冻结旧误命名project-cards实际是列表，只有projects-cards真卡片用于对照；原截图transition/焦点状态差异已在原报告解释，未算产品失败。
 
+最终截图归档前发现一处复核脚本命名碰撞：lifecycle-results.json的第一张Project重开待核图（sha256 24868ba30c6144bbc8a3dd991fa0f3750160356730559a599fb51d806baff153）被后续Project编辑后父关闭同名图覆盖，第一张原图未保全；原JSON/行为16项PASS日志不改，后一图hash吻合。已在final/recovery-screenshot-correction独立补拍同一冻结64a production的真正Project重开待核图并实际查看，记录新对象/新时间/health/hash，明确是补拍而非恢复原图；correction.json逐项说明缺口和映射，其余截图名无重复。此证据操作错误不作为产品RED，也不隐瞒缺失原图。
+
 CI差异已读：ubuntu-latest改受支持ubuntu-24.04；Playwright精确锁不变；核已有/usr/bin/google-chrome实际版本，并在Node26以AURORA_BROWSER_BUNDLED=1跑真实生产浏览器，Node25仍完整核心check/audit。保平台不支持FAIL、安装超时cancel及ffb4旧SHA实际Chrome PASS；这些不能代后续最新PR head或main CI。独立通过gh只读实际run47518540744确认headSha精确758，两Node jobs success，Node26实际Chrome及browser12 PASS，原JSON与job日志见final/758/ci-run.json和ci-node26.txt；Node25浏览器按矩阵有据skip，核心check/audit通过。本复核未重跑会写原dist/node_modules的check/build，不假称自己的全量check；作者固定日志与本独立运行分别说明。
 
 当前实现可进入PM真实截图展示及用户对758明确候选的确认阶段。未获适用确认前不得开PR（含draft）；最终证据/进度的后续提交须非作者核仅为记录变化，明确产品受验758到最终交付SHA映射，不能改验收要求/产品/构建/配置/输入后沿用旧确认。

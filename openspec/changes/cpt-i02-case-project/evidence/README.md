@@ -13,3 +13,5 @@
 最终非作者复核及产品截图的源码/构建/运行/图hash、视口/时间/主题/数据范围分别在后续final报告和逐张JSON。用户截图确认、PR/head CI、合并/main CI、设备采用各自独立；未发生不写完成。归档排除合成SQLite、缓存、冻结源/二进制运行副本；源码在相应完整Git提交，原图/输出保持字节身份。
 
 最新：product-758a7c4保23张原图/逐张JSON/manifest及production browser12输出；independent-final保原字节最终报告、57项受影响检查/同视口三尺寸亮暗/生命周期待核入口及758唯一CSS影响核定；ci-758a7c4保真实push CI两Node成功及Chrome158 browser12日志。完整矩阵PASS仅指本切片实现/非作者阶段，截图展示与用户确认另记。
+
+截图命名覆盖更正：independent-final/recovery-screenshot-correction保存原Project重开图未保全的事实与后补拍新身份，原lifecycle-results.json不改；旧final报告单列pre-screenshot-correction。product-758a7c4/recovery-extra是作者从真758 clean production另次运行补拍三张结束/重开/编辑恢复图及驱动/输出/JSON，不覆盖原23图，不充当原时点图。

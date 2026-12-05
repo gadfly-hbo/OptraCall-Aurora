@@ -21,9 +21,12 @@
 | 真提交后回执丢失/原请求待核 | 1440×1000/亮 | [查看](evidence/product-758a7c4/unknown-save-1440-light.png) |
 | 结束已落盘刷新后仍可核原结果 | 1440×1000/亮 | [查看](evidence/product-758a7c4/pending-close-1440-light.png) |
 | 编辑回执丢失后又被结束/原编辑可核 | 1440×1000/亮 | [查看](evidence/product-758a7c4/pending-reopen-1440-light.png)；文件名沿脚本捕捉槽，实际画面为编辑待核，不当重开截图 |
+| 结束/重开/编辑待核入口补拍 | 1440×1000/亮 | 真758 production另次运行：[结束](evidence/product-758a7c4/recovery-extra/pending-close-1440-light.png) / [重开](evidence/product-758a7c4/recovery-extra/pending-reopen-1440-light.png) / [编辑](evidence/product-758a7c4/recovery-extra/pending-edit-1440-light.png)；新对象/新时间在各JSON，不伪原截图 |
 | 合法200字符Case名/负责人、长正文 | 390×844/亮 | [查看](evidence/product-758a7c4/long-case-390-light.png) |
 | 长Project名/负责人/所属Case | 390×844/亮 | [详情](evidence/product-758a7c4/long-project-390-light.png) / [卡片](evidence/product-758a7c4/long-project-cards-390-light.png) |
 
 已知范围差异：Aurora蓝色/名称/首次亮色为已批准增量；统计来自当前合成SQLite，无原型业务seed。Task/Brief/manual协作、决定/反馈/结果摘要/准确引用、项目节点/约定、完整设置/其他领域页面仍待后续；按钮或内容明确不可用，不伪造提醒、成果或SDK可用。顶栏简洁外观弹窗提供三项设备主题，完整设置页未提供。根`/`继续404，实际入口`/cases`及深链。两台Mac未访问或更新。
 
 非作者原五项FAIL及修复逐项矩阵已由[最终复核报告](evidence/independent-final/report-final.md)给出，本切片功能/视觉复核PASS，包含三视口亮暗实物及57项受影响检查。CI/作者自测/复核和本图集不替代用户对该候选的明确确认。
+
+截图归档更正：非作者原lifecycle-results里Project重开图也有同名覆盖，原JSON/保全后图不改；缺失原图如实记在[更正](evidence/independent-final/recovery-screenshot-correction/correction.json)，并从同一冻结64a runtime后补拍、标新对象/新时间，通过758仅一行无关CSS的明确影响映射沿用。旧final报告在report-final-pre-screenshot-correction.md保留，最新final报告说明缺口与替代证据；作者另补上行三张真实758恢复图，不冒充旧图。
