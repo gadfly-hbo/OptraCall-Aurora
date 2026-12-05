@@ -35,7 +35,7 @@ export function formatTime(value: string): string {
 export function Status({ item }: { item: CaseRoot | ProjectRoot }) {
   return <span className={`badge status-${item.status}`}><i/>{item.status === 'closed' ? '已结束' : item.status === 'observing' ? '待观察' : '推进中'}</span>;
 }
-export function Person({ name }: { name: string | undefined }) { return <span className="person">{name && <span className="avatar">{name.slice(0, 1)}</span>}{name || '待指定'}</span>; }
+export function Person({ name }: { name: string | undefined }) { return <span className="person">{name && <span className="avatar">{name.slice(0, 1)}</span>}<span className="person-name">{name || '待指定'}</span></span>; }
 export function Panel({ title, action, children, className = '' }: { title: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return <section className={`card ${className}`}><header className="card-header"><h2>{title}</h2>{action}</header>{children}</section>;
 }

@@ -1,0 +1,38 @@
+✖ browser: directory cards and Project list retain required priority, due date and recent change (1625.206395ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2157.582784
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:238:1
+✖ browser: directory cards and Project list retain required priority, due date and recent change (1625.206395ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /高/. Input:
+  
+  '推进中\n' +
+    'C-000001\n' +
+    '目录字段核验\n' +
+    '\n' +
+    '找到可验证的留存改进方向，并使新客 30 日复购率达到 22%。\n' +
+    '\n' +
+    '0 项任务 · 0 项已完成\n' +
+    '待处理暂不可得\n' +
+    '林\n' +
+    '林悦\n' +
+    '查看 Case'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:244:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '推进中\nC-000001\n目录字段核验\n\n找到可验证的留存改进方向，并使新客 30 日复购率达到 22%。\n\n0 项任务 · 0 项已完成\n待处理暂不可得\n林\n林悦\n查看 Case',
+    expected: /高/,
+    operator: 'match',
+    diff: 'simple'
+  }
