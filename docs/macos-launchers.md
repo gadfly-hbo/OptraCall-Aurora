@@ -1,0 +1,31 @@
+# macOS 手动启动器
+
+仓库根三个文件可直接从 Finder 双击，也能从任意工作目录执行。无需预激活 Node；仅使用本仓库 `.local/toolchain` 的精确 Node。两台各自运行一次 `bash scripts/codex-setup.sh`，不复制安装产物。
+
+| 文件 | 行为 |
+| --- | --- |
+| `启动 OptraCall-Aurora.command` | 后台启动本机已构建版本，核真实 health/workspace/构建提交。重复启动报告实际 PID、提交、端口、workspace。不 pull、不安装、不构建，不打开浏览器。 |
+| `停止 OptraCall-Aurora.command` | 按当前数据目录的实例回执核仓库、PID、启动时间、完整命令及随机实例标识，再发 SIGTERM，等待正常退出。重复停止幂等；未知身份或超时保全，不强杀。 |
+| `更新并启动 OptraCall-Aurora.command` | 先核唯一 origin、干净 main、无未完成 Git 操作、远端完整 SHA、快进关系，以及该 SHA 最新 ci.yml/main/push run 与两个既定 Node 矩阵作业真实成功。之后才停本实例，仅快进已核目标、按锁 setup/check/build、启动并核运行版本。 |
+
+更新需要已有 GitHub CLI `gh` 和有效认证、GitHub/Node/npm 网络访问。入口补充 macOS 常见已有 Homebrew 路径，不安装 gh、不读取或显示凭据。GitHub CLI 不可用、目标 CI 未通过、脏树、分叉、远端变化或认证失败时，原服务保持。网络请求有超时，不无限等待。后续工作流/矩阵如有获准变化须同步更新核验合同。
+
+更新通过预检之后若安装、构建或启动失败，会报告失败，保留新旧状态及数据，不宣称采用成功、不自动回退业务数据、不盲目重放。可先检查 HEAD、日志、CI 和配置，再明确重试。没有定时更新、自动部署或登录自启。云端合并不会触发两机切换。
+
+默认 `127.0.0.1:4319`；当前只有 `/api/health` 和 `/api/workspace`，根路径 404。Pi/Semantica 的 not_connected、云/外部执行的 not_configured 是真实未接线状态，不是 Host 启动失败。health.runtime.commit 是构建时固化的完整 Git SHA；dist/build.json 同时绑定 Host 文件 SHA256，实例回执与 HTTP 身份共同核验。
+
+## 数据、配置与故障现场
+
+默认数据是当前用户的 `~/Library/Application Support/OptraCall-Aurora`，沿用 Aurora 骨架规则，不使用旧库。其 `launcher/` 保存 `host.log`、`instance.json`、`operation.lock/owner.json`，不进入 Git。可选仓库本地 `.local/macos/config.json`（忽略文件）只接受 JSON，不执行 shell：
+
+```json
+{"dataDir":"/absolute/path/to/Aurora-data","port":4319}
+```
+
+不需要为两台填写默认配置。测试可用 `AURORA_DATA_DIR`／`AURORA_PORT` 覆盖；Finder 不继承普通交互终端变量，日常自定义应写本地 JSON。每个数据目录是一个实例，同一数据的另一个仓库拒绝操作现有实例。不同配置的实例也须使用不同端口与数据目录。数据目录拒绝自定义符号链接。停止按运行回执端口判断，不因配置改端口去停止其他服务。
+
+并发双击立即报告已有操作，不争抢锁。若操作被强行中断，异常锁保留：先查看 owner.json，核该 PID 的启动时间及命令、确认没有安装/更新/启停正在进行，再由工程 Agent 清理**该精确锁目录**。不要按锁龄判断安全，不要删除数据库或 SQLite 侧文件，不要 pkill node。端口占用时不杀占用者；身份回执损坏或不匹配时停止并检查。
+
+终端窗口保留操作结果，按回车关闭。权限可用 `test -x "启动 OptraCall-Aurora.command"` 检查；Git 保留三文件的 executable mode。Finder 真实双击结果必须在实际设备单独记录，SSH 和终端运行不能代替。
+
+setup 使用独立进程组，owner.json 记录 setupPID/setupProcessGroup；成功后还核该组已退出。setup 非零退出、超时或身份无法确认时保留操作锁，即使启动器进程已退出也不能据此认为子孙已停。超时只对本次 setup shell 发 SIGTERM，不强杀子孙；后续操作拒绝进入。由工程 Agent 核日志、owner、精确进程组及其子进程结束后，再清理该锁。更新失败回执同时输出 currentHead、实际 health 已核 running／确认 stopped／无法确认 unknown，以及锁是否保留。

@@ -38,3 +38,9 @@
 旧模式可复用的是交互和治理原语，不直接复制硬编码旧 remote、旧目录、旧 CI 名称、旧端口、`~/.optracall`、锁／PID 或日志位置。新产品持久数据、配置、端口、实例身份及凭据应独立于旧产品，具体位置由初始化工程固定；代码仓与持久业务数据分离。旧命令内容不作为本包可运行入口。
 
 Mac mini 为正式服务设备、MacBook 为接收上游 main 的试用副本，延续旧设备分工；后续用户手动更新，云端合并不自动触发两台设备升级或重启。macOS 安装产物不从 Linux 搬运，三项命令必须实际在目标设备验证后才算交付。
+
+## 2026-12-05 双 Mac 初始化任务
+
+用户现已明确授权本轮 MacBook 必要 macOS 实施与 SSH Mac mini 初始化、三个 command 及适用 PR/main 交付和两机采用；上文「本轮不访问 Mac」仅指原骨架任务。用户确认新云环境已创建并验证；此任务不重新创建或改动云环境。后续全面开发仍以新云环境为主，两机单向手动采用 main。
+
+当前任务：[工单3](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3)、[规格与验收](../openspec/changes/macos-launchers/spec.md)、[操作说明](macos-launchers.md)。实际验证、候选、复核、CI、设备采用和 Finder 结果按任务/工单分别记录，不预填完成。
