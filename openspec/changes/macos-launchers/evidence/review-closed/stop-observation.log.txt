@@ -1,0 +1,4 @@
+{"action":"启动","status":0,"stdout":"{\"event\":\"running\",\"pid\":93084,\"commit\":\"8da42576be20d7402902cbd99eae01627187ce5b\",\"port\":60150,\"workspace\":\"6be33603-b6cf-4549-8c4f-3cffd6f904c6\",\"dataDir\":\"/Users/huangbo/Documents/Codex/2026-12-05/Aurora-launchers/review-closed/stop-data\"}\n","stderr":""}
+{"action":"停止","status":0,"stdout":"{\"event\":\"stopped\",\"pid\":93084}\n","stderr":""}
+{"test":"changed post-SIGTERM observation is observed without re-signalling","pass":true,"signals":1,"changedObservations":4,"pid":93084,"receiptRemovedAfterConfirmedExit":true}
+{"action":"停止","status":0,"stdout":"{\"event\":\"already_stopped\"}\n","stderr":""}

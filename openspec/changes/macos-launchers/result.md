@@ -21,3 +21,11 @@
 本轮无client/页面/导航变化，根路由仍404，独立初轮已核定UI截图门禁有依据不适用；四原则Host环境边界通过。真实Finder、正式两机采用、真实更新成功、PR/head/main push CI和最终运行身份均在工单#3的后续实际回执维护，源文件不预填未来结果。新云已由用户确认创建验证，不改云配置。
 
 代码回退不回滚数据。更新预检失败原Host保持；通过后失败保全当前HEAD/实例/锁及数据，不自动回滚或重放。故障锁只能核清精确owner/setup进程组后清理，不删除库或待恢复侧文件。
+
+## 代码独立关闭与交付候选映射
+
+最终受验运行代码 **8da42576be20d7402902cbd99eae01627187ce5b**，完整[非作者CLOSED PASS](evidence/review-closed/report.md)。e32d8da复验曾发现R1：未取得他人锁时误报锁不存在/已停止，原[复验FAIL](evidence/review-repair/report.md)及真实回执保留。R1已先RED后修正：实际他人锁回执true/路径，无法确认停机则unknown。正常停止中macOS偶发退出快照变化不再直接误报；只观察至确证退出，期间不再发送任何信号。非作者独立注入4次变化快照，确认只发1次SIGTERM、确认退出后才删回执，证据见[停止观察](evidence/review-closed/stop-observation.log.txt)。
+
+[MacBook最终40项](evidence/macbook-final-check.txt)及[Mac mini最终40项](evidence/mini-final-check.txt)完整check均通过；独立永久真实入口4/4与R1、停止观察定向验证通过。最终代码分支CI：[47503774982](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47503774982)，绑定8da完整SHA。锁安装审计两机均0漏洞（本轮实测，不承诺未来）。代码范围不含可见产品UI，最终非作者核定UI截图门禁不适用及四原则通过。
+
+其后的证据/结果/tasks提交只归档原始复核与实际结果，不改变运行源码、测试、构建、配置或验收输入；最终文档差异另请非作者核定，再进入PR。PR实际head CI、squash/main push CI、两机正式同SHA采用与Finder真实结果只在工单#3后续回执维护；这里保留受验时点及代码SHA，不将未来动作预填PASS。
