@@ -4,6 +4,8 @@
 
 更正：原候选42957e2的CP01/CP08作者PASS遗漏卡片字段和合法长owner溢出，由独立复核F01/F02纠正，原结论保留在该提交及下表，不追改历史。已补真实RED及修复，扩展browser7含C/P长名称/owner/所属Case在详情/列表/卡片/历史、目录字段同源显示；作者重验PASS，非作者最终重验待完成。
 
+最终更正/复验：原CP02/CP04/CP07泛PASS还遗漏同名提示、草稿轮次和状态转换后UNKNOWN入口；F03–05已逐项保RED并修复。最新758产品作者core66及production browser12、真实branch两Node CI均PASS，非作者57项受影响检查与全部CP01–09/品牌矩阵见[evidence/independent-final/report-final.md](evidence/independent-final/report-final.md)，原五FAIL闭环。下表保初轮作者结论，不能覆盖上述更正；用户确认仍待。
+
 | 条目 | 生产入口/代码与实跑 | 作者结果及边界 |
 | --- | --- | --- |
 | CP01 | /cases、?type=projects、C五页签/P单页；app.tsx目录投影、设备偏好；浏览器正常/读取失败路径 | PASS本切片；未接Task/决定页显示阶段边界，无演示seed/伪可用操作 |

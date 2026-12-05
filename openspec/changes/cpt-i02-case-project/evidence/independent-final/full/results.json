@@ -1,0 +1,392 @@
+{
+  "candidate": "64a71e043ec46c36f76c743a10ba7702a4fd47a9",
+  "results": [
+    "default light despite system dark",
+    "case fits 1440 light",
+    "case fits 1024 light",
+    "case fits 390 light",
+    "case fits 1440 dark",
+    "case fits 1024 dark",
+    "case fits 390 dark",
+    "project fits 1440 light",
+    "project fits 1024 light",
+    "project fits 390 light",
+    "project fits 1440 dark",
+    "project fits 1024 dark",
+    "project fits 390 dark",
+    "F01 Case card priority and recent visible",
+    "F01 Project card actual content",
+    "F01 Project list separates date and recent",
+    "F03 normalized Case duplicate warning nonblocking",
+    "F03 Project duplicate warning nonblocking",
+    "F03 duplicate still saves distinct identity",
+    "F04 no stale ordinary round1 close reason in round2",
+    "F04 UNKNOWN old operation preserved and resolved without replay",
+    "F04 not_found stale operation only permits original-key exact-payload query/retry and no new-round rebase",
+    "F04 fresh form uses current round after explicit old-operation resolution",
+    "same-round conflict preserves input",
+    "same-round rebase preserves other changed field",
+    "F02 long Case detail fits",
+    "F02 long Case list fits",
+    "F02 Case open arrow remains in viewport",
+    "F02 long Case cards fit",
+    "F02 long Project detail and parent fit",
+    "F02 long Project list fits",
+    "F02 long Project cards/parent fit",
+    "F02 long history fits",
+    "candidate build clean",
+    "runtime exact candidate",
+    "served exact app.js",
+    "served exact app.css"
+  ],
+  "errors": [],
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "64a71e043ec46c36f76c743a10ba7702a4fd47a9"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 3
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "build": {
+    "commit": "64a71e043ec46c36f76c743a10ba7702a4fd47a9",
+    "dirty": false,
+    "hostSha256": "88602934332b6f7050cbf822ca44ad7bd89e5ded604c2fff5a71499c7428692f",
+    "client": {
+      "app.js": "fbabbc1f45bd86f71818b1f0cafba72aa6e93f312764cd54c2b46d8c490a15a6",
+      "app.css": "cccf97c21db74e7dc96066875f25fa25b89c4e120534754a167e38b386f249d1",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "browser": "156.0.8078.79",
+  "shots": [
+    {
+      "name": "empty-1440-light",
+      "capturedAt": "2026-12-05T12:12:11.800Z",
+      "url": "http://127.0.0.1:41715/cases",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "sha256": "81593a22027e94e0b826917dd12cca933c815ba24bd64f7c295eafa40c58647b"
+    },
+    {
+      "name": "case-1440-light",
+      "capturedAt": "2026-12-05T12:12:13.858Z",
+      "url": "http://127.0.0.1:41715/cases/eab86131-10cb-4568-805b-4f0a0a370ffc",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "sha256": "48ecd7061a60cf9511dd87b79b34473bfb967699044e39acd8bf9f79ee4b901b"
+    },
+    {
+      "name": "case-1024-light",
+      "capturedAt": "2026-12-05T12:12:14.204Z",
+      "url": "http://127.0.0.1:41715/cases/eab86131-10cb-4568-805b-4f0a0a370ffc",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "theme": "light",
+      "sha256": "1ea8c6e769db763275dafb5b39f6de479fed17d2ec790e6c85c970d76f63c000"
+    },
+    {
+      "name": "case-390-light",
+      "capturedAt": "2026-12-05T12:12:14.524Z",
+      "url": "http://127.0.0.1:41715/cases/eab86131-10cb-4568-805b-4f0a0a370ffc",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "sha256": "ba32c8d1cd5c221c0f8525a8de34927aecce11a490365a135acaa4051c16d211"
+    },
+    {
+      "name": "case-1440-dark",
+      "capturedAt": "2026-12-05T12:12:14.974Z",
+      "url": "http://127.0.0.1:41715/cases/eab86131-10cb-4568-805b-4f0a0a370ffc",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "sha256": "a207c112f7d6b327e34088d69f06b204bf61f50053bf084095e81082d6a2fae9"
+    },
+    {
+      "name": "case-1024-dark",
+      "capturedAt": "2026-12-05T12:12:15.317Z",
+      "url": "http://127.0.0.1:41715/cases/eab86131-10cb-4568-805b-4f0a0a370ffc",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "theme": "dark",
+      "sha256": "360b4cae015fed75d3bcaf8f44fb60827bc304d21aa733baa4d46e4ddfac178c"
+    },
+    {
+      "name": "case-390-dark",
+      "capturedAt": "2026-12-05T12:12:15.630Z",
+      "url": "http://127.0.0.1:41715/cases/eab86131-10cb-4568-805b-4f0a0a370ffc",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "sha256": "43cede54dee94ebe518469c5d1ea15dbe6f4084c65d0eda8bbe7a9fcd63e7e25"
+    },
+    {
+      "name": "project-1440-light",
+      "capturedAt": "2026-12-05T12:12:16.210Z",
+      "url": "http://127.0.0.1:41715/projects/da50342e-3c77-4c08-b69f-c040469ba36a",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "sha256": "37a81816dfb48de4e1de3fcbeddd09b838b12281631bde69ab4c228f570081fd"
+    },
+    {
+      "name": "project-1024-light",
+      "capturedAt": "2026-12-05T12:12:16.686Z",
+      "url": "http://127.0.0.1:41715/projects/da50342e-3c77-4c08-b69f-c040469ba36a",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "theme": "light",
+      "sha256": "eabd9496fa024d9dd4a2e53937e776d9dba5d4c730f403b42f97109f5eb5dfa2"
+    },
+    {
+      "name": "project-390-light",
+      "capturedAt": "2026-12-05T12:12:17.029Z",
+      "url": "http://127.0.0.1:41715/projects/da50342e-3c77-4c08-b69f-c040469ba36a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "sha256": "5d6bc6085b6dcfbd8dca9490580b7ecc3135c62cbafe5c0ef1c47a5962de2d8d"
+    },
+    {
+      "name": "project-1440-dark",
+      "capturedAt": "2026-12-05T12:12:17.540Z",
+      "url": "http://127.0.0.1:41715/projects/da50342e-3c77-4c08-b69f-c040469ba36a",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "sha256": "154f9c3c0c382e61d4bbdcbcb02bef79feb8c8b6f379676e35e7508a450f3477"
+    },
+    {
+      "name": "project-1024-dark",
+      "capturedAt": "2026-12-05T12:12:17.956Z",
+      "url": "http://127.0.0.1:41715/projects/da50342e-3c77-4c08-b69f-c040469ba36a",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "theme": "dark",
+      "sha256": "23e924a49760c3c7672b93f5d79ae76747381f2e1baa4c009453cfeb7166dfc9"
+    },
+    {
+      "name": "project-390-dark",
+      "capturedAt": "2026-12-05T12:12:18.287Z",
+      "url": "http://127.0.0.1:41715/projects/da50342e-3c77-4c08-b69f-c040469ba36a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "sha256": "6e8e5a8aa1790d251d917e82b8e1d4d85af58b97c1bb061d606f589256d14044"
+    },
+    {
+      "name": "cases-cards-1440-light",
+      "capturedAt": "2026-12-05T12:12:18.988Z",
+      "url": "http://127.0.0.1:41715/cases",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "sha256": "b5454da2e271fada60200bbd5e028c3c165e676566e70738366ddf2f146f358c"
+    },
+    {
+      "name": "projects-cards-1440-light",
+      "capturedAt": "2026-12-05T12:12:19.447Z",
+      "url": "http://127.0.0.1:41715/cases?type=projects",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "sha256": "2357a0fdd6609ab9f87a52b338672f76f1c8128e7645d65207a7614937ba035e"
+    },
+    {
+      "name": "projects-list-1440-light",
+      "capturedAt": "2026-12-05T12:12:19.855Z",
+      "url": "http://127.0.0.1:41715/cases?type=projects",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "sha256": "929190116e1a2af0c91214e8def3b8ee160eb58efef23afcb771a89e484554bb"
+    },
+    {
+      "name": "duplicate-case-1440-light",
+      "capturedAt": "2026-12-05T12:12:20.570Z",
+      "url": "http://127.0.0.1:41715/cases",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "sha256": "fcfe4d49efdd67df2c5cd96025fe85c1c9edcf34642c8268aba4672d7cd8fe0d"
+    },
+    {
+      "name": "duplicate-project-1440-light",
+      "capturedAt": "2026-12-05T12:12:21.381Z",
+      "url": "http://127.0.0.1:41715/cases/eab86131-10cb-4568-805b-4f0a0a370ffc",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "sha256": "c2775e88cb46f631d0e7491066d1b49e0439bb26cc19cae8ce85f84c238f0670"
+    },
+    {
+      "name": "unknown-cross-round-1440-light",
+      "capturedAt": "2026-12-05T12:12:23.299Z",
+      "url": "http://127.0.0.1:41715/projects/da50342e-3c77-4c08-b69f-c040469ba36a",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "sha256": "d29c0b35f707d3ab5f0c3fa0a72a5ed0417027763c56acec07948ea92edbc067"
+    },
+    {
+      "name": "unknown-notfound-old-round-1440-light",
+      "capturedAt": "2026-12-05T12:12:24.448Z",
+      "url": "http://127.0.0.1:41715/projects/da50342e-3c77-4c08-b69f-c040469ba36a",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "sha256": "fcc9e3feb67dbf3476aff3175a609023d0574e3360dfc2ef8ee213e29e174e72"
+    },
+    {
+      "name": "conflict-repaired-1440-light",
+      "capturedAt": "2026-12-05T12:12:26.077Z",
+      "url": "http://127.0.0.1:41715/cases/eab86131-10cb-4568-805b-4f0a0a370ffc",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "sha256": "54fbad1bb834fd8b05a780b5053d90d5c950bcad3fc8d9eba2f2ec07d56f3169"
+    },
+    {
+      "name": "long-case-390-light",
+      "capturedAt": "2026-12-05T12:12:31.009Z",
+      "url": "http://127.0.0.1:41715/cases/0c651504-a5e8-478b-932f-6690710218d0",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "sha256": "0f885fef8ce423859cf7bb4b0fca37c23beda683c441c50e0c46d66539a0f235"
+    },
+    {
+      "name": "long-case-list-390-light",
+      "capturedAt": "2026-12-05T12:12:31.588Z",
+      "url": "http://127.0.0.1:41715/cases",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "sha256": "7ec81336f2f6ac7cffbca8db4cae912ca1e2cbd61f8d0e602a34237ec7c8113c"
+    },
+    {
+      "name": "long-case-cards-390-light",
+      "capturedAt": "2026-12-05T12:12:32.002Z",
+      "url": "http://127.0.0.1:41715/cases",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "sha256": "99e71f0953a7f20555c45675be9e5cf83ca0600c45c67836ddd0bdf8b8ed68c2"
+    },
+    {
+      "name": "long-project-390-light",
+      "capturedAt": "2026-12-05T12:12:36.573Z",
+      "url": "http://127.0.0.1:41715/projects/bb3893dd-8542-44a8-8c56-aea0311448e2",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "sha256": "5b036cfa091774341eb3337ca750161cdb7aaed35dbe3808d69f398dc634f4c6"
+    },
+    {
+      "name": "long-project-list-390-light",
+      "capturedAt": "2026-12-05T12:12:37.057Z",
+      "url": "http://127.0.0.1:41715/cases?type=projects",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "sha256": "0c75506153769aeb8701854f2a50dd314f9ca15d27ec691e8438db6b44680c45"
+    },
+    {
+      "name": "long-project-cards-390-light",
+      "capturedAt": "2026-12-05T12:12:37.567Z",
+      "url": "http://127.0.0.1:41715/cases?type=projects",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "sha256": "99d1b8ea5b078b2f447a6d8bc6edfaa9a5bd5b78cf71ca1e84cfdfe86e8d5514"
+    },
+    {
+      "name": "long-case-history-390-light",
+      "capturedAt": "2026-12-05T12:12:38.150Z",
+      "url": "http://127.0.0.1:41715/cases/0c651504-a5e8-478b-932f-6690710218d0",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "sha256": "d5d2c9f1e462816fad64ad10a27716ba32438807e6beb7d8c6b9bc2843e76cfd"
+    }
+  ]
+}

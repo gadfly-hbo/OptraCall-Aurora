@@ -1,0 +1,124 @@
+{
+  "candidate": "64a71e043ec46c36f76c743a10ba7702a4fd47a9",
+  "result": [
+    "核对结束项目原结果 remains reachable after refresh",
+    "核对结束项目原结果 queries exact committed receipt without new POST/revision",
+    "核对恢复项目原结果 remains reachable after refresh",
+    "核对恢复项目原结果 queries exact committed receipt without new POST/revision",
+    "核对结束 Case 原结果 remains reachable after refresh",
+    "核对结束 Case 原结果 queries exact committed receipt without new POST/revision",
+    "核对重新推进 Case 原结果 remains reachable after refresh",
+    "核对重新推进 Case 原结果 queries exact committed receipt without new POST/revision",
+    "核对编辑项目原结果 remains reachable after refresh",
+    "核对编辑项目原结果 queries exact committed receipt without new POST/revision",
+    "edit pending resolves while current UI exposes name correction",
+    "no duplicate closure/reopen/update events",
+    "quick status pending remains reachable after navigation",
+    "quick status resolves original receipt without replay",
+    "Project creation pending resolves after parent close without duplicate creation",
+    "exact final runtime candidate"
+  ],
+  "passed": 16,
+  "errors": [],
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "64a71e043ec46c36f76c743a10ba7702a4fd47a9"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 3
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "browser": "156.0.8078.79",
+  "shots": [
+    {
+      "name": "project-close-pending-1440",
+      "url": "http://127.0.0.1:41715/projects/daddadc9-5960-4b83-ac85-20c56c0d4d15",
+      "capturedAt": "2026-12-05T12:13:06.649Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "6a809aa92674f9584e0d4b1b42b3e75ab25e9b5bb644b877597f1873b57bc648"
+    },
+    {
+      "name": "project-reopen-pending-1440",
+      "url": "http://127.0.0.1:41715/projects/daddadc9-5960-4b83-ac85-20c56c0d4d15",
+      "capturedAt": "2026-12-05T12:13:07.547Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "24868ba30c6144bbc8a3dd991fa0f3750160356730559a599fb51d806baff153"
+    },
+    {
+      "name": "case-close-pending-1440",
+      "url": "http://127.0.0.1:41715/cases/a5320bd5-b497-4306-ad11-66ae5b6f4be7",
+      "capturedAt": "2026-12-05T12:13:08.612Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "f4cad31aea5b0e0655a63854e75fc2a4730670a2ec2c6f091f6972c65fb2fed1"
+    },
+    {
+      "name": "case-reopen-pending-1440",
+      "url": "http://127.0.0.1:41715/cases/a5320bd5-b497-4306-ad11-66ae5b6f4be7",
+      "capturedAt": "2026-12-05T12:13:09.467Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "743dfb3a30e0bda3209426d14b9f4e8c7efbb72ec5f30a7d2ff621512d62ac22"
+    },
+    {
+      "name": "project-reopen-pending-1440",
+      "url": "http://127.0.0.1:41715/projects/daddadc9-5960-4b83-ac85-20c56c0d4d15",
+      "capturedAt": "2026-12-05T12:13:10.383Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "ce32e1d964fbb1aa70d2fe9e57f5d8c3842c959d76f91a011aecb8fddc24a516"
+    },
+    {
+      "name": "quick-status-after-navigation-1440",
+      "url": "http://127.0.0.1:41715/cases",
+      "capturedAt": "2026-12-05T12:13:11.151Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "4d1fcbeaa88b3c0f8e34840fc85ac78d0e4ac09d089001aaff3240b7915e1615"
+    },
+    {
+      "name": "project-create-parent-closed-pending-1440",
+      "url": "http://127.0.0.1:41715/cases/9c097448-a277-4b9a-a7e4-6a85c0ab3429",
+      "capturedAt": "2026-12-05T12:13:11.909Z",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "36ae097021c53f62f737d75065642e48d06789c9e9a9331a9db38023d4ddf6bb"
+    }
+  ]
+}

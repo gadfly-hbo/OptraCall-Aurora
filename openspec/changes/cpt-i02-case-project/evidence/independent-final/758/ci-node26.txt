@@ -1,0 +1,340 @@
+check (Node 26.14.0)	Set up job	﻿2026-12-05T12:14:06.5992623Z Current runner version: '2.338.2'
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6012746Z ##[group]Runner Image Provisioner
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6013418Z Hosted Compute Agent
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6013820Z Version: 20261111.635
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6014308Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6014832Z Build Date: 2026-11-11T01:49:01Z
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6015342Z Worker ID: {d5dc903c-649a-4f6e-be2c-a9abae34b269}
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6015858Z Region: us-west-2
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6016250Z Cloud: AWS
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6016633Z ##[endgroup]
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6017501Z ##[group]Operating System
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6017982Z Ubuntu
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6018358Z 24.04.5
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6018716Z LTS
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6019139Z ##[endgroup]
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6019522Z ##[group]Runner Image
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6019948Z Image: ubuntu-24.04
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6020363Z Version: 20261129.29.1
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6021280Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6022591Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6023500Z ##[endgroup]
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6024328Z ##[group]GITHUB_TOKEN Permissions
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6026011Z Contents: read
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6026451Z Metadata: read
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6026859Z ##[endgroup]
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6028509Z Secret source: Actions
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6029139Z Cache mode: write
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6029683Z Prepare workflow directory
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6258466Z Prepare all required actions
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:06.6310284Z Getting action download info
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:07.0450795Z Download action repository 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:08.4749059Z Download action repository 'actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38' (SHA:249970729cb0ef3589644e2896645e5dc5ba9c38)
+check (Node 26.14.0)	Set up job	2026-12-05T12:14:08.7159839Z Complete job name: check (Node 26.14.0)
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	﻿2026-12-05T12:14:08.7807976Z ##[group]Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:08.7808985Z with:
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:08.7809501Z   repository: gadfly-hbo/OptraCall-Aurora
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:08.7813332Z   token: ***
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:08.7813791Z   ssh-strict: true
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:08.7814251Z   ssh-user: git
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:08.7814734Z   persist-credentials: true
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:08.7815206Z   clean: true
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:08.7815639Z   sparse-checkout-cone-mode: true
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:08.7816162Z   fetch-depth: 1
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:08.7816600Z   fetch-tags: false
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:08.7817031Z   show-progress: true
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:08.7817482Z   lfs: false
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:08.7817896Z   submodules: false
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:08.7818322Z   set-safe-directory: true
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:08.7818840Z   allow-unsafe-pr-checkout: false
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:08.7819514Z ##[endgroup]
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.4204578Z Syncing repository: gadfly-hbo/OptraCall-Aurora
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.4206108Z ##[group]Getting Git version info
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.4206703Z Working directory is '/home/runner/work/OptraCall-Aurora/OptraCall-Aurora'
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.4207373Z [command]/usr/bin/git version
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.5174805Z git version 2.56.1
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.5196878Z ##[endgroup]
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.5209707Z Temporarily overriding HOME='/home/runner/work/_temp/e074d3d4-c5fa-4e86-a7c5-d15f415321d3' before making global git config changes
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.5210730Z Adding repository directory to the temporary git global config as a safe directory
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.5215256Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/OptraCall-Aurora/OptraCall-Aurora
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.5694040Z Deleting the contents of '/home/runner/work/OptraCall-Aurora/OptraCall-Aurora'
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.5698470Z ##[group]Determining repository object format
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.5699910Z ##[endgroup]
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.5700698Z ##[group]Initializing the repository
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.5704634Z [command]/usr/bin/git init /home/runner/work/OptraCall-Aurora/OptraCall-Aurora
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6555732Z hint: Using 'master' as the name for the initial branch. This default branch name
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6556707Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6557212Z hint: to use in all of your new repositories, which will suppress this warning,
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6557605Z hint: call:
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6557855Z hint:
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6558198Z hint: 	git config --global init.defaultBranch <name>
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6558529Z hint:
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6558891Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6559390Z hint: 'development'. The just-created branch can be renamed via this command:
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6559757Z hint:
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6560075Z hint: 	git branch -m <name>
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6560426Z hint:
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6560788Z hint: Disable this message with "git config set advice.defaultBranchName false"
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6572513Z Initialized empty Git repository in /home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git/
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6587867Z [command]/usr/bin/git remote add origin https://github.com/gadfly-hbo/OptraCall-Aurora
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6652079Z ##[endgroup]
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6653061Z ##[group]Disabling automatic garbage collection
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6655196Z [command]/usr/bin/git config --local gc.auto 0
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6680664Z ##[endgroup]
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6681913Z ##[group]Setting up auth
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6682637Z Removing SSH command configuration
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6686441Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.6715557Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.8547815Z Removing HTTP extra header
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.8554641Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.8584999Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.8737275Z Removing includeIf entries pointing to credentials config files
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.8743289Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.8772231Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.8926590Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-02531469-c75f-4cbf-8e98-ade23d40bc4c.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.8954795Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git.path /home/runner/work/_temp/git-credentials-02531469-c75f-4cbf-8e98-ade23d40bc4c.config
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.8977039Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-02531469-c75f-4cbf-8e98-ade23d40bc4c.config
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.8999543Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-02531469-c75f-4cbf-8e98-ade23d40bc4c.config
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.9027445Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-02531469-c75f-4cbf-8e98-ade23d40bc4c.config
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.9048240Z ##[endgroup]
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.9048727Z ##[group]Fetching the repository
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:11.9055402Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +758a7c4ad37c24d78e2aa7a18d64899f209fc3c4:refs/remotes/origin/codex/cpt-i02-case-project
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.5250640Z From https://github.com/gadfly-hbo/OptraCall-Aurora
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.5251678Z  * [new ref]         758a7c4ad37c24d78e2aa7a18d64899f209fc3c4 -> origin/codex/cpt-i02-case-project
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.5260179Z [command]/usr/bin/git branch --list --remote origin/codex/cpt-i02-case-project
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.5302715Z   origin/codex/cpt-i02-case-project
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.5314421Z [command]/usr/bin/git rev-parse refs/remotes/origin/codex/cpt-i02-case-project
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.5333261Z 758a7c4ad37c24d78e2aa7a18d64899f209fc3c4
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.5335860Z ##[endgroup]
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.5336449Z ##[group]Determining the checkout info
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.5337154Z ##[endgroup]
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.5340817Z [command]/usr/bin/git sparse-checkout disable
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.5403912Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.5426133Z ##[group]Checking out the ref
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.5429433Z [command]/usr/bin/git checkout --progress --force -B codex/cpt-i02-case-project refs/remotes/origin/codex/cpt-i02-case-project
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.7857654Z Switched to a new branch 'codex/cpt-i02-case-project'
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.7866749Z branch 'codex/cpt-i02-case-project' set up to track 'origin/codex/cpt-i02-case-project'.
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.7879423Z ##[endgroup]
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.7921362Z [command]/usr/bin/git log -1 --format=%H
+check (Node 26.14.0)	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:13.7942143Z 758a7c4ad37c24d78e2aa7a18d64899f209fc3c4
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	﻿2026-12-05T12:14:13.8150485Z ##[group]Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:13.8150853Z with:
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:13.8151081Z   node-version: 26.14.0
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:13.8151557Z   cache: npm
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:13.8151882Z   check-latest: false
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:13.8153848Z   token: ***
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:13.8154073Z   package-manager-cache: true
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:13.8154324Z ##[endgroup]
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:14.0872639Z Attempting to download 26.14.0...
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:14.7913559Z Acquiring 26.14.0 - x64 from https://github.com/actions/node-versions/releases/download/26.14.0-46561881984/node-26.14.0-linux-x64.tar.gz
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:15.4328625Z Extracting ...
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:15.4434813Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/959eb33a-2478-4cc2-bf48-2021e0e5fe65 -f /home/runner/work/_temp/97d2ef7d-5c05-4f4e-af54-accf6fbaf559
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:16.6064125Z Adding to the cache ...
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:17.6210785Z ##[group]Environment details
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:17.8985808Z node: v26.14.0
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:17.8986157Z npm: 11.21.3
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:17.8986462Z yarn: 1.22.22
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:17.8986983Z ##[endgroup]
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:17.8999728Z [command]/opt/hostedtoolcache/node/26.14.0/x64/bin/npm config get cache
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:17.9699730Z /home/runner/.npm
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:18.2251734Z Cache hit for: node-cache-Linux-x64-npm-a683379aaa2082c1f22c03bbe5cf781de417fcd600462c4e5767e8f0187098a4
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:19.6252546Z Received 0 of 20066429 (0.0%), 0.0 MBs/sec
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:20.3047115Z Received 20066429 of 20066429 (100.0%), 11.4 MBs/sec
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:20.3047874Z Cache Size: ~19 MB (20066429 B)
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:20.3070288Z [command]/usr/bin/tar -xf /home/runner/work/_temp/08ec426a-e30d-4510-b4c0-a52542e81461/cache.tzst -P -C /home/runner/work/OptraCall-Aurora/OptraCall-Aurora --use-compress-program unzstd
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:20.3258616Z Cache restored successfully
+check (Node 26.14.0)	Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:20.3275801Z Cache restored from key: node-cache-Linux-x64-npm-a683379aaa2082c1f22c03bbe5cf781de417fcd600462c4e5767e8f0187098a4
+check (Node 26.14.0)	Run npm ci	﻿2026-12-05T12:14:20.3398966Z ##[group]Run npm ci
+check (Node 26.14.0)	Run npm ci	2026-12-05T12:14:20.3399333Z [36;1mnpm ci[0m
+check (Node 26.14.0)	Run npm ci	2026-12-05T12:14:20.9890356Z shell: /usr/bin/bash -e {0}
+check (Node 26.14.0)	Run npm ci	2026-12-05T12:14:20.9890883Z ##[endgroup]
+check (Node 26.14.0)	Run npm ci	2026-12-05T12:14:21.7057766Z 
+check (Node 26.14.0)	Run npm ci	2026-12-05T12:14:21.7064447Z > optracall-aurora@0.1.0 preinstall
+check (Node 26.14.0)	Run npm ci	2026-12-05T12:14:21.7064956Z > node scripts/check-node.mjs
+check (Node 26.14.0)	Run npm ci	2026-12-05T12:14:21.7065157Z 
+check (Node 26.14.0)	Run npm ci	2026-12-05T12:14:21.7332619Z 
+check (Node 26.14.0)	Run npm ci	2026-12-05T12:14:21.7333667Z added 18 packages, and audited 19 packages in 693ms
+check (Node 26.14.0)	Run npm ci	2026-12-05T12:14:21.7338983Z 
+check (Node 26.14.0)	Run npm ci	2026-12-05T12:14:21.7339480Z found 0 vulnerabilities
+check (Node 26.14.0)	Run npm run check	﻿2026-12-05T12:14:21.7563596Z ##[group]Run npm run check
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:21.7563914Z [36;1mnpm run check[0m
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:21.7593616Z shell: /usr/bin/bash -e {0}
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:21.7593886Z ##[endgroup]
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:21.8359536Z 
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:21.8360345Z > optracall-aurora@0.1.0 check
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:21.8360979Z > npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:21.8361444Z 
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:21.9084014Z 
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:21.9085413Z > optracall-aurora@0.1.0 typecheck
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:21.9085900Z > tsc --noEmit
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:21.9086071Z 
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.2290824Z 
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.2292544Z > optracall-aurora@0.1.0 check:boundaries
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.2293217Z > node scripts/check-boundaries.mjs
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.2293497Z 
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.3565126Z Source layer and current SDK-import boundaries passed.
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.4349858Z 
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.4350971Z > optracall-aurora@0.1.0 test
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.4351888Z > node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.4352377Z 
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.6029562Z ✔ uses read-only same-origin routes and preserves explicit integration states (30.08724ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.6030791Z ✔ rejects incompatible health contracts and misleading integration readiness (3.972794ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.6032018Z ✔ rejects invalid workspace identity and metadata instead of inventing defaults (2.685148ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.6032854Z ✔ reports HTTP failure safely without echoing a response body or retrying (0.33994ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.6033830Z ✔ distinguishes invalid JSON from transport failure without leaking errors (0.503312ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.6034883Z ✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.30971ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.6035787Z ✔ an already cancelled request performs no network work (0.272509ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.6036662Z ✔ an explicit service URL is used without copying credentials or query data (0.632749ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.6090459Z ✔ the explicit React boundary provides transport without markup or network side effects (6.530865ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.6091810Z ✔ separate React boundaries preserve separately supplied clients (1.217247ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.6092712Z ✔ a consumer outside an explicit boundary cannot silently create a global client (0.681327ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.7047645Z ✔ the typed client reads the real local service and preserves workspace identity after restart (75.104586ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.7540988Z ✔ management client rejects misleading event actor, parent/Case assignment and invalid metadata before rendering (30.804192ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.7569855Z ✔ management client marks a lost write response UNKNOWN and checks the original operation without automatic duplicate writes (1.181384ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.7575209Z ✔ management client never turns an arbitrary server error field into its public error code/message (0.562789ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.7602854Z ✔ client cannot reach host storage or Node resources, including dynamic imports (38.730715ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.7604440Z ✔ shared contracts stay browser-safe; only future approved Pi adapter can import Runtime (7.589322ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.7605731Z ✔ relative same-layer and shared imports pass; computed imports fail closed (10.971238ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.7610784Z ✔ server cannot bypass source boundaries through absolute paths or module URLs (4.302401ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.7977718Z ✔ only exact main push CI and both successful matrix jobs authorize adoption (0.946455ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.7979454Z ✔ PID is insufficient: process command, token and start time must match (0.184605ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:22.7991344Z ✔ setup success proves its owned process group has exited (11.614874ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1842533Z ✔ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (3390.993926ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1885736Z ✔ I02: recognized I01 schema2 upgrades without rewriting roots, old events or receipts (107.289672ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1887117Z ✔ defaults are independent Aurora user data paths on Linux and macOS (1.576034ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1887892Z ✔ invalid data paths, ports and bind hosts are rejected (0.819597ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1888673Z ✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (28.89984ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1889682Z ✔ Host composes trusted root commands, persists them across restart and exposes no incomplete HTTP create (20.233182ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1890761Z ✔ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (15.764348ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1891871Z ✔ Host and Origin are restricted to the actual loopback host and port (24.230147ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1892752Z ✔ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (28.128338ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1893824Z ✔ close is idempotent, releases the listener and preserves workspace identity for restart (15.842587ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1894725Z ✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (9.583329ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1895493Z ✔ failed listener startup releases storage for the next isolated attempt (13.88656ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1896239Z ✔ importing CLI is inert and invalid configuration reports a safe fixed error (305.71033ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1896972Z ✔ CLI emits JSON listening receipt and exits cleanly after SIGTERM (243.857848ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1897782Z ✔ I02 HTTP: real C/P creation, explicit owner and idempotent original receipt persist across Host reopen (106.362837ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1898473Z ✔ I02 HTTP: revision conflicts preserve input/current basis; no-op does not add event (58.869534ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1899133Z ✔ I02 HTTP: close/reopen retains rounds, does not cascade and rechecks closed parent for new work (43.685237ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1899941Z ✔ I02 HTTP: write guards reject forged scope/actor, absent or hostile Origin, wrong media/header and malformed/oversize JSON (38.726648ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1900786Z ✔ I02 HTTP: business event failure rolls back closure, state, revision and operation; original operation can then be retried (24.583012ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1901821Z ✔ roots have independent identity/numbering and Case-direct or optional-Project tasks without model/session (23.029887ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1902556Z ✔ owner precedence preserves explicit null and distinguishes manual name from identity (17.769896ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1903302Z ✔ wrong workspace, missing Case, foreign Project and hidden identity fields are rejected without changing input (8.699687ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1904276Z ✔ strict creation rejects impossible dates, invalid owner/priority/status/model but accepts complete leap date (7.300361ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1905330Z ✔ two connections use revision CAS, no-op keeps revision/history, replay returns original exact result (14.156304ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1906296Z ✔ roots, events and idempotent creation results survive close/reopen without following latest (13.767224ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1907361Z ✔ database constraints enforce same workspace/Case and immutable root identity independently of commands (10.527313ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1908425Z ✔ parent qualification is checked inside creation while closed-parent name correction stays possible (11.484628ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1909378Z ✔ event write failure rolls back root, number and receipt together (9.05522ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:26.1910355Z ✔ lost COMMIT acknowledgement quarantines all capabilities; reopen resolves original operation without replay (7.648973ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8300025Z ✔ I01: new workspace has independent empty roots and current schema3 (9.561001ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8302048Z ✔ I01: known skeleton v1 upgrades without replacing workspace or metadata (14.52106ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8303661Z ✔ I01: unexpected trigger in v1 is rejected before any schema upgrade (6.871673ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8304594Z ✔ I01: write-lock failure during upgrade preserves v1 bytes; a later explicit open can upgrade (5022.101343ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8305724Z ✔ I01: failed writable reopen preserves the real initialization error instead of double-close masking it (4.575708ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8366500Z ✔ bootstrap persists one workspace and no business seed across reopen (13.317691ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8367167Z ✔ unsupported schema is rejected without modifying the existing database (5.261344ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8367737Z ✔ corrupt and foreign databases are rejected in place (2.732521ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8368262Z ✔ invalid directory and symlink paths preserve their original targets (0.913067ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8369015Z ✔ normal close is idempotent and does not read sibling legacy data (4.360472ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8369688Z ✔ invalid workspace metadata and missing singleton are not silently rebuilt (17.6082ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8370305Z ✔ reserved file directories and database symbolic links cannot redirect writes (1.051343ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8371034Z ✔ a foreign hot rollback journal is rejected without recovery or any byte changes (170.93699ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8372224Z ✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (10.733195ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8372873Z ✔ a symbolic-link ancestor is rejected before creating any target directories or files (0.536359ms)
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8373352Z ℹ tests 66
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8373607Z ℹ suites 0
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8374162Z ℹ pass 66
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8374396Z ℹ fail 0
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8374644Z ℹ cancelled 0
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8374879Z ℹ skipped 0
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8375098Z ℹ todo 0
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.8375386Z ℹ duration_ms 6375.105473
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.9129201Z 
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.9130456Z > optracall-aurora@0.1.0 build
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.9130927Z > node scripts/build.mjs
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:28.9131247Z 
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:29.2027386Z Built local host, typed client module and Case/Project React product UI.
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:29.2832976Z 
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:29.2833752Z > optracall-aurora@0.1.0 smoke
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:29.2834258Z > node scripts/smoke.mjs
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:29.2834472Z 
+check (Node 26.14.0)	Run npm run check	2026-12-05T12:14:29.4856279Z Built CLI, exact UI asset hashes/CSP, real C/P HTTP persistence, SIGTERM and workspace reopening passed.
+check (Node 26.14.0)	Run npm audit --audit-level=high	﻿2026-12-05T12:14:29.5015241Z ##[group]Run npm audit --audit-level=high
+check (Node 26.14.0)	Run npm audit --audit-level=high	2026-12-05T12:14:29.5015647Z [36;1mnpm audit --audit-level=high[0m
+check (Node 26.14.0)	Run npm audit --audit-level=high	2026-12-05T12:14:29.5045177Z shell: /usr/bin/bash -e {0}
+check (Node 26.14.0)	Run npm audit --audit-level=high	2026-12-05T12:14:29.5045484Z ##[endgroup]
+check (Node 26.14.0)	Run npm audit --audit-level=high	2026-12-05T12:14:29.7343197Z found 0 vulnerabilities
+check (Node 26.14.0)	Verify existing runner Chrome	﻿2026-12-05T12:14:29.7431768Z ##[group]Run test -x /usr/bin/google-chrome
+check (Node 26.14.0)	Verify existing runner Chrome	2026-12-05T12:14:29.7432165Z [36;1mtest -x /usr/bin/google-chrome[0m
+check (Node 26.14.0)	Verify existing runner Chrome	2026-12-05T12:14:29.7432471Z [36;1m/usr/bin/google-chrome --version[0m
+check (Node 26.14.0)	Verify existing runner Chrome	2026-12-05T12:14:29.7461320Z shell: /usr/bin/bash -e {0}
+check (Node 26.14.0)	Verify existing runner Chrome	2026-12-05T12:14:29.7461722Z ##[endgroup]
+check (Node 26.14.0)	Verify existing runner Chrome	2026-12-05T12:14:32.4639990Z Google Chrome 158.0.8127.88 
+check (Node 26.14.0)	Run npm run test:browser	﻿2026-12-05T12:14:32.6612220Z ##[group]Run npm run test:browser
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:32.6612567Z [36;1mnpm run test:browser[0m
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:32.6641023Z shell: /usr/bin/bash -e {0}
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:32.6641455Z env:
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:32.6641866Z   AURORA_BROWSER_EXECUTABLE: /usr/bin/google-chrome
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:32.6642178Z   AURORA_BROWSER_BUNDLED: 1
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:32.6642433Z ##[endgroup]
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:32.7425467Z 
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:32.7426341Z > optracall-aurora@0.1.0 test:browser
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:32.7426964Z > node --test tests/browser/*.test.mjs
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:32.7427157Z 
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:41.6385133Z ✔ browser: real C/P save, reload, close/reopen, responsive light/dark and keyboard focus (8615.328177ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:44.0777025Z ✔ browser: conflict keeps draft and applies only explicitly edited fields against reviewed current revision (2440.057016ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:45.1828414Z ✔ browser: lost response after real commit preserves pending operation across reload and resolves without duplicate writes (1105.1ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:46.2001945Z ✔ browser: explicit/system/invalid appearance preferences persist independently of business changes (1017.234164ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:47.1952616Z ✔ browser: failed refresh keeps readable detail and offers an explicit retry; narrow navigation traps and returns focus (995.013519ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:48.5444048Z ✔ browser: persisted long plain text wraps in detail and narrow directory without HTML execution (1348.943966ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:49.7276986Z ✔ browser: directory cards and Project list retain required priority, due date and recent change (1183.313154ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:51.1012539Z ✔ browser: duplicate Case/Project names warn without blocking distinct durable identities (1373.295508ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:53.4318021Z ✔ browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds (2330.443121ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:55.4412700Z ✔ browser: pending lifecycle and edit receipts stay reachable after refresh changes available actions (2009.461642ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:56.7185883Z ✔ browser: pending creation stays reachable from directory and after its parent closes (1277.468932ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:57.5918511Z ✔ browser: UNKNOWN quick status remains reachable after ordinary in-app navigation (875.662441ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:57.6064188Z ℹ tests 12
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:57.6064821Z ℹ suites 0
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:57.6065150Z ℹ pass 12
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:57.6065559Z ℹ fail 0
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:57.6065834Z ℹ cancelled 0
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:57.6066138Z ℹ skipped 0
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:57.6066376Z ℹ todo 0
+check (Node 26.14.0)	Run npm run test:browser	2026-12-05T12:14:57.6066652Z ℹ duration_ms 24835.523232
+check (Node 26.14.0)	Post Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	﻿2026-12-05T12:14:57.6231565Z Post job cleanup.
+check (Node 26.14.0)	Post Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38	2026-12-05T12:14:57.7136792Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-a683379aaa2082c1f22c03bbe5cf781de417fcd600462c4e5767e8f0187098a4, not saving cache.
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	﻿2026-12-05T12:14:57.7264283Z Post job cleanup.
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.7939270Z [command]/usr/bin/git version
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.7971066Z git version 2.56.1
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.7999375Z Temporarily overriding HOME='/home/runner/work/_temp/285a148a-c0b3-496a-b9a2-fbb62170aec9' before making global git config changes
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8000749Z Adding repository directory to the temporary git global config as a safe directory
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8003331Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/OptraCall-Aurora/OptraCall-Aurora
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8029357Z Removing SSH command configuration
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8033937Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8062365Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8234683Z Removing HTTP extra header
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8238165Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8261968Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8447312Z Removing includeIf entries pointing to credentials config files
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8448095Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8467203Z includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git.path
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8467857Z includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git/worktrees/*.path
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8468305Z includeif.gitdir:/github/workspace/.git.path
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8468791Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8474891Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git.path
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8499039Z /home/runner/work/_temp/git-credentials-02531469-c75f-4cbf-8e98-ade23d40bc4c.config
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8508391Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git.path /home/runner/work/_temp/git-credentials-02531469-c75f-4cbf-8e98-ade23d40bc4c.config
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8537716Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git/worktrees/*.path
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8560404Z /home/runner/work/_temp/git-credentials-02531469-c75f-4cbf-8e98-ade23d40bc4c.config
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8568244Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-02531469-c75f-4cbf-8e98-ade23d40bc4c.config
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8590894Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8606823Z /github/runner_temp/git-credentials-02531469-c75f-4cbf-8e98-ade23d40bc4c.config
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8612566Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-02531469-c75f-4cbf-8e98-ade23d40bc4c.config
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8634767Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8649391Z /github/runner_temp/git-credentials-02531469-c75f-4cbf-8e98-ade23d40bc4c.config
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8655976Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-02531469-c75f-4cbf-8e98-ade23d40bc4c.config
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8680629Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+check (Node 26.14.0)	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-12-05T12:14:57.8854400Z Removing credentials config '/home/runner/work/_temp/git-credentials-02531469-c75f-4cbf-8e98-ade23d40bc4c.config'
+check (Node 26.14.0)	Complete job	﻿2026-12-05T12:14:57.8974947Z Cleaning up orphan processes

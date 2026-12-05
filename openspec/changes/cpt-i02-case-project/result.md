@@ -1,6 +1,10 @@
 # I02-A 当前结果
 
-[工单8](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8)；基线 `e4bf57f0c5b43a22edef2f93e1a5f64598cd4b46`，分支 `codex/cpt-i02-case-project`。云端/root实施；本单仍Open，尚未创建PR，用户真实截图确认及最终非作者复核待完成。
+[工单8](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8)；基线 `e4bf57f0c5b43a22edef2f93e1a5f64598cd4b46`，分支 `codex/cpt-i02-case-project`。云端/root实施；本单仍Open，尚未创建PR，用户真实截图确认待完成。
+
+**最新实现候选：`758a7c4ad37c24d78e2aa7a18d64899f209fc3c4`。** 作者core66/check/build/smoke/audit0、clean production browser12通过；完整非作者[最终报告/功能视觉矩阵](evidence/independent-final/report-final.md)PASS，原F01–F05全部闭环，57项受影响独立检查及原后端33/存储9有明确身份/影响沿用。真实branch push CI[47518540744](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47518540744)精确758、两Node job均success，Node26实际Chrome158 production browser12 PASS（[jobs](evidence/ci-758a7c4-jobs.json)、[日志](evidence/ci-758a7c4-node26-pass.txt)）。23张真实产品原图及逐张身份已归档、核hash/clean build/health提交一致，见[截图候选](screenshots.md)。后续仅证据/进度的提交须非作者核无产品/构建/配置/输入差异；产品受验身份仍为758，不把记录提交冒充重拍身份。PR前展示及用户确认、PR/head/main CI、合并与工程结案仍待后续，Mac未访问/采用。
+
+以下保留各候选实施和纠错时的原结果，“待完成”仅说明当时阶段；最新状态以上段为准，原FAIL/错误PASS不追改。
 
 已实现：schema3添加C/P业务事件、不可变逐轮结束/重开记录及Project轮次；v1/v2事务升级保既有workspace、根、原事件/操作回执。原I01正式删除/归属约束及UNKNOWN保全保持。Case/Project轻属性、Case观察/推进、结束/重开和名称纠错经共享typed command，提交核revision/父级、无级联。旧rename接缝保原请求摘要/回读，关闭父级的新增名称纠错也需原因。
 
