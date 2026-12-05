@@ -1,0 +1,85 @@
+{
+  "source_directory": "/workspace/scratch/v010-independent-review",
+  "files": [
+    {
+      "name": "all-independent-expectations.json",
+      "sha256": "d728071590220a32dfb4f68479b872fb83bfeb4ffd0fb3eb59197866a88f95d8",
+      "bytes": 453052
+    },
+    {
+      "name": "candidate-manifest.json",
+      "sha256": "3dd9c38aa22f1d983ee04459b3298338c9af00bd103a823e58f837df390d096a",
+      "bytes": 1909
+    },
+    {
+      "name": "checks.json",
+      "sha256": "f3181d91126ad1179b106f66b1ed861e9532df05dfe169b1055c5de7ad36df1c",
+      "bytes": 843
+    },
+    {
+      "name": "derive-expectations.py",
+      "sha256": "bf305d17a83a98b197ff0ea91574be943e0e0ebf50555595986daab99ecf1385",
+      "bytes": 2555
+    },
+    {
+      "name": "expected-from-approval.json",
+      "sha256": "e85392e5af22ce5aa9237b686f639b20b93960ccb1408cf505db2e19a0afdca8",
+      "bytes": 574218
+    },
+    {
+      "name": "finding-reproductions.json",
+      "sha256": "ca6f16f9f4e54805fa65cf132980c392084a7d337de6520d0dfd1497fe85665d",
+      "bytes": 3507
+    },
+    {
+      "name": "github-read-evidence.json",
+      "sha256": "4302e6ccbf36fdda8894458190585dba9a7302baaa935c40f9cc84eda9b9dd0a",
+      "bytes": 120986
+    },
+    {
+      "name": "hash-after.json",
+      "sha256": "38cf421992c7db135ec9ac47233e2071cfc6738ebe007fa290b98ab34acae4b7",
+      "bytes": 236611
+    },
+    {
+      "name": "hash-before.json",
+      "sha256": "38cf421992c7db135ec9ac47233e2071cfc6738ebe007fa290b98ab34acae4b7",
+      "bytes": 236611
+    },
+    {
+      "name": "repair-checks.json",
+      "sha256": "0d105c5d3e9616dd0a1d3e51beeac4f0d3394230631a767880c77ad82565456d",
+      "bytes": 4758
+    },
+    {
+      "name": "repair-hash-after.json",
+      "sha256": "6421a8d1c53f5234d0ce27b9f7d9285aed43493569754c9a308a47049cb773ef",
+      "bytes": 237037
+    },
+    {
+      "name": "repair-hash-before.json",
+      "sha256": "6421a8d1c53f5234d0ce27b9f7d9285aed43493569754c9a308a47049cb773ef",
+      "bytes": 237037
+    },
+    {
+      "name": "report-initial.md",
+      "sha256": "1d0c398b7fc20407c79eeaf7a3e883d49f8e396c91cc652a943d8665d626edd5",
+      "bytes": 12143
+    },
+    {
+      "name": "report-repair.md",
+      "sha256": "a82821a2870ff59deead3b2248db987cf0f36b27aea226bfd57945a0a702528e",
+      "bytes": 6154
+    },
+    {
+      "name": "reproduce-findings.py",
+      "sha256": "de8f1fcb3f2204c467537e18410f3b125e5f41a661f632b25328610424b61efe",
+      "bytes": 2248
+    },
+    {
+      "name": "reverify-repair.py",
+      "sha256": "2d91144be712a4cbc22b0e2215412fec2138cc339a6c8bb867b8eb7e06e65269",
+      "bytes": 6554
+    }
+  ]
+}
