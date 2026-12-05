@@ -1,0 +1,9 @@
+✔ browser I02B: a stale second window cannot erase another unknown original operation (3895.133968ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4343.981313

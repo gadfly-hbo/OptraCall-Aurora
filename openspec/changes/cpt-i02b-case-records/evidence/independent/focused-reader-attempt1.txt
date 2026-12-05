@@ -1,0 +1,16 @@
+{"label":"restart-exact-records","value":true}
+{"label":"missing-version-keeps-locator-no-latest","value":true}
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+false !== true
+
+    at file:///workspace/scratch/i02b-independent-review/focused-reader-restart.mjs:8:60
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

@@ -1,0 +1,12 @@
+✔ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (4795.404164ms)
+✔ browser I02B: unknown record save stays recoverable after close/reopen and navigation without duplicate writes (2669.416286ms)
+✔ browser I02B: concurrent correction shows both texts, rebased draft survives reopen, and an explicit old summary stays exact (2962.393501ms)
+✔ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (2498.683384ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14105.942901

@@ -1,7 +1,10 @@
 import type { ManagementDirectory, ManagementDetail, ManagementMutation } from '../shared/management-contracts.ts';
 import type { CaseRoot, ProjectRoot, RootOwner } from '../shared/root-contracts.ts';
+import type { CaseRecord, CaseRecordHistory, CaseRecordReceipt, CaseRecordsView, SummarySelection } from '../shared/case-record-contracts.ts';
 
 export class ManagementClientError extends Error {
+  /** Set only after a checked-not-found original local command is safely retried and rejected atomically. */
+  knownUnapplied?: boolean;
   code: string; status: number | undefined; current: CaseRoot | ProjectRoot | undefined;
   constructor(code: string, status?: number, current?: CaseRoot | ProjectRoot) {
     super(code); this.name = 'ManagementClientError'; this.code = code; this.status = status; this.current = current;
@@ -46,7 +49,8 @@ function detail(value: unknown): value is ManagementDetail {
     && value.projects.every(item => root(item) && item.kind === 'project' && item.workspaceId === workspaceId && item.caseId === caseId)
     && value.events.every(event => record(event) && id(event.id) && event.workspaceId === workspaceId && id(event.caseId)
       && str(event.kind) && ['case', 'project', 'task'].includes(event.kind) && id(event.subjectId) && integer(event.revision)
-      && ['created', 'renamed', 'updated', 'status_changed', 'closed', 'reopened'].includes(String(event.action))
+      && ['created', 'renamed', 'updated', 'status_changed', 'closed', 'reopened', 'decision_created', 'decision_corrected', 'decision_replaced', 'decision_withdrawn',
+        'feedback_created', 'feedback_corrected', 'feedback_inactivated', 'summary_selected'].includes(String(event.action))
       && record(event.changes) && Object.values(event.changes).every(change => record(change) && Object.hasOwn(change, 'before') && Object.hasOwn(change, 'after'))
       && str(event.occurredAt) && Number.isFinite(Date.parse(event.occurredAt)) && record(event.actor) && event.actor.kind === 'local' && owner(event.actor) && event.caseId === caseId)
     && value.closures.every(closure => record(closure) && id(closure.id) && closure.workspaceId === workspaceId && integer(closure.round)
@@ -55,6 +59,65 @@ function detail(value: unknown): value is ManagementDetail {
       && record(closure.snapshot) && integer(closure.snapshot.unfinishedTasks) && integer(closure.snapshot.unfinishedProjects)
       && (closure.reopen === null || (record(closure.reopen) && id(closure.reopen.id) && integer(closure.reopen.newRound)
         && str(closure.reopen.reason) && str(closure.reopen.occurredAt) && record(closure.reopen.actor) && closure.reopen.actor.kind === 'local' && owner(closure.reopen.actor))));
+}
+
+function instant(value: unknown): value is string {
+  return str(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
+}
+function caseRecord(value: unknown, workspaceId: string, caseId: string): value is CaseRecord {
+  if (!record(value) || value.workspaceId !== workspaceId || value.caseId !== caseId || !id(value.id)
+    || !str(value.code) || !integer(value.round) || value.round < 1 || !integer(value.version) || value.version < 1
+    || !str(value.content) || !value.content.trim() || !str(value.detail) || !str(value.person) || !value.person.trim()
+    || !instant(value.factAt) || !instant(value.recordedAt) || !record(value.actor) || value.actor.kind !== 'local' || !owner(value.actor)
+    || !['created', 'corrected', 'replaced', 'withdrawn', 'inactivated'].includes(String(value.change))
+    || !(value.changeReason === null || str(value.changeReason)) || !Array.isArray(value.refs) || value.refs.length !== 0) return false;
+  if (value.kind === 'decision') {
+    return ['active', 'replaced', 'withdrawn'].includes(String(value.state))
+      && (value.supersedes === null || (record(value.supersedes) && id(value.supersedes.recordId) && integer(value.supersedes.version) && value.supersedes.version > 0))
+      && (value.replacedById === null || id(value.replacedById));
+  }
+  return value.kind === 'feedback' && ['active', 'inactive'].includes(String(value.state)) && !!value.detail.trim()
+    && value.supersedes === null && value.replacedById === null;
+}
+function selection(value: unknown, workspaceId: string, caseId: string): value is SummarySelection {
+  return record(value) && id(value.id) && value.workspaceId === workspaceId && value.caseId === caseId
+    && record(value.ref) && value.ref.workspaceId === workspaceId && value.ref.caseId === caseId && value.ref.kind === 'feedback'
+    && id(value.ref.recordId) && integer(value.ref.version) && value.ref.version > 0
+    && (value.previousId === null || id(value.previousId)) && integer(value.revision) && value.revision > 0
+    && instant(value.selectedAt) && record(value.actor) && value.actor.kind === 'local' && owner(value.actor)
+    && (value.reason === null || str(value.reason));
+}
+function recordsView(value: unknown, workspaceId: string, caseId: string): value is CaseRecordsView {
+  if (!record(value) || value.contract !== 'aurora.case-records/1' || !root(value.item) || value.item.kind !== 'case'
+    || value.item.workspaceId !== workspaceId || value.item.id !== caseId) return false;
+  const item = value.item;
+  if (!Array.isArray(value.records)
+    || !value.records.every(r => caseRecord(r, workspaceId, caseId)) || !Array.isArray(value.summaryChanges)
+    || !value.summaryChanges.every(s => selection(s, workspaceId, caseId) && s.revision <= item.revision)
+    || new Set(value.records.map(r => r.id)).size !== value.records.length) return false;
+  if (value.summary === null) return value.summaryChanges.length === 0;
+  const summary = value.summary;
+  if (!record(summary) || !selection(summary.selection, workspaceId, caseId) || !caseRecord(summary.record, workspaceId, caseId)
+    || summary.record.kind !== 'feedback' || summary.selection.ref.recordId !== summary.record.id || summary.selection.ref.version !== summary.record.version
+    || value.summaryChanges[0]?.id !== summary.selection.id || !integer(summary.latestVersion) || summary.latestVersion < summary.record.version) return false;
+  const selected = summary.record;
+  const latest = value.records.find(r => r.id === selected.id);
+  return !!latest && latest.version === summary.latestVersion && latest.state === summary.currentState;
+}
+function recordHistory(value: unknown, workspaceId: string, caseId: string, recordId: string): value is CaseRecordHistory {
+  return record(value) && value.contract === 'aurora.case-record-history/1' && root(value.item) && value.item.kind === 'case'
+    && value.item.workspaceId === workspaceId && value.item.id === caseId && Array.isArray(value.versions) && value.versions.length > 0
+    && value.versions.every(r => caseRecord(r, workspaceId, caseId) && r.id === recordId)
+    && new Set(value.versions.map(r => r.version)).size === value.versions.length;
+}
+function recordReceipt(value: unknown, workspaceId: string, caseId: string, operationId: string): value is CaseRecordReceipt {
+  if (!(record(value) && value.contract === 'aurora.case-record-mutation/1' && value.operationId === operationId
+    && value.workspaceId === workspaceId && value.caseId === caseId && root(value.item) && value.item.kind === 'case'
+    && value.item.workspaceId === workspaceId && value.item.id === caseId && Array.isArray(value.records) && value.records.length > 0
+    && value.records.every(r => caseRecord(r, workspaceId, caseId)))) return false;
+  const change = value.summaryChange;
+  return change === null || (selection(change, workspaceId, caseId)
+      && value.records.some(r => r.id === change.ref.recordId && r.version === change.ref.version));
 }
 
 /** One transport for explicit management reads/commands. No automatic write retries. */
@@ -82,6 +145,24 @@ export function createManagementClient(fetchRequest: typeof fetch = globalThis.f
   }
   const mutation = (value: unknown): value is ManagementMutation => record(value) && value.contract === 'aurora.mutation/1' && root(value.item);
   return {
+    records: (workspaceId: string, caseId: string, signal?: AbortSignal) => request(`/api/cases/${encodeURIComponent(caseId)}/records`,
+      (value: unknown): value is CaseRecordsView => recordsView(value, workspaceId, caseId), undefined, signal),
+    recordHistory: (workspaceId: string, caseId: string, recordId: string, signal?: AbortSignal) => request(`/api/cases/${encodeURIComponent(caseId)}/records/${encodeURIComponent(recordId)}`,
+      (value: unknown): value is CaseRecordHistory => recordHistory(value, workspaceId, caseId, recordId), undefined, signal),
+    writeRecord: (workspaceId: string, caseId: string, payload: { operationId: string } & object) => request(`/api/cases/${encodeURIComponent(caseId)}/records`,
+      (value: unknown): value is CaseRecordReceipt => recordReceipt(value, workspaceId, caseId, payload.operationId), payload),
+    async resolveRecord(workspaceId: string, caseId: string, payload: { operationId: string } & object): Promise<CaseRecordReceipt> {
+      const result = await request(`/api/operations/${encodeURIComponent(payload.operationId)}`, (value: unknown): value is { state: 'committed' | 'not_found'; item: CaseRecordReceipt | null } =>
+        record(value) && value.contract === 'aurora.operation/1' && ((value.state === 'committed' && recordReceipt(value.item, workspaceId, caseId, payload.operationId)) || (value.state === 'not_found' && value.item === null)));
+      if (result.item) return result.item;
+      try {
+        return await request(`/api/cases/${encodeURIComponent(caseId)}/records`,
+          (value: unknown): value is CaseRecordReceipt => recordReceipt(value, workspaceId, caseId, payload.operationId), payload);
+      } catch (error) {
+        if (error instanceof ManagementClientError && ['REVISION_CONFLICT', 'PARENT_CLOSED', 'INVALID_STATE'].includes(error.code)) error.knownUnapplied = true;
+        throw error;
+      }
+    },
     directory: (signal?: AbortSignal) => request('/api/management', directory, undefined, signal),
     detail: (kind: 'case' | 'project', rootId: string, signal?: AbortSignal) => request(`/api/${kind === 'case' ? 'cases' : 'projects'}/${encodeURIComponent(rootId)}`, detail, undefined, signal),
     write: (path: string, payload: object) => request(path, mutation, payload),

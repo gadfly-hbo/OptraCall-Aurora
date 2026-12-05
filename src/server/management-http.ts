@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { WorkspaceInfo } from '../shared/contracts.ts';
 import type { LocalActor, CreateCaseInput, CreateProjectInput, EditRootInput, CloseRootInput, LifecycleInput, CaseStatusInput } from '../shared/root-contracts.ts';
 import type { ManagementDirectory, ManagementDetail } from '../shared/management-contracts.ts';
+import type { CaseRecordCommand } from '../shared/case-record-contracts.ts';
 import { RootCommandError } from './root-commands.ts';
 import type { RootCommands } from './root-commands.ts';
 
@@ -37,9 +38,22 @@ export async function handleManagementRequest(request: IncomingMessage, response
   const pathname = request.url?.split('?', 1)[0] ?? '';
   const match = /^\/api\/(cases|projects)(?:\/([0-9a-f-]{36})(?:\/(update|status|close|reopen))?)?$/u.exec(pathname);
   const operationMatch = /^\/api\/operations\/([0-9a-f-]{36})$/u.exec(pathname);
-  if (!match && !operationMatch && pathname !== '/api/management') return false;
+  const recordMatch = /^\/api\/cases\/([0-9a-f-]{36})\/records(?:\/([0-9a-f-]{36}))?$/u.exec(pathname);
+  if (!match && !operationMatch && !recordMatch && pathname !== '/api/management') return false;
   const { commands: c, workspace, actor } = context;
   try {
+    if (recordMatch) {
+      const caseId = recordMatch[1]!, recordId = recordMatch[2];
+      if (request.method === 'GET') {
+        json(response, 200, recordId ? c.caseRecords.history(workspace.id, caseId, recordId) : c.caseRecords.view(workspace.id, caseId));
+      } else if (request.method === 'POST' && !recordId) {
+        const payload = await body(request);
+        if (Object.hasOwn(payload, 'caseId')) throw new RequestError(400, 'INVALID_INPUT');
+        const result = c.caseRecords.write({ ...payload, caseId } as unknown as CaseRecordCommand);
+        json(response, 201, result);
+      } else throw new RequestError(405, 'METHOD_NOT_ALLOWED');
+      return true;
+    }
     if (operationMatch) {
       if (request.method !== 'GET') throw new RequestError(405, 'METHOD_NOT_ALLOWED');
       const item = c.operationResult(workspace.id, operationMatch[1]!);

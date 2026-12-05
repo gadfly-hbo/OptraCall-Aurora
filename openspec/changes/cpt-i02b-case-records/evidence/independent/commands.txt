@@ -1,0 +1,36 @@
+Execution directory: /workspace/OptraCall-Aurora. All outputs redirected under /workspace/scratch/i02b-independent-review. No build, dependency install, SDK mutation, Git branch/commit/PR or device action was run by this reviewer.
+
+Identity / scope:
+git status --short
+git rev-parse HEAD
+git diff --stat e2ff91b10f3b60d5320619290d5f1a943e8b6377..2f753f06d1e0cb3d5fe0975d911571536e577a83
+git diff 2f753f06d1e0cb3d5fe0975d911571536e577a83..bc6e7d0d285700eee715e5f0bce896245d806854 -- tests/browser/case-project.test.mjs
+git diff --quiet 2f753f06d1e0cb3d5fe0975d911571536e577a83..bc6e7d0d285700eee715e5f0bce896245d806854 -- src scripts package.json package-lock.json reference
+git diff bc6e7d0d285700eee715e5f0bce896245d806854 -- src scripts package.json package-lock.json reference
+cat dist/build.json
+/usr/bin/chromium --version
+
+Independent permanent checks:
+bash scripts/run-with-node.sh npm test > core-tests.txt 2>&1
+AURORA_BROWSER_BUNDLED=1 bash scripts/run-with-node.sh npm run test:browser > bundled-browser-suite.txt 2>&1
+bash scripts/run-with-node.sh npm run typecheck > typecheck.txt 2>&1
+bash scripts/run-with-node.sh npm run check:boundaries > boundaries.txt 2>&1
+python3 scripts/check-v010-coverage.py > coverage-ledger.txt 2>&1
+AURORA_BROWSER_BUNDLED=1 AURORA_SCREENSHOT_DIR=/workspace/scratch/i02b-independent-review/bc6-suite-originals bash scripts/run-with-node.sh npm run test:browser > bc6-bundled-browser-suite.txt 2>&1
+
+Independent browser work (these scripts start isolated loopback production Host + real Chromium, only synthetic data):
+bash scripts/run-with-node.sh node /workspace/scratch/i02b-independent-review/explore.mjs > explore.log 2>&1
+bash scripts/run-with-node.sh node /workspace/scratch/i02b-independent-review/focused-reader-restart.mjs > focused-reader-restart.txt 2>&1
+Failed harness attempts retained in explore-attempt1/2/3.log and focused-reader-attempt1.json/.txt. Revised scripts are retained; causal errors and precise corrections are in review-report.md. Full browser steps and HTTP fault injection are visible in scripts, not hidden fixture DB writes.
+
+Actual old-main upgrade / shared invariants:
+mkdir -p /workspace/scratch/i02b-independent-review/base-e2ff91b
+git archive e2ff91b10f3b60d5320619290d5f1a943e8b6377 src | tar -xf - -C /workspace/scratch/i02b-independent-review/base-e2ff91b
+bash scripts/run-with-node.sh node /workspace/scratch/i02b-independent-review/migration-and-invariants.mts > migration-and-invariants.txt 2>&1
+
+Fixed evidence / format:
+sha256sum /workspace/scratch/i02b-baseline/old-case-decision-service.ts
+Python read git show bc6:<author manifest>, every listed fixed log via git show bc6:<log>, assert bytes and SHA256, extract actual PASS/FAIL/error signals -> fixed-author-evidence-audit.json (36 logs).
+git diff --check e2ff91b10f3b60d5320619290d5f1a943e8b6377..bc6e7d0d285700eee715e5f0bce896245d806854 > raw-diff-check.txt 2>&1
+
+Read-only baseline/source inspection used rg/cat/sed/nl/git diff on AGENTS.md, docs engineering-workflow/reference-index/brand-visual-delta/case-project/engineering-foundation/coverage/task-index/plan, approved C/P/CPT specs/approval record/v13 HTML and C source/CSS, I02-A and I02-B task materials, all changed src runtime files, server/client/browser tests, build script and fixed old BE03 source. Exact substantive test commands and executable custom scripts above are retained for reproduction.

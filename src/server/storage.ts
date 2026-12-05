@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import type { WorkspaceInfo } from '../shared/contracts.ts';
 import { validateDataDirectory } from './config.ts';
 import { CASE_PROJECT_SCHEMA, ROOT_SCHEMA, SCHEMA_VERSION, WORKSPACE_SCHEMA, hasExpectedSchema } from './root-schema.ts';
+import { CASE_RECORD_SCHEMA } from './case-record-schema.ts';
 import { createRootCommands, rootStorageAvailable } from './root-commands.ts';
 import type { RootCommands } from './root-commands.ts';
 import type { LocalActor } from '../shared/root-contracts.ts';
@@ -85,7 +86,7 @@ function readWorkspace(database: DatabaseSync): WorkspaceInfo {
 
 function validateDatabase(database: DatabaseSync): { version: number; workspace: WorkspaceInfo } {
   const version = Number(database.prepare('PRAGMA user_version').get()?.user_version);
-  if (![1, 2, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
+  if (![1, 2, 3, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
   if (database.prepare('PRAGMA application_id').get()?.application_id !== APPLICATION_ID) {
     throw new StorageInitializationError('Existing database is not an Aurora storage database.');
   }
@@ -137,6 +138,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
           .run(randomUUID(), 'Aurora', new Date().toISOString());
         database.exec(ROOT_SCHEMA);
         database.exec(CASE_PROJECT_SCHEMA);
+        database.exec(CASE_RECORD_SCHEMA);
         database.exec(`PRAGMA application_id = ${APPLICATION_ID}; PRAGMA user_version = ${SCHEMA_VERSION}; COMMIT`);
       } catch (error) {
         database.exec('ROLLBACK');
@@ -149,7 +151,8 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
         const version = validateDatabase(database).version;
         if (version < SCHEMA_VERSION) {
           if (version === 1) database.exec(ROOT_SCHEMA);
-          database.exec(CASE_PROJECT_SCHEMA);
+          if (version < 3) database.exec(CASE_PROJECT_SCHEMA);
+          if (version < 4) database.exec(CASE_RECORD_SCHEMA);
           database.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
         }
         validateDatabase(database);

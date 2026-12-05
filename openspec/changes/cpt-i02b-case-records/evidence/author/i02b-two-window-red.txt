@@ -1,0 +1,21 @@
+✖ browser I02B: a stale second window cannot erase another unknown original operation (8575.948437ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9470.621518
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:244:1
+✖ browser I02B: a stale second window cannot erase another unknown original operation (8575.948437ms)
+  locator.click: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: /核对记录保存结果.*第一窗口已提交/ })[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:265:65) {
+    name: 'TimeoutError'
+  }

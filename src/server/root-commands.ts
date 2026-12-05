@@ -1,5 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { DatabaseSync, SQLInputValue, SQLOutputValue } from 'node:sqlite';
+import { createCaseRecordCommands } from './case-records.ts';
+import type { CaseRecordCommands, CaseRecordReceipt } from '../shared/case-record-contracts.ts';
 import type {
   CreateCaseInput, CreateProjectInput, CreateTaskInput, LocalActor, ManagementRoot,
   RenameRootInput, RootByKind, RootEvent, RootKind, RootOwner,
@@ -32,7 +34,7 @@ function keys(value: unknown, allowed: readonly string[]): asserts value is Reco
   if (!object(value) || Object.keys(value).some(key => !allowed.includes(key))) fail('INVALID_INPUT');
 }
 function text(value: unknown, max = 200, empty = false): string {
-  if (typeof value !== 'string' || value.length > max || (!empty && !value.trim())) fail('INVALID_INPUT');
+  if (typeof value !== 'string' || /[\uD800-\uDFFF]/u.test(value) || value.length > max || (!empty && !value.trim())) fail('INVALID_INPUT');
   return value;
 }
 function uuid(value: unknown): string {
@@ -109,7 +111,7 @@ function repository<K extends RootKind>(db: DatabaseSync, workspaceId: string, k
     },
     update(before: RootByKind[K], fields: Record<string, SQLInputValue>, time: string): RootByKind[K] {
       const columns = Object.keys(fields);
-      const result = db.prepare(`UPDATE ${table} SET ${columns.map(column => `${column}=?`).join(',')},revision=revision+1,updated_at=? WHERE workspace_id=? AND id=? AND revision=?`)
+      const result = db.prepare(`UPDATE ${table} SET ${columns.map(column => `${column}=?,`).join('')}revision=revision+1,updated_at=? WHERE workspace_id=? AND id=? AND revision=?`)
         .run(...Object.values(fields), time, workspaceId, before.id, before.revision);
       if (result.changes !== 1) fail('REVISION_CONFLICT', this.get(before.id));
       return this.get(before.id);
@@ -118,6 +120,7 @@ function repository<K extends RootKind>(db: DatabaseSync, workspaceId: string, k
 }
 
 export interface RootCommands {
+  readonly caseRecords: CaseRecordCommands;
   newOperationId(): string;
   createCase(input: CreateCaseInput): RootByKind['case'];
   createProject(input: CreateProjectInput): RootByKind['project'];
@@ -131,7 +134,7 @@ export interface RootCommands {
   closeRoot<K extends 'case' | 'project'>(kind: K, input: CloseRootInput): RootByKind[K];
   reopenRoot<K extends 'case' | 'project'>(kind: K, input: LifecycleInput): RootByKind[K];
   closures(kind: 'case' | 'project', workspaceId: string, id: string): RootClosure[];
-  operationResult(workspaceId: string, operationId: string): ManagementRoot | null;
+  operationResult(workspaceId: string, operationId: string): ManagementRoot | CaseRecordReceipt | null;
 }
 
 /** Call only from trusted Host composition. This capability is never serialized to HTTP/Pi. */
@@ -146,7 +149,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     if (poisoned.has(db)) fail('STORAGE_UNKNOWN');
   }
   function rootKind(value: RootKind): void { if (!Object.hasOwn(tables, value)) fail('INVALID_INPUT'); }
-  function operation<T extends ManagementRoot>(operationId: string, request: object, action: () => T): T {
+  function operation<T extends ManagementRoot | CaseRecordReceipt>(operationId: string, request: object, action: () => T): T {
     uuid(operationId);
     const digest = createHash('sha256').update(canonical({ workspaceId, actor, ...request })).digest('hex');
     db.exec('BEGIN IMMEDIATE');
@@ -264,7 +267,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
         const unfinishedProjects = before.kind === 'case' ? repos.project.list().filter(project => project.caseId === before.id && project.status !== 'closed').length : 0;
         db.prepare('INSERT INTO root_closures VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(recordId, workspaceId, kind, before.id,
           caseId, before.kind === 'project' ? before.id : null, before.round, after.revision, String(outcome), reason, actor.id, actor.name, after.updatedAt,
-          JSON.stringify({ unfinishedTasks, unfinishedProjects }));
+          JSON.stringify({ unfinishedTasks, unfinishedProjects, ...(before.kind === 'case' ? { summaryRef: caseRecords.view(workspaceId, before.id).summary?.selection.ref ?? null } : {}) }));
       } else {
         const closure = db.prepare('SELECT id FROM root_closures WHERE workspace_id=? AND kind=? AND root_id=? AND round=?').get(workspaceId, kind, before.id, before.round);
         if (!closure) fail('INVALID_STATE');
@@ -276,12 +279,18 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
       return after as RootByKind[K];
     });
   }
+  const caseRecords = createCaseRecordCommands(db, { workspaceId, actor, scope, operation, fail,
+    getCase: id => repos.case.get(id),
+    baseline: (caseId, revision) => baseline('case', { id: caseId, expectedRevision: revision }) as RootByKind['case'],
+    changedCase: before => changedRoot('case', before, {}) as RootByKind['case'],
+  });
   return {
+    caseRecords,
     newOperationId: () => randomUUID(),
     operationResult(targetWorkspace, operationId) {
       scope(targetWorkspace);
       const row = db.prepare('SELECT result_json FROM root_operations WHERE workspace_id=? AND actor_id=? AND id=?').get(workspaceId, actor.id, uuid(operationId));
-      return row ? JSON.parse(String(row.result_json)) as ManagementRoot : null;
+      return row ? JSON.parse(String(row.result_json)) as ManagementRoot | CaseRecordReceipt : null;
     },
     createCase: input => create('case', input),
     createProject: input => create('project', input),
@@ -375,7 +384,9 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
       scope(targetWorkspace); repos.case.get(caseId);
       return db.prepare(`SELECT *,NULL AS reason,NULL AS record_id FROM root_events WHERE workspace_id=? AND case_id=?
         UNION ALL SELECT id,workspace_id,kind,subject_id,case_id,project_id,NULL AS task_id,revision,action,actor_id,actor_name,operation_id,changes_json,occurred_at,reason,record_id
-        FROM cp_events WHERE workspace_id=? AND case_id=? ORDER BY occurred_at DESC,id DESC`).all(workspaceId, caseId, workspaceId, caseId).map(row => ({
+        FROM cp_events WHERE workspace_id=? AND case_id=?
+        UNION ALL SELECT id,workspace_id,kind,subject_id,case_id,project_id,NULL AS task_id,revision,action,actor_id,actor_name,operation_id,changes_json,occurred_at,reason,record_id
+        FROM case_record_events WHERE workspace_id=? AND case_id=? ORDER BY occurred_at DESC,id DESC`).all(workspaceId, caseId, workspaceId, caseId, workspaceId, caseId).map(row => ({
         id: String(row.id), workspaceId, kind: row.kind as RootKind, subjectId: String(row.subject_id),
         caseId: String(row.case_id), projectId: row.project_id as string | null, taskId: row.task_id as string | null,
         revision: Number(row.revision), action: row.action as RootEvent['action'],
