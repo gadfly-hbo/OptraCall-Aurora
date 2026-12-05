@@ -1,0 +1,3 @@
+# Preserve Node's original assertion output, including whitespace-only diff lines.
+# Source, tests and documentation keep normal whitespace checks.
+openspec/changes/engineering-skeleton/evidence/*-red.txt -whitespace
