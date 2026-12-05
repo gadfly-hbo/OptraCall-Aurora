@@ -13,4 +13,4 @@
 
 同视口实物：[冻结Case 1440](evidence/baseline/freeze-case-detail-1440.png) / [生产Case 1440](evidence/product-758a7c4/case-overview-1440-light.png)；[冻结Project 1440](evidence/baseline/freeze-project-detail-1440.png) / [生产Project 1440](evidence/product-758a7c4/project-1440-light.png)。原型有演示任务/项目/反馈；生产图是实际创建的合成空任务数据，不能为视觉填满而制造业务事实。
 
-本轮请求确认的依据是用户明确要求及工程规范“PR前展示并确认”真实产品截图：核实现是否落实既有Demo，不重新请用户批准产品方案。当前用户提出的是澄清问题，尚未视作758截图确认；继续保持Issue8 Open、无PR、不操作Mac。完整逐项差异与复核结论仍以最终非作者矩阵为准，原五项FAIL及纠正保留。
+本轮请求确认的依据是用户明确要求及工程规范“PR前展示并确认”真实产品截图：核实现是否落实既有Demo，不重新请用户批准产品方案。用户先前的询问按澄清处理，得到说明后已明确回复“明白了，确认I02-A”，见[确认记录](approval.md)。据此推进PR及真实CI，未授权Mac操作。完整逐项差异与复核结论仍以最终非作者矩阵为准，原五项FAIL及纠正保留。

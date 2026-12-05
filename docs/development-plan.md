@@ -22,7 +22,7 @@
 | 1 文档与规则 | 本资料包确认、入新远端，建立统一规则及新仓来源索引 | 已完成，原包与确认状态已入main，见确认记录 |
 | 2 新产品骨架 | 新目录、依赖／锁、检查入口、空数据 workspace／SQLite、前后端连接及独立持久数据位置 | 已交付；[工单1](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/1)与[骨架任务](../openspec/changes/engineering-skeleton/tasks.md)；云环境已创建验证，双Mac及启动器见已结案[工单3](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3) |
 | 3 白名单复用 | 逐候选记录来源、改造、依赖、适用验证及移入结果；不整搬旧 App／业务 Store | I01根模型及BE02机制适配已实施、非作者复验PASS；实际Git/CI交付见[工单6](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/6)、[I01任务](../openspec/changes/cpt-i01-root-models/tasks.md)与[复用回执](../openspec/changes/cpt-i01-root-models/reuse.md)；其他候选仍按后续切片 |
-| 4 真实 manual 管理闭环 | Case → 可选 Project → Task → Brief → 外发 → 交付 → 验收，真实保存／重开／错误／权限 | 首个[I02-A C/P轻管理切片](../openspec/changes/cpt-i02-case-project/tasks.md)正在实施/验证；完整I02及Task/Brief/manual闭环尚未完成 |
+| 4 真实 manual 管理闭环 | Case → 可选 Project → Task → Brief → 外发 → 交付 → 验收，真实保存／重开／错误／权限 | 首个[I02-A C/P轻管理切片](../openspec/changes/cpt-i02-case-project/tasks.md)实现/非作者复核及用户实物截图确认完成；实际Git／CI交付和结案见[工单8](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8)。完整I02及Task/Brief/manual闭环尚未完成 |
 | 5 扩展接线与完整验收 | 统一 Pi、云知识、真实市场及其余模块，按 Spec 逐项接线和验收 | 未实施 |
 
 阶段 4 依赖 CPT I01–I04、必要的 I06 共享文件和 I07 界面；不等待真实市场才能通过 manual 路径，也不能把 manual 当完整市场验收。阶段 5 的知识能力包括 KC-I01–KC-I06，不意味着需等到最后才设计知识接缝；早期数据库／文件／权限设计必须保留其准确版本边界。
