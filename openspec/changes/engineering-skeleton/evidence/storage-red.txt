@@ -1,0 +1,124 @@
+✖ bootstrap persists one workspace and no business seed across reopen (9.140215ms)
+✖ unsupported schema is rejected without modifying the existing database (4.856402ms)
+✖ corrupt and foreign databases are rejected in place (0.760867ms)
+✖ invalid directory and symlink paths preserve their original targets (1.21598ms)
+✖ normal close is idempotent and does not read sibling legacy data (0.862968ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.029357
+
+✖ failing tests:
+
+test at tests/server/storage.test.ts:20:1
+✖ bootstrap persists one workspace and no business seed across reopen (9.140215ms)
+  AssertionError [ERR_ASSERTION]: workspace identity and creation time must survive a restart
+  + actual - expected
+  
+    {
+  +   createdAt: '2026-12-05T07:58:23.403Z',
+  +   id: 'fd6573ff-0dd9-4732-8913-64923a1425a3',
+  -   createdAt: '2026-12-05T07:58:23.402Z',
+  -   id: '5a63f3f1-9330-4e39-ae5d-6c2fb3d9402c',
+      name: 'Aurora'
+    }
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:27:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { id: 'fd6573ff-0dd9-4732-8913-64923a1425a3', name: 'Aurora', createdAt: '2026-12-05T07:58:23.403Z' },
+    expected: { id: '5a63f3f1-9330-4e39-ae5d-6c2fb3d9402c', name: 'Aurora', createdAt: '2026-12-05T07:58:23.402Z' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/storage.test.ts:39:1
+✖ unsupported schema is rejected without modifying the existing database (4.856402ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:47:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /schema version/i,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/server/storage.test.ts:51:1
+✖ corrupt and foreign databases are rejected in place (0.760867ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:58:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /storage|database/i,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/server/storage.test.ts:72:1
+✖ invalid directory and symlink paths preserve their original targets (1.21598ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:83:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /storage|directory|symbolic/i,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/server/storage.test.ts:87:1
+✖ normal close is idempotent and does not read sibling legacy data (0.862968ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted exception.
+  Actual message: "database is not open"
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:94:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: database is not open
+        at Object.close (file:///workspace/OptraCall-Aurora/src/server/storage.ts:18:27)
+        at file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:94:35
+        at getActual (node:assert:580:5)
+        at strict.doesNotThrow (node:assert:748:32)
+        at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:94:10)
+        at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+        at Test.run (node:internal/test_runner/test:1447:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+        at Test.postRun (node:internal/test_runner/test:1587:19)
+        at Test.run (node:internal/test_runner/test:1512:12),
+    expected: undefined,
+    operator: 'doesNotThrow',
+    diff: 'simple'
+  }

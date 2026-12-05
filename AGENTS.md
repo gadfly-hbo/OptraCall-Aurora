@@ -2,7 +2,7 @@
 
 开始任务、修改规范或准备交付时，先读[工程规范](docs/engineering-workflow.md)。它是本项目开发流程的唯一详细来源；本入口仅维护必读条件、关键警示和同源指针。执行以当前明确用户决定和有效任务授权为准。
 
-**用户已确认 v0.1，当前为首次文档入仓阶段。** 先读[确认与阶段记录](docs/preparation-acceptance.md)，其中明确批准快照、当前状态及后续边界。唯一远端为 `https://github.com/gadfly-hbo/OptraCall-Aurora.git`；首次文档入仓不要求预先存在的 Issue／CI／PR。文档 Git 基线不代表生产骨架、依赖、CI 或设备采用已完成；工程初始化及后续阶段按[初始化步骤](docs/initialization-and-devices.md)及有效任务授权执行。
+**用户已确认 v0.1，并明确授权工程骨架初始化与推送。** 先读[本轮工程Spec](openspec/changes/engineering-skeleton/spec.md)、[工程底座](docs/engineering-foundation.md)及当前任务结果；原批准快照见[确认记录](docs/preparation-acceptance.md)。唯一远端仍为 `https://github.com/gadfly-hbo/OptraCall-Aurora.git`。当前常规工程使用正式工单、任务分支、非作者复核、适用PR及CI；原空仓文档例外不延伸。云环境与设备采用按各自实际阶段记录，不能从骨架检查推导业务/UI/设备完成。
 
 产品双核心为 **Case 任务管理＋知识资产**，品牌主张为「**持续做出更好的决策**」。专业执行与内容生产由外部承担；统一 Pi 负责管理辅助，Semantica 支撑知识语义。四点原则保持：**Host 管环境、Agent 自主执行、优先复用 Pi 已有能力、减少人的操作**。职责及复用规则见[工程规范](docs/engineering-workflow.md#四点产品原则)。
 

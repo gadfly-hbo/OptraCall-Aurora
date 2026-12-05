@@ -1,0 +1,64 @@
+{
+  "scope": "Local engineering bootstrap only; no product UI/browser, SDK/model/cloud/device adoption",
+  "node": {
+    "preferred": "26.14.0 LTS",
+    "minimumActuallyTested": "25.9.0",
+    "inheritedDefaultUnchanged": "24.22.1",
+    "officialArchives": {
+      "node-v26.14.0-linux-x64.tar.xz": "9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1",
+      "node-v25.9.0-linux-x64.tar.xz": "1d8db7d6e291d167e8c467ae4094be175e1a0b3969c7ae1f8955b9f7824f7b2e"
+    }
+  },
+  "localChecks": {
+    "Node26Unified": "PASS_32_TESTS_TYPECHECK_BOUNDARIES_BUILD_CLI_SMOKE",
+    "Node25Unified": "PASS_32_TESTS_TYPECHECK_BOUNDARIES_BUILD_CLI_SMOKE",
+    "coldSetup": "PASS_NODE24_TO_ISOLATED26_LOCK_INSTALL_ALL_CHECKS",
+    "warmSetup": "PASS_EXISTING_ISOLATED26_LOCK_INSTALL_ALL_CHECKS",
+    "audit": "PASS_0_VULNERABILITIES",
+    "bashSyntax": "PASS",
+    "secretPatternScan": "NO_TARGETED_FINDINGS",
+    "runtimeAndUIAuthority": "Pi/Semantica not installed/connected; no DOM or product page"
+  },
+  "redObservations": {
+    "storage": 5,
+    "http": 3,
+    "client": 4,
+    "boundaries": 3,
+    "method": "Runnable initial feature baselines fail required behaviors, not missing-module fixture failures"
+  },
+  "correctedToolFailure": {
+    "error": "TypeError: Cannot read properties of undefined (reading Latest)",
+    "cause": "TypeScript7 root export only provides version metadata, not the old compiler AST API",
+    "classification": "Tool compatibility failure, not product RED",
+    "resolution": "Public @babel/parser8.1.5; dependency remains official unmodified; 3 behavioral boundary tests GREEN"
+  },
+  "publicEvidence": {
+    "storage-red.txt": {
+      "bytes": 5968,
+      "sha256": "552bedf2abf498844d6d8a8d75224c02ddead254750c1682a6ec0652edf7dd91"
+    },
+    "http-red.txt": {
+      "bytes": 3287,
+      "sha256": "4614ed125ee264edcf6e5f4057eef9efe29697585cc750f0370d4f7b49e792b4"
+    },
+    "client-red.txt": {
+      "bytes": 3693,
+      "sha256": "6a0b74bc13fd6a5ed65df474eca181202e3a3bece3713ef1845dce33e71bd6c2"
+    },
+    "boundaries-red.txt": {
+      "bytes": 2336,
+      "sha256": "4cde6ef05ab661cd19844c53dfa8e7af0770826423022d7450b659b975de6022"
+    },
+    "setup-cold.txt": {
+      "bytes": 3987,
+      "sha256": "a13fd730dbb409118329ff17e66e4efd11aba1214c36b93a8e6cb40a5e9e02f7"
+    },
+    "setup-warm.txt": {
+      "bytes": 3987,
+      "sha256": "ca135f3e9dd9081963340595d04bfe5bb1b18c0fa8c2ada8c8be0e8eaa1a46b7"
+    }
+  },
+  "ci": "DEFINED_PENDING_ACTUAL_RUN",
+  "independentReview": "PENDING_FIXED_CANDIDATE",
+  "devices": "NOT_TOUCHED"
+}

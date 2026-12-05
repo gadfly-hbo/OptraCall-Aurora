@@ -1,0 +1,37 @@
+{
+  "name": "optracall-aurora",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OptraCall-Aurora local management engineering foundation",
+  "engines": {
+    "node": ">=25.0.0"
+  },
+  "scripts": {
+    "preinstall": "node scripts/check-node.mjs",
+    "dev": "node --watch src/server/main.ts",
+    "start": "node dist/server/main.mjs",
+    "typecheck": "tsc --noEmit",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "test": "node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "check": "npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke",
+    "setup:cloud": "bash scripts/codex-setup.sh"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@babel/parser": "8.1.5",
+    "@types/node": "25.9.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}
