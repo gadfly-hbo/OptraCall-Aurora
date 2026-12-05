@@ -5,7 +5,7 @@ import { AuroraClientError, createAuroraClient } from '../../src/client/api.ts';
 function health() {
   return {
     contract: 'aurora.health/1', service: 'optracall-aurora-local', status: 'ok',
-    storage: { state: 'ready', schemaVersion: 3 },
+    storage: { state: 'ready', schemaVersion: 4 },
     integrations: {
       pi: { targetVersion: '1.4.0', state: 'not_connected' },
       semantica: { targetVersion: '0.7.0', state: 'not_connected' },

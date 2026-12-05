@@ -1,0 +1,29 @@
+✖ I02B: real HTTP persists exact summary/history, protects input and resolves the original operation after restart (80.517717ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 386.423808
+
+✖ failing tests:
+
+test at tests/server/case-records-http.test.ts:9:1
+✖ I02B: real HTTP persists exact summary/history, protects input and resolves the original operation after restart (80.517717ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  405 !== 400
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/case-records-http.test.ts:20:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 405,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

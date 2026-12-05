@@ -1,4 +1,5 @@
 /** Root storage seam. Revision is an edit baseline, never a Brief or knowledge version. */
+import type { CaseRecordRef } from './case-record-contracts.ts';
 export type RootKind = 'case' | 'project' | 'task';
 export type Priority = 'high' | 'normal' | 'low';
 export interface LocalActor { kind: 'local'; id: string; name: string }
@@ -36,7 +37,9 @@ export interface RenameRootInput {
 export interface RootEvent {
   id: string; workspaceId: string; kind: RootKind; subjectId: string;
   caseId: string; projectId: string | null; taskId: string | null;
-  revision: number; action: 'created' | 'renamed' | 'updated' | 'status_changed' | 'closed' | 'reopened'; actor: LocalActor;
+  revision: number; action: 'created' | 'renamed' | 'updated' | 'status_changed' | 'closed' | 'reopened'
+    | 'decision_created' | 'decision_corrected' | 'decision_replaced' | 'decision_withdrawn'
+    | 'feedback_created' | 'feedback_corrected' | 'feedback_inactivated' | 'summary_selected'; actor: LocalActor;
   operationId: string; occurredAt: string; changes: Record<string, { before: unknown; after: unknown }>;
   reason?: string; recordId?: string;
 }
@@ -53,6 +56,6 @@ export interface RootClosure {
   id: string; workspaceId: string; kind: 'case' | 'project'; rootId: string;
   round: number; revision: number; outcome: 'completed' | 'terminated'; reason: string;
   actor: LocalActor; occurredAt: string;
-  snapshot: { unfinishedTasks: number; unfinishedProjects: number };
+  snapshot: { unfinishedTasks: number; unfinishedProjects: number; summaryRef?: CaseRecordRef | null };
   reopen: { id: string; newRound: number; reason: string; actor: LocalActor; occurredAt: string } | null;
 }

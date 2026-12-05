@@ -1,0 +1,21 @@
+✖ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (8234.718711ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9001.883791
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:75:1
+✖ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (8234.718711ms)
+  locator.waitFor: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for getByText('当前有效决定', { exact: true }) to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:94:51) {
+    name: 'TimeoutError'
+  }

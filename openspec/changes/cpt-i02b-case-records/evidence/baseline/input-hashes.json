@@ -1,0 +1,26 @@
+[
+  {
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/index.html",
+    "sha256": "78a417c12388120d00490ba9383c541b8318a28ff01114cf04555d469c3cc0fa"
+  },
+  {
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/c-model.js",
+    "sha256": "784ea6d1234af3f6ebd76e2f6fda9de38da745a5d262272c8959dfa2a2c26cd9"
+  },
+  {
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/c-records.js",
+    "sha256": "4d41559946b117644db6e6ebca162c91f5341ff720785b4390ac5ca1a8a635ed"
+  },
+  {
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/c-views.js",
+    "sha256": "aaecf0aa5e12229c097f130d729e00e0aa97d3dde349b5d6c326b44011e6c343"
+  },
+  {
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/CONTRACT-C.md",
+    "sha256": "650ad4e6a46776a265f25307a3ceee09261bc93c64e01fbbb28d49bca960b36d"
+  },
+  {
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/README.md",
+    "sha256": "cced938da07179dfe4a625ada793b66342f07fc440f731d0aa011c76c48d380c"
+  }
+]

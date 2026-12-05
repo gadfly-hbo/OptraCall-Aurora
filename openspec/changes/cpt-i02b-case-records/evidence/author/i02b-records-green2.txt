@@ -1,0 +1,38 @@
+✔ I02B: independent decisions persist and replay returns the exact original record receipt (58.801497ms)
+✖ I02B: correction, replacement and withdrawal preserve exact originals and unrelated decisions (24.217971ms)
+✔ I02B: summary locks an exact feedback version and never follows corrections or inactivation (31.118663ms)
+✔ I02B: closed Case permits facts/corrections while stale forms and new business decisions are blocked (28.79246ms)
+✔ I02B: no-op, real connection CAS, scope and factual-time validation share the same authority (33.873081ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 430.213586
+
+✖ failing tests:
+
+test at tests/server/case-records.test.ts:42:1
+✖ I02B: correction, replacement and withdrawal preserve exact originals and unrelated decisions (24.217971ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '更正后的文字'
+  - '先验证已知范围'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/case-records.test.ts:55:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '更正后的文字',
+    expected: '先验证已知范围',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

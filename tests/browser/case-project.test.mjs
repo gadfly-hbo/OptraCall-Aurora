@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { chromium } from 'playwright';
 import { startLocalHost } from '../../src/server/local-host.ts';
 
@@ -71,6 +71,236 @@ async function fixture(t, options = {}) {
   }
   return { dataDir, host, browser, context, page, createCase, shot };
 }
+
+test('browser I02B: real decisions/feedback summary remain exact across correction, history and reload', async t => {
+  const { page, host, createCase, shot } = await fixture(t);
+  const caseId = await createCase('决定与反馈的合成事项');
+  await page.getByRole('button', { name: '决策与反馈', exact: true }).click();
+  await page.getByRole('button', { name: '记录决定', exact: true }).first().click();
+  await page.locator('dialog [name=content]').fill('先完成小范围验证，再决定是否扩大投入');
+  await page.locator('dialog [name=detail]').fill('保持其他议题决定独立。');
+  await page.getByRole('button', { name: '保存决定', exact: true }).click();
+  await page.locator('.case-record[data-kind=decision]').getByText('先完成小范围验证，再决定是否扩大投入', { exact: true }).waitFor();
+  await page.getByRole('button', { name: '记录反馈', exact: true }).first().click();
+  await page.locator('dialog [name=content]').fill('已收到本轮观察，业务效果仍待验证。');
+  await page.locator('dialog [name=factAt]').fill('2026-12-04T10:30');
+  await page.locator('dialog [name=detail]').fill('合成观察记录 · 固定期间');
+  await shot('i02b-feedback-form-1440-light');
+  await page.getByRole('button', { name: '保存并设为当前摘要', exact: true }).click();
+  const summary = page.locator('.record-summary');
+  await summary.getByText('采用反馈 v1', { exact: true }).waitFor();
+  await shot('i02b-records-1440-light');
+  await page.getByRole('button', { name: '概览', exact: true }).click();
+  await page.getByRole('heading', { name: /当前有效决定/ }).waitFor(); await shot('i02b-overview-1440-light');
+  await page.getByRole('button', { name: '决策与反馈', exact: true }).click();
+  await page.locator('.case-record[data-kind=feedback]').getByRole('button', { name: '更正', exact: true }).click();
+  await page.locator('dialog [name=content]').fill('更正后的观察内容，摘要不能自动替换。');
+  await page.locator('dialog [name=reason]').fill('更正登记文本');
+  await page.getByRole('button', { name: '保存更正版本', exact: true }).click();
+  await summary.getByText(/来源已有 v2/).waitFor();
+  assert.equal(await summary.getByText('已收到本轮观察，业务效果仍待验证。', { exact: true }).count(), 1);
+  await page.reload(); await summary.getByText('采用反馈 v1', { exact: true }).waitFor();
+  await summary.getByRole('button', { name: '查看采用的准确反馈', exact: true }).click();
+  await page.locator('dialog').getByText('已收到本轮观察，业务效果仍待验证。', { exact: true }).waitFor();
+  await shot('i02b-exact-reader-v1');
+  await page.keyboard.press('Escape');
+  assert.equal(await summary.getByRole('button', { name: '查看采用的准确反馈', exact: true }).evaluate(el => el === document.activeElement), true);
+  await page.locator('.case-record[data-kind=feedback]').getByRole('button', { name: '不再采用', exact: true }).click();
+  await page.locator('dialog [name=reason]').fill('来源需要进一步核对');
+  await page.getByRole('button', { name: '确认不再采用', exact: true }).click();
+  await summary.getByText(/来源反馈已不再采用/).waitFor();
+  await shot('i02b-summary-preserves-v1');
+  await page.setViewportSize({ width: 1024, height: 900 }); await shot('i02b-records-1024-light');
+  await page.setViewportSize({ width: 390, height: 844 }); await shot('i02b-records-390-light');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.getByRole('button', { name: '外观', exact: true }).click();
+  await page.locator('select[name=theme]').selectOption('dark');
+  await page.getByRole('button', { name: '应用外观', exact: true }).click();
+  await shot('i02b-records-390-dark');
+  await page.setViewportSize({ width: 1024, height: 900 }); await shot('i02b-records-1024-dark');
+  await page.setViewportSize({ width: 1440, height: 1000 }); await shot('i02b-records-1440-dark');
+  const view = await (await page.request.get(`${host.origin}/api/cases/${caseId}/records`)).json();
+  assert.equal(view.summary.record.version, 1); assert.equal(view.summary.currentState, 'inactive');
+});
+
+for (const recordKind of ['decision', 'feedback']) test(`browser I02B: unknown ${recordKind} save stays recoverable across closed/round states and navigation`, async t => {
+  const { page, host, createCase, shot } = await fixture(t);
+  const caseId = await createCase('原操作跨轮次恢复的合成事项');
+  await page.getByRole('button', { name: '决策与反馈', exact: true }).click();
+  await page.getByRole('button', { name: recordKind === 'decision' ? '记录决定' : '记录反馈', exact: true }).first().click();
+  await page.locator('dialog [name=content]').fill('原轮次的准确观察');
+  await page.locator('dialog [name=factAt]').fill('2026-12-03T14:00');
+  await page.locator('dialog [name=detail]').fill('合成丢确认回执');
+  const pattern = `**/api/cases/${caseId}/records`;
+  await page.route(pattern, async route => {
+    if (route.request().method() !== 'POST') return route.continue();
+    await route.fetch(); await route.abort('failed');
+  });
+  await page.getByRole('button', { name: recordKind === 'decision' ? '保存决定' : '保存观察', exact: true }).click();
+  await page.getByRole('button', { name: '核对原操作', exact: true }).waitFor();
+  await shot(`i02b-unknown-${recordKind}`);
+  await page.unroute(pattern); await page.keyboard.press('Escape'); await page.reload();
+  await page.getByRole('button', { name: '结束 Case', exact: true }).click();
+  await page.locator('dialog [name=reason]').fill('原轮次收尾'); await page.getByRole('button', { name: '确认结束', exact: true }).click();
+  if (recordKind === 'feedback') {
+  await page.getByRole('button', { name: '重新推进 Case', exact: true }).click();
+  await page.locator('dialog [name=reason]').fill('开展下一轮'); await page.getByRole('button', { name: '确认重开新一轮', exact: true }).click();
+  await page.getByText('第 2 轮推进', { exact: true }).waitFor();
+  } else { await page.getByRole('button', { name: '重新推进 Case', exact: true }).waitFor(); }
+  await page.goto(host.origin + '/cases');
+  await page.getByRole('button', { name: /核对记录保存结果/ }).first().click();
+  await page.getByRole('button', { name: '核对原操作', exact: true }).click();
+  await page.locator('dialog').waitFor({ state: 'detached' });
+  const view = await (await page.request.get(`${host.origin}/api/cases/${caseId}/records`)).json();
+  assert.equal(view.item.round, recordKind === 'feedback' ? 2 : 1); if (recordKind === 'decision') assert.equal(view.item.status, 'closed'); assert.equal(view.records.length, 1); assert.equal(view.records[0].round, 1);
+  assert.equal(await page.getByRole('button', { name: /核对记录保存结果/ }).count(), 0);
+});
+
+test('browser I02B: concurrent correction shows both texts, rebased draft survives reopen, and an explicit old summary stays exact', async t => {
+  const { page, host, createCase, shot } = await fixture(t);
+  const caseId = await createCase('准确基准冲突与摘要选择');
+  await page.getByRole('button', { name: '决策与反馈', exact: true }).click();
+  await page.getByRole('button', { name: '记录反馈', exact: true }).first().click();
+  await page.locator('dialog [name=content]').fill('原始观察 v1'); await page.locator('dialog [name=factAt]').fill('2026-12-04T10:30');
+  await page.locator('dialog [name=detail]').fill('原始来源'); await page.getByRole('button', { name: '保存并设为当前摘要', exact: true }).click();
+  const card = page.locator('.case-record[data-kind=feedback]');
+  await card.getByRole('button', { name: '更正', exact: true }).click();
+  await page.locator('dialog [name=content]').fill('我的尚未提交更正'); await page.locator('dialog [name=detail]').fill('我的来源');
+  await page.locator('dialog [name=reason]').fill('明确保留我的更正稿');
+  const path = `${host.origin}/api/cases/${caseId}/records`, before = await (await page.request.get(path)).json();
+  const external = await page.request.post(path, { headers: { Origin: host.origin, 'X-Aurora-Request': '1' }, data: {
+    workspaceId: before.item.workspaceId, operationId: randomUUID(), expectedRevision: before.item.revision,
+    action: 'correct', recordId: before.records[0].id, expectedVersion: 1, content: '其他窗口先保存的版本', detail: '另一份来源',
+    factAt: '2026-12-03T12:00:00+08:00', reason: '另一个窗口的更正',
+  } }); assert.equal(external.status(), 201);
+  await page.getByRole('button', { name: '保存更正版本', exact: true }).click();
+  await page.getByRole('button', { name: '读取当前基准与差异', exact: true }).click();
+  await page.locator('dialog').getByText('其他窗口先保存的版本', { exact: true }).waitFor();
+  assert.equal(await page.locator('dialog [name=content]').inputValue(), '我的尚未提交更正'); await shot('i02b-conflict-preserves-both');
+  await page.getByRole('button', { name: '已核对，继续使用我的稿件', exact: true }).click(); await page.keyboard.press('Escape');
+  await card.getByRole('button', { name: '更正', exact: true }).click();
+  assert.equal(await page.locator('dialog [name=content]').inputValue(), '我的尚未提交更正');
+  assert.equal(await page.locator('dialog [name=detail]').inputValue(), '我的来源');
+  await page.getByRole('button', { name: '保存更正版本', exact: true }).click();
+  await card.getByText('我的尚未提交更正', { exact: true }).waitFor();
+  await card.getByRole('button', { name: '设为当前摘要', exact: true }).click();
+  await page.getByRole('button', { name: '确认采用为当前摘要', exact: true }).click();
+  await page.locator('.record-summary').getByText('采用反馈 v3', { exact: true }).waitFor();
+  await card.getByRole('button', { name: '版本记录', exact: true }).click(); await page.getByRole('button', { name: 'v1', exact: true }).click();
+  await page.locator('dialog').getByText('原始观察 v1', { exact: true }).waitFor();
+  await page.getByRole('button', { name: '设此准确反馈为当前摘要', exact: true }).click();
+  await page.getByRole('button', { name: '确认采用为当前摘要', exact: true }).click();
+  await page.locator('.record-summary').getByText('采用反馈 v1', { exact: true }).waitFor();
+  const after = await (await page.request.get(path)).json(); assert.equal(after.summary.record.version, 1);
+  assert.equal(after.summary.latestVersion, 3); assert.equal(after.summaryChanges.length, 3);
+});
+
+test('browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission', async t => {
+  const { page, host, createCase } = await fixture(t); const caseId = await createCase('原轮次草稿与事实准入');
+  await page.getByRole('button', { name: '决策与反馈', exact: true }).click();
+  await page.getByRole('button', { name: '记录决定', exact: true }).click();
+  await page.locator('dialog [name=content]').fill('旧轮未提交决定'); await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: '记录决定', exact: true }).click();
+  assert.equal(await page.locator('dialog [name=content]').inputValue(), '旧轮未提交决定'); await page.keyboard.press('Escape');
+  const recordsPattern = `**/api/cases/${caseId}/records`;
+  const oldSnapshot = await (await page.request.get(`${host.origin}/api/cases/${caseId}/records`)).json();
+  await page.route(recordsPattern, route => route.request().method() === 'GET'
+    ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(oldSnapshot) }) : route.continue());
+  await page.getByRole('button', { name: '结束 Case', exact: true }).click(); await page.locator('dialog [name=reason]').fill('先结束原轮次');
+  await page.getByRole('button', { name: '确认结束', exact: true }).click();
+  await page.getByRole('button', { name: '重新推进 Case', exact: true }).waitFor();
+  assert.equal(await page.getByRole('button', { name: '记录决定', exact: true }).isDisabled(), true);
+  await page.unroute(recordsPattern); await page.getByRole('button', { name: '核对记录更新', exact: true }).click();
+  await page.getByRole('button', { name: '补录反馈', exact: true }).first().click();
+  await page.locator('dialog [name=content]').fill('结束后的原要求事实补录'); await page.locator('dialog [name=factAt]').fill('2026-12-03T09:10');
+  await page.locator('dialog [name=detail]').fill('旧轮观察记录'); await page.getByRole('button', { name: '保存观察', exact: true }).click();
+  await page.locator('.case-record[data-kind=feedback]').getByText('结束后的原要求事实补录', { exact: true }).waitFor();
+  await page.getByRole('button', { name: '重新推进 Case', exact: true }).click(); await page.locator('dialog [name=reason]').fill('开启新的推进轮');
+  await page.getByRole('button', { name: '确认重开新一轮', exact: true }).click(); await page.getByText('第 2 轮推进', { exact: true }).waitFor();
+  await page.getByRole('button', { name: '记录决定', exact: true }).click(); assert.equal(await page.locator('dialog [name=content]').inputValue(), '');
+  const view = await (await page.request.get(`${host.origin}/api/cases/${caseId}/records`)).json();
+  assert.equal(view.item.round, 2); assert.equal(view.records.length, 1); assert.equal(view.records[0].round, 1);
+});
+
+test('browser I02B: device storage failure preserves input and blocks an untrackable write until repaired', async t => {
+  const { page, host, createCase } = await fixture(t); const caseId = await createCase('合成存储故障的原稿保全');
+  await page.getByRole('button', { name: '决策与反馈', exact: true }).click();
+  await page.getByRole('button', { name: '记录反馈', exact: true }).first().click();
+  await page.locator('dialog [name=content]').fill('不能丢失的观察输入'); await page.locator('dialog [name=factAt]').fill('2026-12-02T08:20');
+  await page.locator('dialog [name=detail]').fill('合成来源');
+  await page.evaluate(() => { window.syntheticRecordSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => { throw new DOMException('Synthetic quota failure', 'QuotaExceededError'); }; });
+  let posts = 0; const pattern = `**/api/cases/${caseId}/records`;
+  await page.route(pattern, route => { if (route.request().method() === 'POST') posts++; return route.continue(); });
+  await page.getByRole('button', { name: '保存观察', exact: true }).click();
+  await page.locator('dialog').getByText(/尚未发出新的保存/).waitFor(); assert.equal(posts, 0);
+  assert.equal(await page.locator('dialog [name=content]').inputValue(), '不能丢失的观察输入');
+  const before = await (await page.request.get(`${host.origin}/api/cases/${caseId}/records`)).json(); assert.equal(before.records.length, 0);
+  await page.evaluate(() => { Storage.prototype.setItem = window.syntheticRecordSetItem; delete window.syntheticRecordSetItem; });
+  await page.getByRole('button', { name: '保存观察', exact: true }).click();
+  await page.locator('.case-record[data-kind=feedback]').getByText('不能丢失的观察输入', { exact: true }).waitFor(); assert.equal(posts, 1);
+});
+
+test('browser I02B: a stale second window cannot erase another unknown original operation', async t => {
+  const { page, context, host, createCase } = await fixture(t);
+  const caseId = await createCase('两窗口原操作分别保全');
+  await page.getByRole('button', { name: '决策与反馈', exact: true }).click();
+  const second = await context.newPage(); await second.goto(page.url());
+  for (const window of [page, second]) {
+    await window.getByRole('button', { name: '记录反馈', exact: true }).first().click();
+    await window.locator('dialog [name=content]').fill(window === page ? '第一窗口已提交但回执未知' : '第二窗口过时稿件');
+    await window.locator('dialog [name=factAt]').fill('2026-12-04T10:30');
+    await window.locator('dialog [name=detail]').fill('合成双窗口来源');
+  }
+  const pattern = `**/api/cases/${caseId}/records`;
+  await page.route(pattern, async route => {
+    if (route.request().method() !== 'POST') return route.continue();
+    await route.fetch(); await route.abort('failed');
+  });
+  await page.getByRole('button', { name: '保存观察', exact: true }).click();
+  await page.getByRole('button', { name: '核对原操作', exact: true }).waitFor();
+  await second.getByRole('button', { name: '保存观察', exact: true }).click();
+  await second.getByRole('button', { name: '读取当前基准与差异', exact: true }).waitFor();
+  await second.close(); await page.unroute(pattern); await page.keyboard.press('Escape'); await page.reload();
+  await page.getByRole('button', { name: /核对记录保存结果.*第一窗口已提交/ }).click();
+  await page.getByRole('button', { name: '核对原操作', exact: true }).click();
+  await page.locator('dialog').waitFor({ state: 'detached' });
+  const view = await (await page.request.get(`${host.origin}/api/cases/${caseId}/records`)).json();
+  assert.equal(view.records.length, 1); assert.equal(view.records[0].content, '第一窗口已提交但回执未知');
+  assert.equal(await page.getByRole('button', { name: /核对记录保存结果/ }).count(), 0);
+});
+
+test('browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows', async t => {
+  const { page, host, createCase, shot } = await fixture(t); const caseId = await createCase('合成决定关系与准确原文');
+  await page.getByRole('button', { name: '决策与反馈', exact: true }).click();
+  await page.getByRole('button', { name: '记录决定', exact: true }).click();
+  const originalText = '<img src=x onerror="window.syntheticRecordExecuted=true"> ' + '保留原文及准确版本。'.repeat(28);
+  await page.locator('dialog [name=content]').fill(originalText); await page.locator('dialog [name=person]').fill('合成决定人'.repeat(25));
+  await page.getByRole('button', { name: '保存决定', exact: true }).click();
+  await page.locator('.case-record[data-kind=decision]').getByRole('button', { name: '以新决定替代', exact: true }).click();
+  await page.locator('dialog [name=content]').fill('替代原选择的新决定'); await page.locator('dialog [name=reason]').fill('有新的经营依据');
+  await page.getByRole('button', { name: '保存替代决定', exact: true }).click();
+  const path = `${host.origin}/api/cases/${caseId}/records`, view = await (await page.request.get(path)).json();
+  const old = view.records.find(r => r.state === 'replaced'), current = view.records.find(r => r.state === 'active');
+  assert.ok(old && current);
+  await page.locator(`[data-record-id="${old.id}"]`).getByRole('button', { name: '版本记录', exact: true }).click();
+  await page.getByRole('button', { name: '查看替代决定 v1', exact: true }).click();
+  await page.locator('dialog').getByText('替代原选择的新决定', { exact: true }).waitFor();
+  await page.getByRole('button', { name: '查看被替代的准确决定 v1', exact: true }).click();
+  await page.locator('dialog').getByText(originalText, { exact: true }).waitFor(); assert.equal(await page.locator('dialog img').count(), 0);
+  assert.equal(await page.evaluate(() => window.syntheticRecordExecuted), undefined);
+  await page.keyboard.press('Escape');
+  const card = page.locator(`[data-record-id="${current.id}"]`);
+  await card.getByRole('button', { name: '撤回', exact: true }).click(); await page.locator('dialog [name=reason]').fill('不再采用这项选择');
+  await page.getByRole('button', { name: '确认撤回决定', exact: true }).click(); await card.getByText('已撤回', { exact: true }).waitFor();
+  await card.getByRole('button', { name: '更正', exact: true }).click(); await page.locator('dialog [name=content]').fill('撤回后的纯登记纠错');
+  await page.locator('dialog [name=reason]').fill('只更正，不恢复有效性'); await page.getByRole('button', { name: '保存更正版本', exact: true }).click();
+  await card.getByText('撤回后的纯登记纠错', { exact: true }).waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await shot('i02b-long-plain-record-390');
+  const after = await (await page.request.get(path)).json(); assert.equal(after.records.find(r => r.id === current.id).state, 'withdrawn');
+  const history = await (await page.request.get(`${path}/${old.id}`)).json(); assert.equal(history.versions.find(r => r.version === 1).content, originalText);
+});
 
 test('browser: real C/P save, reload, close/reopen, responsive light/dark and keyboard focus', async t => {
   const { page, host, createCase, shot } = await fixture(t);

@@ -1,0 +1,36 @@
+✔ I02B: independent decisions persist and replay returns the exact original record receipt (53.847134ms)
+✔ I02B: correction, replacement and withdrawal preserve exact originals and unrelated decisions (28.518515ms)
+✔ I02B: summary locks an exact feedback version and never follows corrections or inactivation (38.867982ms)
+✔ I02B: closed Case permits facts/corrections while stale forms and new business decisions are blocked (31.235831ms)
+✔ I02B: no-op, real connection CAS, scope and factual-time validation share the same authority (29.199984ms)
+✔ I02B: event failure rolls back record, summary, root revision, number and operation as one unit (21.914834ms)
+✔ I02B: lost COMMIT acknowledgement quarantines record reads/writes and restart finds original compound result (25.81146ms)
+✖ I02B: database independently protects exact versions, record kinds and feedback-only summary references (19.465192ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 482.161555
+
+✖ failing tests:
+
+test at tests/server/case-records.test.ts:151:1
+✖ I02B: database independently protects exact versions, record kinds and feedback-only summary references (19.465192ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/case-records.test.ts:159:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /record kind/u,
+    operator: 'throws',
+    diff: 'simple'
+  }

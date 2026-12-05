@@ -1,0 +1,249 @@
+{
+  "browser": "156.0.8078.79",
+  "errors": [],
+  "css": {
+    "box": {
+      "x": 272,
+      "y": 147,
+      "width": 1132,
+      "height": 925.953125,
+      "top": 147,
+      "right": 1404,
+      "bottom": 1072.953125,
+      "left": 272
+    },
+    "grids": [
+      {
+        "class": "cc-detail-grid cc-records-layout",
+        "box": {
+          "x": 272,
+          "y": 427.4375,
+          "width": 1132,
+          "height": 645.515625,
+          "top": 427.4375,
+          "right": 1404,
+          "bottom": 1072.953125,
+          "left": 272
+        },
+        "display": "grid",
+        "columns": "826px 285px",
+        "gap": "21px",
+        "padding": "0px",
+        "font": "13px",
+        "border": "0px"
+      },
+      {
+        "class": "card",
+        "box": {
+          "x": 272,
+          "y": 427.4375,
+          "width": 826,
+          "height": 301.890625,
+          "top": 427.4375,
+          "right": 1098,
+          "bottom": 729.328125,
+          "left": 272
+        },
+        "display": "block",
+        "columns": "none",
+        "gap": "normal",
+        "padding": "0px",
+        "font": "13px",
+        "border": "12px"
+      },
+      {
+        "class": "cc-record cc-decision-record ",
+        "box": {
+          "x": 273,
+          "y": 513.671875,
+          "width": 824,
+          "height": 214.65625,
+          "top": 513.671875,
+          "right": 1097,
+          "bottom": 728.328125,
+          "left": 273
+        },
+        "display": "block",
+        "columns": "none",
+        "gap": "normal",
+        "padding": "20px",
+        "font": "13px",
+        "border": "0px"
+      },
+      {
+        "class": "cc-record-head",
+        "box": {
+          "x": 293,
+          "y": 533.671875,
+          "width": 784,
+          "height": 22,
+          "top": 533.671875,
+          "right": 1077,
+          "bottom": 555.671875,
+          "left": 293
+        },
+        "display": "flex",
+        "columns": "none",
+        "gap": "8px",
+        "padding": "0px",
+        "font": "13px",
+        "border": "0px"
+      },
+      {
+        "class": "cc-record-actions",
+        "box": {
+          "x": 293,
+          "y": 667.328125,
+          "width": 784,
+          "height": 41,
+          "top": 667.328125,
+          "right": 1077,
+          "bottom": 708.328125,
+          "left": 293
+        },
+        "display": "flex",
+        "columns": "none",
+        "gap": "3px",
+        "padding": "12px 0px 0px",
+        "font": "13px",
+        "border": "0px"
+      },
+      {
+        "class": "card",
+        "box": {
+          "x": 272,
+          "y": 747.328125,
+          "width": 826,
+          "height": 325.625,
+          "top": 747.328125,
+          "right": 1098,
+          "bottom": 1072.953125,
+          "left": 272
+        },
+        "display": "block",
+        "columns": "none",
+        "gap": "normal",
+        "padding": "0px",
+        "font": "13px",
+        "border": "12px"
+      },
+      {
+        "class": "cc-record cc-feedback-record ",
+        "box": {
+          "x": 273,
+          "y": 833.5625,
+          "width": 824,
+          "height": 238.390625,
+          "top": 833.5625,
+          "right": 1097,
+          "bottom": 1071.953125,
+          "left": 273
+        },
+        "display": "block",
+        "columns": "none",
+        "gap": "normal",
+        "padding": "20px",
+        "font": "13px",
+        "border": "0px"
+      },
+      {
+        "class": "cc-record-head",
+        "box": {
+          "x": 293,
+          "y": 853.5625,
+          "width": 784,
+          "height": 22,
+          "top": 853.5625,
+          "right": 1077,
+          "bottom": 875.5625,
+          "left": 293
+        },
+        "display": "flex",
+        "columns": "none",
+        "gap": "8px",
+        "padding": "0px",
+        "font": "13px",
+        "border": "0px"
+      },
+      {
+        "class": "cc-feedback-facts",
+        "box": {
+          "x": 293,
+          "y": 922.953125,
+          "width": 784,
+          "height": 75,
+          "top": 922.953125,
+          "right": 1077,
+          "bottom": 997.953125,
+          "left": 293
+        },
+        "display": "flex",
+        "columns": "none",
+        "gap": "9px",
+        "padding": "0px",
+        "font": "13px",
+        "border": "0px"
+      },
+      {
+        "class": "cc-record-actions",
+        "box": {
+          "x": 293,
+          "y": 1010.953125,
+          "width": 784,
+          "height": 41,
+          "top": 1010.953125,
+          "right": 1077,
+          "bottom": 1051.953125,
+          "left": 293
+        },
+        "display": "flex",
+        "columns": "none",
+        "gap": "3px",
+        "padding": "12px 0px 0px",
+        "font": "13px",
+        "border": "0px"
+      },
+      {
+        "class": "card cc-result-card",
+        "box": {
+          "x": 1119,
+          "y": 427.4375,
+          "width": 285,
+          "height": 317.46875,
+          "top": 427.4375,
+          "right": 1404,
+          "bottom": 744.90625,
+          "left": 1119
+        },
+        "display": "block",
+        "columns": "none",
+        "gap": "normal",
+        "padding": "0px",
+        "font": "13px",
+        "border": "12px"
+      },
+      {
+        "class": "card",
+        "box": {
+          "x": 1119,
+          "y": 762.90625,
+          "width": 285,
+          "height": 115.140625,
+          "top": 762.90625,
+          "right": 1404,
+          "bottom": 878.046875,
+          "left": 1119
+        },
+        "display": "block",
+        "columns": "none",
+        "gap": "normal",
+        "padding": "0px",
+        "font": "13px",
+        "border": "12px"
+      }
+    ]
+  },
+  "url": "http://127.0.0.1:3014/#case/case-mxafzbuo-0hh40a",
+  "time": "2026-12-05T13:22:57.248Z",
+  "body": "跳到主要内容\nOptraCall\n持续做出更好的决策\n澄\n澄川零售\n本地工作空间\n\n工作空间\n\n工作台\nCase\n任务\n2\n战略与目标\n知识资产\n\n我的关注 3\n\n提升新客 30 日复购\n推进华东门店体验升级\n验证会员权益新方案\n本地已保存\n让每一次推进都有迹可循\n设置\nCase\n交互原型 v13 · 示例数据\n搜索工作空间\n⌘ K\n悦\n返回上个位置\n关注此 Case\n页面帮助\nDecision Case\nCASE-029\n推进中\n普通\nCASE-029\n第 1 轮推进\nI02-B 冻结基准阅读：决定与观察\n林\n负责人 林悦\n最近变化 12/05 21:22\n编辑事项\nCase 助手\n新建任务\n推进状态\n推进中\n待观察\n调整状态不强制填写反馈\n概览\n任务 0\n项目 0\n决策与反馈\n历史\n结束 Case\n决策与取舍\n\n1 项有效决定 · 不同议题可以同时有效\n\n记录决定\n有效决定\nv1\n先验证明确范围，再决定扩大投入\n\n合成浏览器阅读样例，保持其他议题决定独立有效\n\n决定人 林悦\n12/05 21:22\n更正\n以新决定替代\n撤回\n版本记录\n准备任务草稿\n实际观察与反馈\n\n默认追加观察，采用为当前摘要需明确选择。\n\n记录反馈\n不再采用\nv3\n更正观察说明，原摘要应继续指向 v1。\n观察时间\n12/04 10:30\n来源说明\n合成阅读：固定观察期间的人工记录\n记录人／时间\n林悦 · 12/05 21:22\n更正\n版本记录\n当前业务结果\n记录反馈\n采用反馈 v1\n\n本轮小范围观察已经收到；经营效果仍需后续验证。\n\n来源反馈已不再采用。当前摘要仍保留原固定版本，请核对。 来源已有 v3；摘要仍固定 v1，未自动升级。\n依据\n合成阅读：固定观察期间的人工记录\n更新时间\n12/05 21:22\n查看采用的准确反馈\n\n结果摘要与任务完成数分别记录，不自动判定经营效果。\n\n记录、采纳和执行分开\n\n更正、替代或撤回保留原文和关系。准备任务草稿不会自动创建任务、外发或改变业务结果。\n\n整理已确认决定与反馈\n\n选择准确记录进入知识稿，原Case事实和来源保持独立。\n\n选择准确记录\nAI 助手\n已记录不再采用；引用此反馈的摘要已提示核对。"
+}

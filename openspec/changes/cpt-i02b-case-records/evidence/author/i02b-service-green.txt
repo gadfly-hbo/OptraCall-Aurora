@@ -1,0 +1,16 @@
+✔ I02B: real HTTP persists exact summary/history, protects input and resolves the original operation after restart (160.638931ms)
+✔ I02B: independent decisions persist and replay returns the exact original record receipt (62.546773ms)
+✔ I02B: correction, replacement and withdrawal preserve exact originals and unrelated decisions (43.768347ms)
+✔ I02B: summary locks an exact feedback version and never follows corrections or inactivation (31.269444ms)
+✔ I02B: closed Case permits facts/corrections while stale forms and new business decisions are blocked (23.144818ms)
+✔ I02B: no-op, real connection CAS, scope and factual-time validation share the same authority (39.573871ms)
+✔ I02B: event failure rolls back record, summary, root revision, number and operation as one unit (30.793081ms)
+✔ I02B: lost COMMIT acknowledgement quarantines record reads/writes and restart finds original compound result (24.820505ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 585.584402

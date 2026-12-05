@@ -1,0 +1,170 @@
+{
+  "scope": "Pre-candidate author WIP; original RED, implementation/locator failures, partial and passing results are preserved verbatim. Final fixed production run will be separately identified.",
+  "files": [
+    {
+      "file": "i02b-backend-check.txt",
+      "bytes": 8718,
+      "sha256": "8d02e1beaafe2a6e854c9a361b2acc39855f50dbc9e9c6bbbd854035431d68b6"
+    },
+    {
+      "file": "i02b-baseline-main-check.txt",
+      "bytes": 7538,
+      "sha256": "aa60d731deb152a712949c383dfa198cc0fa32a611cb6a73a868328af7f5b755"
+    },
+    {
+      "file": "i02b-browser-expanded.txt",
+      "bytes": 1352,
+      "sha256": "f020293257355bc3cda9a8a68c890315c05227d035c9fd23e137a5661279ef1c"
+    },
+    {
+      "file": "i02b-browser-first-green.txt",
+      "bytes": 364,
+      "sha256": "8f7c41428a757a96d866fd8715a9c617ce47413b5db8be86681576fbb999811a"
+    },
+    {
+      "file": "i02b-browser-red.txt",
+      "bytes": 1309,
+      "sha256": "b6d6246a73c3e5a7ff02bcaff086c305e212e00aaeecea13090c5b78be497d5d"
+    },
+    {
+      "file": "i02b-browser-root-guard-green.txt",
+      "bytes": 644,
+      "sha256": "ff87f40a9100fea3ba0664df0b8e53cb3af9b5e8f286820b0c4e411000d797e2"
+    },
+    {
+      "file": "i02b-build-after-recovery.txt",
+      "bytes": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "file": "i02b-build-root-guard.txt",
+      "bytes": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "file": "i02b-candidate-browser.txt",
+      "bytes": 2397,
+      "sha256": "458acfca78a461f22e564bf7fc19a86ea9d3f92ea5728d88333e05fd28be8cb6"
+    },
+    {
+      "file": "i02b-candidate-check.txt",
+      "bytes": 9105,
+      "sha256": "94548a7f59a93f1dd4e117f272f870de781a2a03669dbd599defb0bcd185287e"
+    },
+    {
+      "file": "i02b-client-record-red.txt",
+      "bytes": 1769,
+      "sha256": "1da4e83f3da444508cc2b88ea180193b2755e00957a762437ca03f661339af8b"
+    },
+    {
+      "file": "i02b-combined-check.txt",
+      "bytes": 8978,
+      "sha256": "9cedb40cc0249736700cc58754012b32b982be53acca503baf47217a7d1aa27d"
+    },
+    {
+      "file": "i02b-core-progress.txt",
+      "bytes": 8905,
+      "sha256": "0e686ad6608bc56b660dbe7d4fdad65fee94f438486cf651313d7e11fff07a76"
+    },
+    {
+      "file": "i02b-db-guard-red.txt",
+      "bytes": 1970,
+      "sha256": "39a6d739f988976cb0d1cf77753feea54100fe3d6f22b8a92baf1e1bc75b4e01"
+    },
+    {
+      "file": "i02b-fixed-check.txt",
+      "bytes": 600,
+      "sha256": "5dec84c5b4c213979cd5115b7244c653a2cd8e15207b3c425d02dcc3df24f5ca"
+    },
+    {
+      "file": "i02b-full-browser-before-candidate.txt",
+      "bytes": 2267,
+      "sha256": "f047ed6dfb7b7c8d742aa7ffb1ab31296fb35fecd0bb4dcafcfa222b930c32b5"
+    },
+    {
+      "file": "i02b-full-check-before-candidate.txt",
+      "bytes": 9102,
+      "sha256": "db5f023693ae64d03ba1b0d7b89fb86085469ddd770be2f4b88c7cd7b201d878"
+    },
+    {
+      "file": "i02b-http-red.txt",
+      "bytes": 1034,
+      "sha256": "b64cc726031ed6a5bdf319858bbf775e7112b3a37eb5902c9b23de87a8ed87d5"
+    },
+    {
+      "file": "i02b-ledger-check.txt",
+      "bytes": 480,
+      "sha256": "3013125094672463065c832114ea36d6118b14b8dc3801f129c99ff307fc2d34"
+    },
+    {
+      "file": "i02b-records-first-green.txt",
+      "bytes": 5447,
+      "sha256": "840af184a90150e7a71cf21f886516b323e74755aaf1490f3bf97217a219fbb5"
+    },
+    {
+      "file": "i02b-records-green2.txt",
+      "bytes": 1711,
+      "sha256": "38e9422d055459924cf03522c47e0f7a3cab8c497a3f286937c46a00bf8eeceb"
+    },
+    {
+      "file": "i02b-records-red.txt",
+      "bytes": 4332,
+      "sha256": "0b9921fce4baa580a4c102206c5e70b0999fe9c51f6dc9bb7518740ffc57316d"
+    },
+    {
+      "file": "i02b-screen-path-check.txt",
+      "bytes": 705,
+      "sha256": "d9b5da7a5397cd3f6273b3247f4704ec4d936ef616a5646067df175544cb5244"
+    },
+    {
+      "file": "i02b-screen-path-check2.txt",
+      "bytes": 232,
+      "sha256": "eea37d3e8c1cbe8eecdc9276effa7b2027d9213dc7c3bf66924d118ba6b61ecc"
+    },
+    {
+      "file": "i02b-service-green.txt",
+      "bytes": 1047,
+      "sha256": "cf3aeb3ded05215d59c582072ad4012901941faea3442d839031db14b4276899"
+    },
+    {
+      "file": "i02b-stale-record-root-red.txt",
+      "bytes": 959,
+      "sha256": "3ae65bc6ac3d99934c443c1a308fa80049fbf1fa4a836ef92052b70971e55971"
+    },
+    {
+      "file": "i02b-two-window-build.txt",
+      "bytes": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "file": "i02b-two-window-green.txt",
+      "bytes": 220,
+      "sha256": "d8a3b71257772bc769098a4dea96157b47a6c60b6a97c21b6e701264e50bc674"
+    },
+    {
+      "file": "i02b-two-window-red.txt",
+      "bytes": 697,
+      "sha256": "531fc1453cb2d8ec885fb55dd744e7003aee076b628b4712406cd691a91b0f84"
+    },
+    {
+      "file": "i02b-ui-build.txt",
+      "bytes": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "file": "i02b-unicode-red.txt",
+      "bytes": 1026,
+      "sha256": "204c7a1c39fbea0fbf582647ce38f251494a4eeda4731a9a5e6f71e46681b043"
+    },
+    {
+      "file": "i02b-utf8-browser.txt",
+      "bytes": 2500,
+      "sha256": "cf1574cfcacaeb213308cc1b19e3d0b2ece785659a6f89af746c829878463316"
+    },
+    {
+      "file": "i02b-utf8-check.txt",
+      "bytes": 9232,
+      "sha256": "b8fb736cdb994ce9772d39631702c1e0dfcafe59b9ad417d342f570c096c645c"
+    }
+  ]
+}

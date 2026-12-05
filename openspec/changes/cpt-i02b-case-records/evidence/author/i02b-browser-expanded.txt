@@ -1,0 +1,31 @@
+✔ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (4389.822347ms)
+✔ browser I02B: unknown record save stays recoverable after close/reopen and navigation without duplicate writes (4568.250234ms)
+✔ browser I02B: concurrent correction shows both texts, rebased draft survives reopen, and an explicit old summary stays exact (4035.035981ms)
+✖ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (2997.847018ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16629.042838
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:182:1
+✖ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (2997.847018ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:191:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,32 @@
+✖ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (8403.307132ms)
+✖ browser I02B: unknown record save stays recoverable after close/reopen and navigation without duplicate writes (7478.370682ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16773.626039
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:75:1
+✖ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (8403.307132ms)
+  locator.click: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: '记录决定', exact: true }).first()[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:79:73) {
+    name: 'TimeoutError'
+  }
+
+test at tests/browser/case-project.test.mjs:113:1
+✖ browser I02B: unknown record save stays recoverable after close/reopen and navigation without duplicate writes (7478.370682ms)
+  locator.click: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: '记录反馈', exact: true }).first()[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:117:73) {
+    name: 'TimeoutError'
+  }

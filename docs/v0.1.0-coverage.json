@@ -75,7 +75,10 @@
       ],
       "status": "pending",
       "acceptance": "稳定记录/不可变版、更正/替代/撤回与不再采用、多个有效议题、指定反馈版摘要及更替历史；closed 事实/纠错准入；真实保存重开、草稿冲突与 UNKNOWN。决定准备 Task 在 I03T 接通。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/cpt-i02b-case-records/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11"
+      ]
     },
     {
       "id": "I02C",
@@ -1371,7 +1374,8 @@
       ],
       "status": "partial",
       "evidence": [
-        "openspec/changes/cpt-i02-case-project/result.md"
+        "openspec/changes/cpt-i02-case-project/result.md",
+        "openspec/changes/cpt-i02b-case-records/result.md"
       ]
     },
     {
@@ -1387,7 +1391,8 @@
       ],
       "status": "partial",
       "evidence": [
-        "openspec/changes/cpt-i02-case-project/result.md"
+        "openspec/changes/cpt-i02-case-project/result.md",
+        "openspec/changes/cpt-i02b-case-records/result.md"
       ]
     },
     {
@@ -1549,10 +1554,13 @@
       "line": 40,
       "requirement": "决定内容/决定人/时间，理由可选提示；可引用已有方案/交付/知识准确版，不做评分台。",
       "packages": [
-        "I02B"
+        "I02B",
+        "REFS"
       ],
       "status": "pending",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/cpt-i02b-case-records/result.md"
+      ]
     },
     {
       "id": "C11-2",
@@ -1563,7 +1571,9 @@
         "I02B"
       ],
       "status": "pending",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/cpt-i02b-case-records/result.md"
+      ]
     },
     {
       "id": "C11-3",
@@ -1588,7 +1598,9 @@
         "KLOCAL"
       ],
       "status": "pending",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/cpt-i02b-case-records/result.md"
+      ]
     },
     {
       "id": "C12-2",
@@ -1599,7 +1611,9 @@
         "I02B"
       ],
       "status": "pending",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/cpt-i02b-case-records/result.md"
+      ]
     },
     {
       "id": "C12-3",
@@ -1610,7 +1624,9 @@
         "I02B"
       ],
       "status": "pending",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/cpt-i02b-case-records/result.md"
+      ]
     },
     {
       "id": "C13-1",
@@ -1621,7 +1637,9 @@
         "I02B"
       ],
       "status": "pending",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/cpt-i02b-case-records/result.md"
+      ]
     },
     {
       "id": "C13-2",
@@ -1633,7 +1651,9 @@
         "REFS"
       ],
       "status": "pending",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/cpt-i02b-case-records/result.md"
+      ]
     },
     {
       "id": "C14-1",
@@ -1723,7 +1743,8 @@
       ],
       "status": "partial",
       "evidence": [
-        "openspec/changes/cpt-i02-case-project/result.md"
+        "openspec/changes/cpt-i02-case-project/result.md",
+        "openspec/changes/cpt-i02b-case-records/result.md"
       ]
     },
     {
@@ -1739,7 +1760,8 @@
       ],
       "status": "partial",
       "evidence": [
-        "openspec/changes/cpt-i02-case-project/result.md"
+        "openspec/changes/cpt-i02-case-project/result.md",
+        "openspec/changes/cpt-i02b-case-records/result.md"
       ]
     },
     {
@@ -1755,7 +1777,8 @@
       ],
       "status": "partial",
       "evidence": [
-        "openspec/changes/cpt-i02-case-project/result.md"
+        "openspec/changes/cpt-i02-case-project/result.md",
+        "openspec/changes/cpt-i02b-case-records/result.md"
       ]
     },
     {
@@ -1803,7 +1826,8 @@
       ],
       "status": "partial",
       "evidence": [
-        "openspec/changes/cpt-i02-case-project/result.md"
+        "openspec/changes/cpt-i02-case-project/result.md",
+        "openspec/changes/cpt-i02b-case-records/result.md"
       ]
     },
     {
@@ -1818,7 +1842,8 @@
       ],
       "status": "partial",
       "evidence": [
-        "openspec/changes/cpt-i02-case-project/result.md"
+        "openspec/changes/cpt-i02-case-project/result.md",
+        "openspec/changes/cpt-i02b-case-records/result.md"
       ]
     },
     {
@@ -2178,7 +2203,8 @@
       ],
       "status": "partial",
       "evidence": [
-        "openspec/changes/cpt-i02-case-project/result.md"
+        "openspec/changes/cpt-i02-case-project/result.md",
+        "openspec/changes/cpt-i02b-case-records/result.md"
       ]
     },
     {
@@ -2193,7 +2219,8 @@
       ],
       "status": "partial",
       "evidence": [
-        "openspec/changes/cpt-i02-case-project/result.md"
+        "openspec/changes/cpt-i02-case-project/result.md",
+        "openspec/changes/cpt-i02b-case-records/result.md"
       ]
     },
     {
@@ -2208,7 +2235,8 @@
       ],
       "status": "partial",
       "evidence": [
-        "openspec/changes/cpt-i02-case-project/result.md"
+        "openspec/changes/cpt-i02-case-project/result.md",
+        "openspec/changes/cpt-i02b-case-records/result.md"
       ]
     },
     {
@@ -7151,7 +7179,9 @@
         "REFS"
       ],
       "status": "pending",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/cpt-i02b-case-records/result.md"
+      ]
     },
     {
       "id": "DM02",
@@ -7186,10 +7216,13 @@
       "line": 19,
       "requirement": "主表保存名称、背景、预期、owner、优先级、三状态、推进轮次、结果摘要引用及revision等。决定、反馈、关联、结束/重开分别存子记录；普通创建仍只要求名称，不把整个Case存成可覆盖的大JSON。",
       "packages": [
-        "I02B"
+        "I02B",
+        "REFS"
       ],
       "status": "pending",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/cpt-i02b-case-records/result.md"
+      ]
     },
     {
       "id": "DM05",
@@ -7200,7 +7233,9 @@
         "I02B"
       ],
       "status": "pending",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/cpt-i02b-case-records/result.md"
+      ]
     },
     {
       "id": "DM06",
@@ -8597,10 +8632,15 @@
       "line": 39,
       "requirement": "直接实现新版Case决定、反馈、成果及待采纳草稿；可替换旧看板模型和接口，不要求迁移旧意见/行动记录。新版实际授权及反馈仍按Spec留痕。",
       "packages": [
-        "I02B"
+        "I02B",
+        "I03T",
+        "I04D",
+        "KLOCAL"
       ],
       "status": "pending",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/cpt-i02b-case-records/result.md"
+      ]
     },
     {
       "id": "R14",
@@ -9324,7 +9364,8 @@
       ],
       "status": "partial",
       "evidence": [
-        "openspec/changes/cpt-i01-root-models/reuse.md"
+        "openspec/changes/cpt-i01-root-models/reuse.md",
+        "openspec/changes/cpt-i02b-case-records/result.md"
       ],
       "source_access": "fixed_github_blob_read_and_mechanisms_adapted_in_I01"
     },
@@ -9337,7 +9378,9 @@
         "I02B"
       ],
       "status": "pending",
-      "evidence": [],
+      "evidence": [
+        "openspec/changes/cpt-i02b-case-records/result.md"
+      ],
       "source_access": "report_included; implementation_not_yet_checked_for_this_slice"
     },
     {

@@ -1,0 +1,20 @@
+import {chromium} from '/workspace/OptraCall-Aurora/node_modules/playwright/index.mjs';
+import fs from 'node:fs/promises';
+const out='/workspace/scratch/i02b-baseline';const prior=JSON.parse(await fs.readFile(out+'/records-read.json','utf8'));
+const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+const context=await browser.newContext({storageState:out+'/state-after.json',viewport:{width:1440,height:1050},timezoneId:'Asia/Shanghai',locale:'zh-CN'});
+const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.goto(prior.url,{waitUntil:'networkidle'});await page.getByRole('button',{name:'决策与反馈',exact:true}).click();
+await page.getByRole('button',{name:'以新决定替代',exact:true}).click();
+const d=page.locator('form[data-form="case-decision"]');await d.locator('[name="title"]').fill('先补足观察依据，保留其他议题的决定');
+await d.locator('[name="replacementReason"]').fill('合成阅读：新决定与被替代准确旧版关联');await d.locator('button[type="submit"]').click();
+await page.screenshot({path:out+'/08-replacement.png',fullPage:true});
+await page.getByRole('button',{name:'撤回',exact:true}).click();const w=page.locator('form[data-form="case-decision-withdraw"]');await w.locator('[name="reason"]').fill('合成阅读结束；历史原文和关系继续保留');await w.locator('button[type="submit"]').click();
+await page.screenshot({path:out+'/09-withdrawn.png',fullPage:true});
+await page.getByRole('button',{name:'结束 Case',exact:true}).click();const close=page.locator('form[data-form="close-case"]');await close.locator('[name="reason"]').fill('仅结束本轮合成浏览器样例');await close.locator('button[type="submit"]').click();
+await page.getByRole('button',{name:'决策与反馈',exact:true}).click();await page.getByRole('button',{name:'补录反馈',exact:true}).first().click();
+const f=page.locator('form[data-form="case-feedback"]');await f.locator('[name="text"]').fill('结束后的原轮次事实仍可补录，不能新增经营决定');await f.locator('[name="observedAt"]').fill('2026-12-04T16:30');await f.locator('[name="source"]').fill('合成历史事实补录');await f.getByRole('button',{name:'保存观察',exact:true}).click();
+await page.screenshot({path:out+'/10-closed-fact.png',fullPage:true});
+for(const [width,height] of [[1024,1000],[390,844]]){await page.setViewportSize({width,height});await page.screenshot({path:out+`/11-closed-${width}.png`,fullPage:true});}
+await fs.writeFile(out+'/decision-read.json',JSON.stringify({browser:browser.version(),errors,url:page.url(),time:new Date().toISOString(),body:await page.locator('body').innerText()},null,2));
+await browser.close();console.log('baseline replacement / withdrawal / closed feedback / 1440 1024 390 complete',errors);

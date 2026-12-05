@@ -2,7 +2,7 @@
 
 开发前准备基线 v0.1 · 2026-12-05。本文编排已确认方案，不把后续实施标作完成。完整原件见[参考索引](reference-index.md)。
 
-**0.1.0 持续施工入口：** [全产品执行计划](v0.1.0-execution-plan.md)和[全部任务逐项索引](v0.1.0-task-index.md)已承接 542 子决定、CPT38、KC48 及精选复用责任；总工单 [#10](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/10)。沿本页五步顺序持续推进，不重新讨论已确认方案；下一项为 I02-B 决定／反馈／当前摘要。
+**0.1.0 持续施工入口：** [全产品执行计划](v0.1.0-execution-plan.md)和[全部任务逐项索引](v0.1.0-task-index.md)已承接 542 子决定、CPT38、KC48 及精选复用责任；总工单 [#10](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/10)。沿本页五步顺序持续推进，不重新讨论已确认方案；当前实施为 [I02-B 决定／反馈／当前摘要](../openspec/changes/cpt-i02b-case-records/tasks.md)，之后推进 I02-C 项目节点／约定。
 
 ## 已确认方案覆盖
 

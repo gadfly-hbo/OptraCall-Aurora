@@ -72,6 +72,7 @@ export const errorText: Record<string, string> = {
   PARENT_CLOSED: '所属 Case 或项目已结束。新工作需先恢复；名称纠错可通过专门入口处理。',
   INVALID_STATE: '对象状态已变化，请刷新并核对当前状态。当前输入已保留。',
   INVALID_INPUT: '请核对必填内容、完整日期和所选范围。当前输入已保留。',
+  BODY_TOO_LARGE: '本次内容超过单次保存上限，尚未保存。请先复制保留原稿，再缩短内容重试。',
   FORBIDDEN: '当前范围不能完成此操作。当前输入已保留。',
   OPERATION_CONFLICT: '本次保存的输入与原请求不一致，请核对原保存结果。',
   OUTCOME_UNKNOWN: '上次保存结果待核对。当前输入已保留，请核对原结果后继续。',
