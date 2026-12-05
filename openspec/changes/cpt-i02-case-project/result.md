@@ -4,7 +4,7 @@
 
 用户在当前chat澄清v13关系后明确回复“明白了，确认I02-A”，PR前758真实产品截图门禁完成，[确认原意与身份](approval.md)已记录。原“澄清、未确认”属于此前阶段保留；本次仅更新记录，产品代码及输入不变，后续PR/head CI和main CI分别执行。两台Mac仍不访问/采用。
 
-**最新实现候选：`758a7c4ad37c24d78e2aa7a18d64899f209fc3c4`。** 作者core66/check/build/smoke/audit0、clean production browser12通过；完整非作者[最终报告/功能视觉矩阵](evidence/independent-final/report-final.md)PASS，原F01–F05全部闭环，57项受影响独立检查及原后端33/存储9有明确身份/影响沿用。真实branch push CI[47518540744](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47518540744)精确758、两Node job均success，Node26实际Chrome158 production browser12 PASS（[jobs](evidence/ci-758a7c4-jobs.json)、[日志](evidence/ci-758a7c4-node26-pass.txt)）。23张真实产品原图及逐张身份已归档、核hash/clean build/health提交一致，见[截图候选](screenshots.md)。后续仅证据/进度的提交须非作者核无产品/构建/配置/输入差异；产品受验身份仍为758，不把记录提交冒充重拍身份。PR前展示及用户确认、PR/head/main CI、合并与工程结案仍待后续，Mac未访问/采用。
+**最新实现候选：`758a7c4ad37c24d78e2aa7a18d64899f209fc3c4`。** 作者core66/check/build/smoke/audit0、clean production browser12通过；完整非作者[最终报告/功能视觉矩阵](evidence/independent-final/report-final.md)PASS，原F01–F05全部闭环，57项受影响独立检查及原后端33/存储9有明确身份/影响沿用。真实branch push CI[47518540744](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47518540744)精确758、两Node job均success，Node26实际Chrome158 production browser12 PASS（[jobs](evidence/ci-758a7c4-jobs.json)、[日志](evidence/ci-758a7c4-node26-pass.txt)）。23张真实产品原图及逐张身份已归档、核hash/clean build/health提交一致，见[截图候选](screenshots.md)。后续仅证据/进度的提交须非作者核无产品/构建/配置/输入差异；产品受验身份仍为758，不把记录提交冒充重拍身份。PR前展示及用户确认已完成；PR/head/main CI、合并与工程结案仍待后续真实执行，Mac未访问/采用。
 
 以下保留各候选实施和纠错时的原结果，“待完成”仅说明当时阶段；最新状态以上段为准，原FAIL/错误PASS不追改。
 
