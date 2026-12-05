@@ -1,0 +1,363 @@
+{
+  "candidate": "bc6e7d0d285700eee715e5f0bce896245d806854",
+  "logCount": 36,
+  "rows": [
+    {
+      "file": "i02b-backend-check.txt",
+      "bytes": 8718,
+      "signals": [
+        "ℹ tests 76",
+        "ℹ pass 76",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "file": "i02b-baseline-main-check.txt",
+      "bytes": 7538,
+      "signals": [
+        "ℹ tests 66",
+        "ℹ pass 66",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "file": "i02b-browser-expanded.txt",
+      "bytes": 1352,
+      "signals": [
+        "✖ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (2997.847018ms)",
+        "ℹ tests 4",
+        "ℹ pass 3",
+        "ℹ fail 1",
+        "✖ failing tests:",
+        "✖ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (2997.847018ms)"
+      ]
+    },
+    {
+      "file": "i02b-browser-first-green.txt",
+      "bytes": 364,
+      "signals": [
+        "ℹ tests 2",
+        "ℹ pass 2",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "file": "i02b-browser-red.txt",
+      "bytes": 1309,
+      "signals": [
+        "✖ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (8403.307132ms)",
+        "✖ browser I02B: unknown record save stays recoverable after close/reopen and navigation without duplicate writes (7478.370682ms)",
+        "ℹ tests 2",
+        "ℹ pass 0",
+        "ℹ fail 2",
+        "✖ failing tests:",
+        "✖ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (8403.307132ms)",
+        "✖ browser I02B: unknown record save stays recoverable after close/reopen and navigation without duplicate writes (7478.370682ms)"
+      ]
+    },
+    {
+      "file": "i02b-browser-root-guard-green.txt",
+      "bytes": 644,
+      "signals": [
+        "ℹ tests 4",
+        "ℹ pass 4",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "file": "i02b-build-after-recovery.txt",
+      "bytes": 131,
+      "signals": []
+    },
+    {
+      "file": "i02b-build-root-guard.txt",
+      "bytes": 131,
+      "signals": []
+    },
+    {
+      "file": "i02b-candidate-browser.txt",
+      "bytes": 2397,
+      "signals": [
+        "ℹ tests 18",
+        "ℹ pass 18",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "file": "i02b-candidate-check.txt",
+      "bytes": 9105,
+      "signals": [
+        "ℹ tests 79",
+        "ℹ pass 79",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "file": "i02b-client-record-red.txt",
+      "bytes": 1769,
+      "signals": [
+        "✖ I02B client: nested records/summary references and accurate history cannot cross their requested workspace/Case (2.545337ms)",
+        "✖ I02B client: lost acknowledgement resolves the original immutable receipt without posting or switching to latest (1.628356ms)",
+        "ℹ tests 2",
+        "ℹ pass 0",
+        "ℹ fail 2",
+        "✖ failing tests:",
+        "✖ I02B client: nested records/summary references and accurate history cannot cross their requested workspace/Case (2.545337ms)",
+        "✖ I02B client: lost acknowledgement resolves the original immutable receipt without posting or switching to latest (1.628356ms)"
+      ]
+    },
+    {
+      "file": "i02b-combined-check.txt",
+      "bytes": 8978,
+      "signals": [
+        "ℹ tests 78",
+        "ℹ pass 78",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "file": "i02b-core-progress.txt",
+      "bytes": 8905,
+      "signals": [
+        "✖ bootstrap persists one workspace and no business seed across reopen (25.178623ms)",
+        "ℹ tests 71",
+        "ℹ pass 70",
+        "ℹ fail 1",
+        "✖ failing tests:",
+        "✖ bootstrap persists one workspace and no business seed across reopen (25.178623ms)"
+      ]
+    },
+    {
+      "file": "i02b-db-guard-red.txt",
+      "bytes": 1970,
+      "signals": [
+        "✖ I02B: database independently protects exact versions, record kinds and feedback-only summary references (19.465192ms)",
+        "ℹ tests 8",
+        "ℹ pass 7",
+        "ℹ fail 1",
+        "✖ failing tests:",
+        "✖ I02B: database independently protects exact versions, record kinds and feedback-only summary references (19.465192ms)"
+      ]
+    },
+    {
+      "file": "i02b-fixed-check.txt",
+      "bytes": 600,
+      "signals": []
+    },
+    {
+      "file": "i02b-full-browser-before-candidate.txt",
+      "bytes": 2267,
+      "signals": [
+        "ℹ tests 17",
+        "ℹ pass 17",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "file": "i02b-full-check-before-candidate.txt",
+      "bytes": 9102,
+      "signals": [
+        "ℹ tests 79",
+        "ℹ pass 79",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "file": "i02b-http-red.txt",
+      "bytes": 1034,
+      "signals": [
+        "✖ I02B: real HTTP persists exact summary/history, protects input and resolves the original operation after restart (80.517717ms)",
+        "ℹ tests 1",
+        "ℹ pass 0",
+        "ℹ fail 1",
+        "✖ failing tests:",
+        "✖ I02B: real HTTP persists exact summary/history, protects input and resolves the original operation after restart (80.517717ms)"
+      ]
+    },
+    {
+      "file": "i02b-ledger-check.txt",
+      "bytes": 480,
+      "signals": [
+        "PASS planning coverage: 12 groups / 112 modules / 542 decisions; {'product': 542, 'cpt': 38, 'cpt_validation': 9, 'kc': 48, 'kc_validation': 8, 'integration': 7, 'retirement': 15, 'architecture': 9, 'reuse': 71}; 34 acyclic packages; 106 frozen snapshot inputs unchanged"
+      ]
+    },
+    {
+      "file": "i02b-long-diagnostic-2f753f0.txt",
+      "bytes": 1080,
+      "signals": [
+        "✖ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (5984.526681ms)",
+        "ℹ tests 1",
+        "ℹ pass 0",
+        "ℹ fail 1",
+        "✖ failing tests:",
+        "✖ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (5984.526681ms)",
+        "  locator.waitFor: Error: strict mode violation: locator('.notice-toast') resolved to 2 elements:"
+      ]
+    },
+    {
+      "file": "i02b-production-2f753f0-browser.txt",
+      "bytes": 3438,
+      "signals": [
+        "✖ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (3807.263892ms)",
+        "ℹ tests 20",
+        "ℹ pass 19",
+        "ℹ fail 1",
+        "✖ failing tests:",
+        "✖ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (3807.263892ms)",
+        "  locator.waitFor: Error: strict mode violation: locator('.notice-toast') resolved to 2 elements:"
+      ]
+    },
+    {
+      "file": "i02b-production-2f753f0-check.txt",
+      "bytes": 9240,
+      "signals": [
+        "ℹ tests 80",
+        "ℹ pass 80",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "file": "i02b-records-first-green.txt",
+      "bytes": 5447,
+      "signals": [
+        "ℹ pass 0",
+        "ℹ fail 5",
+        "✖ failing tests:",
+        "✖ I02B: independent decisions persist and replay returns the exact original record receipt (23.432622ms)",
+        "✖ I02B: correction, replacement and withdrawal preserve exact originals and unrelated decisions (9.609791ms)",
+        "✖ I02B: summary locks an exact feedback version and never follows corrections or inactivation (13.106509ms)",
+        "✖ I02B: closed Case permits facts/corrections while stale forms and new business decisions are blocked (13.134685ms)",
+        "✖ I02B: no-op, real connection CAS, scope and factual-time validation share the same authority (9.928047ms)"
+      ]
+    },
+    {
+      "file": "i02b-records-green2.txt",
+      "bytes": 1711,
+      "signals": [
+        "✖ I02B: correction, replacement and withdrawal preserve exact originals and unrelated decisions (24.217971ms)",
+        "ℹ tests 5",
+        "ℹ pass 4",
+        "ℹ fail 1",
+        "✖ failing tests:",
+        "✖ I02B: correction, replacement and withdrawal preserve exact originals and unrelated decisions (24.217971ms)"
+      ]
+    },
+    {
+      "file": "i02b-records-red.txt",
+      "bytes": 4332,
+      "signals": [
+        "ℹ pass 0",
+        "ℹ fail 5",
+        "✖ failing tests:",
+        "✖ I02B: independent decisions persist and replay returns the exact original record receipt (21.513114ms)",
+        "✖ I02B: correction, replacement and withdrawal preserve exact originals and unrelated decisions (10.527518ms)",
+        "✖ I02B: summary locks an exact feedback version and never follows corrections or inactivation (13.331959ms)",
+        "✖ I02B: closed Case permits facts/corrections while stale forms and new business decisions are blocked (8.899989ms)",
+        "✖ I02B: no-op, real connection CAS, scope and factual-time validation share the same authority (8.472391ms)"
+      ]
+    },
+    {
+      "file": "i02b-screen-path-check.txt",
+      "bytes": 705,
+      "signals": [
+        "✖ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (8234.718711ms)",
+        "ℹ tests 1",
+        "ℹ pass 0",
+        "ℹ fail 1",
+        "✖ failing tests:",
+        "✖ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (8234.718711ms)"
+      ]
+    },
+    {
+      "file": "i02b-screen-path-check2.txt",
+      "bytes": 232,
+      "signals": [
+        "ℹ tests 1",
+        "ℹ pass 1",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "file": "i02b-service-green.txt",
+      "bytes": 1047,
+      "signals": [
+        "ℹ tests 8",
+        "ℹ pass 8",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "file": "i02b-stale-record-root-red.txt",
+      "bytes": 959,
+      "signals": [
+        "✖ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (3840.124313ms)",
+        "ℹ tests 1",
+        "ℹ pass 0",
+        "ℹ fail 1",
+        "✖ failing tests:",
+        "✖ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (3840.124313ms)"
+      ]
+    },
+    {
+      "file": "i02b-two-window-build.txt",
+      "bytes": 131,
+      "signals": []
+    },
+    {
+      "file": "i02b-two-window-green.txt",
+      "bytes": 220,
+      "signals": [
+        "ℹ tests 1",
+        "ℹ pass 1",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "file": "i02b-two-window-red.txt",
+      "bytes": 697,
+      "signals": [
+        "✖ browser I02B: a stale second window cannot erase another unknown original operation (8575.948437ms)",
+        "ℹ tests 1",
+        "ℹ pass 0",
+        "ℹ fail 1",
+        "✖ failing tests:",
+        "✖ browser I02B: a stale second window cannot erase another unknown original operation (8575.948437ms)"
+      ]
+    },
+    {
+      "file": "i02b-ui-build.txt",
+      "bytes": 131,
+      "signals": []
+    },
+    {
+      "file": "i02b-unicode-red.txt",
+      "bytes": 1026,
+      "signals": [
+        "✖ I02B: invalid Unicode is rejected before SQLite can silently replace original text; valid Unicode round-trips exactly (29.529374ms)",
+        "ℹ tests 1",
+        "ℹ pass 0",
+        "ℹ fail 1",
+        "✖ failing tests:",
+        "✖ I02B: invalid Unicode is rejected before SQLite can silently replace original text; valid Unicode round-trips exactly (29.529374ms)"
+      ]
+    },
+    {
+      "file": "i02b-utf8-browser.txt",
+      "bytes": 2500,
+      "signals": [
+        "ℹ tests 19",
+        "ℹ pass 19",
+        "ℹ fail 0"
+      ]
+    },
+    {
+      "file": "i02b-utf8-check.txt",
+      "bytes": 9232,
+      "signals": [
+        "ℹ tests 80",
+        "ℹ pass 80",
+        "ℹ fail 0"
+      ]
+    }
+  ]
+}

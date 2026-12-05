@@ -112,6 +112,16 @@
       "sha256": "49073956f0bf2e9244c42817e71f36a2fe1b5143b7e0cf4cd036edbb4d6f08f8"
     },
     {
+      "file": "i02b-production-bc6e7d0-browser.txt",
+      "bytes": 2606,
+      "sha256": "991702de36d0b000292d176fb63647ea1dad7dea0c8ba8d842fb2028a7de0691"
+    },
+    {
+      "file": "i02b-production-bc6e7d0-check.txt",
+      "bytes": 9249,
+      "sha256": "1df8a803a912f2707aaa8b9f6e952ec60dd8066d77a12def2017ab80c2bf4377"
+    },
+    {
       "file": "i02b-records-first-green.txt",
       "bytes": 5447,
       "sha256": "840af184a90150e7a71cf21f886516b323e74755aaf1490f3bf97217a219fbb5"
@@ -181,5 +191,12 @@
       "bytes": 9232,
       "sha256": "b8fb736cdb994ce9772d39631702c1e0dfcafe59b9ad417d342f570c096c645c"
     }
-  ]
+  ],
+  "fixed_production_candidate": "bc6e7d0d285700eee715e5f0bce896245d806854",
+  "fixed_production_results": {
+    "check": "80/80 PASS; type/boundaries/build/smoke PASS",
+    "production_browser": "20/20 PASS; 37 original PNG/JSON",
+    "browser": "Chromium 156.0.8078.79",
+    "node": "26.14.0"
+  }
 }

@@ -1,0 +1,17 @@
+{
+  "node": "v26.14.0",
+  "browser": "156.0.8078.79",
+  "startedAt": "2026-12-05T14:54:04.518Z",
+  "checks": [
+    {
+      "label": "restart-exact-records",
+      "value": true
+    },
+    {
+      "label": "missing-version-keeps-locator-no-latest",
+      "value": true
+    }
+  ],
+  "status": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nfalse !== true\n\n    at file:///workspace/scratch/i02b-independent-review/focused-reader-restart.mjs:8:60\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:541:9)"
+}

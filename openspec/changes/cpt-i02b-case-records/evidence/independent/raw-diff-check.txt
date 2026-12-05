@@ -1,0 +1,36 @@
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-browser-expanded.txt:19: trailing whitespace.
++  
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-browser-expanded.txt:21: trailing whitespace.
++  
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-browser-red.txt:19: trailing whitespace.
++  
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-browser-red.txt:29: trailing whitespace.
++  
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-core-progress.txt:91: trailing whitespace.
++  
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-core-progress.txt:103: trailing whitespace.
++  
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-http-red.txt:16: trailing whitespace.
++  
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-http-red.txt:18: trailing whitespace.
++  
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-long-diagnostic-2f753f0.txt:18: trailing whitespace.
++  
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-long-diagnostic-2f753f0.txt:21: trailing whitespace.
++  
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-production-2f753f0-browser.txt:41: trailing whitespace.
++  
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-production-2f753f0-browser.txt:44: trailing whitespace.
++  
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-records-green2.txt:21: trailing whitespace.
++  
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-records-green2.txt:24: trailing whitespace.
++  
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-screen-path-check.txt:18: trailing whitespace.
++  
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-stale-record-root-red.txt:16: trailing whitespace.
++  
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-stale-record-root-red.txt:18: trailing whitespace.
++  
+openspec/changes/cpt-i02b-case-records/evidence/author/i02b-two-window-red.txt:18: trailing whitespace.
++  

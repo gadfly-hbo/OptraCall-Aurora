@@ -1,0 +1,3 @@
+old schema [Object: null prototype] { user_version: 3 } tables 10
+PASS actual-base v3 upgrade: all 10 old tables byte-semantic equal; old closures not backfilled; existing Task/Project states intact; closed facts, summary no-op, exact fractional timestamp, correction no-op and closed denial.
+oldRowsSha256 06da1907259185ad1513467788a9f4ab03ef26cdf14ab9ece92575e8b5512ee8

@@ -87,7 +87,7 @@
         "I02A"
       ],
       "status": "pending",
-      "acceptance": "稳定节点、完整年份日期、完成/恢复/取消/纠错历史；可选约定不可变版和草稿模板；closed 遗留与新计划分界；准确依据/Task 新版提醒随真实消费接通。",
+      "acceptance": "稳定节点、完整年份日期、完成/恢复/取消/纠错历史；可选约定不可变版和草稿模板；closed 遗留与新计划分界；所属Case准确摘要投影/分区失败保全；准确依据/Task 新版提醒随真实消费接通。",
       "evidence": []
     },
     {
@@ -2199,7 +2199,8 @@
       "packages": [
         "I02A",
         "I02B",
-        "REFS"
+        "REFS",
+        "I02C"
       ],
       "status": "partial",
       "evidence": [
@@ -2231,7 +2232,8 @@
       "packages": [
         "I02A",
         "I02B",
-        "REFS"
+        "REFS",
+        "I02C"
       ],
       "status": "partial",
       "evidence": [

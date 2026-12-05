@@ -1,0 +1,21 @@
+{"label":"restart-exact-records","value":true}
+{"label":"missing-version-keeps-locator-no-latest","value":true}
+{"label":"tab-focus-0","value":{"tag":"BUTTON","html":"<button class=\"btn small secondary\">v3</button>","inside":true,"hasFocus":true}}
+{"label":"tab-focus-1","value":{"tag":"BUTTON","html":"<button class=\"btn small secondary\">v2</button>","inside":true,"hasFocus":true}}
+{"label":"tab-focus-2","value":{"tag":"BUTTON","html":"<button class=\"btn secondary\">关闭</button>","inside":true,"hasFocus":true}}
+{"label":"tab-focus-3","value":{"tag":"BODY","html":"<body><div id=\"app\"><a class=\"skip-link\" href=\"#main-content\">跳到主要内容</a><div class=\"app-shell\"><aside class=\"sidebar \" aria-label=\"主要导航\"><div class=\"brand\"><span class=\"brand-mark\"><span></span><i></i></span><div><strong>OptraCall-Aurora</s","inside":false,"hasFocus":false}}
+{"label":"tab-focus-4","value":{"tag":"BUTTON","html":"<button class=\"icon-btn\" aria-label=\"关闭弹窗\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 5 14 14M5 19 19 5\"","inside":true,"hasFocus":true}}
+{"label":"tab-focus-5","value":{"tag":"BUTTON","html":"<button class=\"btn small secondary\">v3</button>","inside":true,"hasFocus":true}}
+{"label":"tab-focus-6","value":{"tag":"BUTTON","html":"<button class=\"btn small secondary\">v2</button>","inside":true,"hasFocus":true}}
+{"label":"tab-focus-7","value":{"tag":"BUTTON","html":"<button class=\"btn secondary\">关闭</button>","inside":true,"hasFocus":true}}
+{"label":"tab-focus-8","value":{"tag":"BODY","html":"<body><div id=\"app\"><a class=\"skip-link\" href=\"#main-content\">跳到主要内容</a><div class=\"app-shell\"><aside class=\"sidebar \" aria-label=\"主要导航\"><div class=\"brand\"><span class=\"brand-mark\"><span></span><i></i></span><div><strong>OptraCall-Aurora</s","inside":false,"hasFocus":false}}
+{"label":"tab-focus-9","value":{"tag":"BUTTON","html":"<button class=\"icon-btn\" aria-label=\"关闭弹窗\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 5 14 14M5 19 19 5\"","inside":true,"hasFocus":true}}
+{"label":"tab-focus-10","value":{"tag":"BUTTON","html":"<button class=\"btn small secondary\">v3</button>","inside":true,"hasFocus":true}}
+{"label":"tab-focus-11","value":{"tag":"BUTTON","html":"<button class=\"btn small secondary\">v2</button>","inside":true,"hasFocus":true}}
+{"label":"tab-focus-12","value":{"tag":"BUTTON","html":"<button class=\"btn secondary\">关闭</button>","inside":true,"hasFocus":true}}
+{"label":"tab-focus-13","value":{"tag":"BODY","html":"<body><div id=\"app\"><a class=\"skip-link\" href=\"#main-content\">跳到主要内容</a><div class=\"app-shell\"><aside class=\"sidebar \" aria-label=\"主要导航\"><div class=\"brand\"><span class=\"brand-mark\"><span></span><i></i></span><div><strong>OptraCall-Aurora</s","inside":false,"hasFocus":false}}
+{"label":"tab-focus-14","value":{"tag":"BUTTON","html":"<button class=\"icon-btn\" aria-label=\"关闭弹窗\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 5 14 14M5 19 19 5\"","inside":true,"hasFocus":true}}
+{"label":"narrow-dialog-keyboard-trap","value":true}
+{"label":"escape-return-focus","value":"查看采用的准确反馈"}
+{"label":"reads-navigation-no-business-write","value":{"before":15,"after":15}}
+{"label":"narrow-no-overflow","value":true}

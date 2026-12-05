@@ -1,0 +1,2622 @@
+{
+  "candidate": "bc6e7d0d285700eee715e5f0bce896245d806854",
+  "base": "e2ff91b10f3b60d5320619290d5f1a943e8b6377",
+  "reviewer": "/root/i02b_full_independent_review",
+  "createdAt": "2026-12-05T14:58:52.052080+00:00",
+  "scope": "Independent read-only full-candidate I02-B review; final artifacts contain synthetic data only. No DB, browser storage state, credentials, or old source checkout is included.",
+  "build": {
+    "commit": "bc6e7d0d285700eee715e5f0bce896245d806854",
+    "dirty": false,
+    "hostSha256": "8c79517fe38e42f94afd0f1829a45b1e2cb3ff0e00bb91ac69de75245ca9ca4b",
+    "client": {
+      "app.js": "a7f05cd2564eb033cb6d10dc93baf4f70ce774fd2e942dfe31cef5de5cb28c66",
+      "app.css": "27196f94b34fb01ae34e62e66d77a3cadbf39f9a2a36b2703a0c879d5992f5de",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "bc6e7d0d285700eee715e5f0bce896245d806854"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 4
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "browser": "156.0.8078.79",
+  "node": "v26.14.0",
+  "images": [
+    {
+      "file": "baseline-closed-fact.png",
+      "bytes": 210388,
+      "sha256": "c0bab2f2be1c978888a2517a97465ddc81935ba17c50600f2a0fc6f7e983af06",
+      "capturedAt": "2026-12-05T14:52:23.571495+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "frozen prototype",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 477.375,
+              "width": 1132,
+              "height": 1100.5625,
+              "top": 477.375,
+              "right": 1404,
+              "bottom": 1577.9375,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "baseline-closed.png",
+      "bytes": 195000,
+      "sha256": "a4eb77bd0de58ec66810d0f4af80376cb1688a5dce13718aae766a5c63edc168",
+      "capturedAt": "2026-12-05T14:52:19.115527+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "frozen prototype",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 477.375,
+              "width": 1132,
+              "height": 861.171875,
+              "top": 477.375,
+              "right": 1404,
+              "bottom": 1338.546875,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "baseline-decision-form-1440-light.png",
+      "bytes": 247059,
+      "sha256": "b69bcc9c881c983eceff731231b321f4e9bcb2702574763e590c394552433f82",
+      "capturedAt": "2026-12-05T14:51:43.555782+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "frozen prototype",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 427.4375,
+              "width": 1132,
+              "height": 660.21875,
+              "top": 427.4375,
+              "right": 1404,
+              "bottom": 1087.65625,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "baseline-empty-1440-light.png",
+      "bytes": 166786,
+      "sha256": "42447b94d0b6d4e77bfc515f5a802740a94649b9e82e9e050bcdc8541c9d448f",
+      "capturedAt": "2026-12-05T14:51:42.723788+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "frozen prototype",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 427.4375,
+              "width": 1132,
+              "height": 660.21875,
+              "top": 427.4375,
+              "right": 1404,
+              "bottom": 1087.65625,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "baseline-feedback-form-1440-light.png",
+      "bytes": 244643,
+      "sha256": "4dda9730a8a4d4ae9897b8aabe2849086d47488c0c10776afebf8585d863f2ea",
+      "capturedAt": "2026-12-05T14:51:48.031750+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "frozen prototype",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 427.4375,
+              "width": 1132,
+              "height": 641,
+              "top": 427.4375,
+              "right": 1404,
+              "bottom": 1068.4375,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "baseline-inactive-summary.png",
+      "bytes": 187806,
+      "sha256": "df491f79c955b2b7ccabc73f34a16d0cc109a2aecc1744eeaf05609dcf8cfd7f",
+      "capturedAt": "2026-12-05T14:52:14.527560+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "frozen prototype",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 427.4375,
+              "width": 1132,
+              "height": 861.171875,
+              "top": 427.4375,
+              "right": 1404,
+              "bottom": 1288.609375,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "baseline-records-1024-dark.png",
+      "bytes": 168227,
+      "sha256": "6262b1f6aed5ced6d8aaaf9ede3fb9a07ab25828ecc535eb80a069c908ef922c",
+      "capturedAt": "2026-12-05T14:52:03.667638+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "frozen prototype",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1024,
+        "scroll": 1024,
+        "columns": [
+          {
+            "rect": {
+              "x": 235,
+              "y": 417.234375,
+              "width": 764,
+              "height": 645.515625,
+              "top": 417.234375,
+              "right": 999,
+              "bottom": 1062.75,
+              "left": 235
+            },
+            "grid": "492px 255px",
+            "gap": "17px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "baseline-records-1440-dark.png",
+      "bytes": 175558,
+      "sha256": "48d4902a8dca3adb8741dfde8e5763e410bed89845de51eab24c1ec3e39f941d",
+      "capturedAt": "2026-12-05T14:52:04.795630+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "frozen prototype",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 427.4375,
+              "width": 1132,
+              "height": 645.515625,
+              "top": 427.4375,
+              "right": 1404,
+              "bottom": 1072.953125,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "baseline-records-1440-light.png",
+      "bytes": 168315,
+      "sha256": "3deb3099e37430191b466b11d8a16c43c26cb444bb5835068777390c7f1bf304",
+      "capturedAt": "2026-12-05T14:51:52.523718+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "frozen prototype",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 427.4375,
+              "width": 1132,
+              "height": 645.515625,
+              "top": 427.4375,
+              "right": 1404,
+              "bottom": 1072.953125,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "baseline-records-390-dark.png",
+      "bytes": 122070,
+      "sha256": "5ac2580fc5ef714854a9dec6488ce85dc0d9ff9318abf5742b8ec76d44fe5481",
+      "capturedAt": "2026-12-05T14:52:02.639645+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "frozen prototype",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 390,
+        "scroll": 390,
+        "columns": [
+          {
+            "rect": {
+              "x": 17,
+              "y": 462.171875,
+              "width": 356,
+              "height": 1056.21875,
+              "top": 462.171875,
+              "right": 373,
+              "bottom": 1518.390625,
+              "left": 17
+            },
+            "grid": "356px",
+            "gap": "17px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "baseline-records-390-light.png",
+      "bytes": 117993,
+      "sha256": "3b0ee0c731766bac902bc02942e6c18798cef586d7f2cbbfc3d24ca1f82a937d",
+      "capturedAt": "2026-12-05T14:51:58.311676+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "frozen prototype",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "layout": {
+        "width": 390,
+        "scroll": 390,
+        "columns": [
+          {
+            "rect": {
+              "x": 17,
+              "y": 462.171875,
+              "width": 356,
+              "height": 1056.21875,
+              "top": 462.171875,
+              "right": 373,
+              "bottom": 1518.390625,
+              "left": 17
+            },
+            "grid": "356px",
+            "gap": "17px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "baseline-replacement.png",
+      "bytes": 189020,
+      "sha256": "91dd84b1d89c12a533068286dfc27b17aab12daaf8b780052dc1cb7e819f0c47",
+      "capturedAt": "2026-12-05T14:52:09.751594+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "frozen prototype",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 427.4375,
+              "width": 1132,
+              "height": 861.171875,
+              "top": 427.4375,
+              "right": 1404,
+              "bottom": 1288.609375,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "baseline-summary-old-1440-light.png",
+      "bytes": 172625,
+      "sha256": "e27afe56debc312827cb0a8eaa0dfcab066983a5f1a3a0eb0da4fbd404b3fba5",
+      "capturedAt": "2026-12-05T14:51:57.267684+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "frozen prototype",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 427.4375,
+              "width": 1132,
+              "height": 645.515625,
+              "top": 427.4375,
+              "right": 1404,
+              "bottom": 1072.953125,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "bc6-suite-originals/case-cards-1440-light.png",
+      "bytes": 92057,
+      "sha256": "7a6a163ea423518a27e73b8aa798cbe2ad4bc98ce416a9c84e308518b79e415f",
+      "capturedAt": "2026-12-05T14:53:22.147074+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product"
+    },
+    {
+      "file": "bc6-suite-originals/i02b-long-plain-record-390.png",
+      "bytes": 107708,
+      "sha256": "f58ee6d79243d1132092465afd87972788642d708051dfb3c3278ea7b09ae61b",
+      "capturedAt": "2026-12-05T14:52:40.563373+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product"
+    },
+    {
+      "file": "bc6-suite-originals/i02b-overview-1440-light.png",
+      "bytes": 164098,
+      "sha256": "c2db97a7a519df2e316750c77160eb020855835189119c7a50a7e71a04011fd7",
+      "capturedAt": "2026-12-05T14:52:01.659652+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product"
+    },
+    {
+      "file": "bc6-suite-originals/i02b-records-1024-light.png",
+      "bytes": 157122,
+      "sha256": "f3620f0c357669fdff041b7cf2698013f77e27637ba634d12ab5c2d085aeba00",
+      "capturedAt": "2026-12-05T14:52:06.679616+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product"
+    },
+    {
+      "file": "bc6-suite-originals/project-1440-light.png",
+      "bytes": 135564,
+      "sha256": "33a1f4881e6a2c2c2c06b41c4ce8a1e4df1b0285662892ddc94f080184ff1789",
+      "capturedAt": "2026-12-05T14:52:46.579330+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product"
+    },
+    {
+      "file": "bc6-suite-originals/project-390-dark.png",
+      "bytes": 96860,
+      "sha256": "f0c59352c693bcb8383a6d65451a0b4b03533dc0fd9867fbe6e8a9872afd2ddd",
+      "capturedAt": "2026-12-05T14:52:47.575323+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product"
+    },
+    {
+      "file": "first-captures/baseline-decision-form-1440-light.png",
+      "bytes": 250872,
+      "sha256": "12d6a20ec946c9f027d18852dbd8ad8023e7dfab55aadc109d6c30c2e9a2da77",
+      "capturedAt": "2026-12-05T14:51:35.589439+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 427.4375,
+              "width": 1132,
+              "height": 660.21875,
+              "top": 427.4375,
+              "right": 1404,
+              "bottom": 1087.65625,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/baseline-empty-1440-light.png",
+      "bytes": 170440,
+      "sha256": "025a2b74ee51d551da21e8f5a811b34be69a5856e34829d8f9f9353f472e9509",
+      "capturedAt": "2026-12-05T14:51:35.590694+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 427.4375,
+              "width": 1132,
+              "height": 660.21875,
+              "top": 427.4375,
+              "right": 1404,
+              "bottom": 1087.65625,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/baseline-feedback-form-1440-light.png",
+      "bytes": 251701,
+      "sha256": "951046089801548b4bf896cbfacb27961e248f1c7723e1b2c6dba1f51e4db379",
+      "capturedAt": "2026-12-05T14:51:35.591562+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 427.4375,
+              "width": 1132,
+              "height": 641,
+              "top": 427.4375,
+              "right": 1404,
+              "bottom": 1068.4375,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/baseline-records-1024-dark.png",
+      "bytes": 161653,
+      "sha256": "0e23c7de8dde81f35e3e636cb352b25314ab875628ce65eb4b0a7454c1d79f95",
+      "capturedAt": "2026-12-05T14:51:35.592638+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1024,
+        "scroll": 1024,
+        "columns": [
+          {
+            "rect": {
+              "x": 235,
+              "y": 417.234375,
+              "width": 764,
+              "height": 645.515625,
+              "top": 417.234375,
+              "right": 999,
+              "bottom": 1062.75,
+              "left": 235
+            },
+            "grid": "492px 255px",
+            "gap": "17px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/baseline-records-1440-dark.png",
+      "bytes": 167558,
+      "sha256": "b7a8ebee38b7e00f70d4099b95db3957c060ee49d6b50caf58d292c1d16b9c6d",
+      "capturedAt": "2026-12-05T14:51:35.593669+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 427.4375,
+              "width": 1132,
+              "height": 645.515625,
+              "top": 427.4375,
+              "right": 1404,
+              "bottom": 1072.953125,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/baseline-records-1440-light.png",
+      "bytes": 175807,
+      "sha256": "bbddf3caff87d788746128d2dccacdc585447e589653f904283bfdf7a7e2e626",
+      "capturedAt": "2026-12-05T14:51:35.594326+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 427.4375,
+              "width": 1132,
+              "height": 645.515625,
+              "top": 427.4375,
+              "right": 1404,
+              "bottom": 1072.953125,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/baseline-records-390-dark.png",
+      "bytes": 121047,
+      "sha256": "aa081eb45f9c7b0d88796930cd454dcbc48dd5203c68fa2dc85a497428179497",
+      "capturedAt": "2026-12-05T14:51:35.594952+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 390,
+        "scroll": 390,
+        "columns": [
+          {
+            "rect": {
+              "x": 17,
+              "y": 462.171875,
+              "width": 356,
+              "height": 1056.21875,
+              "top": 462.171875,
+              "right": 373,
+              "bottom": 1518.390625,
+              "left": 17
+            },
+            "grid": "356px",
+            "gap": "17px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/baseline-records-390-light.png",
+      "bytes": 119548,
+      "sha256": "861c6395822690f0a5e864f785053fae53b19a18e331bee796ab1954f8f23a1a",
+      "capturedAt": "2026-12-05T14:51:35.595389+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "layout": {
+        "width": 390,
+        "scroll": 390,
+        "columns": [
+          {
+            "rect": {
+              "x": 17,
+              "y": 462.171875,
+              "width": 356,
+              "height": 1056.21875,
+              "top": 462.171875,
+              "right": 373,
+              "bottom": 1518.390625,
+              "left": 17
+            },
+            "grid": "356px",
+            "gap": "17px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/baseline-summary-old-1440-light.png",
+      "bytes": 168796,
+      "sha256": "0c483e3c1c311bd4fd5b4b260b4dc05dfb8c4053fce82312ea31e1581df9d9fc",
+      "capturedAt": "2026-12-05T14:51:35.595826+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:34413/#case/case-mxaj6cz7-ybsz0x",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 427.4375,
+              "width": 1132,
+              "height": 645.515625,
+              "top": 427.4375,
+              "right": 1404,
+              "bottom": 1072.953125,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/failure.png",
+      "bytes": 115070,
+      "sha256": "b970ba92b6fc5b76d13cd1bdc504798653150346ce4a8acc3003a5d7278e51ec",
+      "capturedAt": "2026-12-05T14:51:35.596324+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof"
+    },
+    {
+      "file": "first-captures/product-decision-form-1440-light.png",
+      "bytes": 170853,
+      "sha256": "2657d1234c9d2a4940cbb9e04fa89dfc17394676b157babd0ffa8235257e5699",
+      "capturedAt": "2026-12-05T14:51:35.596764+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 657.84375,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1105.484375,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": [
+          {
+            "x": 355,
+            "y": 168.921875,
+            "width": 730,
+            "height": 662.15625,
+            "top": 168.921875,
+            "right": 1085,
+            "bottom": 831.078125,
+            "left": 355
+          }
+        ]
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/product-empty-1440-light.png",
+      "bytes": 136789,
+      "sha256": "fed50da1a5930cb0eae09d71d310f5ff9b5cc62d3df6ccc3bb8ad458e27bd797",
+      "capturedAt": "2026-12-05T14:51:35.597350+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 657.84375,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1105.484375,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/product-exact-v1.png",
+      "bytes": 194564,
+      "sha256": "6eca33ceb73caafaa2b4be516bc610673dd8a208d67e36db033db4136b8703ea",
+      "capturedAt": "2026-12-05T14:51:35.597991+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 620.625,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1068.265625,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": [
+          {
+            "x": 355,
+            "y": 266.4375,
+            "width": 730,
+            "height": 467.125,
+            "top": 266.4375,
+            "right": 1085,
+            "bottom": 733.5625,
+            "left": 355
+          }
+        ]
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/product-feedback-form-1440-light.png",
+      "bytes": 178130,
+      "sha256": "b441e2bf6a56a5298ea6b651edab2b9faf878b27a1f103e7c870076aa0350dd6",
+      "capturedAt": "2026-12-05T14:51:35.598711+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 606.65625,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1054.296875,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": [
+          {
+            "x": 355,
+            "y": 137.890625,
+            "width": 730,
+            "height": 724.203125,
+            "top": 137.890625,
+            "right": 1085,
+            "bottom": 862.09375,
+            "left": 355
+          }
+        ]
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/product-records-1024-dark.png",
+      "bytes": 128877,
+      "sha256": "d96f0402da32776fc6f9d1600dd122fdb3bf3f0a473a1b3d59ab7051a2c94500",
+      "capturedAt": "2026-12-05T14:51:35.599215+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1024,
+        "scroll": 1024,
+        "columns": [
+          {
+            "rect": {
+              "x": 235,
+              "y": 444.640625,
+              "width": 764,
+              "height": 626.03125,
+              "top": 444.640625,
+              "right": 999,
+              "bottom": 1070.671875,
+              "left": 235
+            },
+            "grid": "502px 245px",
+            "gap": "17px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/product-records-1024-light.png",
+      "bytes": 151117,
+      "sha256": "c24769aac6fd1bb718dcf5bb504331aff215797fb78173c8a611eaf0ecba1979",
+      "capturedAt": "2026-12-05T14:51:35.599611+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1024,
+        "scroll": 1024,
+        "columns": [
+          {
+            "rect": {
+              "x": 235,
+              "y": 444.640625,
+              "width": 764,
+              "height": 626.03125,
+              "top": 444.640625,
+              "right": 999,
+              "bottom": 1070.671875,
+              "left": 235
+            },
+            "grid": "502px 245px",
+            "gap": "17px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/product-records-1440-dark.png",
+      "bytes": 155422,
+      "sha256": "912760e78358c57993c3edc55d4972feece8b9075a9afc14e0c80a968b69328a",
+      "capturedAt": "2026-12-05T14:51:35.600362+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 620.625,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1068.265625,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/product-records-1440-light.png",
+      "bytes": 152922,
+      "sha256": "51e75787f003159183cd9214659e265d984a0a29697c4e4a90c0f52fb0292186",
+      "capturedAt": "2026-12-05T14:51:35.600824+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 620.625,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1068.265625,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/product-records-390-dark.png",
+      "bytes": 114512,
+      "sha256": "9f6d27145517493ab046ad73d0e46294e74eb37eecd9d68b3ede3ed84b969061",
+      "capturedAt": "2026-12-05T14:51:35.601586+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 390,
+        "scroll": 390,
+        "columns": [
+          {
+            "rect": {
+              "x": 17,
+              "y": 486.484375,
+              "width": 356,
+              "height": 1151.65625,
+              "top": 486.484375,
+              "right": 373,
+              "bottom": 1638.140625,
+              "left": 17
+            },
+            "grid": "356px",
+            "gap": "17px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/product-records-390-light.png",
+      "bytes": 96440,
+      "sha256": "b7a8a01bc2808d212845b74fa169786c604b83f6c6db205e0344d09159b008ed",
+      "capturedAt": "2026-12-05T14:51:35.601984+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "layout": {
+        "width": 390,
+        "scroll": 390,
+        "columns": [
+          {
+            "rect": {
+              "x": 17,
+              "y": 486.484375,
+              "width": 356,
+              "height": 1151.65625,
+              "top": 486.484375,
+              "right": 373,
+              "bottom": 1638.140625,
+              "left": 17
+            },
+            "grid": "356px",
+            "gap": "17px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "first-captures/product-summary-old-1440-light.png",
+      "bytes": 154958,
+      "sha256": "5d36c627dc280de4eba76e6c16123930906eacf96ffbbe44f2c486c9921954c8",
+      "capturedAt": "2026-12-05T14:51:35.602482+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "initial capture only, not final visual proof",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 620.625,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1068.265625,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-closed-fact.png",
+      "bytes": 228963,
+      "sha256": "dccd1e0cddec61b6d6234ca78e3fe42e4517b340919aba363f22f187f39e69a6",
+      "capturedAt": "2026-12-05T14:53:10.719157+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 495.578125,
+              "width": 1132,
+              "height": 1722.8125,
+              "top": 495.578125,
+              "right": 1404,
+              "bottom": 2218.390625,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-closed.png",
+      "bytes": 210555,
+      "sha256": "091db947cbc6e8f9a4f3cb37b06c166d8ce5a406d66a7e8f69057318bb9451fd",
+      "capturedAt": "2026-12-05T14:53:06.259189+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 495.578125,
+              "width": 1132,
+              "height": 1476.3125,
+              "top": 495.578125,
+              "right": 1404,
+              "bottom": 1971.890625,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-decision-form-1440-light.png",
+      "bytes": 164592,
+      "sha256": "03e868826b7ed9ca3eceb5dcc29930555d73c8af798e10a97f69a0d9121b1ceb",
+      "capturedAt": "2026-12-05T14:52:29.223454+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 657.84375,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1105.484375,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": [
+          {
+            "x": 355,
+            "y": 168.921875,
+            "width": 730,
+            "height": 662.15625,
+            "top": 168.921875,
+            "right": 1085,
+            "bottom": 831.078125,
+            "left": 355
+          }
+        ]
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-empty-1440-light.png",
+      "bytes": 130187,
+      "sha256": "0fe7df1a312d33fc6d942144a415394f6546d0137907c726e77337c427a4cf11",
+      "capturedAt": "2026-12-05T14:52:28.267461+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 657.84375,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1105.484375,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-exact-v1-390-dark.png",
+      "bytes": 60115,
+      "sha256": "fdb9301cbb195a3d7ac4fe281974f81c8e8ad25447f45e0b82899a29eec83a66",
+      "capturedAt": "2026-12-05T14:55:31.846145+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false,
+      "theme": "dark",
+      "state": "exact v1 after Host restart",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811"
+    },
+    {
+      "file": "product-exact-v1.png",
+      "bytes": 182186,
+      "sha256": "c60a4d57708e442e1921628589cfa2a13d35818c66405b36f0599cfce2d0a33a",
+      "capturedAt": "2026-12-05T14:52:39.887378+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 620.625,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1068.265625,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": [
+          {
+            "x": 355,
+            "y": 266.4375,
+            "width": 730,
+            "height": 467.125,
+            "top": 266.4375,
+            "right": 1085,
+            "bottom": 733.5625,
+            "left": 355
+          }
+        ]
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-feedback-form-1440-light.png",
+      "bytes": 174117,
+      "sha256": "0d445b13baf3f1d5cc72ef07ee7f27dfa8498f31bc08c115e932237034e6f80d",
+      "capturedAt": "2026-12-05T14:52:30.395446+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 606.65625,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1054.296875,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": [
+          {
+            "x": 355,
+            "y": 137.890625,
+            "width": 730,
+            "height": 724.203125,
+            "top": 137.890625,
+            "right": 1085,
+            "bottom": 862.09375,
+            "left": 355
+          }
+        ]
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-history-exact-record.png",
+      "bytes": 285411,
+      "sha256": "e861c16fe80cea2689e6a70aceb1843d7718fb5b6e36e19e4960e59b6ded0fc4",
+      "capturedAt": "2026-12-05T14:53:11.651150+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [],
+        "dialog": [
+          {
+            "x": 355,
+            "y": 266.4375,
+            "width": 730,
+            "height": 467.125,
+            "top": 266.4375,
+            "right": 1085,
+            "bottom": 733.5625,
+            "left": 355
+          }
+        ]
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-inactive-summary.png",
+      "bytes": 151506,
+      "sha256": "df1ca6c1b2bfc0e52664ae0e5ca2891caf6b2f4d95a723884b201cdc01e129ca",
+      "capturedAt": "2026-12-05T14:52:47.439324+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 620.625,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1068.265625,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-known-save-failure.png",
+      "bytes": 232128,
+      "sha256": "744976ad1cd401085cbcf8c8f50e70dacf5af94c2573a814b631b3906639d4fc",
+      "capturedAt": "2026-12-05T14:52:54.355274+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 983.3125,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1430.953125,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": [
+          {
+            "x": 355,
+            "y": 104.453125,
+            "width": 730,
+            "height": 791.09375,
+            "top": 104.453125,
+            "right": 1085,
+            "bottom": 895.546875,
+            "left": 355
+          }
+        ]
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-missing-exact-v1-390-dark.png",
+      "bytes": 55241,
+      "sha256": "0c2714121eb19424066ee0a6043d110f627b3b21cce2ceb7070bbc7a8798b000",
+      "capturedAt": "2026-12-05T14:55:31.618147+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false,
+      "theme": "dark",
+      "state": "missing exact v1 via read-response fault injection",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811"
+    },
+    {
+      "file": "product-record-read-failure.png",
+      "bytes": 129337,
+      "sha256": "d5c0aabac4b8cb16e17e80842a565f0e4bfbaf6f0f28ff0b0df1b85caedc6793",
+      "capturedAt": "2026-12-05T14:53:01.719221+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811?recordRecovery=b6d06429-a5f4-47c1-8423-db44141e51c0&open=d58f3a62-cb79-4b12-8d2e-3821caf32456",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 560.53125,
+              "width": 1132,
+              "height": 657.84375,
+              "top": 560.53125,
+              "right": 1404,
+              "bottom": 1218.375,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-records-1024-dark.png",
+      "bytes": 142940,
+      "sha256": "0928fa5f0a507ec8a2acc3a2875b34385602e7cd15e6ad372e7f71a64b6ced08",
+      "capturedAt": "2026-12-05T14:52:42.415359+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1024,
+        "scroll": 1024,
+        "columns": [
+          {
+            "rect": {
+              "x": 235,
+              "y": 444.640625,
+              "width": 764,
+              "height": 626.03125,
+              "top": 444.640625,
+              "right": 999,
+              "bottom": 1070.671875,
+              "left": 235
+            },
+            "grid": "502px 245px",
+            "gap": "17px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-records-1024-light.png",
+      "bytes": 140539,
+      "sha256": "bc6ec9159d89f1e1329f72d7025263d15bbf07a74acb7bc650c798ff8ad99745",
+      "capturedAt": "2026-12-05T14:52:40.519373+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1024,
+        "scroll": 1024,
+        "columns": [
+          {
+            "rect": {
+              "x": 235,
+              "y": 444.640625,
+              "width": 764,
+              "height": 626.03125,
+              "top": 444.640625,
+              "right": 999,
+              "bottom": 1070.671875,
+              "left": 235
+            },
+            "grid": "502px 245px",
+            "gap": "17px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-records-1440-dark.png",
+      "bytes": 148506,
+      "sha256": "a2b76b38fc45458e57ac701cb23ff6128834b41bf158f87df41807acc50b1cb9",
+      "capturedAt": "2026-12-05T14:52:43.003355+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 620.625,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1068.265625,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-records-1440-light.png",
+      "bytes": 142806,
+      "sha256": "bb913a4e094d25b1c662d5bab600570ad5f245bf16d9a0c4c24f19f871f80079",
+      "capturedAt": "2026-12-05T14:52:34.703415+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 620.625,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1068.265625,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-records-390-dark.png",
+      "bytes": 109563,
+      "sha256": "909310a89d284a585efab8d908287650b041e6565b84ece9d54ee388d41448f3",
+      "capturedAt": "2026-12-05T14:52:41.847363+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 390,
+        "scroll": 390,
+        "columns": [
+          {
+            "rect": {
+              "x": 17,
+              "y": 486.484375,
+              "width": 356,
+              "height": 1151.65625,
+              "top": 486.484375,
+              "right": 373,
+              "bottom": 1638.140625,
+              "left": 17
+            },
+            "grid": "356px",
+            "gap": "17px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-records-390-light.png",
+      "bytes": 106176,
+      "sha256": "0073dcdd5992d20a2c7bc3c3c0d7d9a918a231cb7ca1c885d0960a80405c38d0",
+      "capturedAt": "2026-12-05T14:52:41.103369+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "layout": {
+        "width": 390,
+        "scroll": 390,
+        "columns": [
+          {
+            "rect": {
+              "x": 17,
+              "y": 486.484375,
+              "width": 356,
+              "height": 1151.65625,
+              "top": 486.484375,
+              "right": 373,
+              "bottom": 1638.140625,
+              "left": 17
+            },
+            "grid": "356px",
+            "gap": "17px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-replacement.png",
+      "bytes": 175654,
+      "sha256": "11a8dfd58d7e2b026ccc232c4061ea45c765dcd0e0e0b09e699b081a665b72de",
+      "capturedAt": "2026-12-05T14:52:52.147290+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 983.3125,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1430.953125,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-summary-old-1440-light.png",
+      "bytes": 146078,
+      "sha256": "055ea73a535942cbb6f64bc681257da2fae59936a8d2e9124aa56d97089efcf1",
+      "capturedAt": "2026-12-05T14:52:39.123383+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 620.625,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1068.265625,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": []
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-two-window-conflict.png",
+      "bytes": 252468,
+      "sha256": "4a19c115a6db83070c6db987326f3edf8950cc5f1c7023579a96175037bc8d26",
+      "capturedAt": "2026-12-05T14:52:59.027241+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 447.640625,
+              "width": 1132,
+              "height": 1229.8125,
+              "top": 447.640625,
+              "right": 1404,
+              "bottom": 1677.453125,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": [
+          {
+            "x": 355,
+            "y": 20,
+            "width": 730,
+            "height": 960,
+            "top": 20,
+            "right": 1085,
+            "bottom": 980,
+            "left": 355
+          }
+        ]
+      },
+      "fullPage": true
+    },
+    {
+      "file": "product-unknown.png",
+      "bytes": 250269,
+      "sha256": "880c98cd2b09915bef48a001d2c16503a63397d5692e6736a18a061133b6b547",
+      "capturedAt": "2026-12-05T14:53:00.275232+00:00",
+      "method": "unmodified Chromium screenshot; timestamp from original filesystem capture mtime",
+      "evidenceRole": "actual production product",
+      "url": "http://127.0.0.1:46791/cases/457251d5-9271-4bb0-aa08-67eee2e21811",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "layout": {
+        "width": 1440,
+        "scroll": 1440,
+        "columns": [
+          {
+            "rect": {
+              "x": 272,
+              "y": 544.421875,
+              "width": 1132,
+              "height": 1229.8125,
+              "top": 544.421875,
+              "right": 1404,
+              "bottom": 1774.234375,
+              "left": 272
+            },
+            "grid": "826px 285px",
+            "gap": "21px"
+          }
+        ],
+        "dialog": [
+          {
+            "x": 355,
+            "y": 104.453125,
+            "width": 730,
+            "height": 791.09375,
+            "top": 104.453125,
+            "right": 1085,
+            "bottom": 895.546875,
+            "left": 355
+          }
+        ]
+      },
+      "fullPage": true
+    }
+  ],
+  "files": [
+    {
+      "file": "baseline-closed-fact.png",
+      "bytes": 210388,
+      "sha256": "c0bab2f2be1c978888a2517a97465ddc81935ba17c50600f2a0fc6f7e983af06"
+    },
+    {
+      "file": "baseline-closed.png",
+      "bytes": 195000,
+      "sha256": "a4eb77bd0de58ec66810d0f4af80376cb1688a5dce13718aae766a5c63edc168"
+    },
+    {
+      "file": "baseline-decision-form-1440-light.png",
+      "bytes": 247059,
+      "sha256": "b69bcc9c881c983eceff731231b321f4e9bcb2702574763e590c394552433f82"
+    },
+    {
+      "file": "baseline-empty-1440-light.png",
+      "bytes": 166786,
+      "sha256": "42447b94d0b6d4e77bfc515f5a802740a94649b9e82e9e050bcdc8541c9d448f"
+    },
+    {
+      "file": "baseline-feedback-form-1440-light.png",
+      "bytes": 244643,
+      "sha256": "4dda9730a8a4d4ae9897b8aabe2849086d47488c0c10776afebf8585d863f2ea"
+    },
+    {
+      "file": "baseline-inactive-summary.png",
+      "bytes": 187806,
+      "sha256": "df491f79c955b2b7ccabc73f34a16d0cc109a2aecc1744eeaf05609dcf8cfd7f"
+    },
+    {
+      "file": "baseline-records-1024-dark.png",
+      "bytes": 168227,
+      "sha256": "6262b1f6aed5ced6d8aaaf9ede3fb9a07ab25828ecc535eb80a069c908ef922c"
+    },
+    {
+      "file": "baseline-records-1440-dark.png",
+      "bytes": 175558,
+      "sha256": "48d4902a8dca3adb8741dfde8e5763e410bed89845de51eab24c1ec3e39f941d"
+    },
+    {
+      "file": "baseline-records-1440-light.png",
+      "bytes": 168315,
+      "sha256": "3deb3099e37430191b466b11d8a16c43c26cb444bb5835068777390c7f1bf304"
+    },
+    {
+      "file": "baseline-records-390-dark.png",
+      "bytes": 122070,
+      "sha256": "5ac2580fc5ef714854a9dec6488ce85dc0d9ff9318abf5742b8ec76d44fe5481"
+    },
+    {
+      "file": "baseline-records-390-light.png",
+      "bytes": 117993,
+      "sha256": "3b0ee0c731766bac902bc02942e6c18798cef586d7f2cbbfc3d24ca1f82a937d"
+    },
+    {
+      "file": "baseline-replacement.png",
+      "bytes": 189020,
+      "sha256": "91dd84b1d89c12a533068286dfc27b17aab12daaf8b780052dc1cb7e819f0c47"
+    },
+    {
+      "file": "baseline-summary-old-1440-light.png",
+      "bytes": 172625,
+      "sha256": "e27afe56debc312827cb0a8eaa0dfcab066983a5f1a3a0eb0da4fbd404b3fba5"
+    },
+    {
+      "file": "bc6-bundled-browser-suite.txt",
+      "bytes": 2605,
+      "sha256": "d3075aad86f0a89f11c1c294425b209874beb73d572b4d269a16db5b6c5bc53b"
+    },
+    {
+      "file": "bc6-suite-originals/case-cards-1440-light.json",
+      "bytes": 1580,
+      "sha256": "34a895661ee43ef9ca8aa4c222fc2d215bf3a12aa70bd056ddfb1d1e448b8dec"
+    },
+    {
+      "file": "bc6-suite-originals/case-cards-1440-light.png",
+      "bytes": 92057,
+      "sha256": "7a6a163ea423518a27e73b8aa798cbe2ad4bc98ce416a9c84e308518b79e415f"
+    },
+    {
+      "file": "bc6-suite-originals/i02b-long-plain-record-390.json",
+      "bytes": 1615,
+      "sha256": "37e0d6ce21f9d4ef88ea97e8a157216ea7e34059a12f6c335851887d89d98b48"
+    },
+    {
+      "file": "bc6-suite-originals/i02b-long-plain-record-390.png",
+      "bytes": 107708,
+      "sha256": "f58ee6d79243d1132092465afd87972788642d708051dfb3c3278ea7b09ae61b"
+    },
+    {
+      "file": "bc6-suite-originals/i02b-overview-1440-light.json",
+      "bytes": 1617,
+      "sha256": "e79d20aa4b6e41db87cf8a1663b1942b18ac05c5c0270f5825f90c077a83d941"
+    },
+    {
+      "file": "bc6-suite-originals/i02b-overview-1440-light.png",
+      "bytes": 164098,
+      "sha256": "c2db97a7a519df2e316750c77160eb020855835189119c7a50a7e71a04011fd7"
+    },
+    {
+      "file": "bc6-suite-originals/i02b-records-1024-light.json",
+      "bytes": 1616,
+      "sha256": "6b2b5c78203e42becad9870398522a22bede516c12480d80a63afbfd845b471a"
+    },
+    {
+      "file": "bc6-suite-originals/i02b-records-1024-light.png",
+      "bytes": 157122,
+      "sha256": "f3620f0c357669fdff041b7cf2698013f77e27637ba634d12ab5c2d085aeba00"
+    },
+    {
+      "file": "bc6-suite-originals/project-1440-light.json",
+      "bytes": 1620,
+      "sha256": "ac40c69819698a860670d6bd7d2e0d4fbd4be61452c36de95c642fe121f66edc"
+    },
+    {
+      "file": "bc6-suite-originals/project-1440-light.png",
+      "bytes": 135564,
+      "sha256": "33a1f4881e6a2c2c2c06b41c4ce8a1e4df1b0285662892ddc94f080184ff1789"
+    },
+    {
+      "file": "bc6-suite-originals/project-390-dark.json",
+      "bytes": 1617,
+      "sha256": "a00c8c11aad3c4e895378f29939dbac1782de30223a11e8dc7efc2f1952feaf4"
+    },
+    {
+      "file": "bc6-suite-originals/project-390-dark.png",
+      "bytes": 96860,
+      "sha256": "f0c59352c693bcb8383a6d65451a0b4b03533dc0fd9867fbe6e8a9872afd2ddd"
+    },
+    {
+      "file": "boundaries.txt",
+      "bytes": 135,
+      "sha256": "1735e1ddab6a2dae4a37fd86d7f7916a054c7dad621e81b955c2e35722977bc0"
+    },
+    {
+      "file": "bundled-browser-suite.txt",
+      "bytes": 2605,
+      "sha256": "4221a7a34b9a8ce72cf0528e8333520489d9f8c98f8365cac0a2bf2e2371068a"
+    },
+    {
+      "file": "commands.txt",
+      "bytes": 3406,
+      "sha256": "b4b529c8d6dd499e854de0632964918646e5b234124aa21366ca3d9ac3723268"
+    },
+    {
+      "file": "core-tests.txt",
+      "bytes": 8644,
+      "sha256": "ad0c95a15b9ac3c4890bac3602b03e0e1501c7b3d9a784d55bbc54bc8bd8a1ad"
+    },
+    {
+      "file": "coverage-ledger.txt",
+      "bytes": 362,
+      "sha256": "ba24bf68547fb9645af88fe6dcb9b57954f297fb79ae750c5c9ef20003564254"
+    },
+    {
+      "file": "explore-attempt1.log",
+      "bytes": 517,
+      "sha256": "ecb9accf4ee65191f158691a8ff387ac3c36aa1d5ebe7cccaa19ca8fa72b7e04"
+    },
+    {
+      "file": "explore-attempt2.log",
+      "bytes": 4062,
+      "sha256": "581fd1e32795f0b428b1fb9f2dec50cd78310741ed5c86062d62153f6c59048d"
+    },
+    {
+      "file": "explore-attempt3.log",
+      "bytes": 3849,
+      "sha256": "79d5af3231ae9c4e12d366525ef87ac6452b01c68e78cc0c5bdc755b79e7dc0e"
+    },
+    {
+      "file": "explore.log",
+      "bytes": 22911,
+      "sha256": "76a15a258767b7390028afe304d6d14b03aeb3db848b01a4b16847e67e6f6320"
+    },
+    {
+      "file": "explore.mjs",
+      "bytes": 19764,
+      "sha256": "39f10283f0894d4194cdaeda82100cf604484f34b357db3d81557ab1688ba37b"
+    },
+    {
+      "file": "extra-baseline.txt",
+      "bytes": 1464,
+      "sha256": "12edcd6629b4de97bd2dd80c185783f6c20fb8e97877dc01ce2ca9de46e5e5fa"
+    },
+    {
+      "file": "extra-product.txt",
+      "bytes": 9262,
+      "sha256": "d5e6399a661b8e5f3e3df0942b52e7ba4868f0c1dc1d4cecc871ffae33ca1520"
+    },
+    {
+      "file": "first-captures/baseline-decision-form-1440-light.png",
+      "bytes": 250872,
+      "sha256": "12d6a20ec946c9f027d18852dbd8ad8023e7dfab55aadc109d6c30c2e9a2da77"
+    },
+    {
+      "file": "first-captures/baseline-empty-1440-light.png",
+      "bytes": 170440,
+      "sha256": "025a2b74ee51d551da21e8f5a811b34be69a5856e34829d8f9f9353f472e9509"
+    },
+    {
+      "file": "first-captures/baseline-feedback-form-1440-light.png",
+      "bytes": 251701,
+      "sha256": "951046089801548b4bf896cbfacb27961e248f1c7723e1b2c6dba1f51e4db379"
+    },
+    {
+      "file": "first-captures/baseline-records-1024-dark.png",
+      "bytes": 161653,
+      "sha256": "0e23c7de8dde81f35e3e636cb352b25314ab875628ce65eb4b0a7454c1d79f95"
+    },
+    {
+      "file": "first-captures/baseline-records-1440-dark.png",
+      "bytes": 167558,
+      "sha256": "b7a8ebee38b7e00f70d4099b95db3957c060ee49d6b50caf58d292c1d16b9c6d"
+    },
+    {
+      "file": "first-captures/baseline-records-1440-light.png",
+      "bytes": 175807,
+      "sha256": "bbddf3caff87d788746128d2dccacdc585447e589653f904283bfdf7a7e2e626"
+    },
+    {
+      "file": "first-captures/baseline-records-390-dark.png",
+      "bytes": 121047,
+      "sha256": "aa081eb45f9c7b0d88796930cd454dcbc48dd5203c68fa2dc85a497428179497"
+    },
+    {
+      "file": "first-captures/baseline-records-390-light.png",
+      "bytes": 119548,
+      "sha256": "861c6395822690f0a5e864f785053fae53b19a18e331bee796ab1954f8f23a1a"
+    },
+    {
+      "file": "first-captures/baseline-summary-old-1440-light.png",
+      "bytes": 168796,
+      "sha256": "0c483e3c1c311bd4fd5b4b260b4dc05dfb8c4053fce82312ea31e1581df9d9fc"
+    },
+    {
+      "file": "first-captures/failure.png",
+      "bytes": 115070,
+      "sha256": "b970ba92b6fc5b76d13cd1bdc504798653150346ce4a8acc3003a5d7278e51ec"
+    },
+    {
+      "file": "first-captures/product-decision-form-1440-light.png",
+      "bytes": 170853,
+      "sha256": "2657d1234c9d2a4940cbb9e04fa89dfc17394676b157babd0ffa8235257e5699"
+    },
+    {
+      "file": "first-captures/product-empty-1440-light.png",
+      "bytes": 136789,
+      "sha256": "fed50da1a5930cb0eae09d71d310f5ff9b5cc62d3df6ccc3bb8ad458e27bd797"
+    },
+    {
+      "file": "first-captures/product-exact-v1.png",
+      "bytes": 194564,
+      "sha256": "6eca33ceb73caafaa2b4be516bc610673dd8a208d67e36db033db4136b8703ea"
+    },
+    {
+      "file": "first-captures/product-feedback-form-1440-light.png",
+      "bytes": 178130,
+      "sha256": "b441e2bf6a56a5298ea6b651edab2b9faf878b27a1f103e7c870076aa0350dd6"
+    },
+    {
+      "file": "first-captures/product-records-1024-dark.png",
+      "bytes": 128877,
+      "sha256": "d96f0402da32776fc6f9d1600dd122fdb3bf3f0a473a1b3d59ab7051a2c94500"
+    },
+    {
+      "file": "first-captures/product-records-1024-light.png",
+      "bytes": 151117,
+      "sha256": "c24769aac6fd1bb718dcf5bb504331aff215797fb78173c8a611eaf0ecba1979"
+    },
+    {
+      "file": "first-captures/product-records-1440-dark.png",
+      "bytes": 155422,
+      "sha256": "912760e78358c57993c3edc55d4972feece8b9075a9afc14e0c80a968b69328a"
+    },
+    {
+      "file": "first-captures/product-records-1440-light.png",
+      "bytes": 152922,
+      "sha256": "51e75787f003159183cd9214659e265d984a0a29697c4e4a90c0f52fb0292186"
+    },
+    {
+      "file": "first-captures/product-records-390-dark.png",
+      "bytes": 114512,
+      "sha256": "9f6d27145517493ab046ad73d0e46294e74eb37eecd9d68b3ede3ed84b969061"
+    },
+    {
+      "file": "first-captures/product-records-390-light.png",
+      "bytes": 96440,
+      "sha256": "b7a8a01bc2808d212845b74fa169786c604b83f6c6db205e0344d09159b008ed"
+    },
+    {
+      "file": "first-captures/product-summary-old-1440-light.png",
+      "bytes": 154958,
+      "sha256": "5d36c627dc280de4eba76e6c16123930906eacf96ffbbe44f2c486c9921954c8"
+    },
+    {
+      "file": "fixed-author-evidence-audit.json",
+      "bytes": 11957,
+      "sha256": "1129434c810974b74aabc186c0675320053fc484cf471b68ff1128779f851645"
+    },
+    {
+      "file": "focused-reader-attempt1.json",
+      "bytes": 619,
+      "sha256": "bfd1658839aedbbb79750559c441c2d9507affcad00b08edd5ab0a202200c260"
+    },
+    {
+      "file": "focused-reader-attempt1.txt",
+      "bytes": 544,
+      "sha256": "46acac6bad23a30885e75c8b7914878cebc60cf2d55fb70b83c11aaeaa2e2095"
+    },
+    {
+      "file": "focused-reader-attempt2.txt",
+      "bytes": 3778,
+      "sha256": "98eda6558f32b6f8944dca89555b7279f399e1ea8d7e4bf9b6133e3e6fbc8547"
+    },
+    {
+      "file": "focused-reader-restart.json",
+      "bytes": 5191,
+      "sha256": "955b017c0e9b700cb58ed416a42f1cea39c64c22a4b8fbc5d825cd25fdfed5eb"
+    },
+    {
+      "file": "focused-reader-restart.mjs",
+      "bytes": 4255,
+      "sha256": "6ded0b44df3ffacf1dc17eb9a70c2e69363d8b2a795507ebb98c0dd24322a7c4"
+    },
+    {
+      "file": "focused-reader-restart.txt",
+      "bytes": 3778,
+      "sha256": "98eda6558f32b6f8944dca89555b7279f399e1ea8d7e4bf9b6133e3e6fbc8547"
+    },
+    {
+      "file": "host-log.txt",
+      "bytes": 56,
+      "sha256": "d37707e92db3a19bac1b1e4f61b30472ca00a1423e678548c5c711154fb2134f"
+    },
+    {
+      "file": "matrix.md",
+      "bytes": 9270,
+      "sha256": "51bd0be3c75f619eae10ec03183c6353c9250f5aecbbd502a59e1e2d233c38ee"
+    },
+    {
+      "file": "migration-and-invariants.mts",
+      "bytes": 3689,
+      "sha256": "b3d8c8cdd9c5c7c17e34100f7b36cccc4c322eadd8fc6cf34368b5d8f31a2a36"
+    },
+    {
+      "file": "migration-and-invariants.txt",
+      "bytes": 372,
+      "sha256": "59b492bbf68189b23e2ba06db264691f83377f31bb9c0b20d0f13a46fb9fccda"
+    },
+    {
+      "file": "observations.json",
+      "bytes": 39549,
+      "sha256": "efe86ba394e1ae054fd2ec6973dd24f408f632c83c0e6c8b4024fe7e3f1cdf6f"
+    },
+    {
+      "file": "product-closed-fact.png",
+      "bytes": 228963,
+      "sha256": "dccd1e0cddec61b6d6234ca78e3fe42e4517b340919aba363f22f187f39e69a6"
+    },
+    {
+      "file": "product-closed.png",
+      "bytes": 210555,
+      "sha256": "091db947cbc6e8f9a4f3cb37b06c166d8ce5a406d66a7e8f69057318bb9451fd"
+    },
+    {
+      "file": "product-decision-form-1440-light.png",
+      "bytes": 164592,
+      "sha256": "03e868826b7ed9ca3eceb5dcc29930555d73c8af798e10a97f69a0d9121b1ceb"
+    },
+    {
+      "file": "product-empty-1440-light.png",
+      "bytes": 130187,
+      "sha256": "0fe7df1a312d33fc6d942144a415394f6546d0137907c726e77337c427a4cf11"
+    },
+    {
+      "file": "product-exact-v1-390-dark.png",
+      "bytes": 60115,
+      "sha256": "fdb9301cbb195a3d7ac4fe281974f81c8e8ad25447f45e0b82899a29eec83a66"
+    },
+    {
+      "file": "product-exact-v1.png",
+      "bytes": 182186,
+      "sha256": "c60a4d57708e442e1921628589cfa2a13d35818c66405b36f0599cfce2d0a33a"
+    },
+    {
+      "file": "product-feedback-form-1440-light.png",
+      "bytes": 174117,
+      "sha256": "0d445b13baf3f1d5cc72ef07ee7f27dfa8498f31bc08c115e932237034e6f80d"
+    },
+    {
+      "file": "product-history-exact-record.png",
+      "bytes": 285411,
+      "sha256": "e861c16fe80cea2689e6a70aceb1843d7718fb5b6e36e19e4960e59b6ded0fc4"
+    },
+    {
+      "file": "product-inactive-summary.png",
+      "bytes": 151506,
+      "sha256": "df1ca6c1b2bfc0e52664ae0e5ca2891caf6b2f4d95a723884b201cdc01e129ca"
+    },
+    {
+      "file": "product-known-save-failure.png",
+      "bytes": 232128,
+      "sha256": "744976ad1cd401085cbcf8c8f50e70dacf5af94c2573a814b631b3906639d4fc"
+    },
+    {
+      "file": "product-missing-exact-v1-390-dark.png",
+      "bytes": 55241,
+      "sha256": "0c2714121eb19424066ee0a6043d110f627b3b21cce2ceb7070bbc7a8798b000"
+    },
+    {
+      "file": "product-record-read-failure.png",
+      "bytes": 129337,
+      "sha256": "d5c0aabac4b8cb16e17e80842a565f0e4bfbaf6f0f28ff0b0df1b85caedc6793"
+    },
+    {
+      "file": "product-records-1024-dark.png",
+      "bytes": 142940,
+      "sha256": "0928fa5f0a507ec8a2acc3a2875b34385602e7cd15e6ad372e7f71a64b6ced08"
+    },
+    {
+      "file": "product-records-1024-light.png",
+      "bytes": 140539,
+      "sha256": "bc6ec9159d89f1e1329f72d7025263d15bbf07a74acb7bc650c798ff8ad99745"
+    },
+    {
+      "file": "product-records-1440-dark.png",
+      "bytes": 148506,
+      "sha256": "a2b76b38fc45458e57ac701cb23ff6128834b41bf158f87df41807acc50b1cb9"
+    },
+    {
+      "file": "product-records-1440-light.png",
+      "bytes": 142806,
+      "sha256": "bb913a4e094d25b1c662d5bab600570ad5f245bf16d9a0c4c24f19f871f80079"
+    },
+    {
+      "file": "product-records-390-dark.png",
+      "bytes": 109563,
+      "sha256": "909310a89d284a585efab8d908287650b041e6565b84ece9d54ee388d41448f3"
+    },
+    {
+      "file": "product-records-390-light.png",
+      "bytes": 106176,
+      "sha256": "0073dcdd5992d20a2c7bc3c3c0d7d9a918a231cb7ca1c885d0960a80405c38d0"
+    },
+    {
+      "file": "product-replacement.png",
+      "bytes": 175654,
+      "sha256": "11a8dfd58d7e2b026ccc232c4061ea45c765dcd0e0e0b09e699b081a665b72de"
+    },
+    {
+      "file": "product-summary-old-1440-light.png",
+      "bytes": 146078,
+      "sha256": "055ea73a535942cbb6f64bc681257da2fae59936a8d2e9124aa56d97089efcf1"
+    },
+    {
+      "file": "product-two-window-conflict.png",
+      "bytes": 252468,
+      "sha256": "4a19c115a6db83070c6db987326f3edf8950cc5f1c7023579a96175037bc8d26"
+    },
+    {
+      "file": "product-unknown.png",
+      "bytes": 250269,
+      "sha256": "880c98cd2b09915bef48a001d2c16503a63397d5692e6736a18a061133b6b547"
+    },
+    {
+      "file": "raw-diff-check.txt",
+      "bytes": 1988,
+      "sha256": "bdd9be0838246be4b9ddd80075bd9ea108334ea9e13ede7a43174e3a2bc34823"
+    },
+    {
+      "file": "review-report.md",
+      "bytes": 8606,
+      "sha256": "1352a34aa46c05f95703e2a90889c9cbf9f7e3a2a15ba7f0018d4b8f3a9cf606"
+    },
+    {
+      "file": "typecheck.txt",
+      "bytes": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    }
+  ]
+}
