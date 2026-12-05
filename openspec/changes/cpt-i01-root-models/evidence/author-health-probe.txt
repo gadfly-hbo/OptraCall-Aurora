@@ -1,0 +1,2 @@
+{"commandError":"STORAGE_UNKNOWN"}
+{"healthStatus":200,"body":{"contract":"aurora.health/1","service":"optracall-aurora-local","status":"ok","runtime":{"commit":"development"},"storage":{"state":"ready","schemaVersion":2},"integrations":{"pi":{"targetVersion":"1.4.0","state":"not_connected"},"semantica":{"targetVersion":"0.7.0","state":"not_connected"},"cloudKnowledge":{"state":"not_configured"},"externalExecution":{"state":"not_configured"}}}}

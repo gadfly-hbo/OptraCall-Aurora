@@ -1,0 +1,4 @@
+commandError STORAGE_UNKNOWN
+readError STORAGE_UNKNOWN
+healthStatus 503
+health {"contract":"aurora.error/1","error":{"code":"INTERNAL_ERROR","message":"The local storage is not available."}}

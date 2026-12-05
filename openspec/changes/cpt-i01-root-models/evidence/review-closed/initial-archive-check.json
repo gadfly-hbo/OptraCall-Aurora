@@ -1,0 +1,77 @@
+[
+  {
+    "name": "audit.json",
+    "sameBytes": true,
+    "sha256": "a59830d3d86d9110a2c23766f668115f1f2aa96a50182a297d19aab04ebf0cea"
+  },
+  {
+    "name": "candidate-manifest.json",
+    "sameBytes": true,
+    "sha256": "92531fb0d3e88650b44e8ab5e60b1ccaa7c13f15f1ec33609c75cabcbaaed0a0"
+  },
+  {
+    "name": "format-filtered.txt",
+    "sameBytes": true,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "format-full.txt",
+    "sameBytes": true,
+    "sha256": "dc0a56433b66257c7d181cc1f6e5181d35dc7a98f4f7b24bde06132f9c7f9d36"
+  },
+  {
+    "name": "full-check.txt",
+    "sameBytes": true,
+    "sha256": "d2591d19776c8e4b52b32e4b946a8f3229b2aa0ad4b41336ee0ad9001a151566"
+  },
+  {
+    "name": "health-probe.ts",
+    "sameBytes": true,
+    "sha256": "00b9a3d4bb135d77a2e816b0000aa336681d4355d5963ffb86bb90f60825d58b"
+  },
+  {
+    "name": "health-probe.txt",
+    "sameBytes": true,
+    "sha256": "d1f5e5ca519042a72512e8fc3b1824e80437333e24dd07f962c8459360dfda60"
+  },
+  {
+    "name": "independent-tests.txt",
+    "sameBytes": true,
+    "sha256": "7bba67b7e8bf483bdf3695a415987e7e26faccce51dc98933f1b3a37e01c5bbf"
+  },
+  {
+    "name": "independent.test.ts",
+    "sameBytes": true,
+    "sha256": "f9ee4134194be19e86722f7295bda6ccf6ca1f4fe2d51d84a33b3642c8b36767"
+  },
+  {
+    "name": "open-readonly-probe.ts",
+    "sameBytes": true,
+    "sha256": "02a0fa483233379344665f0feb25b2af155d5e1a4518da2d20ad4bb83d236338"
+  },
+  {
+    "name": "open-readonly-probe.txt",
+    "sameBytes": true,
+    "sha256": "a632df2712617652f2a3dc19fb81fbd310131cdcee330bc2ac0d8a909c6fb137"
+  },
+  {
+    "name": "reopen-failure-probe.ts",
+    "sameBytes": true,
+    "sha256": "abde893d200d6c03d2b5cf7c2152449123a702411367913620e7bbc000b611a6"
+  },
+  {
+    "name": "reopen-failure-probe.txt",
+    "sameBytes": true,
+    "sha256": "fa51400db26cce08d7ce6f3bc1e9617327f1201c66ee65ab5ad1dab9da32fd03"
+  },
+  {
+    "name": "report.md",
+    "sameBytes": true,
+    "sha256": "1ca0b89bfea85ffe6710b73419adf6fbcd12f786f50ee0dff5406ab2413e927b"
+  },
+  {
+    "name": "verify-candidate.py",
+    "sameBytes": true,
+    "sha256": "11257f7ab00f1e9a4b6a9338dcde44d96ab7766ebd1a43422bd43a30b89adef4"
+  }
+]

@@ -1,0 +1,19 @@
+✔ independent: all roots default completely, immutable creator snapshot and null/owner chains (32.146559ms)
+✔ independent: create commands reject hidden authority/status fields and maintain parent guard with explicit owner (16.648677ms)
+✔ independent: all immutable identity fields and composite FKs have database enforcement (17.573523ms)
+✔ independent: Project and Task CAS reject stale values, preserve frozen input and replay exact old result after reopen (33.431364ms)
+✔ independent: operation digest freezes kind, target, owner choice and actor; read does not add events or receipts (9.143257ms)
+✔ independent: rename event failure rolls back name, revision, time and receipt on all three roots (24.207765ms)
+✔ independent: history keeps occurrence Project after later same-Case reorganization (20.999443ms)
+✔ independent: COMMIT success with lost acknowledgement quarantines every existing read/write and durable replay is exact (13.89545ms)
+✔ independent: failed COMMIT and failed ROLLBACK stay unknown; closing rolls back and reopening performs no work itself (11.098631ms)
+✔ independent: v1 valid custom metadata survives upgrade; populated v2 reopen stays byte-identical (21.063036ms)
+✔ independent: real Host/HTTP expose schema2 reads only and no product page, with reads byte-preserving (75.576219ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 503.494281

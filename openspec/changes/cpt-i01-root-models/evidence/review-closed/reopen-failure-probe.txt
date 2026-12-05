@@ -1,0 +1,2 @@
+{"name":"StorageInitializationError","message":"Unable to initialize Aurora local storage.","cause":"unable to open database file"}
+nativeDoubleClose ERR_INVALID_STATE database is not open

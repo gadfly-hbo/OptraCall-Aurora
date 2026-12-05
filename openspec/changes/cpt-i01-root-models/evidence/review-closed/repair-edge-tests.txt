@@ -1,0 +1,11 @@
+✔ independent repair: availability is read-only and changes on normal close (9.830339ms)
+✔ independent repair: poison still denies ready when native close fails; other Host remains healthy (49.753148ms)
+✔ independent repair: cleanup close failure cannot replace original schema validation error (10.743305ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 828.80944
