@@ -60,5 +60,22 @@
   },
   "ci": "DEFINED_PENDING_ACTUAL_RUN",
   "independentReview": "PENDING_FIXED_CANDIDATE",
-  "devices": "NOT_TOUCHED"
+  "devices": "NOT_TOUCHED",
+  "followup": {
+    "initialCandidate": "cc1fd8587758ec048b198973bce009a64b58a2a5",
+    "initialIndependentReview": "FAIL_CHANGES_REQUIRED",
+    "findings": [
+      "F-S01 hot journal recovery modifies foreign evidence",
+      "F-S02 ancestor symlink redirects writes",
+      "F-T01 absolute/URL module path bypass"
+    ],
+    "changes": "Block SQLite recovery sidecars before open, readOnly existing databases, ancestor directory checks with verified macOS system alias normalization, reject absolute/URL source imports",
+    "regressionsAdded": 4,
+    "finalTests": 36,
+    "node26": "FULL_CHECK_PASS_36",
+    "node25": "FULL_CHECK_PASS_36",
+    "red": "storage 3 behavioral failures, source boundary 1 behavioral failure; originals preserved",
+    "initialReport": "review-initial/report.md",
+    "affectedIndependentReview": "PENDING_NEW_FIXED_CANDIDATE"
+  }
 }

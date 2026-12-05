@@ -1,6 +1,6 @@
 import { parse } from '@babel/parser';
 import { readdir, readFile, stat } from 'node:fs/promises';
-import { resolve, relative, dirname, sep } from 'node:path';
+import { resolve, relative, dirname, sep, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 async function filesUnder(path) {
@@ -42,6 +42,10 @@ export async function inspectBoundaries(root) {
     for (const node of imports) {
       if (node.type !== 'StringLiteral') continue;
       const specifier = node.value;
+      if (isAbsolute(specifier) || (/^[a-z][a-z0-9+.-]*:/i.test(specifier) && !specifier.startsWith('node:'))) {
+        problems.push(`${path}: absolute or URL module imports are outside the checked source boundary: ${specifier}`);
+        continue;
+      }
       if (specifier.startsWith('@mariozechner/pi-') || specifier === 'semantica') {
         problems.push(`${path}: ${specifier} requires the future approved unified integration contract`);
         continue;

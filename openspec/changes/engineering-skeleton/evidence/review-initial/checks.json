@@ -1,0 +1,126 @@
+{
+  "status": "FAIL_CHANGES_REQUIRED",
+  "reviewer": "/root/aurora_skeleton_independent",
+  "independentOf": [
+    "/root",
+    "/root/aurora_skeleton_architecture",
+    "/root/aurora_skeleton_ui_scope"
+  ],
+  "candidate": {
+    "commit": "cc1fd8587758ec048b198973bce009a64b58a2a5",
+    "tree": "772cb014a6cd38fbc5d59989165cb4878ec66ad3",
+    "base": "40227516d7a7b09e794f3acaf7394b53518ecb96",
+    "manifest": "/workspace/aurora-skeleton-evidence/candidate.json",
+    "files": 1090,
+    "changedFiles": 49,
+    "identity": "PASS",
+    "protectedInputsUnchanged": true
+  },
+  "matrix": {
+    "SK01": "PASS",
+    "SK02": "FAIL_F-S01_F-S02",
+    "SK03": "PASS",
+    "SK04": "PASS_NO_BROWSER_UI_CLAIM",
+    "SK05": "PASS_UNCONNECTED_TARGETS",
+    "SK06": "FAIL_F-T01",
+    "SK07": "PASS_USER_MANUAL_CREATE_PENDING",
+    "SK08": "NOT_CLOSED"
+  },
+  "uiGate": {
+    "applicable": false,
+    "independentDetermination": "PASS_NO_VISIBLE_PRODUCT_UI",
+    "basis": [
+      "no HTML/DOM mount/navigation/theme/product or diagnostic page",
+      "explicit context/bootstrap produces empty SSR markup and zero requests",
+      "real root/static/business routes return 404 JSON"
+    ],
+    "notClaimed": [
+      "browser run",
+      "v13",
+      "I07",
+      "product acceptance"
+    ]
+  },
+  "commands": [
+    {
+      "command": "bash scripts/codex-setup.sh",
+      "environment": "archive cold Node24 default to isolated Node26.14.0",
+      "exit": 0,
+      "tests": 32,
+      "log": "setup-cold-independent.txt"
+    },
+    {
+      "command": "PATH=/workspace/.aurora-tools/node-v25.9.0-linux-x64/bin:$PATH npm run check",
+      "environment": "archive Node25.9.0",
+      "exit": 0,
+      "tests": 32,
+      "log": "node25-check-independent.txt"
+    },
+    {
+      "command": "bash scripts/codex-setup.sh",
+      "environment": "archive warm Node26.14.0",
+      "exit": 0,
+      "tests": 32,
+      "log": "setup-warm-independent.txt"
+    },
+    {
+      "command": "bash scripts/run-with-node.sh npm audit --audit-level=high",
+      "exit": 0,
+      "result": "0 vulnerabilities",
+      "log": "npm-audit-independent.txt"
+    },
+    {
+      "command": "bash scripts/run-with-node.sh node review-work/client/independent-ui-client.mjs",
+      "exit": 0,
+      "log": "client-ui-probes.txt"
+    },
+    {
+      "command": "git diff --check 40227516d7a7b09e794f3acaf7394b53518ecb96 cc1fd8587758ec048b198973bce009a64b58a2a5",
+      "exit": 0
+    },
+    {
+      "command": "manifest path/blob/SHA256 identity check",
+      "exit": 0,
+      "log": "identity-initial.json"
+    },
+    {
+      "command": "UTF8 and local markdown link check for all49 delta files",
+      "exit": 0,
+      "result": "70 local references, none missing"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-S01",
+      "priority": "P1",
+      "requirement": "SK02",
+      "status": "OPEN",
+      "description": "Writable prevalidation of foreign hot rollback journal changes database and deletes journal",
+      "report": "security-storage.md"
+    },
+    {
+      "id": "F-S02",
+      "priority": "P2",
+      "requirement": "SK02",
+      "status": "OPEN",
+      "description": "Data directory ancestor symlink redirects new database and directory writes",
+      "report": "security-storage.md"
+    },
+    {
+      "id": "F-T01",
+      "priority": "P2",
+      "requirement": "SK06",
+      "status": "OPEN",
+      "description": "Absolute server filesystem imports bypass source root/layer guard and typecheck",
+      "report": "toolchain-ci.md"
+    }
+  ],
+  "limits": [
+    "Remote CI/PR/merge/main delivery not certified",
+    "macOS actual adoption not run",
+    "Cloud environment not created; user manual creation required after delivery",
+    "No browser/v13/I07/product UI acceptance",
+    "No real Pi/Semantica/model/cloud/device/business implementation"
+  ],
+  "report": "report.md"
+}

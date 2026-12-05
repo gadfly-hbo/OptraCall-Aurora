@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { closeSync, lstatSync, mkdirSync, openSync, constants } from 'node:fs';
-import { join } from 'node:path';
+import { closeSync, lstatSync, mkdirSync, openSync, readlinkSync, constants } from 'node:fs';
+import { dirname, join, parse, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { WorkspaceInfo } from '../shared/contracts.ts';
 import { validateDataDirectory } from './config.ts';
@@ -13,6 +13,7 @@ export interface WorkspaceStore {
 const APPLICATION_ID = 0x41555241;
 const SCHEMA_VERSION = 1;
 const FILE_DIRECTORIES = ['contents', 'staging', 'native', 'derived'] as const;
+const SQLITE_SIDECARS = ['-journal', '-wal', '-shm'] as const;
 
 export class StorageInitializationError extends Error {
   constructor(message: string, cause?: unknown) {
@@ -35,6 +36,28 @@ function checkDirectory(path: string): void {
   if (stat && (!stat.isDirectory() || stat.isSymbolicLink())) {
     throw new StorageInitializationError('Aurora storage requires real directories, not symbolic links or files.');
   }
+}
+
+function checkStorageDirectoryPath(path: string): string {
+  // macOS owns these aliases. Normalize only their verified system targets;
+  // user-created links anywhere else remain a storage initialization error.
+  if (process.platform === 'darwin') {
+    for (const [alias, target] of [['/tmp', '/private/tmp'], ['/var', '/private/var']] as const) {
+      if ((path === alias || path.startsWith(`${alias}/`))
+        && statIfPresent(alias)?.isSymbolicLink()
+        && resolve(dirname(alias), readlinkSync(alias)) === target) {
+        path = `${target}${path.slice(alias.length)}`;
+        break;
+      }
+    }
+  }
+  let current = parse(path).root;
+  checkDirectory(current);
+  for (const component of path.slice(current.length).split(sep).filter(Boolean)) {
+    current = join(current, component);
+    checkDirectory(current);
+  }
+  return path;
 }
 
 function readWorkspace(database: DatabaseSync): WorkspaceInfo {
@@ -61,12 +84,19 @@ function readWorkspace(database: DatabaseSync): WorkspaceInfo {
 export function openWorkspaceStore(dataDir: string): WorkspaceStore {
   let database: DatabaseSync | undefined;
   try {
-    dataDir = validateDataDirectory(dataDir);
-    checkDirectory(dataDir);
+    dataDir = checkStorageDirectoryPath(validateDataDirectory(dataDir));
     mkdirSync(dataDir, { recursive: true, mode: 0o700 });
     for (const name of FILE_DIRECTORIES) checkDirectory(join(dataDir, name));
 
     const databasePath = join(dataDir, 'aurora.sqlite');
+    // SQLite may recover a hot journal while merely reading a PRAGMA. This
+    // skeleton has no recovery/WAL workflow, so preserve every sidecar before
+    // opening either a foreign database or an interrupted Aurora database.
+    for (const suffix of SQLITE_SIDECARS) {
+      if (statIfPresent(`${databasePath}${suffix}`)) {
+        throw new StorageInitializationError('Pending SQLite sidecar files require explicit recovery; Aurora storage was not opened.');
+      }
+    }
     const existing = statIfPresent(databasePath);
     if (existing && (!existing.isFile() || existing.isSymbolicLink() || existing.size === 0)) {
       throw new StorageInitializationError('Existing Aurora database is not a valid regular storage file.');
@@ -74,7 +104,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
     if (!existing) {
       closeSync(openSync(databasePath, constants.O_CREAT | constants.O_EXCL | constants.O_RDWR, 0o600));
     }
-    database = new DatabaseSync(databasePath);
+    database = new DatabaseSync(databasePath, { readOnly: existing !== undefined });
     const version = database.prepare('PRAGMA user_version').get()?.user_version;
     const applicationId = database.prepare('PRAGMA application_id').get()?.application_id;
     if (existing && version !== SCHEMA_VERSION) {

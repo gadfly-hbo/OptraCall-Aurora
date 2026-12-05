@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -128,4 +129,63 @@ test('reserved file directories and database symbolic links cannot redirect writ
   symlinkSync(original, join(databaseDir, 'aurora.sqlite'));
   assert.throws(() => openWorkspaceStore(databaseDir), /regular storage file/i);
   assert.equal(readFileSync(original, 'utf8'), 'do not replace');
+});
+
+test('a foreign hot rollback journal is rejected without recovery or any byte changes', (t) => {
+  const dataDir = join(isolated(t), 'foreign-interrupted-transaction');
+  mkdirSync(dataDir);
+  const databasePath = join(dataDir, 'aurora.sqlite');
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import { DatabaseSync } from 'node:sqlite';
+    const database = new DatabaseSync(process.argv[1]);
+    database.exec('PRAGMA journal_mode = DELETE; PRAGMA cache_size = 10; CREATE TABLE private_records (value TEXT); BEGIN IMMEDIATE');
+    const insert = database.prepare('INSERT INTO private_records VALUES (?)');
+    for (let index = 0; index < 2000; index += 1) insert.run(('synthetic-' + index).padEnd(3000, 'x'));
+    database.exec("COMMIT; BEGIN IMMEDIATE; UPDATE private_records SET value = 'uncommitted-' || value");
+    process.kill(process.pid, 'SIGKILL');
+  `, databasePath], { encoding: 'utf8', timeout: 20_000 });
+  assert.equal(child.error, undefined, child.error?.message);
+  assert.equal(child.signal, 'SIGKILL', child.stderr);
+  const journalPath = `${databasePath}-journal`;
+  const databaseBefore = readFileSync(databasePath);
+  const journalBefore = readFileSync(journalPath);
+  assert.ok(journalBefore.length > 512, 'the interrupted transaction must leave a real rollback journal');
+  assert.deepEqual(journalBefore.subarray(0, 8), Buffer.from('d9d505f920a163d7', 'hex'), 'journal must have the hot-journal header');
+  const filesBefore = readdirSync(dataDir).sort();
+
+  assert.throws(() => openWorkspaceStore(dataDir), /storage|schema|recovery/i);
+  assert.ok(readFileSync(databasePath).equals(databaseBefore), 'rejection must not recover the foreign database');
+  assert.deepEqual(readdirSync(dataDir).sort(), filesBefore, 'rejection must preserve the journal and create no storage directories');
+  assert.ok(readFileSync(journalPath).equals(journalBefore), 'rejection must preserve every journal byte');
+});
+
+test('each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars', (t) => {
+  const root = isolated(t);
+  for (const suffix of ['-journal', '-wal', '-shm']) {
+    const dataDir = join(root, suffix.slice(1));
+    openWorkspaceStore(dataDir).close();
+    const databasePath = join(dataDir, 'aurora.sqlite');
+    const sidecarPath = `${databasePath}${suffix}`;
+    const databaseBefore = readFileSync(databasePath);
+    writeFileSync(sidecarPath, `synthetic pending ${suffix}`);
+    const sidecarBefore = readFileSync(sidecarPath);
+    assert.throws(() => openWorkspaceStore(dataDir), /recovery|sidecar/i);
+    assert.deepEqual(readFileSync(databasePath), databaseBefore);
+    assert.deepEqual(readFileSync(sidecarPath), sidecarBefore);
+  }
+  const orphanDir = join(root, 'orphan');
+  mkdirSync(orphanDir);
+  writeFileSync(join(orphanDir, 'aurora.sqlite-wal'), 'keep orphaned transaction evidence');
+  assert.throws(() => openWorkspaceStore(orphanDir), /recovery|sidecar/i);
+  assert.deepEqual(readdirSync(orphanDir), ['aurora.sqlite-wal']);
+});
+
+test('a symbolic-link ancestor is rejected before creating any target directories or files', (t) => {
+  const root = isolated(t);
+  const target = join(root, 'target');
+  mkdirSync(target);
+  const link = join(root, 'ancestor-link');
+  symlinkSync(target, link);
+  assert.throws(() => openWorkspaceStore(join(link, 'new-parent', 'aurora')), /directories|symbolic/i);
+  assert.deepEqual(readdirSync(target), [], 'the symlink target must remain completely untouched');
 });

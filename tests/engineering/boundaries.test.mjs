@@ -43,3 +43,15 @@ test('relative same-layer and shared imports pass; computed imports fail closed'
     assert.equal((await inspectBoundaries(root)).length, 1);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test('server cannot bypass source boundaries through absolute paths or module URLs', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'aurora-boundaries-'));
+  try {
+    await mkdir(join(root, 'src/server'), { recursive: true });
+    const source = join(root, 'src/server/escape.ts');
+    for (const target of ['/tmp/outside-aurora.ts', 'file:///tmp/outside-aurora.ts', 'data:text/javascript,export default 1']) {
+      await writeFile(source, `import value from ${JSON.stringify(target)};`);
+      assert.ok((await inspectBoundaries(root)).length > 0, `unchecked module target: ${target}`);
+    }
+  } finally { await rm(root, { recursive: true, force: true }); }
+});

@@ -12,11 +12,17 @@
 
 ## 本地验证与证据
 
-见[evidence/author-checks.json](evidence/author-checks.json)。官方Node26.14.0 LTS和最低25.9.0均跑统一检查，最终32项（后端17/客户端12/工程边界3）GREEN，构建CLI实际启动/HTTP/SIGTERM/重开通过；默认Node24的cold setup及已安装Node的warm setup均完成锁安装与完整检查。包装器返回26.14.0，而原默认Node仍24.22.1，未改全局配置。
+见[evidence/author-checks.json](evidence/author-checks.json)。官方Node26.14.0 LTS和最低25.9.0均跑统一检查；初轮32项GREEN，但随后独立复核发现3个未覆盖边界，初轮结果不当最终验收。修正后的36项（后端20/客户端12/工程边界4）、构建CLI启动/HTTP/SIGTERM/重开均在两版Node通过。初轮默认Node24的cold setup及已安装Node的warm setup均完成锁安装与检查；包装器返回26.14.0，原默认Node仍24.22.1，未改全局配置。
 
 RED为新功能可运行基线的行为失败：持久化/保全5项、HTTP限制3项、客户端合同/畸形/取消4项、静态导入控制3项；不把缺文件/导入器失败当产品RED。TypeScript7旧compiler API不再导出的中间工具失败单列原因，改用公开Babel parser；未修改官方包或隐藏失败。原始选择性输出保存在本任务evidence。
 
 `npm audit --audit-level=high`实际0漏洞，官方归档与锁完整性按本次结果记录；不承诺未来无漏洞。新CI采用无凭据临时数据，仅定义存在不代表远端已通过，须看工单中的实际候选run。
+
+## 独立初轮发现与修正
+
+固定初轮cc1fd8587758ec048b198973bce009a64b58a2a5的[完整FAIL报告](evidence/review-initial/report.md)原字节保留：F-S01外来hot journal在校验前被SQLite恢复改写；F-S02祖先symlink重定向写入；F-T01绝对/URL模块路径绕过静态边界。没有因旧CI通过而忽略这些问题，也没有创建PR或合并该候选。
+
+新增永久反例先实际RED，再做最小修正：打开任何SQLite前保全侧文件、既有库只读、mkdir前核祖先并限制macOS系统别名；源导入拒绝绝对与非Node URL路径。hot journal由Node子进程生成合成数据并自SIGKILL构造，不依赖Python、私密数据库或初轮一次性fixture。修复后的完整受影响复核及新CI必须另核，不能追改初轮FAIL成PASS。
 
 ## UI、云和设备边界
 

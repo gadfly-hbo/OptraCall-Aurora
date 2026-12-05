@@ -45,7 +45,9 @@ bash scripts/run-with-node.sh npm run dev
 | `AURORA_PORT` | 默认4319；整数0–65535；0用于隔离测试时让系统分配端口 |
 | `AURORA_HOST` | 仅127.0.0.1；本轮不开放远程HTTP或认证服务 |
 
-代码与持久业务数据分离，默认不使用仓库内或旧`.optracall`数据。`aurora.sqlite`仅含schema版本/application标识和一个稳定workspace，重复启动不换ID、不塞业务Demo。`contents/`、`staging/`、`native/`、`derived/`是将来不同职责的目录，当前无会话或知识内容。高版本、损坏、外来/零字节库及不合法路径明确失败并保全，不静默重建。无备份/恢复实现，不把初始化当I06完成。
+代码与持久业务数据分离，默认不使用仓库内或旧`.optracall`数据。`aurora.sqlite`仅含schema版本/application标识和一个稳定workspace，重复启动不换ID、不塞业务Demo。`contents/`、`staging/`、`native/`、`derived/`是将来不同职责的目录，当前无会话或知识内容。高版本、损坏、外来/零字节库及不合法路径明确失败并保全，不静默重建。
+
+任何SQLite打开前先拒绝待处理的`-journal/-wal/-shm`侧文件，防止验证身份之前自动恢复并改写现场；既有正常库只读打开，本轮没有恢复/WAL流程，后续由I06明确处理。目录祖先也拒绝自定义符号链接；macOS仅在实际系统链接目标匹配时规范化`/tmp`与`/var`到对应`/private`路径，不放开任意用户链接。无备份/恢复实现，不把初始化当I06完成。
 
 ## 服务与未来领域接线
 
