@@ -302,6 +302,35 @@ test('browser I02B: replacement/withdrawal trace exact originals and long plain 
   const history = await (await page.request.get(`${path}/${old.id}`)).json(); assert.equal(history.versions.find(r => r.version === 1).content, originalText);
 });
 
+function caseStatusCommitted(label) {
+  return [...document.querySelectorAll('.status-tools button')].some(button => button.textContent === label && button.classList.contains('active') && button.disabled);
+}
+
+test('browser: a pending status request is not mistaken for a committed selection before closing', async t => {
+  const { page, host, createCase } = await fixture(t); const caseId = await createCase('状态保存后再结束的合成事项');
+  let release, arrived;
+  const held = new Promise(resolve => { release = resolve; });
+  const received = new Promise(resolve => { arrived = resolve; });
+  await page.route(`**/api/cases/${caseId}/status`, async route => {
+    arrived(); await held;
+    if (!page.isClosed()) await route.continue();
+  });
+  await page.getByRole('button', { name: '待观察', exact: true }).click();
+  await received;
+  try {
+    assert.equal(await page.evaluate(caseStatusCommitted, '待观察'), false, 'busy disables both buttons before any status commit');
+    const before = await (await page.request.get(`${host.origin}/api/cases/${caseId}`)).json();
+    assert.equal(before.item.status, 'active');
+  } finally { release(); }
+  await page.waitForFunction(caseStatusCommitted, '待观察');
+  await page.getByRole('button', { name: '结束 Case', exact: true }).click();
+  await page.locator('dialog [name=reason]').fill('已核状态保存后结束');
+  await page.getByRole('button', { name: '确认结束', exact: true }).click();
+  await page.getByRole('button', { name: '重新推进 Case', exact: true }).waitFor();
+  const after = await (await page.request.get(`${host.origin}/api/cases/${caseId}`)).json();
+  assert.equal(after.item.status, 'closed');
+});
+
 test('browser: real C/P save, reload, close/reopen, responsive light/dark and keyboard focus', async t => {
   const { page, host, createCase, shot } = await fixture(t);
   await page.goto(host.origin + '/cases');
@@ -350,7 +379,7 @@ test('browser: real C/P save, reload, close/reopen, responsive light/dark and ke
   await page.getByRole('button', { name: '确认重开新一轮', exact: true }).click();
   await page.getByText('第 2 轮推进', { exact: true }).waitFor();
   await page.goto(`${host.origin}/cases/${caseId}`); await page.getByRole('button', { name: '待观察', exact: true }).click();
-  await page.waitForFunction(() => [...document.querySelectorAll('.status-tools button')].some(button => button.textContent === '待观察' && button.disabled));
+  await page.waitForFunction(caseStatusCommitted, '待观察');
   await page.getByRole('button', { name: '结束 Case', exact: true }).click();
   await page.locator('textarea[name=reason]').fill('有在途项目，明确结束本轮验证。'); await shot('close-case-1440-dark');
   await page.getByRole('button', { name: '确认结束', exact: true }).click();

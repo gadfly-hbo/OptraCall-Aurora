@@ -157,6 +157,21 @@
       "sha256": "3ae65bc6ac3d99934c443c1a308fa80049fbf1fa4a836ef92052b70971e55971"
     },
     {
+      "file": "i02b-status-wait-full-browser.txt",
+      "bytes": 2716,
+      "sha256": "87c7c56d14945694b3e0978617b35f0cb255ba0a393abdf07a6a6e1b7ab0f089"
+    },
+    {
+      "file": "i02b-status-wait-green.txt",
+      "bytes": 333,
+      "sha256": "8bea1c84c3b898c7a1615e318b8e1dcb67a83c1078e5648e62e31768419275de"
+    },
+    {
+      "file": "i02b-status-wait-red.txt",
+      "bytes": 928,
+      "sha256": "8779d21b5baaa9b4851859c71bfbe39980e872f6559269c086d474f0a06055d8"
+    },
+    {
       "file": "i02b-two-window-build.txt",
       "bytes": 131,
       "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
@@ -198,5 +213,11 @@
     "production_browser": "20/20 PASS; 37 original PNG/JSON",
     "browser": "Chromium 156.0.8078.79",
     "node": "26.14.0"
+  },
+  "post_acceptance_validation": {
+    "cause": "11c push CI status wait treated disabled-during-request as committed; product unchanged",
+    "red": "i02b-status-wait-red.txt",
+    "targeted": "i02b-status-wait-green.txt:2/2 PASS",
+    "suite": "i02b-status-wait-full-browser.txt:21/21 PASS, production bc6 product with strengthened WIP test"
   }
 }
