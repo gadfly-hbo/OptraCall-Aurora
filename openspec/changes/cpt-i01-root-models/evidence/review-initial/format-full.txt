@@ -1,0 +1,8 @@
+openspec/changes/cpt-i01-root-models/evidence/schema-red.txt:18: trailing whitespace.
++  
+openspec/changes/cpt-i01-root-models/evidence/schema-red.txt:20: trailing whitespace.
++  
+openspec/changes/cpt-i01-root-models/evidence/schema-red.txt:37: trailing whitespace.
++  
+openspec/changes/cpt-i01-root-models/evidence/schema-red.txt:39: trailing whitespace.
++  

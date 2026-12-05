@@ -1,0 +1,12 @@
+import {chmodSync,mkdtempSync,readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {join} from 'node:path';
+import assert from 'node:assert/strict';
+import {openWorkspaceStore} from '/workspace/OptraCall-Aurora/src/server/storage.ts';
+const dir=mkdtempSync('/workspace/scratch/aurora-i01-review/readonly-');
+openWorkspaceStore(dir).close();const path=join(dir,'aurora.sqlite'),before=readFileSync(path);
+chmodSync(dir,0o755);chmodSync(path,0o444);
+for(const name of ['contents','staging','native','derived'])chmodSync(join(dir,name),0o755);
+const child=spawnSync(process.execPath,['/workspace/scratch/aurora-i01-review/open-readonly-worker.ts',dir],{uid:65534,gid:65534,encoding:'utf8'});
+console.log(JSON.stringify({status:child.status,signal:child.signal,error:child.error?.message,stdout:child.stdout,stderr:child.stderr}));
+assert.deepEqual(readFileSync(path),before);console.log('database bytes preserved');

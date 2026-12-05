@@ -19,6 +19,9 @@ function fail(code: RootErrorCode, current?: ManagementRoot): never { throw new 
 type Row = Record<string, SQLOutputValue>;
 const tables = { case: 'cases', project: 'projects', task: 'tasks' } as const;
 const poisoned = new WeakSet<DatabaseSync>();
+export function rootStorageAvailable(db: DatabaseSync): boolean {
+  return !poisoned.has(db) && db.isOpen;
+}
 const commonKeys = ['workspaceId', 'operationId', 'name', 'owner'];
 
 function object(value: unknown): value is Record<string, unknown> {

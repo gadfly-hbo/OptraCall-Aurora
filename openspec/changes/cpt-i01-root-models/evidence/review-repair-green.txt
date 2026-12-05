@@ -1,0 +1,10 @@
+✔ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (30.983944ms)
+✔ I01: failed writable reopen preserves the real initialization error instead of double-close masking it (18.948495ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 301.070118

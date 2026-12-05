@@ -5,6 +5,7 @@ import { request } from 'node:http';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { startLocalHost } from '../../src/server/local-host.ts';
 
@@ -61,6 +62,25 @@ test('Host composes trusted root commands, persists them across restart and expo
   assert.equal(reopened.workspace.id, workspaceId);
   assert.deepEqual(reopened.management.get('task', workspaceId, task.id), task);
   assert.equal(JSON.parse((await rawRequest(reopened.origin, '/api/health')).body).storage.schemaVersion, 2);
+});
+
+test('health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage', async t => {
+  const host = await startLocalHost({ dataDir: isolated(t), port: 0 });
+  t.after(() => host.close());
+  const exec = DatabaseSync.prototype.exec;
+  let injected = false;
+  DatabaseSync.prototype.exec = function(sql: string) {
+    exec.call(this, sql);
+    if (sql === 'COMMIT' && !injected) { injected = true; throw new Error('synthetic lost commit acknowledgement'); }
+  };
+  try {
+    assert.throws(() => host.management.createCase({ workspaceId: host.workspace.id, operationId: host.management.newOperationId(), name: '合成未明操作' }), { code: 'STORAGE_UNKNOWN' });
+  } finally { DatabaseSync.prototype.exec = exec; }
+  const result = await rawRequest(host.origin, '/api/health');
+  assert.equal(result.status, 503);
+  assert.equal(JSON.parse(result.body).contract, 'aurora.error/1');
+  assert.ok(!result.body.includes('ready'));
+  assert.ok(!result.body.includes('synthetic'));
 });
 
 test('Host and Origin are restricted to the actual loopback host and port', async (t) => {

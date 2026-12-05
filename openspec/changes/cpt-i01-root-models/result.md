@@ -20,3 +20,11 @@ UI与四原则作者核查：只有内部根存储/Host资格与短事务，无�
 数据影响/回退：只升级当前Aurora schema1，不读旧OptraCall；schema2新增表不更换workspace。旧schema1代码不能读取schema2，代码回退不能回滚新业务数据；保库及未明操作，禁止删库、旧快照覆盖或盲目重放。自动崩溃恢复/一致备份仍属I06，遇侧文件明确停止保全。
 
 证据保管：本任务公开证据仅合成资料/测试输出，由云端/root维护在Git任务分支；来源源码为固定GitHub链接，不以隔离临时路径作为唯一长期证据。非作者须实际读本目录证据与完整候选。后续CI/最终候选映射和工程结案回填同工单，分别报告。
+
+## 初轮独立FAIL与修复
+
+受验完整候选 `4020dbc7f2aaf890d07338c59e59f66b0bf9b852` 的[非作者初轮报告](evidence/review-initial/report.md)原文保留，SHA-256 `1ca0b89bfea85ffe6710b73419adf6fbcd12f786f50ee0dff5406ab2413e927b`。独立完整55项、额外11组合反例及审计通过，仍发现两项P2：存储UNKNOWN隔离后health仍报ready；只读预检连接关闭后若RW重开失败，清理二次close掩盖原cause。作者也复现了前者，未用CI成功覆盖失败。初轮分支push双Node CI成功：[47508094279](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47508094279)，它只对应4020，不代表修复后候选或PR CI。
+
+两项永久回归先实际[RED](evidence/review-repair-red.txt)，再[GREEN](evidence/review-repair-green.txt)。修复仅增加动态存储availability（含poisoned/closed）、health不可用时固定503错误；关闭只读连接后清引用，外层清理保护原始初始化cause。真实库文件保全及UNKNOWN回读语义不变。作者修复后完整57项/typecheck/边界/build/smoke通过，见[author-repair-check.txt](evidence/author-repair-check.txt)；修复候选非作者重验仍待执行。
+
+初轮15份报告/脚本/输出已与隔离原件逐bytes比较后归档。原报告里的临时fixture路径仅描述当时合成实验，非必须长期业务证据。其旧完整源码隔离副本不重复搬入仓库；必要来源以本任务reuse.md的固定GitHub链接及双指纹提供，两位Agent均已实际读取。降UID真实权限探针被环境spawn EPERM阻断的NOT_PROVED保留，未冒称该特定OS路径通过。原始失败日志空白行尾空格保原字节，其他源码/文档格式独立检查。

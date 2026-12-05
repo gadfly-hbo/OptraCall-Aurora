@@ -1,0 +1,119 @@
+{
+  "baseline": "8873b36877a4c38d36382e3b818dd1d9b177540e",
+  "candidate": "4020dbc7f2aaf890d07338c59e59f66b0bf9b852",
+  "actualHead": "4020dbc7f2aaf890d07338c59e59f66b0bf9b852",
+  "statusPorcelain": "",
+  "changedFileCount": 21,
+  "files": [
+    {
+      "path": "docs/development-plan.md",
+      "bytes": 5142,
+      "sha256": "a132f7ca2964fb54ade1cf9d98317014b3b7647666dafbb521546dabd5096c5f"
+    },
+    {
+      "path": "docs/engineering-foundation.md",
+      "bytes": 5890,
+      "sha256": "c76a0bbb49592c8f94f228ba4a34ba3006c56ab594845c74b528c4c1990c70d8"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/audit.json",
+      "bytes": 361,
+      "sha256": "a59830d3d86d9110a2c23766f668115f1f2aa96a50182a297d19aab04ebf0cea"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/author-check.txt",
+      "bytes": 6186,
+      "sha256": "7d1b259f65cc9c87ceb3c61ab6b837af567ccbf5fc38131022d16798f2b0fde0"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/evidence/schema-red.txt",
+      "bytes": 2874,
+      "sha256": "4d074792db6b49838576454d2663e9feb007e685eab37ba61288203b456c0086"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/result.md",
+      "bytes": 3456,
+      "sha256": "e3ed19b11006129717a70d334f6107b7b66f3131b21a6d8f09143d136edee374"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/reuse.md",
+      "bytes": 2673,
+      "sha256": "0c310932bf69ee75122f35afcfdabce6ab44a0a6c8aed7118df686d9def2a472"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/spec.md",
+      "bytes": 3751,
+      "sha256": "3f06281dafe29952a2d1d5a8f59c14cf7a5afa9c31d944d349d75d6e3ce92c6b"
+    },
+    {
+      "path": "openspec/changes/cpt-i01-root-models/tasks.md",
+      "bytes": 916,
+      "sha256": "750ee71ae6d2b86d770561de0c4bd9e0f6fc6b5baf9e00d140103b78cc57935b"
+    },
+    {
+      "path": "src/client/api.ts",
+      "bytes": 4834,
+      "sha256": "ea614b86ede248b9f3089c0c0c685e884810a299ce6b7c2db6cb4e3fcbf410a4"
+    },
+    {
+      "path": "src/server/local-host.ts",
+      "bytes": 6223,
+      "sha256": "b77952194a489f5ed463c4d084ea31476509a9398c144a331f29d85d32873107"
+    },
+    {
+      "path": "src/server/root-commands.ts",
+      "bytes": 14283,
+      "sha256": "9c6c9ef609bca037e2bf7125da94882474ca45e9a123f1edcbc1f01fc61fa1f3"
+    },
+    {
+      "path": "src/server/root-schema.ts",
+      "bytes": 6090,
+      "sha256": "74b5489d8e207973f4974b599b19eb459b1e652677c7164814e8ad3b0744b5bf"
+    },
+    {
+      "path": "src/server/storage.ts",
+      "bytes": 8101,
+      "sha256": "28784a1f10d0bd7dd79cfd38d78cb88878d6169153db99b1c6bc294c0996d8df"
+    },
+    {
+      "path": "src/shared/contracts.ts",
+      "bytes": 1066,
+      "sha256": "649e9b67894e9638e68a6609ad379af6b509b1c4c63cb7fa222c8e99b200a0ae"
+    },
+    {
+      "path": "src/shared/root-contracts.ts",
+      "bytes": 2386,
+      "sha256": "e1511f8f38569a78e9f370d4d8b585ca267fcd37f2cd3ec6bd7e709a79915532"
+    },
+    {
+      "path": "tests/client/api.test.ts",
+      "bytes": 6158,
+      "sha256": "0bfcf287656f3c580b6ec88f20261d390f97af0d1e28c0ac6731ef0acd985e61"
+    },
+    {
+      "path": "tests/server/local-host.test.ts",
+      "bytes": 7983,
+      "sha256": "97fa847272077158b9cb0ebb41d598f32acfef19c8466d1d51721adefc7f5a4e"
+    },
+    {
+      "path": "tests/server/root-commands.test.ts",
+      "bytes": 12019,
+      "sha256": "82d0f3842e29d62c7d964310f869dd34e4ff1031da9008de2b3787c3f7724633"
+    },
+    {
+      "path": "tests/server/root-schema.test.ts",
+      "bytes": 3668,
+      "sha256": "34dfa23e0f21c299fe3c2e58630943cb3c4f2209f7c4243893cf51bec116a18d"
+    },
+    {
+      "path": "tests/server/storage.test.ts",
+      "bytes": 9424,
+      "sha256": "6b4954b2f2e6f45d34c4c36efbdfa6185f9b98d2790f9895aa553528fd8b5f76"
+    }
+  ],
+  "utf8": "PASS",
+  "brokenChangedMarkdownLinks": [],
+  "diffCheckFullExit": 2,
+  "diffCheckExceptPreservedRawFailExit": 0,
+  "referenceProvenanceDiffExit": 0
+}

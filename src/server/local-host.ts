@@ -85,7 +85,8 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
       }
       const pathname = request.url?.split('?', 1)[0];
       if (pathname === API_ROUTES.health) {
-        sendJson(response, 200, health);
+        if (store.available) sendJson(response, 200, health);
+        else sendError(response, 503, 'INTERNAL_ERROR', 'The local storage is not available.');
       } else if (pathname === API_ROUTES.workspace) {
         sendJson(response, 200, { contract: 'aurora.workspace/1', workspace: store.workspace });
       } else {

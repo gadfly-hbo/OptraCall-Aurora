@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, mkdirSync, renameSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
-import { openWorkspaceStore } from '../../src/server/storage.ts';
+import { openWorkspaceStore, StorageInitializationError } from '../../src/server/storage.ts';
 
 function isolated(t: { after(fn: () => void): void }): string {
   const root = mkdtempSync(join(tmpdir(), 'aurora-i01-schema-'));
@@ -78,4 +78,24 @@ test('I01: write-lock failure during upgrade preserves v1 bytes; a later explici
   } finally { blocker.exec('ROLLBACK'); blocker.close(); }
   const store = openWorkspaceStore(root); t.after(() => store.close());
   assert.equal(store.workspace.id, id);
+});
+
+test('I01: failed writable reopen preserves the real initialization error instead of double-close masking it', t => {
+  const root = isolated(t), path = join(root, 'aurora.sqlite'), saved = `${path}.saved`;
+  openWorkspaceStore(root).close();
+  const bytes = readFileSync(path);
+  const close = DatabaseSync.prototype.close;
+  let pending = true;
+  DatabaseSync.prototype.close = function() {
+    close.call(this);
+    if (pending) { pending = false; renameSync(path, saved); mkdirSync(path); }
+  };
+  try {
+    assert.throws(() => openWorkspaceStore(root), (error: unknown) => error instanceof StorageInitializationError
+      && error.cause instanceof Error && (error.cause as NodeJS.ErrnoException).code !== 'ERR_INVALID_STATE');
+  } finally {
+    DatabaseSync.prototype.close = close;
+    rmdirSync(path); renameSync(saved, path);
+  }
+  assert.deepEqual(readFileSync(path), bytes);
 });

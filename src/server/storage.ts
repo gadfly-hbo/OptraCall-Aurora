@@ -5,12 +5,13 @@ import { DatabaseSync } from 'node:sqlite';
 import type { WorkspaceInfo } from '../shared/contracts.ts';
 import { validateDataDirectory } from './config.ts';
 import { ROOT_SCHEMA, SCHEMA_VERSION, WORKSPACE_SCHEMA, hasExpectedSchema } from './root-schema.ts';
-import { createRootCommands } from './root-commands.ts';
+import { createRootCommands, rootStorageAvailable } from './root-commands.ts';
 import type { RootCommands } from './root-commands.ts';
 import type { LocalActor } from '../shared/root-contracts.ts';
 
 export interface WorkspaceStore {
   readonly workspace: WorkspaceInfo;
+  readonly available: boolean;
   /** Trusted Host composition only; never populated from HTTP request fields. */
   forActor(actor: LocalActor): RootCommands;
   close(): void;
@@ -124,6 +125,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
       database = new DatabaseSync(databasePath, { readOnly: true });
       validateDatabase(database);
       database.close();
+      database = undefined;
     }
     database = new DatabaseSync(databasePath);
     database.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000');
@@ -160,6 +162,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
     const openedDatabase = database;
     return {
       workspace,
+      get available() { return !closed && rootStorageAvailable(openedDatabase); },
       forActor(actor) {
         if (closed) throw new StorageInitializationError('Aurora storage is closed.');
         return createRootCommands(openedDatabase, workspace.id, actor);
@@ -172,7 +175,8 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
       },
     };
   } catch (error) {
-    database?.close();
+    // Preserve the initialization cause even if releasing a live handle fails.
+    try { if (database?.isOpen) database.close(); } catch { /* Original error wins. */ }
     if (error instanceof StorageInitializationError) throw error;
     throw new StorageInitializationError('Unable to initialize Aurora local storage.', error);
   }
