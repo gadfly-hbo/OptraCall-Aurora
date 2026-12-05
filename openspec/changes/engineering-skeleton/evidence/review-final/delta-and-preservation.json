@@ -1,0 +1,66 @@
+{
+  "initialReportsCopiedVerbatim": 11,
+  "copyFailures": [],
+  "records": [
+    {
+      "name": "setup-cold-independent.txt",
+      "sha256": "02a867a5d9df8bec6a0887adf6bd0049b05aa0b0522e82c44b6ce9ee1a582668",
+      "unchanged": true
+    },
+    {
+      "name": "client-ui-probes.json",
+      "sha256": "6691119145bf95f8c5075aa484f499b336d564bd2b3a9e2251ed8d725df0b168",
+      "unchanged": true
+    },
+    {
+      "name": "setup-warm-independent.txt",
+      "sha256": "097d4d4829b8689b9ac380d2ceb8a5c21105f7748b4e76cdb921bfaaa00e3126",
+      "unchanged": true
+    },
+    {
+      "name": "toolchain-ci.md",
+      "sha256": "d96cc6562c87b084778b4a41757c3ab280a9c0c8b7a451a3ae201d72d9ba5166",
+      "unchanged": true
+    },
+    {
+      "name": "npm-audit-independent.txt",
+      "sha256": "6d8c5c8f3d7684adb070417bd608d01ae90aa3dc26a65af03ffda4955f38d9a3",
+      "unchanged": true
+    },
+    {
+      "name": "security-storage.md",
+      "sha256": "079690517ad045923d1a935a20801c4dfdd5a57a4b73ac7c01aa1adab9c20d9a",
+      "unchanged": true
+    },
+    {
+      "name": "node25-check-independent.txt",
+      "sha256": "6570bdb8c4f66bbeacd6c750f5d3a747db578b44739ba737258aabe5b04239d1",
+      "unchanged": true
+    },
+    {
+      "name": "checks.json",
+      "sha256": "44e18326a1c1ee9519eed0fcaacf7339adc707ccd284d1ef32ebbd3fa486fa6a",
+      "unchanged": true
+    },
+    {
+      "name": "report.md",
+      "sha256": "9f23bc93596cf2b799e2d6c83ce4c59d7f473de1842bb1efb7768838c290903b",
+      "unchanged": true
+    },
+    {
+      "name": "identity-initial.json",
+      "sha256": "12c354b94dd5e6ff9fe594dd54e74fe73d79d4d8df87880240ea412b9882635d",
+      "unchanged": true
+    },
+    {
+      "name": "client-ui-probes.txt",
+      "sha256": "6691119145bf95f8c5075aa484f499b336d564bd2b3a9e2251ed8d725df0b168",
+      "unchanged": true
+    }
+  ],
+  "followupChangedFiles": 23,
+  "utf8": "PASS",
+  "newLocalRefs": 4,
+  "missingRefs": [],
+  "unchangedExecutableRegions": ""
+}

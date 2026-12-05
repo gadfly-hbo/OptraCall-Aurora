@@ -1,0 +1,21 @@
+{
+  "candidate": "eeea22d16ea4397dd5b28ba8784b33d866cdea2c",
+  "event": "push",
+  "workflow": "Engineering checks",
+  "runId": 47499136961,
+  "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47499136961",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 145608944864,
+      "name": "check (Node 26.14.0)",
+      "conclusion": "success"
+    },
+    {
+      "id": 145608945043,
+      "name": "check (Node 25.9.0)",
+      "conclusion": "success"
+    }
+  ],
+  "scope": "Actual reviewed code candidate push CI. Later metadata/PR/main identities must be independently checked before final delivery."
+}

@@ -10,8 +10,8 @@
     }
   },
   "localChecks": {
-    "Node26Unified": "PASS_32_TESTS_TYPECHECK_BOUNDARIES_BUILD_CLI_SMOKE",
-    "Node25Unified": "PASS_32_TESTS_TYPECHECK_BOUNDARIES_BUILD_CLI_SMOKE",
+    "Node26Unified": "PASS_36_TESTS_TYPECHECK_BOUNDARIES_BUILD_CLI_SMOKE",
+    "Node25Unified": "PASS_36_TESTS_TYPECHECK_BOUNDARIES_BUILD_CLI_SMOKE",
     "coldSetup": "PASS_NODE24_TO_ISOLATED26_LOCK_INSTALL_ALL_CHECKS",
     "warmSetup": "PASS_EXISTING_ISOLATED26_LOCK_INSTALL_ALL_CHECKS",
     "audit": "PASS_0_VULNERABILITIES",
@@ -58,8 +58,8 @@
       "sha256": "ca135f3e9dd9081963340595d04bfe5bb1b18c0fa8c2ada8c8be0e8eaa1a46b7"
     }
   },
-  "ci": "DEFINED_PENDING_ACTUAL_RUN",
-  "independentReview": "PENDING_FIXED_CANDIDATE",
+  "ci": "REVIEWED_CODE_PUSH_RUN_47499136961_SUCCESS_BOTH_NODES",
+  "independentReview": "CLOSED_PASS_CODE_CANDIDATE_eeea22d16ea4397dd5b28ba8784b33d866cdea2c",
   "devices": "NOT_TOUCHED",
   "followup": {
     "initialCandidate": "cc1fd8587758ec048b198973bce009a64b58a2a5",
@@ -76,6 +76,17 @@
     "node25": "FULL_CHECK_PASS_36",
     "red": "storage 3 behavioral failures, source boundary 1 behavioral failure; originals preserved",
     "initialReport": "review-initial/report.md",
-    "affectedIndependentReview": "PENDING_NEW_FIXED_CANDIDATE"
+    "affectedIndependentReview": "CLOSED_PASS",
+    "report": "review-final/report.md"
+  },
+  "initialLocalChecks": {
+    "Node26Unified": "PASS_32_TESTS_TYPECHECK_BOUNDARIES_BUILD_CLI_SMOKE",
+    "Node25Unified": "PASS_32_TESTS_TYPECHECK_BOUNDARIES_BUILD_CLI_SMOKE",
+    "coldSetup": "PASS_NODE24_TO_ISOLATED26_LOCK_INSTALL_ALL_CHECKS",
+    "warmSetup": "PASS_EXISTING_ISOLATED26_LOCK_INSTALL_ALL_CHECKS",
+    "audit": "PASS_0_VULNERABILITIES",
+    "bashSyntax": "PASS",
+    "secretPatternScan": "NO_TARGETED_FINDINGS",
+    "runtimeAndUIAuthority": "Pi/Semantica not installed/connected; no DOM or product page"
   }
 }
