@@ -56,3 +56,7 @@ Host先完成bootstrap再监听，GET无创建副作用；端口失败释放存�
 后续按已确认CPT38/KC48建立Case、Project、Task、Brief、协作及知识领域，各守独立写权，通过应用command协调短事务；本轮无泛型JSON仓库或任意status PATCH。UI/Pi/API共用command边界；Pi单一生命周期、云发布准确副本、Semantica派生图和外部执行各守权威。静态源边界阻止client读server/Node、shared读平台、计算模块导入和未获准Runtime直连；它只是已知静态约束，不替代I05真实集成验证。
 
 正式v13布局/导航/主题/Case和Task页面留I07。后续有可见UI时照常实际阅读冻结基准、映射生产组件、截图对照和执行PR前确认门禁。本轮React层没有可见DOM，因此没有新的产品视觉可验收。
+
+## macOS 手动运行
+
+完成本机 setup 后使用仓库根的三个可执行 `.command`；详细行为、配置、日志和失败处理见[macOS 启动器](macos-launchers.md)。正常启动不安装或构建；初次采用新启动器代码须在干净版本运行 setup 生成带完整提交身份的构建。

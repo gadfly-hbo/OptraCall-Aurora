@@ -6,6 +6,8 @@ import type { ApiErrorCode, ApiErrorResponse, HealthResponse, WorkspaceInfo, Wor
 import { validateDataDirectory, validatePort } from './config.ts';
 import { openWorkspaceStore } from './storage.ts';
 
+declare const __AURORA_BUILD_COMMIT__: string;
+
 export interface LocalHost {
   readonly origin: string;
   readonly workspace: WorkspaceInfo;
@@ -16,6 +18,7 @@ const health: HealthResponse = {
   contract: 'aurora.health/1',
   service: 'optracall-aurora-local',
   status: 'ok',
+  runtime: { commit: typeof __AURORA_BUILD_COMMIT__ === 'string' ? __AURORA_BUILD_COMMIT__ : 'development' },
   storage: { state: 'ready', schemaVersion: 1 },
   integrations: {
     pi: { targetVersion: '1.4.0', state: 'not_connected' },
