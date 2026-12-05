@@ -7,6 +7,26 @@
       "sha256": "a899f231746bf303de156c0cdde443a9b9d373b21fc0a7ff33c46310482f9184"
     },
     {
+      "file": "independent-7b-old-update-stdout.txt",
+      "bytes": 704,
+      "sha256": "a72407594dcead963de65b5a61b481682d67f4ea2bc6c3ac688471db954325da"
+    },
+    {
+      "file": "macos-ui-7b-browser.txt",
+      "bytes": 2714,
+      "sha256": "8d7d05eb63dc2e976df5a0b6c607a5aabdebd081c2299139ce8596e8bdd8d349"
+    },
+    {
+      "file": "macos-ui-7b-build.txt",
+      "bytes": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "file": "macos-ui-7b-smoke.txt",
+      "bytes": 163,
+      "sha256": "898797a94ab231ad64c0f297ca70bc8e89b6363fdbc1aca522acc398ff662eb4"
+    },
+    {
       "file": "macos-ui-entry-green.txt",
       "bytes": 732,
       "sha256": "00fba8ef8f2e2d743032f1a70dcecab92e07fe1cfa1d45c272775816732dcd49"
@@ -15,6 +35,11 @@
       "file": "macos-ui-entry-red.txt",
       "bytes": 1122,
       "sha256": "38dacc3ead466e26b3476ac4d7ffa6c1dc68fa3afb866ae58675ceebe059970c"
+    },
+    {
+      "file": "macos-ui-final-entry-green.txt",
+      "bytes": 847,
+      "sha256": "ead42a4d6e1ee306563f7f6e0b84b4914b535ffdd1a4a2cb24f8cc8f734d0109"
     },
     {
       "file": "macos-ui-first-update-green.txt",
@@ -66,5 +91,12 @@
       "bytes": 19454,
       "sha256": "e0a93af3e8b6624a06bea03fc93b0adfc21ebc8ead534bd92520c1f2a9ab4042"
     }
-  ]
+  ],
+  "fixed_product_candidate": "7b32697273e6d6de06d1888e13a2323174401904",
+  "fixed_product_results": {
+    "build": "clean 7b PASS",
+    "smoke": "PASS",
+    "production_browser": "21/21 PASS",
+    "client_assets": "identical to approved bc6 product"
+  }
 }

@@ -1,6 +1,6 @@
 # 本机前端打开接线结果
 
-工单15，基线main bb8d42ad64dffe2f1bafffed67707823eb1dde00。实现候选，完整固定验证、独立复核、PR/head/main CI待实际执行；两台Mac未访问/更新/重启，不宣称Finder原生采用通过。
+工单15，基线main bb8d42ad64dffe2f1bafffed67707823eb1dde00。实现候选，固定7b clean build/smoke与生产浏览器21/21已完成；澄清后完整候选独立复核、PR/head/main CI待实际执行；两台Mac未访问/更新/重启，不宣称Finder原生采用通过。
 
 新实例在真实构建Host开始监听后核精确health版本与/cases HTML，再异步请求系统 `/usr/bin/open`。它属于新版worker，旧launcher首次更新仍会加载，因此第一次更新即可进入该路径；新launcher不在新实例路径重复打开。既有实例显式再次启动先核原身份/健康，再请求浏览器，使用回执实际端口并给URL。停止/失败预检不走打开路径；浏览器请求错误/超时仅给手动地址，不停止健康Host或改业务。原进程身份、ps locale/TZ、锁、更新CI/快进/失败保全机制保持。
 
@@ -8,7 +8,7 @@
 
 ## 已执行与原失败
 
-作者WIP完整check：86核心/类型/边界/build/smoke PASS。原日志与脚本见evidence/manifest.json。固定候选后另核生产bundle；真实CI尚未执行，不把下列本地合成CI当托管CI。
+作者WIP完整check：86核心/类型/边界/build/smoke PASS。原日志与脚本见evidence/manifest.json。固定7b clean build/smoke及实际生产bundle21/21 PASS；原图资产与批准bc6逐字节相同。当前分支真实CI独立核验，不以本地夹具推导，不把下列本地合成CI当托管CI。
 
 - helper不存在的RED、真实command回执缺URL的RED已保留；最小接线后helper5项及原真实入口通过。
 - 真实旧launcher/instance fixture固定bytes/hash（6b726e26/e35948a3），旧进程实际执行受核更新、快进新目标、启动新worker；回执commit/health/同workspace及唯一product_page事件通过。native open在unit显式darwin依赖注入/真实Macfixture预加载受控拦截，云端不调用系统浏览器。
@@ -21,3 +21,9 @@
 I02-B已真实合并PR14，main bb8与完整head912同树，实际PR/head push/main CI均成功，工单11已关闭；本分支同步其tasks/result/总账，不变更原验收或伪造未来结果。原21f归档FAIL、11c push FAIL、截图等待RED等不改写。C11-1/Task准备/外部refs、R13成果/知识消费者及完整P08等仍partial/pending；I02C后续Case摘要投影明确依赖I02B。不是完整I02、CPT38或0.1.0完成声明。
 
 真正的Mac系统浏览器/Finder效果由用户手动采用本次最终main后反馈。用户只需原日常main仓库及三个command；本任务不建立第二套Mac副本、不安装/升级SDK/第三方组件，不修改用户全局浏览器偏好、环境或数据。
+
+## 7b独立规格差异及澄清
+
+独立复核实跑确认：旧launcher首次更新的终端running仍仅有port等旧字段，没有新url/browser；新worker的唯一product_page事件中URL可读且自动打开路径已走。原7b不满足初稿MUI01对全部终端输出的宽泛字面，保留该FAIL与原stdout（evidence/independent-7b-old-update-stdout.txt），不追写原7b全称通过。
+
+用户实际要求是command自动打开本机前端，普通技术选择自行处理；并未要求替换旧终端JSON格式。MUI01/02及Issue15现在明确区分：新版launcher终端带URL；旧首轮保原终端格式，由新worker自动打开且日志给实际URL/结果。该工程输出边界与原MUI04“回执或host.log”一致，主目标及安全/数据/失败保全合同不变，不声称用户另批了输出格式。避免为改旧内存格式引入TTY探测或第二控制路径；新增旧stdout字段、实际日志URL断言，受控7项全部PASS。新完整候选请非作者按准确合同重核，原FAIL保持。

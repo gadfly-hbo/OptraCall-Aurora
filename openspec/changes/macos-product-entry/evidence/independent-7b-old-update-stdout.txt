@@ -1,0 +1,10 @@
+INDEPENDENT_OLD_UPDATE_STDOUT "{\"event\":\"update_preflight_passed\",\"target\":\"8761c5062810cf7a5a70c719ba63172fd133983f\",\"ci\":\"controlled-local-ci-fixture\"}\n{\"event\":\"stopped\",\"pid\":119834}\n{\"event\":\"running\",\"pid\":119967,\"commit\":\"8761c5062810cf7a5a70c719ba63172fd133983f\",\"port\":39895,\"workspace\":\"a3f0b4f8-9a78-445d-8919-dfdd3e6362c6\",\"dataDir\":\"/workspace/scratch/macos-product-entry-independent/tmp/aurora-first-ui-ramopS/data\"}\n"
+✔ first update from the actual old launcher opens through the new worker without a second click (2656.714901ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2757.363474

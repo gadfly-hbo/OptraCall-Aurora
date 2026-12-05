@@ -182,6 +182,8 @@ test('first update from the actual old launcher opens through the new worker wit
   writeFileSync(join(bin,'gh'),`#!/bin/sh\ncase "$*" in *'/jobs?'*) echo '${JSON.stringify({jobs})}' ;; *) echo '${JSON.stringify({workflow_runs:[ci]})}' ;; esac\n`,{mode:0o755});
   // The running update module is the old file; fast-forward replaces its worker on disk.
   const updated=entry('更新并启动');assert.equal(updated.status,0,updated.stdout+updated.stderr);
+  const oldRunning=updated.stdout.split('\n').flatMap(line=>{try{return[JSON.parse(line)];}catch{return[];}}).findLast(value=>value.event==='running');
+  assert.equal(oldRunning.port,port);assert.equal(oldRunning.url,undefined,'old in-memory launcher keeps its original receipt format');
   const receipt=JSON.parse(readFileSync(join(data,'launcher/instance.json'),'utf8'));assert.equal(receipt.commit,target);
   const health=await(await fetch(`http://127.0.0.1:${port}/api/health`)).json();assert.equal(health.runtime.commit,target);
   const reopened=await(await fetch(`http://127.0.0.1:${port}/api/workspace`)).json();assert.equal(reopened.workspace.id,workspace);
