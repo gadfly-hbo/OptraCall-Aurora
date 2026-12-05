@@ -14,6 +14,8 @@ TDD及检查：初轮HTTP四行为在原骨架真实RED，[http-red](evidence/ht
 
 独立复核原候选`42957e269c79846af0251ce5b84f7df064245959`发现F01目录卡片/P列表字段缺失、F02合法200字符负责人导致390溢出和列表裁切，原作者CP01/CP08总PASS不成立，保留原结论及更正。作者新增真实浏览器RED分别保留[review-f01-red](evidence/review-f01-red.txt)/[review-f02-red](evidence/review-f02-red.txt)，修复卡片/列表冻结信息结构与长文本收缩断词后，core66及扩展browser7作者通过；独立复验和新固定候选截图仍待完成，旧产品截图不能用于确认修复候选。
 
+原非作者完整[报告](evidence/independent-original/report-original.md)和[三项FAIL](evidence/independent-original/findings-original.md)已按原字节归档，含真实截图、矩阵、命令与脚本操作错误说明。另F03为C/P缺同名不阻断提示，作者[真实RED](evidence/review-f03-red.txt)后按冻结补NFKC/trim/lower提示，排除当前对象，保名称原文/独立ID/同名允许，不加提交门槛。本人重新操作并查看冻结同名提示图，归档baseline/freeze-duplicate-case-1440。修复后作者core66/check/smoke及browser8通过；独立最终复验仍待完成。
+
 首轮真实branch CI run[47515402353](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47515402353)：Node25 PASS；Node26核心check/audit PASS，但ubuntu-latest已转26.04、Playwright1.57.0不支持，浏览器安装FAIL/实跑未执行，保留[原日志](evidence/ci-42957e2-node26-fail.txt)。CI固定受支持ubuntu-24.04（`430af283f7c380404dc4804b8134c20b7c20bfdc`），第二run47515499180尚在执行；不以本地browser PASS代CI。
 
 数据/副作用：没有Mac访问/采用、真实业务/凭据/模型调用；所有验证资料合成。schema3升级后旧代码不能回读；代码回退不回滚数据，不删库或旧快照覆盖。I06一致备份/恢复仍未实现，待恢复侧文件继续保全拒绝，不自动重放操作。

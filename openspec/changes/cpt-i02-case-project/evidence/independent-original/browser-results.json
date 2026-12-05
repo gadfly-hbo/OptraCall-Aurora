@@ -1,0 +1,157 @@
+{
+  "results": [
+    {
+      "name": "Host restart preserves stable Case and saved unknown response result",
+      "status": "PASS"
+    },
+    {
+      "name": "Case horizontal fit 1440 light",
+      "status": "PASS"
+    },
+    {
+      "name": "Case horizontal fit 1024 light",
+      "status": "PASS"
+    },
+    {
+      "name": "Case horizontal fit 390 light",
+      "status": "PASS"
+    },
+    {
+      "name": "Case horizontal fit 1440 dark",
+      "status": "PASS"
+    },
+    {
+      "name": "Case horizontal fit 1024 dark",
+      "status": "PASS"
+    },
+    {
+      "name": "Case horizontal fit 390 dark",
+      "status": "PASS"
+    },
+    {
+      "name": "Project horizontal fit 1440 light",
+      "status": "PASS"
+    },
+    {
+      "name": "Project horizontal fit 1024 light",
+      "status": "PASS"
+    },
+    {
+      "name": "Project horizontal fit 390 light",
+      "status": "PASS"
+    },
+    {
+      "name": "Project horizontal fit 1440 dark",
+      "status": "PASS"
+    },
+    {
+      "name": "Project horizontal fit 1024 dark",
+      "status": "PASS"
+    },
+    {
+      "name": "Project horizontal fit 390 dark",
+      "status": "PASS"
+    },
+    {
+      "name": "closing Case leaves Project active",
+      "status": "PASS"
+    },
+    {
+      "name": "closed parent allows explicit name correction",
+      "status": "PASS"
+    },
+    {
+      "name": "Project reopen blocked by closed parent",
+      "status": "PASS"
+    },
+    {
+      "name": "Case reopen does not reopen closed Project",
+      "status": "PASS"
+    },
+    {
+      "name": "Project events projected same eventId into Case",
+      "status": "PASS"
+    },
+    {
+      "name": "closure snapshot preserves active project",
+      "status": "PASS"
+    },
+    {
+      "name": "round history preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "explicit system follows dark system",
+      "status": "PASS"
+    },
+    {
+      "name": "explicit dark persists after reload",
+      "status": "PASS"
+    },
+    {
+      "name": "invalid theme defaults light",
+      "status": "PASS"
+    },
+    {
+      "name": "narrow menu traps focus",
+      "status": "PASS"
+    },
+    {
+      "name": "narrow menu Escape returns trigger focus",
+      "status": "PASS"
+    },
+    {
+      "name": "modal focus trapped",
+      "status": "PASS"
+    },
+    {
+      "name": "modal Escape closes",
+      "status": "PASS"
+    },
+    {
+      "name": "failed refresh keeps current content",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "browser": "156.0.8078.79",
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "42957e269c79846af0251ce5b84f7df064245959"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 3
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "build": {
+    "commit": "42957e269c79846af0251ce5b84f7df064245959",
+    "dirty": false,
+    "hostSha256": "cc92ad754eee770569661e7318180f138f8a0335efdb4fcf2aef1241e88c9c4a",
+    "client": {
+      "app.js": "c78d60f23f76c3412c3ae4e7a0aeb5534260fbbc863ecbf39c44587725580d97",
+      "app.css": "a345337544ca0e32755066ad7598cba9ae0f8396baf8341a4b06247fe0bd8383",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "timestamp": "2026-12-05T11:43:20.073Z"
+}

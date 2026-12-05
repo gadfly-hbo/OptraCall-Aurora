@@ -1,0 +1,14 @@
+{
+  "results": [
+    "default unfinished filter",
+    "default list view",
+    "project query independent",
+    "Case query restored separately",
+    "long textarea has scrollable content",
+    "short viewport dialog scrolls",
+    "closing and reopening form retains draft",
+    "same name UI create allowed",
+    "storage failure keeps visible input and avoids unsafe submit"
+  ],
+  "passed": 9
+}

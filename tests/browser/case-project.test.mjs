@@ -287,3 +287,30 @@ test('browser: directory cards and Project list retain required priority, due da
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await shot('project-cards-390-light');
 });
+
+test('browser: duplicate Case/Project names warn without blocking distinct durable identities', async t => {
+  const { page, host, createCase, shot } = await fixture(t);
+  const caseId = await createCase('同名 Ｃａｓｅ');
+  await page.goto(host.origin + '/cases');
+  await page.getByRole('button', { name: '新建 Case', exact: true }).first().click();
+  await page.locator('input[name=name]').fill('同名 Case');
+  assert.equal(await page.locator('dialog [role=status]').filter({ hasText: '已有同名事项' }).count(), 1);
+  await shot('duplicate-case-1440-light');
+  await page.getByRole('button', { name: '创建 Case', exact: true }).click();
+  await page.waitForURL(/\/cases\/[0-9a-f-]{36}$/);
+  assert.notEqual(page.url().split('/').at(-1), caseId);
+  const ids = [];
+  for (let i = 0; i < 2; i++) {
+    await page.goto(`${host.origin}/cases/${caseId}`);
+    await page.getByRole('button', { name: /^项目 \d+$/ }).click();
+    await page.getByRole('button', { name: '新建项目', exact: true }).first().click();
+    await page.locator('input[name=name]').fill('同名 Project');
+    if (i === 1) { assert.equal(await page.locator('dialog [role=status]').filter({ hasText: '已有同名项目' }).count(), 1); await shot('duplicate-project-1440-light'); }
+    await page.getByRole('button', { name: '创建项目', exact: true }).click();
+    await page.waitForURL(/\/projects\/[0-9a-f-]{36}$/);
+    ids.push(page.url().split('/').at(-1));
+  }
+  assert.notEqual(ids[0], ids[1]);
+  const data = await (await page.request.get(host.origin + '/api/management')).json();
+  assert.equal(data.cases.length, 2); assert.equal(data.projects.length, 2);
+});

@@ -1,0 +1,14 @@
+{
+  "results": [
+    "Case close leaves both Task roots and Project unchanged",
+    "end snapshot counts direct/project Tasks and active Project",
+    "reopen storage preserves ids/events/closure",
+    "v1 upgrades to3 and retains exact workspace",
+    "v2 upgrades to3 and retains exact workspace",
+    "sidecar rejected without changing database bytes",
+    "sidecar retained exact bytes",
+    "schema rejected without changing database bytes",
+    "unknown rejected without changing database bytes"
+  ],
+  "passed": 9
+}
