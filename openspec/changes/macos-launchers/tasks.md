@@ -7,3 +7,9 @@
 PR/head CI/main push CI、正式两机main采用/真实成功更新、M6正式启停与Finder实际结果属于源码冻结后的交付/设备阶段，逐项实际状态在[工单#3](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3)回填，不从上述代码PASS推导。正式设备首次采用前本轮默认数据目录均不存在；仅初始化Aurora自己的稳定workspace。
 
 原始本机证据保存在用户Documents/Codex/2026-12-05/Aurora-launchers，由本轮工程Agent保管；可复核脱敏结果与原复核报告在本目录evidence，报告内引用的本机临时fixture不冒充公开附件。独立复核者已实际读取必要作者证据，最终报告核原报告/日志摘要一致。后续完整提交、实际CI、设备运行与Finder结果由工单维护。
+
+## 真实Finder失败后的返工
+
+- [ ] L1–L2 跨locale/TZ真实负例、最小修复、两机回归、独立复核、PR/head/main CI与正式采用；保全原回执和workspace。
+- [ ] L3 两台移除本轮临时worktree，核正式main/运行身份和外置数据；只保留一个日常仓库。
+- Finder重新实际双击结果仍按用户反馈/工单单独记录，不以修复后的终端回归冒充Finder通过。

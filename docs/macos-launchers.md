@@ -29,3 +29,7 @@
 终端窗口保留操作结果，按回车关闭。权限可用 `test -x "启动 OptraCall-Aurora.command"` 检查；Git 保留三文件的 executable mode。Finder 真实双击结果必须在实际设备单独记录，SSH 和终端运行不能代替。
 
 setup 使用独立进程组，owner.json 记录 setupPID/setupProcessGroup；成功后还核该组已退出。setup 非零退出、超时或身份无法确认时保留操作锁，即使启动器进程已退出也不能据此认为子孙已停。超时只对本次 setup shell 发 SIGTERM，不强杀子孙；后续操作拒绝进入。由工程 Agent 核日志、owner、精确进程组及其子进程结束后，再清理该锁。更新失败回执同时输出 currentHead、实际 health 已核 running／确认 stopped／无法确认 unknown，以及锁是否保留。
+
+两台日常只维护各自正式路径中的一个main仓库；`OptraCall-Aurora-launchers`曾是本次工程的临时worktree，交付保全后移除，不是第二套长期安装。后续云端主开发，两台按需手动采用。
+
+进程身份中的ps启动时间采用固定C语言和系统默认时区，创建/读取使用同一环境；只对子进程ps设置，不修改终端、全局locale/TZ或Host环境。调用者的中文语言/时区不会改变匹配结果，完整命令、实例标记及时间仍须精确一致。

@@ -41,6 +41,14 @@ test('real command entries: isolated persistent Host, concurrency, identity, fai
   initialInstance=instance;
   const workspace=JSON.parse(first.stdout.trim()).workspace;
   assert.equal(entry('启动').status,0); assert.equal(receipt().pid,instance.pid);
+  const originalReceipt=readFileSync(join(data,'launcher/instance.json'),'utf8');
+  const localizedEnv={...env,LANG:'zh_CN.UTF-8',LC_ALL:'zh_CN.UTF-8',LC_TIME:'zh_CN.UTF-8',TZ:'UTC'};
+  for (const variant of [localizedEnv,{...env,LC_ALL:'C',TZ:'Pacific/Auckland'},{...env,LC_ALL:'en_US.UTF-8',TZ:'America/Los_Angeles'}]) {
+    const repeated=entry('启动',{env:variant});
+    assert.equal(repeated.status,0,repeated.stdout+repeated.stderr);
+    assert.equal(JSON.parse(repeated.stdout.trim()).pid,instance.pid);
+    assert.equal(readFileSync(join(data,'launcher/instance.json'),'utf8'),originalReceipt);
+  }
   // A failed observation cannot prove shutdown. Inject only into the temporary
   // command process; keep the real fixture Host alive for a failure-capable check.
   const faultPath=join(root,'ps-fault.mjs');
@@ -57,8 +65,9 @@ syncBuiltinESMExports();`);
   const rejected=entry('更新并启动'); assert.equal(rejected.status,1); assert.match(rejected.stdout,/origin/); process.kill(instance.pid,0);
   const failedUpdate=JSON.parse(rejected.stdout.trim());
   assert.equal(failedUpdate.currentHead,instance.commit); assert.equal(failedUpdate.running.pid,instance.pid);
-  {const stopped=entry('停止');assert.equal(stopped.status,0,stopped.stdout+stopped.stderr);} {const stopped=entry('停止');assert.equal(stopped.status,0,stopped.stdout+stopped.stderr);}
-  const reopened=entry('启动'); assert.equal(reopened.status,0,reopened.stdout); assert.equal(JSON.parse(reopened.stdout.trim()).workspace,workspace);
+  {const stopped=entry('停止',{env:localizedEnv});assert.equal(stopped.status,0,stopped.stdout+stopped.stderr);} {const stopped=entry('停止');assert.equal(stopped.status,0,stopped.stdout+stopped.stderr);}
+  const reopened=entry('启动',{env:localizedEnv}); assert.equal(reopened.status,0,reopened.stdout); assert.equal(JSON.parse(reopened.stdout.trim()).workspace,workspace);
+  assert.equal(entry('启动').status,0); // a Chinese/UTC creator must match a C/default observer
   {const stopped=entry('停止');assert.equal(stopped.status,0,stopped.stdout+stopped.stderr);}
   // Occupied port is not ours and must remain alive after all failed operations.
   const unrelated=spawn(process.execPath,['-e',`require('net').createServer().listen(${port},'127.0.0.1',()=>console.log('ready'))`],{stdio:['ignore','pipe','pipe']});
