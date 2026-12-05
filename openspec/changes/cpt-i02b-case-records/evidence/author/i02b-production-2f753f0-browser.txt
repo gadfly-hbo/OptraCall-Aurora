@@ -1,0 +1,46 @@
+
+> optracall-aurora@0.1.0 test:browser
+> node --test tests/browser/*.test.mjs
+
+✔ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (16448.948089ms)
+✔ browser I02B: unknown decision save stays recoverable across closed/round states and navigation (6259.815447ms)
+✔ browser I02B: unknown feedback save stays recoverable across closed/round states and navigation (6541.459548ms)
+✔ browser I02B: concurrent correction shows both texts, rebased draft survives reopen, and an explicit old summary stays exact (6106.040608ms)
+✔ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (2384.271941ms)
+✔ browser I02B: device storage failure preserves input and blocks an untrackable write until repaired (1800.05239ms)
+✔ browser I02B: a stale second window cannot erase another unknown original operation (2446.370062ms)
+✖ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (3807.263892ms)
+✔ browser: real C/P save, reload, close/reopen, responsive light/dark and keyboard focus (17374.669557ms)
+✔ browser: conflict keeps draft and applies only explicitly edited fields against reviewed current revision (7751.882889ms)
+✔ browser: lost response after real commit preserves pending operation across reload and resolves without duplicate writes (5465.227934ms)
+✔ browser: explicit/system/invalid appearance preferences persist independently of business changes (1682.283885ms)
+✔ browser: failed refresh keeps readable detail and offers an explicit retry; narrow navigation traps and returns focus (1745.498654ms)
+✔ browser: persisted long plain text wraps in detail and narrow directory without HTML execution (7052.930709ms)
+✔ browser: directory cards and Project list retain required priority, due date and recent change (2728.679713ms)
+✔ browser: duplicate Case/Project names warn without blocking distinct durable identities (5212.241425ms)
+✔ browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds (8297.746422ms)
+✔ browser: pending lifecycle and edit receipts stay reachable after refresh changes available actions (5729.935037ms)
+✔ browser: pending creation stays reachable from directory and after its parent closes (3085.81406ms)
+✔ browser: UNKNOWN quick status remains reachable after ordinary in-app navigation (2084.129551ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 19
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 114429.316499
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:273:1
+✖ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (3807.263892ms)
+  locator.waitFor: Error: strict mode violation: locator('.notice-toast') resolved to 2 elements:
+      1) <div role="status" class="notice-toast">已保存到本地。</div> aka getByText('已保存到本地。')
+      2) <p role="status" class="notice-toast record-notice">记录已实际保存。</p> aka getByText('记录已实际保存。')
+  
+  Call log:
+  [2m  - waiting for locator('.notice-toast') to be detached[22m
+  
+      at shot (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:44:43)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:300:93)

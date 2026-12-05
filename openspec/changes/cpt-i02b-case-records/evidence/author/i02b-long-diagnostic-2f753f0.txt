@@ -1,0 +1,23 @@
+✖ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (5984.526681ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6870.178918
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:273:1
+✖ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (5984.526681ms)
+  locator.waitFor: Error: strict mode violation: locator('.notice-toast') resolved to 2 elements:
+      1) <div role="status" class="notice-toast">已保存到本地。</div> aka getByText('已保存到本地。')
+      2) <p role="status" class="notice-toast record-notice">记录已实际保存。</p> aka getByText('记录已实际保存。')
+  
+  Call log:
+  [2m  - waiting for locator('.notice-toast') to be detached[22m
+  
+      at shot (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:44:43)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:300:93)

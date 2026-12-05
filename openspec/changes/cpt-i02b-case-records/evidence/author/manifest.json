@@ -97,6 +97,21 @@
       "sha256": "3013125094672463065c832114ea36d6118b14b8dc3801f129c99ff307fc2d34"
     },
     {
+      "file": "i02b-long-diagnostic-2f753f0.txt",
+      "bytes": 1080,
+      "sha256": "a612fa898f6a0941a599b96be32fbd935c610a61d22572e2b92f14606fe1ae17"
+    },
+    {
+      "file": "i02b-production-2f753f0-browser.txt",
+      "bytes": 3438,
+      "sha256": "cb08292eea6dfa274a6b6cf31b75599b4ecafe8ab32eb53a2a966da9738014e4"
+    },
+    {
+      "file": "i02b-production-2f753f0-check.txt",
+      "bytes": 9240,
+      "sha256": "49073956f0bf2e9244c42817e71f36a2fe1b5143b7e0cf4cd036edbb4d6f08f8"
+    },
+    {
       "file": "i02b-records-first-green.txt",
       "bytes": 5447,
       "sha256": "840af184a90150e7a71cf21f886516b323e74755aaf1490f3bf97217a219fbb5"

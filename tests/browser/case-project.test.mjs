@@ -41,7 +41,7 @@ async function fixture(t, options = {}) {
     const directory = process.env.AURORA_SCREENSHOT_DIR;
     if (directory) {
       await page.waitForFunction(() => { const sidebar = document.querySelector('.sidebar'); if (!sidebar) return true; const bounds = sidebar.getBoundingClientRect(); return window.innerWidth > 760 || sidebar.classList.contains('is-open') ? Math.abs(bounds.left) < .1 : bounds.right <= .1; });
-      await page.locator('.notice-toast').waitFor({ state: 'detached' });
+      await page.waitForFunction(() => document.querySelectorAll('.notice-toast').length === 0);
       mkdirSync(directory, { recursive: true }); await page.screenshot({ path: join(directory, `${name}.png`), fullPage: true });
       const health = await (await page.request.get(host.origin + '/api/health')).json();
       const build = JSON.parse(readFileSync('dist/build.json', 'utf8'));
