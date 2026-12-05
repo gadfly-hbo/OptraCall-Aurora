@@ -1,6 +1,8 @@
 # PR 前真实产品截图候选
 
-产品完整提交：`758a7c4ad37c24d78e2aa7a18d64899f209fc3c4`。本页和后续证据/进度提交不代表产品重新构建；交付候选映射由非作者核定。用户确认状态：**待展示/待确认，尚不开PR（含draft）**。
+产品完整提交：`758a7c4ad37c24d78e2aa7a18d64899f209fc3c4`。本页和后续证据/进度提交不代表产品重新构建；交付候选映射由非作者核定。用户确认状态：**已在当前Codex chat展示九张真实产品图、非作者矩阵及已知差异；待明确确认，尚不开PR（含draft）**。展示记录：2026-12-05约20:28（Asia/Shanghai）；用户随后询问与已确认v13的关系，按澄清处理，不算确认或拒绝。
+
+冻结v13设计批准继续有效。本次截图门禁核对生产实现是否落实原Demo，未重开设计确认；[v13与生产对应说明](v13-production-comparison.md)说明读取证据、真实接线及当前开发阶段差异。
 
 全部作者图片来自此clean production bundle实际React组件与HTTP/SQLite；Chromium156.0.8078.79，Asia/Shanghai，合成业务由真实UI写入。每张原图旁JSON及[总manifest](evidence/product-758a7c4/manifest.json)保留health提交、build dirty:false、Host/JS/CSS/HTML hash、实际served资源核对、图hash、时间/路径/视口/主题；全部23张已逐项校验一致。不是冻结Demo或静态仿制页，没有临时注入样式。
 
