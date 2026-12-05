@@ -35,7 +35,7 @@ test('real HTTP reads initialized metadata and honestly reports disconnected int
   const health = await rawRequest(host.origin, '/api/health');
   assert.equal(health.status, 200);
   const body = JSON.parse(health.body);
-  assert.deepEqual(body.storage, { state: 'ready', schemaVersion: 1 });
+  assert.deepEqual(body.storage, { state: 'ready', schemaVersion: 2 });
   assert.deepEqual(body.integrations.pi, { targetVersion: '1.4.0', state: 'not_connected' });
   assert.deepEqual(body.integrations.semantica, { targetVersion: '0.7.0', state: 'not_connected' });
   const workspace = await rawRequest(host.origin, '/api/workspace');
@@ -43,6 +43,24 @@ test('real HTTP reads initialized metadata and honestly reports disconnected int
   assert.equal(createHash('sha256').update(readFileSync(dbPath)).digest('hex'), before, 'GET must not modify database bytes');
   assert.equal(health.headers['access-control-allow-origin'], undefined);
   assert.equal(health.headers['cache-control'], 'no-store');
+});
+
+test('Host composes trusted root commands, persists them across restart and exposes no incomplete HTTP create', async t => {
+  const dataDir = isolated(t);
+  const host = await startLocalHost({ dataDir, port: 0 });
+  const c = host.management, workspaceId = host.workspace.id;
+  const a = c.createCase({ workspaceId, operationId: c.newOperationId(), name: '合成 Host Case' });
+  const p = c.createProject({ workspaceId, operationId: c.newOperationId(), name: '合成 Host Project', caseId: a.id });
+  const task = c.createTask({ workspaceId, operationId: c.newOperationId(), name: '合成 Host Task', caseId: a.id, projectId: p.id });
+  assert.equal(task.creator.kind, 'local');
+  assert.equal((await rawRequest(host.origin, '/api/tasks', {}, 'POST')).status, 405);
+  assert.equal((await rawRequest(host.origin, '/')).status, 404);
+  await host.close();
+  const reopened = await startLocalHost({ dataDir, port: 0 });
+  t.after(() => reopened.close());
+  assert.equal(reopened.workspace.id, workspaceId);
+  assert.deepEqual(reopened.management.get('task', workspaceId, task.id), task);
+  assert.equal(JSON.parse((await rawRequest(reopened.origin, '/api/health')).body).storage.schemaVersion, 2);
 });
 
 test('Host and Origin are restricted to the actual loopback host and port', async (t) => {

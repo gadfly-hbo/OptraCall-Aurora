@@ -6,7 +6,7 @@
 
 | 路径 | 当前职责 |
 | --- | --- |
-| `src/server/` | 唯一Node本地Host、配置、SQLite bootstrap和只读HTTP；将来在此组合领域服务 |
+| `src/server/` | 唯一Node本地Host、配置、SQLite bootstrap、I01根模型及内部typed command和只读HTTP |
 | `src/client/` | 浏览器目标的typed client及显式React provider/bootstrap，无可见页面、自动请求或DOM挂载 |
 | `src/shared/contracts.ts` | 当前真正使用的health/workspace/error DTO，无Node或领域存储依赖 |
 | `tests/` | 真实SQLite/HTTP/生命周期/取消与静态导入反例；只用临时数据 |
@@ -45,15 +45,15 @@ bash scripts/run-with-node.sh npm run dev
 | `AURORA_PORT` | 默认4319；整数0–65535；0用于隔离测试时让系统分配端口 |
 | `AURORA_HOST` | 仅127.0.0.1；本轮不开放远程HTTP或认证服务 |
 
-代码与持久业务数据分离，默认不使用仓库内或旧`.optracall`数据。`aurora.sqlite`仅含schema版本/application标识和一个稳定workspace，重复启动不换ID、不塞业务Demo。`contents/`、`staging/`、`native/`、`derived/`是将来不同职责的目录，当前无会话或知识内容。高版本、损坏、外来/零字节库及不合法路径明确失败并保全，不静默重建。
+代码与持久业务数据分离，默认不使用仓库内或旧`.optracall`数据。I01将`aurora.sqlite`扩展到schema2：一个稳定workspace、独立Case/Project/Task根、编号、事件和操作回执，初始业务为空。完整核验的Aurora骨架schema1可事务升级，保原workspace身份；这不是旧OptraCall数据迁移。`contents/`、`staging/`、`native/`、`derived/`当前无会话或知识内容。高版本、损坏、外来/零字节库及非预期schema明确失败并保全，不静默重建。
 
-任何SQLite打开前先拒绝待处理的`-journal/-wal/-shm`侧文件，防止验证身份之前自动恢复并改写现场；既有正常库只读打开，本轮没有恢复/WAL流程，后续由I06明确处理。目录祖先也拒绝自定义符号链接；macOS仅在实际系统链接目标匹配时规范化`/tmp`与`/var`到对应`/private`路径，不放开任意用户链接。无备份/恢复实现，不把初始化当I06完成。
+任何SQLite打开前先拒绝待处理的`-journal/-wal/-shm`侧文件，防止验证身份之前自动恢复并改写现场；既有库先只读核验身份/schema/完整性，再打开写连接。I01采用SQLite默认回滚日志短事务，没有自动恢复/WAL流程，后续由I06明确处理。目录祖先仍拒绝自定义符号链接；macOS仅规范化实际匹配的系统`/tmp`和`/var`别名。无备份/恢复实现，不把初始化当I06完成。
 
 ## 服务与未来领域接线
 
 Host先完成bootstrap再监听，GET无创建副作用；端口失败释放存储。Host/Origin限定实际loopback端口，拒绝任意CORS和任意文件/数据库路径；错误不返回底层栈或绝对路径。关闭正常排空，未完成客户端连接有界回收；不产生任务操作或盲目重试。
 
-后续按已确认CPT38/KC48建立Case、Project、Task、Brief、协作及知识领域，各守独立写权，通过应用command协调短事务；本轮无泛型JSON仓库或任意status PATCH。UI/Pi/API共用command边界；Pi单一生命周期、云发布准确副本、Semantica派生图和外部执行各守权威。静态源边界阻止client读server/Node、shared读平台、计算模块导入和未获准Runtime直连；它只是已知静态约束，不替代I05真实集成验证。
+I01在Host内部组合根创建/读取/名称CAS，actor取本机实际操作者；每个根repository守表写权，应用command协调根、事件、编号和回执短事务。未开放业务HTTP/页面，也未实现Brief；内部Task根不代表完整I03创建。后续领域沿同一command边界接UI/Pi/API，无泛型JSON仓库或任意status PATCH。Pi、知识准确版、云发布副本、Semantica派生图和外部执行各守权威。静态导入约束不替代I05真实集成验证。[I01规格/验收](../openspec/changes/cpt-i01-root-models/spec.md)单独追踪。
 
 正式v13布局/导航/主题/Case和Task页面留I07。后续有可见UI时照常实际阅读冻结基准、映射生产组件、截图对照和执行PR前确认门禁。本轮React层没有可见DOM，因此没有新的产品视觉可验收。
 

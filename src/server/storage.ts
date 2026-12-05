@@ -4,14 +4,19 @@ import { dirname, join, parse, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { WorkspaceInfo } from '../shared/contracts.ts';
 import { validateDataDirectory } from './config.ts';
+import { ROOT_SCHEMA, SCHEMA_VERSION, WORKSPACE_SCHEMA, hasExpectedSchema } from './root-schema.ts';
+import { createRootCommands } from './root-commands.ts';
+import type { RootCommands } from './root-commands.ts';
+import type { LocalActor } from '../shared/root-contracts.ts';
 
 export interface WorkspaceStore {
   readonly workspace: WorkspaceInfo;
+  /** Trusted Host composition only; never populated from HTTP request fields. */
+  forActor(actor: LocalActor): RootCommands;
   close(): void;
 }
 
 const APPLICATION_ID = 0x41555241;
-const SCHEMA_VERSION = 1;
 const FILE_DIRECTORIES = ['contents', 'staging', 'native', 'derived'] as const;
 const SQLITE_SIDECARS = ['-journal', '-wal', '-shm'] as const;
 
@@ -61,10 +66,6 @@ function checkStorageDirectoryPath(path: string): string {
 }
 
 function readWorkspace(database: DatabaseSync): WorkspaceInfo {
-  const tables = database.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all();
-  if (tables.length !== 1 || tables[0]?.name !== 'workspaces') {
-    throw new StorageInitializationError('Incompatible Aurora database schema.');
-  }
   const columns = database.prepare('PRAGMA table_info(workspaces)').all();
   if (columns.map((row) => `${row.name}:${row.type}:${row.notnull}:${row.pk}`).join('|') !== 'singleton:INTEGER:1:1|id:TEXT:1:0|name:TEXT:1:0|created_at:TEXT:1:0') {
     throw new StorageInitializationError('Incompatible Aurora database schema.');
@@ -79,6 +80,20 @@ function readWorkspace(database: DatabaseSync): WorkspaceInfo {
     throw new StorageInitializationError('Incompatible Aurora workspace metadata.');
   }
   return Object.freeze({ id: row.id, name: row.name, createdAt: row.created_at });
+}
+
+function validateDatabase(database: DatabaseSync): { version: number; workspace: WorkspaceInfo } {
+  const version = Number(database.prepare('PRAGMA user_version').get()?.user_version);
+  if (version !== 1 && version !== SCHEMA_VERSION) throw new StorageInitializationError('Unsupported Aurora schema version.');
+  if (database.prepare('PRAGMA application_id').get()?.application_id !== APPLICATION_ID) {
+    throw new StorageInitializationError('Existing database is not an Aurora storage database.');
+  }
+  if (!hasExpectedSchema(database, version)) throw new StorageInitializationError('Incompatible Aurora database schema.');
+  if (database.prepare('PRAGMA quick_check(1)').get()?.quick_check !== 'ok'
+    || database.prepare('PRAGMA foreign_key_check').all().length > 0) {
+    throw new StorageInitializationError('Aurora database integrity check failed.');
+  }
+  return { version, workspace: readWorkspace(database) };
 }
 
 export function openWorkspaceStore(dataDir: string): WorkspaceStore {
@@ -104,45 +119,54 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
     if (!existing) {
       closeSync(openSync(databasePath, constants.O_CREAT | constants.O_EXCL | constants.O_RDWR, 0o600));
     }
-    database = new DatabaseSync(databasePath, { readOnly: existing !== undefined });
-    const version = database.prepare('PRAGMA user_version').get()?.user_version;
-    const applicationId = database.prepare('PRAGMA application_id').get()?.application_id;
-    if (existing && version !== SCHEMA_VERSION) {
-      throw new StorageInitializationError('Unsupported Aurora schema version.');
+    if (existing) {
+      // Validate read-only before allowing SQLite to perform any write/recovery.
+      database = new DatabaseSync(databasePath, { readOnly: true });
+      validateDatabase(database);
+      database.close();
     }
-    if (existing && applicationId !== APPLICATION_ID) {
-      throw new StorageInitializationError('Existing database is not an Aurora storage database.');
-    }
+    database = new DatabaseSync(databasePath);
+    database.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000');
     if (!existing) {
       database.exec('BEGIN IMMEDIATE');
       try {
-        database.exec(`CREATE TABLE workspaces (
-          singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
-          id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),
-          name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 200),
-          created_at TEXT NOT NULL
-        ) STRICT`);
+        database.exec(WORKSPACE_SCHEMA);
         database.prepare('INSERT INTO workspaces (singleton, id, name, created_at) VALUES (1, ?, ?, ?)')
           .run(randomUUID(), 'Aurora', new Date().toISOString());
+        database.exec(ROOT_SCHEMA);
         database.exec(`PRAGMA application_id = ${APPLICATION_ID}; PRAGMA user_version = ${SCHEMA_VERSION}; COMMIT`);
       } catch (error) {
         database.exec('ROLLBACK');
         throw error;
       }
+    } else if (validateDatabase(database).version === 1) {
+      database.exec('BEGIN IMMEDIATE');
+      try {
+        // Recheck under the write lock; another Host may already have upgraded.
+        if (validateDatabase(database).version === 1) {
+          database.exec(ROOT_SCHEMA);
+          database.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+        }
+        validateDatabase(database);
+        database.exec('COMMIT');
+      } catch (error) {
+        database.exec('ROLLBACK');
+        throw error;
+      }
     }
-    if (database.prepare('PRAGMA quick_check(1)').get()?.quick_check !== 'ok') {
-      throw new StorageInitializationError('Aurora database integrity check failed.');
-    }
-    database.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000');
-    const workspace = readWorkspace(database);
+    const workspace = validateDatabase(database).workspace;
     for (const name of FILE_DIRECTORIES) mkdirSync(join(dataDir, name), { recursive: true, mode: 0o700 });
     let closed = false;
     const openedDatabase = database;
     return {
       workspace,
+      forActor(actor) {
+        if (closed) throw new StorageInitializationError('Aurora storage is closed.');
+        return createRootCommands(openedDatabase, workspace.id, actor);
+      },
       close() {
         if (!closed) {
-          openedDatabase.close();
+          if (openedDatabase.isOpen) openedDatabase.close();
           closed = true;
         }
       },

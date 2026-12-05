@@ -1,0 +1,90 @@
+
+> optracall-aurora@0.1.0 check
+> npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke
+
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+
+> optracall-aurora@0.1.0 check:boundaries
+> node scripts/check-boundaries.mjs
+
+Source layer and current SDK-import boundaries passed.
+
+> optracall-aurora@0.1.0 test
+> node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs
+
+✔ uses read-only same-origin routes and preserves explicit integration states (50.535001ms)
+✔ rejects incompatible health contracts and misleading integration readiness (4.085481ms)
+✔ rejects invalid workspace identity and metadata instead of inventing defaults (3.758622ms)
+✔ reports HTTP failure safely without echoing a response body or retrying (0.485821ms)
+✔ distinguishes invalid JSON from transport failure without leaking errors (0.576015ms)
+✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.432225ms)
+✔ an already cancelled request performs no network work (0.683786ms)
+✔ an explicit service URL is used without copying credentials or query data (1.057655ms)
+✔ the explicit React boundary provides transport without markup or network side effects (10.748468ms)
+✔ separate React boundaries preserve separately supplied clients (2.212234ms)
+✔ a consumer outside an explicit boundary cannot silently create a global client (2.589987ms)
+✔ the typed client reads the real local service and preserves workspace identity after restart (76.992698ms)
+✔ client cannot reach host storage or Node resources, including dynamic imports (27.7323ms)
+✔ shared contracts stay browser-safe; only future approved Pi adapter can import Runtime (5.35213ms)
+✔ relative same-layer and shared imports pass; computed imports fail closed (9.85309ms)
+✔ server cannot bypass source boundaries through absolute paths or module URLs (5.204283ms)
+✔ only exact main push CI and both successful matrix jobs authorize adoption (2.163932ms)
+✔ PID is insufficient: process command, token and start time must match (0.503375ms)
+✔ setup success proves its owned process group has exited (16.461758ms)
+✔ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (4666.928308ms)
+✔ defaults are independent Aurora user data paths on Linux and macOS (2.300203ms)
+✔ invalid data paths, ports and bind hosts are rejected (1.312351ms)
+✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (37.034854ms)
+✔ Host composes trusted root commands, persists them across restart and exposes no incomplete HTTP create (37.733599ms)
+✔ Host and Origin are restricted to the actual loopback host and port (32.210545ms)
+✔ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (18.358211ms)
+✔ close is idempotent, releases the listener and preserves workspace identity for restart (12.733575ms)
+✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (17.059605ms)
+✔ failed listener startup releases storage for the next isolated attempt (19.414977ms)
+✔ importing CLI is inert and invalid configuration reports a safe fixed error (497.058443ms)
+✔ CLI emits JSON listening receipt and exits cleanly after SIGTERM (287.182861ms)
+✔ roots have independent identity/numbering and Case-direct or optional-Project tasks without model/session (42.292432ms)
+✔ owner precedence preserves explicit null and distinguishes manual name from identity (29.904234ms)
+✔ wrong workspace, missing Case, foreign Project and hidden identity fields are rejected without changing input (12.816736ms)
+✔ strict creation rejects impossible dates, invalid owner/priority/status/model but accepts complete leap date (11.739599ms)
+✔ two connections use revision CAS, no-op keeps revision/history, replay returns original exact result (26.833046ms)
+✔ roots, events and idempotent creation results survive close/reopen without following latest (33.027202ms)
+✔ database constraints enforce same workspace/Case and immutable root identity independently of commands (22.156032ms)
+✔ parent qualification is checked inside creation while closed-parent name correction stays possible (25.867058ms)
+✔ event write failure rolls back root, number and receipt together (13.341847ms)
+✔ lost COMMIT acknowledgement quarantines all capabilities; reopen resolves original operation without replay (58.176659ms)
+✔ I01: new workspace has independent empty roots and schema2 (12.425185ms)
+✔ I01: known skeleton v1 upgrades without replacing workspace or metadata (23.447971ms)
+✔ I01: unexpected trigger in v1 is rejected before any schema upgrade (13.669613ms)
+✔ I01: write-lock failure during upgrade preserves v1 bytes; a later explicit open can upgrade (5043.765036ms)
+✔ bootstrap persists one workspace and no business seed across reopen (14.215939ms)
+✔ unsupported schema is rejected without modifying the existing database (8.674013ms)
+✔ corrupt and foreign databases are rejected in place (6.139211ms)
+✔ invalid directory and symlink paths preserve their original targets (1.078008ms)
+✔ normal close is idempotent and does not read sibling legacy data (6.058566ms)
+✔ invalid workspace metadata and missing singleton are not silently rebuilt (24.806073ms)
+✔ reserved file directories and database symbolic links cannot redirect writes (1.797809ms)
+✔ a foreign hot rollback journal is rejected without recovery or any byte changes (328.043894ms)
+✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (19.413297ms)
+✔ a symbolic-link ancestor is rejected before creating any target directories or files (1.041688ms)
+ℹ tests 55
+ℹ suites 0
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6484.813804
+
+> optracall-aurora@0.1.0 build
+> node scripts/build.mjs
+
+Built local host and browser-targeted React/client module. No product page is implemented.
+
+> optracall-aurora@0.1.0 smoke
+> node scripts/smoke.mjs
+
+Built CLI startup, real HTTP, graceful SIGTERM and persisted workspace reopening passed.

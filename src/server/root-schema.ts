@@ -1,0 +1,114 @@
+import { DatabaseSync } from 'node:sqlite';
+
+export const SCHEMA_VERSION = 2;
+export const WORKSPACE_SCHEMA = `CREATE TABLE workspaces (
+  singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
+  id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),
+  name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 200),
+  created_at TEXT NOT NULL
+) STRICT`;
+
+const common = `
+  id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36),
+  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,
+  code TEXT NOT NULL CHECK(length(code)>0),
+  name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 200),
+  creator_id TEXT NOT NULL CHECK(length(creator_id)>0),
+  creator_name TEXT NOT NULL CHECK(length(creator_name)>0),
+  owner_json TEXT CHECK(owner_json IS NULL OR json_valid(owner_json)),
+  revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740991),
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL`;
+const identityConstraints = 'UNIQUE(workspace_id, id), UNIQUE(workspace_id, code)';
+
+export const ROOT_SCHEMA = `
+CREATE TABLE cases (${common},
+  background TEXT NOT NULL, expected_outcome TEXT NOT NULL,
+  priority TEXT NOT NULL CHECK(priority IN ('high','normal','low')),
+  status TEXT NOT NULL CHECK(status IN ('active','observing','closed')),
+  round INTEGER NOT NULL CHECK(round>=1), ${identityConstraints}
+) STRICT;
+CREATE TABLE projects (${common},
+  case_id TEXT NOT NULL,
+  scope TEXT NOT NULL, expected_delivery TEXT NOT NULL,
+  due_date TEXT CHECK(due_date IS NULL OR length(due_date)=10),
+  status TEXT NOT NULL CHECK(status IN ('active','closed')),
+  ${identityConstraints}, UNIQUE(workspace_id, case_id, id),
+  FOREIGN KEY(workspace_id, case_id) REFERENCES cases(workspace_id, id) ON DELETE RESTRICT
+) STRICT;
+CREATE TABLE tasks (${common},
+  case_id TEXT NOT NULL, project_id TEXT,
+  summary TEXT NOT NULL, purpose TEXT NOT NULL,
+  due_date TEXT CHECK(due_date IS NULL OR length(due_date)=10),
+  priority TEXT NOT NULL CHECK(priority IN ('high','normal','low')),
+  status TEXT NOT NULL CHECK(status IN ('draft','ready','queued','running','review','changes','done','terminated')),
+  ${identityConstraints}, UNIQUE(workspace_id,case_id,id),
+  FOREIGN KEY(workspace_id, case_id) REFERENCES cases(workspace_id, id) ON DELETE RESTRICT,
+  FOREIGN KEY(workspace_id, case_id, project_id) REFERENCES projects(workspace_id, case_id, id) ON DELETE RESTRICT
+) STRICT;
+CREATE TABLE root_counters (
+  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,
+  kind TEXT NOT NULL CHECK(kind IN ('case','project','task')),
+  value INTEGER NOT NULL CHECK(value BETWEEN 1 AND 9007199254740991),
+  PRIMARY KEY(workspace_id,kind)
+) STRICT;
+CREATE TABLE root_operations (
+  id TEXT NOT NULL PRIMARY KEY,
+  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,
+  actor_id TEXT NOT NULL,
+  request_digest TEXT NOT NULL CHECK(length(request_digest)=64),
+  result_json TEXT NOT NULL CHECK(json_valid(result_json)),
+  created_at TEXT NOT NULL,
+  UNIQUE(workspace_id,id)
+) STRICT;
+CREATE TABLE root_events (
+  id TEXT NOT NULL PRIMARY KEY,
+  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,
+  kind TEXT NOT NULL CHECK(kind IN ('case','project','task')),
+  subject_id TEXT NOT NULL,
+  case_id TEXT NOT NULL, project_id TEXT, task_id TEXT,
+  revision INTEGER NOT NULL CHECK(revision>=1),
+  action TEXT NOT NULL CHECK(action IN ('created','renamed')),
+  actor_id TEXT NOT NULL, actor_name TEXT NOT NULL,
+  operation_id TEXT NOT NULL,
+  changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),
+  occurred_at TEXT NOT NULL,
+  UNIQUE(workspace_id,kind,subject_id,revision),
+  CHECK((kind='case' AND subject_id=case_id AND project_id IS NULL AND task_id IS NULL)
+    OR (kind='project' AND subject_id=project_id AND task_id IS NULL)
+    OR (kind='task' AND subject_id=task_id)),
+  FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT,
+  FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,
+  FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,
+  FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED
+) STRICT;
+CREATE INDEX projects_by_case ON projects(workspace_id,case_id);
+CREATE INDEX tasks_by_case ON tasks(workspace_id,case_id);
+CREATE INDEX tasks_by_project ON tasks(workspace_id,project_id);
+CREATE INDEX root_events_by_case ON root_events(workspace_id,case_id,occurred_at,id);
+${(['cases', 'projects', 'tasks'] as const).map(table => `
+CREATE TRIGGER ${table}_identity BEFORE UPDATE OF id,workspace_id,code,creator_id,creator_name,created_at${table === 'cases' ? '' : ',case_id'} ON ${table}
+BEGIN SELECT RAISE(ABORT,'immutable root identity'); END;
+CREATE TRIGGER ${table}_no_delete BEFORE DELETE ON ${table}
+BEGIN SELECT RAISE(ABORT,'formal roots cannot be deleted'); END;`).join('\n')}
+${['root_events', 'root_operations'].map(table => `
+CREATE TRIGGER ${table}_immutable BEFORE UPDATE ON ${table} BEGIN SELECT RAISE(ABORT,'immutable history'); END;
+CREATE TRIGGER ${table}_no_delete BEFORE DELETE ON ${table} BEGIN SELECT RAISE(ABORT,'immutable history'); END;`).join('\n')}
+`;
+
+function signature(db: DatabaseSync): string {
+  return JSON.stringify(db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY type,name").all()
+    .map(row => ({ ...row, sql: String(row.sql).replace(/\s+/gu, ' ').trim() })));
+}
+const expected = new Map<number, string>();
+/** Verify executable schema too: an unexpected trigger must never run on upgrade. */
+export function hasExpectedSchema(db: DatabaseSync, version: number): boolean {
+  if (!expected.has(version)) {
+    const reference = new DatabaseSync(':memory:');
+    try {
+      reference.exec(WORKSPACE_SCHEMA);
+      if (version === SCHEMA_VERSION) reference.exec(ROOT_SCHEMA);
+      expected.set(version, signature(reference));
+    } finally { reference.close(); }
+  }
+  return signature(db) === expected.get(version);
+}

@@ -1,16 +1,21 @@
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Socket } from 'node:net';
+import { userInfo } from 'node:os';
 import { API_ROUTES } from '../shared/contracts.ts';
 import type { ApiErrorCode, ApiErrorResponse, HealthResponse, WorkspaceInfo, WorkspaceResponse } from '../shared/contracts.ts';
 import { validateDataDirectory, validatePort } from './config.ts';
 import { openWorkspaceStore } from './storage.ts';
+import { SCHEMA_VERSION } from './root-schema.ts';
+import type { RootCommands } from './root-commands.ts';
 
 declare const __AURORA_BUILD_COMMIT__: string;
 
 export interface LocalHost {
   readonly origin: string;
   readonly workspace: WorkspaceInfo;
+  /** Server-side capability only. No corresponding HTTP mutation endpoint in I01. */
+  readonly management: RootCommands;
   close(): Promise<void>;
 }
 
@@ -19,7 +24,7 @@ const health: HealthResponse = {
   service: 'optracall-aurora-local',
   status: 'ok',
   runtime: { commit: typeof __AURORA_BUILD_COMMIT__ === 'string' ? __AURORA_BUILD_COMMIT__ : 'development' },
-  storage: { state: 'ready', schemaVersion: 1 },
+  storage: { state: 'ready', schemaVersion: SCHEMA_VERSION },
   integrations: {
     pi: { targetVersion: '1.4.0', state: 'not_connected' },
     semantica: { targetVersion: '0.7.0', state: 'not_connected' },
@@ -54,6 +59,8 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   const port = validatePort(options.port ?? 4319);
   if (options.host !== undefined && options.host !== '127.0.0.1') throw new Error('Aurora local host must bind to 127.0.0.1.');
   const store = openWorkspaceStore(dataDir);
+  const localUser = userInfo();
+  const management = store.forActor({ kind: 'local', id: `local:${localUser.uid}`, name: localUser.username });
   const allowedHosts = new Set<string>();
   const server = createServer((request, response) => {
     request.on('error', () => { /* A cancelled read owns no business operation to retry. */ });
@@ -127,6 +134,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   return {
     origin: `http://127.0.0.1:${address.port}`,
     workspace: store.workspace,
+    management,
     close() {
       closing ??= new Promise<void>((resolve, reject) => {
         // Normal responses drain first; incomplete/cancelled clients cannot pin shutdown.
