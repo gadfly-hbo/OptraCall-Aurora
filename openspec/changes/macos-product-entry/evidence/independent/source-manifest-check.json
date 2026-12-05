@@ -1,0 +1,14 @@
+{
+  "macos-api-launcher.mjs.txt": {
+    "sha256": "6b726e2618712d59746b7e536f068578e9241b167bc324eeba1bad73ecf15afe",
+    "equals_main": true,
+    "source": "bb8d42ad64dffe2f1bafffed67707823eb1dde00:scripts/macos/launcher.mjs"
+  },
+  "macos-api-instance.mjs.txt": {
+    "sha256": "e35948a37a609666c46217abe4ccb73738d6c5daeb1123e06effc8cdb2049d11",
+    "equals_main": true,
+    "source": "bb8d42ad64dffe2f1bafffed67707823eb1dde00:scripts/macos/instance.mjs"
+  },
+  "evidence_manifest_files_verified": 13,
+  "frozen_and_product_diff": ""
+}

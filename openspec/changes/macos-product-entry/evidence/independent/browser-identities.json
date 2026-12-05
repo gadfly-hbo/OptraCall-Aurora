@@ -1,0 +1,101 @@
+[
+  {
+    "file": "case-history-1440-dark.json",
+    "commit": "7b32697273e6d6de06d1888e13a2323174401904",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark"
+  },
+  {
+    "file": "case-overview-1440-light.json",
+    "commit": "7b32697273e6d6de06d1888e13a2323174401904",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "light"
+  },
+  {
+    "file": "cases-1440-dark.json",
+    "commit": "7b32697273e6d6de06d1888e13a2323174401904",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark"
+  },
+  {
+    "file": "close-case-1440-dark.json",
+    "commit": "7b32697273e6d6de06d1888e13a2323174401904",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark"
+  },
+  {
+    "file": "empty-cases-1440.json",
+    "commit": "7b32697273e6d6de06d1888e13a2323174401904",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "light"
+  },
+  {
+    "file": "project-1024-dark.json",
+    "commit": "7b32697273e6d6de06d1888e13a2323174401904",
+    "viewport": {
+      "width": 1024,
+      "height": 900
+    },
+    "theme": "dark"
+  },
+  {
+    "file": "project-1024-light.json",
+    "commit": "7b32697273e6d6de06d1888e13a2323174401904",
+    "viewport": {
+      "width": 1024,
+      "height": 900
+    },
+    "theme": "light"
+  },
+  {
+    "file": "project-1440-dark.json",
+    "commit": "7b32697273e6d6de06d1888e13a2323174401904",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark"
+  },
+  {
+    "file": "project-1440-light.json",
+    "commit": "7b32697273e6d6de06d1888e13a2323174401904",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "light"
+  },
+  {
+    "file": "project-390-dark.json",
+    "commit": "7b32697273e6d6de06d1888e13a2323174401904",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "dark"
+  },
+  {
+    "file": "project-390-light.json",
+    "commit": "7b32697273e6d6de06d1888e13a2323174401904",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "light"
+  }
+]

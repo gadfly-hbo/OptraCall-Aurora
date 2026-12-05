@@ -1,0 +1,209 @@
+{
+  "base": "bb8d42ad64dffe2f1bafffed67707823eb1dde00",
+  "candidate": "73a290bb59597b182211d9f2241de27a2740a46b",
+  "files": [
+    {
+      "path": "docs/development-plan.md",
+      "bytes": 6034,
+      "sha256": "6d3af3da3b67c1b27e6d9206802da443048f96e7a2ccfba0a7f9c0c860e7b22a"
+    },
+    {
+      "path": "docs/macos-launchers.md",
+      "bytes": 6257,
+      "sha256": "ae1430bd2115f990ca450d3069ee834e023eb406c099afe34878ade640e7de3c"
+    },
+    {
+      "path": "docs/v0.1.0-coverage.json",
+      "bytes": 404095,
+      "sha256": "3cff18609d8cb93443e5368c590f17290beeaf9edb9b24854225d52b1a5886b0"
+    },
+    {
+      "path": "docs/v0.1.0-execution-plan.md",
+      "bytes": 10972,
+      "sha256": "c70be0bca7478ec16c28e907f68b87ea3d1d8e7ce0767395448add0e3488b62e"
+    },
+    {
+      "path": "docs/v0.1.0-task-index.md",
+      "bytes": 298255,
+      "sha256": "4a6108ebc71627e934b5657cb4ec8e7cb04931b405423fa75dfe92a17629d85d"
+    },
+    {
+      "path": "openspec/changes/cpt-i02b-case-records/result.md",
+      "bytes": 10183,
+      "sha256": "64f8de286f2e156ffb8cc32e1d56d266c54f287d67e0c03a1271eb95682868c7"
+    },
+    {
+      "path": "openspec/changes/cpt-i02b-case-records/tasks.md",
+      "bytes": 1036,
+      "sha256": "a7d39bef59da2a2f24e933beb120731c57dc67f13f952b28aa0ec346ac0e8257"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/i02b-main-ci.json",
+      "bytes": 3007,
+      "sha256": "a899f231746bf303de156c0cdde443a9b9d373b21fc0a7ff33c46310482f9184"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/independent-7b-old-update-stdout.txt",
+      "bytes": 704,
+      "sha256": "a72407594dcead963de65b5a61b481682d67f4ea2bc6c3ac688471db954325da"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/macos-ui-7b-browser.txt",
+      "bytes": 2714,
+      "sha256": "8d7d05eb63dc2e976df5a0b6c607a5aabdebd081c2299139ce8596e8bdd8d349"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/macos-ui-7b-build.txt",
+      "bytes": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/macos-ui-7b-smoke.txt",
+      "bytes": 163,
+      "sha256": "898797a94ab231ad64c0f297ca70bc8e89b6363fdbc1aca522acc398ff662eb4"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/macos-ui-entry-green.txt",
+      "bytes": 732,
+      "sha256": "00fba8ef8f2e2d743032f1a70dcecab92e07fe1cfa1d45c272775816732dcd49"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/macos-ui-entry-red.txt",
+      "bytes": 1122,
+      "sha256": "38dacc3ead466e26b3476ac4d7ffa6c1dc68fa3afb866ae58675ceebe059970c"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/macos-ui-final-entry-green.txt",
+      "bytes": 847,
+      "sha256": "ead42a4d6e1ee306563f7f6e0b84b4914b535ffdd1a4a2cb24f8cc8f734d0109"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/macos-ui-first-update-green.txt",
+      "bytes": 1705,
+      "sha256": "44a40cb2d9dc64d5515bedacaaf318f6b9cf989b0cec5e1edd6e3497bffaa5c2"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/macos-ui-first-update-green2.txt",
+      "bytes": 1139,
+      "sha256": "69e439b5f9f3c423b79564d32a1242695b902fa4df9f1bd1769be1aa886a3ed4"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/macos-ui-first-update-green3.txt",
+      "bytes": 230,
+      "sha256": "5588530efb61084c3c85a97042b50065b3968d899a26c995a9c0885e034231fb"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/macos-ui-first-update-red.txt",
+      "bytes": 1705,
+      "sha256": "d382633cbac4b51d64e3baede28c0cee4cbefbbde457074ac77f58a36db1f482"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/macos-ui-first-update-red2.txt",
+      "bytes": 1141,
+      "sha256": "534732fa1eb5745f9de88052066dbdbb3b3870cb9053ba29d48f02c85088ffc6"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/macos-ui-first-update-red3.txt",
+      "bytes": 919,
+      "sha256": "20cb71beade4c3fa25ed036d2ac2e24dfd8c299b020d37d1f84fb4b964ff12c0"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/macos-ui-full-check.txt",
+      "bytes": 9836,
+      "sha256": "b3f5a462309a0b9dc43ff5a746af3d7c7b21b23c82e2004f2eb9f59ec7b3cf11"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/macos-ui-helper-green.txt",
+      "bytes": 605,
+      "sha256": "41c135402ca6935ea04aa09db31c782175691b7488bd5d167f0e8a8e3d75711c"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/macos-ui-helper-red.txt",
+      "bytes": 1460,
+      "sha256": "e0a91a422077ae621f492080105e820b6da86897691557ef98ddd02a6239a23b"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/manifest.json",
+      "bytes": 3346,
+      "sha256": "8d73b7b7c6552bee8ad18af477ece74b1254c2828d6ea6c258cd5a9d56b5eee9"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/evidence/old-worker-probe.mjs.txt",
+      "bytes": 19454,
+      "sha256": "e0a93af3e8b6624a06bea03fc93b0adfc21ebc8ead534bd92520c1f2a9ab4042"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/result.md",
+      "bytes": 4597,
+      "sha256": "ff1f8699fbf365e99799203eae4c85d30a8dc44a8891c7109f500c6eb708e546"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/spec.md",
+      "bytes": 2181,
+      "sha256": "35ee5e072c162591f96852223f87dbfd799195beff25979554facdb8adb65fe9"
+    },
+    {
+      "path": "openspec/changes/macos-product-entry/tasks.md",
+      "bytes": 556,
+      "sha256": "81e759f9d50df77528d3edf55f8cf08f9f1adc9be973de09f79f18950685fb12"
+    },
+    {
+      "path": "scripts/macos/instance.mjs",
+      "bytes": 1582,
+      "sha256": "b7490ad3dfbfe1119c5d54415a03a1f39899a3cb5735fa273db0661aeaa9614f"
+    },
+    {
+      "path": "scripts/macos/launcher.mjs",
+      "bytes": 13596,
+      "sha256": "6af89a5f6a36e442205817bbd4fd887d1afc6ac8b8ed39aa45a4b0f3b333e79e"
+    },
+    {
+      "path": "scripts/macos/open-product.mjs",
+      "bytes": 1932,
+      "sha256": "ae5c70d0e8c48ed3010254f31ae023e8bf5f35cb4e898bf70b570079fe5c3c94"
+    },
+    {
+      "path": "tests/engineering/macos-launcher.test.mjs",
+      "bytes": 19672,
+      "sha256": "0ab2afd4314b7a3e2d9ffc71acc510e35ec6f8f7580d5e5e03457f680331c82d"
+    },
+    {
+      "path": "tests/engineering/macos-product-entry.test.mjs",
+      "bytes": 3295,
+      "sha256": "49e0cb6ea3f4d17721b528d9d0f6774c66d33a27a440d5e9a265601fab6c0363"
+    },
+    {
+      "path": "tests/fixtures/macos-api-instance.mjs.txt",
+      "bytes": 1215,
+      "sha256": "e35948a37a609666c46217abe4ccb73738d6c5daeb1123e06effc8cdb2049d11"
+    },
+    {
+      "path": "tests/fixtures/macos-api-launcher.mjs.txt",
+      "bytes": 13435,
+      "sha256": "6b726e2618712d59746b7e536f068578e9241b167bc324eeba1bad73ecf15afe"
+    }
+  ],
+  "verified_author_evidence": [
+    "i02b-main-ci.json",
+    "independent-7b-old-update-stdout.txt",
+    "macos-ui-7b-browser.txt",
+    "macos-ui-7b-build.txt",
+    "macos-ui-7b-smoke.txt",
+    "macos-ui-entry-green.txt",
+    "macos-ui-entry-red.txt",
+    "macos-ui-final-entry-green.txt",
+    "macos-ui-first-update-green.txt",
+    "macos-ui-first-update-green2.txt",
+    "macos-ui-first-update-green3.txt",
+    "macos-ui-first-update-red.txt",
+    "macos-ui-first-update-red2.txt",
+    "macos-ui-first-update-red3.txt",
+    "macos-ui-full-check.txt",
+    "macos-ui-helper-green.txt",
+    "macos-ui-helper-red.txt",
+    "old-worker-probe.mjs.txt"
+  ],
+  "original_independent_stdout_byte_equal": true,
+  "runtime_diff_from_7b": "",
+  "original_report_sha256": "05c3ee35026ed89f38d93102c42d4915585e6d687f78bbdf57c0faf985770dc8"
+}
