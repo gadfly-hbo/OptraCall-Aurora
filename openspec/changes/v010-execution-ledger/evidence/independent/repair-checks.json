@@ -1,0 +1,154 @@
+{
+  "candidate": "e22b779dd48310402fb28b1abb8b695e61422bba",
+  "original_candidate": "d635aed700f241fa31e26cec11e74c9fc50571cd",
+  "results": [
+    {
+      "case": "correct full candidate",
+      "result": "PASS"
+    },
+    {
+      "case": "original independent 84 T/B wrong-column mutation",
+      "result": "PASS rejected",
+      "reason": "approved source layout differs"
+    },
+    {
+      "case": "changed source path",
+      "result": "PASS rejected",
+      "reason": "approved source layout differs"
+    },
+    {
+      "case": "changed source kind",
+      "result": "PASS rejected",
+      "reason": "approved source layout differs"
+    },
+    {
+      "case": "changed source id_pattern",
+      "result": "PASS rejected",
+      "reason": "approved source layout differs"
+    },
+    {
+      "case": "source set remove",
+      "result": "PASS rejected",
+      "reason": "approved source layout differs"
+    },
+    {
+      "case": "source set duplicate",
+      "result": "PASS rejected",
+      "reason": "approved source layout differs"
+    },
+    {
+      "case": "original unfinished owner DM01",
+      "result": "PASS rejected",
+      "reason": "unfinished row has no open owner: DM01"
+    },
+    {
+      "case": "original unfinished owner DM02",
+      "result": "PASS rejected",
+      "reason": "unfinished row has no open owner: DM02"
+    },
+    {
+      "case": "original unfinished owner TA02",
+      "result": "PASS rejected",
+      "reason": "unfinished row has no open owner: TA02"
+    },
+    {
+      "case": "original unfinished owner BE01",
+      "result": "PASS rejected",
+      "reason": "unfinished row has no open owner: BE01"
+    },
+    {
+      "case": "original unfinished owner BE02",
+      "result": "PASS rejected",
+      "reason": "unfinished row has no open owner: BE02"
+    },
+    {
+      "case": "original unfinished owner EN01",
+      "result": "PASS rejected",
+      "reason": "unfinished row has no open owner: EN01"
+    },
+    {
+      "case": "original unfinished owner EN02",
+      "result": "PASS rejected",
+      "reason": "unfinished row has no open owner: EN02"
+    },
+    {
+      "case": "original unfinished owner EN09",
+      "result": "PASS rejected",
+      "reason": "unfinished row has no open owner: EN09"
+    },
+    {
+      "case": "independent 747 rows/source selectors/status/evidence/34 package identities",
+      "result": "PASS",
+      "only_requirement_changes": [
+        "DM01",
+        "DM02",
+        "TA02",
+        "BE01",
+        "BE02",
+        "EN01",
+        "EN02",
+        "EN09"
+      ],
+      "status": {
+        "pending": 694,
+        "delivered": 12,
+        "partial": 41
+      }
+    },
+    {
+      "case": "106 frozen snapshots and 1023 provenance",
+      "result": "PASS"
+    },
+    {
+      "case": "original FAIL report archived exact bytes",
+      "result": "PASS",
+      "sha256": "1d0c398b7fc20407c79eeaf7a3e883d49f8e396c91cc652a943d8665d626edd5"
+    },
+    {
+      "case": "UTF8/Python isolated compilation/Markdown actual local links",
+      "result": "PASS",
+      "files": 11,
+      "links": 822,
+      "missing": []
+    },
+    {
+      "case": "repair source hashBeforeAfter",
+      "result": "PASS",
+      "files": 1575,
+      "manifest_sha256": "6421a8d1c53f5234d0ce27b9f7d9285aed43493569754c9a308a47049cb773ef"
+    }
+  ],
+  "commands": [
+    {
+      "command": [
+        "python3",
+        "scripts/check-v010-coverage.py"
+      ],
+      "exit": 0,
+      "stdout": "PASS planning coverage: 12 groups / 112 modules / 542 decisions; {'product': 542, 'cpt': 38, 'cpt_validation': 9, 'kc': 48, 'kc_validation': 8, 'integration': 7, 'retirement': 15, 'architecture': 9, 'reuse': 71}; 34 acyclic packages; 106 frozen snapshot inputs unchanged\nThis is coverage of the plan, not implementation, service readiness or release acceptance.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check-v010-coverage.py",
+        "--self-test"
+      ],
+      "exit": 0,
+      "stdout": "PASS rejected: 84 T/B targets replaced with old demo\nPASS rejected: unfinished row assigned only to completed package\nPASS planning coverage: 12 groups / 112 modules / 542 decisions; {'product': 542, 'cpt': 38, 'cpt_validation': 9, 'kc': 48, 'kc_validation': 8, 'integration': 7, 'retirement': 15, 'architecture': 9, 'reuse': 71}; 34 acyclic packages; 106 frozen snapshot inputs unchanged\nThis is coverage of the plan, not implementation, service readiness or release acceptance.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "8b8f18c2601feeed81c2971a09345ae929e44e3e",
+        "e22b779dd48310402fb28b1abb8b695e61422bba"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

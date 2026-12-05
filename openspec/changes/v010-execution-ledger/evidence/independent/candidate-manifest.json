@@ -1,0 +1,49 @@
+{
+  "reviewer": "/root/v010_ledger_independent_review",
+  "baseline": "8b8f18c2601feeed81c2971a09345ae929e44e3e",
+  "candidate": "d635aed700f241fa31e26cec11e74c9fc50571cd",
+  "branch": "codex/v010-execution-ledger",
+  "worktree_status": "",
+  "files": [
+    {
+      "path": "docs/development-plan.md",
+      "sha256": "d6eae1731ed12dec5a79e7663b043d1d0448f3d9754c9415177a9ef0de4b7591",
+      "blob": "209e5d42f943ea83f606c9d854bb20abeccf9e14"
+    },
+    {
+      "path": "docs/v0.1.0-coverage.json",
+      "sha256": "8d857b200e0876344ea48efbb97cba73c4a6ddd290a31719dc48ed7a525d74ca",
+      "blob": "c1b521401698f2635ef8b10d1f97cca826ec14da"
+    },
+    {
+      "path": "docs/v0.1.0-execution-plan.md",
+      "sha256": "52c838ce55ece5e7b356e1a513da0a021274e01e0b46f4fa057c76e0ab1566a8",
+      "blob": "efcf58e330a3b334172c9c2298c2f3d18c1ef367"
+    },
+    {
+      "path": "docs/v0.1.0-task-index.md",
+      "sha256": "a57aad745a18c19f1c35c3cb25560348ac1c228f71061f358b7b9c52c81ea3b4",
+      "blob": "7eae4cf54bfe3f3881f42ee00d72279312a3756e"
+    },
+    {
+      "path": "openspec/changes/v010-execution-ledger/result.md",
+      "sha256": "1c7bd5814eecdc62de094f1bfc32c2861049de7d763ae46b5cb7a5da1147174c",
+      "blob": "1203988d1a0331cb123201f978de5258d198ed51"
+    },
+    {
+      "path": "openspec/changes/v010-execution-ledger/spec.md",
+      "sha256": "f635a3185241c7e79dea9101d0c5b789ef426e393c26aefe90c72fcc60360f1c",
+      "blob": "e7e1ac0a52353419f555b18dbf8aa6b2445dff5f"
+    },
+    {
+      "path": "openspec/changes/v010-execution-ledger/tasks.md",
+      "sha256": "d353a16ea63b10766635e80b815c4baf0c9c5000d8a58eab188058999edf4ee4",
+      "blob": "888df6d3905302ee03d4ea5b43433e347cacee5c"
+    },
+    {
+      "path": "scripts/check-v010-coverage.py",
+      "sha256": "124ea9f30ca608fb3afd305cf9545b959cde5617d12d9cd03bb6314bd593891a",
+      "blob": "626859268d35fcfb753e39f783bbd6275c958fd1"
+    }
+  ]
+}

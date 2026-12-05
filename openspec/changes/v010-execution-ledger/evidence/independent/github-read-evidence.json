@@ -1,0 +1,764 @@
+[
+  {
+    "status": "fulfilled",
+    "value": {
+      "request": {
+        "type": "issue",
+        "n": 3
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 6809393375,
+            "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3",
+            "title": "双 Mac 原生初始化与手动启动／停止／更新启动入口",
+            "issue_number": 3,
+            "body": "用户已明确授权本轮在 MacBook 实施 macOS 脚本并经 SSH 初始化 Mac mini，完成共享脚本交付 main 与两机采用；后续全面开发以新云环境为主，设备仅手动更新。\n\n基线：eaeaf2402221bd66bb6e4de6fbe717e0a7e0e32d（实际 origin/main）。实施：Codex 本地 MacBook 工程 Agent，独立分支 codex/macos-launchers／独立工作区。允许路径：根三个 .command、scripts/macos、构建身份所需 scripts/build.mjs、相关测试及本任务 openspec/changes/macos-launchers 和设备说明。无可见产品 UI、无业务功能、无 SDK/模型/云接线。\n\n验收：两机原生 setup／精确 Node／check；启动不隐式更新或安装，幂等启停、进程身份验证、并发互斥；更新预检 origin／干净 main／完整 SHA／该 SHA 的真实 main push CI，预检失败保持服务，通过后仅快进、按锁安装构建、核健康与真实运行身份；临时数据验证端口冲突、陈旧 PID、不误停无关进程、workspace 重开保持。Finder 实际双击与终端执行分记。独立于全部作者的只读复核后进入 PR/head CI/squash/main push CI，再两机采用同一版本。\n\n固定输入：本轮用户要求、AGENTS.md、docs/engineering-workflow.md、engineering-foundation.md、cloud-environment-setup.md、initialization-and-devices.md。详细可观察合同及进度在 openspec/changes/macos-launchers。原始证据由本地工程 Agent 保全，脱敏结果入仓；不公开个人凭据或业务数据。",
+            "state": "closed",
+            "user": {
+              "login": "gadfly-hbo",
+              "name": "gadfly-hbo",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+              "id": 252105819
+            },
+            "assignees": null,
+            "labels": null,
+            "milestone": null,
+            "state_reason": "completed",
+            "comments": 8,
+            "created_at": "2026-12-05T09:04:19Z",
+            "updated_at": "2026-12-05T09:54:18Z",
+            "closed_at": "2026-12-05T09:54:18Z",
+            "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3",
+            "display_title": "双 Mac 原生初始化与手动启动／停止／更新启动入口"
+          },
+          "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3",
+          "title": "双 Mac 原生初始化与手动启动／停止／更新启动入口",
+          "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3",
+          "display_title": "双 Mac 原生初始化与手动启动／停止／更新启动入口"
+        },
+        "isError": false
+      }
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "request": {
+        "type": "comments",
+        "n": 3
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "comments": [
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3#issuecomment-7435373998",
+              "body": "领取 · Codex MacBook 本地工程 Agent · codex/macos-launchers · 基线 eaeaf2402221bd66bb6e4de6fbe717e0a7e0e32d。独立写入目录 OptraCall-Aurora-launchers；两台正式采用副本保持 main。范围遵循工单及本轮用户明确授权。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7435373998,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">领取 · Codex MacBook 本地工程 Agent · codex/macos-launchers · 基线 <a class=\"commit-link\" data-hovercard-type=\"commit\" data-hovercard-url=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/eaeaf2402221bd66bb6e4de6fbe717e0a7e0e32d/hovercard\" href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/eaeaf2402221bd66bb6e4de6fbe717e0a7e0e32d\"><tt>eaeaf24</tt></a>。独立写入目录 OptraCall-Aurora-launchers；两台正式采用副本保持 main。范围遵循工单及本轮用户明确授权。</p>"
+            },
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3#issuecomment-7435557877",
+              "body": "阶段回执：两机正式采用副本已各自clone当前main并原生setup，项目Node均26.14.0、arm64；MacBook M5、Mac mini M4；基线check各36项通过。脚本开发/测试只在独立任务工作区和临时数据。\n\n初轮006e8bf266689a6c158d467a1201f62940830145两机39项与分支CI通过，但完整非作者复核FAIL：setup超时活子孙却释锁、ps观察错误误判已停、update失败缺当前HEAD/状态。原FAIL及真实受控证据已保全在任务evidence/review-initial，未开PR/未切正式服务。\n\n修正完整候选 e32d8dac831b11475d77a688d32f285a62c5d4d1 已推送：独立setup进程组与失败锁保全、明确观察失败UNKNOWN、失败回执HEAD/实际状态；新增真实Host/活sleep永久故障回归。作者完整40项/typecheck/边界/build/smoke通过，正在同一独立复核者的受影响复验及Mac mini回归。UI无可见变化，初轮非作者已核定截图门禁不适用，最终仍须复核。真实main成功更新、PR/head/main push CI、正式两机采用、Finder尚未宣称完成。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7435557877,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">阶段回执：两机正式采用副本已各自clone当前main并原生setup，项目Node均26.14.0、arm64；MacBook M5、Mac mini M4；基线check各36项通过。脚本开发/测试只在独立任务工作区和临时数据。</p>\n<p dir=\"auto\">初轮006e8bf266689a6c158d467a1201f62940830145两机39项与分支CI通过，但完整非作者复核FAIL：setup超时活子孙却释锁、ps观察错误误判已停、update失败缺当前HEAD/状态。原FAIL及真实受控证据已保全在任务evidence/review-initial，未开PR/未切正式服务。</p>\n<p dir=\"auto\">修正完整候选 <a class=\"commit-link\" data-hovercard-type=\"commit\" data-hovercard-url=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/e32d8dac831b11475d77a688d32f285a62c5d4d1/hovercard\" href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/e32d8dac831b11475d77a688d32f285a62c5d4d1\"><tt>e32d8da</tt></a> 已推送：独立setup进程组与失败锁保全、明确观察失败UNKNOWN、失败回执HEAD/实际状态；新增真实Host/活sleep永久故障回归。作者完整40项/typecheck/边界/build/smoke通过，正在同一独立复核者的受影响复验及Mac mini回归。UI无可见变化，初轮非作者已核定截图门禁不适用，最终仍须复核。真实main成功更新、PR/head/main push CI、正式两机采用、Finder尚未宣称完成。</p>"
+            },
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3#issuecomment-7435633473",
+              "body": "# 最终完整候选映射核定\n\n结论：**CLOSED PASS 可沿用**。最终完整候选 `1eaa58b5fb348a4b56f22efc4cd4b61aeb919ba5`，实际HEAD一致且工作树干净；其运行代码对应已独立关闭的 `8da42576be20d7402902cbd99eae01627187ce5b`。\n\n独立核验8da..1eaa仅8个证据/结果/tasks文件变化。运行源码、测试、构建脚本、依赖/锁、Node版本、CI配置、启动器配置合同及spec验收输入未变；tasks只更新既有完成状态及交付阶段的记录位置，未削弱验收。可沿用8da的真实路径验证、F1/F2/F3/R1关闭及停止观察结论，无须重新运行源码测试。\n\n原字节核验：归档的关闭报告、停止观察日志、上一轮FAIL报告及已有锁错误日志，均用cmp与独立复核原件比较一致；MacBook和Mac mini最终check日志也各自与Documents原始日志逐字节一致。已实际读取两机日志：均40项/typecheck/边界/build/smoke通过。旧FAIL原文及其受验SHA保留，未改写为PASS。\n\n结果/tasks未预填PR实际head CI、squash/main push CI、正式两机同SHA采用、真实成功更新、M6正式启停或Finder通过；这些明确由工单#3后续逐项回执。代码PASS不能代替这些交付/设备结果或用户产品验收。结果中的8da分支CI链接保持原代码候选身份，不冒充1eaa的PR/head或main CI。\n\n**UI截图门禁有依据不适用，可沿用。** 本轮及完整候选无可见产品UI/client/页面/导航影响，初轮真实root404证据和代码影响分析仍有效；四原则Host环境治理结论可沿用。\n\n本次仅核文档差异、原证据与候选映射，未重跑测试、访问设备、安装组件或更改仓库。后续如运行代码、构建、配置或验收输入再变，本映射须按实际影响更新。\n\n\nPR已创建：https://github.com/gadfly-hbo/OptraCall-Aurora/pull/4 。最终head 1eaa58b5fb348a4b56f22efc4cd4b61aeb919ba5 分支push CI https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47504053229 已成功；PR事件检查及main CI另核。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7435633473,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<h1 dir=\"auto\">最终完整候选映射核定</h1>\n<p dir=\"auto\">结论：<strong>CLOSED PASS 可沿用</strong>。最终完整候选 <code class=\"notranslate\">1eaa58b5fb348a4b56f22efc4cd4b61aeb919ba5</code>，实际HEAD一致且工作树干净；其运行代码对应已独立关闭的 <code class=\"notranslate\">8da42576be20d7402902cbd99eae01627187ce5b</code>。</p>\n<p dir=\"auto\">独立核验8da..1eaa仅8个证据/结果/tasks文件变化。运行源码、测试、构建脚本、依赖/锁、Node版本、CI配置、启动器配置合同及spec验收输入未变；tasks只更新既有完成状态及交付阶段的记录位置，未削弱验收。可沿用8da的真实路径验证、F1/F2/F3/R1关闭及停止观察结论，无须重新运行源码测试。</p>\n<p dir=\"auto\">原字节核验：归档的关闭报告、停止观察日志、上一轮FAIL报告及已有锁错误日志，均用cmp与独立复核原件比较一致；MacBook和Mac mini最终check日志也各自与Documents原始日志逐字节一致。已实际读取两机日志：均40项/typecheck/边界/build/smoke通过。旧FAIL原文及其受验SHA保留，未改写为PASS。</p>\n<p dir=\"auto\">结果/tasks未预填PR实际head CI、squash/main push CI、正式两机同SHA采用、真实成功更新、M6正式启停或Finder通过；这些明确由工单#3后续逐项回执。代码PASS不能代替这些交付/设备结果或用户产品验收。结果中的8da分支CI链接保持原代码候选身份，不冒充1eaa的PR/head或main CI。</p>\n<p dir=\"auto\"><strong>UI截图门禁有依据不适用，可沿用。</strong> 本轮及完整候选无可见产品UI/client/页面/导航影响，初轮真实root404证据和代码影响分析仍有效；四原则Host环境治理结论可沿用。</p>\n<p dir=\"auto\">本次仅核文档差异、原证据与候选映射，未重跑测试、访问设备、安装组件或更改仓库。后续如运行代码、构建、配置或验收输入再变，本映射须按实际影响更新。</p>\n<p dir=\"auto\">PR已创建：<a class=\"issue-link js-issue-link\" data-error-text=\"Failed to load title\" data-id=\"6809611890\" data-permission-text=\"Title is private\" data-url=\"https://github.com/gadfly-hbo/OptraCall-Aurora/issues/4\" data-hovercard-type=\"pull_request\" data-hovercard-url=\"/gadfly-hbo/OptraCall-Aurora/pull/4/hovercard\" href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/pull/4\">#4</a> 。最终head <a class=\"commit-link\" data-hovercard-type=\"commit\" data-hovercard-url=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/1eaa58b5fb348a4b56f22efc4cd4b61aeb919ba5/hovercard\" href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/1eaa58b5fb348a4b56f22efc4cd4b61aeb919ba5\"><tt>1eaa58b</tt></a> 分支push CI <a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47504053229\">https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47504053229</a> 已成功；PR事件检查及main CI另核。</p>"
+            },
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3#issuecomment-7435675620",
+              "body": "Git交付与正式采用回执（2026-12-05，Finder仍待用户配合，不关单）：\n\n- PR #4 已 squash；main 完整提交 d34f42c60b46a2919d7230a3f2d54202b01e1dcb，与非作者最终候选1eaa的源码树逐字节相同。\n- 实际 PR head CI（head1eaa）：https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47504147299 ，两个Node矩阵成功。\n- 实际 main/push CI（精确d34）：https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47504207027 ，两个矩阵、完整check与audit均成功。验证后才让两台正式副本快进/原生setup。\n\n| 项目 | MacBook | Mac mini |\n| --- | --- | --- |\n| 正式仓库 | /Users/huangbo/Dev/OptraCall-Aurora | /Users/bendandebaba/DevWorkSpace/OptraCall-Aurora |\n| origin | https://github.com/gadfly-hbo/OptraCall-Aurora.git | 同左 |\n| 分支/源码/实际运行 | 干净main，d34f42c60b46a2919d7230a3f2d54202b01e1dcb | 干净main，同完整SHA |\n| CPU/项目Node | M5 arm64/v26.14.0 | M4 arm64/v26.14.0 |\n| 数据 | /Users/huangbo/Library/Application Support/OptraCall-Aurora | /Users/bendandebaba/Library/Application Support/OptraCall-Aurora |\n| 实际服务 | 127.0.0.1:4319，health ok | 127.0.0.1:4319，health ok |\n| 正式真实command | 首启/重复启、更新启动、停止/重复停、再次启动全部exit0 | 同左 |\n| workspace重开 | b079f31a-93ff-4c29-913b-ee88c223fdd6保持 | 8b3cdb7d-adc2-420c-a692-befebf3c9173保持 |\n| 无关Node保护 | 正式操作期间自有sentinel持续存活；既有其他Node仍存活 | 正式操作期间自有sentinel持续存活 |\n| 负例 | 本机隔离真实入口通过端口占用、陌生PID、并发/异常锁、ps未知、setup超时/子孙保全 | 同一40项在mini本机通过 |\n| Finder | 三入口可见且mode755，已发实际启动双击；工具禁止访问Terminal窗口，未确认输出 | SSH不能替代Finder，待用户实际双击 |\n\n真实更新启动在两台各自核真实GitHub main/push CI、正常停旧实例、按锁npm ci/full40项/build/smoke、核health.runtime.commit和workspace；不是受控fixture或Linux代替。原始正式采用日志分别在两台 Documents/Codex/2026-12-05/Aurora-launchers/*-adoption.json，工程Agent保管，未上传个人运行日志或业务数据。默认数据目录此前不存在，只建立Aurora自己的稳定workspace；未触碰旧库、未安装调用Pi/Semantica/模型/云，未新增自动更新。\n\n当前两台均保持运行。剩余仅Finder真实窗口结果收集：已向用户给出两台最短三步双击顺序，MacBook自动验证受工具Terminal应用访问限制，不能把终端/SSH成功冒称Finder成功。收到结果后回填最终验收再关单。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7435675620,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">Git交付与正式采用回执（2026-12-05，Finder仍待用户配合，不关单）：</p>\n<ul dir=\"auto\">\n<li>PR <a class=\"issue-link js-issue-link\" data-error-text=\"Failed to load title\" data-id=\"6809611890\" data-permission-text=\"Title is private\" data-url=\"https://github.com/gadfly-hbo/OptraCall-Aurora/issues/4\" data-hovercard-type=\"pull_request\" data-hovercard-url=\"/gadfly-hbo/OptraCall-Aurora/pull/4/hovercard\" href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/pull/4\">#4</a> 已 squash；main 完整提交 <a class=\"commit-link\" data-hovercard-type=\"commit\" data-hovercard-url=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/d34f42c60b46a2919d7230a3f2d54202b01e1dcb/hovercard\" href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/d34f42c60b46a2919d7230a3f2d54202b01e1dcb\"><tt>d34f42c</tt></a>，与非作者最终候选1eaa的源码树逐字节相同。</li>\n<li>实际 PR head CI（head1eaa）：<a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47504147299\">https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47504147299</a> ，两个Node矩阵成功。</li>\n<li>实际 main/push CI（精确d34）：<a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47504207027\">https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47504207027</a> ，两个矩阵、完整check与audit均成功。验证后才让两台正式副本快进/原生setup。</li>\n</ul>\n<markdown-accessiblity-table><table role=\"table\">\n<thead>\n<tr>\n<th>项目</th>\n<th>MacBook</th>\n<th>Mac mini</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>正式仓库</td>\n<td>/Users/huangbo/Dev/OptraCall-Aurora</td>\n<td>/Users/bendandebaba/DevWorkSpace/OptraCall-Aurora</td>\n</tr>\n<tr>\n<td>origin</td>\n<td><a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora.git\">https://github.com/gadfly-hbo/OptraCall-Aurora.git</a></td>\n<td>同左</td>\n</tr>\n<tr>\n<td>分支/源码/实际运行</td>\n<td>干净main，d34f42c60b46a2919d7230a3f2d54202b01e1dcb</td>\n<td>干净main，同完整SHA</td>\n</tr>\n<tr>\n<td>CPU/项目Node</td>\n<td>M5 arm64/v26.14.0</td>\n<td>M4 arm64/v26.14.0</td>\n</tr>\n<tr>\n<td>数据</td>\n<td>/Users/huangbo/Library/Application Support/OptraCall-Aurora</td>\n<td>/Users/bendandebaba/Library/Application Support/OptraCall-Aurora</td>\n</tr>\n<tr>\n<td>实际服务</td>\n<td>127.0.0.1:4319，health ok</td>\n<td>127.0.0.1:4319，health ok</td>\n</tr>\n<tr>\n<td>正式真实command</td>\n<td>首启/重复启、更新启动、停止/重复停、再次启动全部exit0</td>\n<td>同左</td>\n</tr>\n<tr>\n<td>workspace重开</td>\n<td>b079f31a-93ff-4c29-913b-ee88c223fdd6保持</td>\n<td>8b3cdb7d-adc2-420c-a692-befebf3c9173保持</td>\n</tr>\n<tr>\n<td>无关Node保护</td>\n<td>正式操作期间自有sentinel持续存活；既有其他Node仍存活</td>\n<td>正式操作期间自有sentinel持续存活</td>\n</tr>\n<tr>\n<td>负例</td>\n<td>本机隔离真实入口通过端口占用、陌生PID、并发/异常锁、ps未知、setup超时/子孙保全</td>\n<td>同一40项在mini本机通过</td>\n</tr>\n<tr>\n<td>Finder</td>\n<td>三入口可见且mode755，已发实际启动双击；工具禁止访问Terminal窗口，未确认输出</td>\n<td>SSH不能替代Finder，待用户实际双击</td>\n</tr>\n</tbody>\n</table></markdown-accessiblity-table>\n<p dir=\"auto\">真实更新启动在两台各自核真实GitHub main/push CI、正常停旧实例、按锁npm ci/full40项/build/smoke、核health.runtime.commit和workspace；不是受控fixture或Linux代替。原始正式采用日志分别在两台 Documents/Codex/2026-12-05/Aurora-launchers/*-adoption.json，工程Agent保管，未上传个人运行日志或业务数据。默认数据目录此前不存在，只建立Aurora自己的稳定workspace；未触碰旧库、未安装调用Pi/Semantica/模型/云，未新增自动更新。</p>\n<p dir=\"auto\">当前两台均保持运行。剩余仅Finder真实窗口结果收集：已向用户给出两台最短三步双击顺序，MacBook自动验证受工具Terminal应用访问限制，不能把终端/SSH成功冒称Finder成功。收到结果后回填最终验收再关单。</p>"
+            },
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3#issuecomment-7435866089",
+              "body": "用户真实Finder反馈：MacBook启动和Mac mini更新并启动均FAIL：Live PID identity differs。前次终端/SSH同环境成功不覆盖真实Finder；工单保持Open，旧PASS仅保持原受验范围。\n\n领取返工 · Codex MacBook本地工程Agent · codex/macos-identity-locale · 基线d34f42c60b46a2919d7230a3f2d54202b01e1dcb。两台原Host/回执/workspace保全。中文LC_ALL在两台正式启动入口稳定复现同错；同一PID/命令的ps lstart随locale显示文字变化，调用者TZ也改变时间显示。修复仅统一所有身份ps调用为C语言+系统默认时区，保留完整身份精确核对，未改写回执或全局环境。永久跨语言/TZ真实入口先RED后GREEN，作者完整40项check/build/smoke通过，正准备独立复核/两机回归。\n\n用户最新决定：两台仅保留正式main的一个日常目录。临时OptraCall-Aurora-launchers worktree将于本次修复交付、源码与证据保全核验后移除；后续云端主开发，不把临时工程隔离变成第二套长期维护副本。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7435866089,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">用户真实Finder反馈：MacBook启动和Mac mini更新并启动均FAIL：Live PID identity differs。前次终端/SSH同环境成功不覆盖真实Finder；工单保持Open，旧PASS仅保持原受验范围。</p>\n<p dir=\"auto\">领取返工 · Codex MacBook本地工程Agent · codex/macos-identity-locale · 基线d34f42c60b46a2919d7230a3f2d54202b01e1dcb。两台原Host/回执/workspace保全。中文LC_ALL在两台正式启动入口稳定复现同错；同一PID/命令的ps lstart随locale显示文字变化，调用者TZ也改变时间显示。修复仅统一所有身份ps调用为C语言+系统默认时区，保留完整身份精确核对，未改写回执或全局环境。永久跨语言/TZ真实入口先RED后GREEN，作者完整40项check/build/smoke通过，正准备独立复核/两机回归。</p>\n<p dir=\"auto\">用户最新决定：两台仅保留正式main的一个日常目录。临时OptraCall-Aurora-launchers worktree将于本次修复交付、源码与证据保全核验后移除；后续云端主开发，不把临时工程隔离变成第二套长期维护副本。</p>"
+            },
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3#issuecomment-7435932230",
+              "body": "# locale修复最终候选映射\n\n结论：**可沿用独立PASS，UI截图门禁有依据不适用。** 最终完整候选 `1d4c74fcb2a0af0bfc3155e9296b4b058cc9a85d` 已核实际HEAD一致、工作树干净；其运行代码映射至受验候选 `c06ce75026adc0445fc26d86791f4269747bd611`。\n\nc06..1d4仅5个文件变化：归档独立报告及两机check，更新result/tasks。运行源码、测试、构建、依赖及锁、Node/CI/启动器配置合同、spec验收输入均未变；tasks将代码/隔离验证完成与尚未执行的正式交付/设备阶段分开，没有弱化验收或预填正式采用、Finder重新实测、临时worktree清理PASS。\n\n三份归档已分别用cmp与Documents原件比较，逐字节一致：独立review/report.md、MacBook author-check.txt、Mac mini mini-check.txt。原报告中的代码PASS范围、存量C/系统时区回执兼容、安全负例、用户Finder FAIL与后续待验限制保持原字节。原两机40项check证据此前已实际读取，本轮未重跑源码实验。\n\n可沿用c06独立跨语言/调用者时区、旧回执原字节、PID/workspace保持及严格身份比较结论。无新增页面/client/导航/样式/可见产品UI变化，产品UI截图门禁不适用与四原则Host治理结论保持有效；此结论不替代真实Finder双击复验。\n\nPR/head/main push CI、正式两机受核更新及运行/数据身份、真实Finder、L3单日常仓库清理须按工单#3实际回执；本映射不宣称已完成。本轮不修改仓库、不操作正式服务、不改回执或安装依赖。对临时工作区的实验和读取现已结束，无继续运行的本复核实验依赖该路径；脚本、日志与报告保留于Documents。临时worktree仍须由交付方完成源码/远端/证据/清洁核验后按授权移除。\n\n\n最终候选分支push CI成功：https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47505932643 。PR/head及main CI另核，正式采用和L3清理待实际执行。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7435932230,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<h1 dir=\"auto\">locale修复最终候选映射</h1>\n<p dir=\"auto\">结论：<strong>可沿用独立PASS，UI截图门禁有依据不适用。</strong> 最终完整候选 <code class=\"notranslate\">1d4c74fcb2a0af0bfc3155e9296b4b058cc9a85d</code> 已核实际HEAD一致、工作树干净；其运行代码映射至受验候选 <code class=\"notranslate\">c06ce75026adc0445fc26d86791f4269747bd611</code>。</p>\n<p dir=\"auto\">c06..1d4仅5个文件变化：归档独立报告及两机check，更新result/tasks。运行源码、测试、构建、依赖及锁、Node/CI/启动器配置合同、spec验收输入均未变；tasks将代码/隔离验证完成与尚未执行的正式交付/设备阶段分开，没有弱化验收或预填正式采用、Finder重新实测、临时worktree清理PASS。</p>\n<p dir=\"auto\">三份归档已分别用cmp与Documents原件比较，逐字节一致：独立review/report.md、MacBook author-check.txt、Mac mini mini-check.txt。原报告中的代码PASS范围、存量C/系统时区回执兼容、安全负例、用户Finder FAIL与后续待验限制保持原字节。原两机40项check证据此前已实际读取，本轮未重跑源码实验。</p>\n<p dir=\"auto\">可沿用c06独立跨语言/调用者时区、旧回执原字节、PID/workspace保持及严格身份比较结论。无新增页面/client/导航/样式/可见产品UI变化，产品UI截图门禁不适用与四原则Host治理结论保持有效；此结论不替代真实Finder双击复验。</p>\n<p dir=\"auto\">PR/head/main push CI、正式两机受核更新及运行/数据身份、真实Finder、L3单日常仓库清理须按工单#3实际回执；本映射不宣称已完成。本轮不修改仓库、不操作正式服务、不改回执或安装依赖。对临时工作区的实验和读取现已结束，无继续运行的本复核实验依赖该路径；脚本、日志与报告保留于Documents。临时worktree仍须由交付方完成源码/远端/证据/清洁核验后按授权移除。</p>\n<p dir=\"auto\">最终候选分支push CI成功：<a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47505932643\">https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47505932643</a> 。PR/head及main CI另核，正式采用和L3清理待实际执行。</p>"
+            },
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3#issuecomment-7435996265",
+              "body": "locale返工交付与L3单目录清理实际回执（2026-12-05）：\n\n- PR #5已squash合入main，完整提交8873b36877a4c38d36382e3b818dd1d9b177540e，源树与独立核定最终候选1d4c74fcb2a0af0bfc3155e9296b4b058cc9a85d一致。\n- 实际PR/head CI：https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47506031845 （head1d4c，pull_request，两矩阵成功）。\n- 实际main/push CI：https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47506093252 （精确8873，两矩阵成功）。\n\n两台均先从旧正式入口以C/系统时区完成真实CI受核更新接收修复，随后在新代码下实跑中文/UTC启动、停止、重复停止、中文创建后英文/Los_Angeles观察、中文/Los_Angeles真实更新；每步exit0，原workspace不变，独立无关Node sentinel全程存活。两台实际源码/health运行身份均8873，40项检查在实际更新阶段再次通过。此次是两台原生设备真实入口，不冒称Finder。\n\n按用户最新明确决定，已核精确目标路径、Git clean、远端源码完整SHA及忽略文件仅为本轮生成的Node/依赖/build/.DS_Store，没有用户WIP或未知忽略文件；用git worktree remove（未用force）移除了：\n- /Users/huangbo/Dev/OptraCall-Aurora-launchers\n- /Users/bendandebaba/DevWorkSpace/OptraCall-Aurora-launchers\n\n删除后git worktree list在两台各仅剩正式OptraCall-Aurora main；两个临时路径均确认不存在。源码已在main和任务分支保全，作者/独立复核原始脚本/日志在两台Documents/Codex/2026-12-05/Aurora-launchers，必要报告已入仓，不依赖已移除目录作为唯一证据。\n\n清理后再从各自正式目录正常停启，将实际Host恢复系统默认时区；中文/Auckland重复启动识别同PID通过。当前MacBook PID13347、mini PID61229，均health ok、127.0.0.1:4319，原workspace保持，正式仓库均干净main。Node/持久数据/旧产品未随临时目录删除受损，原始Finder FAIL不改写。\n\n只剩用户再次实际Finder双击结果待收集：已给出最短重试（MacBook启动、mini更新并启动），工具禁止读取Terminal，故仍不以跨环境终端成功代替Finder成功。工单继续Open；收到实际双击回执再补最终M6。后续云端主开发，两Mac各一个日常main目录手动采用。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7435996265,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">locale返工交付与L3单目录清理实际回执（2026-12-05）：</p>\n<ul dir=\"auto\">\n<li>PR #5已squash合入main，完整提交8873b36877a4c38d36382e3b818dd1d9b177540e，源树与独立核定最终候选1d4c74fcb2a0af0bfc3155e9296b4b058cc9a85d一致。</li>\n<li>实际PR/head CI：<a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47506031845\">https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47506031845</a> （head1d4c，pull_request，两矩阵成功）。</li>\n<li>实际main/push CI：<a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47506093252\">https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47506093252</a> （精确8873，两矩阵成功）。</li>\n</ul>\n<p dir=\"auto\">两台均先从旧正式入口以C/系统时区完成真实CI受核更新接收修复，随后在新代码下实跑中文/UTC启动、停止、重复停止、中文创建后英文/Los_Angeles观察、中文/Los_Angeles真实更新；每步exit0，原workspace不变，独立无关Node sentinel全程存活。两台实际源码/health运行身份均8873，40项检查在实际更新阶段再次通过。此次是两台原生设备真实入口，不冒称Finder。</p>\n<p dir=\"auto\">按用户最新明确决定，已核精确目标路径、Git clean、远端源码完整SHA及忽略文件仅为本轮生成的Node/依赖/build/.DS_Store，没有用户WIP或未知忽略文件；用git worktree remove（未用force）移除了：</p>\n<ul dir=\"auto\">\n<li>/Users/huangbo/Dev/OptraCall-Aurora-launchers</li>\n<li>/Users/bendandebaba/DevWorkSpace/OptraCall-Aurora-launchers</li>\n</ul>\n<p dir=\"auto\">删除后git worktree list在两台各仅剩正式OptraCall-Aurora main；两个临时路径均确认不存在。源码已在main和任务分支保全，作者/独立复核原始脚本/日志在两台Documents/Codex/2026-12-05/Aurora-launchers，必要报告已入仓，不依赖已移除目录作为唯一证据。</p>\n<p dir=\"auto\">清理后再从各自正式目录正常停启，将实际Host恢复系统默认时区；中文/Auckland重复启动识别同PID通过。当前MacBook PID13347、mini PID61229，均health ok、127.0.0.1:4319，原workspace保持，正式仓库均干净main。Node/持久数据/旧产品未随临时目录删除受损，原始Finder FAIL不改写。</p>\n<p dir=\"auto\">只剩用户再次实际Finder双击结果待收集：已给出最短重试（MacBook启动、mini更新并启动），工具禁止读取Terminal，故仍不以跨环境终端成功代替Finder成功。工单继续Open；收到实际双击回执再补最终M6。后续云端主开发，两Mac各一个日常main目录手动采用。</p>"
+            },
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3#issuecomment-7436035035",
+              "body": "最终人工回执与工程结案（2026-12-05 17:53 Asia/Shanghai）：用户针对修复后的Finder重试问题明确回复「两边都成功」。该问题指定MacBook正式目录的启动command、Mac mini正式目录的更新并启动command；这是用户真实双击回执，不是Agent终端/SSH代替。之前的真实FAIL、复现与修复历史保留。\n\n此前两机原生完整40项、跨语言/TZ启停/更新、严格身份/陌生PID/互斥/异常锁/旧回执安全回归、独立PASS、PR #5实际head CI及精确main push CI、正式同SHA采用和workspace保留均已有实际回执；L3两台临时worktree已通过无force的git worktree remove移除，核无WIP/未知忽略内容，源码/证据已保全。两台git worktree list各仅一个正式main，完整提交8873b36877a4c38d36382e3b818dd1d9b177540e。\n\n用户回执后最终只读核对：两机均干净main，临时目录不存在；目前两机都已停止（Host末条正常stopped、instance.json与operation.lock均不存在），因此health端口当前不监听，未将停机说成运行失败，也未擅自重新启动。原workspace在前述全部停启/更新中保持，正式外置数据目录仍保留。需要使用时只双击正式目录启动command，后续两机各一份main手动更新，云端主开发。\n\n本轮仓库初始化、三个共享入口、真实Mac验证、Finder环境失败返工及单目录清理已收齐回执，工程Issue据此结案；真实业务/UI及未接线组件未混入本次完成范围。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7436035035,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">最终人工回执与工程结案（2026-12-05 17:53 Asia/Shanghai）：用户针对修复后的Finder重试问题明确回复「两边都成功」。该问题指定MacBook正式目录的启动command、Mac mini正式目录的更新并启动command；这是用户真实双击回执，不是Agent终端/SSH代替。之前的真实FAIL、复现与修复历史保留。</p>\n<p dir=\"auto\">此前两机原生完整40项、跨语言/TZ启停/更新、严格身份/陌生PID/互斥/异常锁/旧回执安全回归、独立PASS、PR #5实际head CI及精确main push CI、正式同SHA采用和workspace保留均已有实际回执；L3两台临时worktree已通过无force的git worktree remove移除，核无WIP/未知忽略内容，源码/证据已保全。两台git worktree list各仅一个正式main，完整提交8873b36877a4c38d36382e3b818dd1d9b177540e。</p>\n<p dir=\"auto\">用户回执后最终只读核对：两机均干净main，临时目录不存在；目前两机都已停止（Host末条正常stopped、instance.json与operation.lock均不存在），因此health端口当前不监听，未将停机说成运行失败，也未擅自重新启动。原workspace在前述全部停启/更新中保持，正式外置数据目录仍保留。需要使用时只双击正式目录启动command，后续两机各一份main手动更新，云端主开发。</p>\n<p dir=\"auto\">本轮仓库初始化、三个共享入口、真实Mac验证、Finder环境失败返工及单目录清理已收齐回执，工程Issue据此结案；真实业务/UI及未接线组件未混入本次完成范围。</p>"
+            }
+          ],
+          "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3",
+          "title": "gadfly-hbo/OptraCall-Aurora Issue #3 comments",
+          "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3",
+          "display_title": "gadfly-hbo/OptraCall-Aurora Issue #3 comments"
+        },
+        "isError": false
+      }
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "request": {
+        "type": "issue",
+        "n": 6
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 6810006602,
+            "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/6",
+            "title": "CPT-I01：新管理存储与 Case／Project／Task 独立根模型",
+            "issue_number": 6,
+            "body": "用户已授权从现有云端工程全面开发，按已确认 CPT38 顺序先实施 I01；不重新初始化仓库或访问两台 Mac。\n\n基线：8873b36877a4c38d36382e3b818dd1d9b177540e（本轮已 fetch 核实 origin/main）。云端 Node26.14.0，原40项/check/build/smoke通过，无需setup。PM／实施：Codex 云端工程 Agent /root，独占任务分支 codex/cpt-i01-root-models，目录 /workspace/OptraCall-Aurora。非作者仅只读完整固定候选，报告写隔离位置。\n\n输入：AGENTS.md、docs/engineering-workflow.md、development-plan.md、reference-index.md、reuse-baseline.md、engineering-foundation.md；reference/optracall/openspec/changes/management-hub-cpt-model-services/spec.md/tasks.md 的 I01、DM01–04/07–10/17–20、SB01–04/06–09/18 适用部分，及 KC48 准确版本／权限边界。原批准 reference/provenance/v13 保持原字节。\n\n目标／范围：单 SQLite schema v2，保现有 v1 workspace 身份的事务升级；Case/Project/Task 独立根表、固定主Case／可空Project、显式同空间／同Case FK、ID与显示编号分离、初始状态与revision、创建人和可空owner独立、负责人继承、完整日期。Host内部 typed commands 实现根创建／读取／名称CAS及同事务事件／幂等回读基础，后续I02/I03复用；此单不向HTTP/UI暴露不完整Task业务创建，不实现Brief/组织移动/结束重开/外发验收/备份恢复或Pi/云/市场。\n\n复用白名单：旧 gadfly-hbo/OptraCall 固定418a8f8a2d6c627cd1984a4e87924b1349228bb2的src/host/case-store.ts，实际GitHub读取已成功；核完整bytes与报告指纹后，仅适配短事务/CAS/原操作回读机制。旧表/Store/App/JSON账本、专业执行链及兼容逻辑不搬。复用与不可访问证据分别记录。\n\n允许路径：src/server/storage及新管理领域模块、src/shared必要类型、src/server/local-host最小组合、src/client健康schema解析、tests、工程文档及openspec/changes/cpt-i01-root-models。无依赖或SDK安装升级、无设备采用或服务切换。\n\n验收：CPT-V01完整本切片及V02根身份部分；空业务/稳定workspace与ID编号/重复名、跨空间与跨Case拒绝/固定主Case、owner默认与显式null、无模型前置、revision竞争不覆盖、幂等同键同请求返回原结果／异请求冲突、事务失败不留半对象、保存重开、损坏/高版本/侧文件原始现场保全、v1升级/升级失败保全；完整check/build/smoke及audit，真实Host组合路径，完整非作者复核与四原则／无UI影响核定，随后适用PR/head CI/squash/main push CI。UI不变、根路由继续404，截图门禁不适用待非作者核定。\n\n交付：本单OpenSpec/spec/tasks/result、来源与测试证据索引、固定完整候选、非作者报告和真实CI链接。使用Refs，不自动关单；实际回执齐备才结案。CPT38、KC48与完整产品完成状态不由I01替代。",
+            "state": "closed",
+            "user": {
+              "login": "gadfly-hbo",
+              "name": "gadfly-hbo",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+              "id": 252105819
+            },
+            "assignees": null,
+            "labels": null,
+            "milestone": null,
+            "state_reason": "completed",
+            "comments": 5,
+            "created_at": "2026-12-05T10:01:13Z",
+            "updated_at": "2026-12-05T10:29:18Z",
+            "closed_at": "2026-12-05T10:29:18Z",
+            "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/6",
+            "display_title": "CPT-I01：新管理存储与 Case／Project／Task 独立根模型"
+          },
+          "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/6",
+          "title": "CPT-I01：新管理存储与 Case／Project／Task 独立根模型",
+          "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/6",
+          "display_title": "CPT-I01：新管理存储与 Case／Project／Task 独立根模型"
+        },
+        "isError": false
+      }
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "request": {
+        "type": "comments",
+        "n": 6
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "comments": [
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/6#issuecomment-7436136288",
+              "body": "领取 · Codex 云端工程 Agent /root · codex/cpt-i01-root-models · 基线8873b36877a4c38d36382e3b818dd1d9b177540e。独占 /workspace/OptraCall-Aurora 本任务写入；按正文与新OpenSpec实施，无Mac访问、UI或SDK接线。旧源码实际读取成功，正在核验字节指纹；不把报告指纹当远端字节已一致。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7436136288,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">领取 · Codex 云端工程 Agent /root · codex/cpt-i01-root-models · 基线8873b36877a4c38d36382e3b818dd1d9b177540e。独占 /workspace/OptraCall-Aurora 本任务写入；按正文与新OpenSpec实施，无Mac访问、UI或SDK接线。旧源码实际读取成功，正在核验字节指纹；不把报告指纹当远端字节已一致。</p>"
+            },
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/6#issuecomment-7436295237",
+              "body": "实施候选已推送并回读：4020dbc7f2aaf890d07338c59e59f66b0bf9b852，分支codex/cpt-i01-root-models，基线仍8873。schema2/已核v1升级、C/P/T独立根与同空间/Case约束、owner继承、名称CAS、原子事件/编号/回执及UNKNOWN保全、真实Host组合已实现。作者完整55项/typecheck/边界/build/smoke通过，高危审计本轮0漏洞；3项schema行为RED原文保留。白名单BE02远端完整文件SHA-256与批准报告一致，仅适配机制，详见任务reuse/result。\n\n真实分支push CI：https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47508094279 ，Node25.9.0/26.14.0两矩阵含锁安装/check/audit全部成功。当前源树冻结，独立非作者在不继承作者历史的上下文复核完整候选，尚未得结论；因此未开PR、未合并、工单保持Open。无产品UI或完整Brief创建HTTP；截图门禁不适用仍待非作者核定。未操作两台Mac、SDK/模型/云/市场。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7436295237,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">实施候选已推送并回读：4020dbc7f2aaf890d07338c59e59f66b0bf9b852，分支codex/cpt-i01-root-models，基线仍8873。schema2/已核v1升级、C/P/T独立根与同空间/Case约束、owner继承、名称CAS、原子事件/编号/回执及UNKNOWN保全、真实Host组合已实现。作者完整55项/typecheck/边界/build/smoke通过，高危审计本轮0漏洞；3项schema行为RED原文保留。白名单BE02远端完整文件SHA-256与批准报告一致，仅适配机制，详见任务reuse/result。</p>\n<p dir=\"auto\">真实分支push CI：<a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47508094279\">https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47508094279</a> ，Node25.9.0/26.14.0两矩阵含锁安装/check/audit全部成功。当前源树冻结，独立非作者在不继承作者历史的上下文复核完整候选，尚未得结论；因此未开PR、未合并、工单保持Open。无产品UI或完整Brief创建HTTP；截图门禁不适用仍待非作者核定。未操作两台Mac、SDK/模型/云/市场。</p>"
+            },
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/6#issuecomment-7436390890",
+              "body": "完整4020候选非作者初轮FAIL，原文/合成探针已归档：任务evidence/review-initial/report.md（SHA256 1ca0b89bfea85ffe6710b73419adf6fbcd12f786f50ee0dff5406ab2413e927b）。常规55项及11项额外反例通过不能覆盖两项P2：UNKNOWN隔离后health误报ready；只读预检关闭后RW重开失败时二次close掩盖原cause。\n\n作者接收修复归属，两永久回归先实际RED再GREEN：动态availability含poisoned/closed，health返回固定503；清已关闭引用、保护清理以保原始cause。完整57项/typecheck/边界/build/smoke通过。修复完整候选531e59ea0c2e154b81120f8894c3c19cb423d9a5已推送，原复核者正在受影响复验及完整差异核定；未开PR/未合并，仍Open。初轮报告与证据不改成PASS，降UID探针被环境EPERM阻断的NOT_PROVED仍保留。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7436390890,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">完整4020候选非作者初轮FAIL，原文/合成探针已归档：任务evidence/review-initial/report.md（SHA256 1ca0b89bfea85ffe6710b73419adf6fbcd12f786f50ee0dff5406ab2413e927b）。常规55项及11项额外反例通过不能覆盖两项P2：UNKNOWN隔离后health误报ready；只读预检关闭后RW重开失败时二次close掩盖原cause。</p>\n<p dir=\"auto\">作者接收修复归属，两永久回归先实际RED再GREEN：动态availability含poisoned/closed，health返回固定503；清已关闭引用、保护清理以保原始cause。完整57项/typecheck/边界/build/smoke通过。修复完整候选531e59ea0c2e154b81120f8894c3c19cb423d9a5已推送，原复核者正在受影响复验及完整差异核定；未开PR/未合并，仍Open。初轮报告与证据不改成PASS，降UID探针被环境EPERM阻断的NOT_PROVED仍保留。</p>"
+            },
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/6#issuecomment-7436457109",
+              "body": "完整最终候选46d69d20636b8b620353016e9116fd6b08d6ac30，远端分支已回读一致。独立非作者对运行候选531e59ea0c2e154b81120f8894c3c19cb423d9a5复验PASS，两P2关闭：完整57项/check/build/smoke、永久2项、原11项组合、新3项availability/cleanup边界、审计0漏洞，证据在evidence/review-closed，报告SHA256 d04e209ffeff0604f9dac1ed0667d7d336586b4e374dba610c561b0abb5026b8。\n\n非作者最终纯文档/证据映射核定PASS（实际HEAD及干净树均已核）：531e→46d恰20文件，17份归档与独立原件逐bytes一致，另3文件仅result/tasks/development-plan实际进度与候选映射。运行源码/永久测试/schema/spec/依赖锁/构建CI/配置/验收输入/reference/provenance均未改；可沿用531e验证、两发现关闭、四原则及无可见UI/截图门禁不适用结论，映射到46d。未为纯文档重复产品测试，原4020 FAIL及EPERM NOT_PROVED保留。\n\n已核main仍8873，无需额外整合。现满足本切片PR前门禁，进入PR/实际head CI；最终46d分支push CI、PR/head和main push CI按各自实际run另核。未访问或采用两Mac。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7436457109,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">完整最终候选46d69d20636b8b620353016e9116fd6b08d6ac30，远端分支已回读一致。独立非作者对运行候选531e59ea0c2e154b81120f8894c3c19cb423d9a5复验PASS，两P2关闭：完整57项/check/build/smoke、永久2项、原11项组合、新3项availability/cleanup边界、审计0漏洞，证据在evidence/review-closed，报告SHA256 d04e209ffeff0604f9dac1ed0667d7d336586b4e374dba610c561b0abb5026b8。</p>\n<p dir=\"auto\">非作者最终纯文档/证据映射核定PASS（实际HEAD及干净树均已核）：531e→46d恰20文件，17份归档与独立原件逐bytes一致，另3文件仅result/tasks/development-plan实际进度与候选映射。运行源码/永久测试/schema/spec/依赖锁/构建CI/配置/验收输入/reference/provenance均未改；可沿用531e验证、两发现关闭、四原则及无可见UI/截图门禁不适用结论，映射到46d。未为纯文档重复产品测试，原4020 FAIL及EPERM NOT_PROVED保留。</p>\n<p dir=\"auto\">已核main仍8873，无需额外整合。现满足本切片PR前门禁，进入PR/实际head CI；最终46d分支push CI、PR/head和main push CI按各自实际run另核。未访问或采用两Mac。</p>"
+            },
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/6#issuecomment-7436482648",
+              "body": "CPT-I01 工程交付回执（2026-12-05，本单范围结案）：\n\n- PR #7已按固定head 46d69d20636b8b620353016e9116fd6b08d6ac30 squash合并；main完整提交 e4bf57f0c5b43a22edef2f93e1a5f64598cd4b46。远端/本地已回读一致，云端干净main。最终候选与合并main树均为8b8d6877ca01be1b825fad1592c591badcf3b4ff，全部文件内容一致。\n- 最终head分支push CI：https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47509364167 （精确46d）。\n- 实际PR/head CI：https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47509445551 （pull_request，精确head46d）。\n- 实际main/push CI：https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47509511702 （精确e4bf）。三次均已实际核completed/success，Node25.9.0和26.14.0两矩阵锁安装、完整check/build/smoke及audit全部成功。\n\n验收：I01-S1–S5及CPT-V01本切片、V02根身份部分通过；空业务schema2、已识别Aurora v1事务升级保workspace、独立C/P/T/固定主Case/同空间Case归属/编号、owner默认与显式null、revision CAS/no-op、原子事件/幂等回执、保存重开与UNKNOWN保全均有真实合成路径。作者和独立完整57项通过；非作者另11项组合及3项修复边界通过。原4020初轮FAIL两P2已修复并独立关闭，531e运行候选PASS→46d纯证据候选映射已独立核定；原FAIL、RED及降UID探针环境EPERM的NOT_PROVED保持。\n\nI01-S6交付门禁现已齐备。spec/tasks/result/reuse与必要原证据在main的openspec/changes/cpt-i01-root-models/；源码冻结时的Git阶段待执行项以本条实际回执闭环，未在提交里伪填未来SHA。独立核定无可见产品UI影响，PR前截图门禁不适用；四原则及BE02核验后机制适配通过。仅Host内部根命令，无缺Brief的产品Task创建HTTP，根路由仍404。\n\n数据/范围：未读旧OptraCall账本、未改reference/provenance/依赖锁/SDK；未访问、安装、更新或重启两Mac。schema2不能用旧schema1代码回读，代码回退不回滚业务数据，禁止删库或旧快照覆盖；自动恢复/一致备份仍属I06，侧文件保全拒绝仍有效。Pi1.4.0/Semantica0.7.0未接线状态准确。\n\n本单只完成I01工程交付；I02 Case/Project领域、I03 Task/Brief、I04 manual协作验收及必要I06/I07后续推进，完整产品、KC48、UI视觉和设备采用未混称完成。所需回执已齐，据此关闭本工程Issue。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7436482648,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">CPT-I01 工程交付回执（2026-12-05，本单范围结案）：</p>\n<ul dir=\"auto\">\n<li>PR #7已按固定head <a class=\"commit-link\" data-hovercard-type=\"commit\" data-hovercard-url=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/46d69d20636b8b620353016e9116fd6b08d6ac30/hovercard\" href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/46d69d20636b8b620353016e9116fd6b08d6ac30\"><tt>46d69d2</tt></a> squash合并；main完整提交 <a class=\"commit-link\" data-hovercard-type=\"commit\" data-hovercard-url=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/e4bf57f0c5b43a22edef2f93e1a5f64598cd4b46/hovercard\" href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/e4bf57f0c5b43a22edef2f93e1a5f64598cd4b46\"><tt>e4bf57f</tt></a>。远端/本地已回读一致，云端干净main。最终候选与合并main树均为8b8d6877ca01be1b825fad1592c591badcf3b4ff，全部文件内容一致。</li>\n<li>最终head分支push CI：<a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47509364167\">https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47509364167</a> （精确46d）。</li>\n<li>实际PR/head CI：<a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47509445551\">https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47509445551</a> （pull_request，精确head46d）。</li>\n<li>实际main/push CI：<a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47509511702\">https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47509511702</a> （精确e4bf）。三次均已实际核completed/success，Node25.9.0和26.14.0两矩阵锁安装、完整check/build/smoke及audit全部成功。</li>\n</ul>\n<p dir=\"auto\">验收：I01-S1–S5及CPT-V01本切片、V02根身份部分通过；空业务schema2、已识别Aurora v1事务升级保workspace、独立C/P/T/固定主Case/同空间Case归属/编号、owner默认与显式null、revision CAS/no-op、原子事件/幂等回执、保存重开与UNKNOWN保全均有真实合成路径。作者和独立完整57项通过；非作者另11项组合及3项修复边界通过。原4020初轮FAIL两P2已修复并独立关闭，531e运行候选PASS→46d纯证据候选映射已独立核定；原FAIL、RED及降UID探针环境EPERM的NOT_PROVED保持。</p>\n<p dir=\"auto\">I01-S6交付门禁现已齐备。spec/tasks/result/reuse与必要原证据在main的openspec/changes/cpt-i01-root-models/；源码冻结时的Git阶段待执行项以本条实际回执闭环，未在提交里伪填未来SHA。独立核定无可见产品UI影响，PR前截图门禁不适用；四原则及BE02核验后机制适配通过。仅Host内部根命令，无缺Brief的产品Task创建HTTP，根路由仍404。</p>\n<p dir=\"auto\">数据/范围：未读旧OptraCall账本、未改reference/provenance/依赖锁/SDK；未访问、安装、更新或重启两Mac。schema2不能用旧schema1代码回读，代码回退不回滚业务数据，禁止删库或旧快照覆盖；自动恢复/一致备份仍属I06，侧文件保全拒绝仍有效。Pi1.4.0/Semantica0.7.0未接线状态准确。</p>\n<p dir=\"auto\">本单只完成I01工程交付；I02 Case/Project领域、I03 Task/Brief、I04 manual协作验收及必要I06/I07后续推进，完整产品、KC48、UI视觉和设备采用未混称完成。所需回执已齐，据此关闭本工程Issue。</p>"
+            }
+          ],
+          "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/6",
+          "title": "gadfly-hbo/OptraCall-Aurora Issue #6 comments",
+          "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/6",
+          "display_title": "gadfly-hbo/OptraCall-Aurora Issue #6 comments"
+        },
+        "isError": false
+      }
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "request": {
+        "type": "issue",
+        "n": 8
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 6810539912,
+            "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8",
+            "title": "CPT-I02-A：Case／Project 轻管理纵向切片与真实 UI",
+            "issue_number": 8,
+            "body": "用户已明确授权继续I02，沿确认方案和现行流程，真实UI开工前浏览器读冻结v13，PR前展示真实产品截图并取得明确候选确认；不操作两台Mac。\n\n基线：e4bf57f0c5b43a22edef2f93e1a5f64598cd4b46（已fetch核origin/main，本地干净main），Node26.14.0，原57项/check/build/smoke通过。PM/实施：Codex云端/root独占 /workspace/OptraCall-Aurora，分支codex/cpt-i02-case-project。非作者最终只读固定完整候选，不继承作者上下文。\n\n目标为I02首个纵向子切片：Case/Project目录、搜索/状态与本人范围/列表卡片、轻创建和属性编辑、Case推进/观察、明确结束/带原因重开及逐轮依据、同源历史。真实SQLite/Host typed command/HTTP/React贯通，保存重开、冲突保稿、网络/存储失败不伪成功，父级关闭新工作与既有纠错区分；不改变Task、目标、知识或外部状态。\n\n固定输入：docs/engineering-workflow.md、development-plan/reference-index/reuse-baseline、CPT38 I02及适用DM/SB、C46/P40/W27、冻结management-hub-v13（含C/P合同）+brand-visual-delta。云桌面工具两次运行时错误已记，未更改云设置；使用云端已有Python Playwright+系统Chromium独立真实测试浏览器实际渲染/点击/填写/创建/关闭/重开并查看截图。开工生产映射、原型hash及可复现脚本/证据入本单OpenSpec；无Mac浏览器访问。\n\n范围/顺序：本单建立首批真实C/P轻管理UI与必要壳/主题/安全HTTP接缝；I02后续决定/反馈/准确目标参考、节点/约定等仍单列未完成，不把本单当完整I02或CPT38。Task/Brief/manual协作、真正W/H/助手/S/G/K页面、SDK/模型/云/市场/完整备份仍后续，不做演示数据seed或伪请求。产品入口为/cases，保既定v13布局/交互，未接通操作明确不可用。\n\n允许路径：src/server/client/shared、tests、scripts必要构建/浏览器验证、精确dev测试依赖及CI必要接缝、工程docs、openspec/changes/cpt-i02-case-project。reference/provenance/冻结原件只读；不改官方SDK或其目标版本，不进行设备采用。\n\n验收：前置浏览器映射；正常空态/创建/编辑/重复名/重复提交；真实重启保ID/数据/历史/主题，Case-Project固定归属；revision/幂等/输入保全；父级关闭后新工作拒绝、纠错/遗留事实不一刀切；结束/重开逐轮留痕不级联；越空间/错误Host/Origin/CSRF/畸形body拒绝，HTTP写共享commands；v1/v2→目标schema保数据及失败现场；真实浏览器1440/1024/390明暗、键盘/焦点、加载/错误/冲突与重试，冻结同视口对照。完整check/build/smoke/audit、非作者完整功能与视觉矩阵，真实截图展示并取得明确候选确认后才开PR（含draft），随后实际head CI、squash/main push CI及工程回执。缺确认时保留可运行候选，不开PR、不关单。\n\n本轮规格/任务/结果与证据在openspec/changes/cpt-i02-case-project。公开仅合成资料。源码回退不回滚数据，已保存资料和原FAIL/UNKNOWN/NOT_PROVED保全。",
+            "state": "closed",
+            "user": {
+              "login": "gadfly-hbo",
+              "name": "gadfly-hbo",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+              "id": 252105819
+            },
+            "assignees": null,
+            "labels": null,
+            "milestone": null,
+            "state_reason": "completed",
+            "comments": 7,
+            "created_at": "2026-12-05T10:52:15Z",
+            "updated_at": "2026-12-05T12:53:03Z",
+            "closed_at": "2026-12-05T12:53:03Z",
+            "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8",
+            "display_title": "CPT-I02-A：Case／Project 轻管理纵向切片与真实 UI"
+          },
+          "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8",
+          "title": "CPT-I02-A：Case／Project 轻管理纵向切片与真实 UI",
+          "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8",
+          "display_title": "CPT-I02-A：Case／Project 轻管理纵向切片与真实 UI"
+        },
+        "isError": false
+      }
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "request": {
+        "type": "comments",
+        "n": 8
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "comments": [
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8#issuecomment-7436767262",
+              "body": "领取 · Codex 云端工程 Agent /root · codex/cpt-i02-case-project · 基线e4bf57f0c5b43a22edef2f93e1a5f64598cd4b46。独占当前云端工作树；已真实Chromium操作并查看冻结v13的C/P目录/详情/创建/编辑/关闭重开，继续补齐响应式/主题核验及生产映射后开工UI。无Mac操作；截图展示及明确候选确认前不创建PR。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7436767262,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">领取 · Codex 云端工程 Agent /root · codex/cpt-i02-case-project · 基线e4bf57f0c5b43a22edef2f93e1a5f64598cd4b46。独占当前云端工作树；已真实Chromium操作并查看冻结v13的C/P目录/详情/创建/编辑/关闭重开，继续补齐响应式/主题核验及生产映射后开工UI。无Mac操作；截图展示及明确候选确认前不创建PR。</p>"
+            },
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8#issuecomment-7437444970",
+              "body": "进度回执 · 云端 Codex/root。首个完整候选42957e269c79846af0251ce5b84f7df064245959已推送并回读，core66/check/build/smoke/audit通过，production bundle真实browser6通过。独立非作者复核实际操作冻结和产品，发现F01目录卡片/Project列表遗漏确认字段、F02合法长负责人造成390溢出；保留原FAIL并补真实浏览器RED，已在f9eabf8cceb0dc7eadfce168ff806a4d4683fe68修复，作者扩展browser7通过，正在独立重验和新候选production截图归档。该修复尚未推送，保留当前第二CI执行以取得真实日志。\n\n首轮branch CI47515402353：两Node核心check/audit PASS；Node26浏览器安装因ubuntu-latest转26.04、Playwright1.57.0不支持而FAIL，原日志已入任务evidence。CI-only430af283f7c380404dc4804b8134c20b7c20bfdc固定受支持ubuntu-24.04，run47515499180仍执行中，不能记全CI PASS。用户真实截图确认、PR（含draft）、head/main CI及工程结案均未发生。本单仍Open；不操作Mac、不安装接入Pi/Semantica。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7437444970,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">进度回执 · 云端 Codex/root。首个完整候选42957e269c79846af0251ce5b84f7df064245959已推送并回读，core66/check/build/smoke/audit通过，production bundle真实browser6通过。独立非作者复核实际操作冻结和产品，发现F01目录卡片/Project列表遗漏确认字段、F02合法长负责人造成390溢出；保留原FAIL并补真实浏览器RED，已在f9eabf8cceb0dc7eadfce168ff806a4d4683fe68修复，作者扩展browser7通过，正在独立重验和新候选production截图归档。该修复尚未推送，保留当前第二CI执行以取得真实日志。</p>\n<p dir=\"auto\">首轮branch CI47515402353：两Node核心check/audit PASS；Node26浏览器安装因ubuntu-latest转26.04、Playwright1.57.0不支持而FAIL，原日志已入任务evidence。CI-only430af283f7c380404dc4804b8134c20b7c20bfdc固定受支持ubuntu-24.04，run47515499180仍执行中，不能记全CI PASS。用户真实截图确认、PR（含draft）、head/main CI及工程结案均未发生。本单仍Open；不操作Mac、不安装接入Pi/Semantica。</p>"
+            },
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8#issuecomment-7437960984",
+              "body": "独立非作者最终回执 · PM Codex/root原文归档\n\n产品候选758a7c4ad37c24d78e2aa7a18d64899f209fc3c4；纯证据交付HEAD891c5639af35861eadc91ca2c578a2cf6204cd9d。以下为独立Agent /root/i02_independent_review的交付核定全文；非其参与实施，PM仅原文持久引用。当前用户截图确认仍待、无PR、Issue保持Open。\n\n# I02-A 最终交付差异与归档核定\n\n核定结论：**PASS，可进入真实截图展示及用户对明确候选的确认阶段。** 实现复核无未关闭代码发现；原F01–F05均已修复，原FAIL、原错误PASS和后续更正均保留。此结论不代替用户确认、PR、PR head/main CI、合并、工程结案或设备采用。\n\n非作者/root/i02_independent_review于2026-12-05T12:24:40Z完成本次核定；源代码、规格、冻结输入、测试、Git、作者证据及dist始终只读，仅在/workspace/scratch/aurora-i02-independent生成复核输出。本次无GitHub写入，无Mac、真实业务、凭据、模型或外部SDK操作。\n\n**受验产品完整SHA：758a7c4ad37c24d78e2aa7a18d64899f209fc3c4；最终纯记录交付HEAD：891c5639af35861eadc91ca2c578a2cf6204cd9d。** 实际git HEAD精确匹配891c5639，工作树干净。758→891只有c7918c9及891c5639两个证据/进度提交，共119个文件，全部位于本单openspec/changes/cpt-i02-case-project记录目录。src、tests、scripts、package.json/package-lock.json、.github、reference、AGENTS.md、docs以及本单spec.md均零差异；原8份冻结/规范输入SHA256逐项复核不变。因此758产品结论有效映射到891交付记录，不能把891称作重新构建/重拍的产品身份。\n\n最终复核报告已逐字节进入仓库evidence/independent-final/report-final.md，包含CP01–09、页面状态/AV01–08、四原则与复用范围、功能/持久化/安全/迁移/视觉及明确待后续范围。独立受影响检查57项（64a主修复37＋生命周期16，758唯一CSS影响4）通过；原后端API33/存储9依429→758后端/shared/构建/依赖零差异有据沿用。64a→758唯一CSS `.project-card-footer dt{flex-shrink:0}` 已核差异并在真758 production 390亮暗长owner卡片上亲自验证，负责人标签单行、整卡无溢出。没有将64a图片伪称758图片。\n\n归档实际可读及字节身份核定如下（含被gitignore隐藏的原.log文件，使用文件读取而非只依赖rg列表）：\n\n- independent-original：147文件，与独立原始目录逐字节一致，含原报告/FAIL、F04、原图和明确标识的工具回执转录。\n- independent-ffb4ea7：37文件，与独立repaired目录逐字节一致，37项局部PASS及随后F05 FAIL均保全。\n- independent-final：58文件，与独立最终目录/报告逐字节一致；其中pre-screenshot-correction报告明确与git c7918c9原report-final字节相同，当前report-final与更正后报告字节相同。\n- product-758a7c4：55个原始文件与作者生成目录/输出/驱动逐字节一致；另校验派生manifest的23项恰好逐项等于对应JSON。原23图和新增recovery-extra三图，共26张PNG各自SHA256均匹配JSON，health.runtime.commit/build.commit精确758、dirty:false、production bundle及Host/JS/CSS/HTML manifest一致。全部119个新记录文件均实际读取并保SHA256。\n\n现有dist亦重新只读计算Host/JS/CSS/HTML字节，仍与独立冻结758副本完全相同：Host 11248db9c228552ab893e214b20ea5089ec4e8a26d9709fdfb5f5d344e328923，JS fbabbc1f45bd86f71818b1f0cafba72aa6e93f312764cd54c2b46d8c490a15a6，CSS c0478055da70013511b879b9e9f29b5bc5292695775267e657b33c0095d40663，HTML 61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01。作者新增恢复驱动相对正式browser测试仅绝对import和截图命名分流两类差异；三图结束/重开/编辑均已亲自查看，画面与动作文字一致，未覆盖原23图，明确使用新对象/新时间。\n\n两处证据缺口已核实披露：初轮revision假设错误没有原生日志，只有明确标识的原工具回执转录；原独立Project重开待核图因同名覆盖未保全。当前原lifecycle-results.json及保留下来的后图字节均与c791原记录完全一致，缺失原图明确NOT_PRESERVED，补拍使用同一冻结64a但新对象/新时间，未冒充旧图。作者原pending-reopen槽实际编辑图也明确标注为编辑，新recovery-extra真正重开图另存。两项均为复核/截图操作缺口，未包装为产品RED，也未删改旧记录。\n\n已独立读取GitHub CI run47518540744，headSha精确758、两Node jobs success，Node26实际Chrome158运行production browser12通过；仓库作者jobs归档与独立读取的job ID/名称/结论一致。原平台不支持FAIL、安装超时cancel与旧SHA PASS仍保留。该758分支CI不替代后续PR head/main CI。\n\n可向用户展示本单screenshots.md索引的758明确候选，询问截图确认。当前仍应记录用户确认待完成、Issue8 Open、未开PR；尚未获得用户对该候选明确确认前，不开PR（含draft）。本核定及本报告本身可原文引用到正式工单持久保存758→891映射，无须为了把核定自身SHA写入仓库再递归追加提交。\n\n## 记录提交远端与清理复核\n\n已另行只读执行git ls-remote，远端codex/cpt-i02-case-project精确891c5639af35861eadc91ca2c578a2cf6204cd9d；独立读取run47519406075，headSha同891、workflow completed/success、两Node jobs success，Node26 production browser步骤success。此为纯记录HEAD的真实push CI，不冒称758截图重新拍在891，也不代后续PR/main CI。原JSON另存delivery-ci-891c563.json。\n\n随后对本复核创建的四个隔离production Host核对精确命令路径后发送SIGTERM，均正常退出，原端口37885/36181/41715/39103已关闭。全部scratch原图/日志/源码身份记录/合成数据保留；未操作作者冻结服务3013。关闭记录见host-shutdown.json。\n\n原始逐文件核验结果及可复跑只读驱动：/workspace/scratch/aurora-i02-independent/delivery-verification.json、delivery-verification.py。完整矩阵：仓库openspec/changes/cpt-i02-case-project/evidence/independent-final/report-final.md。\n",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7437960984,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">独立非作者最终回执 · PM Codex/root原文归档</p>\n<p dir=\"auto\">产品候选758a7c4ad37c24d78e2aa7a18d64899f209fc3c4；纯证据交付HEAD891c5639af35861eadc91ca2c578a2cf6204cd9d。以下为独立Agent /root/i02_independent_review的交付核定全文；非其参与实施，PM仅原文持久引用。当前用户截图确认仍待、无PR、Issue保持Open。</p>\n<h1 dir=\"auto\">I02-A 最终交付差异与归档核定</h1>\n<p dir=\"auto\">核定结论：<strong>PASS，可进入真实截图展示及用户对明确候选的确认阶段。</strong> 实现复核无未关闭代码发现；原F01–F05均已修复，原FAIL、原错误PASS和后续更正均保留。此结论不代替用户确认、PR、PR head/main CI、合并、工程结案或设备采用。</p>\n<p dir=\"auto\">非作者/root/i02_independent_review于2026-12-05T12:24:40Z完成本次核定；源代码、规格、冻结输入、测试、Git、作者证据及dist始终只读，仅在/workspace/scratch/aurora-i02-independent生成复核输出。本次无GitHub写入，无Mac、真实业务、凭据、模型或外部SDK操作。</p>\n<p dir=\"auto\"><strong>受验产品完整SHA：758a7c4ad37c24d78e2aa7a18d64899f209fc3c4；最终纯记录交付HEAD：891c5639af35861eadc91ca2c578a2cf6204cd9d。</strong> 实际git HEAD精确匹配891c5639，工作树干净。758→891只有c7918c9及891c5639两个证据/进度提交，共119个文件，全部位于本单openspec/changes/cpt-i02-case-project记录目录。src、tests、scripts、package.json/package-lock.json、.github、reference、AGENTS.md、docs以及本单spec.md均零差异；原8份冻结/规范输入SHA256逐项复核不变。因此758产品结论有效映射到891交付记录，不能把891称作重新构建/重拍的产品身份。</p>\n<p dir=\"auto\">最终复核报告已逐字节进入仓库evidence/independent-final/report-final.md，包含CP01–09、页面状态/AV01–08、四原则与复用范围、功能/持久化/安全/迁移/视觉及明确待后续范围。独立受影响检查57项（64a主修复37＋生命周期16，758唯一CSS影响4）通过；原后端API33/存储9依429→758后端/shared/构建/依赖零差异有据沿用。64a→758唯一CSS <code class=\"notranslate\">.project-card-footer dt{flex-shrink:0}</code> 已核差异并在真758 production 390亮暗长owner卡片上亲自验证，负责人标签单行、整卡无溢出。没有将64a图片伪称758图片。</p>\n<p dir=\"auto\">归档实际可读及字节身份核定如下（含被gitignore隐藏的原.log文件，使用文件读取而非只依赖rg列表）：</p>\n<ul dir=\"auto\">\n<li>independent-original：147文件，与独立原始目录逐字节一致，含原报告/FAIL、F04、原图和明确标识的工具回执转录。</li>\n<li>independent-ffb4ea7：37文件，与独立repaired目录逐字节一致，37项局部PASS及随后F05 FAIL均保全。</li>\n<li>independent-final：58文件，与独立最终目录/报告逐字节一致；其中pre-screenshot-correction报告明确与git c7918c9原report-final字节相同，当前report-final与更正后报告字节相同。</li>\n<li>product-758a7c4：55个原始文件与作者生成目录/输出/驱动逐字节一致；另校验派生manifest的23项恰好逐项等于对应JSON。原23图和新增recovery-extra三图，共26张PNG各自SHA256均匹配JSON，health.runtime.commit/build.commit精确758、dirty:false、production bundle及Host/JS/CSS/HTML manifest一致。全部119个新记录文件均实际读取并保SHA256。</li>\n</ul>\n<p dir=\"auto\">现有dist亦重新只读计算Host/JS/CSS/HTML字节，仍与独立冻结758副本完全相同：Host 11248db9c228552ab893e214b20ea5089ec4e8a26d9709fdfb5f5d344e328923，JS fbabbc1f45bd86f71818b1f0cafba72aa6e93f312764cd54c2b46d8c490a15a6，CSS c0478055da70013511b879b9e9f29b5bc5292695775267e657b33c0095d40663，HTML 61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01。作者新增恢复驱动相对正式browser测试仅绝对import和截图命名分流两类差异；三图结束/重开/编辑均已亲自查看，画面与动作文字一致，未覆盖原23图，明确使用新对象/新时间。</p>\n<p dir=\"auto\">两处证据缺口已核实披露：初轮revision假设错误没有原生日志，只有明确标识的原工具回执转录；原独立Project重开待核图因同名覆盖未保全。当前原lifecycle-results.json及保留下来的后图字节均与c791原记录完全一致，缺失原图明确NOT_PRESERVED，补拍使用同一冻结64a但新对象/新时间，未冒充旧图。作者原pending-reopen槽实际编辑图也明确标注为编辑，新recovery-extra真正重开图另存。两项均为复核/截图操作缺口，未包装为产品RED，也未删改旧记录。</p>\n<p dir=\"auto\">已独立读取GitHub CI run47518540744，headSha精确758、两Node jobs success，Node26实际Chrome158运行production browser12通过；仓库作者jobs归档与独立读取的job ID/名称/结论一致。原平台不支持FAIL、安装超时cancel与旧SHA PASS仍保留。该758分支CI不替代后续PR head/main CI。</p>\n<p dir=\"auto\">可向用户展示本单screenshots.md索引的758明确候选，询问截图确认。当前仍应记录用户确认待完成、Issue8 Open、未开PR；尚未获得用户对该候选明确确认前，不开PR（含draft）。本核定及本报告本身可原文引用到正式工单持久保存758→891映射，无须为了把核定自身SHA写入仓库再递归追加提交。</p>\n<h2 dir=\"auto\">记录提交远端与清理复核</h2>\n<p dir=\"auto\">已另行只读执行git ls-remote，远端codex/cpt-i02-case-project精确891c5639af35861eadc91ca2c578a2cf6204cd9d；独立读取run47519406075，headSha同891、workflow completed/success、两Node jobs success，Node26 production browser步骤success。此为纯记录HEAD的真实push CI，不冒称758截图重新拍在891，也不代后续PR/main CI。原JSON另存delivery-ci-891c563.json。</p>\n<p dir=\"auto\">随后对本复核创建的四个隔离production Host核对精确命令路径后发送SIGTERM，均正常退出，原端口37885/36181/41715/39103已关闭。全部scratch原图/日志/源码身份记录/合成数据保留；未操作作者冻结服务3013。关闭记录见host-shutdown.json。</p>\n<p dir=\"auto\">原始逐文件核验结果及可复跑只读驱动：/workspace/scratch/aurora-i02-independent/delivery-verification.json、delivery-verification.py。完整矩阵：仓库openspec/changes/cpt-i02-case-project/evidence/independent-final/report-final.md。</p>"
+            },
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8#issuecomment-7438056817",
+              "body": "实物已展示；用户询问与冻结v13关系，当前为澄清，尚未取得产品758截图确认，未开PR。原型11文件hash不变、reference无改动；I02-A是v13设计的真实React/HTTP/SQLite生产落实，后续仍按原规格完成，不重开产品方案。最新纯记录294a795511cd3cac61a08f97983b0b5ec9835f79已push回读。以下为独立非作者补充差异核定原文：\n\n# I02-A 澄清记录补充复核\n\n结论：**PASS，纯记录差异不使原产品复核失效，截图确认门禁保持待完成。**\n\n非作者/root/i02_independent_review于2026-12-05独立核定完整HEAD `294a795511cd3cac61a08f97983b0b5ec9835f79`，工作树干净。相对此前已核记录HEAD `891c5639af35861eadc91ca2c578a2cf6204cd9d`，只变更本单result.md、screenshots.md、tasks.md并新增v13-production-comparison.md。产品、测试、构建、配置、依赖、冻结输入及验收标准均无变化；reference相对原main基线零差异，11份v13输入hash再次逐项匹配。\n\n四份记录正确区分既有v13设计批准、生产实现落实、已展示九图和明确候选确认。用户关于“是否重复开发/是否看过v13”的回复按澄清处理，未计为确认或拒绝；tasks只勾选展示，用户确认和后续交付仍未勾选。按工程规范，原Demo批准继续有效，但不能代替对明确生产候选的PR前截图确认。记录保留“未确认前不开PR（含draft）”，没有降低门禁，也未把阶段禁用/暂不可得写成删减已确认产品范围。\n\n新对应说明的真实接线、阶段范围和品牌增量与已核代码/矩阵一致；本次再次查看所链冻结及生产Case/Project四张1440原图，确认对应关系。生产图片为1440×1000视口的full-page截图，图片高度与冻结视口裁图不同，不冒称四图像素尺寸相同。四份文档57处本地链接均实际可读；原独立/作者297个归档原始文件再次逐项hash匹配。既有57项独立检查、26张758产品图及实际CI的原始身份不变，原FAIL、回执缺口和补拍更正均保留。\n\n受验产品仍为 `758a7c4ad37c24d78e2aa7a18d64899f209fc3c4`，记录映射扩展为758→891→294；不把294称作重建/重拍身份。原实际CI分别对应758/run47518540744及记录891/run47519406075，本补充未将其冒称294或未来PR/main的CI。另只读查询该分支全部PR返回空列表，当前无PR。\n\n本次只读源码/Git/证据并写独立scratch；未启动服务、修改源码或Git、访问Mac。可继续答复用户澄清，等待其对明确758候选的确认；尚不能开PR或宣布用户验收/工程结案。原始核验：supplement-294a795-verification.json。\n",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7438056817,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">实物已展示；用户询问与冻结v13关系，当前为澄清，尚未取得产品758截图确认，未开PR。原型11文件hash不变、reference无改动；I02-A是v13设计的真实React/HTTP/SQLite生产落实，后续仍按原规格完成，不重开产品方案。最新纯记录294a795511cd3cac61a08f97983b0b5ec9835f79已push回读。以下为独立非作者补充差异核定原文：</p>\n<h1 dir=\"auto\">I02-A 澄清记录补充复核</h1>\n<p dir=\"auto\">结论：<strong>PASS，纯记录差异不使原产品复核失效，截图确认门禁保持待完成。</strong></p>\n<p dir=\"auto\">非作者/root/i02_independent_review于2026-12-05独立核定完整HEAD <code class=\"notranslate\">294a795511cd3cac61a08f97983b0b5ec9835f79</code>，工作树干净。相对此前已核记录HEAD <code class=\"notranslate\">891c5639af35861eadc91ca2c578a2cf6204cd9d</code>，只变更本单result.md、screenshots.md、tasks.md并新增v13-production-comparison.md。产品、测试、构建、配置、依赖、冻结输入及验收标准均无变化；reference相对原main基线零差异，11份v13输入hash再次逐项匹配。</p>\n<p dir=\"auto\">四份记录正确区分既有v13设计批准、生产实现落实、已展示九图和明确候选确认。用户关于“是否重复开发/是否看过v13”的回复按澄清处理，未计为确认或拒绝；tasks只勾选展示，用户确认和后续交付仍未勾选。按工程规范，原Demo批准继续有效，但不能代替对明确生产候选的PR前截图确认。记录保留“未确认前不开PR（含draft）”，没有降低门禁，也未把阶段禁用/暂不可得写成删减已确认产品范围。</p>\n<p dir=\"auto\">新对应说明的真实接线、阶段范围和品牌增量与已核代码/矩阵一致；本次再次查看所链冻结及生产Case/Project四张1440原图，确认对应关系。生产图片为1440×1000视口的full-page截图，图片高度与冻结视口裁图不同，不冒称四图像素尺寸相同。四份文档57处本地链接均实际可读；原独立/作者297个归档原始文件再次逐项hash匹配。既有57项独立检查、26张758产品图及实际CI的原始身份不变，原FAIL、回执缺口和补拍更正均保留。</p>\n<p dir=\"auto\">受验产品仍为 <code class=\"notranslate\">758a7c4ad37c24d78e2aa7a18d64899f209fc3c4</code>，记录映射扩展为758→891→294；不把294称作重建/重拍身份。原实际CI分别对应758/run47518540744及记录891/run47519406075，本补充未将其冒称294或未来PR/main的CI。另只读查询该分支全部PR返回空列表，当前无PR。</p>\n<p dir=\"auto\">本次只读源码/Git/证据并写独立scratch；未启动服务、修改源码或Git、访问Mac。可继续答复用户澄清，等待其对明确758候选的确认；尚不能开PR或宣布用户验收/工程结案。原始核验：supplement-294a795-verification.json。</p>"
+            },
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8#issuecomment-7438158255",
+              "body": "用户已在当前Codex chat澄清v13关系后明确回复：“明白了，确认I02-A”。该确认承接已展示九张真实产品图、非作者矩阵及已知阶段差异，产品完整候选为758a7c4ad37c24d78e2aa7a18d64899f209fc3c4；当前94ccd4f228c5e8762a8f777310710ed2193739d9仅追加确认/进度记录，未改产品/测试/构建/依赖/CI/冻结输入。2026-12-05 20:40（Asia/Shanghai）核记，不虚构消息精确发送时刻。\n\nPR前真实产品截图门禁已完成，不重开v13方案批准。继续按流程开PR、核实际head CI、squash/main push CI后工程结案；不操作两台Mac，不扩大SDK/模型/云权限。确认原意与候选映射在openspec/changes/cpt-i02-case-project/approval.md。PR和合并尚未发生，不预写完成；原五项FAIL、截图/原生日志缺口及更正均保留。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7438158255,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">用户已在当前Codex chat澄清v13关系后明确回复：“明白了，确认I02-A”。该确认承接已展示九张真实产品图、非作者矩阵及已知阶段差异，产品完整候选为758a7c4ad37c24d78e2aa7a18d64899f209fc3c4；当前94ccd4f228c5e8762a8f777310710ed2193739d9仅追加确认/进度记录，未改产品/测试/构建/依赖/CI/冻结输入。2026-12-05 20:40（Asia/Shanghai）核记，不虚构消息精确发送时刻。</p>\n<p dir=\"auto\">PR前真实产品截图门禁已完成，不重开v13方案批准。继续按流程开PR、核实际head CI、squash/main push CI后工程结案；不操作两台Mac，不扩大SDK/模型/云权限。确认原意与候选映射在openspec/changes/cpt-i02-case-project/approval.md。PR和合并尚未发生，不预写完成；原五项FAIL、截图/原生日志缺口及更正均保留。</p>"
+            },
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8#issuecomment-7438193380",
+              "body": "PR前最终确认/记录差异核定 · PM原文归档\n\n用户已确认I02-A产品758。最新完整交付记录候选814dc4e6b4ce413dc5b5ca466024533efb94362d，相对原main未新增产品变化；94中当前摘要仍称确认待完成的P3矛盾已修正，原发现与闭合均保留。下列为非作者/root/i02_independent_review原文回执及原发现（PM仅持久引用）：\n\n# I02-A 用户确认与交付记录最终复核\n\n结论：**PASS。** 非作者/root/i02_independent_review只读核定完整候选`814dc4e6b4ce413dc5b5ca466024533efb94362d`，HEAD精确匹配、工作树干净。相对已核294a795511cd3cac61a08f97983b0b5ec9835f79，仅本单approval/screenshots/tasks/result/v13-production-comparison与docs/development-plan六份记录变化。\n\napproval按当前明确用户原意保存“明白了，确认I02-A”，承接已展示九张758真实产品图、非作者矩阵及澄清；记录核记时间而未虚构消息精确时间。确认对象仍为产品完整SHA `758a7c4ad37c24d78e2aa7a18d64899f209fc3c4`。既有v13批准继续有效，本次完成真实生产截图门禁；不将I02-A写成完整I02/manual完成，也不新增Mac、SDK、模型、云、市场或真实业务权限。\n\n六文件均通过严格UTF8读取、无替代字符，68处本地链接可读；approval所链Issue8评论实际存在并含此前294独立回执原文。94ccd4f初核发现result当前摘要仍写用户确认待完成，原发现已保留；814相对94仅准确更正该句，确认已完成，PR/head/main CI、合并/工程结案仍待真实执行，下方历史原文未改。该P3记录矛盾已闭合，无未关闭发现。\n\n758→814的src/tests/scripts/构建逻辑、依赖、CI、冻结输入与本单spec均零差异，11份v13及8份独立规范输入hash已核不变，origin/main仍原e4bf57f0c5b43a22edef2f93e1a5f64598cd4b46。297个原始归档文件再次逐项hash匹配，原F01–F05、原错误PASS、工具回执缺口及截图覆盖/补拍更正保留。原57项独立检查和26张758产品图及既有实际CI身份可沿用，映射扩展为758→891→294→94→814；未将记录HEAD冒称重建/重拍或未来PR/main CI身份。\n\n可按既定获准流程推进PR及实际head CI、后续squash/main push CI和结案；须在各步骤真实发生后记录实际身份。本次未重复整套产品检查，未启动服务、修改源码/Git/dist/依赖或操作Mac/模型。原94发现、初核及最终机器核验分别为approval-94ccd4f-findings.md、approval-94ccd4f-review.json、approval-814dc4e-review.json，均保于独立scratch，可与本回执原文持久引用Issue8。\n# 94ccd4f 记录复核原始发现\n\nR01/P3：完整候选94ccd4f228c5e8762a8f777310710ed2193739d9的result.md第7行，位于“以下保留各候选实施和纠错时的原结果”历史分界之前，当前摘要仍称“PR前展示及用户确认……仍待后续”。与同文件第3、5行及approval.md已完成758截图确认矛盾。需仅更新当前摘要，保留历史阶段原文。已通知作者修正；此为文档状态矛盾，不是产品新缺陷或产品测试RED。\n\n其余初核：六文件UTF8严格解码通过，68处本地链接可读；approval所链issuecomment真实存在于Issue8，并保存此前294独立回执。相对758的产品/测试/构建/依赖/CI/冻结输入零差异，297个原始归档文件hash不变、11个v13输入hash匹配、origin/main仍原e4bf57。原始机器结果见approval-94ccd4f-review.json。\n",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7438193380,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">PR前最终确认/记录差异核定 · PM原文归档</p>\n<p dir=\"auto\">用户已确认I02-A产品758。最新完整交付记录候选814dc4e6b4ce413dc5b5ca466024533efb94362d，相对原main未新增产品变化；94中当前摘要仍称确认待完成的P3矛盾已修正，原发现与闭合均保留。下列为非作者/root/i02_independent_review原文回执及原发现（PM仅持久引用）：</p>\n<h1 dir=\"auto\">I02-A 用户确认与交付记录最终复核</h1>\n<p dir=\"auto\">结论：<strong>PASS。</strong> 非作者/root/i02_independent_review只读核定完整候选<code class=\"notranslate\">814dc4e6b4ce413dc5b5ca466024533efb94362d</code>，HEAD精确匹配、工作树干净。相对已核294a795511cd3cac61a08f97983b0b5ec9835f79，仅本单approval/screenshots/tasks/result/v13-production-comparison与docs/development-plan六份记录变化。</p>\n<p dir=\"auto\">approval按当前明确用户原意保存“明白了，确认I02-A”，承接已展示九张758真实产品图、非作者矩阵及澄清；记录核记时间而未虚构消息精确时间。确认对象仍为产品完整SHA <code class=\"notranslate\">758a7c4ad37c24d78e2aa7a18d64899f209fc3c4</code>。既有v13批准继续有效，本次完成真实生产截图门禁；不将I02-A写成完整I02/manual完成，也不新增Mac、SDK、模型、云、市场或真实业务权限。</p>\n<p dir=\"auto\">六文件均通过严格UTF8读取、无替代字符，68处本地链接可读；approval所链Issue8评论实际存在并含此前294独立回执原文。94ccd4f初核发现result当前摘要仍写用户确认待完成，原发现已保留；814相对94仅准确更正该句，确认已完成，PR/head/main CI、合并/工程结案仍待真实执行，下方历史原文未改。该P3记录矛盾已闭合，无未关闭发现。</p>\n<p dir=\"auto\">758→814的src/tests/scripts/构建逻辑、依赖、CI、冻结输入与本单spec均零差异，11份v13及8份独立规范输入hash已核不变，origin/main仍原e4bf57f0c5b43a22edef2f93e1a5f64598cd4b46。297个原始归档文件再次逐项hash匹配，原F01–F05、原错误PASS、工具回执缺口及截图覆盖/补拍更正保留。原57项独立检查和26张758产品图及既有实际CI身份可沿用，映射扩展为758→891→294→94→814；未将记录HEAD冒称重建/重拍或未来PR/main CI身份。</p>\n<p dir=\"auto\">可按既定获准流程推进PR及实际head CI、后续squash/main push CI和结案；须在各步骤真实发生后记录实际身份。本次未重复整套产品检查，未启动服务、修改源码/Git/dist/依赖或操作Mac/模型。原94发现、初核及最终机器核验分别为approval-94ccd4f-findings.md、approval-94ccd4f-review.json、approval-814dc4e-review.json，均保于独立scratch，可与本回执原文持久引用Issue8。</p>\n<h1 dir=\"auto\"><a class=\"commit-link\" data-hovercard-type=\"commit\" data-hovercard-url=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/94ccd4f228c5e8762a8f777310710ed2193739d9/hovercard\" href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/94ccd4f228c5e8762a8f777310710ed2193739d9\"><tt>94ccd4f</tt></a> 记录复核原始发现</h1>\n<p dir=\"auto\">R01/P3：完整候选94ccd4f228c5e8762a8f777310710ed2193739d9的result.md第7行，位于“以下保留各候选实施和纠错时的原结果”历史分界之前，当前摘要仍称“PR前展示及用户确认……仍待后续”。与同文件第3、5行及approval.md已完成758截图确认矛盾。需仅更新当前摘要，保留历史阶段原文。已通知作者修正；此为文档状态矛盾，不是产品新缺陷或产品测试RED。</p>\n<p dir=\"auto\">其余初核：六文件UTF8严格解码通过，68处本地链接可读；approval所链issuecomment真实存在于Issue8，并保存此前294独立回执。相对758的产品/测试/构建/依赖/CI/冻结输入零差异，297个原始归档文件hash不变、11个v13输入hash匹配、origin/main仍原e4bf57。原始机器结果见approval-94ccd4f-review.json。</p>"
+            },
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8#issuecomment-7438289471",
+              "body": "I02-A 工程交付完成回执 · Codex云端/root\n\n用户在当前chat澄清v13生产落实后明确回复“明白了，确认I02-A”。确认产品候选：758a7c4ad37c24d78e2aa7a18d64899f209fc3c4；完整交付PR head：814dc4e6b4ce413dc5b5ca466024533efb94362d。\n\n[PR #9](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/9) 已于2026-12-05 20:49:17（Asia/Shanghai）squash合并。main完整提交：**8b8f18c2601feeed81c2971a09345ae929e44e3e**，父提交e4bf57f0c5b43a22edef2f93e1a5f64598cd4b46。合并tree与受核完整head814完全相同，tree SHA均391d4fc0179cc6ccac70edcae74a7e1c5d607b32；云端main已仅快进到8b8，工作树干净，远端main回读一致。合并连接器两次参数验证/绑定错误均无写入，已先核PR仍Open，再由已配置gh CLI以--squash及--match-head-commit完成同一授权动作，未绕过保护或删除分支。\n\n实际CI（不是配置推断）：\n- [分支push run47521232451](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47521232451)：head814，两Node成功。\n- [PR实际head run47521361395](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47521361395)：pull_request事件绑定head814；Node26 job145678230947、Node25 job145678231096均completed/success。\n- [合并main push run47521679336](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47521679336)：精确main8b8；Node26 job145679217296、Node25 job145679217544均completed/success。两档完整check包含类型/导入边界、66项核心测试、生产build与真实HTTP持久化/资产hash/CSP/停止重开smoke，audit0漏洞。Node26实际Chrome158.0.8127.88运行production browser12通过；Node25浏览器按矩阵有据skip，核心check/audit并未skip。\n\n本单验收闭合：\n- [x] CP01–02 当前空间C/P目录、筛选/列表卡片、最小创建/同名提醒/owner及真实保存与重启稳定ID。\n- [x] CP03–05 typed command、revision冲突保输入、前后值源事件、状态/逐轮结束重开/父级资格/不级联。\n- [x] CP06–07 v1/v2事务升级保旧根/事件/回执，同源/Host/actor/有界JSON、UNKNOWN原操作与跨轮/状态变化后恢复。\n- [x] CP08 冻结v13＋品牌增量，三尺寸亮暗、主题、焦点/键盘/长文本/加载/错误/冲突实物。\n- [x] CP09 作者core66/check/smoke/audit与browser12、完整非作者功能/视觉矩阵、用户真实截图明确确认、PR/head CI/squash/main push CI及工程回执。\n\n完整非作者独立于全部作者：原F01–F05均闭环；57项受影响实跑及原API33/存储9有身份和影响沿用。26张真实产品图/JSON与297原始归档字节已核。原五FAIL、旧错误PASS、工具回执/截图未保全缺口及后补拍新身份、94摘要P3矛盾及814修正全部保留；不追改历史、不用CI代视觉。758→891→294→814纯记录映射及原文非作者最终回执在本单此前评论中可读。\n\n固定交付文档：\n- [规格/任务](https://github.com/gadfly-hbo/OptraCall-Aurora/tree/8b8f18c2601feeed81c2971a09345ae929e44e3e/openspec/changes/cpt-i02-case-project)\n- [真实截图索引](https://github.com/gadfly-hbo/OptraCall-Aurora/blob/8b8f18c2601feeed81c2971a09345ae929e44e3e/openspec/changes/cpt-i02-case-project/screenshots.md)\n- [非作者完整矩阵](https://github.com/gadfly-hbo/OptraCall-Aurora/blob/8b8f18c2601feeed81c2971a09345ae929e44e3e/openspec/changes/cpt-i02-case-project/evidence/independent-final/report-final.md)\n- [用户确认记录](https://github.com/gadfly-hbo/OptraCall-Aurora/blob/8b8f18c2601feeed81c2971a09345ae929e44e3e/openspec/changes/cpt-i02-case-project/approval.md)\n- [使用与数据边界](https://github.com/gadfly-hbo/OptraCall-Aurora/blob/8b8f18c2601feeed81c2971a09345ae929e44e3e/docs/case-project.md)\n\n此回执完成任务清单最后Git/CI项的实际身份回填，并将本OpenSpec切片按固定提交保留归档；不为把合并SHA写进其自身而再改main。Issue关闭仅代表I02-A工程交付。完整I02的决定/反馈/准确引用、项目节点/约定及Task/Brief/manual闭环仍后续；Pi1.4.0/Semantica0.7.0仍未接线，原型/专业执行链未搬入，未增加云/市场调用。schema3旧代码不可直接回读，源码回退不回滚数据，I06一致备份恢复仍未实现。全部验证仅合成资料；两台Mac未访问、更新或重启，设备采用由用户手动另行进行。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7438289471,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">I02-A 工程交付完成回执 · Codex云端/root</p>\n<p dir=\"auto\">用户在当前chat澄清v13生产落实后明确回复“明白了，确认I02-A”。确认产品候选：758a7c4ad37c24d78e2aa7a18d64899f209fc3c4；完整交付PR head：814dc4e6b4ce413dc5b5ca466024533efb94362d。</p>\n<p dir=\"auto\"><a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/pull/9\" data-hovercard-type=\"pull_request\" data-hovercard-url=\"/gadfly-hbo/OptraCall-Aurora/pull/9/hovercard\">PR #9</a> 已于2026-12-05 20:49:17（Asia/Shanghai）squash合并。main完整提交：<strong><a class=\"commit-link\" data-hovercard-type=\"commit\" data-hovercard-url=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/8b8f18c2601feeed81c2971a09345ae929e44e3e/hovercard\" href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/8b8f18c2601feeed81c2971a09345ae929e44e3e\"><tt>8b8f18c</tt></a></strong>，父提交e4bf57f0c5b43a22edef2f93e1a5f64598cd4b46。合并tree与受核完整head814完全相同，tree SHA均391d4fc0179cc6ccac70edcae74a7e1c5d607b32；云端main已仅快进到8b8，工作树干净，远端main回读一致。合并连接器两次参数验证/绑定错误均无写入，已先核PR仍Open，再由已配置gh CLI以--squash及--match-head-commit完成同一授权动作，未绕过保护或删除分支。</p>\n<p dir=\"auto\">实际CI（不是配置推断）：</p>\n<ul dir=\"auto\">\n<li><a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47521232451\">分支push run47521232451</a>：head814，两Node成功。</li>\n<li><a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47521361395\">PR实际head run47521361395</a>：pull_request事件绑定head814；Node26 job145678230947、Node25 job145678231096均completed/success。</li>\n<li><a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47521679336\">合并main push run47521679336</a>：精确main8b8；Node26 job145679217296、Node25 job145679217544均completed/success。两档完整check包含类型/导入边界、66项核心测试、生产build与真实HTTP持久化/资产hash/CSP/停止重开smoke，audit0漏洞。Node26实际Chrome158.0.8127.88运行production browser12通过；Node25浏览器按矩阵有据skip，核心check/audit并未skip。</li>\n</ul>\n<p dir=\"auto\">本单验收闭合：</p>\n<ul class=\"contains-task-list\">\n<li class=\"task-list-item\"><input type=\"checkbox\" id=\"\" disabled=\"\" class=\"task-list-item-checkbox\" aria-label=\"Completed task\" checked=\"\"> CP01–02 当前空间C/P目录、筛选/列表卡片、最小创建/同名提醒/owner及真实保存与重启稳定ID。</li>\n<li class=\"task-list-item\"><input type=\"checkbox\" id=\"\" disabled=\"\" class=\"task-list-item-checkbox\" aria-label=\"Completed task\" checked=\"\"> CP03–05 typed command、revision冲突保输入、前后值源事件、状态/逐轮结束重开/父级资格/不级联。</li>\n<li class=\"task-list-item\"><input type=\"checkbox\" id=\"\" disabled=\"\" class=\"task-list-item-checkbox\" aria-label=\"Completed task\" checked=\"\"> CP06–07 v1/v2事务升级保旧根/事件/回执，同源/Host/actor/有界JSON、UNKNOWN原操作与跨轮/状态变化后恢复。</li>\n<li class=\"task-list-item\"><input type=\"checkbox\" id=\"\" disabled=\"\" class=\"task-list-item-checkbox\" aria-label=\"Completed task\" checked=\"\"> CP08 冻结v13＋品牌增量，三尺寸亮暗、主题、焦点/键盘/长文本/加载/错误/冲突实物。</li>\n<li class=\"task-list-item\"><input type=\"checkbox\" id=\"\" disabled=\"\" class=\"task-list-item-checkbox\" aria-label=\"Completed task\" checked=\"\"> CP09 作者core66/check/smoke/audit与browser12、完整非作者功能/视觉矩阵、用户真实截图明确确认、PR/head CI/squash/main push CI及工程回执。</li>\n</ul>\n<p dir=\"auto\">完整非作者独立于全部作者：原F01–F05均闭环；57项受影响实跑及原API33/存储9有身份和影响沿用。26张真实产品图/JSON与297原始归档字节已核。原五FAIL、旧错误PASS、工具回执/截图未保全缺口及后补拍新身份、94摘要P3矛盾及814修正全部保留；不追改历史、不用CI代视觉。758→891→294→814纯记录映射及原文非作者最终回执在本单此前评论中可读。</p>\n<p dir=\"auto\">固定交付文档：</p>\n<ul dir=\"auto\">\n<li><a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/tree/8b8f18c2601feeed81c2971a09345ae929e44e3e/openspec/changes/cpt-i02-case-project\">规格/任务</a></li>\n<li><a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/blob/8b8f18c2601feeed81c2971a09345ae929e44e3e/openspec/changes/cpt-i02-case-project/screenshots.md\">真实截图索引</a></li>\n<li><a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/blob/8b8f18c2601feeed81c2971a09345ae929e44e3e/openspec/changes/cpt-i02-case-project/evidence/independent-final/report-final.md\">非作者完整矩阵</a></li>\n<li><a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/blob/8b8f18c2601feeed81c2971a09345ae929e44e3e/openspec/changes/cpt-i02-case-project/approval.md\">用户确认记录</a></li>\n<li><a href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/blob/8b8f18c2601feeed81c2971a09345ae929e44e3e/docs/case-project.md\">使用与数据边界</a></li>\n</ul>\n<p dir=\"auto\">此回执完成任务清单最后Git/CI项的实际身份回填，并将本OpenSpec切片按固定提交保留归档；不为把合并SHA写进其自身而再改main。Issue关闭仅代表I02-A工程交付。完整I02的决定/反馈/准确引用、项目节点/约定及Task/Brief/manual闭环仍后续；Pi1.4.0/Semantica0.7.0仍未接线，原型/专业执行链未搬入，未增加云/市场调用。schema3旧代码不可直接回读，源码回退不回滚数据，I06一致备份恢复仍未实现。全部验证仅合成资料；两台Mac未访问、更新或重启，设备采用由用户手动另行进行。</p>"
+            }
+          ],
+          "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8",
+          "title": "gadfly-hbo/OptraCall-Aurora Issue #8 comments",
+          "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8",
+          "display_title": "gadfly-hbo/OptraCall-Aurora Issue #8 comments"
+        },
+        "isError": false
+      }
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "request": {
+        "type": "issue",
+        "n": 10
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 6811985181,
+            "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/10",
+            "title": "v0.1.0：全产品实施总账与持续交付",
+            "issue_number": 10,
+            "body": "## 目标\n按已批准产品方案、冻结 v13＋品牌增量及现行工程流程，建立覆盖 0.1.0 的唯一实施总账，并持续推进实际开发；不重开已确认规划。\n\n## 完整范围\n- 12 组 Spec：112 主模块／542 子决定逐项映射到实施包、依赖、状态和验收证据。\n- CPT38（DM20＋SB18）、KC48、IN01–07、RU20／SM11／FE15／BE15／EN10 分别追踪，不与产品计数相加。\n- 保留已交付骨架、启动器、I01、I02-A 的真实证据；从 I02-B 决策／反馈／当前摘要继续纵向开发。\n- 每次复用核来源可访问性、精确身份、边界差异及新验证；不整搬旧 App／Store／JSON 账本。\n- 任务包按依赖逐项领取，SDD/TDD、非作者完整候选复核、适用 PR 和真实 CI；UI 编码前真实浏览器阅读 v13，PR 前真实产品截图取得明确候选确认。\n\n## 边界\n不操作两台 Mac；普通技术选择自主处理；新增权限、提供方、费用或实质产品变化时只提出聚焦问题。真实云／市场／模型／SDK 未接通时不得将未连接或模拟当成版本验收完成。\n\n## 当前基线\nmain `8b8f18c2601feeed81c2971a09345ae929e44e3e`，工作树干净。I02-A 的 Git／CI／用户截图确认及结案见 #8、PR #9。\n\n本工单保持开放，直至全部强制范围有适用真实证据并完成 0.1.0 发布验收。总账文档与覆盖清单在任务分支交付；后续切片另用子工单，不为 542 行机械创建 542 张票。",
+            "state": "open",
+            "user": {
+              "login": "gadfly-hbo",
+              "name": "gadfly-hbo",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+              "id": 252105819
+            },
+            "assignees": null,
+            "labels": null,
+            "milestone": null,
+            "state_reason": null,
+            "comments": 1,
+            "created_at": "2026-12-05T13:10:45Z",
+            "updated_at": "2026-12-05T13:11:01Z",
+            "closed_at": null,
+            "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/10",
+            "display_title": "v0.1.0：全产品实施总账与持续交付"
+          },
+          "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/10",
+          "title": "v0.1.0：全产品实施总账与持续交付",
+          "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/10",
+          "display_title": "v0.1.0：全产品实施总账与持续交付"
+        },
+        "isError": false
+      }
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "request": {
+        "type": "comments",
+        "n": 10
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "comments": [
+            {
+              "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/10#issuecomment-7438532182",
+              "body": "领取首个交付包：v0.1.0 全产品总账（仅当前工程文档／覆盖校验，不改批准源或产品行为）。\n\n写入归属：`docs/v0.1.0-*`、`docs/development-plan.md`、`scripts/check-v010-coverage.py`、`openspec/changes/v010-execution-ledger/`。分支 `codex/v010-execution-ledger`；基线 `8b8f18c2601feeed81c2971a09345ae929e44e3e`。\n\n完成条件：542 子决定原文逐项溯源、112 模块无遗漏；CPT38/KC48/IN07/71 组复用评估独立覆盖；明确工作包依赖／验收／真实服务前置；既有完成证据与未完成项分清；完整固定候选非作者复核、适用 PR／真实 CI。此包完成不会关闭本总工单，也不会把完整产品标为完成。",
+              "user": {
+                "login": "gadfly-hbo",
+                "name": "gadfly-hbo",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+                "id": 252105819
+              },
+              "id": 7438532182,
+              "pull_request_review_id": null,
+              "in_reply_to_id": null,
+              "created_at": null,
+              "updated_at": null,
+              "review": null,
+              "side": null,
+              "line": null,
+              "start_line": null,
+              "path": null,
+              "body_html": "<p dir=\"auto\">领取首个交付包：v0.1.0 全产品总账（仅当前工程文档／覆盖校验，不改批准源或产品行为）。</p>\n<p dir=\"auto\">写入归属：<code class=\"notranslate\">docs/v0.1.0-*</code>、<code class=\"notranslate\">docs/development-plan.md</code>、<code class=\"notranslate\">scripts/check-v010-coverage.py</code>、<code class=\"notranslate\">openspec/changes/v010-execution-ledger/</code>。分支 <code class=\"notranslate\">codex/v010-execution-ledger</code>；基线 <code class=\"notranslate\">8b8f18c2601feeed81c2971a09345ae929e44e3e</code>。</p>\n<p dir=\"auto\">完成条件：542 子决定原文逐项溯源、112 模块无遗漏；CPT38/KC48/IN07/71 组复用评估独立覆盖；明确工作包依赖／验收／真实服务前置；既有完成证据与未完成项分清；完整固定候选非作者复核、适用 PR／真实 CI。此包完成不会关闭本总工单，也不会把完整产品标为完成。</p>"
+            }
+          ],
+          "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/10",
+          "title": "gadfly-hbo/OptraCall-Aurora Issue #10 comments",
+          "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/10",
+          "display_title": "gadfly-hbo/OptraCall-Aurora Issue #10 comments"
+        },
+        "isError": false
+      }
+    }
+  }
+]

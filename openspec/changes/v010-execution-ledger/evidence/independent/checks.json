@@ -1,0 +1,25 @@
+{
+  "python3 scripts/check-v010-coverage.py": {
+    "exit": 0,
+    "stdout": "PASS planning coverage: 12 groups / 112 modules / 542 decisions; {'product': 542, 'cpt': 38, 'cpt_validation': 9, 'kc': 48, 'kc_validation': 8, 'integration': 7, 'retirement': 15, 'architecture': 9, 'reuse': 71}; 34 acyclic packages; 106 frozen snapshot inputs unchanged\nThis is coverage of the plan, not implementation, service readiness or release acceptance.\n",
+    "stderr": ""
+  },
+  "git diff --check 8b8f18c2601feeed81c2971a09345ae929e44e3e d635aed700f241fa31e26cec11e74c9fc50571cd": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "independent_comparison": {
+    "rows": 747,
+    "mismatches": []
+  },
+  "links": {
+    "count": 822,
+    "missing": []
+  },
+  "utf8": {
+    "files": 8,
+    "pass": true
+  },
+  "python_compile": "PASS isolated"
+}

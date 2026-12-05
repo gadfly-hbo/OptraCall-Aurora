@@ -1,0 +1,179 @@
+{
+  "candidate": "d635aed700f241fa31e26cec11e74c9fc50571cd",
+  "results": [
+    {
+      "case": "fixed candidate positive control",
+      "result": "PASS"
+    },
+    {
+      "case": "84 T/B approved targets replaced by old-state column, metadata altered with body",
+      "result": "INCORRECT PASS",
+      "changed_rows": [
+        "T01-1",
+        "T01-2",
+        "T01-3",
+        "T01-4",
+        "T02-1",
+        "T02-2",
+        "T02-3",
+        "T02-4",
+        "T03-1",
+        "T03-2",
+        "T03-3",
+        "T03-4",
+        "T03-5",
+        "T03-6",
+        "T03-7",
+        "T04-1",
+        "T04-2",
+        "T04-3",
+        "T04-4",
+        "T05-1",
+        "T05-2",
+        "T05-3",
+        "T06-1",
+        "T06-2",
+        "T06-3",
+        "T06-4",
+        "T06-5",
+        "T06-6",
+        "T07-1",
+        "T07-2",
+        "T07-3",
+        "T07-4",
+        "T08-1",
+        "T08-2",
+        "T08-3",
+        "T08-4",
+        "T08-5",
+        "T09-1",
+        "T09-2",
+        "T09-3",
+        "T10-1",
+        "T10-2",
+        "T10-3",
+        "T10-4",
+        "B01-1",
+        "B01-2",
+        "B01-3",
+        "B01-4",
+        "B01-5",
+        "B02-1",
+        "B02-2",
+        "B02-3",
+        "B02-4",
+        "B02-5",
+        "B02-6",
+        "B02-7",
+        "B02-8",
+        "B03-1",
+        "B03-2",
+        "B03-3",
+        "B03-4",
+        "B03-5",
+        "B03-6",
+        "B03-7",
+        "B04-1",
+        "B04-2",
+        "B04-3",
+        "B04-4",
+        "B04-5",
+        "B05-1",
+        "B05-2",
+        "B05-3",
+        "B05-4",
+        "B05-5",
+        "B05-6",
+        "B05-7",
+        "B06-1",
+        "B06-2",
+        "B06-3",
+        "B06-4",
+        "B06-5",
+        "B07-1",
+        "B07-2",
+        "B07-3"
+      ],
+      "example": {
+        "id": "B02-1",
+        "source": "reference/optracall/openspec/changes/management-hub-brief-b-v7/spec.md",
+        "line": 24,
+        "requirement": "四个textarea分别编辑，全文需逐段搬运。",
+        "packages": [
+          "I03B",
+          "PIA"
+        ],
+        "status": "pending",
+        "evidence": []
+      }
+    },
+    {
+      "case": "body-only mutation negative control",
+      "result": "expected rejection",
+      "error": "source mismatch: W01-1"
+    },
+    {
+      "case": "unfinished records with only delivered owner packages",
+      "result": "8 stranded requirements",
+      "requirements": [
+        {
+          "id": "DM01",
+          "status": "pending",
+          "packages": [
+            "I01"
+          ]
+        },
+        {
+          "id": "DM02",
+          "status": "pending",
+          "packages": [
+            "I01"
+          ]
+        },
+        {
+          "id": "TA02",
+          "status": "pending",
+          "packages": [
+            "I01"
+          ]
+        },
+        {
+          "id": "BE01",
+          "status": "pending",
+          "packages": [
+            "I01"
+          ]
+        },
+        {
+          "id": "BE02",
+          "status": "partial",
+          "packages": [
+            "I01"
+          ]
+        },
+        {
+          "id": "EN01",
+          "status": "pending",
+          "packages": [
+            "BASE-HOST",
+            "I02A"
+          ]
+        },
+        {
+          "id": "EN02",
+          "status": "pending",
+          "packages": [
+            "I02A"
+          ]
+        },
+        {
+          "id": "EN09",
+          "status": "pending",
+          "packages": [
+            "BASE-MAC"
+          ]
+        }
+      ]
+    }
+  ]
+}
