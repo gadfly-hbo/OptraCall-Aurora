@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
-import { verifyCI, matchesProcess } from './guards.mjs';
+import { verifyCI, matchesProcess, processIdentityEnvironment } from './guards.mjs';
 import { runSetup } from './setup-process.mjs';
 const repo = realpathSync(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const action = process.argv[2];
@@ -42,10 +42,10 @@ function safeDirectory(path) {
   return path;
 }
 function alive(pid) { try { process.kill(pid, 0); return true; } catch(error) { if (error.code === 'ESRCH') return false; throw error; } }
-function snapshot(pid) { try { return execFileSync('/bin/ps', ['-ww','-p',String(pid),'-o','lstart=','-o','command='], {encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim(); } catch {return ''; } }
+function snapshot(pid) { try { return execFileSync('/bin/ps', ['-ww','-p',String(pid),'-o','lstart=','-o','command='], {encoding:'utf8',env:processIdentityEnvironment(),stdio:['ignore','pipe','ignore']}).trim(); } catch {return ''; } }
 function processState(pid) {
   try {
-    const output = execFileSync('/bin/ps', ['-ww','-p',String(pid),'-o','stat=','-o','lstart=','-o','command='], {encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
+    const output = execFileSync('/bin/ps', ['-ww','-p',String(pid),'-o','stat=','-o','lstart=','-o','command='], {encoding:'utf8',env:processIdentityEnvironment(),stdio:['ignore','pipe','ignore']}).trim();
     const match = output.match(/^(\S+)\s+(.+)$/);
     if (match) return {status:match[1], snapshot:match[2]};
   } catch { /* A failed observation is not evidence of exit. */ }

@@ -11,3 +11,11 @@ export function matchesProcess(record, snapshot) {
     && typeof snapshot === 'string' && snapshot.length > 0 && snapshot === record.snapshot
     && snapshot.includes(`${record.worker} ${record.token}`);
 }
+
+export function processIdentityEnvironment() {
+  // ps lstart is display text. Keep creation and observation independent of
+  // Terminal/Finder locale and caller TZ, without changing the Host environment.
+  const environment = { ...process.env, LC_ALL: 'C' };
+  delete environment.TZ;
+  return environment;
+}

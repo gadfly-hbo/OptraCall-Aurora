@@ -29,3 +29,15 @@
 [MacBook最终40项](evidence/macbook-final-check.txt)及[Mac mini最终40项](evidence/mini-final-check.txt)完整check均通过；独立永久真实入口4/4与R1、停止观察定向验证通过。最终代码分支CI：[47503774982](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47503774982)，绑定8da完整SHA。锁安装审计两机均0漏洞（本轮实测，不承诺未来）。代码范围不含可见产品UI，最终非作者核定UI截图门禁不适用及四原则通过。
 
 其后的证据/结果/tasks提交只归档原始复核与实际结果，不改变运行源码、测试、构建、配置或验收输入；最终文档差异另请非作者核定，再进入PR。PR实际head CI、squash/main push CI、两机正式同SHA采用与Finder真实结果只在工单#3后续回执维护；这里保留受验时点及代码SHA，不将未来动作预填PASS。
+
+## 用户真实Finder失败与locale返工（2026-12-05）
+
+用户在MacBook启动、Mac mini更新并启动都报告Live PID identity differs，实际Finder验收FAIL。之前两台终端/SSH同环境真实操作曾通过，但未覆盖创建与后续调用的语言/TZ差异，不能推导Finder通过；旧证据保持原范围，不覆盖本次失败。
+
+两台原PID98373/51437仍在运行，health/workspace及原回执保持；未向身份不明进程发信号。以中文LC_ALL运行正式启动command在两台均稳定复现相同错误；原ps lstart的英文Sat Dec文本在中文变为六/12月格式，TZ亦可改变显示时间，而PID/完整命令未变。根因是把受调用环境影响的ps展示字串当稳定身份。
+
+修正只统一ps子进程的LC_ALL=C并移除调用者TZ（使用系统默认时区），实例写入、读取/健康复核/停止观察共用；不修改用户环境、Host环境，不放宽身份匹配、不改写存量回执。永久真实入口跨中文/英文和UTC/Auckland/Los_Angeles，验证重复启保持同PID和回执原字节、中文调用停止、中文创建后C调用识别、workspace保持；新增断言先复现精确RED，见evidence/locale-followup/red.txt。最终回归、独立复核、CI与两机采用在工单#3继续回填。
+
+用户补充两台只需一个日常仓库。本次修复交付后核源码/证据保全，移除两台临时OptraCall-Aurora-launchers worktree，正式main及外置数据保留；后续云端主开发，不建立双份长期维护义务。
+
+locale修复代码c06ce75026adc0445fc26d86791f4269747bd611已完成[非作者PASS](evidence/locale-followup/review.md)。非作者另用d34旧instance生成真实旧格式回执/Host，新代码跨中英文及调用时区识别同PID/workspace，回执原字节保留，中文正常停止通过；完整命令/时间/token负例仍拒绝，环境不修改Host/全局。两台各40项完整check通过，证据见本目录locale-followup的两机check；分支代码CI run47505629016通过。这些仅证明代码及隔离跨环境路径，正式采用、Finder重新实测和单目录清理由工单#3实际回填，不预填。
