@@ -10,6 +10,6 @@ PR/head CI/main push CI、正式两机main采用/真实成功更新、M6正式�
 
 ## 真实Finder失败后的返工
 
-- [ ] L1–L2 跨locale/TZ真实负例、最小修复、两机回归、独立复核、PR/head/main CI与正式采用；保全原回执和workspace。
-- [ ] L3 两台移除本轮临时worktree，核正式main/运行身份和外置数据；只保留一个日常仓库。
+- [x] L1–L2 跨locale/TZ真实负例、最小修复、两机40项回归、c06代码独立PASS；旧回执跨环境实测保全。
+- 正式PR/head/main CI、两机受核采用、L3移除两台临时worktree及最终运行/数据身份由工单#3在实际执行后回填；源码冻结时未执行，不推定完成。
 - Finder重新实际双击结果仍按用户反馈/工单单独记录，不以修复后的终端回归冒充Finder通过。

@@ -39,3 +39,5 @@
 修正只统一ps子进程的LC_ALL=C并移除调用者TZ（使用系统默认时区），实例写入、读取/健康复核/停止观察共用；不修改用户环境、Host环境，不放宽身份匹配、不改写存量回执。永久真实入口跨中文/英文和UTC/Auckland/Los_Angeles，验证重复启保持同PID和回执原字节、中文调用停止、中文创建后C调用识别、workspace保持；新增断言先复现精确RED，见evidence/locale-followup/red.txt。最终回归、独立复核、CI与两机采用在工单#3继续回填。
 
 用户补充两台只需一个日常仓库。本次修复交付后核源码/证据保全，移除两台临时OptraCall-Aurora-launchers worktree，正式main及外置数据保留；后续云端主开发，不建立双份长期维护义务。
+
+locale修复代码c06ce75026adc0445fc26d86791f4269747bd611已完成[非作者PASS](evidence/locale-followup/review.md)。非作者另用d34旧instance生成真实旧格式回执/Host，新代码跨中英文及调用时区识别同PID/workspace，回执原字节保留，中文正常停止通过；完整命令/时间/token负例仍拒绝，环境不修改Host/全局。两台各40项完整check通过，证据见本目录locale-followup的两机check；分支代码CI run47505629016通过。这些仅证明代码及隔离跨环境路径，正式采用、Finder重新实测和单目录清理由工单#3实际回填，不预填。
