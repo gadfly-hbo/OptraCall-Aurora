@@ -1,6 +1,6 @@
 # I02-B 实施候选结果
 
-2026-12-05，云端 Codex/root；正式工单 [#11](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11)，基线 main `e2ff91b10f3b60d5320619290d5f1a943e8b6377`，分支 `codex/cpt-i02b-case-records`。**实现、完整检查及独立复核已完成；用户实物截图已明确确认并授权PR/合并；PR/head/main CI 仍待，不声明工程交付或整个 I02 完成。** 产品受验完整提交为 `bc6e7d0d285700eee715e5f0bce896245d806854`，其后纯记录交付候选映射由独立回执及工单固定。
+2026-12-05，云端 Codex/root；正式工单 [#11](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11)，基线 main `e2ff91b10f3b60d5320619290d5f1a943e8b6377`，分支 `codex/cpt-i02b-case-records`。**实现、完整检查及独立复核已完成；用户实物截图已明确确认并授权PR/合并；PR14/head912/main bb8 CI均成功，工单11工程结案；完整I02及设备采用仍分别追踪。** 产品受验完整提交为 `bc6e7d0d285700eee715e5f0bce896245d806854`，其后纯记录交付候选映射由独立回执及工单固定。
 
 已接通 SQLite→原 Case command→同源 HTTP→实际 React 页面的决定、反馈、准确摘要、不可变版本、历史关系及概览。schema3→4 为 additive 子表；原根、Case/Project 事件、结束依据和操作回执不改写。升级测试保全旧表字节语义，旧代码不能读取 schema4；源码回退不等于回滚业务数据。无删除接口、旧 OptraCall 业务导入、第二操作账本或 SDK 依赖。
 
@@ -57,3 +57,7 @@ Host 核 actor/workspace/Case/准确基准与状态；本次纯管理命令不�
 11c 的实际 PR head run47536133721 两矩阵成功，但同SHA push run47535998405 的 Node26 浏览器为19/20 FAIL；原始[失败日志](evidence/ci/11c-push-node26-browser-failure.txt)保留，未因PR绿跑直接合并。失败在“待观察→结束Case”流程：测试只等按钮disabled，而保存期间busy会同时禁用两钮，尚未提交也能满足旧断言。
 
 通过实际HTTP暂停状态POST，旧等待谓词在服务端仍active时误报完成，确定性RED保留；修正要求待观察按钮同时有实际active选中态。永久回归同时核请求未提交时不就绪、提交后才继续结束并确实closed，未放松成功/错误断言。定向2/2、完整生产bundle21/21 PASS；产品源码、构建、样式、数据合同及原图未变，构建仍为已受验bc6。用户实物确认可沿用待非作者核此测试差异；实际更新后的head CI另核，原11c失败不改写。
+
+## 实际工程交付
+
+PR14于2026-12-05 23:35:49 Asia/Shanghai squash合并，main `bb8d42ad64dffe2f1bafffed67707823eb1dde00` 与完整PR head `912e84068ad0e8a78cb3948909896e6278d5236d` 同树。实际PR head CI47536849275、push47536845142及main push47537121736均成功，完整SHA/event/jobs已核；Node26实际生产浏览器/审计成功，Node25浏览器按配置跳过。工单11最终回执7440633530及非作者912回执7440564317已持久可读。原FAIL及源码冻结时的待执行文字保持历史身份，以本节/工单最新回执为准。用户Mac自动打开问题独立工单15，云端合并不自动采用Mac。

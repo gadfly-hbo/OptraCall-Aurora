@@ -1,0 +1,15 @@
+✔ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (8172.778395ms)
+✔ first update from the actual old launcher opens through the new worker without a second click (2784.688639ms)
+✔ Mac UI: fixed loopback product URL rejects arbitrary ports and command text (1.228779ms)
+✔ Mac UI: exact healthy product uses system open directly once with bounded timeout (51.376445ms)
+✔ Mac UI: wrong version, failed health, missing HTML and unreadable endpoint never open (2.239583ms)
+✔ Mac UI: native error or timeout retains manual URL without throwing Host failure (1.296558ms)
+✔ Mac UI: Linux checks return a manual address and never invoke a native browser (0.571623ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11049.727787

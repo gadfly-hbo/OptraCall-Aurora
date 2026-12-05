@@ -1,0 +1,9 @@
+✔ browser: real C/P save, reload, close/reopen, responsive light/dark and keyboard focus (16532.986047ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17144.442822

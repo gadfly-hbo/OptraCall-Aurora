@@ -1,0 +1,11 @@
+NATIVE_FIRST {"file":"/usr/bin/open","args":["http://127.0.0.1:41285/cases"]}
+NATIVE_EXISTING_FAILURE {"event":"running","pid":120107,"commit":"cd675178a2f062a981f37fd9975bfb9d8a74e49d","port":41285,"workspace":"1aa39f0e-a175-404d-bdb4-bedb42f49d08","dataDir":"/workspace/scratch/macos-product-entry-independent/tmp/aurora-launcher-D8J9bT/data","url":"http://127.0.0.1:41285/cases","browser":{"state":"manual","url":"http://127.0.0.1:41285/cases","reason":"automatic_open_failed","message":"自动打开浏览器未完成，服务未因此停止；请手动访问此地址。"}}
+✔ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (8012.321799ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8119.746241

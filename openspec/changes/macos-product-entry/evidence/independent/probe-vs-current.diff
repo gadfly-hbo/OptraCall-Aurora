@@ -1,0 +1,26 @@
+--- current-test
+
++++ old-worker-probe
+
+@@ -7,8 +7,8 @@
+
+ import { fileURLToPath, pathToFileURL } from 'node:url';
+ import { createServer } from 'node:net';
+ import { createHash } from 'node:crypto';
+-import { openProductPage } from '../../scripts/macos/open-product.mjs';
+-const source = fileURLToPath(new URL('../../', import.meta.url));
++import { openProductPage } from '/workspace/OptraCall-Aurora/scripts/macos/open-product.mjs';
++const source = '/workspace/OptraCall-Aurora/';
+ const run = (cmd,args,options={}) => spawnSync(cmd,args,{encoding:'utf8',timeout:30_000,...options});
+ async function freePort() {
+   const server=createServer(); await new Promise(r=>server.listen(0,'127.0.0.1',r));
+@@ -169,7 +169,7 @@
+
+   assert.equal(readFileSync(join(data,'launcher/host.log'),'utf8').includes('"event":"product_page"'),false);
+   const realGit=run('which',['git']).stdout.trim();
+   assert.equal(run(realGit,['clone','--bare',repo,remote]).status,0);assert.equal(run(realGit,['clone',remote,publisher]).status,0);
+-  for(const file of ['launcher.mjs','instance.mjs','open-product.mjs']) cpSync(join(source,'scripts/macos',file),join(publisher,'scripts/macos',file));
++  for(const file of ['launcher.mjs','instance.mjs','open-product.mjs']) cpSync(join(source,file==='instance.mjs'?'tests/fixtures/macos-api-instance.mjs.txt':'scripts/macos/'+file),join(publisher,'scripts/macos',file));
+   assert.equal(run(realGit,['add','.'],{cwd:publisher}).status,0);
+   assert.equal(run(realGit,['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','new UI worker'],{cwd:publisher}).status,0);
+   const target=run(realGit,['rev-parse','HEAD'],{cwd:publisher}).stdout.trim();assert.equal(run(realGit,['push','origin','main'],{cwd:publisher}).status,0);

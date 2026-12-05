@@ -1,0 +1,197 @@
+{
+  "reviewer": "/root/macos_product_entry_independent_review",
+  "candidate": "7b32697273e6d6de06d1888e13a2323174401904",
+  "scope": "Independent original-spec review; initial MUI01 first-old-update terminal URL FAIL retained; synthetic/isolation only, no macOS adoption.",
+  "files": [
+    {
+      "file": "browser-identities.json",
+      "bytes": 2127,
+      "sha256": "2c96ae890bccb88b0aeb401ba0801d253ca6cdab257a0defd31c401b2a768b85"
+    },
+    {
+      "file": "candidate-7b-files.json",
+      "bytes": 5924,
+      "sha256": "ad93d936305cc8fe52da9eaf4a735aa3443945ae3a43e03e98b886948712b574"
+    },
+    {
+      "file": "contracts-assets-check.json",
+      "bytes": 6145,
+      "sha256": "07c31fd90891dc77520cea73164f159730b14805856daee373c06d52b93e8413"
+    },
+    {
+      "file": "core-checks.txt",
+      "bytes": 9428,
+      "sha256": "c105c50bcb47364e8fa501b9405cf89011f27f255455c263364de559b27553b8"
+    },
+    {
+      "file": "diff-check.txt",
+      "bytes": 1044,
+      "sha256": "a16fa785545fd375a58190de90335358943855cb94530dba005c2ce4810214cd"
+    },
+    {
+      "file": "expected.md",
+      "bytes": 1723,
+      "sha256": "4c9681bdbe2dbb23fd25bc57ecbb90294c2511e6b0a4557d839d922e3db193d5"
+    },
+    {
+      "file": "native-path.test.mjs",
+      "bytes": 20391,
+      "sha256": "8b432206c3116ede1964be577ecb6176dc603357c6d0790380e3d9be316a4cfd"
+    },
+    {
+      "file": "native-path.txt",
+      "bytes": 821,
+      "sha256": "c985780716990debdd5e3bf4179101371d20024a6851af38fed4028cf0e7189c"
+    },
+    {
+      "file": "old-update-stdout.test.mjs",
+      "bytes": 19464,
+      "sha256": "91a77da2996940d4fd10f3e7f1be15ca65ae5e23e44b7a429db23fb9e6fd0619"
+    },
+    {
+      "file": "old-update-stdout.txt",
+      "bytes": 704,
+      "sha256": "a72407594dcead963de65b5a61b481682d67f4ea2bc6c3ac688471db954325da"
+    },
+    {
+      "file": "probe-vs-current.diff",
+      "bytes": 1774,
+      "sha256": "ee42d7abe9385e43235c0bce81f635225343d590fa6ad4f05b7983b88ee06fc4"
+    },
+    {
+      "file": "product-browser/case-history-1440-dark.json",
+      "bytes": 1616,
+      "sha256": "c71192429cd1b741a1afe539299379a338e90dcf4e3d517afddaab8374bf6c46"
+    },
+    {
+      "file": "product-browser/case-history-1440-dark.png",
+      "bytes": 160972,
+      "sha256": "831e05b3ca321c5fc2f1d571674c4585d317f002a72b98397fb36df6dfb07e50"
+    },
+    {
+      "file": "product-browser/case-overview-1440-light.json",
+      "bytes": 1617,
+      "sha256": "71196a257917c0d623e8212efea43f74d396d3a38c75b7c5a21e3069d0300751"
+    },
+    {
+      "file": "product-browser/case-overview-1440-light.png",
+      "bytes": 137999,
+      "sha256": "fd86477d164a858e549a8ff476655abc3914411629c6f6c6732feee077286f4b"
+    },
+    {
+      "file": "product-browser/cases-1440-dark.json",
+      "bytes": 1579,
+      "sha256": "c4aa926a8aaca9a96747ac671cf1477c8f6d7798fe11d25f1a785e66ad30df1b"
+    },
+    {
+      "file": "product-browser/cases-1440-dark.png",
+      "bytes": 88543,
+      "sha256": "bd37861a87d02e7e048aceef61fffda97b6d785322d9f3250f890b9ec1356a89"
+    },
+    {
+      "file": "product-browser/close-case-1440-dark.json",
+      "bytes": 1616,
+      "sha256": "fe962d48d552c3f5e11e9823629b66adcfa6bd3241a19c0bdf2237f6861b7fc5"
+    },
+    {
+      "file": "product-browser/close-case-1440-dark.png",
+      "bytes": 137012,
+      "sha256": "c08f2c4304ec89c91158c25c4cf1a2ebb99b5ecbd50dca3983fb250f387cfaf6"
+    },
+    {
+      "file": "product-browser/empty-cases-1440.json",
+      "bytes": 1580,
+      "sha256": "e1ed5ddc4eca6ef57476b9503f77c986db9bf7d99a077c4bacbedd8b27ea06a8"
+    },
+    {
+      "file": "product-browser/empty-cases-1440.png",
+      "bytes": 84673,
+      "sha256": "81593a22027e94e0b826917dd12cca933c815ba24bd64f7c295eafa40c58647b"
+    },
+    {
+      "file": "product-browser/project-1024-dark.json",
+      "bytes": 1618,
+      "sha256": "d0e5aa2ec0c66f5659bd0708a8d8cec7d147f36e5279f59d583fd7e3d450c92d"
+    },
+    {
+      "file": "product-browser/project-1024-dark.png",
+      "bytes": 132083,
+      "sha256": "025b581555b48999cd254ff7e2ffd8e26eacf20c28417fdbed5edd9a2e923c60"
+    },
+    {
+      "file": "product-browser/project-1024-light.json",
+      "bytes": 1619,
+      "sha256": "69b0e4a37525dd9386dbfac324ae85b896a685d61309eb2856446520ad048473"
+    },
+    {
+      "file": "product-browser/project-1024-light.png",
+      "bytes": 129355,
+      "sha256": "9e84829937df195eb25de7d8ef8b4385a81f270be2f246f396273b3e37314659"
+    },
+    {
+      "file": "product-browser/project-1440-dark.json",
+      "bytes": 1619,
+      "sha256": "047fc9a06cc7176b83d7778c35179721c06c9d7bf0102c1f2fe3d2a349bf88ce"
+    },
+    {
+      "file": "product-browser/project-1440-dark.png",
+      "bytes": 138089,
+      "sha256": "4ab3e228329e4127be731878718a9f8c5a72793cc16ddc39dd0a6d28c0871dbc"
+    },
+    {
+      "file": "product-browser/project-1440-light.json",
+      "bytes": 1620,
+      "sha256": "347ad14ec7d0f9dc11ab6ba9506e969b94b46f722f229404460d2617a93bb4ab"
+    },
+    {
+      "file": "product-browser/project-1440-light.png",
+      "bytes": 135586,
+      "sha256": "e39b07ace5f7f20b5d4e4dddd06cf51c65fa9bba89c84dc7b8799511469882f9"
+    },
+    {
+      "file": "product-browser/project-390-dark.json",
+      "bytes": 1617,
+      "sha256": "cefdc64d0dbe8caf59cf41fddbe490d1864ec709af31024582e8059cba9a0f81"
+    },
+    {
+      "file": "product-browser/project-390-dark.png",
+      "bytes": 96914,
+      "sha256": "85198cdadcdffee8d8f077cb2701fa7c132d7143d5610db18d07977e3eed69f3"
+    },
+    {
+      "file": "product-browser/project-390-light.json",
+      "bytes": 1618,
+      "sha256": "8db910ff5a503ec20b1b39801439515462083b76f98c2d3311ffe5d23e7df766"
+    },
+    {
+      "file": "product-browser/project-390-light.png",
+      "bytes": 93607,
+      "sha256": "02265d62458bf84130eedbb31ddf953d61a1296910d7623a10af660015e45a2f"
+    },
+    {
+      "file": "product-browser.txt",
+      "bytes": 225,
+      "sha256": "c30e8d43b12876a3365bacd73d39fbb1ddcfef655fb67c2b47f0179bc60cf408"
+    },
+    {
+      "file": "review-report.md",
+      "bytes": 9181,
+      "sha256": "05c3ee35026ed89f38d93102c42d4915585e6d687f78bbdf57c0faf985770dc8"
+    },
+    {
+      "file": "source-manifest-check.json",
+      "bytes": 538,
+      "sha256": "1859d5bf070892f61845ea67373e9d11cbb023f68d0998c6a23d795ef0f9cdea"
+    },
+    {
+      "file": "targeted-tests.txt",
+      "bytes": 847,
+      "sha256": "81a5b03b296121bd7b5f11cc009fa975017dc13f39671802718e4e9078a329ee"
+    },
+    {
+      "file": "task-index.diff",
+      "bytes": 23973,
+      "sha256": "fb493053cc2159154409291eb6943b880977f96bdf170127b445e9dcf2828d05"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+✖ first update from the actual old launcher opens through the new worker without a second click (1720.608674ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1810.499438
+
+✖ failing tests:
+
+test at tests/engineering/macos-launcher.test.mjs:142:1
+✖ first update from the actual old launcher opens through the new worker without a second click (1720.608674ms)
+  AssertionError [ERR_ASSERTION]: {"event":"update_preflight_passed","target":"86cae78299d7c129e13c20d2d44104555355542c","ci":"controlled-local-ci-fixture"}
+  {"event":"stopped","pid":112825}
+  Built local host, typed client module and Case/Project React product UI.
+  {"event":"failed","action":"update","message":"Update/start failed; no automatic rollback or replay. Setup exited but its process group may still exist. Operation lock retained.","currentHead":"86cae78299d7c129e13c20d2d44104555355542c","running":{"event":"stopped"},"lockPreserved":true,"lockDirectory":"/tmp/aurora-first-ui-Y2HBAd/data/launcher/operation.lock"}
+  From /tmp/aurora-first-ui-Y2HBAd/remote
+   * branch            main       -> FETCH_HEAD
+   * [new branch]      main       -> origin/main
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/engineering/macos-launcher.test.mjs:174:39)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

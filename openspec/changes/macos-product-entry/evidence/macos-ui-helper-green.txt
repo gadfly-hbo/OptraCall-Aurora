@@ -1,0 +1,13 @@
+✔ Mac UI: fixed loopback product URL rejects arbitrary ports and command text (1.221976ms)
+✔ Mac UI: exact healthy product uses system open directly once with bounded timeout (52.262273ms)
+✔ Mac UI: wrong version, failed health, missing HTML and unreadable endpoint never open (2.490368ms)
+✔ Mac UI: native error or timeout retains manual URL without throwing Host failure (1.263896ms)
+✔ Mac UI: Linux checks return a manual address and never invoke a native browser (0.844453ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 157.695076

@@ -1,0 +1,20 @@
+openspec/changes/macos-product-entry/evidence/macos-ui-entry-red.txt:17: trailing whitespace.
++  
+openspec/changes/macos-product-entry/evidence/macos-ui-entry-red.txt:20: trailing whitespace.
++  
+openspec/changes/macos-product-entry/evidence/macos-ui-first-update-green.txt:22: trailing whitespace.
++  
+openspec/changes/macos-product-entry/evidence/macos-ui-first-update-green.txt:23: trailing whitespace.
++  
+openspec/changes/macos-product-entry/evidence/macos-ui-first-update-green.txt:25: trailing whitespace.
++  
+openspec/changes/macos-product-entry/evidence/macos-ui-first-update-red.txt:22: trailing whitespace.
++  
+openspec/changes/macos-product-entry/evidence/macos-ui-first-update-red.txt:23: trailing whitespace.
++  
+openspec/changes/macos-product-entry/evidence/macos-ui-first-update-red.txt:25: trailing whitespace.
++  
+openspec/changes/macos-product-entry/evidence/macos-ui-first-update-red3.txt:16: trailing whitespace.
++  
+openspec/changes/macos-product-entry/evidence/macos-ui-first-update-red3.txt:18: trailing whitespace.
++  

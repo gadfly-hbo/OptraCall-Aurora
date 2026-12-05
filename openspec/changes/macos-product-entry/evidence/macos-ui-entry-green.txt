@@ -1,0 +1,14 @@
+✔ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (7021.654999ms)
+✔ Mac UI: fixed loopback product URL rejects arbitrary ports and command text (1.447695ms)
+✔ Mac UI: exact healthy product uses system open directly once with bounded timeout (64.211129ms)
+✔ Mac UI: wrong version, failed health, missing HTML and unreadable endpoint never open (3.641731ms)
+✔ Mac UI: native error or timeout retains manual URL without throwing Host failure (1.531359ms)
+✔ Mac UI: Linux checks return a manual address and never invoke a native browser (1.559737ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7104.900358

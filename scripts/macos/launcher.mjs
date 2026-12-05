@@ -7,6 +7,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { verifyCI, matchesProcess, processIdentityEnvironment } from './guards.mjs';
 import { runSetup } from './setup-process.mjs';
+import { openProductPage, productUrl } from './open-product.mjs';
 const repo = realpathSync(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const action = process.argv[2];
 let locked = false;
@@ -88,7 +89,7 @@ async function health(value) {
   if (!response.ok || body.contract !== 'aurora.health/1' || body.service !== 'optracall-aurora-local' || body.status !== 'ok'
       || body.runtime?.commit !== value.commit || !workspaceResponse.ok || workspace.contract !== 'aurora.workspace/1' || !workspace.workspace?.id
       || !matchesProcess(value,snapshot(value.pid))) throw new Error('Host health, version or workspace identity did not verify.');
-  return {event:'running', pid:value.pid, commit:value.commit, port:value.port, workspace:workspace.workspace.id, dataDir:value.dataDir};
+  return {event:'running', pid:value.pid, commit:value.commit, port:value.port, workspace:workspace.workspace.id, dataDir:value.dataDir, url:productUrl(value.port)};
 }
 async function stop() {
   const value = record();
@@ -109,7 +110,7 @@ async function stop() {
 }
 async function start() {
   const current = record();
-  if (current) {say(await health(current)); return;}
+  if (current) {const running=await health(current); say({...running,browser:await openProductPage(current)}); return;}
   const manifest = readJSON(join(repo,'dist/build.json'));
   if (manifest.commit !== git('rev-parse','HEAD') || manifest.dirty || git('status','--porcelain','--untracked-files=all')) throw new Error('Build/source identity differs. Use 更新并启动 on clean main; start does not build or install.');
   const digest = createHash('sha256').update(readFileSync(join(repo,'dist/server/main.mjs'))).digest('hex');

@@ -1,0 +1,102 @@
+{
+  "scope": "Author WIP before fixed candidate; synthetic local Git/CI/native-open fixtures are not real hosted CI or macOS adoption. Original failures and labels preserved.",
+  "files": [
+    {
+      "file": "i02b-main-ci.json",
+      "bytes": 3007,
+      "sha256": "a899f231746bf303de156c0cdde443a9b9d373b21fc0a7ff33c46310482f9184"
+    },
+    {
+      "file": "independent-7b-old-update-stdout.txt",
+      "bytes": 704,
+      "sha256": "a72407594dcead963de65b5a61b481682d67f4ea2bc6c3ac688471db954325da"
+    },
+    {
+      "file": "macos-ui-7b-browser.txt",
+      "bytes": 2714,
+      "sha256": "8d7d05eb63dc2e976df5a0b6c607a5aabdebd081c2299139ce8596e8bdd8d349"
+    },
+    {
+      "file": "macos-ui-7b-build.txt",
+      "bytes": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "file": "macos-ui-7b-smoke.txt",
+      "bytes": 163,
+      "sha256": "898797a94ab231ad64c0f297ca70bc8e89b6363fdbc1aca522acc398ff662eb4"
+    },
+    {
+      "file": "macos-ui-entry-green.txt",
+      "bytes": 732,
+      "sha256": "00fba8ef8f2e2d743032f1a70dcecab92e07fe1cfa1d45c272775816732dcd49"
+    },
+    {
+      "file": "macos-ui-entry-red.txt",
+      "bytes": 1122,
+      "sha256": "38dacc3ead466e26b3476ac4d7ffa6c1dc68fa3afb866ae58675ceebe059970c"
+    },
+    {
+      "file": "macos-ui-final-entry-green.txt",
+      "bytes": 847,
+      "sha256": "ead42a4d6e1ee306563f7f6e0b84b4914b535ffdd1a4a2cb24f8cc8f734d0109"
+    },
+    {
+      "file": "macos-ui-first-update-green.txt",
+      "bytes": 1705,
+      "sha256": "44a40cb2d9dc64d5515bedacaaf318f6b9cf989b0cec5e1edd6e3497bffaa5c2"
+    },
+    {
+      "file": "macos-ui-first-update-green2.txt",
+      "bytes": 1139,
+      "sha256": "69e439b5f9f3c423b79564d32a1242695b902fa4df9f1bd1769be1aa886a3ed4"
+    },
+    {
+      "file": "macos-ui-first-update-green3.txt",
+      "bytes": 230,
+      "sha256": "5588530efb61084c3c85a97042b50065b3968d899a26c995a9c0885e034231fb"
+    },
+    {
+      "file": "macos-ui-first-update-red.txt",
+      "bytes": 1705,
+      "sha256": "d382633cbac4b51d64e3baede28c0cee4cbefbbde457074ac77f58a36db1f482"
+    },
+    {
+      "file": "macos-ui-first-update-red2.txt",
+      "bytes": 1141,
+      "sha256": "534732fa1eb5745f9de88052066dbdbb3b3870cb9053ba29d48f02c85088ffc6"
+    },
+    {
+      "file": "macos-ui-first-update-red3.txt",
+      "bytes": 919,
+      "sha256": "20cb71beade4c3fa25ed036d2ac2e24dfd8c299b020d37d1f84fb4b964ff12c0"
+    },
+    {
+      "file": "macos-ui-full-check.txt",
+      "bytes": 9836,
+      "sha256": "b3f5a462309a0b9dc43ff5a746af3d7c7b21b23c82e2004f2eb9f59ec7b3cf11"
+    },
+    {
+      "file": "macos-ui-helper-green.txt",
+      "bytes": 605,
+      "sha256": "41c135402ca6935ea04aa09db31c782175691b7488bd5d167f0e8a8e3d75711c"
+    },
+    {
+      "file": "macos-ui-helper-red.txt",
+      "bytes": 1460,
+      "sha256": "e0a91a422077ae621f492080105e820b6da86897691557ef98ddd02a6239a23b"
+    },
+    {
+      "file": "old-worker-probe.mjs.txt",
+      "bytes": 19454,
+      "sha256": "e0a93af3e8b6624a06bea03fc93b0adfc21ebc8ead534bd92520c1f2a9ab4042"
+    }
+  ],
+  "fixed_product_candidate": "7b32697273e6d6de06d1888e13a2323174401904",
+  "fixed_product_results": {
+    "build": "clean 7b PASS",
+    "smoke": "PASS",
+    "production_browser": "21/21 PASS",
+    "client_assets": "identical to approved bc6 product"
+  }
+}

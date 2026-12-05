@@ -1,0 +1,5 @@
+# 73a 复验预期
+
+固定完整候选73a290bb59597b182211d9f2241de27a2740a46b。工单15正文及评论7440914560和同源Spec现在明确：MUI01新版launcher终端回执有URL；MUI02真实旧launcher首次update自动打开，由新worker host.log提供实际URL和结果，旧running/port格式保持。MUI03–06、安全/身份/数据/失败保全与用户核心自动打开目标不变。
+
+先验检查：保留7b相对原MUI01的FAIL和原stdout；新测试明确旧running真实port、url未凭空新增，且原唯一product_page/实际URL/同workspace/准确commit断言不削弱；旧RED、夹具FAIL不改写；新候选只含记录及测试断言变化，运行/构建/输入零改；沿用7b产品验证须完整映射。
