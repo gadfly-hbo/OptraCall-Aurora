@@ -1,6 +1,6 @@
 # OptraCall-Aurora 工程规范
 
-开发前准备版 v0.1 · 2026-12-05 · 待用户确认的新仓工程规则
+开发前准备版 v0.1 · 2026-12-05 · 用户已确认；当前阶段见[确认记录](preparation-acceptance.md)
 
 本文继承旧 OptraCall 工程规范 v1.18 的核心治理，并按新产品范围调整。继承差异见[规则继承说明](rule-inheritance.md)，原文保存在[参考工程规范](../reference/optracall/docs/engineering-workflow.md)和[历史索引](../reference/optracall/docs/engineering-workflow-history.md)。这些原文是来源证据，不是新仓并行规则。
 
@@ -10,7 +10,7 @@
 
 执行依据为当前用户明确决定、对应已确认规格和本文。冲突以最新明确用户决定为准；PM 记录决定、适用候选及影响范围，在受影响实施前同步规格。已有授权和已确认设计继续有效，普通技术选择、诊断、读取和范围内修复不逐次索取确认。确需新的产品决定、权限或不可替代的业务取舍时，先形成具体、可审阅的选项或候选；继续不依赖该决定的工作。
 
-**当前阶段仅整理本地开发前准备包，用户确认后才推送新仓。** 本包未建立生产 `src`、Runtime、`package.json`、锁文件、npm 脚本或 CI；本文关于后续命令、检查、Issue 和交付的要求是待新骨架建立后落实的流程，不是已执行结果。详细阶段见[准备包说明](DEVELOPMENT-PACKAGE.md)、[开发计划](development-plan.md)及[初始化与设备](initialization-and-devices.md)。不为准备本包强行创建 Issue、安装环境、访问设备或切换服务。
+**用户已确认准备包，本轮获准首次文档入仓。** 已建立文档 Git 基线；生产 `src`、Runtime、`package.json`、锁文件、npm 脚本或 CI 仍未建立。本文关于后续命令、检查、Issue 和交付的要求待新骨架建立后落实，不是已执行结果。编制时阶段文字按[确认记录](preparation-acceptance.md)覆盖；详细后续步骤见[开发计划](development-plan.md)及[初始化与设备](initialization-and-devices.md)。本轮不安装运行时、访问设备或切换服务。
 
 已确认业务基线为 12 组、112 主条目、542 子决定；CPT38 的 38 项工程决定与 KC48 的 48 项知识交付合同分别计数。确认规格、离线原型、工程产物和生产实施分别报告，不将原 `tasks/result` 的 DONE 当作新仓实现完成。
 
@@ -194,7 +194,7 @@ Pi／Semantica 版本目标由用户精确指定，已有目标与授权沿用�
 
 ### Git
 
-`main` 为未来集成基线，唯一目标远端为 `https://github.com/gadfly-hbo/OptraCall-Aurora.git`。**当前本地包待用户确认，不执行 Git 初始化、提交、推送或 PR。** 后续进入获准实施后，使用独立任务分支／工作目录（如 `codex/<slug>` 或工单指定分支）；同一分支同一时刻只有一位写入者。
+`main` 为集成基线，唯一目标远端为 `https://github.com/gadfly-hbo/OptraCall-Aurora.git`。**用户已确认并授权首次文档入仓，可执行该范围内 Git 初始化、提交和推送。** 此次空仓初始文档不另建 PR；后续新骨架及常规开发使用独立任务分支／工作目录（如 `codex/<slug>` 或工单指定分支），遵循适用工单、PR 和 CI 流程；同一分支同一时刻只有一位写入者。
 
 **空仓首次文档入仓。** 用户确认本包后的首次文档初始化按[初始化步骤](initialization-and-devices.md)执行；它没有既有 main 基线、Issue、CI 或 PR，不以前置存在这些对象作为条件，也不伪造其通过状态。交付仍核文档范围、内容、引用、公开内容和适用非作者复核，记录实际初始提交／远端身份及未建立项。此安排仅适用于确认后的文档首次入空仓；后续新骨架和常规开发遵循下述任务分支、工单、适用 PR 门禁及已建立 CI。
 
