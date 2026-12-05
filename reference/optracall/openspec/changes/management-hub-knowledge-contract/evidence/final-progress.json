@@ -1,0 +1,18 @@
+{
+  "status": "KC48_APPROVED_FORMAL_SPEC_FROZEN",
+  "confirmedDecisions": 48,
+  "pendingDecisions": 0,
+  "scope": "formal documentation delivered; Schema files/fixtures/importer/cloud/UI not implemented",
+  "review": "PASS; readset CLOSED",
+  "candidateSha256": "ca9f51f111934019e4a8d226fc0d00727bd7d69607fbcf7d5be3667c32299942",
+  "unchangedCandidateFiles": 21,
+  "progressOnlyFiles": {
+    "openspec/changes/management-hub-knowledge-contract/result.md": "e773e09a9df8bf7d99b73e1c42175ad7bed1efb20b4470a0ab9e334f8fe4cf13",
+    "openspec/changes/management-hub-knowledge-contract/tasks.md": "50b023a7dad406495b92ecabd8b57a03954f26c192dbb53ffb452b478d5786b7"
+  },
+  "reviewedProgressPreserved": true,
+  "protectedInputsUnchanged": 146,
+  "frozenInputsUnchanged": 4,
+  "finalLinksChecked": 20,
+  "checks": "Only KC-A03 progress cell and result status/receipts changed; all other candidate, protected and frozen files unchanged."
+}

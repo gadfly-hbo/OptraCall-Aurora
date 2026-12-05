@@ -1,0 +1,18 @@
+{
+  "status": "NEW_REPO_PATH_AND_DUAL_CORE_RECORDED",
+  "scope": "documentation only; N01-N03 complete; repository creation and production implementation not started; KM01-KM08 pending",
+  "independentReview": "PASS; readset CLOSED",
+  "reviewedCandidateSha256": "0a58d640435688a1949312cf8c13c50c0dde23b77f79d4c5d47bb47360174055",
+  "unchangedCandidateFiles": 15,
+  "progressOnlyUpdates": {
+    "openspec/changes/management-hub-new-repo-path/result.md": "1a650f5654e117e1821b94bb5180a89edc3fcb27fbf21c6c97a69c57d0dc5b53",
+    "openspec/changes/management-hub-new-repo-path/tasks.md": "a8b23ba9d921a659b5b30168fbf149c5b2141f5dfcec7b58d8ae9332a90018e3"
+  },
+  "reviewedProgressSnapshots": {
+    "result.md": "691588fe88bee30ae48b8f3a1efb50687a0a51bcc950abc3f38f9c3f0cfce2f8",
+    "tasks.md": "5d7d6bc8a820b17ef016e7193bb727e6dae00119891a38aa6962e6bc17b2526d"
+  },
+  "protectedInputsUnchanged": 112,
+  "finalReportLinksChecked": 15,
+  "validationNote": "Task N03 status only; result first status line plus review/progress receipts; no other reviewed candidate changed."
+}

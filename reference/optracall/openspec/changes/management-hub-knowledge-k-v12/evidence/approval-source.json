@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "userInstruction": "全部按建议，更新spec和更新迭代UI demo",
+  "approvedDecisions": 80,
+  "approvedMainModules": 11,
+  "approvedSource": "docs/OptraCall_K01-K11_待决策清单_v0.1.md",
+  "approvedSourceSha256": "13028ea92f64ffa2cd7c98a9578ff54753193e647c572bc1249b08f3a433b1a1",
+  "scope": "Update K80 formal spec, long-lived product documents and v12 standalone offline UI demo; no production/SDK/dependencies/real external publishing/Git/deployment"
+}

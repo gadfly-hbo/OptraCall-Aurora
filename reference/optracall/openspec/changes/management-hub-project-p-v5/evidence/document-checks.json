@@ -1,0 +1,35 @@
+{
+  "candidateSha256": "5486734a203d5b1ec0a194c0ba7f86f7e6e441349e023f4c97fdb5add23a3ef4",
+  "confirmedSubDecisions": 141,
+  "confirmedWSubDecisions": 27,
+  "confirmedHSubDecisions": 28,
+  "confirmedCSubDecisions": 46,
+  "confirmedPSubDecisions": 40,
+  "confirmedMainItems": 43,
+  "mainItems": 112,
+  "remainingPendingMainItems": 69,
+  "preservedFiles": {
+    "v1": 14,
+    "v2": 21,
+    "v3": 25,
+    "v4": 31
+  },
+  "embeddedSourceFiles": 29,
+  "missingLinks": [],
+  "zipReadback": "PASS",
+  "results": {
+    "inherited/h-results.json": 19,
+    "inherited/w-results.json": 14,
+    "inherited/regression-results.json": 14,
+    "inherited/narrow-regression-results.json": 11,
+    "inherited/published-search-results.json": 2,
+    "inherited/help-followup-results.json": 1,
+    "inherited/draft-context-results.json": 1,
+    "inherited/goal-observation-version-results.json": 1,
+    "inherited/case-order-results.json": 1,
+    "author/verify-p-2026-12-03T14-59-54.693Z/report.json": 23,
+    "author/layout-p-2026-12-03T14-59-54.791Z/report.json": 6,
+    "inherited/c20/verify-2026-12-03T14-59-07.997Z/report.json": 20,
+    "independent/results.json": 20
+  }
+}

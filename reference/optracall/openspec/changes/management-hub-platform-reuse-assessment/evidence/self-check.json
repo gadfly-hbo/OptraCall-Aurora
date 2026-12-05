@@ -1,0 +1,91 @@
+{
+  "scope": "finite documentation/source fingerprint checks only; no new runtime tests",
+  "pass": true,
+  "checks": [
+    {
+      "name": "Source inventory unchanged",
+      "pass": true,
+      "detail": 369
+    },
+    {
+      "name": "Protected inputs unchanged",
+      "pass": true,
+      "detail": 278
+    },
+    {
+      "name": "Old assessment exact freeze",
+      "pass": true,
+      "detail": {
+        "bytes": 18069,
+        "sha256": "d16b24de9b17ce720e4304373ebd2beb9ec4d0a2dff2ab744392653928a4ac67"
+      }
+    },
+    {
+      "name": "Semantica 11-system matrix",
+      "pass": true,
+      "detail": [
+        "SM01",
+        "SM02",
+        "SM03",
+        "SM04",
+        "SM05",
+        "SM06",
+        "SM07",
+        "SM08",
+        "SM09",
+        "SM10",
+        "SM11"
+      ]
+    },
+    {
+      "name": "40 full-stack groups",
+      "pass": true,
+      "detail": {
+        "frontend": 15,
+        "backend": 15,
+        "engineering": 10
+      }
+    },
+    {
+      "name": "Evidence layers and adoption limits",
+      "pass": true,
+      "detail": "static/old-call/history/target separated"
+    },
+    {
+      "name": "Index current",
+      "pass": true,
+      "detail": "three assessment navigation entries"
+    },
+    {
+      "name": "Current local links",
+      "pass": true,
+      "detail": {
+        "count": 191,
+        "missing": []
+      }
+    },
+    {
+      "name": "Markdown/source anchors",
+      "pass": true,
+      "detail": {
+        "fragments": [],
+        "lineBounds": []
+      }
+    },
+    {
+      "name": "UTF8 and whitespace",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "candidateDocs": [
+    "docs/OptraCall_旧语义与分析资产_代码复用评估_v0.1.md",
+    "docs/OptraCall_开发方案总目录_前端与后端_v0.1.md",
+    "docs/OptraCall_旧语义与分析资产_代码复用评估_v0.1_固化记录_2026-12-05.md",
+    "docs/OptraCall_Semantica系统能力与复用补充评估_v0.1.md",
+    "docs/OptraCall_前后端与工程底座_代码复用评估_v0.1.md",
+    "openspec/changes/management-hub-platform-reuse-assessment/spec.md",
+    "openspec/changes/management-hub-platform-reuse-assessment/result.md"
+  ],
+  "inventoryNote": "Added non-Markdown code/evidence targets linked by the two supplement docs before freezing the candidate; all hashes checked, no source mutation."
+}

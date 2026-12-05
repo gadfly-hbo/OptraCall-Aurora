@@ -1,0 +1,13 @@
+{
+  "userInstructionPlainText": "确认v13及Spec方案并进行固化，然后，接着讨论按照此方案执行需要调整的原产品删减清单及后端底层架构。这两部分前面已经有列出来过，现在接着讨论下。",
+  "scope": [
+    "freeze approved v13 and specs",
+    "continue discussion of old product retirement list and backend architecture"
+  ],
+  "notImplementationAuthorization": [
+    "no current production deletion",
+    "no backend/schema/data migration",
+    "no SDK/dependency upgrade or deployment"
+  ],
+  "previousEngineeringAcceptance": "openspec/changes/management-hub-settings-o-v13/evidence/final-handoff.json"
+}

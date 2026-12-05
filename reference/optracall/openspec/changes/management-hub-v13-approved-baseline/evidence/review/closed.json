@@ -1,0 +1,51 @@
+{
+  "reviewer": "/root/v13_baseline_doc_review",
+  "status": "PASS",
+  "readsetStatus": "CLOSED",
+  "closedAtUtc": "2026-12-05T01:30:14.277539+00:00",
+  "reportWrittenAfterReadsetClosed": true,
+  "candidateManifestSha256": "4fac0bfac6f5ac305ae71a52a864b21e73b09f024e334d072323b07c2969c25c",
+  "candidateBefore": {
+    "docs/OptraCall_v13及Spec_确认基线_2026-12-05.md": "e4fd9ddb73a654ae019f835f37d688e67d20b0e1ae54e55cb14fa9e10d7d7059",
+    "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md": "d904d52c8b5225c42d1eae36f71529f6d6f0c9425516b86c02ddd7ca54a72286",
+    "docs/OptraCall_产品讨论稿_v0.5.md": "826299241c59a4e1bdbb2cb475c56441fb60bfb5c7ab1f31bcf2dfe29cbff372",
+    "docs/OptraCall_功能模块清单_v0.1.md": "c7e6a6d087f9b83317a8b510bb8458aec503834db82dbd4cb3b60f15063b8c9f",
+    "openspec/changes/management-hub-v13-approved-baseline/spec.md": "7866d5cbe1d6288f0d06100fa098f55a726fe57fde29ff992df15b34f06cd712",
+    "openspec/changes/management-hub-v13-approved-baseline/result.md": "7ca5775fff7fcbbadc2414728048c9e270ee35aff20d1010b8a5b5224f4b0048"
+  },
+  "candidateAfter": {
+    "docs/OptraCall_v13及Spec_确认基线_2026-12-05.md": "e4fd9ddb73a654ae019f835f37d688e67d20b0e1ae54e55cb14fa9e10d7d7059",
+    "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md": "d904d52c8b5225c42d1eae36f71529f6d6f0c9425516b86c02ddd7ca54a72286",
+    "docs/OptraCall_产品讨论稿_v0.5.md": "826299241c59a4e1bdbb2cb475c56441fb60bfb5c7ab1f31bcf2dfe29cbff372",
+    "docs/OptraCall_功能模块清单_v0.1.md": "c7e6a6d087f9b83317a8b510bb8458aec503834db82dbd4cb3b60f15063b8c9f",
+    "openspec/changes/management-hub-v13-approved-baseline/spec.md": "7866d5cbe1d6288f0d06100fa098f55a726fe57fde29ff992df15b34f06cd712",
+    "openspec/changes/management-hub-v13-approved-baseline/result.md": "7ca5775fff7fcbbadc2414728048c9e270ee35aff20d1010b8a5b5224f4b0048"
+  },
+  "sourceSpotCheckReadset": {
+    "AGENTS.md": "bf4046f3a53bcf31a7bce1703166f5cac1fabcfe1a77f1407c30e8a42fbff0d3",
+    "docs/engineering-workflow.md": "eb46bf871eda7e721376847e3eadc92bb44b898bc97f3bef442baee27a44e3d2",
+    "src/host/ui/ProjectDialogs.tsx": "a91387451ef7f435c7db1612be97e1d448eb53c40102fcc1c97e47ae2acfbdc9",
+    "src/host/project-store.ts": "d8029dc732d3edc80f655a3dbf44307b54f5fd121c912473907faea099fc22c1",
+    "src/host/server.ts": "5494776ed53934845489338939d373c9d97534d876304973bf5289e836c4ec9e",
+    "src/host/analysis-review-transition.ts": "f01811bb17b50acae0f930c4fa8ddd6a4d372a7af37ecfc6655b6cc60e462e92",
+    "src/host/case-store.ts": "6fad3d3599ac3426f782f45fb216f635443f6924fbf717f99bf8d3e7bac38b3e",
+    "src/host/case-backup.ts": "080164a9f933a956f3d95dcb2510786722c11d63e1b2af815ee5f4287ff99437",
+    "src/host/enterprise-materials-store.ts": "64d29f6fd6e138700470622ac68595233dd5b115e09aac0e3c8203da702ca936",
+    "src/host/semantic-graph-service.ts": "dab151934d4ab1141c20e9a48de43ee68a6ec8afb1851a2b13ce4ce6c5d61238",
+    "src/host/agent-sessions.ts": "4cec7fc70675f4112a0f415c510a0dce3d34e45f26db4b60951567e3f11effe8",
+    "src/host/native-session-snapshot.ts": "c95e6e8cad197da1b30707ae2af2d4e66388d6382d02e54ad2b351668f35d8b9",
+    "src/host/service-connection-types.ts": "0ecc19980ae2cc31bc7fd13d71a1c1ab4256ab05049716ad1b1a56ea00aa0507",
+    "src/host/service-connection-oauth.ts": "9889fee8b01cf340ebd51cb251e5bfc535b7836578c3ee9a483c3c77d5d843a8",
+    "src/host/service-connection-manager.ts": "948ce421aa1f38a763b46ded48e60aae82c1b7fb65de565c24e6792eb5017252",
+    "src/host/service-connection-mcp.ts": "1b49a0346c1a606d8ef672ad7fc9ea7d8d4f21adfabfaf8b6ed0a755ef020cd4"
+  },
+  "mustFix": [],
+  "checksPassed": 12,
+  "checksTotal": 12,
+  "localLinks": 241,
+  "artifacts": {
+    "report.md": "248e426a09729aa4b1efdf4317e0c1761e999f1c606ec5ae62c805334a697eef",
+    "independent-checks.json": "439f10dad08e23bc2dcc0e77a549602d29c5659041804a2a55805577969e21f1"
+  },
+  "permittedProgressDelta": "Only F04 completion status in process spec and review-link/completion receipt in result; no baseline/discussion/acceptance/runtime/input change."
+}

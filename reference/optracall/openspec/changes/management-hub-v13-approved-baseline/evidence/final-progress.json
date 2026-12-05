@@ -1,0 +1,19 @@
+{
+  "status": "CONFIRMED_BASELINE_FROZEN_DISCUSSION_READY",
+  "approvedInputs": 106,
+  "demoAndModuleSpecsUnchanged": 104,
+  "productAndDiscussionDocsMatchReviewedCandidate": 4,
+  "postReviewChange": "only process F04 status and result completion evidence paragraph",
+  "localLinksAfterProgressUpdate": 243,
+  "manifestSha256": "fd4b00d6324dbea577f78701e4b6f02a52580a1a5a643ab27a2d84bb6f943d5a",
+  "finalDocumentHashes": {
+    "docs/OptraCall_v13及Spec_确认基线_2026-12-05.md": "e4fd9ddb73a654ae019f835f37d688e67d20b0e1ae54e55cb14fa9e10d7d7059",
+    "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md": "d904d52c8b5225c42d1eae36f71529f6d6f0c9425516b86c02ddd7ca54a72286",
+    "docs/OptraCall_产品讨论稿_v0.5.md": "826299241c59a4e1bdbb2cb475c56441fb60bfb5c7ab1f31bcf2dfe29cbff372",
+    "docs/OptraCall_功能模块清单_v0.1.md": "c7e6a6d087f9b83317a8b510bb8458aec503834db82dbd4cb3b60f15063b8c9f",
+    "openspec/changes/management-hub-v13-approved-baseline/spec.md": "5e10b6aebe760f0c4387cb190d5693ea8621c6b87e057a9e4a0cb66cb6ec9c4d",
+    "openspec/changes/management-hub-v13-approved-baseline/result.md": "7e53a61de91389613cce56a899bac2094c67761f8e25ddaaf94e482e8d93b01f"
+  },
+  "reviewClosedSha256": "a1fffee9306df67ea1ad4dba151daaadb7bd37ec5994a6caaaa97ba0ca89372d",
+  "scope": "document-only; new retirement/backend refinements remain pending discussion; no production change"
+}

@@ -1,0 +1,479 @@
+{
+  "baselineId": "optracall-management-hub-v13-approved-2026-12-05",
+  "acceptedAtAsiaShanghai": "2026-12-05T09:21:59.133777+08:00",
+  "acceptanceSource": "Current user explicitly confirmed v13 and Spec; plain-text instruction in approval-source.json",
+  "scope": "v13 local prototype and twelve approved module specs; excludes production implementation and new engineering recommendations",
+  "demoFiles": 92,
+  "moduleGroups": 12,
+  "mainModules": 112,
+  "subdecisions": 542,
+  "pendingMainModules": 0,
+  "groupCounts": {
+    "W": 27,
+    "H": 28,
+    "C": 46,
+    "P": 40,
+    "T": 44,
+    "B": 40,
+    "E": 65,
+    "A": 43,
+    "S": 37,
+    "G": 48,
+    "K": 80,
+    "O": 44
+  },
+  "files": {
+    "docs/prototypes/management-hub-v13/CONTRACT-A.md": {
+      "sha256": "ed1ece88799cc0b323396cdef697084775ef8b9b166ddbf5eed6900720e9223a",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/CONTRACT-B.md": {
+      "sha256": "f681f2accf3d81f18a01802059bb839266f3cec4e89cac728bf049beeee58308",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/CONTRACT-C.md": {
+      "sha256": "650ad4e6a46776a265f25307a3ceee09261bc93c64e01fbbb28d49bca960b36d",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/CONTRACT-E.md": {
+      "sha256": "9b4b244b22cde437fbff73ddb03f03ca73528d053b12057f0b8589a7e3b13a20",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/CONTRACT-G.md": {
+      "sha256": "a6a2d904e27c36fc7247d4be3ed4bfbdae5a226d47f96df661589260b1886695",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/CONTRACT-H.md": {
+      "sha256": "75bb1201dede65d06e27f50fd8ba9cfdb60846df34b655f0a93a763ec6c578db",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/CONTRACT-K.md": {
+      "sha256": "202bf46e52a8f2e4bba14038e67733d15fd78431e6439acf4e1447210345ea2f",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/CONTRACT-O.md": {
+      "sha256": "fb92049ce2cd095fbe2e475c4f5581b805f909842f0bd249d1ff37b0dd6dda77",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/CONTRACT-P.md": {
+      "sha256": "35742af7af5949581b04260d766f31efa83065ef85cd708559720263a61c9c3d",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/CONTRACT-S.md": {
+      "sha256": "68937a0a7ac3c525127b6d7f7332fea63f9e761e2a612fed78ab68d55f61a3af",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/CONTRACT-T.md": {
+      "sha256": "b43a652028ff3cbb8b991913a54dda71f8e0c6a241b79705468080f5bcf86b2a",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/CONTRACT-W.md": {
+      "sha256": "259cefcb9990243cd4e9a69f7d92e79385367f2e902e3f2977ec6603c40b72b5",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/README.md": {
+      "sha256": "cced938da07179dfe4a625ada793b66342f07fc440f731d0aa011c76c48d380c",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/a-actions.js": {
+      "sha256": "e3d38e7c6a82c54098fc5f9be46fd25383745531fdb9bb25bc34def111401535",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/a-context.js": {
+      "sha256": "bac34e5e7c75b9586fe18804fe8d81de8785085cf4e4e79cb175a9ba380e5111",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/a-model.js": {
+      "sha256": "53e835477dc5e2279d03b47696575582063ed0e8e9f517e345e05eae625e91a1",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/a-seams.js": {
+      "sha256": "86923066cb5a2ffc34864ba3caaf7547436565be4a80cf6835f45247cb3a8a28",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/a-views.js": {
+      "sha256": "be6dc80321dee545180874bf5fdf518a42f45b671973b7bad1b5b281fe991cf2",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/a.css": {
+      "sha256": "98d4a58b4de031d39ad8937ae5a63f7a2eb02255f57ea2278a69314fec7af67a",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/app.js": {
+      "sha256": "126720b772d476b80e2828790129c89fe1de5a964e3b3a218ec8223a0b77690c",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/assets.css": {
+      "sha256": "02fe10dee0f50ac237fb6d9314830ae7793e42546987b2bb4ce78f1807fd7d56",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/b-assets.js": {
+      "sha256": "7c9a438bf3690001b82f6799b7987e01a386fffab69326cc00709b08952a26a5",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/b-model.js": {
+      "sha256": "766b80adcd8f121f269155fd2c556e66ee16872d82cfcc0a67d8411e237ab330",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/b-records.js": {
+      "sha256": "cfcc0cc1da9fe58bdd29d3818438387bca4236ff1ca8c7f2ddac3984270e5804",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/b-seams.js": {
+      "sha256": "10f06d984749c3149065c1d80b40d97f8cd92567af33fd993485047be1ed1bfb",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/b-views.js": {
+      "sha256": "d69a2938ba1b259fbf9d5cff828950dbf6ac52cc59cac724af7f3ffec6290ca6",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/b.css": {
+      "sha256": "e7da92133961f04f89e15219850445d5b8b1fd30e7707961a67f7040fbf7e42b",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/base.js": {
+      "sha256": "5ea30e426013753f242ac7b6b17935f2448febca61ddee1a49b885047919a705",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/build.py": {
+      "sha256": "bd941ff92bfa345f292fb7757c1f78d4899b2a0798466b098ecb4196c8133a95",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/c-model.js": {
+      "sha256": "784ea6d1234af3f6ebd76e2f6fda9de38da745a5d262272c8959dfa2a2c26cd9",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/c-records.js": {
+      "sha256": "4d41559946b117644db6e6ebca162c91f5341ff720785b4390ac5ca1a8a635ed",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/c-relations.js": {
+      "sha256": "603976d44d7428ca76276f8d95a5cd21ef7639876dde9b766acb3870713ddb9c",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/c-views.js": {
+      "sha256": "aaecf0aa5e12229c097f130d729e00e0aa97d3dde349b5d6c326b44011e6c343",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/c.css": {
+      "sha256": "0d717383867a6246b554d2fe963edad157e849bcd764bcf34c390c67e48fa3bb",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/cases.css": {
+      "sha256": "e84090e25872ec483295fe1e07862ced92a24f536406c795545f8d48810cf49d",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/demo.css": {
+      "sha256": "5aa7b182240d0d9bb65239203dee9ab8340e89e4ae68078fe1c1f0f4d9d321b4",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/e-delivery.js": {
+      "sha256": "46d7e402d55bab748957f05b540c0c2717080868e6249d678d7df55b16c21f1e",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/e-model.js": {
+      "sha256": "9da6367daba4465f08a4d099a14d3daea6c737d1b34ec408859422aaba418334",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/e-outgoing.js": {
+      "sha256": "8bf93fe3f09876876f38f6852a661a6b2be4d1568e68de8b6a8f80fb3ea58d89",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/e-seams.js": {
+      "sha256": "47d33bd07c0e6a11c00d80aab503ac91613d41c022b226ba08a7a45d8ee49e13",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/e-views.js": {
+      "sha256": "0c38aaa2a2fd89abf463bfbe123190bc973249fe034794f08030c5fc3eb32007",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/e.css": {
+      "sha256": "d064e6a81d1d0b9d06d791d8c21930c720ac39cfb5bab249c74deff1ff4ae876",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/g-assistant.js": {
+      "sha256": "bad902dc9b8cf5a27bbb079ec5f888cb99c07eeefa66a63c7c25db5790490c95",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/g-inputs.js": {
+      "sha256": "b23ce0c0806046324ebfe2e4478a0f5620083493da9376072f05969e3efd1b48",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/g-model.js": {
+      "sha256": "b95dee303e4ced490e62de7059c1d2701c5a1e32c397e62c6ecc9eb2bf7fc20e",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/g-records.js": {
+      "sha256": "4139b6b108cb00e4d0e01a8e3783d0b01640b58d80880336c1cd5dc64a95271d",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/g-seams.js": {
+      "sha256": "761924c8b588fee22e9859b202ab889263899d2f11ea7f74f4be073e0ba01065",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/g-views.js": {
+      "sha256": "66e56ef8ab25fdac813fc0d3a9409a5e2fd2ab92c74af6fb4e917dc970d73ac8",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/g.css": {
+      "sha256": "019ca6b55f56f58189749474c0eaee1091dba3bf9733d77cc16479fff130fde5",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/global-state.js": {
+      "sha256": "849c487f0771a16cadb3668a6e8af530493f0b2340bfd02d98a9c867244c3ae6",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/home-model.js": {
+      "sha256": "ada8c61da9ba5470602d448e72d271b0f4f47d3ec7e41f0b15626ed358ae60b5",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/home.css": {
+      "sha256": "b6559109a564ec399cc22ab2c349148c8ee99ab2ca51a868003fda1cbdb7128f",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/index.html": {
+      "sha256": "78a417c12388120d00490ba9383c541b8318a28ff01114cf04555d469c3cc0fa",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/k-assistant.js": {
+      "sha256": "e1d7218c5d1fa59d4e574e446b15630f76aaef1428a7dd458576a291f4dc1949",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/k-cloud.js": {
+      "sha256": "23c06637896cccc56138ccdf2589edde81d5d259ec369aa7c7a939781e0a7e07",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/k-model.js": {
+      "sha256": "2eaf3cf17d070a340f6f89ab53fc47d02bbbd0a4ac1115959a6f9d1121c19fd9",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/k-records.js": {
+      "sha256": "41d7d9dd2ad89adbca46ce74c2dfb5fa7b12075ad53d69d26a1557dd82781d6c",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/k-seams.js": {
+      "sha256": "ebc06b7587d979f4bb59cad22f8bff8a533b221ed025af9d7dc5630a442f4503",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/k-views.js": {
+      "sha256": "2b6608bb81d6d54f91bcf55cd3ca1b738838d5fa293ef8f6be8bcf4c84660a13",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/k.css": {
+      "sha256": "71f9e980de1473ff9e6ea2726dc46d80c23199fc85df618d073c7db28f81be02",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/o-data.js": {
+      "sha256": "36c806fb938bba9687635344e6c3e742fb7bfc2305413382439337e43e8a64a6",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/o-model.js": {
+      "sha256": "37fb3c8395ae7305a3f4f37b27f3f233414ef8873cf583812b8fef45415ecb72",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/o-seams.js": {
+      "sha256": "d1a21731bfbfe5b0289fc66922e2cf9c32358d24fb9eb6765c78ac7c43162243",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/o-views.js": {
+      "sha256": "3d98d0e6a3374734165678f7aea4429de013e3758354732eb39c4eabdd5f80f8",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/o.css": {
+      "sha256": "6bd0cb4ab41a06bb4c5cd5b6f7c090ab09f45beada44b87c39fdbc5b85549fa2",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/optracall-management-hub-v13.zip": {
+      "sha256": "8c9f17e3217e11be9f1aaadadc8226ffc51a89673871dac9ecbcc6389145c51a",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/p-model.js": {
+      "sha256": "efaf4790506d4ac0c1252d72e224e83e4cc372aa9050f988b90570110fe54ce8",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/p-records.js": {
+      "sha256": "79cd69a8a1b808fcfe3677667c172cfee44af580e19a4035d7c8f7114932bcfd",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/p-task-seams.js": {
+      "sha256": "a2e65d872292d9095f09f054e79035e146751a53e8438a98b24761624d8c68f6",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/p-views.js": {
+      "sha256": "04bb48f18ac69c03d522417e366a38a8789206daaa6163092928de9efa9583dd",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/p.css": {
+      "sha256": "9ea807d618849f00fbba8231878bb4c9b71a6900b98358e7c8df6ede403cd746",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/s-assistant.js": {
+      "sha256": "71e4ad4a18fdf5114b29f4c1619842b846bcdd0acf3ebc8bc6603c76cf8d0827",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/s-model.js": {
+      "sha256": "a005630d94bcd7240331c162abbe55c1b8cc612776ee6bdc8c9dff7e9c299f8e",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/s-records.js": {
+      "sha256": "9a54b41388ef36ad1075574fb4fc697debe96312b95a86212d7f5e23f3f97e5f",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/s-seams.js": {
+      "sha256": "1e88bf34fbf45a86d6af9666c3e11b11f42a0b64d9d2510158badabc4a8e0f90",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/s-views.js": {
+      "sha256": "51a6e0a5a9514b328b2a1deb0a622bb59a552bb50e756f09eac945d22fa1f5e3",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/s.css": {
+      "sha256": "581183e2173f239ad939ccd409a8b563b3278a7eea4d09ba42015c154fdd9711",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/t-model.js": {
+      "sha256": "a3245c8d2bf34cadef8e93bd99264cc3df3d3432bf2a683e4fff6422add54e8c",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/t-records.js": {
+      "sha256": "71ebf692cd1886b35dcb6fda42ceb0e0d00274fa41a98642c70d4e79b1121a8c",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/t-views.js": {
+      "sha256": "918464e7d501c4aae510b2d9226a3361624d289630d228aadbfb850da5fdcead",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/t.css": {
+      "sha256": "c6713eb13fe45d5a13e005f688fdee5d931c4c30d660f986ec6c8ffa01dd8feb",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/tasks.css": {
+      "sha256": "0b1b7a6fdca5dafc3dee9f4eda609b22f7bd0b83a6266bdcd2e07bcbde8a3724",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/views-assets.js": {
+      "sha256": "48f3293dedce00b60578237984db228f67eee2dccfc579cd1f6363531eafefe7",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/views-cases.js": {
+      "sha256": "4e565d01c4254a0d99fdbe700d69ff5a3f6c78c838baf2e74bdf7868d1cf12bf",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/views-home.js": {
+      "sha256": "5f79e3a741a8ed11e6f66203d6a3556083e7ce9c3e8b17a38e7dae40d60c9f56",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/views-tasks.js": {
+      "sha256": "a505ae8605c92ae8f6830127f64756c65c0a2a37125142d1dd0711a414c60cd4",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/w-help.css": {
+      "sha256": "693600f0bdcfdb5dc14a8af83072b6fbd7d33a1c8944296258ddd316932ca194",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/w-help.js": {
+      "sha256": "0dd074c2e962e0b24ec7cd9f088d34fb61cff2fca82bd9185fec19aa45886379",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/w-inbox.css": {
+      "sha256": "b8e8857fffe7ddafb5b6c9ce5b4c5025aa425a5b426c602593fd154e88c15f86",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/w-inbox.js": {
+      "sha256": "8f9eb7dbc626ff482a824e7611ddd958875f852266db325391e8d407d79dc1a5",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/w-search.css": {
+      "sha256": "11830298db2b0e9880feb825b70ca1bc3ac25888f84a0121b817101e5343d391",
+      "role": "v13-demo-delivery"
+    },
+    "docs/prototypes/management-hub-v13/w-search.js": {
+      "sha256": "2d20b88e748e3e86e73f4345657f2401d5fc030e2254d905591255b46d0a5e59",
+      "role": "v13-demo-delivery"
+    },
+    "openspec/changes/management-hub-global-w-v2/spec.md": {
+      "sha256": "5d1ae477c4349310bce3970aeb3e5782054f3f66730ba64924431242337c167b",
+      "role": "approved-module-spec",
+      "group": "W",
+      "subdecisionCount": 27
+    },
+    "openspec/changes/management-hub-home-h-v3/spec.md": {
+      "sha256": "f45be07a49337b64baee3352e4bc959b557a8489906666f5978eae75289c91ca",
+      "role": "approved-module-spec",
+      "group": "H",
+      "subdecisionCount": 28
+    },
+    "openspec/changes/management-hub-case-c-v4/spec.md": {
+      "sha256": "5c9716dc5354ff957fabcc8eec5e8813d10bc0b905822a3f76a1377d581cd4a7",
+      "role": "approved-module-spec",
+      "group": "C",
+      "subdecisionCount": 46
+    },
+    "openspec/changes/management-hub-project-p-v5/spec.md": {
+      "sha256": "cfd70a88470fda886c3766189af3b415dc891b3d796bc46dbef8e6b3a72f0610",
+      "role": "approved-module-spec",
+      "group": "P",
+      "subdecisionCount": 40
+    },
+    "openspec/changes/management-hub-task-t-v6/spec.md": {
+      "sha256": "eeb4694e82d3a25c0529ccfd1e1f0e998ad7c92c11132a57b77632e68ea7499f",
+      "role": "approved-module-spec",
+      "group": "T",
+      "subdecisionCount": 44
+    },
+    "openspec/changes/management-hub-brief-b-v7/spec.md": {
+      "sha256": "e2c73b4c9a88d7d2012697fdc8c836d902795bcd5ee3797566c8ad022353bc7f",
+      "role": "approved-module-spec",
+      "group": "B",
+      "subdecisionCount": 40
+    },
+    "openspec/changes/management-hub-external-e-v8/spec.md": {
+      "sha256": "6275aa2d974a3629db78ff7fcaf27022e34431ca16669fa86a6a2c91308736d3",
+      "role": "approved-module-spec",
+      "group": "E",
+      "subdecisionCount": 65
+    },
+    "openspec/changes/management-hub-assistant-a-v9/spec.md": {
+      "sha256": "118e12510f9e4f093d7760e879be62426905ca037ac57728363f7ffb0a44c3ed",
+      "role": "approved-module-spec",
+      "group": "A",
+      "subdecisionCount": 43
+    },
+    "openspec/changes/management-hub-strategy-s-v10/spec.md": {
+      "sha256": "065e1be555849d35cb031935933eb83ea29accc2be87cd980eae51d7186eeaad",
+      "role": "approved-module-spec",
+      "group": "S",
+      "subdecisionCount": 37
+    },
+    "openspec/changes/management-hub-goal-g-v11/spec.md": {
+      "sha256": "34cf0032da9857aabbc0a610fbcf2d5fd1cb90533e707dc0d48a995346752220",
+      "role": "approved-module-spec",
+      "group": "G",
+      "subdecisionCount": 48
+    },
+    "openspec/changes/management-hub-knowledge-k-v12/spec.md": {
+      "sha256": "697e08f5eb518cfba3519b40358dff9f015c2e527be6f43e484895a3e1565ae6",
+      "role": "approved-module-spec",
+      "group": "K",
+      "subdecisionCount": 80
+    },
+    "openspec/changes/management-hub-settings-o-v13/spec.md": {
+      "sha256": "3e34f57c7e112dfcb53894ffec0470c94c1935c5d6a2e50b21d734b022ca8d79",
+      "role": "approved-module-spec",
+      "group": "O",
+      "subdecisionCount": 44
+    },
+    "docs/OptraCall_产品讨论稿_v0.5.md": {
+      "sha256": "1fe617e279f549c4ea4bcce27e58dee95078ca699f9860ea87ad8eefc1989edd",
+      "role": "approved-revision-13-context"
+    },
+    "docs/OptraCall_功能模块清单_v0.1.md": {
+      "sha256": "896852b8eb9f38c5997beb72ee212bfe6e7a4bea1f30bcc8d592a835d4a44cf4",
+      "role": "approved-revision-13-context"
+    }
+  },
+  "snapshotRoot": "snapshot/",
+  "indexSha256": "78a417c12388120d00490ba9383c541b8318a28ff01114cf04555d469c3cc0fa",
+  "zipSha256": "8c9f17e3217e11be9f1aaadadc8226ffc51a89673871dac9ecbcc6389145c51a",
+  "note": "Canonical revision-13 context is frozen before adding current confirmation/navigation pointers. Historical supporting evidence stays at its original repository paths."
+}

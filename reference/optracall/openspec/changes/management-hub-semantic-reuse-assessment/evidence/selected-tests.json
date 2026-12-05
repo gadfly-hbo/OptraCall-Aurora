@@ -1,0 +1,30 @@
+{
+  "purpose": "Selected existing pure/temporary-file legacy tests only; no Host/model/cloud started",
+  "node": "v24.22.1",
+  "declaredNode": ">=25.0.0",
+  "environmentCaveat": "Node24 is below declared >=25; results are scoped observations, not supported-runtime/full-check/new-product proof",
+  "files": [
+    "tests/metric-sap.test.ts",
+    "tests/sap-methods-store.test.ts",
+    "tests/studio-foundation-content.test.ts",
+    "tests/enterprise-materials-freeze-exact.test.ts"
+  ],
+  "cwd": "/tmp/optracall-semantic-reuse-tests-nf18gc8c",
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "/workspace/OptraCall/tests/metric-sap.test.ts",
+    "/workspace/OptraCall/tests/sap-methods-store.test.ts",
+    "/workspace/OptraCall/tests/studio-foundation-content.test.ts",
+    "/workspace/OptraCall/tests/enterprise-materials-freeze-exact.test.ts"
+  ],
+  "exitCode": 0,
+  "counts": {
+    "tests": 41,
+    "pass": 41,
+    "fail": 0,
+    "skipped": 0
+  },
+  "log": "selected-tests.tap"
+}

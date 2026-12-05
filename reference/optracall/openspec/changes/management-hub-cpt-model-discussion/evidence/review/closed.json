@@ -1,0 +1,36 @@
+{
+  "state": "CLOSED",
+  "conclusion": "PASS",
+  "contentReadClosedAtUtc": "2026-12-05 02:07:32 UTC",
+  "reviewer": "/root/cpt_decisions_review",
+  "independentOfCandidateAuthors": true,
+  "scope": "Finite review of the four fixed discussion documents and targeted confirmed contracts; no implementation, browser, old-44 or old-34010 rescan.",
+  "candidateManifest": "../candidate.json",
+  "candidateSha256AtClosure": {
+    "docs/OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md": "98c568ea4eced3cc359edf77228f3415d664aa2745c21e9dcea34c28f4dc8c76",
+    "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md": "e8ef912d4b7820e7d8b23fa0e6f8d871f85b8ae3fc9e842d5f86519f82a3a541",
+    "openspec/changes/management-hub-cpt-model-discussion/spec.md": "7bcb633632f96abcaff32a38c7afe7032974eb6b6d03458b9707082d9c822120",
+    "openspec/changes/management-hub-cpt-model-discussion/result.md": "a19b93bc097c14ef8bb8cf3537d500c266d8a8fc9e3b2f57291a3e826dbf85a0"
+  },
+  "checks": {
+    "numbering": "PASS: DM01-DM20 and SB01-SB18, 38 unique ordered entries",
+    "pendingSuggestionsNotApproval": "PASS",
+    "confirmedCptAndBEAKOBoundaries": "PASS",
+    "transactionAndDomainWriteAuthority": "PASS",
+    "nativeHistoryAndNonpersistentSessionRef": "PASS",
+    "fourPrinciplesAndA06_3": "PASS",
+    "noScopeExpansion": "PASS",
+    "keyDecisionCoverageWithinScope": "PASS",
+    "fixedCandidateHashes": "PASS: 4 of 4",
+    "protectedInputs": "PASS: 110 of 110",
+    "architectureDelta": "PASS: pointer plus blank line only; before copy preserved",
+    "localLinks": "PASS: 51 of 51 across four candidate documents",
+    "uiOrProductionChange": "PASS: none in this task"
+  },
+  "mandatoryFindings": [],
+  "report": "report.md",
+  "mechanicalEvidence": "mechanical.json",
+  "writesRestrictedTo": "openspec/changes/management-hub-cpt-model-discussion/evidence/review/",
+  "permittedRootFollowup": "Only spec L03 status and result progress/review links, with root verification of the limited diff; neither product discussion document may change.",
+  "limits": "Discussion-document review only. No approval of the suggestions, implementation verification, live Pi/cloud/market proof, UI acceptance or production acceptance. Root still delivers the 38 entries in the conversation."
+}

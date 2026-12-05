@@ -1,0 +1,1513 @@
+{
+  "reviewer": "/root/v13_baseline_doc_review; non-author, independent focused context",
+  "atUtc": "2026-12-05T01:29:49.747057+00:00",
+  "status": "PASS",
+  "scope": "finite document review and read-only source spot checks; no browser, UI rerun, product tests, model/cloud/market requests, migration or deployment",
+  "candidateManifestSha256": "4fac0bfac6f5ac305ae71a52a864b21e73b09f024e334d072323b07c2969c25c",
+  "candidateBefore": {
+    "docs/OptraCall_v13及Spec_确认基线_2026-12-05.md": "e4fd9ddb73a654ae019f835f37d688e67d20b0e1ae54e55cb14fa9e10d7d7059",
+    "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md": "d904d52c8b5225c42d1eae36f71529f6d6f0c9425516b86c02ddd7ca54a72286",
+    "docs/OptraCall_产品讨论稿_v0.5.md": "826299241c59a4e1bdbb2cb475c56441fb60bfb5c7ab1f31bcf2dfe29cbff372",
+    "docs/OptraCall_功能模块清单_v0.1.md": "c7e6a6d087f9b83317a8b510bb8458aec503834db82dbd4cb3b60f15063b8c9f",
+    "openspec/changes/management-hub-v13-approved-baseline/spec.md": "7866d5cbe1d6288f0d06100fa098f55a726fe57fde29ff992df15b34f06cd712",
+    "openspec/changes/management-hub-v13-approved-baseline/result.md": "7ca5775fff7fcbbadc2414728048c9e270ee35aff20d1010b8a5b5224f4b0048"
+  },
+  "candidateAfter": {
+    "docs/OptraCall_v13及Spec_确认基线_2026-12-05.md": "e4fd9ddb73a654ae019f835f37d688e67d20b0e1ae54e55cb14fa9e10d7d7059",
+    "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md": "d904d52c8b5225c42d1eae36f71529f6d6f0c9425516b86c02ddd7ca54a72286",
+    "docs/OptraCall_产品讨论稿_v0.5.md": "826299241c59a4e1bdbb2cb475c56441fb60bfb5c7ab1f31bcf2dfe29cbff372",
+    "docs/OptraCall_功能模块清单_v0.1.md": "c7e6a6d087f9b83317a8b510bb8458aec503834db82dbd4cb3b60f15063b8c9f",
+    "openspec/changes/management-hub-v13-approved-baseline/spec.md": "7866d5cbe1d6288f0d06100fa098f55a726fe57fde29ff992df15b34f06cd712",
+    "openspec/changes/management-hub-v13-approved-baseline/result.md": "7ca5775fff7fcbbadc2414728048c9e270ee35aff20d1010b8a5b5224f4b0048"
+  },
+  "checks": [
+    {
+      "name": "fixed six-document candidate and baseline manifest identities",
+      "pass": true,
+      "detail": {
+        "documents": 6,
+        "manifestSha256": "fd4b00d6324dbea577f78701e4b6f02a52580a1a5a643ab27a2d84bb6f943d5a"
+      }
+    },
+    {
+      "name": "all 106 snapshot copies match manifest bytes",
+      "pass": true,
+      "detail": {
+        "manifestFiles": 106,
+        "snapshotFiles": 106,
+        "mismatches": []
+      }
+    },
+    {
+      "name": "92 live demo files and 12 live module specs match frozen identities",
+      "pass": true,
+      "detail": {
+        "demoFiles": 92,
+        "moduleSpecs": 12,
+        "mismatches": []
+      }
+    },
+    {
+      "name": "canonical documents contain only one additive navigation line each",
+      "pass": true,
+      "detail": [
+        {
+          "path": "docs/OptraCall_产品讨论稿_v0.5.md",
+          "navigationLines": 1,
+          "normalizedSha256": "1fe617e279f549c4ea4bcce27e58dee95078ca699f9860ea87ad8eefc1989edd",
+          "originalSha256": "1fe617e279f549c4ea4bcce27e58dee95078ca699f9860ea87ad8eefc1989edd",
+          "pass": true
+        },
+        {
+          "path": "docs/OptraCall_功能模块清单_v0.1.md",
+          "navigationLines": 1,
+          "normalizedSha256": "896852b8eb9f38c5997beb72ee212bfe6e7a4bea1f30bcc8d592a835d4a44cf4",
+          "originalSha256": "896852b8eb9f38c5997beb72ee212bfe6e7a4bea1f30bcc8d592a835d4a44cf4",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "three pre-existing WIP files unchanged",
+      "pass": true,
+      "detail": {
+        "AGENTS.md": "bf4046f3a53bcf31a7bce1703166f5cac1fabcfe1a77f1407c30e8a42fbff0d3",
+        "README.md": "2d1e2bb01c56f4baed30e7b6fb196c9aabb0fdca87efc723ae6de721c4c2c6c5",
+        "docs/engineering-workflow.md": "eb46bf871eda7e721376847e3eadc92bb44b898bc97f3bef442baee27a44e3d2"
+      }
+    },
+    {
+      "name": "historical final-handoff identity and 92 delivery files remain equal",
+      "pass": true,
+      "detail": {
+        "finalProgressManifestSha256": "08b2b43a2a7430c4788a91817c73eb71097a64a988eb082910c72ea13e337638",
+        "runtimeFileCount": 92,
+        "mismatches": []
+      }
+    },
+    {
+      "name": "12 groups, 112 unique main rows and 542 unique subdecision rows retained",
+      "pass": true,
+      "detail": {
+        "groups": {
+          "W": 27,
+          "H": 28,
+          "C": 46,
+          "P": 40,
+          "T": 44,
+          "B": 40,
+          "E": 65,
+          "A": 43,
+          "S": 37,
+          "G": 48,
+          "K": 80,
+          "O": 44
+        },
+        "mainRows": 112,
+        "uniqueMainRows": 112,
+        "subdecisionRows": 542,
+        "mismatches": []
+      }
+    },
+    {
+      "name": "R01–R15, RQ01–RQ06 and TA01–TA09 are complete and unique",
+      "pass": true,
+      "detail": {
+        "R": {
+          "actual": [
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R05",
+            "R06",
+            "R07",
+            "R08",
+            "R09",
+            "R10",
+            "R11",
+            "R12",
+            "R13",
+            "R14",
+            "R15"
+          ],
+          "expected": [
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R05",
+            "R06",
+            "R07",
+            "R08",
+            "R09",
+            "R10",
+            "R11",
+            "R12",
+            "R13",
+            "R14",
+            "R15"
+          ],
+          "pass": true
+        },
+        "RQ": {
+          "actual": [
+            "RQ01",
+            "RQ02",
+            "RQ03",
+            "RQ04",
+            "RQ05",
+            "RQ06"
+          ],
+          "expected": [
+            "RQ01",
+            "RQ02",
+            "RQ03",
+            "RQ04",
+            "RQ05",
+            "RQ06"
+          ],
+          "pass": true
+        },
+        "TA": {
+          "actual": [
+            "TA01",
+            "TA02",
+            "TA03",
+            "TA04",
+            "TA05",
+            "TA06",
+            "TA07",
+            "TA08",
+            "TA09"
+          ],
+          "expected": [
+            "TA01",
+            "TA02",
+            "TA03",
+            "TA04",
+            "TA05",
+            "TA06",
+            "TA07",
+            "TA08",
+            "TA09"
+          ],
+          "pass": true
+        }
+      }
+    },
+    {
+      "name": "all local links in six active candidate documents resolve to existing targets",
+      "pass": true,
+      "detail": {
+        "checked": 241,
+        "byDocument": {
+          "docs/OptraCall_v13及Spec_确认基线_2026-12-05.md": 8,
+          "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md": 35,
+          "docs/OptraCall_产品讨论稿_v0.5.md": 70,
+          "docs/OptraCall_功能模块清单_v0.1.md": 123,
+          "openspec/changes/management-hub-v13-approved-baseline/spec.md": 0,
+          "openspec/changes/management-hub-v13-approved-baseline/result.md": 5
+        },
+        "missing": [],
+        "scope": "path existence including directories; ten inherited Markdown fragments also independently verified"
+      }
+    },
+    {
+      "name": "offline ZIP has 91 matching delivery entries",
+      "pass": true,
+      "detail": {
+        "entries": 91,
+        "mismatches": []
+      }
+    },
+    {
+      "name": "ten inherited active-document heading anchors resolve",
+      "pass": true,
+      "detail": [
+        {
+          "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+          "target": "OptraCall_功能模块清单_v0.1.md#4-case-c",
+          "pass": true
+        },
+        {
+          "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+          "target": "OptraCall_功能模块清单_v0.1.md#5-项目-p",
+          "pass": true
+        },
+        {
+          "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+          "target": "OptraCall_功能模块清单_v0.1.md#6-任务中心与对象-t",
+          "pass": true
+        },
+        {
+          "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+          "target": "OptraCall_功能模块清单_v0.1.md#7-任务说明书-b",
+          "pass": true
+        },
+        {
+          "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+          "target": "OptraCall_功能模块清单_v0.1.md#8-外部协作与交付验收-e",
+          "pass": true
+        },
+        {
+          "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+          "target": "OptraCall_功能模块清单_v0.1.md#9-agent-管理辅助-a",
+          "pass": true
+        },
+        {
+          "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+          "target": "OptraCall_功能模块清单_v0.1.md#10-战略方案-s",
+          "pass": true
+        },
+        {
+          "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+          "target": "OptraCall_功能模块清单_v0.1.md#11-目标与进展-g",
+          "pass": true
+        },
+        {
+          "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+          "target": "OptraCall_功能模块清单_v0.1.md#12-知识与云端发布-k",
+          "pass": true
+        },
+        {
+          "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+          "target": "OptraCall_功能模块清单_v0.1.md#13-设置与本地数据-o",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "fixed candidate stable before and after independent checks",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "sourceSpotCheckReadset": {
+    "AGENTS.md": "bf4046f3a53bcf31a7bce1703166f5cac1fabcfe1a77f1407c30e8a42fbff0d3",
+    "docs/engineering-workflow.md": "eb46bf871eda7e721376847e3eadc92bb44b898bc97f3bef442baee27a44e3d2",
+    "src/host/ui/ProjectDialogs.tsx": "a91387451ef7f435c7db1612be97e1d448eb53c40102fcc1c97e47ae2acfbdc9",
+    "src/host/project-store.ts": "d8029dc732d3edc80f655a3dbf44307b54f5fd121c912473907faea099fc22c1",
+    "src/host/server.ts": "5494776ed53934845489338939d373c9d97534d876304973bf5289e836c4ec9e",
+    "src/host/analysis-review-transition.ts": "f01811bb17b50acae0f930c4fa8ddd6a4d372a7af37ecfc6655b6cc60e462e92",
+    "src/host/case-store.ts": "6fad3d3599ac3426f782f45fb216f635443f6924fbf717f99bf8d3e7bac38b3e",
+    "src/host/case-backup.ts": "080164a9f933a956f3d95dcb2510786722c11d63e1b2af815ee5f4287ff99437",
+    "src/host/enterprise-materials-store.ts": "64d29f6fd6e138700470622ac68595233dd5b115e09aac0e3c8203da702ca936",
+    "src/host/semantic-graph-service.ts": "dab151934d4ab1141c20e9a48de43ee68a6ec8afb1851a2b13ce4ce6c5d61238",
+    "src/host/agent-sessions.ts": "4cec7fc70675f4112a0f415c510a0dce3d34e45f26db4b60951567e3f11effe8",
+    "src/host/native-session-snapshot.ts": "c95e6e8cad197da1b30707ae2af2d4e66388d6382d02e54ad2b351668f35d8b9",
+    "src/host/service-connection-types.ts": "0ecc19980ae2cc31bc7fd13d71a1c1ab4256ab05049716ad1b1a56ea00aa0507",
+    "src/host/service-connection-oauth.ts": "9889fee8b01cf340ebd51cb251e5bfc535b7836578c3ee9a483c3c77d5d843a8",
+    "src/host/service-connection-manager.ts": "948ce421aa1f38a763b46ded48e60aae82c1b7fb65de565c24e6792eb5017252",
+    "src/host/service-connection-mcp.ts": "1b49a0346c1a606d8ef672ad7fc9ea7d8d4f21adfabfaf8b6ed0a755ef020cd4"
+  },
+  "links": [
+    {
+      "document": "docs/OptraCall_v13及Spec_确认基线_2026-12-05.md",
+      "target": "prototypes/management-hub-v13/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_v13及Spec_确认基线_2026-12-05.md",
+      "target": "OptraCall_产品讨论稿_v0.5.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_v13及Spec_确认基线_2026-12-05.md",
+      "target": "OptraCall_功能模块清单_v0.1.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_v13及Spec_确认基线_2026-12-05.md",
+      "target": "../openspec/changes/management-hub-v13-approved-baseline/evidence/approval-source.json",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_v13及Spec_确认基线_2026-12-05.md",
+      "target": "../openspec/changes/management-hub-v13-approved-baseline/baseline-manifest.json",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_v13及Spec_确认基线_2026-12-05.md",
+      "target": "../openspec/changes/management-hub-v13-approved-baseline/snapshot/",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_v13及Spec_确认基线_2026-12-05.md",
+      "target": "../openspec/changes/management-hub-settings-o-v13/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_v13及Spec_确认基线_2026-12-05.md",
+      "target": "OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "OptraCall_v13及Spec_确认基线_2026-12-05.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "OptraCall_产品讨论稿_v0.5.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/App.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/ProjectDialogs.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/task-assignment.ts",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/StrategyInitiativeWorkbench.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/StrategyMapImportDialog.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/StrategyWorkbench.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/GoalDecompositionWorkspace.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/GoalReviewDraft.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../extensions/business-plugins/requirements-elaboration/ui/RequirementPage.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/CapabilitySettings.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/catalog-data.ts",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/ConclusionReviewPanel.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/server.ts",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/analysis-review-transition.ts",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/ProjectSpace.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/App.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/agent/model-pack-tools.ts",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/AutomaticActionSettings.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/automatic-delivery-actions.ts",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/StudioPage.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/SapMethodExtractionPanel.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../extensions/business-plugins/metric-factory/ui/MetricFactoryPage.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/SapMethodsPage.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../extensions/business-plugins/decision-board/ui/DecisionBoardPage.tsx",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/agent-sessions.ts",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/project-store.ts",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/server.ts",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/case-store.ts",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/enterprise-materials-store.ts",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/semantic-graph-service.ts",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/agent-sessions.ts",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/native-session-snapshot.ts",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/case-backup.ts",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "OptraCall_v13及Spec_确认基线_2026-12-05.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "OptraCall_产品讨论稿_v0.4.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "OptraCall_功能模块清单_v0.1.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "prototypes/management-hub-v13/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "prototypes/management-hub-v13/README.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-product-baseline/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "prototypes/management-hub-v13/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-global-w-v2/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-home-h-v3/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-case-c-v4/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-project-p-v5/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-task-t-v6/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-brief-b-v7/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-external-e-v8/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-assistant-a-v9/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-strategy-s-v10/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-goal-g-v11/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-knowledge-k-v12/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-knowledge-k-v12/evidence/approved-k80-original.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "OptraCall_K01-K11_待决策清单_v0.1.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-settings-o-v13/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-settings-o-v13/evidence/approved-o44-original.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "OptraCall_O01-O06_待决策清单_v0.1.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-settings-o-v13/tasks.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "prototypes/management-hub-v11/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-goal-g-v11/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "prototypes/management-hub-v10/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-strategy-s-v10/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "prototypes/management-hub-v9/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-assistant-a-v9/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "prototypes/management-hub-v8/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-external-e-v8/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "prototypes/management-hub-v7/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-brief-b-v7/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "prototypes/management-hub-v6/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-task-t-v6/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "prototypes/management-hub-v5/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-project-p-v5/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "prototypes/management-hub-v4/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-case-c-v4/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "prototypes/management-hub-v3/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-home-h-v3/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-global-w-v2/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "prototypes/management-hub-v12/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-knowledge-k-v12/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "prototypes/management-hub-v1/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-ui-demo/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "prototypes/management-hub-v2/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-home-h-v3/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-case-c-v4/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "OptraCall_功能模块清单_v0.1.md#4-case-c",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-project-p-v5/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "OptraCall_功能模块清单_v0.1.md#5-项目-p",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-task-t-v6/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "OptraCall_功能模块清单_v0.1.md#6-任务中心与对象-t",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-brief-b-v7/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "OptraCall_功能模块清单_v0.1.md#7-任务说明书-b",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-external-e-v8/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "OptraCall_功能模块清单_v0.1.md#8-外部协作与交付验收-e",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-assistant-a-v9/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "OptraCall_功能模块清单_v0.1.md#9-agent-管理辅助-a",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-strategy-s-v10/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "OptraCall_功能模块清单_v0.1.md#10-战略方案-s",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-goal-g-v11/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "OptraCall_功能模块清单_v0.1.md#11-目标与进展-g",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-knowledge-k-v12/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "OptraCall_功能模块清单_v0.1.md#12-知识与云端发布-k",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "../openspec/changes/management-hub-settings-o-v13/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_产品讨论稿_v0.5.md",
+      "target": "OptraCall_功能模块清单_v0.1.md#13-设置与本地数据-o",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "OptraCall_v13及Spec_确认基线_2026-12-05.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v13/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "OptraCall_产品讨论稿_v0.5.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-global-w-v2/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-home-h-v3/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-case-c-v4/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-project-p-v5/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-task-t-v6/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-brief-b-v7/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-external-e-v8/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-assistant-a-v9/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-strategy-s-v10/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-goal-g-v11/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-knowledge-k-v12/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-settings-o-v13/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-settings-o-v13/tasks.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-knowledge-k-v12/evidence/approved-k80-original.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "OptraCall_K01-K11_待决策清单_v0.1.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v11/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-goal-g-v11/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v10/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-strategy-s-v10/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v9/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-assistant-a-v9/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v8/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-external-e-v8/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v7/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-brief-b-v7/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v6/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-task-t-v6/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v5/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-project-p-v5/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v4/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-case-c-v4/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v3/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-home-h-v3/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v2/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-global-w-v2/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-settings-o-v13/evidence/approved-o44-original.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "OptraCall_O01-O06_待决策清单_v0.1.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v12/index.html",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-knowledge-k-v12/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-global-w-v2/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-home-h-v3/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-case-c-v4/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-project-p-v5/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-task-t-v6/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-brief-b-v7/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-external-e-v8/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "OptraCall_E01-E14_待决策清单_v0.1.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-assistant-a-v9/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-strategy-s-v10/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-goal-g-v11/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-knowledge-k-v12/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-knowledge-k-v12/tasks.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-settings-o-v13/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-settings-o-v13/tasks.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v5/global-state.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v5/app.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v5/w-search.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v5/w-inbox.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v5/w-help.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v5/views-home.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v5/home-model.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v5/w-inbox.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v5/c-model.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v5/c-views.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v5/c-records.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v5/c-relations.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-case-c-v4/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-project-p-v5/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v5/CONTRACT-P.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-project-p-v5/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-task-t-v6/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v6/CONTRACT-T.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v5/views-tasks.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v5/p-task-seams.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-brief-b-v7/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v6/views-tasks.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v6/app.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v6/views-assets.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-external-e-v8/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-external-e-v8/evidence/approved-e65-original.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v7/views-tasks.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v7/t-model.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v7/b-seams.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-assistant-a-v9/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-assistant-a-v9/evidence/approved-a43-original.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v8/app.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v8/b-seams.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-strategy-s-v10/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-strategy-s-v10/evidence/approved-s37-original.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v9/views-assets.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v9/b-assets.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v9/b-seams.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v9/c-relations.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v9/a-context.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-goal-g-v11/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-goal-g-v11/evidence/approved-g48-original.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v10/views-assets.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v10/c-relations.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v10/home-model.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v10/s-model.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "reviews/management-hub-g-discussion/source-inventory.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-knowledge-k-v12/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-knowledge-k-v12/evidence/approved-k80-original.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v11/views-assets.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v11/b-assets.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v11/s-seams.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "prototypes/management-hub-v11/g-model.js",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "reviews/management-hub-k-discussion/source-inventory.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-settings-o-v13/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-settings-o-v13/evidence/approved-o44-original.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-global-w-v2/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-global-w-v2/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-home-h-v3/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-home-h-v3/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-case-c-v4/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-case-c-v4/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-ui-demo/spec.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-ui-demo/result.md",
+      "exists": true
+    },
+    {
+      "document": "docs/OptraCall_功能模块清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-ui-demo/evidence/independent/review.md",
+      "exists": true
+    },
+    {
+      "document": "openspec/changes/management-hub-v13-approved-baseline/result.md",
+      "target": "../../../docs/OptraCall_v13及Spec_确认基线_2026-12-05.md",
+      "exists": true
+    },
+    {
+      "document": "openspec/changes/management-hub-v13-approved-baseline/result.md",
+      "target": "../../../docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "exists": true
+    },
+    {
+      "document": "openspec/changes/management-hub-v13-approved-baseline/result.md",
+      "target": "baseline-manifest.json",
+      "exists": true
+    },
+    {
+      "document": "openspec/changes/management-hub-v13-approved-baseline/result.md",
+      "target": "snapshot/",
+      "exists": true
+    },
+    {
+      "document": "openspec/changes/management-hub-v13-approved-baseline/result.md",
+      "target": "evidence/document-checks.json",
+      "exists": true
+    }
+  ],
+  "closedAtUtc": "2026-12-05T01:30:14.277539+00:00",
+  "readsetStatus": "CLOSED"
+}

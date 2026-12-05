@@ -1,0 +1,106 @@
+{
+  "scope": "finite documentation/synthetic JSON example only, no schema implementation or product tests",
+  "checks": [
+    {
+      "name": "Protected inputs",
+      "pass": true,
+      "detail": {
+        "count": 129,
+        "changed": []
+      }
+    },
+    {
+      "name": "Approved snapshot",
+      "pass": true,
+      "detail": {
+        "bytes": 23189,
+        "sha256": "b797a45543ec0253bd57547cacc4589f2b944b5be3fd8a157e3468eb96bbb055"
+      }
+    },
+    {
+      "name": "Live plan annotation only",
+      "pass": true,
+      "detail": "whole approved body preserved, latest status separate"
+    },
+    {
+      "name": "48 unique pending decisions",
+      "pass": true,
+      "detail": {
+        "count": 48,
+        "unique": 48
+      }
+    },
+    {
+      "name": "Six groups of eight",
+      "pass": true,
+      "detail": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ]
+    },
+    {
+      "name": "Pending vs approved scope",
+      "pass": true,
+      "detail": "whole solution accepted, concrete values pending"
+    },
+    {
+      "name": "Current revision and decision pointers",
+      "pass": true,
+      "detail": "18/4/3 with one PD14"
+    },
+    {
+      "name": "Concrete minimal JSON example",
+      "pass": true,
+      "detail": {
+        "bodyBytes": 10,
+        "hash": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d",
+        "jsonValid": true
+      }
+    },
+    {
+      "name": "Example conforms to stated minimum",
+      "pass": true,
+      "detail": "core required fields without semantic/source mandatory gate"
+    },
+    {
+      "name": "Core semantics remain bounded",
+      "pass": true,
+      "detail": "intake/version/auth/unknown boundaries"
+    },
+    {
+      "name": "Active local links",
+      "pass": true,
+      "detail": {
+        "count": 160,
+        "missing": []
+      }
+    },
+    {
+      "name": "Active Markdown anchors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "UTF8/whitespace",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "pass": true,
+  "candidateDocs": [
+    "docs/OptraCall_知识生产与应用解耦方案_v0.1.md",
+    "docs/OptraCall_产品讨论稿_v0.5.md",
+    "docs/OptraCall_开发方案总目录_前端与后端_v0.1.md",
+    "docs/OptraCall_新仓实施路径与云知识MCP专题_v0.1.md",
+    "docs/OptraCall_知识交付契约_待决策清单_v0.1.md",
+    "docs/OptraCall_知识生产与应用解耦方案_v0.1_确认基线_2026-12-05.md",
+    "openspec/changes/management-hub-knowledge-contract-design/result.md",
+    "openspec/changes/management-hub-knowledge-contract-design/spec.md",
+    "openspec/changes/management-hub-knowledge-contract-design/tasks.md",
+    "openspec/changes/management-hub-knowledge-contract-design/evidence/approval-source.md"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "pass": true,
+  "candidateSha256": "2a5773df91286b9570cc5818a205650da57a2ef78faf4c30124b6e20d5985748",
+  "confirmedSubDecisions": 370,
+  "confirmedMainItems": 88,
+  "pendingMainItems": 24,
+  "mainItems": 112,
+  "SSubDecisions": 37,
+  "preservedFiles": 338,
+  "prototypeSources": 69,
+  "prototypeFilesWithZip": 70,
+  "embeddedSources": 57,
+  "nodeSyntaxFiles": 42,
+  "zipEntries": 69,
+  "zipReadback": "PASS",
+  "missingLinks": [],
+  "reportCount": 5
+}

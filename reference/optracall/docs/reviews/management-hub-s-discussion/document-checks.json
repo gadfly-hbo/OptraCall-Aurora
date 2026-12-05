@@ -1,0 +1,27 @@
+{
+  "pass": true,
+  "scope": "讨论稿编号/引用/未改既定输入一致性，不是产品验收或用户确认",
+  "requirements": 37,
+  "groups": [
+    6,
+    7,
+    6,
+    6,
+    6,
+    6
+  ],
+  "classes": {
+    "UI": 2,
+    "spec": 6,
+    "两者": 29
+  },
+  "missingLinks": [],
+  "frozenPrototypeAndDocumentsUnchanged": 66,
+  "actualImagesViewed": 6,
+  "currentConfirmedSubDecisions": 333,
+  "currentConfirmedMainItems": 82,
+  "pendingMainItems": 30,
+  "mainItems": 112,
+  "draftSha256": "723cbee1634eb9eb313caa5dceabba5bce4828d605f838cc848679d67a3171ad",
+  "semanticReview": "semantic-review.md"
+}

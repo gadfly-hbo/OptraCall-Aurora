@@ -1,0 +1,35 @@
+{
+  "baseline": "knowledge-delivery-0.1.0-kc48-approved-2026-12-05",
+  "contractId": "knowledge-delivery",
+  "contractVersion": "0.1.0",
+  "approval": "KC01–KC48全部按建议，更新知识交付契约Spec并固化。",
+  "confirmedDecisions": 48,
+  "pendingDecisions": 0,
+  "groupCount": 6,
+  "approvedRowsSha256": "f72028e0c7a3d1e90a7295c0aba60ae81bb01c80d546387cd3dfdf7428229f3e",
+  "files": {
+    "openspec/changes/management-hub-knowledge-contract/approved/OptraCall_知识交付契约_待决策清单_v0.1.md": {
+      "sha256": "81c36d53890b9fb3f9e019583c0e5d7ecaacb2ec920aa0285c9fe7555368d743",
+      "bytes": 22398
+    },
+    "openspec/changes/management-hub-knowledge-contract/evidence/approved-kc48-original.md": {
+      "sha256": "798e47602cbdd4076a2926bc6fadd01b85bb8f5ad8a46a456007c5ff42ee8e3a",
+      "bytes": 15567
+    },
+    "openspec/changes/management-hub-knowledge-contract/spec.md": {
+      "sha256": "277d338bd8f248cea58836b2a8c214ba591767eeff680aff050089f179819c03",
+      "bytes": 26969
+    },
+    "openspec/changes/management-hub-knowledge-contract/approved/spec-v0.1.md": {
+      "sha256": "277d338bd8f248cea58836b2a8c214ba591767eeff680aff050089f179819c03",
+      "bytes": 26969
+    }
+  },
+  "separateBaselines": {
+    "productGroups": 12,
+    "productMain": 112,
+    "productSubdecisions": 542,
+    "cptEngineering": 38
+  },
+  "implementation": "not started; JSON Schema/fixtures/importer/cloud/UI not implemented"
+}

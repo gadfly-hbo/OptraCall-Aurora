@@ -1,0 +1,9 @@
+{
+  "baseline": "semantic-analytical-reuse-assessment-v0.1-record-frozen-2026-12-05",
+  "userInstruction": "可以将这个版本进行固化；补充Semantica系统能力及完整前后端代码复用评估",
+  "approvedFile": "openspec/changes/management-hub-platform-reuse-assessment/approved/OptraCall_旧语义与分析资产_代码复用评估_v0.1.md",
+  "sourcePath": "docs/OptraCall_旧语义与分析资产_代码复用评估_v0.1.md",
+  "sha256": "d16b24de9b17ce720e4304373ebd2beb9ec4d0a2dff2ab744392653928a4ac67",
+  "bytes": 18069,
+  "scope": "freeze the existing assessment as discussion/planning evidence; not migration or product acceptance; supplements remain new assessment findings"
+}

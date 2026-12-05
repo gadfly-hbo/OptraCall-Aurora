@@ -1,0 +1,53 @@
+{
+  "scope": "Finite static document review only; no production, framework, browser, model, network or historical test runs",
+  "reviewer": "/root/cpt_approval_review",
+  "readOnlyAssistant": "/root/cpt_approval_review/cpt_static_integrity",
+  "candidateManifest": "../candidate.json",
+  "baselineManifest": "../before.json",
+  "candidateFiles": { "checked": 7, "matched": 7, "mismatches": [] },
+  "protectedInputs": { "checked": 111, "matched": 111, "mismatches": [] },
+  "priorDocuments": { "location": "../../before/docs/", "checked": 4, "matched": 4, "mismatches": [] },
+  "approvedOriginal": {
+    "file": "../approved-cpt38-original.md",
+    "sha256": "98c568ea4eced3cc359edf77228f3415d664aa2745c21e9dcea34c28f4dc8c76",
+    "matchesBeforeManifest": true
+  },
+  "approvedRows": {
+    "extraction": "Original lines matching ^\\| (?:DM\\d{2}|SB\\d{2}) \\|.*$, retained with LF between lines and one final LF",
+    "total": 38,
+    "modelRows": 20,
+    "serviceRows": 18,
+    "uniqueOrderedIDs": true,
+    "sha256": "79d75f4152efb082d4f8b3a10596b0c30b0d526e4c0bf6491faa068915f23a71",
+    "currentChecklistIdentical": true,
+    "formalSpecIdentical": true
+  },
+  "functionalInventory": {
+    "mainTableRowsComparedWithBefore": 112,
+    "wholeRowsIdentical": true,
+    "idOrderAndUniqueSetIdentical": true,
+    "productGroups": 12,
+    "productSubDecisions": 542,
+    "engineeringDecisionsSeparatelyCounted": 38,
+    "580ClaimFound": false
+  },
+  "localMarkdownLinks": {
+    "scope": "All seven candidate documents; local Markdown destinations including fragments",
+    "checked": 262,
+    "withFragments": 10,
+    "missingFiles": [],
+    "missingFragments": [],
+    "authorReportedCount": 258,
+    "authorPassNotUsedAsProof": true
+  },
+  "inspectionMethods": [
+    "Read AGENTS.md and engineering-workflow.md scope, boundaries, independent review and UI applicability rules",
+    "Read fixed candidate, approval-source, approved original and targeted historical/current decisions",
+    "Compared all four active document deltas against change-root before/docs snapshots with Python difflib",
+    "Independently extracted and compared approved DM/SB source lines and their ordered identifiers with Python re and hashlib",
+    "Read-only assistant recomputed candidate, prior, original and protected SHA256 values and validated local link targets/fragments",
+    "Read tasks I01-I08 and spec CPT-V01-V09 as pending engineering targets"
+  ],
+  "pathResolutionCorrection": "Initial lookup used evidence/before by mistake. Actual preserved copies are change-root before/docs; all four exist, are readable and match the baseline manifest.",
+  "mandatoryFindings": []
+}

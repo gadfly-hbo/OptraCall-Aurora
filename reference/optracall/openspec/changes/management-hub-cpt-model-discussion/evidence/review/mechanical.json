@@ -1,0 +1,381 @@
+{
+  "reviewer": "/root/cpt_decisions_review/links_hashes",
+  "scope": "Finite read-only mechanical review of candidate and fixed inputs; only this evidence file written.",
+  "status": "CLOSED",
+  "result": "PASS",
+  "candidateFiles": 4,
+  "candidateHashMismatches": [],
+  "protectedInputs": 110,
+  "protectedMismatches": [],
+  "architectureBeforeHashMatches": true,
+  "architectureDiff": [
+    "--- preserved_before",
+    "+++ current",
+    "@@ -55,6 +55,8 @@",
+    " ",
+    " ## 3. 后端底层架构：从已确认原则进入工程细化",
+    " ",
+    "+当前展开：[Case／项目／Task数据模型与服务边界待决策38项](OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md)，对应TA01/TA02/TA04及必要外部接缝，全部工程建议待讨论；原产品关系与直接重构约束保持。",
+    "+",
+    " 目标继续是本地模块化管理核心＋独立云知识服务＋外部执行/市场接口。当前生产仍有项目内嵌Task、模型/配置与会话指针耦合、JSON/SQLite/文件混合存储；不能把v13浏览器状态结构直接搬成生产数据库。",
+    " ",
+    " | 编号 | 本轮实施细化问题 | 初步建议（待讨论） |"
+  ],
+  "decisionIds": [
+    "DM01",
+    "DM02",
+    "DM03",
+    "DM04",
+    "DM05",
+    "DM06",
+    "DM07",
+    "DM08",
+    "DM09",
+    "DM10",
+    "DM11",
+    "DM12",
+    "DM13",
+    "DM14",
+    "DM15",
+    "DM16",
+    "DM17",
+    "DM18",
+    "DM19",
+    "DM20",
+    "SB01",
+    "SB02",
+    "SB03",
+    "SB04",
+    "SB05",
+    "SB06",
+    "SB07",
+    "SB08",
+    "SB09",
+    "SB10",
+    "SB11",
+    "SB12",
+    "SB13",
+    "SB14",
+    "SB15",
+    "SB16",
+    "SB17",
+    "SB18"
+  ],
+  "orderedUniqueDecisionIds": true,
+  "localLinksChecked": 51,
+  "localLinks": [
+    {
+      "source": "docs/OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md",
+      "target": "OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md",
+      "target": "OptraCall_v13及Spec_确认基线_2026-12-05.md",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md",
+      "target": "OptraCall_产品讨论稿_v0.5.md",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-direct-rebuild/spec.md",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-case-c-v4/spec.md",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-project-p-v5/spec.md",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-task-t-v6/spec.md",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-brief-b-v7/spec.md",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-external-e-v8/spec.md",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-assistant-a-v9/spec.md",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-knowledge-k-v12/spec.md",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md",
+      "target": "../openspec/changes/management-hub-settings-o-v13/spec.md",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md",
+      "target": "agent-session-integration.md",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "OptraCall_v13及Spec_确认基线_2026-12-05.md",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "OptraCall_产品讨论稿_v0.5.md",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/App.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/ProjectDialogs.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/task-assignment.ts",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/StrategyInitiativeWorkbench.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/StrategyMapImportDialog.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/StrategyWorkbench.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/GoalDecompositionWorkspace.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/GoalReviewDraft.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../extensions/business-plugins/requirements-elaboration/ui/RequirementPage.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/CapabilitySettings.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/catalog-data.ts",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/ConclusionReviewPanel.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/server.ts",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/analysis-review-transition.ts",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/ProjectSpace.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/App.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/agent/model-pack-tools.ts",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/AutomaticActionSettings.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/automatic-delivery-actions.ts",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/StudioPage.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/SapMethodExtractionPanel.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../extensions/business-plugins/metric-factory/ui/MetricFactoryPage.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/ui/SapMethodsPage.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../extensions/business-plugins/decision-board/ui/DecisionBoardPage.tsx",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/agent-sessions.ts",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/project-store.ts",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/server.ts",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/case-store.ts",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/enterprise-materials-store.ts",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/semantic-graph-service.ts",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/agent-sessions.ts",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/native-session-snapshot.ts",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+      "target": "../src/host/case-backup.ts",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "openspec/changes/management-hub-cpt-model-discussion/result.md",
+      "target": "../../../docs/OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md",
+      "pass": true,
+      "anchor": null
+    },
+    {
+      "source": "openspec/changes/management-hub-cpt-model-discussion/result.md",
+      "target": "evidence/document-checks.json",
+      "pass": true,
+      "anchor": null
+    }
+  ],
+  "trackedWorktreeChanges": [
+    " M AGENTS.md",
+    " M README.md",
+    " M docs/engineering-workflow.md"
+  ],
+  "uiProductionChangeFinding": "No production source files are among tracked changes; all 110 fixed inputs including v13 and 12 Spec files match. Existing broader untracked WIP is not attributed to this task.",
+  "futureProgressEdits": "Spec L03/result progress-only edits after this review are outside these fixed candidate hashes and require parent verification of the limited diff."
+}

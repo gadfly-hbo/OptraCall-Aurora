@@ -1,0 +1,15 @@
+{
+  "status": "KNOWLEDGE_DECOUPLING_PROPOSAL_DELIVERED",
+  "scope": "confirmed principles recorded; detailed contract/services/deployment/trial proposed, not implemented",
+  "review": "PASS; readset CLOSED",
+  "candidateSha256": "540f1f30b87490e56fed007c78a2b96fa1b217348b81029f86b83dd409a05055",
+  "unchangedCandidateFiles": 12,
+  "progressOnlyFiles": {
+    "openspec/changes/management-hub-knowledge-decoupling/result.md": "694e8637313af930ee8ddef2e098e0d47a812c11b66031b06129746af48769e6",
+    "openspec/changes/management-hub-knowledge-decoupling/tasks.md": "3e2c3896ffb2515dc0307774b57cdc19350b2020854ea519c67371c4e8b67722"
+  },
+  "reviewedProgressPreserved": true,
+  "protectedInputsUnchanged": 115,
+  "finalLinksChecked": 21,
+  "validation": "Only KD-A03 progress cell and result status/receipts changed after closed review; all other candidate and protected files unchanged."
+}

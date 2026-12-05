@@ -1,0 +1,768 @@
+{
+  "reviewer": "/root/aurora_preparation_independent_review",
+  "independentReviewers": [
+    "/root/aurora_preparation_independent_review/independent_manifest_audit",
+    "/root/aurora_preparation_independent_review/independent_plan_coverage"
+  ],
+  "authorAgents": [
+    "/root",
+    "/root/aurora_engineering_docs"
+  ],
+  "completedAtUtc": "2026-12-05T06:48:43.496090+00:00",
+  "candidate": {
+    "packageRoot": "/workspace/OptraCall-Aurora-preparation-v1",
+    "candidateManifest": "provenance/package-manifest.json",
+    "manifestSha256": "6f4c207d8c3fa92b9863d9a122f48b14a270569a9b3ca86b4feada552d8ba535",
+    "scope": "Fixed full payload including all copied original plans, active docs, indexes and omission records. Final receipts are explicitly excluded from payload hashes, reviewed as status only.",
+    "authorAgents": [
+      "/root",
+      "/root/aurora_engineering_docs"
+    ],
+    "productImplementation": "NOT_STARTED",
+    "remoteWrites": "NONE",
+    "userConfirmation": "PENDING",
+    "revision": 2,
+    "changesFromV1": [
+      "docs/brand-visual-delta.md: AV04 and acceptance explicitly retain system/light/dark; only initial default changes"
+    ]
+  },
+  "manifestSha256": "6f4c207d8c3fa92b9863d9a122f48b14a270569a9b3ca86b4feada552d8ba535",
+  "scope": "Entire fixed v2 documentation payload; not ZIP delivery,production implementation,product UI/behavior acceptance,Git/CI or device adoption.",
+  "conclusion": "CLOSED PASS",
+  "conclusionAppliesTo": "V2_DOCUMENTATION_PAYLOAD_ONLY",
+  "initialCandidateConclusion": "V1_NOT_ACCEPTED_F001_REQUIRED_CORRECTION",
+  "acceptanceMatrix": [
+    {
+      "id": "AP01",
+      "expected": "Freeze RU20/SM11/FE15+BE15+EN10 with original identities and bounded prior evidence",
+      "status": "PASS_DOCUMENTS_ONLY",
+      "actual": "20/11/15/15/10 rows; all 3 current reports and 3 new approved copies exact; prior RU approved original preserved; no claim of migration or new tests."
+    },
+    {
+      "id": "AP02_CONTENT",
+      "expected": "All current plans,12Spec/112/542,v13,CPT38,knowledge v0.1,KC48 and original frozen manifests locally readable",
+      "status": "PASS",
+      "actual": "1023 exact source copies; all current master navigation links locally present;12 specs total542 and112 main modules;v13 original92/frozen106;CPT20DM+18SB;KC48;knowledge approved original and KC4 manifest verified."
+    },
+    {
+      "id": "AP02_ARCHIVE",
+      "expected": "Final ZIP and independent archive identity verification",
+      "status": "NOT_RUN_AWAITING_ARCHIVE",
+      "actual": "Not generated at this content-review closeout; subsequent archive audit must be separate and must not change these payload conclusions."
+    },
+    {
+      "id": "AP03",
+      "expected": "Current name/remote/Mac paths/brand and ordered initialization/device plan",
+      "status": "PASS_PLAN_ONLY",
+      "actual": "Exact OptraCall-Aurora remote,MacBook/Macmini paths and motto present;documents→engineering initialization→new Codex environment→manual paired Mac setup and three commands→cloud development;manual updates and separate receipts retained."
+    },
+    {
+      "id": "AP04",
+      "expected": "Blue/default light overlays W06;keep immutable originals and unaffected behavior",
+      "status": "PASS_AFTER_F001_FIX",
+      "actual": "AV01–08 explicit;v2 retains system/light/dark, initial and invalid preference fallback light;original W/O/v13 untouched;no new demo/production theme claimed."
+    },
+    {
+      "id": "AP05",
+      "expected": "Preserve core engineering governance with Aurora scope adjustment and no empty-repo bootstrap deadlock",
+      "status": "PASS_RULE_CONTENT_ONLY",
+      "actual": "Four principles,IN01–07,official exact versions,Pi retention,SDD/TDD,non-author full candidate review,real UI/PR screenshot gate,permissions,UNKNOWN and Git/CI/device separation preserved;first document import exempts nonexistent prior Issue/CI/PR."
+    },
+    {
+      "id": "AP06",
+      "expected": "Separate originals/overlays;bounded omissions;exclude runtime,credentials,raw sessions and old commands",
+      "status": "PASS_BOUNDED_CONTENT_AUDIT",
+      "actual": "All1039 payload hashes;34422 omitted historical files independently hashed;864 historical gaps classified;no forbidden paths/symlinks or targeted credential patterns;14 prototype zips checked;untracked/local-only recovery limitations explicit."
+    },
+    {
+      "id": "AP07",
+      "expected": "Fixed complete candidate;active links,provenance,protected WIP and independent review;no unauthorized future execution",
+      "status": "PASS_CONTENT_REVIEW_ONLY",
+      "actual": "v2 full1039 payload/83084819B;126 active local links/anchors pass;296 protected inputs unchanged;source task later3 progress-cell edits disclosed;no review Git/network/runtime/device action;user confirmation/push remain pending."
+    }
+  ],
+  "engineeringInheritanceMatrix": [
+    {
+      "id": "G01",
+      "rule": "Four principles and minimum verified adaptation;Host governance versus Agent method autonomy",
+      "status": "PASS",
+      "evidence": "AGENTS.md;docs/engineering-workflow.md four-principles and final-check sections"
+    },
+    {
+      "id": "G02",
+      "rule": "IN01–IN07,real owner/profile,one lifecycle,cancel/late result/native/permission and limited static checks",
+      "status": "PASS",
+      "evidence": "docs/engineering-workflow.md unified-session section;legacy interface described as reference,not implemented Aurora src"
+    },
+    {
+      "id": "G03",
+      "rule": "Official unmodified Pi1.4.0/Semantica0.7.0;user exact version choice;public interfaces;upgrade/rollback and actual adoption evidence",
+      "status": "PASS",
+      "evidence": "docs/engineering-workflow.md official-component rules and upgrade/rollback"
+    },
+    {
+      "id": "G04",
+      "rule": "Continuous SDD,applicable TDD,scope checklist,real paths and proportionate document verification",
+      "status": "PASS",
+      "evidence": "docs/engineering-workflow.md continuous SDD/TDD and task-range sections"
+    },
+    {
+      "id": "G05",
+      "rule": "Non-author independent full fixed-candidate review including PM authors;repair invalidates affected conclusions",
+      "status": "PASS",
+      "evidence": "docs/engineering-workflow.md independent-review section"
+    },
+    {
+      "id": "G06",
+      "rule": "Actual frozen UI reading,DOM/CSS/production mapping,actual product screenshots shown and user-confirmed before PR including draft",
+      "status": "PASS_FUTURE_UI_GATE",
+      "evidence": "AGENTS.md and docs/engineering-workflow.md UI-reading/PR-gate;not applicable to this document payload"
+    },
+    {
+      "id": "G07",
+      "rule": "Explicit authorization,WIP preservation,no raw credentials/session publication,UNKNOWN/no blind replay,evidence retention",
+      "status": "PASS",
+      "evidence": "docs/engineering-workflow.md data/resources/evidence and Git sections"
+    },
+    {
+      "id": "G08",
+      "rule": "Source/Git/CI/build/service/device adoption/user product acceptance separately recorded",
+      "status": "PASS",
+      "evidence": "docs/engineering-workflow.md;docs/initialization-and-devices.md"
+    },
+    {
+      "id": "G09",
+      "rule": "Confirmed first document import into empty repo not blocked by nonexistent Issue/CI/PR",
+      "status": "PASS",
+      "evidence": "AGENTS.md;docs/engineering-workflow.md empty-repository initial-document exception"
+    },
+    {
+      "id": "G10",
+      "rule": "Legacy business paths,JSON/session migrations,professional consumers and old commands do not become Aurora requirements",
+      "status": "PASS",
+      "evidence": "docs/product-and-brand.md;docs/rule-inheritance.md;engineering scope and unified-session sections"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F001",
+      "severity": "P2",
+      "status": "CLOSED_FIXED_IN_V2",
+      "initialCandidateManifestSha256": "232792d485d0169dcfb6d359d6bfaf32f1e3f6d23aa7896c44c07ff4f2ee88e9",
+      "path": "docs/brand-visual-delta.md",
+      "basis": "Original W06-1 explicitly requires system/light/dark and restoration of system following; current user changes the default to light only.",
+      "initialProblem": "AV04 and its scenario used conditional language if system is retained/provided, making an unchanged confirmed option optional.",
+      "resolution": "v2 explicitly retains all three options, only follows system after explicit selection, and tests system without a conditional. Original W06/v13 bytes remain unchanged.",
+      "revalidation": "Read W06-1, W06-2, O06-8 and original global-state.js; compared v1/v2 full manifests; only one payload file changed and all 1039 v2 payload hashes pass."
+    }
+  ],
+  "openFindings": [],
+  "independentMechanicalAudit": {
+    "reviewer": "/root/aurora_preparation_independent_review/independent_manifest_audit",
+    "method": "Independent Python pathlib/json/hashlib; no author verifier, Git/network/build/install/device commands",
+    "candidateManifestSha256": "6f4c207d8c3fa92b9863d9a122f48b14a270569a9b3ca86b4feada552d8ba535",
+    "expectedManifestSha256": "6f4c207d8c3fa92b9863d9a122f48b14a270569a9b3ca86b4feada552d8ba535",
+    "checks": {
+      "entire_payload": {
+        "status": "PASS",
+        "items": 1039,
+        "errors": [],
+        "payloadBytes": 83084819,
+        "actualFileCount": 1042,
+        "excludedReceiptsPresent": [
+          "provenance/package-manifest.json",
+          "provenance/review.md",
+          "provenance/verification.json"
+        ]
+      },
+      "v1_to_v2": {
+        "status": "PASS",
+        "items": 1039,
+        "errors": [],
+        "changedPayload": [
+          "docs/brand-visual-delta.md"
+        ],
+        "unchangedPayload": 1038,
+        "changedManifestMetadata": [
+          "payloadBytes"
+        ],
+        "oldManifestSha256": "232792d485d0169dcfb6d359d6bfaf32f1e3f6d23aa7896c44c07ff4f2ee88e9"
+      },
+      "all_source_copies": {
+        "status": "PASS",
+        "items": 1023,
+        "errors": [],
+        "copiedBytes": 53470604,
+        "trackedCounter": {
+          "tracked=True;headBytesMatch=False": 7,
+          "tracked=False;headBytesMatch=False": 1012,
+          "tracked=True;headBytesMatch=True": 4
+        },
+        "atFullAuditCompletion": "All1023 current sources independently matched source-manifest during full audit completed2026-12-05T06:44:32Z, before later source progress update.",
+        "followupCurrentSourceDifferences": [
+          "openspec/changes/aurora-development-preparation/spec.md"
+        ],
+        "followupNote": "Author then updated current preparation-task AP progress cells; package remains frozen. Current source equality claim is limited to1022 unchanged sources; the frozen package task spec had been independently hash-verified against its source before this progress-only update.",
+        "followupProgressDiff": [
+          "--- package frozen task spec\n",
+          "+++ current task progress\n",
+          "@@ -20,5 +20,5 @@\n",
+          " | --- | --- |",
+          "-| AP-A01 评估固化与最新身份 | 进行中 |",
+          "-| AP-A02 资料包/工程继承/来源 | 待完成 |",
+          "-| AP-A03 包核验及非作者复核 | 待完成 |",
+          "+| AP-A01 评估固化与最新身份 | DONE：三原报告当前字节/批准副本与来源保全，新身份、蓝色及亮色增量已入包。 |",
+          "+| AP-A02 资料包/工程继承/来源 | DONE：完整方案/原件/工程继承/来源与排除登记已组包；固定候选v2。 |",
+          "+| AP-A03 包核验及非作者复核 | 自查16项PASS；非作者完整候选复核进行中，未提前标闭环。 |",
+          " | AP-A04 向用户展示并等待推送确认 | 待完成；本轮不会推送 |"
+        ],
+        "followupCheckUtc": "2026-12-05T06:46:07.195656+00:00"
+      },
+      "protected_existing_inputs": {
+        "status": "PASS",
+        "items": 296,
+        "errors": [],
+        "agentsSha256": "bf4046f3a53bcf31a7bce1703166f5cac1fabcfe1a77f1407c30e8a42fbff0d3",
+        "engineeringSha256": "eb46bf871eda7e721376847e3eadc92bb44b898bc97f3bef442baee27a44e3d2"
+      },
+      "current_three_assessments": {
+        "status": "PASS",
+        "items": 3,
+        "errors": [],
+        "assessmentHashes": {
+          "docs/OptraCall_Semantica系统能力与复用补充评估_v0.1.md": "f4e4c63406ce6bacc3dd5a48dacff52891707ce97e744ae0898006ee01fd47af",
+          "docs/OptraCall_前后端与工程底座_代码复用评估_v0.1.md": "d41f6c02c4a908847f5ed5c04af478a026fb6dbe4d4455b6e4b4693045b74a73",
+          "docs/OptraCall_旧语义与分析资产_代码复用评估_v0.1.md": "65d06ebf42188e765682033b6436e1c2f7188d99a43fde46b26e167478eb7f3b"
+        }
+      },
+      "original_freeze_manifests": {
+        "status": "PASS",
+        "items": 4,
+        "errors": [],
+        "immutableManifestEntries": {
+          "management-hub-v13-approved-baseline": 106,
+          "management-hub-knowledge-contract": 4,
+          "management-hub-knowledge-contract-design": 1,
+          "management-hub-platform-reuse-assessment": 1
+        },
+        "v13OriginalFileCount": 92,
+        "v13SnapshotFileCount": 106,
+        "rule": "Original manifests bind immutable snapshot/approvedFile, not later revised current docs. Additionally all92 original v13 prototype files independently match baseline manifest."
+      },
+      "all_excluded_historical_sources": {
+        "status": "PASS",
+        "items": 34422,
+        "errors": [],
+        "sourceBytes": 4243487204,
+        "changeDirectoryCount": 24,
+        "actualChangeFiles": 34685,
+        "includedChangeFiles": 263,
+        "statusCounts": {
+          "NOT_INCLUDED_LOCAL_ONLY": 34422
+        }
+      },
+      "historical_reference_gaps": {
+        "status": "PASS",
+        "items": 864,
+        "errors": [],
+        "existingSourceHashesChecked": 462,
+        "statusCounts": {
+          "NOT_INCLUDED_COMMIT_RECOVERABLE": 223,
+          "SOURCE_MISSING_OR_DIRECTORY": 402,
+          "NOT_INCLUDED_LOCAL_ONLY": 239
+        },
+        "recoverabilityMetadata": "Internal logical consistency only; sourceCommit/tracked/headBytesMatch originate in author local inventory and are not an independent Git restoration or remote accessibility proof."
+      },
+      "cpt38_and_kc48_original_rows": {
+        "status": "PASS",
+        "items": 86,
+        "errors": [],
+        "CPT38SourceSha256": "98c568ea4eced3cc359edf77228f3415d664aa2745c21e9dcea34c28f4dc8c76",
+        "CPT38": "20DM+18SB, complete ordered original rows preserved byte-for-byte in formal spec",
+        "KC48": "48KC, complete ordered original rows preserved byte-for-byte in formal spec"
+      }
+    },
+    "limitations": [
+      "Current bytes and recorded pre-work protected hashes cannot prove files were never temporarily edited.",
+      "No Git commands or object reconstruction: tracked/headBytesMatch/sourceCommit metadata originates in author local inventory; only internal consistency and actual current source hashes/paths were independently checked. This is not a remote accessibility or independent commit-restoration proof.",
+      "No product or historical tests/visual results rerun or accepted as Aurora production evidence."
+    ],
+    "executionNotes": [
+      "An initial v1 audit completed reads but its result serialization failed because a Counter used tuple keys; no audit receipt from that attempt was accepted. v2 was announced during those reads; this full rerun uses frozen v2."
+    ],
+    "status": "PASS",
+    "errorCount": 0,
+    "completedAtUtc": "2026-12-05T06:45:49.424055+00:00",
+    "observations": [
+      {
+        "name": "current documents legitimately follow frozen snapshots",
+        "detail": "Three current source documents differ from earlier frozen-manifest hashes: knowledge v0.1 has an explicit confirmed-status banner; product v0.5 is revision19 versus frozen revision13; function list is revision16 versus frozen revision13. The immutable approved file / baseline snapshot is the manifest subject. Both current source copies and original snapshots remain exact local source bytes.",
+        "initialOverbroadCheckErrors": [
+          [
+            "reference/optracall/openspec/changes/management-hub-knowledge-contract-design/baseline-manifest.json",
+            "docs/OptraCall_知识生产与应用解耦方案_v0.1.md",
+            "sourcePath",
+            "bytes"
+          ],
+          [
+            "reference/optracall/openspec/changes/management-hub-v13-approved-baseline/baseline-manifest.json",
+            "docs/OptraCall_产品讨论稿_v0.5.md",
+            "current original",
+            "sha256"
+          ],
+          [
+            "reference/optracall/openspec/changes/management-hub-v13-approved-baseline/baseline-manifest.json",
+            "docs/OptraCall_功能模块清单_v0.1.md",
+            "current original",
+            "sha256"
+          ]
+        ]
+      }
+    ]
+  },
+  "independentPlanCoverageAudit": {
+    "reviewer": "/root/aurora_preparation_independent_review/independent_plan_coverage",
+    "candidateManifestSha256": "6f4c207d8c3fa92b9863d9a122f48b14a270569a9b3ca86b4feada552d8ba535",
+    "status": "PASS_DOCUMENT_COVERAGE_ONLY",
+    "specGroups": [
+      {
+        "group": "W",
+        "path": "reference/optracall/openspec/changes/management-hub-global-w-v2/spec.md",
+        "uniqueDecisionCount": 27,
+        "expected": 27,
+        "sourceExact": true,
+        "sha256": "5d1ae477c4349310bce3970aeb3e5782054f3f66730ba64924431242337c167b"
+      },
+      {
+        "group": "H",
+        "path": "reference/optracall/openspec/changes/management-hub-home-h-v3/spec.md",
+        "uniqueDecisionCount": 28,
+        "expected": 28,
+        "sourceExact": true,
+        "sha256": "f45be07a49337b64baee3352e4bc959b557a8489906666f5978eae75289c91ca"
+      },
+      {
+        "group": "C",
+        "path": "reference/optracall/openspec/changes/management-hub-case-c-v4/spec.md",
+        "uniqueDecisionCount": 46,
+        "expected": 46,
+        "sourceExact": true,
+        "sha256": "5c9716dc5354ff957fabcc8eec5e8813d10bc0b905822a3f76a1377d581cd4a7"
+      },
+      {
+        "group": "P",
+        "path": "reference/optracall/openspec/changes/management-hub-project-p-v5/spec.md",
+        "uniqueDecisionCount": 40,
+        "expected": 40,
+        "sourceExact": true,
+        "sha256": "cfd70a88470fda886c3766189af3b415dc891b3d796bc46dbef8e6b3a72f0610"
+      },
+      {
+        "group": "T",
+        "path": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+        "uniqueDecisionCount": 44,
+        "expected": 44,
+        "sourceExact": true,
+        "sha256": "eeb4694e82d3a25c0529ccfd1e1f0e998ad7c92c11132a57b77632e68ea7499f"
+      },
+      {
+        "group": "B",
+        "path": "reference/optracall/openspec/changes/management-hub-brief-b-v7/spec.md",
+        "uniqueDecisionCount": 40,
+        "expected": 40,
+        "sourceExact": true,
+        "sha256": "e2c73b4c9a88d7d2012697fdc8c836d902795bcd5ee3797566c8ad022353bc7f"
+      },
+      {
+        "group": "E",
+        "path": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+        "uniqueDecisionCount": 65,
+        "expected": 65,
+        "sourceExact": true,
+        "sha256": "6275aa2d974a3629db78ff7fcaf27022e34431ca16669fa86a6a2c91308736d3"
+      },
+      {
+        "group": "A",
+        "path": "reference/optracall/openspec/changes/management-hub-assistant-a-v9/spec.md",
+        "uniqueDecisionCount": 43,
+        "expected": 43,
+        "sourceExact": true,
+        "sha256": "118e12510f9e4f093d7760e879be62426905ca037ac57728363f7ffb0a44c3ed"
+      },
+      {
+        "group": "S",
+        "path": "reference/optracall/openspec/changes/management-hub-strategy-s-v10/spec.md",
+        "uniqueDecisionCount": 37,
+        "expected": 37,
+        "sourceExact": true,
+        "sha256": "065e1be555849d35cb031935933eb83ea29accc2be87cd980eae51d7186eeaad"
+      },
+      {
+        "group": "G",
+        "path": "reference/optracall/openspec/changes/management-hub-goal-g-v11/spec.md",
+        "uniqueDecisionCount": 48,
+        "expected": 48,
+        "sourceExact": true,
+        "sha256": "34cf0032da9857aabbc0a610fbcf2d5fd1cb90533e707dc0d48a995346752220"
+      },
+      {
+        "group": "K",
+        "path": "reference/optracall/openspec/changes/management-hub-knowledge-k-v12/spec.md",
+        "uniqueDecisionCount": 80,
+        "expected": 80,
+        "sourceExact": true,
+        "sha256": "697e08f5eb518cfba3519b40358dff9f015c2e527be6f43e484895a3e1565ae6"
+      },
+      {
+        "group": "O",
+        "path": "reference/optracall/openspec/changes/management-hub-settings-o-v13/spec.md",
+        "uniqueDecisionCount": 44,
+        "expected": 44,
+        "sourceExact": true,
+        "sha256": "3e34f57c7e112dfcb53894ffec0470c94c1935c5d6a2e50b21d734b022ca8d79"
+      }
+    ],
+    "totalUniqueProductDecisions": 542,
+    "mainModules": 112,
+    "separateMatrixCounts": {
+      "DM": 20,
+      "SB": 18,
+      "KC": 48,
+      "RU": 20,
+      "SM": 11,
+      "FE": 15,
+      "BE": 15,
+      "EN": 10
+    },
+    "v13LiveFileCount": 92,
+    "freezeManifests": [
+      {
+        "manifest": "reference/optracall/openspec/changes/management-hub-v13-approved-baseline/baseline-manifest.json",
+        "entries": 106,
+        "mismatches": []
+      },
+      {
+        "manifest": "reference/optracall/openspec/changes/management-hub-knowledge-contract/baseline-manifest.json",
+        "entries": 4,
+        "mismatches": []
+      }
+    ],
+    "masterNavigation": [
+      {
+        "path": "reference/optracall/docs/OptraCall_开发方案总目录_前端与后端_v0.1.md",
+        "sourceExact": true,
+        "localLinkFiles": 41,
+        "missing": []
+      },
+      {
+        "path": "reference/optracall/docs/OptraCall_产品讨论稿_v0.5.md",
+        "sourceExact": true,
+        "localLinkFiles": 86,
+        "missing": []
+      },
+      {
+        "path": "reference/optracall/docs/OptraCall_新仓实施路径与云知识MCP专题_v0.1.md",
+        "sourceExact": true,
+        "localLinkFiles": 10,
+        "missing": []
+      },
+      {
+        "path": "reference/optracall/docs/OptraCall_知识生产与应用解耦方案_v0.1.md",
+        "sourceExact": true,
+        "localLinkFiles": 9,
+        "missing": []
+      }
+    ],
+    "approvedLatestReuseCopies": [
+      {
+        "path": "reference/optracall/openspec/changes/aurora-development-preparation/approved/OptraCall_旧语义与分析资产_代码复用评估_v0.1.md",
+        "matchesCurrentReport": true,
+        "sourceExact": true,
+        "sha256": "65d06ebf42188e765682033b6436e1c2f7188d99a43fde46b26e167478eb7f3b"
+      },
+      {
+        "path": "reference/optracall/openspec/changes/aurora-development-preparation/approved/OptraCall_Semantica系统能力与复用补充评估_v0.1.md",
+        "matchesCurrentReport": true,
+        "sourceExact": true,
+        "sha256": "f4e4c63406ce6bacc3dd5a48dacff52891707ce97e744ae0898006ee01fd47af"
+      },
+      {
+        "path": "reference/optracall/openspec/changes/aurora-development-preparation/approved/OptraCall_前后端与工程底座_代码复用评估_v0.1.md",
+        "matchesCurrentReport": true,
+        "sourceExact": true,
+        "sha256": "d41f6c02c4a908847f5ed5c04af478a026fb6dbe4d4455b6e4b4693045b74a73"
+      }
+    ],
+    "semanticCoverage": {
+      "readSources": [
+        "current product v0.5, including PD/TD and current implementation boundaries",
+        "current development master revision7",
+        "new-repo path1/five-stage agenda revision4",
+        "CPT38 formal spec and I01-I08 task list",
+        "KC48 formal spec and KC-I01-I06 task list",
+        "knowledge decoupling v0.1 and approval baseline",
+        "Semantica SM11 and platform FE15/BE15/EN10 reports",
+        "active development-plan/reference-index/reuse-baseline and visual delta v2"
+      ],
+      "conclusions": [
+        "No current development scheme missing from package navigation or source topical-plan collection; Analysis_IR old discussion is outside the current v0.5 master scope.",
+        "CPT38/KC48 remain separately counted approved requirements with production implementation unstarted.",
+        "Knowledge is retained alongside task management; first manual loop ordering does not make knowledge optional.",
+        "Pi 1.4.0 management assistance and Semantica 0.7.0 are retained; external production/execution, source/version/permission and cloud read-only boundaries preserved.",
+        "No new claim of completed DDL/API/Schema/cloud/platform/runtime adoption introduced.",
+        "Historical prior names, pending-new-repo statements and earlier proposal wording have explicit current overlays; original byte content preserved.",
+        "AV04 now explicitly retains system/light/dark and changes initial default only; prior conditional-system finding is resolved in v2."
+      ]
+    },
+    "findings": [],
+    "limitations": [
+      "Document completeness and consistency check only; no production behavior, UI comparison, model, cloud, Mac, package installation or new test executed.",
+      "Historical support evidence/code not fully copied is intentionally scoped and registered; this report does not prove all historical evidence replayable.",
+      "No Git/network call; source recovery/tracked claims are not independently verified from remote commits here.",
+      "Full payload byte/exclusion audit delegated separately by parent; this subreview checks relevant baseline hashes plus current-plan semantic coverage."
+    ]
+  },
+  "independentLinksAndBoundaryAudit": {
+    "candidateManifestSha256": "6f4c207d8c3fa92b9863d9a122f48b14a270569a9b3ca86b4feada552d8ba535",
+    "activeFiles": [
+      "README.md",
+      "AGENTS.md",
+      "docs/DEVELOPMENT-PACKAGE.md",
+      "docs/brand-visual-delta.md",
+      "docs/development-plan.md",
+      "docs/engineering-workflow.md",
+      "docs/initialization-and-devices.md",
+      "docs/product-and-brand.md",
+      "docs/reference-index.md",
+      "docs/reuse-baseline.md",
+      "docs/rule-inheritance.md",
+      "provenance/README.md"
+    ],
+    "localLinkCount": 126,
+    "externalLinkCount": 1,
+    "localLinkFailures": [],
+    "externalLinksNotFetched": [
+      {
+        "document": "README.md",
+        "target": "https://github.com/gadfly-hbo/OptraCall-Aurora"
+      }
+    ],
+    "forbiddenPaths": [],
+    "symlinks": [],
+    "zipChecks": [
+      {
+        "file": "reference/optracall/openspec/changes/management-hub-v13-approved-baseline/snapshot/docs/prototypes/management-hub-v13/optracall-management-hub-v13.zip",
+        "entries": 91,
+        "bad": [],
+        "fileSuffixes": {
+          ".md": 13,
+          ".js": 58,
+          ".css": 18,
+          ".py": 1,
+          ".html": 1
+        },
+        "credentialPatternFindings": []
+      },
+      {
+        "file": "reference/optracall/docs/prototypes/management-hub-v3/optracall-management-hub-v3.zip",
+        "entries": 24,
+        "bad": [],
+        "fileSuffixes": {
+          ".md": 3,
+          ".js": 11,
+          ".css": 8,
+          ".py": 1,
+          ".html": 1
+        },
+        "credentialPatternFindings": []
+      },
+      {
+        "file": "reference/optracall/docs/prototypes/management-hub-v7/optracall-management-hub-v7.zip",
+        "entries": 48,
+        "bad": [],
+        "fileSuffixes": {
+          ".md": 7,
+          ".js": 27,
+          ".css": 12,
+          ".py": 1,
+          ".html": 1
+        },
+        "credentialPatternFindings": []
+      },
+      {
+        "file": "reference/optracall/docs/prototypes/management-hub-v6/optracall-management-hub-v6.zip",
+        "entries": 41,
+        "bad": [],
+        "fileSuffixes": {
+          ".md": 6,
+          ".js": 22,
+          ".css": 11,
+          ".py": 1,
+          ".html": 1
+        },
+        "credentialPatternFindings": []
+      },
+      {
+        "file": "reference/optracall/docs/prototypes/management-hub-v1/optracall-management-demo.zip",
+        "entries": 2,
+        "bad": [],
+        "fileSuffixes": {
+          ".html": 1,
+          ".md": 1
+        },
+        "credentialPatternFindings": []
+      },
+      {
+        "file": "reference/optracall/docs/prototypes/management-hub-v13/optracall-management-hub-v13.zip",
+        "entries": 91,
+        "bad": [],
+        "fileSuffixes": {
+          ".md": 13,
+          ".js": 58,
+          ".css": 18,
+          ".py": 1,
+          ".html": 1
+        },
+        "credentialPatternFindings": []
+      },
+      {
+        "file": "reference/optracall/docs/prototypes/management-hub-v5/optracall-management-hub-v5.zip",
+        "entries": 36,
+        "bad": [],
+        "fileSuffixes": {
+          ".md": 5,
+          ".js": 19,
+          ".css": 10,
+          ".py": 1,
+          ".html": 1
+        },
+        "credentialPatternFindings": []
+      },
+      {
+        "file": "reference/optracall/docs/prototypes/management-hub-v12/optracall-management-hub-v12.zip",
+        "entries": 85,
+        "bad": [],
+        "fileSuffixes": {
+          ".md": 12,
+          ".js": 54,
+          ".css": 17,
+          ".py": 1,
+          ".html": 1
+        },
+        "credentialPatternFindings": []
+      },
+      {
+        "file": "reference/optracall/docs/prototypes/management-hub-v4/optracall-management-hub-v4.zip",
+        "entries": 30,
+        "bad": [],
+        "fileSuffixes": {
+          ".md": 4,
+          ".js": 15,
+          ".css": 9,
+          ".py": 1,
+          ".html": 1
+        },
+        "credentialPatternFindings": []
+      },
+      {
+        "file": "reference/optracall/docs/prototypes/management-hub-v2/optracall-management-hub-v2.zip",
+        "entries": 20,
+        "bad": [],
+        "fileSuffixes": {
+          ".md": 2,
+          ".js": 9,
+          ".css": 7,
+          ".py": 1,
+          ".html": 1
+        },
+        "credentialPatternFindings": []
+      },
+      {
+        "file": "reference/optracall/docs/prototypes/management-hub-v9/optracall-management-hub-v9.zip",
+        "entries": 62,
+        "bad": [],
+        "fileSuffixes": {
+          ".md": 9,
+          ".js": 37,
+          ".css": 14,
+          ".py": 1,
+          ".html": 1
+        },
+        "credentialPatternFindings": []
+      },
+      {
+        "file": "reference/optracall/docs/prototypes/management-hub-v8/optracall-management-hub-v8.zip",
+        "entries": 55,
+        "bad": [],
+        "fileSuffixes": {
+          ".md": 8,
+          ".js": 32,
+          ".css": 13,
+          ".py": 1,
+          ".html": 1
+        },
+        "credentialPatternFindings": []
+      },
+      {
+        "file": "reference/optracall/docs/prototypes/management-hub-v11/optracall-management-hub-v11.zip",
+        "entries": 77,
+        "bad": [],
+        "fileSuffixes": {
+          ".md": 11,
+          ".js": 48,
+          ".css": 16,
+          ".py": 1,
+          ".html": 1
+        },
+        "credentialPatternFindings": []
+      },
+      {
+        "file": "reference/optracall/docs/prototypes/management-hub-v10/optracall-management-hub-v10.zip",
+        "entries": 69,
+        "bad": [],
+        "fileSuffixes": {
+          ".md": 10,
+          ".js": 42,
+          ".css": 15,
+          ".py": 1,
+          ".html": 1
+        },
+        "credentialPatternFindings": []
+      }
+    ],
+    "targetedCredentialFindings": [],
+    "limitations": [
+      "No network/external URL resolution; historical original links handled by provenance scope.",
+      "Credential scan is targeted and does not prove all possible secrets absent.",
+      "Prototype zip path and file-boundary inventory does not constitute product runtime validation."
+    ]
+  },
+  "executedMethods": [
+    "Read source root AGENTS.md and engineering-workflow.md;read current task spec,user-source,source-inputs,candidate and author self-check as inputs,not verdicts.",
+    "Independently parse JSON,walk paths and stream/hash all1039 payloads,1023 copied source files,296 protected inputs and34422 omitted historical files using Python pathlib/json/hashlib.",
+    "Independently verify immutable manifest subjects,approvedFile/snapshot bytes,all92 v13 originals,original CPT/KC rows and separate requirement counts.",
+    "Read current master plans and current active documentation;compare original W06/W06-2/O06-8 and v13 theme implementation against AV03–05 and v2 repair.",
+    "Independently resolve126 active local Markdown paths and anchors;inventory package and14 prototype ZIP members;targeted credential-pattern scan including ZIP text members.",
+    "Read and independently compare the allowed post-copy source task progress diff;recheck final candidate manifest identity."
+  ],
+  "notExecuted": [
+    "Git commands or remote writes",
+    "Network/external URL/commit restoration checks",
+    "Product/historical tests or builds",
+    "Dependency installation",
+    "Mac access/service start-stop-update",
+    "Browser/UI acceptance",
+    "Codex environment initialization",
+    "Final delivery ZIP audit"
+  ],
+  "limitations": [
+    "This is documentation completeness/consistency/integrity review only;new runtime,DDL/API/Schema/cloud/market/visual token implementation and all future production validation remain unstarted.",
+    "Final ZIP was not yet produced;archive identity and receipt inclusion require a separate external audit after assembly.",
+    "Tracked/headBytesMatch/sourceCommit metadata was only checked for internal consistency;no independent Git-object restoration or remote accessibility proof.",
+    "34422 omitted files remain local-only in the old workspace;hash inventory is not a portable copy or completed durable handoff.864 historical gaps remain explicitly bounded,including402 missing/directory sources.",
+    "All1023 source copies matched during the full audit;afterward the current source task spec changed3 progress cells only.Package snapshot remains exact to its captured bytes,and1022 other current sources plus296 protected inputs remain unchanged.",
+    "Pre-work hashes and current equality cannot prove no transient edit ever occurred;no such claim is made.",
+    "Targeted secret patterns and file-boundary review are finite,not a universal secret detector.",
+    "No external URL availability or historical screenshot/test replay was verified.The old41 tests on Node24 remain historical evidence,not Node>=25 or Aurora production proof."
+  ]
+}

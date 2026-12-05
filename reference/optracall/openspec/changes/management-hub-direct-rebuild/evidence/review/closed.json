@@ -1,0 +1,85 @@
+{
+  "status": "CLOSED",
+  "verdict": "PASS",
+  "requiredFixes": [],
+  "reviewer": "Codex /root/direct_rebuild_doc_review",
+  "readOnlyAssistant": "Codex /root/direct_rebuild_doc_review/link_number_check",
+  "reviewedAtUtc": "2026-12-05T01:52:31.531524+00:00",
+  "scope": "finite independent documentation review; no runtime/UI/product validation",
+  "candidateManifest": "openspec/changes/management-hub-direct-rebuild/evidence/candidate.json",
+  "candidateManifestSha256": "6d6e017e0caf591fd1b26f57ea28e41af6a6106c24b642a219adb49976bda514",
+  "candidateAtFirstCheck": {
+    "docs/OptraCall_产品讨论稿_v0.5.md": "a99c490e4e6c12fec5e7002ffd13c79ac0f0f059e33235bd42f34a922e195905",
+    "docs/OptraCall_功能模块清单_v0.1.md": "4df4848ec09d501ebef982e01d80a116fae7e56650ac87887cd5c90cd845ca5a",
+    "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md": "81c3c917cbd413938508229b19f9b576461baa44afe955d40c7611f1d7d8e511",
+    "openspec/changes/management-hub-direct-rebuild/spec.md": "f81477c5078170deea92c02d682c514de978ae65f2c817f03aa2bf6a6826a5df",
+    "openspec/changes/management-hub-direct-rebuild/result.md": "7434666802a7ae7aa6af5951e3bd9cf132e031c5abeeddc6caef0a76b6d80626"
+  },
+  "candidateAtLastCheck": {
+    "docs/OptraCall_产品讨论稿_v0.5.md": "a99c490e4e6c12fec5e7002ffd13c79ac0f0f059e33235bd42f34a922e195905",
+    "docs/OptraCall_功能模块清单_v0.1.md": "4df4848ec09d501ebef982e01d80a116fae7e56650ac87887cd5c90cd845ca5a",
+    "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md": "81c3c917cbd413938508229b19f9b576461baa44afe955d40c7611f1d7d8e511",
+    "openspec/changes/management-hub-direct-rebuild/spec.md": "f81477c5078170deea92c02d682c514de978ae65f2c817f03aa2bf6a6826a5df",
+    "openspec/changes/management-hub-direct-rebuild/result.md": "7434666802a7ae7aa6af5951e3bd9cf132e031c5abeeddc6caef0a76b6d80626"
+  },
+  "candidateStable": true,
+  "beforeManifestSha256": "bd9c9616dd9ee56ce3a8c3f12ab0043fc211bec91be09c4b9fa5203807ddd121",
+  "protectedFiles": {
+    "count": 108,
+    "matched": 108
+  },
+  "beforeCopies": {
+    "count": 3,
+    "matched": 3
+  },
+  "approvedManifestSha256": "fd4b00d6324dbea577f78701e4b6f02a52580a1a5a643ab27a2d84bb6f943d5a",
+  "approvedSnapshot": {
+    "count": 106,
+    "matched": 106
+  },
+  "numbering": {
+    "R": 15,
+    "RQ": 6,
+    "TA": 9,
+    "moduleGroups": 12,
+    "mainIds": 112,
+    "subIds": 542,
+    "matchesOriginalSpecs": true
+  },
+  "localLinks": {
+    "count": 235,
+    "broken": 0,
+    "threeProductDocs": 230,
+    "result": 5,
+    "fragments": 10,
+    "brokenFragments": 0
+  },
+  "format": {
+    "utf8": true,
+    "nulBytes": false,
+    "trailingWhitespace": false,
+    "finalNewlines": true
+  },
+  "firstAuthorLiteralFailureRetained": true,
+  "runtimeTestsRun": false,
+  "browserRun": false,
+  "modelRun": false,
+  "productionActionsRun": false,
+  "postReviewProgressOnlyAllowed": [
+    "spec.md D03 completion status",
+    "result.md review links and completion status"
+  ],
+  "postReviewProgressCondition": "Keep the three product documents, protected inputs, acceptance requirements and substantive conclusion unchanged; preserve original candidate and record final progress-document identity.",
+  "report": "report.md",
+  "postReviewProgressVerified": {
+    "verdict": "PASS",
+    "scope": "D03 completion and result review links/status only",
+    "files": {
+      "openspec/changes/management-hub-direct-rebuild/spec.md": "760eb17a33fdd868c5f3e0ac498f8d0b382fcc56c91b3e43d0040b8f8c984d48",
+      "openspec/changes/management-hub-direct-rebuild/result.md": "bfd6aab30a215006fe7f0fa7be1c5915423e86f6ac6818127ee4fd960e569abb"
+    },
+    "threeProductDocumentsUnchanged": true,
+    "protected108Unchanged": true,
+    "beforeCopies3Unchanged": true
+  }
+}

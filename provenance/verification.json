@@ -1,0 +1,136 @@
+{
+  "scope": "Finite documentation/package checks, not production implementation or complete historical evidence replay",
+  "checks": {
+    "exact_source_copies": {
+      "status": "PASS",
+      "detail": {
+        "files": 1023,
+        "bytes": 53470604,
+        "mismatches": []
+      }
+    },
+    "old_protected_inputs": {
+      "status": "PASS",
+      "detail": {
+        "files": 296,
+        "changed": []
+      }
+    },
+    "three_approved_reuse_assessments": {
+      "status": "PASS",
+      "detail": {
+        "reports": 3,
+        "mismatches": []
+      }
+    },
+    "v13_approved_106_snapshot": {
+      "status": "PASS",
+      "detail": {
+        "files": 106,
+        "mismatches": []
+      }
+    },
+    "v13_delivery": {
+      "status": "PASS",
+      "detail": {
+        "files": 92,
+        "uiUpdated": false
+      }
+    },
+    "kc48_original_manifest": {
+      "status": "PASS",
+      "detail": {
+        "files": 4,
+        "mismatches": []
+      }
+    },
+    "ru20_prior_original": {
+      "status": "PASS",
+      "detail": {
+        "sha256": "d16b24de9b17ce720e4304373ebd2beb9ec4d0a2dff2ab744392653928a4ac67",
+        "bytes": 18069
+      }
+    },
+    "knowledge_v01_approved_original": {
+      "status": "PASS",
+      "detail": {
+        "bytes": 23189
+      }
+    },
+    "twelve_specs_542_decisions": {
+      "status": "PASS",
+      "detail": {
+        "W": 27,
+        "H": 28,
+        "C": 46,
+        "P": 40,
+        "T": 44,
+        "B": 40,
+        "E": 65,
+        "A": 43,
+        "S": 37,
+        "G": 48,
+        "K": 80,
+        "O": 44
+      }
+    },
+    "112_main_modules": {
+      "status": "PASS",
+      "detail": {
+        "count": 112
+      }
+    },
+    "separate_cpt38_kc48": {
+      "status": "PASS",
+      "detail": {
+        "DM": 20,
+        "SB": 18,
+        "KC": 48
+      }
+    },
+    "reuse_matrix_20_11_15_15_10": {
+      "status": "PASS",
+      "detail": {
+        "RU": 20,
+        "SM": 11,
+        "FE": 15,
+        "BE": 15,
+        "EN": 10
+      }
+    },
+    "current_active_local_links": {
+      "status": "PASS",
+      "detail": {
+        "links": 126,
+        "failures": []
+      }
+    },
+    "no_runtime_credentials_sessions_or_commands": {
+      "status": "PASS",
+      "detail": {
+        "forbidden": [],
+        "symlinks": []
+      }
+    },
+    "bounded_public_content_scan": {
+      "status": "PASS",
+      "detail": {
+        "credentialPatternFindings": [],
+        "prototypeZipsScanned": 14,
+        "limitation": "Targeted pattern and file-boundary check plus human review; not a universal secret detector"
+      }
+    },
+    "source_vs_runtime_status": {
+      "status": "PASS",
+      "detail": {
+        "newRuntimeTests": "NOT_RUN_NOT_INITIALIZED",
+        "oldTests": "historical 41 tests on old Node24 only",
+        "remoteWrites": "NOT_RUN_USER_CONFIRMATION_REQUIRED",
+        "deviceInitialization": "NOT_RUN",
+        "newVisualDemo": "NOT_IMPLEMENTED"
+      }
+    }
+  },
+  "failures": [],
+  "status": "PASS"
+}

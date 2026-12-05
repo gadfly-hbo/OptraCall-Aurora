@@ -1,0 +1,18 @@
+{
+  "status": "38_PENDING_DECISION_POINTS_READY",
+  "modelPoints": 20,
+  "servicePoints": 18,
+  "allRecommendationsPendingUserDiscussion": true,
+  "protectedInputsUnchanged": 110,
+  "productDocumentsUnchangedAfterReview": 2,
+  "postReviewChanges": "only process L03 status and result review evidence",
+  "currentLocalLinks": 53,
+  "finalDocuments": {
+    "docs/OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md": "98c568ea4eced3cc359edf77228f3415d664aa2745c21e9dcea34c28f4dc8c76",
+    "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md": "e8ef912d4b7820e7d8b23fa0e6f8d871f85b8ae3fc9e842d5f86519f82a3a541",
+    "openspec/changes/management-hub-cpt-model-discussion/spec.md": "fa7ed1c24feedcdca59f84f8f99af66d1a84cbbc7bf08442a509039852413580",
+    "openspec/changes/management-hub-cpt-model-discussion/result.md": "b7ff1d40b98692f916332c802a3f4941f673d32560adfbac49c028d44b4b4b4b"
+  },
+  "reviewClosedSha256": "f4e36505de45e0fc93cd53470e2c4ab4a5115e141b9d7a9dc4588567f90c6b6a",
+  "scope": "No UI/production/schema/SDK changes; frozen v13 and product rules remain."
+}

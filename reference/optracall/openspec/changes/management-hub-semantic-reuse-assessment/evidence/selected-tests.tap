@@ -1,0 +1,256 @@
+TAP version 13
+# Subtest: PR02 freezeExact preserves a selected saved draft without enabling it and replays the old payload after new edits
+ok 1 - PR02 freezeExact preserves a selected saved draft without enabling it and replays the old payload after new edits
+  ---
+  duration_ms: 64.783896
+  type: 'test'
+  ...
+# Subtest: PR02 freezeExact supports verified attachment-only content and preserves an already active revision
+ok 2 - PR02 freezeExact supports verified attachment-only content and preserves an already active revision
+  ---
+  duration_ms: 41.017658
+  type: 'test'
+  ...
+# Subtest: PR02 freezeExact rejects stale complete draft identity and corrupt attachments without adding a revision
+ok 3 - PR02 freezeExact rejects stale complete draft identity and corrupt attachments without adding a revision
+  ---
+  duration_ms: 21.348417
+  type: 'test'
+  ...
+# Subtest: MF-01: synthetic draft parses and publication fills the package fingerprint
+ok 4 - MF-01: synthetic draft parses and publication fills the package fingerprint
+  ---
+  duration_ms: 31.857689
+  type: 'test'
+  ...
+# Subtest: MF-01: canonical serialization and fingerprints are stable across recomputation
+ok 5 - MF-01: canonical serialization and fingerprints are stable across recomputation
+  ---
+  duration_ms: 12.063823
+  type: 'test'
+  ...
+# Subtest: MF-01: version bump with unchanged content keeps content fingerprint, changes package fingerprint
+ok 6 - MF-01: version bump with unchanged content keeps content fingerprint, changes package fingerprint
+  ---
+  duration_ms: 12.565237
+  type: 'test'
+  ...
+# Subtest: MF-01: origin=llm metric without reviewed_by is rejected
+ok 7 - MF-01: origin=llm metric without reviewed_by is rejected
+  ---
+  duration_ms: 6.696618
+  type: 'test'
+  ...
+# Subtest: MF-01: origin=template without template_ref is rejected
+ok 8 - MF-01: origin=template without template_ref is rejected
+  ---
+  duration_ms: 3.618586
+  type: 'test'
+  ...
+# Subtest: MF-01: dangling scenario metric reference is rejected
+ok 9 - MF-01: dangling scenario metric reference is rejected
+  ---
+  duration_ms: 5.911362
+  type: 'test'
+  ...
+# Subtest: MF-01: metric dimension outside the declared set is rejected
+ok 10 - MF-01: metric dimension outside the declared set is rejected
+  ---
+  duration_ms: 3.410798
+  type: 'test'
+  ...
+# Subtest: MF-01: wrong declared fingerprint is rejected
+ok 11 - MF-01: wrong declared fingerprint is rejected
+  ---
+  duration_ms: 2.892968
+  type: 'test'
+  ...
+# Subtest: MF-01: unknown fields are rejected
+ok 12 - MF-01: unknown fields are rejected
+  ---
+  duration_ms: 5.153406
+  type: 'test'
+  ...
+# Subtest: MF-01: ratio metric without numerator and denominator is rejected
+ok 13 - MF-01: ratio metric without numerator and denominator is rejected
+  ---
+  duration_ms: 3.364488
+  type: 'test'
+  ...
+# Subtest: MF-01: duplicate metric identity is rejected
+ok 14 - MF-01: duplicate metric identity is rejected
+  ---
+  duration_ms: 2.966387
+  type: 'test'
+  ...
+# Subtest: MF-01: yaml anchors and aliases are rejected
+ok 15 - MF-01: yaml anchors and aliases are rejected
+  ---
+  duration_ms: 2.755979
+  type: 'test'
+  ...
+# Subtest: MF-01: invalid encoding and oversize drafts are rejected
+ok 16 - MF-01: invalid encoding and oversize drafts are rejected
+  ---
+  duration_ms: 35.952643
+  type: 'test'
+  ...
+# Subtest: MF-01: malformed package identity is rejected at validation time
+ok 17 - MF-01: malformed package identity is rejected at validation time
+  ---
+  duration_ms: 6.521088
+  type: 'test'
+  ...
+# Subtest: MF-01: fingerprints match canonical recomputation from the parsed document
+ok 18 - MF-01: fingerprints match canonical recomputation from the parsed document
+  ---
+  duration_ms: 3.78261
+  type: 'test'
+  ...
+# Subtest: saving a method survives reopen as an unpublished exact version and is absent from Agent supply
+ok 19 - saving a method survives reopen as an unpublished exact version and is absent from Agent supply
+  ---
+  duration_ms: 15.462217
+  type: 'test'
+  ...
+# Subtest: only an explicitly published exact version is supplied and publishing preserves its saved content
+ok 20 - only an explicitly published exact version is supplied and publishing preserves its saved content
+  ---
+  duration_ms: 18.308475
+  type: 'test'
+  ...
+# Subtest: saving v2 keeps published v1 fixed and stale editors cannot create another version
+ok 21 - saving v2 keeps published v1 fixed and stale editors cannot create another version
+  ---
+  duration_ms: 26.715981
+  type: 'test'
+  ...
+# Subtest: human library search finds saved conditions and method content without searching historical drafts
+ok 22 - human library search finds saved conditions and method content without searching historical drafts
+  ---
+  duration_ms: 16.692599
+  type: 'test'
+  ...
+# Subtest: editing a historical version records its exact origin while CAS protects the current saved head
+ok 23 - editing a historical version records its exact origin while CAS protects the current saved head
+  ---
+  duration_ms: 15.475852
+  type: 'test'
+  ...
+# Subtest: same save request safely replays after reopen and a different payload cannot reuse its identity
+ok 24 - same save request safely replays after reopen and a different payload cannot reuse its identity
+  ---
+  duration_ms: 9.049123
+  type: 'test'
+  ...
+# Subtest: confirmed errors stop default supply immediately while a correction still needs publication
+ok 25 - confirmed errors stop default supply immediately while a correction still needs publication
+  ---
+  duration_ms: 17.970958
+  type: 'test'
+  ...
+# Subtest: IR methods require a fixed Session source and method relations must locate an existing exact version
+ok 26 - IR methods require a fixed Session source and method relations must locate an existing exact version
+  ---
+  duration_ms: 9.129584
+  type: 'test'
+  ...
+# Subtest: malformed method metadata is preserved and cannot be overwritten by a new save; old SAP files stay untouched
+ok 27 - malformed method metadata is preserved and cannot be overwritten by a new save; old SAP files stay untouched
+  ---
+  duration_ms: 4.626163
+  type: 'test'
+  ...
+# Subtest: saving unchanged content associates the existing version instead of generating another one
+ok 28 - saving unchanged content associates the existing version instead of generating another one
+  ---
+  duration_ms: 7.163062
+  type: 'test'
+  ...
+# Subtest: an interrupted first save retains a pending identity and same-request recovery never creates a second method
+ok 29 - an interrupted first save retains a pending identity and same-request recovery never creates a second method
+  ---
+  duration_ms: 14.219545
+  type: 'test'
+  ...
+# Subtest: a publication whose acknowledgement fails is read back as committed without rewriting the method
+ok 30 - a publication whose acknowledgement fails is read back as committed without rewriting the method
+  ---
+  duration_ms: 7.489116
+  type: 'test'
+  ...
+# Subtest: operation readback rejects a symlinked library root instead of reading outside the supplied root
+ok 31 - operation readback rejects a symlinked library root instead of reading outside the supplied root
+  ---
+  duration_ms: 4.225498
+  type: 'test'
+  ...
+# Subtest: damaged operation metadata is reported as corrupt instead of treated as a completed request
+ok 32 - damaged operation metadata is reported as corrupt instead of treated as a completed request
+  ---
+  duration_ms: 4.095905
+  type: 'test'
+  ...
+# Subtest: explicit foundation content rejects duplicate item identities without creating an asset
+ok 33 - explicit foundation content rejects duplicate item identities without creating an asset
+  ---
+  duration_ms: 8.07068
+  type: 'test'
+  ...
+# Subtest: known profiles reject missing identity, hidden fields, and dangling or mistyped local references through the original save seam
+ok 34 - known profiles reject missing identity, hidden fields, and dangling or mistyped local references through the original save seam
+  ---
+  duration_ms: 4.425334
+  type: 'test'
+  ...
+# Subtest: complete content roundtrips exact source identity and enumerates every body dependency once
+ok 35 - complete content roundtrips exact source identity and enumerates every body dependency once
+  ---
+  duration_ms: 6.915814
+  type: 'test'
+  ...
+# Subtest: manual edits invalidate all declared readiness evidence without changing identities or creating independent use proof
+ok 36 - manual edits invalidate all declared readiness evidence without changing identities or creating independent use proof
+  ---
+  duration_ms: 0.627833
+  type: 'test'
+  ...
+# Subtest: legacy bodies remain exact while unsupported profiles stay draft-only and malformed explicit profiles cannot fall back
+ok 37 - legacy bodies remain exact while unsupported profiles stay draft-only and malformed explicit profiles cannot fall back
+  ---
+  duration_ms: 11.828073
+  type: 'test'
+  ...
+# Subtest: one exact metric cannot acquire two independently editable links by reordering source properties
+ok 38 - one exact metric cannot acquire two independently editable links by reordering source properties
+  ---
+  duration_ms: 2.699891
+  type: 'test'
+  ...
+# Subtest: definition reference can publish with missing mapping declarations while original FAIL and UNKNOWN checks still block
+ok 39 - definition reference can publish with missing mapping declarations while original FAIL and UNKNOWN checks still block
+  ---
+  duration_ms: 9.979676
+  type: 'test'
+  ...
+# Subtest: task contributions enforce the same known content shape while preserving unsupported drafts
+ok 40 - task contributions enforce the same known content shape while preserving unsupported drafts
+  ---
+  duration_ms: 3.815179
+  type: 'test'
+  ...
+# Subtest: ordinary source prose can quote foundation examples and append candidates without changing historical bytes
+ok 41 - ordinary source prose can quote foundation examples and append candidates without changing historical bytes
+  ---
+  duration_ms: 14.468395
+  type: 'test'
+  ...
+1..41
+# tests 41
+# suites 0
+# pass 41
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 523.196493

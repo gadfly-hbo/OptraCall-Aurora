@@ -1,0 +1,42 @@
+{
+  "review_items": 112,
+  "module_counts": {
+    "W": 8,
+    "H": 8,
+    "C": 17,
+    "P": 10,
+    "T": 10,
+    "B": 7,
+    "E": 14,
+    "A": 8,
+    "S": 6,
+    "G": 7,
+    "K": 11,
+    "O": 6
+  },
+  "gap_topics": 13,
+  "broken_document_links": [],
+  "demo_sources_unchanged": {
+    "assets.css": true,
+    "demo.css": true,
+    "index.html": true,
+    "cases.css": true,
+    "app.js": true,
+    "base.js": true,
+    "tasks.css": true,
+    "views-tasks.js": true,
+    "views-cases.js": true,
+    "views-assets.js": true
+  },
+  "demo_html_sha256": "d831f6918b1b995a4bbfd28bda0c44f057813687b120134405995285d6d1c1cf",
+  "files": {
+    "docs/OptraCall_产品讨论稿_v0.5.md": {
+      "lines": 216,
+      "sha256": "a44f2af4a33c144890e8f06a738951646464dc57cc686e14c320b9318b258adc"
+    },
+    "docs/OptraCall_功能模块清单_v0.1.md": {
+      "lines": 243,
+      "sha256": "3278b81d02e21efb1d233df05050b5c197d135b4a407cbe6b4b0fc569b0482c7"
+    }
+  }
+}

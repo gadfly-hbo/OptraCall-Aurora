@@ -1,0 +1,28 @@
+"""Build the offline, single-file UI demo. No dependencies or network access."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+css_files = ["demo.css", "cases.css", "tasks.css", "assets.css", "w-search.css", "w-inbox.css", "w-help.css"]
+js_files = ["base.js", "global-state.js", "views-cases.js", "views-tasks.js", "views-assets.js", "w-search.js", "w-inbox.js", "w-help.js", "app.js"]
+css = "\n".join((ROOT / name).read_text() for name in css_files)
+javascript = "\n".join((ROOT / name).read_text() for name in js_files).replace("</script", "<\\/script")
+html = f'''<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Optracall 业务管理与知识中枢交互原型。全部为示例数据，无真实外部调用。">
+<title>工作台 · Optracall</title>
+<style>{css}</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast-region" class="toast-region" aria-live="polite"></div>
+<noscript>请启用 JavaScript 以体验这个离线交互原型。</noscript>
+<script>{javascript}</script>
+</body>
+</html>
+'''
+(ROOT / "index.html").write_text(html)
+print(f"Built {ROOT / 'index.html'} ({len(html.encode('utf-8')):,} bytes)")

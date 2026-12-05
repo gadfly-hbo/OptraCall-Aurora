@@ -1,0 +1,98 @@
+{
+  "scope": "K80 pending discussion consistency and immutable v11/spec basis; not implementation or cloud/MCP acceptance",
+  "document": "docs/OptraCall_K01-K11_待决策清单_v0.1.md",
+  "sha256": "13028ea92f64ffa2cd7c98a9578ff54753193e647c572bc1249b08f3a433b1a1",
+  "bytes": 39725,
+  "decisions": 80,
+  "groupCounts": [
+    7,
+    5,
+    7,
+    9,
+    6,
+    7,
+    6,
+    9,
+    8,
+    8,
+    8
+  ],
+  "layers": {
+    "两者": 65,
+    "UI": 3,
+    "spec": 12
+  },
+  "protectedFiles": 500,
+  "checks": [
+    {
+      "name": "80 sequential unique decisions in original 11 groups",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "3 UI / 12 spec / 65 both",
+      "pass": true,
+      "detail": {
+        "两者": 65,
+        "UI": 3,
+        "spec": 12
+      }
+    },
+    {
+      "name": "Each row has proposal and grounded v11 comparison",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Group headings agree with exact row counts",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Pending status and unchanged count are explicit",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "486 prototype files and 14 existing specs/canonical unchanged",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Exact v11 hash and bytes match source and draft",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "All discussion local links except own generated report exist",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Read-only browser evidence basis",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "All captured images exist; actual viewing separately documented",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Independent focused document review exists",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Independent report identifies current discussion hash",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Own generated report link now exists",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "pass": true
+}

@@ -1,0 +1,80 @@
+{
+  "scope": "document-only strategy correction from latest user decision",
+  "checks": [
+    {
+      "name": "108 frozen baseline/runtime/spec/WIP inputs unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "old three document versions preserved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "approved baseline manifest unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "R IDs unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "RQ IDs unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "TA IDs unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "RQ01/RQ02 settled by latest decision",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "old default compatibility requirements removed",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "new product contracts and Pi remain",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "112 stable main IDs",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "revision14 and PD10 recorded",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "local links exist",
+      "pass": true,
+      "detail": 230
+    }
+  ],
+  "passed": 12,
+  "links": 230,
+  "productionTestsRun": false,
+  "beforeDocumentHashes": {
+    "docs/OptraCall_产品讨论稿_v0.5.md": "826299241c59a4e1bdbb2cb475c56441fb60bfb5c7ab1f31bcf2dfe29cbff372",
+    "docs/OptraCall_功能模块清单_v0.1.md": "c7e6a6d087f9b83317a8b510bb8458aec503834db82dbd4cb3b60f15063b8c9f",
+    "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md": "d904d52c8b5225c42d1eae36f71529f6d6f0c9425516b86c02ddd7ca54a72286"
+  },
+  "currentDocumentHashes": {
+    "docs/OptraCall_产品讨论稿_v0.5.md": "a99c490e4e6c12fec5e7002ffd13c79ac0f0f059e33235bd42f34a922e195905",
+    "docs/OptraCall_功能模块清单_v0.1.md": "4df4848ec09d501ebef982e01d80a116fae7e56650ac87887cd5c90cd845ca5a",
+    "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md": "81c3c917cbd413938508229b19f9b576461baa44afe955d40c7611f1d7d8e511",
+    "openspec/changes/management-hub-direct-rebuild/spec.md": "e26bd30cffedd7e44b127aafe582fe90d0a2e42c6dc3080e27c1c15a6dfb0745"
+  },
+  "firstCheckRecord": "initial-wording-check.json"
+}

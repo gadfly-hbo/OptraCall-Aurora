@@ -1,0 +1,25 @@
+# OptraCall-Aurora 工程入口
+
+开始任务、修改规范或准备交付时，先读[工程规范](docs/engineering-workflow.md)。它是本项目开发流程的唯一详细来源；本入口仅维护必读条件、关键警示和同源指针。执行以当前明确用户决定和有效任务授权为准。
+
+**当前仅为开发前准备包，待用户确认后再推送新仓。** 新仓目标为 `https://github.com/gadfly-hbo/OptraCall-Aurora.git`，当前是空仓；文档首次入仓按[初始化步骤](docs/initialization-and-devices.md)办理，不要求预先存在的 Issue／CI／PR。本包不代表 Git 已初始化、生产骨架已建立、依赖已安装、CI 已通过或设备已采用。阶段及未完成事项见[准备包说明](docs/DEVELOPMENT-PACKAGE.md)。
+
+产品双核心为 **Case 任务管理＋知识资产**，品牌主张为「**持续做出更好的决策**」。专业执行与内容生产由外部承担；统一 Pi 负责管理辅助，Semantica 支撑知识语义。四点原则保持：**Host 管环境、Agent 自主执行、优先复用 Pi 已有能力、减少人的操作**。职责及复用规则见[工程规范](docs/engineering-workflow.md#四点产品原则)。
+
+**严重验收事故警示。** 旧 OptraCall 在 2026-11-28 的 Issue #149／PR #151 工程结案后，实际 UI 与冻结 Demo 严重不一致。测试、非作者复核和 CI 总 PASS 不能替代真实 UI 一致性证据。保留旧结论及更正，经过见[历史原文](reference/optracall/docs/engineering-workflow-history.md#严重验收事故)。
+
+有冻结 UI 的工作，编码前须由实施者用真实浏览器阅读并操作基准、记录 DOM/CSS 骨架与生产映射；交付时由非作者独立复核实际产品。**适用的真实产品截图须在开 PR 前（含 draft）展示并取得用户对明确候选的确认**。这是工程交付门禁，普通读取、正常管理操作和既有授权内的修复不增加逐步确认。详见[UI 开发要求](docs/engineering-workflow.md#冻结-ui-阅读与开发要求)和[PR 前截图门禁](docs/engineering-workflow.md#冻结基准逐项复核与-pr-前截图确认)。
+
+| 任务涉及 | 开始受影响工作前读取 |
+| --- | --- |
+| 产品方向、范围、计数及实施顺序 | [产品与品牌](docs/product-and-brand.md)、[开发计划](docs/development-plan.md)、[来源索引](docs/reference-index.md) |
+| 任意实际变更、排查新问题或收尾 | [任务清单与范围管理](docs/engineering-workflow.md#任务目标执行清单与范围管理)及[独立复核](docs/engineering-workflow.md#独立复核与工程完成) |
+| UI、交互或样式 | 冻结 v13、受影响 Spec、[品牌视觉增量](docs/brand-visual-delta.md)及工程规范的 UI 要求；原 v13 不改写 |
+| Pi、依赖、会话、模型或插件接缝 | [官方 Pi 规则](docs/engineering-workflow.md#官方-pi-sdk-来源与版本约束)、[IN01–IN07](docs/engineering-workflow.md#统一会话接入规范in0107)及适用升级验证 |
+| Semantica、知识语义或资产适配 | [官方 Semantica 规则](docs/engineering-workflow.md#semantica-官方组件来源与版本约束)及[升级与回退](docs/engineering-workflow.md#官方组件升级验证与回退) |
+| 发单、领取、返工、交接或 Git 交付 | [Git／CI](docs/engineering-workflow.md#git-与-ci)及[共享开发流程](docs/engineering-workflow.md#github-开发任务外发与交付)；核对完整候选和写入归属 |
+| 设备路径、安装、更新或反馈 | [初始化与设备](docs/initialization-and-devices.md)及[设备采用与反馈](docs/engineering-workflow.md#设备采用与反馈) |
+| 交接、归档或结束临时环境 | [数据与副作用](docs/engineering-workflow.md#数据资源与副作用)、[证据与进度](docs/engineering-workflow.md#证据与进度) |
+| 使用旧实现、旧规范或旧结果 | [规则继承说明](docs/rule-inheritance.md)及[参考索引](docs/reference-index.md)，先核对其历史身份和适用范围 |
+
+新仓不承接旧 JSON／旧 Task 兼容与业务会话指针迁移；旧项目内任务及 `010_draw`／`020_clean`／`060_reports` 不是新版规则。参考目录保存的旧授权、FAIL／UNKNOWN／NOT_PROVED、例外与 PASS 仅说明原任务事实，不自动接续到新仓。规则建立、工程交付、设备运行采用和用户产品验收分别报告。

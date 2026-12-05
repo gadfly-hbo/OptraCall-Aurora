@@ -1,0 +1,506 @@
+{
+  "scope": "Read-only K11 discussion inventory, no business submit, no new UI implementation or K acceptance",
+  "htmlSha256": "4ef12ab2baa542fa06aa6883d45702b88e7dc7ab5c43e167de965e8488900f94",
+  "htmlBytes": 1866421,
+  "formalBusinessUnchanged": true,
+  "beforeBusinessSha256": "a2727237f57f3c265e01ace8202167162a84481978aff810e9fff72c704001d6",
+  "afterBusinessSha256": "a2727237f57f3c265e01ace8202167162a84481978aff810e9fff72c704001d6",
+  "observations": [
+    {
+      "name": "01-directory",
+      "file": "01-directory.png",
+      "actuallyViewed": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "visible": "返回上个位置\n页面帮助\n\nKNOWLEDGE & CONTEXT\n\n知识资产\n\n把已确认的业务背景与经验交给协作者，保持来源和版本可回查。\n\n云端连接\n接收知识\n本地保存完整知识，云端提供选定版本\n\n演示连接在线。对外读取以云端确认版本和获准范围为准。\n\n演示在线\n全部资产\n业务背景\n指标口径\n业务规则\n战略方案\n历史经验\n搜索知识资产\n搜索\n已确认的知识\n\n5 项资产 · 来源、版本与发布范围分别保留\n\n本地知识库\n知识资产\t本地版本\t云端提供\t负责人\t\n操作\n\n\n客户分层与复购口径\n\n指标口径 · 统一新客、复购客户与统计期间的定义。\n\n\tv3\n已确认\n\t\nv2\n云端已发布\n获准协作者\n\t\n陈\n陈可\t发布\n\n\n品牌与客户运营背景\n\n业务背景 · 品牌定位、客户范围、当前运营重点与业务约束。\n\n\tv2\n已确认\n\t\nv2\n云端已发布\n获准协作者\n\t\n林\n林悦\t发布\n\n\n会员权益适用规则\n\n业务规则 · 会员层级、权益期间、例外与确认责任。\n\n\tv1\n已确认\n\t\n未提供\n仅本地\n仅保存在本地\n\t\n周\n周宁\t发布\n\n\n2027 年增长与客户经营战略\n\n战略方案 · 已确认的战略方向、关键选择与适用范围。\n\n\tv2\n已确认\n\t\nv2\n云端已发布\n获准协作者\n\t\n林\n林悦\t发布\n\n\n新客触达实验复盘\n\n历史经验 · 保留原场景、观察结果、反例与适用限制。\n\n\tv1\n已确认\n\t\n未提供\n仅本地\n仅保存在本地\n\t\n陈\n陈可\t发布\n\n任务引用始终指向准确版本。新版本发布后，已有任务的上下文不会被自动替换。",
+      "forms": [
+        {
+          "form": "asset-search",
+          "fields": [
+            {
+              "name": "query",
+              "type": "text",
+              "value": "",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02-category-filter",
+      "file": "02-category-filter.png",
+      "actuallyViewed": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "visible": "返回上个位置\n页面帮助\n\nKNOWLEDGE & CONTEXT\n\n知识资产\n\n把已确认的业务背景与经验交给协作者，保持来源和版本可回查。\n\n云端连接\n接收知识\n本地保存完整知识，云端提供选定版本\n\n演示连接在线。对外读取以云端确认版本和获准范围为准。\n\n演示在线\n全部资产\n业务背景\n指标口径\n业务规则\n战略方案\n历史经验\n搜索知识资产\n搜索\n已确认的知识\n\n1 项资产 · 来源、版本与发布范围分别保留\n\n本地知识库\n知识资产\t本地版本\t云端提供\t负责人\t\n操作\n\n\n会员权益适用规则\n\n业务规则 · 会员层级、权益期间、例外与确认责任。\n\n\tv1\n已确认\n\t\n未提供\n仅本地\n仅保存在本地\n\t\n周\n周宁\t发布\n\n任务引用始终指向准确版本。新版本发布后，已有任务的上下文不会被自动替换。",
+      "forms": [
+        {
+          "form": "asset-search",
+          "fields": [
+            {
+              "name": "query",
+              "type": "text",
+              "value": "",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03-keyword-search",
+      "file": "03-keyword-search.png",
+      "actuallyViewed": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "visible": "返回上个位置\n页面帮助\n\nKNOWLEDGE & CONTEXT\n\n知识资产\n\n把已确认的业务背景与经验交给协作者，保持来源和版本可回查。\n\n云端连接\n接收知识\n本地保存完整知识，云端提供选定版本\n\n演示连接在线。对外读取以云端确认版本和获准范围为准。\n\n演示在线\n全部资产\n业务背景\n指标口径\n业务规则\n战略方案\n历史经验\n搜索知识资产\n搜索\n已确认的知识\n\n3 项资产 · 来源、版本与发布范围分别保留\n\n本地知识库\n知识资产\t本地版本\t云端提供\t负责人\t\n操作\n\n\n客户分层与复购口径\n\n指标口径 · 统一新客、复购客户与统计期间的定义。\n\n\tv3\n已确认\n\t\nv2\n云端已发布\n获准协作者\n\t\n陈\n陈可\t发布\n\n\n品牌与客户运营背景\n\n业务背景 · 品牌定位、客户范围、当前运营重点与业务约束。\n\n\tv2\n已确认\n\t\nv2\n云端已发布\n获准协作者\n\t\n林\n林悦\t发布\n\n\n2027 年增长与客户经营战略\n\n战略方案 · 已确认的战略方向、关键选择与适用范围。\n\n\tv2\n已确认\n\t\nv2\n云端已发布\n获准协作者\n\t\n林\n林悦\t发布\n\n任务引用始终指向准确版本。新版本发布后，已有任务的上下文不会被自动替换。",
+      "forms": [
+        {
+          "form": "asset-search",
+          "fields": [
+            {
+              "name": "query",
+              "type": "text",
+              "value": "客户",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04-receive",
+      "file": "04-receive.png",
+      "actuallyViewed": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "visible": "接收已确认知识\n\n完整知识保存在本地。接收后可另行选择发布版本与对外范围。\n\n知识名称\n分类\n业务背景\n指标口径\n业务规则\n战略方案\n历史经验\n确认负责人\n来源\n已确认正文\n接收或修改说明\n已确认该内容及其适用范围\n取消\n接收知识",
+      "forms": [
+        {
+          "form": "asset-search",
+          "fields": [
+            {
+              "name": "query",
+              "type": "text",
+              "value": "",
+              "required": false
+            }
+          ]
+        },
+        {
+          "form": "asset-save",
+          "fields": [
+            {
+              "name": "id",
+              "type": "hidden",
+              "value": "",
+              "required": false
+            },
+            {
+              "name": "title",
+              "type": "text",
+              "value": "",
+              "required": true
+            },
+            {
+              "name": "category",
+              "type": "select-one",
+              "value": "业务背景",
+              "required": false,
+              "options": [
+                {
+                  "value": "业务背景",
+                  "text": "业务背景",
+                  "selected": true
+                },
+                {
+                  "value": "指标口径",
+                  "text": "指标口径",
+                  "selected": false
+                },
+                {
+                  "value": "业务规则",
+                  "text": "业务规则",
+                  "selected": false
+                },
+                {
+                  "value": "战略方案",
+                  "text": "战略方案",
+                  "selected": false
+                },
+                {
+                  "value": "历史经验",
+                  "text": "历史经验",
+                  "selected": false
+                }
+              ]
+            },
+            {
+              "name": "owner",
+              "type": "text",
+              "value": "陈可",
+              "required": true
+            },
+            {
+              "name": "source",
+              "type": "text",
+              "value": "",
+              "required": true
+            },
+            {
+              "name": "content",
+              "type": "textarea",
+              "value": "",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "type": "text",
+              "value": "",
+              "required": true
+            },
+            {
+              "name": "confirmed",
+              "type": "checkbox",
+              "value": "on",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05-local-exact",
+      "file": "05-local-exact.png",
+      "actuallyViewed": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "visible": "知识资产 · 本地准确版本\n\n固定准确版本 · 只读 · 本地资料\n\n客户分层与复购口径\nv3\n准确版本可读\n来源\n客户运营指标口径.md\n负责人/记录人\n陈可\n准确时间\n今天 09:30\n所见范围\n完整正文\n本地 / 云端\n本地可读 / 云端未提供该版\n\n新客：统计期内在本品牌完成首次有效购买的客户。\n30 日复购率：首购后 30 日内再次有效购买的客户数 / 已成熟首购观察窗的客户数。\n有效购买：排除全额退款与取消订单。\nv3 补充：未满 30 日观察窗的客户单独列示，不与成熟样本混算。\n\n展示本地准确版本。 该版目前未在云端提供；本地绑定不授予外部访问。\n\n绑定不上传、不发布、不授予MCP访问；本地可读不表示外部已授权。\n\n关闭并继续原工作\n版本记录\n管理知识与发布\n发布选定版本",
+      "forms": [
+        {
+          "form": "asset-search",
+          "fields": [
+            {
+              "name": "query",
+              "type": "text",
+              "value": "",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06-revise",
+      "file": "06-revise.png",
+      "actuallyViewed": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "visible": "接收已确认知识新版本\n\n完整知识保存在本地。接收后可另行选择发布版本与对外范围。\n\n知识名称\n分类\n业务背景\n指标口径\n业务规则\n战略方案\n历史经验\n确认负责人\n来源\n已确认正文\n接收或修改说明\n已确认该内容及其适用范围\n取消\n保存本地 v4",
+      "forms": [
+        {
+          "form": "asset-search",
+          "fields": [
+            {
+              "name": "query",
+              "type": "text",
+              "value": "",
+              "required": false
+            }
+          ]
+        },
+        {
+          "form": "asset-save",
+          "fields": [
+            {
+              "name": "id",
+              "type": "hidden",
+              "value": "a01",
+              "required": false
+            },
+            {
+              "name": "title",
+              "type": "text",
+              "value": "客户分层与复购口径",
+              "required": true
+            },
+            {
+              "name": "category",
+              "type": "select-one",
+              "value": "指标口径",
+              "required": false,
+              "options": [
+                {
+                  "value": "业务背景",
+                  "text": "业务背景",
+                  "selected": false
+                },
+                {
+                  "value": "指标口径",
+                  "text": "指标口径",
+                  "selected": true
+                },
+                {
+                  "value": "业务规则",
+                  "text": "业务规则",
+                  "selected": false
+                },
+                {
+                  "value": "战略方案",
+                  "text": "战略方案",
+                  "selected": false
+                },
+                {
+                  "value": "历史经验",
+                  "text": "历史经验",
+                  "selected": false
+                }
+              ]
+            },
+            {
+              "name": "owner",
+              "type": "text",
+              "value": "陈可",
+              "required": true
+            },
+            {
+              "name": "source",
+              "type": "text",
+              "value": "客户运营指标口径.md",
+              "required": true
+            },
+            {
+              "name": "content",
+              "type": "textarea",
+              "value": "新客：统计期内在本品牌完成首次有效购买的客户。\n30 日复购率：首购后 30 日内再次有效购买的客户数 / 已成熟首购观察窗的客户数。\n有效购买：排除全额退款与取消订单。\nv3 补充：未满 30 日观察窗的客户单独列示，不与成熟样本混算。",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "type": "text",
+              "value": "",
+              "required": true
+            },
+            {
+              "name": "confirmed",
+              "type": "checkbox",
+              "value": "on",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07-history",
+      "file": "07-history.png",
+      "actuallyViewed": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "visible": "知识版本与发布记录\n客户分层与复购口径\n\n每条均定位准确版，缺失或不可读不退回当前版。\n\n本地确认版本\n本地 v3 · 准确版本可读\n查看准确资料\n\n客户分层与复购口径\n\n统一新客、复购客户与统计期间的定义。\n\n今天 09:30 · 陈可 · 客户运营指标口径.md\n\n本地 v2 · 准确版本可读\n查看准确资料\n\n知识 a01 · 该版名称未记录\n\n该版说明未记录\n\n该版准确时间未记录 · 该版负责人未记录 · 该版来源未记录\n\n云端版本\n云端 v2 · 准确版本可读\n查看准确资料\n\n知识 a01 · 该版名称未记录\n\n该版说明未记录\n\n已有云端确认版本 · 该版负责人未记录 · 该版来源未记录\n\nv3 · 补充观察窗成熟口径 · 本地已确认\n\nv2 · 云端当前提供版本\n\n本地保存、云端发布及外部主体授权分别管理；查看不新建任何业务事实。",
+      "forms": [
+        {
+          "form": "asset-search",
+          "fields": [
+            {
+              "name": "query",
+              "type": "text",
+              "value": "",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08-publish",
+      "file": "08-publish.png",
+      "actuallyViewed": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "visible": "发布选定知识版本\n\n仅将本次选定的准确版本和来源提供到云端，供获准协作者读取。\n\n客户分层与复购口径\n\n外部当前读取 v2 · 获准协作者\n\n准确版本\n本地已确认 v3 · 最新\n本地已确认 v2\n发布范围\n获准协作者\n指定项目协作者\n仅指定执行者\n范围说明（可选）\n\n演示授权范围，例如指定项目或执行者名称。\n\n演示将返回云端接收确认，再更新云端提供版本。已有任务引用不会自动升级。\n取消\n模拟发布并确认",
+      "forms": [
+        {
+          "form": "asset-search",
+          "fields": [
+            {
+              "name": "query",
+              "type": "text",
+              "value": "",
+              "required": false
+            }
+          ]
+        },
+        {
+          "form": "asset-confirm-publish",
+          "fields": [
+            {
+              "name": "id",
+              "type": "hidden",
+              "value": "a01",
+              "required": false
+            },
+            {
+              "name": "version",
+              "type": "select-one",
+              "value": "3",
+              "required": false,
+              "options": [
+                {
+                  "value": "3",
+                  "text": "本地已确认 v3 · 最新",
+                  "selected": true
+                },
+                {
+                  "value": "2",
+                  "text": "本地已确认 v2",
+                  "selected": false
+                }
+              ]
+            },
+            {
+              "name": "audience",
+              "type": "select-one",
+              "value": "获准协作者",
+              "required": false,
+              "options": [
+                {
+                  "value": "获准协作者",
+                  "text": "获准协作者",
+                  "selected": true
+                },
+                {
+                  "value": "指定项目协作者",
+                  "text": "指定项目协作者",
+                  "selected": false
+                },
+                {
+                  "value": "仅指定执行者",
+                  "text": "仅指定执行者",
+                  "selected": false
+                }
+              ]
+            },
+            {
+              "name": "audienceNote",
+              "type": "text",
+              "value": "",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09-cloud-exact",
+      "file": "09-cloud-exact.png",
+      "actuallyViewed": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "visible": "知识资产 · 云端准确版本\n\n固定准确版本 · 只读 · 云端发布快照\n\n知识 a01 · 该版名称未记录\nv2\n准确版本可读\n来源\n此版本未记录\n负责人/记录人\n此版本未记录\n准确时间\n已有云端确认版本\n所见范围\n完整正文\n本地 / 云端\n本地可读 / 云端已发布该版\n\n新客：在本品牌完成首次有效购买的客户。\n30 日复购率：首购后 30 日内再次有效购买的客户数 / 首购客户数。\n排除全额退款与取消订单；观察窗成熟情况须另行说明。\n\n展示云端已发布的准确快照；范围标签不代表真实主体授权。 本地已有新版，本引用未升级。\n\n绑定不上传、不发布、不授予MCP访问；本地可读不表示外部已授权。\n\n关闭并继续原工作\n版本记录\n查看本地同版\n管理知识与发布",
+      "forms": [
+        {
+          "form": "asset-search",
+          "fields": [
+            {
+              "name": "query",
+              "type": "text",
+              "value": "",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10-withdraw",
+      "file": "10-withdraw.png",
+      "actuallyViewed": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "visible": "撤回云端知识\n\n撤回「客户分层与复购口径」云端 v2 的外部读取。本地知识与历史引用保留。\n\n演示将收到云端撤回确认，再停止提供此知识。\n取消\n模拟撤回并确认",
+      "forms": [
+        {
+          "form": "asset-search",
+          "fields": [
+            {
+              "name": "query",
+              "type": "text",
+              "value": "",
+              "required": false
+            }
+          ]
+        },
+        {
+          "form": "asset-confirm-withdraw",
+          "fields": [
+            {
+              "name": "id",
+              "type": "hidden",
+              "value": "a01",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "11-cloud-settings",
+      "file": "11-cloud-settings.png",
+      "actuallyViewed": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "visible": "返回上个位置\n页面帮助\n\nWORKSPACE SETTINGS\n\n设置\n\n集中配置管理辅助、外部协作与云端知识连接。\n\nAI 管理辅助\n外部协作\n云端知识连接\n演示数据\n云端知识连接\n\n外部执行者通过云端 MCP 读取获准发布的知识。\n\n演示在线\nMCP 服务\nknowledge.optracall.example/mcp\n演示地址，无网络请求\n模拟离线\n\n离线时保留发布／撤回意图，云端已确认版本保持原状。\n\n没有待同步的发布或撤回\n\n本地确认与云端发布分别记录。云端仅提供选定版本、来源与授权范围；完整资料和业务记录保存在本地。",
+      "forms": []
+    },
+    {
+      "name": "12-directory-390-dark",
+      "file": "12-directory-390-dark.png",
+      "actuallyViewed": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "visible": "返回上个位置\n\nKNOWLEDGE & CONTEXT\n\n知识资产\n\n把已确认的业务背景与经验交给协作者，保持来源和版本可回查。\n\n云端连接\n接收知识\n本地保存完整知识，云端提供选定版本\n\n演示连接在线。对外读取以云端确认版本和获准范围为准。\n\n演示在线\n全部资产\n业务背景\n指标口径\n业务规则\n战略方案\n历史经验\n搜索知识资产\n搜索\n已确认的知识\n\n5 项资产 · 来源、版本与发布范围分别保留\n\n知识资产\t本地版本\t云端提供\n\n客户分层与复购口径\n\tv3\n已确认\n\t\nv2\n云端已发布\n获准协作者\n\n\n品牌与客户运营背景\n\tv2\n已确认\n\t\nv2\n云端已发布\n获准协作者\n\n\n会员权益适用规则\n\tv1\n已确认\n\t\n未提供\n仅本地\n仅保存在本地\n\n\n2027 年增长与客户经营战略\n\tv2\n已确认\n\t\nv2\n云端已发布\n获准协作者\n\n\n新客触达实验复盘\n\tv1\n已确认\n\t\n未提供\n仅本地\n仅保存在本地\n\n任务引用始终指向准确版本。新版本发布后，已有任务的上下文不会被自动替换。",
+      "forms": [
+        {
+          "form": "asset-search",
+          "fields": [
+            {
+              "name": "query",
+              "type": "text",
+              "value": "",
+              "required": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "browserClosed": true
+}

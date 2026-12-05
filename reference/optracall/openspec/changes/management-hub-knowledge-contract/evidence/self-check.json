@@ -1,0 +1,101 @@
+{
+  "scope": "finite documentation and known synthetic JSON only; no actual schema/importer/cloud/UI tests",
+  "checks": [
+    {
+      "name": "Protected inputs unchanged",
+      "pass": true,
+      "detail": {
+        "count": 146,
+        "changed": []
+      }
+    },
+    {
+      "name": "Approved full source unchanged",
+      "pass": true,
+      "detail": "81c36d53890b9fb3f9e019583c0e5d7ecaacb2ec920aa0285c9fe7555368d743"
+    },
+    {
+      "name": "48 exact approved rows across records",
+      "pass": true,
+      "detail": {
+        "count": 48,
+        "rowHash": "f72028e0c7a3d1e90a7295c0aba60ae81bb01c80d546387cd3dfdf7428229f3e"
+      }
+    },
+    {
+      "name": "Frozen formal spec copy",
+      "pass": true,
+      "detail": 4
+    },
+    {
+      "name": "Unique sequential decisions",
+      "pass": true,
+      "detail": 48
+    },
+    {
+      "name": "Approved field table preserved",
+      "pass": true,
+      "detail": "all required and optional field rows"
+    },
+    {
+      "name": "JSON example bytes and hash",
+      "pass": true,
+      "detail": {
+        "bodyBytes": 10,
+        "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d"
+      }
+    },
+    {
+      "name": "Current approved status and revisions",
+      "pass": true,
+      "detail": "48/0 and 19/5/4, one PD15"
+    },
+    {
+      "name": "Whole v0.1 original body preserved",
+      "pass": true,
+      "detail": "latest banner only"
+    },
+    {
+      "name": "Implementation remains separate",
+      "pass": true,
+      "detail": "KC-I01..06 unimplemented"
+    },
+    {
+      "name": "No count inflation",
+      "pass": true,
+      "detail": "542 product / CPT38 / KC48 separately recorded"
+    },
+    {
+      "name": "Active local links",
+      "pass": true,
+      "detail": {
+        "count": 184,
+        "missing": []
+      }
+    },
+    {
+      "name": "Active Markdown fragments",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "UTF8 and whitespace",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "pass": true,
+  "candidateDocs": [
+    "docs/OptraCall_知识交付契约_待决策清单_v0.1.md",
+    "docs/OptraCall_产品讨论稿_v0.5.md",
+    "docs/OptraCall_开发方案总目录_前端与后端_v0.1.md",
+    "docs/OptraCall_新仓实施路径与云知识MCP专题_v0.1.md",
+    "docs/OptraCall_知识生产与应用解耦方案_v0.1.md",
+    "docs/OptraCall_知识生产与应用解耦方案_v0.1_确认基线_2026-12-05.md",
+    "docs/OptraCall_知识交付契约_确认基线_2026-12-05.md",
+    "openspec/changes/management-hub-knowledge-contract/result.md",
+    "openspec/changes/management-hub-knowledge-contract/spec.md",
+    "openspec/changes/management-hub-knowledge-contract/tasks.md",
+    "openspec/changes/management-hub-knowledge-contract/evidence/approval-source.md"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "status": "V01_APPROVED_FROZEN_AND_KC48_DECISIONS_DELIVERED",
+  "scope": "whole v0.1 approved; KC01-KC48 pending; no code, schema, cloud or UI implementation",
+  "independentReview": "PASS; readset CLOSED",
+  "candidateSha256": "d50c6ee70fdced09f4e67e4ed7ce7a54f555a2562e2b674169f0548e636b8b6e",
+  "unchangedCandidateFiles": 16,
+  "progressOnlyFiles": {
+    "openspec/changes/management-hub-knowledge-contract-design/result.md": "cc01ed5311e82378ccdb5b62c7524b5753c21a29df10fc8d42ed30a3620d5448",
+    "openspec/changes/management-hub-knowledge-contract-design/tasks.md": "8e2ed9ac92c3e99c3025590f5e93564dc14b65ac39bb042b1a22988ed7d5ec8d"
+  },
+  "reviewedProgressPreserved": true,
+  "protectedInputsUnchanged": 129,
+  "finalLinksChecked": 16,
+  "checks": "Only KC-A03 status and result progress/report receipts changed after review; all other reviewed candidates and protected inputs unchanged."
+}

@@ -1,0 +1,322 @@
+{
+  "readOnlySource": true,
+  "url": "http://127.0.0.1:3006/",
+  "sha256": "0f1dd7af585bbfa7a6024510b1e5a27d21f54631439ff6ebc9fb541d73a50db4",
+  "bytes": 1212366,
+  "home": {
+    "mode": "home-management",
+    "context": "工作台管理建议 · 当前空间与本人待处理",
+    "messages": [
+      {
+        "role": "user",
+        "text": "请根据当前空间、需我处理的事项和近期业务变化，帮我梳理下一步，并给出相关对象依据。"
+      },
+      {
+        "role": "agent",
+        "text": "当前空间「澄川零售」，操作者 林悦。本地业务记录截至 12/03 10:20；远端提醒尚未刷新。\n\n有 5 条当前可见事项需要你处理，2 项任务待外发，2 项任务处于外部协作中。已读仍可能待处理，稍后或隐藏不代表业务已解决。\n\n1. 完成新客访谈并整理需求：访谈交付是否需要保留匿名编号与客户原句？ 建议处理澄清，依据为优先处理及来源记录。\n2. 设计首购后 7 日触达方案：首购后 7 日触达方案.md 建议查看交付，依据为待核对协作及来源记录。\n3. 核对会员权益试点反馈：会员权益试点反馈.md 建议查看交付，依据为待核对协作及来源记录。\n\n你关注的事项：提升新客 30 日复购、推进华东门店体验升级、验证会员权益新方案。\n\n最近可追溯变化：设计首购后 7 日触达方案 · 已接收并保全交付 v1，等待验收（12/03 10:20）。\n\n以上依据本地示例记录生成模拟管理建议，未调用真实模型、未执行任务或正式业务动作。",
+        "objectRefs": [
+          {
+            "type": "inbox",
+            "id": "clarification:t02:w05-interview-quote",
+            "label": "完成新客访谈并整理需求 · 待澄清",
+            "route": "task/t02"
+          },
+          {
+            "type": "inbox",
+            "id": "e-review:t03:d01:1",
+            "label": "设计首购后 7 日触达方案 · 待验收",
+            "route": "task/t03"
+          },
+          {
+            "type": "inbox",
+            "id": "e-review:t06:d02:1",
+            "label": "核对会员权益试点反馈 · 待验收",
+            "route": "task/t06"
+          },
+          {
+            "type": "case",
+            "id": "c01",
+            "label": "提升新客 30 日复购",
+            "route": "case/c01"
+          },
+          {
+            "type": "case",
+            "id": "c02",
+            "label": "推进华东门店体验升级",
+            "route": "case/c02"
+          },
+          {
+            "type": "activity",
+            "id": "ha-seed-receipt",
+            "label": "动态：设计首购后 7 日触达方案",
+            "route": "task/t03"
+          }
+        ],
+        "homeActions": [
+          {
+            "label": "准备任务草稿",
+            "caseId": "c01"
+          }
+        ]
+      }
+    ],
+    "buttons": [
+      {
+        "action": "close-assistant",
+        "label": ""
+      },
+      {
+        "action": "home-object-ref",
+        "label": "完成新客访谈并整理需求 · 待澄清"
+      },
+      {
+        "action": "home-object-ref",
+        "label": "设计首购后 7 日触达方案 · 待验收"
+      },
+      {
+        "action": "home-object-ref",
+        "label": "核对会员权益试点反馈 · 待验收"
+      },
+      {
+        "action": "home-object-ref",
+        "label": "提升新客 30 日复购"
+      },
+      {
+        "action": "home-object-ref",
+        "label": "推进华东门店体验升级"
+      },
+      {
+        "action": "home-object-ref",
+        "label": "动态：设计首购后 7 日触达方案"
+      },
+      {
+        "action": "home-prepare-task",
+        "label": "准备任务草稿"
+      }
+    ],
+    "fileInputs": 0
+  },
+  "closeReopen": {
+    "messageCount": 2,
+    "promptValue": "",
+    "mode": "home-management",
+    "sameMemoryMessages": true
+  },
+  "case": {
+    "mode": "case-management",
+    "caseId": "c01",
+    "taskId": null,
+    "context": "当前Case：提升新客 30 日复购 · 未自动选择任务",
+    "messages": [
+      {
+        "role": "user",
+        "text": "请梳理当前Case进展、有效决定与待处理，并给出来源。"
+      },
+      {
+        "role": "agent",
+        "text": "当前仅讨论「提升新客 30 日复购」（CASE-024），未结束。本地记录截至原记录未提供准确时间；远端提醒尚未刷新。\n\n背景：首购客户增长稳定，但第二次购买不足。持续查明原因、调整触达体验，并观察真实复购结果。\n预期：找到可验证的留存改进方向，并使新客 30 日复购率达到 22%。\n\n此Case有4项任务、1个项目、4条需我处理/4条当前可见相关提醒。任务完成0/4不代表业务结果。\n当前结果摘要：触达方案仍在验证，业务效果待观察。；保留旧版原文；准确依据、记录人和时间未完整保存。。\n\n当前有效决定：先验证服务体验，再扩大优惠投入 v1。\n\n建议处理澄清：完成新客访谈并整理需求，依据为优先处理及来源记录。\n建议查看交付：设计首购后 7 日触达方案，依据为待核对协作及来源记录。\n建议核对知识变化：分析新客流失的主要原因，依据为常规事项及来源记录。\n\n以上依据当前Case已有示例记录组织模拟管理建议，未调用模型，也未保存、外发、验收或结束任何业务。",
+        "objectRefs": [
+          {
+            "type": "c-record",
+            "id": "c01",
+            "recordId": "legacy-decision-c01-1eoqoih",
+            "recordKind": "decision",
+            "version": 1,
+            "label": "决定：先验证服务体验，再扩大优惠投入 v1"
+          },
+          {
+            "type": "inbox",
+            "id": "clarification:t02:w05-interview-quote",
+            "label": "完成新客访谈并整理需求 · 待澄清"
+          },
+          {
+            "type": "inbox",
+            "id": "e-review:t03:d01:1",
+            "label": "设计首购后 7 日触达方案 · 待验收"
+          },
+          {
+            "type": "inbox",
+            "id": "knowledge:t01:a01:2:3",
+            "label": "分析新客流失的主要原因 · 知识变化"
+          },
+          {
+            "type": "c-event",
+            "id": "c01",
+            "eventId": "ha-seed-receipt",
+            "label": "过程：已接收并保全交付 v1，等待验收"
+          },
+          {
+            "type": "c-event",
+            "id": "c01",
+            "eventId": "ha-seed-case",
+            "label": "过程：记录事项背景与预期结果"
+          },
+          {
+            "type": "c-event",
+            "id": "c01",
+            "eventId": "legacy-event-legacy-decision-c01-1eoqoih-1",
+            "label": "过程：旧版决定：先验证服务体验，再扩大优惠投入"
+          },
+          {
+            "type": "c-reference",
+            "id": "g01",
+            "reference": {
+              "kind": "goal",
+              "id": "g01",
+              "version": 2
+            },
+            "label": "主目标 · 固定v2"
+          }
+        ],
+        "caseActions": [
+          {
+            "kind": "decision",
+            "caseId": "c01",
+            "label": "准备决定草稿"
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "text": "准备一份观察反馈"
+      },
+      {
+        "role": "agent",
+        "text": "当前仅讨论「提升新客 30 日复购」（CASE-024），未结束。本地记录截至原记录未提供准确时间；远端提醒尚未刷新。\n\n背景：首购客户增长稳定，但第二次购买不足。持续查明原因、调整触达体验，并观察真实复购结果。\n预期：找到可验证的留存改进方向，并使新客 30 日复购率达到 22%。\n\n此Case有4项任务、1个项目、4条需我处理/4条当前可见相关提醒。任务完成0/4不代表业务结果。\n当前结果摘要：触达方案仍在验证，业务效果待观察。；保留旧版原文；准确依据、记录人和时间未完整保存。。\n\n当前有效决定：先验证服务体验，再扩大优惠投入 v1。\n\n建议处理澄清：完成新客访谈并整理需求，依据为优先处理及来源记录。\n建议查看交付：设计首购后 7 日触达方案，依据为待核对协作及来源记录。\n建议核对知识变化：分析新客流失的主要原因，依据为常规事项及来源记录。\n\n以上依据当前Case已有示例记录组织模拟管理建议，未调用模型，也未保存、外发、验收或结束任何业务。",
+        "objectRefs": [
+          {
+            "type": "c-record",
+            "id": "c01",
+            "recordId": "legacy-decision-c01-1eoqoih",
+            "recordKind": "decision",
+            "version": 1,
+            "label": "决定：先验证服务体验，再扩大优惠投入 v1"
+          },
+          {
+            "type": "inbox",
+            "id": "clarification:t02:w05-interview-quote",
+            "label": "完成新客访谈并整理需求 · 待澄清"
+          },
+          {
+            "type": "inbox",
+            "id": "e-review:t03:d01:1",
+            "label": "设计首购后 7 日触达方案 · 待验收"
+          },
+          {
+            "type": "inbox",
+            "id": "knowledge:t01:a01:2:3",
+            "label": "分析新客流失的主要原因 · 知识变化"
+          },
+          {
+            "type": "c-event",
+            "id": "c01",
+            "eventId": "ha-seed-receipt",
+            "label": "过程：已接收并保全交付 v1，等待验收"
+          },
+          {
+            "type": "c-event",
+            "id": "c01",
+            "eventId": "ha-seed-case",
+            "label": "过程：记录事项背景与预期结果"
+          },
+          {
+            "type": "c-event",
+            "id": "c01",
+            "eventId": "legacy-event-legacy-decision-c01-1eoqoih-1",
+            "label": "过程：旧版决定：先验证服务体验，再扩大优惠投入"
+          },
+          {
+            "type": "c-reference",
+            "id": "g01",
+            "reference": {
+              "kind": "goal",
+              "id": "g01",
+              "version": 2
+            },
+            "label": "主目标 · 固定v2"
+          }
+        ],
+        "caseActions": [
+          {
+            "kind": "feedback",
+            "caseId": "c01",
+            "label": "准备反馈草稿"
+          }
+        ]
+      }
+    ]
+  },
+  "casePrepare": {
+    "form": "case-feedback",
+    "title": "记录实际反馈",
+    "tasks": 7,
+    "feedbacks": 0,
+    "countsUnchanged": true
+  },
+  "navigationWithoutOpen": {
+    "route": "project/p01",
+    "assistantMode": "case-management",
+    "assistantCase": "c01",
+    "assistantTask": null,
+    "visibleContext": "当前Case：提升新客 30 日复购 · 未自动选择任务"
+  },
+  "taskFreeQuestion": {
+    "mode": "management",
+    "taskId": "t01",
+    "messages": [
+      {
+        "role": "agent",
+        "text": "已准备全文模拟建议，基于准确 Task 与编辑稿修订 0。采用只进入编辑稿，未保存或外发。",
+        "briefProposalId": "brief-proposal-mx8fkd77-y1gfbb"
+      }
+    ],
+    "proposalMode": "full",
+    "modalTitle": "Pi 全文建议 · 模拟",
+    "busy": false,
+    "stopVisible": false
+  },
+  "adopt": {
+    "version": 1,
+    "status": "ready",
+    "tasks": 7,
+    "dispatches": 0,
+    "draftDirty": true,
+    "editorOpen": true,
+    "savedVersionUnchanged": true,
+    "businessCountsUnchanged": true
+  },
+  "taskNavigationWithoutOpen": {
+    "route": "project/p01",
+    "assistantMode": "management",
+    "assistantTask": "t01",
+    "visibleContext": "正在协助：分析新客流失的主要原因"
+  },
+  "reload": {
+    "assistantOpen": false,
+    "messages": 0,
+    "proposalCount": 0,
+    "draftDirty": true,
+    "version": 1
+  },
+  "stop": {
+    "busy": false,
+    "messages": [
+      {
+        "role": "user",
+        "text": "合成停止检查：总结当前工作进展"
+      },
+      {
+        "role": "agent",
+        "text": "已停止本次模拟生成，业务记录未改变。"
+      }
+    ],
+    "role": "dialog",
+    "modal": "true"
+  },
+  "escape": {
+    "open": false,
+    "focusAction": "open-assistant"
+  },
+  "errors": [],
+  "externalRequests": []
+}

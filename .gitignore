@@ -1,0 +1,19 @@
+# New product local artifacts; no runtime is initialized by this file.
+.DS_Store
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+coverage/
+.local/
+.venv/
+__pycache__/
+*.pyc
+*.log
+*.pid
+
+# Credentials and real business/session data must never be committed.
+*.pem
+*.key
+*.jsonl

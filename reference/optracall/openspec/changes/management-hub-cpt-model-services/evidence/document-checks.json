@@ -1,0 +1,79 @@
+{
+  "scope": "documentation acceptance only; no product/SDK/database/UI tests",
+  "checks": [
+    {
+      "name": "111 frozen runtime/spec/context/WIP/history inputs unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "approved original source unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "four prior documents preserved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "current 38 approved rows preserved verbatim",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "formal spec 38 approved rows preserved verbatim",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "approved rows hash matches",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "20DM and 18SB complete ordered",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "proposal status transitioned to approved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "SB05 model-call clarification explicit and separate",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "revision15 and engineering decision separate",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "112 main functions retained",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "TA remaining service/vendor boundaries preserved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "implementation tasks remain unimplemented",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "active document local links resolve",
+      "pass": true,
+      "detail": 258
+    }
+  ],
+  "passed": 14,
+  "linksChecked": 258,
+  "rows": 38,
+  "productionChanged": false
+}

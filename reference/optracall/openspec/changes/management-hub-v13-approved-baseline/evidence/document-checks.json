@@ -1,0 +1,77 @@
+{
+  "scope": "finite document and snapshot validation only; no product tests",
+  "checks": [
+    {
+      "name": "106 frozen input copies match original manifest",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "92 demo + 12 specs still byte-identical",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "only additive confirmation pointer: docs/OptraCall_产品讨论稿_v0.5.md",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "only additive confirmation pointer: docs/OptraCall_功能模块清单_v0.1.md",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "three pre-existing WIP files unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "R discussion identifiers complete/unique",
+      "pass": true,
+      "detail": 15
+    },
+    {
+      "name": "RQ discussion identifiers complete/unique",
+      "pass": true,
+      "detail": 6
+    },
+    {
+      "name": "TA discussion identifiers complete/unique",
+      "pass": true,
+      "detail": 9
+    },
+    {
+      "name": "112 main identifiers retained",
+      "pass": true,
+      "detail": 112
+    },
+    {
+      "name": "542 subdecisions and 12 groups retained",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "active-document local links exist",
+      "pass": true,
+      "detail": {
+        "checked": 236,
+        "missing": []
+      }
+    },
+    {
+      "name": "new recommendations explicitly pending",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Pi retained and no production acceptance implied",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "passed": 13,
+  "linksChecked": 236,
+  "manifestSha256": "fd4b00d6324dbea577f78701e4b6f02a52580a1a5a643ab27a2d84bb6f943d5a",
+  "snapshotFiles": 106
+}

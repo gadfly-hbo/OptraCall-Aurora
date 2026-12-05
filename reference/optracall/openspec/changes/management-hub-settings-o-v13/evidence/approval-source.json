@@ -1,0 +1,15 @@
+{
+  "userInstruction": "全部按建议，更新spec和更新迭代UI demo",
+  "approvedDraft": "docs/OptraCall_O01-O06_待决策清单_v0.1.md",
+  "approvedDraftSha256": "37f2ac658ff8713baf8cb7c85c3a77a33728c86d745662734e5ae069cc00e931",
+  "approvedItems": 44,
+  "groups": [
+    8,
+    4,
+    6,
+    8,
+    8,
+    10
+  ],
+  "scope": "O01–O06 approved requirements, canonical documents and standalone v13 offline demo; no real credentials/models/cloud/MCP/external sends/production/Git/PR/deployment"
+}

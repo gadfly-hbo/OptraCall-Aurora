@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-04",
+  "instruction": "全部按建议，更新spec和更新迭代UI demo",
+  "source": "docs/OptraCall_S01-S06_待决策清单_v0.1.md",
+  "sha256": "723cbee1634eb9eb313caa5dceabba5bce4828d605f838cc848679d67a3171ad",
+  "requirements": 37,
+  "groups": [
+    6,
+    7,
+    6,
+    6,
+    6,
+    6
+  ],
+  "layers": {
+    "UI": 2,
+    "spec": 6,
+    "两者": 29
+  }
+}

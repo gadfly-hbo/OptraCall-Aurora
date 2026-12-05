@@ -1,0 +1,18 @@
+{
+  "status": "REUSE_V01_FROZEN_SEMANTICA_AND_FULLSTACK_ASSESSED",
+  "scope": "assessment only; component retention already confirmed; optional capability use and code migration not performed",
+  "review": "PASS original + single-sentence affected followup; readsets CLOSED",
+  "candidateSha256": "8c06bceff16240ddeff7c68d461e78f151d071e9473aa3f08a8d2374929df497",
+  "originalCandidateSha256": "30a73c2cae39124e49e520b72eef2196115d5615bb783afbc75c604031082e1b",
+  "unchangedCandidateFiles": 13,
+  "progressOnlyFiles": {
+    "openspec/changes/management-hub-platform-reuse-assessment/result.md": "74ccca3e679a993ec390f5a9766a6d6d6ec53e1a8f01712c2d2e5e32f7e8ed8b",
+    "openspec/changes/management-hub-platform-reuse-assessment/spec.md": "c61634b352c62e7ca2bab8a80366aba126622cbaf49cdecacc3552a984ebff1d"
+  },
+  "reviewedProgressPreserved": true,
+  "sourceFingerprintsUnchanged": 369,
+  "protectedInputsUnchanged": 278,
+  "frozenReportUnchanged": true,
+  "finalLinksChecked": 23,
+  "checks": "Only PR-A03 status and result completion/report receipts changed after stage2; source/protected/frozen inputs unchanged."
+}

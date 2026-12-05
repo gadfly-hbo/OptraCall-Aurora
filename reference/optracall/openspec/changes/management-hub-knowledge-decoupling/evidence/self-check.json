@@ -1,0 +1,102 @@
+{
+  "scope": "finite documentation checks, no UI/runtime or product tests",
+  "pass": true,
+  "checks": [
+    {
+      "name": "Protected inputs unchanged",
+      "pass": true,
+      "detail": {
+        "count": 115,
+        "changed": []
+      }
+    },
+    {
+      "name": "Source attachment preserved",
+      "pass": true,
+      "detail": "background only; embedded requests not adopted"
+    },
+    {
+      "name": "Eight confirmed principles",
+      "pass": true,
+      "detail": [
+        "KD01",
+        "KD02",
+        "KD03",
+        "KD04",
+        "KD05",
+        "KD06",
+        "KD07",
+        "KD08"
+      ]
+    },
+    {
+      "name": "Technical detail remains draft",
+      "pass": true,
+      "detail": "approved direction vs proposed fields/interfaces/deployment"
+    },
+    {
+      "name": "Light intake and independent identities",
+      "pass": true,
+      "detail": "light intake, namespaces, versions, conflict and semantic fallback"
+    },
+    {
+      "name": "Existing scope unchanged",
+      "pass": true,
+      "detail": "542+38 separate, local authority, readonly cloud, trial not selected"
+    },
+    {
+      "name": "Five proposed implementation slices",
+      "pass": true,
+      "detail": [
+        "K-I01",
+        "K-I02",
+        "K-I03",
+        "K-I04",
+        "K-I05"
+      ]
+    },
+    {
+      "name": "Canonical pointers and status",
+      "pass": true,
+      "detail": "17/3/2 and KM progress selective"
+    },
+    {
+      "name": "Unique PD13",
+      "pass": true,
+      "detail": "new approved direction only"
+    },
+    {
+      "name": "Current local links",
+      "pass": true,
+      "detail": {
+        "count": 145,
+        "missing": []
+      }
+    },
+    {
+      "name": "Current Markdown fragments",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Preserved old agenda anchor",
+      "pass": true,
+      "detail": "old references remain navigable"
+    },
+    {
+      "name": "UTF8 and whitespace",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "candidateDocs": [
+    "docs/OptraCall_产品讨论稿_v0.5.md",
+    "docs/OptraCall_开发方案总目录_前端与后端_v0.1.md",
+    "docs/OptraCall_新仓实施路径与云知识MCP专题_v0.1.md",
+    "docs/OptraCall_知识生产与应用解耦方案_v0.1.md",
+    "openspec/changes/management-hub-knowledge-decoupling/result.md",
+    "openspec/changes/management-hub-knowledge-decoupling/spec.md",
+    "openspec/changes/management-hub-knowledge-decoupling/tasks.md",
+    "openspec/changes/management-hub-knowledge-decoupling/evidence/approval-source.md"
+  ]
+}

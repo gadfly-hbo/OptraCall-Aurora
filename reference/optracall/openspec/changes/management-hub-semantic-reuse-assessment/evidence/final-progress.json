@@ -1,0 +1,16 @@
+{
+  "status": "SEMANTIC_ANALYTICAL_REUSE_ASSESSMENT_DELIVERED",
+  "scope": "assessment only; no code migration or product/contract approval changes",
+  "review": "PASS finite scope; readset CLOSED",
+  "candidateSha256": "a63436a185b317238e99d832e311bb26c9c451ee180d2567afde7c473e0704f2",
+  "unchangedCandidateFiles": 9,
+  "progressOnlyFiles": {
+    "openspec/changes/management-hub-semantic-reuse-assessment/result.md": "7a69990a158be054e4530cd32eccad0f75233bfd43d225b6918d1b539ef863ab",
+    "openspec/changes/management-hub-semantic-reuse-assessment/spec.md": "c237bedccfc3a77836efde816a61fc77da774c194f6416756da7a8864332d5c5"
+  },
+  "reviewedProgressPreserved": true,
+  "sourceFingerprintsUnchanged": 78,
+  "protectedInputsUnchanged": 264,
+  "finalLinksChecked": 20,
+  "validation": "Only RA-A03 status and result status/report receipts changed; Node24/selected legacy test limits retained."
+}

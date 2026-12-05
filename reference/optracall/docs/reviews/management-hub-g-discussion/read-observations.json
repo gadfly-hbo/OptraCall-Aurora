@@ -1,0 +1,311 @@
+{
+  "scope": "Small read-only v10 G interface review for tenth-group discussion; not new-G acceptance",
+  "htmlSha256": "2a5773df91286b9570cc5818a205650da57a2ef78faf4c30124b6e20d5985748",
+  "htmlBytes": 1600901,
+  "formalBusinessUnchanged": true,
+  "beforeBusinessSha256": "ee7de587d69243480cb1537abf06e3b847bd304c88e1e29e5b48ee1a72cd3cd1",
+  "afterBusinessSha256": "ee7de587d69243480cb1537abf06e3b847bd304c88e1e29e5b48ee1a72cd3cd1",
+  "observations": [
+    {
+      "name": "01-goal-directory",
+      "file": "01-goal-directory.png",
+      "forms": [],
+      "visible": "返回上个位置\n页面帮助\n\nDIRECTION & OUTCOMES\n\n战略与目标\n\n接收已确认的方向与目标，让版本、责任和业务进展保持清晰。\n\n接收已确认目标\n战略方案\n1\n目标与进展\n2\n2026 Q4\n目标 v2\n新客 30 日复购率\n最新实绩\n19.8%\n确认目标\n22%\n\n成熟观察窗客户；结果尚未达到目标。\n\n林\n林悦\n客户运营周报 · 截至11月30日\n关联 Case\n提升新客 30 日复购\n记录实绩\n跟进记录\n接收新版本\n2026 Q4\n目标 v1\n重点门店服务满意度\n最新实绩\n86分\n确认目标\n90分\n\n采用当期已确认的样本范围。\n\n周\n周宁\n门店服务月报 · 11月\n关联 Case\n推进华东门店体验升级\n记录实绩\n跟进记录\n接收新版本\n实绩、任务交付和业务结果分别记录。目标方案可在外部完成，再接收确认版本；已有 Case 可以按需关联。",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "actuallyViewed": true,
+      "sha256": "178d069f00ed5a8ad63c0d85fb124ff3c70f45685cd3f6802215e2c1593b60ad"
+    },
+    {
+      "name": "02-goal-receive",
+      "file": "02-goal-receive.png",
+      "forms": [
+        {
+          "form": "management-save-goal",
+          "fields": [
+            {
+              "name": "id",
+              "type": "hidden",
+              "value": "",
+              "required": false
+            },
+            {
+              "name": "title",
+              "type": "text",
+              "value": "",
+              "required": true
+            },
+            {
+              "name": "target",
+              "type": "number",
+              "value": "",
+              "required": true
+            },
+            {
+              "name": "unit",
+              "type": "text",
+              "value": "%",
+              "required": true
+            },
+            {
+              "name": "period",
+              "type": "text",
+              "value": "2026 Q4",
+              "required": true
+            },
+            {
+              "name": "owner",
+              "type": "text",
+              "value": "林悦",
+              "required": true
+            },
+            {
+              "name": "strategyId",
+              "type": "select-one",
+              "value": "",
+              "required": false,
+              "options": [
+                {
+                  "value": "",
+                  "text": "暂不关联战略",
+                  "selected": true
+                },
+                {
+                  "value": "s01",
+                  "text": "2027 年增长与客户经营战略 · v2",
+                  "selected": false
+                }
+              ]
+            },
+            {
+              "name": "source",
+              "type": "text",
+              "value": "",
+              "required": true
+            },
+            {
+              "name": "note",
+              "type": "textarea",
+              "value": "",
+              "required": false
+            },
+            {
+              "name": "confirmed",
+              "type": "checkbox",
+              "value": "on",
+              "required": true,
+              "checked": false
+            }
+          ]
+        }
+      ],
+      "visible": "接收已确认目标\n\n记录外部已确认的目标、责任与口径；目标的测算和拆解可在外部完成。\n\n目标名称\n确认目标值\n单位\n期间\n负责人\n关联战略（可选）\n暂不关联战略\n2027 年增长与客户经营战略 · v2\n确认依据与来源\n适用口径与修改说明\n该目标已确认，可作为当前管理依据\n取消\n接收确认目标",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "actuallyViewed": true,
+      "sha256": "ff30243fdfa1e1c18a452836721e0d06fe2a0022969aafc0dd2aa350abb19290"
+    },
+    {
+      "name": "03-goal-revise",
+      "file": "03-goal-revise.png",
+      "forms": [
+        {
+          "form": "management-save-goal",
+          "fields": [
+            {
+              "name": "id",
+              "type": "hidden",
+              "value": "g01",
+              "required": false
+            },
+            {
+              "name": "title",
+              "type": "text",
+              "value": "新客 30 日复购率",
+              "required": true
+            },
+            {
+              "name": "target",
+              "type": "number",
+              "value": "22",
+              "required": true
+            },
+            {
+              "name": "unit",
+              "type": "text",
+              "value": "%",
+              "required": true
+            },
+            {
+              "name": "period",
+              "type": "text",
+              "value": "2026 Q4",
+              "required": true
+            },
+            {
+              "name": "owner",
+              "type": "text",
+              "value": "林悦",
+              "required": true
+            },
+            {
+              "name": "strategyId",
+              "type": "select-one",
+              "value": "s01",
+              "required": false,
+              "options": [
+                {
+                  "value": "",
+                  "text": "暂不关联战略",
+                  "selected": false
+                },
+                {
+                  "value": "s01",
+                  "text": "2027 年增长与客户经营战略 · v2",
+                  "selected": true
+                }
+              ]
+            },
+            {
+              "name": "source",
+              "type": "text",
+              "value": "客户运营周报 · 截至11月30日",
+              "required": true
+            },
+            {
+              "name": "note",
+              "type": "textarea",
+              "value": "成熟观察窗客户；结果尚未达到目标。",
+              "required": false
+            },
+            {
+              "name": "confirmed",
+              "type": "checkbox",
+              "value": "on",
+              "required": true,
+              "checked": false
+            }
+          ]
+        }
+      ],
+      "visible": "接收已确认目标新版本\n\n记录外部已确认的目标、责任与口径；目标的测算和拆解可在外部完成。\n\n目标名称\n确认目标值\n单位\n期间\n负责人\n关联战略（可选）\n暂不关联战略\n2027 年增长与客户经营战略 · v2\n确认依据与来源\n适用口径与修改说明\n该目标已确认，可作为当前管理依据\n取消\n保存目标 v3",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "actuallyViewed": true,
+      "sha256": "706633b9a707ea1c26ffadf79e19984b19ac5d0efa3de25e91ad54271183411c"
+    },
+    {
+      "name": "04-goal-observe",
+      "file": "04-goal-observe.png",
+      "forms": [
+        {
+          "form": "management-save-observation",
+          "fields": [
+            {
+              "name": "id",
+              "type": "hidden",
+              "value": "g01",
+              "required": false
+            },
+            {
+              "name": "value",
+              "type": "number",
+              "value": "19.8",
+              "required": true
+            },
+            {
+              "name": "date",
+              "type": "date",
+              "value": "2026-12-04",
+              "required": true
+            },
+            {
+              "name": "source",
+              "type": "text",
+              "value": "",
+              "required": true
+            },
+            {
+              "name": "note",
+              "type": "textarea",
+              "value": "成熟观察窗客户；结果尚未达到目标。",
+              "required": false
+            }
+          ]
+        }
+      ],
+      "visible": "记录目标实绩\n\n新客 30 日复购率 · 对照已确认目标 v2，保留实绩来源。\n\n实绩（%）\n截至日期\n实绩来源\n口径与观察说明\n\n本次记录不改变确认目标，也不自动关闭 Case 或验收任务。\n\n取消\n保存跟进记录",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "actuallyViewed": true,
+      "sha256": "eba6642162491aed022780d3427900b4455ca5ab2a956a0130f9f6fa037fcca9"
+    },
+    {
+      "name": "05-goal-history",
+      "file": "05-goal-history.png",
+      "forms": [],
+      "visible": "目标版本与跟进\n新客 30 日复购率\n\n2026 Q4 · 林悦\n\n已确认目标版本\nv2 · 22%\n2026 Q4\n\n接收已确认目标\n\n客户运营周报 · 截至11月30日\n\n实绩跟进\n19.8%\n2026-11-30\n\n客户运营周报 · 截至11月30日\n\n成熟观察窗客户；结果尚未达到目标。 · 对照目标 v2\n\n记录新实绩",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "actuallyViewed": true,
+      "sha256": "63ff59ae16b247c0e98ace5c9bd734f60cc1fc82bf4abedc6d65f4587d2fa39e"
+    },
+    {
+      "name": "06-goal-case-directory",
+      "file": "06-goal-case-directory.png",
+      "forms": [],
+      "visible": "按 Case 调整主目标\n\n当前目标：新客 30 日复购率 · v2。主目标在每个 Case 中按准确版本单独确认，其他关联保持原记录。\n\n提升新客 30 日复购\n\nCASE-024 · 关联此目标 v2 · 可以进入事项选择准确版本\n\n到Case调整\n推进华东门店体验升级\n\nCASE-023 · 未关联此目标 · 可以进入事项选择准确版本\n\n到Case调整\n验证会员权益新方案\n\nCASE-021 · 未关联此目标 · 可以进入事项选择准确版本\n\n到Case调整\n梳理企业业务口径\n\nCASE-019 · 未关联此目标 · 可以进入事项选择准确版本\n\n到Case调整\n\n此目录只读，不批量改写关联，也不改变目标定义或实绩。",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "actuallyViewed": true,
+      "sha256": "6ccd623c490dca789c334ca4c2242dbd6613d6167e95a725ced4ca2d47e320b8"
+    },
+    {
+      "name": "07-case-exact-goal",
+      "file": "07-case-exact-goal.png",
+      "forms": [],
+      "visible": "目标 · 准确引用\n固定准确版本 · 只读\n新客 30 日复购率\nv2\n来源\n客户运营周报 · 截至11月30日\n期间\n2026 Q4\n当前版本\nv2（不会替换本引用）\n目标名称：新客 30 日复购率\n确认目标值：22\n单位：%\n期间：2026 Q4\n确认来源：客户运营周报 · 截至11月30日\n负责人：林悦\n当时说明：成熟观察窗客户；结果尚未达到目标。\n\n匹配实绩：19.8\n实绩来源：客户运营周报 · 截至11月30日\n观察截至：2026-11-30\n\n参考关联不等于主目标、任务上下文或云端发布授权。查看不改写任何业务记录。",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "actuallyViewed": true,
+      "sha256": "6f0488915428e94177df3fa20c39b469c283c1c3ac35704b5d8c694d478c5ee7"
+    },
+    {
+      "name": "08-goal-directory-390",
+      "file": "08-goal-directory-390.png",
+      "forms": [],
+      "visible": "返回上个位置\n\nDIRECTION & OUTCOMES\n\n战略与目标\n\n接收已确认的方向与目标，让版本、责任和业务进展保持清晰。\n\n接收已确认目标\n战略方案\n1\n目标与进展\n2\n2026 Q4\n目标 v2\n新客 30 日复购率\n最新实绩\n19.8%\n确认目标\n22%\n\n成熟观察窗客户；结果尚未达到目标。\n\n林\n林悦\n客户运营周报 · 截至11月30日\n关联 Case\n提升新客 30 日复购\n记录实绩\n跟进记录\n接收新版本\n2026 Q4\n目标 v1\n重点门店服务满意度\n最新实绩\n86分\n确认目标\n90分\n\n采用当期已确认的样本范围。\n\n周\n周宁\n门店服务月报 · 11月\n关联 Case\n推进华东门店体验升级\n记录实绩\n跟进记录\n接收新版本\n实绩、任务交付和业务结果分别记录。目标方案可在外部完成，再接收确认版本；已有 Case 可以按需关联。",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actuallyViewed": true,
+      "sha256": "aa31ba94671b7848afd76b5bf37a0b15069a68e322d6f4e721555ad140e944e6",
+      "captureClassification": "Immediate resize transition, not stable narrow layout; see read-narrow-settled.json and 08b image for settled layout"
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "browserClosed": true,
+  "reviewedBy": "root",
+  "reviewScope": "Eight original actual Chromium renders viewed: directory, receive, revise, observation, history, Case directory, exact C08 goal, 390 narrow directory; no Goal saving or external calls.",
+  "harnessClassification": {
+    "original": "first-read-harness/read-observations.json",
+    "cause": "close-modal matched both header X and cancel before any action; narrowed to actual close dialog button",
+    "productFailure": false
+  }
+}

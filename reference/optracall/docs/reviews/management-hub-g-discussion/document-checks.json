@@ -1,0 +1,37 @@
+{
+  "pass": true,
+  "scope": "Discussion document consistency, actual v10 read scope and old-file preservation only; not G implementation acceptance or user approval",
+  "draftSha256": "b4c0e1e39801fc29d66e1e7e51bcfba5fd6890395ef279b53a91021b83d6389f",
+  "pendingGDecisions": 48,
+  "groupCounts": [
+    6,
+    7,
+    7,
+    9,
+    7,
+    5,
+    7
+  ],
+  "layers": {
+    "UI": 2,
+    "spec": 6,
+    "两者": 40
+  },
+  "confirmedSubDecisionsUnchanged": 370,
+  "confirmedMainItemsUnchanged": 88,
+  "pendingMainItemsUnchanged": 24,
+  "mainItems": 112,
+  "preservedPrototypeFiles": 408,
+  "preservedSpecCanonicalFiles": 13,
+  "v10HtmlSha256": "2a5773df91286b9570cc5818a205650da57a2ef78faf4c30124b6e20d5985748",
+  "v10HtmlBytes": 1600901,
+  "normalUIStateCategories": 8,
+  "originalScreenshotsActuallyViewed": 9,
+  "immediateResizeTransientRetained": true,
+  "formalBusinessUnchanged": true,
+  "browserClosed": true,
+  "pageErrors": [],
+  "externalRequests": [],
+  "missingLinks": [],
+  "semanticReviewSha256": "a323746e38299c3dd861a8c6e40d78b4b13faefe1c856f129549114372bfb03e"
+}

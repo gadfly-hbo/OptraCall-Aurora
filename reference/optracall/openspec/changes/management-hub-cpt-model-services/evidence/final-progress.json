@@ -1,0 +1,25 @@
+{
+  "status": "CPT38_APPROVED_ENGINEERING_BASELINE_FROZEN",
+  "approvedModelDecisions": 20,
+  "approvedServiceDecisions": 18,
+  "productGroupsUnchanged": 12,
+  "productMainFunctionsUnchanged": 112,
+  "productSubdecisionsUnchanged": 542,
+  "implementationSlices": 8,
+  "implementationSlicesExecuted": 0,
+  "protectedInputsUnchanged": 111,
+  "approvedRowsSha256": "79d75f4152efb082d4f8b3a10596b0c30b0d526e4c0bf6491faa068915f23a71",
+  "approvedSourceSha256": "98c568ea4eced3cc359edf77228f3415d664aa2745c21e9dcea34c28f4dc8c76",
+  "postReviewOnlyProgress": true,
+  "currentLocalLinks": 264,
+  "finalDocuments": {
+    "docs/OptraCall_Case项目Task_数据模型与服务边界_待决策清单_v0.1.md": "5ee20e3516c057e6ae5737b2d595ec42e49f6a2d1b8997bbd110fd938c3ea775",
+    "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md": "e61aa5c5a1f7603ca01bc7099b384706a6790be04d8d0fd999f2efc19092df65",
+    "docs/OptraCall_产品讨论稿_v0.5.md": "e629cbb65f5d78e1c156eda38258acfc2ece9fcecd06b82622314f81182d0ed8",
+    "docs/OptraCall_功能模块清单_v0.1.md": "1f3f5d23e06fc0b3dd1d99201e2f809c06951c93be29715437f07d3570360010",
+    "openspec/changes/management-hub-cpt-model-services/spec.md": "8a8eea2e1e3b0e436a669d541073f7ea07e7c30fe7d9cadb9820ee05608c0878",
+    "openspec/changes/management-hub-cpt-model-services/tasks.md": "dab1d4ada512f59d6fed9d8e27081a0277237798db6a9070924cbb95a1804ecc",
+    "openspec/changes/management-hub-cpt-model-services/result.md": "84afd08ade9ac7af37419b00d604df3718c4d0dee1a2dbc0115f8483bbfd68a1"
+  },
+  "scope": "User approval and documentation acceptance; no runtime/SDK/database/UI/deployment work performed."
+}

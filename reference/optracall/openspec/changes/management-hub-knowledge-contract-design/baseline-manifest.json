@@ -1,0 +1,12 @@
+{
+  "baseline": "knowledge-decoupling-v0.1-approved-2026-12-05",
+  "approval": "User confirmed the whole v0.1 solution; no detailed unchosen field/schema values inferred",
+  "approvedFile": "openspec/changes/management-hub-knowledge-contract-design/approved/OptraCall_知识生产与应用解耦方案_v0.1.md",
+  "sourcePath": "docs/OptraCall_知识生产与应用解耦方案_v0.1.md",
+  "sha256": "b797a45543ec0253bd57547cacc4589f2b944b5be3fd8a157e3468eb96bbb055",
+  "bytes": 23189,
+  "scope": "Whole v0.1 solution including its stated design choices and implementation/verification plan; unchosen items remain to be designed, no implementation approval inferred",
+  "productMainModules": 112,
+  "productSubdecisions": 542,
+  "separateCptEngineeringDecisions": 38
+}

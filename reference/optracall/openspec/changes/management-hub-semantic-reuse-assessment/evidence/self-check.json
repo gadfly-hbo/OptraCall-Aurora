@@ -1,0 +1,84 @@
+{
+  "scope": "finite assessment document checks, plus recorded scoped legacy tests, not migration acceptance",
+  "pass": true,
+  "checks": [
+    {
+      "name": "Source fingerprints unchanged",
+      "pass": true,
+      "detail": 78
+    },
+    {
+      "name": "Protected inputs unchanged",
+      "pass": true,
+      "detail": 264
+    },
+    {
+      "name": "20 scoped reuse groups",
+      "pass": true,
+      "detail": [
+        "RU01",
+        "RU02",
+        "RU03",
+        "RU04",
+        "RU05",
+        "RU06",
+        "RU07",
+        "RU08",
+        "RU09",
+        "RU10",
+        "RU11",
+        "RU12",
+        "RU13",
+        "RU14",
+        "RU15",
+        "RU16",
+        "RU17",
+        "RU18",
+        "RU19",
+        "RU20"
+      ]
+    },
+    {
+      "name": "Destinations and boundaries",
+      "pass": true,
+      "detail": "Checked actual assessment wording; original predicate used synonymous 不增加 where text says 不新增. No document change or product failure."
+    },
+    {
+      "name": "Selected test receipt",
+      "pass": true,
+      "detail": "4 existing files, 41/0/0"
+    },
+    {
+      "name": "Node and test proof limited",
+      "pass": true,
+      "detail": "Node24 observed; declared >=25 not verified"
+    },
+    {
+      "name": "Local links",
+      "pass": true,
+      "detail": {
+        "count": 94,
+        "missing": []
+      }
+    },
+    {
+      "name": "Markdown fragments/source line bounds",
+      "pass": true,
+      "detail": {
+        "fragments": [],
+        "lines": []
+      }
+    },
+    {
+      "name": "Only index navigation added",
+      "pass": true,
+      "detail": "assessment linked, product19 unchanged"
+    },
+    {
+      "name": "UTF8/whitespace",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "correction": "Initial document assertion phrase mismatch retained in self-check-initial.json; corrected the predicate, not the assessment/source."
+}

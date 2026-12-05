@@ -1,0 +1,99 @@
+{
+  "scope": "finite documentation only; no UI/runtime, package install or product tests",
+  "checks": [
+    {
+      "name": "Protected inputs",
+      "pass": true,
+      "detail": {
+        "count": 112,
+        "changed": []
+      }
+    },
+    {
+      "name": "112 unchanged main feature rows",
+      "pass": true,
+      "detail": 112
+    },
+    {
+      "name": "Current revisions",
+      "pass": true,
+      "detail": "16/16/4"
+    },
+    {
+      "name": "Unique PD11 PD12",
+      "pass": true,
+      "detail": "path and dual-core decisions"
+    },
+    {
+      "name": "Five approved stages",
+      "pass": true,
+      "detail": [
+        "迁入已确认文档与工程规则",
+        "建立新产品骨架",
+        "白名单复用基础能力",
+        "跑通首条真实管理闭环",
+        "接入Pi、云知识MCP和真实任务市场"
+      ]
+    },
+    {
+      "name": "Eight pending agenda items",
+      "pass": true,
+      "detail": [
+        "KM01 业务价值与首批范围",
+        "KM02 旧能力盘点与复用",
+        "KM03 资产组织与建设",
+        "KM04 建设分工与确认",
+        "KM05 语义底座与最小建图",
+        "KM06 本地到云的资产生命周期",
+        "KM07 获准MCP供给与工程部署",
+        "KM08 真实使用与质量验收"
+      ]
+    },
+    {
+      "name": "Dual core and MCP role",
+      "pass": true,
+      "detail": "knowledge asset core / MCP external supply"
+    },
+    {
+      "name": "Eight I slices unimplemented",
+      "pass": true,
+      "detail": 8
+    },
+    {
+      "name": "No new repo or implementation claim",
+      "pass": true,
+      "detail": "existing product/engineering counts preserved"
+    },
+    {
+      "name": "Local link targets",
+      "pass": true,
+      "detail": {
+        "count": 299,
+        "missing": []
+      }
+    },
+    {
+      "name": "Markdown anchors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "UTF8 and document whitespace",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "pass": true,
+  "candidateDocs": [
+    "docs/OptraCall_产品讨论稿_v0.5.md",
+    "docs/OptraCall_功能模块清单_v0.1.md",
+    "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md",
+    "docs/OptraCall_开发方案总目录_前端与后端_v0.1.md",
+    "openspec/changes/management-hub-cpt-model-services/tasks.md",
+    "docs/OptraCall_新仓实施路径与云知识MCP专题_v0.1.md",
+    "openspec/changes/management-hub-new-repo-path/result.md",
+    "openspec/changes/management-hub-new-repo-path/spec.md",
+    "openspec/changes/management-hub-new-repo-path/tasks.md",
+    "openspec/changes/management-hub-new-repo-path/evidence/approval-source.md"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "userReply": "全部按建议。",
+  "context": "The immediately preceding response listed DM01-DM20 and SB01-SB18 for Case/Project/Task models and service boundaries, with matching 38-row proposal.",
+  "approvedScope": "All 38 backend implementation decisions; frozen v13 behavior and original 12 product specs remain.",
+  "conversationClarification": {
+    "SB05": "发送、下载、模型调用、云激活放在短事务之外。",
+    "meaning": "Explicit model-call I/O clarification supplements original SB05 row without rewriting approved source rows."
+  },
+  "stillSeparate": [
+    "production implementation and verification",
+    "cloud database/object storage/provider deployment selection",
+    "actual market service location and integration",
+    "SDK upgrade or official package modification"
+  ],
+  "sourceOriginal": "approved-cpt38-original.md",
+  "sourceSha256": "98c568ea4eced3cc359edf77228f3415d664aa2745c21e9dcea34c28f4dc8c76"
+}

@@ -1,0 +1,19 @@
+{
+  "specDecisions": 27,
+  "mainInventoryEntries": 112,
+  "otherPendingEntries": 104,
+  "missingLinks": [],
+  "v1FilesPreserved": 14,
+  "embeddedSourceFiles": 16,
+  "zipReadback": "PASS",
+  "results": {
+    "w-results.json": 14,
+    "regression-results.json": 14,
+    "narrow-regression-results.json": 11,
+    "layout-results.json": 96,
+    "published-search-results.json": 2,
+    "help-followup-results.json": 1,
+    "independent/results.json": 14
+  },
+  "candidateSha256": "8bbb57dfacabbbb944ffaa81daba4e2fbd145b4d60449dd1135a1aeb8e7ebc5b"
+}

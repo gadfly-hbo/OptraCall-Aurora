@@ -1,0 +1,266 @@
+{
+  "scope": "S讨论前的小量正常入口实际阅读，非新版实现或生产验收；无业务提交/模型/外部服务调用。",
+  "url": "http://127.0.0.1:3007/#management",
+  "htmlSha256": "5ba2db5f1c7c990e8bfb11362be746d1abca6d5d1e70e9e5231f7e36dd4d90c3",
+  "htmlBytes": 1420788,
+  "sourceFiles": 63,
+  "documents": 3,
+  "sourceBefore": {
+    "docs/prototypes/management-hub-v9/CONTRACT-A.md": "7ac7cad18f14744c2ff1dfa5c346aaafc9a3e72e34c9b6b9da487cc8561964ac",
+    "docs/prototypes/management-hub-v9/CONTRACT-B.md": "84ad76b00e3a9c90ec98c1ed4c637fa354d238af947a5229ee76b45158e7a265",
+    "docs/prototypes/management-hub-v9/CONTRACT-C.md": "cfc9f2ca8c50656ff3b429651ce27d6571d516b5398c75c6633c8cf264169fe6",
+    "docs/prototypes/management-hub-v9/CONTRACT-E.md": "b699bc64b9a6dafa9002ef978fff17e08f8c3a628444a45cf903fbb05a5703f2",
+    "docs/prototypes/management-hub-v9/CONTRACT-H.md": "d197f64bd2f0575aa5156f747b9cd60b5c216ce3e066e2b81e0da815754bb23d",
+    "docs/prototypes/management-hub-v9/CONTRACT-P.md": "3258014b4801a208d0cf5a0049be28c37843fd06f8a09ece124986aa1a46b191",
+    "docs/prototypes/management-hub-v9/CONTRACT-T.md": "773c9de62512f9e42439ddb7b6d7388e10b0f329d8d089426b729dfb5d82155d",
+    "docs/prototypes/management-hub-v9/CONTRACT-W.md": "365caaf18e41b0613184fe5fbb48c10a90a590f55b78fa4181d6586064871be4",
+    "docs/prototypes/management-hub-v9/README.md": "1625e04cbfd069e4050026a8e63a102c2e0f53c7e386efa9d5a25e08d84e761b",
+    "docs/prototypes/management-hub-v9/a-actions.js": "e3d38e7c6a82c54098fc5f9be46fd25383745531fdb9bb25bc34def111401535",
+    "docs/prototypes/management-hub-v9/a-context.js": "bac34e5e7c75b9586fe18804fe8d81de8785085cf4e4e79cb175a9ba380e5111",
+    "docs/prototypes/management-hub-v9/a-model.js": "53e835477dc5e2279d03b47696575582063ed0e8e9f517e345e05eae625e91a1",
+    "docs/prototypes/management-hub-v9/a-seams.js": "86923066cb5a2ffc34864ba3caaf7547436565be4a80cf6835f45247cb3a8a28",
+    "docs/prototypes/management-hub-v9/a-views.js": "be6dc80321dee545180874bf5fdf518a42f45b671973b7bad1b5b281fe991cf2",
+    "docs/prototypes/management-hub-v9/a.css": "98d4a58b4de031d39ad8937ae5a63f7a2eb02255f57ea2278a69314fec7af67a",
+    "docs/prototypes/management-hub-v9/app.js": "4806137711f2acca920bc8fc148e06d9f1f9197485535788f179952cf91bcb08",
+    "docs/prototypes/management-hub-v9/assets.css": "02fe10dee0f50ac237fb6d9314830ae7793e42546987b2bb4ce78f1807fd7d56",
+    "docs/prototypes/management-hub-v9/b-assets.js": "0474b9e6d089f740436ef168036441cec3c4976def6d0c174338017dc5250f11",
+    "docs/prototypes/management-hub-v9/b-model.js": "766b80adcd8f121f269155fd2c556e66ee16872d82cfcc0a67d8411e237ab330",
+    "docs/prototypes/management-hub-v9/b-records.js": "cfcc0cc1da9fe58bdd29d3818438387bca4236ff1ca8c7f2ddac3984270e5804",
+    "docs/prototypes/management-hub-v9/b-seams.js": "10f06d984749c3149065c1d80b40d97f8cd92567af33fd993485047be1ed1bfb",
+    "docs/prototypes/management-hub-v9/b-views.js": "d69a2938ba1b259fbf9d5cff828950dbf6ac52cc59cac724af7f3ffec6290ca6",
+    "docs/prototypes/management-hub-v9/b.css": "e7da92133961f04f89e15219850445d5b8b1fd30e7707961a67f7040fbf7e42b",
+    "docs/prototypes/management-hub-v9/base.js": "ac3be273f3fe983ff22f79960e6b665cec801459c975bcf3b16fa4ab9d762d5c",
+    "docs/prototypes/management-hub-v9/build.py": "035ea9cef8e22c5351fa77be1a46a49d941d9f8894c9b2a5a3da7c422bda44ef",
+    "docs/prototypes/management-hub-v9/c-model.js": "8053756a310b2b1d89a4d41b4a5d1cf6845acf2fd1a20aac5fea20b2ae34c52c",
+    "docs/prototypes/management-hub-v9/c-records.js": "4d41559946b117644db6e6ebca162c91f5341ff720785b4390ac5ca1a8a635ed",
+    "docs/prototypes/management-hub-v9/c-relations.js": "78f1cccea06f8568619fd4cd663ea95bdf6e6b219635df3b93dbfc5a2cd314cc",
+    "docs/prototypes/management-hub-v9/c-views.js": "52924a835831e0be52b13b1ea1a28f509c03f8255dcc651a415e906403c5fb07",
+    "docs/prototypes/management-hub-v9/c.css": "0d717383867a6246b554d2fe963edad157e849bcd764bcf34c390c67e48fa3bb",
+    "docs/prototypes/management-hub-v9/cases.css": "e84090e25872ec483295fe1e07862ced92a24f536406c795545f8d48810cf49d",
+    "docs/prototypes/management-hub-v9/demo.css": "5aa7b182240d0d9bb65239203dee9ab8340e89e4ae68078fe1c1f0f4d9d321b4",
+    "docs/prototypes/management-hub-v9/e-delivery.js": "595f39b7fdd070ad92940cc97600ba8ced5127b60ba8d3b5828c4e614d27eb95",
+    "docs/prototypes/management-hub-v9/e-model.js": "9da6367daba4465f08a4d099a14d3daea6c737d1b34ec408859422aaba418334",
+    "docs/prototypes/management-hub-v9/e-outgoing.js": "8367b5c5f1ddc4ac6bb7e1328826e91f86782b56c65e121db5dc8d19d5b5d29f",
+    "docs/prototypes/management-hub-v9/e-seams.js": "47d33bd07c0e6a11c00d80aab503ac91613d41c022b226ba08a7a45d8ee49e13",
+    "docs/prototypes/management-hub-v9/e-views.js": "0c38aaa2a2fd89abf463bfbe123190bc973249fe034794f08030c5fc3eb32007",
+    "docs/prototypes/management-hub-v9/e.css": "d064e6a81d1d0b9d06d791d8c21930c720ac39cfb5bab249c74deff1ff4ae876",
+    "docs/prototypes/management-hub-v9/global-state.js": "33a8e9ee8746cb25611a546025da6905327e1f2bb3038a5b119ccc484166ee19",
+    "docs/prototypes/management-hub-v9/home-model.js": "c16548718d628ec56ef206efd275bfabd34e518d56047e626c90f9c62593294b",
+    "docs/prototypes/management-hub-v9/home.css": "b6559109a564ec399cc22ab2c349148c8ee99ab2ca51a868003fda1cbdb7128f",
+    "docs/prototypes/management-hub-v9/index.html": "5ba2db5f1c7c990e8bfb11362be746d1abca6d5d1e70e9e5231f7e36dd4d90c3",
+    "docs/prototypes/management-hub-v9/optracall-management-hub-v9.zip": "e985ab2d6390a7619c0b6ef57a50598c43548e006355659b36583078da89cb97",
+    "docs/prototypes/management-hub-v9/p-model.js": "efaf4790506d4ac0c1252d72e224e83e4cc372aa9050f988b90570110fe54ce8",
+    "docs/prototypes/management-hub-v9/p-records.js": "79cd69a8a1b808fcfe3677667c172cfee44af580e19a4035d7c8f7114932bcfd",
+    "docs/prototypes/management-hub-v9/p-task-seams.js": "a2e65d872292d9095f09f054e79035e146751a53e8438a98b24761624d8c68f6",
+    "docs/prototypes/management-hub-v9/p-views.js": "04bb48f18ac69c03d522417e366a38a8789206daaa6163092928de9efa9583dd",
+    "docs/prototypes/management-hub-v9/p.css": "9ea807d618849f00fbba8231878bb4c9b71a6900b98358e7c8df6ede403cd746",
+    "docs/prototypes/management-hub-v9/t-model.js": "a3245c8d2bf34cadef8e93bd99264cc3df3d3432bf2a683e4fff6422add54e8c",
+    "docs/prototypes/management-hub-v9/t-records.js": "71ebf692cd1886b35dcb6fda42ceb0e0d00274fa41a98642c70d4e79b1121a8c",
+    "docs/prototypes/management-hub-v9/t-views.js": "918464e7d501c4aae510b2d9226a3361624d289630d228aadbfb850da5fdcead",
+    "docs/prototypes/management-hub-v9/t.css": "c6713eb13fe45d5a13e005f688fdee5d931c4c30d660f986ec6c8ffa01dd8feb",
+    "docs/prototypes/management-hub-v9/tasks.css": "0b1b7a6fdca5dafc3dee9f4eda609b22f7bd0b83a6266bdcd2e07bcbde8a3724",
+    "docs/prototypes/management-hub-v9/views-assets.js": "48f3293dedce00b60578237984db228f67eee2dccfc579cd1f6363531eafefe7",
+    "docs/prototypes/management-hub-v9/views-cases.js": "4e565d01c4254a0d99fdbe700d69ff5a3f6c78c838baf2e74bdf7868d1cf12bf",
+    "docs/prototypes/management-hub-v9/views-home.js": "0400e1a314757c3747a382be487c5c4956caddda042e2c3c56d32fee1d33a4e1",
+    "docs/prototypes/management-hub-v9/views-tasks.js": "a505ae8605c92ae8f6830127f64756c65c0a2a37125142d1dd0711a414c60cd4",
+    "docs/prototypes/management-hub-v9/w-help.css": "693600f0bdcfdb5dc14a8af83072b6fbd7d33a1c8944296258ddd316932ca194",
+    "docs/prototypes/management-hub-v9/w-help.js": "0dd074c2e962e0b24ec7cd9f088d34fb61cff2fca82bd9185fec19aa45886379",
+    "docs/prototypes/management-hub-v9/w-inbox.css": "b8e8857fffe7ddafb5b6c9ce5b4c5025aa425a5b426c602593fd154e88c15f86",
+    "docs/prototypes/management-hub-v9/w-inbox.js": "8f9eb7dbc626ff482a824e7611ddd958875f852266db325391e8d407d79dc1a5",
+    "docs/prototypes/management-hub-v9/w-search.css": "11830298db2b0e9880feb825b70ca1bc3ac25888f84a0121b817101e5343d391",
+    "docs/prototypes/management-hub-v9/w-search.js": "a24859a355cd3d99f3d8fb61b2a0bcbbe423bd5292c873a4c0ee203dc0c97581",
+    "docs/OptraCall_产品讨论稿_v0.5.md": "0fa754fa3e5b230616b7fc69c19652104ed248c73c36d0afe6a9af4ad7ac8ce9",
+    "docs/OptraCall_功能模块清单_v0.1.md": "b786f804886276036d1efa994cb7013b5da4b1cf813a4d9d08fb84d423a373a1",
+    "openspec/changes/management-hub-assistant-a-v9/spec.md": "118e12510f9e4f093d7760e879be62426905ca037ac57728363f7ffb0a44c3ed"
+  },
+  "sourceAfter": {
+    "docs/prototypes/management-hub-v9/CONTRACT-A.md": "7ac7cad18f14744c2ff1dfa5c346aaafc9a3e72e34c9b6b9da487cc8561964ac",
+    "docs/prototypes/management-hub-v9/CONTRACT-B.md": "84ad76b00e3a9c90ec98c1ed4c637fa354d238af947a5229ee76b45158e7a265",
+    "docs/prototypes/management-hub-v9/CONTRACT-C.md": "cfc9f2ca8c50656ff3b429651ce27d6571d516b5398c75c6633c8cf264169fe6",
+    "docs/prototypes/management-hub-v9/CONTRACT-E.md": "b699bc64b9a6dafa9002ef978fff17e08f8c3a628444a45cf903fbb05a5703f2",
+    "docs/prototypes/management-hub-v9/CONTRACT-H.md": "d197f64bd2f0575aa5156f747b9cd60b5c216ce3e066e2b81e0da815754bb23d",
+    "docs/prototypes/management-hub-v9/CONTRACT-P.md": "3258014b4801a208d0cf5a0049be28c37843fd06f8a09ece124986aa1a46b191",
+    "docs/prototypes/management-hub-v9/CONTRACT-T.md": "773c9de62512f9e42439ddb7b6d7388e10b0f329d8d089426b729dfb5d82155d",
+    "docs/prototypes/management-hub-v9/CONTRACT-W.md": "365caaf18e41b0613184fe5fbb48c10a90a590f55b78fa4181d6586064871be4",
+    "docs/prototypes/management-hub-v9/README.md": "1625e04cbfd069e4050026a8e63a102c2e0f53c7e386efa9d5a25e08d84e761b",
+    "docs/prototypes/management-hub-v9/a-actions.js": "e3d38e7c6a82c54098fc5f9be46fd25383745531fdb9bb25bc34def111401535",
+    "docs/prototypes/management-hub-v9/a-context.js": "bac34e5e7c75b9586fe18804fe8d81de8785085cf4e4e79cb175a9ba380e5111",
+    "docs/prototypes/management-hub-v9/a-model.js": "53e835477dc5e2279d03b47696575582063ed0e8e9f517e345e05eae625e91a1",
+    "docs/prototypes/management-hub-v9/a-seams.js": "86923066cb5a2ffc34864ba3caaf7547436565be4a80cf6835f45247cb3a8a28",
+    "docs/prototypes/management-hub-v9/a-views.js": "be6dc80321dee545180874bf5fdf518a42f45b671973b7bad1b5b281fe991cf2",
+    "docs/prototypes/management-hub-v9/a.css": "98d4a58b4de031d39ad8937ae5a63f7a2eb02255f57ea2278a69314fec7af67a",
+    "docs/prototypes/management-hub-v9/app.js": "4806137711f2acca920bc8fc148e06d9f1f9197485535788f179952cf91bcb08",
+    "docs/prototypes/management-hub-v9/assets.css": "02fe10dee0f50ac237fb6d9314830ae7793e42546987b2bb4ce78f1807fd7d56",
+    "docs/prototypes/management-hub-v9/b-assets.js": "0474b9e6d089f740436ef168036441cec3c4976def6d0c174338017dc5250f11",
+    "docs/prototypes/management-hub-v9/b-model.js": "766b80adcd8f121f269155fd2c556e66ee16872d82cfcc0a67d8411e237ab330",
+    "docs/prototypes/management-hub-v9/b-records.js": "cfcc0cc1da9fe58bdd29d3818438387bca4236ff1ca8c7f2ddac3984270e5804",
+    "docs/prototypes/management-hub-v9/b-seams.js": "10f06d984749c3149065c1d80b40d97f8cd92567af33fd993485047be1ed1bfb",
+    "docs/prototypes/management-hub-v9/b-views.js": "d69a2938ba1b259fbf9d5cff828950dbf6ac52cc59cac724af7f3ffec6290ca6",
+    "docs/prototypes/management-hub-v9/b.css": "e7da92133961f04f89e15219850445d5b8b1fd30e7707961a67f7040fbf7e42b",
+    "docs/prototypes/management-hub-v9/base.js": "ac3be273f3fe983ff22f79960e6b665cec801459c975bcf3b16fa4ab9d762d5c",
+    "docs/prototypes/management-hub-v9/build.py": "035ea9cef8e22c5351fa77be1a46a49d941d9f8894c9b2a5a3da7c422bda44ef",
+    "docs/prototypes/management-hub-v9/c-model.js": "8053756a310b2b1d89a4d41b4a5d1cf6845acf2fd1a20aac5fea20b2ae34c52c",
+    "docs/prototypes/management-hub-v9/c-records.js": "4d41559946b117644db6e6ebca162c91f5341ff720785b4390ac5ca1a8a635ed",
+    "docs/prototypes/management-hub-v9/c-relations.js": "78f1cccea06f8568619fd4cd663ea95bdf6e6b219635df3b93dbfc5a2cd314cc",
+    "docs/prototypes/management-hub-v9/c-views.js": "52924a835831e0be52b13b1ea1a28f509c03f8255dcc651a415e906403c5fb07",
+    "docs/prototypes/management-hub-v9/c.css": "0d717383867a6246b554d2fe963edad157e849bcd764bcf34c390c67e48fa3bb",
+    "docs/prototypes/management-hub-v9/cases.css": "e84090e25872ec483295fe1e07862ced92a24f536406c795545f8d48810cf49d",
+    "docs/prototypes/management-hub-v9/demo.css": "5aa7b182240d0d9bb65239203dee9ab8340e89e4ae68078fe1c1f0f4d9d321b4",
+    "docs/prototypes/management-hub-v9/e-delivery.js": "595f39b7fdd070ad92940cc97600ba8ced5127b60ba8d3b5828c4e614d27eb95",
+    "docs/prototypes/management-hub-v9/e-model.js": "9da6367daba4465f08a4d099a14d3daea6c737d1b34ec408859422aaba418334",
+    "docs/prototypes/management-hub-v9/e-outgoing.js": "8367b5c5f1ddc4ac6bb7e1328826e91f86782b56c65e121db5dc8d19d5b5d29f",
+    "docs/prototypes/management-hub-v9/e-seams.js": "47d33bd07c0e6a11c00d80aab503ac91613d41c022b226ba08a7a45d8ee49e13",
+    "docs/prototypes/management-hub-v9/e-views.js": "0c38aaa2a2fd89abf463bfbe123190bc973249fe034794f08030c5fc3eb32007",
+    "docs/prototypes/management-hub-v9/e.css": "d064e6a81d1d0b9d06d791d8c21930c720ac39cfb5bab249c74deff1ff4ae876",
+    "docs/prototypes/management-hub-v9/global-state.js": "33a8e9ee8746cb25611a546025da6905327e1f2bb3038a5b119ccc484166ee19",
+    "docs/prototypes/management-hub-v9/home-model.js": "c16548718d628ec56ef206efd275bfabd34e518d56047e626c90f9c62593294b",
+    "docs/prototypes/management-hub-v9/home.css": "b6559109a564ec399cc22ab2c349148c8ee99ab2ca51a868003fda1cbdb7128f",
+    "docs/prototypes/management-hub-v9/index.html": "5ba2db5f1c7c990e8bfb11362be746d1abca6d5d1e70e9e5231f7e36dd4d90c3",
+    "docs/prototypes/management-hub-v9/optracall-management-hub-v9.zip": "e985ab2d6390a7619c0b6ef57a50598c43548e006355659b36583078da89cb97",
+    "docs/prototypes/management-hub-v9/p-model.js": "efaf4790506d4ac0c1252d72e224e83e4cc372aa9050f988b90570110fe54ce8",
+    "docs/prototypes/management-hub-v9/p-records.js": "79cd69a8a1b808fcfe3677667c172cfee44af580e19a4035d7c8f7114932bcfd",
+    "docs/prototypes/management-hub-v9/p-task-seams.js": "a2e65d872292d9095f09f054e79035e146751a53e8438a98b24761624d8c68f6",
+    "docs/prototypes/management-hub-v9/p-views.js": "04bb48f18ac69c03d522417e366a38a8789206daaa6163092928de9efa9583dd",
+    "docs/prototypes/management-hub-v9/p.css": "9ea807d618849f00fbba8231878bb4c9b71a6900b98358e7c8df6ede403cd746",
+    "docs/prototypes/management-hub-v9/t-model.js": "a3245c8d2bf34cadef8e93bd99264cc3df3d3432bf2a683e4fff6422add54e8c",
+    "docs/prototypes/management-hub-v9/t-records.js": "71ebf692cd1886b35dcb6fda42ceb0e0d00274fa41a98642c70d4e79b1121a8c",
+    "docs/prototypes/management-hub-v9/t-views.js": "918464e7d501c4aae510b2d9226a3361624d289630d228aadbfb850da5fdcead",
+    "docs/prototypes/management-hub-v9/t.css": "c6713eb13fe45d5a13e005f688fdee5d931c4c30d660f986ec6c8ffa01dd8feb",
+    "docs/prototypes/management-hub-v9/tasks.css": "0b1b7a6fdca5dafc3dee9f4eda609b22f7bd0b83a6266bdcd2e07bcbde8a3724",
+    "docs/prototypes/management-hub-v9/views-assets.js": "48f3293dedce00b60578237984db228f67eee2dccfc579cd1f6363531eafefe7",
+    "docs/prototypes/management-hub-v9/views-cases.js": "4e565d01c4254a0d99fdbe700d69ff5a3f6c78c838baf2e74bdf7868d1cf12bf",
+    "docs/prototypes/management-hub-v9/views-home.js": "0400e1a314757c3747a382be487c5c4956caddda042e2c3c56d32fee1d33a4e1",
+    "docs/prototypes/management-hub-v9/views-tasks.js": "a505ae8605c92ae8f6830127f64756c65c0a2a37125142d1dd0711a414c60cd4",
+    "docs/prototypes/management-hub-v9/w-help.css": "693600f0bdcfdb5dc14a8af83072b6fbd7d33a1c8944296258ddd316932ca194",
+    "docs/prototypes/management-hub-v9/w-help.js": "0dd074c2e962e0b24ec7cd9f088d34fb61cff2fca82bd9185fec19aa45886379",
+    "docs/prototypes/management-hub-v9/w-inbox.css": "b8e8857fffe7ddafb5b6c9ce5b4c5025aa425a5b426c602593fd154e88c15f86",
+    "docs/prototypes/management-hub-v9/w-inbox.js": "8f9eb7dbc626ff482a824e7611ddd958875f852266db325391e8d407d79dc1a5",
+    "docs/prototypes/management-hub-v9/w-search.css": "11830298db2b0e9880feb825b70ca1bc3ac25888f84a0121b817101e5343d391",
+    "docs/prototypes/management-hub-v9/w-search.js": "a24859a355cd3d99f3d8fb61b2a0bcbbe423bd5292c873a4c0ee203dc0c97581",
+    "docs/OptraCall_产品讨论稿_v0.5.md": "0fa754fa3e5b230616b7fc69c19652104ed248c73c36d0afe6a9af4ad7ac8ce9",
+    "docs/OptraCall_功能模块清单_v0.1.md": "b786f804886276036d1efa994cb7013b5da4b1cf813a4d9d08fb84d423a373a1",
+    "openspec/changes/management-hub-assistant-a-v9/spec.md": "118e12510f9e4f093d7760e879be62426905ca037ac57728363f7ffb0a44c3ed"
+  },
+  "sourceStable": true,
+  "intakeFields": [
+    {
+      "name": "id",
+      "value": "",
+      "required": false
+    },
+    {
+      "name": "title",
+      "value": "",
+      "required": true
+    },
+    {
+      "name": "period",
+      "value": "2027 年",
+      "required": true
+    },
+    {
+      "name": "owner",
+      "value": "林悦",
+      "required": true
+    },
+    {
+      "name": "source",
+      "value": "",
+      "required": false
+    },
+    {
+      "name": "content",
+      "value": "",
+      "required": true
+    },
+    {
+      "name": "reason",
+      "value": "",
+      "required": true
+    },
+    {
+      "name": "confirmed",
+      "value": false,
+      "required": true
+    }
+  ],
+  "revisionFields": [
+    {
+      "name": "id",
+      "value": "s01"
+    },
+    {
+      "name": "title",
+      "value": "2027 年增长与客户经营战略"
+    },
+    {
+      "name": "period",
+      "value": "2027 年"
+    },
+    {
+      "name": "owner",
+      "value": "林悦"
+    },
+    {
+      "name": "source",
+      "value": "2027 年战略方案.md"
+    },
+    {
+      "name": "content",
+      "value": "战略方向：以客户服务体验与长期留存形成稳定增长。\n优先选择：先验证关键客户体验，再扩大促销投入。\n范围：2027 年经营规划；具体目标与行动按各自确认版本管理。"
+    },
+    {
+      "name": "reason",
+      "value": ""
+    },
+    {
+      "name": "confirmed",
+      "value": false
+    }
+  ],
+  "observations": [
+    {
+      "file": "01-strategy-directory.png",
+      "note": "正常战略页：当前采用v2、关联目标2、推进中的Case数量和三个入口。",
+      "actuallyViewed": true,
+      "sha256": "ee0991b84184b91cd6e6c62d6485536b70e80767b68d4f253d0709da46a8d5ce"
+    },
+    {
+      "file": "02-strategy-intake.png",
+      "note": "接收弹窗默认期间2027年、负责人林悦；外部已确认勾选；本次只阅读不提交。",
+      "actuallyViewed": true,
+      "sha256": "77a750f794f801879f82f58ef4580647876382e5cab78dad4433cf007b0463e9"
+    },
+    {
+      "file": "03-strategy-history.png",
+      "note": "版本记录：v2当前采用/v1历史；标题期间使用当前战略，历史行只有日期/原因。",
+      "actuallyViewed": true,
+      "sha256": "9fc546f94ee78e2aa0c32125a90decbf51f5e03702cd4427d92539b32425deea"
+    },
+    {
+      "file": "04-strategy-v1-reader.png",
+      "note": "准确v1阅读器：旧正文缺失时提示缺失，未拿v2正文替代；元数据未知也不补当前值。",
+      "actuallyViewed": true,
+      "sha256": "cece842fd0805f6adcc4eb3d44d044279340d1ff929409764cb1ca8a6a957c0b"
+    },
+    {
+      "file": "05-strategy-revision.png",
+      "note": "修订弹窗沿当前方案及资产正文预填；保存为v3；不提交。",
+      "actuallyViewed": true,
+      "sha256": "6f47e2f05eff3e3136f650f9396ad5d35eddf85221dcc962fc7fda8a67538b5f"
+    },
+    {
+      "file": "06-related-goals-tab.png",
+      "note": "关联目标按钮只切目标与进展页签，显示全部目标，无所选战略筛选。",
+      "actuallyViewed": true,
+      "sha256": "d19fff2bbcd97d907e2078c863f2fdc5c654396cbd56f58158951eb9d2a76c24"
+    }
+  ],
+  "errors": [],
+  "browserClosed": true,
+  "actualViewing": {
+    "viewer": "root PM",
+    "count": 6,
+    "method": "实际通过view_image打开全部六张原图，非仅采集；静态源码核对与正常UI小量阅读分别记录。"
+  }
+}

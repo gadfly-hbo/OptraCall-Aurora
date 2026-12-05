@@ -1,0 +1,74 @@
+{
+  "scope": "document-only pending decisions; no product tests",
+  "checks": [
+    {
+      "name": "110 approved/spec/runtime/context/WIP inputs unchanged",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "prior architecture draft preserved",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "architecture draft only adds pointer",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "DM ordered unique IDs",
+      "pass": true,
+      "detail": 20
+    },
+    {
+      "name": "SB ordered unique IDs",
+      "pass": true,
+      "detail": 18
+    },
+    {
+      "name": "38 pending backend decisions distinct from constraints",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "runtime references not persistent authority",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "A06-3 light edits remain permitted",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no new legacy or deletion scope",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "domain authority and restore side effects explicit",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "active local links resolve",
+      "pass": true,
+      "detail": 49
+    },
+    {
+      "name": "112 main identifiers retained",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "12 groups and 542 subdecisions retained",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "passed": 13,
+  "linksChecked": 49,
+  "productionTestsRun": false,
+  "firstWordingCheck": "initial-wording-check.json"
+}

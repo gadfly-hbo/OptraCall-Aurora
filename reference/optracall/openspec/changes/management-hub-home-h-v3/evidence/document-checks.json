@@ -1,0 +1,29 @@
+{
+  "candidateSha256": "1dd0fde9c7c9e021cbf9b936452dd71fdf2dabdc03e26f853c711920e59009a9",
+  "confirmedWSubDecisions": 27,
+  "confirmedHSubDecisions": 28,
+  "confirmedMainItems": 16,
+  "mainItems": 112,
+  "remainingPendingMainItems": 96,
+  "preservedFiles": {
+    "v1": 14,
+    "v2": 21
+  },
+  "embeddedSourceFiles": 19,
+  "missingLinks": [],
+  "zipReadback": "PASS",
+  "results": {
+    "h-results.json": 19,
+    "h-layout-results.json": 72,
+    "w-results.json": 14,
+    "regression-results.json": 14,
+    "narrow-regression-results.json": 11,
+    "published-search-results.json": 2,
+    "help-followup-results.json": 1,
+    "draft-context-results.json": 1,
+    "goal-observation-version-results.json": 1,
+    "case-order-results.json": 1,
+    "affected-layout-results.json": 18,
+    "independent/results.json": 15
+  }
+}

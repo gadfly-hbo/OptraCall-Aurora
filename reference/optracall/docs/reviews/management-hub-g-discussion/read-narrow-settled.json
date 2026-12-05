@@ -1,0 +1,21 @@
+{
+  "scope": "Narrow read after transition settles, original immediate resize screenshot retained as transient",
+  "file": "08b-goal-directory-390-settled.png",
+  "htmlSha256": "2a5773df91286b9570cc5818a205650da57a2ef78faf4c30124b6e20d5985748",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "sidebarRect": {
+    "x": -250,
+    "y": 0,
+    "width": 250,
+    "height": 844
+  },
+  "actuallyViewed": true,
+  "body": "返回上个位置\n\nDIRECTION & OUTCOMES\n\n战略与目标\n\n接收已确认的方向与目标，让版本、责任和业务进展保持清晰。\n\n接收已确认目标\n战略方案\n1\n目标与进展\n2\n2026 Q4\n目标 v2\n新客 30 日复购率\n最新实绩\n19.8%\n确认目标\n22%\n\n成熟观察窗客户；结果尚未达到目标。\n\n林\n林悦\n客户运营周报 · 截至11月30日\n关联 Case\n提升新客 30 日复购\n记录实绩\n跟进记录\n接收新版本\n2026 Q4\n目标 v1\n重点门店服务满意度\n最新实绩\n86分\n确认目标\n90分\n\n采用当期已确认的样本范围。\n\n周\n周宁\n门店服务月报 · 11月\n关联 Case\n推进华东门店体验升级\n记录实绩\n跟进记录\n接收新版本\n实绩、任务交付和业务结果分别记录。目标方案可在外部完成，再接收确认版本；已有 Case 可以按需关联。",
+  "browserClosed": true,
+  "sha256": "68f8994aa57a87d4dff5be5af7d79cee68dd8ef807d7b1d03b6309b225c412e6",
+  "reviewedBy": "root",
+  "classification": "Original 08 immediate resize caught sidebar transition; this is settled original render, not a product correction. Both images retained."
+}

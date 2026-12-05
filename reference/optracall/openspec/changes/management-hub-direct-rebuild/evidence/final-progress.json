@@ -1,0 +1,15 @@
+{
+  "status": "DIRECT_REBUILD_STRATEGY_RECORDED",
+  "protectedInputsUnchanged": 108,
+  "reviewedProductDocumentsUnchangedAfterReview": 3,
+  "postReviewChanges": "only D03 status and result review evidence paragraph",
+  "currentLocalLinks": 237,
+  "finalDocuments": {
+    "docs/OptraCall_产品讨论稿_v0.5.md": "a99c490e4e6c12fec5e7002ffd13c79ac0f0f059e33235bd42f34a922e195905",
+    "docs/OptraCall_功能模块清单_v0.1.md": "4df4848ec09d501ebef982e01d80a116fae7e56650ac87887cd5c90cd845ca5a",
+    "docs/OptraCall_原产品删减与后端架构_讨论稿_v0.1.md": "81c3c917cbd413938508229b19f9b576461baa44afe955d40c7611f1d7d8e511",
+    "openspec/changes/management-hub-direct-rebuild/spec.md": "760eb17a33fdd868c5f3e0ac498f8d0b382fcc56c91b3e43d0040b8f8c984d48",
+    "openspec/changes/management-hub-direct-rebuild/result.md": "bfd6aab30a215006fe7f0fa7be1c5915423e86f6ac6818127ee4fd960e569abb"
+  },
+  "scope": "strategy and discussion updates only; no runtime/data deletion, migration, SDK or deployment performed"
+}
