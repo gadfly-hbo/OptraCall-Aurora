@@ -229,7 +229,7 @@ function App() {
       </main>
     </div><button className="ai-fab" disabled title={unavailable}><Icon name="sparkle"/>AI 助手</button>
   </div>
-    {form && directory && <ManagementForm request={form} directory={directory} onClose={() => setForm(null)} onSaved={item => { setForm(null); setRefresh(n => n + 1); nav(routeFor(item)); setNotice('已保存到本地。'); }}/>
+    {form && directory && <ManagementForm request={form} directory={directory} onClose={() => setForm(null)} onSaved={(item, message) => { setForm(null); setRefresh(n => n + 1); nav(routeFor(item)); setNotice(message ?? '已保存到本地。'); }}/>
     }
     {themeDialog && <Dialog title="外观" description="保存在当前设备，不改变业务记录。" onClose={() => setThemeDialog(false)}><form onSubmit={event => { event.preventDefault(); const saved = savePreference('aurora.theme', themeDraft); setTheme(themeDraft); setThemeDialog(false); if (!saved) setNotice('外观已应用，但设备偏好暂未保存。'); }}><div className="dialog-body"><label className="field"><span>主题偏好</span><select name="theme" value={themeDraft} onChange={event => setThemeDraft(event.target.value)}><option value="light">浅色</option><option value="dark">深色</option><option value="system">跟随系统</option></select></label></div><footer className="dialog-footer"><button className="btn secondary" type="button" onClick={() => setThemeDialog(false)}>取消</button><button className="btn primary" type="submit">应用外观</button></footer></form></Dialog>}
   </>;

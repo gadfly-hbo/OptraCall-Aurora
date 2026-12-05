@@ -16,6 +16,10 @@ TDD及检查：初轮HTTP四行为在原骨架真实RED，[http-red](evidence/ht
 
 原非作者完整[报告](evidence/independent-original/report-original.md)和[三项FAIL](evidence/independent-original/findings-original.md)已按原字节归档，含真实截图、矩阵、命令与脚本操作错误说明。另F03为C/P缺同名不阻断提示，作者[真实RED](evidence/review-f03-red.txt)后按冻结补NFKC/trim/lower提示，排除当前对象，保名称原文/独立ID/同名允许，不加提交门槛。本人重新操作并查看冻结同名提示图，归档baseline/freeze-duplicate-case-1440。修复后作者core66/check/smoke及browser8通过；独立最终复验仍待完成。
 
+追加F04原[独立FAIL](evidence/independent-original/round-draft/finding.md)：普通结束草稿跨轮次恢复。作者[真实RED](evidence/review-f04-red.txt)后把普通稿绑定对象/自身及适用父Case轮次、保准确revision；稳定pending槽跨轮次保原operation/输入。此前轮次待核只允许核原结果，不允许采用当前revision把旧输入重提；明确未提交时保旧稿，关闭后另开当前轮次表单。无轮次普通旧稿不恢复、不删除；旧pending仍可核。作者core66及browser9通过，含已commit/未commit两种UNKNOWN跨轮、无重复写、普通旧稿隔离；独立最终复验待完成。
+
 首轮真实branch CI run[47515402353](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47515402353)：Node25 PASS；Node26核心check/audit PASS，但ubuntu-latest已转26.04、Playwright1.57.0不支持，浏览器安装FAIL/实跑未执行，保留[原日志](evidence/ci-42957e2-node26-fail.txt)。CI固定受支持ubuntu-24.04（`430af283f7c380404dc4804b8134c20b7c20bfdc`），第二run47515499180尚在执行；不以本地browser PASS代CI。
+
+第二run[47515499180](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47515499180)：Node25 PASS；Node26核心check/audit PASS，Chromium下载100%后安装未完成直到15min job超时cancel，browser未执行，[原日志](evidence/ci-430af28-node26-timeout.txt)保留。已核runner官方软件清单，改为核验并复用已有Google Chrome、输出实际版本及运行production bundle browser suite；Playwright精确锁不变，修复候选真实CI仍待执行。
 
 数据/副作用：没有Mac访问/采用、真实业务/凭据/模型调用；所有验证资料合成。schema3升级后旧代码不能回读；代码回退不回滚数据，不删库或旧快照覆盖。I06一致备份/恢复仍未实现，待恢复侧文件继续保全拒绝，不自动重放操作。

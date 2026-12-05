@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { CaseRoot, ProjectRoot } from '../shared/root-contracts.ts';
 import type { ManagementDetail, ManagementDirectory } from '../shared/management-contracts.ts';
@@ -22,23 +22,33 @@ function fieldRecord(value: unknown): value is Fields {
 }
 
 export function ManagementForm({ request, directory, onClose, onSaved }: {
-  request: FormRequest; directory: ManagementDirectory; onClose(): void; onSaved(item: CaseRoot | ProjectRoot): void;
+  request: FormRequest; directory: ManagementDirectory; onClose(): void; onSaved(item: CaseRoot | ProjectRoot, notice?: string): void;
 }) {
   const { mode, kind, item } = request;
-  const draftKey = `aurora.draft.${directory.workspace.id}.${kind}.${mode}.${item?.id ?? request.parent?.id ?? 'new'}`;
-  const initial = useMemo(() => {
-    const fallback = { initial: defaults(request, directory), values: defaults(request, directory), revision: item?.revision ?? 0, pending: null as Pending | null };
+  const baseKey = `aurora.draft.${directory.workspace.id}.${kind}.${mode}.${item?.id ?? request.parent?.id ?? 'new'}`;
+  const context = `${item?.round ?? request.parent?.round ?? 0}:${kind === 'project' ? (request.parent ?? request.detail?.parent)?.round ?? 0 : 0}`;
+  const draftKey = `${baseKey}.round.${context}`;
+  // A stable pending slot survives round changes; ordinary drafts stay in their exact round.
+  const pendingKey = `${baseKey}.pending`;
+  const [initial] = useState(() => {
+    const fallback = { initial: defaults(request, directory), values: defaults(request, directory), revision: item?.revision ?? 0, pending: null as Pending | null, context, sourceKey: draftKey };
     try {
-      const draft: unknown = JSON.parse(localStorage.getItem(draftKey) ?? 'null');
-      if (!draft || typeof draft !== 'object') return fallback;
-      const value = draft as Record<string, unknown>;
-      if (!fieldRecord(value.values) || !fieldRecord(value.initial) || !Number.isSafeInteger(value.revision)) return fallback;
-      const pending = value.pending as Pending | null;
-      if (pending && (!/^\/api\/(cases|projects)(?:\/[0-9a-f-]{36}\/(update|close|reopen))?$/u.test(pending.path)
-        || !pending.payload || pending.payload.workspaceId !== directory.workspace.id || typeof pending.payload.operationId !== 'string')) return fallback;
-      return { initial: value.initial, values: { ...value.values, outcome: pending ? value.values.outcome : 'completed' }, revision: Number(value.revision), pending };
+      for (const storageKey of [pendingKey, draftKey, baseKey]) {
+        const draft: unknown = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+        if (!draft || typeof draft !== 'object') continue;
+        const value = draft as Record<string, unknown>;
+        if (!fieldRecord(value.values) || !fieldRecord(value.initial) || !Number.isSafeInteger(value.revision)) continue;
+        const pending = value.pending as Pending | null;
+        if (pending && (!/^\/api\/(cases|projects)(?:\/[0-9a-f-]{36}\/(update|close|reopen))?$/u.test(pending.path)
+          || !pending.payload || pending.payload.workspaceId !== directory.workspace.id || typeof pending.payload.operationId !== 'string')) continue;
+        if (!pending && (storageKey !== draftKey || value.context !== context)) continue;
+        return { initial: value.initial, values: { ...value.values, outcome: pending ? value.values.outcome : 'completed' }, revision: Number(value.revision), pending,
+          context: typeof value.context === 'string' ? value.context : 'unbound', sourceKey: typeof value.draftKey === 'string' && value.draftKey.startsWith(baseKey) ? value.draftKey : storageKey };
+      }
+      return fallback;
     } catch { return fallback; }
-  }, [draftKey, request, directory]);
+  });
+  const priorRound = initial.context !== context;
   const [values, setValues] = useState<Fields>(initial.values);
   const [revision, setRevision] = useState(initial.revision);
   const [pending, setPending] = useState<Pending | null>(initial.pending);
@@ -49,8 +59,16 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
   const title = mode === 'create' ? `新建${kind === 'case' ? ' Case' : '项目'}` : mode === 'edit' ? kind === 'case' ? '编辑事项' : '编辑项目'
     : mode === 'correct' ? '更正名称' : mode === 'close' ? `结束${kind === 'case' ? ' Case' : '项目'}` : kind === 'case' ? '重新推进 Case' : '恢复项目';
   function persist(nextPending = pending) {
-    const saved = savePreference(draftKey, { initial: initial.initial, values, revision, pending: nextPending });
+    const value = { initial: initial.initial, values, revision, pending: nextPending, context: initial.context, draftKey: initial.sourceKey };
+    const ordinary = savePreference(initial.sourceKey, value);
+    const saved = nextPending ? savePreference(pendingKey, value) && ordinary : ordinary;
     setDraftFailed(!saved); return saved;
+  }
+  function clearPending(operation: Pending) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(pendingKey) ?? 'null') as { pending?: Pending } | null;
+      if (saved?.pending?.payload.operationId === operation.payload.operationId) localStorage.removeItem(pendingKey);
+    } catch { /* A retained exact operation remains safe to check again. */ }
   }
   useEffect(() => { persist(); }, [values, revision]);
   function change(field: keyof Fields, value: string) { setValues(previous => ({ ...previous, [field]: value })); }
@@ -77,19 +95,20 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
     } };
   }
   async function submit(event: FormEvent) {
-    event.preventDefault(); if (busy) return;
+    event.preventDefault(); if (busy || (priorRound && !unknown)) return;
     const operation = unknown && pending ? pending : payload();
     if (!persist(operation)) return;
     setPending(operation); setBusy(true); setFailure(null);
     try {
       const result = unknown ? await api.resolve(operation.path, operation.payload) : await api.write(operation.path, operation.payload);
       if (result.item.workspaceId !== directory.workspace.id || result.item.kind !== kind || (item && result.item.id !== item.id)) throw new ManagementClientError('OUTCOME_UNKNOWN');
-      try { localStorage.removeItem(draftKey); } catch { /* The retained original operation remains idempotent. */ }
-      onSaved(result.item);
+      clearPending(operation);
+      try { localStorage.removeItem(initial.sourceKey); } catch { /* The retained original operation remains idempotent. */ }
+      onSaved(result.item, priorRound ? '已核对此前轮次的原结果，未重提当前轮次。' : undefined);
     } catch (error) {
       const problem = error instanceof ManagementClientError ? error : new ManagementClientError('OUTCOME_UNKNOWN');
       setFailure(problem); setUnknown(problem.code === 'OUTCOME_UNKNOWN');
-      if (problem.code !== 'OUTCOME_UNKNOWN') { setPending(null); persist(null); }
+      if (problem.code !== 'OUTCOME_UNKNOWN') { clearPending(operation); setPending(null); persist(null); }
     } finally { setBusy(false); }
   }
   const current = failure?.current;
@@ -108,12 +127,13 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
     <form onSubmit={event => { void submit(event); }}>
       <div className="dialog-body">
         {request.parent && <p className="form-hint">所属 Case：{request.parent.name}</p>}
+        {priorRound && <p className="callout warning" role="status">这里保留的是此前推进轮次的待核操作。先核对原结果；不会用这些输入提交当前轮次。{!unknown && '原操作未提交。旧输入仍保留，请关闭后重新打开当前表单。'}</p>}
         {draftFailed && <p role="alert" className="callout warning">当前设备无法保全待保存输入。输入仍在页面，请恢复浏览器存储后再保存。</p>}
         {failure && <div role="alert" className="callout warning"><p>{failure.code === 'REVISION_CONFLICT' ? `对象已更新至修订 ${current?.revision ?? '未知'}。你的输入仍在此处。` : errorText[failure.code] ?? '保存未完成。当前输入已保留，请核对后重试。'}</p>
-          {current && <><details open><summary>查看当前保存内容</summary><dl>{(changed.length ? changed : ['name'] as const).map(name => <div key={name}><dt>{({ name: '名称', owner: '负责人', background: '背景', expectedOutcome: '预期', priority: '优先级', scope: '范围', expectedDelivery: '预期交付', dueDate: '日期' } as Record<string, string>)[name]}</dt><dd>{readCurrent(name)}</dd></div>)}</dl></details>
+          {current && !priorRound && <><details open><summary>查看当前保存内容</summary><dl>{(changed.length ? changed : ['name'] as const).map(name => <div key={name}><dt>{({ name: '名称', owner: '负责人', background: '背景', expectedOutcome: '预期', priority: '优先级', scope: '范围', expectedDelivery: '预期交付', dueDate: '日期' } as Record<string, string>)[name]}</dt><dd>{readCurrent(name)}</dd></div>)}</dl></details>
             <button type="button" className="btn secondary" onClick={() => { setRevision(current.revision); setFailure(null); }}>采用当前修订作为保存基准</button></>}
         </div>}
-        <fieldset disabled={busy || unknown}>
+        <fieldset disabled={busy || unknown || priorRound}>
           {mode === 'close' ? <label className="field"><span>结束结果</span><select name="outcome" value={values.outcome} onChange={event => change('outcome', event.target.value)}><option value="completed">完成 · 已达到本轮结束条件</option><option value="terminated">终止 · 明确停止继续推进</option></select></label> : null}
           {mode === 'close' || mode === 'reopen' ? field('reason', mode === 'close' ? '结束判断与依据' : '重开原因', true, true) : <>
             {field('name', kind === 'case' ? 'Case 名称' : '项目名称', false, true)}
@@ -128,7 +148,7 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
         {mode !== 'close' && mode !== 'reopen' && <p className="form-hint">项目、目标和模型不构成创建门槛；操作者与业务负责人分别记录。</p>}
         {mode !== 'close' && mode !== 'reopen' && duplicateName && <p className="form-hint" role="status">{kind === 'case' ? '已有同名事项，请核对是否重复；不同事项仍可使用相同名称。' : '已有同名项目，请核对是否重复；不同交付仍可同名。'}</p>}
       </div>
-      <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={onClose}>取消</button><button className="btn primary" type="submit" disabled={busy}>{busy ? '正在核对保存…' : unknown ? '核对原结果并重试' : mode === 'create' ? kind === 'case' ? '创建 Case' : '创建项目' : mode === 'close' ? '确认结束' : mode === 'reopen' ? '确认重开新一轮' : '保存修改'}</button></footer>
+      <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={onClose}>取消</button><button className="btn primary" type="submit" disabled={busy || (priorRound && !unknown)}>{busy ? '正在核对保存…' : unknown ? '核对原结果并重试' : mode === 'create' ? kind === 'case' ? '创建 Case' : '创建项目' : mode === 'close' ? '确认结束' : mode === 'reopen' ? '确认重开新一轮' : '保存修改'}</button></footer>
     </form>
   </Dialog>;
 }

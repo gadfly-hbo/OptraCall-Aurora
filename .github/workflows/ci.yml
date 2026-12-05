@@ -32,6 +32,12 @@ jobs:
       - run: npm run check
       - run: npm audit --audit-level=high
       - if: matrix.node == '26.14.0'
-        run: npx playwright install --with-deps chromium
+        name: Verify existing runner Chrome
+        run: |
+          test -x /usr/bin/google-chrome
+          /usr/bin/google-chrome --version
       - if: matrix.node == '26.14.0'
         run: npm run test:browser
+        env:
+          AURORA_BROWSER_EXECUTABLE: /usr/bin/google-chrome
+          AURORA_BROWSER_BUNDLED: '1'

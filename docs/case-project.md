@@ -10,8 +10,10 @@ I02-A提供真实Case/Project轻管理：目录/搜索/筛选/列表卡片，创
 
 本设备外观、目录视图、关注和未提交稿保存在浏览器本地；它们不改变业务revision/权限或云授权，也不导入旧产品偏好。默认亮色，保亮/暗/跟随系统选择。浏览器存储不可用时明确报错并保当前输入，不伪称草稿或偏好持久成功。
 
+普通表单草稿绑定对象、准确修订和适用推进轮次，旧轮输入不会自动进入新轮。结果未明的原操作另行保全，跨轮次仍可先核对原结果；若明确未提交，旧稿保留，不能改用新轮修订重提旧轮动作。名称相近或同名只提醒核对，不阻止合法创建。
+
 决定/反馈/结果摘要、准确目标参考、项目节点/约定留I02后续；Task/Brief/外发/交付验收、W/H/统一助手/战略目标/知识页面与SDK/云/市场未接。相应UI不可用；不可核的提醒/已接收成果显示暂不可得，不拿演示数据或0代替。冻结v13/原型mock没有进入正式SQLite。
 
-`npm run check`含类型、边界、服务/存储/客户端测试、构建与隔离smoke。`npm run test:browser`在build后运行真实Chromium；云端默认采用已安装/usr/bin/chromium，可通过`AURORA_BROWSER_EXECUTABLE`指定现有测试浏览器。CI在Node26矩阵安装锁定Playwright对应Chromium并执行；Node25矩阵仍跑完整核心check及audit。两台Mac未被本轮访问或自动采用。
+`npm run check`含类型、边界、服务/存储/客户端测试、构建与隔离smoke。`npm run test:browser`在build后运行真实Chromium；云端默认采用已安装/usr/bin/chromium，可通过`AURORA_BROWSER_EXECUTABLE`指定现有测试浏览器。CI在Node26矩阵核验runner已有Google Chrome并执行真实生产bundle浏览器路径，输出实际版本；Node25矩阵仍跑完整核心check及audit。两台Mac未被本轮访问或自动采用。
 
 尚无I06一致备份/恢复或自动侧文件恢复；旧代码不能回读schema3，源码回退不回滚新业务数据。升级失败或待恢复侧文件保全拒绝，不删库、不用旧快照覆盖、不盲重放。工程交付、用户截图确认与设备采用仍分别记录。
