@@ -1,0 +1,1 @@
+RED: check(data) incorrectly accepted 84 old-demo descriptions substituted for approved T/B targets. Actual d635aed ledger rows are correct; the checker trusts caller-supplied source columns.

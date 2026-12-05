@@ -7144,7 +7144,11 @@
       "line": 16,
       "requirement": "根对象和需独立定位的子记录使用系统生成的不可变ID；显示编号按空间/类型自动分配且唯一。名称、路径、编号不充当主键；允许重名，编号不要求无间断。ID具体格式由工程统一，用户不填写。",
       "packages": [
-        "I01"
+        "I01",
+        "I02B",
+        "I02C",
+        "I03B",
+        "REFS"
       ],
       "status": "pending",
       "evidence": []
@@ -7155,7 +7159,10 @@
       "line": 17,
       "requirement": "建一个当前workspace记录，业务对象、版本、关系、事件和文件关联均明确workspace_id；父子同空间由外键/提交校验共同保证。新数据不接受“缺空间就归当前”；不因此建设多空间切换或成员系统。",
       "packages": [
-        "I01"
+        "I01",
+        "I06F",
+        "KLOCAL",
+        "CLOUDMCP"
       ],
       "status": "pending",
       "evidence": []
@@ -8636,7 +8643,10 @@
       "line": 69,
       "requirement": "以新schema直接建设，数据库约束＋领域规则、revision冲突、幂等与关键事件同事务；网络及模型I/O出事务，文件/外部事实另守实际边界。",
       "packages": [
-        "I01"
+        "I01",
+        "I03B",
+        "I04A",
+        "KC4"
       ],
       "status": "pending",
       "evidence": []
@@ -9295,7 +9305,8 @@
       "line": 41,
       "requirement": "[server.ts](../src/host/server.ts#L190)的json/body与createHost（L216），整合全部旧域。 | 基础错误/响应原语A/B/S，composition/routes C/L；按新领域装配，不带旧执行API。 | project-host；非新Host验收。",
       "packages": [
-        "I01"
+        "I01",
+        "RELEASE"
       ],
       "status": "pending",
       "evidence": [],
@@ -9307,7 +9318,9 @@
       "line": 42,
       "requirement": "[case-store.ts](../src/host/case-store.ts#L190)私有旧SQLite、transaction（L306）、operation（L344）。 | B/M借CAS、事务事件、原操作回读；C/L重建单SQLite下Case根repository，不复用旧多项目关系作新版归属。 | case-store；旧schema断言不迁。",
       "packages": [
-        "I01"
+        "I01",
+        "I02B",
+        "I03T"
       ],
       "status": "partial",
       "evidence": [
@@ -9482,7 +9495,8 @@
       "requirement": "[frontend.mjs](../scripts/frontend.mjs#L1)实际是esbuild、自有dev代理/资源哈希，绑定main/index/dist/static-ui。 | B/M：改入口/路径/API与新产物核对；不是现成Vite项目。",
       "packages": [
         "BASE-HOST",
-        "I02A"
+        "I02A",
+        "RELEASE"
       ],
       "status": "pending",
       "evidence": [],
@@ -9494,7 +9508,8 @@
       "line": 64,
       "requirement": "[stamp-build.mjs](../scripts/stamp-build.mjs)的Git/bytes/SHA清单与静态产物身份。 | B/S–M：新仓/产物范围重绑，重新验证，不继承旧build。",
       "packages": [
-        "I02A"
+        "I02A",
+        "RELEASE"
       ],
       "status": "pending",
       "evidence": [],
@@ -9579,7 +9594,8 @@
       "line": 71,
       "requirement": "[trial-launcher.mjs](../scripts/trial-launcher.mjs)的身份/锁/端口；[trial-update.mjs](../scripts/trial-update.mjs)和trial-command绑定旧origin、repo、workflow、Mac路径，更新会安装/构建/启动。 | B/M–L：发布/data/health身份重绑，在新repo核验前不原样执行。",
       "packages": [
-        "BASE-MAC"
+        "BASE-MAC",
+        "RELEASE"
       ],
       "status": "pending",
       "evidence": [],

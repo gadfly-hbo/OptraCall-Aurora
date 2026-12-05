@@ -6,6 +6,7 @@ library and is deliberately separate from the runtime/SDK verification pipeline.
 """
 import argparse
 from collections import Counter
+from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
@@ -24,6 +25,33 @@ LABELS = {"product": "产品子决定", "cpt": "CPT38 工程决定",
           "retirement": "R 退役/保留边界", "architecture": "TA 架构边界",
           "reuse": "精选复用评估"}
 STATUS = {"pending": "待实施/验收", "partial": "部分已交付，仍需收口", "delivered": "已交付"}
+
+# These rules come from the approved source tables, independently of the ledger.
+# In particular T/B column 1 describes the old demo; column 2 is the target.
+SPEC_ROOT = "reference/optracall/openspec/changes/"
+DOC_ROOT = "reference/optracall/docs/"
+PRODUCT_SOURCES = (
+    "global-w-v2", "home-h-v3", "case-c-v4", "project-p-v5", "task-t-v6",
+    "brief-b-v7", "external-e-v8", "assistant-a-v9", "strategy-s-v10",
+    "goal-g-v11", "knowledge-k-v12", "settings-o-v13",
+)
+PRODUCT_PATTERN = r"[WHCPTBEASGKO]\d{2}-\d+(?=\s|$)"
+SOURCE_RULES = [
+    (SPEC_ROOT + "management-hub-" + name + "/spec.md", "product",
+     2 if name in ("task-t-v6", "brief-b-v7") else 1, PRODUCT_PATTERN)
+    for name in PRODUCT_SOURCES
+] + [
+    (SPEC_ROOT + "management-hub-cpt-model-services/spec.md", "cpt", 2, r"(?:DM|SB)\d{2}(?=\s|$)"),
+    (SPEC_ROOT + "management-hub-cpt-model-services/spec.md", "cpt_validation", 1, r"CPT-V\d{2}(?=\s|$)"),
+    (SPEC_ROOT + "management-hub-knowledge-contract/spec.md", "kc", 2, r"KC\d{2}(?=\s|$)"),
+    (SPEC_ROOT + "management-hub-knowledge-contract/spec.md", "kc_validation", 1, r"KCT-V\d{2}(?=\s|$)"),
+    ("docs/engineering-workflow.md", "integration", 1, r"IN0[1-7](?=\s|$)"),
+    (DOC_ROOT + "OptraCall_原产品删减与后端架构_讨论稿_v0.1.md", "retirement", 2, r"R\d{2}(?=\s|$)"),
+    (DOC_ROOT + "OptraCall_原产品删减与后端架构_讨论稿_v0.1.md", "architecture", 2, r"TA\d{2}(?=\s|$)"),
+    (DOC_ROOT + "OptraCall_旧语义与分析资产_代码复用评估_v0.1.md", "reuse", -1, r"RU\d{2}(?=\s|$)"),
+    (DOC_ROOT + "OptraCall_Semantica系统能力与复用补充评估_v0.1.md", "reuse", -1, r"SM\d{2}(?=\s|$)"),
+    (DOC_ROOT + "OptraCall_前后端与工程底座_代码复用评估_v0.1.md", "reuse", -1, r"(?:FE|BE|EN)\d{2}(?=\s|$)"),
+]
 
 
 def require(condition, message):
@@ -65,6 +93,9 @@ def check(data):
 
     expected = {}
     source_keys = set()
+    source_rules = {(s["path"], s["kind"], s["requirement_column"], s["id_pattern"]) for s in data["sources"]}
+    require(source_rules == set(SOURCE_RULES) and len(data["sources"]) == len(SOURCE_RULES),
+            "approved source layout differs")
     for s in data["sources"]:
         key = (s["path"], s["id_pattern"])
         require(key not in source_keys, f"duplicate source: {key}")
@@ -101,6 +132,9 @@ def check(data):
         require(r["status"] in STATUS, f"invalid status: {id}")
         if r["status"] != "pending":
             require(r["evidence"], f"status without evidence: {id}")
+        if r["status"] != "delivered":
+            require(any(packages[p]["status"] != "delivered" for p in r["packages"]),
+                    f"unfinished row has no open owner: {id}")
         for ref in r["evidence"]:
             local_reference(ref)
         if kind == "reuse":
@@ -115,6 +149,30 @@ def check(data):
         require(file.is_file(), f"approved snapshot missing: {path}")
         require(hashlib.sha256(file.read_bytes()).hexdigest() == info["sha256"], f"approved snapshot changed: {path}")
     return expected
+
+
+def self_test(data):
+    """Retain the two independently found failure modes as bounded counterexamples."""
+    wrong_column = deepcopy(data)
+    for source in wrong_column["sources"]:
+        if source["kind"] == "product" and source["requirement_column"] == 2:
+            source["requirement_column"] = 1
+            lines = (ROOT / source["path"]).read_text(encoding="utf-8").splitlines()
+            for row in wrong_column["requirements"]:
+                if row["source"] == source["path"]:
+                    row["requirement"] = lines[row["line"] - 1].strip("|").split("|")[1].strip()
+    no_open_owner = deepcopy(data)
+    row = next(r for r in no_open_owner["requirements"] if r["id"] == "BE01")
+    row.update(status="pending", packages=["I01"])
+    for name, bad, reason in (("84 T/B targets replaced with old demo", wrong_column, "approved source layout differs"),
+                              ("unfinished row assigned only to completed package", no_open_owner, "unfinished row has no open owner: BE01")):
+        try:
+            check(bad)
+        except ValueError as error:
+            require(str(error) == reason, f"counterexample rejected for unrelated reason: {error}")
+            print(f"PASS rejected: {name}")
+        else:
+            raise ValueError(f"counterexample incorrectly accepted: {name}")
 
 
 def escape(text):
@@ -148,9 +206,12 @@ def render(data, expected):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="render the human-readable index after checking")
+    parser.add_argument("--self-test", action="store_true", help="check the independently found wrong-column and orphan-owner counterexamples")
     args = parser.parse_args()
     data = json.loads(LEDGER.read_text(encoding="utf-8"))
     expected = check(data)
+    if args.self_test:
+        self_test(data)
     text = render(data, expected)
     if args.write:
         INDEX.write_text(text, encoding="utf-8")
