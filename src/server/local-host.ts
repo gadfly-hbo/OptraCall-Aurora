@@ -8,13 +8,15 @@ import { validateDataDirectory, validatePort } from './config.ts';
 import { openWorkspaceStore } from './storage.ts';
 import { SCHEMA_VERSION } from './root-schema.ts';
 import type { RootCommands } from './root-commands.ts';
+import { handleManagementRequest } from './management-http.ts';
+import { serveProductUi } from './ui-assets.ts';
 
 declare const __AURORA_BUILD_COMMIT__: string;
 
 export interface LocalHost {
   readonly origin: string;
   readonly workspace: WorkspaceInfo;
-  /** Server-side capability only. No corresponding HTTP mutation endpoint in I01. */
+  /** Host-bound capability; HTTP exposes only explicitly supported management commands. */
   readonly management: RootCommands;
   close(): Promise<void>;
 }
@@ -58,11 +60,12 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   const dataDir = validateDataDirectory(options.dataDir);
   const port = validatePort(options.port ?? 4319);
   if (options.host !== undefined && options.host !== '127.0.0.1') throw new Error('Aurora local host must bind to 127.0.0.1.');
-  const store = openWorkspaceStore(dataDir);
   const localUser = userInfo();
-  const management = store.forActor({ kind: 'local', id: `local:${localUser.uid}`, name: localUser.username });
+  const actor = { kind: 'local' as const, id: `local:${localUser.uid}`, name: localUser.username };
+  const store = openWorkspaceStore(dataDir);
+  const management = store.forActor(actor);
   const allowedHosts = new Set<string>();
-  const server = createServer((request, response) => {
+  const server = createServer(async (request, response) => {
     request.on('error', () => { /* A cancelled read owns no business operation to retry. */ });
     try {
       const host = request.headers.host;
@@ -77,6 +80,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
         request.resume();
         return;
       }
+      if (await handleManagementRequest(request, response, { commands: management, workspace: store.workspace, actor })) return;
       if (request.method !== 'GET') {
         response.setHeader('Allow', 'GET');
         sendError(response, 405, 'METHOD_NOT_ALLOWED', 'Only GET is supported.');
@@ -89,6 +93,8 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
         else sendError(response, 503, 'INTERNAL_ERROR', 'The local storage is not available.');
       } else if (pathname === API_ROUTES.workspace) {
         sendJson(response, 200, { contract: 'aurora.workspace/1', workspace: store.workspace });
+      } else if (serveProductUi(request, response)) {
+        return;
       } else {
         sendError(response, 404, 'NOT_FOUND', 'This endpoint is not available.');
       }

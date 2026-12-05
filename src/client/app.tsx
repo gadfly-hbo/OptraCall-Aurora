@@ -1,0 +1,228 @@
+import { useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import type { CaseRoot, ProjectRoot, RootEvent } from '../shared/root-contracts.ts';
+import type { ManagementDirectory, ManagementDetail } from '../shared/management-contracts.ts';
+import { createManagementClient, ManagementClientError } from './management-api.ts';
+import { ManagementForm } from './forms.tsx';
+import type { FormRequest } from './forms.tsx';
+import { Dialog, Empty, Icon, Panel, Person, Status, errorText, formatTime, readPreference, savePreference } from './ui.tsx';
+import './app.css';
+
+const api = createManagementClient();
+type RootItem = CaseRoot | ProjectRoot;
+type Navigate = (path: string) => void;
+type View = { query: string; filter: string; scope: string; sort: string; view: 'list' | 'cards' };
+const defaultView: View = { query: '', filter: 'unfinished', scope: 'all', sort: 'recent', view: 'list' };
+const viewValid = (value: unknown): value is View => !!value && typeof value === 'object'
+  && ['query', 'filter', 'scope', 'sort', 'view'].every(key => typeof (value as Record<string, unknown>)[key] === 'string')
+  && ['list', 'cards'].includes((value as View).view) && ['all', 'unfinished', 'active', 'observing', 'closed'].includes((value as View).filter)
+  && ['all', 'mine', 'pinned'].includes((value as View).scope) && ['recent', 'name', 'priority', 'due'].includes((value as View).sort);
+const tabLabels = { overview: '概览', tasks: '任务', projects: '项目', decisions: '决策与反馈', history: '历史' };
+const priorityLabels: Record<string, string> = { high: '高', normal: '普通', low: '低' };
+const dateLabel = (value: string | null) => value ? value.replaceAll('-', '/') : '未设置日期';
+const routeFor = (item: RootItem) => `/${item.kind === 'case' ? 'cases' : 'projects'}/${item.id}`;
+const unavailable = '此功能尚未开放';
+
+function useRoute() {
+  const [path, setPath] = useState(location.pathname + location.search);
+  useEffect(() => { const changed = () => setPath(location.pathname + location.search); window.addEventListener('popstate', changed); return () => window.removeEventListener('popstate', changed); }, []);
+  const navigate: Navigate = target => { if (target !== path) history.pushState(null, '', target); setPath(target); window.scrollTo(0, 0); requestAnimationFrame(() => document.getElementById('main-content')?.focus({ preventScroll: true })); };
+  return [path, navigate] as const;
+}
+function ErrorNotice({ error, retry }: { error: ManagementClientError; retry(): void }) {
+  return <div role="alert" className="callout warning error-notice"><p>{errorText[error.code] ?? '暂时无法读取内容。已有内容已保留，请重试。'}</p><button className="btn secondary small" onClick={retry}>重试读取</button></div>;
+}
+function WorkCounts({ counts }: { counts: { total: number; done: number; review: number } | undefined }) {
+  if (!counts) return <span className="muted">数量暂不可得</span>;
+  return <div className="count-links"><span>{counts.total} 项任务 <i>·</i> {counts.done} 项已完成</span>{counts.review > 0 && <span className="amber">{counts.review} 项待验收任务</span>}<span className="faint">待处理暂不可得</span></div>;
+}
+function Directory({ data, type, navigate, create, pinned }: { data: ManagementDirectory; type: 'cases' | 'projects'; navigate: Navigate; create(): void; pinned: string[] }) {
+  const key = `aurora.view.${data.workspace.id}.${type}`;
+  const [view, setView] = useState(() => readPreference(key, defaultView, viewValid));
+  function update(patch: Partial<View>) { const next = { ...view, ...patch }; setView(next); savePreference(key, next); }
+  const all: RootItem[] = type === 'cases' ? data.cases : data.projects;
+  const query = view.query.trim().toLocaleLowerCase();
+  const items = all.filter(item => (view.filter === 'all' || view.filter === 'unfinished' ? view.filter === 'all' || item.status !== 'closed' : item.status === view.filter)
+    && (view.scope === 'all' || view.scope === 'pinned' ? view.scope === 'all' || pinned.includes(item.id) : item.owner?.kind === 'local' && item.owner.id === data.actor.id)
+    && (!query || [item.name, item.code, item.owner?.name, item.kind === 'case' ? item.background + item.expectedOutcome : item.scope + item.expectedDelivery + (data.cases.find(c => c.id === item.caseId)?.name ?? '')].join(' ').toLocaleLowerCase().includes(query)))
+    .sort((a, b) => view.sort === 'name' ? a.name.localeCompare(b.name, 'zh-CN') : view.sort === 'priority'
+      ? (['high', 'normal', 'low'].indexOf(a.kind === 'case' ? a.priority : 'normal') - ['high', 'normal', 'low'].indexOf(b.kind === 'case' ? b.priority : 'normal')) || a.name.localeCompare(b.name)
+      : view.sort === 'due' ? ((a.kind === 'project' ? a.dueDate : null) ?? '9999').localeCompare((b.kind === 'project' ? b.dueDate : null) ?? '9999') || a.name.localeCompare(b.name)
+        : b.updatedAt.localeCompare(a.updatedAt) || b.id.localeCompare(a.id));
+  function parent(item: ProjectRoot) { return data.cases.find(c => c.id === item.caseId); }
+  return <>
+    <header className="page-heading"><div><p className="eyebrow">业务事项</p><h1>Decision Case</h1><p>围绕业务问题持续推进，按需要组织项目与任务。</p></div>{type === 'cases' ? <button className="btn primary" onClick={create}><Icon name="plus"/>新建 Case</button> : <button className="btn secondary" onClick={() => navigate('/cases')}>进入 Case 新建项目<Icon name="arrow"/></button>}</header>
+    <nav className="tabs index-tabs" aria-label="业务事项目录"><button aria-current={type === 'cases' ? 'page' : undefined} className={type === 'cases' ? 'active' : ''} onClick={() => navigate('/cases')}>Case <span>{data.cases.length}</span></button><button aria-current={type === 'projects' ? 'page' : undefined} className={type === 'projects' ? 'active' : ''} onClick={() => navigate('/cases?type=projects')}>全部项目 <span>{data.projects.length}</span></button></nav>
+    <div className="directory-toolbar"><label className="search-field"><Icon name="search"/><input type="search" aria-label={type === 'cases' ? '搜索 Case' : '搜索项目'} placeholder="名称、编号、摘要或负责人…" value={view.query} onChange={event => update({ query: event.target.value })}/></label><div className="view-switch" aria-label="排列方式"><button className={`icon-btn ${view.view === 'list' ? 'active' : ''}`} aria-label="列表视图" aria-pressed={view.view === 'list'} onClick={() => update({ view: 'list' })}><Icon name="list"/></button><button className={`icon-btn ${view.view === 'cards' ? 'active' : ''}`} aria-label="卡片视图" aria-pressed={view.view === 'cards'} onClick={() => update({ view: 'cards' })}><Icon name="grid"/></button></div><label className="sort-label">排序<select aria-label="排序" value={view.sort} onChange={event => update({ sort: event.target.value })}><option value="recent">最近业务变化</option><option value="name">名称</option>{type === 'cases' ? <option value="priority">业务优先级</option> : <option value="due">期望日期</option>}</select></label></div>
+    <div className="directory-filters"><div className="scope-switch">{[['all', '全部'], ['mine', '我负责'], ...(type === 'cases' ? [['pinned', '我关注']] : [])].map(([value, label]) => <button key={value} className={view.scope === value ? 'active' : ''} onClick={() => update({ scope: value! })}>{label}</button>)}</div><div className="state-filters">{[['all', '全部状态'], ['unfinished', '全部未结束'], ...(type === 'cases' ? [['active', '推进中'], ['observing', '待观察']] : []), ['closed', '已结束']].map(([value, label]) => <button key={value} className={view.filter === value ? 'active' : ''} onClick={() => update({ filter: value! })}>{label}</button>)}</div></div>
+    <div className="directory-scope"><span>当前空间共 {all.length} {type === 'cases' ? '个 Case' : '个项目'} · 本次筛选 {items.length} 个结果</span><span>筛选与关注不改变业务归属或访问资格</span></div>
+    {!items.length ? <section className="card"><Empty title={all.length ? '当前筛选没有结果' : type === 'cases' ? '从值得持续推进的一件事开始' : '尚未使用项目'} action={all.length ? <button className="btn secondary" onClick={() => update(defaultView)}>清除筛选</button> : type === 'cases' ? <button className="btn primary" onClick={create}>新建 Case</button> : <button className="btn secondary" onClick={() => navigate('/cases')}>查看 Case</button>}>{all.length ? '可以调整关键词、状态或范围。' : type === 'cases' ? '先记录名称，背景和预期可以逐步补充。项目是可选层。' : '无需项目也可以持续推进 Case；需要协调一组交付时再创建。'}</Empty></section>
+      : view.view === 'cards' ? <div className="card-grid">{items.map(item => <article className="card root-card" key={item.id}><div className="root-card-top"><span className="root-symbol"><Icon name={item.kind === 'case' ? 'case' : 'folder'} size={23}/></span><Status item={item}/></div><span className="code">{item.code}</span><h2><button onClick={() => navigate(routeFor(item))}>{item.name}</button></h2><p className="root-description">{item.kind === 'case' ? item.expectedOutcome || '预期结果待补充。' : item.expectedDelivery || item.scope || '交付范围待补充。'}</p><WorkCounts counts={data.taskCounts[item.id]}/>{item.kind === 'project' && <button className="project-parent" onClick={() => parent(item) && navigate(`/cases/${item.caseId}`)}><Icon name="case"/>{parent(item)?.name ?? '所属 Case 暂不可读'}<Icon name="chevron"/></button>}<footer><Person name={item.owner?.name}/><button className="text-link" onClick={() => navigate(routeFor(item))}>查看{item.kind === 'case' ? ' Case' : '项目'}<Icon name="arrow" size={13}/></button></footer></article>)}</div>
+        : <section className="card directory-table"><table><thead><tr><th>{type === 'cases' ? '业务事项' : '项目'}</th><th>状态</th><th className="desktop-column">负责人</th><th className="desktop-column">{type === 'cases' ? '优先级' : '所属 Case'}</th><th>工作与待处理</th><th className="time-column">{type === 'cases' ? '最近变化' : '期望日期'}</th><th><span className="sr-only">打开</span></th></tr></thead><tbody>{items.map(item => <tr key={item.id}><td><div className="root-cell"><span className="cell-symbol"><Icon name={item.kind === 'case' ? 'case' : 'folder'} size={18}/></span><div><button className="root-title" onClick={() => navigate(routeFor(item))}>{item.name}</button><span className="code">{item.code}</span><span className="mobile-meta">{item.owner?.name || '待指定'} {item.kind === 'case' ? `· ${priorityLabels[item.priority]}` : ''}</span></div></div></td><td><Status item={item}/></td><td className="desktop-column"><Person name={item.owner?.name}/></td><td className="desktop-column">{item.kind === 'case' ? <span className={`priority priority-${item.priority}`}><i/>{priorityLabels[item.priority]}</span> : <button className="text-link small" onClick={() => navigate(`/cases/${item.caseId}`)}>{parent(item)?.name ?? '暂不可读'}</button>}</td><td><WorkCounts counts={data.taskCounts[item.id]}/></td><td className="time-column"><time title={item.updatedAt}>{item.kind === 'project' ? dateLabel(item.dueDate) : formatTime(item.updatedAt)}</time></td><td><button className="icon-btn" aria-label={`打开${item.name}`} onClick={() => navigate(routeFor(item))}><Icon name="chevron"/></button></td></tr>)}</tbody></table></section>}
+  </>;
+}
+
+function HistoryView({ detail, navigate }: { detail: ManagementDetail; navigate: Navigate }) {
+  const actionNames: Record<RootEvent['action'], string> = { created: '创建', renamed: '更正名称', updated: '修改属性', status_changed: '调整推进状态', closed: '结束本轮', reopened: '重开新一轮' };
+  const fields: Record<string, string> = { name: '名称', background: '业务背景', expectedOutcome: '预期结果', scope: '范围', expectedDelivery: '预期交付', owner: '负责人', priority: '优先级', dueDate: '期望日期', status: '状态', round: '轮次' };
+  function show(value: unknown): string { if (value === null || value === undefined || value === '') return '未填写'; if (typeof value === 'object') return String((value as { name?: unknown }).name ?? '已记录'); return ({ active: '推进中', observing: '待观察', closed: '已结束', high: '高', normal: '普通', low: '低' } as Record<string, string>)[String(value)] ?? String(value); }
+  const [limit, setLimit] = useState(30);
+  return <div className="stack"><Panel title="业务过程与变更依据"><div className="history-list">{detail.events.slice(0, limit).map(event => <article className="history-entry" key={event.id}><i className="history-dot"/><header><strong>{actionNames[event.action]}{event.kind === 'case' ? ' Case' : event.kind === 'project' ? '项目' : '任务'}</strong><time title={event.occurredAt}>{formatTime(event.occurredAt)}</time></header><p className="small muted">{event.actor.name} · 修订 {event.revision} · {event.kind === 'project' ? '项目记录' : '本地记录'}</p>{event.reason && <p className="history-reason">{event.reason}</p>}<details><summary>查看记录详情</summary><dl>{Object.entries(event.changes).map(([field, change]) => <div key={field}><dt>{fields[field] ?? field}</dt><dd><span className="old-value">{show(change.before)}</span><Icon name="arrow" size={12}/><span>{show(change.after)}</span></dd></div>)}</dl></details>{event.kind === 'project' && event.projectId && detail.item.kind === 'case' && <button className="text-link small" onClick={() => navigate(`/projects/${event.projectId}`)}>进入原项目<Icon name="arrow" size={12}/></button>}</article>)}</div>{detail.events.length > limit && <button className="btn secondary load-more" onClick={() => setLimit(limit + 30)}>继续加载记录</button>}</Panel>
+    {!!detail.closures.length && <Panel title="逐轮结束与重开依据"><div className="card-body stack">{detail.closures.map(closure => <article className="cycle" key={closure.id}><h3>第 {closure.round} 轮 · {closure.outcome === 'completed' ? '完成' : '终止'}</h3><p>{closure.reason}</p><small>{closure.actor.name} · {formatTime(closure.occurredAt)}</small><p className="muted small">结束时有 {closure.snapshot.unfinishedTasks} 项未完成任务、{closure.snapshot.unfinishedProjects} 个未完成项目。</p>{closure.reopen && <div className="reopen-note"><strong>重开至第 {closure.reopen.newRound} 轮</strong><p>{closure.reopen.reason}</p><small>{closure.reopen.actor.name} · {formatTime(closure.reopen.occurredAt)}</small></div>}</article>)}</div></Panel>}
+  </div>;
+}
+
+function DetailPage({ detail, navigate, form, pinned, togglePin, status, busy }: { detail: ManagementDetail; navigate: Navigate; form(request: FormRequest): void; pinned: boolean; togglePin(): void; status(value: 'active' | 'observing'): void; busy: boolean }) {
+  const item = detail.item;
+  const key = `aurora.tab.${item.workspaceId}.${item.id}`;
+  const [tab, setTab] = useState(() => readPreference(key, 'overview', (value): value is string => typeof value === 'string' && Object.hasOwn(tabLabels, value)));
+  const [projectHistory, setProjectHistory] = useState(false);
+  const closed = item.status === 'closed';
+  const parentClosed = detail.parent?.status === 'closed';
+  const editable = !closed && !parentClosed;
+  const createProject = () => form({ kind: 'project', mode: 'create', parent: item as CaseRoot });
+  function pickTab(value: string) { setTab(value); savePreference(key, value); }
+  const edit = () => form({ kind: item.kind, mode: editable ? 'edit' : 'correct', item, detail });
+  const lifecycle = (mode: 'close' | 'reopen') => form({ kind: item.kind, mode, item, detail });
+  const closeButton = <button className="end-action" onClick={() => lifecycle('close')}>结束{item.kind === 'case' ? ' Case' : '项目'}</button>;
+  const work = <div className="work-stats"><div><strong>{detail.taskSummary.total}</strong><span>项任务</span></div><div><strong>{detail.taskSummary.review}</strong><span>项待验收任务</span></div><div><strong>{item.kind === 'case' ? detail.projects.length : detail.taskSummary.done}</strong><span>{item.kind === 'case' ? '个可选项目' : '项任务已完成'}</span></div><div><strong>{item.kind === 'case' ? detail.taskSummary.done : '—'}</strong><span>{item.kind === 'case' ? '项任务已完成' : '已接收成果暂不可得'}</span></div></div>;
+  const summary = <Panel title={item.kind === 'case' ? '背景与预期结果' : '范围与预期交付'} action={<button className="btn quiet small" onClick={edit}><Icon name="edit" size={13}/>{editable ? '编辑' : '名称纠错'}</button>}><div className="card-body purpose"><div><h3>{item.kind === 'case' ? '为什么持续推进' : '共同交付的范围'}</h3><p>{item.kind === 'case' ? item.background || '背景可以在推进中逐步补充。' : item.scope || '范围可以在推进中逐步补充。'}</p></div><div><h3>{item.kind === 'case' ? '希望得到什么结果' : '预期交付'}</h3><p>{item.kind === 'case' ? item.expectedOutcome || '预期结果待补充。' : item.expectedDelivery || '预期交付尚未补充。'}</p></div></div></Panel>;
+  const pending = <Panel title={item.kind === 'case' ? '本 Case 待处理' : '本项目待处理'}><div className="card-body small muted">待处理信息暂不可得。任务管理与外部协作接通后，可在这里处理对应事项。</div></Panel>;
+  const taskPanel = <Panel title={item.kind === 'case' ? '本 Case 任务' : '项目任务'} action={<button className="btn primary small" disabled title={unavailable}><Icon name="plus" size={14}/>新建任务</button>}><Empty title={detail.taskSummary.total ? '任务详情暂未开放' : '尚无任务'}>{item.kind === 'case' ? '任务可以直属 Case，不必先创建项目。' : '项目按需组织共同交付的工作。'}任务管理开放后可在此继续。</Empty></Panel>;
+  return <>
+    <div className="breadcrumbs"><button onClick={() => navigate(item.kind === 'case' ? '/cases' : '/cases?type=projects')}>{item.kind === 'case' ? 'Decision Case' : '全部项目'}</button><Icon name="chevron" size={12}/>{detail.parent && <><button onClick={() => navigate(`/cases/${detail.parent!.id}`)}>{detail.parent.name}</button><Icon name="chevron" size={12}/></>}<span>{item.code}</span></div>
+    <header className="detail-heading"><div><div className="detail-labels"><Status item={item}/>{item.kind === 'case' && <span className={`priority priority-${item.priority}`}><i/>{priorityLabels[item.priority]}</span>}<span className="code">{item.code}</span><span className="round-label">第 {item.round} 轮推进</span></div><h1>{item.name}</h1><div className="detail-meta"><Person name={item.owner?.name}/>{item.kind === 'project' && <span>期望交付 {dateLabel(item.dueDate)}</span>}<time title={item.updatedAt}>最近变化 {formatTime(item.updatedAt)}</time><button className="text-link small" onClick={edit}>{editable ? item.kind === 'case' ? '编辑事项' : '编辑项目' : '名称纠错'}</button></div></div><div className="heading-actions"><button className="btn secondary" title={unavailable} disabled><Icon name="sparkle"/>{item.kind === 'case' ? 'Case' : '项目'}助手</button><button className="btn primary" title={unavailable} disabled><Icon name="plus"/>新建任务</button></div></header>
+    {closed && <div className="closed-banner"><Icon name="case" size={19}/><div><strong>已结束 · {detail.closures[0]?.outcome === 'terminated' ? '终止' : detail.closures[0]?.outcome === 'completed' ? '完成' : '结束类型待核对'}</strong><p>{detail.closures[0]?.reason ?? '结束依据暂不可得。'} 既有工作和历史继续保留。</p></div><button className="btn secondary small" disabled={!!parentClosed} title={parentClosed ? '先重新推进所属 Case' : undefined} onClick={() => lifecycle('reopen')}>{item.kind === 'case' ? '重新推进 Case' : '恢复项目'}</button></div>}
+    {parentClosed && !closed && <div className="callout warning">所属 Case 已结束。既有事实和名称纠错仍可处理；安排新工作前先重新推进 Case。<button className="text-link" onClick={() => navigate(`/cases/${detail.parent!.id}`)}>查看所属 Case<Icon name="arrow" size={12}/></button></div>}
+    {item.kind === 'case' ? <>
+      {!closed && <div className="status-tools"><span>推进状态</span>{(['active', 'observing'] as const).map(value => <button key={value} disabled={busy || item.status === value} className={item.status === value ? 'active' : ''} onClick={() => status(value)}>{value === 'active' ? '推进中' : '待观察'}</button>)}<small>调整状态不强制填写反馈</small></div>}
+      <nav className="tabs detail-tabs" aria-label="Case 页签">{Object.entries(tabLabels).map(([value, label]) => <button key={value} className={tab === value ? 'active' : ''} aria-current={tab === value ? 'page' : undefined} onClick={() => pickTab(value)}>{label}{value === 'tasks' ? ` ${detail.taskSummary.total}` : value === 'projects' ? ` ${detail.projects.length}` : ''}</button>)}{!closed && closeButton}</nav>
+      {tab === 'overview' && <div className="detail-grid"><div className="stack main-column">{summary}{pending}<Panel title="工作概况" action={<button className="btn quiet small" onClick={() => pickTab('tasks')}>查看任务<Icon name="arrow" size={13}/></button>}>{work}<p className="work-boundary">任务完成数用于了解工作进展，业务结果另有观察与判断。</p></Panel></div><aside className="stack side-column"><Panel title="当前业务结果"><div className="card-body"><span className="badge subtle">尚未提供结果摘要</span><p className="body-copy">后续可记录实际反馈，并指定准确反馈作为当前摘要。</p><p className="small muted">结果摘要与任务完成数分别记录，不自动判定经营效果。</p></div></Panel><Panel title={<>主目标 <small>可选</small></>}><div className="card-body small muted">未关联正式目标，也可以持续推进此 Case。</div></Panel><Panel title="其他参考"><div className="card-body small muted">准确参考关联暂未开放；关联不代表云端授权。</div></Panel></aside></div>}
+      {tab === 'tasks' && taskPanel}
+      {tab === 'projects' && <><div className="section-heading"><div><h2>按需组织共同交付</h2><p>一个项目有一个主 Case；已有任务可以继续直属此 Case。</p></div>{!closed && <button className="btn secondary" onClick={createProject}><Icon name="plus"/>新建项目</button>}</div>{detail.projects.length ? <div className="card-grid">{detail.projects.map(project => <article className="card root-card" key={project.id}><div className="root-card-top"><Status item={project}/><span className="code">{project.code}</span></div><h2><button onClick={() => navigate(routeFor(project))}>{project.name}</button></h2><p className="root-description">{project.expectedDelivery || project.scope || '交付范围待补充。'}</p><p className="small muted">期望交付 {dateLabel(project.dueDate)}</p><footer><Person name={project.owner?.name}/><button className="text-link" onClick={() => navigate(routeFor(project))}>查看项目<Icon name="arrow" size={12}/></button></footer></article>)}</div> : <section className="card"><Empty title="此 Case 尚未使用项目" action={!closed && <button className="btn primary small" onClick={createProject}>新建项目</button>}>不影响直接建立任务。需要协调一组交付时，再建立项目。</Empty></section>}</>}
+      {tab === 'decisions' && <section className="card"><Empty title="决策与反馈暂未开放">决定、反馈及准确摘要将在后续提供。此处不会生成或代写业务结论。</Empty></section>}
+      {tab === 'history' && <HistoryView detail={detail} navigate={navigate}/>}
+    </> : <>
+      <section className="card project-stats">{work}</section><div className="detail-grid project-grid"><div className="stack main-column">{summary}{taskPanel}
+        {['关键节点', '已接收成果', '共用约定'].map(label => <details className="card section-details" key={label}><summary><span><strong>{label}</strong><small>{label === '共用约定' ? '可选 · 尚未提供' : '暂未开放'}</small></span><span className="muted">＋</span></summary><div className="card-body small muted">{label === '已接收成果' ? '只聚合原任务已实际接收的交付，验收仍在对应任务内。' : `${label}将在后续提供，不影响当前项目轻管理。`}</div></details>)}
+        <details className="card section-details" open={projectHistory} onToggle={event => setProjectHistory(event.currentTarget.open)}><summary><span><strong>项目过程与结束依据</strong><small>{detail.events.length} 条 · 与 Case 同源</small></span></summary><div className="section-content"><HistoryView detail={detail} navigate={navigate}/></div></details><div className="project-close"><p>项目结束由你明确判断，任务验收与 Case 结果分别管理。</p>{!closed && closeButton}</div>
+      </div><aside className="stack side-column">{pending}<Panel title="所属 Case"><div className="card-body">{detail.parent ? <><Status item={detail.parent}/><h3 className="parent-title"><button onClick={() => navigate(`/cases/${detail.parent!.id}`)}>{detail.parent.name}</button></h3><span className="code">{detail.parent.code}</span><p className="small muted">项目任务完成数不替代 Case 业务结果。</p></> : <p className="muted">所属 Case 暂不可读；项目自身可读内容继续保留。</p>}</div></Panel></aside></div>
+    </>}
+  </>;
+}
+
+function App() {
+  const [path, navigate] = useRoute();
+  const [directory, setDirectory] = useState<ManagementDirectory | null>(null);
+  const [directoryError, setDirectoryError] = useState<ManagementClientError | null>(null);
+  const [detail, setDetail] = useState<{ path: string; value: ManagementDetail } | null>(null);
+  const [detailError, setDetailError] = useState<ManagementClientError | null>(null);
+  const [refresh, setRefresh] = useState(0);
+  const [form, setForm] = useState<FormRequest | null>(null);
+  const [themeDialog, setThemeDialog] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [quickPending, setQuickPending] = useState<{ path: string; payload: { operationId: string } & Record<string, unknown> } | null>(null);
+  const [theme, setTheme] = useState(() => readPreference('aurora.theme', 'light', (value): value is string => ['light', 'dark', 'system'].includes(String(value))));
+  const [themeDraft, setThemeDraft] = useState(theme);
+  const [pinned, setPinned] = useState<string[]>([]);
+  const acknowledged = notice === '已保存到本地。' || notice === '推进状态已保存。';
+  useEffect(() => {
+    if (!acknowledged) return;
+    const timer = setTimeout(() => setNotice(''), 3500); return () => clearTimeout(timer);
+  }, [notice, acknowledged]);
+  useEffect(() => {
+    const media = matchMedia('(max-width: 760px)');
+    const resize = () => { if (!media.matches) setMenu(false); };
+    media.addEventListener('change', resize); return () => media.removeEventListener('change', resize);
+  }, []);
+  useEffect(() => {
+    if (!menu) return;
+    const previous = document.activeElement;
+    const main = document.querySelector<HTMLElement>('.workspace-main');
+    const sidebar = document.querySelector<HTMLElement>('.sidebar');
+    if (main) main.inert = true;
+    sidebar?.querySelector<HTMLElement>('.sidebar-close')?.focus({ preventScroll: true });
+    const keydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.preventDefault(); setMenu(false); }
+      if (event.key === 'Tab') {
+        const controls = [...(sidebar?.querySelectorAll<HTMLElement>('button:not(:disabled),a[href]') ?? [])];
+        const first = controls[0], last = controls.at(-1);
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
+    };
+    document.addEventListener('keydown', keydown);
+    return () => { if (main) main.inert = false; document.removeEventListener('keydown', keydown); if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true }); };
+  }, [menu]);
+  const route = /^\/(cases|projects)\/([0-9a-f-]{36})$/u.exec(path.split('?')[0]!);
+  const type = new URLSearchParams(path.split('?')[1]).get('type') === 'projects' ? 'projects' : 'cases';
+  useEffect(() => {
+    const signal = new AbortController();
+    void api.directory(signal.signal).then(value => { setDirectory(value); setDirectoryError(null); }).catch(error => { if (error.code !== 'ABORTED') setDirectoryError(error); });
+    return () => signal.abort();
+  }, [refresh]);
+  useEffect(() => {
+    setDetailError(null);
+    if (!route) return;
+    const signal = new AbortController();
+    void api.detail(route[1] === 'cases' ? 'case' : 'project', route[2]!, signal.signal)
+      .then(value => { setDetail({ path: path.split('?')[0]!, value }); setDetailError(null); })
+      .catch(error => { if (error.code !== 'ABORTED') setDetailError(error); });
+    return () => signal.abort();
+  }, [path, refresh]);
+  useEffect(() => {
+    const match = matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => { document.documentElement.dataset.theme = theme === 'system' ? match.matches ? 'dark' : 'light' : theme; };
+    apply(); match.addEventListener('change', apply); return () => match.removeEventListener('change', apply);
+  }, [theme]);
+  useEffect(() => {
+    if (!directory) return;
+    setPinned(readPreference(`aurora.pins.${directory.workspace.id}`, [], (value): value is string[] => Array.isArray(value) && value.every(id => typeof id === 'string')));
+    const pending = readPreference(`aurora.pending.status.${directory.workspace.id}`, null, (value): value is { path: string; payload: { operationId: string } & Record<string, unknown> } | null => value === null || (!!value && typeof value === 'object' && /^\/api\/cases\/[0-9a-f-]{36}\/status$/u.test(String((value as { path?: unknown }).path)) && !!(value as { payload?: unknown }).payload));
+    setQuickPending(pending); if (pending) setNotice(errorText.OUTCOME_UNKNOWN!);
+  }, [directory?.workspace.id]);
+  const current = detail && detail.path === path.split('?')[0] ? detail.value : null;
+  const nav: Navigate = target => { setMenu(false); setNotice(''); navigate(target); };
+  async function setStatus(value: 'active' | 'observing', resolve = false) {
+    if (!directory || (!current && !quickPending) || busy) return;
+    const operation = resolve && quickPending ? quickPending : { path: `/api/cases/${current!.item.id}/status`, payload: { workspaceId: directory.workspace.id, operationId: crypto.randomUUID(), expectedRevision: current!.item.revision, status: value } };
+    if (!savePreference(`aurora.pending.status.${directory.workspace.id}`, operation)) { setNotice('当前设备无法保全待保存请求，状态没有改变。请恢复浏览器存储后再保存。'); return; }
+    setBusy(true);
+    try {
+      if (resolve) await api.resolve(operation.path, operation.payload); else await api.write(operation.path, operation.payload);
+      localStorage.removeItem(`aurora.pending.status.${directory.workspace.id}`); setQuickPending(null); setNotice('推进状态已保存。'); setRefresh(n => n + 1);
+    } catch (error) {
+      const problem = error as ManagementClientError;
+      setNotice(errorText[problem.code] ?? '状态未保存，请刷新并核对。');
+      if (problem.code === 'OUTCOME_UNKNOWN') setQuickPending(operation);
+      else { try { localStorage.removeItem(`aurora.pending.status.${directory.workspace.id}`); } catch { /* Keep original request identity. */ } setQuickPending(null); if (problem.code === 'REVISION_CONFLICT' || problem.code === 'PARENT_CLOSED') setRefresh(n => n + 1); }
+    } finally { setBusy(false); }
+  }
+  function togglePin() { if (!directory || !current) return; const next = pinned.includes(current.item.id) ? pinned.filter(id => id !== current.item.id) : [...pinned, current.item.id]; setPinned(next); if (!savePreference(`aurora.pins.${directory.workspace.id}`, next)) setNotice('本次关注偏好未保存。'); }
+  const goBack = () => nav(current?.item.kind === 'project' && current.parent ? `/cases/${current.parent.id}` : '/cases');
+  return <><a className="skip-link" href="#main-content">跳到主要内容</a><div className="app-shell">
+    {menu && <button className="sidebar-scrim" aria-label="关闭导航背景" onClick={() => setMenu(false)}/>}
+    <aside className={`sidebar ${menu ? 'is-open' : ''}`} aria-label="主要导航"><div className="brand"><span className="brand-mark"><span/><i/></span><div><strong>OptraCall-Aurora</strong><span>持续做出更好的决策</span></div><button className="icon-btn sidebar-close" aria-label="关闭导航" onClick={() => setMenu(false)}><Icon name="close"/></button></div>
+      <div className="workspace-switcher"><span className="workspace-avatar">{directory?.workspace.name.slice(0, 1) ?? 'A'}</span><span><strong>{directory?.workspace.name ?? '本地工作空间'}</strong><small>本地工作空间</small></span></div><p className="nav-heading">工作空间</p><nav className="primary-nav">{[['home', '工作台'], ['case', 'Case'], ['task', '任务'], ['target', '战略与目标'], ['book', '知识资产']].map(([icon, label]) => <button className={`nav-item ${icon === 'case' ? 'active' : ''}`} key={icon} disabled={icon !== 'case'} title={icon !== 'case' ? unavailable : undefined} aria-current={icon === 'case' ? 'page' : undefined} onClick={() => nav('/cases')}><Icon name={icon!} size={18}/><span>{label}</span></button>)}</nav><div className="sidebar-rule"/><p className="nav-heading">我的关注 {pinned.length || ''}</p><div className="pin-list">{directory?.cases.filter(item => pinned.includes(item.id)).map(item => <button key={item.id} onClick={() => nav(routeFor(item))}><i/>{item.name}</button>)}{!pinned.length && <p className="faint small">关注后可以从这里继续推进</p>}</div><div className="sidebar-spacer"/><div className="sidebar-note"><strong><i className={directoryError ? 'offline' : ''}/>{directoryError ? '本地连接待恢复' : '本地存储'}</strong><span>让每一次推进都有迹可循</span></div><footer className="sidebar-footer"><button className="nav-item" disabled title={unavailable}><Icon name="settings"/>设置</button><button className="icon-btn" disabled aria-label="帮助中心" title={unavailable}><Icon name="help"/></button></footer></aside>
+    <div className="workspace-main"><header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu" aria-label="打开导航" aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon name="menu" size={20}/></button><span>{current?.item.kind === 'project' ? '项目' : 'Case'}</span></div><div className="topbar-right"><button className="global-search" disabled title={unavailable}><Icon name="search"/><span>搜索工作空间</span><kbd>⌘ K</kbd></button><button className="icon-btn" aria-label="外观" onClick={() => { setThemeDraft(theme); setThemeDialog(true); }}><Icon name={theme === 'dark' ? 'sun' : 'moon'}/></button><button className="icon-btn" disabled title={unavailable} aria-label="查看待处理事项"><Icon name="bell"/></button><span className="user-avatar" title={directory?.actor.name}>{directory?.actor.name.slice(-1) ?? '我'}</span></div></header>
+      <main className="content" id="main-content" tabIndex={-1}><div className="context-bar"><button className="text-link small" onClick={goBack}><Icon name="back" size={13}/>返回上个位置</button><div className="context-actions">{current?.item.kind === 'case' && <button className="btn secondary small" onClick={togglePin} aria-pressed={pinned.includes(current.item.id)}>{pinned.includes(current.item.id) ? '已关注' : '关注此 Case'}</button>}<button className="text-link small" disabled title={unavailable}><Icon name="help" size={13}/>页面帮助</button></div></div>
+        {notice && <div className={acknowledged ? 'notice-toast' : `callout ${quickPending ? 'warning' : ''}`} role="status">{notice}{quickPending && <button className="btn secondary small" disabled={busy} onClick={() => { void setStatus('active', true); }}>核对原结果并重试</button>}</div>}
+        {directoryError && <ErrorNotice error={directoryError} retry={() => setRefresh(n => n + 1)}/>}
+        {!directory && !directoryError && <p role="status" className="loading">正在读取本地工作空间…</p>}
+        {directory && !route && <Directory key={type} data={directory} type={type} navigate={nav} pinned={pinned} create={() => setForm({ kind: 'case', mode: 'create' })}/>}
+        {directory && route && <>{detailError && <ErrorNotice error={detailError} retry={() => setRefresh(n => n + 1)}/>}{current ? <DetailPage key={current.item.id} detail={current} navigate={nav} form={setForm} pinned={pinned.includes(current.item.id)} togglePin={togglePin} status={value => { void setStatus(value); }} busy={busy || !!quickPending}/> : !detailError && <p role="status" className="loading">正在读取详情…</p>}</>}
+      </main>
+    </div><button className="ai-fab" disabled title={unavailable}><Icon name="sparkle"/>AI 助手</button>
+  </div>
+    {form && directory && <ManagementForm request={form} directory={directory} onClose={() => setForm(null)} onSaved={item => { setForm(null); setRefresh(n => n + 1); nav(routeFor(item)); setNotice('已保存到本地。'); }}/>
+    }
+    {themeDialog && <Dialog title="外观" description="保存在当前设备，不改变业务记录。" onClose={() => setThemeDialog(false)}><form onSubmit={event => { event.preventDefault(); const saved = savePreference('aurora.theme', themeDraft); setTheme(themeDraft); setThemeDialog(false); if (!saved) setNotice('外观已应用，但设备偏好暂未保存。'); }}><div className="dialog-body"><label className="field"><span>主题偏好</span><select name="theme" value={themeDraft} onChange={event => setThemeDraft(event.target.value)}><option value="light">浅色</option><option value="dark">深色</option><option value="system">跟随系统</option></select></label></div><footer className="dialog-footer"><button className="btn secondary" type="button" onClick={() => setThemeDialog(false)}>取消</button><button className="btn primary" type="submit">应用外观</button></footer></form></Dialog>}
+  </>;
+}
+
+const initialTheme = readPreference('aurora.theme', 'light', (value): value is string => ['light', 'dark', 'system'].includes(String(value)));
+document.documentElement.dataset.theme = initialTheme === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' : initialTheme;
+const container = document.getElementById('app');
+if (container) createRoot(container).render(<App/>);

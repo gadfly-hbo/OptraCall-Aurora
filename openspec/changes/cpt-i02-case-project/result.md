@@ -1,0 +1,15 @@
+# I02-A 当前结果
+
+[工单8](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8)；基线 `e4bf57f0c5b43a22edef2f93e1a5f64598cd4b46`，分支 `codex/cpt-i02-case-project`。云端/root实施；本单仍Open，尚未创建PR，用户真实截图确认及最终非作者复核待完成。
+
+已实现：schema3添加C/P业务事件、不可变逐轮结束/重开记录及Project轮次；v1/v2事务升级保既有workspace、根、原事件/操作回执。原I01正式删除/归属约束及UNKNOWN保全保持。Case/Project轻属性、Case观察/推进、结束/重开和名称纠错经共享typed command，提交核revision/父级、无级联。旧rename接缝保原请求摘要/回读，关闭父级的新增名称纠错也需原因。
+
+HTTP新增当前空间目录/详情/准确原操作结果及显式C/P命令；写要求同源Origin/Host、自定义头、JSON、128KiB上限，拒actor/space伪造。真实产品入口`/cases`及C/P深链，静态资产白名单/CSP，根`/`仍404，未开放Task创建或泛型PATCH。React按v13＋蓝色增量接SQLite，不塞Demo业务；设备主题/目录/关注/未提交稿与正式数据分离。冲突保输入、只提交用户实际改过字段；网络结果未明保原请求，刷新后先核原操作，不新造重复动作。
+
+TDD及检查：初轮HTTP四行为在原骨架真实RED，[http-red](evidence/http-red.txt)；产品/cases在真实浏览器HTTP404的[ui-red](evidence/ui-red.txt)；客户端异常actor/归属/日期/不受信错误及嵌套记录的RED/GREEN分别保留。编译类型/最初窄屏屏外关闭按钮定位错误属于实现/测试操作错误，不冒充产品RED。旧工程及I01历史FAIL未修改。
+
+作者核心66项/typecheck/边界/build/smoke及审计0漏洞已通过（[author-check](evidence/author-check.txt)、[audit](evidence/audit.json)）；真实浏览器首轮3路径、扩展6路径已通过（[author-browser](evidence/author-browser.txt)）。覆盖C/P创建/重开、父级不级联、并发稿件保留且不覆盖他人字段、真实commit丢响应后刷新核原结果、设备主题/系统变化/无效偏好、读取失败保可读详情及窄屏焦点，以及持久长文本/HTML字面值在窄屏不溢出。已实际查看初轮及修正后的产品截图，最终固定候选截图/运行身份/非作者矩阵仍待归档。
+
+范围限制：本单只为I02-A轻管理切片，决定/反馈/摘要、准确目标参考、节点/约定是I02后续；Task/Brief/manual协作、W/H/助手/S/G/K页面、SDK/云/市场仍未接。UI中相应功能不可用，提醒/已接收成果无法核实时显示暂不可得，不能用0或样例冒充。无可见UI门禁豁免；须实际展示明确候选截图并取得用户确认后才开PR。
+
+数据/副作用：没有Mac访问/采用、真实业务/凭据/模型调用；所有验证资料合成。schema3升级后旧代码不能回读；代码回退不回滚数据，不删库或旧快照覆盖。I06一致备份/恢复仍未实现，待恢复侧文件继续保全拒绝，不自动重放操作。

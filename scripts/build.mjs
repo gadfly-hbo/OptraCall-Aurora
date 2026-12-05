@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 
@@ -28,7 +28,10 @@ await build({
   external: ['react', 'react-dom'],
   sourcemap: true,
 });
-console.log('Built local host and browser-targeted React/client module. No product page is implemented.');
+await build({ entryPoints: ['src/client/app.tsx'], outfile: 'dist/client/app.js', bundle: true, platform: 'browser', target: 'es2023', format: 'esm', minify: true, define: { 'process.env.NODE_ENV': '"production"' } });
+await copyFile('src/client/index.html', 'dist/client/index.html');
+console.log('Built local host, typed client module and Case/Project React product UI.');
 await writeFile('dist/build.json', JSON.stringify({ commit, dirty,
   hostSha256: createHash('sha256').update(await readFile('dist/server/main.mjs')).digest('hex'),
+  client: Object.fromEntries(await Promise.all(['app.js', 'app.css', 'index.html'].map(async file => [file, createHash('sha256').update(await readFile(`dist/client/${file}`)).digest('hex')]))),
 }));

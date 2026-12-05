@@ -1,0 +1,355 @@
+CASE DETAIL 返回上个位置
+已关注
+页面帮助
+Decision Case
+CASE-024
+推进中
+高
+CASE-024
+第 1 轮推进
+提升新客 30 日复购
+林
+负责人 林悦
+最近变化 12/03 10:20
+编辑事项
+Case 助手
+新建任务
+推进状态
+推进中
+待观察
+调整状态不强制填写反馈
+概览
+任务 4
+项目 1
+决策与反馈
+历史
+结束 Case
+背景与预期结果
+编辑
+为什么持续推进
+
+首购客户增长稳定，但第二次购买不足。持续查明原因、调整触达体验，并观察真实复购结果。
+
+希望得到什么结果
+
+找到可验证的留存改进方向，并使新客 30 日复购率达到 22%。
+
+本 Case 待处理
+4
+
+显示 3 / 共 4 条 · 来源与 W05 待处理中心一致
+
+查看全部
+需我处理 4
+全部相关 4
+知识变化
+今日到期
+12/05 09:30
+设计首购后 7 日触达方案
+
+引用的业务口径有新版本 · 客户分层与复购口径：任务引用 v2，本地已确认 v3。请核对变化是否影响当前工作。
+
+原任务
+所属 Case：
+提升新客 30 日复购
+林悦
+核对知识变化
+标为已读
+稍后
+待澄清
+优先处理
+12/03 09:25
+完成新客访谈并整理需求
+
+协作者有待澄清的问题 · 访谈交付是否需要保留匿名编号与客户原句？
+
+原任务
+所属 Case：
+提升新客 30 日复购
+林悦
+处理澄清
+标为已读
+稍后
+待验收
+待核对协作
+来源时间未提供
+设计首购后 7 日触达方案
+
+交付准确依据待核对 · 首购后 7 日触达方案.md
+
+原任务
+所属 Case：
+提升新客 30 日复购
+林悦
+查看交付
+标为已读
+稍后
+工作概况
+查看任务
+4
+项任务
+1
+项待验收任务
+1
+个可选项目
+0
+项任务已完成
+
+任务完成数用于了解工作进展，业务结果另有观察与判断。
+
+当前有效决定
+1
+查看全部
+有效决定
+v1
+先验证服务体验，再扩大优惠投入
+
+访谈显示首次购买后的使用疑问尚未被解决；先验证触达，再判断优惠是否必要。
+
+决定人 林悦
+原记录未提供准确时间
+当前业务结果
+记录反馈
+旧记录摘要
+
+触达方案仍在验证，业务效果待观察。
+
+保留旧版原文；准确依据、记录人和时间未完整保存。
+依据
+旧版结果摘要，尚未关联反馈版本
+更新时间
+原记录未提供准确时间
+
+结果摘要与任务完成数分别记录，不自动判定经营效果。
+
+主目标
+可选
+调整关联
+新客 30 日复购率
+已关联 v2
+确认目标
+22%
+匹配实绩
+19.8%
+期间
+2026 Q4
+定义来源
+客户运营周报 · 截至11月30日
+实绩来源
+客户运营周报 · 截至11月30日
+
+仅展示准确事实；衡量方向/条件未知或为定性目标，不自动判断业务达成。
+
+其他参考
+管理参考
+
+可以按需引用已确认战略、其他目标或知识版本。
+
+参考不参与主目标汇总，也不自动成为任务上下文或云端授权。
+
+整理已确认决定与反馈
+
+选择准确记录进入知识稿，原Case事实和来源保持独立。
+
+选择准确记录
+CASE BUTTONS [{'text': '返回上个位置', 'action': 'nav-back', 'go': None, 'tab': None}, {'text': '已关注', 'action': 'pin-toggle', 'go': None, 'tab': None}, {'text': '页面帮助', 'action': 'help-current-page', 'go': None, 'tab': None}, {'text': 'Decision Case', 'action': None, 'go': 'cases', 'tab': None}, {'text': '编辑事项', 'action': 'edit-case', 'go': None, 'tab': None}, {'text': 'Case 助手', 'action': 'case-assistant', 'go': None, 'tab': None}, {'text': '新建任务', 'action': 'new-task', 'go': None, 'tab': None}, {'text': '推进中', 'action': 'case-change-status', 'go': None, 'tab': None}, {'text': '待观察', 'action': 'case-change-status', 'go': None, 'tab': None}, {'text': '概览', 'action': 'case-tab', 'go': None, 'tab': 'overview'}, {'text': '任务 4', 'action': 'case-tab', 'go': None, 'tab': 'tasks'}, {'text': '项目 1', 'action': 'case-tab', 'go': None, 'tab': 'projects'}, {'text': '决策与反馈', 'action': 'case-tab', 'go': None, 'tab': 'decisions'}, {'text': '历史', 'action': 'case-tab', 'go': None, 'tab': 'history'}, {'text': '结束 Case', 'action': 'close-case', 'go': None, 'tab': None}, {'text': '编辑', 'action': 'edit-case', 'go': None, 'tab': None}, {'text': '查看全部', 'action': 'c-open-inbox', 'go': None, 'tab': None}, {'text': '需我处理 4', 'action': 'case-reminder-scope', 'go': None, 'tab': None}, {'text': '全部相关 4', 'action': 'case-reminder-scope', 'go': None, 'tab': None}, {'text': '设计首购后 7 日触达方案', 'action': 'inbox-source', 'go': None, 'tab': None}, {'text': '提升新客 30 日复购', 'action': None, 'go': 'case/c01', 'tab': None}, {'text': '核对知识变化', 'action': 'inbox-source', 'go': None, 'tab': None}, {'text': '标为已读', 'action': 'inbox-read', 'go': None, 'tab': None}, {'text': '稍后', 'action': 'inbox-later', 'go': None, 'tab': None}, {'text': '', 'action': 'inbox-hide', 'go': None, 'tab': None}, {'text': '完成新客访谈并整理需求', 'action': 'inbox-source', 'go': None, 'tab': None}, {'text': '提升新客 30 日复购', 'action': None, 'go': 'case/c01', 'tab': None}, {'text': '处理澄清', 'action': 'inbox-source', 'go': None, 'tab': None}, {'text': '标为已读', 'action': 'inbox-read', 'go': None, 'tab': None}, {'text': '稍后', 'action': 'inbox-later', 'go': None, 'tab': None}, {'text': '', 'action': 'inbox-hide', 'go': None, 'tab': None}, {'text': '设计首购后 7 日触达方案', 'action': 'inbox-source', 'go': None, 'tab': None}, {'text': '提升新客 30 日复购', 'action': None, 'go': 'case/c01', 'tab': None}, {'text': '查看交付', 'action': 'inbox-source', 'go': None, 'tab': None}, {'text': '标为已读', 'action': 'inbox-read', 'go': None, 'tab': None}, {'text': '稍后', 'action': 'inbox-later', 'go': None, 'tab': None}, {'text': '', 'action': 'inbox-hide', 'go': None, 'tab': None}, {'text': '查看任务', 'action': 'case-tasks', 'go': None, 'tab': None}, {'text': '4\n项任务', 'action': 'case-tasks', 'go': None, 'tab': None}, {'text': '1\n项待验收任务', 'action': 'case-tasks', 'go': None, 'tab': None}, {'text': '1\n个可选项目', 'action': 'c-case-projects', 'go': None, 'tab': None}, {'text': '查看全部', 'action': 'case-tab', 'go': None, 'tab': 'decisions'}, {'text': '先验证服务体验，再扩大优惠投入', 'action': 'c-record-open', 'go': None, 'tab': None}, {'text': '记录反馈', 'action': 'case-feedback', 'go': None, 'tab': None}, {'text': '调整关联', 'action': 'link-case-goal', 'go': None, 'tab': None}, {'text': '新客 30 日复购率', 'action': 'case-goal-detail', 'go': None, 'tab': None}, {'text': '管理参考', 'action': 'case-references', 'go': None, 'tab': None}, {'text': '选择准确记录', 'action': 'k-curate', 'go': None, 'tab': None}]
+LAYOUT [{'tag': 'ASIDE', 'cls': 'sidebar ', 'rect': {'x': 0, 'y': 0, 'w': 236, 'h': 1000}, 'css': {'display': 'flex', 'grid': 'none', 'padding': '28px 16px 16px'}}, {'tag': 'HEADER', 'cls': 'topbar', 'rect': {'x': 236, 'y': 0, 'w': 1204, 'h': 66}, 'css': {'display': 'flex', 'grid': 'none', 'padding': '0px 34px'}}, {'tag': 'MAIN', 'cls': 'content', 'rect': {'x': 236, 'y': 66, 'w': 1204, 'h': 1850.65625}, 'css': {'display': 'block', 'grid': 'none', 'padding': '32px 36px 44px'}}, {'tag': 'DIV', 'cls': 'cc-detail-grid', 'rect': {'x': 272, 'y': 427.4375, 'w': 1132, 'h': 1379.84375}, 'css': {'display': 'grid', 'grid': '826px 285px', 'padding': '0px'}}, {'tag': 'DIV', 'cls': 'stack cc-main-column', 'rect': {'x': 272, 'y': 427.4375, 'w': 826, 'h': 1379.84375}, 'css': {'display': 'flex', 'grid': 'none', 'padding': '0px'}}, {'tag': 'ASIDE', 'cls': 'stack cc-side-column', 'rect': {'x': 1119, 'y': 427.4375, 'w': 285, 'h': 856.859375}, 'css': {'display': 'flex', 'grid': 'none', 'padding': '0px'}}]
+EDIT 编辑事项
+Case名称
+补充背景、预期和责任（可选）
+业务背景
+预期结果
+负责人
+业务优先级
+高
+普通
+低
+
+正式战略、目标、项目和模型均不构成创建门槛；操作者与业务负责人分别记录。
+
+取消
+保存修改
+EDIT FIELDS [{'name': 'title', 'value': '提升新客 30 日复购'}, {'name': 'id', 'value': 'c01'}, {'name': 'description', 'value': '首购客户增长稳定，但第二次购买不足。持续查明原因、调整触达体验，并观察真实复购结果。'}, {'name': 'expected', 'value': '找到可验证的留存改进方向，并使新客 30 日复购率达到 22%。'}, {'name': 'owner', 'value': '林悦'}, {'name': 'priority', 'value': 'high'}]
+CASE PROJECTS 返回上个位置
+已关注
+页面帮助
+Decision Case
+CASE-024
+推进中
+高
+CASE-024
+第 1 轮推进
+提升新客 30 日复购
+林
+负责人 林悦
+最近变化 12/03 10:20
+编辑事项
+Case 助手
+新建任务
+推进状态
+推进中
+待观察
+调整状态不强制填写反馈
+概览
+任务 4
+项目 1
+决策与反馈
+历史
+结束 Case
+按需组织共同交付
+
+一个项目有一个主 Case；已有任务可以继续直属此 Case。
+
+新建项目
+推进中
+PRJ-008
+首购后触达体验改版
+
+交付一套可试点的首购后触达方案与组件。
+
+2 项任务
+期望交付 2026/12/18
+提升新客 30 日复购
+林
+林悦
+查看项目
+整理已确认决定与反馈
+
+选择准确记录进入知识稿，原Case事实和来源保持独立。
+
+选择准确记录
+PROJECT DETAIL 返回上个位置
+页面帮助
+全部项目
+提升新客 30 日复购
+PRJ-008
+推进中
+PRJ-008
+第 1 轮推进
+首购后触达体验改版
+林
+负责人 林悦
+期望交付 2026/12/18
+最近变化 12/03 10:20
+编辑项目
+项目助手
+新建任务
+2
+项任务
+1
+项待验收任务
+0
+项任务已完成
+1
+份已接收成果
+范围与预期交付
+编辑
+共同交付的范围
+
+交付一套可试点的首购后触达方案与组件。
+
+预期交付
+
+预期交付尚未补充。
+
+项目任务
+2
+
+本次筛选 2 项 · 0 项任务已完成
+
+组织已有任务
+新建任务
+状态
+全部状态
+待验收
+待承接
+负责人或执行者
+筛选
+关键词
+搜索
+任务	状态	负责人	外部执行者	期望日期	
+操作
+
+设计首购后 7 日触达方案
+TASK-035
+	
+待验收	林悦	外部运营 Agent	2026/12/05	
+
+实现首购后提醒与触达组件
+TASK-034
+	
+待承接	林悦	Codex	2026/12/14	
+任务完成与项目结束、Case 业务结果分别判断。
+关键节点
+3 个
+人工确认进展，保留更正与取消记录
+已接收成果
+1 份
+查看任务原始交付，验收仍在对应任务内
+共用约定
+未设置
+可选 · 尚未设置，建议模板不会自动生效
+项目过程与结束依据
+4 条
+项目记录完整保留，首页与 Case 显示同源事件
+
+项目结束由你明确判断，任务验收与 Case 结果分别管理。
+
+结束项目
+本项目待处理
+2
+
+显示 2 / 共 2 条
+
+查看全部
+需我处理 2
+全部相关 2
+知识变化
+今日到期
+12/05 09:30
+设计首购后 7 日触达方案
+
+引用的业务口径有新版本 · 客户分层与复购口径：任务引用 v2，本地已确认 v3。请核对变化是否影响当前工作。
+
+原任务
+所属 Case：
+提升新客 30 日复购
+林悦
+核对知识变化
+标为已读
+稍后
+待验收
+待核对协作
+来源时间未提供
+设计首购后 7 日触达方案
+
+交付准确依据待核对 · 首购后 7 日触达方案.md
+
+原任务
+所属 Case：
+提升新客 30 日复购
+林悦
+查看交付
+标为已读
+稍后
+
+与待处理中心同源，沿用你的稍后与隐藏设置。
+
+所属 Case
+推进中
+提升新客 30 日复购
+CASE-024
+当前业务结果摘要
+
+触达方案仍在验证，业务效果待观察。
+
+旧摘要 · 未绑定准确反馈
+
+来源说明：旧版结果摘要，尚未关联反馈版本
+
+摘要更新 原记录未提供准确时间
+
+保留旧版原文；准确依据、记录人和时间未完整保存。
+
+项目任务完成数不替代 Case 业务结果。
+PROJECT BUTTONS [{'text': '返回上个位置', 'action': 'nav-back', 'go': None}, {'text': '页面帮助', 'action': 'help-current-page', 'go': None}, {'text': '全部项目', 'action': 'p-ui-project-directory', 'go': None}, {'text': '提升新客 30 日复购', 'action': None, 'go': 'case/c01'}, {'text': '编辑项目', 'action': 'edit-project', 'go': None}, {'text': '项目助手', 'action': 'project-assistant', 'go': None}, {'text': '新建任务', 'action': 'new-task', 'go': None}, {'text': '2\n项任务', 'action': 'p-tasks', 'go': None}, {'text': '1\n项待验收任务', 'action': 'p-tasks', 'go': None}, {'text': '1\n份已接收成果', 'action': 'p-ui-section', 'go': None}, {'text': '编辑', 'action': 'edit-project', 'go': None}, {'text': '组织已有任务', 'action': 'p-organize-tasks', 'go': None}, {'text': '新建任务', 'action': 'new-task', 'go': None}, {'text': '筛选', 'action': None, 'go': None}, {'text': '搜索', 'action': None, 'go': None}, {'text': '设计首购后 7 日触达方案', 'action': None, 'go': 'task/t03'}, {'text': '', 'action': None, 'go': 'task/t03'}, {'text': '实现首购后提醒与触达组件', 'action': None, 'go': 'task/t04'}, {'text': '', 'action': None, 'go': 'task/t04'}, {'text': '', 'action': 'add-milestone', 'go': None}, {'text': '', 'action': 'p-ui-record', 'go': None}, {'text': '', 'action': 'toggle-milestone', 'go': None}, {'text': '', 'action': 'p-edit-milestone', 'go': None}, {'text': '', 'action': 'p-cancel-milestone', 'go': None}, {'text': '', 'action': 'p-milestone-history', 'go': None}, {'text': '', 'action': 'p-ui-record', 'go': None}, {'text': '', 'action': 'toggle-milestone', 'go': None}, {'text': '', 'action': 'p-edit-milestone', 'go': None}, {'text': '', 'action': 'p-cancel-milestone', 'go': None}, {'text': '', 'action': 'p-milestone-history', 'go': None}, {'text': '', 'action': 'p-ui-record', 'go': None}, {'text': '', 'action': 'toggle-milestone', 'go': None}, {'text': '', 'action': 'p-edit-milestone', 'go': None}, {'text': '', 'action': 'p-cancel-milestone', 'go': None}, {'text': '', 'action': 'p-milestone-history', 'go': None}, {'text': '', 'action': None, 'go': 'task/t03'}, {'text': '', 'action': 'p-delivery', 'go': None}, {'text': '', 'action': 'p-delivery-task', 'go': None}, {'text': '', 'action': 'project-agreements', 'go': None}, {'text': '', 'action': 'p-agreement-template', 'go': None}, {'text': '', 'action': 'p-history-event', 'go': None}, {'text': '', 'action': 'p-history-event', 'go': None}, {'text': '', 'action': 'p-history-event', 'go': None}, {'text': '', 'action': 'p-history-event', 'go': None}, {'text': '结束项目', 'action': 'complete-project', 'go': None}, {'text': '查看全部', 'action': 'p-inbox', 'go': None}, {'text': '需我处理 2', 'action': 'p-ui-reminder-scope', 'go': None}, {'text': '全部相关 2', 'action': 'p-ui-reminder-scope', 'go': None}, {'text': '设计首购后 7 日触达方案', 'action': 'inbox-source', 'go': None}, {'text': '提升新客 30 日复购', 'action': None, 'go': 'case/c01'}, {'text': '核对知识变化', 'action': 'inbox-source', 'go': None}, {'text': '标为已读', 'action': 'inbox-read', 'go': None}, {'text': '稍后', 'action': 'inbox-later', 'go': None}, {'text': '', 'action': 'inbox-hide', 'go': None}, {'text': '设计首购后 7 日触达方案', 'action': 'inbox-source', 'go': None}, {'text': '提升新客 30 日复购', 'action': None, 'go': 'case/c01'}, {'text': '查看交付', 'action': 'inbox-source', 'go': None}, {'text': '标为已读', 'action': 'inbox-read', 'go': None}, {'text': '稍后', 'action': 'inbox-later', 'go': None}, {'text': '', 'action': 'inbox-hide', 'go': None}, {'text': '提升新客 30 日复购', 'action': None, 'go': 'case/c01'}]

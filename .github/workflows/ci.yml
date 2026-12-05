@@ -30,3 +30,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm audit --audit-level=high
+      - if: matrix.node == '26.14.0'
+        run: npx playwright install --with-deps chromium
+      - if: matrix.node == '26.14.0'
+        run: npm run test:browser

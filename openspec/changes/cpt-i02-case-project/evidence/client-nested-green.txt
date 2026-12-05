@@ -1,0 +1,11 @@
+✔ management client rejects misleading event actor, parent/Case assignment and invalid metadata before rendering (48.266388ms)
+✔ management client marks a lost write response UNKNOWN and checks the original operation without automatic duplicate writes (1.723189ms)
+✔ management client never turns an arbitrary server error field into its public error code/message (0.758288ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 211.653865

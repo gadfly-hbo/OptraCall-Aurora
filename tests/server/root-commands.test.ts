@@ -156,7 +156,8 @@ test('parent qualification is checked inside creation while closed-parent name c
   db.prepare("UPDATE cases SET status='closed' WHERE id=?").run(a.id);
   assert.throws(() => c.createProject({ ...input(), caseId: a.id }), code('PARENT_CLOSED'));
   assert.throws(() => c.createTask({ ...input(), caseId: a.id }), code('PARENT_CLOSED'));
-  assert.equal(c.rename('project', { ...input('name correction'), id: p.id, expectedRevision: 1 }).revision, 2);
+  assert.throws(() => c.rename('project', { ...input('name correction'), id: p.id, expectedRevision: 1 }), code('INVALID_INPUT'));
+  assert.equal(c.rename('project', { ...input('name correction'), id: p.id, expectedRevision: 1, reason: '合成名称纠错' }).revision, 2);
 });
 
 test('event write failure rolls back root, number and receipt together', t => {

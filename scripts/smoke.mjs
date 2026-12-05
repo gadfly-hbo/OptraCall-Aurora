@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import assert from 'node:assert/strict';
@@ -62,12 +63,29 @@ try {
   assert.equal(health.integrations.semantica.state, 'not_connected');
   const workspace = await fetch(first.origin + '/api/workspace').then((r) => r.json());
   assert.equal(workspace.contract, 'aurora.workspace/1');
+  const product = await fetch(first.origin + '/cases');
+  assert.equal(product.status, 200);
+  assert.match(product.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+  assert.match(await product.text(), /\/assets\/app\.js/);
+  const manifest = JSON.parse(await readFile('dist/build.json', 'utf8'));
+  for (const [file, url] of [['app.js', '/assets/app.js'], ['app.css', '/assets/app.css']]) {
+    const response = await fetch(first.origin + url); assert.equal(response.status, 200);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), manifest.client[file]);
+  }
+  const created = await fetch(first.origin + '/api/cases', { method: 'POST', headers: { Origin: first.origin, 'Content-Type': 'application/json', 'X-Aurora-Request': '1' },
+    body: JSON.stringify({ workspaceId: workspace.workspace.id, operationId: crypto.randomUUID(), name: 'Smoke 合成Case' }),
+  });
+  assert.equal(created.status, 201);
+  const savedCase = (await created.json()).item;
   await stop(first);
   const second = await start();
   const reopened = await fetch(second.origin + '/api/workspace').then((r) => r.json());
   assert.equal(reopened.workspace.id, workspace.workspace.id);
+  const saved = await fetch(second.origin + `/api/cases/${savedCase.id}`).then(response => response.json());
+  assert.equal(saved.item.name, 'Smoke 合成Case'); assert.equal(saved.events.length, 1);
   await stop(second);
-  console.log('Built CLI startup, real HTTP, graceful SIGTERM and persisted workspace reopening passed.');
+  console.log('Built CLI, exact UI asset hashes/CSP, real C/P HTTP persistence, SIGTERM and workspace reopening passed.');
 } finally {
   const stopped = [...children].map((child) => new Promise((resolveExit) => {
     child.once('exit', resolveExit);

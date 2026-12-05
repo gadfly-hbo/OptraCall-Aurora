@@ -1,0 +1,130 @@
+CREATED I02 冻结交互核验 http://127.0.0.1:3013/#case/case-mxaak8of-m83blm
+STATUS [{'text': '推进中', 'value': 'active', 'status': None}, {'text': '待观察', 'value': 'observing', 'status': None}]
+CLOSE 结束 Case
+
+记录第 1 轮的业务结束判断。任务完成数不代替业务结果。
+
+结束结果
+完成 · 业务结果已达到结束条件
+终止 · 明确停止继续推进
+结束判断与依据
+
+仍有 0 项未完成任务、0 个未完成项目、0 条待处理。
+
+可以在说明理由后结束本事项；不会取消外部执行、验收任务或改变目标实绩。
+
+取消
+确认结束 Case
+CLOSE FIELDS [{'name': 'id', 'type': 'hidden', 'value': 'case-mxaak8of-m83blm'}, {'name': 'operationId', 'type': 'hidden', 'value': 'case-op-mxaak8v3-98hfcy'}, {'name': 'mode', 'type': 'hidden', 'value': 'close'}, {'name': 'expectedRound', 'type': 'hidden', 'value': '1'}, {'name': 'outcome', 'type': 'select-one', 'value': 'completed'}, {'name': 'reason', 'type': 'textarea', 'value': ''}]
+REOPEN 重新推进 Case
+
+保留原结束依据，重开后进入第 2 轮。
+
+重开原因
+
+不会重开原任务、升级任何知识或目标引用，也不会改写原结束判断。
+
+取消
+确认重开新一轮
+REOPENED 返回上个位置
+关注此 Case
+页面帮助
+Decision Case
+CASE-029
+推进中
+普通
+CASE-029
+第 2 轮推进
+I02 冻结交互核验
+林
+负责人 林悦
+最近变化 12/05 18:50
+编辑事项
+Case 助手
+新建任务
+推进状态
+推进中
+待观察
+调整状态不强制填写反馈
+概览
+任务 0
+项目 0
+决策与反馈
+历史
+结束 Case
+背景与预期结果
+编辑
+为什么持续推进
+
+合成浏览器操作，不写生产库。
+
+希望得到什么结果
+
+预期结果待补充。
+
+本 Case 待处理
+0
+
+显示 0 / 共 0 条 · 来源与 W05 待处理中心一致
+
+查看全部
+需我处理 0
+全部相关 0
+当前范围暂无可见未解决提醒。已读不剔除，稍后与隐藏沿用个人设置。
+工作概况
+查看任务
+0
+项任务
+0
+项待验收任务
+0
+个可选项目
+0
+项任务已完成
+
+任务完成数用于了解工作进展，业务结果另有观察与判断。
+
+当前业务结果
+记录反馈
+尚未设置摘要
+
+尚未采用一条反馈作为当前摘要；可以先持续记录实际观察。
+
+依据
+来源未明确
+更新时间
+原记录未提供准确时间
+
+结果摘要与任务完成数分别记录，不自动判定经营效果。
+
+主目标
+可选
+关联目标
+
+未关联正式目标，也可以持续推进此 Case。
+
+其他参考
+管理参考
+
+可以按需引用已确认战略、其他目标或知识版本。
+
+参考不参与主目标汇总，也不自动成为任务上下文或云端授权。
+
+整理已确认决定与反馈
+
+选择准确记录进入知识稿，原Case事实和来源保持独立。
+
+选择准确记录
+PROJECT CREATE 新建项目
+
+为需要共同协调的一组工作明确交付边界。仅项目名称必填。
+
+所属 Case：I02 冻结交互核验
+
+项目名称
+补充范围、交付与责任（可选）
+取消
+创建项目
+PROJECT FIELDS [{'name': 'operationId', 'type': 'hidden', 'value': 'project-create-mxaak9eg-k23biq'}, {'name': 'caseRound', 'type': 'hidden', 'value': '2'}, {'name': 'caseId', 'type': 'hidden', 'value': 'case-mxaak8of-m83blm'}, {'name': 'title', 'type': 'text', 'value': ''}, {'name': 'description', 'type': 'textarea', 'value': ''}, {'name': 'expected', 'type': 'textarea', 'value': ''}, {'name': 'owner', 'type': 'text', 'value': '林悦'}, {'name': 'due', 'type': 'date', 'value': ''}]
+PROJECT CREATED I02 项目交互核验
+THEME light

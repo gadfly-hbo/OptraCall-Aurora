@@ -60,7 +60,7 @@ export async function inspectBoundaries(root) {
           try { if (!(await stat(target)).isFile()) throw new Error(); }
           catch { problems.push(`${path}: unresolved import ${specifier}`); }
         }
-      } else if (layer === 'shared' || (layer === 'client' && !['react', 'react-dom', 'react/jsx-runtime'].includes(specifier))) {
+      } else if (layer === 'shared' || (layer === 'client' && !['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime'].includes(specifier))) {
         problems.push(`${path}: forbidden platform/dependency import ${specifier}`);
       }
     }

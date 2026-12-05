@@ -1,0 +1,236 @@
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { spawn } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { chromium } from 'playwright';
+import { startLocalHost } from '../../src/server/local-host.ts';
+
+async function builtHost(dataDir) {
+  const child = spawn(process.execPath, ['dist/server/main.mjs'], { env: { ...process.env, AURORA_DATA_DIR: dataDir, AURORA_PORT: '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const exited = new Promise(resolve => child.once('exit', resolve));
+  const origin = await new Promise((resolve, reject) => {
+    let output = '', errors = '';
+    const timer = setTimeout(() => { child.kill('SIGKILL'); reject(new Error('Built screenshot host readiness timeout')); }, 10_000);
+    child.once('error', error => { clearTimeout(timer); reject(error); });
+    child.once('exit', () => { clearTimeout(timer); reject(new Error('Built screenshot host exited before ready: ' + errors)); });
+    child.stderr.on('data', chunk => { errors += chunk; });
+    child.stdout.on('data', chunk => { output += chunk; for (const line of output.split('\n').slice(0, -1)) {
+      try { const event = JSON.parse(line); if (event.event === 'listening') { clearTimeout(timer); resolve(event.origin); } } catch { /* wait for complete listening event */ }
+    } });
+  });
+  return { origin, async close() { child.kill('SIGTERM'); let timer; try { await Promise.race([exited, new Promise((_, reject) => { timer = setTimeout(() => { child.kill('SIGKILL'); reject(new Error('Built host stop timeout')); }, 5000); })]); } finally { clearTimeout(timer); } } };
+}
+
+async function fixture(t, options = {}) {
+  const dataDir = mkdtempSync(join(tmpdir(), 'aurora-cp-browser-'));
+  const bundled = process.env.AURORA_BROWSER_BUNDLED === '1';
+  const host = await (bundled ? builtHost(dataDir) : startLocalHost({ dataDir, port: 0 }));
+  let browser;
+  const errors = [];
+  t.after(async () => { await browser?.close(); await host.close(); rmSync(dataDir, { recursive: true, force: true }); assert.deepEqual(errors, [], 'the real product must have no uncaught browser errors'); });
+  const executablePath = process.env.AURORA_BROWSER_EXECUTABLE ?? (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
+  browser = await chromium.launch({ ...(executablePath ? { executablePath } : {}), headless: true });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, timezoneId: 'Asia/Shanghai', colorScheme: 'dark', ...options });
+  const page = await context.newPage(); page.setDefaultTimeout(6000);
+  page.on('pageerror', error => errors.push(error.message));
+  async function shot(name) {
+    const directory = process.env.AURORA_SCREENSHOT_DIR;
+    if (directory) {
+      await page.waitForFunction(() => { const sidebar = document.querySelector('.sidebar'); if (!sidebar) return true; const bounds = sidebar.getBoundingClientRect(); return window.innerWidth > 760 || sidebar.classList.contains('is-open') ? Math.abs(bounds.left) < .1 : bounds.right <= .1; });
+      await page.locator('.notice-toast').waitFor({ state: 'detached' });
+      mkdirSync(directory, { recursive: true }); await page.screenshot({ path: join(directory, `${name}.png`), fullPage: true });
+      const health = await (await page.request.get(host.origin + '/api/health')).json();
+      const build = JSON.parse(readFileSync('dist/build.json', 'utf8'));
+      for (const file of ['app.js', 'app.css']) {
+        const response = await page.request.get(host.origin + '/assets/' + file);
+        assert.equal(createHash('sha256').update(await response.body()).digest('hex'), build.client[file]);
+      }
+      writeFileSync(join(directory, `${name}.json`), JSON.stringify({ capturedAt: new Date().toISOString(), timezone: 'Asia/Shanghai', url: page.url(), viewport: page.viewportSize(), fullPage: true,
+        browser: browser.version(), host: bundled ? 'production bundle' : 'TypeScript source host', health, build,
+        theme: await page.locator('html').getAttribute('data-theme'), data: 'Synthetic only; created through the real product UI and persisted by HTTP/SQLite; no injected styles or fixture DB seeds.',
+        sha256: createHash('sha256').update(readFileSync(join(directory, `${name}.png`))).digest('hex') }, null, 2) + '\n');
+    }
+  }
+  async function createCase(name = '提升新客 30 日复购') {
+    await page.goto(host.origin + '/cases');
+    await page.getByRole('button', { name: '新建 Case', exact: true }).first().click();
+    await page.locator('input[name=name]').fill(name);
+    await page.locator('dialog summary').click();
+    await page.locator('textarea[name=background]').fill('首购客户增长稳定，但第二次购买不足。持续查明原因、调整触达体验，并观察真实复购结果。');
+    await page.locator('textarea[name=expectedOutcome]').fill('找到可验证的留存改进方向，并使新客 30 日复购率达到 22%。');
+    await page.locator('input[name=owner]').fill('林悦');
+    await page.locator('select[name=priority]').selectOption('high');
+    await page.getByRole('button', { name: '创建 Case', exact: true }).click();
+    await page.waitForURL(/\/cases\/[0-9a-f-]{36}$/);
+    await page.getByRole('heading', { name, exact: true }).waitFor();
+    return page.url().split('/').at(-1);
+  }
+  return { dataDir, host, browser, context, page, createCase, shot };
+}
+
+test('browser: real C/P save, reload, close/reopen, responsive light/dark and keyboard focus', async t => {
+  const { page, host, createCase, shot } = await fixture(t);
+  await page.goto(host.origin + '/cases');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light', 'first use stays light even when system is dark');
+  await shot('empty-cases-1440');
+  const caseId = await createCase();
+  await shot('case-overview-1440-light');
+  await page.getByRole('button', { name: '编辑事项', exact: true }).click();
+  assert.equal(await page.locator('input[name=name]').evaluate(element => element === document.activeElement), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('dialog').count(), 0);
+  await page.getByRole('button', { name: '项目 0', exact: true }).click();
+  await page.getByRole('button', { name: '新建项目', exact: true }).first().click();
+  await page.locator('input[name=name]').fill('首购后触达体验改版');
+  await page.locator('dialog summary').click();
+  await page.locator('textarea[name=scope]').fill('交付一套可试点的首购后触达方案与组件。');
+  await page.locator('textarea[name=expectedDelivery]').fill('形成可验证的触达方案，并保留试点反馈。');
+  await page.locator('input[name=dueDate]').fill('2026-12-18');
+  await page.getByRole('button', { name: '创建项目', exact: true }).click();
+  await page.waitForURL(/\/projects\/[0-9a-f-]{36}$/);
+  await page.getByRole('heading', { name: '首购后触达体验改版', exact: true }).waitFor();
+  const projectId = page.url().split('/').at(-1);
+  await page.reload(); await page.getByRole('heading', { name: '首购后触达体验改版', exact: true }).waitFor();
+  await shot('project-1440-light');
+  await page.setViewportSize({ width: 1024, height: 900 }); await shot('project-1024-light');
+  await page.setViewportSize({ width: 390, height: 844 }); await shot('project-390-light');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'narrow view must not overflow horizontally');
+  await page.getByRole('button', { name: '打开导航', exact: true }).click();
+  await page.getByRole('button', { name: '关闭导航', exact: true }).click();
+  await page.getByRole('button', { name: '外观', exact: true }).click();
+  await page.locator('select[name=theme]').selectOption('dark');
+  await page.getByRole('button', { name: '应用外观', exact: true }).click();
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  await shot('project-390-dark');
+  await page.setViewportSize({ width: 1024, height: 900 }); await shot('project-1024-dark');
+  await page.setViewportSize({ width: 1440, height: 1000 }); await shot('project-1440-dark');
+  await page.reload(); await page.getByRole('heading', { name: '首购后触达体验改版', exact: true }).waitFor();
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  await page.getByRole('button', { name: '结束项目', exact: true }).click();
+  await page.locator('select[name=outcome]').selectOption('terminated');
+  await page.locator('textarea[name=reason]').fill('本轮试点结束，保留项目事实。');
+  await page.getByRole('button', { name: '确认结束', exact: true }).click();
+  await page.getByRole('button', { name: '恢复项目', exact: true }).waitFor();
+  await page.getByRole('button', { name: '恢复项目', exact: true }).click();
+  await page.locator('textarea[name=reason]').fill('依据复盘开始第二轮。');
+  await page.getByRole('button', { name: '确认重开新一轮', exact: true }).click();
+  await page.getByText('第 2 轮推进', { exact: true }).waitFor();
+  await page.goto(`${host.origin}/cases/${caseId}`); await page.getByRole('button', { name: '待观察', exact: true }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll('.status-tools button')].some(button => button.textContent === '待观察' && button.disabled));
+  await page.getByRole('button', { name: '结束 Case', exact: true }).click();
+  await page.locator('textarea[name=reason]').fill('有在途项目，明确结束本轮验证。'); await shot('close-case-1440-dark');
+  await page.getByRole('button', { name: '确认结束', exact: true }).click();
+  await page.getByRole('button', { name: '重新推进 Case', exact: true }).waitFor();
+  const project = await (await page.request.get(`${host.origin}/api/projects/${projectId}`)).json();
+  assert.equal(project.item.status, 'active', 'closing Case must not close Project');
+  await page.getByRole('button', { name: '重新推进 Case', exact: true }).click();
+  await page.locator('textarea[name=reason]').fill('明确开启新一轮验证。');
+  await page.getByRole('button', { name: '确认重开新一轮', exact: true }).click();
+  await page.getByText('第 2 轮推进', { exact: true }).waitFor();
+  await page.getByRole('button', { name: '历史', exact: true }).click();
+  await page.getByText('有在途项目，明确结束本轮验证。', { exact: true }).first().waitFor();
+  await shot('case-history-1440-dark');
+  await page.goto(host.origin + '/cases'); await shot('cases-1440-dark');
+});
+
+test('browser: conflict keeps draft and applies only explicitly edited fields against reviewed current revision', async t => {
+  const { page, context, host, createCase, shot } = await fixture(t);
+  const id = await createCase('并发核验事项');
+  await page.getByRole('button', { name: '编辑事项', exact: true }).click();
+  await page.locator('input[name=name]').fill('我保留的名称输入');
+  const other = await context.newPage(); other.setDefaultTimeout(6000);
+  await other.goto(`${host.origin}/cases/${id}`);
+  await other.getByRole('button', { name: '编辑事项', exact: true }).click();
+  await other.locator('textarea[name=background]').fill('另一窗口已保存的新背景');
+  await other.getByRole('button', { name: '保存修改', exact: true }).click();
+  await other.locator('dialog').waitFor({ state: 'detached' });
+  await page.getByRole('button', { name: '保存修改', exact: true }).click();
+  await page.getByRole('button', { name: '采用当前修订作为保存基准', exact: true }).waitFor();
+  assert.equal(await page.locator('input[name=name]').inputValue(), '我保留的名称输入');
+  await shot('conflict-1440-light');
+  await page.getByRole('button', { name: '采用当前修订作为保存基准', exact: true }).click();
+  await page.getByRole('button', { name: '保存修改', exact: true }).click();
+  await page.getByRole('heading', { name: '我保留的名称输入', exact: true }).waitFor();
+  const current = await (await page.request.get(`${host.origin}/api/cases/${id}`)).json();
+  assert.equal(current.item.background, '另一窗口已保存的新背景');
+});
+
+test('browser: lost response after real commit preserves pending operation across reload and resolves without duplicate writes', async t => {
+  const { page, host, createCase, shot } = await fixture(t);
+  const id = await createCase('丢确认核验事项');
+  await page.getByRole('button', { name: '编辑事项', exact: true }).click();
+  await page.locator('input[name=name]').fill('已提交但确认丢失');
+  await page.route(`**/api/cases/${id}/update`, async route => { await route.fetch(); await route.abort('failed'); }, { times: 1 });
+  await page.getByRole('button', { name: '保存修改', exact: true }).click();
+  await page.getByRole('button', { name: '核对原结果并重试', exact: true }).waitFor();
+  assert.equal(await page.locator('input[name=name]').inputValue(), '已提交但确认丢失');
+  await shot('unknown-save-1440-light');
+  await page.reload(); await page.getByRole('button', { name: '编辑事项', exact: true }).click();
+  await page.getByRole('button', { name: '核对原结果并重试', exact: true }).click();
+  await page.locator('dialog').waitFor({ state: 'detached' });
+  const detail = await (await page.request.get(`${host.origin}/api/cases/${id}`)).json();
+  assert.equal(detail.item.revision, 2); assert.equal(detail.item.name, '已提交但确认丢失');
+  assert.equal(detail.events.filter(event => event.action === 'updated').length, 1);
+});
+
+test('browser: explicit/system/invalid appearance preferences persist independently of business changes', async t => {
+  const { page, host, createCase } = await fixture(t);
+  await page.goto(host.origin + '/cases');
+  await page.getByRole('button', { name: '外观', exact: true }).click();
+  await page.locator('select[name=theme]').selectOption('system');
+  await page.getByRole('button', { name: '应用外观', exact: true }).click();
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+  await createCase('外观与业务分别保存');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('aurora.theme'))), 'system');
+  await page.evaluate(() => localStorage.setItem('aurora.theme', '"invalid"'));
+  await page.emulateMedia({ colorScheme: 'dark' }); await page.reload();
+  await page.getByRole('heading', { name: '外观与业务分别保存', exact: true }).waitFor();
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+});
+
+test('browser: failed refresh keeps readable detail and offers an explicit retry; narrow navigation traps and returns focus', async t => {
+  const { page, createCase } = await fixture(t);
+  const id = await createCase('读取失败保全事项');
+  await page.route(`**/api/cases/${id}`, route => route.abort('failed'), { times: 1 });
+  await page.getByRole('button', { name: '待观察', exact: true }).click();
+  await page.getByRole('button', { name: '重试读取', exact: true }).waitFor();
+  assert.equal(await page.getByRole('heading', { name: '读取失败保全事项', exact: true }).isVisible(), true);
+  assert.equal(await page.getByText('首购客户增长稳定，但第二次购买不足。持续查明原因、调整触达体验，并观察真实复购结果。', { exact: true }).isVisible(), true);
+  await page.getByRole('button', { name: '重试读取', exact: true }).click();
+  await page.waitForFunction(() => !document.querySelector('[role=alert]') && [...document.querySelectorAll('.status-tools button')].some(button => button.textContent === '待观察' && button.disabled));
+  await page.setViewportSize({ width: 390, height: 844 });
+  const trigger = page.getByRole('button', { name: '打开导航', exact: true });
+  await trigger.click(); await page.keyboard.press('Tab');
+  assert.equal(await page.locator('.sidebar').evaluate(element => element.contains(document.activeElement)), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+  assert.equal(await trigger.evaluate(element => element === document.activeElement), true);
+});
+
+test('browser: persisted long plain text wraps in detail and narrow directory without HTML execution', async t => {
+  const { page, host, createCase, shot } = await fixture(t);
+  const name = '长名称与纯文本安全核验'.repeat(12);
+  const id = await createCase(name);
+  await page.getByRole('button', { name: '编辑事项', exact: true }).click();
+  const background = '<img src=x onerror="window.injected=true">' + 'LongUnbrokenText'.repeat(80) + '\n第二段背景';
+  await page.locator('textarea[name=background]').fill(background);
+  await page.getByRole('button', { name: '保存修改', exact: true }).click();
+  await page.locator('dialog').waitFor({ state: 'detached' });
+  await page.reload(); await page.getByText(background, { exact: true }).waitFor();
+  assert.equal(await page.locator('.purpose img').count(), 0);
+  assert.equal(await page.evaluate(() => window.injected), undefined);
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await shot('long-case-390-light');
+  await page.goto(host.origin + '/cases');
+  await page.getByRole('button', { name, exact: true }).first().waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const detail = await (await page.request.get(`${host.origin}/api/cases/${id}`)).json();
+  assert.equal(detail.item.background, background);
+});
