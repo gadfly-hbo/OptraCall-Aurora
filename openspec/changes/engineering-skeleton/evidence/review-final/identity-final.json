@@ -1,0 +1,10 @@
+{
+  "candidate": "eeea22d16ea4397dd5b28ba8784b33d866cdea2c",
+  "tree": "27f747050413e1917c31b735f9f49dc008f2e3d7",
+  "fileCount": 1105,
+  "hashMismatches": [],
+  "HEAD": "eeea22d16ea4397dd5b28ba8784b33d866cdea2c",
+  "workingTree": "",
+  "projectNode": "v26.14.0",
+  "defaultNode": "v24.22.1"
+}

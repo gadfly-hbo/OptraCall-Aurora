@@ -1,0 +1,74 @@
+✔ bootstrap persists one workspace and no business seed across reopen (11.234828ms)
+✔ unsupported schema is rejected without modifying the existing database (6.731075ms)
+✔ corrupt and foreign databases are rejected in place (4.32958ms)
+✔ invalid directory and symlink paths preserve their original targets (0.862728ms)
+✔ normal close is idempotent and does not read sibling legacy data (2.605187ms)
+✔ invalid workspace metadata and missing singleton are not silently rebuilt (8.185028ms)
+✔ reserved file directories and database symbolic links cannot redirect writes (0.8242ms)
+✖ a foreign hot rollback journal is rejected without recovery or any byte changes (275.543332ms)
+✖ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (4.054603ms)
+✖ a symbolic-link ancestor is rejected before creating any target directories or files (2.810912ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 7
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 406.643545
+
+✖ failing tests:
+
+test at tests/server/storage.test.ts:134:1
+✖ a foreign hot rollback journal is rejected without recovery or any byte changes (275.543332ms)
+  AssertionError [ERR_ASSERTION]: rejection must not recover the foreign database
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:157:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/server/storage.test.ts:162:1
+✖ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (4.054603ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:172:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /recovery|sidecar/i,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/server/storage.test.ts:183:1
+✖ a symbolic-link ancestor is rejected before creating any target directories or files (2.810912ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:189:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /directories|symbolic/i,
+    operator: 'throws',
+    diff: 'simple'
+  }

@@ -1,0 +1,191 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { test } from 'node:test';
+import { openWorkspaceStore } from '../../src/server/storage.ts';
+
+function isolated(t: { after(fn: () => void): void }): string {
+  const directory = mkdtempSync(join(tmpdir(), 'aurora-storage-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  return directory;
+}
+
+function digest(path: string): string {
+  return createHash('sha256').update(readFileSync(path)).digest('hex');
+}
+
+test('bootstrap persists one workspace and no business seed across reopen', (t) => {
+  const dataDir = join(isolated(t), 'new-aurora');
+  const first = openWorkspaceStore(dataDir);
+  const original = { ...first.workspace };
+  first.close();
+  const reopened = openWorkspaceStore(dataDir);
+  t.after(() => reopened.close());
+  assert.deepEqual(reopened.workspace, original, 'workspace identity and creation time must survive a restart');
+  const database = new DatabaseSync(join(dataDir, 'aurora.sqlite'), { readOnly: true });
+  try {
+    assert.equal(database.prepare('PRAGMA user_version').get()?.user_version, 1);
+    assert.deepEqual(database.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map((row) => row.name), ['workspaces']);
+    assert.equal(database.prepare('SELECT count(*) AS count FROM workspaces').get()?.count, 1);
+  } finally {
+    database.close();
+  }
+  assert.deepEqual(readdirSync(dataDir).filter((name) => name !== 'aurora.sqlite').sort(), ['contents', 'derived', 'native', 'staging']);
+});
+
+test('unsupported schema is rejected without modifying the existing database', (t) => {
+  const dataDir = join(isolated(t), 'aurora');
+  openWorkspaceStore(dataDir).close();
+  const path = join(dataDir, 'aurora.sqlite');
+  const database = new DatabaseSync(path);
+  database.exec('PRAGMA user_version = 99');
+  database.close();
+  const before = digest(path);
+  assert.throws(() => openWorkspaceStore(dataDir), /schema version/i);
+  assert.equal(digest(path), before);
+});
+
+test('corrupt and foreign databases are rejected in place', (t) => {
+  const root = isolated(t);
+  const corrupt = join(root, 'corrupt');
+  mkdirSync(corrupt);
+  const corruptPath = join(corrupt, 'aurora.sqlite');
+  writeFileSync(corruptPath, 'private pre-existing bytes');
+  const corruptBefore = digest(corruptPath);
+  assert.throws(() => openWorkspaceStore(corrupt), /storage|database/i);
+  assert.equal(digest(corruptPath), corruptBefore);
+
+  const foreign = join(root, 'foreign');
+  mkdirSync(foreign);
+  const foreignPath = join(foreign, 'aurora.sqlite');
+  const database = new DatabaseSync(foreignPath);
+  database.exec('CREATE TABLE private_records (value TEXT); INSERT INTO private_records VALUES (\'keep\')');
+  database.close();
+  const foreignBefore = digest(foreignPath);
+  assert.throws(() => openWorkspaceStore(foreign), /storage|database|schema/i);
+  assert.equal(digest(foreignPath), foreignBefore);
+});
+
+test('invalid directory and symlink paths preserve their original targets', (t) => {
+  const root = isolated(t);
+  const file = join(root, 'existing-file');
+  writeFileSync(file, 'keep directory error evidence');
+  assert.throws(() => openWorkspaceStore(file));
+  assert.equal(readFileSync(file, 'utf8'), 'keep directory error evidence');
+
+  const target = join(root, 'untouched');
+  mkdirSync(target);
+  const linked = join(root, 'linked');
+  symlinkSync(target, linked);
+  assert.throws(() => openWorkspaceStore(linked), /storage|directory|symbolic/i);
+  assert.deepEqual(readdirSync(target), []);
+});
+
+test('normal close is idempotent and does not read sibling legacy data', (t) => {
+  const root = isolated(t);
+  const legacy = join(root, '.optracall');
+  mkdirSync(legacy);
+  writeFileSync(join(legacy, 'old.json'), '{ invalid legacy data');
+  const store = openWorkspaceStore(join(root, 'aurora'));
+  store.close();
+  assert.doesNotThrow(() => store.close());
+  assert.equal(readFileSync(join(legacy, 'old.json'), 'utf8'), '{ invalid legacy data');
+});
+
+test('invalid workspace metadata and missing singleton are not silently rebuilt', (t) => {
+  const root = isolated(t);
+  for (const mutation of ['DELETE FROM workspaces', "UPDATE workspaces SET created_at = 'unknown'"]) {
+    const dataDir = join(root, mutation.startsWith('DELETE') ? 'missing' : 'invalid');
+    openWorkspaceStore(dataDir).close();
+    const path = join(dataDir, 'aurora.sqlite');
+    const database = new DatabaseSync(path);
+    database.exec(mutation);
+    database.close();
+    const before = digest(path);
+    assert.throws(() => openWorkspaceStore(dataDir), /metadata/i);
+    assert.equal(digest(path), before);
+  }
+});
+
+test('reserved file directories and database symbolic links cannot redirect writes', (t) => {
+  const root = isolated(t);
+  const outside = join(root, 'outside');
+  mkdirSync(outside);
+  const dataDir = join(root, 'aurora');
+  mkdirSync(dataDir);
+  symlinkSync(outside, join(dataDir, 'contents'));
+  assert.throws(() => openWorkspaceStore(dataDir), /directories|symbolic/i);
+  assert.deepEqual(readdirSync(outside), []);
+  assert.deepEqual(readdirSync(dataDir), ['contents']);
+
+  const databaseDir = join(root, 'linked-database');
+  mkdirSync(databaseDir);
+  const original = join(outside, 'original-file');
+  writeFileSync(original, 'do not replace');
+  symlinkSync(original, join(databaseDir, 'aurora.sqlite'));
+  assert.throws(() => openWorkspaceStore(databaseDir), /regular storage file/i);
+  assert.equal(readFileSync(original, 'utf8'), 'do not replace');
+});
+
+test('a foreign hot rollback journal is rejected without recovery or any byte changes', (t) => {
+  const dataDir = join(isolated(t), 'foreign-interrupted-transaction');
+  mkdirSync(dataDir);
+  const databasePath = join(dataDir, 'aurora.sqlite');
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import { DatabaseSync } from 'node:sqlite';
+    const database = new DatabaseSync(process.argv[1]);
+    database.exec('PRAGMA journal_mode = DELETE; PRAGMA cache_size = 10; CREATE TABLE private_records (value TEXT); BEGIN IMMEDIATE');
+    const insert = database.prepare('INSERT INTO private_records VALUES (?)');
+    for (let index = 0; index < 2000; index += 1) insert.run(('synthetic-' + index).padEnd(3000, 'x'));
+    database.exec("COMMIT; BEGIN IMMEDIATE; UPDATE private_records SET value = 'uncommitted-' || value");
+    process.kill(process.pid, 'SIGKILL');
+  `, databasePath], { encoding: 'utf8', timeout: 20_000 });
+  assert.equal(child.error, undefined, child.error?.message);
+  assert.equal(child.signal, 'SIGKILL', child.stderr);
+  const journalPath = `${databasePath}-journal`;
+  const databaseBefore = readFileSync(databasePath);
+  const journalBefore = readFileSync(journalPath);
+  assert.ok(journalBefore.length > 512, 'the interrupted transaction must leave a real rollback journal');
+  assert.deepEqual(journalBefore.subarray(0, 8), Buffer.from('d9d505f920a163d7', 'hex'), 'journal must have the hot-journal header');
+  const filesBefore = readdirSync(dataDir).sort();
+
+  assert.throws(() => openWorkspaceStore(dataDir), /storage|schema|recovery/i);
+  assert.ok(readFileSync(databasePath).equals(databaseBefore), 'rejection must not recover the foreign database');
+  assert.deepEqual(readdirSync(dataDir).sort(), filesBefore, 'rejection must preserve the journal and create no storage directories');
+  assert.ok(readFileSync(journalPath).equals(journalBefore), 'rejection must preserve every journal byte');
+});
+
+test('each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars', (t) => {
+  const root = isolated(t);
+  for (const suffix of ['-journal', '-wal', '-shm']) {
+    const dataDir = join(root, suffix.slice(1));
+    openWorkspaceStore(dataDir).close();
+    const databasePath = join(dataDir, 'aurora.sqlite');
+    const sidecarPath = `${databasePath}${suffix}`;
+    const databaseBefore = readFileSync(databasePath);
+    writeFileSync(sidecarPath, `synthetic pending ${suffix}`);
+    const sidecarBefore = readFileSync(sidecarPath);
+    assert.throws(() => openWorkspaceStore(dataDir), /recovery|sidecar/i);
+    assert.deepEqual(readFileSync(databasePath), databaseBefore);
+    assert.deepEqual(readFileSync(sidecarPath), sidecarBefore);
+  }
+  const orphanDir = join(root, 'orphan');
+  mkdirSync(orphanDir);
+  writeFileSync(join(orphanDir, 'aurora.sqlite-wal'), 'keep orphaned transaction evidence');
+  assert.throws(() => openWorkspaceStore(orphanDir), /recovery|sidecar/i);
+  assert.deepEqual(readdirSync(orphanDir), ['aurora.sqlite-wal']);
+});
+
+test('a symbolic-link ancestor is rejected before creating any target directories or files', (t) => {
+  const root = isolated(t);
+  const target = join(root, 'target');
+  mkdirSync(target);
+  const link = join(root, 'ancestor-link');
+  symlinkSync(target, link);
+  assert.throws(() => openWorkspaceStore(join(link, 'new-parent', 'aurora')), /directories|symbolic/i);
+  assert.deepEqual(readdirSync(target), [], 'the symlink target must remain completely untouched');
+});

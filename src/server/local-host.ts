@@ -1,0 +1,149 @@
+import { createServer } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { Socket } from 'node:net';
+import { API_ROUTES } from '../shared/contracts.ts';
+import type { ApiErrorCode, ApiErrorResponse, HealthResponse, WorkspaceInfo, WorkspaceResponse } from '../shared/contracts.ts';
+import { validateDataDirectory, validatePort } from './config.ts';
+import { openWorkspaceStore } from './storage.ts';
+
+export interface LocalHost {
+  readonly origin: string;
+  readonly workspace: WorkspaceInfo;
+  close(): Promise<void>;
+}
+
+const health: HealthResponse = {
+  contract: 'aurora.health/1',
+  service: 'optracall-aurora-local',
+  status: 'ok',
+  storage: { state: 'ready', schemaVersion: 1 },
+  integrations: {
+    pi: { targetVersion: '1.4.0', state: 'not_connected' },
+    semantica: { targetVersion: '0.7.0', state: 'not_connected' },
+    cloudKnowledge: { state: 'not_configured' },
+    externalExecution: { state: 'not_configured' },
+  },
+};
+
+function sendJson(response: ServerResponse, status: number, value: HealthResponse | WorkspaceResponse | ApiErrorResponse): void {
+  response.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  response.end(JSON.stringify(value));
+}
+
+function sendError(response: ServerResponse, status: number, code: ApiErrorCode, message: string): void {
+  sendJson(response, status, { contract: 'aurora.error/1', error: { code, message } });
+}
+
+function headerCount(request: IncomingMessage, name: string): number {
+  let count = 0;
+  for (let index = 0; index < request.rawHeaders.length; index += 2) {
+    if (request.rawHeaders[index]?.toLowerCase() === name) count += 1;
+  }
+  return count;
+}
+
+export async function startLocalHost(options: { dataDir: string; port?: number; host?: '127.0.0.1' }): Promise<LocalHost> {
+  const dataDir = validateDataDirectory(options.dataDir);
+  const port = validatePort(options.port ?? 4319);
+  if (options.host !== undefined && options.host !== '127.0.0.1') throw new Error('Aurora local host must bind to 127.0.0.1.');
+  const store = openWorkspaceStore(dataDir);
+  const allowedHosts = new Set<string>();
+  const server = createServer((request, response) => {
+    request.on('error', () => { /* A cancelled read owns no business operation to retry. */ });
+    try {
+      const host = request.headers.host;
+      if (headerCount(request, 'host') !== 1 || !host || !allowedHosts.has(host)) {
+        sendError(response, 403, 'INVALID_HOST', 'This host is not allowed.');
+        request.resume();
+        return;
+      }
+      const origin = request.headers.origin;
+      if (headerCount(request, 'origin') > 1 || (origin !== undefined && origin !== `http://${host}`)) {
+        sendError(response, 403, 'INVALID_ORIGIN', 'This origin is not allowed.');
+        request.resume();
+        return;
+      }
+      if (request.method !== 'GET') {
+        response.setHeader('Allow', 'GET');
+        sendError(response, 405, 'METHOD_NOT_ALLOWED', 'Only GET is supported.');
+        request.resume();
+        return;
+      }
+      const pathname = request.url?.split('?', 1)[0];
+      if (pathname === API_ROUTES.health) {
+        sendJson(response, 200, health);
+      } else if (pathname === API_ROUTES.workspace) {
+        sendJson(response, 200, { contract: 'aurora.workspace/1', workspace: store.workspace });
+      } else {
+        sendError(response, 404, 'NOT_FOUND', 'This endpoint is not available.');
+      }
+    } catch {
+      if (!response.headersSent) sendError(response, 500, 'INTERNAL_ERROR', 'The local service could not complete this read.');
+      else response.destroy();
+    }
+  });
+  server.headersTimeout = 10_000;
+  server.requestTimeout = 10_000;
+  server.keepAliveTimeout = 1_000;
+  server.maxHeadersCount = 100;
+  const sockets = new Set<Socket>();
+  server.on('connection', (socket) => {
+    sockets.add(socket);
+    socket.once('close', () => sockets.delete(socket));
+  });
+  server.on('clientError', (_error, socket) => {
+    if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
+    else socket.destroy();
+  });
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const onError = (error: Error) => reject(error);
+      server.once('error', onError);
+      server.listen(port, '127.0.0.1', () => {
+        server.off('error', onError);
+        resolve();
+      });
+    });
+  } catch (error) {
+    store.close();
+    throw error;
+  }
+  const address = server.address();
+  if (!address || typeof address === 'string') {
+    server.close();
+    store.close();
+    throw new Error('Aurora local host did not bind.');
+  }
+  allowedHosts.add(`127.0.0.1:${address.port}`);
+  allowedHosts.add(`localhost:${address.port}`);
+  let closing: Promise<void> | undefined;
+  return {
+    origin: `http://127.0.0.1:${address.port}`,
+    workspace: store.workspace,
+    close() {
+      closing ??= new Promise<void>((resolve, reject) => {
+        // Normal responses drain first; incomplete/cancelled clients cannot pin shutdown.
+        const timeout = setTimeout(() => {
+          for (const socket of sockets) socket.destroy();
+        }, 1_000);
+        timeout.unref();
+        server.close((error) => {
+          clearTimeout(timeout);
+          try {
+            store.close();
+            if (error) reject(error);
+            else resolve();
+          } catch (storageError) {
+            reject(storageError);
+          }
+        });
+        server.closeIdleConnections();
+      });
+      return closing;
+    },
+  };
+}

@@ -1,0 +1,74 @@
+
+> optracall-aurora@0.1.0 preinstall
+> node scripts/check-node.mjs
+
+
+added 16 packages in 945ms
+
+> optracall-aurora@0.1.0 check
+> npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke
+
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+
+> optracall-aurora@0.1.0 check:boundaries
+> node scripts/check-boundaries.mjs
+
+Source layer and current SDK-import boundaries passed.
+
+> optracall-aurora@0.1.0 test
+> node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs
+
+✔ uses read-only same-origin routes and preserves explicit integration states (33.695651ms)
+✔ rejects incompatible health contracts and misleading integration readiness (3.526853ms)
+✔ rejects invalid workspace identity and metadata instead of inventing defaults (0.608992ms)
+✔ reports HTTP failure safely without echoing a response body or retrying (0.287976ms)
+✔ distinguishes invalid JSON from transport failure without leaking errors (0.458609ms)
+✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.339913ms)
+✔ an already cancelled request performs no network work (0.190732ms)
+✔ an explicit service URL is used without copying credentials or query data (0.602863ms)
+✔ the explicit React boundary provides transport without markup or network side effects (4.007265ms)
+✔ separate React boundaries preserve separately supplied clients (1.224152ms)
+✔ a consumer outside an explicit boundary cannot silently create a global client (0.646677ms)
+✔ the typed client reads the real local service and preserves workspace identity after restart (44.716211ms)
+✔ client cannot reach host storage or Node resources, including dynamic imports (18.267102ms)
+✔ shared contracts stay browser-safe; only future approved Pi adapter can import Runtime (2.956188ms)
+✔ relative same-layer and shared imports pass; computed imports fail closed (7.871887ms)
+✔ defaults are independent Aurora user data paths on Linux and macOS (1.307827ms)
+✔ invalid data paths, ports and bind hosts are rejected (0.754517ms)
+✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (27.280486ms)
+✔ Host and Origin are restricted to the actual loopback host and port (26.861349ms)
+✔ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (16.117219ms)
+✔ close is idempotent, releases the listener and preserves workspace identity for restart (7.62374ms)
+✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (5.622357ms)
+✔ failed listener startup releases storage for the next isolated attempt (9.719103ms)
+✔ importing CLI is inert and invalid configuration reports a safe fixed error (182.864082ms)
+✔ CLI emits JSON listening receipt and exits cleanly after SIGTERM (152.286223ms)
+✔ bootstrap persists one workspace and no business seed across reopen (7.410555ms)
+✔ unsupported schema is rejected without modifying the existing database (4.588004ms)
+✔ corrupt and foreign databases are rejected in place (4.620884ms)
+✔ invalid directory and symlink paths preserve their original targets (0.861496ms)
+✔ normal close is idempotent and does not read sibling legacy data (2.810683ms)
+✔ invalid workspace metadata and missing singleton are not silently rebuilt (8.639249ms)
+✔ reserved file directories and database symbolic links cannot redirect writes (0.839323ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 661.469753
+
+> optracall-aurora@0.1.0 build
+> node scripts/build.mjs
+
+Built local host and browser-targeted React/client module. No product page is implemented.
+
+> optracall-aurora@0.1.0 smoke
+> node scripts/smoke.mjs
+
+Built CLI startup, real HTTP, graceful SIGTERM and persisted workspace reopening passed.
+Aurora engineering setup passed. Isolated checks finished; no persistent Aurora service, model or cloud/device service was left running.

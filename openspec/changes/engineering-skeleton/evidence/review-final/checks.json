@@ -1,0 +1,134 @@
+{
+  "status": "CLOSED_PASS",
+  "scope": "complete fixed v2 candidate independent engineering review; downstream remote CI/Git delivery separate",
+  "reviewer": "/root/aurora_skeleton_independent",
+  "independentOf": [
+    "/root",
+    "/root/aurora_skeleton_architecture",
+    "/root/aurora_skeleton_ui_scope"
+  ],
+  "candidate": {
+    "commit": "eeea22d16ea4397dd5b28ba8784b33d866cdea2c",
+    "tree": "27f747050413e1917c31b735f9f49dc008f2e3d7",
+    "base": "40227516d7a7b09e794f3acaf7394b53518ecb96",
+    "previous": "cc1fd8587758ec048b198973bce009a64b58a2a5",
+    "previousTree": "772cb014a6cd38fbc5d59989165cb4878ec66ad3",
+    "manifest": "/workspace/aurora-skeleton-evidence/candidate-v2.json",
+    "files": 1105,
+    "followupChangedFiles": 23,
+    "fullIdentity": "PASS_SOURCE_ARCHIVE_PATH_BLOB_SHA256",
+    "protectedInputsUnchanged": true,
+    "worktree": "CLEAN"
+  },
+  "history": {
+    "initialReviewStatus": "FAIL_CHANGES_REQUIRED_PRESERVED",
+    "initialReportCopiesVerified": 11,
+    "initialReportCopiesVerbatim": true,
+    "evidence": "delta-and-preservation.json"
+  },
+  "matrix": {
+    "SK01": "PASS",
+    "SK02": "PASS_FINDINGS_CLOSED",
+    "SK03": "PASS",
+    "SK04": "PASS_NO_BROWSER_UI_CLAIM",
+    "SK05": "PASS_UNCONNECTED_TARGETS",
+    "SK06": "PASS_LOCAL_AND_CI_DEFINITION_REMOTE_RUN_SEPARATE",
+    "SK07": "PASS_USER_MANUAL_CREATE_PENDING",
+    "SK08": "PASS_INDEPENDENT_GATE_DOWNSTREAM_PR_CI_MERGE_PENDING"
+  },
+  "uiGate": {
+    "applicable": false,
+    "status": "PASS_NO_VISIBLE_PRODUCT_UI",
+    "basis": [
+      "client/shared/build/HTTP sources unchanged",
+      "v2 independent React SSR empty markup and zero requests",
+      "v2 real root/static/business paths return 404 JSON"
+    ],
+    "notClaimed": [
+      "browser run",
+      "v13",
+      "I07",
+      "product acceptance"
+    ]
+  },
+  "commands": [
+    {
+      "command": "bash scripts/codex-setup.sh",
+      "environment": "v2 archive cold Node24 default to isolated Node26.14.0",
+      "exit": 0,
+      "tests": 36,
+      "log": "setup-cold-independent.txt"
+    },
+    {
+      "command": "PATH=/workspace/.aurora-tools/node-v25.9.0-linux-x64/bin:$PATH npm run check",
+      "environment": "v2 archive Node25.9.0",
+      "exit": 0,
+      "tests": 36,
+      "log": "node25-check-independent.txt"
+    },
+    {
+      "command": "bash scripts/run-with-node.sh npm audit --audit-level=high",
+      "exit": 0,
+      "result": "0 vulnerabilities",
+      "log": "npm-audit-independent.txt"
+    },
+    {
+      "command": "bash scripts/run-with-node.sh node review-work/client-followup/independent-ui-client.mjs",
+      "exit": 0,
+      "log": "client-ui-probes.txt"
+    },
+    {
+      "command": "git diff --check cc1fd8587758ec048b198973bce009a64b58a2a5 eeea22d16ea4397dd5b28ba8784b33d866cdea2c",
+      "exit": 0
+    },
+    {
+      "command": "complete manifest identity before and after execution",
+      "exit": 0,
+      "logs": [
+        "identity-v2.json",
+        "identity-final.json"
+      ]
+    },
+    {
+      "command": "initial11 report byte preservation and delta23 UTF8/link verification",
+      "exit": 0,
+      "log": "delta-and-preservation.json"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-S01",
+      "priority": "P1",
+      "requirement": "SK02",
+      "status": "CLOSED_PASS",
+      "evidence": "security-storage.md",
+      "proof": "same original hot DB/journal copied separately on Node25 and26; full file set and bytes unchanged; original fixture unchanged"
+    },
+    {
+      "id": "F-S02",
+      "priority": "P2",
+      "requirement": "SK02",
+      "status": "CLOSED_PASS",
+      "evidence": "security-storage.md",
+      "proof": "ancestor symlink rejected before any target mutation on both Nodes; verified Mac system-alias static design only"
+    },
+    {
+      "id": "F-T01",
+      "priority": "P2",
+      "requirement": "SK06",
+      "status": "CLOSED_PASS",
+      "evidence": "toolchain-ci.md",
+      "proof": "old absolute escape rejected, 4 permanent boundary tests and11 independent probes pass"
+    }
+  ],
+  "openFindings": [],
+  "limits": [
+    "Actual remote head/main CI and PR/merge not certified here",
+    "macOS actual adoption NOT_RUN",
+    "Cloud environment requires user manual creation after repository delivery",
+    "No browser/v13/I07/product acceptance",
+    "No real Pi/Semantica/model/cloud/device/business integration",
+    "Not a TOCTOU or sensitive data sandbox guarantee"
+  ],
+  "report": "report.md"
+}

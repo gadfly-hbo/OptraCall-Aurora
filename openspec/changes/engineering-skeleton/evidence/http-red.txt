@@ -1,0 +1,77 @@
+✔ defaults are independent Aurora user data paths on Linux and macOS (2.304842ms)
+✔ invalid data paths, ports and bind hosts are rejected (1.214438ms)
+✖ real HTTP reads initialized metadata and honestly reports disconnected integrations (25.355929ms)
+✖ Host and Origin are restricted to the actual loopback host and port (6.387907ms)
+✖ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (4.96464ms)
+✔ close is idempotent, releases the listener and preserves workspace identity for restart (7.783093ms)
+✔ bootstrap persists one workspace and no business seed across reopen (9.439891ms)
+✔ unsupported schema is rejected without modifying the existing database (6.864994ms)
+✔ corrupt and foreign databases are rejected in place (4.765064ms)
+✔ invalid directory and symlink paths preserve their original targets (0.612917ms)
+✔ normal close is idempotent and does not read sibling legacy data (3.449046ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 8
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 223.542009
+
+✖ failing tests:
+
+test at tests/server/local-host.test.ts:28:1
+✖ real HTTP reads initialized metadata and honestly reports disconnected integrations (25.355929ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'no-store'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/local-host.test.ts:44:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'no-store',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/local-host.test.ts:47:1
+✖ Host and Origin are restricted to the actual loopback host and port (6.387907ms)
+  AssertionError [ERR_ASSERTION]: unsafe Host attacker.example
+  
+  200 !== 403
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/local-host.test.ts:52:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/local-host.test.ts:65:1
+✖ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (4.96464ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 405
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/local-host.test.ts:71:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 405,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

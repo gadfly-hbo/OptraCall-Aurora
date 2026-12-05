@@ -1,0 +1,88 @@
+✔ uses read-only same-origin routes and preserves explicit integration states (24.925074ms)
+✖ rejects incompatible health contracts and misleading integration readiness (1.2718ms)
+✖ rejects invalid workspace identity and metadata instead of inventing defaults (0.46025ms)
+✔ reports HTTP failure safely without echoing a response body or retrying (0.607668ms)
+✖ distinguishes invalid JSON from transport failure without leaking errors (0.932609ms)
+✖ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.515512ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 2
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120.038817
+
+✖ failing tests:
+
+test at tests/client/api.test.ts:48:1
+✖ rejects incompatible health contracts and misleading integration readiness (1.2718ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/client/api.test.ts:63:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/client/api.test.ts:67:1
+✖ rejects invalid workspace identity and metadata instead of inventing defaults (0.46025ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/client/api.test.ts:77:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/client/api.test.ts:91:1
+✖ distinguishes invalid JSON from transport failure without leaking errors (0.932609ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'NETWORK_ERROR'
+  - 'INVALID_RESPONSE'
+  
+      at Object.<anonymous> (file:///workspace/OptraCall-Aurora/tests/client/api.test.ts:25:12)
+      at expectedException (node:assert:547:17)
+      at expectsError (node:assert:672:21)
+      at strict.rejects (node:assert:738:3)
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/client/api.test.ts:93:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'NETWORK_ERROR',
+    expected: 'INVALID_RESPONSE',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/client/api.test.ts:98:1
+✖ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.515512ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'NETWORK_ERROR'
+  - 'ABORTED'
+  
+      at Object.<anonymous> (file:///workspace/OptraCall-Aurora/tests/client/api.test.ts:25:12)
+      at expectedException (node:assert:547:17)
+      at expectsError (node:assert:672:21)
+      at strict.rejects (node:assert:738:3)
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/client/api.test.ts:110:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'NETWORK_ERROR',
+    expected: 'ABORTED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

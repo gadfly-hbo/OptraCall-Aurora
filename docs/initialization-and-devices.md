@@ -1,6 +1,6 @@
 # 远端、云端与双 Mac 初始化计划
 
-2026-12-05。以下按用户给出的顺序执行；**本次只准备资料，不推送、不初始化、不访问 Mac、不安装或启动服务。**
+2026-12-05。以下保留用户给出的顺序。文档入仓已完成，用户现已授权工程骨架初始化及推送；当前阶段以[骨架任务](../openspec/changes/engineering-skeleton/tasks.md)为准。**云环境创建和两台Mac采用仍是后续步骤，本轮不访问Mac或切换其服务。**
 
 ## 固定目标
 
@@ -11,7 +11,7 @@
 | MacBook | `/Users/huangbo/Dev/OptraCall-Aurora` |
 | Mac mini | `/Users/bendandebaba/DevWorkSpace/OptraCall-Aurora` |
 
-本次只读仓库元信息观察到目标仓存在、为 public、size 0、默认分支 main；这不证明已有提交、CI 或运行配置。未进行远端写入。准备包只是文档 staging 目录，不能当成上述任一设备的已初始化工作副本。
+准备包编制时观察到空仓，随后用户确认并完成文档main推送；原空仓观察保持历史身份。当前新仓已进入骨架实施，Git提交、真实CI/运行配置及设备采用仍各自核验，不能把云checkout当两Mac已初始化。新环境的[手动创建及setup清单](cloud-environment-setup.md)已准备。
 
 ## 用户安排的后续步骤
 

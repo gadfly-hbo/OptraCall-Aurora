@@ -1,0 +1,34 @@
+[
+  {
+    "probe": "React bootstrap emits no markup/network requests",
+    "pass": true
+  },
+  {
+    "probe": "No product/static route /",
+    "pass": true
+  },
+  {
+    "probe": "No product/static route /index.html",
+    "pass": true
+  },
+  {
+    "probe": "No product/static route /client/index.js",
+    "pass": true
+  },
+  {
+    "probe": "No product/static route /dist/client/index.js",
+    "pass": true
+  },
+  {
+    "probe": "No product/static route /api/tasks",
+    "pass": true
+  },
+  {
+    "probe": "Real read-only transport preserves DB and no business resources",
+    "pass": true
+  },
+  {
+    "probe": "Abort while JSON is pending stays sanitized cancellation",
+    "pass": true
+  }
+]

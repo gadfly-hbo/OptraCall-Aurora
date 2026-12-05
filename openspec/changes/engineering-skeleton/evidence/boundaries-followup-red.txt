@@ -1,0 +1,28 @@
+✔ client cannot reach host storage or Node resources, including dynamic imports (18.494359ms)
+✔ shared contracts stay browser-safe; only future approved Pi adapter can import Runtime (4.723172ms)
+✔ relative same-layer and shared imports pass; computed imports fail closed (7.6603ms)
+✖ server cannot bypass source boundaries through absolute paths or module URLs (3.430809ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138.718003
+
+✖ failing tests:
+
+test at tests/engineering/boundaries.test.mjs:47:1
+✖ server cannot bypass source boundaries through absolute paths or module URLs (3.430809ms)
+  AssertionError [ERR_ASSERTION]: unchecked module target: /tmp/outside-aurora.ts
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/engineering/boundaries.test.mjs:54:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
