@@ -1,0 +1,74 @@
+{
+  "local": "# 重核等待时继续写的新输入A2",
+  "notice": "保存基准已有变化，双方内容分别保留\n\n编辑稿基于 v1，当前保存 v2。明确保存才形成版本。",
+  "host": {
+    "contract": "aurora.brief/1",
+    "item": {
+      "kind": "task",
+      "id": "e33b1613-6e0c-4e97-8682-fffede7a8892",
+      "workspaceId": "35ee6abd-4da8-4e58-8c13-d5045e7c8315",
+      "code": "T-000001",
+      "name": "重核期间继续输入",
+      "creator": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 2,
+      "createdAt": "2026-12-06T06:05:41.558Z",
+      "updatedAt": "2026-12-06T06:05:43.022Z",
+      "caseId": "7dea357d-2080-43c4-be26-448b0b2e2215",
+      "projectId": null,
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "ready"
+    },
+    "actor": {
+      "kind": "local",
+      "id": "local:1000",
+      "name": "agent"
+    },
+    "current": {
+      "id": "b86ccfd2-46ee-4420-b34b-7518cbf245c0",
+      "workspaceId": "35ee6abd-4da8-4e58-8c13-d5045e7c8315",
+      "taskId": "e33b1613-6e0c-4e97-8682-fffede7a8892",
+      "caseId": "7dea357d-2080-43c4-be26-448b0b2e2215",
+      "version": 2,
+      "body": "# 另一保存B",
+      "references": [],
+      "reason": "",
+      "providedBy": "",
+      "savedAt": "2026-12-06T06:05:43.022Z",
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      }
+    },
+    "draft": {
+      "id": "75fdc978-a8b8-4126-a1e8-8e7b277910a4",
+      "workspaceId": "35ee6abd-4da8-4e58-8c13-d5045e7c8315",
+      "taskId": "e33b1613-6e0c-4e97-8682-fffede7a8892",
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 3,
+      "baseVersion": 2,
+      "baseTaskRevision": 2,
+      "body": "# 另一保存B",
+      "references": [],
+      "reason": "",
+      "providedBy": "",
+      "updatedAt": "2026-12-06T06:05:43.023Z"
+    }
+  }
+}

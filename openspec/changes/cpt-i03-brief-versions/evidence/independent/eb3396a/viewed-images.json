@@ -1,0 +1,56 @@
+{
+  "reviewer": "Codex /root/i03b_full_independent_review",
+  "method": "Actual view_image original emissions and personal visual inspection",
+  "candidate": "eb3396aad60c9cc9b08f58b99e8610de48949e9a",
+  "viewed": [
+    {
+      "path": "cancel-navigation.png",
+      "sha256": "236b8f6d083c7137928278c02efeb03cddf12142cbacc4ae9794ab950aaebc02"
+    },
+    {
+      "path": "r1-retains-old-baseline.png",
+      "sha256": "8d4e78710d7055ed50b2f8d0eb72621c727b17ffdb1af4f5147bc8aff6689d45"
+    },
+    {
+      "path": "r2-legacy-cleared-and-backup.png",
+      "sha256": "2bf56d7cc25a6b7c665ebd98d7718084c3de4e9e305f1cf45d2ed17b7caa81db"
+    },
+    {
+      "path": "manual/product-compare.png",
+      "sha256": "f2134b5324d0aba7b3e35000afa14ebec0c9de035979d3924ea8e4b449c8f205"
+    },
+    {
+      "path": "manual/product-create-picker.png",
+      "sha256": "b203909f2fb16c3fee3613dc535515ad57c08a212ae3b1b1a353f8fd1afc872a"
+    },
+    {
+      "path": "manual/product-edit-1440-light.png",
+      "sha256": "f0730d669fd04a97cb71ae0bf8e6e0646fda193c9399f9a1cc2463697c0432e5"
+    },
+    {
+      "path": "manual/product-edit-1024-dark.png",
+      "sha256": "a098839042a5d7a31fe194e613988b5f12474e1d168d5fd2572d1079f3ca0bd8"
+    },
+    {
+      "path": "manual/product-edit-390-light.png",
+      "sha256": "fc5112beeedbd4cf8c348586d5184311cacfdb19d5278352ea14dfb5b5c653f6"
+    },
+    {
+      "path": "manual/product-read-390-dark.png",
+      "sha256": "334bcc125436d3ea7310b3b6fbadb676f4adc768fb2c81727eac4a507d8134f8"
+    },
+    {
+      "path": "manual/frozen-compare.png",
+      "sha256": "aa676b92c30eded127f0b193971f0045ae639fbc62b3e97cd7f51fe465336809"
+    },
+    {
+      "path": "manual/product-read-1440-dark.png",
+      "sha256": "9455d864c4b4eda5c2a9d71ed66a49ccb1a6ea0cc78ebe68486e379c6db465aa"
+    },
+    {
+      "path": "manual/product-edit-1024-light.png",
+      "sha256": "a5adebdf82e2fbede60b6c5bfb00f18c54fdd8bd520c34bcfd4fb32f91117276"
+    }
+  ],
+  "limits": "Only listed images personally viewed. Source screenshots generated across all three widths and light/dark. Frozen same original bytes; fresh frozen compare rendered/operated, prior baseline visual reading remains valid. Native full-page overlay/sticky captures can retain scroll-coordinate header placement; no CSS injection."
+}

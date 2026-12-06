@@ -1,0 +1,99 @@
+▶ BF06: leaving Task revokes pending import, restore and discard adoption before the same editor is reopened
+  ✖ import (2904.911916ms)
+  ✖ restore (2102.893817ms)
+  ✖ discard (2171.754672ms)
+✖ BF06: leaving Task revokes pending import, restore and discard adoption before the same editor is reopened (7181.939848ms)
+✖ BF07: a draft ACK after leaving Task keeps the exact pending receipt and cannot start a new formal save (1920.455796ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9721.295876
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:1020:59
+✖ import (2904.911916ms)
+  AssertionError [ERR_ASSERTION]: a cancelled old adoption must never write the reopened editor cache
+  + actual - expected
+  
+  + '# 已取消弹窗候选I'
+  - '# 返回后新写但尚未自动保存的B'
+       ^
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1031:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1020:51)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '# 已取消弹窗候选I',
+    expected: '# 返回后新写但尚未自动保存的B',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/browser/case-project.test.mjs:1020:59
+✖ restore (2102.893817ms)
+  AssertionError [ERR_ASSERTION]: a cancelled old adoption must never write the reopened editor cache
+  + actual - expected
+  
+  + '# 原保存文A'
+  - '# 返回后新写但尚未自动保存的B'
+       ^
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1031:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1020:51)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '# 原保存文A',
+    expected: '# 返回后新写但尚未自动保存的B',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/browser/case-project.test.mjs:1020:59
+✖ discard (2171.754672ms)
+  AssertionError [ERR_ASSERTION]: a cancelled old adoption must never write the reopened editor cache
+  + actual - expected
+  
+  + '# 原保存文A'
+  - '# 返回后新写但尚未自动保存的B'
+       ^
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1031:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1020:51)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '# 原保存文A',
+    expected: '# 返回后新写但尚未自动保存的B',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/browser/case-project.test.mjs:1035:1
+✖ BF07: a draft ACK after leaving Task keeps the exact pending receipt and cannot start a new formal save (1920.455796ms)
+  AssertionError [ERR_ASSERTION]: an unmounted writer cannot clear the pending request
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1039:248)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

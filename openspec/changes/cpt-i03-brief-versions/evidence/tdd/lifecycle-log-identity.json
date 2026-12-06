@@ -1,0 +1,72 @@
+[
+  {
+    "file": "73-c1-types.log",
+    "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+    "bytes": 52
+  },
+  {
+    "file": "74-c1-ledger.log",
+    "sha256": "3013125094672463065c832114ea36d6118b14b8dc3801f129c99ff307fc2d34",
+    "bytes": 480
+  },
+  {
+    "file": "75-lifecycle-red.log",
+    "sha256": "47959fe0f42c29ac4dacba5e52ac9356d70ffcf405b2a36ce4e3b84188f46303",
+    "bytes": 4101
+  },
+  {
+    "file": "76-lifecycle-typecheck.log",
+    "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+    "bytes": 52
+  },
+  {
+    "file": "77-lifecycle-build.log",
+    "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb",
+    "bytes": 131
+  },
+  {
+    "file": "78-lifecycle-green.log",
+    "sha256": "09c4b475487f719076c40dcf263f37e84d22bdc1dd87da28c0e93bc4c24d8b57",
+    "bytes": 1549
+  },
+  {
+    "file": "79-review-read-cancel-red.log",
+    "sha256": "5fcb1c388c626a226943972e6789ee9c83cb73b1cf22c68d52b991c7a15f7fed",
+    "bytes": 442
+  },
+  {
+    "file": "80-post-review-cwd-incident.json",
+    "sha256": "3bd66d951f2a0d1ac86caf408932b6c0c89c3001ceb6774548efc536dc7769df",
+    "bytes": 880
+  },
+  {
+    "file": "80-post-review-cwd-incident.patch",
+    "sha256": "967e84340a6d12f576c5111319ec9675c231055c8589185e9b84c9c1b5835b49",
+    "bytes": 6639
+  },
+  {
+    "file": "81-lifecycle-final-typecheck.log",
+    "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+    "bytes": 52
+  },
+  {
+    "file": "82-lifecycle-final-build.log",
+    "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb",
+    "bytes": 131
+  },
+  {
+    "file": "83-lifecycle-final-green.log",
+    "sha256": "2dabb6ff7bf57a397021cef847bf8b5c3178767b9bd91be08458205e02375b5a",
+    "bytes": 723
+  },
+  {
+    "file": "84-all-adoption-cancel-c1-red.log",
+    "sha256": "b3a4b6b5d622445e9107ab85050acbbf1c7b3e2b1b621eed70c716a74022e846",
+    "bytes": 600
+  },
+  {
+    "file": "85-all-adoption-cancel-exact-c1-red.log",
+    "sha256": "027a1dd0ed159394c976c47a28d74cae920422c85afcd9bc01ad567ec50c65bb",
+    "bytes": 7508
+  }
+]

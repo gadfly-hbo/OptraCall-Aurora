@@ -1,0 +1,85 @@
+{
+  "before": [
+    {
+      "key": "aurora.brief.d9116112-e6fb-435e-a692-2fec8ec36260.867e4ce0-9e37-4a08-bcb7-af8e9d3ad5e4.local:1000.a8c06c2f-14a4-46d4-b33d-0ff3f0fe860b.editor",
+      "value": {
+        "body": "# 返回后新写但尚未自动保存的B",
+        "references": [],
+        "reason": "",
+        "providedBy": "",
+        "baseVersion": 1,
+        "baseTaskRevision": 1,
+        "draftRevision": 0
+      }
+    }
+  ],
+  "after": [
+    {
+      "key": "aurora.brief.d9116112-e6fb-435e-a692-2fec8ec36260.867e4ce0-9e37-4a08-bcb7-af8e9d3ad5e4.local:1000.a8c06c2f-14a4-46d4-b33d-0ff3f0fe860b.editor",
+      "value": {
+        "body": "# 已取消弹窗候选I",
+        "references": [],
+        "reason": "",
+        "providedBy": "",
+        "baseVersion": 1,
+        "baseTaskRevision": 1,
+        "draftRevision": 0
+      }
+    }
+  ],
+  "onscreen": "# 返回后新写但尚未自动保存的B",
+  "reopened": "# 已取消弹窗候选I",
+  "host": {
+    "contract": "aurora.brief/1",
+    "item": {
+      "kind": "task",
+      "id": "867e4ce0-9e37-4a08-bcb7-af8e9d3ad5e4",
+      "workspaceId": "d9116112-e6fb-435e-a692-2fec8ec36260",
+      "code": "T-000001",
+      "name": "导航取消后晚到采用",
+      "creator": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 1,
+      "createdAt": "2026-12-06T06:01:10.127Z",
+      "updatedAt": "2026-12-06T06:01:10.127Z",
+      "caseId": "89d03fb5-ddfe-43e0-a9b8-d0a1ec30affc",
+      "projectId": null,
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "draft"
+    },
+    "actor": {
+      "kind": "local",
+      "id": "local:1000",
+      "name": "agent"
+    },
+    "current": {
+      "id": "15b05e3a-e962-4759-b56b-8ba67fd6c5ab",
+      "workspaceId": "d9116112-e6fb-435e-a692-2fec8ec36260",
+      "taskId": "867e4ce0-9e37-4a08-bcb7-af8e9d3ad5e4",
+      "caseId": "89d03fb5-ddfe-43e0-a9b8-d0a1ec30affc",
+      "version": 1,
+      "body": "# 原保存文A",
+      "references": [],
+      "reason": "",
+      "providedBy": "",
+      "savedAt": "2026-12-06T06:01:10.127Z",
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      }
+    },
+    "draft": null
+  }
+}

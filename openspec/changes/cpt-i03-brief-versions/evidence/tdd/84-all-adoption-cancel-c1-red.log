@@ -1,0 +1,15 @@
+▶ BF06: leaving Task revokes pending import, restore and discard adoption before the same editor is reopened
+  ✔ import (2435.247709ms)
+  ✔ restore (2339.276251ms)
+  ✔ restore-read (2215.845338ms)
+  ✔ discard (2333.802492ms)
+✔ BF06: leaving Task revokes pending import, restore and discard adoption before the same editor is reopened (9325.853974ms)
+✔ BF08: leaving during explicit baseline review cannot rebase or back up over the reopened local draft (2984.306649ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12712.380133

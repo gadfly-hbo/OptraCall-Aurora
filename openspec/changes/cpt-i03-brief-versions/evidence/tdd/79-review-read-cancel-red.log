@@ -1,0 +1,13 @@
+▶ BF06: leaving Task revokes pending import, restore and discard adoption before the same editor is reopened
+  ✔ import (2836.506025ms)
+  ✔ restore (2324.27503ms)
+  ✔ discard (2217.306644ms)
+✔ BF06: leaving Task revokes pending import, restore and discard adoption before the same editor is reopened (7380.265458ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7964.961407
