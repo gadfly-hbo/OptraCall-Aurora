@@ -1,0 +1,59 @@
+▶ BF04: import and old-version restore keep their opening baseline and preserve a rejected candidate when another save arrives
+  ✖ import (8114.485124ms)
+  ✖ restore (7804.090114ms)
+✖ BF04: import and old-version restore keep their opening baseline and preserve a rejected candidate when another save arrives (15920.291565ms)
+✖ BF05: an older read cannot roll the same-Task private draft backwards after a newer autosave ACK (3396.04032ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19953.610297
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:1003:49
+✖ import (8114.485124ms)
+  locator.waitFor: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for locator('dialog [role=alert]') to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1007:256)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1003:41) {
+    name: 'TimeoutError'
+  }
+
+test at tests/browser/case-project.test.mjs:1003:49
+✖ restore (7804.090114ms)
+  locator.waitFor: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for locator('dialog [role=alert]') to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1007:256)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1003:41) {
+    name: 'TimeoutError'
+  }
+
+test at tests/browser/case-project.test.mjs:1013:1
+✖ BF05: an older read cannot roll the same-Task private draft backwards after a newer autosave ACK (3396.04032ms)
+  AssertionError [ERR_ASSERTION]: delayed old GET must not create a false conflict or replace the newer private draft
+  + actual - expected
+  
+  + [
+  +   '保存基准已有变化，双方内容分别保留编辑稿基于 v2，当前保存 v2。明确保存才形成版本。任务信息或 Host 草稿已有更新，请核对双方内容。',
+  +   '保存基准已有变化，双方内容分别保留编辑稿基于 v2，当前保存 v2。明确保存才形成版本。任务信息或 Host 草稿已有更新，请核对双方内容。'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1016:431)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '保存基准已有变化，双方内容分别保留编辑稿基于 v2，当前保存 v2。明确保存才形成版本。任务信息或 Host 草稿已有更新，请核对双方内容。', '保存基准已有变化，双方内容分别保留编辑稿基于 v2，当前保存 v2。明确保存才形成版本。任务信息或 Host 草稿已有更新，请核对双方内容。' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

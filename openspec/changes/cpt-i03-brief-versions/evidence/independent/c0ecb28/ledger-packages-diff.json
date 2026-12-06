@@ -1,0 +1,43 @@
+[
+  {
+    "id": "I03T",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17",
+          "openspec/changes/cpt-i03-task-management/result.md",
+          "openspec/changes/cpt-i03-task-management/evidence/independent/dfeb326/report.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47604548642"
+        ],
+        "after": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17",
+          "openspec/changes/cpt-i03-task-management/result.md",
+          "openspec/changes/cpt-i03-task-management/evidence/independent/dfeb326/report.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47604548642",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/20",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47607907087"
+        ]
+      }
+    }
+  },
+  {
+    "id": "I03B",
+    "changes": {
+      "evidence": {
+        "before": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19"
+        ],
+        "after": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19",
+          "openspec/changes/cpt-i03-brief-versions/spec.md",
+          "openspec/changes/cpt-i03-brief-versions/result.md"
+        ]
+      }
+    }
+  }
+]

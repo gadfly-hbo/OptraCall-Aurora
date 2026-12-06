@@ -1,0 +1,47 @@
+{
+  "reviewer": "Codex /root/i03b_full_independent_review",
+  "candidate": "c0ecb28ed85d0890f9db51676576ee2a613a8986",
+  "baseline": "15cdee3725201da623d213d14e270822f9e232d6",
+  "conclusion": "FAIL",
+  "findings": [
+    {
+      "id": "R1",
+      "priority": 1,
+      "file": "src/client/brief-state.ts",
+      "start": 65,
+      "end": 69
+    },
+    {
+      "id": "R2",
+      "priority": 2,
+      "file": "src/client/brief.tsx",
+      "start": 22,
+      "end": 22
+    },
+    {
+      "id": "R3",
+      "priority": 2,
+      "file": "src/client/brief.tsx",
+      "start": 43,
+      "end": 43
+    }
+  ],
+  "checks": {
+    "check": {
+      "exit": 0,
+      "tests": 121,
+      "pass": 121
+    },
+    "bundledBrowser": {
+      "exit": 0,
+      "tests": 48,
+      "pass": 48
+    },
+    "independentProbes": "PASS after preserved harness correction",
+    "ledgerSelfTest": "PASS",
+    "sourceTrackedHashesEqual": true
+  },
+  "b40Count": 40,
+  "scope": "local I03B; future K/A/E/WH and real devices/integrations remain partial/NOT_RUN",
+  "reportSha256": "10f5107c3988d185212471736c4ca850a8aa0959466c668b96769dc72e781e86"
+}

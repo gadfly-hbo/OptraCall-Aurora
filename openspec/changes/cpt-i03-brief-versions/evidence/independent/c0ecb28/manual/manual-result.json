@@ -1,0 +1,198 @@
+{
+  "frozenCompare": [
+    {
+      "text": "比较两个保存版本只比较准确保存版的正文与引用，不把未保存编辑稿或当前资料补入旧版。较早版本保存版 v2保存版 v1对照版本保存版 v2保存版 v1取消查看差异",
+      "selects": [
+        {
+          "name": "leftVersion",
+          "value": "1",
+          "options": [
+            {
+              "value": "2",
+              "text": "保存版 v2"
+            },
+            {
+              "value": "1",
+              "text": "保存版 v1"
+            }
+          ]
+        },
+        {
+          "name": "rightVersion",
+          "value": "2",
+          "options": [
+            {
+              "value": "2",
+              "text": "保存版 v2"
+            },
+            {
+              "value": "1",
+              "text": "保存版 v1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "identity": {
+    "health": {
+      "contract": "aurora.health/1",
+      "service": "optracall-aurora-local",
+      "status": "ok",
+      "runtime": {
+        "commit": "c0ecb28ed85d0890f9db51676576ee2a613a8986"
+      },
+      "storage": {
+        "state": "ready",
+        "schemaVersion": 7
+      },
+      "integrations": {
+        "pi": {
+          "targetVersion": "1.4.0",
+          "state": "not_connected"
+        },
+        "semantica": {
+          "targetVersion": "0.7.0",
+          "state": "not_connected"
+        },
+        "cloudKnowledge": {
+          "state": "not_configured"
+        },
+        "externalExecution": {
+          "state": "not_configured"
+        }
+      }
+    },
+    "build": {
+      "commit": "c0ecb28ed85d0890f9db51676576ee2a613a8986",
+      "dirty": false,
+      "hostSha256": "e9010081a17ac2dc408aaf535128f9fb47334338dcd9f77c7c13c1674453ae7a",
+      "client": {
+        "app.js": "2eb4d2d7f28e3bc78c1e42ad593620fa9933b752b6c4835d8550e1d04609594b",
+        "app.css": "eeb08253aff2a66ab9a061c51711fa82482df5e28f5b3274bbcc385d9409c7fc",
+        "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+      }
+    }
+  },
+  "task": {
+    "w": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+    "a": {
+      "kind": "case",
+      "id": "db6f08b7-ddda-4f64-8183-c11e1de7f58d",
+      "workspaceId": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "code": "C-000001",
+      "name": "独立复核合成事项",
+      "creator": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 1,
+      "createdAt": "2026-12-06T05:28:39.061Z",
+      "updatedAt": "2026-12-06T05:28:39.061Z",
+      "background": "",
+      "expectedOutcome": "",
+      "priority": "normal",
+      "status": "active",
+      "round": 1
+    },
+    "p": {
+      "kind": "project",
+      "id": "e7deb8d4-80a8-4536-ae95-cbca6674905f",
+      "workspaceId": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "code": "P-000001",
+      "name": "独立复核合成项目",
+      "creator": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 1,
+      "createdAt": "2026-12-06T05:28:39.069Z",
+      "updatedAt": "2026-12-06T05:28:39.069Z",
+      "caseId": "db6f08b7-ddda-4f64-8183-c11e1de7f58d",
+      "scope": "",
+      "expectedDelivery": "",
+      "dueDate": null,
+      "status": "active",
+      "round": 1
+    },
+    "agreement": {
+      "id": "3a0ef029-96dd-48e2-be9a-3b569e8d62fa",
+      "workspaceId": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "projectId": "e7deb8d4-80a8-4536-ae95-cbca6674905f",
+      "caseId": "db6f08b7-ddda-4f64-8183-c11e1de7f58d",
+      "kind": "agreement",
+      "version": 1,
+      "round": 1,
+      "name": "",
+      "dueDate": null,
+      "content": "# 项目原准确约定\n\n保留完整来源。",
+      "state": null,
+      "action": "save_agreement",
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "recordedAt": "2026-12-06T05:28:39.077Z",
+      "reason": null,
+      "refs": []
+    },
+    "task": {
+      "kind": "task",
+      "id": "304c1052-628f-44c8-98b3-c05044827252",
+      "workspaceId": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "code": "T-000001",
+      "name": "独立复核说明书任务",
+      "creator": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 1,
+      "createdAt": "2026-12-06T05:28:39.085Z",
+      "updatedAt": "2026-12-06T05:28:39.085Z",
+      "caseId": "db6f08b7-ddda-4f64-8183-c11e1de7f58d",
+      "projectId": "e7deb8d4-80a8-4536-ae95-cbca6674905f",
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "draft"
+    }
+  },
+  "productCompare": [
+    {
+      "type": "number",
+      "value": "1",
+      "min": "1",
+      "max": "2"
+    },
+    {
+      "type": "number",
+      "value": "2",
+      "min": "1",
+      "max": "2"
+    }
+  ],
+  "focusReturn": {
+    "text": "# 预览前的未保存稿",
+    "active": "查看准确版"
+  }
+}

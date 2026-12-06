@@ -1,0 +1,290 @@
+[
+  {
+    "name": "stable-frozen-ui-read-1440-light",
+    "url": "http://127.0.0.1:3014/#task/t01",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "light",
+    "sha256": "496f5724602f0be3916e30a4bc8baea9c70ba4459349ab55eefb25d0e5e38f89",
+    "at": "2026-12-06T05:35:12.840Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-frozen-ui-edit-1440-light",
+    "url": "http://127.0.0.1:3014/#task/t01",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "light",
+    "sha256": "67cc4eb088de2223061f209fe8b9183e8c20b05eef209fec3abcfa7e3b62065d",
+    "at": "2026-12-06T05:35:15.729Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-frozen-ui-read-1440-dark",
+    "url": "http://127.0.0.1:3014/#task/t01",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark",
+    "sha256": "acc68c85ec6babb12d5d3052ca2e5c63918f071fbaffcc0e6295990006635494",
+    "at": "2026-12-06T05:35:18.818Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-frozen-ui-edit-1440-dark",
+    "url": "http://127.0.0.1:3014/#task/t01",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark",
+    "sha256": "54216c9eba78e90050673b97f9f3b77f4a6dc2c4b7a8788d9148de3b4e255a82",
+    "at": "2026-12-06T05:35:21.672Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-frozen-ui-read-1024-light",
+    "url": "http://127.0.0.1:3014/#task/t01",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "theme": "light",
+    "sha256": "0033826e3a64b8a47cb311a830cd030c57e43e618f6b5de4c72e9fbeafdbbd46",
+    "at": "2026-12-06T05:35:24.819Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-frozen-ui-edit-1024-light",
+    "url": "http://127.0.0.1:3014/#task/t01",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "theme": "light",
+    "sha256": "daee1c905cf4fde5df0778572fd3471a23e3282bb7ef898f737d6524448ebabd",
+    "at": "2026-12-06T05:35:27.696Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-frozen-ui-read-1024-dark",
+    "url": "http://127.0.0.1:3014/#task/t01",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "theme": "dark",
+    "sha256": "90c5c2097b3990d46096a2450abcea2e1639b59323fb91c1dfef2dc7720d8265",
+    "at": "2026-12-06T05:35:30.718Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-frozen-ui-edit-1024-dark",
+    "url": "http://127.0.0.1:3014/#task/t01",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "theme": "dark",
+    "sha256": "fbc6261f3fddc5fa20dd09fc60150c612c043fc0346cfbe450727cafe6fdb06e",
+    "at": "2026-12-06T05:35:33.619Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-frozen-ui-read-390-light",
+    "url": "http://127.0.0.1:3014/#task/t01",
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "theme": "light",
+    "sha256": "55018c951a3ffa6664116a4ebeb960b53c20dd4ba50e868449c4cb8d53bae855",
+    "at": "2026-12-06T05:35:36.576Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-frozen-ui-edit-390-light",
+    "url": "http://127.0.0.1:3014/#task/t01",
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "theme": "light",
+    "sha256": "681ec4dfd5802cfdd5a8ae7c0e7aa9a90ce84549fe1a3155f6aa8fd23134ab7f",
+    "at": "2026-12-06T05:35:39.392Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-frozen-ui-read-390-dark",
+    "url": "http://127.0.0.1:3014/#task/t01",
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "theme": "dark",
+    "sha256": "8c579c9a1d60bf56620f6422d277428768e3257e998c8499627a69e921d2fa21",
+    "at": "2026-12-06T05:35:42.375Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-frozen-ui-edit-390-dark",
+    "url": "http://127.0.0.1:3014/#task/t01",
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "theme": "dark",
+    "sha256": "e6f01243046ac5d133be8a63fda81c2a92635d4615504368e256c432102a2ccd",
+    "at": "2026-12-06T05:35:45.235Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-product-ui-read-1440-light",
+    "url": "http://127.0.0.1:33701/tasks/304c1052-628f-44c8-98b3-c05044827252",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "light",
+    "sha256": "b3da8ff36833ea10299d09135c0323b2e6b5e3bb1836f6d857d44d3e8138d649",
+    "at": "2026-12-06T05:35:48.621Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-product-ui-edit-1440-light",
+    "url": "http://127.0.0.1:33701/tasks/304c1052-628f-44c8-98b3-c05044827252",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "light",
+    "sha256": "daed8cf1d691b20c29c58a1d5e06b1f5354b8946c4c83d6fa38a586326d28a2a",
+    "at": "2026-12-06T05:35:51.485Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-product-ui-read-1440-dark",
+    "url": "http://127.0.0.1:33701/tasks/304c1052-628f-44c8-98b3-c05044827252",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark",
+    "sha256": "fcb98da2a0d7e95d3aa495c278db1e1c7063a2736f959dbe5d8ae445fa1295a6",
+    "at": "2026-12-06T05:35:54.561Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-product-ui-edit-1440-dark",
+    "url": "http://127.0.0.1:33701/tasks/304c1052-628f-44c8-98b3-c05044827252",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark",
+    "sha256": "82e0e608e105d30d47ce00f741b5bf2ff2a22fa3c59228d8b1a0fc4a8a0af1b0",
+    "at": "2026-12-06T05:35:57.454Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-product-ui-read-1024-light",
+    "url": "http://127.0.0.1:33701/tasks/304c1052-628f-44c8-98b3-c05044827252",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "theme": "light",
+    "sha256": "03a883636ea9cd75e4c34c3a3c2e8dd11f979ceaa1faf3a75d6f960e1ed571c3",
+    "at": "2026-12-06T05:36:00.445Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-product-ui-edit-1024-light",
+    "url": "http://127.0.0.1:33701/tasks/304c1052-628f-44c8-98b3-c05044827252",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "theme": "light",
+    "sha256": "c25fabeb372819268d709693a973035f22fd6715c49bddd22c713045506eaf44",
+    "at": "2026-12-06T05:36:03.266Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-product-ui-read-1024-dark",
+    "url": "http://127.0.0.1:33701/tasks/304c1052-628f-44c8-98b3-c05044827252",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "theme": "dark",
+    "sha256": "6e65a8c7ab058fed8aad640bad39b637e845ab3c96ade66163a5d2dcdcbb0da5",
+    "at": "2026-12-06T05:36:06.305Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-product-ui-edit-1024-dark",
+    "url": "http://127.0.0.1:33701/tasks/304c1052-628f-44c8-98b3-c05044827252",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "theme": "dark",
+    "sha256": "35ce6644070d1844ac16de2aaf24692f04edeecbab5e7c42e68e8c697c811b3d",
+    "at": "2026-12-06T05:36:09.177Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-product-ui-read-390-light",
+    "url": "http://127.0.0.1:33701/tasks/304c1052-628f-44c8-98b3-c05044827252",
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "theme": "light",
+    "sha256": "a6054b3ec356d8ecc38109426c5d507002b2c79c19180172404a00f6529d8489",
+    "at": "2026-12-06T05:36:12.084Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-product-ui-edit-390-light",
+    "url": "http://127.0.0.1:33701/tasks/304c1052-628f-44c8-98b3-c05044827252",
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "theme": "light",
+    "sha256": "f13f9fc176b3b7ad32d53f2d21fe6cbfac84297fd32dac845807d5f67a4e1839",
+    "at": "2026-12-06T05:36:14.863Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-product-ui-read-390-dark",
+    "url": "http://127.0.0.1:33701/tasks/304c1052-628f-44c8-98b3-c05044827252",
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "theme": "dark",
+    "sha256": "05d1b2ddd9591f44feeb937ee6caae025f9405341062126b21eafb2ee8e80d44",
+    "at": "2026-12-06T05:36:17.733Z",
+    "method": "Real theme control, no injected style"
+  },
+  {
+    "name": "stable-product-ui-edit-390-dark",
+    "url": "http://127.0.0.1:33701/tasks/304c1052-628f-44c8-98b3-c05044827252",
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "theme": "dark",
+    "sha256": "96554e3591c57fedb8b4ab365d43f127918fb17aebaae07abd7f87e148ea8cb0",
+    "at": "2026-12-06T05:36:20.500Z",
+    "method": "Real theme control, no injected style"
+  }
+]

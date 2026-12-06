@@ -1,0 +1,12 @@
+[
+  {
+    "pid": 181396,
+    "data": "AURORA_DATA_DIR=/workspace/scratch/i03b-independent/c0ecb28/visual-data",
+    "signal": "SIGTERM"
+  },
+  {
+    "pid": 190085,
+    "data": "AURORA_DATA_DIR=/workspace/scratch/i03b-independent/c0ecb28/legacy-data",
+    "signal": "SIGTERM"
+  }
+]

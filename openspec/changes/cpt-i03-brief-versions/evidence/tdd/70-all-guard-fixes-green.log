@@ -1,0 +1,54 @@
+✔ BV04/05 browser: lost save ACK survives reload and resolves the original operation without a second version (2110.393189ms)
+✔ BV05 browser: two windows preserve both drafts on CAS conflict; explicit rebase keeps readable copies (12909.908681ms)
+✖ BV04/08 browser: whole-text import is a draft; exact history compare and restore create only a subsequent version (1723.217366ms)
+✔ BV05 browser: pending Brief save remains reachable after navigation and reads original receipt before any replay (1738.42262ms)
+✔ BV03/04/07 browser: temporary input is refs-only draft until explicit save, no-op keeps exact version and raw Markdown stays safe (1922.041702ms)
+✔ BF01: comparison uses real saved-version selects with previous/current defaults and older-page choices (2165.481903ms)
+✔ BF02: a newer baseline arriving during explicit review is shown for another comparison, never silently adopted (2614.489685ms)
+✔ BF03: explicitly discarding a schema6 Task first draft clears its temporary refs and metadata while preserving the backup (2436.727175ms)
+▶ BF04: import and old-version restore keep their opening baseline and preserve a rejected candidate when another save arrives
+  ✔ import (1821.571695ms)
+  ✖ restore (7543.236532ms)
+✖ BF04: import and old-version restore keep their opening baseline and preserve a rejected candidate when another save arrives (9366.197483ms)
+✔ BF05: an older read cannot roll the same-Task private draft backwards after a newer autosave ACK (3168.848448ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 9
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40652.717587
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:962:1
+✖ BV04/08 browser: whole-text import is a draft; exact history compare and restore create only a subsequent version (1723.217366ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '# 原全文\n\n## 交付\n\n原内容'
+  - '# 外部自定义全文\n\n## 不拆分\n\n- 原始一段\n- 原始二段\n\n声称知识v99 不自动绑定'
+       ^
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:963:764)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '# 原全文\n\n## 交付\n\n原内容',
+    expected: '# 外部自定义全文\n\n## 不拆分\n\n- 原始一段\n- 原始二段\n\n声称知识v99 不自动绑定',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/browser/case-project.test.mjs:1003:49
+✖ restore (7543.236532ms)
+  locator.waitFor: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for locator('dialog [role=alert]') to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1007:256)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1003:41) {
+    name: 'TimeoutError'
+  }

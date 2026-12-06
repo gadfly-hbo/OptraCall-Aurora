@@ -1,0 +1,35 @@
+{
+  "taskId": "304c1052-628f-44c8-98b3-c05044827252",
+  "body": "",
+  "retained": 1,
+  "current": null,
+  "draft": {
+    "id": "5e7cdf8f-83a9-45b1-a55b-8f649d526123",
+    "workspaceId": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+    "taskId": "304c1052-628f-44c8-98b3-c05044827252",
+    "actor": {
+      "kind": "local",
+      "id": "local:1000",
+      "name": "agent"
+    },
+    "revision": 1,
+    "baseVersion": 0,
+    "baseTaskRevision": 2,
+    "body": "",
+    "references": [
+      {
+        "kind": "input",
+        "workspaceId": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+        "id": "3502d0de-984c-4a02-be8c-f1f86e7ec492",
+        "title": "应该与原稿一同丢弃的选材",
+        "note": "仅未保存草稿中存在",
+        "url": "",
+        "role": "input",
+        "coverage": "metadata"
+      }
+    ],
+    "reason": "",
+    "providedBy": "",
+    "updatedAt": "2026-12-06T05:30:49.162Z"
+  }
+}

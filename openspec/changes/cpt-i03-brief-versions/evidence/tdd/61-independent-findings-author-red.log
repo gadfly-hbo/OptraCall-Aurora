@@ -1,0 +1,74 @@
+✖ BF01: comparison uses real saved-version selects with previous/current defaults and older-page choices (2299.921228ms)
+✖ BF02: a newer baseline arriving during explicit review is shown for another comparison, never silently adopted (2414.670837ms)
+✖ BF03: explicitly discarding a schema6 Task first draft clears its temporary refs and metadata while preserving the backup (2344.76965ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7564.673797
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:984:1
+✖ BF01: comparison uses real saved-version selects with previous/current defaults and older-page choices (2299.921228ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:986:120)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/browser/case-project.test.mjs:989:1
+✖ BF02: a newer baseline arriving during explicit review is shown for another comparison, never silently adopted (2414.670837ms)
+  AssertionError [ERR_ASSERTION]: the comparison must keep the original input baseline until C is explicitly reviewed
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:993:375)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '有尚未保存为版本的修改\n\n编辑稿基于 v3，当前保存 v3。明确保存才形成版本。',
+    expected: /编辑稿基于 v1/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/browser/case-project.test.mjs:996:1
+✖ BF03: explicitly discarding a schema6 Task first draft clears its temporary refs and metadata while preserving the backup (2344.76965ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     coverage: 'metadata',
+  +     id: 'a7de0330-8e7c-4126-bb6b-45d5ab95260a',
+  +     kind: 'input',
+  +     note: '',
+  +     role: 'input',
+  +     title: '准备丢弃的临时选材',
+  +     url: '',
+  +     workspaceId: 'b77fb0a5-cb9e-498d-919f-80bb286f28c4'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:999:893)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { kind: 'input', workspaceId: 'b77fb0a5-cb9e-498d-919f-80bb286f28c4', id: 'a7de0330-8e7c-4126-bb6b-45d5ab95260a', title: '准备丢弃的临时选材', note: '', url: '', role: 'input', coverage: 'metadata' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

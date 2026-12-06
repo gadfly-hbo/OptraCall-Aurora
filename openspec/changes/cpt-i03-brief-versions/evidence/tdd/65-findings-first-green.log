@@ -1,0 +1,16 @@
+✔ BV04/05 browser: lost save ACK survives reload and resolves the original operation without a second version (2135.098487ms)
+✔ BV05 browser: two windows preserve both drafts on CAS conflict; explicit rebase keeps readable copies (13066.779366ms)
+✔ BV04/08 browser: whole-text import is a draft; exact history compare and restore create only a subsequent version (2497.443318ms)
+✔ BV05 browser: pending Brief save remains reachable after navigation and reads original receipt before any replay (1759.059134ms)
+✔ BV03/04/07 browser: temporary input is refs-only draft until explicit save, no-op keeps exact version and raw Markdown stays safe (1939.727898ms)
+✔ BF01: comparison uses real saved-version selects with previous/current defaults and older-page choices (2093.686705ms)
+✔ BF02: a newer baseline arriving during explicit review is shown for another comparison, never silently adopted (2566.977263ms)
+✔ BF03: explicitly discarding a schema6 Task first draft clears its temporary refs and metadata while preserving the backup (2418.415757ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28922.275507

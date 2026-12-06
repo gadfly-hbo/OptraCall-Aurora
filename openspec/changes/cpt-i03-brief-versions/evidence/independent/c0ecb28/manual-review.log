@@ -1,0 +1,13 @@
+frozen-textarea [
+  {
+    name: 'body',
+    value: '# 背景与目的\n' +
+      '\n' +
+      '首购客户增长稳定，但新客 30 日复购率为 19.8%，距 22% 的预期仍有差距。需要查明哪些原因值得优先验证。\n' +
+      '\n' +
+      '# 交付物\n' +
+      '\n' +
+      '一份流失原因分析报告；列出支持证据、备选解释、未知'
+  }
+]
+frozen-compare [{"text":"比较两个保存版本只比较准确保存版的正文与引用，不把未保存编辑稿或当前资料补入旧版。较早版本保存版 v2保存版 v1对照版本保存版 v2保存版 v1取消查看差异","selects":[{"name":"leftVersion","value":"1","options":[{"value":"2","text":"保存版 v2"},{"value":"1","text":"保存版 v1"}]},{"name":"rightVersion","value":"2","options":[{"value":"2","text":"保存版 v2"},{"value":"1","text":"保存版 v1"}]}]}]

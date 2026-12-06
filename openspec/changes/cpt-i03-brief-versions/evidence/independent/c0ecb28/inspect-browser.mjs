@@ -1,0 +1,11 @@
+import {chromium} from '/workspace/OptraCall-Aurora/node_modules/playwright/index.mjs';
+import {writeFileSync,mkdirSync} from 'node:fs';
+const dir='/workspace/scratch/i03b-independent/c0ecb28/manual';mkdirSync(dir,{recursive:true});
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true});
+const page=await browser.newPage({viewport:{width:1440,height:1000}});
+await page.goto('http://127.0.0.1:3014/#task/t01');await page.waitForTimeout(500);
+console.log((await page.locator('body').innerText()).slice(-11000));
+console.log(await page.locator('button').evaluateAll(bs=>bs.filter(b=>/编辑|比较|历史|资料/.test(b.textContent)).map(b=>({text:b.textContent,action:b.dataset.action}))));
+await page.screenshot({path:dir+'/frozen-read-1440.png',fullPage:true});
+writeFileSync(dir+'/frozen-dom.json',JSON.stringify(await page.locator('body').evaluate(b=>({html:b.innerHTML,theme:document.documentElement.dataset.theme,rects:[...document.querySelectorAll('.tx-detail-layout,.b-layout,.b-editor-layout,.b-document,.b-sidebar')].map(x=>({class:x.className,rect:x.getBoundingClientRect().toJSON(),css:getComputedStyle(x).gridTemplateColumns}))})),null,2));
+await browser.close();
