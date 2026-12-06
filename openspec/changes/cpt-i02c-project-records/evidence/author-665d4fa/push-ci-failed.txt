@@ -1,0 +1,68 @@
+check (Node 26.14.0)	Run npm run test:browser	﻿2026-12-06T01:21:58.2209410Z ##[group]Run npm run test:browser
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:21:58.2209676Z [36;1mnpm run test:browser[0m
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:21:58.2246315Z shell: /usr/bin/bash -e {0}
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:21:58.2246526Z env:
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:21:58.2247093Z   AURORA_BROWSER_EXECUTABLE: /usr/bin/google-chrome
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:21:58.2247383Z   AURORA_BROWSER_BUNDLED: 1
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:21:58.2247572Z ##[endgroup]
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:21:58.3078292Z 
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:21:58.3079062Z > optracall-aurora@0.1.0 test:browser
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:21:58.3079626Z > node --test tests/browser/*.test.mjs
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:21:58.3079872Z 
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:10.0280314Z ✔ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (11382.521922ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:12.0622424Z ✔ browser I02B: unknown decision save stays recoverable across closed/round states and navigation (2033.290071ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:14.7276089Z ✔ browser I02B: unknown feedback save stays recoverable across closed/round states and navigation (2667.164749ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:17.7847374Z ✔ browser I02B: concurrent correction shows both texts, rebased draft survives reopen, and an explicit old summary stays exact (3056.776171ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:19.8942044Z ✔ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (2109.682819ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:21.2019249Z ✔ browser I02B: device storage failure preserves input and blocks an untrackable write until repaired (1307.450924ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:22.9846279Z ✔ browser I02B: a stale second window cannot erase another unknown original operation (1782.596273ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:24.9929700Z ✔ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (2008.265821ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:26.2090270Z ✔ browser: a pending status request is not mistaken for a committed selection before closing (1215.756553ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:29.0536254Z ✔ browser: real C/P save, reload, close/reopen, responsive light/dark and keyboard focus (2844.18298ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:30.6684435Z ✔ browser: conflict keeps draft and applies only explicitly edited fields against reviewed current revision (1615.250676ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:32.0176578Z ✔ browser: lost response after real commit preserves pending operation across reload and resolves without duplicate writes (1348.770665ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:33.2703343Z ✔ browser: explicit/system/invalid appearance preferences persist independently of business changes (1252.828956ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:34.6443264Z ✔ browser: failed refresh keeps readable detail and offers an explicit retry; narrow navigation traps and returns focus (1373.891274ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:36.1369786Z ✖ browser: persisted long plain text wraps in detail and narrow directory without HTML execution (1489.790496ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:37.5598334Z ✔ browser: directory cards and Project list retain required priority, due date and recent change (1425.137022ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:39.1879543Z ✔ browser: duplicate Case/Project names warn without blocking distinct durable identities (1628.147151ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:42.2695665Z ✔ browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds (3081.996325ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:45.0695568Z ✔ browser: pending lifecycle and edit receipts stay reachable after refresh changes available actions (2799.808611ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:46.5860060Z ✔ browser: pending creation stays reachable from directory and after its parent closes (1516.086101ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:47.6340209Z ✔ browser: UNKNOWN quick status remains reachable after ordinary in-app navigation (1048.180633ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:51.9465688Z ✔ browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts (4311.987521ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:54.1744051Z ✔ browser I02C: Case exact summary warnings and parent partition failures preserve own Project (2228.425784ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:56.0067980Z ✔ browser I02C: unknown original operation persists across navigation and queries before replay (1831.78839ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:22:58.3470774Z ✔ browser I02C: conflict keeps both versions until explicit rebase; closed stale forms stay blocked (2340.576284ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:07.9252432Z ✔ browser I02C: two stale windows preserve distinct UNKNOWN operations through close/reopen rounds (9577.792605ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:09.7382450Z ✔ browser I02C: storage failure blocks writes; long Project text, dark narrow and keyboard stay usable (1813.239843ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:11.1860922Z ✔ browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes (1448.097525ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7578237Z ✔ browser I02C: ordinary complete and restore are one-click facts with optional separate notes (1574.730834ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7735284Z ℹ tests 29
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7735552Z ℹ suites 0
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7736119Z ℹ pass 28
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7736292Z ℹ fail 1
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7736480Z ℹ cancelled 0
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7736870Z ℹ skipped 0
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7737093Z ℹ todo 0
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7737308Z ℹ duration_ms 74436.241737
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7742275Z 
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7747904Z ✖ failing tests:
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7748051Z 
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7748244Z test at tests/browser/case-project.test.mjs:475:1
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7748890Z ✖ browser: persisted long plain text wraps in detail and narrow directory without HTML execution (1489.790496ms)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7749462Z   AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7749781Z   
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7750123Z     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7750477Z   
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7750989Z       at TestContext.<anonymous> (file:///home/runner/work/OptraCall-Aurora/OptraCall-Aurora/tests/browser/case-project.test.mjs:507:10)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7751569Z       at async Test.run (node:internal/test_runner/test:1454:7)
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7751990Z       at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7752341Z     generatedMessage: true,
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7752549Z     code: 'ERR_ASSERTION',
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7752788Z     actual: false,
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7752989Z     expected: true,
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7753177Z     operator: '==',
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7753353Z     diff: 'simple'
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7753541Z   }
+check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7850843Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,101 @@
+{
+  "source": "665d4fa3d264819e369c9bbf4c38b4d8a5ff2b43",
+  "dirty": false,
+  "project": {
+    "contract": "aurora.project-records/1",
+    "item": {
+      "kind": "project",
+      "id": "11e8e021-ba7c-43bb-b2ef-52563b41439a",
+      "workspaceId": "328f0281-9c74-414c-9270-04dc72e67960",
+      "code": "P-000001",
+      "name": "首购后触达体验改版",
+      "creator": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "owner": {
+        "kind": "person",
+        "name": "林悦"
+      },
+      "revision": 6,
+      "createdAt": "2026-12-06T01:23:17.658Z",
+      "updatedAt": "2026-12-06T01:23:20.995Z",
+      "caseId": "57f9d8ed-fb68-478a-bf1f-49d688d24c48",
+      "scope": "交付一套可试点的首购后触达方案与组件。",
+      "expectedDelivery": "明确试点范围、交付口径和未完成事项。",
+      "dueDate": "2026-12-18",
+      "status": "active",
+      "round": 1
+    },
+    "milestones": [
+      {
+        "id": "c9539285-8b13-4beb-8154-a9d554c94bad",
+        "workspaceId": "328f0281-9c74-414c-9270-04dc72e67960",
+        "projectId": "11e8e021-ba7c-43bb-b2ef-52563b41439a",
+        "caseId": "57f9d8ed-fb68-478a-bf1f-49d688d24c48",
+        "kind": "milestone",
+        "version": 2,
+        "round": 1,
+        "name": "确认触达方案",
+        "dueDate": "2026-12-08",
+        "content": "明确共同范围后，由负责人判断节点是否达成。",
+        "state": "done",
+        "action": "complete_node",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "recordedAt": "2026-12-06T01:23:20.995Z",
+        "reason": null,
+        "refs": []
+      },
+      {
+        "id": "46e9c143-970a-433b-983e-96c2489f0893",
+        "workspaceId": "328f0281-9c74-414c-9270-04dc72e67960",
+        "projectId": "11e8e021-ba7c-43bb-b2ef-52563b41439a",
+        "caseId": "57f9d8ed-fb68-478a-bf1f-49d688d24c48",
+        "kind": "milestone",
+        "version": 1,
+        "round": 1,
+        "name": "启动小范围试点",
+        "dueDate": "2026-12-18",
+        "content": "保留试点限制与尚待核实的问题。",
+        "state": "pending",
+        "action": "create_node",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "recordedAt": "2026-12-06T01:23:17.738Z",
+        "reason": null,
+        "refs": []
+      }
+    ],
+    "agreement": {
+      "id": "3aa516b2-d991-49e3-955f-4df897313d92",
+      "workspaceId": "328f0281-9c74-414c-9270-04dc72e67960",
+      "projectId": "11e8e021-ba7c-43bb-b2ef-52563b41439a",
+      "caseId": "57f9d8ed-fb68-478a-bf1f-49d688d24c48",
+      "kind": "agreement",
+      "version": 2,
+      "round": 1,
+      "name": "",
+      "dueDate": null,
+      "content": "引用准确资料，区分已知事实、假设与未知。\n每项工作以各自说明书和验收标准为准。\n交付时保留来源、适用限制与未完成事项。",
+      "state": null,
+      "action": "save_agreement",
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "recordedAt": "2026-12-06T01:23:17.801Z",
+      "reason": "补充交付边界",
+      "refs": []
+    }
+  },
+  "errors": []
+}

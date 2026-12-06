@@ -69,3 +69,6 @@ h1,.breadcrumbs button,.parent-title button,.form-hint,.mobile-meta,.directory-p
 
 .project-node .badge.node-done { color: var(--green); background: color-mix(in srgb, var(--green) 12%, var(--surface)); }
 .project-node .badge.node-pending { color: var(--accent); background: var(--accent-soft); }
+
+.project-parent-card .parent-title a { max-width: 100%; min-width: 0; align-items: flex-start; }
+.project-parent-card .parent-title a > span { min-width: 0; overflow-wrap: anywhere; }

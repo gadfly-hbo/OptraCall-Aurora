@@ -115,10 +115,18 @@ function DetailPage({ detail, navigate, form, pinned, togglePin, status, busy, r
   const closed = item.status === 'closed';
   const parentClosed = (projectRecords.parentStatus ?? detail.parent?.status) === 'closed';
   const editable = !closed && !parentClosed && (item.kind === 'case' || projectRecords.canNew);
+  // A node receipt/full record read can lead the outer detail projection. The
+  // closure warning must use a count from the current root, never a known old one.
+  const nodeView = projectRecords.view;
+  const formDetail: ManagementDetail = item.kind === 'project' ? { ...detail, item,
+    milestoneSummary: nodeView && !projectRecords.error && nodeView.item.revision === item.revision
+      ? { total: nodeView.milestones.length, unfinished: nodeView.milestones.filter(n => n.state === 'pending').length }
+      : detail.item.revision === item.revision ? detail.milestoneSummary ?? null : null,
+  } : detail;
   const createProject = () => form({ kind: 'project', mode: 'create', parent: item as CaseRoot });
   function pickTab(value: string) { setTab(value); savePreference(key, value); }
-  const edit = () => form({ kind: item.kind, mode: editable ? 'edit' : 'correct', item, detail });
-  const lifecycle = (mode: 'close' | 'reopen') => form({ kind: item.kind, mode, item, detail });
+  const edit = () => form({ kind: item.kind, mode: editable ? 'edit' : 'correct', item, detail: formDetail });
+  const lifecycle = (mode: 'close' | 'reopen') => form({ kind: item.kind, mode, item, detail: formDetail });
   const closeButton = <button disabled={projectRecords.stale || projectRecords.saving} className="end-action" onClick={() => lifecycle('close')}>结束{item.kind === 'case' ? ' Case' : '项目'}</button>;
   const work = <div className="work-stats"><div><strong>{detail.taskSummary.total}</strong><span>项任务</span></div><div><strong>{detail.taskSummary.review}</strong><span>项待验收任务</span></div><div><strong>{item.kind === 'case' ? detail.projects.length : detail.taskSummary.done}</strong><span>{item.kind === 'case' ? '个可选项目' : '项任务已完成'}</span></div><div><strong>{item.kind === 'case' ? detail.taskSummary.done : '—'}</strong><span>{item.kind === 'case' ? '项任务已完成' : '已接收成果暂不可得'}</span></div></div>;
   const summary = <Panel title={item.kind === 'case' ? '背景与预期结果' : '范围与预期交付'} action={<button className="btn quiet small" disabled={projectRecords.stale || projectRecords.saving} onClick={edit}><Icon name="edit" size={13}/>{editable ? '编辑' : '名称纠错'}</button>}><div className="card-body purpose"><div><h3>{item.kind === 'case' ? '为什么持续推进' : '共同交付的范围'}</h3><p>{item.kind === 'case' ? item.background || '背景可以在推进中逐步补充。' : item.scope || '范围可以在推进中逐步补充。'}</p></div><div><h3>{item.kind === 'case' ? '希望得到什么结果' : '预期交付'}</h3><p>{item.kind === 'case' ? item.expectedOutcome || '预期结果待补充。' : item.expectedDelivery || '预期交付尚未补充。'}</p></div></div></Panel>;
