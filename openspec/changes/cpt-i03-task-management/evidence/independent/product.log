@@ -1,0 +1,20 @@
+locator.fill: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for locator('dialog [name=owner]')[22m
+[2m    - locator resolved to <input type="text" name="owner" value="Project责任人"/>[22m
+[2m    - fill("")[22m
+[2m  - attempting fill action[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not visible[22m
+[2m    - retrying fill action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not visible[22m
+[2m    - retrying fill action[22m
+[2m      - waiting 100ms[22m
+[2m    12 × waiting for element to be visible, enabled and editable[22m
+[2m       - element is not visible[22m
+[2m     - retrying fill action[22m
+[2m       - waiting 500ms[22m
+
+    at /workspace/scratch/i03t-independent-575e9fb/product.mjs:17:956

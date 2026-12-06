@@ -1,0 +1,430 @@
+{
+  "name": "task-followup-draft",
+  "url": "http://127.0.0.1:3014/#task/t07",
+  "at": "2026-12-06T02:14:33.713Z",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "sha256": "f6624db6ad7f84ec4cdafddb538645ba5e97f2820fb7593e9d92efaea69fc389",
+  "text": "返回上个位置\n页面帮助\n任务中心\nTASK-028\nTASK-028\n已完成\n普通\n需求\n统一新客与复购指标说明\n\n说明书 v1 · 原任务记录持续保留\n\n编辑基本信息\n任务过程\n任务助手\n准备后续草稿\n本地管理状态\n已完成\n最近业务变化 原记录未提供准确时间\n外部最后已知\n原本地交接记录，外部状态待核对\n\n仅表示已保存、已接收或明确人工登记的事实；不代表实时状态。\n\nlegacy · 原记录未提供准确时间\n已完成记录保留\n新需求通过后续任务继续，旧交付、验收和完成事实不被覆盖。\n任务说明书\n外发与进展\n交付与验收\n当前保存与外部交接分别管理\n\n原本地交接记录，外部状态待核对；本地保存、实际发送与对方采用分别记录。\n\n查看已知交接 v1\n\n当前保存版\n\n任务说明书\nv1\n\n本地保存版本，不代表已外发、已发布或已满足全部交接条件。\n\n检查整稿\n保存人 旧记录未提供\n原记录未提供准确时间\n正文目录\n4 节\n背景与目的\n\n让协作者采用一致口径。\n\n交付物\n\n确认后的指标说明。\n\n范围与约束\n\n注明版本及适用范围。\n\n验收标准\n\n业务负责人确认定义和例外。\n\n任务过程\n\n创建、资料、归属和协作共用原任务记录\n\n查看完整过程\n验收通过，知识发布另行记录\n原操作者未知 · 原记录未提供准确时间 · 原时间：12月01日\n参考资料\n\n此保存版冻结的准确来源\n\n可选\n知识 · 知识 a01 · 该版名称未记录\nv2\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n有新版，当前选材不自动升级。\n\n查看准确版到知识资产\n明确输入\n\n未添加临时输入。\n\n普通链接不会被获取、解析、上传或自动转为可信知识。\n\n资料、项目约定和正文分别表达。绑定不自动发布、授权或改变外部执行要求。\n\n保存版本\n1\n\n当前与历史均保留原正文及准确引用\n\n比较\nv1\n当前保存\n\n未填写修改说明\n\n旧保存人未知 · 原记录未提供准确时间\n\n交接 1\n准确阅读\n已显示全部已知版本\n完整版本记录\n任务管理信息\n编辑\n负责人\n陈可\n外部执行者\n业务分析伙伴\n管理优先级\n普通\n期望日期\n2026/12/01\n用途\n需求\n创建人\n原记录未提供\n创建时间\n原记录未提供准确时间\n主 Case\n梳理企业业务口径\n推进中\n所属项目\nCase 直属\n\n负责人管理本地计划，执行者由交接记录确定；属性修订不会追改外发约定。\n\n本任务待处理\n0\n条需我处理\n0\n条未接收进展\n0\n份已接收待验收交付\n\n来源与待处理中心一致；已读、稍后和隐藏不改任务状态。\n\n状态与处理边界\n\n已完成事实继续保留；新的需求准备关联后续任务。\n\n准备后续任务草稿",
+  "dialogs": [
+    {
+      "form": "task-create",
+      "text": "来源 Case 必选\n请选择来源 Case\n提升新客 30 日复购\n推进华东门店体验升级\n验证会员权益新方案\n梳理企业业务口径\n所属项目 可选\n不使用项目 · Case 直属\n\n保存后主 Case 固定。项目可选，后续整理复用项目组织入口。\n\n没有合适的 Case？轻建一个 Case\n任务名称\n\n例如：核对新客流失的主要原因\n\n关联后续：统一新客与复购指标说明。仅准备新草稿，原任务与完成记录保持原样。\n补充责任、日期与工作要求 可稍后完善\n\n仅保存本地管理记录。说明书准备、外发与验收各自确认；阅读和聊天不会改变执行状态。\n\n取消\n创建任务",
+      "controls": [
+        {
+          "tag": "INPUT",
+          "name": "operationId",
+          "value": "task-create-mxb7klfc-9p7tjs"
+        },
+        {
+          "tag": "INPUT",
+          "name": "decisionRef",
+          "value": ""
+        },
+        {
+          "tag": "INPUT",
+          "name": "decisionOriginRef",
+          "value": ""
+        },
+        {
+          "tag": "INPUT",
+          "name": "followupOf",
+          "value": "t07"
+        },
+        {
+          "tag": "INPUT",
+          "name": "reviewOf",
+          "value": ""
+        },
+        {
+          "tag": "SELECT",
+          "name": "caseId",
+          "value": "c04",
+          "options": [
+            {
+              "value": "",
+              "label": "请选择来源 Case",
+              "disabled": false
+            },
+            {
+              "value": "c01",
+              "label": "提升新客 30 日复购",
+              "disabled": false
+            },
+            {
+              "value": "c02",
+              "label": "推进华东门店体验升级",
+              "disabled": false
+            },
+            {
+              "value": "c03",
+              "label": "验证会员权益新方案",
+              "disabled": false
+            },
+            {
+              "value": "c04",
+              "label": "梳理企业业务口径",
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "tag": "SELECT",
+          "name": "projectId",
+          "value": "",
+          "options": [
+            {
+              "value": "",
+              "label": "不使用项目 · Case 直属",
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "tag": "BUTTON",
+          "name": "",
+          "value": ""
+        },
+        {
+          "tag": "INPUT",
+          "name": "title",
+          "value": "后续：统一新客与复购指标说明"
+        },
+        {
+          "tag": "INPUT",
+          "name": "owner",
+          "value": "陈可"
+        },
+        {
+          "tag": "INPUT",
+          "name": "due",
+          "value": ""
+        },
+        {
+          "tag": "SELECT",
+          "name": "priority",
+          "value": "normal",
+          "options": [
+            {
+              "value": "high",
+              "label": "高",
+              "disabled": false
+            },
+            {
+              "value": "normal",
+              "label": "普通",
+              "disabled": false
+            },
+            {
+              "value": "low",
+              "label": "低",
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "tag": "INPUT",
+          "name": "type",
+          "value": ""
+        },
+        {
+          "tag": "TEXTAREA",
+          "name": "summary",
+          "value": ""
+        },
+        {
+          "tag": "TEXTAREA",
+          "name": "initialBody",
+          "value": "# 背景与目的\n\n补齐外部协作者经常询问的业务背景与指标定义。"
+        },
+        {
+          "tag": "TEXTAREA",
+          "name": "background",
+          "value": "补齐外部协作者经常询问的业务背景与指标定义。"
+        },
+        {
+          "tag": "TEXTAREA",
+          "name": "deliverables",
+          "value": ""
+        },
+        {
+          "tag": "TEXTAREA",
+          "name": "constraints",
+          "value": ""
+        },
+        {
+          "tag": "TEXTAREA",
+          "name": "acceptance",
+          "value": ""
+        },
+        {
+          "tag": "INPUT",
+          "name": "bRefManifest",
+          "value": "{\"contextRefs\":[],\"projectAgreementRef\":null,\"decisionRef\":null,\"inputRefs\":[]}"
+        },
+        {
+          "tag": "FIELDSET",
+          "name": ""
+        },
+        {
+          "tag": "INPUT",
+          "name": "",
+          "value": ""
+        },
+        {
+          "tag": "INPUT",
+          "name": "contextAsset",
+          "value": "a01"
+        },
+        {
+          "tag": "SELECT",
+          "name": "contextVersion-a01",
+          "value": "3",
+          "options": [
+            {
+              "value": "3",
+              "label": "v3 · 本地当前确认版",
+              "disabled": false
+            },
+            {
+              "value": "2",
+              "label": "v2",
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "tag": "BUTTON",
+          "name": "",
+          "value": ""
+        },
+        {
+          "tag": "BUTTON",
+          "name": "",
+          "value": ""
+        },
+        {
+          "tag": "INPUT",
+          "name": "contextAsset",
+          "value": "a02"
+        },
+        {
+          "tag": "SELECT",
+          "name": "contextVersion-a02",
+          "value": "2",
+          "options": [
+            {
+              "value": "2",
+              "label": "v2 · 本地当前确认版",
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "tag": "BUTTON",
+          "name": "",
+          "value": ""
+        },
+        {
+          "tag": "BUTTON",
+          "name": "",
+          "value": ""
+        },
+        {
+          "tag": "INPUT",
+          "name": "contextAsset",
+          "value": "a03"
+        },
+        {
+          "tag": "SELECT",
+          "name": "contextVersion-a03",
+          "value": "1",
+          "options": [
+            {
+              "value": "1",
+              "label": "v1 · 本地当前确认版",
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "tag": "BUTTON",
+          "name": "",
+          "value": ""
+        },
+        {
+          "tag": "BUTTON",
+          "name": "",
+          "value": ""
+        },
+        {
+          "tag": "INPUT",
+          "name": "contextAsset",
+          "value": "a04"
+        },
+        {
+          "tag": "SELECT",
+          "name": "contextVersion-a04",
+          "value": "2",
+          "options": [
+            {
+              "value": "2",
+              "label": "v2 · 本地当前确认版",
+              "disabled": false
+            },
+            {
+              "value": "1",
+              "label": "v1",
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "tag": "BUTTON",
+          "name": "",
+          "value": ""
+        },
+        {
+          "tag": "BUTTON",
+          "name": "",
+          "value": ""
+        },
+        {
+          "tag": "INPUT",
+          "name": "contextAsset",
+          "value": "a05"
+        },
+        {
+          "tag": "SELECT",
+          "name": "contextVersion-a05",
+          "value": "1",
+          "options": [
+            {
+              "value": "1",
+              "label": "v1 · 本地当前确认版",
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "tag": "BUTTON",
+          "name": "",
+          "value": ""
+        },
+        {
+          "tag": "BUTTON",
+          "name": "",
+          "value": ""
+        },
+        {
+          "tag": "FIELDSET",
+          "name": ""
+        },
+        {
+          "tag": "FIELDSET",
+          "name": ""
+        },
+        {
+          "tag": "SELECT",
+          "name": "decisionVersion",
+          "value": "",
+          "options": [
+            {
+              "value": "",
+              "label": "不采用决定依据",
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "tag": "FIELDSET",
+          "name": ""
+        },
+        {
+          "tag": "INPUT",
+          "name": "inputRefs",
+          "value": "[]"
+        },
+        {
+          "tag": "BUTTON",
+          "name": "",
+          "value": ""
+        },
+        {
+          "tag": "BUTTON",
+          "name": "",
+          "value": ""
+        },
+        {
+          "tag": "BUTTON",
+          "name": "",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "skeleton": [
+    {
+      "class": "page-heading tt-task-heading",
+      "rect": {
+        "x": 272,
+        "y": 189.140625,
+        "width": 1132,
+        "height": 125.296875,
+        "top": 189.140625,
+        "right": 1404,
+        "bottom": 314.4375,
+        "left": 272
+      },
+      "display": "flex",
+      "columns": "none"
+    },
+    {
+      "class": "tx-main-column",
+      "rect": {
+        "x": 272,
+        "y": 550.3125,
+        "width": 799,
+        "height": 1092.359375,
+        "top": 550.3125,
+        "right": 1071,
+        "bottom": 1642.671875,
+        "left": 272
+      },
+      "display": "block",
+      "columns": "none"
+    },
+    {
+      "class": "tx-task-sidebar",
+      "rect": {
+        "x": 1094,
+        "y": 550.3125,
+        "width": 310,
+        "height": 1684.203125,
+        "top": 550.3125,
+        "right": 1404,
+        "bottom": 2234.515625,
+        "left": 1094
+      },
+      "display": "flex",
+      "columns": "none"
+    },
+    {
+      "class": "modal wide",
+      "rect": {
+        "x": 355,
+        "y": 250.46875,
+        "width": 730,
+        "height": 499.046875,
+        "top": 250.46875,
+        "right": 1085,
+        "bottom": 749.515625,
+        "left": 355
+      },
+      "display": "flex",
+      "columns": "none"
+    }
+  ]
+}

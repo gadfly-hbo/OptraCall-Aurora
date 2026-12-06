@@ -1,0 +1,135 @@
+import {useEffect,useRef,useState} from 'react';
+import type {FormEvent} from 'react';
+import type {TaskRoot,CaseRoot} from '../shared/root-contracts.ts';
+import type {TaskDetail,TaskReference} from '../shared/task-contracts.ts';
+import type {ManagementDirectory} from '../shared/management-contracts.ts';
+import {createTaskClient,taskRoot} from './task-api.ts';
+import {createManagementClient,ManagementClientError,managementValidation as v} from './management-api.ts';
+import {ManagementForm} from './forms.tsx';
+import {Dialog,Icon,errorText,formatTime,savePreference,readPreference} from './ui.tsx';
+
+const api=createTaskClient(),management=createManagementClient();
+export type TaskFormMode='create'|'edit'|'organize'|'terminate'|'restore';
+export interface TaskFormRequest {mode:TaskFormMode;task?:TaskDetail;caseId?:string;projectId?:string;name?:string;reference?:TaskReference;followupOf?:string;pendingId?:string;organizationTasks?:TaskDetail[]}
+type Fields={name:string;owner:string;caseId:string;projectId:string;summary:string;purpose:string;priority:string;dueDate:string;reason:string};
+type Payload={workspaceId:string;operationId:string}&Record<string,unknown>;
+interface Draft {values:Fields;initial:Fields;revision:number;ownerEdited:boolean;agreement:TaskReference|null;useAgreement:boolean;referenceEdited:boolean;decision:TaskReference|null;useDecision:boolean;followupOf:string|null;editorId?:string}
+interface Pending {path:string;payload:Payload;mode:TaskFormMode;root:TaskRoot|null;draft:Draft;ordinaryKey:string}
+const modes:TaskFormMode[]=['create','edit','organize','terminate','restore'];
+const blank:Fields={name:'',owner:'',caseId:'',projectId:'',summary:'',purpose:'',priority:'normal',dueDate:'',reason:''};
+function fields(value:unknown):value is Fields{return v.record(value)&&Object.keys(blank).every(k=>typeof value[k]==='string');}
+function ref(value:unknown,w:string):value is TaskReference{return v.record(value)&&value.workspaceId===w&&v.id(value.caseId)&&v.id(value.recordId)&&v.integer(value.version)&&value.version>0&&(value.kind==='decision'||value.kind==='agreement'&&v.id(value.projectId));}
+function draft(value:unknown,w:string):value is Draft{return v.record(value)&&fields(value.values)&&fields(value.initial)&&v.integer(value.revision)&&typeof value.ownerEdited==='boolean'&&typeof value.useAgreement==='boolean'&&typeof value.referenceEdited==='boolean'&&typeof value.useDecision==='boolean'&&(value.agreement===null||ref(value.agreement,w)&&value.agreement.kind==='agreement')&&(value.decision===null||ref(value.decision,w)&&value.decision.kind==='decision')&&(value.followupOf===null||v.id(value.followupOf));}
+const pendingPrefix=(w:string)=>`aurora.task.pending.${w}.`;
+export function readTaskPending(w:string):{items:Pending[];unavailable:boolean}{
+ const items:Pending[]=[];let unavailable=false;
+ try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key?.startsWith(pendingPrefix(w)))continue;try{const p:unknown=JSON.parse(localStorage.getItem(key)??'null');
+  if(!v.record(p)||!v.record(p.payload)||p.payload.workspaceId!==w||!v.id(p.payload.operationId)||key!==pendingPrefix(w)+p.payload.operationId||!modes.includes(p.mode as TaskFormMode)||!v.str(p.path)||!v.str(p.ordinaryKey)||!p.ordinaryKey.startsWith(`aurora.task.draft.${w}.`)||!draft(p.draft,w))throw Error();
+  const match=/^\/api\/tasks(?:\/([0-9a-f-]{36})\/(update|organize|terminate|restore))?$/u.exec(p.path);if(!match)throw Error();
+  if(p.mode==='create'){if(match[1]||p.root!==null||!v.id(p.payload.caseId)||p.draft.values.caseId!==p.payload.caseId)throw Error();}
+  else if(!match[1]||!taskRoot(p.root)||p.root.workspaceId!==w||p.root.id!==match[1]||p.draft.values.caseId!==p.root.caseId||match[2]!==({edit:'update',organize:'organize',terminate:'terminate',restore:'restore'} as Record<string,string>)[String(p.mode)])throw Error();
+  items.push(p as unknown as Pending);
+ }catch{unavailable=true;}}}catch{unavailable=true;}
+ return {items,unavailable};
+}
+export function TaskPendingRecovery({workspaceId,onRecover}:{workspaceId:string;onRecover(id:string):void}){
+ const pending=readTaskPending(workspaceId);return <>{pending.unavailable&&<p role="alert" className="callout warning">当前设备的任务待核请求暂不可读。请恢复浏览器存储后重试，未自动重放。</p>}{!!pending.items.length&&<section className="callout warning" aria-label="任务待核保存结果"><p>有 {pending.items.length} 项任务保存结果待核对，原操作在导航后继续保留。</p><ul>{pending.items.map(p=><li key={p.payload.operationId}><button className="text-link" onClick={()=>onRecover(p.payload.operationId)}>核对任务原结果 · {p.draft.values.name||p.root?.name||'未命名任务'}</button></li>)}</ul></section>}</>;
+}
+export function TaskReferenceReader({reference,onClose}:{reference:TaskReference;onClose():void}){
+ const [value,setValue]=useState<{content:string;at:string;actor:string;source:string;code:string}|null>(null),[failure,setFailure]=useState<string|null>(null),[retry,setRetry]=useState(0);
+ useEffect(()=>{const abort=new AbortController();setValue(null);setFailure(null);const read=reference.kind==='decision'?management.recordHistory(reference.workspaceId,reference.caseId,reference.recordId,abort.signal):management.projectHistory(reference.workspaceId,reference.projectId,reference.recordId,abort.signal);
+  void read.then(history=>{const record=history.versions.find(r=>r.id===reference.recordId&&r.version===reference.version&&r.kind===reference.kind);if(!record){setFailure('准确版本不存在，未使用最新版替代。');return;}setValue({content:record.content,at:'recordedAt' in record?record.recordedAt:'',actor:record.actor.name,source:history.item.name,code:'code' in record?record.code:record.kind==='agreement'?'共用约定':'项目节点'});}).catch(e=>{if(e.code!=='ABORTED')setFailure(errorText[e.code]??'准确资料暂不可读，原定位已保留。');});return()=>abort.abort();
+ },[reference.workspaceId,reference.recordId,reference.version,retry]);
+ return <Dialog drawer title="参考资料 · 准确版本" onClose={onClose}><div className="dialog-body"><p className="small muted">{reference.kind==='decision'?'Case 决定':'项目共用约定'} · v{reference.version} · 完整正文</p>{value?<><dl className="task-exact-meta"><dt>来源</dt><dd>{value.source} · {value.code}</dd><dt>记录人</dt><dd>{value.actor}</dd><dt>准确时间</dt><dd>{value.at}</dd></dl><div className="task-exact-copy">{value.content||'这一准确版本已明确清空正文。'}</div></>:failure?<div role="alert" className="callout warning"><p>{failure}</p><button className="btn secondary small" onClick={()=>setRetry(n=>n+1)}>重试准确读取</button></div>:<p role="status">正在读取准确版本…</p>}<p className="small muted">准确参考不会自动采用新版、对外发送或授予权限。</p><button className="btn secondary small" onClick={onClose}>关闭并继续原工作</button></div></Dialog>;
+}
+
+export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onChooseTask}:{request:TaskFormRequest;directory:ManagementDirectory;onClose():void;onSaved(item:TaskRoot):void;refreshDirectory():void;onChooseTask?(task:TaskDetail):void}){
+ const w=directory.workspace.id,mode=request.mode;
+ const editorId=useRef(crypto.randomUUID());
+ const [pending,setPending]=useState<Pending|null>(()=>request.pendingId?readTaskPending(w).items.find(p=>p.payload.operationId===request.pendingId)??null:null);
+ const [root,setRoot]=useState(()=>request.task?.item??pending?.root??null);
+ const [missingRecovery]=useState(()=>!!request.pendingId&&!pending);
+ const [ordinaryKey]=useState(()=>pending?.ordinaryKey??`aurora.task.draft.${w}.${mode}.${root?.id??`new.${request.caseId??'none'}.${request.projectId??'none'}.${request.reference?.recordId??request.followupOf??'plain'}`}`);
+ const [extraCase,setExtraCase]=useState<CaseRoot|null>(null),[createCase,setCreateCase]=useState(false),[reader,setReader]=useState<TaskReference|null>(null);
+ const cases=extraCase&&!directory.cases.some(c=>c.id===extraCase.id)?[...directory.cases,extraCase]:directory.cases;
+ const [initial]=useState(()=>{
+  const caseId=root?.caseId??request.caseId??'',projectId=root?.projectId??request.projectId??'';const c=directory.cases.find(c=>c.id===caseId),p=directory.projects.find(p=>p.id===projectId);
+  const values:Fields={...blank,name:root?.name??request.name??'',caseId,projectId,owner:(root?root.owner:p?.owner??c?.owner??directory.actor)?.name??'',summary:root?.summary??'',purpose:root?.purpose??'',priority:root?.priority??'normal',dueDate:root?.dueDate??''};
+  const fallback:Draft={values,initial:values,revision:root?.revision??0,ownerEdited:false,agreement:null,useAgreement:true,referenceEdited:false,decision:request.reference??null,useDecision:!!request.reference,followupOf:request.followupOf??null};
+  return pending?.draft??readPreference(ordinaryKey,fallback,(value):value is Draft=>draft(value,w));
+ });
+ const [values,setValues]=useState<Fields>(initial.values),[basis,setBasis]=useState(initial.initial),[revision,setRevision]=useState(initial.revision),[ownerEdited,setOwnerEdited]=useState(initial.ownerEdited),[agreement,setAgreement]=useState<TaskReference|null>(initial.agreement),[useAgreement,setUseAgreement]=useState(initial.useAgreement),[referenceEdited,setReferenceEdited]=useState(initial.referenceEdited),[decision,setDecision]=useState<TaskReference|null>(initial.decision),[useDecision,setUseDecision]=useState(initial.useDecision);
+ const [decisionWarning,setDecisionWarning]=useState<string|null>(null);
+ const [freshAgreement,setFreshAgreement]=useState<TaskReference|null>(null),[sourceError,setSourceError]=useState(false),[saving,setSaving]=useState(false),[failure,setFailure]=useState<string|null>(pending?'OUTCOME_UNKNOWN':null),[storageFailed,setStorageFailed]=useState(false),[conflict,setConflict]=useState<TaskRoot|null>(null);
+ const [names,setNames]=useState<{caseId:string;name:string}[]>([]);
+ const started=useRef(false),ownerTouched=useRef(initial.ownerEdited),agreementSelected=useRef(initial.agreement),referenceTouched=useRef(initial.referenceEdited);
+ const currentCase=cases.find(c=>c.id===values.caseId),currentProject=directory.projects.find(p=>p.id===values.projectId);
+ const correction=mode==='edit'&&(!root||['done','terminated'].includes(root.status)||!currentCase||currentCase.status==='closed'||!!root.projectId&&(!currentProject||currentProject.status==='closed')||!!request.task&&request.task.parent.state!=='ready');
+ const snapshot=():Draft=>({values,initial:basis,revision,ownerEdited,agreement,useAgreement,referenceEdited,decision,useDecision,followupOf:initial.followupOf,editorId:editorId.current});
+ useEffect(()=>{if(!pending)setStorageFailed(!savePreference(ordinaryKey,snapshot()));},[values,basis,revision,ownerEdited,agreement,useAgreement,referenceEdited,decision,useDecision]);
+ useEffect(()=>{if(mode!=='create')return;const abort=new AbortController();void api.directory(abort.signal).then(d=>setNames(d.tasks.map(t=>({caseId:t.item.caseId,name:t.item.name})))).catch(()=>{/* Optional duplicate warning never blocks lightweight creation. */});return()=>abort.abort();},[w,mode]);
+ useEffect(()=>{
+  if(mode!=='create'||pending||ownerTouched.current)return;const owner=(currentProject?.owner??currentCase?.owner??directory.actor).name;setValues(s=>s.owner===owner?s:{...s,owner});
+ },[values.caseId,values.projectId,currentCase?.owner?.name,currentProject?.owner?.name,directory.actor.name]);
+ useEffect(()=>{
+  if(mode!=='create'||pending)return;setSourceError(false);setFreshAgreement(null);if(!values.projectId)return;const abort=new AbortController();
+  void management.projectRecords(w,values.projectId,abort.signal).then(view=>{const saved=view.agreement;if(!saved?.content.trim())return;const selected:TaskReference={kind:'agreement',workspaceId:w,caseId:view.item.caseId,projectId:view.item.id,recordId:saved.id,version:saved.version};setFreshAgreement(selected);if(!agreementSelected.current&&!referenceTouched.current){agreementSelected.current=selected;setAgreement(selected);setUseAgreement(true);}}).catch(e=>{if(e.code!=='ABORTED')setSourceError(true);});return()=>abort.abort();
+ },[w,values.projectId]);
+ useEffect(()=>{
+  if(mode!=='create'||!decision)return;const abort=new AbortController();setDecisionWarning(null);
+  void management.recordHistory(w,decision.caseId,decision.recordId,abort.signal).then(history=>{
+   const latest=history.versions.reduce((a,b)=>a.version>b.version?a:b);
+   setDecisionWarning(latest.state!=='active'?'来源决定已撤回或替代，原准确选择保留，请核对当时依据。':latest.version>decision.version?'来源决定有新版，原准确选择保留，不自动采用新版。':null);
+  }).catch(e=>{if(e.code!=='ABORTED')setDecisionWarning('来源决定暂不可读，原准确定位和草稿保留。');});return()=>abort.abort();
+ },[w,decision?.caseId,decision?.recordId,decision?.version]);
+ function change(key:keyof Fields,value:string){if(key==='owner'){ownerTouched.current=true;setOwnerEdited(true);}setValues(s=>({...s,[key]:value,...(key==='caseId'?{projectId:''}:{})}));}
+ function clearOperation(p:Pending){try{const key=pendingPrefix(w)+p.payload.operationId,stored=JSON.parse(localStorage.getItem(key)??'null');if(stored?.payload?.operationId===p.payload.operationId)localStorage.removeItem(key);}catch{/* Preserve the exact original if removal cannot be checked. */}}
+ function payload():Pending{
+  const base:Payload={workspaceId:w,operationId:crypto.randomUUID()};let path='/api/tasks';
+  if(mode==='create'){Object.assign(base,{name:values.name,caseId:values.caseId,projectId:values.projectId||null,summary:values.summary,purpose:values.purpose,priority:values.priority,dueDate:values.dueDate||null,references:[...(useDecision&&decision?[decision]:[]),...(useAgreement&&agreement?[agreement]:[])],...(initial.followupOf?{followupOf:initial.followupOf}:{})});if(ownerEdited)base.owner=values.owner.trim()?{kind:'person',name:values.owner.trim()}:null;}
+  else{path+=`/${root!.id}/${mode==='edit'?'update':mode}`;base.expectedRevision=revision;
+   if(mode==='organize')base.projectId=values.projectId||null;
+   else if(mode==='terminate'||mode==='restore')base.reason=values.reason;
+   else{for(const key of ['name','owner','summary','purpose','priority','dueDate'] as const)if(values[key]!==basis[key])base[key]=key==='owner'?values.owner.trim()?{kind:'person',name:values.owner.trim()}:null:key==='dueDate'?values.dueDate||null:values[key];if(values.reason.trim())base.reason=values.reason;}
+  }
+  return {path,payload:base,mode,root,draft:snapshot(),ordinaryKey};
+ }
+ async function submit(event?:FormEvent){event?.preventDefault();if(started.current)return;const operation=pending??payload();
+  if(!pending&&!savePreference(operation.ordinaryKey,snapshot())||!savePreference(pendingPrefix(w)+operation.payload.operationId,operation)){setStorageFailed(true);return;}
+  started.current=true;setSaving(true);setFailure(null);
+  try{const result=pending?await api.resolve(operation.path,operation.payload):await api.write(operation.path,operation.payload);clearOperation(operation);try{const saved=JSON.parse(localStorage.getItem(operation.ordinaryKey)??'null');if(operation.draft.editorId&&saved?.editorId===operation.draft.editorId)localStorage.removeItem(operation.ordinaryKey);}catch{}setPending(null);onSaved(result.item);}
+  catch(e){const error=e instanceof ManagementClientError?e:new ManagementClientError('OUTCOME_UNKNOWN');setFailure(error.code);if(error.code==='OUTCOME_UNKNOWN'||pending&&!error.knownUnapplied)setPending(operation);else{clearOperation(operation);setPending(null);if(root&&error.code==='REVISION_CONFLICT'){try{setConflict((await api.detail(w,root.id)).item);}catch{/* Keep local text without inventing a current baseline. */}}refreshDirectory();}}
+  finally{started.current=false;setSaving(false);}
+ }
+ function rebase(){if(!conflict)return;const next:Fields={...values,name:conflict.name,owner:conflict.owner?.name??'',summary:conflict.summary,purpose:conflict.purpose,priority:conflict.priority,dueDate:conflict.dueDate??'',projectId:conflict.projectId??''};const merged={...next};for(const key of ['name','owner','summary','purpose','priority','dueDate'] as const)if(values[key]!==basis[key])merged[key]=values[key];setRoot(conflict);setBasis(next);setValues(merged);setRevision(conflict.revision);setConflict(null);setFailure(null);}
+ if(missingRecovery||mode!=='create'&&!root)return <Dialog title="任务原请求暂不可读" onClose={onClose}><div className="dialog-body"><p className="callout warning">原操作和对象定位未核实，未创建替代请求。请恢复浏览器存储或返回原任务重试。</p></div></Dialog>;
+ if(reader)return <TaskReferenceReader reference={reader} onClose={()=>setReader(null)}/>;
+ if(createCase)return <ManagementForm request={{kind:'case',mode:'create'}} directory={directory} onClose={()=>setCreateCase(false)} onSaved={item=>{if(item.kind==='case'){setExtraCase(item);setValues(s=>({...s,caseId:item.id,projectId:''}));refreshDirectory();}setCreateCase(false);}}/>;
+ const title=mode==='create'?initial.followupOf?'准备关联后续任务':'新建任务':mode==='organize'?'组织尚未外发的任务':mode==='terminate'?'终止本地任务':mode==='restore'?'恢复任务准备':correction?'留痕更正任务信息':'编辑任务信息';
+ const duplicate=mode==='create'&&values.name.trim()&&names.some(t=>t.caseId===values.caseId&&t.name.normalize('NFKC').trim().toLowerCase()===values.name.normalize('NFKC').trim().toLowerCase())?<p className="field-hint">同一 Case 已有同名任务，可以核对后继续保存；Task ID 和编号各自独立。</p>:null;
+ const invalidReference=!!(useDecision&&decision&&decision.caseId!==values.caseId||useAgreement&&agreement&&agreement.caseId!==values.caseId);
+ const originalProject=root?.projectId?directory.projects.find(p=>p.id===root.projectId):null;
+ const newWork=(mode==='create'||mode==='organize'||mode==='restore')&&(!currentCase||currentCase.status==='closed'||!!values.projectId&&(!currentProject||currentProject.status==='closed')||mode==='organize'&&!!root?.projectId&&(!originalProject||originalProject.status==='closed'));
+ const field=(key:keyof Fields,label:string,kind='text')=><label className="field"><span>{label}</span>{kind==='textarea'?<textarea name={key} value={values[key]} rows={key==='reason'?4:3} onChange={e=>change(key,e.target.value)} required={key==='reason'&&(mode==='terminate'||mode==='restore'||correction)}/>:<input name={key} type={kind} value={values[key]} onChange={e=>change(key,e.target.value)} maxLength={key==='name'?200:undefined} required={key==='name'}/>}</label>;
+ return <Dialog title={title} wide={mode==='create'||mode==='edit'} onClose={onClose} busy={saving} description={mode==='create'?'名称与明确来源即可保存轻量任务。未提交草稿不等于正式 Task，也不会外发。':mode==='edit'?'只调整本地管理属性，不改状态、执行者或外部约定。主 Case 已固定，项目归属另用整理入口。':mode==='organize'?'同一 Case 内调整项目归属，保留任务、准确引用和原历史。已有外部交接的任务不在本次范围。':mode==='terminate'?'保留 Task 与全部历史，此动作不表示任何外部执行已经停止。':'恢复到待完善阶段，重新核对要求；不会自动外发或生成外部承接。'}>
+  <form onSubmit={e=>{void submit(e);}}><div className="dialog-body task-form">
+   {storageFailed&&<p role="alert" className="callout warning">当前设备无法保全草稿或待核请求，尚未发送新的保存。请恢复浏览器存储后重试。</p>}
+   {failure&&<div role="alert" className="callout warning">{errorText[failure]??(failure==='REVISION_CONFLICT'?'任务已有变化，当前输入保留，请核对双方内容。':'保存未完成，当前输入保留。')}</div>}
+   {pending&&<div className="callout warning"><p>原请求已保全。请核对该原操作，不必重新填写或提交。</p><button type="button" className="btn secondary" disabled={saving} onClick={()=>{void submit();}}>核对原保存结果</button></div>}
+   {conflict&&<section className="callout warning"><h3>任务已有变化</h3><div className="task-conflict-copy">{[{title:'当前已保存',name:conflict.name,owner:conflict.owner?.name??'待指定',dueDate:conflict.dueDate??'未指定日期',priority:conflict.priority,purpose:conflict.purpose,summary:conflict.summary},{title:'我的输入',...values}].map(side=><section key={side.title}><h4>{side.title}</h4><dl>{(['name','owner','dueDate','priority','purpose','summary'] as const).map(key=><div key={key}><dt>{{name:'名称',owner:'负责人',dueDate:'期望日期',priority:'优先级',purpose:'用途',summary:'摘要'}[key]}</dt><dd>{side[key]||'未填写'}</dd></div>)}</dl></section>)}</div><button type="button" className="btn secondary small" onClick={rebase}>以当前基准继续编辑</button></section>}
+   <fieldset disabled={saving||!!pending} className="task-form-fields">
+    {mode==='create'&&<><div className="form-grid"><label className="field"><span>来源 Case · 必选</span><select name="caseId" value={values.caseId} required onChange={e=>change('caseId',e.target.value)}><option value="">请选择来源 Case</option>{values.caseId&&!currentCase&&<option value={values.caseId}>原 Case 暂不可读 · {values.caseId}</option>}{cases.map(c=><option key={c.id} value={c.id}>{c.name}{c.status==='closed'?' · 已结束':''}</option>)}</select></label><label className="field"><span>所属项目 · 可选</span><select name="projectId" value={values.projectId} onChange={e=>change('projectId',e.target.value)}><option value="">不使用项目 · Case 直属</option>{values.projectId&&!currentProject&&<option value={values.projectId}>原项目暂不可读 · {values.projectId}</option>}{directory.projects.filter(p=>p.caseId===values.caseId).map(p=><option key={p.id} value={p.id}>{p.name}{p.status==='closed'?' · 已结束':''}</option>)}</select></label></div><p className="field-hint">保存后主 Case 固定。项目可选，后续整理复用同一组织入口。</p><button type="button" className="text-link" onClick={()=>setCreateCase(true)}>没有合适的 Case？轻建一个 Case</button>{initial.followupOf&&<p className="callout">关联后续草稿。原任务及完成记录继续保留，不复制交接、交付、验收或日期。</p>}</>}
+    {mode==='create'&&<>{decisionWarning&&<p className="callout warning">{decisionWarning}</p>}{agreement&&agreement.kind==='agreement'&&agreement.projectId!==values.projectId&&<p className="callout warning">项目归属已变化，原项目约定的准确选择仍保留。请核对或明确移除，不会自动替换。</p>}{sourceError&&<p className="callout warning">项目约定暂不可读，不自动补入或替换。原准确选择和草稿保留。</p>}</>}
+    {(mode==='create'||mode==='edit')&&<>{field('name','任务名称')}{duplicate}<details open={mode==='edit'||undefined}><summary>补充责任、日期与工作要求 <small>可稍后完善</small></summary><div className="form-grid">{field('owner','负责人')}{field('dueDate','期望日期','date')}<label className="field"><span>管理优先级</span><select name="priority" value={values.priority} onChange={e=>change('priority',e.target.value)}><option value="high">高</option><option value="normal">普通</option><option value="low">低</option></select></label>{field('purpose','用途标签')}</div><p className="field-hint">负责人可明确留空为待指定；日期不继承项目。优先级只用于本地管理排序。</p>{field('summary','工作摘要','textarea')}
+     {mode==='create'&&<><fieldset className="task-reference-picker"><legend>项目约定 · 可选</legend>{agreement?<><label className="checkbox-row"><input type="checkbox" checked={useAgreement} onChange={e=>{referenceTouched.current=true;setReferenceEdited(true);setUseAgreement(e.target.checked);}}/>引用项目约定的准确版本（可移除）</label><p>{agreement.kind==='agreement'?(directory.projects.find(p=>p.id===agreement.projectId)?.name??`原项目 ${agreement.projectId}`):''} · 约定 v{agreement.version} <button type="button" className="text-link" onClick={()=>setReader(agreement)}>查看准确版</button></p>{freshAgreement&&(freshAgreement.recordId!==agreement.recordId||freshAgreement.version!==agreement.version)&&<p className="callout warning">当前项目约定有变化，原选择保留。<button type="button" className="text-link" onClick={()=>{agreementSelected.current=freshAgreement;setAgreement(freshAgreement);setUseAgreement(true);referenceTouched.current=true;setReferenceEdited(true);}}>明确采用当前 v{freshAgreement.version}</button></p>}</>:<p className="small muted">{sourceError?'项目约定暂不可读，本次不会自动加入。已有选择与草稿保留，可稍后核对。':'当前没有已保存的共用约定，任务仍可独立记录。'}</p>}</fieldset>
+      {decision&&<fieldset className="task-reference-picker"><legend>决定依据</legend><label className="checkbox-row"><input type="checkbox" checked={useDecision} onChange={e=>setUseDecision(e.target.checked)}/>保留原准确决定 v{decision.version}</label><button type="button" className="text-link" onClick={()=>setReader(decision)}>查看准确版</button></fieldset>}
+      <p className="field-hint">说明书、外发与验收分别管理。当前仅保存本地 Task 与所选准确依据。</p></>}
+    </details></>}
+    {mode==='organize'&&<>{request.organizationTasks&&onChooseTask?<label className="field"><span>任务</span><select name="taskId" value={root?.id} onChange={e=>{const chosen=request.organizationTasks?.find(t=>t.item.id===e.target.value);if(chosen)onChooseTask(chosen);}}>{request.organizationTasks.map(t=><option key={t.item.id} value={t.item.id}>{t.item.code} · {t.item.name} · {t.item.projectId?'当前归项目':'Case 直属'}</option>)}</select></label>:<p>{root?.name} · 主 Case 固定</p>}<label className="field"><span>新的项目归属</span><select name="projectId" value={values.projectId} onChange={e=>change('projectId',e.target.value)}><option value="">移出项目，作为 Case 直属任务</option>{values.projectId&&!currentProject&&<option value={values.projectId}>原项目暂不可读 · {values.projectId}</option>}{directory.projects.filter(p=>p.caseId===values.caseId).map(p=><option value={p.id} key={p.id}>{p.name}{p.status==='closed'?' · 已结束':''}</option>)}</select></label></>}
+    {(mode==='edit'||mode==='terminate'||mode==='restore')&&field('reason',mode==='terminate'?'终止理由 · 必填':mode==='restore'?'恢复理由 · 必填':correction?'更正理由 · 必填':'修改说明 · 可选','textarea')}
+   </fieldset>
+   {newWork&&!!values.caseId&&<p className="callout warning">请明确选择可读且未结束的来源。可以先保留草稿；新工作需先恢复所属 Case 与项目。</p>}
+   {invalidReference&&<p className="callout warning">来源 Case 已变化，原准确依据仍保留。保存前请核对并明确移除不属于当前 Case 的依据。</p>}
+  </div><footer className="dialog-footer"><button type="button" className="btn secondary" disabled={saving} onClick={onClose}>取消</button><button className="btn primary" type="submit" disabled={saving||!!pending||newWork||invalidReference||!!conflict}>{saving?'正在保存…':mode==='create'?'创建任务':mode==='edit'?correction?'保存留痕更正':'保存任务信息':mode==='organize'?'保存任务归属':mode==='terminate'?'确认终止任务':'恢复到待完善'}</button></footer></form>
+ </Dialog>;
+}

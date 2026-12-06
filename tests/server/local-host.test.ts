@@ -36,7 +36,7 @@ test('real HTTP reads initialized metadata and honestly reports disconnected int
   const health = await rawRequest(host.origin, '/api/health');
   assert.equal(health.status, 200);
   const body = JSON.parse(health.body);
-  assert.deepEqual(body.storage, { state: 'ready', schemaVersion: 5 });
+  assert.deepEqual(body.storage, { state: 'ready', schemaVersion: 6 });
   assert.deepEqual(body.integrations.pi, { targetVersion: '1.4.0', state: 'not_connected' });
   assert.deepEqual(body.integrations.semantica, { targetVersion: '0.7.0', state: 'not_connected' });
   const workspace = await rawRequest(host.origin, '/api/workspace');
@@ -46,22 +46,25 @@ test('real HTTP reads initialized metadata and honestly reports disconnected int
   assert.equal(health.headers['cache-control'], 'no-store');
 });
 
-test('Host composes trusted root commands, persists them across restart and exposes no incomplete HTTP create', async t => {
+test('Host composes trusted roots, persists them across restart and protects HTTP Task writes', async t => {
   const dataDir = isolated(t);
   const host = await startLocalHost({ dataDir, port: 0 });
+  t.after(() => host.close());
   const c = host.management, workspaceId = host.workspace.id;
   const a = c.createCase({ workspaceId, operationId: c.newOperationId(), name: '合成 Host Case' });
   const p = c.createProject({ workspaceId, operationId: c.newOperationId(), name: '合成 Host Project', caseId: a.id });
   const task = c.createTask({ workspaceId, operationId: c.newOperationId(), name: '合成 Host Task', caseId: a.id, projectId: p.id });
   assert.equal(task.creator.kind, 'local');
-  assert.equal((await rawRequest(host.origin, '/api/tasks', {}, 'POST')).status, 405);
+  const forbidden = await rawRequest(host.origin, '/api/tasks', {}, 'POST');
+  assert.equal(forbidden.status, 403);
+  assert.equal(JSON.parse(forbidden.body).error.code, 'INVALID_ORIGIN');
   assert.equal((await rawRequest(host.origin, '/')).status, 404);
   await host.close();
   const reopened = await startLocalHost({ dataDir, port: 0 });
   t.after(() => reopened.close());
   assert.equal(reopened.workspace.id, workspaceId);
   assert.deepEqual(reopened.management.get('task', workspaceId, task.id), task);
-  assert.equal(JSON.parse((await rawRequest(reopened.origin, '/api/health')).body).storage.schemaVersion, 5);
+  assert.equal(JSON.parse((await rawRequest(reopened.origin, '/api/health')).body).storage.schemaVersion, 6);
 });
 
 test('health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage', async t => {
@@ -111,7 +114,7 @@ test('non-GET methods and unimplemented or file-like paths return sanitized JSON
     assert.equal(result.headers.allow, 'GET');
     assert.equal(JSON.parse(result.body).error.code, 'METHOD_NOT_ALLOWED');
   }
-  for (const path of ['/', '/api/tasks', '/aurora.sqlite', '/contents/private.md', '/../aurora.sqlite', '/%2e%2e/aurora.sqlite']) {
+  for (const path of ['/', '/api/tasks/not-a-task-id', '/aurora.sqlite', '/contents/private.md', '/../aurora.sqlite', '/%2e%2e/aurora.sqlite']) {
     const result = await rawRequest(host.origin, path);
     assert.equal(result.status, 404);
     assert.match(result.headers['content-type'] ?? '', /^application\/json/);

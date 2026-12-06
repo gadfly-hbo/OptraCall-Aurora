@@ -1,0 +1,430 @@
+[
+  {
+    "path": "author-progress/01-initial-red.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/02-first-green.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/03-typecheck.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/04-typecheck.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/05-domain-regression.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/06-event-attribution-red.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/07-core-check.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/08-core-check.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/09-core-check.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/10-core-check.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/11-client-typecheck.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/12-client-typecheck.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/13-client-tests.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/14-typecheck.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/15-coverage.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/16-browser-initial-red.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/17-form-typecheck.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/18-task-view-typecheck.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/19-app-typecheck.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/20-task-build.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/21-browser-first-ui.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/22-organization-typecheck.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/23-query-typecheck.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/24-build.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/25-build.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/26-browser-query-organization.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/27-build.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/28-browser-projection-green.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/29-parent-change-recovery-red.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/30-form-refinement-typecheck.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/31-parent-change-recovery-green.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/32-build.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/33-query-navigation-green.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/34-recovery-browser.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/35-sources-boundaries-browser.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/36-format-tool-unavailable.txt",
+    "ok": true
+  },
+  {
+    "path": "author-progress/37-formatted-typecheck.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/38-coverage.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/39-source-boundary-followup.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/40-sources-long-green.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/41-full-check.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/42-source-warning-build.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/43-source-warning-green.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/44-full-check.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/45-full-production-browser.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/46-source-event-order-red.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/47-source-event-order-green.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/48-followup-consumer.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/49-full-check.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/50-diff-check.txt",
+    "ok": true
+  },
+  {
+    "path": "author-progress/51-recovery-locator-stable.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/52-full-production-browser.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/53-final-coverage.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/54-prepared-unicode-red.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/55-unicode-build.log",
+    "ok": true
+  },
+  {
+    "path": "author-progress/56-prepared-unicode-green.log",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/57-fixed-check.log",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/58-fixed-production-browser.log",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/59-push-ci.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/60-shared-navigation-red.log",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/61-navigation-build.log",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/62-shared-navigation-green.log",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/reproduce-original.mjs",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/case-task-consumer-1440-dark.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/case-task-consumer-1440-dark.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/project-task-consumer-1440-dark.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/project-task-consumer-1440-dark.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-board-1440-light.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-board-1440-light.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-center-1024-light.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-center-1024-light.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-center-1440-light.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-center-1440-light.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-center-390-dark.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-center-390-dark.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-create-1440-light.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-create-1440-light.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-create-source-1440-light.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-create-source-1440-light.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-detail-1024-dark.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-detail-1024-dark.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-detail-1440-light.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-detail-1440-light.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-detail-390-dark.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-detail-390-dark.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-edit-1440-light.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-edit-1440-light.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-edit-390-dark.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-edit-390-dark.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-list-390-dark.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-list-390-dark.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-process-1440-light.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-process-1440-light.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-process-390-dark.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-process-390-dark.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-process-exact-1440-light.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-process-exact-1440-light.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-source-exact-1440-light.json",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual/task-source-exact-1440-light.png",
+    "ok": true
+  },
+  {
+    "path": "author-575e9fb/visual.log",
+    "ok": true
+  },
+  {
+    "path": "navigation-and-unknown/63-navigation-fixed-check.log",
+    "ok": true
+  },
+  {
+    "path": "navigation-and-unknown/64-unknown-provenance-copy-red.log",
+    "ok": true
+  },
+  {
+    "path": "navigation-and-unknown/65-unknown-provenance-build.log",
+    "ok": true
+  },
+  {
+    "path": "navigation-and-unknown/66-unknown-provenance-green.log",
+    "ok": true
+  },
+  {
+    "path": "navigation-and-unknown/67-recovered-edit-reason-red.log",
+    "ok": true
+  },
+  {
+    "path": "navigation-and-unknown/68-recovered-edit-build.log",
+    "ok": true
+  },
+  {
+    "path": "navigation-and-unknown/69-recovered-edit-reason-green.log",
+    "ok": true
+  }
+]

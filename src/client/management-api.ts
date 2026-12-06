@@ -53,7 +53,7 @@ function detail(value: unknown): value is ManagementDetail {
     && value.events.every(event => record(event) && id(event.id) && event.workspaceId === workspaceId && id(event.caseId)
       && str(event.kind) && ['case', 'project', 'task'].includes(event.kind) && id(event.subjectId) && integer(event.revision)
       && ['created', 'renamed', 'updated', 'status_changed', 'closed', 'reopened', 'decision_created', 'decision_corrected', 'decision_replaced', 'decision_withdrawn',
-        'feedback_created', 'feedback_corrected', 'feedback_inactivated', 'summary_selected', 'milestone_created', 'milestone_changed', 'agreement_saved'].includes(String(event.action))
+        'feedback_created', 'feedback_corrected', 'feedback_inactivated', 'summary_selected', 'milestone_created', 'milestone_changed', 'agreement_saved','task_organized','task_terminated','task_restored'].includes(String(event.action))
       && record(event.changes) && Object.values(event.changes).every(change => record(change) && Object.hasOwn(change, 'before') && Object.hasOwn(change, 'after'))
       && str(event.occurredAt) && Number.isFinite(Date.parse(event.occurredAt)) && record(event.actor) && event.actor.kind === 'local' && owner(event.actor) && event.caseId === caseId)
     && value.closures.every(closure => record(closure) && id(closure.id) && closure.workspaceId === workspaceId && integer(closure.round)
@@ -125,7 +125,7 @@ function recordReceipt(value: unknown, workspaceId: string, caseId: string, oper
       && value.records.some(r => r.id === change.ref.recordId && r.version === change.ref.version));
 }
 
-function projectRecord(value: unknown, item: ProjectRoot): value is ProjectRecord {
+function projectRecord(value: unknown, item: Pick<ProjectRoot,'id'|'workspaceId'|'caseId'|'round'>): value is ProjectRecord {
   return record(value) && id(value.id) && value.workspaceId === item.workspaceId && value.projectId === item.id && value.caseId === item.caseId
     && integer(value.version) && value.version > 0 && integer(value.round) && value.round > 0 && value.round <= item.round
     && str(value.name) && str(value.content) && (value.reason === null || str(value.reason)) && instant(value.recordedAt)
@@ -177,6 +177,7 @@ export function createManagementClient(fetchRequest: typeof fetch = globalThis.f
   }
   const mutation = (value: unknown): value is ManagementMutation => record(value) && value.contract === 'aurora.mutation/1' && root(value.item);
   return {
+    request,
     projectRecords: (workspaceId: string, projectId: string, signal?: AbortSignal) => request(`/api/projects/${encodeURIComponent(projectId)}/records`,
       (value: unknown): value is ProjectRecordsView => projectView(value,workspaceId,projectId),undefined,signal),
     projectHistory: (workspaceId: string, projectId: string, recordId: string, signal?: AbortSignal) => request(`/api/projects/${encodeURIComponent(projectId)}/records/${encodeURIComponent(recordId)}`,
@@ -222,3 +223,6 @@ export function createManagementClient(fetchRequest: typeof fetch = globalThis.f
     },
   };
 }
+
+/** Shared runtime primitives; domain envelopes still validate their own scope. */
+export const managementValidation={record,str,id,integer,owner,root,instant,caseRecord,projectRecord};

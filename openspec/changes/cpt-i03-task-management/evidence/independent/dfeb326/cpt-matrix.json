@@ -1,0 +1,268 @@
+[
+  {
+    "id": "DM01",
+    "expected": "根对象和需独立定位的子记录使用系统生成的不可变ID；显示编号按空间/类型自动分配且唯一。名称、路径、编号不充当主键；允许重名，编号不要求无间断。ID具体格式由工程统一，用户不填写。",
+    "applicability": "适用：不可变根ID/空间编号，重名非阻断",
+    "implementationAndEvidence": "root counters/UUID；105 root tests、独立duplicate UI",
+    "conclusion": "PASS本地，子对象完整合同按后续"
+  },
+  {
+    "id": "DM02",
+    "expected": "建一个当前workspace记录，业务对象、版本、关系、事件和文件关联均明确workspace_id；父子同空间由外键/提交校验共同保证。新数据不接受“缺空间就归当前”；不因此建设多空间切换或成员系统。",
+    "applicability": "适用：每层workspace及同Case约束",
+    "implementationAndEvidence": "SQL复合FK、scope/DTO；105越空间反例",
+    "conclusion": "PASS；不建设多空间系统"
+  },
+  {
+    "id": "DM03",
+    "expected": "实际actor/创建人、可空owner和外部executor独立。Task按Project→Case→操作者、Project按Case→操作者、Case按操作者预填owner，显式清空存null；手工姓名、外部提供者和已核渠道主体分别表达，不把显示名当身份授权。",
+    "applicability": "适用：actor/creator/owner/executor分开",
+    "implementationAndEvidence": "parents优先级、explicit null；product保存/重开",
+    "conclusion": "PASS本地；真实executor I04未接"
+  },
+  {
+    "id": "DM04",
+    "expected": "主表保存名称、背景、预期、owner、优先级、三状态、推进轮次、结果摘要引用及revision等。决定、反馈、关联、结束/重开分别存子记录；普通创建仍只要求名称，不把整个Case存成可覆盖的大JSON。",
+    "applicability": "既有Case根被Task读取，不新增整条Case实现",
+    "implementationAndEvidence": "全41既有C/P回归；Task只持caseId",
+    "conclusion": "PASS受影响回归"
+  },
+  {
+    "id": "DM05",
+    "expected": "决定/反馈有稳定记录ID、不可变内容版及更正/替代/撤回关系；不同议题可同时有效。当前摘要指向指定反馈版本并留更替记录，不取“最后一条”或重复生成结果报告；来源变更提示核对。",
+    "applicability": "既有准确决定被Task消费",
+    "implementationAndEvidence": "全41准确决定v1→v2保原选择",
+    "conclusion": "PASS当前消费者，不冒称全部新实现"
+  },
+  {
+    "id": "DM06",
+    "expected": "关联明确主目标/参考目标/战略/知识等角色和准确版本，同一Case至多一个主目标。更换关联留痕；不自动分摊贡献、选材或授予云权限。",
+    "applicability": "目标/战略/知识关系不属本切片",
+    "implementationAndEvidence": "未新增来源或权限；REFS负责",
+    "conclusion": "有据不适用真实接线"
+  },
+  {
+    "id": "DM07",
+    "expected": "主表含固定case_id、名称、范围、预期交付、owner、完整日期、active/closed和revision；节点有稳定ID及变更记录，约定存不可变版本。项目成果查询原Task已接收交付，不复制第二套成果或验收。",
+    "applicability": "既有Project根及Task分区受影响",
+    "implementationAndEvidence": "全41Project任务/组织/计数；105FK",
+    "conclusion": "PASS本地；成果I04未接"
+  },
+  {
+    "id": "DM08",
+    "expected": "独立Task表含固定case_id、可空project_id、名称、可选摘要/用途、owner、日期、优先级、八状态及当前brief引用等。创建最少名称＋明确Case；不内嵌Project、不内嵌模型配置、会话目录或native指针。",
+    "applicability": "独立Task最小字段/八状态，无model/session前置",
+    "implementationAndEvidence": "Task表/create；product最小保存",
+    "conclusion": "PASS本地；当前Brief引用I03B未接"
+  },
+  {
+    "id": "DM09",
+    "expected": "只修改Task.project_id并追加组织事件；核源/目标项目、Case及交接/承接/交付痕迹，不能仅凭draft/ready判断可移动。数据库保证同空间/同Case；历史记录保当时项目，约定refs不自动换版。",
+    "applicability": "同Case组织核源目标父级及可信来源",
+    "implementationAndEvidence": "newWork/never/SQL；105组织负例、全41C/P投影",
+    "conclusion": "PASS当前封闭组合；I04须查实际外部痕迹"
+  },
+  {
+    "id": "DM10",
+    "expected": "可修改聚合用递增revision做并发基准；说明书、约定及需准确读回的内容另有不可变版本。改负责人/日期不造brief版；正文或准确refs有变化才造新版，不对每次属性编辑整对象快照化。",
+    "applicability": "revision与准确版独立，无变化不增业务版",
+    "implementationAndEvidence": "105 no-op/CAS；准确refs不变",
+    "conclusion": "PASS本地；Brief immutable保存I03B"
+  },
+  {
+    "id": "DM11",
+    "expected": "草稿独立保存并带操作者/对象/基准保存版/草稿修订；它不等于正式Task的draft状态。Brief版冻结完整Markdown和准确manifest；人工/导入/Pi共用整体保存、no-op与冲突规则。首次Task保存可建不完整v1。",
+    "applicability": "普通草稿与saved draft区分",
+    "implementationAndEvidence": "TaskForm ordinary/pending；全41恢复/独立edge",
+    "conclusion": "PASS轻管理稿；Brief稿修订/manifest未实施"
+  },
+  {
+    "id": "DM12",
+    "expected": "引用明确来源类型、对象ID、准确版本、资料角色和所见范围；类型化读取和校验，可用关系表配不可变manifest。普通链接/说明另列，不按名称绑定、不换latest、不以语义图代替正式关系；缺版或无权保准确占位。",
+    "applicability": "准确ref不取latest，缺版保定位",
+    "implementationAndEvidence": "task_refs/source/client guard；全41reader/105故障",
+    "conclusion": "PASS创建依据；完整资料角色/manifest归I03B/REFS"
+  },
+  {
+    "id": "DM13",
+    "expected": "handoff冻结brief、输入/材料、接收对象及共享范围；发送记录归handoff。同人同要求补发沿原handoff，换人/重启/改要求形成关联新handoff；渠道执行尝试和外部ID另存，不机械新建Task。",
+    "applicability": "交接/发送/采用身份归I04",
+    "implementationAndEvidence": "未创建handoff或假ACK",
+    "conclusion": "有据不适用"
+  },
+  {
+    "id": "DM14",
+    "expected": "用明确承接/采用事实定位有效合同，本地保存版、已交接要求、对方已采用要求分别可查。新版提议先待采用，确认后生效；不靠last_handoff或最高briefVersion推断。单有效执行者约束不抹去历史或待核候选。",
+    "applicability": "有效外部要求归I04",
+    "implementationAndEvidence": "无最高版推断/外部合同状态写入",
+    "conclusion": "有据不适用"
+  },
+  {
+    "id": "DM15",
+    "expected": "delivery及提交版不可变，绑定准确handoff/采用要求，或无handoff时绑定冻结local-assessment。补交关联原提交/缺口，更正追加替换关系，重传不造内容新版本；迟到提交归原轮。",
+    "applicability": "delivery及补交/更正归I04",
+    "implementationAndEvidence": "数量暂不可得，无成果账本",
+    "conclusion": "有据不适用"
+  },
+  {
+    "id": "DM16",
+    "expected": "按内容item记录发现、接收、完整性核对、保全及缺件；验收另存准确交付版/核对依据/结论。记录仅本份通过或通过并完成Task的选择；更正追加原因/关系，不覆盖原验收及完成事实。",
+    "applicability": "保全/验收/完成事实归I04",
+    "implementationAndEvidence": "done仅受控夹具测试消费者，无验收动作",
+    "conclusion": "有据不适用"
+  },
+  {
+    "id": "DM17",
+    "expected": "C/P/T主状态沿既定枚举；外部承接/开始/停止事实、阻塞/澄清/逾期标记、个人已读/稍后/隐藏各存各的来源。旧轮消息不回退当前轮状态，个人处理不改业务状态。",
+    "applicability": "主状态/外部事实/个人提醒分层",
+    "implementationAndEvidence": "明确动作、逾期仅标、needs未知；全41与edge",
+    "conclusion": "PASS本地/禁止副作用；外部/提醒后续"
+  },
+  {
+    "id": "DM18",
+    "expected": "Case/Project逐轮保存完成或终止、依据、actor、时间和准确引用，重开有原因/新轮关系；Task终止/恢复沿既定规则。C/P/T不建归档、回收站或永久删除API；未提交草稿可丢弃，正式对象不级联删除。",
+    "applicability": "Task终止恢复留痕且无正式删除",
+    "implementationAndEvidence": "105 lifecycle/parent gate；product同ID恢复",
+    "conclusion": "PASS"
+  },
+  {
+    "id": "DM19",
+    "expected": "关键事件保稳定event_id、源对象/准确版、发生时Case/Project、actor及来源；外部发生/本地接收/管理确认时间分开。日期用完整年月日，时间点明确时区，未知不补造；浏览/偏好不更新最近业务变化。",
+    "applicability": "同eventId/准确actor时间/发生时项目",
+    "implementationAndEvidence": "105同毫秒57、独立58分页及全41组织",
+    "conclusion": "PASS本地；外部三时间I04"
+  },
+  {
+    "id": "DM20",
+    "expected": "各自独立身份及命名空间。SessionLink存对象/版次与Host管理的Pi持久定位，不把运行期SessionRef/lease持久化或交给前端填写。一个对象可零/多会话；渠道ID和operation_id不充当Task、handoff或delivery主键。",
+    "applicability": "业务ID与operation分开，不写Runtime资格",
+    "implementationAndEvidence": "UUID独立、root_operations；105重放",
+    "conclusion": "PASS当前，无Pi SessionLink采用声明"
+  },
+  {
+    "id": "SB01",
+    "expected": "一个Node/TypeScript模块化本地管理服务起步，领域模块独立职责与公开接口；共享进程不等于共享任意写权，领域拆分不立即拆微服务。云知识服务独立部署。",
+    "applicability": "模块化单Host、领域公开接口",
+    "implementationAndEvidence": "Task服务受限port，未拆微服务",
+    "conclusion": "PASS"
+  },
+  {
+    "id": "SB02",
+    "expected": "当前本地空间使用一份新版管理SQLite数据库，Host统一写入口；各领域拥有自己的表/repository。JSON仅可作已校验的草稿/不可变快照等结构字段，不再作为并行正式账本；文件与Pi原生历史按职责另存。",
+    "applicability": "同一SQLite、表写权，无并行JSON正式账本",
+    "implementationAndEvidence": "task_origins/refs/events+root_operations",
+    "conclusion": "PASS"
+  },
+  {
+    "id": "SB03",
+    "expected": "Case、Project、Task分别为独立聚合，Brief/协作等有准确子身份及模块写权。外键、唯一性等由数据库兜底，同Case、固定主Case、有效执行者及生命周期由对应领域服务保证，不放任一张Task JSON承担全部规则。",
+    "applicability": "Task独立聚合及数据库/提交不变量",
+    "implementationAndEvidence": "TaskManagement+SQL immutability/constraints；105",
+    "conclusion": "PASS本地；Brief/Collaboration后续"
+  },
+  {
+    "id": "SB04",
+    "expected": "应用command协调公开领域方法，共享同一SQLite事务；如Task＋brief v1、项目组织＋事件、验收＋明确Task完成、K意图＋入队整体提交。模块不越界直写对方表。",
+    "applicability": "Task根/来源/事件/回执同短事务",
+    "implementationAndEvidence": "root operation+Task port；105 rollback/lostACK",
+    "conclusion": "PASS"
+  },
+  {
+    "id": "SB05",
+    "expected": "网络发送/下载、云激活放在短数据库事务之外：先存冻结意图，再执行并接回执；结果未明保unknown，不因本地回滚声称远端未发生。文件先暂存校验，正式关联后提交。",
+    "applicability": "无网络/模型I/O持有Task事务",
+    "implementationAndEvidence": "同步短command；未接外部调用",
+    "conclusion": "PASS现有；真实外发/文件I/O未证"
+  },
+  {
+    "id": "SB06",
+    "expected": "共用typed command和Host核验的actor/space/目标/准确输入/基准及操作身份。前端可用动作只作提示，提交重校验；轻属性编辑与外发/验收等有明确不同命令，不开放任意PATCH状态或Pi写库旁路。",
+    "applicability": "UI/API同typed command，Host actor/space",
+    "implementationAndEvidence": "HTTP白名单/strict keys；105攻击输入/全41",
+    "conclusion": "PASS当前；Pi工具尚未接线"
+  },
+  {
+    "id": "SB07",
+    "expected": "各聚合条件更新revision及准确基准；过时返回冲突和当前基准，保原输入，不后写覆盖。Brief另核草稿修订和保存版；父级状态在同一提交事务检查，不接受保存前界面的旧许可。",
+    "applicability": "CAS、父级提交重核、冲突保输入",
+    "implementationAndEvidence": "baseline/newWork/qualifyCorrection；全41/edge",
+    "conclusion": "PASS"
+  },
+  {
+    "id": "SB08",
+    "expected": "持久operation_id及请求摘要；同键同载荷回原结果，同键异载荷报冲突。远端超时先查原渠道/连接/请求，确认未发生才安全重试；Host生成技术身份，用户不填令牌。",
+    "applicability": "原操作持久摘要、同键回原结果、unknown先查",
+    "implementationAndEvidence": "root_operations/client.resolve；105/全41两UNKNOWN",
+    "conclusion": "PASS本地；远端可靠协议后续"
+  },
+  {
+    "id": "SB09",
+    "expected": "正式状态/不可变版正常存表，关键事件同事务追加。Case/Project/Home/W只投影同event_id和准确来源，源历史完整保留。先用查询/视图，必要时加可重建缓存，不上事件溯源或独立审计产品。",
+    "applicability": "同事件投影而非重复过程库",
+    "implementationAndEvidence": "UNION源事件、C/P eventId、50分页",
+    "conclusion": "PASS C/P；Home/W/Brief/协作后续"
+  },
+  {
+    "id": "SB10",
+    "expected": "共用按新工作/原要求收尾/事实纠错分类的规则，领域command在事务内核所需父级；不一律“closed禁写”。父级暂不可核则阻断依赖该状态的新工作，保其余可读内容，UI/Pi/API同守。",
+    "applicability": "新工作/纠错分类，关闭不一律禁写",
+    "implementationAndEvidence": "105 closed reason、源目标父级；全41closed",
+    "conclusion": "PASS本地；原要求收尾I04"
+  },
+  {
+    "id": "SB11",
+    "expected": "沿C/P/T明确暂缓，不给其生成通用删除/归档接口；误建用终止并留痕。S/G/K各有既定归档/采用/授权语义，分别实现，不做统一“归档＝停用或撤权”。旧代码删除与新版业务记录删除分别处理。",
+    "applicability": "无Task归档/删除通用API",
+    "implementationAndEvidence": "HTTP命令白名单及schema RESTRICT",
+    "conclusion": "PASS禁止新增删除"
+  },
+  {
+    "id": "SB12",
+    "expected": "保存实际bytes、长度、hash、media type及不可变内容身份，区分全文/节选/摘要/链接。暂存校验、可靠落盘后提交引用；共享服务不作业务验收或自动授权，领域决定选材和提供范围。",
+    "applicability": "共享实际bytes文件保全不在本切片",
+    "implementationAndEvidence": "未创建文件服务或假内容身份",
+    "conclusion": "有据不适用，I06/I03B/I04"
+  },
+  {
+    "id": "SB13",
+    "expected": "Task管本地身份/属性/管理状态，Brief管编辑稿/保存版/准确manifest，Collaboration管交接/采用/外部事实接收/交付保全/验收纠错。由应用command原子联动，双方不各养一套Task状态。",
+    "applicability": "Task写本地根，Brief/Collaboration未来分权",
+    "implementationAndEvidence": "受限Task root port、无另一本状态账本",
+    "conclusion": "PASS当前；联动消费者未证"
+  },
+  {
+    "id": "SB14",
+    "expected": "市场持有可信领取/租约/尝试/回执，本地持有计划、管理终止、验收及带来源的接收投影。manual明示人工来源，不造principal/ACK；实际市场接线先核位置，不预建旧协议兼容。",
+    "applicability": "真实市场租约/回执未接",
+    "implementationAndEvidence": "UI明确未连接，无交易/派发/ACK",
+    "conclusion": "有据不适用真实市场；禁止虚构通过"
+  },
+  {
+    "id": "SB15",
+    "expected": "K只有一份发布/授权/撤回操作清单，意图与入队同事务，冻结准确版/范围/主体/连接/依赖；O/W/H投影。E保自己请求语义，可复用幂等/操作基础设施，不合成全产品同步器；迟到ACK不复活已撤权限。",
+    "applicability": "K/E可靠队列不在本切片",
+    "implementationAndEvidence": "复用原操作基础但无全产品同步器",
+    "conclusion": "有据不适用"
+  },
+  {
+    "id": "SB16",
+    "expected": "沿当前操作者/空间和动作资格校验，目录、计数、正文、子版、关系、缓存逐层过滤，不扩团队RBAC。普通获准读取无需逐次确认；A06-3的明确轻属性指令可直接走原command并回显，内容候选入稿，授权动作沿既定确认。",
+    "applicability": "Host本地actor/space资格，普通读取不增确认",
+    "implementationAndEvidence": "strict HTTP/server guard；UI轻属性直接保存",
+    "conclusion": "PASS当前单机范围，未建立团队RBAC"
+  },
+  {
+    "id": "SB17",
+    "expected": "业务只存对象/准确版关联、轻索引、未发送输入、候选及业务回执关联；native消息、工具循环、压缩、恢复/取消复用统一Pi。按新版注册owner/profile，普通业务无模型前置；run结束不推导Task完成，不建第二会话库。",
+    "applicability": "未引入Pi消息/第二Runtime或模型前置",
+    "implementationAndEvidence": "源码/边界检查；健康准确not_connected",
+    "conclusion": "PASS禁止副作用；真实SDK/native采用未证"
+  },
+  {
+    "id": "SB18",
+    "expected": "新管理目录直接bootstrap目标schema并记schema版本，不暗读/导入旧库、不带Demo人物/模拟业务。备份取一致数据库快照、实际文件manifest/bytes及Pi可覆盖/缺项，不带凭据；暂存预检、明确替换影响后原子恢复，失败保当前。未明操作保原身份查询，恢复不重放外部操作、不复活云授权。",
+    "applicability": "schema5→6加法保全，无旧库暗导入",
+    "implementationAndEvidence": "105v5全表比较；独立edge旧表逐行相等",
+    "conclusion": "PASS升级；备份/恢复I06未实施"
+  }
+]

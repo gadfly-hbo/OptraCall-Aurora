@@ -1,0 +1,29 @@
+{
+  "phase": "read-only preparation for Issue17; not production implementation or complete I03T UI preread",
+  "at": "2026-12-06T01:40:57.956781+00:00",
+  "surface": "project Playwright real /usr/bin/chromium; 1440x1000; static frozen v13 loopback3014",
+  "observed": [
+    "Task center 4 global Task-unit counts vs separate query and reminder counts",
+    "list/kanban switched through real buttons, same underlying tasks",
+    "create opens with no implicit first Case and optional no-Project, progressive fields",
+    "explicit Case c01 and name created a synthetic draft Task and opened the same task detail with three tabs, standalone owner/executor and process",
+    "new prototype Task v1 displayed Case background in body; simulation defaults do not authorize production wholesale background copying (B01-4 governs I03B)"
+  ],
+  "remaining": [
+    "creation source/default changes and precise refs",
+    "organization, terminate/restore, closed/unknown cases",
+    "failure/partial-read paths, remaining viewports/theme/keyboard and formal production mapping"
+  ],
+  "inputHashes": {
+    "reference/optracall/docs/prototypes/management-hub-v13/t-views.js": "918464e7d501c4aae510b2d9226a3361624d289630d228aadbfb850da5fdcead",
+    "reference/optracall/docs/prototypes/management-hub-v13/t-records.js": "71ebf692cd1886b35dcb6fda42ceb0e0d00274fa41a98642c70d4e79b1121a8c",
+    "reference/optracall/docs/prototypes/management-hub-v13/t-model.js": "a3245c8d2bf34cadef8e93bd99264cc3df3d3432bf2a683e4fff6422add54e8c",
+    "reference/optracall/docs/prototypes/management-hub-v13/tasks.css": "0b1b7a6fdca5dafc3dee9f4eda609b22f7bd0b83a6266bdcd2e07bcbde8a3724"
+  },
+  "images": {
+    "task-board-1440.png": "15c1f29e1207941c82270801e30df9d92234248710e751c6a6e098272c3e0c89",
+    "task-created-1440.png": "b0e1dc43c152d1e26e97a61a317e78bde817e475ed9abccdea1f2b02f0f4b0e1",
+    "task-center-1440.png": "880b519b747088f476f8ef5f6a490d227f5d17549495f7bc782ed725077df7c2",
+    "task-create-1440.png": "a15a13b026c86655c093dea94dbcf80a023859bd9a57098e2b2816b231956fa1"
+  }
+}

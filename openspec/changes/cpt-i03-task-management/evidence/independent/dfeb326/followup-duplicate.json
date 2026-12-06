@@ -1,0 +1,23 @@
+[
+  {
+    "boundary": "Synthetic done fixture tests the T consumer only, no real E completion/handoff/delivery claim"
+  },
+  {
+    "followup": "04a118b9-3e41-44e9-a3d3-f63846b008b7",
+    "parent": "ec6b9477-71d9-40f5-a278-7d2056f8c44f",
+    "pass": true
+  },
+  {
+    "duplicates": [
+      {
+        "id": "ec6b9477-71d9-40f5-a278-7d2056f8c44f",
+        "code": "T-000001"
+      },
+      {
+        "id": "ff3eaec2-34be-42b5-8c92-1ccf6c2c6fcf",
+        "code": "T-000004"
+      }
+    ],
+    "pass": true
+  }
+]

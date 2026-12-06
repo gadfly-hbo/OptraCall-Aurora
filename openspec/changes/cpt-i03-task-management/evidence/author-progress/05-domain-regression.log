@@ -1,0 +1,39 @@
+✔ TC02: existing Task rename seam requires explicit correction reason after parent closes (42.768091ms)
+✔ TC01/07: real HTTP Task create, properties and original receipt survive Host restart (120.739826ms)
+✔ TC02/06: typed properties, explicit owner clearing, no-op/replay and complete Task history (341.270676ms)
+✖ TC03/04: same-Case organization preserves old attribution; lifecycle needs real never-handed origin and current parents (62.635484ms)
+✔ TC05: exact decisions and agreements persist unchanged across newer sources and organization; no forged refs (51.502607ms)
+✔ TC02/03: event failure rolls back root and receipt; lost commit ACK is quarantined and original result recovered (43.784791ms)
+✔ TC01/03: real v5 schema upgrade preserves every old row and does not invent never-handed provenance (257.383156ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1247.239846
+
+✖ failing tests:
+
+test at tests/server/task-management.test.ts:65:1
+✖ TC03/04: same-Case organization preserves old attribution; lifecycle needs real never-handed origin and current parents (62.635484ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(c.events(w,a.id,p.id).some(e=>e.id===join.id))
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-management.test.ts:70:167)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

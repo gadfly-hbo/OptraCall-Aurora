@@ -1,0 +1,11 @@
+✔ browser I03T: explicit Case Task creation, real reload and property/lifecycle changes use one saved root (2743.743011ms)
+✔ browser I03T: center metrics, same-query list/kanban, independent tabs and exact C/P count navigation (2127.090798ms)
+✔ browser I03T: Project organizes Case-direct Task through the same command and exact agreement never upgrades (1972.902471ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7330.210267

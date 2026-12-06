@@ -1,0 +1,30 @@
+✖ browser I03T: explicit Case Task creation, real reload and property/lifecycle changes use one saved root (1911.847032ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2579.888528
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:75:1
+✖ browser I03T: explicit Case Task creation, real reload and property/lifecycle changes use one saved root (1911.847032ms)
+  AssertionError [ERR_ASSERTION]: the real Task navigation must be connected
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:77:69)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:541:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

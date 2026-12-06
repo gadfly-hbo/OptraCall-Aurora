@@ -1,0 +1,189 @@
+{
+  "candidate": "dfeb326116d767325fd74e80d778069ce1d4adb2",
+  "tree": "f7275f21696b401700932bf1e12cad1ea3ea5524",
+  "reader": "Codex /root personally viewed all 18 original viewport images through view_image; compared with frozen v13 personally read before coding",
+  "scope": "Actual clean production Host/React + HTTP/SQLite synthetic data; no CSS injection/DB seeds/Mac/external service. Source accurate refs created through real typed API; subsequent app forms/nav/readers are actual UI.",
+  "differences": "Blue/name/default light are approved brand delta. Real synthetic records/statuses/counts differ from Demo. Brief full body/versions, E, W05 and knowledge/goal/Pi consumers remain later packages; no fake data/permissions. Shared sticky navigation now matches frozen behavior.",
+  "files": [
+    {
+      "path": "case-task-consumer-1440-dark.png",
+      "metadata": "case-task-consumer-1440-dark.json",
+      "sha256": "f6dad58f4107cefdfe4063ad54df82ef380ebc9384acd07bf3e959f5941f9454",
+      "bytes": 115119,
+      "width": 1440,
+      "height": 1000,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/cases/5f838015-bb02-46c8-8dfd-c1f4c613033e"
+    },
+    {
+      "path": "project-task-consumer-1440-dark.png",
+      "metadata": "project-task-consumer-1440-dark.json",
+      "sha256": "4e5383a9cc250bcaa9786a4c5f0dc3681419a6dac55e9fa7bb894a8e77a00583",
+      "bytes": 139665,
+      "width": 1440,
+      "height": 1000,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/projects/8f775e71-f0fb-4ed4-9a21-3a192c637c8e"
+    },
+    {
+      "path": "task-board-1440-light.png",
+      "metadata": "task-board-1440-light.json",
+      "sha256": "ce0efa233ecc2d51173e612cff83b4f28238f28a1a505d1707220df1b153788b",
+      "bytes": 109847,
+      "width": 1440,
+      "height": 1000,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/tasks"
+    },
+    {
+      "path": "task-center-1024-light.png",
+      "metadata": "task-center-1024-light.json",
+      "sha256": "200e0002707b3cd4bc2c1163cf8a50a1c78045a82c23cbf50a473afa54ef5fc4",
+      "bytes": 102757,
+      "width": 1024,
+      "height": 900,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/tasks"
+    },
+    {
+      "path": "task-center-1440-light.png",
+      "metadata": "task-center-1440-light.json",
+      "sha256": "78774ade0c243f496ae5f8fca2ea98601700b09370a360d6747ffafa8ae73401",
+      "bytes": 122192,
+      "width": 1440,
+      "height": 1000,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/tasks"
+    },
+    {
+      "path": "task-center-390-dark.png",
+      "metadata": "task-center-390-dark.json",
+      "sha256": "b18a5fa3a31aef784d5d5ec56a23f46ca19c3bd677492bdb72530c7444c669d0",
+      "bytes": 50222,
+      "width": 390,
+      "height": 900,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/tasks"
+    },
+    {
+      "path": "task-create-1440-light.png",
+      "metadata": "task-create-1440-light.json",
+      "sha256": "525e188eb38bb7d01c17470cd670f6e80f5e1b84c9d8ca0beb2dcae32e605fb9",
+      "bytes": 176255,
+      "width": 1440,
+      "height": 1000,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/tasks"
+    },
+    {
+      "path": "task-create-source-1440-light.png",
+      "metadata": "task-create-source-1440-light.json",
+      "sha256": "e4dd3972c71f42572068fcc5fa47a6c5bbea09b8a01aefc800de3a1216d48877",
+      "bytes": 191438,
+      "width": 1440,
+      "height": 1000,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/tasks"
+    },
+    {
+      "path": "task-detail-1024-dark.png",
+      "metadata": "task-detail-1024-dark.json",
+      "sha256": "dc0d32b91ee014e6dd4a61c464b15d5f0f835486114d95b72b117c63d86106a8",
+      "bytes": 110707,
+      "width": 1024,
+      "height": 900,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/tasks/e851279e-4e63-4d5e-ac5b-17bcefdd923c"
+    },
+    {
+      "path": "task-detail-1440-light.png",
+      "metadata": "task-detail-1440-light.json",
+      "sha256": "15a54de5b90bbaf55886e83b97bc2f297568a620008b02f01176501b06792f7e",
+      "bytes": 126556,
+      "width": 1440,
+      "height": 1000,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/tasks/e851279e-4e63-4d5e-ac5b-17bcefdd923c"
+    },
+    {
+      "path": "task-detail-390-dark.png",
+      "metadata": "task-detail-390-dark.json",
+      "sha256": "b5942401241fb11cd5f6aacf38a885f17bcd4e3f7f83e0f7276ed8f091eb02b4",
+      "bytes": 60708,
+      "width": 390,
+      "height": 900,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/tasks/e851279e-4e63-4d5e-ac5b-17bcefdd923c"
+    },
+    {
+      "path": "task-edit-1440-light.png",
+      "metadata": "task-edit-1440-light.json",
+      "sha256": "f229e4f60df03366aa8ef9c8fd74ab47cd844732d405826ebe816f02405550a1",
+      "bytes": 165859,
+      "width": 1440,
+      "height": 1000,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/tasks/e851279e-4e63-4d5e-ac5b-17bcefdd923c"
+    },
+    {
+      "path": "task-edit-390-dark.png",
+      "metadata": "task-edit-390-dark.json",
+      "sha256": "948085b6023c0284f8349931f666ecfb36e44216357d13d6fc01671ebceb3917",
+      "bytes": 55944,
+      "width": 390,
+      "height": 900,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/tasks/e851279e-4e63-4d5e-ac5b-17bcefdd923c"
+    },
+    {
+      "path": "task-list-390-dark.png",
+      "metadata": "task-list-390-dark.json",
+      "sha256": "bf2f05cc37ee62ada3f89afd49200983d94616fb05cd59f21ca3b0ed4e49e370",
+      "bytes": 58988,
+      "width": 390,
+      "height": 900,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/tasks"
+    },
+    {
+      "path": "task-process-1440-light.png",
+      "metadata": "task-process-1440-light.json",
+      "sha256": "3cee0d20b1f2dd48272415e67d1a4ec1479a264fb0ff40aa9dc24e47061900ae",
+      "bytes": 128862,
+      "width": 1440,
+      "height": 1000,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/tasks/e851279e-4e63-4d5e-ac5b-17bcefdd923c"
+    },
+    {
+      "path": "task-process-390-dark.png",
+      "metadata": "task-process-390-dark.json",
+      "sha256": "6c6846c7afca9c9469fc076202a7d5864c6782094dd54d63c02dc7a32a5636b5",
+      "bytes": 20989,
+      "width": 390,
+      "height": 900,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/tasks/e851279e-4e63-4d5e-ac5b-17bcefdd923c"
+    },
+    {
+      "path": "task-process-exact-1440-light.png",
+      "metadata": "task-process-exact-1440-light.json",
+      "sha256": "046d3691a201bd5334d8c9a5b58805136835757ba749287487658f8653ab30ee",
+      "bytes": 153589,
+      "width": 1440,
+      "height": 1000,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/tasks/e851279e-4e63-4d5e-ac5b-17bcefdd923c"
+    },
+    {
+      "path": "task-source-exact-1440-light.png",
+      "metadata": "task-source-exact-1440-light.json",
+      "sha256": "9523fd015594f19888f5cca5c08aadd0fde36c60dd717a19e387eb182499fc14",
+      "bytes": 140100,
+      "width": 1440,
+      "height": 1000,
+      "personallyViewed": true,
+      "url": "http://127.0.0.1:34529/tasks"
+    }
+  ]
+}

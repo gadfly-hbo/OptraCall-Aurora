@@ -1,0 +1,334 @@
+{
+  "name": "task-source-change-keeps-draft",
+  "url": "http://127.0.0.1:3014/#case/c01",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "at": "2026-12-06T02:28:54.743Z",
+  "sha256": "c604b146053e92710d4694babc9e9b9981bc9b31333442f088fb3220acb4b1c1",
+  "text": "返回上个位置\n已关注\n页面帮助\nDecision Case\nCASE-024\n推进中\n高\nCASE-024\n第 1 轮推进\n提升新客 30 日复购\n林\n负责人 林悦\n最近变化 12/06 10:28\n编辑事项\nCase 助手\n新建任务\n推进状态\n推进中\n待观察\n调整状态不强制填写反馈\n概览\n任务 4\n项目 1\n决策与反馈\n历史\n结束 Case\n决策与取舍\n\n1 项有效决定 · 不同议题可以同时有效\n\n记录决定\n有效决定\nv1\n先验证服务体验，再扩大优惠投入\n\n访谈显示首次购买后的使用疑问尚未被解决；先验证触达，再判断优惠是否必要。\n\n决定人 林悦\n原记录未提供准确时间\n更正\n以新决定替代\n撤回\n版本记录\n准备任务草稿\n实际观察与反馈\n\n默认追加观察，采用为当前摘要需明确选择。\n\n记录反馈\n尚未记录实际观察\n\n记录实际发生的事实、观察时间和来源；未知部分继续保留。\n\n记录反馈\n当前业务结果\n记录反馈\n旧记录摘要\n\n触达方案仍在验证，业务效果待观察。\n\n保留旧版原文；准确依据、记录人和时间未完整保存。\n依据\n旧版结果摘要，尚未关联反馈版本\n更新时间\n原记录未提供准确时间\n\n结果摘要与任务完成数分别记录，不自动判定经营效果。\n\n记录、采纳和执行分开\n\n更正、替代或撤回保留原文和关系。准备任务草稿不会自动创建任务、外发或改变业务结果。\n\n整理已确认决定与反馈\n\n选择准确记录进入知识稿，原Case事实和来源保持独立。\n\n选择准确记录",
+  "forms": [
+    {
+      "name": "task-create",
+      "text": "已恢复未提交草稿\n丢弃草稿\n来源 Case 必选\n请选择来源 Case\n提升新客 30 日复购\n推进华东门店体验升级\n验证会员权益新方案\n梳理企业业务口径\n所属项目 可选\n不使用项目 · Case 直属\n重点门店服务试点\n\n保存后主 Case 固定。项目可选，后续整理复用项目组织入口。\n\n没有合适的 Case？轻建一个 Case\n任务名称\n\n例如：核对新客流失的主要原因\n\n补充责任、日期与工作要求 可稍后完善\n负责人\n\n可明确清空为待指定；创建人与操作者另行记录。\n\n期望日期\n\n完整年份日期，不自动继承项目日期。\n\n管理优先级\n高\n普通\n低\n\n用于本地管理排序，不改变外部承诺。\n\n用途标签\n\n可选，不产生额外工作流。\n\n工作摘要\n任务说明书 · 可稍后编写\n\n可以直接粘贴完整Markdown。仅保存本地v1，不表示已具备外发条件。\n\n背景与目的\n期望交付\n范围与约束\n验收标准\n知识资料 · 可选\n客户分层与复购口径\n指标口径\nv3 · 本地当前确认版\nv2\n查看准确版到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n品牌与客户运营背景\n业务背景\nv2 · 本地当前确认版\n查看准确版到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n会员权益适用规则\n业务规则\nv1 · 本地当前确认版\n查看准确版到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n2027 年增长与客户经营战略\n战略方案\nv2 · 本地当前确认版\nv1\n查看准确版到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n新客触达实验复盘\n历史经验\nv1 · 本地当前确认版\n查看准确版到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n项目约定\n\n当前没有已保存项目约定；任务仍可独立说明要求。\n\n决定依据\n不采用决定依据\n先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读\n查看准确版\n\n只绑定显式选择的准确决定，不复制其他Case的背景。\n\n明确输入\n\n未添加临时输入。\n\n添加临时说明或链接\n\n普通链接不会被获取、解析、上传或自动转为可信知识。\n\n选材先进入未提交稿；本地可读、云端发布与外部授权分别管理。\n\n仅保存本地管理记录。说明书准备、外发与验收各自确认；阅读和聊天不会改变执行状态。\n\n取消\n创建任务",
+      "controls": [
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "operationId",
+          "value": "task-create-mxb8316p-341o9f"
+        },
+        {
+          "name": "decisionRef",
+          "value": "{\"caseId\":\"c01\",\"recordId\":\"legacy-decision-c01-1eoqoih\",\"version\":1}"
+        },
+        {
+          "name": "decisionOriginRef",
+          "value": "{\"caseId\":\"c01\",\"recordId\":\"legacy-decision-c01-1eoqoih\",\"version\":1}"
+        },
+        {
+          "name": "followupOf",
+          "value": ""
+        },
+        {
+          "name": "reviewOf",
+          "value": ""
+        },
+        {
+          "name": "caseId",
+          "value": "c02",
+          "options": [
+            {
+              "value": "",
+              "label": "请选择来源 Case"
+            },
+            {
+              "value": "c01",
+              "label": "提升新客 30 日复购"
+            },
+            {
+              "value": "c02",
+              "label": "推进华东门店体验升级"
+            },
+            {
+              "value": "c03",
+              "label": "验证会员权益新方案"
+            },
+            {
+              "value": "c04",
+              "label": "梳理企业业务口径"
+            }
+          ]
+        },
+        {
+          "name": "projectId",
+          "value": "",
+          "options": [
+            {
+              "value": "",
+              "label": "不使用项目 · Case 直属"
+            },
+            {
+              "value": "p02",
+              "label": "重点门店服务试点"
+            }
+          ]
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "title",
+          "value": "保留已输入的任务目标"
+        },
+        {
+          "name": "owner",
+          "value": ""
+        },
+        {
+          "name": "due",
+          "value": ""
+        },
+        {
+          "name": "priority",
+          "value": "normal",
+          "options": [
+            {
+              "value": "high",
+              "label": "高"
+            },
+            {
+              "value": "normal",
+              "label": "普通"
+            },
+            {
+              "value": "low",
+              "label": "低"
+            }
+          ]
+        },
+        {
+          "name": "type",
+          "value": ""
+        },
+        {
+          "name": "summary",
+          "value": ""
+        },
+        {
+          "name": "initialBody",
+          "value": "# 背景与目的\n\n首购客户增长稳定，但第二次购买不足。持续查明原因、调整触达体验，并观察真实复购结果。"
+        },
+        {
+          "name": "background",
+          "value": "围绕重点门店的服务体验形成改进方案，先小范围试点，再决定是否推广。"
+        },
+        {
+          "name": "deliverables",
+          "value": ""
+        },
+        {
+          "name": "constraints",
+          "value": ""
+        },
+        {
+          "name": "acceptance",
+          "value": ""
+        },
+        {
+          "name": "bRefManifest",
+          "value": "{\"contextRefs\":[],\"projectAgreementRef\":null,\"decisionRef\":{\"caseId\":\"c01\",\"recordId\":\"legacy-decision-c01-1eoqoih\",\"version\":1},\"inputRefs\":[]}"
+        },
+        {
+          "name": ""
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "contextAsset",
+          "value": "a01"
+        },
+        {
+          "name": "contextVersion-a01",
+          "value": "3",
+          "options": [
+            {
+              "value": "3",
+              "label": "v3 · 本地当前确认版"
+            },
+            {
+              "value": "2",
+              "label": "v2"
+            }
+          ]
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "contextAsset",
+          "value": "a02"
+        },
+        {
+          "name": "contextVersion-a02",
+          "value": "2",
+          "options": [
+            {
+              "value": "2",
+              "label": "v2 · 本地当前确认版"
+            }
+          ]
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "contextAsset",
+          "value": "a03"
+        },
+        {
+          "name": "contextVersion-a03",
+          "value": "1",
+          "options": [
+            {
+              "value": "1",
+              "label": "v1 · 本地当前确认版"
+            }
+          ]
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "contextAsset",
+          "value": "a04"
+        },
+        {
+          "name": "contextVersion-a04",
+          "value": "2",
+          "options": [
+            {
+              "value": "2",
+              "label": "v2 · 本地当前确认版"
+            },
+            {
+              "value": "1",
+              "label": "v1"
+            }
+          ]
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "contextAsset",
+          "value": "a05"
+        },
+        {
+          "name": "contextVersion-a05",
+          "value": "1",
+          "options": [
+            {
+              "value": "1",
+              "label": "v1 · 本地当前确认版"
+            }
+          ]
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": ""
+        },
+        {
+          "name": ""
+        },
+        {
+          "name": "decisionVersion",
+          "value": "{\"caseId\":\"c01\",\"recordId\":\"legacy-decision-c01-1eoqoih\",\"version\":1}",
+          "options": [
+            {
+              "value": "",
+              "label": "不采用决定依据"
+            },
+            {
+              "value": "{\"caseId\":\"c01\",\"recordId\":\"legacy-decision-c01-1eoqoih\",\"version\":1}",
+              "label": "先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读"
+            }
+          ]
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": ""
+        },
+        {
+          "name": "inputRefs",
+          "value": "[]"
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "",
+          "value": ""
+        },
+        {
+          "name": "",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "layout": [
+    {
+      "class": "modal wide",
+      "rect": {
+        "x": 355,
+        "y": 31.703125,
+        "width": 730,
+        "height": 936.59375,
+        "top": 31.703125,
+        "right": 1085,
+        "bottom": 968.296875,
+        "left": 355
+      },
+      "display": "flex",
+      "columns": "none"
+    }
+  ]
+}

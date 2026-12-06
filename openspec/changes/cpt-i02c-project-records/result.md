@@ -44,3 +44,9 @@ UI 沿冻结 v13 主/侧列与 disclosure：节点、约定、历史弹窗和所
 长期证据接收：原713 manifest219项发布217项，原665 manifest234项发布231项，最终eb11 manifest191项发布188项；分别保原manifest及public-archive-map。合计8份合成本地SQLite仅留原隔离验证现场，不入Git，不能说全部manifest成员已发布。所有公开文件都逐SHA256/字节数接收核验；原日志尾空格保留。报告中的source/是其固定候选源码身份，按完整SHA回读，不在证据中重复复制整仓。公开证据文件及Git实际对象在纯封存提交后另核映射。
 
 本轮后续仅归档/结果/任务总账与截图确认记录，不改变产品代码、测试断言、构建、配置、依赖、CI或冻结输入；受验产品SHA与纯记录交付SHA分别保留，不能把原图metadata改写成后者。当前用户截图确认待执行，PR未创建，合并/main push CI/工单结案待执行；main与Mac均未切换。I02C总账保持pending（尚待验收交付）；下个已建准备单为[I03T #17](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17)，只读准备已开始，生产编码等本单交付后从实际最新main领取。
+
+## 后续实际工程交付（2026-12-06）
+
+以上为原受验/封存时记录，保留原FAIL与当时待办；本节补实际后续阶段。用户在本chat明确「确认，开PR，合并；完成后继续往下开发」，确认纯封存候选`4446758028f8650a333edbf88820d3ecca9d669d`对应受验产品`eb11f4e50b72b7e69801ea35856af22364e892e6`。确认回执[7449671340](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449671340)。
+
+[PR18](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/18)已squash合并，main完整SHA `b1dba1a5cb8780efc08ca37962c9eacb5aa8481f`，Git树与4446758相等。实际PR CI47596421074的headSha=444完整/event=pull_request，main CI47596637818的headSha=b1dba完整/event=push，均success；Node25核心/审计成功且浏览器按原矩阵skip，Node26核心/审计/生产浏览器30项成功。GitHub与gh已独立回读，工单13手动closed/completed，完整工程回执[7449741227](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227)。总账已同步。本次没有更新、访问或重启两台Mac，工程交付不等于设备已采用或全I02/0.1.0完成。

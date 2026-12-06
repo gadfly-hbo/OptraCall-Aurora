@@ -1,0 +1,16 @@
+[
+  {
+    "path": "project-store.ts",
+    "bytes": 68587,
+    "sha256": "d8029dc732d3edc80f655a3dbf44307b54f5fd121c912473907faea099fc22c1",
+    "gitBlob": "b6de303633acd1be09703c5403ac7f95cce3f0aa",
+    "matches": true
+  },
+  {
+    "path": "task-assignment.ts",
+    "bytes": 5963,
+    "sha256": "02ef80d5d5bf825ef9fa3d777cd76c0e6da6b13ece4d14fc06bbd7c870ecf0ff",
+    "gitBlob": "b79566b8b810533b9cff1e515a6f443a520934c7",
+    "matches": true
+  }
+]

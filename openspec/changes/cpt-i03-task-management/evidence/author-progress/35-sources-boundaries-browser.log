@@ -1,0 +1,70 @@
+✔ browser I03T: explicit Case Task creation, real reload and property/lifecycle changes use one saved root (5490.670329ms)
+✔ browser I03T: center metrics, same-query list/kanban, independent tabs and exact C/P count navigation (3321.719127ms)
+✔ browser I03T: Project organizes Case-direct Task through the same command and exact agreement never upgrades (3397.029224ms)
+✔ browser I03T: two UNKNOWN requests survive navigation and resolving either preserves a newer ordinary draft (15742.834641ms)
+✔ browser I03T: storage failure blocks POST and CAS rebase keeps only explicit local edits (3628.577402ms)
+✔ browser I03T: committed receipt renders immediately during held reads and an old receipt cannot replace newer content (3093.550195ms)
+✖ browser I03T: accurate decision prepares only a draft, changed sources preserve text and explicit owner clearing (1432.735948ms)
+✖ browser I03T: lightweight Case creation returns to intact Task draft; closed parent requires explicit correction (1764.28476ms)
+✖ browser I03T: narrow dark long text, keyboard, failed snapshots and full paged process preserve real Task content (1850.873117ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 6
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40605.172006
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:156:1
+✖ browser I03T: accurate decision prepares only a draft, changed sources preserve text and explicit owner clearing (1432.735948ms)
+  AssertionError [ERR_ASSERTION]: {"contract":"aurora.error/1","error":{"code":"INVALID_INPUT","message":"The management request could not be completed."}}
+      at post (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:92:192)
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:158:18)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/browser/case-project.test.mjs:167:1
+✖ browser I03T: lightweight Case creation returns to intact Task draft; closed parent requires explicit correction (1764.28476ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '轻建的明确Case'
+  - '先记录的工作'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:168:440)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '轻建的明确Case',
+    expected: '先记录的工作',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/browser/case-project.test.mjs:173:1
+✖ browser I03T: narrow dark long text, keyboard, failed snapshots and full paged process preserve real Task content (1850.873117ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 50
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:175:122)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 50,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

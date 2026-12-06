@@ -1,0 +1,23 @@
+✖ browser I03T: accurate decision prepares only a draft, changed sources preserve text and explicit owner clearing (8456.88185ms)
+✔ browser I03T: narrow dark long text, keyboard, failed snapshots and full paged process preserve real Task content (4014.950188ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12998.354744
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:156:1
+✖ browser I03T: accurate decision prepares only a draft, changed sources preserve text and explicit owner clearing (8456.88185ms)
+  locator.waitFor: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for locator('dialog').getByText('来源决定有新版，原准确选择保留，不自动采用新版。', { exact: true }) to be visible[22m
+  [2m    17 × locator resolved to hidden <p class="callout warning">来源决定有新版，原准确选择保留，不自动采用新版。</p>[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:162:168) {
+    name: 'TimeoutError'
+  }

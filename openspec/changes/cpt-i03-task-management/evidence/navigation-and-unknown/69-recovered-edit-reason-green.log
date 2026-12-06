@@ -1,0 +1,10 @@
+✔ browser I03T: lightweight Case creation returns to intact Task draft; closed parent requires explicit correction (3020.153161ms)
+✔ browser I03T: unapplied recovered edit rebases without demanding a closed-parent correction reason (2003.860209ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5563.508969
