@@ -1,0 +1,9 @@
+✔ browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts (5284.800376ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5789.962497

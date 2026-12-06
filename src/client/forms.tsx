@@ -166,7 +166,7 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
             </div></details>}
           </>}
         </fieldset>
-        {mode === 'close' && <div className="callout">仍有 {request.detail?.taskSummary.unfinished ?? '暂不可得'} 项未完成任务{kind === 'case' ? `、${request.detail?.projects.filter(project => project.status !== 'closed').length ?? '暂不可得'} 个未完成项目` : ''}。可以说明理由后结束；不会取消外部执行或改变其他对象状态。待处理数量暂不可得。</div>}
+        {mode === 'close' && <div className="callout">仍有 {request.detail?.taskSummary.unfinished ?? '暂不可得'} 项未完成任务{kind === 'case' ? `、${request.detail?.projects.filter(project => project.status !== 'closed').length ?? '暂不可得'} 个未完成项目` : ''}{kind === 'project' ? `、${request.detail?.milestoneSummary?.unfinished ?? '暂不可得'} 个未完成节点` : ''}。可以说明理由后结束；不会取消外部执行或改变其他对象状态。待处理数量暂不可得。</div>}
         {mode === 'reopen' && <p className="form-hint">不会重开原任务、项目、目标或知识引用，也不会改写原结束判断。</p>}
         {mode !== 'close' && mode !== 'reopen' && <p className="form-hint">项目、目标和模型不构成创建门槛；操作者与业务负责人分别记录。</p>}
         {mode !== 'close' && mode !== 'reopen' && duplicateName && <p className="form-hint" role="status">{kind === 'case' ? '已有同名事项，请核对是否重复；不同事项仍可使用相同名称。' : '已有同名项目，请核对是否重复；不同交付仍可同名。'}</p>}

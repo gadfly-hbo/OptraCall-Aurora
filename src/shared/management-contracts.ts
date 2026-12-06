@@ -11,6 +11,7 @@ export interface ManagementDetail {
   projects: ProjectRoot[]; parent: CaseRoot | null;
   taskSummary: { total: number; done: number; review: number; unfinished: number };
   events: RootEvent[]; closures: RootClosure[];
+  milestoneSummary?: { total: number; unfinished: number } | null;
 }
 export interface ManagementMutation {
   contract: 'aurora.mutation/1'; item: CaseRoot | ProjectRoot;

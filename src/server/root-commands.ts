@@ -1,5 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { DatabaseSync, SQLInputValue, SQLOutputValue } from 'node:sqlite';
+import { createProjectRecordCommands } from './project-records.ts';
+import type { ProjectRecordCommands, ProjectRecordReceipt } from '../shared/project-record-contracts.ts';
 import { createCaseRecordCommands } from './case-records.ts';
 import type { CaseRecordCommands, CaseRecordReceipt } from '../shared/case-record-contracts.ts';
 import type {
@@ -121,6 +123,7 @@ function repository<K extends RootKind>(db: DatabaseSync, workspaceId: string, k
 
 export interface RootCommands {
   readonly caseRecords: CaseRecordCommands;
+  readonly projectRecords: ProjectRecordCommands;
   newOperationId(): string;
   createCase(input: CreateCaseInput): RootByKind['case'];
   createProject(input: CreateProjectInput): RootByKind['project'];
@@ -128,13 +131,13 @@ export interface RootCommands {
   get<K extends RootKind>(kind: K, workspaceId: string, id: string): RootByKind[K];
   list<K extends RootKind>(kind: K, workspaceId: string): RootByKind[K][];
   rename<K extends RootKind>(kind: K, input: RenameRootInput): RootByKind[K];
-  events(workspaceId: string, caseId: string): RootEvent[];
+  events(workspaceId: string, caseId: string, projectId?: string): RootEvent[];
   update<K extends 'case' | 'project'>(kind: K, input: EditRootInput): RootByKind[K];
   setCaseStatus(input: CaseStatusInput): RootByKind['case'];
   closeRoot<K extends 'case' | 'project'>(kind: K, input: CloseRootInput): RootByKind[K];
   reopenRoot<K extends 'case' | 'project'>(kind: K, input: LifecycleInput): RootByKind[K];
   closures(kind: 'case' | 'project', workspaceId: string, id: string): RootClosure[];
-  operationResult(workspaceId: string, operationId: string): ManagementRoot | CaseRecordReceipt | null;
+  operationResult(workspaceId: string, operationId: string): ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | null;
 }
 
 /** Call only from trusted Host composition. This capability is never serialized to HTTP/Pi. */
@@ -149,7 +152,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     if (poisoned.has(db)) fail('STORAGE_UNKNOWN');
   }
   function rootKind(value: RootKind): void { if (!Object.hasOwn(tables, value)) fail('INVALID_INPUT'); }
-  function operation<T extends ManagementRoot | CaseRecordReceipt>(operationId: string, request: object, action: () => T): T {
+  function operation<T extends ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt>(operationId: string, request: object, action: () => T): T {
     uuid(operationId);
     const digest = createHash('sha256').update(canonical({ workspaceId, actor, ...request })).digest('hex');
     db.exec('BEGIN IMMEDIATE');
@@ -267,7 +270,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
         const unfinishedProjects = before.kind === 'case' ? repos.project.list().filter(project => project.caseId === before.id && project.status !== 'closed').length : 0;
         db.prepare('INSERT INTO root_closures VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(recordId, workspaceId, kind, before.id,
           caseId, before.kind === 'project' ? before.id : null, before.round, after.revision, String(outcome), reason, actor.id, actor.name, after.updatedAt,
-          JSON.stringify({ unfinishedTasks, unfinishedProjects, ...(before.kind === 'case' ? { summaryRef: caseRecords.view(workspaceId, before.id).summary?.selection.ref ?? null } : {}) }));
+          JSON.stringify({ unfinishedTasks, unfinishedProjects, ...(before.kind === 'project' ? { milestones: projectRecords.view(workspaceId, before.id).milestones.filter(n => n.state === 'pending').map(n => ({ id:n.id,version:n.version,name:n.name,state:n.state! })) } : {}), ...(before.kind === 'case' ? { summaryRef: caseRecords.view(workspaceId, before.id).summary?.selection.ref ?? null } : {}) }));
       } else {
         const closure = db.prepare('SELECT id FROM root_closures WHERE workspace_id=? AND kind=? AND root_id=? AND round=?').get(workspaceId, kind, before.id, before.round);
         if (!closure) fail('INVALID_STATE');
@@ -284,13 +287,19 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     baseline: (caseId, revision) => baseline('case', { id: caseId, expectedRevision: revision }) as RootByKind['case'],
     changedCase: before => changedRoot('case', before, {}) as RootByKind['case'],
   });
+  const projectRecords = createProjectRecordCommands(db, { workspaceId, actor, scope, operation, fail,
+    getProject: id => repos.project.get(id),
+    baseline: (id, revision) => baseline('project', { id, expectedRevision: revision }) as RootByKind['project'],
+    changed: before => changedRoot('project', before, {}) as RootByKind['project'],
+    assertNewWork: before => { if (before.status === 'closed') fail('PARENT_CLOSED'); parents(before.caseId, null); },
+  });
   return {
-    caseRecords,
+    caseRecords, projectRecords,
     newOperationId: () => randomUUID(),
     operationResult(targetWorkspace, operationId) {
       scope(targetWorkspace);
       const row = db.prepare('SELECT result_json FROM root_operations WHERE workspace_id=? AND actor_id=? AND id=?').get(workspaceId, actor.id, uuid(operationId));
-      return row ? JSON.parse(String(row.result_json)) as ManagementRoot | CaseRecordReceipt : null;
+      return row ? JSON.parse(String(row.result_json)) as ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt : null;
     },
     createCase: input => create('case', input),
     createProject: input => create('project', input),
@@ -380,20 +389,23 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
             actor: { kind: 'local', id: String(row.reopen_actor_id), name: String(row.reopen_actor_name) }, occurredAt: String(row.reopened_at) },
         }));
     },
-    events(targetWorkspace, caseId) {
-      scope(targetWorkspace); repos.case.get(caseId);
+    events(targetWorkspace, caseId, projectId) {
+      scope(targetWorkspace);
+      if (projectId) { if (repos.project.get(projectId).caseId !== caseId) fail('FORBIDDEN'); } else repos.case.get(caseId);
       return db.prepare(`SELECT *,NULL AS reason,NULL AS record_id FROM root_events WHERE workspace_id=? AND case_id=?
         UNION ALL SELECT id,workspace_id,kind,subject_id,case_id,project_id,NULL AS task_id,revision,action,actor_id,actor_name,operation_id,changes_json,occurred_at,reason,record_id
         FROM cp_events WHERE workspace_id=? AND case_id=?
         UNION ALL SELECT id,workspace_id,kind,subject_id,case_id,project_id,NULL AS task_id,revision,action,actor_id,actor_name,operation_id,changes_json,occurred_at,reason,record_id
-        FROM case_record_events WHERE workspace_id=? AND case_id=? ORDER BY occurred_at DESC,id DESC`).all(workspaceId, caseId, workspaceId, caseId, workspaceId, caseId).map(row => ({
+        FROM case_record_events WHERE workspace_id=? AND case_id=?
+        UNION ALL SELECT id,workspace_id,kind,subject_id,case_id,project_id,NULL AS task_id,revision,action,actor_id,actor_name,operation_id,changes_json,occurred_at,reason,record_id
+        FROM project_record_events WHERE workspace_id=? AND case_id=? ORDER BY occurred_at DESC,id DESC`).all(workspaceId, caseId, workspaceId, caseId, workspaceId, caseId, workspaceId, caseId).map<RootEvent>(row => ({
         id: String(row.id), workspaceId, kind: row.kind as RootKind, subjectId: String(row.subject_id),
         caseId: String(row.case_id), projectId: row.project_id as string | null, taskId: row.task_id as string | null,
         revision: Number(row.revision), action: row.action as RootEvent['action'],
         actor: { kind: 'local', id: String(row.actor_id), name: String(row.actor_name) },
         operationId: String(row.operation_id), occurredAt: String(row.occurred_at), changes: JSON.parse(String(row.changes_json)) as RootEvent['changes'],
         ...(row.reason === null ? {} : { reason: String(row.reason) }), ...(row.record_id === null ? {} : { recordId: String(row.record_id) }),
-      }));
+      })).filter(event => projectId === undefined || event.projectId === projectId);
     },
   };
 }

@@ -1,6 +1,7 @@
 import type { ManagementDirectory, ManagementDetail, ManagementMutation } from '../shared/management-contracts.ts';
 import type { CaseRoot, ProjectRoot, RootOwner } from '../shared/root-contracts.ts';
 import type { CaseRecord, CaseRecordHistory, CaseRecordReceipt, CaseRecordsView, SummarySelection } from '../shared/case-record-contracts.ts';
+import type { ProjectRecord, ProjectRecordHistory, ProjectRecordReceipt, ProjectRecordsView } from '../shared/project-record-contracts.ts';
 
 export class ManagementClientError extends Error {
   /** Set only after a checked-not-found original local command is safely retried and rejected atomically. */
@@ -45,18 +46,22 @@ function detail(value: unknown): value is ManagementDetail {
   const workspaceId = value.item.workspaceId;
   const rootId = value.item.id;
   const caseId = value.item.kind === 'case' ? value.item.id : value.item.caseId;
+  if (value.milestoneSummary !== undefined && value.milestoneSummary !== null && (!record(value.milestoneSummary)
+    || !integer(value.milestoneSummary.total) || !integer(value.milestoneSummary.unfinished))) return false;
   return (value.parent === null || (root(value.parent) && value.parent.kind === 'case' && value.parent.workspaceId === workspaceId && value.parent.id === caseId))
     && value.projects.every(item => root(item) && item.kind === 'project' && item.workspaceId === workspaceId && item.caseId === caseId)
     && value.events.every(event => record(event) && id(event.id) && event.workspaceId === workspaceId && id(event.caseId)
       && str(event.kind) && ['case', 'project', 'task'].includes(event.kind) && id(event.subjectId) && integer(event.revision)
       && ['created', 'renamed', 'updated', 'status_changed', 'closed', 'reopened', 'decision_created', 'decision_corrected', 'decision_replaced', 'decision_withdrawn',
-        'feedback_created', 'feedback_corrected', 'feedback_inactivated', 'summary_selected'].includes(String(event.action))
+        'feedback_created', 'feedback_corrected', 'feedback_inactivated', 'summary_selected', 'milestone_created', 'milestone_changed', 'agreement_saved'].includes(String(event.action))
       && record(event.changes) && Object.values(event.changes).every(change => record(change) && Object.hasOwn(change, 'before') && Object.hasOwn(change, 'after'))
       && str(event.occurredAt) && Number.isFinite(Date.parse(event.occurredAt)) && record(event.actor) && event.actor.kind === 'local' && owner(event.actor) && event.caseId === caseId)
     && value.closures.every(closure => record(closure) && id(closure.id) && closure.workspaceId === workspaceId && integer(closure.round)
       && ['completed', 'terminated'].includes(String(closure.outcome)) && str(closure.reason) && record(closure.actor) && closure.actor.kind === 'local' && owner(closure.actor)
       && str(closure.occurredAt) && Number.isFinite(Date.parse(closure.occurredAt)) && closure.rootId === rootId
       && record(closure.snapshot) && integer(closure.snapshot.unfinishedTasks) && integer(closure.snapshot.unfinishedProjects)
+      && (closure.snapshot.milestones === undefined || Array.isArray(closure.snapshot.milestones) && closure.snapshot.milestones.every(n =>
+        record(n) && id(n.id) && integer(n.version) && n.version > 0 && str(n.name) && n.state === 'pending'))
       && (closure.reopen === null || (record(closure.reopen) && id(closure.reopen.id) && integer(closure.reopen.newRound)
         && str(closure.reopen.reason) && str(closure.reopen.occurredAt) && record(closure.reopen.actor) && closure.reopen.actor.kind === 'local' && owner(closure.reopen.actor))));
 }
@@ -120,6 +125,33 @@ function recordReceipt(value: unknown, workspaceId: string, caseId: string, oper
       && value.records.some(r => r.id === change.ref.recordId && r.version === change.ref.version));
 }
 
+function projectRecord(value: unknown, item: ProjectRoot): value is ProjectRecord {
+  return record(value) && id(value.id) && value.workspaceId === item.workspaceId && value.projectId === item.id && value.caseId === item.caseId
+    && integer(value.version) && value.version > 0 && integer(value.round) && value.round > 0 && value.round <= item.round
+    && str(value.name) && str(value.content) && (value.reason === null || str(value.reason)) && instant(value.recordedAt)
+    && record(value.actor) && value.actor.kind === 'local' && owner(value.actor) && Array.isArray(value.refs) && value.refs.length === 0
+    && (value.kind === 'milestone' ? !!value.name.trim() && ['pending','done','cancelled'].includes(String(value.state))
+      && ['create_node','edit_node','correct_node','complete_node','uncomplete_node','cancel_node','restore_node'].includes(String(value.action))
+      && (value.dueDate === null || (str(value.dueDate) && /^\d{4}-\d{2}-\d{2}$/u.test(value.dueDate) && Number.isFinite(Date.parse(value.dueDate)) && new Date(value.dueDate).toISOString().slice(0,10) === value.dueDate))
+      : value.kind === 'agreement' && value.state === null && value.name === '' && value.dueDate === null && value.action === 'save_agreement');
+}
+function projectEnvelope(value: unknown, workspaceId: string, projectId: string): value is Record<string, unknown> & { item: ProjectRoot } {
+  return record(value) && root(value.item) && value.item.kind === 'project' && value.item.workspaceId === workspaceId && value.item.id === projectId;
+}
+function projectView(value: unknown, workspaceId: string, projectId: string): value is ProjectRecordsView {
+  return projectEnvelope(value,workspaceId,projectId) && value.contract === 'aurora.project-records/1'
+    && Array.isArray(value.milestones) && value.milestones.every(r => projectRecord(r,value.item) && r.kind === 'milestone')
+    && new Set(value.milestones.map(r => r.id)).size === value.milestones.length
+    && (value.agreement === null || projectRecord(value.agreement,value.item) && value.agreement.kind === 'agreement');
+}
+function projectReceipt(value: unknown, workspaceId: string, projectId: string, payload: { operationId: string } & object): value is ProjectRecordReceipt {
+  if (!projectEnvelope(value,workspaceId,projectId) || value.contract !== 'aurora.project-record-mutation/1' || value.operationId !== payload.operationId
+    || value.workspaceId !== workspaceId || value.projectId !== projectId || !projectRecord(value.record,value.item)) return false;
+  const input = payload as Record<string,unknown>;
+  return (input.recordId === undefined || value.record.id === input.recordId)
+    && value.record.kind === (input.action === 'save_agreement' ? 'agreement' : 'milestone');
+}
+
 /** One transport for explicit management reads/commands. No automatic write retries. */
 export function createManagementClient(fetchRequest: typeof fetch = globalThis.fetch) {
   async function request<T>(path: string, validate: (value: unknown) => value is T, payload?: object, signal?: AbortSignal): Promise<T> {
@@ -145,6 +177,22 @@ export function createManagementClient(fetchRequest: typeof fetch = globalThis.f
   }
   const mutation = (value: unknown): value is ManagementMutation => record(value) && value.contract === 'aurora.mutation/1' && root(value.item);
   return {
+    projectRecords: (workspaceId: string, projectId: string, signal?: AbortSignal) => request(`/api/projects/${encodeURIComponent(projectId)}/records`,
+      (value: unknown): value is ProjectRecordsView => projectView(value,workspaceId,projectId),undefined,signal),
+    projectHistory: (workspaceId: string, projectId: string, recordId: string, signal?: AbortSignal) => request(`/api/projects/${encodeURIComponent(projectId)}/records/${encodeURIComponent(recordId)}`,
+      (value: unknown): value is ProjectRecordHistory => projectEnvelope(value,workspaceId,projectId) && value.contract === 'aurora.project-record-history/1'
+        && Array.isArray(value.versions) && value.versions.length > 0 && value.versions.every(r => projectRecord(r,value.item) && r.id === recordId)
+        && new Set(value.versions.map(r => r.version)).size === value.versions.length,undefined,signal),
+    writeProjectRecord: (workspaceId: string, projectId: string, payload: { operationId: string } & object) => request(`/api/projects/${encodeURIComponent(projectId)}/records`,
+      (value: unknown): value is ProjectRecordReceipt => projectReceipt(value,workspaceId,projectId,payload),payload),
+    async resolveProjectRecord(workspaceId: string, projectId: string, payload: { operationId: string } & object): Promise<ProjectRecordReceipt> {
+      const result = await request(`/api/operations/${encodeURIComponent(payload.operationId)}`, (value: unknown): value is { state: string; item: ProjectRecordReceipt | null } =>
+        record(value) && value.contract === 'aurora.operation/1' && (value.state === 'committed' && projectReceipt(value.item,workspaceId,projectId,payload)
+          || value.state === 'not_found' && value.item === null));
+      if (result.item) return result.item;
+      try { return await request(`/api/projects/${encodeURIComponent(projectId)}/records`, (value: unknown): value is ProjectRecordReceipt => projectReceipt(value,workspaceId,projectId,payload),payload); }
+      catch (error) { if (error instanceof ManagementClientError && ['REVISION_CONFLICT','PARENT_CLOSED','INVALID_STATE'].includes(error.code)) error.knownUnapplied = true; throw error; }
+    },
     records: (workspaceId: string, caseId: string, signal?: AbortSignal) => request(`/api/cases/${encodeURIComponent(caseId)}/records`,
       (value: unknown): value is CaseRecordsView => recordsView(value, workspaceId, caseId), undefined, signal),
     recordHistory: (workspaceId: string, caseId: string, recordId: string, signal?: AbortSignal) => request(`/api/cases/${encodeURIComponent(caseId)}/records/${encodeURIComponent(recordId)}`,

@@ -39,6 +39,7 @@ export interface RootEvent {
   caseId: string; projectId: string | null; taskId: string | null;
   revision: number; action: 'created' | 'renamed' | 'updated' | 'status_changed' | 'closed' | 'reopened'
     | 'decision_created' | 'decision_corrected' | 'decision_replaced' | 'decision_withdrawn'
+    | 'milestone_created' | 'milestone_changed' | 'agreement_saved'
     | 'feedback_created' | 'feedback_corrected' | 'feedback_inactivated' | 'summary_selected'; actor: LocalActor;
   operationId: string; occurredAt: string; changes: Record<string, { before: unknown; after: unknown }>;
   reason?: string; recordId?: string;
@@ -56,6 +57,6 @@ export interface RootClosure {
   id: string; workspaceId: string; kind: 'case' | 'project'; rootId: string;
   round: number; revision: number; outcome: 'completed' | 'terminated'; reason: string;
   actor: LocalActor; occurredAt: string;
-  snapshot: { unfinishedTasks: number; unfinishedProjects: number; summaryRef?: CaseRecordRef | null };
+  snapshot: { unfinishedTasks: number; unfinishedProjects: number; summaryRef?: CaseRecordRef | null; milestones?: { id: string; version: number; name: string; state: string }[] };
   reopen: { id: string; newRound: number; reason: string; actor: LocalActor; occurredAt: string } | null;
 }

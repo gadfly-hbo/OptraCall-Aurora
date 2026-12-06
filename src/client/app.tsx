@@ -1,3 +1,4 @@
+import { ProjectRecordSections, ProjectPendingRecovery, useProjectRecordUI } from './project-records.tsx';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { CaseRoot, ProjectRoot, RootEvent } from '../shared/root-contracts.ts';
@@ -77,7 +78,7 @@ function Directory({ data, type, navigate, create, pinned }: { data: ManagementD
 }
 
 function HistoryView({ detail, navigate, readRecord }: { detail: ManagementDetail; navigate: Navigate; readRecord?(id: string, version?: number): void }) {
-  const actionNames: Record<RootEvent['action'], string> = { created: '创建', renamed: '更正名称', updated: '修改属性', status_changed: '调整推进状态', closed: '结束本轮', reopened: '重开新一轮',
+  const actionNames: Record<RootEvent['action'], string> = { milestone_created: '新增节点', milestone_changed: '更新节点', agreement_saved: '保存约定', created: '创建', renamed: '更正名称', updated: '修改属性', status_changed: '调整推进状态', closed: '结束本轮', reopened: '重开新一轮',
     decision_created: '记录决定', decision_corrected: '更正决定', decision_replaced: '以新决定替代', decision_withdrawn: '撤回决定',
     feedback_created: '记录观察', feedback_corrected: '更正观察', feedback_inactivated: '反馈不再采用', summary_selected: '更替当前摘要' };
   const fields: Record<string, string> = { name: '名称', background: '业务背景', expectedOutcome: '预期结果', scope: '范围', expectedDelivery: '预期交付', owner: '负责人', priority: '优先级', dueDate: '期望日期', status: '状态', round: '轮次', record: '记录版本', summary: '摘要依据' };
@@ -89,22 +90,31 @@ function HistoryView({ detail, navigate, readRecord }: { detail: ManagementDetai
       || !Number.isSafeInteger(ref.version) || Number(ref.version) < 1) return null;
     return <button className="text-link small" onClick={() => readRecord(ref.recordId as string, Number(ref.version))}>查看准确记录 v{String(ref.version)}<Icon name="chevron" size={12}/></button>;
   }
+  function projectLink(event: RootEvent) {
+    const ref = event.changes.projectRecord?.after;
+    if (!ref || typeof ref !== 'object') return null;
+    const r = ref as Record<string, unknown>;
+    if (r.workspaceId !== detail.item.workspaceId || r.projectId !== event.projectId || r.recordId !== event.recordId
+      || typeof r.recordId !== 'string' || !Number.isSafeInteger(r.version) || Number(r.version) < 1) return null;
+    return <button className="text-link small" onClick={() => navigate(`/projects/${event.projectId}?projectRecord=${r.recordId}&version=${r.version}&open=${crypto.randomUUID()}`)}>查看项目准确记录 v{String(r.version)}</button>;
+  }
   function show(value: unknown): string { if (value === null || value === undefined || value === '') return '未填写'; if (typeof value === 'object') return String((value as { name?: unknown }).name ?? '已记录'); return ({ active: '推进中', observing: '待观察', closed: '已结束', high: '高', normal: '普通', low: '低' } as Record<string, string>)[String(value)] ?? String(value); }
   const [limit, setLimit] = useState(30);
-  return <div className="stack"><Panel title="业务过程与变更依据"><div className="history-list">{detail.events.slice(0, limit).map(event => <article className="history-entry" key={event.id}><i className="history-dot"/><header><strong>{actionNames[event.action]}{event.kind === 'case' ? ' Case' : event.kind === 'project' ? '项目' : '任务'}</strong><time title={event.occurredAt}>{formatTime(event.occurredAt)}</time></header><p className="small muted">{event.actor.name} · 修订 {event.revision} · {event.kind === 'project' ? '项目记录' : '本地记录'}</p>{event.reason && <p className="history-reason">{event.reason}</p>}<details><summary>查看记录详情</summary><dl>{Object.entries(event.changes).map(([field, change]) => <div key={field}><dt>{fields[field] ?? field}</dt><dd><span className="old-value">{show(change.before)}</span><Icon name="arrow" size={12}/><span>{show(change.after)}</span></dd></div>)}</dl></details>{recordLink(event)}{event.kind === 'project' && event.projectId && detail.item.kind === 'case' && <button className="text-link small" onClick={() => navigate(`/projects/${event.projectId}`)}>进入原项目<Icon name="arrow" size={12}/></button>}</article>)}</div>{detail.events.length > limit && <button className="btn secondary load-more" onClick={() => setLimit(limit + 30)}>继续加载记录</button>}</Panel>
-    {!!detail.closures.length && <Panel title="逐轮结束与重开依据"><div className="card-body stack">{detail.closures.map(closure => <article className="cycle" key={closure.id}><h3>第 {closure.round} 轮 · {closure.outcome === 'completed' ? '完成' : '终止'}</h3><p>{closure.reason}</p><small>{closure.actor.name} · {formatTime(closure.occurredAt)}</small><p className="muted small">结束时有 {closure.snapshot.unfinishedTasks} 项未完成任务、{closure.snapshot.unfinishedProjects} 个未完成项目。</p>{closure.reopen && <div className="reopen-note"><strong>重开至第 {closure.reopen.newRound} 轮</strong><p>{closure.reopen.reason}</p><small>{closure.reopen.actor.name} · {formatTime(closure.reopen.occurredAt)}</small></div>}</article>)}</div></Panel>}
+  return <div className="stack"><Panel title="业务过程与变更依据"><div className="history-list">{detail.events.slice(0, limit).map(event => <article className="history-entry" key={event.id}><i className="history-dot"/><header><strong>{actionNames[event.action]}{event.kind === 'case' ? ' Case' : event.kind === 'project' ? '项目' : '任务'}</strong><time title={event.occurredAt}>{formatTime(event.occurredAt)}</time></header><p className="small muted">{event.actor.name} · 修订 {event.revision} · {event.kind === 'project' ? '项目记录' : '本地记录'}</p>{event.reason && <p className="history-reason">{event.reason}</p>}<details><summary>查看记录详情</summary><dl>{Object.entries(event.changes).map(([field, change]) => <div key={field}><dt>{fields[field] ?? field}</dt><dd><span className="old-value">{show(change.before)}</span><Icon name="arrow" size={12}/><span>{show(change.after)}</span></dd></div>)}</dl></details>{recordLink(event)}{projectLink(event)}{event.kind === 'project' && event.projectId && detail.item.kind === 'case' && <button className="text-link small" onClick={() => navigate(`/projects/${event.projectId}`)}>进入原项目<Icon name="arrow" size={12}/></button>}</article>)}</div>{detail.events.length > limit && <button className="btn secondary load-more" onClick={() => setLimit(limit + 30)}>继续加载记录</button>}</Panel>
+    {!!detail.closures.length && <Panel title="逐轮结束与重开依据"><div className="card-body stack">{detail.closures.map(closure => <article className="cycle" key={closure.id}><h3>第 {closure.round} 轮 · {closure.outcome === 'completed' ? '完成' : '终止'}</h3><p>{closure.reason}</p><small>{closure.actor.name} · {formatTime(closure.occurredAt)}</small><p className="muted small">结束时有 {closure.snapshot.unfinishedTasks} 项未完成任务、{closure.snapshot.unfinishedProjects} 个未完成项目。{closure.snapshot.milestones && `未完节点 ${closure.snapshot.milestones.length} 个。`}</p>{closure.snapshot.milestones?.map(n => <p className="small muted" key={n.id}>{n.name} · 当时 v{n.version} · {n.id}</p>)}{closure.reopen && <div className="reopen-note"><strong>重开至第 {closure.reopen.newRound} 轮</strong><p>{closure.reopen.reason}</p><small>{closure.reopen.actor.name} · {formatTime(closure.reopen.occurredAt)}</small></div>}</article>)}</div></Panel>}
   </div>;
 }
 
 function DetailPage({ detail, navigate, form, pinned, togglePin, status, busy, recordsChanged, actorName, recoveryKey }: { detail: ManagementDetail; navigate: Navigate; form(request: FormRequest): void; pinned: boolean; togglePin(): void; status(value: 'active' | 'observing'): void; busy: boolean; recordsChanged(): void; actorName: string; recoveryKey: string }) {
   const item = detail.item;
   const records = useCaseRecordUI(item.kind === 'case' ? item : null, actorName, recordsChanged, recoveryKey);
+  const projectRecords = useProjectRecordUI(item.kind === 'project' ? item : null, recordsChanged, recoveryKey);
   const key = `aurora.tab.${item.workspaceId}.${item.id}`;
   const [tab, setTab] = useState(() => readPreference(key, 'overview', (value): value is string => typeof value === 'string' && Object.hasOwn(tabLabels, value)));
   const [projectHistory, setProjectHistory] = useState(false);
   const closed = item.status === 'closed';
   const parentClosed = detail.parent?.status === 'closed';
-  const editable = !closed && !parentClosed;
+  const editable = !closed && !parentClosed && (item.kind === 'case' || projectRecords.canNew);
   const createProject = () => form({ kind: 'project', mode: 'create', parent: item as CaseRoot });
   function pickTab(value: string) { setTab(value); savePreference(key, value); }
   const edit = () => form({ kind: item.kind, mode: editable ? 'edit' : 'correct', item, detail });
@@ -117,7 +127,7 @@ function DetailPage({ detail, navigate, form, pinned, togglePin, status, busy, r
   return <>
     <div className="breadcrumbs"><button onClick={() => navigate(item.kind === 'case' ? '/cases' : '/cases?type=projects')}>{item.kind === 'case' ? 'Decision Case' : '全部项目'}</button><Icon name="chevron" size={12}/>{detail.parent && <><button onClick={() => navigate(`/cases/${detail.parent!.id}`)}>{detail.parent.name}</button><Icon name="chevron" size={12}/></>}<span>{item.code}</span></div>
     <header className="detail-heading"><div><div className="detail-labels"><Status item={item}/>{item.kind === 'case' && <span className={`priority priority-${item.priority}`}><i/>{priorityLabels[item.priority]}</span>}<span className="code">{item.code}</span><span className="round-label">第 {item.round} 轮推进</span></div><h1>{item.name}</h1><div className="detail-meta"><Person name={item.owner?.name}/>{item.kind === 'project' && <span>期望交付 {dateLabel(item.dueDate)}</span>}<time title={item.updatedAt}>最近变化 {formatTime(item.updatedAt)}</time><button className="text-link small" onClick={edit}>{editable ? item.kind === 'case' ? '编辑事项' : '编辑项目' : '名称纠错'}</button></div></div><div className="heading-actions"><button className="btn secondary" title={unavailable} disabled><Icon name="sparkle"/>{item.kind === 'case' ? 'Case' : '项目'}助手</button><button className="btn primary" title={unavailable} disabled><Icon name="plus"/>新建任务</button></div></header>
-    {closed && <div className="closed-banner"><Icon name="case" size={19}/><div><strong>已结束 · {detail.closures[0]?.outcome === 'terminated' ? '终止' : detail.closures[0]?.outcome === 'completed' ? '完成' : '结束类型待核对'}</strong><p>{detail.closures[0]?.reason ?? '结束依据暂不可得。'} 既有工作和历史继续保留。</p></div><button className="btn secondary small" disabled={!!parentClosed} title={parentClosed ? '先重新推进所属 Case' : undefined} onClick={() => lifecycle('reopen')}>{item.kind === 'case' ? '重新推进 Case' : '恢复项目'}</button></div>}
+    {closed && <div className="closed-banner"><Icon name="case" size={19}/><div><strong>已结束 · {detail.closures[0]?.outcome === 'terminated' ? '终止' : detail.closures[0]?.outcome === 'completed' ? '完成' : '结束类型待核对'}</strong><p>{detail.closures[0]?.reason ?? '结束依据暂不可得。'} 既有工作和历史继续保留。</p></div><button className="btn secondary small" disabled={!!parentClosed || projectRecords.parentUnavailable} title={parentClosed ? '先重新推进所属 Case' : projectRecords.parentUnavailable ? '先核对所属 Case 状态' : undefined} onClick={() => lifecycle('reopen')}>{item.kind === 'case' ? '重新推进 Case' : '恢复项目'}</button></div>}
     {parentClosed && !closed && <div className="callout warning">所属 Case 已结束。既有事实和名称纠错仍可处理；安排新工作前先重新推进 Case。<button className="text-link" onClick={() => navigate(`/cases/${detail.parent!.id}`)}>查看所属 Case<Icon name="arrow" size={12}/></button></div>}
     {item.kind === 'case' ? <>
       <RecordReadState control={records}/>
@@ -130,11 +140,11 @@ function DetailPage({ detail, navigate, form, pinned, togglePin, status, busy, r
       {tab === 'history' && <HistoryView detail={detail} navigate={navigate} readRecord={records.read}/>}
     </> : <>
       <section className="card project-stats">{work}</section><div className="detail-grid project-grid"><div className="stack main-column">{summary}{taskPanel}
-        {['关键节点', '已接收成果', '共用约定'].map(label => <details className="card section-details" key={label}><summary><span><strong>{label}</strong><small>{label === '共用约定' ? '可选 · 尚未提供' : '暂未开放'}</small></span><span className="muted">＋</span></summary><div className="card-body small muted">{label === '已接收成果' ? '只聚合原任务已实际接收的交付，验收仍在对应任务内。' : `${label}将在后续提供，不影响当前项目轻管理。`}</div></details>)}
+        <ProjectRecordSections control={projectRecords}/>
         <details className="card section-details" open={projectHistory} onToggle={event => setProjectHistory(event.currentTarget.open)}><summary><span><strong>项目过程与结束依据</strong><small>{detail.events.length} 条 · 与 Case 同源</small></span></summary><div className="section-content"><HistoryView detail={detail} navigate={navigate}/></div></details><div className="project-close"><p>项目结束由你明确判断，任务验收与 Case 结果分别管理。</p>{!closed && closeButton}</div>
-      </div><aside className="stack side-column">{pending}<Panel title="所属 Case"><div className="card-body">{detail.parent ? <><Status item={detail.parent}/><h3 className="parent-title"><button onClick={() => navigate(`/cases/${detail.parent!.id}`)}>{detail.parent.name}</button></h3><span className="code">{detail.parent.code}</span><p className="small muted">项目任务完成数不替代 Case 业务结果。</p></> : <p className="muted">所属 Case 暂不可读；项目自身可读内容继续保留。</p>}</div></Panel></aside></div>
+      </div><aside className="stack side-column">{pending}{projectRecords.parentPanel}</aside></div>
     </>}
-    {records.dialogs}
+    {records.dialogs}{projectRecords.dialogs}
   </>;
 }
 
@@ -258,7 +268,7 @@ function App() {
         {quickPending && <section className="callout warning" role="status"><p>推进状态的保存结果尚待核对。页面导航不会取消原请求。</p><button className="btn secondary small" disabled={busy} onClick={() => { void setStatus('active', true); }}>核对原推进状态结果</button></section>}
         {pendingSaves.unavailable && <p className="callout warning" role="alert">当前设备的待核保存信息暂不可读。请恢复浏览器存储后重试，未自动重放操作。</p>}
         {!!pendingSaves.pending.length && <section className="callout warning" aria-label="待核保存结果"><p>有 {pendingSaves.pending.length} 项保存结果尚待核对。请核对原结果，无需重新执行结束、重开或创建。</p><ul className="pending-saves">{pendingSaves.pending.map(saved => <li key={saved.operationId}><button className="text-link" disabled={busy} onClick={() => { void recoverSaved(saved); }}>{pendingLabel(saved)}{pendingName(saved) ? ` · ${saved.mode === 'create' && saved.kind === 'project' ? '所属 Case：' : ''}${pendingName(saved)}` : ''}</button></li>)}</ul></section>}
-        {directory && <RecordPendingRecovery workspaceId={directory.workspace.id} navigate={nav}/>}
+        {directory && <><RecordPendingRecovery workspaceId={directory.workspace.id} navigate={nav}/><ProjectPendingRecovery workspaceId={directory.workspace.id} navigate={nav}/></>}
         {!directory && !directoryError && <p role="status" className="loading">正在读取本地工作空间…</p>}
         {directory && !route && <Directory key={type} data={directory} type={type} navigate={nav} pinned={pinned} create={() => setForm({ kind: 'case', mode: 'create' })}/>}
         {directory && route && <>{detailError && <ErrorNotice error={detailError} retry={() => setRefresh(n => n + 1)}/>}{current ? <DetailPage key={current.item.id} detail={current} navigate={nav} form={setForm} pinned={pinned.includes(current.item.id)} togglePin={togglePin} status={value => { void setStatus(value); }} busy={busy || !!quickPending} actorName={directory.actor.name} recoveryKey={path.split('?')[1] ?? ''} recordsChanged={() => setRefresh(n => n + 1)}/> : !detailError && <p role="status" className="loading">正在读取详情…</p>}</>}
