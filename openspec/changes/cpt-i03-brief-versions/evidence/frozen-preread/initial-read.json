@@ -1,0 +1,196 @@
+{
+  "at": "2026-12-06T03:45:40.382Z",
+  "url": "http://127.0.0.1:3014/#task/t01",
+  "browser": "156.0.8078.79",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "sha256": "3de90ea3d1c18481821e8fb59eeac63e8ddc42e7c7a5a521ae5a7c0f01cd6b39",
+  "scope": "read-only frozen v13, browser synthetic demo only; no production writes",
+  "buttons": [
+    {
+      "text": "返回上个位置",
+      "action": "nav-back"
+    },
+    {
+      "text": "页面帮助",
+      "action": "help-current-page"
+    },
+    {
+      "text": "任务中心"
+    },
+    {
+      "text": "编辑基本信息",
+      "action": "t-edit",
+      "id": "t01"
+    },
+    {
+      "text": "任务过程",
+      "action": "t-history",
+      "id": "t01"
+    },
+    {
+      "text": "任务助手",
+      "action": "task-assistant",
+      "id": "t01"
+    },
+    {
+      "text": "外发任务",
+      "action": "dispatch-task",
+      "id": "t01"
+    },
+    {
+      "text": "任务说明书",
+      "action": "task-detail-tab"
+    },
+    {
+      "text": "外发与进展",
+      "action": "task-detail-tab"
+    },
+    {
+      "text": "交付与验收",
+      "action": "task-detail-tab"
+    },
+    {
+      "text": "编辑正文",
+      "action": "b-edit",
+      "id": "t01"
+    },
+    {
+      "text": "粘贴外部全文",
+      "action": "b-import",
+      "id": "t01"
+    },
+    {
+      "text": "检查整稿",
+      "action": "b-assistant",
+      "id": "t01"
+    },
+    {
+      "text": "",
+      "action": "b-ui-outline"
+    },
+    {
+      "text": "",
+      "action": "b-ui-outline"
+    },
+    {
+      "text": "",
+      "action": "b-ui-outline"
+    },
+    {
+      "text": "",
+      "action": "b-ui-outline"
+    },
+    {
+      "text": "查看完整过程",
+      "action": "t-history",
+      "id": "t01"
+    },
+    {
+      "text": "任务说明书 v1 已保存\n原操作者未知 · 原记录未提供准确时间 · 原时间：今天 10:42",
+      "action": "t-event",
+      "id": "t01"
+    },
+    {
+      "text": "查看准确版",
+      "action": "b-ref-open",
+      "id": "t01"
+    },
+    {
+      "text": "到知识资产",
+      "action": "b-ref-knowledge",
+      "id": "t01"
+    },
+    {
+      "text": "查看准确版",
+      "action": "b-ref-open",
+      "id": "t01"
+    },
+    {
+      "text": "到知识资产",
+      "action": "b-ref-knowledge",
+      "id": "t01"
+    },
+    {
+      "text": "比较",
+      "action": "b-compare",
+      "id": "t01"
+    },
+    {
+      "text": "v1",
+      "action": "b-version",
+      "id": "t01"
+    },
+    {
+      "text": "准确阅读",
+      "action": "b-version",
+      "id": "t01"
+    },
+    {
+      "text": "回填到编辑稿",
+      "action": "b-restore",
+      "id": "t01"
+    },
+    {
+      "text": "完整版本记录",
+      "action": "b-history",
+      "id": "t01"
+    },
+    {
+      "text": "编辑",
+      "action": "t-edit",
+      "id": "t01"
+    },
+    {
+      "text": "提升新客 30 日复购"
+    },
+    {
+      "text": "整理项目归属",
+      "action": "t-organize",
+      "id": "t01"
+    },
+    {
+      "text": "查看提醒",
+      "action": "t-needs",
+      "id": "t01"
+    },
+    {
+      "text": "终止未交接任务",
+      "action": "t-terminate",
+      "id": "t01"
+    }
+  ],
+  "forms": [],
+  "skeleton": [
+    {
+      "class": "tx-main-column",
+      "rect": {
+        "x": 272,
+        "y": 484.8125,
+        "width": 799,
+        "height": 1063.359375,
+        "top": 484.8125,
+        "right": 1071,
+        "bottom": 1548.171875,
+        "left": 272
+      },
+      "columns": "none"
+    },
+    {
+      "class": "tx-task-sidebar",
+      "rect": {
+        "x": 1094,
+        "y": 484.8125,
+        "width": 310,
+        "height": 1825.296875,
+        "top": 484.8125,
+        "right": 1404,
+        "bottom": 2310.109375,
+        "left": 1094
+      },
+      "columns": "none"
+    }
+  ]
+}

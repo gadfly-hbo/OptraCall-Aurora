@@ -1,0 +1,14 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.click: Error: strict mode violation: locator('[data-action="b-edit"]') resolved to 2 elements:
+    1) <button type="button" data-id="t01" data-action="b-edit" class="btn btn-secondary btn-small">继续编辑稿</button> aka getByRole('button', { name: '继续编辑稿' })
+    2) <button type="button" data-id="t01" data-action="b-edit" class="btn btn-primary btn-small">编辑正文</button> aka getByRole('button', { name: '编辑正文' })
+
+Call log:
+[2m  - waiting for locator('[data-action="b-edit"]')[22m
+
+    at /workspace/scratch/i03b-baseline/read-save-history.mjs:4:157
+
+Node.js v26.14.0

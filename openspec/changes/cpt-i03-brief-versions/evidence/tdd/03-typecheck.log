@@ -1,0 +1,5 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+src/client/app.tsx(87,9): error TS2741: Property 'brief_saved' is missing in type '{ task_organized: string; task_terminated: string; task_restored: string; milestone_created: string; milestone_changed: string; agreement_saved: string; created: string; renamed: string; updated: string; status_changed: string; closed: string; reopened: string; decision_created: string; ... 6 more ...; summary_selec...' but required in type 'Record<"agreement_saved" | "brief_saved" | "closed" | "created" | "decision_corrected" | "decision_created" | "decision_replaced" | "decision_withdrawn" | "feedback_corrected" | ... 11 more ... | "updated", string>'.

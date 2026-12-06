@@ -1,0 +1,9 @@
+# I03B 精选复用
+
+FE06已核来源：gadfly-hbo/OptraCall 固定418a8f8a2d6c627cd1984a4e87924b1349228bb2 的 src/host/ui/StrategyDiscussionReply.tsx，Gitblob d334a89cb36c745f57dc81fc94cc95a24d454724，6205bytes，SHA256 2feb23474f8447335d0740574c0c23a2bf284292d8e3e7f39876e72b95e3066f；精确package.json 1800bytes/7992a8e3cb9a96db6180872223bd6e86b4a4f0fa/SHA256 9b645f6a7f3ddc628d60d3ce777932c36a80669f0fac870bd53d81c059f394bf。通过GitHub连接器base64实际可访问，字节独立重算同时匹配旧reuse assessment source-inputs。Mac旧源码未访问。
+
+实际迁入 src/client/markdown.tsx：原8–91行的Marked GFM/CJK lexer→React token渲染、table滚动、安全http/https无credential链接、原HTML文本化/图片只显示alt文字、解析失败保全文。精确marked18.0.11/marked-cjk-friendly0.1.2与旧清单相同，正常npm安装/锁定，未修改依赖产物。排除原1–4行旧领域导入及其余Transcript/NativeMessage/StrategyAttachmentEvidence/会话折叠业务；非整搬旧App、业务Store或Runtime。
+
+适配差异：导出MarkdownDocument；strategy/sg命名改brief；标题恢复h1–h6以符合B正文层级，原转h3是旧回复流特殊需求；增加由同一顶层token索引生成的唯一heading id/轻目录，样式按冻结v13/品牌蓝。正文和manifest权威来自新Brief SQLite领域，不迁旧账本。
+
+现有Aurora复用：management transport/typed runtime验证、Host actor/space、root_operations durable回执/短事务/unknown隔离、Task根repository单一写权、真实Case/Project准确record reader及现有Dialog/drawer/Panel/theme。草稿与不可变版是当前新领域，非旧bootstrap已完成的假设。未调用Pi/Semantica/真实模型/知识MCP/云/市场，SDK目标不变。

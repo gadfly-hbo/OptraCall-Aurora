@@ -1,0 +1,35 @@
+✖ BV02/03: real Brief editor explicitly saves Markdown, leaves immutable v1 and restores after reload (6732.489441ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7210.72952
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:937:1
+✖ BV02/03: real Brief editor explicitly saves Markdown, leaves immutable v1 and restores after reload (6732.489441ms)
+  locator.click: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: '编辑正文', exact: true })[22m
+  [2m    - locator resolved to <button disabled title="说明书全文编辑尚未开放" class="btn primary small">编辑正文</button>[22m
+  [2m  - attempting click action[22m
+  [2m    2 × waiting for element to be visible, enabled and stable[22m
+  [2m      - element is not enabled[22m
+  [2m    - retrying click action[22m
+  [2m    - waiting 20ms[22m
+  [2m    2 × waiting for element to be visible, enabled and stable[22m
+  [2m      - element is not enabled[22m
+  [2m    - retrying click action[22m
+  [2m      - waiting 100ms[22m
+  [2m    11 × waiting for element to be visible, enabled and stable[22m
+  [2m       - element is not enabled[22m
+  [2m     - retrying click action[22m
+  [2m       - waiting 500ms[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:942:105) {
+    name: 'TimeoutError'
+  }

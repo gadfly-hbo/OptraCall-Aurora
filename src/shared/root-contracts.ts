@@ -1,5 +1,6 @@
 /** Root storage seam. Revision is an edit baseline, never a Brief or knowledge version. */
 import type { CaseRecordRef } from './case-record-contracts.ts';
+import type { BriefSelection } from './brief-contracts.ts';
 import type { TaskReference } from './task-contracts.ts';
 export type RootKind = 'case' | 'project' | 'task';
 export type Priority = 'high' | 'normal' | 'low';
@@ -31,7 +32,7 @@ export interface CreateRootInput {
 }
 export interface CreateCaseInput extends CreateRootInput { background?: string; expectedOutcome?: string; priority?: Priority }
 export interface CreateProjectInput extends CreateRootInput { caseId: string; scope?: string; expectedDelivery?: string; dueDate?: string | null }
-export interface CreateTaskInput extends CreateRootInput { caseId: string; projectId?: string | null; summary?: string; purpose?: string; dueDate?: string | null; priority?: Priority; references?:TaskReference[];followupOf?:string|null }
+export interface CreateTaskInput extends CreateRootInput { caseId: string; projectId?: string | null; summary?: string; purpose?: string; dueDate?: string | null; priority?: Priority; references?:TaskReference[];followupOf?:string|null;initialBrief?:{body:string;references:BriefSelection[];providedBy:string} }
 export interface RenameRootInput {
   workspaceId: string; operationId: string; id: string; expectedRevision: number; name: string; reason?: string;
 }
@@ -41,7 +42,7 @@ export interface RootEvent {
   revision: number; action: 'created' | 'renamed' | 'updated' | 'status_changed' | 'closed' | 'reopened'
     | 'decision_created' | 'decision_corrected' | 'decision_replaced' | 'decision_withdrawn'
     | 'milestone_created' | 'milestone_changed' | 'agreement_saved' | 'task_organized' | 'task_terminated' | 'task_restored'
-    | 'feedback_created' | 'feedback_corrected' | 'feedback_inactivated' | 'summary_selected'; actor: LocalActor;
+    | 'brief_saved' | 'feedback_created' | 'feedback_corrected' | 'feedback_inactivated' | 'summary_selected'; actor: LocalActor;
   operationId: string; occurredAt: string; changes: Record<string, { before: unknown; after: unknown }>;
   reason?: string; recordId?: string;
 }

@@ -1,0 +1,57 @@
+{
+  "phase": "I03B #19 read-only preparation; no production claim/implementation",
+  "reader": "Codex /root personally viewed all9 original screenshots through view_image",
+  "actions": [
+    "read frozen Task t01 Brief page",
+    "enter in-page edit form: one visible body textarea, no modal",
+    "type synthetic Markdown custom heading/list/table and reason, explicit save -> v2",
+    "open unified current/history right drawer; v1 unknown metadata retained; new reason belongs v2",
+    "choose savedv1/v2 -> read body/ref diff in right drawer",
+    "explicit oldv1 restore -> unsaved editor still based on savedv2; current saved version unchanged"
+  ],
+  "notes": [
+    "saved-v2 viewport retained scroll at source process/metadata; it proves visible v2 saved event, not a full Markdown body rendering comparison",
+    "initial duplicate b-edit locator failure preserved; used observed continue-edit/current-edit entry explicitly",
+    "remaining compare/old restore/accurate selection/errors/narrow/dark/full40 mapping and UI coding preread unfinished",
+    "browser storage profiles only isolated scratch; no Mac/production/model/SDK calls",
+    "compare requires its version-choice form submit before right drawer; restore requires its existing explicit return-to-draft form; original two locator timeouts preserved, not product RED"
+  ],
+  "images": [
+    {
+      "path": "brief-read-1440.png",
+      "sha256": "3de90ea3d1c18481821e8fb59eeac63e8ddc42e7c7a5a521ae5a7c0f01cd6b39"
+    },
+    {
+      "path": "brief-edit-1440.png",
+      "sha256": "ed957b1d416cc334af06b3783b52ac1068b18702e3a8a95c09a45601fb608fb6"
+    },
+    {
+      "path": "brief-edit-body-1440.png",
+      "sha256": "4c8bf3ab358d88be11854a78974eee5b17edffb972129595c5dcff28537c6a32"
+    },
+    {
+      "path": "brief-saved-v2-1440.png",
+      "sha256": "a54787859e0b1559b7c11f97395ae7e5947dad788c88c3d14a640596320d7fce"
+    },
+    {
+      "path": "brief-version-list-1440.png",
+      "sha256": "77c5dcdb08a5182cebd7f718b532a595624d72322faf913c3691f500cde3585c"
+    },
+    {
+      "path": "brief-compare-choice-1440.png",
+      "sha256": "18beb45c6c3c696fc8859dc6f92b3216d647f901b9ad5241620cd574ae0007b4"
+    },
+    {
+      "path": "brief-compare-v1-v2-1440.png",
+      "sha256": "509277a8ba64ba552bfd6d03574fad0efa967650329d54ab9f03bf0856054a58"
+    },
+    {
+      "path": "brief-old-version-restore-choice-1440.png",
+      "sha256": "780e202b3679a086aa30e10b1cd4a476348b14365afc4de4dd08fb8ca7d6e210"
+    },
+    {
+      "path": "brief-old-version-to-draft-1440.png",
+      "sha256": "9a401f8a14c5f632a87d06cfd1eda717769241da644d9a5851b877c0ccc6bbb7"
+    }
+  ]
+}

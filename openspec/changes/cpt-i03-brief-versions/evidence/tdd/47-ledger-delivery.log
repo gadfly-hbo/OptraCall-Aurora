@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/OptraCall-Aurora/scripts/check-v010-coverage.py", line 224, in <module>
+    main()
+  File "/workspace/OptraCall-Aurora/scripts/check-v010-coverage.py", line 212, in main
+    expected = check(data)
+               ^^^^^^^^^^^
+  File "/workspace/OptraCall-Aurora/scripts/check-v010-coverage.py", line 136, in check
+    require(any(packages[p]["status"] != "delivered" for p in r["packages"]),
+  File "/workspace/OptraCall-Aurora/scripts/check-v010-coverage.py", line 59, in require
+    raise ValueError(message)
+ValueError: unfinished row has no open owner: C01-1

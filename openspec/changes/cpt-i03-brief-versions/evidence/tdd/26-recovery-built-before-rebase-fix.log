@@ -1,0 +1,22 @@
+✔ BV04/05 browser: lost save ACK survives reload and resolves the original operation without a second version (2570.125695ms)
+✖ BV05 browser: two windows preserve both drafts on CAS conflict; explicit rebase keeps readable copies (18905.583576ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22206.897391
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:955:1
+✖ BV05 browser: two windows preserve both drafts on CAS conflict; explicit rebase keeps readable copies (18905.583576ms)
+  locator.click: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: /核对基准变化时保留的 Host 草稿/ })[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:958:810) {
+    name: 'TimeoutError'
+  }

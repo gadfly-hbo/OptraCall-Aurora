@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-06T04:43:47.139Z",
+  "url": "http://127.0.0.1:3014/#task/t01",
+  "viewport": {
+    "width": 390,
+    "height": 1000
+  },
+  "sha256": "fd6b6c76056e7d78803e347675a0bdbe47b08153b04c824cfac105bfd7f6937a",
+  "errors": [],
+  "geometry": [
+    {
+      "class": "tx-task-sidebar",
+      "rect": {
+        "x": 17,
+        "y": 486.578125,
+        "width": 356,
+        "height": 1793.1875,
+        "top": 486.578125,
+        "right": 373,
+        "bottom": 2279.765625,
+        "left": 17
+      },
+      "columns": "repeat(2, minmax(0px, 1fr))"
+    }
+  ],
+  "forms": []
+}

@@ -1,0 +1,39 @@
+✔ BV03/04/05: private CAS drafts, no-op metadata, refs-only versions and immutable originals (92.790394ms)
+✔ BV05/09: Task and saved-version baselines guard stale drafts; ended parents require explicit correction (60.51869ms)
+✔ BV07: source versions and metadata are exact; forged scope, unknown versions, HTML URLs and duplicate refs rejected (45.310721ms)
+✔ BV04: atomic rollback and lost COMMIT ACK preserve exact operation and freeze all write capabilities (54.079043ms)
+✔ BV02/07: initial full Markdown and selections form v1 atomically with the new Task (28.253259ms)
+✔ BV02/03/04: real HTTP incomplete v1, private draft, immutable explicit save and restart receipt (121.121961ms)
+✖ BV02: exact schema6 upgrade retains every row and receipt; legacy Task has no invented Brief (40.203918ms)
+✔ bootstrap persists one workspace and no business seed across reopen (52.864927ms)
+✔ unsupported schema is rejected without modifying the existing database (21.619525ms)
+✔ corrupt and foreign databases are rejected in place (13.171894ms)
+✔ invalid directory and symlink paths preserve their original targets (2.572168ms)
+✔ normal close is idempotent and does not read sibling legacy data (25.997177ms)
+✔ invalid workspace metadata and missing singleton are not silently rebuilt (62.797158ms)
+✔ reserved file directories and database symbolic links cannot redirect writes (2.902111ms)
+✔ a foreign hot rollback journal is rejected without recovery or any byte changes (845.961705ms)
+✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (71.995576ms)
+✔ a symbolic-link ancestor is rejected before creating any target directories or files (2.053341ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1355.741167
+
+✖ failing tests:
+
+test at tests/server/brief-versions.test.ts:104:1
+✖ BV02: exact schema6 upgrade retains every row and receipt; legacy Task has no invented Brief (40.203918ms)
+  Error: near "CREATE": syntax error
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/brief-versions.test.ts:108:6)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    code: 'ERR_SQLITE_ERROR',
+    errcode: 1,
+    errstr: 'SQL logic error'
+  }

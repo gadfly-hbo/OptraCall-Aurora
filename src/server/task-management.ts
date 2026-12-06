@@ -70,7 +70,7 @@ export function createTaskManagement(db:DatabaseSync,p:Port):TaskManagementComma
   },
   terminate:input=>lifecycle(input,'terminate'),restore:input=>lifecycle(input,'restore'),
   history(workspace,id,cursor){p.scope(workspace);const item=p.getTask(p.uuid(id));if(cursor)p.uuid(cursor);
-   const rows=db.prepare(`SELECT *,NULL AS reason FROM root_events WHERE workspace_id=? AND task_id=? UNION ALL SELECT * FROM task_events WHERE workspace_id=? AND task_id=? ORDER BY revision DESC,id DESC`).all(w,item.id,w,item.id);
+   const rows=db.prepare(`SELECT *,NULL AS reason FROM root_events WHERE workspace_id=? AND task_id=? UNION ALL SELECT * FROM task_events WHERE workspace_id=? AND task_id=? UNION ALL SELECT * FROM brief_events WHERE workspace_id=? AND task_id=? ORDER BY revision DESC,id DESC`).all(w,item.id,w,item.id,w,item.id);
    const start=cursor?rows.findIndex(r=>r.id===cursor)+1:0;if(cursor&&start===0)p.fail('NOT_FOUND');const selected=rows.slice(start,start+50);
    const events=selected.map<RootEvent>(r=>({id:String(r.id),workspaceId:w,kind:'task',subjectId:item.id,caseId:String(r.case_id),projectId:r.project_id as string|null,taskId:item.id,revision:Number(r.revision),action:r.action as RootEvent['action'],actor:{kind:'local',id:String(r.actor_id),name:String(r.actor_name)},operationId:String(r.operation_id),occurredAt:String(r.occurred_at),changes:JSON.parse(String(r.changes_json)),...(r.reason===null?{}:{reason:String(r.reason)})}));
    return {contract:'aurora.task-history/1',item,events,next:start+selected.length<rows.length?events.at(-1)!.id:null};

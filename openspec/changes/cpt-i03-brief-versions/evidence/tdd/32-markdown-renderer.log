@@ -1,0 +1,25 @@
+✖ BV06 FE06: real React renderer retains CJK Markdown structure and unique anchors without HTML, unsafe links or image loads (200.081829ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 368.016315
+
+✖ failing tests:
+
+test at tests/engineering/brief-markdown.test.mjs:9:1
+✖ BV06 FE06: real React renderer retains CJK Markdown structure and unique anchors without HTML, unsafe links or image loads (200.081829ms)
+  Error: Dynamic require of "util" is not supported
+      at file:///tmp/aurora-markdown-lHrOVu/renderer.mjs:11:9
+      at file:///tmp/aurora-markdown-lHrOVu/renderer.mjs:27713:18
+      at node_modules/react-dom/cjs/react-dom-server.node.development.js (file:///tmp/aurora-markdown-lHrOVu/renderer.mjs:29166:7)
+      at __require2 (file:///tmp/aurora-markdown-lHrOVu/renderer.mjs:15:52)
+      at node_modules/react-dom/server.node.js (file:///tmp/aurora-markdown-lHrOVu/renderer.mjs:29181:11)
+      at __require2 (file:///tmp/aurora-markdown-lHrOVu/renderer.mjs:15:52)
+      at file:///tmp/aurora-markdown-lHrOVu/renderer.mjs:29508:29
+      at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+      at ModuleJobSync.run (node:internal/modules/esm/module_job:687:25)
+      at node:internal/modules/esm/loader:698:42

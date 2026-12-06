@@ -55,3 +55,10 @@ test('server cannot bypass source boundaries through absolute paths or module UR
     }
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test('I03B: only the reviewed Markdown leaf can import Marked/CJK; arbitrary clients and subpaths remain closed',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'aurora-markdown-boundary-'));try{await mkdir(join(root,'src/client'),{recursive:true});const leaf=join(root,'src/client/markdown.tsx');await writeFile(leaf,"import{Marked}from'marked';import cjk from'marked-cjk-friendly';");assert.deepEqual(await inspectBoundaries(root),[]);
+ for(const target of ['marked','marked-cjk-friendly','marked/internal','node:fs','../server/storage.ts']){await writeFile(join(root,'src/client/other.ts'),`import x from ${JSON.stringify(target)};`);assert((await inspectBoundaries(root)).some(p=>p.includes('other.ts')),target);}
+ await writeFile(join(root,'src/client/other.ts'),'');await writeFile(leaf,"import x from 'marked/internal';");assert((await inspectBoundaries(root)).some(p=>p.includes('marked/internal')));
+ }finally{await rm(root,{recursive:true,force:true});}
+});

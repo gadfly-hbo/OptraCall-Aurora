@@ -1,0 +1,45 @@
+{
+  "phase": "dirty WIP product; not candidate approval evidence",
+  "reader": "Codex /root personally viewed all8 originals via view_image",
+  "images": [
+    {
+      "path": "brief-create-1440-light.png",
+      "sha256": "30bd3fbaeee5f81eb63a1d734925bcf7e970f667de216b9f23b2e56cebbfd73d"
+    },
+    {
+      "path": "brief-editor-1024-light.png",
+      "sha256": "afe4ff5be32454b2c07e8f11d119cddb7d5a458a251a5715582aa5ad082d3174"
+    },
+    {
+      "path": "brief-editor-1440-light.png",
+      "sha256": "c9774713fc3946ff2604ccb8205246921a6c64eb77fcd2a4633ba41fa0d7d28a"
+    },
+    {
+      "path": "brief-editor-390-dark.png",
+      "sha256": "d7a344daaefec34340daffa40ef4e8447670df34be332cbd6d7aff1e746e27b9"
+    },
+    {
+      "path": "brief-editor-390-light.png",
+      "sha256": "b4249e4722f987d45df3045da6ca0e4e86ff840eed68d8a01df1d9dd2e9bba36"
+    },
+    {
+      "path": "brief-history-1440-dark.png",
+      "sha256": "13cd8ea6065baafd02ddc231b17442dfc71c0a947d3678b4f373462816958955"
+    },
+    {
+      "path": "brief-reading-1440-light.png",
+      "sha256": "e278d5d23f97742ada214b08c6b0804218afcd57786298f8c3e138f70c311c4e"
+    },
+    {
+      "path": "brief-reading-390-dark.png",
+      "sha256": "838d60c4b070dd7140c8165e070aec3643a42143d952a8f66c46d0e2725eaf5a"
+    }
+  ],
+  "notes": [
+    "actual React/HTTP/SQLite, Task created through real UI; synthetic C/P setup via real HTTP",
+    "no pageerrors or nonHost requests observed",
+    "creation toast retained in original WIP images; final fixed-candidate captures must wait for normal toast dismissal",
+    "1024 and1440 two columns;390 one column/body then references; current brand blue/light/dark",
+    "这些dirty WIP图只有当时build/Host/assets标识，没有逐文件未提交摘要，不能作为固定候选或PR前视觉验收证据；不以后续树摘要回填原身份。"
+  ]
+}

@@ -1,0 +1,26 @@
+✔ BV03/04/05: private CAS drafts, no-op metadata, refs-only versions and immutable originals (74.357272ms)
+✔ BV05/09: Task and saved-version baselines guard stale drafts; ended parents require explicit correction (73.298097ms)
+✔ BV07: source versions and metadata are exact; forged scope, unknown versions, HTML URLs and duplicate refs rejected (40.381975ms)
+✔ BV04: atomic rollback and lost COMMIT ACK preserve exact operation and freeze all write capabilities (48.840934ms)
+✔ BV02/07: initial full Markdown and selections form v1 atomically with the new Task (37.447785ms)
+✔ BV02/03/04: real HTTP incomplete v1, private draft, immutable explicit save and restart receipt (145.841274ms)
+✔ BV02: exact schema6 upgrade retains every row and receipt; legacy Task has no invented Brief (287.577894ms)
+✔ BV10 HTTP: accurate agreement usage comes from immutable saved manifests, including old versions after moving Task (56.317022ms)
+✔ bootstrap persists one workspace and no business seed across reopen (42.472263ms)
+✔ unsupported schema is rejected without modifying the existing database (22.177154ms)
+✔ corrupt and foreign databases are rejected in place (8.371631ms)
+✔ invalid directory and symlink paths preserve their original targets (2.280136ms)
+✔ normal close is idempotent and does not read sibling legacy data (15.016639ms)
+✔ invalid workspace metadata and missing singleton are not silently rebuilt (53.448272ms)
+✔ reserved file directories and database symbolic links cannot redirect writes (2.387062ms)
+✔ a foreign hot rollback journal is rejected without recovery or any byte changes (684.287932ms)
+✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (36.754137ms)
+✔ a symbolic-link ancestor is rejected before creating any target directories or files (1.228243ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1073.139555

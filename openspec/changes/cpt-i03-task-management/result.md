@@ -47,3 +47,11 @@ BE06来源身份/复用边界见reuse；冻结实际阅读31图与92输入hash/D
 独立公开归档118原始文件＋原映射，22项SQLite/重复dist/源副本/可重建diff等只留原隔离现场并有hash/字节/排除理由，见[公开映射](evidence/independent/public-archive-map.json)，不能说全部140项已发布。作者本候选公开44原始文件由manifest逐hash接收。本轮无产品代码、测试断言、配置/依赖/CI/冻结输入的后续变更；后续纯封存候选须另核dfeb→最终head映射，原图metadata不改成封存SHA。
 
 当前待向本chat展示本次明确候选实物图并取得用户确认；I03T未开PR/合并/工单结案，总账保持pending。两台Mac未操作，主main仍为I02-C b1dba1a。完整T44后续消费者/整个I03/I02/CPT38/0.1.0不因本次范围通过而完成。下一[I03B说明书工单19](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19)已查重建立并只读准备，B40全文/不可变版本/比较/历史回稿等沿已批准方案接续，生产编码等本单实际工程交付后核最新main领取。
+
+### 2026-12-06 实际工程交付追加（以上待确认/待PR记录为原阶段事实）
+
+用户对已展示I03T明确候选回复“确认，继续”，工单确认7451398548已回读。确认/纯封存完整头ec26259cf1c1d065d6c63da9e327d4350c63da92映射受验产品dfeb326116d767325fd74e80d778069ce1d4adb2，随后创建[PR20](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/20)。实际PR CI47607641105，head=ec26259，event=pull_request，Node25 job145949805951核心/审计成功（原矩阵browser skip），Node26 job145949806155核心/审计/41生产浏览器成功。
+
+获准squash后main `15cdee3725201da623d213d14e270822f9e232d6` 的Git tree与确认ec26259完全相同；本地clean main安全ff-only。实际main push CI47607907087的head/event=push/success及jobs分别核定：Node25 job145950635122核心/审计成功，Node26 job145950634928核心/审计/41浏览器成功。工单17的[最终回执7451525160](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160)已逐字回读并正式closed/completed。Git/工程交付完成；两台Mac未操作，不代表自动设备采用或完整T44未来消费者已完成。
+
+总账本次补实际I03T包交付/逐项证据；全T44/Brief/协作/知识等仍按原分工partial/pending。I03B工单19从main15cdee3新分支领取并继续，不改本单原始FAIL或原截图身份。

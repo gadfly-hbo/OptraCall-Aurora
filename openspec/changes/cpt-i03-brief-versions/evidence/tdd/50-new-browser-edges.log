@@ -1,0 +1,10 @@
+✔ BV03/04/07 browser: temporary input is refs-only draft until explicit save, no-op keeps exact version and raw Markdown stays safe (2336.37409ms)
+✔ BV06/08 browser: exact ref forbidden and temporary failures keep identity, draft, position and saved version (1752.04216ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4630.044701

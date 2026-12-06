@@ -1,0 +1,222 @@
+{
+  "at": "2026-12-06T04:43:46.656Z",
+  "url": "http://127.0.0.1:3014/#task/t01",
+  "viewport": {
+    "width": 1024,
+    "height": 1000
+  },
+  "sha256": "9508d9f1870d1a6c1f8da3e7efc93027ab77ed2769376d945b5f2eac176a3fed",
+  "errors": [],
+  "geometry": [
+    {
+      "class": "bb-editor-layout",
+      "rect": {
+        "x": 235,
+        "y": 147.484375,
+        "width": 764,
+        "height": 979.46875,
+        "top": 147.484375,
+        "right": 999,
+        "bottom": 1126.953125,
+        "left": 235
+      },
+      "columns": "461px 285px"
+    },
+    {
+      "class": "card bb-editor-main",
+      "rect": {
+        "x": 235,
+        "y": 147.484375,
+        "width": 461,
+        "height": 979.46875,
+        "top": 147.484375,
+        "right": 696,
+        "bottom": 1126.953125,
+        "left": 235
+      },
+      "columns": "none"
+    },
+    {
+      "class": "bb-editor-reference",
+      "rect": {
+        "x": 714,
+        "y": 147.484375,
+        "width": 285,
+        "height": 895.53125,
+        "top": 147.484375,
+        "right": 999,
+        "bottom": 1043.015625,
+        "left": 714
+      },
+      "columns": "none"
+    },
+    {
+      "class": "",
+      "rect": {
+        "x": 732,
+        "y": 241.828125,
+        "width": 249,
+        "height": 1370.8125,
+        "top": 241.828125,
+        "right": 981,
+        "bottom": 1612.640625,
+        "left": 732
+      },
+      "columns": "none"
+    },
+    {
+      "class": "tx-task-sidebar",
+      "rect": {
+        "x": 235,
+        "y": 1382.5625,
+        "width": 764,
+        "height": 845.890625,
+        "top": 1382.5625,
+        "right": 999,
+        "bottom": 2228.453125,
+        "left": 235
+      },
+      "columns": "373px 373px"
+    }
+  ],
+  "forms": [
+    {
+      "name": "b-save",
+      "controls": [
+        {
+          "name": "taskId",
+          "value": "t01",
+          "type": "hidden",
+          "checked": false,
+          "visible": false
+        },
+        {
+          "name": "baseVersion",
+          "value": "2",
+          "type": "hidden",
+          "checked": false,
+          "visible": false
+        },
+        {
+          "name": "draftRevision",
+          "value": "3",
+          "type": "hidden",
+          "checked": false,
+          "visible": false
+        },
+        {
+          "name": "operationId",
+          "value": "brief-save-mxbcwhm8-spub58",
+          "type": "hidden",
+          "checked": false,
+          "visible": false
+        },
+        {
+          "name": "body",
+          "value": "# 外部原文\n\n## 自定义节\n\n| 原文 | 核对 |\n| --- | --- |\n| 全文 | 保留 |\n\n[资料声称 v9](https://example.com/claim)",
+          "type": "textarea",
+          "visible": true
+        },
+        {
+          "name": "reason",
+          "value": "",
+          "type": "text",
+          "checked": false,
+          "visible": true
+        },
+        {
+          "name": "providedBy",
+          "value": "合成外部作者",
+          "type": "text",
+          "checked": false,
+          "visible": true
+        },
+        {
+          "name": "bRefManifest",
+          "value": "{\"contextRefs\":[{\"assetId\":\"a01\",\"version\":2},{\"assetId\":\"a02\",\"version\":2}],\"projectAgreementRef\":null,\"decisionRef\":null,\"inputRefs\":[{\"id\":\"input-mxbcwh6s-yj0nmx\",\"title\":\"临时访谈说明\",\"url\":\"https://example.com/interview\",\"note\":\"只保存输入说明；不读取远端链接。\"}]}",
+          "type": "hidden",
+          "checked": false,
+          "visible": false
+        },
+        {
+          "name": "contextAsset",
+          "value": "a01",
+          "type": "checkbox",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "name": "contextVersion-a01",
+          "value": "2",
+          "type": "select-one",
+          "visible": true
+        },
+        {
+          "name": "contextAsset",
+          "value": "a02",
+          "type": "checkbox",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "name": "contextVersion-a02",
+          "value": "2",
+          "type": "select-one",
+          "visible": true
+        },
+        {
+          "name": "contextAsset",
+          "value": "a03",
+          "type": "checkbox",
+          "checked": false,
+          "visible": true
+        },
+        {
+          "name": "contextVersion-a03",
+          "value": "1",
+          "type": "select-one",
+          "visible": true
+        },
+        {
+          "name": "contextAsset",
+          "value": "a04",
+          "type": "checkbox",
+          "checked": false,
+          "visible": true
+        },
+        {
+          "name": "contextVersion-a04",
+          "value": "2",
+          "type": "select-one",
+          "visible": true
+        },
+        {
+          "name": "contextAsset",
+          "value": "a05",
+          "type": "checkbox",
+          "checked": false,
+          "visible": true
+        },
+        {
+          "name": "contextVersion-a05",
+          "value": "1",
+          "type": "select-one",
+          "visible": true
+        },
+        {
+          "name": "decisionVersion",
+          "value": "",
+          "type": "select-one",
+          "visible": true
+        },
+        {
+          "name": "inputRefs",
+          "value": "[{\"id\":\"input-mxbcwh6s-yj0nmx\",\"title\":\"临时访谈说明\",\"url\":\"https://example.com/interview\",\"note\":\"只保存输入说明；不读取远端链接。\"}]",
+          "type": "hidden",
+          "checked": false,
+          "visible": false
+        }
+      ]
+    }
+  ]
+}

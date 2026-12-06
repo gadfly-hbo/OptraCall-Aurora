@@ -1,0 +1,13 @@
+✔ BV03/04/05: private CAS drafts, no-op metadata, refs-only versions and immutable originals (65.937488ms)
+✔ BV05/09: Task and saved-version baselines guard stale drafts; ended parents require explicit correction (48.559836ms)
+✔ BV07: source versions and metadata are exact; forged scope, unknown versions, HTML URLs and duplicate refs rejected (43.271323ms)
+✔ BV04: atomic rollback and lost COMMIT ACK preserve exact operation and freeze all write capabilities (46.120988ms)
+✔ BV02/03/04: real HTTP incomplete v1, private draft, immutable explicit save and restart receipt (108.637446ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 535.40334

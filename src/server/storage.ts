@@ -1,3 +1,4 @@
+import { BRIEF_SCHEMA } from './brief-schema.ts';
 import { randomUUID } from 'node:crypto';
 import { closeSync, lstatSync, mkdirSync, openSync, readlinkSync, constants } from 'node:fs';
 import { dirname, join, parse, resolve, sep } from 'node:path';
@@ -88,7 +89,7 @@ function readWorkspace(database: DatabaseSync): WorkspaceInfo {
 
 function validateDatabase(database: DatabaseSync): { version: number; workspace: WorkspaceInfo } {
   const version = Number(database.prepare('PRAGMA user_version').get()?.user_version);
-  if (![1, 2, 3, 4, 5, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
+  if (![1, 2, 3, 4, 5, 6, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
   if (database.prepare('PRAGMA application_id').get()?.application_id !== APPLICATION_ID) {
     throw new StorageInitializationError('Existing database is not an Aurora storage database.');
   }
@@ -143,6 +144,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
         database.exec(CASE_RECORD_SCHEMA);
         database.exec(PROJECT_RECORD_SCHEMA);
         database.exec(TASK_SCHEMA);
+        database.exec(BRIEF_SCHEMA);
         database.exec(`PRAGMA application_id = ${APPLICATION_ID}; PRAGMA user_version = ${SCHEMA_VERSION}; COMMIT`);
       } catch (error) {
         database.exec('ROLLBACK');
@@ -159,6 +161,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
           if (version < 4) database.exec(CASE_RECORD_SCHEMA);
           if (version < 5) database.exec(PROJECT_RECORD_SCHEMA);
           if (version < 6) database.exec(TASK_SCHEMA);
+          if (version < 7) database.exec(BRIEF_SCHEMA);
           database.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
         }
         validateDatabase(database);

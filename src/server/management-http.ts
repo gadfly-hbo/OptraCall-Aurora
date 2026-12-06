@@ -1,3 +1,4 @@
+import type { BriefDraftInput,BriefSaveInput } from '../shared/brief-contracts.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { WorkspaceInfo } from '../shared/contracts.ts';
 import type { LocalActor, CreateCaseInput, CreateProjectInput, EditRootInput, CloseRootInput, LifecycleInput, CaseStatusInput } from '../shared/root-contracts.ts';
@@ -17,15 +18,15 @@ class RequestError extends Error {
   status: number; code: string;
   constructor(status: number, code: string) { super(code); this.status = status; this.code = code; }
 }
-async function body(request: IncomingMessage): Promise<Record<string, unknown>> {
+async function body(request: IncomingMessage,maxBytes=128*1024): Promise<Record<string, unknown>> {
   if (request.headers.origin !== `http://${request.headers.host}` || request.headers['x-aurora-request'] !== '1'
     || (request.headers['sec-fetch-site'] !== undefined && request.headers['sec-fetch-site'] !== 'same-origin')) throw new RequestError(403, 'INVALID_ORIGIN');
   if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/iu.test(request.headers['content-type'] ?? '')) throw new RequestError(415, 'INVALID_MEDIA_TYPE');
   const chunks: Buffer[] = []; let length = 0;
-  if (Number(request.headers['content-length']) > 128 * 1024) throw new RequestError(413, 'BODY_TOO_LARGE');
+  if (Number(request.headers['content-length']) > maxBytes) throw new RequestError(413, 'BODY_TOO_LARGE');
   for await (const chunk of request) {
     length += (chunk as Buffer).length;
-    if (length > 128 * 1024) throw new RequestError(413, 'BODY_TOO_LARGE');
+    if (length > maxBytes) throw new RequestError(413, 'BODY_TOO_LARGE');
     chunks.push(chunk as Buffer);
   }
   try {
@@ -43,10 +44,33 @@ export async function handleManagementRequest(request: IncomingMessage, response
   const operationMatch = /^\/api\/operations\/([0-9a-f-]{36})$/u.exec(pathname);
   const recordMatch = /^\/api\/cases\/([0-9a-f-]{36})\/records(?:\/([0-9a-f-]{36}))?$/u.exec(pathname);
   const projectRecordMatch = /^\/api\/projects\/([0-9a-f-]{36})\/records(?:\/([0-9a-f-]{36}))?$/u.exec(pathname);
+  const briefUsageMatch=/^\/api\/projects\/([0-9a-f-]{36})\/brief-uses$/u.exec(pathname);
+  const briefMatch=/^\/api\/tasks\/([0-9a-f-]{36})\/brief(?:\/(draft|save|versions)(?:\/([1-9][0-9]*))?)?$/u.exec(pathname);
   const taskMatch = /^\/api\/tasks(?:\/([0-9a-f-]{36})(?:\/(update|organize|terminate|restore|history))?)?$/u.exec(pathname);
-  if (!match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && pathname !== '/api/management') return false;
+  if (!match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management') return false;
   const { commands: c, workspace, actor } = context;
   try {
+    if(briefUsageMatch){
+      if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');
+      const query=new URLSearchParams(request.url?.split('?')[1]);
+      if(query.size!==2||!query.get('recordId')||!/^[1-9][0-9]*$/u.test(query.get('version')??''))throw new RequestError(400,'INVALID_INPUT');
+      json(response,200,c.briefs.agreementUsage(workspace.id,briefUsageMatch[1]!,query.get('recordId')!,Number(query.get('version'))));return true;
+    }
+    if(briefMatch){
+      const id=briefMatch[1]!,action=briefMatch[2],version=briefMatch[3];
+      if(request.method==='GET'&&!action)json(response,200,c.briefs.view(workspace.id,id));
+      else if(request.method==='GET'&&action==='versions'&&version)json(response,200,c.briefs.version(workspace.id,id,Number(version)));
+      else if(request.method==='GET'&&action==='versions'){
+        const before=new URLSearchParams(request.url?.split('?')[1]).get('before');
+        if(before!==null&&!/^[1-9][0-9]*$/u.test(before))throw new RequestError(400,'INVALID_INPUT');
+        json(response,200,c.briefs.history(workspace.id,id,before===null?undefined:Number(before)));
+      }
+      else if(request.method==='POST'&&(action==='draft'||action==='save')&&!version){
+        const payload=await body(request,1024*1024);if(Object.hasOwn(payload,'id')||Object.hasOwn(payload,'taskId'))throw new RequestError(400,'INVALID_INPUT');
+        json(response,200,action==='draft'?c.briefs.saveDraft({...payload,id} as unknown as BriefDraftInput):c.briefs.save({...payload,id} as unknown as BriefSaveInput));
+      }else throw new RequestError(405,'METHOD_NOT_ALLOWED');
+      return true;
+    }
     if(taskMatch){
       const id=taskMatch[1],action=taskMatch[2];
       if(request.method==='GET'){
@@ -55,7 +79,7 @@ export async function handleManagementRequest(request: IncomingMessage, response
         else if(action==='history')json(response,200,c.tasks.history(workspace.id,id,new URLSearchParams(request.url?.split('?')[1]).get('cursor')??undefined));
         else throw new RequestError(405,'METHOD_NOT_ALLOWED');
       }else if(request.method==='POST'&&action!=='history'&&(!id||action)){
-        const payload=await body(request);if(Object.hasOwn(payload,'id'))throw new RequestError(400,'INVALID_INPUT');
+        const payload=await body(request,!id?1024*1024:128*1024);if(Object.hasOwn(payload,'id'))throw new RequestError(400,'INVALID_INPUT');
         const input={...payload,id};
         const item=!id?c.createTask(payload as unknown as CreateTaskInput):action==='update'?c.tasks.update(input as unknown as TaskUpdateInput):action==='organize'?c.tasks.organize(input as unknown as TaskOrganizeInput):action==='terminate'?c.tasks.terminate(input as unknown as TaskLifecycleInput):action==='restore'?c.tasks.restore(input as unknown as TaskLifecycleInput):(()=>{throw new RequestError(405,'METHOD_NOT_ALLOWED');})();
         json(response,id?200:201,{contract:'aurora.task-mutation/1',item});

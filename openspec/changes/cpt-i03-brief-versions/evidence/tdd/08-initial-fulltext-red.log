@@ -1,0 +1,33 @@
+✔ BV03/04/05: private CAS drafts, no-op metadata, refs-only versions and immutable originals (128.712443ms)
+✔ BV05/09: Task and saved-version baselines guard stale drafts; ended parents require explicit correction (54.733746ms)
+✔ BV07: source versions and metadata are exact; forged scope, unknown versions, HTML URLs and duplicate refs rejected (51.002882ms)
+✔ BV04: atomic rollback and lost COMMIT ACK preserve exact operation and freeze all write capabilities (54.094298ms)
+✖ BV02/07: initial full Markdown and selections form v1 atomically with the new Task (17.572641ms)
+✔ BV02/03/04: real HTTP incomplete v1, private draft, immutable explicit save and restart receipt (148.006267ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 946.555873
+
+✖ failing tests:
+
+test at tests/server/brief-versions.test.ts:79:1
+✖ BV02/07: initial full Markdown and selections form v1 atomically with the new Task (17.572641ms)
+  Error [RootCommandError]: Aurora root command: INVALID_INPUT
+      at fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:28:77)
+      at keys (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:41:81)
+      at create (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:216:5)
+      at Object.createTask (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:325:26)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/brief-versions.test.ts:81:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12) {
+    code: 'INVALID_INPUT',
+    current: undefined
+  }

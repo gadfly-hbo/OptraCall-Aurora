@@ -1,0 +1,19 @@
+✔ BV05/07 client: actual Brief envelopes reject foreign roots, nested sources, duplicate refs and a different private actor (112.333535ms)
+✔ BV04 client: unknown save reads the exact receipt before retry; unavailable and malformed receipts never become absence (28.329994ms)
+✔ BV03/04/05: private CAS drafts, no-op metadata, refs-only versions and immutable originals (81.163565ms)
+✔ BV05/09: Task and saved-version baselines guard stale drafts; ended parents require explicit correction (55.795468ms)
+✔ BV07: source versions and metadata are exact; forged scope, unknown versions, HTML URLs and duplicate refs rejected (33.712235ms)
+✔ BV04: atomic rollback and lost COMMIT ACK preserve exact operation and freeze all write capabilities (39.922793ms)
+✔ BV02/07: initial full Markdown and selections form v1 atomically with the new Task (20.674461ms)
+✔ BV02/03/04: real HTTP incomplete v1, private draft, immutable explicit save and restart receipt (96.898758ms)
+✔ BV02: exact schema6 upgrade retains every row and receipt; legacy Task has no invented Brief (227.265935ms)
+✔ BV10 HTTP: accurate agreement usage comes from immutable saved manifests, including old versions after moving Task (45.129672ms)
+✔ BV07/08: a previously verified missing source is retained exactly; a new unverified reference cannot be introduced (31.417801ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1000.039727

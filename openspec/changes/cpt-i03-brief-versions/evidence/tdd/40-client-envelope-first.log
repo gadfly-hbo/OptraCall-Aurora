@@ -1,0 +1,25 @@
+✖ BV05/07 client: actual Brief envelopes reject foreign roots, nested sources, duplicate refs and a different private actor (84.547267ms)
+✔ BV04 client: unknown save reads the exact receipt before retry; unavailable and malformed receipts never become absence (23.784274ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 333.325638
+
+✖ failing tests:
+
+test at tests/client/brief-api.test.ts:5:1
+✖ BV05/07 client: actual Brief envelopes reject foreign roots, nested sources, duplicate refs and a different private actor (84.547267ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/client/brief-api.test.ts:8:26)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }

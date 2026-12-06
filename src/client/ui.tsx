@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useId } from 'react';
 import type { ReactNode } from 'react';
 import type { CaseRoot, ProjectRoot } from '../shared/root-contracts.ts';
 
@@ -52,7 +52,7 @@ export function Dialog({ title, description, children, onClose, busy = false, wi
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<Element | null>(null);
-  const titleId = 'active-dialog-title';
+  const titleId = useId();
   useEffect(() => {
     returnFocus.current = document.activeElement;
     dialog.current?.showModal();

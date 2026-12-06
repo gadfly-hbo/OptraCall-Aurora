@@ -1,0 +1,13 @@
+✔ client cannot reach host storage or Node resources, including dynamic imports (22.780679ms)
+✔ shared contracts stay browser-safe; only future approved Pi adapter can import Runtime (4.962061ms)
+✔ relative same-layer and shared imports pass; computed imports fail closed (6.916631ms)
+✔ server cannot bypass source boundaries through absolute paths or module URLs (4.788809ms)
+✔ I03B: only the reviewed Markdown leaf can import Marked/CJK; arbitrary clients and subpaths remain closed (12.186272ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 163.420543
