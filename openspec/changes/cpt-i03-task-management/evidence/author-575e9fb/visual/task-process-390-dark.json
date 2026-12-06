@@ -1,0 +1,58 @@
+{
+  "phase": "fixed product candidate actual UI; user screenshot approval pending",
+  "at": "2026-12-06T03:30:48.273Z",
+  "url": "http://127.0.0.1:43275/tasks/e6f166a3-aabf-4a51-9ef3-f42e04ea4048",
+  "scroll": {
+    "x": 0,
+    "y": 0
+  },
+  "viewport": {
+    "width": 390,
+    "height": 900
+  },
+  "fullPage": false,
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "575e9fbf07464c1e5b70b5cf2e870cdd52426c67"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 6
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "build": {
+    "commit": "575e9fbf07464c1e5b70b5cf2e870cdd52426c67",
+    "dirty": false,
+    "hostSha256": "62767e22a53d382760426f261826904cb6d61b4a8fa09aa95a79d31733af08f8",
+    "client": {
+      "app.js": "8a4b4523d6115dcbbd5cbe01f01b6f741fed1a0c85eb9c0624add8b4fa988b5c",
+      "app.css": "042baa583b36bc4560bb6b8ef8639b08c2ce723cc1ba96ecc96f27e900183e8d",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "hashes": {
+    "app.js": "8a4b4523d6115dcbbd5cbe01f01b6f741fed1a0c85eb9c0624add8b4fa988b5c",
+    "app.css": "042baa583b36bc4560bb6b8ef8639b08c2ce723cc1ba96ecc96f27e900183e8d"
+  },
+  "sha256": "21b86c7acab714e0ea31e4a14509f2b62960c94cf912c3c512c6b55a47e3d971",
+  "data": "Synthetic through real production HTTP; actual product page/form actions; no CSS injection or fixture DB seeds."
+}
