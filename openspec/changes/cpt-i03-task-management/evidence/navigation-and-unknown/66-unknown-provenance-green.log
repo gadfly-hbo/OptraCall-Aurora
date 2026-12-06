@@ -1,0 +1,10 @@
+✔ browser I03T: narrow dark long text, keyboard, failed snapshots and full paged process preserve real Task content (3214.685555ms)
+✔ browser I03T: a real v5 Task stays external-history unknown after upgrade across every detail pane (1277.600513ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5044.412068

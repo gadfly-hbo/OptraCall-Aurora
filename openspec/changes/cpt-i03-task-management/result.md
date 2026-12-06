@@ -31,3 +31,7 @@ BE06来源身份/复用边界见reuse；冻结实际阅读31图与92输入hash/D
 18图中的case-task-consumer误在Case详情就绪前点到全局任务导航，原metadata准确为/tasks，该图只作为脚本失败保留，不证明Case消费者；脚本修正为等待Case标题并限定Case页签。所有18图仍真实产品，未注入样式/伪造数据/改metadata。
 
 独立复核已对575开始；作者在修改sticky后重建了共享dist，未先暂停复核浏览器，已立即通知复核者保留原日志并将跨构建产物的实际产品证据标身份失效，须按新clean候选重跑，不能将混合产物列为575 PASS。此协调错误不改写原报告或SHA。以后复核期间产物由root固定只读。
+
+独立复核追加发现：旧v5 Task的externalHistory为unknown，详情页头正确“待核对”，但Brief页callout无条件“尚无外发”，把未知表为否。64实际v5旧DDL/全部旧行→真实Host升级→产品浏览器的永久反例为1≠0；修正仅按never/unknown显示准确文案，组织/终止资格继续保守，不增加外部事实。新候选须独立复验该反例及完整40条浏览器。fdbfb14中sticky修复的clean105检查保原身份，未作为最终产品交付。
+
+自查追加67因果RED：原请求明确未生效，active父来源的编辑在CAS差异核对后仍被要求closed纠错理由，源于恢复入口没有request.task时把undefined当来源不可读。最小修正只在存在该来源视图且不可读时追加限制；Case/Project缺失或closed、ended状态仍按当前目录/根与事务强制理由。69同时重验普通恢复不加理由及父closed仍必填。

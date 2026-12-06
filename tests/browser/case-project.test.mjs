@@ -7,6 +7,11 @@ import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { chromium } from 'playwright';
+import { DatabaseSync } from 'node:sqlite';
+import { openWorkspaceStore } from '../../src/server/storage.ts';
+import { WORKSPACE_SCHEMA, ROOT_SCHEMA, CASE_PROJECT_SCHEMA } from '../../src/server/root-schema.ts';
+import { CASE_RECORD_SCHEMA } from '../../src/server/case-record-schema.ts';
+import { PROJECT_RECORD_SCHEMA } from '../../src/server/project-record-schema.ts';
 import { startLocalHost } from '../../src/server/local-host.ts';
 
 async function builtHost(dataDir) {
@@ -25,8 +30,9 @@ async function builtHost(dataDir) {
   return { origin, async close() { child.kill('SIGTERM'); let timer; try { await Promise.race([exited, new Promise((_, reject) => { timer = setTimeout(() => { child.kill('SIGKILL'); reject(new Error('Built host stop timeout')); }, 5000); })]); } finally { clearTimeout(timer); } } };
 }
 
-async function fixture(t, options = {}) {
+async function fixture(t, options = {}, prepareData) {
   const dataDir = mkdtempSync(join(tmpdir(), 'aurora-cp-browser-'));
+  if (prepareData) { try { await prepareData(dataDir); } catch (error) { rmSync(dataDir, { recursive: true, force: true }); throw error; } }
   const bundled = process.env.AURORA_BROWSER_BUNDLED === '1';
   const host = await (bundled ? builtHost(dataDir) : startLocalHost({ dataDir, port: 0 }));
   let browser;
@@ -175,6 +181,24 @@ test('browser I03T: narrow dark long text, keyboard, failed snapshots and full p
  await page.goto(host.origin+`/tasks/${task.id}`);await page.getByRole('button',{name:'任务过程',exact:true}).click();await page.locator('.task-process-list li').nth(49).waitFor();assert.equal(await page.locator('.task-process-list li').count(),50);await page.getByRole('button',{name:'继续加载',exact:true}).click();await page.locator('.task-process-list li').nth(52).waitFor();assert.equal(await page.locator('.task-process-list li').count(),53);await page.keyboard.press('Escape');assert.equal(await page.getByRole('button',{name:'任务过程',exact:true}).evaluate(e=>e===document.activeElement),true);
  await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.querySelector('.sidebar').getBoundingClientRect().right<=.1);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.equal(await page.evaluate(()=>window.taskUnsafe),undefined);await shot('i03t-long-detail-390-dark');
  await page.getByRole('button',{name:'编辑基本信息',exact:true}).click();assert.equal(await page.locator('dialog [name=name]').inputValue(),latest.name);await shot('i03t-edit-390-dark');await page.keyboard.press('Escape');await page.locator('.task-preview').scrollIntoViewIfNeeded();assert.equal(await page.locator('.topbar').evaluate(e=>Math.abs(e.getBoundingClientRect().top)<.1),true,'shared navigation remains reachable while scrolling real Task content');await page.goto(host.origin+'/tasks');await page.locator('.task-table tbody tr').waitFor();await page.route('**/api/tasks',route=>route.abort('failed'));const directory=(await(await page.request.get(host.origin+'/api/management')).json());await page.reload();await page.locator('.workspace-switcher strong').getByText(directory.workspace.name,{exact:true}).waitFor();await page.getByRole('heading',{name:'本地任务暂不可读',exact:true}).waitFor();assert.match(await page.locator('.task-metric').first().innerText(),/—.*暂不可得/s);await page.unroute('**/api/tasks');await page.getByRole('button',{name:'重试本地读取',exact:true}).click();await page.locator('.task-table tbody tr').waitFor();
+});
+
+test('browser I03T: a real v5 Task stays external-history unknown after upgrade across every detail pane',async t=>{
+ let oldTask;
+ const {page,host}=await fixture(t,{},async dataDir=>{
+  const seedDir=mkdtempSync(join(tmpdir(),'aurora-v5-task-seed-'));const store=openWorkspaceStore(seedDir),w=store.workspace.id;
+  try{const c=store.forActor({kind:'local',id:'synthetic-old-author',name:'旧Task合成记录人'}),a=c.createCase({workspaceId:w,operationId:randomUUID(),name:'真实v5数据事项'});oldTask=c.createTask({workspaceId:w,operationId:randomUUID(),caseId:a.id,name:'交接来源未证的旧Task'});
+   const source=new DatabaseSync(join(seedDir,'aurora.sqlite')),old=new DatabaseSync(join(dataDir,'aurora.sqlite'));
+   try{old.exec(WORKSPACE_SCHEMA+';'+ROOT_SCHEMA+CASE_PROJECT_SCHEMA+CASE_RECORD_SCHEMA+PROJECT_RECORD_SCHEMA);for(const {name} of old.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*'").all())for(const row of source.prepare(`SELECT * FROM ${name}`).all()){const columns=Object.keys(row);old.prepare(`INSERT INTO ${name} (${columns.join(',')}) VALUES (${columns.map(()=>'?').join(',')})`).run(...Object.values(row));}old.exec('PRAGMA application_id=1096110657;PRAGMA user_version=5');}finally{source.close();old.close();}
+  }finally{store.close();rmSync(seedDir,{recursive:true,force:true});}
+ });
+ await page.goto(host.origin+`/tasks/${oldTask.id}`);await page.getByRole('heading',{name:oldTask.name,exact:true}).waitFor();await page.getByText('外部交接待核对',{exact:true}).waitFor();assert.equal(await page.getByText('尚无外发；本地保存、实际发送与对方采用分别记录。',{exact:true}).count(),0,'unknown provenance cannot be described as no dispatch');
+ assert.equal(await page.getByRole('button',{name:'终止未交接任务',exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:'整理项目归属',exact:true}).count(),0);const detail=await(await page.request.get(host.origin+`/api/tasks/${oldTask.id}`)).json();assert.equal(detail.externalHistory,'unknown');assert.equal(detail.item.id,oldTask.id);for(const pane of ['外发与进展','交付与验收','任务说明书']){await page.getByRole('button',{name:pane,exact:true}).click();assert.equal(await page.getByText('尚无外发；本地保存、实际发送与对方采用分别记录。',{exact:true}).count(),0);}
+});
+
+test('browser I03T: unapplied recovered edit rebases without demanding a closed-parent correction reason',async t=>{
+ const {page,host,task,post}=await seedI03(await fixture(t));await page.goto(host.origin+`/tasks/${task.id}`);await page.getByRole('button',{name:'编辑基本信息',exact:true}).click();await page.locator('dialog [name=name]').fill('保留的未生效属性稿');await page.route(`**/api/tasks/${task.id}/update`,route=>route.abort('failed'),{times:1});await page.getByRole('button',{name:'保存任务信息',exact:true}).click();await page.getByRole('button',{name:'核对原保存结果',exact:true}).waitFor();await page.keyboard.press('Escape');
+ await post(`/api/tasks/${task.id}/update`,{expectedRevision:1,summary:'另一个已保存摘要'});await page.getByRole('button',{name:'核对任务原结果 · 保留的未生效属性稿',exact:true}).click();await page.getByRole('button',{name:'核对原保存结果',exact:true}).click();await page.getByRole('button',{name:'以当前基准继续编辑',exact:true}).click();await page.getByRole('button',{name:'保存任务信息',exact:true}).waitFor();assert.equal(await page.locator('dialog [name=reason]').getAttribute('required'),null);await page.getByRole('button',{name:'保存任务信息',exact:true}).click();await page.getByRole('heading',{name:'保留的未生效属性稿',exact:true}).waitFor();
 });
 
 test('browser I02B: real decisions/feedback summary remain exact across correction, history and reload', async t => {

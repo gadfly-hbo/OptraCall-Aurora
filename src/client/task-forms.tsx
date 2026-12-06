@@ -64,7 +64,7 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onC
  const [names,setNames]=useState<{caseId:string;name:string}[]>([]);
  const started=useRef(false),ownerTouched=useRef(initial.ownerEdited),agreementSelected=useRef(initial.agreement),referenceTouched=useRef(initial.referenceEdited);
  const currentCase=cases.find(c=>c.id===values.caseId),currentProject=directory.projects.find(p=>p.id===values.projectId);
- const correction=mode==='edit'&&(!root||['done','terminated'].includes(root.status)||!currentCase||currentCase.status==='closed'||!!root.projectId&&(!currentProject||currentProject.status==='closed')||request.task?.parent.state!=='ready');
+ const correction=mode==='edit'&&(!root||['done','terminated'].includes(root.status)||!currentCase||currentCase.status==='closed'||!!root.projectId&&(!currentProject||currentProject.status==='closed')||!!request.task&&request.task.parent.state!=='ready');
  const snapshot=():Draft=>({values,initial:basis,revision,ownerEdited,agreement,useAgreement,referenceEdited,decision,useDecision,followupOf:initial.followupOf,editorId:editorId.current});
  useEffect(()=>{if(!pending)setStorageFailed(!savePreference(ordinaryKey,snapshot()));},[values,basis,revision,ownerEdited,agreement,useAgreement,referenceEdited,decision,useDecision]);
  useEffect(()=>{if(mode!=='create')return;const abort=new AbortController();void api.directory(abort.signal).then(d=>setNames(d.tasks.map(t=>({caseId:t.item.caseId,name:t.item.name})))).catch(()=>{/* Optional duplicate warning never blocks lightweight creation. */});return()=>abort.abort();},[w,mode]);
