@@ -1,0 +1,1362 @@
+[
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/01-initial-red.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/02-first-green.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/03-typecheck.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/04-typecheck.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/05-domain-regression.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/06-event-attribution-red.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/07-core-check.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/08-core-check.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/09-core-check.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/10-core-check.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/11-client-typecheck.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/12-client-typecheck.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/13-client-tests.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/14-typecheck.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/15-coverage.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/16-browser-initial-red.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/17-form-typecheck.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/18-task-view-typecheck.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/19-app-typecheck.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/20-task-build.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/21-browser-first-ui.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/22-organization-typecheck.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/23-query-typecheck.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/24-build.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/25-build.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/26-browser-query-organization.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/27-build.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/28-browser-projection-green.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/29-parent-change-recovery-red.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/30-form-refinement-typecheck.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/31-parent-change-recovery-green.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/32-build.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/33-query-navigation-green.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/34-recovery-browser.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/35-sources-boundaries-browser.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/36-format-tool-unavailable.txt",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/37-formatted-typecheck.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/38-coverage.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/39-source-boundary-followup.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/40-sources-long-green.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/41-full-check.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/42-source-warning-build.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/43-source-warning-green.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/44-full-check.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/45-full-production-browser.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/46-source-event-order-red.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/47-source-event-order-green.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/48-followup-consumer.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/49-full-check.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/50-diff-check.txt",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/51-recovery-locator-stable.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/52-full-production-browser.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/53-final-coverage.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/54-prepared-unicode-red.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/55-unicode-build.log",
+    "ok": true
+  },
+  {
+    "kind": "progress",
+    "path": "openspec/changes/cpt-i03-task-management/evidence/author-progress/56-prepared-unicode-green.log",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "case-inspect.log",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "case-inspect.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "i03t-ui-read-final.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "project-controls.log",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "read-receipt.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "read-task-boundaries.mjs",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "read-task-context-attempt1.mjs",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "read-task-context-attempt2.mjs",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "read-task-context.mjs",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "read-task-paths-attempt1.mjs",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "read-task-paths-attempt2.mjs",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "read-task-paths.mjs",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage2/detail-dom.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage2/ready-task-read.log",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage2/route.txt",
+    "ok": true
+  },
+  {
+    "kind": "excluded",
+    "path": "stage2/storage.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage2/task-detail-before.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3/observations.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3/task-edit.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3/task-edit.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3/task-organize.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3/task-organize.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3/task-terminate-form.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3/task-terminate-form.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3.log",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b/observations.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b/task-center-all.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b/task-center-all.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b/task-edit.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b/task-edit.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b/task-organize.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b/task-organize.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b/task-process.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b/task-process.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b/task-restore-form.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b/task-restore-form.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b/task-restored.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b/task-restored.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b/task-terminate-form.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b/task-terminate-form.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b/task-terminated.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b/task-terminated.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3b.log",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/observations.json",
+    "ok": true
+  },
+  {
+    "kind": "excluded",
+    "path": "stage3c/storage.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-center-all.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-center-all.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-edit.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-edit.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-followup-draft.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-followup-draft.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-followup-options.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-followup-options.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-organize.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-organize.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-process.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-process.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-restore-form.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-restore-form.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-restored.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-restored.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-terminate-form.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-terminate-form.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-terminated.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c/task-terminated.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage3c.log",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4/observations.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4/task-organized.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4/task-organized.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4.log",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4b/observations.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4b/task-organized.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4b/task-organized.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4b.log",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c/decision-task-draft.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c/decision-task-draft.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c/observations.json",
+    "ok": true
+  },
+  {
+    "kind": "excluded",
+    "path": "stage4c/storage.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c/task-accurate-agreement-default.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c/task-accurate-agreement-default.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c/task-center-390-dark.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c/task-center-390-dark.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c/task-detail-1024-light.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c/task-detail-1024-light.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c/task-detail-390-dark.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c/task-detail-390-dark.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c/task-edit-390-dark.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c/task-edit-390-dark.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c/task-organized.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c/task-organized.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c/task-source-change-keeps-draft.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c/task-source-change-keeps-draft.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage4c.log",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage5/observations.json",
+    "ok": true
+  },
+  {
+    "kind": "excluded",
+    "path": "stage5/storage.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage5/task-center-390-dark-stable.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage5/task-center-390-dark-stable.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage5/task-detail-390-dark-stable.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage5/task-detail-390-dark-stable.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage5/task-edit-390-dark-stable.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage5/task-edit-390-dark-stable.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage5/task-local-failure.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage5/task-local-failure.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage5/task-local-recovered.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage5/task-local-recovered.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage5/task-process-390-dark.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage5/task-process-390-dark.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage5/task-saved-agreement-picker.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage5/task-saved-agreement-picker.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage5.log",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage6/task-accurate-agreement-reader.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage6.log",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage6b/agreement-form.html",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage6b/failure-text.txt",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage6b/reader.txt",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage6b/task-accurate-agreement-reader.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage6b/task-agreement-unchecked-draft.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage6b/task-local-failure-stable.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "stage6b.log",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "task-board-1440.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "task-center-1440.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "task-center-dom.json",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "task-create-1440.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenPublished",
+    "path": "task-created-1440.png",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/CONTRACT-A.md",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/CONTRACT-B.md",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/CONTRACT-C.md",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/CONTRACT-E.md",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/CONTRACT-G.md",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/CONTRACT-H.md",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/CONTRACT-K.md",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/CONTRACT-O.md",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/CONTRACT-P.md",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/CONTRACT-S.md",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/CONTRACT-T.md",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/CONTRACT-W.md",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/README.md",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/a-actions.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/a-context.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/a-model.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/a-seams.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/a-views.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/a.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/app.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/assets.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/b-assets.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/b-model.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/b-records.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/b-seams.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/b-views.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/b.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/base.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/build.py",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/c-model.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/c-records.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/c-relations.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/c-views.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/c.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/cases.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/demo.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/e-delivery.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/e-model.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/e-outgoing.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/e-seams.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/e-views.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/e.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/g-assistant.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/g-inputs.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/g-model.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/g-records.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/g-seams.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/g-views.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/g.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/global-state.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/home-model.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/home.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/index.html",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/k-assistant.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/k-cloud.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/k-model.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/k-records.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/k-seams.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/k-views.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/k.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/o-data.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/o-model.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/o-seams.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/o-views.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/o.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/optracall-management-hub-v13.zip",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/p-model.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/p-records.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/p-task-seams.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/p-views.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/p.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/s-assistant.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/s-model.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/s-records.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/s-seams.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/s-views.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/s.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/t-model.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/t-records.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/t-views.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/t.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/tasks.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/views-assets.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/views-cases.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/views-home.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/views-tasks.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/w-help.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/w-help.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/w-inbox.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/w-inbox.js",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/w-search.css",
+    "ok": true
+  },
+  {
+    "kind": "frozenInput",
+    "path": "reference/optracall/docs/prototypes/management-hub-v13/w-search.js",
+    "ok": true
+  }
+]

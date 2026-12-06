@@ -1,0 +1,1131 @@
+{
+  "root": "/workspace/scratch/i03t-independent-575e9fb",
+  "reviewedProductCandidate": "dfeb326116d767325fd74e80d778069ce1d4adb2",
+  "report": "dfeb326/report.md",
+  "reportSha256": "a77dced5f193c601c503d58fb739c92712de0b12517603d109036e7f403e7ec6",
+  "self": "This map excludes itself from the entries to avoid self-reference; archive this exact map separately.",
+  "publishedCount": 118,
+  "excludedCount": 22,
+  "entries": [
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/boundaries.log",
+      "path": "boundaries.log",
+      "bytes": 135,
+      "sha256": "1735e1ddab6a2dae4a37fd86d7f7916a054c7dad621e81b955c2e35722977bc0",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/browser-tests.log",
+      "path": "browser-tests.log",
+      "bytes": 4921,
+      "sha256": "1d7799de7713809b9e14d2a165ab24558e77606e856d7cd9bc98fcaad44f7d65",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/data-TtU5D7/aurora.sqlite",
+      "path": "data-TtU5D7/aurora.sqlite",
+      "bytes": 364544,
+      "sha256": "532cd8fcf62042eafd9ffc46c976e55770c8d9534f25a3cb50b88086b0c404d9",
+      "published": false,
+      "reason": "Synthetic local SQLite/input/runtime fixture; retain scratch original with hash, do not publish database"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/data-duuefA/aurora.sqlite",
+      "path": "data-duuefA/aurora.sqlite",
+      "bytes": 356352,
+      "sha256": "a8f829a242524fbbd08d7b4ee63eb9787db2313b5eecf85a1c40162d3d0329aa",
+      "published": false,
+      "reason": "Synthetic local SQLite/input/runtime fixture; retain scratch original with hash, do not publish database"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/all-author-manifest-check.json",
+      "path": "dfeb326/all-author-manifest-check.json",
+      "bytes": 8923,
+      "sha256": "8586dd9750fef0f2591fc035bf1831ad22e4cb427b72a0a24bcf6a2b7c132300",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/boundaries.log",
+      "path": "dfeb326/boundaries.log",
+      "bytes": 135,
+      "sha256": "1735e1ddab6a2dae4a37fd86d7f7916a054c7dad621e81b955c2e35722977bc0",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/browser-tests.log",
+      "path": "dfeb326/browser-tests.log",
+      "bytes": 5075,
+      "sha256": "13130797769947532612bc53e7ffca55f586bd3e34434d76b3da097e8d8e797d",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/ci-readback.json",
+      "path": "dfeb326/ci-readback.json",
+      "bytes": 594,
+      "sha256": "a2f389861cd7bd93dd9e3551a2b933ef9112d8dbe2910d0a344f6f57100e2e45",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/cpt-matrix.json",
+      "path": "dfeb326/cpt-matrix.json",
+      "bytes": 18830,
+      "sha256": "5f7057166d8b557e0a786e08bab46aad639fd9692d0b9d347475ed591fd8db84",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/cpt-matrix.md",
+      "path": "dfeb326/cpt-matrix.md",
+      "bytes": 5209,
+      "sha256": "3e853bc122252466c76a8dfe141c968e46c423e090f43a8b0e1d5327d4ca6aa6",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/cpt.tsv",
+      "path": "dfeb326/cpt.tsv",
+      "bytes": 4723,
+      "sha256": "20bc4f01b5e87d994c7e9547f41c06c79250e675d1d992a501f9534f0fd08aef",
+      "published": false,
+      "reason": "Working matrix text; final exact matrices are published as JSON and Markdown"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/data-isT5W4/aurora.sqlite",
+      "path": "dfeb326/data-isT5W4/aurora.sqlite",
+      "bytes": 413696,
+      "sha256": "9a563f1b36aebcb8318263941d3285bbe3a6091abb7672d9b9e83573f88c1d33",
+      "published": false,
+      "reason": "Synthetic local SQLite/input/runtime fixture; retain scratch original with hash, do not publish database"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/diff-check-result.json",
+      "path": "dfeb326/diff-check-result.json",
+      "bytes": 9128,
+      "sha256": "be68ec1f359845501c59eb9b15c69959cfb05266622cff4f46daf59adb6f382d",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/diff-check.log",
+      "path": "dfeb326/diff-check.log",
+      "bytes": 8157,
+      "sha256": "fa07903da9cd5134f521a0fa5bf4ed25be9cd6a1c40d7ae5e9bcc94939d05df8",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/dist/build.json",
+      "path": "dfeb326/dist/build.json",
+      "bytes": 391,
+      "sha256": "34c060c9076fb143eccec6c32298b68e792a9476c81bcfdd1002597f6231f0f0",
+      "published": false,
+      "reason": "Duplicate fixed build copy; exact identity in build metadata/health/asset hashes; do not republish bundle"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/dist/client/app.css",
+      "path": "dfeb326/dist/client/app.css",
+      "bytes": 48242,
+      "sha256": "20eaf18f27cda853db1b369865c50e977c987995f6b62ea6298d7e17e590c678",
+      "published": false,
+      "reason": "Duplicate fixed build copy; exact identity in build metadata/health/asset hashes; do not republish bundle"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/dist/client/app.js",
+      "path": "dfeb326/dist/client/app.js",
+      "bytes": 433557,
+      "sha256": "62c173d71a5372c983644595557173c9a99af8a014b7756148e1920a79b57dac",
+      "published": false,
+      "reason": "Duplicate fixed build copy; exact identity in build metadata/health/asset hashes; do not republish bundle"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/dist/client/index.html",
+      "path": "dfeb326/dist/client/index.html",
+      "bytes": 456,
+      "sha256": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01",
+      "published": false,
+      "reason": "Duplicate fixed build copy; exact identity in build metadata/health/asset hashes; do not republish bundle"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/dist/client/index.js",
+      "path": "dfeb326/dist/client/index.js",
+      "bytes": 4912,
+      "sha256": "25a4b20661326ea9eeab83025ce6807e91f08eca77245e8ee4620e669356b652",
+      "published": false,
+      "reason": "Duplicate fixed build copy; exact identity in build metadata/health/asset hashes; do not republish bundle"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/dist/client/index.js.map",
+      "path": "dfeb326/dist/client/index.js.map",
+      "bytes": 11016,
+      "sha256": "273e72529f87571502004425975d11808fdb04751724f9098ffdb9faab0ed30f",
+      "published": false,
+      "reason": "Duplicate fixed build copy; exact identity in build metadata/health/asset hashes; do not republish bundle"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/dist/server/main.mjs",
+      "path": "dfeb326/dist/server/main.mjs",
+      "bytes": 105773,
+      "sha256": "53ef2626d4d23e2621dd0c614ad15daf08429c548f564f464229899af5c0f975",
+      "published": false,
+      "reason": "Duplicate fixed build copy; exact identity in build metadata/health/asset hashes; do not republish bundle"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/dist/server/main.mjs.map",
+      "path": "dfeb326/dist/server/main.mjs.map",
+      "bytes": 182189,
+      "sha256": "e982e7f65d442cf18b9cb56b263fafb21fa34268eb6aae8e59b86e826154b0a7",
+      "published": false,
+      "reason": "Duplicate fixed build copy; exact identity in build metadata/health/asset hashes; do not republish bundle"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/edge-attempt1.json",
+      "path": "dfeb326/edge-attempt1.json",
+      "bytes": 18623,
+      "sha256": "8415f1f707bff71d7f1af0be9a3878ccf23c01c0733056099011dddd8d874b04",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/edge-attempt1.log",
+      "path": "dfeb326/edge-attempt1.log",
+      "bytes": 249,
+      "sha256": "0e33b9fd1f93e4b28fef907913df602833f32cd53482f92cfc045ccfbd4c8e6c",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/edge-duplicate-nonblocking.png",
+      "path": "dfeb326/edge-duplicate-nonblocking.png",
+      "bytes": 180982,
+      "sha256": "26a6e8f2d0f5fa661b06c4f31b616e067beec02c7836247e372f733b81c5981d",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/edge-failure-visible.png",
+      "path": "dfeb326/edge-failure-visible.png",
+      "bytes": 43940,
+      "sha256": "9f032446d4062d61ea25a944e4861504e02af55d48ad5d044ac6a51ff18bd701",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/edge-followup-unsubmitted.png",
+      "path": "dfeb326/edge-followup-unsubmitted.png",
+      "bytes": 182608,
+      "sha256": "f15aa95048ff76ab717e22090661ec44e678503381090a334a44e2567cb68891",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/edge-full-history.png",
+      "path": "dfeb326/edge-full-history.png",
+      "bytes": 163717,
+      "sha256": "bb90cd34ce4e4ba6b0ecc5417e2c900b2546ad33eb750fd033401ccfcf375ceb",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/edge-kanban-390.png",
+      "path": "dfeb326/edge-kanban-390.png",
+      "bytes": 45926,
+      "sha256": "050c787113eb08008cb1a82df3550b08dad1ef4a42d5b360ed2057a79854cd55",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/edge-kanban-visible.png",
+      "path": "dfeb326/edge-kanban-visible.png",
+      "bytes": 44207,
+      "sha256": "5a374349ec47f5eafbdb5d8d440a1cd05ac78942942e40572b54093c5f37334e",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/edge-needs-unknown.png",
+      "path": "dfeb326/edge-needs-unknown.png",
+      "bytes": 43019,
+      "sha256": "28d6c6520e27d5442f0197c8ee77793bf6308bc29fb733ccf4c6adaf1f2460fc",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/edge-oldv5-unknown.png",
+      "path": "dfeb326/edge-oldv5-unknown.png",
+      "bytes": 122562,
+      "sha256": "deb4b3819440b688245989e6d43c8467549c85e91966511de20334145df58b76",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/edge-recovered-edit.png",
+      "path": "dfeb326/edge-recovered-edit.png",
+      "bytes": 163034,
+      "sha256": "04c5d0598b0b44c34bacedc1d8298ed0416c2341a0db1206b915fb53bd43d644",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/edge-recovered-visible.png",
+      "path": "dfeb326/edge-recovered-visible.png",
+      "bytes": 50864,
+      "sha256": "bda78f5564818a43d1a752a8843382876d9a5e3d42f68133aad2815171527fa3",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/edge-results.json",
+      "path": "dfeb326/edge-results.json",
+      "bytes": 23227,
+      "sha256": "512702314fbd865d4c2e5ae10147c98f6af18b48a3325cf0f63effc8aa53d150",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/edge-scrolled-mobile-navigation.png",
+      "path": "dfeb326/edge-scrolled-mobile-navigation.png",
+      "bytes": 29814,
+      "sha256": "8056096ffc00fbed30008c5d11d6adfc6c0af8eeb2d2804407a28bd48516c96d",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/edge-scrolled-navigation-stable.png",
+      "path": "dfeb326/edge-scrolled-navigation-stable.png",
+      "bytes": 35094,
+      "sha256": "88df727dc6a0b6f6b227b36569f3dc23cbbdbb3a2f94312d83febaa50f36b63d",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/edge.log",
+      "path": "dfeb326/edge.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/edge.mjs",
+      "path": "dfeb326/edge.mjs",
+      "bytes": 7940,
+      "sha256": "cf8d1918913f4a70ef6411d5b5985a7b5bc1ae1b99e4b485a73bdac6046a2461",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/fixed-object-check.json",
+      "path": "dfeb326/fixed-object-check.json",
+      "bytes": 67319,
+      "sha256": "485487d252fd94732f1657ebb1af05cd80d26986c00dc799934f85b3d69a6a0e",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/followup-duplicate-attempt1.json",
+      "path": "dfeb326/followup-duplicate-attempt1.json",
+      "bytes": 775,
+      "sha256": "e43fa2a85c9e6c0d9d6f7a907a4746edf51087a8031ba640e4ddab89a98c867f",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/followup-duplicate-attempt1.log",
+      "path": "dfeb326/followup-duplicate-attempt1.log",
+      "bytes": 603,
+      "sha256": "39abbc6d0f9ba0be315f7603fa3a472cfe89a8a2249e105cbef891262ec15f13",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/followup-duplicate.json",
+      "path": "dfeb326/followup-duplicate.json",
+      "bytes": 507,
+      "sha256": "f26026d9f284d9179dbf8064713aa86983801b3ce2df10fea93591ca12ed979e",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/followup-duplicate.log",
+      "path": "dfeb326/followup-duplicate.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/followup-duplicate.mjs",
+      "path": "dfeb326/followup-duplicate.mjs",
+      "bytes": 3784,
+      "sha256": "c8a9eec598ad4b2ba1a8f7842e0056dd89cca076766111ae5cd47955ea71683a",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/from575.diff",
+      "path": "dfeb326/from575.diff",
+      "bytes": 149050,
+      "sha256": "08aa21361326a0529d97328bff6049635532a57bcc6d4f1c0ce8879ccea54117",
+      "published": false,
+      "reason": "Duplicate reconstructable binary repository diff; complete candidate/base and all Git object hashes recorded, original remains scratch"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/full.diff",
+      "path": "dfeb326/full.diff",
+      "bytes": 14390878,
+      "sha256": "3f7b709118bf1edcb53c7fb7e2199f9870938f3a18b1d38906e72c614fb5ea12",
+      "published": false,
+      "reason": "Duplicate reconstructable binary repository diff; complete candidate/base and all Git object hashes recorded, original remains scratch"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/hash-after.json",
+      "path": "dfeb326/hash-after.json",
+      "bytes": 63429,
+      "sha256": "d8b95bade568eabb3b3bc0ff9e61f1f676850e8112f1464e7721698b6a9385bf",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/hash-before.json",
+      "path": "dfeb326/hash-before.json",
+      "bytes": 63360,
+      "sha256": "b0059a0d3e4aef242c72686da547f10338f28f35fcc1c6960972715e78ace782",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/matrix.tsv",
+      "path": "dfeb326/matrix.tsv",
+      "bytes": 8222,
+      "sha256": "a1fc2cc3f2a5d237225aac227e11c2a2c6a3467eb9183ea23f9bf9bb90b75f5e",
+      "published": false,
+      "reason": "Working matrix text; final exact matrices are published as JSON and Markdown"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/product-center-1440.png",
+      "path": "dfeb326/product-center-1440.png",
+      "bytes": 118626,
+      "sha256": "3219ff79c41826a322c2ad55d6ecf16739e550cf47a092877ba8502d898a6cba",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/product-center-390-dark.png",
+      "path": "dfeb326/product-center-390-dark.png",
+      "bytes": 47491,
+      "sha256": "e6ba4f57196d1f79e3f2c2f54375ae4e848e9fc0958b5b6dc355d68346dfdebd",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/product-create-1440.png",
+      "path": "dfeb326/product-create-1440.png",
+      "bytes": 173455,
+      "sha256": "59876c30405a313cf63b31fe87b3156e2695d457211efce81086d692532763dc",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/product-detail-1024.png",
+      "path": "dfeb326/product-detail-1024.png",
+      "bytes": 113740,
+      "sha256": "e6c51c248a2f5ac6dfcfbba6e558902250d6d0d331fe8994e2e4a979e38900cf",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/product-detail-1440.png",
+      "path": "dfeb326/product-detail-1440.png",
+      "bytes": 125945,
+      "sha256": "525330f3cb82e55045d78411e0759b2388ca1ba681d943a4672605d9f76ae18b",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/product-detail-390-dark.png",
+      "path": "dfeb326/product-detail-390-dark.png",
+      "bytes": 50633,
+      "sha256": "6ed0911684d69ffd5af6da5f70fd96b77f03b1062bb5252b9c16842d8acb752b",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/product-edit-1440.png",
+      "path": "dfeb326/product-edit-1440.png",
+      "bytes": 173184,
+      "sha256": "510a154fd44c140905e90a4c9193ae5779f392ac606bf0f95d21e6732a423288",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/product-edit-390-dark.png",
+      "path": "dfeb326/product-edit-390-dark.png",
+      "bytes": 48974,
+      "sha256": "7b2d470430f00e6d429904a8e2dfb05d662cb578bba580e913a2fda41daae435",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/product-exact-reader-1440.png",
+      "path": "dfeb326/product-exact-reader-1440.png",
+      "bytes": 129826,
+      "sha256": "561be8c17ca46ef0b7db90a036633fb13195480d6a3b6b3144662f81c65b9499",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/product-failed-390-dark.png",
+      "path": "dfeb326/product-failed-390-dark.png",
+      "bytes": 46053,
+      "sha256": "7abcad41e1aee091d42a6ea6405c9a9a546e27413f590ec1b81d2de7bfbddde0",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/product-organize-1440.png",
+      "path": "dfeb326/product-organize-1440.png",
+      "bytes": 154147,
+      "sha256": "ede0c0da0f443f5a9d8fd1cc5fb48e5632cb09fce56bc012be82ce2a5817a977",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/product-process-1440.png",
+      "path": "dfeb326/product-process-1440.png",
+      "bytes": 201828,
+      "sha256": "fe4e29deadca21c9dcdc4fe44a17a114b35896d8931c5480b98343c6805b2d93",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/product-recovered-390-dark.png",
+      "path": "dfeb326/product-recovered-390-dark.png",
+      "bytes": 53463,
+      "sha256": "3fc5e92433401ff9b1a1af3f90065b5509f6ea91b15e07b17f62ecef29b64ec3",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/product-results.json",
+      "path": "dfeb326/product-results.json",
+      "bytes": 114448,
+      "sha256": "be62b8f1e4b8a7eff25ade2d2c73f031a17251cd431fd6bd869c4ac817f36279",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/product-terminated-1440.png",
+      "path": "dfeb326/product-terminated-1440.png",
+      "bytes": 152085,
+      "sha256": "02c9ba530ef852bf9c80d5f381c149ba71b4ec6aff527074d7a1309815ec94c0",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/product.log",
+      "path": "dfeb326/product.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/product.mjs",
+      "path": "dfeb326/product.mjs",
+      "bytes": 9181,
+      "sha256": "3f9953dba9908ba9d2f3be186101f25b50e7691543d3d0fd3a6e5f295a9a331f",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/production-tests.mjs",
+      "path": "dfeb326/production-tests.mjs",
+      "bytes": 108742,
+      "sha256": "b2b23790ca456684e3654c0fa5284d05e56857b20b288c8d4eff05ddebbabc98",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/report.md",
+      "path": "dfeb326/report.md",
+      "bytes": 29979,
+      "sha256": "a77dced5f193c601c503d58fb739c92712de0b12517603d109036e7f403e7ec6",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/review-receipt.json",
+      "path": "dfeb326/review-receipt.json",
+      "bytes": 1625,
+      "sha256": "e74617639ea37e2e66a145d190f24c45164268b6143f0d8e01445b1c798c4062",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/runtime-docs-diff-check.log",
+      "path": "dfeb326/runtime-docs-diff-check.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/seed-nuIoz2/aurora.sqlite",
+      "path": "dfeb326/seed-nuIoz2/aurora.sqlite",
+      "bytes": 356352,
+      "sha256": "b3f6956b233ef5aae7a471d775445737e1f16e3381b367f62532d4995bef3672",
+      "published": false,
+      "reason": "Synthetic local SQLite/input/runtime fixture; retain scratch original with hash, do not publish database"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/seed-qJRyE5/aurora.sqlite",
+      "path": "dfeb326/seed-qJRyE5/aurora.sqlite",
+      "bytes": 356352,
+      "sha256": "97155f8383a14c0bb8744bb1e1c354c6dd7b04e3ff5fbfebdebd81c9c3f85f63",
+      "published": false,
+      "reason": "Synthetic local SQLite/input/runtime fixture; retain scratch original with hash, do not publish database"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/stable-nav.json",
+      "path": "dfeb326/stable-nav.json",
+      "bytes": 268,
+      "sha256": "3795abacc683e66fb3d11caab193f065513af415d5236cf2104c005ecd9fb156",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/stable-nav.log",
+      "path": "dfeb326/stable-nav.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/stable-nav.mjs",
+      "path": "dfeb326/stable-nav.mjs",
+      "bytes": 2094,
+      "sha256": "75ab1b6a69a451b9fda0634169197a16c2906652d5b64b14586f333a2d30922f",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/t44-matrix.json",
+      "path": "dfeb326/t44-matrix.json",
+      "bytes": 25736,
+      "sha256": "c02cdad20f629fcb0955c134e6190b8d5a3e622bfe697fdec614d872c8958b6c",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/t44-matrix.md",
+      "path": "dfeb326/t44-matrix.md",
+      "bytes": 8879,
+      "sha256": "d23a1d16fa92ef5a2638f2e118407e3c45a86896af18ac6171c0b87147d3f725",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/tests.log",
+      "path": "dfeb326/tests.log",
+      "bytes": 11528,
+      "sha256": "b88ddec490ba52fd6d30c5c6d775a0b023bd9d024e291e072169a75504ffccaf",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/typecheck.log",
+      "path": "dfeb326/typecheck.log",
+      "bytes": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/v5-NnlGsP/aurora.sqlite",
+      "path": "dfeb326/v5-NnlGsP/aurora.sqlite",
+      "bytes": 458752,
+      "sha256": "ed9b444ad44a29c9f71eec005bb6e8766342dbf3f400146b8ca0776099ed0cf1",
+      "published": false,
+      "reason": "Synthetic local SQLite/input/runtime fixture; retain scratch original with hash, do not publish database"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/v5-mN4ViN/aurora.sqlite",
+      "path": "dfeb326/v5-mN4ViN/aurora.sqlite",
+      "bytes": 454656,
+      "sha256": "bfaf73eb8021cb4fd0ef4d49fe93b45a3be751772b38b68a47a6fd57358a7d2a",
+      "published": false,
+      "reason": "Synthetic local SQLite/input/runtime fixture; retain scratch original with hash, do not publish database"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/evidence-integrity.json",
+      "path": "evidence-integrity.json",
+      "bytes": 32869,
+      "sha256": "3567fe48034941f62f858c608ad5695f95884f0befa11bce36d20c92cfa74995",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/expected-t44.json",
+      "path": "expected-t44.json",
+      "bytes": 12298,
+      "sha256": "143378d086ddcf9b782cc3d9d4d1665007e9ef78be932d3c72f44a739539f6e0",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/expected.md",
+      "path": "expected.md",
+      "bytes": 1612,
+      "sha256": "e5bc80c4bfb0434297559063c5962a49c8ba0af053d6a4eedf25fc578d992593",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/external-readback.json",
+      "path": "external-readback.json",
+      "bytes": 9332,
+      "sha256": "0a7d3401bbfaded3c702e1434725332b49c3c599d342023e007293dbc2fbfd85",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/findings-575.md",
+      "path": "findings-575.md",
+      "bytes": 2828,
+      "sha256": "24fd63e6ff34004519d1f5b59d9ea6c9d90269f6964b45a4d77b0bc11d5752a6",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/fixed575-object-check.json",
+      "path": "fixed575-object-check.json",
+      "bytes": 55467,
+      "sha256": "c0afd031831670f6f57b8ac89f1a9fc7933b704299ff4cef28b2600d60747939",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-center-1440.png",
+      "path": "frozen-center-1440.png",
+      "bytes": 133147,
+      "sha256": "880b519b747088f476f8ef5f6a490d227f5d17549495f7bc782ed725077df7c2",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-center-390-dark.png",
+      "path": "frozen-center-390-dark.png",
+      "bytes": 55465,
+      "sha256": "71b3d3a72011e47029248595ca982c81b42d4a222633e018de141528ad345d44",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-create-1440.png",
+      "path": "frozen-create-1440.png",
+      "bytes": 205555,
+      "sha256": "a15a13b026c86655c093dea94dbcf80a023859bd9a57098e2b2816b231956fa1",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-detail-1024.png",
+      "path": "frozen-detail-1024.png",
+      "bytes": 152084,
+      "sha256": "0c7f51adf97b7013490a8f135b449aa85b791db5edf029be1a12ef112ed76514",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-detail-1440.png",
+      "path": "frozen-detail-1440.png",
+      "bytes": 155664,
+      "sha256": "ffaad13469074d7664c707def44eac51243867c0238a24dbc40eef8d4572c319",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-detail-390-dark.png",
+      "path": "frozen-detail-390-dark.png",
+      "bytes": 65436,
+      "sha256": "caacfd19fad3f27189354c9ce382402b95588c7b702187c7a59a4034636f1114",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-edit-1440.png",
+      "path": "frozen-edit-1440.png",
+      "bytes": 200403,
+      "sha256": "76b8fcc543c749527e0d599c40e87a976e71843f58c983247a9a4251e6646b57",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-edit-390-dark.png",
+      "path": "frozen-edit-390-dark.png",
+      "bytes": 52127,
+      "sha256": "769b28d1d93c987c61fd35adb7aed266ac1fc3ce2970a4e63f6a52d82e43e855",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-failure-1440.png",
+      "path": "frozen-failure-1440.png",
+      "bytes": 106625,
+      "sha256": "b4b440d603bda70e2a5b4a39dbca8b78fc01a01008cb1aaec6e2c7a2a89315f0",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-failure-attempt1.log",
+      "path": "frozen-failure-attempt1.log",
+      "bytes": 2242,
+      "sha256": "23c0c9b3b2ec71a4deb63f87277e383a1a4111bb67e22d39a4b602d55bf7e1a5",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-failure-attempt2.log",
+      "path": "frozen-failure-attempt2.log",
+      "bytes": 2246,
+      "sha256": "cb49f453b19edaeaa0372693fecc7eb9180606631ea13dc10c44ed11c1a86c62",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-failure.json",
+      "path": "frozen-failure.json",
+      "bytes": 3597,
+      "sha256": "fdf251bcb16f20f4c05e6b367fcd6c243e988c0beaf48ef04a0838f9b588516e",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-failure.log",
+      "path": "frozen-failure.log",
+      "bytes": 2034,
+      "sha256": "88c6a6fa489d5dca57532fb613effc778299aa581dc0fa6e2cee321ee3bba7a6",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-failure.mjs",
+      "path": "frozen-failure.mjs",
+      "bytes": 1571,
+      "sha256": "d0d20850078c2628c7f2f1b494f80d1bb1a4c94a073f57d378ff39435050c7d2",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-initial.png",
+      "path": "frozen-initial.png",
+      "bytes": 351853,
+      "sha256": "7086522a16f5ee87676b9ef924ac6873f0bee65761ee12e084d9bebf6abbfc73",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-kanban.png",
+      "path": "frozen-kanban.png",
+      "bytes": 140874,
+      "sha256": "aafabb5476b8c875060215eab1e2a782e82fb8e2a031bed12e19c76faa2e16a3",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-lifecycle.json",
+      "path": "frozen-lifecycle.json",
+      "bytes": 19749,
+      "sha256": "6c3a3f690555f4092cd806be7f4def87c9fe1fd3b5852855c06d5fa7d90085b6",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-lifecycle.log",
+      "path": "frozen-lifecycle.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-lifecycle.mjs",
+      "path": "frozen-lifecycle.mjs",
+      "bytes": 1732,
+      "sha256": "5a15e09bed44aca0e6fa8cef0b7d5b8f862410a254ce13cca2323ab7ef3cd040",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-metric-all.png",
+      "path": "frozen-metric-all.png",
+      "bytes": 140055,
+      "sha256": "bbc43ae9f02059552b428956712600a7e7a703da198305efd910ed9d9fcc643b",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-organize-1440.png",
+      "path": "frozen-organize-1440.png",
+      "bytes": 169669,
+      "sha256": "d3964e3b6d15dd2586a13679142bcb56b28d1515ba0be6a637cc9c94a6ea6bb9",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-paths-attempt1.json",
+      "path": "frozen-paths-attempt1.json",
+      "bytes": 29784,
+      "sha256": "33beeb4b078c5bb79d30d9c16747a87ae588a1340091030dbb923b5bca690134",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-paths-attempt1.log",
+      "path": "frozen-paths-attempt1.log",
+      "bytes": 3053,
+      "sha256": "9ab7aa9ad6d3c52fcefe6dd263a2a8baa1150794ba6255000793a9487592f6a0",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-paths.json",
+      "path": "frozen-paths.json",
+      "bytes": 36233,
+      "sha256": "028096e5a77cbb167063ef44d9e14ce70d636f24f6f482d230e32518958847c8",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-paths.log",
+      "path": "frozen-paths.log",
+      "bytes": 1579,
+      "sha256": "b92e4680179f4ed06586dbc5d220e9125ae4dc87f31ec98e41dc926b9477ba28",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-paths.mjs",
+      "path": "frozen-paths.mjs",
+      "bytes": 2358,
+      "sha256": "fa061b81d87a7690b00fa76399cd974da56df7a065b4e70d281d949c58c1aba0",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-process-1440.png",
+      "path": "frozen-process-1440.png",
+      "bytes": 149547,
+      "sha256": "69668d27ab844eee781446fcd92c34e2dcab12ae647ad130b1f55015d6c39d13",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-ready-detail-1440.png",
+      "path": "frozen-ready-detail-1440.png",
+      "bytes": 153358,
+      "sha256": "3de90ea3d1c18481821e8fb59eeac63e8ddc42e7c7a5a521ae5a7c0f01cd6b39",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-recovered-1440.png",
+      "path": "frozen-recovered-1440.png",
+      "bytes": 140849,
+      "sha256": "cb0f9db2ae68bc16402cf534a5ab64913d81a5ddd10403bfe271dbd43206248e",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-restored.png",
+      "path": "frozen-restored.png",
+      "bytes": 170155,
+      "sha256": "4558d24ad6adc9e0d1418516836b7d3254ba01578af53b527caab88f0fa8da20",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-results.json",
+      "path": "frozen-results.json",
+      "bytes": 28073,
+      "sha256": "6ef337af842f08c7b3b63eee0d1d7c499fa139b73ee0e87016078065c9b92aba",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-terminate-form.png",
+      "path": "frozen-terminate-form.png",
+      "bytes": 150929,
+      "sha256": "807db53bab187f0b5e3c0c70e8de24904056d0d5dc8ad3ddf725e6a9b27f02db",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen-terminated.png",
+      "path": "frozen-terminated.png",
+      "bytes": 114882,
+      "sha256": "44f8eca3333d20ee454c3e16cef81310358920850911d9ae17401cf58652c9cb",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen.log",
+      "path": "frozen.log",
+      "bytes": 12032,
+      "sha256": "f6bafe7949c0cc478fe258ed85347e1e2d84f28ab40851cf12d1b77079ae1978",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/frozen.mjs",
+      "path": "frozen.mjs",
+      "bytes": 1944,
+      "sha256": "7569cdfba90d60ca8a9496de9b0c196c43199a1d25607d59f9ea03b9a2a7016e",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/full.diff",
+      "path": "full.diff",
+      "bytes": 11721917,
+      "sha256": "7649933ba786f0281faf41b4ba3096ed4e987f996a85fef5022a780c33694c0e",
+      "published": false,
+      "reason": "Duplicate reconstructable binary repository diff; complete candidate/base and all Git object hashes recorded, original remains scratch"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/hash-before.json",
+      "path": "hash-before.json",
+      "bytes": 45838,
+      "sha256": "776f551d1b57aace83d6cf531f9d033cbc338126ee9cb5685f5d6b1eeea6f0f4",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/identity-interruption.json",
+      "path": "identity-interruption.json",
+      "bytes": 175,
+      "sha256": "607e3746194d3f797fcc259a62e7ce7e8ab554491f54d22ea56185290cff19f6",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/independent-reuse-source-identity.json",
+      "path": "independent-reuse-source-identity.json",
+      "bytes": 447,
+      "sha256": "ff8456618d162f06e1fc68961ca5b6827cb7af44abce1d3b7331343339ae10ab",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/inspect-frozen.mjs",
+      "path": "inspect-frozen.mjs",
+      "bytes": 690,
+      "sha256": "cb4817a468ae4ddeac0ee20775d898623eef7173b048ad1e50a01665cd840a24",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/product-attempt1.json",
+      "path": "product-attempt1.json",
+      "bytes": 4419,
+      "sha256": "30326a1ee6c1b678488c75103c3b7a381b7428489d772f608ed3d01d091a383b",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/product-attempt1.log",
+      "path": "product-attempt1.log",
+      "bytes": 376,
+      "sha256": "71aeab3076c60c07b6fad9175f3a97ab5012ff174cb941a9d4cfea3778c958fc",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/product-center-1440.png",
+      "path": "product-center-1440.png",
+      "bytes": 118626,
+      "sha256": "3219ff79c41826a322c2ad55d6ecf16739e550cf47a092877ba8502d898a6cba",
+      "published": true,
+      "reason": "Original early product image; may cross shared build rewrite; invalid as fixed575 PASS, retain only original failure/identity record"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/product-create-1440.png",
+      "path": "product-create-1440.png",
+      "bytes": 173455,
+      "sha256": "59876c30405a313cf63b31fe87b3156e2695d457211efce81086d692532763dc",
+      "published": true,
+      "reason": "Original early product image; may cross shared build rewrite; invalid as fixed575 PASS, retain only original failure/identity record"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/product-exact-reader-1440.png",
+      "path": "product-exact-reader-1440.png",
+      "bytes": 129801,
+      "sha256": "de7d486913ecb8e98321f753e09830c1711a64135667bdac482f35470a9119d6",
+      "published": true,
+      "reason": "Original early product image; may cross shared build rewrite; invalid as fixed575 PASS, retain only original failure/identity record"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/product-results.json",
+      "path": "product-results.json",
+      "bytes": 18268,
+      "sha256": "57091157721e27198330811301a304ba053619bf94aad65ceccbbeaf43133492",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/product.log",
+      "path": "product.log",
+      "bytes": 874,
+      "sha256": "a3612c3fdcf8dd3cc93981f36636cea8e07c127cad34422af2e2d061442a1409",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/product.mjs",
+      "path": "product.mjs",
+      "bytes": 8992,
+      "sha256": "aeb2b63161dd24678be912adf51fae0b7dc06a0e257ef89a5e2fbb9e88af1ca8",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/source-project-store.ts",
+      "path": "source-project-store.ts",
+      "bytes": 68587,
+      "sha256": "d8029dc732d3edc80f655a3dbf44307b54f5fd121c912473907faea099fc22c1",
+      "published": false,
+      "reason": "Duplicate readonly historical source copy; fixed original commit/Gitblob/SHA256/bytes recorded separately"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/source-task-assignment.ts",
+      "path": "source-task-assignment.ts",
+      "bytes": 5963,
+      "sha256": "02ef80d5d5bf825ef9fa3d777cd76c0e6da6b13ece4d14fc06bbd7c870ecf0ff",
+      "published": false,
+      "reason": "Duplicate readonly historical source copy; fixed original commit/Gitblob/SHA256/bytes recorded separately"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/tests.log",
+      "path": "tests.log",
+      "bytes": 11522,
+      "sha256": "5ea50a5b767b953ab292bc0e6e2f4731527c01d4018e1c9d11e81acc0bcbb10a",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    },
+    {
+      "source": "/workspace/scratch/i03t-independent-575e9fb/typecheck.log",
+      "path": "typecheck.log",
+      "bytes": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+      "published": true,
+      "reason": "Independent synthetic-only report, original output, validation script or image; preserve exact bytes and stated candidate/failure scope"
+    }
+  ]
+}

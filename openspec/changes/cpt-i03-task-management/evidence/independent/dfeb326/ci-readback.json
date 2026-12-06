@@ -1,0 +1,23 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "workflow_runs": [
+      {
+        "id": 47604548642,
+        "name": "Engineering checks",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 57,
+        "jobs_url": "https://api.github.com/repos/gadfly-hbo/OptraCall-Aurora/actions/runs/47604548642/jobs",
+        "logs_url": "https://api.github.com/repos/gadfly-hbo/OptraCall-Aurora/actions/runs/47604548642/logs",
+        "workflow_id": 441808448
+      }
+    ]
+  },
+  "isError": false
+}

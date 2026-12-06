@@ -1,0 +1,232 @@
+{
+  "candidate": "dfeb326116d767325fd74e80d778069ce1d4adb2",
+  "tree": "f7275f21696b401700932bf1e12cad1ea3ea5524",
+  "facts": [
+    "clean105 core/type/boundaries/build/smoke",
+    "clean41 production browser",
+    "18 personally viewed clean actual product viewport images and exact assets",
+    "actual push CI47604548642 exact head/event success, Node25/26 both successful; browser original Node25 matrix skip; Node26 real41 passed"
+  ],
+  "files": [
+    {
+      "path": "70-fixed-check.log",
+      "bytes": 12125,
+      "sha256": "5196a9bdbbf7ab39a90a901b5078b565ac4971e71d303fb13a5262e4433b20f0"
+    },
+    {
+      "path": "71-fixed-production-browser.log",
+      "bytes": 5158,
+      "sha256": "518d0c512b23efc7ca2c90c28ef72b920cd29dc73464f2eb72e2c348742c9aaf"
+    },
+    {
+      "path": "72-push-ci-jobs.json",
+      "bytes": 4162,
+      "sha256": "36e3f1583255813b1dc2dbee2c66c0fb5bb5870ddd33c73cb053cb43c981986e"
+    },
+    {
+      "path": "73-push-ci-gh.json",
+      "bytes": 3028,
+      "sha256": "d893110e7798741adc37d8a792562a3d624d81a6e38884df5ba54b74bc7eb3ae"
+    },
+    {
+      "path": "build.json",
+      "bytes": 391,
+      "sha256": "34c060c9076fb143eccec6c32298b68e792a9476c81bcfdd1002597f6231f0f0"
+    },
+    {
+      "path": "reproduce.mjs",
+      "bytes": 8968,
+      "sha256": "aaa181fb05511d1333727a74e48af913d933cef195221d6ebcc1a3b5d1282598"
+    },
+    {
+      "path": "visual/author-view-receipt.json",
+      "bytes": 7178,
+      "sha256": "72b13f579abbbb0111e675f559a491f9d6e15c03d956bcb1d53961f891b59856"
+    },
+    {
+      "path": "visual/case-task-consumer-1440-dark.json",
+      "bytes": 1923,
+      "sha256": "2e61be4ccb3b226f1b7bf0423ad97296b1af09af9dde8d98410c1d98f685a630"
+    },
+    {
+      "path": "visual/case-task-consumer-1440-dark.png",
+      "bytes": 115119,
+      "sha256": "f6dad58f4107cefdfe4063ad54df82ef380ebc9384acd07bf3e959f5941f9454"
+    },
+    {
+      "path": "visual/project-task-consumer-1440-dark.json",
+      "bytes": 1926,
+      "sha256": "3764b5381f0d13a3f5ca77cdf2575fa57aaaa0a1eff2360a2639f19f438fa70a"
+    },
+    {
+      "path": "visual/project-task-consumer-1440-dark.png",
+      "bytes": 139665,
+      "sha256": "4e5383a9cc250bcaa9786a4c5f0dc3681419a6dac55e9fa7bb894a8e77a00583"
+    },
+    {
+      "path": "visual/task-board-1440-light.json",
+      "bytes": 1886,
+      "sha256": "d2c47cd60e2d59cfc6ead8ce21a2c4f3c37ced23dd73da42a7ed74a549b9875c"
+    },
+    {
+      "path": "visual/task-board-1440-light.png",
+      "bytes": 109847,
+      "sha256": "ce0efa233ecc2d51173e612cff83b4f28238f28a1a505d1707220df1b153788b"
+    },
+    {
+      "path": "visual/task-center-1024-light.json",
+      "bytes": 1885,
+      "sha256": "266a9ee28378cafef4390521e93becf81385a2631e66b122deeb1db373d5c618"
+    },
+    {
+      "path": "visual/task-center-1024-light.png",
+      "bytes": 102757,
+      "sha256": "200e0002707b3cd4bc2c1163cf8a50a1c78045a82c23cbf50a473afa54ef5fc4"
+    },
+    {
+      "path": "visual/task-center-1440-light.json",
+      "bytes": 1886,
+      "sha256": "6995a8718600a97058832190f2ad5ad304ec0153d47c5d8c4b7a2b30519b4056"
+    },
+    {
+      "path": "visual/task-center-1440-light.png",
+      "bytes": 122192,
+      "sha256": "78774ade0c243f496ae5f8fca2ea98601700b09370a360d6747ffafa8ae73401"
+    },
+    {
+      "path": "visual/task-center-390-dark.json",
+      "bytes": 1884,
+      "sha256": "5fa6e56dd9c0f46d80ba243469a2c16f9ebfc1b6c6b966d3d1584beaaa892d4c"
+    },
+    {
+      "path": "visual/task-center-390-dark.png",
+      "bytes": 50222,
+      "sha256": "b18a5fa3a31aef784d5d5ec56a23f46ca19c3bd677492bdb72530c7444c669d0"
+    },
+    {
+      "path": "visual/task-create-1440-light.json",
+      "bytes": 1886,
+      "sha256": "7ecde1196e9798bf8774cc9b86fcc39c4438b8935014dcfec849fc06413fb87d"
+    },
+    {
+      "path": "visual/task-create-1440-light.png",
+      "bytes": 176255,
+      "sha256": "525e188eb38bb7d01c17470cd670f6e80f5e1b84c9d8ca0beb2dcae32e605fb9"
+    },
+    {
+      "path": "visual/task-create-source-1440-light.json",
+      "bytes": 1886,
+      "sha256": "3f7fd8a7c0edbf404bf7287b8d5f38ff6b75ce96d4e6b58ae8889cf5b56f3e02"
+    },
+    {
+      "path": "visual/task-create-source-1440-light.png",
+      "bytes": 191438,
+      "sha256": "e4dd3972c71f42572068fcc5fa47a6c5bbea09b8a01aefc800de3a1216d48877"
+    },
+    {
+      "path": "visual/task-detail-1024-dark.json",
+      "bytes": 1922,
+      "sha256": "1fd0aff97e3a4c4c252e23df3e4485a48c0b712e211578aefb17301d850dc579"
+    },
+    {
+      "path": "visual/task-detail-1024-dark.png",
+      "bytes": 110707,
+      "sha256": "dc0d32b91ee014e6dd4a61c464b15d5f0f835486114d95b72b117c63d86106a8"
+    },
+    {
+      "path": "visual/task-detail-1440-light.json",
+      "bytes": 1923,
+      "sha256": "24e870b17cb1f1c4c66cedeec24c055738a8881fcd63b13771d072bdc04fef39"
+    },
+    {
+      "path": "visual/task-detail-1440-light.png",
+      "bytes": 126556,
+      "sha256": "15a54de5b90bbaf55886e83b97bc2f297568a620008b02f01176501b06792f7e"
+    },
+    {
+      "path": "visual/task-detail-390-dark.json",
+      "bytes": 1921,
+      "sha256": "dd6ddde55f846cf70d5e76b0c7900a81624d73bcca6443774e19c433a0a943c4"
+    },
+    {
+      "path": "visual/task-detail-390-dark.png",
+      "bytes": 60708,
+      "sha256": "b5942401241fb11cd5f6aacf38a885f17bcd4e3f7f83e0f7276ed8f091eb02b4"
+    },
+    {
+      "path": "visual/task-edit-1440-light.json",
+      "bytes": 1923,
+      "sha256": "aa9e718ad4c9b4f93dfb1944af171d6ff449ced1e77064564c847f80f8c2a507"
+    },
+    {
+      "path": "visual/task-edit-1440-light.png",
+      "bytes": 165859,
+      "sha256": "f229e4f60df03366aa8ef9c8fd74ab47cd844732d405826ebe816f02405550a1"
+    },
+    {
+      "path": "visual/task-edit-390-dark.json",
+      "bytes": 1921,
+      "sha256": "eb9b74a15b7704868c847fe385eb90ed8ad992c92645cc8e36398c0467d64260"
+    },
+    {
+      "path": "visual/task-edit-390-dark.png",
+      "bytes": 55944,
+      "sha256": "948085b6023c0284f8349931f666ecfb36e44216357d13d6fc01671ebceb3917"
+    },
+    {
+      "path": "visual/task-list-390-dark.json",
+      "bytes": 1886,
+      "sha256": "f2b98dd8db2f51968fa92378f1d13f8228cf32593c635c91d96e2e61372d38fb"
+    },
+    {
+      "path": "visual/task-list-390-dark.png",
+      "bytes": 58988,
+      "sha256": "bf2f05cc37ee62ada3f89afd49200983d94616fb05cd59f21ca3b0ed4e49e370"
+    },
+    {
+      "path": "visual/task-process-1440-light.json",
+      "bytes": 1923,
+      "sha256": "29eca5d91c36ca4b8dee01bb6b1a8011f4f37b5fb915b7289c090a3783c0e88a"
+    },
+    {
+      "path": "visual/task-process-1440-light.png",
+      "bytes": 128862,
+      "sha256": "3cee0d20b1f2dd48272415e67d1a4ec1479a264fb0ff40aa9dc24e47061900ae"
+    },
+    {
+      "path": "visual/task-process-390-dark.json",
+      "bytes": 1921,
+      "sha256": "8a72915b66dd01b222e63af40be235f28ac378f7ea6f551205246770142eb1fb"
+    },
+    {
+      "path": "visual/task-process-390-dark.png",
+      "bytes": 20989,
+      "sha256": "6c6846c7afca9c9469fc076202a7d5864c6782094dd54d63c02dc7a32a5636b5"
+    },
+    {
+      "path": "visual/task-process-exact-1440-light.json",
+      "bytes": 1923,
+      "sha256": "218604011d53de2bfdc4f37851bfd2893a3b48402532153acb4705f79f6b4e22"
+    },
+    {
+      "path": "visual/task-process-exact-1440-light.png",
+      "bytes": 153589,
+      "sha256": "046d3691a201bd5334d8c9a5b58805136835757ba749287487658f8653ab30ee"
+    },
+    {
+      "path": "visual/task-source-exact-1440-light.json",
+      "bytes": 1886,
+      "sha256": "6c82ac6f3f1f508ccbc85717c1ea7d67a3c0a9d372907dc97ebd4e8c9cd649a6"
+    },
+    {
+      "path": "visual/task-source-exact-1440-light.png",
+      "bytes": 140100,
+      "sha256": "9523fd015594f19888f5cca5c08aadd0fde36c60dd717a19e387eb182499fc14"
+    },
+    {
+      "path": "visual.log",
+      "bytes": 198,
+      "sha256": "35cb3c9f6ad5cf361327b4d23941bd3dd5025c7cf6df0287bd060cece497b305"
+    }
+  ]
+}

@@ -35,3 +35,15 @@ BE06来源身份/复用边界见reuse；冻结实际阅读31图与92输入hash/D
 独立复核追加发现：旧v5 Task的externalHistory为unknown，详情页头正确“待核对”，但Brief页callout无条件“尚无外发”，把未知表为否。64实际v5旧DDL/全部旧行→真实Host升级→产品浏览器的永久反例为1≠0；修正仅按never/unknown显示准确文案，组织/终止资格继续保守，不增加外部事实。新候选须独立复验该反例及完整40条浏览器。fdbfb14中sticky修复的clean105检查保原身份，未作为最终产品交付。
 
 自查追加67因果RED：原请求明确未生效，active父来源的编辑在CAS差异核对后仍被要求closed纠错理由，源于恢复入口没有request.task时把undefined当来源不可读。最小修正只在存在该来源视图且不可读时追加限制；Case/Project缺失或closed、ended状态仍按当前目录/根与事务强制理由。69同时重验普通恢复不加理由及父closed仍必填。
+
+## 最终受验产品dfeb326与PR前状态
+
+完整产品SHA `dfeb326116d767325fd74e80d778069ce1d4adb2`。作者clean完整check105核心/typecheck/边界/build/smoke及41/41生产浏览器PASS，原日志在[evidence/author-dfeb326](evidence/author-dfeb326/manifest.json)。实际push CI [47604548642](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47604548642)经gh精确headSha/event=push及GitHub jobs分别回读success：Node25 job145940080471核心/审计成功，浏览器按原矩阵skip；Node26 job145940080278核心/审计/41生产浏览器成功。这不是尚未创建的PR或main CI。
+
+冷上下文非作者对完整289文件逐对象核前后字节、独立105核心/41生产浏览器及自己补充UI/HTTP/真实Host重开/准确来源/v5升级与未知文案/普通恢复/58源历史/同名和后续稿实跑，全部适用范围PASS，无未修复可行动项。T44/CPT38/TC/C/P/职责复用完整矩阵见[正式报告](evidence/independent/dfeb326/report.md)，报告SHA256 `a77dced5f193c601c503d58fb739c92712de0b12517603d109036e7f403e7ec6`。F01–03原问题、575共享dist身份失效、夹具/脚本失败、动画中间图及原日志diff-check退出2均原字节保留；后者只来自证据尾空格/空行，非证据源码/规范差异检查0，不清洗原日志制造全绿。
+
+作者18张clean viewport产品原图已全部亲自查看，1440×1000/1024×900/390×900亮暗、中心/看板/列表/详情/表单/准确reader/原过程/C/P实际消费者逐张metadata及PNG像素、health/runtime=dfeb、dirty=false、实际JS/CSS hash均相符；无页面错误、无非本Host请求。见[逐图回执](evidence/author-dfeb326/visual/author-view-receipt.json)。全部为真实生产React/HTTP/SQLite合成资料与实际页面操作，未注入样式/造静态页面/使用Mac数据。旧误名Case图保持/tasks事实，新图已明确等待并点Case页签。
+
+独立公开归档118原始文件＋原映射，22项SQLite/重复dist/源副本/可重建diff等只留原隔离现场并有hash/字节/排除理由，见[公开映射](evidence/independent/public-archive-map.json)，不能说全部140项已发布。作者本候选公开44原始文件由manifest逐hash接收。本轮无产品代码、测试断言、配置/依赖/CI/冻结输入的后续变更；后续纯封存候选须另核dfeb→最终head映射，原图metadata不改成封存SHA。
+
+当前待向本chat展示本次明确候选实物图并取得用户确认；I03T未开PR/合并/工单结案，总账保持pending。两台Mac未操作，主main仍为I02-C b1dba1a。完整T44后续消费者/整个I03/I02/CPT38/0.1.0不因本次范围通过而完成。下一[I03B说明书工单19](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19)已查重建立并只读准备，B40全文/不可变版本/比较/历史回稿等沿已批准方案接续，生产编码等本单实际工程交付后核最新main领取。

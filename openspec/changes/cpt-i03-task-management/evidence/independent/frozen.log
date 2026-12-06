@@ -1,0 +1,399 @@
+返回上个位置
+页面帮助
+
+任务管理
+
+任务中心
+
+记录要交接的工作，管理责任、进展与准确依据。
+
+新建任务
+AI 助手
+全部任务
+7
+项任务
+当前空间 · 点击查看
+待外发
+2
+项任务
+当前空间 · 点击查看
+外部协作中
+2
+项任务
+当前空间 · 点击查看
+待验收
+2
+项任务
+当前空间 · 点击查看
+本地管理状态按已保存记录展示
+外部新进展需明确接收，不等于实时执行状态
+全部任务
+7
+任务市场
+7
+排序
+最近业务变化
+期望日期
+管理优先级
+名称
+全部
+我负责
+需我处理
+任务状态
+全部未结束
+全部状态
+外部协作中
+待完善
+待外发
+待承接/待开始
+外部执行中
+待验收
+需补充
+已完成
+已终止
+旧状态待核对
+来源与人员
+本次查询 6 项任务 · 4 项任务需我处理 / 5 条可见提醒
+视图条件独立记忆，不改变业务状态
+任务与来源	管理状态	负责人／外部执行者	优先级／期望日期	待处理	
+打开
+
+设计首购后 7 日触达方案
+TASK-035
+提升新客 30 日复购
+首购后触达体验改版
+	
+待验收	
+负责人
+林悦
+外部执行者
+外部运营 Agent
+	
+普通
+2026/12/05
+	
+2 条需我处理
+已逾期
+	
+
+分析新客流失的主要原因
+TASK-038
+提升新客 30 日复购
+Case 直属
+	
+待外发	
+负责人
+林悦
+外部执行者
+尚未指定
+	
+普通
+2026/12/08
+	
+1 条需我处理
+	
+
+完成新客访谈并整理需求
+TASK-037
+提升新客 30 日复购
+Case 直属
+	
+外部执行中	
+负责人
+林悦
+外部执行者
+用户研究伙伴
+	
+普通
+2026/12/06
+	
+1 条需我处理
+待澄清
+	
+
+实现首购后提醒与触达组件
+TASK-034
+提升新客 30 日复购
+首购后触达体验改版
+	
+待承接	
+负责人
+林悦
+外部执行者
+Codex
+	
+普通
+2026/12/14
+	
+暂无可见需我提醒
+	
+
+整理重点门店服务改进建议
+TASK-032
+推进华东门店体验升级
+重点门店服务试点
+	
+待外发	
+负责人
+周宁
+外部执行者
+尚未指定
+	
+普通
+2026/12/10
+	
+暂无可见需我提醒
+	
+
+核对会员权益试点反馈
+TASK-030
+验证会员权益新方案
+Case 直属
+	
+待验收	
+负责人
+林悦
+外部执行者
+人工协作者
+	
+普通
+2026/12/04
+	
+1 条需我处理
+已逾期
+	
+[
+  { text: '返回上个位置', action: 'nav-back', go: undefined, aria: null },
+  {
+    text: '页面帮助',
+    action: 'help-current-page',
+    go: undefined,
+    aria: '查看任务中心页面帮助'
+  },
+  { text: '新建任务', action: 'new-task', go: undefined, aria: null },
+  {
+    text: 'AI 助手',
+    action: 'assistant',
+    go: undefined,
+    aria: '打开任务中心 AI 助手'
+  },
+  {
+    text: '全部任务7项任务当前空间 · 点击查看',
+    action: 't-metric',
+    go: undefined,
+    aria: null
+  },
+  {
+    text: '待外发2项任务当前空间 · 点击查看',
+    action: 't-metric',
+    go: undefined,
+    aria: null
+  },
+  {
+    text: '外部协作中2项任务当前空间 · 点击查看',
+    action: 't-metric',
+    go: undefined,
+    aria: null
+  },
+  {
+    text: '待验收2项任务当前空间 · 点击查看',
+    action: 't-metric',
+    go: undefined,
+    aria: null
+  },
+  { text: '全部任务 7', action: 't-tab', go: undefined, aria: null },
+  { text: '任务市场 7', action: 't-tab', go: undefined, aria: null },
+  { text: '', action: undefined, go: undefined, aria: '提交任务搜索' },
+  { text: '', action: 't-view', go: undefined, aria: '任务列表' },
+  { text: '', action: 't-view', go: undefined, aria: '任务看板' },
+  { text: '全部', action: 't-scope', go: undefined, aria: null },
+  { text: '我负责', action: 't-scope', go: undefined, aria: null },
+  { text: '需我处理', action: 't-scope', go: undefined, aria: null },
+  {
+    text: '来源与人员',
+    action: 't-expand-filters',
+    go: undefined,
+    aria: null
+  },
+  {
+    text: '设计首购后 7 日触达方案',
+    action: undefined,
+    go: 'task/t03',
+    aria: null
+  },
+  {
+    text: '提升新客 30 日复购',
+    action: undefined,
+    go: 'case/c01',
+    aria: null
+  },
+  {
+    text: '首购后触达体验改版',
+    action: undefined,
+    go: 'project/p01',
+    aria: null
+  },
+  { text: '2 条需我处理', action: 't-needs', go: undefined, aria: null },
+  {
+    text: '',
+    action: undefined,
+    go: 'task/t03',
+    aria: '打开任务 设计首购后 7 日触达方案'
+  },
+  {
+    text: '分析新客流失的主要原因',
+    action: undefined,
+    go: 'task/t01',
+    aria: null
+  },
+  {
+    text: '提升新客 30 日复购',
+    action: undefined,
+    go: 'case/c01',
+    aria: null
+  },
+  { text: '1 条需我处理', action: 't-needs', go: undefined, aria: null },
+  {
+    text: '',
+    action: undefined,
+    go: 'task/t01',
+    aria: '打开任务 分析新客流失的主要原因'
+  },
+  {
+    text: '完成新客访谈并整理需求',
+    action: undefined,
+    go: 'task/t02',
+    aria: null
+  },
+  {
+    text: '提升新客 30 日复购',
+    action: undefined,
+    go: 'case/c01',
+    aria: null
+  },
+  { text: '1 条需我处理', action: 't-needs', go: undefined, aria: null },
+  {
+    text: '',
+    action: undefined,
+    go: 'task/t02',
+    aria: '打开任务 完成新客访谈并整理需求'
+  },
+  {
+    text: '实现首购后提醒与触达组件',
+    action: undefined,
+    go: 'task/t04',
+    aria: null
+  },
+  {
+    text: '提升新客 30 日复购',
+    action: undefined,
+    go: 'case/c01',
+    aria: null
+  },
+  {
+    text: '首购后触达体验改版',
+    action: undefined,
+    go: 'project/p01',
+    aria: null
+  },
+  {
+    text: '',
+    action: undefined,
+    go: 'task/t04',
+    aria: '打开任务 实现首购后提醒与触达组件'
+  },
+  {
+    text: '整理重点门店服务改进建议',
+    action: undefined,
+    go: 'task/t05',
+    aria: null
+  },
+  { text: '推进华东门店体验升级', action: undefined, go: 'case/c02', aria: null },
+  {
+    text: '重点门店服务试点',
+    action: undefined,
+    go: 'project/p02',
+    aria: null
+  },
+  {
+    text: '',
+    action: undefined,
+    go: 'task/t05',
+    aria: '打开任务 整理重点门店服务改进建议'
+  },
+  { text: '核对会员权益试点反馈', action: undefined, go: 'task/t06', aria: null },
+  { text: '验证会员权益新方案', action: undefined, go: 'case/c03', aria: null },
+  { text: '1 条需我处理', action: 't-needs', go: undefined, aria: null },
+  {
+    text: '',
+    action: undefined,
+    go: 'task/t06',
+    aria: '打开任务 核对会员权益试点反馈'
+  }
+]
+form [
+  {
+    dataset: { form: 'task-search' },
+    html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 4 4"></path></svg><input name="query" type="search" aria-label="搜索任务" value="" placeholder="名称、编号、摘要、人员或来源…" style=""><button class="icon-btn" type="submit" aria-label="提交任务搜索"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></button>'
+  },
+  {
+    dataset: {
+      form: 'task-create',
+      draftKey: 'tasks|task-create|decisionRef=&decisionOriginRef=&followupOf=||case=&project=|创建任务|新建任务',
+      tCase: '',
+      tProject: '',
+      bLastProject: '',
+      initialValues: '{"reviewOf":"","caseId":"","projectId":"","title":"","owner":"林悦","due":"","priority":"normal","type":"","summary":"","background":"","deliverables":"","constraints":"","acceptance":"","contextAsset::a01":false,"contextVersion-a01":"2","contextAsset::a02":false,"contextVersion-a02":"2","contextAsset::a03":false,"contextVersion-a03":"1","contextAsset::a04":false,"contextVersion-a04":"2","contextAsset::a05":false,"contextVersion-a05":"1"}'
+    },
+    html: '<div class="modal-body"><div class="form-error" role="alert"></div><input type="hidden" name="operationId" value="task-create-mxbadklk-kqkwfh" style=""><input type="hidden" name="decisionRef" value="" style=""><input type="hidden" name="decisionOriginRef" value="" style=""><input type="hidden" name="followupOf" value="" style=""><input type="hidden" name="reviewOf" value="" style=""><div class="form-grid"><div class="field"><label for="tx-caseId">来源 Case <span class="muted">必选</span></label><select id="tx-caseId" name="caseId" required="" data-task-case-select=""><option value="">请选择来源 Case</option><option value="c01">提升新客 30 日复购</option><option value="c02">推进华东门店体验升级</option><option value="c03">验证会员权益新方案</option><option value="c04">梳理企业业务口径</option></select></div><div class="field"><label for="tx-projectId">所属项目 <span class="muted">可选</span></label><select id="tx-projectId" name="projectId" data-task-project-select=""><option value="">不使用项目 · Case 直属</option></select></div></div><div data-t-source-warning=""><p class="form-hint">可以先留下未提交草稿；正式保存前需明确选择一个主 Case。</p></div><button type="button" class="text-link" data-action="new-case">没有合适的 Case？轻建一个 Case</button><div class="field"><la'
+  }
+]
+detail buttons [
+  { text: '返回上个位置', action: 'nav-back', go: undefined },
+  { text: '页面帮助', action: 'help-current-page', go: undefined },
+  { text: '任务中心', action: undefined, go: 'tasks' },
+  { text: '编辑基本信息', action: 't-edit', go: undefined },
+  { text: '任务过程', action: 't-history', go: undefined },
+  { text: '任务助手', action: 'task-assistant', go: undefined },
+  { text: '查看待验收交付', action: 'task-detail-tab', go: undefined },
+  { text: '任务说明书', action: 'task-detail-tab', go: undefined },
+  { text: '外发与进展', action: 'task-detail-tab', go: undefined },
+  { text: '交付与验收1 份', action: 'task-detail-tab', go: undefined },
+  { text: '查看已知交接 v2', action: 'b-version', go: undefined },
+  { text: '编辑正文', action: 'b-edit', go: undefined },
+  { text: '粘贴外部全文', action: 'b-import', go: undefined },
+  { text: '检查整稿', action: 'b-assistant', go: undefined },
+  { text: '背景与目的', action: 'b-ui-outline', go: undefined },
+  { text: '交付物', action: 'b-ui-outline', go: undefined },
+  { text: '范围与约束', action: 'b-ui-outline', go: undefined },
+  { text: '验收标准', action: 'b-ui-outline', go: undefined },
+  { text: '查看完整过程', action: 't-history', go: undefined },
+  {
+    text: '已接收并保全交付 v1，等待验收林悦 · 12/03 10:20',
+    action: 't-event',
+    go: undefined
+  },
+  {
+    text: '交付 v1 已接收并保全，等待验收原操作者未知 · 原记录未提供准确时间 · 原时间：今天 10:18',
+    action: 't-event',
+    go: undefined
+  },
+  {
+    text: '说明书更新为 v2原操作者未知 · 原记录未提供准确时间 · 原时间：12月02日',
+    action: 't-event',
+    go: undefined
+  },
+  { text: '查看准确版', action: 'b-ref-open', go: undefined },
+  { text: '到知识资产', action: 'b-ref-knowledge', go: undefined },
+  { text: '查看准确版', action: 'b-ref-open', go: undefined },
+  { text: '到知识资产', action: 'b-ref-knowledge', go: undefined },
+  { text: '比较', action: 'b-compare', go: undefined },
+  { text: 'v2', action: 'b-version', go: undefined },
+  { text: '准确阅读', action: 'b-version', go: undefined },
+  { text: '回填到编辑稿', action: 'b-restore', go: undefined },
+  { text: '完整版本记录', action: 'b-history', go: undefined },
+  { text: '编辑', action: 't-edit', go: undefined },
+  { text: '提升新客 30 日复购', action: undefined, go: 'case/c01' },
+  { text: '首购后触达体验改版', action: undefined, go: 'project/p01' },
+  { text: '查看提醒', action: 't-needs', go: undefined }
+]

@@ -1,0 +1,13 @@
+[
+  {
+    "shot": "edge-scrolled-navigation-stable",
+    "url": "http://127.0.0.1:33505/tasks/3496dd80-7c3f-4163-86e5-7e19a75cf1c3",
+    "top": 0,
+    "left": 0
+  },
+  {
+    "shot": "edge-kanban-visible",
+    "url": "http://127.0.0.1:33505/tasks",
+    "count": 2
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "boundary": "Synthetic done fixture tests the T consumer only, no real E completion/handoff/delivery claim"
+  },
+  {
+    "failure": "locator.click: Error: strict mode violation: getByRole('button', { name: '创建任务', exact: true }) resolved to 2 elements:\n    1) <button class=\"text-link\">创建任务</button> aka locator('#main-content').getByRole('button', { name: '创建任务' })\n    2) <button type=\"submit\" class=\"btn primary\">创建任务</button> aka getByLabel('准备关联后续任务').getByRole('button', { name: '创建任务' })\n\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '创建任务', exact: true })\u001b[22m\n\n    at /workspace/scratch/i03t-independent-575e9fb/dfeb326/followup-duplicate.mjs:1:2095"
+  }
+]

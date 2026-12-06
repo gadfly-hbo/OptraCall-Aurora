@@ -1,0 +1,127 @@
+openspec/changes/cpt-i03-task-management/evidence/author-575e9fb/60-shared-navigation-red.log:16: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-575e9fb/60-shared-navigation-red.log:18: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/01-initial-red.log:32: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/01-initial-red.log:34: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/04-typecheck.log:4: new blank line at EOF.
+openspec/changes/cpt-i03-task-management/evidence/author-progress/05-domain-regression.log:22: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/05-domain-regression.log:24: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/06-event-attribution-red.log:23: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/06-event-attribution-red.log:32: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/06-event-attribution-red.log:52: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/06-event-attribution-red.log:54: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/08-core-check.log:134: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/08-core-check.log:136: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/08-core-check.log:171: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/08-core-check.log:173: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/08-core-check.log:189: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/08-core-check.log:191: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/08-core-check.log:207: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/08-core-check.log:209: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/08-core-check.log:229: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/08-core-check.log:232: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/08-core-check.log:251: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/08-core-check.log:253: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/08-core-check.log:270: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/08-core-check.log:272: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/08-core-check.log:291: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/08-core-check.log:293: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/09-core-check.log:134: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/09-core-check.log:136: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/09-core-check.log:153: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/09-core-check.log:156: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/09-core-check.log:175: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/09-core-check.log:177: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/09-core-check.log:194: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/09-core-check.log:196: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/09-core-check.log:215: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/09-core-check.log:217: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/12-client-typecheck.log:4: new blank line at EOF.
+openspec/changes/cpt-i03-task-management/evidence/author-progress/14-typecheck.log:4: new blank line at EOF.
+openspec/changes/cpt-i03-task-management/evidence/author-progress/16-browser-initial-red.log:16: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/16-browser-initial-red.log:18: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/17-form-typecheck.log:4: new blank line at EOF.
+openspec/changes/cpt-i03-task-management/evidence/author-progress/19-app-typecheck.log:4: new blank line at EOF.
+openspec/changes/cpt-i03-task-management/evidence/author-progress/22-organization-typecheck.log:4: new blank line at EOF.
+openspec/changes/cpt-i03-task-management/evidence/author-progress/23-query-typecheck.log:4: new blank line at EOF.
+openspec/changes/cpt-i03-task-management/evidence/author-progress/26-browser-query-organization.log:20: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/26-browser-query-organization.log:23: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/26-browser-query-organization.log:29: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/26-browser-query-organization.log:31: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/28-browser-projection-green.log:20: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/29-parent-change-recovery-red.log:17: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/29-parent-change-recovery-red.log:19: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/30-form-refinement-typecheck.log:4: new blank line at EOF.
+openspec/changes/cpt-i03-task-management/evidence/author-progress/35-sources-boundaries-browser.log:40: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/35-sources-boundaries-browser.log:43: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/35-sources-boundaries-browser.log:58: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/35-sources-boundaries-browser.log:60: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/37-formatted-typecheck.log:4: new blank line at EOF.
+openspec/changes/cpt-i03-task-management/evidence/author-progress/39-source-boundary-followup.log:58: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/40-sources-long-green.log:20: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/45-full-production-browser.log:64: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/46-source-event-order-red.log:17: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/46-source-event-order-red.log:125: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/54-prepared-unicode-red.log:16: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/author-progress/54-prepared-unicode-red.log:18: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/navigation-and-unknown/64-unknown-provenance-copy-red.log:16: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/navigation-and-unknown/64-unknown-provenance-copy-red.log:18: trailing whitespace.
++  
+openspec/changes/cpt-i03-task-management/evidence/navigation-and-unknown/67-recovered-edit-reason-red.log:18: trailing whitespace.
++  

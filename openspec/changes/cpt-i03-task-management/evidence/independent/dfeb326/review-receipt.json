@@ -1,0 +1,52 @@
+{
+  "reviewer": "/root/i03t_full_independent_review",
+  "candidate": "dfeb326116d767325fd74e80d778069ce1d4adb2",
+  "base": "b1dba1a5cb8780efc08ca37962c9eacb5aa8481f",
+  "conclusion": "PASS_WITH_EXPLICIT_SCOPE_AND_DEFERRED_DELIVERY_GATES",
+  "openActionableFindings": [],
+  "fixedFindings": [
+    "F01 author sticky",
+    "F02 independent unknown dispatch wording",
+    "F03 author extra correction reason on recovered edit"
+  ],
+  "changedFiles": 289,
+  "hashBeforeAfterEqual": true,
+  "sourceStatus": "",
+  "independentResults": {
+    "typecheck": 0,
+    "boundaries": 0,
+    "core": {
+      "exit": 0,
+      "pass": 105
+    },
+    "browser": {
+      "exit": 0,
+      "pass": 41,
+      "allAssertionsUnmodified": true,
+      "fixedDistCopy": "/workspace/scratch/i03t-independent-575e9fb/dfeb326/dist"
+    },
+    "productScript": 0,
+    "edgeScript": 0,
+    "stableNavScript": 0,
+    "followupDuplicateScript": 0,
+    "diffCheck": {
+      "exit": 2,
+      "scope": "all diff; preserved raw evidence log whitespace"
+    },
+    "nonEvidenceDiffCheck": 0
+  },
+  "reportSha256": "a77dced5f193c601c503d58fb739c92712de0b12517603d109036e7f403e7ec6",
+  "afterManifestSha256": "d8b95bade568eabb3b3bc0ff9e61f1f676850e8112f1464e7721698b6a9385bf",
+  "generatedAt": "2026-12-06T03:55:17.492576+00:00",
+  "deferred": [
+    "I03B formal Brief",
+    "I04 real handoff/executor/stop/delivery/acceptance/done",
+    "WH reminders/global search",
+    "knowledge/goal refs",
+    "Pi/Semantica real integration",
+    "backup/restore",
+    "Mac adoption",
+    "user screenshot confirmation",
+    "PR/head CI/merge/main CI/engineering closure"
+  ]
+}

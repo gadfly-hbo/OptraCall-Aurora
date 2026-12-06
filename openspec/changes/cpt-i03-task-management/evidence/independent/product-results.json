@@ -1,0 +1,380 @@
+[
+  {
+    "host": "http://127.0.0.1:46135",
+    "stdout": "{\"event\":\"listening\",\"origin\":\"http://127.0.0.1:46135\"}\n",
+    "stderr": "",
+    "data": "/workspace/scratch/i03t-independent-575e9fb/data-TtU5D7"
+  },
+  {
+    "path": "/api/cases",
+    "status": 201,
+    "body": {
+      "contract": "aurora.mutation/1",
+      "item": {
+        "kind": "case",
+        "id": "2911d430-05cc-4cc4-894f-5f32aa7891a0",
+        "workspaceId": "cc9a9894-1040-4b1c-b725-6de3c4a3fcff",
+        "code": "C-000001",
+        "name": "独立复核 Case",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "person",
+          "name": "Case责任人"
+        },
+        "revision": 1,
+        "createdAt": "2026-12-06T03:35:25.542Z",
+        "updatedAt": "2026-12-06T03:35:25.542Z",
+        "background": "",
+        "expectedOutcome": "",
+        "priority": "normal",
+        "status": "active",
+        "round": 1
+      }
+    }
+  },
+  {
+    "path": "/api/projects",
+    "status": 201,
+    "body": {
+      "contract": "aurora.mutation/1",
+      "item": {
+        "kind": "project",
+        "id": "32a9789c-3d1d-4a34-82f9-416335af9dc1",
+        "workspaceId": "cc9a9894-1040-4b1c-b725-6de3c4a3fcff",
+        "code": "P-000001",
+        "name": "独立复核 Project",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "person",
+          "name": "Project责任人"
+        },
+        "revision": 1,
+        "createdAt": "2026-12-06T03:35:25.554Z",
+        "updatedAt": "2026-12-06T03:35:25.554Z",
+        "caseId": "2911d430-05cc-4cc4-894f-5f32aa7891a0",
+        "scope": "",
+        "expectedDelivery": "",
+        "dueDate": "2027-02-01",
+        "status": "active",
+        "round": 1
+      }
+    }
+  },
+  {
+    "path": "/api/projects/32a9789c-3d1d-4a34-82f9-416335af9dc1/records",
+    "status": 201,
+    "body": {
+      "contract": "aurora.project-record-mutation/1",
+      "operationId": "1265dc63-c234-45f0-aee4-29c3bcd9eeea",
+      "workspaceId": "cc9a9894-1040-4b1c-b725-6de3c4a3fcff",
+      "projectId": "32a9789c-3d1d-4a34-82f9-416335af9dc1",
+      "item": {
+        "kind": "project",
+        "id": "32a9789c-3d1d-4a34-82f9-416335af9dc1",
+        "workspaceId": "cc9a9894-1040-4b1c-b725-6de3c4a3fcff",
+        "code": "P-000001",
+        "name": "独立复核 Project",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "person",
+          "name": "Project责任人"
+        },
+        "revision": 2,
+        "createdAt": "2026-12-06T03:35:25.554Z",
+        "updatedAt": "2026-12-06T03:35:25.563Z",
+        "caseId": "2911d430-05cc-4cc4-894f-5f32aa7891a0",
+        "scope": "",
+        "expectedDelivery": "",
+        "dueDate": "2027-02-01",
+        "status": "active",
+        "round": 1
+      },
+      "record": {
+        "id": "bf85eb65-b002-4fde-bfd5-72dc991f10a1",
+        "workspaceId": "cc9a9894-1040-4b1c-b725-6de3c4a3fcff",
+        "projectId": "32a9789c-3d1d-4a34-82f9-416335af9dc1",
+        "caseId": "2911d430-05cc-4cc4-894f-5f32aa7891a0",
+        "kind": "agreement",
+        "version": 1,
+        "round": 1,
+        "name": "",
+        "dueDate": null,
+        "content": "独立约定v1：仅用准确输入。",
+        "state": null,
+        "action": "save_agreement",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "recordedAt": "2026-12-06T03:35:25.563Z",
+        "reason": null,
+        "refs": []
+      }
+    }
+  },
+  {
+    "path": "/api/cases/2911d430-05cc-4cc4-894f-5f32aa7891a0/records",
+    "status": 201,
+    "body": {
+      "contract": "aurora.case-record-mutation/1",
+      "operationId": "8425bb4f-a89d-43e9-8888-d5736f85c583",
+      "workspaceId": "cc9a9894-1040-4b1c-b725-6de3c4a3fcff",
+      "caseId": "2911d430-05cc-4cc4-894f-5f32aa7891a0",
+      "item": {
+        "kind": "case",
+        "id": "2911d430-05cc-4cc4-894f-5f32aa7891a0",
+        "workspaceId": "cc9a9894-1040-4b1c-b725-6de3c4a3fcff",
+        "code": "C-000001",
+        "name": "独立复核 Case",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "person",
+          "name": "Case责任人"
+        },
+        "revision": 2,
+        "createdAt": "2026-12-06T03:35:25.542Z",
+        "updatedAt": "2026-12-06T03:35:25.575Z",
+        "background": "",
+        "expectedOutcome": "",
+        "priority": "normal",
+        "status": "active",
+        "round": 1
+      },
+      "records": [
+        {
+          "id": "3a31c2dd-140d-44fa-a7ce-7b2626fa28b4",
+          "code": "D-000001",
+          "round": 1,
+          "workspaceId": "cc9a9894-1040-4b1c-b725-6de3c4a3fcff",
+          "caseId": "2911d430-05cc-4cc4-894f-5f32aa7891a0",
+          "kind": "decision",
+          "version": 1,
+          "state": "active",
+          "content": "独立决定：核对本地管理边界。",
+          "detail": "独立合成依据",
+          "person": "独立决定人",
+          "factAt": "2026-12-06T04:00:00.000Z",
+          "recordedAt": "2026-12-06T03:35:25.575Z",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "change": "created",
+          "changeReason": null,
+          "supersedes": null,
+          "replacedById": null,
+          "refs": []
+        }
+      ],
+      "summaryChange": null
+    }
+  },
+  {
+    "path": "/api/tasks",
+    "status": 201,
+    "body": {
+      "contract": "aurora.task-mutation/1",
+      "item": {
+        "kind": "task",
+        "id": "86ebfa0f-e05c-4986-8c3c-f5d8f4a391b3",
+        "workspaceId": "cc9a9894-1040-4b1c-b725-6de3c4a3fcff",
+        "code": "T-000001",
+        "name": "独立待完善任务",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "person",
+          "name": "Project责任人"
+        },
+        "revision": 1,
+        "createdAt": "2026-12-06T03:35:25.588Z",
+        "updatedAt": "2026-12-06T03:35:25.588Z",
+        "caseId": "2911d430-05cc-4cc4-894f-5f32aa7891a0",
+        "projectId": "32a9789c-3d1d-4a34-82f9-416335af9dc1",
+        "summary": "隔离合成资料，仅验证已批准轻管理。",
+        "purpose": "",
+        "dueDate": "2026-12-09",
+        "priority": "high",
+        "status": "draft"
+      }
+    }
+  },
+  {
+    "path": "/api/tasks",
+    "status": 201,
+    "body": {
+      "contract": "aurora.task-mutation/1",
+      "item": {
+        "kind": "task",
+        "id": "50215809-7660-45b3-a484-887beeaeb30b",
+        "workspaceId": "cc9a9894-1040-4b1c-b725-6de3c4a3fcff",
+        "code": "T-000002",
+        "name": "直属待指定任务",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": null,
+        "revision": 1,
+        "createdAt": "2026-12-06T03:35:25.599Z",
+        "updatedAt": "2026-12-06T03:35:25.599Z",
+        "caseId": "2911d430-05cc-4cc4-894f-5f32aa7891a0",
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      }
+    }
+  },
+  {
+    "build": {
+      "commit": "575e9fbf07464c1e5b70b5cf2e870cdd52426c67",
+      "dirty": true,
+      "hostSha256": "62767e22a53d382760426f261826904cb6d61b4a8fa09aa95a79d31733af08f8",
+      "client": {
+        "app.js": "8a4b4523d6115dcbbd5cbe01f01b6f741fed1a0c85eb9c0624add8b4fa988b5c",
+        "app.css": "20eaf18f27cda853db1b369865c50e977c987995f6b62ea6298d7e17e590c678",
+        "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+      }
+    },
+    "health": {
+      "contract": "aurora.health/1",
+      "service": "optracall-aurora-local",
+      "status": "ok",
+      "runtime": {
+        "commit": "575e9fbf07464c1e5b70b5cf2e870cdd52426c67"
+      },
+      "storage": {
+        "state": "ready",
+        "schemaVersion": 6
+      },
+      "integrations": {
+        "pi": {
+          "targetVersion": "1.4.0",
+          "state": "not_connected"
+        },
+        "semantica": {
+          "targetVersion": "0.7.0",
+          "state": "not_connected"
+        },
+        "cloudKnowledge": {
+          "state": "not_configured"
+        },
+        "externalExecution": {
+          "state": "not_configured"
+        }
+      }
+    },
+    "asset": {
+      "js": "8a4b4523d6115dcbbd5cbe01f01b6f741fed1a0c85eb9c0624add8b4fa988b5c",
+      "css": "20eaf18f27cda853db1b369865c50e977c987995f6b62ea6298d7e17e590c678"
+    }
+  },
+  {
+    "shot": "product-center-1440",
+    "url": "http://127.0.0.1:46135/tasks",
+    "theme": "light",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "text": "跳到主要内容\nOptraCall-Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n\n工作空间\n\n工作台\nCase\n任务\n战略与目标\n知识资产\n\n我的关注\n\n关注后可以从这里继续推进\n\n本地存储\n让每一次推进都有迹可循\n设置\n任务\n搜索工作空间\n⌘ K\nt\n返回上个位置\n页面帮助\n\n任务管理\n\n任务中心\n\n记录要交接的工作，管理责任、进展与准确依据。\n\n新建任务\nAI 助手\n全部任务\n2项任务\n当前空间 · 点击查看\n待外发\n0项任务\n当前空间 · 点击查看\n外部协作中\n0项任务\n当前空间 · 点击查看\n待验收\n0项任务\n当前空间 · 点击查看\n本地管理状态按已保存记录显示\n外部协作尚未接线，不推定实时执行状态\n全部任务 2\n任务市场 0\n排序\n最近业务变化\n期望日期\n管理优先级\n名称\n全部\n我负责\n需我处理\n全部未结束\n全部状态\n外部协作中\n待完善\n待外发\n待承接\n外部执行中\n待验收\n需补充\n已完成\n已终止\n来源与人员\n清除筛选\n本次查询 2 项任务 · 提醒信息暂不可得\n视图条件独立记忆，不改业务状态\n任务与来源\t管理状态\t负责人／外部执行者\t优先级／期望日期\t待处理\t\n打开\n\n直属待指定任务\nT-000002\n◈\n独立复核 Case\n◇\nCase 直属\n\t\n待完善\t\n负责人\n待指定\n外部执行者\n尚未指定\n\t\n普通\n\n未指定日期\n\n\t\n待处理暂不可得\n\t\n\n独立待完善任务\nT-000001\n◈\n独立复核 Case\n◇\n独立复核 Project\n\t\n待完善\t\n负责人\nProject责任人\n外部执行者\n尚未指定\n\t\n高\n\n2026/12/09\n\n\t\n待处理暂不可得\n\t\nAI 助手",
+    "geometry": [
+      {
+        "class": "topbar",
+        "rect": "{\"x\":236,\"y\":0,\"width\":1204,\"height\":66,\"top\":0,\"right\":1440,\"bottom\":66,\"left\":236}"
+      },
+      {
+        "class": "content",
+        "rect": "{\"x\":236,\"y\":66,\"width\":1204,\"height\":1007.671875,\"top\":66,\"right\":1440,\"bottom\":1073.671875,\"left\":236}"
+      }
+    ],
+    "overflow": {
+      "scroll": 1440,
+      "client": 1440
+    }
+  },
+  {
+    "shot": "product-create-1440",
+    "url": "http://127.0.0.1:46135/tasks",
+    "theme": "light",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "text": "跳到主要内容\nOptraCall-Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n\n工作空间\n\n工作台\nCase\n任务\n战略与目标\n知识资产\n\n我的关注\n\n关注后可以从这里继续推进\n\n本地存储\n让每一次推进都有迹可循\n设置\n任务\n搜索工作空间\n⌘ K\nt\n返回上个位置\n页面帮助\n\n任务管理\n\n任务中心\n\n记录要交接的工作，管理责任、进展与准确依据。\n\n新建任务\nAI 助手\n全部任务\n2项任务\n当前空间 · 点击查看\n待外发\n0项任务\n当前空间 · 点击查看\n外部协作中\n0项任务\n当前空间 · 点击查看\n待验收\n0项任务\n当前空间 · 点击查看\n本地管理状态按已保存记录显示\n外部协作尚未接线，不推定实时执行状态\n全部任务 2\n任务市场 0\n排序\n最近业务变化\n期望日期\n管理优先级\n名称\n全部\n我负责\n需我处理\n全部未结束\n全部状态\n外部协作中\n待完善\n待外发\n待承接\n外部执行中\n待验收\n需补充\n已完成\n已终止\n来源与人员\n清除筛选\n本次查询 2 项任务 · 提醒信息暂不可得\n视图条件独立记忆，不改业务状态\n任务与来源\t管理状态\t负责人／外部执行者\t优先级／期望日期\t待处理\t\n打开\n\n直属待指定任务\nT-000002\n◈\n独立复核 Case\n◇\nCase 直属\n\t\n待完善\t\n负责人\n待指定\n外部执行者\n尚未指定\n\t\n普通\n\n未指定日期\n\n\t\n待处理暂不可得\n\t\n\n独立待完善任务\nT-000001\n◈\n独立复核 Case\n◇\n独立复核 Project\n\t\n待完善\t\n负责人\nProject责任人\n外部执行者\n尚未指定\n\t\n高\n\n2026/12/09\n\n\t\n待处理暂不可得\n\t\nAI 助手\n新建任务\n\n名称与明确来源即可保存轻量任务。未提交草稿不等于正式 Task，也不会外发。\n\n来源 Case · 必选\n请选择来源 Case\n独立复核 Case\n所属项目 · 可选\n不使用项目 · Case 直属\n\n保存后主 Case 固定。项目可选，后续整理复用同一组织入口。\n\n没有合适的 Case？轻建一个 Case\n任务名称\n补充责任、日期与工作要求 可稍后完善\n取消\n创建任务",
+    "geometry": [
+      {
+        "class": "topbar",
+        "rect": "{\"x\":236,\"y\":0,\"width\":1204,\"height\":66,\"top\":0,\"right\":1440,\"bottom\":66,\"left\":236}"
+      },
+      {
+        "class": "content",
+        "rect": "{\"x\":236,\"y\":66,\"width\":1204,\"height\":1007.671875,\"top\":66,\"right\":1440,\"bottom\":1073.671875,\"left\":236}"
+      },
+      {
+        "class": "dialog dialog-wide ",
+        "rect": "{\"x\":355,\"y\":275.671875,\"width\":730,\"height\":448.65625,\"top\":275.671875,\"right\":1085,\"bottom\":724.328125,\"left\":355}"
+      }
+    ],
+    "overflow": {
+      "scroll": 1440,
+      "client": 1440
+    }
+  },
+  {
+    "shot": "product-exact-reader-1440",
+    "url": "http://127.0.0.1:46135/tasks",
+    "theme": "light",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "text": "跳到主要内容\nOptraCall-Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n\n工作空间\n\n工作台\nCase\n任务\n战略与目标\n知识资产\n\n我的关注\n\n关注后可以从这里继续推进\n\n本地存储\n让每一次推进都有迹可循\n设置\n任务\n搜索工作空间\n⌘ K\nt\n返回上个位置\n页面帮助\n\n任务管理\n\n任务中心\n\n记录要交接的工作，管理责任、进展与准确依据。\n\n新建任务\nAI 助手\n全部任务\n2项任务\n当前空间 · 点击查看\n待外发\n0项任务\n当前空间 · 点击查看\n外部协作中\n0项任务\n当前空间 · 点击查看\n待验收\n0项任务\n当前空间 · 点击查看\n本地管理状态按已保存记录显示\n外部协作尚未接线，不推定实时执行状态\n全部任务 2\n任务市场 0\n排序\n最近业务变化\n期望日期\n管理优先级\n名称\n全部\n我负责\n需我处理\n全部未结束\n全部状态\n外部协作中\n待完善\n待外发\n待承接\n外部执行中\n待验收\n需补充\n已完成\n已终止\n来源与人员\n清除筛选\n本次查询 2 项任务 · 提醒信息暂不可得\n视图条件独立记忆，不改业务状态\n任务与来源\t管理状态\t负责人／外部执行者\t优先级／期望日期\t待处理\t\n打开\n\n直属待指定任务\nT-000002\n◈\n独立复核 Case\n◇\nCase 直属\n\t\n待完善\t\n负责人\n待指定\n外部执行者\n尚未指定\n\t\n普通\n\n未指定日期\n\n\t\n待处理暂不可得\n\t\n\n独立待完善任务\nT-000001\n◈\n独立复核 Case\n◇\n独立复核 Project\n\t\n待完善\t\n负责人\nProject责任人\n外部执行者\n尚未指定\n\t\n高\n\n2026/12/09\n\n\t\n待处理暂不可得\n\t\nAI 助手\n参考资料 · 准确版本\n\n项目共用约定 · v1 · 完整正文\n\n来源\n独立复核 Project · 共用约定\n记录人\nagent\n准确时间\n2026-12-06T03:35:25.563Z\n独立约定v1：仅用准确输入。\n\n准确参考不会自动采用新版、对外发送或授予权限。\n\n关闭并继续原工作",
+    "geometry": [
+      {
+        "class": "topbar",
+        "rect": "{\"x\":236,\"y\":0,\"width\":1204,\"height\":66,\"top\":0,\"right\":1440,\"bottom\":66,\"left\":236}"
+      },
+      {
+        "class": "content",
+        "rect": "{\"x\":236,\"y\":66,\"width\":1204,\"height\":1007.671875,\"top\":66,\"right\":1440,\"bottom\":1073.671875,\"left\":236}"
+      },
+      {
+        "class": "dialog  detail-drawer",
+        "rect": "{\"x\":800,\"y\":0,\"width\":640,\"height\":1000,\"top\":0,\"right\":1440,\"bottom\":1000,\"left\":800}"
+      }
+    ],
+    "overflow": {
+      "scroll": 1440,
+      "client": 1440
+    }
+  },
+  {
+    "failure": "locator.fill: Timeout 6000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('dialog [name=owner]')\u001b[22m\n\u001b[2m    - locator resolved to <input type=\"text\" name=\"owner\" value=\"Project责任人\"/>\u001b[22m\n\u001b[2m    - fill(\"\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying fill action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying fill action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    12 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying fill action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at /workspace/scratch/i03t-independent-575e9fb/product.mjs:17:956"
+  }
+]

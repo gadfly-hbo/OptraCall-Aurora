@@ -1,0 +1,36 @@
+{
+  "i13": [
+    {
+      "id": 7449671340,
+      "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449671340",
+      "body": "用户截图门禁确认回执（2026-12-06，UTC+8）：本chat已向用户展示I02-C真实产品图（Project节点/约定/所属Case、准确历史抽屉），候选4446758028f8650a333edbf88820d3ecca9d669d，实际受验产品eb11f4e50b72b7e69801ea35856af22364e892e6；已提供非作者矩阵/最终映射报告及Task/交付/知识引用未接线说明。用户原文：『确认，开PR，合并；完成后继续往下开发』。本次明确确认仅对应上述I02-C候选；按现行流程继续开PR、核真实PR/head CI、squash合并及main push CI。不是后续Task UI提前确认，也不授权Mac设备访问、更新或服务切换。"
+    },
+    {
+      "id": 7449741227,
+      "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227",
+      "body": "I02-C 工程交付回执（2026-12-06，UTC+8）：\n\n- 目标：Project人工节点/不可变修订、可空共用约定/准确历史、Case准确结果摘要与局部故障保全，沿冻结v13＋品牌增量接通实际保存、重开、错误/CAS/UNKNOWN恢复。PC01–07逐项及职责复用检查通过；Task/交付/知识消费者仍归后续，不把全I02/CPT38/0.1.0说成完成。\n- 产品受验eb11f4e50b72b7e69801ea35856af22364e892e6；纯封存/PR head4446758028f8650a333edbf88820d3ecca9d669d；squash/main b1dba1a5cb8780efc08ca37962c9eacb5aa8481f。实际Git树完全一致，main工作树已安全快进且clean。未改历史/覆盖WIP。\n- PR：https://github.com/gadfly-hbo/OptraCall-Aurora/pull/18 ，已MERGED。实际PR CI47596421074，head=444完整SHA/event=pull_request/conclusion=success；Node25 job145914347673、Node26 job145914347910均成功。\n- 实际main push CI47596637818：https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47596637818 ，head=b1dba1a完整SHA/event=push/conclusion=success；Node25 job145915044786、Node26 job145915044614均成功。两轮均Node25按原矩阵skip浏览器，Node26实际生产浏览器通过。gh与GitHub连接器已分别回读。作者/非作者95核心及30生产浏览器PASS。\n- 完整非作者产品矩阵：https://github.com/gadfly-hbo/OptraCall-Aurora/blob/4446758028f8650a333edbf88820d3ecca9d669d/openspec/changes/cpt-i02c-project-records/evidence/review-eb11f4e/report.md 。纯封存映射报告/receipt全文及hash见本单7449617147，manifest摘要见7449623852；原713/665 F01–F06、环境/定位/CI FAIL和8份未公开合成SQLite按原身份保全。没有把旧FAIL改PASS。\n- PR前真实产品截图与明确候选用户确认见7449671340，原文『确认，开PR，合并；完成后继续往下开发』。确认后才建PR。此确认不提前批准未来Task产品UI。\n- schema4→5为加法升级，保存原根/事件/回执；旧代码不能直接读新schema，不能用旧快照覆盖新资料。源码回退与数据兼容分开核。无新增依赖/SDK/真实模型、云或市场调用。\n- 两台Mac未操作、未自动更新/重启；native采用与最终产品体验待用户手动安排。工程关单不代表Mac已采用或整版用户验收完成。\n- 现释放本单写入。接续#17 I03T，从当前实际最新main领取；下一分支同步总账/任务/结果的本次已交付事实，不追溯改写原候选阶段记录。\n\n本单所需工程回执已齐备，按流程手动关闭工程Issue。"
+    }
+  ],
+  "i17": [
+    {
+      "id": 7449368631,
+      "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7449368631",
+      "body": "只读准备回执（未领取生产编码）：已在真实Chromium实际操作冻结v13任务中心、列表↔看板、新建任务默认来源空/项目可选、显式选Case与名称创建合成待完善Task并进入详情；实际查看4张1440同视口原图。中心全空间Task项指标、当前查询Task数与提醒条数分开；三页签/轻属性/owner和executor分离可见。原图与hash/剩余范围在当前云端 /workspace/scratch/i03t-baseline/read-receipt.json，正式实施前还会补组织/终止恢复/准确来源草稿/失败/窄屏主题和生产映射，不宣称完整UI阅读或I03T已实施。\n\n原型新Task的v1正文观察到预填Case背景；生产仍以已批准B01-4等合同为准，原型模拟默认不是自动复制全部Case背景的授权。无真实Task/模型/外发动作，冻结文件未改，Mac未访问。I02-C仍待最终独立结论及产品截图确认后PR交付。"
+    },
+    {
+      "id": 7449749497,
+      "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7449749497",
+      "body": "领取 · Codex PM/实施者 /root · 当前Cloud ccarenv_b64_Y2NhcmVudl9hNjg3ZDA5NDQwM2M4MTkxYTRjNWM1ZTRiMTc1YzgxNQ · 分支codex/cpt-i03-task-management · 最新main基线b1dba1a5cb8780efc08ca37962c9eacb5aa8481f。I02-C PR18已合并、main push CI47596637818实际成功，工单13工程关闭；用户已授权交付后继续开发。领取前已核Open/最新正文评论/唯一origin/clean/无占用或WIP，Node26.14.0已有，不重装。\n\n唯一生产写入者为/root；允许本任务OpenSpec、必要shared/server/client Task及root/storage/HTTP与C/P Task消费者、tests、工程docs/总账/必要索引。冻结reference/provenance、依赖/CI/SDK和Mac不改。先补亲自真实浏览器基准阅读/DOM-CSS生产映射及SDD/TDD，再纵向实现；不复活旧JSON/model/session前置。BE06两源已从旧418a8f8固定GitHub读回并核Gitblob及评估hash一致，当前只作为参考，不声称已迁。未来真实E/Brief/提醒/知识消费者分别守后续责任；新增UI实物候选仍须本chat截图确认。"
+    },
+    {
+      "id": 7450402203,
+      "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7450402203",
+      "body": "实施进展（非交付）：TC01/02真实API创建/属性/重启原回执先保2个因果RED，现已通过；追加Task来源/组织事件/完整历史、事务失败/丢COMMIT ACK、真实v5全部旧行保全和未知旧Task交接守门，完整check102项/构建/smoke通过。原schema期望/测试夹具、Task rename事件标签不兼容及旧未开放端点断言失败保留；已补夹具可靠清理，旧行保全断言未删。Task客户端准确嵌套身份与UNKNOWN先查原操作2项通过。\n\nUI编码前已完成真实Chromium冻结v13操作，并实际查看回执所列31张原图：列表/看板、创建/来源变稿、属性、同Case组织实际保存、终止恢复、过程、后续未提交稿、准确决定准备稿、保存约定后默认准确版/准确reader/实际去选、读取失败恢复、1440/1024/390亮暗。92输入hash与DOM/CSS/生产映射在本单OpenSpec ui-baseline.md和当前Cloud /workspace/scratch/i03t-baseline/i03t-ui-read-final.json，最终证据会封存到可访问位置；原定位失败/过渡截图保留，不作为产品RED/稳定视觉依据。\n\n真实产品首条浏览器链路已由原Task导航disabled RED转通过：Case→中心明确选来源→Task保存→刷新→属性→终止→恢复，同一TaskID/revision与HTTP结果核对。查询/C/P投影及更广错误/并发/视觉验证继续进行，尚未完整候选/非作者复核/用户截图确认，未建本单PR。Brief全文/真实交接/提醒/知识消费者仍归I03B/I04/WH/KLOCAL，不伪造数据；Mac与SDK未操作。\n\n本分支按前序工程回执同步I02C已交付状态/总账/生成索引和必要前序result/tasks阶段追加记录，不更改原产品合同或历史FAIL。"
+    },
+    {
+      "id": 7450838589,
+      "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7450838589",
+      "body": "阶段进展，尚未PR/工程交付：完整产品候选575e9fbf07464c1e5b70b5cf2e870cdd52426c67已推送远端并读回一致，clean105核心/39完整生产浏览器通过；真实pushCI47603661995精确head/event成功，Node25核心/审计成功、浏览器既定矩阵skip，Node26核心/审计/39生产浏览器成功。旧源BE06仅参考，未迁旧Store/JSON，31图冻结实读及原失败已封存。\n\n实际查看575全部18张实物图后发现继承topbar滚动行为不符冻结sticky，已保真实RED60并修复；Task/C/P/移动导航定向3/3通过。另原Case消费者截图脚本误点全局Task导航，metadata真实/tasks，保为脚本错误，不冒充Case证据，已改明确Case页签。新完整候选fdbfb14e5165ff9816b501837079692690be7a4a已提交，clean完整重验/新实物图及非作者复验进行中；575旧图/CI不冒称新候选。\n\n非作者复核已开始，575核心检查可保原身份；作者修复时曾未先暂停就重建共享dist，独立浏览器39虽退出0但可能跨构建，已经明确作废其固定575身份并保原输出，新候选将复制固定dist到独立scratch重验。原FAIL/夹具错误/身份失效全部保留，不用总PASS代替UI。\n\n本单仍须完整候选独立结论、向本chat展示明确候选实物图并获用户确认后才开PR。Brief全文/I03B、真实E/I04、提醒/WH及知识/目标后续边界不变；不操作Mac，不调用真实Pi/Semantica/模型/云/市场。"
+    }
+  ]
+}

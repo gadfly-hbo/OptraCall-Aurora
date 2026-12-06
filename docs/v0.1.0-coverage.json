@@ -108,7 +108,9 @@
       "acceptance": "独立 Task 最小创建、明确主 Case/可选同 Case Project、八状态、owner/actor/executor、属性/组织/终止恢复/后续稿；列表看板同查询，准确计数、历史发生时归属与草稿；无模型前置。",
       "evidence": [
         "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17",
-        "openspec/changes/cpt-i03-task-management/result.md"
+        "openspec/changes/cpt-i03-task-management/result.md",
+        "openspec/changes/cpt-i03-task-management/evidence/independent/dfeb326/report.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47604548642"
       ]
     },
     {
@@ -119,7 +121,9 @@
       ],
       "status": "pending",
       "acceptance": "单 Markdown 正文、自定义章节、保存不完整 v1、不可变正文+refs manifest、no-op/原子保存、草稿/基准冲突、历史比较与旧版入稿；选材/准确 reader 接真实来源，不偷换 latest。",
-      "evidence": []
+      "evidence": [
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19"
+      ]
     },
     {
       "id": "I06F",

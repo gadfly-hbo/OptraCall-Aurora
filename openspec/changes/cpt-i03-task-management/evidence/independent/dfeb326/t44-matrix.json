@@ -1,0 +1,442 @@
+[
+  {
+    "id": "T01-1",
+    "expected": "四指标改为全部任务、待外发、外部协作中、待验收，均以 Task 项计。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS本地计数；I04外部状态事实未接线",
+    "independentExpected": "当前空间四项按Task计，外部无事实不伪造",
+    "implementation": "TaskCenter metrics；management counts",
+    "evidence": "全41查询用例；product-center-1440/390",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T01-2",
+    "expected": "概览固定当前空间统计，当前查询结果另计；点击指标清除冲突条件并精确落地，不能把提醒条或交付份混作 Task 项。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS；提醒条/交付份未接WH/I04",
+    "independentExpected": "指标不跟随查询，点击消除冲突条件，结果另计",
+    "implementation": "TaskCenter metric/rows；C/P count URL",
+    "evidence": "全41 center metrics、C/P count导航",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T01-3",
+    "expected": "本地管理状态与外部最后已知事实及时间分开；离线标明快照，读取失败显示未知/暂不可得，不归零或推定无待办。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS，原F02已修；外部最后已知真实时间未接I04",
+    "independentExpected": "本地/外部/时间分开，故障与未知不能当无",
+    "implementation": "TaskDetailPage local-external、TaskCenter failure",
+    "evidence": "edge-oldv5-unknown；edge-failure-visible",
+    "difference": "F02原575未知文案已在dfeb修正"
+  },
+  {
+    "id": "T01-4",
+    "expected": "首次无任务、查询无匹配、无需我处理、局部失败分别解释并提供对应恢复；已结束父级的遗留 Task 仍可进入。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS本切片；WH实际无需处理未证",
+    "independentExpected": "首次空、无匹配、需我处理未知、局部错分开",
+    "implementation": "TaskCenter Empty、TaskRoute/TaskPanel",
+    "evidence": "全41 query/failure/closed；edge-needs-unknown",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T02-1",
+    "expected": "保留两视图，任务市场是同一 Task 的外部协作视图，不做交易、匹配或定价。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS",
+    "independentExpected": "两视图共用Task且无交易流程",
+    "implementation": "TaskCenter base/market",
+    "evidence": "全41 independent tabs；源码无另一根",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T02-2",
+    "expected": "市场包含 ready 与有外部交接历史的任务，结束后历史仍可读；旧 executor/status 仅为线索，缺正式交接记录则标待核对，不补造交接。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS本地ready/保守旧线索；真实handoff纳入I04未证",
+    "independentExpected": "ready及外部历史视图保守纳入，旧来源待核",
+    "implementation": "market predicate、externalHistory",
+    "evidence": "全41 v5 unknown；edge oldv5/kanban",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T02-3",
+    "expected": "出现在市场视图不等于已对外发布；外发、邀请、领取与授权由 E 的明确动作和规则决定。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS；实际发布/邀请/授权I04未实施",
+    "independentExpected": "市场出现不代表发布或授权",
+    "implementation": "TaskCenter 空态；无外发写入口",
+    "evidence": "全41 market empty；源码POST白名单",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T02-4",
+    "expected": "两页签独立记忆筛选、搜索、范围和排列；所有概览、页签、看板、徽标及结果数量限定当前空间。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS",
+    "independentExpected": "页签偏好独立并限定空间",
+    "implementation": "workspace key/all/market；DTO空间校验",
+    "evidence": "全41 tabs；105客户端越空间反例",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T03-1",
+    "expected": "八状态为 draft/ready/queued/running/review/changes/done/terminated；running明确外部执行中。首次默认未结束，collaborating仅聚合，逾期/阻塞/澄清为标记，不新增主状态。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS；无非法旧JSON/旧状态兼容范围",
+    "independentExpected": "八状态、未结束默认、聚合/标记独立",
+    "implementation": "root-schema Task CHECK、labels/clean",
+    "evidence": "全41默认查询与无拖拽；105状态非法输入",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T03-2",
+    "expected": "未提交表单草稿不等于 Task；已保存 draft 是正式任务。ready只表示基本准备，不宣称已满足 B/E 的全部外发条件。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS；ready准备条件归I03B",
+    "independentExpected": "未提交稿不是Task，saved draft真实存在",
+    "implementation": "TaskForm ordinary draft、create command",
+    "evidence": "product UI创建/刷新；全41 decision draft",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T03-3",
+    "expected": "状态由明确业务动作或已本地接收的事实驱动；阅读、筛选、属性编辑与聊天不得直接改外部执行态。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS；外部事实驱动I04未实施",
+    "independentExpected": "读/筛选/聊天/属性不直接切外态",
+    "implementation": "typed update whitelist；无SDK/chat写入",
+    "evidence": "105 no-op/revision/HTTP非法status；全41查询",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T03-4",
+    "expected": "从未外部交接的任务可带理由终止，留痕且不永久删除；本期无回收站或永久删除。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS",
+    "independentExpected": "可信未交接draft/ready带理由终止且保ID",
+    "implementation": "TaskManagement lifecycle/never",
+    "evidence": "product terminate/reopen；105守门；edge未知禁动作",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T03-5",
+    "expected": "已交接任务的本地管理终止决定、停止请求、外部停止确认分别记录；具体停止、撤回、暂停、重派留 E，不为在途任务提供直接标记“外部已停止”。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS禁止伪造；真实停止/撤回I04未实施",
+    "independentExpected": "本地终止不等于外部停止",
+    "implementation": "lifecycle只可信never；按钮边界文案",
+    "evidence": "全41 unknown no terminate；105 running拒绝",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T03-6",
+    "expected": "从未交接的 terminated 可带理由恢复到准备阶段；done产生新需求默认创建关联后续 Task。纠错、迟到交付及 E 处理保留原完成记录，不覆盖原完成事实。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS当前恢复/受控done消费者；真实E完成未证",
+    "independentExpected": "terminated恢复准备，done新需求关联新稿",
+    "implementation": "restore/followupOf；TaskDetailPage按钮",
+    "evidence": "105同Case/done受控夹具；独立followup-duplicate真实未提交稿/保存新ID/draft；不是E完成验证",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T03-7",
+    "expected": "父 Case/Project 结束后，接收、保全、验收、事实与留痕纠错允许；首次外发、扩大要求或重启新轮先恢复父 Case及所涉Project。原要求内补交属于遗留收尾，不能借此开启新工作。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS本地；原要求内接收/验收I04未实施",
+    "independentExpected": "关闭父级可读/纠错，不能开始新工作",
+    "implementation": "newWork/qualifyCorrection/parents事务",
+    "evidence": "105 closed/missing原语；全41 closed correction",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T04-1",
+    "expected": "本地局部搜索覆盖 title/code/summary/owner/executor及Case/Project名；正文和历史复用 W04，不另造高级全文检索。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS当前字段；executor/I04、正文历史WH未证",
+    "independentExpected": "局部搜索身份/摘要/人员/来源",
+    "implementation": "TaskCenter normalized search",
+    "evidence": "全41 query含摘要/来源；源码核executor未提供",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T04-2",
+    "expected": "支持全部、我负责、需我处理；需我处理复用 W05 中明确关联 Task 的未解决事件，区分任务项数与提醒条数，已读不等于解决。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS本地owner；WH真实Task提醒未接",
+    "independentExpected": "全部/我负责；需我处理不能伪为空",
+    "implementation": "scope mine、needs Unknown Empty",
+    "evidence": "edge-needs-unknown；全41 center scopes",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T04-3",
+    "expected": "状态、Case、Project、负责人/执行者轻过滤可组合并渐进展开；清除只改视图，不改Task或个人提醒偏好。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS当前owner/来源；executor/I04未证",
+    "independentExpected": "可组合状态来源人员，清除只改视图",
+    "implementation": "TaskCenter Query/expanded/savePreference",
+    "evidence": "全41 center filters/metric reset",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T04-4",
+    "expected": "默认按最近业务变化，可按期望日期、管理优先级、名称排序；缺日期排后。浏览与偏好变化不成为业务活动或最近变化。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS",
+    "independentExpected": "最近业务变化等排序、缺日期后、浏览不改时间",
+    "implementation": "TaskCenter sort；更新仅command",
+    "evidence": "全41 query；105读取no-op时间不变",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T05-1",
+    "expected": "首次列表，可切看板；两者使用同一查询结果并记忆选择。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS",
+    "independentExpected": "首次列表，看板与列表同查询并记忆",
+    "implementation": "TaskRows/同rows；Query.view",
+    "evidence": "全41 same-query；edge-kanban-visible两Task",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T05-2",
+    "expected": "名称/编号/真实状态、管理优先级、负责人、来源、期望日期、待处理形成清楚层次；owner与executor分别显示，不把操作者当执行者。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS当前层级；executor/待处理真实数据后续",
+    "independentExpected": "任务/状态/责任/来源/日期清晰，owner≠executor",
+    "implementation": "TaskRows/TaskPriority/Source/NeedState",
+    "evidence": "product center1440/390与edge-kanban-visible亲看",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T05-3",
+    "expected": "看板可合并准备/结束栏目，但卡片显示真实状态；未知旧状态放待核对，不丢任务。不通过拖拽改变状态。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS八合法态；非法旧状态不在新仓兼容范围",
+    "independentExpected": "合并栏显示真状态，不拖拽丢Task",
+    "implementation": "TaskRows 六groups，schema枚举",
+    "evidence": "全41 list/kanban ID一致；源码无drag handler",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T06-1",
+    "expected": "名称与明确来源为正式保存最小必填；其他字段渐进展开，允许轻量记录，说明书正文细节留 B。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS；Brief正文I03B",
+    "independentExpected": "仅名称+明确Case必填，余项渐进",
+    "implementation": "TaskForm create；RootCommands.createTask",
+    "evidence": "product-create-1440、真实POST保存",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T06-2",
+    "expected": "owner按Project→Case→当前操作者预填，可改；用户明确清空则待指定，不重新补回默认。创建人和准确创建时间另存。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS",
+    "independentExpected": "owner优先级及显式空，creator/time独立",
+    "implementation": "parents/selectedOwner；ownerEdited",
+    "evidence": "product Project默认→清空→Host重开null；105",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T06-3",
+    "expected": "可选完整年份日期，不自动套用Project日期；逾期仅提示，不改任务状态或外部交接约定。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS",
+    "independentExpected": "完整日期可选，不继承项目，不改状态",
+    "implementation": "date parser；TaskForm blank dueDate",
+    "evidence": "product project有日期但Task空；105闰日反例",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T06-4",
+    "expected": "唯一Task ID、自动编号；同Case同名提示不阻止，防重复保存。多次交接继续使用同一Task主体ID。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS；多handoff同主体I04未证",
+    "independentExpected": "ID/编号独立，同名非阻断，防重复保存",
+    "implementation": "randomUUID/root_counters/operation/start guard",
+    "evidence": "105幂等同键/异载荷；独立followup-duplicate真实同名警告与保存不同ID/编号",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T06-5",
+    "expected": "恢复文本、资料与准确refs；来源、默认值或默认版本变化不覆盖已输入内容，明确提示核对决定/约定依据；外发确认与提交动作不恢复。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS当前普通稿与refs；正式Brief manifest I03B",
+    "independentExpected": "文本/准确ref恢复，来源变化不覆稿",
+    "implementation": "ordinary/pending隔离、source warnings",
+    "evidence": "全41 decision→new source/UNKNOWN；edge recovered edit",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T06-6",
+    "expected": "从旧Task准备新Task的未提交草稿并关联旧Task；可选择参考旧要求，不复制旧交接、交付、验收或完成状态。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS准备消费者；旧要求参考I03B、真实完成I04未证",
+    "independentExpected": "关联后续是新未提交稿，不复制旧完成外部事实",
+    "implementation": "followupOf验证、create default fields",
+    "evidence": "105同Case/done受控夹具；独立followup-duplicate真实未提交稿/保存新ID/draft；不是E完成验证",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T07-1",
+    "expected": "中心仅使用明确Case筛选或用户选择，不取首Case fallback；来源变化只更新尚未编辑的预填，保留用户文本，并明确核对decision/agreement准确引用。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS",
+    "independentExpected": "中心不取首Case；来源变化保输入/准确选择",
+    "implementation": "TaskCenter form explicit filter；TaskForm change",
+    "evidence": "product-create默认空；全41 changed source/owner",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T07-2",
+    "expected": "正式Task有一个主Case；无Case可先留未提交草稿，选择或轻建Case后保存，不自动建“杂项Case”。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS",
+    "independentExpected": "无Case可保稿或轻建后返回，不造杂项Case",
+    "implementation": "TaskForm createCase→ManagementForm",
+    "evidence": "全41 lightweight Case returns intact Task draft",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T07-3",
+    "expected": "正式保存后主Case固定；Task侧复用P同一组织入口，仅限从未交接、同Case项目加入/移出/改挂，保ID/历史/引用。跨Case、多归属和执行中迁移后议。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS当前封闭组合；I04开放前须实际痕迹替换never",
+    "independentExpected": "主Case固定，同Case可信未交接同组织入口",
+    "implementation": "root SQL immutable；task organize/newWork",
+    "evidence": "product组织→直属；105跨Case/源目标关闭；全41P入口",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T07-4",
+    "expected": "missing、暂不可读、归属异常保留原关系；有projectId但Project缺失不能显示为直属。Task自身可读则保留其内容，依赖父级的写入先校验所需父状态。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS本地分层；无跨空间旧数据迁入",
+    "independentExpected": "父缺失/不可读保ID与Task内容，不伪直属",
+    "implementation": "TaskParent DTO、Source、TaskRoute fallback",
+    "evidence": "105来源分区不可读；全41local failure/snapshots",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T08-1",
+    "expected": "轻编辑名称、负责人、期望日期、管理优先级及可选用途；状态经业务动作改变，不在属性下拉任意改。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS",
+    "independentExpected": "轻属性可达，主状态无属性下拉",
+    "implementation": "TaskForm edit whitelist/update command",
+    "evidence": "product-edit1440/390；105非法status HTTP",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T08-2",
+    "expected": "high/normal/low，默认normal；仅管理排序，不改变外部约定或承诺。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS",
+    "independentExpected": "优先级high/normal/low默认normal，仅管理",
+    "implementation": "priority parser，TaskCenter sort",
+    "evidence": "product detail/high；105默认/invalid priority",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T08-3",
+    "expected": "执行者来自交接记录，与本地负责人/操作者分别记录；属性编辑不能改派，改派留 E。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS禁止改派；实际executor/I04未证",
+    "independentExpected": "executor来自未来交接，owner/actor分开",
+    "implementation": "TaskRoot owner/creator；UI不提供executor编辑",
+    "evidence": "product center/detail；HTTP keys拒绝executor",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T08-4",
+    "expected": "属性变更保旧值/新值/操作者/准确时间；本地计划变更不追改交接，对外变更经B/E明确处理；结束后的登记纠错留痕保原记录。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS本地；B/E快照实际不追改消费者未接",
+    "independentExpected": "属性前后值/actor/准确时间及纠错理由",
+    "implementation": "task_events同事务immutable；qualifyCorrection",
+    "evidence": "105 event rollback/commit ACK；edge58历史；全41closed",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T08-5",
+    "expected": "用途是可选轻标签，不引出复杂任务类型、固定工作流或另一套runtime。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS",
+    "independentExpected": "用途可选轻标签，无固定专业工作流/runtime",
+    "implementation": "purpose字段；无Pi导入/旧TaskTypes",
+    "evidence": "105/task update；源码及BE06独立来源核对",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T09-1",
+    "expected": "保留任务说明书/外发与进展/交付与验收，首次brief后记忆；基本属性编辑易达。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS壳/导航；B/E正文与动作明确未开放",
+    "independentExpected": "三页签首次brief，记忆，编辑易达",
+    "implementation": "TaskDetailPage key/tab与edit入口",
+    "evidence": "product detail1440/1024/390；edge pane clicks；全41",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T09-2",
+    "expected": "未接收进展以条、已接收未验收交付以份、overview以Task项表达；不把status机械固定为1份交付，具体有效版本规则留 E。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS未知表达；真实条/份I04/WH未证",
+    "independentExpected": "Task项/进展条/交付份不能混算",
+    "implementation": "metrics TaskRoot计数；未接数量暂不可得",
+    "evidence": "product center/detail；源码无status→份数换算",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T09-3",
+    "expected": "Task主体、当前归属和准确参考各自清楚；助手明确当前Task，建议不写状态。B/E/A复用原入口而非重复流程，来源/状态/变版警告一致。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS当前来源；Pi/A真实助手未接",
+    "independentExpected": "主体/当前归属/准确依据分清，助手不写状态",
+    "implementation": "Source/TaskReferences/Reader；助手disabled",
+    "evidence": "product exactreader、detail side列；全41版本warning",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T10-1",
+    "expected": "易达任务过程，覆盖创建、属性、归属、说明书及协作关键记录；Task保存完整源，同eventId投影Case/Project/Home，不另建重复过程库。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS C/P；Brief/协作/Home/W未来消费者未证",
+    "independentExpected": "完整源事件同ID投影，未来B/E/H共源",
+    "implementation": "root_events+task_events UNION；c.events",
+    "evidence": "105 eventID/目标归入；全41组织C/P投影",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T10-2",
+    "expected": "外部发生、本地接收、管理确认分开时间与来源，点击打开准确对象/版本；旧时间、操作者、归属未知不编造，不用当前值冒充历史。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS本地事件；外部发生/接收/确认三时间I04未证",
+    "independentExpected": "准确时间/actor/当时归属，外部未知不补造",
+    "implementation": "event before.projectId；TaskReferenceReader",
+    "evidence": "105 histories；product process/reader；edge oldv5",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T10-3",
+    "expected": "Task ID、说明书version、handoff ID、delivery version分开；重试或换渠道不机械新建Task。幂等、未知ACK查询及可信协议留 E，不伪造成功。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS本地操作；handoff/delivery/Brief身份后续",
+    "independentExpected": "Task/操作身份独立，UNKNOWN先查原回执",
+    "implementation": "root_operations digest/TaskClient.resolve",
+    "evidence": "105 lost ACK；全41两UNKNOWN；edgeunapplied CAS",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  },
+  {
+    "id": "T10-4",
+    "expected": "Task源完整保留，新到旧、同事件去重、继续加载；保留事件发生时Case/Project语境，不按当前归属搬历史，H条数上限不截Task源。",
+    "basis": "T v6 confirmed target",
+    "status": "PASS当前源；H显示上限不参与源查询",
+    "independentExpected": "新到旧/同事件去重/继续加载/发生时语境",
+    "implementation": "history revision DESC；50分页；TaskProcess去重",
+    "evidence": "105同毫秒57；edge亲验58完整；全41分页53",
+    "difference": "本切片未见新可行动差异；后续范围见结论"
+  }
+]

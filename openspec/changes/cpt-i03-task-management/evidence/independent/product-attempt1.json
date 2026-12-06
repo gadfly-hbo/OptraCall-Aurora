@@ -1,0 +1,142 @@
+[
+  {
+    "host": "http://127.0.0.1:43625",
+    "stdout": "{\"event\":\"listening\",\"origin\":\"http://127.0.0.1:43625\"}\n",
+    "stderr": "",
+    "data": "/workspace/scratch/i03t-independent-575e9fb/data-duuefA"
+  },
+  {
+    "path": "/api/cases",
+    "status": 201,
+    "body": {
+      "contract": "aurora.mutation/1",
+      "item": {
+        "kind": "case",
+        "id": "399f881f-b864-4ec1-890a-92c888b1b5b6",
+        "workspaceId": "5ccfa332-2fe2-490e-8050-6c1a683debcd",
+        "code": "C-000001",
+        "name": "独立复核 Case",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "person",
+          "name": "Case责任人"
+        },
+        "revision": 1,
+        "createdAt": "2026-12-06T03:35:00.171Z",
+        "updatedAt": "2026-12-06T03:35:00.171Z",
+        "background": "",
+        "expectedOutcome": "",
+        "priority": "normal",
+        "status": "active",
+        "round": 1
+      }
+    }
+  },
+  {
+    "path": "/api/projects",
+    "status": 201,
+    "body": {
+      "contract": "aurora.mutation/1",
+      "item": {
+        "kind": "project",
+        "id": "68d4c716-78f2-4493-9039-9237d88d4bd5",
+        "workspaceId": "5ccfa332-2fe2-490e-8050-6c1a683debcd",
+        "code": "P-000001",
+        "name": "独立复核 Project",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "person",
+          "name": "Project责任人"
+        },
+        "revision": 1,
+        "createdAt": "2026-12-06T03:35:00.196Z",
+        "updatedAt": "2026-12-06T03:35:00.196Z",
+        "caseId": "399f881f-b864-4ec1-890a-92c888b1b5b6",
+        "scope": "",
+        "expectedDelivery": "",
+        "dueDate": "2027-02-01",
+        "status": "active",
+        "round": 1
+      }
+    }
+  },
+  {
+    "path": "/api/projects/68d4c716-78f2-4493-9039-9237d88d4bd5/records",
+    "status": 201,
+    "body": {
+      "contract": "aurora.project-record-mutation/1",
+      "operationId": "02614c3b-55fe-45c9-bdf4-9922911f4a82",
+      "workspaceId": "5ccfa332-2fe2-490e-8050-6c1a683debcd",
+      "projectId": "68d4c716-78f2-4493-9039-9237d88d4bd5",
+      "item": {
+        "kind": "project",
+        "id": "68d4c716-78f2-4493-9039-9237d88d4bd5",
+        "workspaceId": "5ccfa332-2fe2-490e-8050-6c1a683debcd",
+        "code": "P-000001",
+        "name": "独立复核 Project",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "person",
+          "name": "Project责任人"
+        },
+        "revision": 2,
+        "createdAt": "2026-12-06T03:35:00.196Z",
+        "updatedAt": "2026-12-06T03:35:00.244Z",
+        "caseId": "399f881f-b864-4ec1-890a-92c888b1b5b6",
+        "scope": "",
+        "expectedDelivery": "",
+        "dueDate": "2027-02-01",
+        "status": "active",
+        "round": 1
+      },
+      "record": {
+        "id": "f86202e5-6a4d-4d68-9e46-897fb09b7088",
+        "workspaceId": "5ccfa332-2fe2-490e-8050-6c1a683debcd",
+        "projectId": "68d4c716-78f2-4493-9039-9237d88d4bd5",
+        "caseId": "399f881f-b864-4ec1-890a-92c888b1b5b6",
+        "kind": "agreement",
+        "version": 1,
+        "round": 1,
+        "name": "",
+        "dueDate": null,
+        "content": "独立约定v1：仅用准确输入。",
+        "state": null,
+        "action": "save_agreement",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "recordedAt": "2026-12-06T03:35:00.244Z",
+        "reason": null,
+        "refs": []
+      }
+    }
+  },
+  {
+    "path": "/api/cases/399f881f-b864-4ec1-890a-92c888b1b5b6/records",
+    "status": 400,
+    "body": {
+      "contract": "aurora.error/1",
+      "error": {
+        "code": "INVALID_INPUT",
+        "message": "The management request could not be completed."
+      }
+    }
+  },
+  {
+    "failure": "Error: {\"contract\":\"aurora.error/1\",\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"The management request could not be completed.\"}}\n    at post (file:///workspace/scratch/i03t-independent-575e9fb/product.mjs:7:308)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/i03t-independent-575e9fb/product.mjs:11:9"
+  }
+]
