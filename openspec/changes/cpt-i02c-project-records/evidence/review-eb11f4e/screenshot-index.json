@@ -1,0 +1,1063 @@
+[
+  {
+    "path": "screenshots/freeze-nodes-1440-dark.png",
+    "sha256": "5e1f497e887cb4030a9359c6e08b31de13f339a3e6b822e7eaeb06f45829af4f",
+    "outputPixels": {
+      "width": 1440,
+      "height": 2085
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:33:33.672817+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": null,
+    "source": "Frozen v13 baseline, not production",
+    "baselineManifest": "source/reference/optracall/openspec/changes/management-hub-v13-approved-baseline/baseline-manifest.json"
+  },
+  {
+    "path": "screenshots/F06-closure-stale-count-1440.png",
+    "sha256": "fa751f4ab93846615e96b345775b1885a527ba12e85f18a80b0dc6763882ac4b",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1000
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:13.635128+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/freeze-nodes-390-dark.png",
+    "sha256": "1cb8deb909c3cd249f488c4305154f76643fe20faeccc9baf9d0e7002276bc0a",
+    "outputPixels": {
+      "width": 390,
+      "height": 3284
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:33:34.532780+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": null,
+    "source": "Frozen v13 baseline, not production",
+    "baselineManifest": "source/reference/optracall/openspec/changes/management-hub-v13-approved-baseline/baseline-manifest.json"
+  },
+  {
+    "path": "screenshots/freeze-nodes-1024-light.png",
+    "sha256": "5df40f603bdc4733cd604882243606d59365f222e0fde60f0089e6de5929b2f4",
+    "outputPixels": {
+      "width": 1024,
+      "height": 2615
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:33:30.132966+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": null,
+    "source": "Frozen v13 baseline, not production",
+    "baselineManifest": "source/reference/optracall/openspec/changes/management-hub-v13-approved-baseline/baseline-manifest.json"
+  },
+  {
+    "path": "screenshots/F05-long-parent-390.png",
+    "sha256": "3a0c3cf3b45e0fd6b3442f9afcf1e8b292d5ab9df04a85e4c1b5261b3d1a90dd",
+    "outputPixels": {
+      "width": 390,
+      "height": 844
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:12.787164+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/F06-closure-stale-count-1440-metadata.png",
+    "sha256": "0514bbdd078e224912cc6d0c19a736bb5e4cb3a066f91a033bb1eae21ba859c3",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1000
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:41:32.500630+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "raw/F06-projection-metadata.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/freeze-nodes-390-light.png",
+    "sha256": "951f3ffd6e0c1e995c2539f79875cd740b7a41a90d18fc46c76b101a676f9598",
+    "outputPixels": {
+      "width": 390,
+      "height": 3749
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:33:30.448953+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": null,
+    "source": "Frozen v13 baseline, not production",
+    "baselineManifest": "source/reference/optracall/openspec/changes/management-hub-v13-approved-baseline/baseline-manifest.json"
+  },
+  {
+    "path": "screenshots/freeze-agreement-template-1440-light.png",
+    "sha256": "5133119084ca4f9d33f1f7baca1a0baafe90950d478455e43c8f5e6a0aa0e571",
+    "outputPixels": {
+      "width": 1440,
+      "height": 2554
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:33:29.572990+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": null,
+    "source": "Frozen v13 baseline, not production",
+    "baselineManifest": "source/reference/optracall/openspec/changes/management-hub-v13-approved-baseline/baseline-manifest.json"
+  },
+  {
+    "path": "screenshots/F05-long-parent-390-metadata.png",
+    "sha256": "0b8a27e50adf1c74d06c70ccf0fba67de16a85fc0d161a0613bd2767d6c48bd2",
+    "outputPixels": {
+      "width": 390,
+      "height": 844
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:41:31.684665+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "raw/F05-long-parent-metadata.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/freeze-nodes-after-one-click-1440-light.png",
+    "sha256": "c0eab7316ff158917c49b30ea7b71c148b6ded035b1bb0f11a37c3cadc64a1ed",
+    "outputPixels": {
+      "width": 1440,
+      "height": 2085
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:33:26.325127+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": null,
+    "source": "Frozen v13 baseline, not production",
+    "baselineManifest": "source/reference/optracall/openspec/changes/management-hub-v13-approved-baseline/baseline-manifest.json"
+  },
+  {
+    "path": "screenshots/freeze-node-form-1440-light.png",
+    "sha256": "ac45984da2285bdfa1805bfd185a4a23a196d3a0b803e939ab5ebf9c12fa1d2f",
+    "outputPixels": {
+      "width": 1440,
+      "height": 2085
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:33:27.613073+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": null,
+    "source": "Frozen v13 baseline, not production",
+    "baselineManifest": "source/reference/optracall/openspec/changes/management-hub-v13-approved-baseline/baseline-manifest.json"
+  },
+  {
+    "path": "screenshots/freeze-project-1440-light.png",
+    "sha256": "f3e2a1bd5bd2087106e6e157c28f8a744a3e8cab98c3d82a5c713c9b1b317148",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1548
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:33:22.885272+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": null,
+    "source": "Frozen v13 baseline, not production",
+    "baselineManifest": "source/reference/optracall/openspec/changes/management-hub-v13-approved-baseline/baseline-manifest.json"
+  },
+  {
+    "path": "screenshots/freeze-nodes-1024-dark.png",
+    "sha256": "4e659a33b8c728d4c123cdb60201bd0174f5993843615cf3f176e0ed051cd014",
+    "outputPixels": {
+      "width": 1024,
+      "height": 2146
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:33:34.132797+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": null,
+    "source": "Frozen v13 baseline, not production",
+    "baselineManifest": "source/reference/optracall/openspec/changes/management-hub-v13-approved-baseline/baseline-manifest.json"
+  },
+  {
+    "path": "screenshots/suite/i02c-long-1440-dark.png",
+    "sha256": "99f798d029b6dfcc52e30f5efac1aa1b5b257f6696eab1f61873320a2e611b2a",
+    "outputPixels": {
+      "width": 1440,
+      "height": 4308
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:36:34.273196+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02c-long-1440-dark.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/long-case-390-light.png",
+    "sha256": "1c2c41e6e6f5e820b157e6cf407818334b757a08bcfeb3ec5af7b067868fd94f",
+    "outputPixels": {
+      "width": 390,
+      "height": 2579
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:35:27.100027+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/long-case-390-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02b-summary-preserves-v1.png",
+    "sha256": "897c5aa1b19890a7e4e973bc92f51d201a0289a67942b2b57c11aea6e238f84d",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1145
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:05.799459+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02b-summary-preserves-v1.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/close-case-1440-dark.png",
+    "sha256": "49941ccff154823f362ff9281ec7d04ae521ae070f4ba829381b4ad5d3bd8614",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1000
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:35:02.289074+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/close-case-1440-dark.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/case-cards-1440-light.png",
+    "sha256": "8bd42530d0b190568069b986414424b5436bcdefafb573b25d94abf33f00c4d5",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1000
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:35:33.503757+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/case-cards-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/long-project-390-light.png",
+    "sha256": "531957b26f3ae18661bdf8cd5f1d20f8980c588d9c04c3faf8de1c685a14e96f",
+    "outputPixels": {
+      "width": 390,
+      "height": 2398
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:35:31.327849+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/long-project-390-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/project-390-light.png",
+    "sha256": "4568d0a145a5bcc2a832024b7abeea44a2930c2609db241c3f5a797d5c285316",
+    "outputPixels": {
+      "width": 390,
+      "height": 1919
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:56.233330+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/project-390-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02c-parent-failure-1440-light.png",
+    "sha256": "b2246da35f926a052a13e4b86997b2323702983399eeeb6e31cc18fcdfce8c33",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1788
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:36:05.826394+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02c-parent-failure-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/project-cards-1440-light.png",
+    "sha256": "cf996e050407b99f123d2343486257be6385bc41945d6b71bed7bbebcd2d5915",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1000
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:35:34.299723+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/project-cards-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02b-records-390-dark.png",
+    "sha256": "570e3aa8e8584b4cd2c1edc9fd1325cd4cce8189634942fab687021ada9ce622",
+    "outputPixels": {
+      "width": 390,
+      "height": 1728
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:06.743419+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02b-records-390-dark.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02c-closed-1024-light.png",
+    "sha256": "0b847f5e64a6691db44ba565089334f07639253b6b2fcbc8f085115e1d3c4540",
+    "outputPixels": {
+      "width": 1024,
+      "height": 2062
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:36:02.794522+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02c-closed-1024-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02b-records-1440-light.png",
+    "sha256": "83ff466086b81563c2585e6cdb1bbeec14084e26d6e654c44fef5c332ef27eb3",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1145
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:00.483684+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02b-records-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02c-unknown-1440-light.png",
+    "sha256": "61bd9f54980af5469ad768cc0d87418a7a2c0c98c6da33aa9d34115626e8b493",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1906
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:36:11.054174+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02c-unknown-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02b-conflict-preserves-both.png",
+    "sha256": "cff86a2402624a221df1aa3d81e21740dc2db645e19a30a30ae20dd99eb2082d",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1163
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:30.070434+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02b-conflict-preserves-both.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/case-overview-1440-light.png",
+    "sha256": "fd4a21ed5ea520f9096f7d8d6f1235dac67804fc3e086ba5cf32a57398282de4",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1105
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:54.905385+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/case-overview-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/project-390-dark.png",
+    "sha256": "082b5540fd8f46e37e423dca76b99ecabfb6e0998d7209349269a04c7185ac32",
+    "outputPixels": {
+      "width": 390,
+      "height": 1919
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:56.833304+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/project-390-dark.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/case-history-1440-dark.png",
+    "sha256": "acc7459f5b6770a2cc6392d4d5495fc71973d4fabe2dedeb4dd1736a6a60c349",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1911
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:35:06.076914+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/case-history-1440-dark.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02b-unknown-decision.png",
+    "sha256": "b2936462542276d40368aca20e1c9e4e09588950cb32103628d0291bc673aa29",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1246
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:14.907074+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02b-unknown-decision.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02b-records-1440-dark.png",
+    "sha256": "aa98bf743eac0accc63d47a3d1414ad17059e30556021f4c5c2127c1bcac19db",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1145
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:07.375393+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02b-records-1440-dark.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/duplicate-project-1440-light.png",
+    "sha256": "babb01ae100df94c0075c0567d9b1b9df9b03620c29c02ac00570ea53aabf364",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1000
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:35:37.323596+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/duplicate-project-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02c-closed-390-light.png",
+    "sha256": "1133e2b463c12becca9bc791afaa6ead0403b053fa06f56a7779bc043f235e25",
+    "outputPixels": {
+      "width": 390,
+      "height": 2516
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:36:03.062510+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02c-closed-390-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02b-records-390-light.png",
+    "sha256": "4b110743c3bd4af42a60529f0b09ac67575d9b3c3cd817217d507e9c15937842",
+    "outputPixels": {
+      "width": 390,
+      "height": 1728
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:06.355436+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02b-records-390-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02b-unknown-feedback.png",
+    "sha256": "3f1ee0c474e7f6cd2c5fb30a4ec8c0a3fb56e1882f7c1ea18bda038ae2902be2",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1246
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:22.630748+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02b-unknown-feedback.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/duplicate-case-1440-light.png",
+    "sha256": "46ece4f5ae0113017e719cd7f4f07643a49d1e9f23f4e34e5569b8b2c4f0f578",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1000
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:35:36.483631+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/duplicate-case-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/project-1024-dark.png",
+    "sha256": "42f27e9bc774dfe647b79b6b10bd5b9a9e25fc277254d2823bf1b70f787e7e34",
+    "outputPixels": {
+      "width": 1024,
+      "height": 1498
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:57.281285+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/project-1024-dark.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02c-parent-exact-1440-light.png",
+    "sha256": "21918c75fbd7a3f61e7c9f34c6d4aaacf36285117fb5a5b4768618d8ba222b90",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1505
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:36:05.242419+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02c-parent-exact-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/cases-1440-dark.png",
+    "sha256": "612fb8de668099d670e5ae851c3cb05fdd18cc10053ac4eab828dd6e5eba8b5e",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1000
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:35:06.244907+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/cases-1440-dark.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02c-form-390-dark.png",
+    "sha256": "7b673a292dfd88f07998272206a7b0c0b5fffb7e483b50a95705d31bdaac4623",
+    "outputPixels": {
+      "width": 390,
+      "height": 8048
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:36:34.717177+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02c-form-390-dark.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02b-overview-1440-light.png",
+    "sha256": "7c45580dee88c37f0ed88c1a18e64b8794fd2fdf64488ec82372460188c535de",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1362
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:00.823669+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02b-overview-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/pending-reopen-1440-light.png",
+    "sha256": "66ff80901c021ba89d4efc643a7d8459acff462860f9059d560cb470bd8a400c",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1250
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:35:44.791281+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/pending-reopen-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/project-1440-dark.png",
+    "sha256": "c96a3eddec578f314f466e35291aecff44c06f2a237e434fa7fe5b4e14eba6f8",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1505
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:57.529275+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/project-1440-dark.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02c-records-1440-light.png",
+    "sha256": "91b44abb582e0a5e43f7a28051aea7205c57cc2412bb935ec27d9401d10e9bcf",
+    "outputPixels": {
+      "width": 1440,
+      "height": 2915
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:35:58.554701+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02c-records-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02b-feedback-form-1440-light.png",
+    "sha256": "21dc5763d56288c7bdb42474345c9577c3f3e238febb37cd699ed5d46d74c2ba",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1131
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:33:56.495852+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02b-feedback-form-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02b-records-1024-dark.png",
+    "sha256": "739a7c30fe6f40168c3aeaca639a214ddd4bfd39deca67b1ba4f4cbcfc705098",
+    "outputPixels": {
+      "width": 1024,
+      "height": 1172
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:07.107404+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02b-records-1024-dark.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02b-records-1024-light.png",
+    "sha256": "dd1001afffe86636c74bb6b78622d9509b2858d5d702edc62959346b736b9193",
+    "outputPixels": {
+      "width": 1024,
+      "height": 1172
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:06.031449+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02b-records-1024-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/project-cards-390-light.png",
+    "sha256": "a4d9cc84ee4c4925bb1c4e5139468c6f4e662c97adbee09794311d5a0caffe85",
+    "outputPixels": {
+      "width": 390,
+      "height": 1012
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:35:34.559712+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/project-cards-390-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/long-project-cards-390-light.png",
+    "sha256": "72747b2c1d0c93ea8cbf619f8a2ac3bffa9492c8f867213f691b853bcd463b46",
+    "outputPixels": {
+      "width": 390,
+      "height": 1250
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:35:31.543839+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/long-project-cards-390-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02b-long-plain-record-390.png",
+    "sha256": "b69a3f905c23ceac57b12b32e9ef093af0cb7f78a29acaea130daaabfab604b1",
+    "outputPixels": {
+      "width": 390,
+      "height": 1933
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:46.961721+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02b-long-plain-record-390.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/empty-cases-1440.png",
+    "sha256": "81593a22027e94e0b826917dd12cca933c815ba24bd64f7c295eafa40c58647b",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1000
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:50.721562+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/empty-cases-1440.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/project-1440-light.png",
+    "sha256": "23360eb03442ca088d6c124f7cd4a33142204cd943a6081bc5b163c43db0eb22",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1505
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:55.741350+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/project-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/unknown-save-1440-light.png",
+    "sha256": "a507e9abed56e6aa68a6e6bd0613f228f29847b9e7fe89edd25595fa48712612",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1202
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:35:19.216360+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/unknown-save-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/project-1024-light.png",
+    "sha256": "7476ac8c0b791ec0f720406bbf1d9de6f8414350a02cc477f374fce088acb307",
+    "outputPixels": {
+      "width": 1024,
+      "height": 1498
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:55.893344+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/project-1024-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02c-node-form-1440-light.png",
+    "sha256": "f905b9d90a74774899cc9fd7a5b57189b91ebba0cc75033adaa57ad453174f67",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1796
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:35:53.810901+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02c-node-form-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/conflict-1440-light.png",
+    "sha256": "fc22f88eaf581f7f056e274a8c20382188318068acfeafdd171a5a6322327365",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1105
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:35:13.672594+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/conflict-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02c-long-390-dark.png",
+    "sha256": "e25e29df79b34f95cd64d93d9a159bf358c515a5ea5705c761eb5a495f17a4d2",
+    "outputPixels": {
+      "width": 390,
+      "height": 8048
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:36:34.945167+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02c-long-390-dark.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/pending-close-1440-light.png",
+    "sha256": "51eefba623cd07cd183a57c4459229a05e9e4c1827707a071f1c3f2879ca7b68",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1250
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:35:43.563333+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/pending-close-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02b-exact-reader-v1.png",
+    "sha256": "dfd0952e77049f51339a6e03d60e624236b8d0b5353b1c01c95d62fb667809dc",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1145
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:01.839627+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02b-exact-reader-v1.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "screenshots/suite/i02c-closed-1440-light.png",
+    "sha256": "0b9509222f75cad5229378ac57acbee674832e55ed44d9469f71f474cb6d3bd4",
+    "outputPixels": {
+      "width": 1440,
+      "height": 2069
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:36:02.646528+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "metadataPath": "screenshots/suite/i02c-closed-1440-light.json",
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "independent/screenshots/product-nodes-1440-light.png",
+    "sha256": "14800383b7de23b35f7c3f2957c4d808dc7fd97cf563fdecc110e9afb67f8491",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1785
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:09.851288+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "runMetadata": "independent/raw/independent-browser-result.json",
+    "origin": "http://127.0.0.1:40461",
+    "viewportFromRecordedScript": {
+      "width": 1440,
+      "height": 1000
+    },
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "independent/screenshots/product-parent-exact-feedback-drawer.png",
+    "sha256": "e929cfac7adcd20e6e9329ef082597925e86d04faf069b440d32e805d45bd129",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1000
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:14.147107+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "runMetadata": "independent/raw/independent-browser-result.json",
+    "origin": "http://127.0.0.1:40461",
+    "viewportFromRecordedScript": {
+      "width": 1440,
+      "height": 1000
+    },
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "independent/screenshots/product-nodes-390-light.png",
+    "sha256": "36065d89922076535f9fedeb97af546233fc3be42ff0488697bc75308237edf5",
+    "outputPixels": {
+      "width": 390,
+      "height": 2189
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:10.591257+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "runMetadata": "independent/raw/independent-browser-result.json",
+    "origin": "http://127.0.0.1:40461",
+    "viewportFromRecordedScript": {
+      "width": 390,
+      "height": 844
+    },
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "independent/screenshots/product-nodes-1024-light.png",
+    "sha256": "2ee147739bb465cd0244505a8cece06b7618620fc641896314cbf72911cbace1",
+    "outputPixels": {
+      "width": 1024,
+      "height": 1778
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:10.179274+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "runMetadata": "independent/raw/independent-browser-result.json",
+    "origin": "http://127.0.0.1:40461",
+    "viewportFromRecordedScript": {
+      "width": 1024,
+      "height": 900
+    },
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "independent/screenshots/product-node-form-1440.png",
+    "sha256": "b091d8681c4008d5fd4764ec4c512a8689aa96bbf282a182006473208068cc11",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1000
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:04.331521+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "runMetadata": "independent/raw/independent-browser-result.json",
+    "origin": "http://127.0.0.1:40461",
+    "viewportFromRecordedScript": {
+      "width": 1440,
+      "height": 1000
+    },
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "independent/screenshots/product-parent-unreadable-1440-light.png",
+    "sha256": "024b3d1351da85646e169f6b920a0ab352b8ba32cdf3fefc5dfbf46f377cd6c1",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1777
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:09.347309+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "runMetadata": "independent/raw/independent-browser-result.json",
+    "origin": "http://127.0.0.1:40461",
+    "viewportFromRecordedScript": {
+      "width": 1440,
+      "height": 1000
+    },
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "independent/screenshots/product-F04-exact-v1-1440-light.png",
+    "sha256": "be4ce6b29a6c4b348f7e9887888614c380d9a2bf61a24a9b04339b88056f952e",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1000
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:06.251440+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "runMetadata": "independent/raw/independent-browser-result.json",
+    "origin": "http://127.0.0.1:40461",
+    "viewportFromRecordedScript": {
+      "width": 1440,
+      "height": 1000
+    },
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "independent/screenshots/product-missing-exact-version-1440.png",
+    "sha256": "27967bda0437c0d3f1c278e2be63fa25b5f871c0d0007ab560e1ca07ef26e4a4",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1000
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:07.855372+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "runMetadata": "independent/raw/independent-browser-result.json",
+    "origin": "http://127.0.0.1:40461",
+    "viewportFromRecordedScript": {
+      "width": 1440,
+      "height": 1000
+    },
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "independent/screenshots/product-shared-Case-reader-default-centered.png",
+    "sha256": "7084f154a2b0183b29d9fa03253496475d7af5990e0c0ce8996a8e7b2fc9fe9d",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1000
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:13.499134+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "runMetadata": "independent/raw/independent-browser-result.json",
+    "origin": "http://127.0.0.1:40461",
+    "viewportFromRecordedScript": {
+      "width": 1440,
+      "height": 1000
+    },
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "independent/screenshots/product-initial-1440-light.png",
+    "sha256": "6f5df1f0f36ad3617459bd2f451004dd461906dc018a09f83e27945e9ec42bab",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1505
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:03.923538+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "runMetadata": "independent/raw/independent-browser-result.json",
+    "origin": "http://127.0.0.1:40461",
+    "viewportFromRecordedScript": {
+      "width": 1440,
+      "height": 1000
+    },
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "independent/screenshots/product-nodes-390-dark.png",
+    "sha256": "16fd9e0592930c21cec0541f8030bfaeef9a12ba4a0eab5479d7042ec3cf7e22",
+    "outputPixels": {
+      "width": 390,
+      "height": 2189
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:11.171232+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "runMetadata": "independent/raw/independent-browser-result.json",
+    "origin": "http://127.0.0.1:40461",
+    "viewportFromRecordedScript": {
+      "width": 390,
+      "height": 844
+    },
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "independent/screenshots/product-nodes-1024-dark.png",
+    "sha256": "940721122b0f1c7f93d693137d690c161b7885f17659689587e96538c7288c1b",
+    "outputPixels": {
+      "width": 1024,
+      "height": 1778
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:11.735209+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "runMetadata": "independent/raw/independent-browser-result.json",
+    "origin": "http://127.0.0.1:40461",
+    "viewportFromRecordedScript": {
+      "width": 1024,
+      "height": 900
+    },
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "independent/screenshots/product-F04-history-list-1440-light.png",
+    "sha256": "04f882c0068bb1a14a9715e1cd0c06fd09b4ef1ef73408383f7eaf858d958920",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1000
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:05.915454+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "runMetadata": "independent/raw/independent-browser-result.json",
+    "origin": "http://127.0.0.1:40461",
+    "viewportFromRecordedScript": {
+      "width": 1440,
+      "height": 1000
+    },
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "independent/screenshots/product-F01-known-receipt-delayed-full-view.png",
+    "sha256": "d469ca1ac2bdb01940b41b1ab89df987e7b7cab0e2b611a7d8804525861188e3",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1000
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:05.047491+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "runMetadata": "independent/raw/independent-browser-result.json",
+    "origin": "http://127.0.0.1:40461",
+    "viewportFromRecordedScript": {
+      "width": 1440,
+      "height": 1000
+    },
+    "source": "Actual production bundle for fixed eb11 candidate"
+  },
+  {
+    "path": "independent/screenshots/product-nodes-1440-dark.png",
+    "sha256": "1a028328b3506342a090f30d91abb1f90083d3c9bea39ecf07ee72fd9253f086",
+    "outputPixels": {
+      "width": 1440,
+      "height": 1785
+    },
+    "fileWrittenAtUtc": "2026-12-06T01:34:12.311184+00:00",
+    "timeSource": "PNG output file modification time; explicit capture metadata takes precedence",
+    "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "runMetadata": "independent/raw/independent-browser-result.json",
+    "origin": "http://127.0.0.1:40461",
+    "viewportFromRecordedScript": {
+      "width": 1440,
+      "height": 1000
+    },
+    "source": "Actual production bundle for fixed eb11 candidate"
+  }
+]

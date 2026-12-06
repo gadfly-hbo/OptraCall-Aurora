@@ -1,0 +1,30 @@
+{
+  "result": "FAIL",
+  "geometry": {
+    "width": 390,
+    "scrollWidth": 1204,
+    "overflow": [
+      {
+        "tag": "A",
+        "cls": "text-link",
+        "text": "CaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCa",
+        "left": 36,
+        "right": 1203.890625
+      },
+      {
+        "tag": "svg",
+        "cls": {},
+        "text": "",
+        "left": 1191.890625,
+        "right": 1203.890625
+      },
+      {
+        "tag": "path",
+        "cls": {},
+        "text": "",
+        "left": 1196.390625,
+        "right": 1199.890625
+      }
+    ]
+  }
+}

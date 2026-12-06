@@ -1,0 +1,17 @@
+{
+  "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+  "capturedAt": "2026-12-06T01:41:31.692Z",
+  "url": "http://127.0.0.1:39897/projects/406f48db-484e-4886-91e3-d8109789734c",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "browser": "156.0.8078.79",
+  "data": "Synthetic created through actual Host API",
+  "result": "PASS",
+  "geometry": {
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": []
+  }
+}

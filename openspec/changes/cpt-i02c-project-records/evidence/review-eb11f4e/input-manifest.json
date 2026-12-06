@@ -1,0 +1,16 @@
+{
+  "AGENTS.md": "984ec279133d06f26bec0667a71a0df1ef2ce3065714044bcfe3973f3ca04a52",
+  "docs/engineering-workflow.md": "f7527be9ed209ce9648a177e39fe4dca29ef24b6fe4559a0ec662de0a05b6997",
+  "docs/engineering-foundation.md": "64378ec3570f56f21a6292a9e1c9863271157278e8c6dbe8805fc3fd78bc102f",
+  "docs/brand-visual-delta.md": "b0d67ecbdbccf8ecc8e0ffe15d6a119546c2cdebf20c955f05b170d06626bb73",
+  "docs/rule-inheritance.md": "de44ea786f2dbb6b4733cb7bfbfedb56ff62a8efe0158a1e035f1678f570da6f",
+  "docs/reference-index.md": "2a64640a2cc24bf060b3938b48f8bffbf58aba3a35f7a1a51533bdb5dbed1fd9",
+  "reference/optracall/openspec/changes/management-hub-project-p-v5/spec.md": "cfd70a88470fda886c3766189af3b415dc891b3d796bc46dbef8e6b3a72f0610",
+  "reference/optracall/openspec/changes/management-hub-cpt-model-services/spec.md": "8a8eea2e1e3b0e436a669d541073f7ea07e7c30fe7d9cadb9820ee05608c0878",
+  "reference/optracall/openspec/changes/management-hub-v13-approved-baseline/baseline-manifest.json": "fd4b00d6324dbea577f78701e4b6f02a52580a1a5a643ab27a2d84bb6f943d5a",
+  "openspec/changes/engineering-skeleton/spec.md": "a3cd774735a156d83748cb398bfb647c111bdd92dd1ed60dfd24d42b4fd38ad2",
+  "openspec/changes/cpt-i02c-project-records/spec.md": "d4ae8145bfed8288e5987f56c189e02f4f98e85a0228bd614eeeeb429cf36b1d",
+  "openspec/changes/cpt-i02c-project-records/tasks.md": "9d0f917aff082c864a3c35f35ab3f03434016868d37183740c1477e6022bbf8f",
+  "openspec/changes/cpt-i02c-project-records/result.md": "a36f6e0db81e164850b7405145db0c0da6def420df17a9a7b59cbf20f7118c0f",
+  "openspec/changes/cpt-i02c-project-records/ui-baseline.md": "f6625d6bda04464ce7b312119ec2ba0bb2637df62773da32347da81ffef5cb3f"
+}

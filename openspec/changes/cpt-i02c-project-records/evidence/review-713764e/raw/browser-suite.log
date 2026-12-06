@@ -1,0 +1,743 @@
+
+> optracall-aurora@0.1.0 test:browser
+> node --test tests/browser/*.test.mjs
+
+✖ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (74.99301ms)
+✖ browser I02B: unknown decision save stays recoverable across closed/round states and navigation (36.907633ms)
+✖ browser I02B: unknown feedback save stays recoverable across closed/round states and navigation (38.121978ms)
+✖ browser I02B: concurrent correction shows both texts, rebased draft survives reopen, and an explicit old summary stays exact (36.370691ms)
+✖ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (47.425867ms)
+✖ browser I02B: device storage failure preserves input and blocks an untrackable write until repaired (46.25462ms)
+✖ browser I02B: a stale second window cannot erase another unknown original operation (35.638597ms)
+✖ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (39.908267ms)
+✖ browser: a pending status request is not mistaken for a committed selection before closing (52.072716ms)
+✖ browser: real C/P save, reload, close/reopen, responsive light/dark and keyboard focus (41.594997ms)
+✖ browser: conflict keeps draft and applies only explicitly edited fields against reviewed current revision (40.270688ms)
+✖ browser: lost response after real commit preserves pending operation across reload and resolves without duplicate writes (41.306649ms)
+✖ browser: explicit/system/invalid appearance preferences persist independently of business changes (41.507877ms)
+✖ browser: failed refresh keeps readable detail and offers an explicit retry; narrow navigation traps and returns focus (39.935775ms)
+✖ browser: persisted long plain text wraps in detail and narrow directory without HTML execution (38.779863ms)
+✖ browser: directory cards and Project list retain required priority, due date and recent change (39.259798ms)
+✖ browser: duplicate Case/Project names warn without blocking distinct durable identities (44.503712ms)
+✖ browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds (37.033721ms)
+✖ browser: pending lifecycle and edit receipts stay reachable after refresh changes available actions (34.776338ms)
+✖ browser: pending creation stays reachable from directory and after its parent closes (45.3509ms)
+✖ browser: UNKNOWN quick status remains reachable after ordinary in-app navigation (42.137176ms)
+✖ browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts (48.278266ms)
+✖ browser I02C: Case exact summary warnings and parent partition failures preserve own Project (38.498626ms)
+✖ browser I02C: unknown original operation persists across navigation and queries before replay (46.555989ms)
+✖ browser I02C: conflict keeps both versions until explicit rebase; closed stale forms stay blocked (161.53768ms)
+✖ browser I02C: two stale windows preserve distinct UNKNOWN operations through close/reopen rounds (52.645456ms)
+✖ browser I02C: storage failure blocks writes; long Project text, dark narrow and keyboard stay usable (49.649034ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 0
+ℹ fail 27
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1776.727771
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:75:1
+✖ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (74.99301ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:126:52
+✖ browser I02B: unknown decision save stays recoverable across closed/round states and navigation (36.907633ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:126:52
+✖ browser I02B: unknown feedback save stays recoverable across closed/round states and navigation (38.121978ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:159:1
+✖ browser I02B: concurrent correction shows both texts, rebased draft survives reopen, and an explicit old summary stays exact (36.370691ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:198:1
+✖ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (47.425867ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:225:1
+✖ browser I02B: device storage failure preserves input and blocks an untrackable write until repaired (46.25462ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:244:1
+✖ browser I02B: a stale second window cannot erase another unknown original operation (35.638597ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:273:1
+✖ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (39.908267ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:309:1
+✖ browser: a pending status request is not mistaken for a committed selection before closing (52.072716ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:334:1
+✖ browser: real C/P save, reload, close/reopen, responsive light/dark and keyboard focus (41.594997ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:399:1
+✖ browser: conflict keeps draft and applies only explicitly edited fields against reviewed current revision (40.270688ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:421:1
+✖ browser: lost response after real commit preserves pending operation across reload and resolves without duplicate writes (41.306649ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:439:1
+✖ browser: explicit/system/invalid appearance preferences persist independently of business changes (41.507877ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:456:1
+✖ browser: failed refresh keeps readable detail and offers an explicit retry; narrow navigation traps and returns focus (39.935775ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:475:1
+✖ browser: persisted long plain text wraps in detail and narrow directory without HTML execution (38.779863ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:520:1
+✖ browser: directory cards and Project list retain required priority, due date and recent change (39.259798ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:550:1
+✖ browser: duplicate Case/Project names warn without blocking distinct durable identities (44.503712ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:577:1
+✖ browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds (37.033721ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:639:1
+✖ browser: pending lifecycle and edit receipts stay reachable after refresh changes available actions (34.776338ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:679:1
+✖ browser: pending creation stays reachable from directory and after its parent closes (45.3509ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:710:1
+✖ browser: UNKNOWN quick status remains reachable after ordinary in-app navigation (42.137176ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:725:1
+✖ browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts (48.278266ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:746:1
+✖ browser I02C: Case exact summary warnings and parent partition failures preserve own Project (38.498626ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:757:1
+✖ browser I02C: unknown original operation persists across navigation and queries before replay (46.555989ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:762:1
+✖ browser I02C: conflict keeps both versions until explicit rebase; closed stale forms stay blocked (161.53768ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:771:1
+✖ browser I02C: two stale windows preserve distinct UNKNOWN operations through close/reopen rounds (52.645456ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+test at tests/browser/case-project.test.mjs:781:1
+✖ browser I02C: storage failure blocks writes; long Project text, dark narrow and keyboard stay usable (49.649034ms)
+  Error: Built screenshot host exited before ready: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/scratch/i02c-review-713764e/source/dist/server/main.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/scratch/i02c-review-713764e/source/tests/browser/case-project.test.mjs:19:60)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)

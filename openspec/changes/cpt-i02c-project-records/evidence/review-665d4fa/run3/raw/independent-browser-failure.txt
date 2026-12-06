@@ -1,0 +1,6 @@
+locator.waitFor: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for locator('dialog') to be detached[22m
+[2m    17 × locator resolved to visible <dialog open="" class="dialog dialog-wide " aria-labelledby="active-dialog-title">…</dialog>[22m
+
+    at /workspace/scratch/i02c-review-665d4fa/independent-browser-run3.mjs:23:374

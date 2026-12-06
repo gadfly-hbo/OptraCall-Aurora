@@ -32,3 +32,15 @@ UI 沿冻结 v13 主/侧列与 disclosure：节点、约定、历史弹窗和所
 665d4fa完整95核心PASS，作者固定生产截图浏览器28/29、独立28/29，真实pushCI47592660658的Node26也在原永久长文用例line507失败：移除误用flex类后父Case链接长ASCII缺少换行。390视口实测document宽1641、溢出A.text-link，保原图/几何。F05最小修复为链接文字独立span和宽度/换行约束，原测试不变转PASS；状态badge同时恢复冻结card-header右侧。
 
 独立F06：只延迟外层Project详情读而让records视图追平，一键完成后结束表单仍沿旧detail计数提示未完成1，实际为0。作者追加同类确定性RED及同断言GREEN。表单现在优先用与当前根revision一致的真实节点视图；否则只用同revision详情或未知，不拿已知旧数冒充当前数。原F01–04复验已过，F05/F06原始FAIL保留，下一完整固定候选仍需全部复验和截图门禁。
+
+## 最终受验产品候选与PR前状态
+
+受验产品完整SHA：`eb11f4e50b72b7e69801ea35856af22364e892e6`。作者完整95 core/check及30/30生产浏览器PASS；非作者完整131文件/2030源文件身份核验、独立95/30及F01–06原反例全部PASS，无新增可行动项。正式报告、逐项PC/P/CPT/职责复用矩阵见[evidence/review-eb11f4e/report.md](evidence/review-eb11f4e/report.md)。原713四FAIL、665两FAIL与环境/定位/CI失败原字节保留，不追溯改写。
+
+真实push CI [47593583443](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47593583443)已用GitHub和gh回读headSha=上述SHA、event=push、conclusion=success：Node25 job145905332342核心/审计通过，浏览器按既定矩阵skip；Node26 job145905332107核心/审计/真实生产浏览器30项通过。它不是尚未创建的PR或尚未合并的main CI。
+
+作者实际产品证据在[evidence/author-eb11f4e](evidence/author-eb11f4e/author-manifest.json)：125原始文件，含11张viewport原图/成对metadata和真实UI/HTTP重现脚本。Node26.14.0/Chromium156，clean构建、health精确提交和实际JS/CSS hash均已核；所有11张已实际查看。合成资料通过真实生产HTTP创建，后续页面、节点一键、历史/准确v1、约定稿、亮暗/窄屏/键盘、结束及遗留节点均由真实产品操作，不用静态仿制、注入样式、DB seed或Mac数据。PNG像素与1440×1000／1024×900／390×900记录逐一相符，fullPage=false，避免把长图固定导航绘制特性当实际页面布局。
+
+长期证据接收：原713 manifest219项发布217项，原665 manifest234项发布231项，最终eb11 manifest191项发布188项；分别保原manifest及public-archive-map。合计8份合成本地SQLite仅留原隔离验证现场，不入Git，不能说全部manifest成员已发布。所有公开文件都逐SHA256/字节数接收核验；原日志尾空格保留。报告中的source/是其固定候选源码身份，按完整SHA回读，不在证据中重复复制整仓。公开证据文件及Git实际对象在纯封存提交后另核映射。
+
+本轮后续仅归档/结果/任务总账与截图确认记录，不改变产品代码、测试断言、构建、配置、依赖、CI或冻结输入；受验产品SHA与纯记录交付SHA分别保留，不能把原图metadata改写成后者。当前用户截图确认待执行，PR未创建，合并/main push CI/工单结案待执行；main与Mac均未切换。I02C总账保持pending（尚待验收交付）；下个已建准备单为[I03T #17](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17)，只读准备已开始，生产编码等本单交付后从实际最新main领取。

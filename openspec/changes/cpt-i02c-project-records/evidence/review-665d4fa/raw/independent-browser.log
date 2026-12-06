@@ -1,0 +1,14 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.isDisabled: Error: strict mode violation: getByRole('button', { name: /编辑项目|名称纠错/ }) resolved to 2 elements:
+    1) <button disabled class="text-link small">名称纠错</button> aka getByRole('button', { name: '名称纠错' }).first()
+    2) <button disabled class="btn quiet small">…</button> aka getByRole('button', { name: '名称纠错' }).nth(1)
+
+Call log:
+[2m  - waiting for getByRole('button', { name: /编辑项目|名称纠错/ })[22m
+
+    at /workspace/scratch/i02c-review-665d4fa/independent-browser.mjs:16:478
+
+Node.js v26.14.0

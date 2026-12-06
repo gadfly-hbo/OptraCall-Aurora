@@ -1,0 +1,878 @@
+[
+  {
+    "path": "F01-independent.mjs",
+    "match": true
+  },
+  {
+    "path": "baseline.mjs",
+    "match": true
+  },
+  {
+    "path": "candidate-changed-manifest.json",
+    "match": true
+  },
+  {
+    "path": "changed-files.txt",
+    "match": true
+  },
+  {
+    "path": "compare-readers-2.mjs",
+    "match": true
+  },
+  {
+    "path": "compare-readers.mjs",
+    "match": true
+  },
+  {
+    "path": "complete.diff",
+    "match": true
+  },
+  {
+    "path": "domain-data/aurora.sqlite",
+    "match": true
+  },
+  {
+    "path": "domain-independent.ts",
+    "match": true
+  },
+  {
+    "path": "environment.json",
+    "match": true
+  },
+  {
+    "path": "file-review.csv",
+    "match": true
+  },
+  {
+    "path": "freeze-dark.mjs",
+    "match": true
+  },
+  {
+    "path": "freeze-operate.mjs",
+    "match": true
+  },
+  {
+    "path": "independent-data/aurora.sqlite",
+    "match": true
+  },
+  {
+    "path": "input-manifest.json",
+    "match": true
+  },
+  {
+    "path": "product-independent-run2.mjs",
+    "match": true
+  },
+  {
+    "path": "product-independent.mjs",
+    "match": true
+  },
+  {
+    "path": "raw/F01-author-browser.txt",
+    "match": true
+  },
+  {
+    "path": "raw/F01-author-red-delayed-view.txt",
+    "match": true
+  },
+  {
+    "path": "raw/F01-independent-red.exit",
+    "match": true
+  },
+  {
+    "path": "raw/F01-independent-red.log",
+    "match": true
+  },
+  {
+    "path": "raw/F01-independent-result.json",
+    "match": true
+  },
+  {
+    "path": "raw/archive-verification.json",
+    "match": true
+  },
+  {
+    "path": "raw/author-logs-verbatim.json",
+    "match": true
+  },
+  {
+    "path": "raw/author-manifest-verification.json",
+    "match": true
+  },
+  {
+    "path": "raw/baseline-initial.log",
+    "match": true
+  },
+  {
+    "path": "raw/browser-suite-final.exit",
+    "match": true
+  },
+  {
+    "path": "raw/browser-suite-final.log",
+    "match": true
+  },
+  {
+    "path": "raw/browser-suite.exit",
+    "match": true
+  },
+  {
+    "path": "raw/browser-suite.log",
+    "match": true
+  },
+  {
+    "path": "raw/check-final.exit",
+    "match": true
+  },
+  {
+    "path": "raw/check-final.log",
+    "match": true
+  },
+  {
+    "path": "raw/check-git-readonly.exit",
+    "match": true
+  },
+  {
+    "path": "raw/check-git-readonly.log",
+    "match": true
+  },
+  {
+    "path": "raw/check-node26.exit",
+    "match": true
+  },
+  {
+    "path": "raw/check-node26.log",
+    "match": true
+  },
+  {
+    "path": "raw/check.exit",
+    "match": true
+  },
+  {
+    "path": "raw/check.log",
+    "match": true
+  },
+  {
+    "path": "raw/compare-readers-2.json",
+    "match": true
+  },
+  {
+    "path": "raw/compare-readers-2.log",
+    "match": true
+  },
+  {
+    "path": "raw/compare-readers-failure.txt",
+    "match": true
+  },
+  {
+    "path": "raw/compare-readers.json",
+    "match": true
+  },
+  {
+    "path": "raw/compare-readers.log",
+    "match": true
+  },
+  {
+    "path": "raw/diff-check.exit",
+    "match": true
+  },
+  {
+    "path": "raw/diff-check.log",
+    "match": true
+  },
+  {
+    "path": "raw/domain-independent.json",
+    "match": true
+  },
+  {
+    "path": "raw/domain-independent.log",
+    "match": true
+  },
+  {
+    "path": "raw/freeze-agreement-template-1440-light.txt",
+    "match": true
+  },
+  {
+    "path": "raw/freeze-dark.json",
+    "match": true
+  },
+  {
+    "path": "raw/freeze-dark.log",
+    "match": true
+  },
+  {
+    "path": "raw/freeze-dom.json",
+    "match": true
+  },
+  {
+    "path": "raw/freeze-node-form-1440-light.txt",
+    "match": true
+  },
+  {
+    "path": "raw/freeze-nodes-1024-light.txt",
+    "match": true
+  },
+  {
+    "path": "raw/freeze-nodes-390-light.txt",
+    "match": true
+  },
+  {
+    "path": "raw/freeze-nodes-after-one-click-1440-light.txt",
+    "match": true
+  },
+  {
+    "path": "raw/freeze-operate.log",
+    "match": true
+  },
+  {
+    "path": "raw/freeze-operations.json",
+    "match": true
+  },
+  {
+    "path": "raw/freeze-project-initial.txt",
+    "match": true
+  },
+  {
+    "path": "raw/planning-coverage.exit",
+    "match": true
+  },
+  {
+    "path": "raw/planning-coverage.log",
+    "match": true
+  },
+  {
+    "path": "raw/product-agreement-exact-v1.txt",
+    "match": true
+  },
+  {
+    "path": "raw/product-agreement-missing-version.txt",
+    "match": true
+  },
+  {
+    "path": "raw/product-agreement-template-1440-light.txt",
+    "match": true
+  },
+  {
+    "path": "raw/product-complete-extra-confirmation.txt",
+    "match": true
+  },
+  {
+    "path": "raw/product-failure.txt",
+    "match": true
+  },
+  {
+    "path": "raw/product-host.stderr",
+    "match": true
+  },
+  {
+    "path": "raw/product-host.stdout",
+    "match": true
+  },
+  {
+    "path": "raw/product-independent-failure.txt",
+    "match": true
+  },
+  {
+    "path": "raw/product-independent-run2.log",
+    "match": true
+  },
+  {
+    "path": "raw/product-independent.log",
+    "match": true
+  },
+  {
+    "path": "raw/product-initial-1440-light.txt",
+    "match": true
+  },
+  {
+    "path": "raw/product-node-form-1440-light.txt",
+    "match": true
+  },
+  {
+    "path": "raw/product-nodes-1440-light.txt",
+    "match": true
+  },
+  {
+    "path": "report.md",
+    "match": true
+  },
+  {
+    "path": "run2/raw/product-agreement-exact-v1.txt",
+    "match": true
+  },
+  {
+    "path": "run2/raw/product-agreement-missing-version.txt",
+    "match": true
+  },
+  {
+    "path": "run2/raw/product-agreement-template-1440-light.txt",
+    "match": true
+  },
+  {
+    "path": "run2/raw/product-complete-extra-confirmation.txt",
+    "match": true
+  },
+  {
+    "path": "run2/raw/product-host.stderr",
+    "match": true
+  },
+  {
+    "path": "run2/raw/product-host.stdout",
+    "match": true
+  },
+  {
+    "path": "run2/raw/product-independent-result.json",
+    "match": true
+  },
+  {
+    "path": "run2/raw/product-initial-1440-light.txt",
+    "match": true
+  },
+  {
+    "path": "run2/raw/product-node-form-1440-light.txt",
+    "match": true
+  },
+  {
+    "path": "run2/raw/product-nodes-1024-dark.txt",
+    "match": true
+  },
+  {
+    "path": "run2/raw/product-nodes-1024-light.txt",
+    "match": true
+  },
+  {
+    "path": "run2/raw/product-nodes-1440-dark.txt",
+    "match": true
+  },
+  {
+    "path": "run2/raw/product-nodes-1440-light.txt",
+    "match": true
+  },
+  {
+    "path": "run2/raw/product-nodes-390-dark.txt",
+    "match": true
+  },
+  {
+    "path": "run2/raw/product-nodes-390-light.txt",
+    "match": true
+  },
+  {
+    "path": "run2/raw/product-parent-unreadable-1440-light.txt",
+    "match": true
+  },
+  {
+    "path": "run2/screenshots/product-agreement-exact-v1.png",
+    "match": true
+  },
+  {
+    "path": "run2/screenshots/product-agreement-missing-version.png",
+    "match": true
+  },
+  {
+    "path": "run2/screenshots/product-agreement-template-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "run2/screenshots/product-complete-extra-confirmation.png",
+    "match": true
+  },
+  {
+    "path": "run2/screenshots/product-initial-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "run2/screenshots/product-node-form-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "run2/screenshots/product-nodes-1024-dark.png",
+    "match": true
+  },
+  {
+    "path": "run2/screenshots/product-nodes-1024-light.png",
+    "match": true
+  },
+  {
+    "path": "run2/screenshots/product-nodes-1440-dark.png",
+    "match": true
+  },
+  {
+    "path": "run2/screenshots/product-nodes-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "run2/screenshots/product-nodes-390-dark.png",
+    "match": true
+  },
+  {
+    "path": "run2/screenshots/product-nodes-390-light.png",
+    "match": true
+  },
+  {
+    "path": "run2/screenshots/product-parent-unreadable-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/F01-stale-card-1440.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/freeze-agreement-template-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/freeze-node-form-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/freeze-node-history-viewport-1440-2.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/freeze-nodes-1024-dark.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/freeze-nodes-1024-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/freeze-nodes-1440-dark.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/freeze-nodes-390-dark.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/freeze-nodes-390-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/freeze-nodes-after-one-click-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/freeze-project-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/product-agreement-exact-v1.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/product-agreement-missing-version.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/product-agreement-template-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/product-complete-extra-confirmation.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/product-failure.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/product-initial-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/product-node-form-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/product-node-history-viewport-1440-2.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/product-nodes-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/case-cards-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/case-cards-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/case-history-1440-dark.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/case-history-1440-dark.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/case-overview-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/case-overview-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/cases-1440-dark.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/cases-1440-dark.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/close-case-1440-dark.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/close-case-1440-dark.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/conflict-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/conflict-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/duplicate-case-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/duplicate-case-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/duplicate-project-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/duplicate-project-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/empty-cases-1440.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/empty-cases-1440.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-conflict-preserves-both.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-conflict-preserves-both.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-exact-reader-v1.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-exact-reader-v1.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-feedback-form-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-feedback-form-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-long-plain-record-390.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-long-plain-record-390.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-overview-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-overview-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-records-1024-dark.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-records-1024-dark.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-records-1024-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-records-1024-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-records-1440-dark.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-records-1440-dark.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-records-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-records-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-records-390-dark.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-records-390-dark.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-records-390-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-records-390-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-summary-preserves-v1.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-summary-preserves-v1.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-unknown-decision.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-unknown-decision.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-unknown-feedback.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02b-unknown-feedback.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-closed-1024-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-closed-1024-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-closed-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-closed-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-closed-390-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-closed-390-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-form-390-dark.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-form-390-dark.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-long-1440-dark.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-long-1440-dark.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-long-390-dark.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-long-390-dark.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-node-form-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-node-form-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-parent-exact-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-parent-exact-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-parent-failure-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-parent-failure-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-records-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-records-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-unknown-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/i02c-unknown-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/long-case-390-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/long-case-390-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/long-project-390-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/long-project-390-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/long-project-cards-390-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/long-project-cards-390-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/pending-close-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/pending-close-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/pending-reopen-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/pending-reopen-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/project-1024-dark.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/project-1024-dark.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/project-1024-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/project-1024-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/project-1440-dark.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/project-1440-dark.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/project-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/project-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/project-390-dark.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/project-390-dark.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/project-390-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/project-390-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/project-cards-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/project-cards-1440-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/project-cards-390-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/project-cards-390-light.png",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/unknown-save-1440-light.json",
+    "match": true
+  },
+  {
+    "path": "screenshots/suite-final/unknown-save-1440-light.png",
+    "match": true
+  }
+]

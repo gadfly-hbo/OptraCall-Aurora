@@ -90,7 +90,10 @@
       ],
       "status": "pending",
       "acceptance": "稳定节点、完整年份日期、完成/恢复/取消/纠错历史；可选约定不可变版和草稿模板；closed 遗留与新计划分界；所属Case准确摘要投影/分区失败保全；准确依据/Task 新版提醒随真实消费接通。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/cpt-i02c-project-records/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13"
+      ]
     },
     {
       "id": "I03T",
@@ -101,7 +104,9 @@
       ],
       "status": "pending",
       "acceptance": "独立 Task 最小创建、明确主 Case/可选同 Case Project、八状态、owner/actor/executor、属性/组织/终止恢复/后续稿；列表看板同查询，准确计数、历史发生时归属与草稿；无模型前置。",
-      "evidence": []
+      "evidence": [
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17"
+      ]
     },
     {
       "id": "I03B",

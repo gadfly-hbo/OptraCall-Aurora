@@ -1,0 +1,1772 @@
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/README.md b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/README.md
+new file mode 100644
+index 0000000..dc27815
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/README.md
+@@ -0,0 +1,3 @@
++# 原候选和返工原始输出
++
++check.txt/browser.txt、screenshots及push-ci.json/push-ci-failed.txt来自固定713764e生产bundle（截图run27项26PASS/1FAIL；Node26 push CI浏览器也FAIL，具体原因见result）。red-delayed-view与red-one-click均用原候选行为确定性失败。fix*/green*为713基线上的返工WIP过程输出，包含测试路由/定位失败，不能当最终固定修复候选验收；文件名green不代表通过，需读exit/结尾。完整最终SHA另存独立目录/回执。全部资料是隔离合成运行，非Mac/Finder或真实业务效果。
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/browser.txt b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/browser.txt
+new file mode 100644
+index 0000000..d1c6415
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/browser.txt
+@@ -0,0 +1,70 @@
++
++> optracall-aurora@0.1.0 test:browser
++> node --test tests/browser/*.test.mjs
++
++✔ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (14824.189251ms)
++✔ browser I02B: unknown decision save stays recoverable across closed/round states and navigation (5797.915697ms)
++✔ browser I02B: unknown feedback save stays recoverable across closed/round states and navigation (5988.383005ms)
++✔ browser I02B: concurrent correction shows both texts, rebased draft survives reopen, and an explicit old summary stays exact (5875.160769ms)
++✔ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (2426.432127ms)
++✔ browser I02B: device storage failure preserves input and blocks an untrackable write until repaired (1836.791606ms)
++✔ browser I02B: a stale second window cannot erase another unknown original operation (3383.444089ms)
++✔ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (6448.58524ms)
++✔ browser: a pending status request is not mistaken for a committed selection before closing (1676.303279ms)
++✔ browser: real C/P save, reload, close/reopen, responsive light/dark and keyboard focus (15957.970691ms)
++✔ browser: conflict keeps draft and applies only explicitly edited fields against reviewed current revision (8207.633834ms)
++✔ browser: lost response after real commit preserves pending operation across reload and resolves without duplicate writes (5346.32038ms)
++✔ browser: explicit/system/invalid appearance preferences persist independently of business changes (1793.154253ms)
++✔ browser: failed refresh keeps readable detail and offers an explicit retry; narrow navigation traps and returns focus (1681.16996ms)
++✔ browser: persisted long plain text wraps in detail and narrow directory without HTML execution (6253.655921ms)
++✔ browser: directory cards and Project list retain required priority, due date and recent change (2302.736836ms)
++✔ browser: duplicate Case/Project names warn without blocking distinct durable identities (2742.399653ms)
++✔ browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds (3774.731272ms)
++✔ browser: pending lifecycle and edit receipts stay reachable after refresh changes available actions (3806.561366ms)
++✔ browser: pending creation stays reachable from directory and after its parent closes (2766.975491ms)
++✔ browser: UNKNOWN quick status remains reachable after ordinary in-app navigation (1563.876121ms)
++✖ browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts (5535.66848ms)
++✔ browser I02C: Case exact summary warnings and parent partition failures preserve own Project (2679.378085ms)
++✔ browser I02C: unknown original operation persists across navigation and queries before replay (5613.449736ms)
++✔ browser I02C: conflict keeps both versions until explicit rebase; closed stale forms stay blocked (3466.466074ms)
++✔ browser I02C: two stale windows preserve distinct UNKNOWN operations through close/reopen rounds (13679.586667ms)
++✔ browser I02C: storage failure blocks writes; long Project text, dark narrow and keyboard stay usable (6872.807144ms)
++ℹ tests 27
++ℹ suites 0
++ℹ pass 26
++ℹ fail 1
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 142738.911619
++
++✖ failing tests:
++
++test at tests/browser/case-project.test.mjs:725:1
++✖ browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts (5535.66848ms)
++  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /已完成/. Input:
++  
++  '待完成\n' +
++    'v1\n' +
++    '2026/12/18\n' +
++    '人工确认试点\n' +
++    '\n' +
++    '原始说明\n' +
++    '\n' +
++    'agent · 2026/12/06 GMT+8 09:06\n' +
++    '\n' +
++    '标记完成\n' +
++    '编辑计划\n' +
++    '取消节点\n' +
++    '版本记录'
++  
++      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:730:261)
++      at async Test.run (node:internal/test_runner/test:1454:7)
++      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
++    generatedMessage: true,
++    code: 'ERR_ASSERTION',
++    actual: '待完成\nv1\n2026/12/18\n人工确认试点\n\n原始说明\n\nagent · 2026/12/06 GMT+8 09:06\n\n标记完成\n编辑计划\n取消节点\n版本记录',
++    expected: /已完成/,
++    operator: 'match',
++    diff: 'simple'
++  }
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/check.txt b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/check.txt
+new file mode 100644
+index 0000000..485806d
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/check.txt
+@@ -0,0 +1,130 @@
++
++> optracall-aurora@0.1.0 check
++> npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke
++
++
++> optracall-aurora@0.1.0 typecheck
++> tsc --noEmit
++
++
++> optracall-aurora@0.1.0 check:boundaries
++> node scripts/check-boundaries.mjs
++
++Source layer and current SDK-import boundaries passed.
++
++> optracall-aurora@0.1.0 test
++> node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs
++
++✔ uses read-only same-origin routes and preserves explicit integration states (58.89452ms)
++✔ rejects incompatible health contracts and misleading integration readiness (4.701162ms)
++✔ rejects invalid workspace identity and metadata instead of inventing defaults (3.313259ms)
++✔ reports HTTP failure safely without echoing a response body or retrying (0.622594ms)
++✔ distinguishes invalid JSON from transport failure without leaking errors (0.605047ms)
++✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.433892ms)
++✔ an already cancelled request performs no network work (0.272464ms)
++✔ an explicit service URL is used without copying credentials or query data (0.638689ms)
++✔ I02B client: nested records/summary references and accurate history cannot cross their requested workspace/Case (63.652094ms)
++✔ I02B client: lost acknowledgement resolves the original immutable receipt without posting or switching to latest (2.703946ms)
++✔ I02B client: only an atomically rejected original retry is known unapplied; inaccessible results stay unknown (2.097516ms)
++✔ the explicit React boundary provides transport without markup or network side effects (8.152732ms)
++✔ separate React boundaries preserve separately supplied clients (1.890577ms)
++✔ a consumer outside an explicit boundary cannot silently create a global client (1.50095ms)
++✔ the typed client reads the real local service and preserves workspace identity after restart (106.08952ms)
++✔ management client rejects misleading event actor, parent/Case assignment and invalid metadata before rendering (41.740333ms)
++✔ management client marks a lost write response UNKNOWN and checks the original operation without automatic duplicate writes (1.594662ms)
++✔ management client never turns an arbitrary server error field into its public error code/message (0.51576ms)
++✔ PC03 client: Project versions/history/receipts enforce workspace, Project, Case, record and kind identity (3.004642ms)
++✔ PC03 client: unknown original queries before unchanged retry; unavailable original never becomes absence (0.717755ms)
++✔ client cannot reach host storage or Node resources, including dynamic imports (40.135655ms)
++✔ shared contracts stay browser-safe; only future approved Pi adapter can import Runtime (4.396716ms)
++✔ relative same-layer and shared imports pass; computed imports fail closed (10.87206ms)
++✔ server cannot bypass source boundaries through absolute paths or module URLs (25.261269ms)
++✔ only exact main push CI and both successful matrix jobs authorize adoption (2.621776ms)
++✔ PID is insufficient: process command, token and start time must match (0.352088ms)
++✔ setup success proves its owned process group has exited (21.766688ms)
++✔ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (6465.061257ms)
++✔ first update from the actual old launcher opens through the new worker without a second click (1743.691609ms)
++✔ Mac UI: fixed loopback product URL rejects arbitrary ports and command text (1.35648ms)
++✔ Mac UI: exact healthy product uses system open directly once with bounded timeout (38.328869ms)
++✔ Mac UI: wrong version, failed health, missing HTML and unreadable endpoint never open (2.525971ms)
++✔ Mac UI: native error or timeout retains manual URL without throwing Host failure (1.291465ms)
++✔ Mac UI: Linux checks return a manual address and never invoke a native browser (0.72734ms)
++✔ I02: recognized I01 schema2 upgrades without rewriting roots, old events or receipts (162.293739ms)
++✔ I02B: real HTTP persists exact summary/history, protects input and resolves the original operation after restart (131.665273ms)
++✔ I02B: recognized v3 upgrades additively without rewriting existing roots, CP events, receipts or workspace (162.337338ms)
++✔ I02B: independent decisions persist and replay returns the exact original record receipt (65.090047ms)
++✔ I02B: correction, replacement and withdrawal preserve exact originals and unrelated decisions (54.44627ms)
++✔ I02B: summary locks an exact feedback version and never follows corrections or inactivation (40.182727ms)
++✔ I02B: closed Case permits facts/corrections while stale forms and new business decisions are blocked (52.778407ms)
++✔ I02B: no-op, real connection CAS, scope and factual-time validation share the same authority (37.661604ms)
++✔ I02B: event failure rolls back record, summary, root revision, number and operation as one unit (42.088776ms)
++✔ I02B: lost COMMIT acknowledgement quarantines record reads/writes and restart finds original compound result (27.687771ms)
++✔ I02B: database independently protects exact versions, record kinds and feedback-only summary references (22.650391ms)
++✔ I02B: invalid Unicode is rejected before SQLite can silently replace original text; valid Unicode round-trips exactly (26.618764ms)
++✔ defaults are independent Aurora user data paths on Linux and macOS (2.809215ms)
++✔ invalid data paths, ports and bind hosts are rejected (1.569068ms)
++✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (45.529118ms)
++✔ Host composes trusted root commands, persists them across restart and exposes no incomplete HTTP create (62.34913ms)
++✔ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (21.332966ms)
++✔ Host and Origin are restricted to the actual loopback host and port (49.180399ms)
++✔ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (29.455993ms)
++✔ close is idempotent, releases the listener and preserves workspace identity for restart (28.5911ms)
++✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (20.505797ms)
++✔ failed listener startup releases storage for the next isolated attempt (37.520266ms)
++✔ importing CLI is inert and invalid configuration reports a safe fixed error (466.340665ms)
++✔ CLI emits JSON listening receipt and exits cleanly after SIGTERM (396.358133ms)
++✔ I02 HTTP: real C/P creation, explicit owner and idempotent original receipt persist across Host reopen (111.348528ms)
++✔ I02 HTTP: revision conflicts preserve input/current basis; no-op does not add event (41.167987ms)
++✔ I02 HTTP: close/reopen retains rounds, does not cascade and rechecks closed parent for new work (91.620473ms)
++✔ I02 HTTP: write guards reject forged scope/actor, absent or hostile Origin, wrong media/header and malformed/oversize JSON (42.653173ms)
++✔ I02 HTTP: business event failure rolls back closure, state, revision and operation; original operation can then be retried (32.100671ms)
++✔ PC03/06 HTTP: Project records use URL scope, immutable exact history, same events and survive Host restart (61.97919ms)
++✔ PC01/03: stable node versions, exact replay, no-op and reopening preserve originals (65.801483ms)
++✔ PC02/04/05: agreements immutable, closed work guarded, legacy node facts allowed and closure exact (65.457149ms)
++✔ PC03/04: scope, strict input, dates, CAS and old-round forms rejected without partial writes (26.137686ms)
++✔ PC03: event failure rolls back versions/root/identity/operation; database guards immutable records (37.552456ms)
++✔ PC03: lost COMMIT acknowledgement quarantines all capabilities and original result is found after restart (35.426455ms)
++✔ PC03/06: exact v4 upgrades preserve all original rows/receipts and parent failure does not block old node facts (190.429023ms)
++✔ roots have independent identity/numbering and Case-direct or optional-Project tasks without model/session (44.197584ms)
++✔ owner precedence preserves explicit null and distinguishes manual name from identity (43.867501ms)
++✔ wrong workspace, missing Case, foreign Project and hidden identity fields are rejected without changing input (21.134309ms)
++✔ strict creation rejects impossible dates, invalid owner/priority/status/model but accepts complete leap date (21.425252ms)
++✔ two connections use revision CAS, no-op keeps revision/history, replay returns original exact result (31.681437ms)
++✔ roots, events and idempotent creation results survive close/reopen without following latest (39.034052ms)
++✔ database constraints enforce same workspace/Case and immutable root identity independently of commands (27.034163ms)
++✔ parent qualification is checked inside creation while closed-parent name correction stays possible (29.842519ms)
++✔ event write failure rolls back root, number and receipt together (26.106685ms)
++✔ lost COMMIT acknowledgement quarantines all capabilities; reopen resolves original operation without replay (28.234554ms)
++✔ I01: new workspace has independent empty roots and current schema4 (21.38396ms)
++✔ I01: known skeleton v1 upgrades without replacing workspace or metadata (43.347976ms)
++✔ I01: unexpected trigger in v1 is rejected before any schema upgrade (14.326957ms)
++✔ I01: write-lock failure during upgrade preserves v1 bytes; a later explicit open can upgrade (5043.669934ms)
++✔ I01: failed writable reopen preserves the real initialization error instead of double-close masking it (29.316728ms)
++✔ bootstrap persists one workspace and no business seed across reopen (36.812175ms)
++✔ unsupported schema is rejected without modifying the existing database (13.200903ms)
++✔ corrupt and foreign databases are rejected in place (7.124808ms)
++✔ invalid directory and symlink paths preserve their original targets (2.129458ms)
++✔ normal close is idempotent and does not read sibling legacy data (10.367643ms)
++✔ invalid workspace metadata and missing singleton are not silently rebuilt (32.483073ms)
++✔ reserved file directories and database symbolic links cannot redirect writes (1.594572ms)
++✔ a foreign hot rollback journal is rejected without recovery or any byte changes (479.012636ms)
++✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (42.516932ms)
++✔ a symbolic-link ancestor is rejected before creating any target directories or files (0.852097ms)
++ℹ tests 95
++ℹ suites 0
++ℹ pass 95
++ℹ fail 0
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 8752.283411
++
++> optracall-aurora@0.1.0 build
++> node scripts/build.mjs
++
++Built local host, typed client module and Case/Project React product UI.
++
++> optracall-aurora@0.1.0 smoke
++> node scripts/smoke.mjs
++
++Built CLI, exact UI asset hashes/CSP, real C/P HTTP persistence, SIGTERM and workspace reopening passed.
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/final-fix-check.txt b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/final-fix-check.txt
+new file mode 100644
+index 0000000..873b094
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/final-fix-check.txt
+@@ -0,0 +1,130 @@
++
++> optracall-aurora@0.1.0 check
++> npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke
++
++
++> optracall-aurora@0.1.0 typecheck
++> tsc --noEmit
++
++
++> optracall-aurora@0.1.0 check:boundaries
++> node scripts/check-boundaries.mjs
++
++Source layer and current SDK-import boundaries passed.
++
++> optracall-aurora@0.1.0 test
++> node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs
++
++✔ uses read-only same-origin routes and preserves explicit integration states (71.613452ms)
++✔ rejects incompatible health contracts and misleading integration readiness (9.605187ms)
++✔ rejects invalid workspace identity and metadata instead of inventing defaults (6.331889ms)
++✔ reports HTTP failure safely without echoing a response body or retrying (0.497399ms)
++✔ distinguishes invalid JSON from transport failure without leaking errors (0.573434ms)
++✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (1.123303ms)
++✔ an already cancelled request performs no network work (0.231038ms)
++✔ an explicit service URL is used without copying credentials or query data (1.204636ms)
++✔ I02B client: nested records/summary references and accurate history cannot cross their requested workspace/Case (73.38172ms)
++✔ I02B client: lost acknowledgement resolves the original immutable receipt without posting or switching to latest (4.044547ms)
++✔ I02B client: only an atomically rejected original retry is known unapplied; inaccessible results stay unknown (1.929831ms)
++✔ the explicit React boundary provides transport without markup or network side effects (5.67699ms)
++✔ separate React boundaries preserve separately supplied clients (5.020795ms)
++✔ a consumer outside an explicit boundary cannot silently create a global client (0.708384ms)
++✔ the typed client reads the real local service and preserves workspace identity after restart (87.709478ms)
++✔ management client rejects misleading event actor, parent/Case assignment and invalid metadata before rendering (46.839397ms)
++✔ management client marks a lost write response UNKNOWN and checks the original operation without automatic duplicate writes (3.23773ms)
++✔ management client never turns an arbitrary server error field into its public error code/message (0.630293ms)
++✔ PC03 client: Project versions/history/receipts enforce workspace, Project, Case, record and kind identity (4.770011ms)
++✔ PC03 client: unknown original queries before unchanged retry; unavailable original never becomes absence (1.364531ms)
++✔ client cannot reach host storage or Node resources, including dynamic imports (54.989679ms)
++✔ shared contracts stay browser-safe; only future approved Pi adapter can import Runtime (14.831727ms)
++✔ relative same-layer and shared imports pass; computed imports fail closed (15.707577ms)
++✔ server cannot bypass source boundaries through absolute paths or module URLs (6.791176ms)
++✔ only exact main push CI and both successful matrix jobs authorize adoption (1.754941ms)
++✔ PID is insufficient: process command, token and start time must match (0.254707ms)
++✔ setup success proves its owned process group has exited (14.440852ms)
++✔ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (6791.903882ms)
++✔ first update from the actual old launcher opens through the new worker without a second click (2115.141039ms)
++✔ Mac UI: fixed loopback product URL rejects arbitrary ports and command text (1.080362ms)
++✔ Mac UI: exact healthy product uses system open directly once with bounded timeout (35.966307ms)
++✔ Mac UI: wrong version, failed health, missing HTML and unreadable endpoint never open (1.887051ms)
++✔ Mac UI: native error or timeout retains manual URL without throwing Host failure (1.108668ms)
++✔ Mac UI: Linux checks return a manual address and never invoke a native browser (0.519947ms)
++✔ I02: recognized I01 schema2 upgrades without rewriting roots, old events or receipts (173.531892ms)
++✔ I02B: real HTTP persists exact summary/history, protects input and resolves the original operation after restart (143.072721ms)
++✔ I02B: recognized v3 upgrades additively without rewriting existing roots, CP events, receipts or workspace (109.521727ms)
++✔ I02B: independent decisions persist and replay returns the exact original record receipt (88.472849ms)
++✔ I02B: correction, replacement and withdrawal preserve exact originals and unrelated decisions (80.908527ms)
++✔ I02B: summary locks an exact feedback version and never follows corrections or inactivation (29.160499ms)
++✔ I02B: closed Case permits facts/corrections while stale forms and new business decisions are blocked (26.738672ms)
++✔ I02B: no-op, real connection CAS, scope and factual-time validation share the same authority (30.355132ms)
++✔ I02B: event failure rolls back record, summary, root revision, number and operation as one unit (20.625575ms)
++✔ I02B: lost COMMIT acknowledgement quarantines record reads/writes and restart finds original compound result (20.505133ms)
++✔ I02B: database independently protects exact versions, record kinds and feedback-only summary references (19.014168ms)
++✔ I02B: invalid Unicode is rejected before SQLite can silently replace original text; valid Unicode round-trips exactly (27.356457ms)
++✔ defaults are independent Aurora user data paths on Linux and macOS (6.622981ms)
++✔ invalid data paths, ports and bind hosts are rejected (2.235513ms)
++✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (52.939283ms)
++✔ Host composes trusted root commands, persists them across restart and exposes no incomplete HTTP create (46.899448ms)
++✔ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (17.400049ms)
++✔ Host and Origin are restricted to the actual loopback host and port (42.154286ms)
++✔ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (28.305604ms)
++✔ close is idempotent, releases the listener and preserves workspace identity for restart (19.521562ms)
++✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (17.91327ms)
++✔ failed listener startup releases storage for the next isolated attempt (52.498261ms)
++✔ importing CLI is inert and invalid configuration reports a safe fixed error (474.55104ms)
++✔ CLI emits JSON listening receipt and exits cleanly after SIGTERM (320.234685ms)
++✔ I02 HTTP: real C/P creation, explicit owner and idempotent original receipt persist across Host reopen (116.627216ms)
++✔ I02 HTTP: revision conflicts preserve input/current basis; no-op does not add event (41.940665ms)
++✔ I02 HTTP: close/reopen retains rounds, does not cascade and rechecks closed parent for new work (93.500096ms)
++✔ I02 HTTP: write guards reject forged scope/actor, absent or hostile Origin, wrong media/header and malformed/oversize JSON (51.601444ms)
++✔ I02 HTTP: business event failure rolls back closure, state, revision and operation; original operation can then be retried (54.405764ms)
++✔ PC03/06 HTTP: Project records use URL scope, immutable exact history, same events and survive Host restart (70.185402ms)
++✔ PC01/03: stable node versions, exact replay, no-op and reopening preserve originals (72.298241ms)
++✔ PC02/04/05: agreements immutable, closed work guarded, legacy node facts allowed and closure exact (61.620111ms)
++✔ PC03/04: scope, strict input, dates, CAS and old-round forms rejected without partial writes (34.429515ms)
++✔ PC03: event failure rolls back versions/root/identity/operation; database guards immutable records (40.574752ms)
++✔ PC03: lost COMMIT acknowledgement quarantines all capabilities and original result is found after restart (39.749799ms)
++✔ PC03/06: exact v4 upgrades preserve all original rows/receipts and parent failure does not block old node facts (191.377824ms)
++✔ roots have independent identity/numbering and Case-direct or optional-Project tasks without model/session (54.750928ms)
++✔ owner precedence preserves explicit null and distinguishes manual name from identity (49.85469ms)
++✔ wrong workspace, missing Case, foreign Project and hidden identity fields are rejected without changing input (22.778809ms)
++✔ strict creation rejects impossible dates, invalid owner/priority/status/model but accepts complete leap date (19.550435ms)
++✔ two connections use revision CAS, no-op keeps revision/history, replay returns original exact result (37.60138ms)
++✔ roots, events and idempotent creation results survive close/reopen without following latest (51.318433ms)
++✔ database constraints enforce same workspace/Case and immutable root identity independently of commands (30.840841ms)
++✔ parent qualification is checked inside creation while closed-parent name correction stays possible (26.714025ms)
++✔ event write failure rolls back root, number and receipt together (24.949719ms)
++✔ lost COMMIT acknowledgement quarantines all capabilities; reopen resolves original operation without replay (19.141678ms)
++✔ I01: new workspace has independent empty roots and current schema4 (24.105929ms)
++✔ I01: known skeleton v1 upgrades without replacing workspace or metadata (36.076682ms)
++✔ I01: unexpected trigger in v1 is rejected before any schema upgrade (13.309612ms)
++✔ I01: write-lock failure during upgrade preserves v1 bytes; a later explicit open can upgrade (5058.028975ms)
++✔ I01: failed writable reopen preserves the real initialization error instead of double-close masking it (14.396884ms)
++✔ bootstrap persists one workspace and no business seed across reopen (32.647401ms)
++✔ unsupported schema is rejected without modifying the existing database (10.655858ms)
++✔ corrupt and foreign databases are rejected in place (5.342771ms)
++✔ invalid directory and symlink paths preserve their original targets (1.224059ms)
++✔ normal close is idempotent and does not read sibling legacy data (8.367032ms)
++✔ invalid workspace metadata and missing singleton are not silently rebuilt (27.537576ms)
++✔ reserved file directories and database symbolic links cannot redirect writes (0.999354ms)
++✔ a foreign hot rollback journal is rejected without recovery or any byte changes (400.811433ms)
++✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (41.960812ms)
++✔ a symbolic-link ancestor is rejected before creating any target directories or files (1.230395ms)
++ℹ tests 95
++ℹ suites 0
++ℹ pass 95
++ℹ fail 0
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 9541.695394
++
++> optracall-aurora@0.1.0 build
++> node scripts/build.mjs
++
++Built local host, typed client module and Case/Project React product UI.
++
++> optracall-aurora@0.1.0 smoke
++> node scripts/smoke.mjs
++
++Built CLI, exact UI asset hashes/CSP, real C/P HTTP persistence, SIGTERM and workspace reopening passed.
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-build.txt b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-build.txt
+new file mode 100644
+index 0000000..3028c01
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-build.txt
+@@ -0,0 +1,5 @@
++
++> optracall-aurora@0.1.0 build
++> node scripts/build.mjs
++
++Built local host, typed client module and Case/Project React product UI.
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-drawer-browser.txt b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-drawer-browser.txt
+new file mode 100644
+index 0000000..1caf147
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-drawer-browser.txt
+@@ -0,0 +1,16 @@
++✔ browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts (5284.064536ms)
++✔ browser I02C: Case exact summary warnings and parent partition failures preserve own Project (2306.883179ms)
++✔ browser I02C: unknown original operation persists across navigation and queries before replay (2461.224622ms)
++✔ browser I02C: conflict keeps both versions until explicit rebase; closed stale forms stay blocked (2778.461885ms)
++✔ browser I02C: two stale windows preserve distinct UNKNOWN operations through close/reopen rounds (13133.700622ms)
++✔ browser I02C: storage failure blocks writes; long Project text, dark narrow and keyboard stay usable (2714.469876ms)
++✔ browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes (1994.544824ms)
++✔ browser I02C: ordinary complete and restore are one-click facts with optional separate notes (2376.287346ms)
++ℹ tests 8
++ℹ suites 0
++ℹ pass 8
++ℹ fail 0
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 33479.075996
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-drawer-build.txt b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-drawer-build.txt
+new file mode 100644
+index 0000000..3028c01
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-drawer-build.txt
+@@ -0,0 +1,5 @@
++
++> optracall-aurora@0.1.0 build
++> node scripts/build.mjs
++
++Built local host, typed client module and Case/Project React product UI.
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-drawer-type.txt b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-drawer-type.txt
+new file mode 100644
+index 0000000..fce6115
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-drawer-type.txt
+@@ -0,0 +1,4 @@
++
++> optracall-aurora@0.1.0 typecheck
++> tsc --noEmit
++
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-full-check.txt b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-full-check.txt
+new file mode 100644
+index 0000000..753d59f
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-full-check.txt
+@@ -0,0 +1,130 @@
++
++> optracall-aurora@0.1.0 check
++> npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke
++
++
++> optracall-aurora@0.1.0 typecheck
++> tsc --noEmit
++
++
++> optracall-aurora@0.1.0 check:boundaries
++> node scripts/check-boundaries.mjs
++
++Source layer and current SDK-import boundaries passed.
++
++> optracall-aurora@0.1.0 test
++> node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs
++
++✔ uses read-only same-origin routes and preserves explicit integration states (44.247597ms)
++✔ rejects incompatible health contracts and misleading integration readiness (4.207893ms)
++✔ rejects invalid workspace identity and metadata instead of inventing defaults (0.901172ms)
++✔ reports HTTP failure safely without echoing a response body or retrying (0.433711ms)
++✔ distinguishes invalid JSON from transport failure without leaking errors (0.720352ms)
++✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.522094ms)
++✔ an already cancelled request performs no network work (0.220192ms)
++✔ an explicit service URL is used without copying credentials or query data (0.80892ms)
++✔ I02B client: nested records/summary references and accurate history cannot cross their requested workspace/Case (53.100854ms)
++✔ I02B client: lost acknowledgement resolves the original immutable receipt without posting or switching to latest (2.552978ms)
++✔ I02B client: only an atomically rejected original retry is known unapplied; inaccessible results stay unknown (2.392249ms)
++✔ the explicit React boundary provides transport without markup or network side effects (6.975718ms)
++✔ separate React boundaries preserve separately supplied clients (3.168476ms)
++✔ a consumer outside an explicit boundary cannot silently create a global client (1.026952ms)
++✔ the typed client reads the real local service and preserves workspace identity after restart (80.426076ms)
++✔ management client rejects misleading event actor, parent/Case assignment and invalid metadata before rendering (52.785968ms)
++✔ management client marks a lost write response UNKNOWN and checks the original operation without automatic duplicate writes (1.648638ms)
++✔ management client never turns an arbitrary server error field into its public error code/message (0.487038ms)
++✔ PC03 client: Project versions/history/receipts enforce workspace, Project, Case, record and kind identity (4.290354ms)
++✔ PC03 client: unknown original queries before unchanged retry; unavailable original never becomes absence (1.111301ms)
++✔ client cannot reach host storage or Node resources, including dynamic imports (62.128312ms)
++✔ shared contracts stay browser-safe; only future approved Pi adapter can import Runtime (10.704025ms)
++✔ relative same-layer and shared imports pass; computed imports fail closed (18.00672ms)
++✔ server cannot bypass source boundaries through absolute paths or module URLs (6.672962ms)
++✔ only exact main push CI and both successful matrix jobs authorize adoption (1.588079ms)
++✔ PID is insufficient: process command, token and start time must match (0.481018ms)
++✔ setup success proves its owned process group has exited (15.798833ms)
++✔ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (8410.373356ms)
++✔ first update from the actual old launcher opens through the new worker without a second click (2334.808925ms)
++✔ Mac UI: fixed loopback product URL rejects arbitrary ports and command text (1.267666ms)
++✔ Mac UI: exact healthy product uses system open directly once with bounded timeout (44.359582ms)
++✔ Mac UI: wrong version, failed health, missing HTML and unreadable endpoint never open (2.512101ms)
++✔ Mac UI: native error or timeout retains manual URL without throwing Host failure (1.790568ms)
++✔ Mac UI: Linux checks return a manual address and never invoke a native browser (0.648065ms)
++✔ I02: recognized I01 schema2 upgrades without rewriting roots, old events or receipts (126.81023ms)
++✔ I02B: real HTTP persists exact summary/history, protects input and resolves the original operation after restart (151.231896ms)
++✔ I02B: recognized v3 upgrades additively without rewriting existing roots, CP events, receipts or workspace (281.84563ms)
++✔ I02B: independent decisions persist and replay returns the exact original record receipt (98.351638ms)
++✔ I02B: correction, replacement and withdrawal preserve exact originals and unrelated decisions (45.798055ms)
++✔ I02B: summary locks an exact feedback version and never follows corrections or inactivation (57.652107ms)
++✔ I02B: closed Case permits facts/corrections while stale forms and new business decisions are blocked (49.402072ms)
++✔ I02B: no-op, real connection CAS, scope and factual-time validation share the same authority (57.825535ms)
++✔ I02B: event failure rolls back record, summary, root revision, number and operation as one unit (46.509333ms)
++✔ I02B: lost COMMIT acknowledgement quarantines record reads/writes and restart finds original compound result (44.444562ms)
++✔ I02B: database independently protects exact versions, record kinds and feedback-only summary references (47.055838ms)
++✔ I02B: invalid Unicode is rejected before SQLite can silently replace original text; valid Unicode round-trips exactly (23.947129ms)
++✔ defaults are independent Aurora user data paths on Linux and macOS (2.742811ms)
++✔ invalid data paths, ports and bind hosts are rejected (1.202355ms)
++✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (54.886536ms)
++✔ Host composes trusted root commands, persists them across restart and exposes no incomplete HTTP create (49.315547ms)
++✔ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (25.44474ms)
++✔ Host and Origin are restricted to the actual loopback host and port (28.157762ms)
++✔ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (25.007632ms)
++✔ close is idempotent, releases the listener and preserves workspace identity for restart (21.136226ms)
++✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (19.869466ms)
++✔ failed listener startup releases storage for the next isolated attempt (42.395413ms)
++✔ importing CLI is inert and invalid configuration reports a safe fixed error (483.101208ms)
++✔ CLI emits JSON listening receipt and exits cleanly after SIGTERM (358.312916ms)
++✔ I02 HTTP: real C/P creation, explicit owner and idempotent original receipt persist across Host reopen (204.540083ms)
++✔ I02 HTTP: revision conflicts preserve input/current basis; no-op does not add event (93.25793ms)
++✔ I02 HTTP: close/reopen retains rounds, does not cascade and rechecks closed parent for new work (166.542189ms)
++✔ I02 HTTP: write guards reject forged scope/actor, absent or hostile Origin, wrong media/header and malformed/oversize JSON (109.346744ms)
++✔ I02 HTTP: business event failure rolls back closure, state, revision and operation; original operation can then be retried (55.106288ms)
++✔ PC03/06 HTTP: Project records use URL scope, immutable exact history, same events and survive Host restart (144.6999ms)
++✔ PC01/03: stable node versions, exact replay, no-op and reopening preserve originals (104.282136ms)
++✔ PC02/04/05: agreements immutable, closed work guarded, legacy node facts allowed and closure exact (86.902652ms)
++✔ PC03/04: scope, strict input, dates, CAS and old-round forms rejected without partial writes (72.751817ms)
++✔ PC03: event failure rolls back versions/root/identity/operation; database guards immutable records (42.083738ms)
++✔ PC03: lost COMMIT acknowledgement quarantines all capabilities and original result is found after restart (35.280586ms)
++✔ PC03/06: exact v4 upgrades preserve all original rows/receipts and parent failure does not block old node facts (465.535545ms)
++✔ roots have independent identity/numbering and Case-direct or optional-Project tasks without model/session (86.387989ms)
++✔ owner precedence preserves explicit null and distinguishes manual name from identity (94.489869ms)
++✔ wrong workspace, missing Case, foreign Project and hidden identity fields are rejected without changing input (42.788521ms)
++✔ strict creation rejects impossible dates, invalid owner/priority/status/model but accepts complete leap date (45.833314ms)
++✔ two connections use revision CAS, no-op keeps revision/history, replay returns original exact result (64.190719ms)
++✔ roots, events and idempotent creation results survive close/reopen without following latest (152.340015ms)
++✔ database constraints enforce same workspace/Case and immutable root identity independently of commands (57.619529ms)
++✔ parent qualification is checked inside creation while closed-parent name correction stays possible (43.68686ms)
++✔ event write failure rolls back root, number and receipt together (47.090191ms)
++✔ lost COMMIT acknowledgement quarantines all capabilities; reopen resolves original operation without replay (31.426201ms)
++✔ I01: new workspace has independent empty roots and current schema4 (35.021333ms)
++✔ I01: known skeleton v1 upgrades without replacing workspace or metadata (52.808088ms)
++✔ I01: unexpected trigger in v1 is rejected before any schema upgrade (23.194967ms)
++✔ I01: write-lock failure during upgrade preserves v1 bytes; a later explicit open can upgrade (5122.30228ms)
++✔ I01: failed writable reopen preserves the real initialization error instead of double-close masking it (21.618923ms)
++✔ bootstrap persists one workspace and no business seed across reopen (44.379346ms)
++✔ unsupported schema is rejected without modifying the existing database (23.119499ms)
++✔ corrupt and foreign databases are rejected in place (10.081292ms)
++✔ invalid directory and symlink paths preserve their original targets (1.265179ms)
++✔ normal close is idempotent and does not read sibling legacy data (17.829663ms)
++✔ invalid workspace metadata and missing singleton are not silently rebuilt (46.217674ms)
++✔ reserved file directories and database symbolic links cannot redirect writes (1.587968ms)
++✔ a foreign hot rollback journal is rejected without recovery or any byte changes (902.040357ms)
++✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (49.854924ms)
++✔ a symbolic-link ancestor is rejected before creating any target directories or files (0.772571ms)
++ℹ tests 95
++ℹ suites 0
++ℹ pass 95
++ℹ fail 0
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 11374.884163
++
++> optracall-aurora@0.1.0 build
++> node scripts/build.mjs
++
++Built local host, typed client module and Case/Project React product UI.
++
++> optracall-aurora@0.1.0 smoke
++> node scripts/smoke.mjs
++
++Built CLI, exact UI asset hashes/CSP, real C/P HTTP persistence, SIGTERM and workspace reopening passed.
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-review-browser.txt b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-review-browser.txt
+new file mode 100644
+index 0000000..5e19488
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-review-browser.txt
+@@ -0,0 +1,16 @@
++✔ browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts (5205.294401ms)
++✔ browser I02C: Case exact summary warnings and parent partition failures preserve own Project (2406.840289ms)
++✔ browser I02C: unknown original operation persists across navigation and queries before replay (2480.360264ms)
++✔ browser I02C: conflict keeps both versions until explicit rebase; closed stale forms stay blocked (2999.932511ms)
++✔ browser I02C: two stale windows preserve distinct UNKNOWN operations through close/reopen rounds (13118.124933ms)
++✔ browser I02C: storage failure blocks writes; long Project text, dark narrow and keyboard stay usable (2752.960174ms)
++✔ browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes (2222.873604ms)
++✔ browser I02C: ordinary complete and restore are one-click facts with optional separate notes (3270.377057ms)
++ℹ tests 8
++ℹ suites 0
++ℹ pass 8
++ℹ fail 0
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 35130.674935
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-review-build.txt b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-review-build.txt
+new file mode 100644
+index 0000000..3028c01
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-review-build.txt
+@@ -0,0 +1,5 @@
++
++> optracall-aurora@0.1.0 build
++> node scripts/build.mjs
++
++Built local host, typed client module and Case/Project React product UI.
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-review-check.txt b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-review-check.txt
+new file mode 100644
+index 0000000..88abaf9
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-review-check.txt
+@@ -0,0 +1,130 @@
++
++> optracall-aurora@0.1.0 check
++> npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke
++
++
++> optracall-aurora@0.1.0 typecheck
++> tsc --noEmit
++
++
++> optracall-aurora@0.1.0 check:boundaries
++> node scripts/check-boundaries.mjs
++
++Source layer and current SDK-import boundaries passed.
++
++> optracall-aurora@0.1.0 test
++> node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs
++
++✔ uses read-only same-origin routes and preserves explicit integration states (49.02043ms)
++✔ rejects incompatible health contracts and misleading integration readiness (4.790779ms)
++✔ rejects invalid workspace identity and metadata instead of inventing defaults (2.755887ms)
++✔ reports HTTP failure safely without echoing a response body or retrying (0.445729ms)
++✔ distinguishes invalid JSON from transport failure without leaking errors (0.628653ms)
++✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.466711ms)
++✔ an already cancelled request performs no network work (0.218881ms)
++✔ an explicit service URL is used without copying credentials or query data (0.767116ms)
++✔ I02B client: nested records/summary references and accurate history cannot cross their requested workspace/Case (43.207765ms)
++✔ I02B client: lost acknowledgement resolves the original immutable receipt without posting or switching to latest (1.730827ms)
++✔ I02B client: only an atomically rejected original retry is known unapplied; inaccessible results stay unknown (1.899683ms)
++✔ the explicit React boundary provides transport without markup or network side effects (9.505332ms)
++✔ separate React boundaries preserve separately supplied clients (2.607196ms)
++✔ a consumer outside an explicit boundary cannot silently create a global client (0.921927ms)
++✔ the typed client reads the real local service and preserves workspace identity after restart (73.627816ms)
++✔ management client rejects misleading event actor, parent/Case assignment and invalid metadata before rendering (41.895591ms)
++✔ management client marks a lost write response UNKNOWN and checks the original operation without automatic duplicate writes (2.883811ms)
++✔ management client never turns an arbitrary server error field into its public error code/message (0.72105ms)
++✔ PC03 client: Project versions/history/receipts enforce workspace, Project, Case, record and kind identity (3.646542ms)
++✔ PC03 client: unknown original queries before unchanged retry; unavailable original never becomes absence (0.976637ms)
++✔ client cannot reach host storage or Node resources, including dynamic imports (29.860367ms)
++✔ shared contracts stay browser-safe; only future approved Pi adapter can import Runtime (5.105502ms)
++✔ relative same-layer and shared imports pass; computed imports fail closed (15.306973ms)
++✔ server cannot bypass source boundaries through absolute paths or module URLs (21.837536ms)
++✔ only exact main push CI and both successful matrix jobs authorize adoption (1.780625ms)
++✔ PID is insufficient: process command, token and start time must match (0.264474ms)
++✔ setup success proves its owned process group has exited (15.313018ms)
++✔ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (7789.541844ms)
++✔ first update from the actual old launcher opens through the new worker without a second click (2034.849756ms)
++✔ Mac UI: fixed loopback product URL rejects arbitrary ports and command text (1.097482ms)
++✔ Mac UI: exact healthy product uses system open directly once with bounded timeout (42.174202ms)
++✔ Mac UI: wrong version, failed health, missing HTML and unreadable endpoint never open (2.384016ms)
++✔ Mac UI: native error or timeout retains manual URL without throwing Host failure (1.054996ms)
++✔ Mac UI: Linux checks return a manual address and never invoke a native browser (0.824037ms)
++✔ I02: recognized I01 schema2 upgrades without rewriting roots, old events or receipts (145.750028ms)
++✔ I02B: real HTTP persists exact summary/history, protects input and resolves the original operation after restart (117.79309ms)
++✔ I02B: recognized v3 upgrades additively without rewriting existing roots, CP events, receipts or workspace (134.803421ms)
++✔ I02B: independent decisions persist and replay returns the exact original record receipt (62.880207ms)
++✔ I02B: correction, replacement and withdrawal preserve exact originals and unrelated decisions (50.41639ms)
++✔ I02B: summary locks an exact feedback version and never follows corrections or inactivation (48.427907ms)
++✔ I02B: closed Case permits facts/corrections while stale forms and new business decisions are blocked (45.052071ms)
++✔ I02B: no-op, real connection CAS, scope and factual-time validation share the same authority (44.636596ms)
++✔ I02B: event failure rolls back record, summary, root revision, number and operation as one unit (23.284043ms)
++✔ I02B: lost COMMIT acknowledgement quarantines record reads/writes and restart finds original compound result (20.291069ms)
++✔ I02B: database independently protects exact versions, record kinds and feedback-only summary references (16.036937ms)
++✔ I02B: invalid Unicode is rejected before SQLite can silently replace original text; valid Unicode round-trips exactly (11.901691ms)
++✔ defaults are independent Aurora user data paths on Linux and macOS (3.548598ms)
++✔ invalid data paths, ports and bind hosts are rejected (1.209156ms)
++✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (52.162452ms)
++✔ Host composes trusted root commands, persists them across restart and exposes no incomplete HTTP create (39.585331ms)
++✔ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (18.969755ms)
++✔ Host and Origin are restricted to the actual loopback host and port (33.338064ms)
++✔ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (29.584801ms)
++✔ close is idempotent, releases the listener and preserves workspace identity for restart (25.755705ms)
++✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (15.679574ms)
++✔ failed listener startup releases storage for the next isolated attempt (31.342736ms)
++✔ importing CLI is inert and invalid configuration reports a safe fixed error (489.94049ms)
++✔ CLI emits JSON listening receipt and exits cleanly after SIGTERM (353.81045ms)
++✔ I02 HTTP: real C/P creation, explicit owner and idempotent original receipt persist across Host reopen (127.273548ms)
++✔ I02 HTTP: revision conflicts preserve input/current basis; no-op does not add event (39.101829ms)
++✔ I02 HTTP: close/reopen retains rounds, does not cascade and rechecks closed parent for new work (79.275721ms)
++✔ I02 HTTP: write guards reject forged scope/actor, absent or hostile Origin, wrong media/header and malformed/oversize JSON (53.166367ms)
++✔ I02 HTTP: business event failure rolls back closure, state, revision and operation; original operation can then be retried (36.5421ms)
++✔ PC03/06 HTTP: Project records use URL scope, immutable exact history, same events and survive Host restart (69.080467ms)
++✔ PC01/03: stable node versions, exact replay, no-op and reopening preserve originals (65.237938ms)
++✔ PC02/04/05: agreements immutable, closed work guarded, legacy node facts allowed and closure exact (57.747097ms)
++✔ PC03/04: scope, strict input, dates, CAS and old-round forms rejected without partial writes (25.512484ms)
++✔ PC03: event failure rolls back versions/root/identity/operation; database guards immutable records (32.848475ms)
++✔ PC03: lost COMMIT acknowledgement quarantines all capabilities and original result is found after restart (30.521963ms)
++✔ PC03/06: exact v4 upgrades preserve all original rows/receipts and parent failure does not block old node facts (212.742613ms)
++✔ roots have independent identity/numbering and Case-direct or optional-Project tasks without model/session (45.80588ms)
++✔ owner precedence preserves explicit null and distinguishes manual name from identity (44.796293ms)
++✔ wrong workspace, missing Case, foreign Project and hidden identity fields are rejected without changing input (16.574259ms)
++✔ strict creation rejects impossible dates, invalid owner/priority/status/model but accepts complete leap date (19.442687ms)
++✔ two connections use revision CAS, no-op keeps revision/history, replay returns original exact result (30.757734ms)
++✔ roots, events and idempotent creation results survive close/reopen without following latest (41.861144ms)
++✔ database constraints enforce same workspace/Case and immutable root identity independently of commands (43.59422ms)
++✔ parent qualification is checked inside creation while closed-parent name correction stays possible (35.188463ms)
++✔ event write failure rolls back root, number and receipt together (27.85803ms)
++✔ lost COMMIT acknowledgement quarantines all capabilities; reopen resolves original operation without replay (24.530026ms)
++✔ I01: new workspace has independent empty roots and current schema4 (29.53708ms)
++✔ I01: known skeleton v1 upgrades without replacing workspace or metadata (26.160578ms)
++✔ I01: unexpected trigger in v1 is rejected before any schema upgrade (16.238291ms)
++✔ I01: write-lock failure during upgrade preserves v1 bytes; a later explicit open can upgrade (5144.699201ms)
++✔ I01: failed writable reopen preserves the real initialization error instead of double-close masking it (12.140385ms)
++✔ bootstrap persists one workspace and no business seed across reopen (28.071725ms)
++✔ unsupported schema is rejected without modifying the existing database (12.72685ms)
++✔ corrupt and foreign databases are rejected in place (7.300024ms)
++✔ invalid directory and symlink paths preserve their original targets (1.769853ms)
++✔ normal close is idempotent and does not read sibling legacy data (8.71955ms)
++✔ invalid workspace metadata and missing singleton are not silently rebuilt (29.938107ms)
++✔ reserved file directories and database symbolic links cannot redirect writes (1.51349ms)
++✔ a foreign hot rollback journal is rejected without recovery or any byte changes (489.215518ms)
++✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (41.536959ms)
++✔ a symbolic-link ancestor is rejected before creating any target directories or files (1.406754ms)
++ℹ tests 95
++ℹ suites 0
++ℹ pass 95
++ℹ fail 0
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 10304.628717
++
++> optracall-aurora@0.1.0 build
++> node scripts/build.mjs
++
++Built local host, typed client module and Case/Project React product UI.
++
++> optracall-aurora@0.1.0 smoke
++> node scripts/smoke.mjs
++
++Built CLI, exact UI asset hashes/CSP, real C/P HTTP persistence, SIGTERM and workspace reopening passed.
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-review-type.txt b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-review-type.txt
+new file mode 100644
+index 0000000..fce6115
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-review-type.txt
+@@ -0,0 +1,4 @@
++
++> optracall-aurora@0.1.0 typecheck
++> tsc --noEmit
++
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/green-delayed-view-2.txt b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/green-delayed-view-2.txt
+new file mode 100644
+index 0000000..49a8dd3
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/green-delayed-view-2.txt
+@@ -0,0 +1,18 @@
++✖ browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes (3350.23112ms)
++ℹ tests 1
++ℹ suites 0
++ℹ pass 0
++ℹ fail 1
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 4134.741352
++
++✖ failing tests:
++
++test at tests/browser/case-project.test.mjs:789:1
++✖ browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes (3350.23112ms)
++  route.continue: Route is already handled!
++      at /workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:792:333 {
++    name: 'Error'
++  }
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/green-delayed-view.txt b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/green-delayed-view.txt
+new file mode 100644
+index 0000000..24221e0
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/green-delayed-view.txt
+@@ -0,0 +1,21 @@
++✖ browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes (9372.018151ms)
++ℹ tests 1
++ℹ suites 0
++ℹ pass 0
++ℹ fail 1
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 10548.276411
++
++✖ failing tests:
++
++test at tests/browser/case-project.test.mjs:789:1
++✖ browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes (9372.018151ms)
++  locator.waitFor: Timeout 6000ms exceeded.
++  Call log:
++  [2m  - waiting for getByText('正在核对完整项目记录，已保存的准确记录继续显示；更新前暂停新的写入。', { exact: true }) to be visible[22m
++  
++      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:794:207) {
++    name: 'TimeoutError'
++  }
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/manifest.json b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/manifest.json
+new file mode 100644
+index 0000000..58be934
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/manifest.json
+@@ -0,0 +1,35 @@
++{
++  "fix-drawer-browser.txt": "df97ed0893ffe3a9e97bf8c565bfa0dcb9a28de87e08f741af9f0ee91d1f68c4",
++  "push-ci.json": "61cb57c29c75f16c47e73666c951ccdf1e5bbd174be329a5880dc27d22e1ba89",
++  "red-delayed-view.txt": "81a85de18d74d54d6e9d5b17d0ac7ce8a6a3607e72e40047647d2264131c8a0b",
++  "fix-review-check.txt": "911a12426965eb839a8dfd413011c0693a9cd0a350de71c3bf71c7d8ce7465c4",
++  "fix-review-build.txt": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb",
++  "README.md": "6b1ef6ac12adabd27a20e264ef9235fb25b866dc30004ab014dd0267e984475b",
++  "red-one-click.txt": "267489deb91df309c10e681c416e2356d09b7d4e38864c25779335cbc7e0c458",
++  "fix-drawer-build.txt": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb",
++  "check.txt": "2127536200ff446567065d5bca984c1f2de27325bd31154903fc2c2f507011a0",
++  "fix-drawer-type.txt": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
++  "browser.txt": "aaa2cce422c285c97a71a6d7151579c40a507541ad5dba03015385c975bb50bf",
++  "fix-build.txt": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb",
++  "green-delayed-view-2.txt": "7b1ceb966ab923a219990388558ae55453f65cdd5ffffbe4f3da8f52f45d3b26",
++  "fix-review-browser.txt": "7727be57dc2dca63d89eeece418bbcd39e932d879099be9ef49ea011c5caeef1",
++  "green-delayed-view.txt": "73662c8f93702f9e55df2ea2f3068441af76284226ca2ce6be2bcf45aa27fe93",
++  "fix-review-type.txt": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
++  "final-fix-check.txt": "f4891c233eaf5a596f67b717961ef2b54dc2ac80a26c61c89ad9d0bd87602989",
++  "fix-full-check.txt": "80108c187acf8c923ead640485d5546cc70e1b3531a9043e730daadf9d78f02f",
++  "push-ci-failed.txt": "8975996397367de729194b15e9f1958f971aa0955a2151c93103b8c851da5e82",
++  "screenshots/i02c-long-1440-dark.png": "333ac53628205121a173a5c0f14244c77d9583e5ae35bfe08f7cac52990c85ac",
++  "screenshots/i02c-parent-exact-1440-light.json": "7a5257ab5a40fea7d26b66c0f7ce63d420dacbcd8b5a8be5cd62458f749b8177",
++  "screenshots/i02c-form-390-dark.json": "6ff3d3fedae525747f6eccd85468af916b2325de84bf63d38bad606e4101d986",
++  "screenshots/i02c-parent-failure-1440-light.json": "a0891f2f3ecdb40d56337a305f26feea997faf3bca7519095deb0415272fcfcd",
++  "screenshots/i02c-parent-failure-1440-light.png": "f827fdef7eb30da7da8d987d3e8e00c992488a0ebb524f28890fe6d22da0b2ad",
++  "screenshots/i02c-unknown-1440-light.png": "cc4def43304be0d954628584f3621dfe58ac3bb83418d169367936b1cb7716ce",
++  "screenshots/i02c-long-390-dark.json": "92df7db689357a1e383d2f5f7d26fc5e07806fe9059dfce635ace15d08e112b7",
++  "screenshots/i02c-long-1440-dark.json": "607c19de2c469eeee15b33ab7a355d78d514cd8cd1cb4b6e03dbd80a2d45df49",
++  "screenshots/i02c-parent-exact-1440-light.png": "3024d61406144728c92b518c74a441dd7f5405127966f9af9c46079938ddc8c4",
++  "screenshots/i02c-form-390-dark.png": "8db44065be96a051c6bb3fe1ab5dfd13beeee705431fc80f8ad767dfb1ba98af",
++  "screenshots/i02c-node-form-1440-light.json": "c3dbcb499159509692bc200d6a5c31295aa954a84fde8cbbdca3ea0b3603eaf7",
++  "screenshots/i02c-unknown-1440-light.json": "61d233b75a34185845318d125747d5760341ecda8e5e9743d525f7ad3d9fe418",
++  "screenshots/i02c-node-form-1440-light.png": "ac41310a5c25e422c8c158aeee3f2726e948f83bf9b2794db272e4b28f0d3210",
++  "screenshots/i02c-long-390-dark.png": "c9d0ca8cce8e88bed9542da04e1a169fc5cb0dc52dde30843e25479c73234616"
++}
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/push-ci-failed.txt b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/push-ci-failed.txt
+new file mode 100644
+index 0000000..2a84935
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/push-ci-failed.txt
+@@ -0,0 +1,66 @@
++check (Node 26.14.0)	Run npm run test:browser	﻿2026-12-06T01:05:23.0004415Z ##[group]Run npm run test:browser
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:23.0004775Z [36;1mnpm run test:browser[0m
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:23.0033350Z shell: /usr/bin/bash -e {0}
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:23.0033706Z env:
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:23.0033966Z   AURORA_BROWSER_EXECUTABLE: /usr/bin/google-chrome
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:23.0034319Z   AURORA_BROWSER_BUNDLED: 1
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:23.0034564Z ##[endgroup]
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:23.0762860Z 
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:23.0763963Z > optracall-aurora@0.1.0 test:browser
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:23.0764475Z > node --test tests/browser/*.test.mjs
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:23.0764634Z 
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:31.9301161Z ✔ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (8543.212422ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:33.3437105Z ✔ browser I02B: unknown decision save stays recoverable across closed/round states and navigation (1414.281434ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:35.1935672Z ✔ browser I02B: unknown feedback save stays recoverable across closed/round states and navigation (1849.580507ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:37.1154289Z ✔ browser I02B: concurrent correction shows both texts, rebased draft survives reopen, and an explicit old summary stays exact (1921.656004ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:38.5384584Z ✔ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (1423.008652ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:39.6742692Z ✔ browser I02B: device storage failure preserves input and blocks an untrackable write until repaired (1135.546931ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:41.2675419Z ✔ browser I02B: a stale second window cannot erase another unknown original operation (1592.980574ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:42.9975635Z ✔ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (1730.111651ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:43.9720661Z ✔ browser: a pending status request is not mistaken for a committed selection before closing (974.169882ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:46.4712003Z ✔ browser: real C/P save, reload, close/reopen, responsive light/dark and keyboard focus (2499.1248ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:47.8084960Z ✔ browser: conflict keeps draft and applies only explicitly edited fields against reviewed current revision (1337.324935ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:48.9744693Z ✔ browser: lost response after real commit preserves pending operation across reload and resolves without duplicate writes (1165.967855ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:50.0555112Z ✔ browser: explicit/system/invalid appearance preferences persist independently of business changes (1080.823489ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:51.1665118Z ✔ browser: failed refresh keeps readable detail and offers an explicit retry; narrow navigation traps and returns focus (1110.87468ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:52.5765946Z ✔ browser: persisted long plain text wraps in detail and narrow directory without HTML execution (1410.274324ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:53.9207795Z ✔ browser: directory cards and Project list retain required priority, due date and recent change (1343.392679ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:55.3905992Z ✔ browser: duplicate Case/Project names warn without blocking distinct durable identities (1470.338501ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:57.9511325Z ✔ browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds (2560.413909ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:00.0146386Z ✔ browser: pending lifecycle and edit receipts stay reachable after refresh changes available actions (2063.59945ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:01.4031458Z ✔ browser: pending creation stays reachable from directory and after its parent closes (1388.295962ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:02.3318367Z ✔ browser: UNKNOWN quick status remains reachable after ordinary in-app navigation (928.249665ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:05.4353194Z ✔ browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts (3103.739077ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:06.5567075Z ✖ browser I02C: Case exact summary warnings and parent partition failures preserve own Project (1116.877016ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:08.0512512Z ✔ browser I02C: unknown original operation persists across navigation and queries before replay (1498.631543ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:09.8238391Z ✔ browser I02C: conflict keeps both versions until explicit rebase; closed stale forms stay blocked (1772.493518ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:17.8385608Z ✔ browser I02C: two stale windows preserve distinct UNKNOWN operations through close/reopen rounds (8014.70283ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5106293Z ✔ browser I02C: storage failure blocks writes; long Project text, dark narrow and keyboard stay usable (1674.727002ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5236045Z ℹ tests 27
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5236651Z ℹ suites 0
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5236936Z ℹ pass 26
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5237267Z ℹ fail 1
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5237607Z ℹ cancelled 0
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5237901Z ℹ skipped 0
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5238230Z ℹ todo 0
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5238581Z ℹ duration_ms 56418.33293
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5242405Z 
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5243636Z ✖ failing tests:
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5243874Z 
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5244112Z test at tests/browser/case-project.test.mjs:746:1
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5244729Z ✖ browser I02C: Case exact summary warnings and parent partition failures preserve own Project (1116.877016ms)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5245466Z   AssertionError [ERR_ASSERTION]: The input did not match the regular expression /采用原始事实/. Input:
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5245879Z   
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5246678Z   '准确记录 v1\n\n所有版本保留，查看不会重新采用或更改引用。\n\n正在读取准确历史…\n\n关闭'
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5246987Z   
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5247492Z       at TestContext.<anonymous> (file:///home/runner/work/OptraCall-Aurora/OptraCall-Aurora/tests/browser/case-project.test.mjs:753:109)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5248065Z       at async Test.run (node:internal/test_runner/test:1454:7)
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5248510Z       at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5248957Z     generatedMessage: true,
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5249237Z     code: 'ERR_ASSERTION',
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5249658Z     actual: '准确记录 v1\n\n所有版本保留，查看不会重新采用或更改引用。\n\n正在读取准确历史…\n\n关闭',
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5250010Z     expected: /采用原始事实/,
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5250285Z     operator: 'match',
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5250807Z     diff: 'simple'
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5251070Z   }
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5345058Z ##[error]Process completed with exit code 1.
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/push-ci.json b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/push-ci.json
+new file mode 100644
+index 0000000..ac50ebb
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/push-ci.json
+@@ -0,0 +1 @@
++{"conclusion":"failure","event":"push","headSha":"713764e345e429523ec0974bc1ecd49b1496c3bd","jobs":[{"completedAt":"2026-12-06T01:06:22Z","conclusion":"failure","databaseId":145897701327,"name":"check (Node 26.14.0)","startedAt":"2026-12-06T01:04:54Z","status":"completed","steps":[{"conclusion":"success","name":"Set up job","number":1,"status":"completed"},{"conclusion":"success","name":"Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803","number":2,"status":"completed"},{"conclusion":"success","name":"Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38","number":3,"status":"completed"},{"conclusion":"success","name":"Run npm ci","number":4,"status":"completed"},{"conclusion":"success","name":"Run npm run check","number":5,"status":"completed"},{"conclusion":"success","name":"Run npm audit --audit-level=high","number":6,"status":"completed"},{"conclusion":"success","name":"Verify existing runner Chrome","number":7,"status":"completed"},{"conclusion":"failure","name":"Run npm run test:browser","number":8,"status":"completed"},{"conclusion":"skipped","name":"Post Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38","number":15,"status":"completed"},{"conclusion":"success","name":"Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803","number":16,"status":"completed"},{"conclusion":"success","name":"Complete job","number":17,"status":"completed"}],"url":"https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47591187904/job/145897701327"},{"completedAt":"2026-12-06T01:05:19Z","conclusion":"success","databaseId":145897701547,"name":"check (Node 25.9.0)","startedAt":"2026-12-06T01:04:53Z","status":"completed","steps":[{"conclusion":"success","name":"Set up job","number":1,"status":"completed"},{"conclusion":"success","name":"Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803","number":2,"status":"completed"},{"conclusion":"success","name":"Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38","number":3,"status":"completed"},{"conclusion":"success","name":"Run npm ci","number":4,"status":"completed"},{"conclusion":"success","name":"Run npm run check","number":5,"status":"completed"},{"conclusion":"success","name":"Run npm audit --audit-level=high","number":6,"status":"completed"},{"conclusion":"skipped","name":"Verify existing runner Chrome","number":7,"status":"completed"},{"conclusion":"skipped","name":"Run npm run test:browser","number":8,"status":"completed"},{"conclusion":"success","name":"Post Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38","number":15,"status":"completed"},{"conclusion":"success","name":"Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803","number":16,"status":"completed"},{"conclusion":"success","name":"Complete job","number":17,"status":"completed"}],"url":"https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47591187904/job/145897701547"}],"url":"https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47591187904"}
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/red-delayed-view.txt b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/red-delayed-view.txt
+new file mode 100644
+index 0000000..97895d2
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/red-delayed-view.txt
+@@ -0,0 +1,28 @@
++✖ browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes (3029.562642ms)
++ℹ tests 1
++ℹ suites 0
++ℹ pass 0
++ℹ fail 1
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 3640.10192
++
++✖ failing tests:
++
++test at tests/browser/case-project.test.mjs:789:1
++✖ browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes (3029.562642ms)
++  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /已完成/. Input:
++  
++  '待完成\nv1\n未指定日期\n提交即显示节点\n\nagent · 2026/12/06 GMT+8 09:09\n\n标记完成\n编辑计划\n取消节点\n版本记录'
++  
++      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:794:10)
++      at async Test.run (node:internal/test_runner/test:1454:7)
++      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
++    generatedMessage: true,
++    code: 'ERR_ASSERTION',
++    actual: '待完成\nv1\n未指定日期\n提交即显示节点\n\nagent · 2026/12/06 GMT+8 09:09\n\n标记完成\n编辑计划\n取消节点\n版本记录',
++    expected: /已完成/,
++    operator: 'match',
++    diff: 'simple'
++  }
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/red-one-click.txt b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/red-one-click.txt
+new file mode 100644
+index 0000000..bad4d81
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/red-one-click.txt
+@@ -0,0 +1,28 @@
++✖ browser I02C: ordinary complete and restore are one-click facts with optional separate notes (3953.213045ms)
++ℹ tests 1
++ℹ suites 0
++ℹ pass 0
++ℹ fail 1
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 4664.748399
++
++✖ failing tests:
++
++test at tests/browser/case-project.test.mjs:797:1
++✖ browser I02C: ordinary complete and restore are one-click facts with optional separate notes (3953.213045ms)
++  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++  
++  1 !== 0
++  
++      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:799:74)
++      at async Test.run (node:internal/test_runner/test:1454:7)
++      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
++    generatedMessage: true,
++    code: 'ERR_ASSERTION',
++    actual: 1,
++    expected: 0,
++    operator: 'strictEqual',
++    diff: 'simple'
++  }
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-form-390-dark.json b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-form-390-dark.json
+new file mode 100644
+index 0000000..5b74d8a
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-form-390-dark.json
+@@ -0,0 +1,53 @@
++{
++  "capturedAt": "2026-12-06T01:07:19.385Z",
++  "timezone": "Asia/Shanghai",
++  "url": "http://127.0.0.1:44543/projects/a2958eca-a110-4604-8a88-efb96ae897d9",
++  "viewport": {
++    "width": 390,
++    "height": 900
++  },
++  "fullPage": true,
++  "browser": "156.0.8078.79",
++  "host": "production bundle",
++  "health": {
++    "contract": "aurora.health/1",
++    "service": "optracall-aurora-local",
++    "status": "ok",
++    "runtime": {
++      "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd"
++    },
++    "storage": {
++      "state": "ready",
++      "schemaVersion": 5
++    },
++    "integrations": {
++      "pi": {
++        "targetVersion": "1.4.0",
++        "state": "not_connected"
++      },
++      "semantica": {
++        "targetVersion": "0.7.0",
++        "state": "not_connected"
++      },
++      "cloudKnowledge": {
++        "state": "not_configured"
++      },
++      "externalExecution": {
++        "state": "not_configured"
++      }
++    }
++  },
++  "build": {
++    "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd",
++    "dirty": false,
++    "hostSha256": "19b67a2fec708b55e8cb940f0098cc70d1d57a844f644995df3da45a1763a38d",
++    "client": {
++      "app.js": "0928287a35bcc81ab17bb8109b9c370b3f03c2286663fc1b32a257be9e2d2ddf",
++      "app.css": "806ff7aebdd264b7025cc6e9fcf449363b8ce019e2501144fc4e5166e6e975e3",
++      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
++    }
++  },
++  "theme": "dark",
++  "data": "Synthetic only; created through the real product UI and persisted by HTTP/SQLite; no injected styles or fixture DB seeds.",
++  "sha256": "8db44065be96a051c6bb3fe1ab5dfd13beeee705431fc80f8ad767dfb1ba98af"
++}
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-form-390-dark.png b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-form-390-dark.png
+new file mode 100644
+index 0000000..a26c306
+Binary files /dev/null and b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-form-390-dark.png differ
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-long-1440-dark.json b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-long-1440-dark.json
+new file mode 100644
+index 0000000..1f6e97c
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-long-1440-dark.json
+@@ -0,0 +1,53 @@
++{
++  "capturedAt": "2026-12-06T01:07:18.963Z",
++  "timezone": "Asia/Shanghai",
++  "url": "http://127.0.0.1:44543/projects/a2958eca-a110-4604-8a88-efb96ae897d9",
++  "viewport": {
++    "width": 1440,
++    "height": 1000
++  },
++  "fullPage": true,
++  "browser": "156.0.8078.79",
++  "host": "production bundle",
++  "health": {
++    "contract": "aurora.health/1",
++    "service": "optracall-aurora-local",
++    "status": "ok",
++    "runtime": {
++      "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd"
++    },
++    "storage": {
++      "state": "ready",
++      "schemaVersion": 5
++    },
++    "integrations": {
++      "pi": {
++        "targetVersion": "1.4.0",
++        "state": "not_connected"
++      },
++      "semantica": {
++        "targetVersion": "0.7.0",
++        "state": "not_connected"
++      },
++      "cloudKnowledge": {
++        "state": "not_configured"
++      },
++      "externalExecution": {
++        "state": "not_configured"
++      }
++    }
++  },
++  "build": {
++    "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd",
++    "dirty": false,
++    "hostSha256": "19b67a2fec708b55e8cb940f0098cc70d1d57a844f644995df3da45a1763a38d",
++    "client": {
++      "app.js": "0928287a35bcc81ab17bb8109b9c370b3f03c2286663fc1b32a257be9e2d2ddf",
++      "app.css": "806ff7aebdd264b7025cc6e9fcf449363b8ce019e2501144fc4e5166e6e975e3",
++      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
++    }
++  },
++  "theme": "dark",
++  "data": "Synthetic only; created through the real product UI and persisted by HTTP/SQLite; no injected styles or fixture DB seeds.",
++  "sha256": "333ac53628205121a173a5c0f14244c77d9583e5ae35bfe08f7cac52990c85ac"
++}
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-long-1440-dark.png b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-long-1440-dark.png
+new file mode 100644
+index 0000000..1782efa
+Binary files /dev/null and b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-long-1440-dark.png differ
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-long-390-dark.json b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-long-390-dark.json
+new file mode 100644
+index 0000000..5e8ea9c
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-long-390-dark.json
+@@ -0,0 +1,53 @@
++{
++  "capturedAt": "2026-12-06T01:07:19.606Z",
++  "timezone": "Asia/Shanghai",
++  "url": "http://127.0.0.1:44543/projects/a2958eca-a110-4604-8a88-efb96ae897d9",
++  "viewport": {
++    "width": 390,
++    "height": 900
++  },
++  "fullPage": true,
++  "browser": "156.0.8078.79",
++  "host": "production bundle",
++  "health": {
++    "contract": "aurora.health/1",
++    "service": "optracall-aurora-local",
++    "status": "ok",
++    "runtime": {
++      "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd"
++    },
++    "storage": {
++      "state": "ready",
++      "schemaVersion": 5
++    },
++    "integrations": {
++      "pi": {
++        "targetVersion": "1.4.0",
++        "state": "not_connected"
++      },
++      "semantica": {
++        "targetVersion": "0.7.0",
++        "state": "not_connected"
++      },
++      "cloudKnowledge": {
++        "state": "not_configured"
++      },
++      "externalExecution": {
++        "state": "not_configured"
++      }
++    }
++  },
++  "build": {
++    "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd",
++    "dirty": false,
++    "hostSha256": "19b67a2fec708b55e8cb940f0098cc70d1d57a844f644995df3da45a1763a38d",
++    "client": {
++      "app.js": "0928287a35bcc81ab17bb8109b9c370b3f03c2286663fc1b32a257be9e2d2ddf",
++      "app.css": "806ff7aebdd264b7025cc6e9fcf449363b8ce019e2501144fc4e5166e6e975e3",
++      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
++    }
++  },
++  "theme": "dark",
++  "data": "Synthetic only; created through the real product UI and persisted by HTTP/SQLite; no injected styles or fixture DB seeds.",
++  "sha256": "c9d0ca8cce8e88bed9542da04e1a169fc5cb0dc52dde30843e25479c73234616"
++}
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-long-390-dark.png b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-long-390-dark.png
+new file mode 100644
+index 0000000..54301f3
+Binary files /dev/null and b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-long-390-dark.png differ
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-node-form-1440-light.json b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-node-form-1440-light.json
+new file mode 100644
+index 0000000..3cdd431
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-node-form-1440-light.json
+@@ -0,0 +1,53 @@
++{
++  "capturedAt": "2026-12-06T01:06:47.000Z",
++  "timezone": "Asia/Shanghai",
++  "url": "http://127.0.0.1:37773/projects/df4e3c8d-18f0-43f2-90b5-90761257aa5b",
++  "viewport": {
++    "width": 1440,
++    "height": 1000
++  },
++  "fullPage": true,
++  "browser": "156.0.8078.79",
++  "host": "production bundle",
++  "health": {
++    "contract": "aurora.health/1",
++    "service": "optracall-aurora-local",
++    "status": "ok",
++    "runtime": {
++      "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd"
++    },
++    "storage": {
++      "state": "ready",
++      "schemaVersion": 5
++    },
++    "integrations": {
++      "pi": {
++        "targetVersion": "1.4.0",
++        "state": "not_connected"
++      },
++      "semantica": {
++        "targetVersion": "0.7.0",
++        "state": "not_connected"
++      },
++      "cloudKnowledge": {
++        "state": "not_configured"
++      },
++      "externalExecution": {
++        "state": "not_configured"
++      }
++    }
++  },
++  "build": {
++    "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd",
++    "dirty": false,
++    "hostSha256": "19b67a2fec708b55e8cb940f0098cc70d1d57a844f644995df3da45a1763a38d",
++    "client": {
++      "app.js": "0928287a35bcc81ab17bb8109b9c370b3f03c2286663fc1b32a257be9e2d2ddf",
++      "app.css": "806ff7aebdd264b7025cc6e9fcf449363b8ce019e2501144fc4e5166e6e975e3",
++      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
++    }
++  },
++  "theme": "light",
++  "data": "Synthetic only; created through the real product UI and persisted by HTTP/SQLite; no injected styles or fixture DB seeds.",
++  "sha256": "ac41310a5c25e422c8c158aeee3f2726e948f83bf9b2794db272e4b28f0d3210"
++}
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-node-form-1440-light.png b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-node-form-1440-light.png
+new file mode 100644
+index 0000000..a8a8e9f
+Binary files /dev/null and b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-node-form-1440-light.png differ
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-parent-exact-1440-light.json b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-parent-exact-1440-light.json
+new file mode 100644
+index 0000000..59609a7
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-parent-exact-1440-light.json
+@@ -0,0 +1,53 @@
++{
++  "capturedAt": "2026-12-06T01:06:49.414Z",
++  "timezone": "Asia/Shanghai",
++  "url": "http://127.0.0.1:40483/projects/41784cd3-2f5b-4126-b3b2-f557808283fc",
++  "viewport": {
++    "width": 1440,
++    "height": 1000
++  },
++  "fullPage": true,
++  "browser": "156.0.8078.79",
++  "host": "production bundle",
++  "health": {
++    "contract": "aurora.health/1",
++    "service": "optracall-aurora-local",
++    "status": "ok",
++    "runtime": {
++      "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd"
++    },
++    "storage": {
++      "state": "ready",
++      "schemaVersion": 5
++    },
++    "integrations": {
++      "pi": {
++        "targetVersion": "1.4.0",
++        "state": "not_connected"
++      },
++      "semantica": {
++        "targetVersion": "0.7.0",
++        "state": "not_connected"
++      },
++      "cloudKnowledge": {
++        "state": "not_configured"
++      },
++      "externalExecution": {
++        "state": "not_configured"
++      }
++    }
++  },
++  "build": {
++    "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd",
++    "dirty": false,
++    "hostSha256": "19b67a2fec708b55e8cb940f0098cc70d1d57a844f644995df3da45a1763a38d",
++    "client": {
++      "app.js": "0928287a35bcc81ab17bb8109b9c370b3f03c2286663fc1b32a257be9e2d2ddf",
++      "app.css": "806ff7aebdd264b7025cc6e9fcf449363b8ce019e2501144fc4e5166e6e975e3",
++      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
++    }
++  },
++  "theme": "light",
++  "data": "Synthetic only; created through the real product UI and persisted by HTTP/SQLite; no injected styles or fixture DB seeds.",
++  "sha256": "3024d61406144728c92b518c74a441dd7f5405127966f9af9c46079938ddc8c4"
++}
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-parent-exact-1440-light.png b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-parent-exact-1440-light.png
+new file mode 100644
+index 0000000..d192b9d
+Binary files /dev/null and b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-parent-exact-1440-light.png differ
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-parent-failure-1440-light.json b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-parent-failure-1440-light.json
+new file mode 100644
+index 0000000..8812fbb
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-parent-failure-1440-light.json
+@@ -0,0 +1,53 @@
++{
++  "capturedAt": "2026-12-06T01:06:49.985Z",
++  "timezone": "Asia/Shanghai",
++  "url": "http://127.0.0.1:40483/projects/41784cd3-2f5b-4126-b3b2-f557808283fc",
++  "viewport": {
++    "width": 1440,
++    "height": 1000
++  },
++  "fullPage": true,
++  "browser": "156.0.8078.79",
++  "host": "production bundle",
++  "health": {
++    "contract": "aurora.health/1",
++    "service": "optracall-aurora-local",
++    "status": "ok",
++    "runtime": {
++      "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd"
++    },
++    "storage": {
++      "state": "ready",
++      "schemaVersion": 5
++    },
++    "integrations": {
++      "pi": {
++        "targetVersion": "1.4.0",
++        "state": "not_connected"
++      },
++      "semantica": {
++        "targetVersion": "0.7.0",
++        "state": "not_connected"
++      },
++      "cloudKnowledge": {
++        "state": "not_configured"
++      },
++      "externalExecution": {
++        "state": "not_configured"
++      }
++    }
++  },
++  "build": {
++    "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd",
++    "dirty": false,
++    "hostSha256": "19b67a2fec708b55e8cb940f0098cc70d1d57a844f644995df3da45a1763a38d",
++    "client": {
++      "app.js": "0928287a35bcc81ab17bb8109b9c370b3f03c2286663fc1b32a257be9e2d2ddf",
++      "app.css": "806ff7aebdd264b7025cc6e9fcf449363b8ce019e2501144fc4e5166e6e975e3",
++      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
++    }
++  },
++  "theme": "light",
++  "data": "Synthetic only; created through the real product UI and persisted by HTTP/SQLite; no injected styles or fixture DB seeds.",
++  "sha256": "f827fdef7eb30da7da8d987d3e8e00c992488a0ebb524f28890fe6d22da0b2ad"
++}
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-parent-failure-1440-light.png b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-parent-failure-1440-light.png
+new file mode 100644
+index 0000000..ed11ac1
+Binary files /dev/null and b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-parent-failure-1440-light.png differ
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-unknown-1440-light.json b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-unknown-1440-light.json
+new file mode 100644
+index 0000000..3415d7f
+--- /dev/null
++++ b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-unknown-1440-light.json
+@@ -0,0 +1,53 @@
++{
++  "capturedAt": "2026-12-06T01:06:55.065Z",
++  "timezone": "Asia/Shanghai",
++  "url": "http://127.0.0.1:42683/projects/65e302f8-92d5-43ac-9470-3297ee70f887",
++  "viewport": {
++    "width": 1440,
++    "height": 1000
++  },
++  "fullPage": true,
++  "browser": "156.0.8078.79",
++  "host": "production bundle",
++  "health": {
++    "contract": "aurora.health/1",
++    "service": "optracall-aurora-local",
++    "status": "ok",
++    "runtime": {
++      "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd"
++    },
++    "storage": {
++      "state": "ready",
++      "schemaVersion": 5
++    },
++    "integrations": {
++      "pi": {
++        "targetVersion": "1.4.0",
++        "state": "not_connected"
++      },
++      "semantica": {
++        "targetVersion": "0.7.0",
++        "state": "not_connected"
++      },
++      "cloudKnowledge": {
++        "state": "not_configured"
++      },
++      "externalExecution": {
++        "state": "not_configured"
++      }
++    }
++  },
++  "build": {
++    "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd",
++    "dirty": false,
++    "hostSha256": "19b67a2fec708b55e8cb940f0098cc70d1d57a844f644995df3da45a1763a38d",
++    "client": {
++      "app.js": "0928287a35bcc81ab17bb8109b9c370b3f03c2286663fc1b32a257be9e2d2ddf",
++      "app.css": "806ff7aebdd264b7025cc6e9fcf449363b8ce019e2501144fc4e5166e6e975e3",
++      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
++    }
++  },
++  "theme": "light",
++  "data": "Synthetic only; created through the real product UI and persisted by HTTP/SQLite; no injected styles or fixture DB seeds.",
++  "sha256": "cc4def43304be0d954628584f3621dfe58ac3bb83418d169367936b1cb7716ce"
++}
+diff --git a/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-unknown-1440-light.png b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-unknown-1440-light.png
+new file mode 100644
+index 0000000..1ca7cbc
+Binary files /dev/null and b/openspec/changes/cpt-i02c-project-records/evidence/author-713764e/screenshots/i02c-unknown-1440-light.png differ
+diff --git a/openspec/changes/cpt-i02c-project-records/result.md b/openspec/changes/cpt-i02c-project-records/result.md
+index b406818..e534bf8 100644
+--- a/openspec/changes/cpt-i02c-project-records/result.md
++++ b/openspec/changes/cpt-i02c-project-records/result.md
+@@ -1,6 +1,6 @@
+ # 实施结果（受验候选，尚未工程交付）
+ 
+-Refs #13 / #10。生产实现覆盖 PC01–07；适用 Task/准确交付/知识/目标消费者仍待 I03T/I04D/REFS。完整固定候选独立复核、PR 前截图展示/用户候选确认、PR/真实 CI/合并均待执行；不将本地通过当交付，不自动更新 Mac。
++Refs #13 / #10。生产实现对应 PC01–07；原候选4项不通过及返工见下文，最终验收待固定候选复验；适用 Task/准确交付/知识/目标消费者仍待 I03T/I04D/REFS。完整固定候选独立复核、PR 前截图展示/用户候选确认、PR/真实 CI/合并均待执行；不将本地通过当交付，不自动更新 Mac。
+ 
+ 实现：单 SQLite schema5 从已核验 v1–4 加法升级；新表为稳定 Project record 身份、不可变版本与事件。领域模块只写自身表，经根 port 协调同一 revision/事务/root_operations；GET 无副作用。节点人工判断，取消/恢复计划/关闭分界按当前父状态事务重核。约定清空保版，no-op 不造版；原文准确读，不把模板或 latest 冒充保存。结束时保未完节点 ID/版/名称；旧闭环与回执不改写。
+ 
+@@ -18,3 +18,11 @@ UI 沿冻结 v13 主/侧列与 disclosure：节点、约定、历史弹窗和所
+ 复用：继续 BE02 已适配公共原语及本仓 I02A/B Dialog/transport/准确 reader/草稿设计。旧 BE05/FE11 固定源码及摘要见工单和 ui-baseline.md，仅参考准确来源与草稿机制；旧 Store/JSON/Agent 生命周期不迁入。完整 BE05 关系分页属后续 REFS，不为当前节点强搬。
+ 
+ 数据/回退：新版只追加 Project 表及旧表正常业务写；旧代码不支持 schema5。不能用旧库或快照覆盖新增节点/约定，源码回退与数据兼容另核；本轮没有备份/自动侧文件恢复、跨 Case 搬迁或删除 API。无真实 Pi/Semantica/云/市场调用；Task比例、已接收成果、实际引用任务尚无消费者时明确未接线，不造零/成功。
++
++## 原候选713764e FAIL与返工
++
++作者固定提交截图回归27项26PASS/1FAIL：完成节点已提交但卡片尚显示旧状态；追加受控延迟GET确定性RED。独立复核也独立证实F01；其自身27浏览器PASS不能覆盖该缺口。F02普通完成/恢复被多加确认（独立真实冻结/产品对照，作者一键无Dialog RED 1≠0）；F03新所属Case卡片误用既有目录回链flex类；F04版本历史误用居中弹窗及默认最新正文，冻结应右抽屉/先列表。4项全部在本单范围返工，不改产品要求，不将旧FAIL改成PASS。
++
++首轮真实pushCI run47591187904（head713764e）Node25核心/审计PASS且浏览器有依据skip，Node26核心/审计PASS但浏览器FAIL：新测试在准确reader仍“正在读取历史”时立即断言正文。修正为等待真实正文，不改产品既有loading语义；原日志保留。受控延迟夹具后续还遇exact文字定位含嵌套按钮、unroute与取消GET竞态，均保原失败；只处理受控路由已取消/已处理的错误，不吞产品失败。
++
++返工实现：回执立即显示精确记录，独立保存最高已知根，但完整视图revision只在真实GET后更新；期间暂停新写，UNKNOWN旧回执不覆盖更新版本。一键事实沿原持久路径单次发出；可选说明不作为门槛。Project reader回归640px右侧全高及先列表/再准确版，新增同视口边界和初始无正文断言；父卡新增header/body纵向及宽度断言。8项定向浏览器已通过，最终完整候选和独立复验仍待固定SHA。
+diff --git a/openspec/changes/cpt-i02c-project-records/spec.md b/openspec/changes/cpt-i02c-project-records/spec.md
+index 90e4159..41cf844 100644
+--- a/openspec/changes/cpt-i02c-project-records/spec.md
++++ b/openspec/changes/cpt-i02c-project-records/spec.md
+@@ -4,13 +4,13 @@
+ 
+ | 验收 | 本切片交付 |
+ | --- | --- |
+-| PC01 | 节点独立稳定 ID、名称、可选完整日期/说明；不可变版本记录人工完成/恢复未完/取消/恢复计划/编辑/更正及 Host actor/时间/原因；已完成或关闭后的更正必须原因并保原文。无 Task 比例自动完成。 |
++| PC01 | 节点独立稳定 ID、名称、可选完整日期/说明；不可变版本记录一键人工完成/恢复未完、可选进展说明、取消/恢复计划/编辑/更正及 Host actor/时间/原因；已完成或关闭后的更正必须原因并保原文。无 Task 比例自动完成。 |
+ | PC02 | 可选约定不可变准确版本，空文本明确清空，正文无变化不造版；显式模板只到草稿，旧全文可读，本地保存不代表外发/接受/发布。 |
+ | PC03 | Project revision CAS＋记录版本＋推进轮次；同一短事务根/版本/事件/唯一 root_operations，原操作同键回执重放、异载荷拒绝、失败不留半次写。 |
+ | PC04 | 新节点/计划编辑/恢复取消节点/约定须 Project active 且所属 Case 可核未结束，事务内重核；既有节点完成/恢复未完/取消/带原因纠错可在 closed 或父 Case 不可核时记录。取消节点不允许直接标记完成。 |
+ | PC05 | 项目结束保当时未完节点准确 ID/版/名称快照，重开不改节点/约定，旧轮草稿不得作为新轮提交。 |
+ | PC06 | 所属 Case 单独读取，准确采用反馈版/来源/采用时间/新版及失效警告；父读取失败仍保 Project 自身，局部重试，新工作先核父，缺版不换 latest。 |
+-| PC07 | 冻结 v13 同页主次列、按需 disclosure、节点/约定/历史弹窗；真实保存/刷新/Host 重启；普通草稿及每个 UNKNOWN 原操作独立保全，冲突保双方并显式核对。1440/1024/390、亮暗、键盘。 |
++| PC07 | 冻结 v13 同页主次列、按需 disclosure、节点/约定编辑弹窗及准确历史右侧抽屉；真实保存/刷新/Host 重启；普通草稿及每个 UNKNOWN 原操作独立保全，冲突保双方并显式核对。1440/1024/390、亮暗、键盘。 |
+ | PC08 | 完整 check/生产浏览器、完整固定候选冷上下文非作者复核/矩阵、PR 前真实截图展示与候选确认、真实 head/main CI 后工程结案。 |
+ 
+ Task/准确交付/知识/目标尚无真实消费者，P05-4、P07-3/4 随 I03T/I04D/REFS 交付，不伪造引用、比例或已接收成果。单一 SQLite schema4→5 加法升级保全旧字节，旧 DDL 不改写。每次新保存操作技术 ID 由前端生成，Host 核验并持久回执；GET 无写副作用。权限仍限当前本地 workspace/Host actor，不新增远程认证或路径读写。
+diff --git a/openspec/changes/cpt-i02c-project-records/ui-baseline.md b/openspec/changes/cpt-i02c-project-records/ui-baseline.md
+index b043d58..b22ae5f 100644
+--- a/openspec/changes/cpt-i02c-project-records/ui-baseline.md
++++ b/openspec/changes/cpt-i02c-project-records/ui-baseline.md
+@@ -15,3 +15,9 @@
+ | closed禁新计划/约定，既有节点事实/纠错保留；结束轮次依据 | 同事务 Host 共用守门，节点版+Project revision/round；UI旧草稿/提交一致 |
+ 
+ 白名单：继续使用已适配 BE02 的 CAS/短事务/root_operations；重用本仓 I02A/B Dialog/transport/草稿保全设计。旧固定418a8f8a 的 BE05全文248行现已读完、FE11已读171行，两份文件重新 SHA256 与工单一致。仅参考精确来源/保双方/先核原操作机制；其 CaseStore/ProjectStore/JSON 与 Agent 生命周期不迁入。BE05完整关系分页属后续 REFS，非本切片代码迁入；FE11旧草稿存储不直接迁入。源码可访问与迁入完成分别报告。
++
++## 独立复核后补读与映射更正（保留原713描述）
++
++713764e 的初始阅读/映射对版本历史不足：上表笼统归入历史弹窗，没有落实冻结右侧详情形态。独立F04后作者亲自查看冻结1440×1000版本历史原图，并重核p-records.js:354–362、app.js showDetail及demo.css：右侧640px/全高、header24px26px、body25px26px、先逐版列表，显式选择才读准确正文；准确深链可直达指定版。返工采用native Dialog的drawer选项复用焦点/Escape，但Project表单仍为居中弹窗，其他Case默认形态保持。旧错误映射/原候选FAIL不回写。
++
++F02对照已重核：普通节点完成/恢复为一键事实动作，无额外确认；同一持久操作/草稿失败/UNKNOWN仍用共用入口，必要错误界面保留原请求。可选说明通过明确“完成并补充说明／恢复并补充说明”进入表单。F03是新卡片类名碰撞既有目录回链样式，改为独立卡片类，不改目录。F01是保存已提交但完整读视图尚未更新的间隔；回执准确记录立即可见，完整视图版本不假升，并在更新前暂停写入。
+diff --git a/src/client/app.css b/src/client/app.css
+index 5f9b281..ab90c09 100644
+--- a/src/client/app.css
++++ b/src/client/app.css
+@@ -50,3 +50,22 @@ h1,.breadcrumbs button,.parent-title button,.form-hint,.mobile-meta,.directory-p
+ .project-node:last-child { border-bottom: 0; }
+ .project-node > .badge { margin-left: 10px; }
+ @media (max-width: 760px) { .project-record-toolbar { align-items: flex-start; flex-wrap: wrap; } .project-node { padding: 16px; } }
++
++.dialog.detail-drawer[open] { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(640px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; border: 0; border-left: 1px solid var(--line); display: flex; flex-direction: column; }
++.detail-drawer > .dialog-header { min-height: 80px; padding: 24px 26px; flex-shrink: 0; border-bottom: 1px solid var(--line); }
++.detail-drawer > .dialog-body { flex: 1; min-height: 0; overflow: auto; padding: 26px; }
++.detail-drawer .dialog-footer { flex-shrink: 0; }
++.project-version-rows { display: block; }
++.project-version-row { display: flex; justify-content: space-between; gap: 14px; width: 100%; text-align: left; padding: 16px 20px; border-bottom: 1px solid var(--line); }
++.project-version-row small { display: block; color: var(--muted); }
++.project-version-reader > p, .project-version-reader > h3 { margin-top: 18px; }
++
++.project-version-reader, .project-version-row { overflow-wrap: anywhere; }
++.project-version-row > span:first-child { min-width: 0; }
++.project-parent-card .parent-title a { text-decoration: none; }
++.section-details.project-section-details > summary > .project-disclosure-icon { width: 30px; height: 30px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 8px; background: var(--subtle); color: var(--muted); }
++.project-disclosure-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 5px; }
++.project-record-count { display: inline-block; background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-left: 6px; font-weight: 400; }
++
++.project-node .badge.node-done { color: var(--green); background: color-mix(in srgb, var(--green) 12%, var(--surface)); }
++.project-node .badge.node-pending { color: var(--accent); background: var(--accent-soft); }
+diff --git a/src/client/app.tsx b/src/client/app.tsx
+index 1204251..50b4057 100644
+--- a/src/client/app.tsx
++++ b/src/client/app.tsx
+@@ -106,29 +106,29 @@ function HistoryView({ detail, navigate, readRecord }: { detail: ManagementDetai
+ }
+ 
+ function DetailPage({ detail, navigate, form, pinned, togglePin, status, busy, recordsChanged, actorName, recoveryKey }: { detail: ManagementDetail; navigate: Navigate; form(request: FormRequest): void; pinned: boolean; togglePin(): void; status(value: 'active' | 'observing'): void; busy: boolean; recordsChanged(): void; actorName: string; recoveryKey: string }) {
+-  const item = detail.item;
++  const projectRecords = useProjectRecordUI(detail.item.kind === 'project' ? detail.item : null, recordsChanged, recoveryKey);
++  const item = projectRecords.current ?? detail.item;
+   const records = useCaseRecordUI(item.kind === 'case' ? item : null, actorName, recordsChanged, recoveryKey);
+-  const projectRecords = useProjectRecordUI(item.kind === 'project' ? item : null, recordsChanged, recoveryKey);
+   const key = `aurora.tab.${item.workspaceId}.${item.id}`;
+   const [tab, setTab] = useState(() => readPreference(key, 'overview', (value): value is string => typeof value === 'string' && Object.hasOwn(tabLabels, value)));
+   const [projectHistory, setProjectHistory] = useState(false);
+   const closed = item.status === 'closed';
+-  const parentClosed = detail.parent?.status === 'closed';
++  const parentClosed = (projectRecords.parentStatus ?? detail.parent?.status) === 'closed';
+   const editable = !closed && !parentClosed && (item.kind === 'case' || projectRecords.canNew);
+   const createProject = () => form({ kind: 'project', mode: 'create', parent: item as CaseRoot });
+   function pickTab(value: string) { setTab(value); savePreference(key, value); }
+   const edit = () => form({ kind: item.kind, mode: editable ? 'edit' : 'correct', item, detail });
+   const lifecycle = (mode: 'close' | 'reopen') => form({ kind: item.kind, mode, item, detail });
+-  const closeButton = <button className="end-action" onClick={() => lifecycle('close')}>结束{item.kind === 'case' ? ' Case' : '项目'}</button>;
++  const closeButton = <button disabled={projectRecords.stale || projectRecords.saving} className="end-action" onClick={() => lifecycle('close')}>结束{item.kind === 'case' ? ' Case' : '项目'}</button>;
+   const work = <div className="work-stats"><div><strong>{detail.taskSummary.total}</strong><span>项任务</span></div><div><strong>{detail.taskSummary.review}</strong><span>项待验收任务</span></div><div><strong>{item.kind === 'case' ? detail.projects.length : detail.taskSummary.done}</strong><span>{item.kind === 'case' ? '个可选项目' : '项任务已完成'}</span></div><div><strong>{item.kind === 'case' ? detail.taskSummary.done : '—'}</strong><span>{item.kind === 'case' ? '项任务已完成' : '已接收成果暂不可得'}</span></div></div>;
+-  const summary = <Panel title={item.kind === 'case' ? '背景与预期结果' : '范围与预期交付'} action={<button className="btn quiet small" onClick={edit}><Icon name="edit" size={13}/>{editable ? '编辑' : '名称纠错'}</button>}><div className="card-body purpose"><div><h3>{item.kind === 'case' ? '为什么持续推进' : '共同交付的范围'}</h3><p>{item.kind === 'case' ? item.background || '背景可以在推进中逐步补充。' : item.scope || '范围可以在推进中逐步补充。'}</p></div><div><h3>{item.kind === 'case' ? '希望得到什么结果' : '预期交付'}</h3><p>{item.kind === 'case' ? item.expectedOutcome || '预期结果待补充。' : item.expectedDelivery || '预期交付尚未补充。'}</p></div></div></Panel>;
++  const summary = <Panel title={item.kind === 'case' ? '背景与预期结果' : '范围与预期交付'} action={<button className="btn quiet small" disabled={projectRecords.stale || projectRecords.saving} onClick={edit}><Icon name="edit" size={13}/>{editable ? '编辑' : '名称纠错'}</button>}><div className="card-body purpose"><div><h3>{item.kind === 'case' ? '为什么持续推进' : '共同交付的范围'}</h3><p>{item.kind === 'case' ? item.background || '背景可以在推进中逐步补充。' : item.scope || '范围可以在推进中逐步补充。'}</p></div><div><h3>{item.kind === 'case' ? '希望得到什么结果' : '预期交付'}</h3><p>{item.kind === 'case' ? item.expectedOutcome || '预期结果待补充。' : item.expectedDelivery || '预期交付尚未补充。'}</p></div></div></Panel>;
+   const pending = <Panel title={item.kind === 'case' ? '本 Case 待处理' : '本项目待处理'}><div className="card-body small muted">待处理信息暂不可得。任务管理与外部协作接通后，可在这里处理对应事项。</div></Panel>;
+   const taskPanel = <Panel title={item.kind === 'case' ? '本 Case 任务' : '项目任务'} action={<button className="btn primary small" disabled title={unavailable}><Icon name="plus" size={14}/>新建任务</button>}><Empty title={detail.taskSummary.total ? '任务详情暂未开放' : '尚无任务'}>{item.kind === 'case' ? '任务可以直属 Case，不必先创建项目。' : '项目按需组织共同交付的工作。'}任务管理开放后可在此继续。</Empty></Panel>;
+   return <>
+     <div className="breadcrumbs"><button onClick={() => navigate(item.kind === 'case' ? '/cases' : '/cases?type=projects')}>{item.kind === 'case' ? 'Decision Case' : '全部项目'}</button><Icon name="chevron" size={12}/>{detail.parent && <><button onClick={() => navigate(`/cases/${detail.parent!.id}`)}>{detail.parent.name}</button><Icon name="chevron" size={12}/></>}<span>{item.code}</span></div>
+-    <header className="detail-heading"><div><div className="detail-labels"><Status item={item}/>{item.kind === 'case' && <span className={`priority priority-${item.priority}`}><i/>{priorityLabels[item.priority]}</span>}<span className="code">{item.code}</span><span className="round-label">第 {item.round} 轮推进</span></div><h1>{item.name}</h1><div className="detail-meta"><Person name={item.owner?.name}/>{item.kind === 'project' && <span>期望交付 {dateLabel(item.dueDate)}</span>}<time title={item.updatedAt}>最近变化 {formatTime(item.updatedAt)}</time><button className="text-link small" onClick={edit}>{editable ? item.kind === 'case' ? '编辑事项' : '编辑项目' : '名称纠错'}</button></div></div><div className="heading-actions"><button className="btn secondary" title={unavailable} disabled><Icon name="sparkle"/>{item.kind === 'case' ? 'Case' : '项目'}助手</button><button className="btn primary" title={unavailable} disabled><Icon name="plus"/>新建任务</button></div></header>
+-    {closed && <div className="closed-banner"><Icon name="case" size={19}/><div><strong>已结束 · {detail.closures[0]?.outcome === 'terminated' ? '终止' : detail.closures[0]?.outcome === 'completed' ? '完成' : '结束类型待核对'}</strong><p>{detail.closures[0]?.reason ?? '结束依据暂不可得。'} 既有工作和历史继续保留。</p></div><button className="btn secondary small" disabled={!!parentClosed || projectRecords.parentUnavailable} title={parentClosed ? '先重新推进所属 Case' : projectRecords.parentUnavailable ? '先核对所属 Case 状态' : undefined} onClick={() => lifecycle('reopen')}>{item.kind === 'case' ? '重新推进 Case' : '恢复项目'}</button></div>}
+-    {parentClosed && !closed && <div className="callout warning">所属 Case 已结束。既有事实和名称纠错仍可处理；安排新工作前先重新推进 Case。<button className="text-link" onClick={() => navigate(`/cases/${detail.parent!.id}`)}>查看所属 Case<Icon name="arrow" size={12}/></button></div>}
++    <header className="detail-heading"><div><div className="detail-labels"><Status item={item}/>{item.kind === 'case' && <span className={`priority priority-${item.priority}`}><i/>{priorityLabels[item.priority]}</span>}<span className="code">{item.code}</span><span className="round-label">第 {item.round} 轮推进</span></div><h1>{item.name}</h1><div className="detail-meta"><Person name={item.owner?.name}/>{item.kind === 'project' && <span>期望交付 {dateLabel(item.dueDate)}</span>}<time title={item.updatedAt}>最近变化 {formatTime(item.updatedAt)}</time><button className="text-link small" disabled={projectRecords.stale || projectRecords.saving} onClick={edit}>{editable ? item.kind === 'case' ? '编辑事项' : '编辑项目' : '名称纠错'}</button></div></div><div className="heading-actions"><button className="btn secondary" title={unavailable} disabled><Icon name="sparkle"/>{item.kind === 'case' ? 'Case' : '项目'}助手</button><button className="btn primary" title={unavailable} disabled><Icon name="plus"/>新建任务</button></div></header>
++    {closed && <div className="closed-banner"><Icon name="case" size={19}/><div><strong>已结束 · {detail.closures[0]?.outcome === 'terminated' ? '终止' : detail.closures[0]?.outcome === 'completed' ? '完成' : '结束类型待核对'}</strong><p>{detail.closures[0]?.reason ?? '结束依据暂不可得。'} 既有工作和历史继续保留。</p></div><button className="btn secondary small" disabled={!!parentClosed || projectRecords.parentUnavailable || projectRecords.stale || projectRecords.saving} title={parentClosed ? '先重新推进所属 Case' : projectRecords.parentUnavailable ? '先核对所属 Case 状态' : undefined} onClick={() => lifecycle('reopen')}>{item.kind === 'case' ? '重新推进 Case' : '恢复项目'}</button></div>}
++    {parentClosed && !closed && <div className="callout warning">所属 Case 已结束。既有事实和名称纠错仍可处理；安排新工作前先重新推进 Case。<button className="text-link" onClick={() => navigate(`/cases/${item.kind === 'project' ? item.caseId : detail.parent!.id}`)}>查看所属 Case<Icon name="arrow" size={12}/></button></div>}
+     {item.kind === 'case' ? <>
+       <RecordReadState control={records}/>
+       {!closed && <div className="status-tools"><span>推进状态</span>{(['active', 'observing'] as const).map(value => <button key={value} disabled={busy || item.status === value} className={item.status === value ? 'active' : ''} onClick={() => status(value)}>{value === 'active' ? '推进中' : '待观察'}</button>)}<small>调整状态不强制填写反馈</small></div>}
+diff --git a/src/client/case-records.tsx b/src/client/case-records.tsx
+index 5a74962..4935fea 100644
+--- a/src/client/case-records.tsx
++++ b/src/client/case-records.tsx
+@@ -268,16 +268,16 @@ function RecordForm({ item, actorName, request: req, onClose, onSaved, onContext
+   </Dialog>;
+ }
+ 
+-export function RecordReader({ workspaceId, caseId, recordId, version, onClose, onRead, onSelect }: { workspaceId: string; caseId: string; recordId: string; version?: number | undefined; onClose(): void; onRead(id: string, version?: number): void; onSelect?(record: CaseRecord): void }) {
++export function RecordReader({ workspaceId, caseId, recordId, version, onClose, onRead, onSelect, drawer = false }: { workspaceId: string; caseId: string; recordId: string; version?: number | undefined; onClose(): void; onRead(id: string, version?: number): void; onSelect?(record: CaseRecord): void; drawer?: boolean }) {
+   const [history, setHistory] = useState<CaseRecordHistory | null>(null), [error, setError] = useState<ManagementClientError | null>(null);
+   const [selected, setSelected] = useState<number | null>(version ?? null), [reload, setReload] = useState(0);
+   useEffect(() => { const abort = new AbortController(); let active = true;
+     void api.recordHistory(workspaceId, caseId, recordId, abort.signal).then(value => { if (active) { setHistory(value); setError(null); } })
+     .catch(e => { if (active && e.code !== 'ABORTED') setError(e); }); return () => { active = false; abort.abort(); }; }, [workspaceId, caseId, recordId, reload]);
+   const current = history?.versions.find(r => r.version === (selected ?? history.versions[0]?.version));
+-  return <Dialog title={selected ? `准确记录 v${selected}` : '记录的版本历史'} wide onClose={onClose} description="所有版本保留，查看不会重新采用或更改引用。"><div className="dialog-body record-reader">
++  return <Dialog drawer={drawer} title={selected ? `准确记录 v${selected}` : '记录的版本历史'} wide onClose={onClose} description="所有版本保留，查看不会重新采用或更改引用。"><div className="dialog-body record-reader">
+     {error && <div className="callout warning" role="alert"><p>{errorText[error.code] ?? '准确记录暂不可读；没有换用其他版本。'}</p><button className="btn secondary small" onClick={() => setReload(n => n + 1)}>重试准确读取</button></div>}
+     {!history && !error && <p className="muted">正在读取准确历史…</p>}
+     {history && <><nav className="record-version-list" aria-label="记录版本">{history.versions.map(r => <button className={`btn small ${current?.version === r.version ? 'primary' : 'secondary'}`} key={r.version} onClick={() => setSelected(r.version)}>v{r.version}</button>)}</nav>{current ? <><span className="badge subtle">{current.kind === 'decision' ? '决定' : '反馈'} v{current.version} · 第 {current.round} 轮 · 当时{stateLabels[current.state]}</span><h3 className="record-reader-title">{current.kind === 'decision' ? '决定内容' : '实际观察'}</h3><p className="body-copy">{current.content}</p><dl><div><dt>{current.kind === 'decision' ? '理由与依据' : '来源说明'}</dt><dd>{current.detail || '未提供'}</dd></div><div><dt>事实时间</dt><dd><time title={current.factAt}>{recordTime(current.factAt)}</time></dd></div><div><dt>记录人／时间</dt><dd>{current.actor.name} · {recordTime(current.recordedAt)}</dd></div>{current.kind === 'decision' && <div><dt>决定人</dt><dd>{current.person}</dd></div>}{current.changeReason && <div><dt>变更原因</dt><dd>{current.changeReason}</dd></div>}</dl>{current.supersedes && <p><button className="text-link small" onClick={() => onRead(current.supersedes!.recordId, current.supersedes!.version)}>查看被替代的准确决定 v{current.supersedes.version}<Icon name="chevron" size={12}/></button></p>}{current.replacedById && <p><button className="text-link small" onClick={() => onRead(current.replacedById!, 1)}>查看替代决定 v1<Icon name="chevron" size={12}/></button></p>}{onSelect && current.kind === 'feedback' && current.state === 'active' && history.versions[0]?.state === 'active' && <button className="btn secondary small" onClick={() => onSelect(current)}>设此准确反馈为当前摘要</button>}</> : <p className="callout warning">所选准确版本缺失。原定位保留，没有自动切换到其他版本。</p>}</>}
+-  </div><footer className="dialog-footer"><button className="btn secondary" onClick={onClose}>关闭</button></footer></Dialog>;
++  </div>{!drawer && <footer className="dialog-footer"><button className="btn secondary" onClick={onClose}>关闭</button></footer>}</Dialog>;
+ }
+diff --git a/src/client/project-records.tsx b/src/client/project-records.tsx
+index 38b8f6e..c84b565 100644
+--- a/src/client/project-records.tsx
++++ b/src/client/project-records.tsx
+@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
+ import type { FormEvent, ReactNode } from 'react';
+ import type { ProjectRoot } from '../shared/root-contracts.ts';
+ import type { CaseRecordsView } from '../shared/case-record-contracts.ts';
+-import type { ProjectRecord, ProjectRecordAction, ProjectRecordHistory, ProjectRecordsView } from '../shared/project-record-contracts.ts';
++import type { ProjectRecord, ProjectRecordAction, ProjectRecordHistory, ProjectRecordReceipt, ProjectRecordsView } from '../shared/project-record-contracts.ts';
+ import { createManagementClient, ManagementClientError } from './management-api.ts';
+ import { RecordReader, recordTime } from './case-records.tsx';
+-import { Dialog, Empty, Panel, errorText, savePreference } from './ui.tsx';
++import { Dialog, Empty, Icon, Panel, errorText, savePreference } from './ui.tsx';
+ 
+ const api = createManagementClient();
+ const template = '共同范围：以已确认的项目预期交付为准，有变化先核对再交接。\n资料口径：引用准确版本，区分已知事实、假设与未知。\n交付方式：保留来源、适用限制和未完成事项。\n任务安排：每项工作以各自说明书和验收标准为准。';
+@@ -13,7 +13,7 @@ const states = { pending:'待完成',done:'已完成',cancelled:'已取消' };
+ type Fields = { name:string;dueDate:string;note:string;content:string;reason:string };
+ type Payload = Record<string,unknown> & {operationId:string};
+ type Draft = {version:1;workspaceId:string;projectId:string;action:ProjectRecordAction;recordId:string|null;recordVersion:number;revision:number;round:number;fields:Fields;sourceKey:string;pending:Payload|null};
+-type Request = {action:ProjectRecordAction;record?:ProjectRecord;useTemplate?:boolean;recovery?:Draft};
++type Request = {action:ProjectRecordAction;record?:ProjectRecord;useTemplate?:boolean;immediate?:boolean;recovery?:Draft};
+ const actions:ProjectRecordAction[]=['create_node','edit_node','correct_node','complete_node','uncomplete_node','cancel_node','restore_node','save_agreement'];
+ const newWork=(action:ProjectRecordAction)=>['create_node','edit_node','restore_node','save_agreement'].includes(action);
+ const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u.test(v);
+@@ -44,30 +44,49 @@ export function useProjectRecordUI(item:ProjectRoot|null,changed:()=>void,recove
+   const[parent,setParent]=useState<CaseRecordsView|null>(null),[parentError,setParentError]=useState<ManagementClientError|null>(null),[parentReload,setParentReload]=useState(0),[parentLoading,setParentLoading]=useState(true);
+   const[request,setRequest]=useState<Request|null>(null),[reader,setReader]=useState<{id:string;version?:number}|null>(null),[feedback,setFeedback]=useState<{id:string;version:number}|null>(null);
+   const[notice,setNotice]=useState(''),lastRecovery=useRef('');
++  const[committed,setCommitted]=useState<ProjectRoot|null>(null);
+   useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),3500);return()=>clearTimeout(timer);},[notice]);
+   useEffect(()=>{if(!item)return;let active=true;const abort=new AbortController();void api.projectRecords(item.workspaceId,item.id,abort.signal).then(v=>{if(active){setView(v);setError(null);}}).catch(e=>{if(active&&e.code!=='ABORTED')setError(e);});return()=>{active=false;abort.abort();};},[item?.id,item?.revision,reload]);
+   useEffect(()=>{if(!item)return;let active=true;const abort=new AbortController();setParentLoading(true);void api.records(item.workspaceId,item.caseId,abort.signal).then(v=>{if(active){setParent(v);setParentError(null);}}).catch(e=>{if(active&&e.code!=='ABORTED')setParentError(e);}).finally(()=>{if(active)setParentLoading(false);});return()=>{active=false;abort.abort();};},[item?.id,parentReload,item?.revision]);
+   useEffect(()=>{if(!item||!recoveryKey||lastRecovery.current===recoveryKey)return;const op=new URLSearchParams(recoveryKey).get('projectRecovery');if(!op)return;const d=pendingDrafts(item.workspaceId).drafts.find(d=>d.projectId===item.id&&d.pending?.operationId===op);if(d){lastRecovery.current=recoveryKey;setRequest({action:d.action,recovery:d});}},[item?.id,recoveryKey]);
+   useEffect(()=>{if(!item)return;const query=new URLSearchParams(recoveryKey),id=query.get('projectRecord'),version=Number(query.get('version'));if(id&&uuid(id)&&Number.isSafeInteger(version)&&version>0){setRequest(null);setReader({id,version});}},[item?.id,recoveryKey]);
+-  const current=item&&view&&view.item.revision>item.revision?view.item:item;
+-  const canNew=!!current&&current.status!=='closed'&&!!parent&&!parentError&&!parentLoading&&parent.item.status!=='closed';
++  const current = [item, view?.item, committed].reduce<ProjectRoot | null>((latest, root) =>
++    root && root.id === item?.id && root.workspaceId === item.workspaceId && (!latest || root.revision > latest.revision) ? root : latest, null);
++  const stale = !!current && !!view && view.item.revision < current.revision;
++  const quickSaving = !!request && ['complete_node','uncomplete_node'].includes(request.action) && request.immediate !== false;
++  const writable = !!view && !error && !stale && !quickSaving;
++  function acceptReceipt(receipt: ProjectRecordReceipt) {
++    setCommitted(old => old && old.revision > receipt.item.revision ? old : receipt.item);
++    // The exact command result is already durable. Show that version immediately;
++    // keep the full-view revision until its own read completes, and gate stale writes.
++    setView(old => {
++      if (!old) return old;
++      const r = receipt.record;
++      if (r.kind === 'agreement') return old.agreement && old.agreement.version > r.version ? old : { ...old, agreement: r };
++      const previous = old.milestones.find(n => n.id === r.id);
++      if (previous && previous.version > r.version) return old;
++      return { ...old, milestones: previous ? old.milestones.map(n => n.id === r.id ? r : n) : [...old.milestones, r] };
++    });
++    close(); setReload(n => n + 1); changed(); setNotice('项目记录已实际保存。');
++  }
++  const canNew=writable&&!!current&&current.status!=='closed'&&!!parent&&!parentError&&!parentLoading&&parent.item.status!=='closed';
+   const open=(req:Request)=>{setReader(null);setRequest(req);};
+   function close(){setRequest(null);setReader(null);setFeedback(null);}
+-  const dialogs=current&&<>{request&&<ProjectRecordForm key={`${request.action}.${request.record?.id??request.recovery?.pending?.operationId??'new'}`} item={current} request={request} canNew={canNew} onClose={close} onContextChanged={()=>{setReload(n=>n+1);setParentReload(n=>n+1);changed();}} onSaved={()=>{close();setReload(n=>n+1);changed();setNotice('项目记录已实际保存。');}}/>}{reader&&<ProjectRecordReader workspaceId={current.workspaceId} projectId={current.id} recordId={reader.id} version={reader.version} onClose={close}/>} {feedback&&<RecordReader workspaceId={current.workspaceId} caseId={current.caseId} recordId={feedback.id} version={feedback.version} onClose={close} onRead={(id,version)=>{if(version)setFeedback({id,version});}}/>}</>;
+-  const parentPanel=current&&<Panel title="所属 Case" className="project-parent"><div className="card-body">{parentError||!parent?<><p className="badge subtle">{parentError?.code==='NOT_FOUND'?'原所属 Case 不存在':parentLoading?'正在核对所属 Case':'所属 Case 暂不可读'}</p><p className="small muted">原归属 {current.caseId}。项目自身可读资料继续保留；新计划、范围与约定需先核对 Case 状态。</p></>:<><span className="badge subtle">{parent.item.status==='closed'?'已结束':parent.item.status==='observing'?'待观察':'推进中'}</span><h3 className="parent-title"><a href={`/cases/${current.caseId}`}>{parent.item.name}</a></h3><span className="code">{parent.item.code}</span><h3 className="small">当前业务结果摘要</h3>{parent.summary?<><p className="body-copy">{parent.summary.record.content}</p><button className="text-link small" onClick={()=>setFeedback({id:parent.summary!.record.id,version:parent.summary!.record.version})}>依据反馈 · 准确 v{parent.summary.record.version}</button><p className="small muted">{parent.summary.record.code} · {parent.summary.record.id}</p><p className="small muted">来源说明：{parent.summary.record.detail}</p><p className="small muted">摘要更新 {recordTime(parent.summary.selection.selectedAt)}</p>{(parent.summary.currentState==='inactive'||parent.summary.latestVersion!==parent.summary.record.version)&&<p className="callout warning">{parent.summary.currentState==='inactive'&&'来源反馈已不再采用。'}{parent.summary.latestVersion!==parent.summary.record.version&&`来源已有 v${parent.summary.latestVersion}。`}摘要仍保留准确 v{parent.summary.record.version}，请核对。</p>}</>:<p className="small muted">尚未采用一条反馈作为当前摘要。</p>}<p className="small muted">项目任务完成数不替代 Case 业务结果。</p></>}<button className="btn quiet small" disabled={parentLoading} onClick={()=>setParentReload(n=>n+1)}>重试 Case</button></div></Panel>;
+-  return {view,error,current,canNew,open,read:(id:string,version?:number)=>setReader(version===undefined?{id}:{id,version}),retry:()=>setReload(n=>n+1),dialogs,parentPanel,notice,parentUnavailable:!!item&&(!parent||!!parentError||parentLoading)};
++  const dialogs=current&&<>{request&&<ProjectRecordForm key={`${request.action}.${request.record?.id??request.recovery?.pending?.operationId??'new'}`} item={current} request={request} canNew={canNew} onClose={close} onContextChanged={()=>{setReload(n=>n+1);setParentReload(n=>n+1);changed();}} onSaved={acceptReceipt}/>}{reader&&<ProjectRecordReader workspaceId={current.workspaceId} projectId={current.id} recordId={reader.id} version={reader.version} onClose={close}/>} {feedback&&<RecordReader drawer workspaceId={current.workspaceId} caseId={current.caseId} recordId={feedback.id} version={feedback.version} onClose={close} onRead={(id,version)=>{if(version)setFeedback({id,version});}}/>}</>;
++  const parentPanel=current&&<Panel title="所属 Case" className="project-parent-card"><div className="card-body">{parentError||!parent?<><p className="badge subtle">{parentError?.code==='NOT_FOUND'?'原所属 Case 不存在':parentLoading?'正在核对所属 Case':'所属 Case 暂不可读'}</p><p className="small muted">原归属 {current.caseId}。项目自身可读资料继续保留；新计划、范围与约定需先核对 Case 状态。</p></>:<><span className="badge subtle">{parent.item.status==='closed'?'已结束':parent.item.status==='observing'?'待观察':'推进中'}</span><h3 className="parent-title"><a className="text-link" href={`/cases/${current.caseId}`}>{parent.item.name}<Icon name="chevron" size={12}/></a></h3><span className="code">{parent.item.code}</span><h3 className="small">当前业务结果摘要</h3>{parent.summary?<><p className="body-copy">{parent.summary.record.content}</p><button className="text-link small" onClick={()=>setFeedback({id:parent.summary!.record.id,version:parent.summary!.record.version})}>依据反馈 · 准确 v{parent.summary.record.version}</button><p className="small muted">{parent.summary.record.code}</p><p className="small muted">来源说明：{parent.summary.record.detail}</p><p className="small muted">摘要更新 {recordTime(parent.summary.selection.selectedAt)}</p>{(parent.summary.currentState==='inactive'||parent.summary.latestVersion!==parent.summary.record.version)&&<p className="callout warning">{parent.summary.currentState==='inactive'&&'来源反馈已不再采用。'}{parent.summary.latestVersion!==parent.summary.record.version&&`来源已有 v${parent.summary.latestVersion}。`}摘要仍保留准确 v{parent.summary.record.version}，请核对。</p>}</>:<p className="small muted">尚未采用一条反馈作为当前摘要。</p>}<p className="small muted">项目任务完成数不替代 Case 业务结果。</p></>}<button className="btn quiet small" disabled={parentLoading} onClick={()=>setParentReload(n=>n+1)}>重试 Case</button></div></Panel>;
++  return {view,error,current,canNew,writable,stale,saving:quickSaving,open,read:(id:string,version?:number)=>setReader(version===undefined?{id}:{id,version}),retry:()=>setReload(n=>n+1),dialogs,parentPanel,notice,parentStatus:parent&&!parentError&&!parentLoading?parent.item.status:undefined,parentUnavailable:!!item&&(!parent||!!parentError||parentLoading)};
+ }
+ type Controller=ReturnType<typeof useProjectRecordUI>;
+ function Disclosure({id,title,subtitle,count,children}:{id:string;title:string;subtitle:string;count:string;children:ReactNode}){
+-  return <details id={id} className="card section-details"><summary><span><strong>{title} <small>{count}</small></strong><small>{subtitle}</small></span><span className="muted">⌄</span></summary><div className="project-record-body">{children}</div></details>;
++  return <details id={id} className="card section-details project-section-details"><summary><span className="project-disclosure-icon"><Icon name={id==='project-milestones'?'flag':id==='project-agreement'?'book':'file'} size={18}/></span><span className="project-disclosure-copy"><strong>{title} <small className="project-record-count">{count}</small></strong><small>{subtitle}</small></span><span className="muted">⌄</span></summary><div className="project-record-body">{children}</div></details>;
+ }
+ export function ProjectRecordSections({control:c}:{control:Controller}){
+   const v=c.view;const fail=<div className="card-body callout warning"><p>{c.error?'此区内容与数量暂不可得；其他可读内容继续保留。':'正在读取项目记录…'}</p><button className="btn secondary small" onClick={c.retry}>重试项目记录</button></div>;
+-  return <>{c.notice&&<p role="status" className="notice-toast">{c.notice}</p>}<Disclosure id="project-milestones" title="关键节点" subtitle="人工确认进展，保留更正与取消记录" count={v&&!c.error?`${v.milestones.length} 个`:'数量暂不可得'}>{!v||c.error?fail:<><div className="project-record-toolbar"><p>由你判断节点进展，任务完成比例仅供参考。</p>{c.canNew&&<button className="btn secondary small" onClick={()=>c.open({action:'create_node'})}>添加节点</button>}</div>{v.milestones.length?v.milestones.map(r=><article className="project-node" key={r.id} data-record-id={r.id}><div className="record-head"><span className={`badge ${r.state==='done'?'green':'subtle'}`}>{states[r.state!]}</span><span>v{r.version}</span><span>{r.dueDate?.replaceAll('-','/')??'未指定日期'}</span></div><button className="record-copy decision-copy" onClick={()=>c.read(r.id,r.version)}>{r.name}</button>{r.content&&<p className="body-copy small">{r.content}</p>}<p className="record-meta">{r.actor.name} · {recordTime(r.recordedAt)}</p><div className="record-actions">{r.state!=='cancelled'&&<button className="btn secondary small" onClick={()=>c.open({action:r.state==='done'?'uncomplete_node':'complete_node',record:r})}>{r.state==='done'?'恢复未完成':'标记完成'}</button>}<button className="btn quiet small" onClick={()=>c.open({action:r.state==='pending'&&c.canNew?'edit_node':'correct_node',record:r})}>{r.state==='pending'&&c.canNew?'编辑计划':'留痕更正'}</button>{r.state==='cancelled'?c.canNew&&<button className="btn quiet small" onClick={()=>c.open({action:'restore_node',record:r})}>恢复节点</button>:<button className="btn quiet small" onClick={()=>c.open({action:'cancel_node',record:r})}>取消节点</button>}<button className="btn quiet small" onClick={()=>c.read(r.id)}>版本记录</button></div></article>):<Empty title="尚未设置节点">节点可选，不影响任务推进。</Empty>}</>}</Disclosure>
++  return <>{c.saving&&<p role="status" className="small muted">正在记录节点进展…</p>}{c.stale&&<p className="callout warning" role="status">正在核对完整项目记录，已保存的准确记录继续显示；更新前暂停新的写入。<button className="btn quiet small" onClick={c.retry}>重试项目记录</button></p>}{c.notice&&<p role="status" className="notice-toast">{c.notice}</p>}<Disclosure id="project-milestones" title="关键节点" subtitle="人工确认进展，保留更正与取消记录" count={v&&!c.error?`${v.milestones.length} 个`:'数量暂不可得'}>{!v||c.error?fail:<><div className="project-record-toolbar"><p>由你判断节点进展，任务完成比例仅供参考。</p>{c.canNew&&<button className="btn secondary small" disabled={!c.writable} onClick={()=>c.open({action:'create_node'})}>添加节点</button>}</div>{v.milestones.length?v.milestones.map(r=><article className="project-node" key={r.id} data-record-id={r.id}><div className="record-head"><span className={`badge ${r.state==='done'?'node-done':r.state==='pending'?'node-pending':'record-gray'}`}>{states[r.state!]}</span><span>v{r.version}</span><span>{r.dueDate?.replaceAll('-','/')??'未指定日期'}</span></div><button className="record-copy decision-copy" onClick={()=>c.read(r.id,r.version)}>{r.name}</button>{r.content&&<p className="body-copy small">{r.content}</p>}<p className="record-meta">{r.actor.name} · {recordTime(r.recordedAt)}</p><div className="record-actions">{r.state!=='cancelled'&&<button className="btn secondary small" disabled={!c.writable} onClick={()=>c.open({action:r.state==='done'?'uncomplete_node':'complete_node',record:r})}>{r.state==='done'?'恢复未完成':'标记完成'}</button>}{r.state!=='cancelled'&&<button className="btn quiet small" disabled={!c.writable} onClick={()=>c.open({action:r.state==='done'?'uncomplete_node':'complete_node',record:r,immediate:false})}>{r.state==='done'?'恢复并补充说明':'完成并补充说明'}</button>}<button className="btn quiet small" disabled={!c.writable} onClick={()=>c.open({action:r.state==='pending'&&c.canNew?'edit_node':'correct_node',record:r})}>{r.state==='pending'&&c.canNew?'编辑计划':'留痕更正'}</button>{r.state==='cancelled'?c.canNew&&<button className="btn quiet small" disabled={!c.writable} onClick={()=>c.open({action:'restore_node',record:r})}>恢复节点</button>:<button className="btn quiet small" disabled={!c.writable} onClick={()=>c.open({action:'cancel_node',record:r})}>取消节点</button>}<button className="btn quiet small" onClick={()=>c.read(r.id)}>版本记录</button></div></article>):<Empty title="尚未设置节点">节点可选，不影响任务推进。</Empty>}</>}</Disclosure>
+     <Disclosure id="project-deliveries" title="已接收成果" subtitle="查看任务原始交付，验收仍在对应任务内" count="暂不可得"><div className="card-body small muted">交付接收尚未开放；此处只会聚合原任务已实际接收的准确交付。</div></Disclosure>
+-    <Disclosure id="project-agreement" title="共用约定" subtitle={v?.agreement?'本地保存，旧任务保留原引用':'可选 · 建议模板不会自动生效'} count={v&&!c.error?v.agreement?`v${v.agreement.version}`:'未设置':'版本暂不可得'}>{!v||c.error?fail:<><div className="project-record-toolbar"><p>项目本地参考，保存不代表协作者接受或云端发布。</p><div>{v.agreement&&<button className="btn quiet small" onClick={()=>c.read(v.agreement!.id)}>版本记录</button>}{c.canNew&&<button className="btn secondary small" onClick={()=>c.open({action:'save_agreement',...(v.agreement?{record:v.agreement}:{})})}>{v.agreement?'修订约定':'设置约定'}</button>}</div></div>{v.agreement?<article className="project-node"><button className="text-link small" onClick={()=>c.read(v.agreement!.id,v.agreement!.version)}>约定 v{v.agreement.version}</button><span className="badge subtle">本地已保存</span><p className="body-copy">{v.agreement.content||'此版本已明确清空约定，不回退旧版或模板。'}</p><p className="record-meta">{v.agreement.actor.name} · {recordTime(v.agreement.recordedAt)}</p>{v.agreement.reason&&<p className="small muted">修订说明：{v.agreement.reason}</p>}<p className="small muted">任务引用将在任务管理接通后核对。</p></article>:<Empty title="尚未设置项目约定">约定可选。{c.canNew&&<button className="btn secondary small" onClick={()=>c.open({action:'save_agreement',useTemplate:true})}>从建议模板起草</button>}</Empty>}</>}</Disclosure></>;
++    <Disclosure id="project-agreement" title="共用约定" subtitle={v?.agreement?'本地保存，旧任务保留原引用':'可选 · 建议模板不会自动生效'} count={v&&!c.error?v.agreement?`v${v.agreement.version}`:'未设置':'版本暂不可得'}>{!v||c.error?fail:<><div className="project-record-toolbar"><p>项目本地参考，保存不代表协作者接受或云端发布。</p><div>{v.agreement&&<button className="btn quiet small" onClick={()=>c.read(v.agreement!.id)}>版本记录</button>}{c.canNew&&<button className="btn secondary small" disabled={!c.writable} onClick={()=>c.open({action:'save_agreement',...(v.agreement?{record:v.agreement}:{})})}>{v.agreement?'修订约定':'设置约定'}</button>}</div></div>{v.agreement?<article className="project-node"><button className="text-link small" onClick={()=>c.read(v.agreement!.id,v.agreement!.version)}>约定 v{v.agreement.version}</button><span className="badge subtle">本地已保存</span><p className="body-copy">{v.agreement.content||'此版本已明确清空约定，不回退旧版或模板。'}</p><p className="record-meta">{v.agreement.actor.name} · {recordTime(v.agreement.recordedAt)}</p>{v.agreement.reason&&<p className="small muted">修订说明：{v.agreement.reason}</p>}<p className="small muted">任务引用将在任务管理接通后核对。</p></article>:<Empty title="尚未设置项目约定">约定可选。{c.canNew&&<button className="btn secondary small" disabled={!c.writable} onClick={()=>c.open({action:'save_agreement',useTemplate:true})}>从建议模板起草</button>}</Empty>}</>}</Disclosure></>;
+ }
+-function ProjectRecordForm({item,request:req,canNew,onClose,onSaved,onContextChanged}:{item:ProjectRoot;request:Request;canNew:boolean;onClose():void;onSaved():void;onContextChanged():void}){
++function ProjectRecordForm({item,request:req,canNew,onClose,onSaved,onContextChanged}:{item:ProjectRoot;request:Request;canNew:boolean;onClose():void;onSaved(receipt:ProjectRecordReceipt):void;onContextChanged():void}){
+   const[initial]=useState<Draft>(()=>{
+     if(req.recovery)return req.recovery;
+     const r=req.record,sourceKey=`aurora.project-draft.${item.workspaceId}.${item.id}.${req.action}.${r?.id??'new'}.v${r?.version??0}.round${item.round}`;
+@@ -85,15 +104,22 @@ function ProjectRecordForm({item,request:req,canNew,onClose,onSaved,onContextCha
+   function persist(p=pending){const ordinary=savePreference(sourceKey,snapshot(p)),stable=p?savePreference(`aurora.project-pending.${item.workspaceId}.${item.id}.${p.operationId}`,snapshot(p)):true;setDraftFailed(!ordinary||!stable);if(p)signalPending();return ordinary&&stable;}
+   function clearPending(p:Payload){try{localStorage.removeItem(`aurora.project-pending.${item.workspaceId}.${item.id}.${p.operationId}`);}catch{/* Preserve pending on storage failure. */}signalPending();}
+   useEffect(()=>{persist();},[fields,revision,version,sourceKey]);
+-  async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(busy||!unknown&&(priorRound||blocked))return;
++  async function submit(e?:FormEvent<HTMLFormElement>){e?.preventDefault();if(busy||!unknown&&(priorRound||blocked))return;
+     const p=pending??{workspaceId:item.workspaceId,operationId:crypto.randomUUID(),expectedRevision:revision,expectedRound:initial.round,action};
+     if(!unknown){if(agreement)Object.assign(p,{expectedVersion:version,content:fields.content});else{if(action!=='create_node')Object.assign(p,{recordId:initial.recordId,expectedVersion:version});if(contentAction)Object.assign(p,{name:fields.name,dueDate:fields.dueDate||null,note:fields.note});}if(fields.reason.trim())p.reason=fields.reason;if(!persist(p))return;setPending(p);}
+     setBusy(true);setFailure(null);
+-    try{if(unknown)await api.resolveProjectRecord(item.workspaceId,item.id,p);else await api.writeProjectRecord(item.workspaceId,item.id,p);clearPending(p);try{localStorage.removeItem(sourceKey);}catch{/* Business receipt remains authority. */}onSaved();}
++    try{const receipt=unknown?await api.resolveProjectRecord(item.workspaceId,item.id,p):await api.writeProjectRecord(item.workspaceId,item.id,p);clearPending(p);try{localStorage.removeItem(sourceKey);}catch{/* Business receipt remains authority. */}onSaved(receipt);}
+     catch(e){const error=e instanceof ManagementClientError?e:new ManagementClientError('OUTCOME_UNKNOWN'),unresolved=error.code==='OUTCOME_UNKNOWN'||unknown&&!error.knownUnapplied;setFailure(error);setUnknown(unresolved);if(unresolved){setPending(p);persist(p);}else{clearPending(p);setPending(null);savePreference(sourceKey,snapshot(null));}}
+     finally{setBusy(false);}
+   }
+   async function compare(){setBusy(true);try{setComparison(await api.projectRecords(item.workspaceId,item.id));onContextChanged();}catch(e){setFailure(e as ManagementClientError);}finally{setBusy(false);}}
++  const started = useRef(false);
++  const immediate = ['complete_node','uncomplete_node'].includes(action) && req.immediate !== false && !req.recovery && !initial.pending && !initial.fields.reason.trim();
++  useEffect(() => {
++    if (!immediate || started.current) return;
++    started.current = true; void submit();
++  }, []);
++  if (immediate && !failure && !unknown && !draftFailed && !priorRound) return null;
+   const requiredReason=['correct_node','cancel_node','restore_node'].includes(action),target=comparison&&(agreement?comparison.agreement:comparison.milestones.find(r=>r.id===initial.recordId));
+   const title=agreement?'编辑项目共用约定':action==='create_node'?'添加关键节点':action==='edit_node'?'编辑关键节点':action==='correct_node'?'更正既有节点':action==='complete_node'?'确认节点完成':action==='uncomplete_node'?'恢复未完成':action==='cancel_node'?'取消这个节点':'恢复节点计划';
+   const label=agreement?'保存约定新版本':action==='create_node'?'保存节点':action==='edit_node'?'保存节点新版本':action==='correct_node'?'保存节点更正':'确认记录';
+@@ -109,6 +135,12 @@ function ProjectRecordForm({item,request:req,canNew,onClose,onSaved,onContextCha
+ function ProjectRecordReader({workspaceId,projectId,recordId,version,onClose}:{workspaceId:string;projectId:string;recordId:string;version:number|undefined;onClose():void}){
+   const[history,setHistory]=useState<ProjectRecordHistory|null>(null),[error,setError]=useState<ManagementClientError|null>(null),[selected,setSelected]=useState<number|undefined>(version),[reload,setReload]=useState(0);
+   useEffect(()=>{const abort=new AbortController();let active=true;void api.projectHistory(workspaceId,projectId,recordId,abort.signal).then(v=>{if(active){setHistory(v);setError(null);}}).catch(e=>{if(active&&e.code!=='ABORTED')setError(e);});return()=>{active=false;abort.abort();};},[workspaceId,projectId,recordId,reload]);
+-  const r=history?.versions.find(r=>r.version===(selected??history.versions[0]?.version));
+-  return <Dialog title={selected?`项目准确版本 v${selected}`:'项目记录版本历史'} wide onClose={onClose}><div className="dialog-body">{error&&<div className="callout warning"><p>准确记录暂不可读，没有换用其他版本。</p><button className="btn secondary small" onClick={()=>setReload(n=>n+1)}>重试准确读取</button></div>}{!history&&!error&&<p>正在读取准确版本…</p>}{history&&<><nav className="record-version-list" aria-label="项目记录版本">{history.versions.map(v=><button className={`btn small ${r?.version===v.version?'primary':'secondary'}`} key={v.version} onClick={()=>setSelected(v.version)}>v{v.version}</button>)}</nav>{r?<><p className="badge subtle">{r.kind==='milestone'?states[r.state!]:'共用约定'} · v{r.version} · 第 {r.round} 轮</p><h3>{r.name||'约定正文'}</h3>{r.dueDate&&<p>节点日期 {r.dueDate}</p>}<p className="body-copy">{r.content||'此版本正文为空，未回退其他版本。'}</p><p className="record-meta">{r.actor.name} · {recordTime(r.recordedAt)}</p><p>{r.reason??'未附修改说明'}</p><small className="muted">准确身份 {r.id} · 不代表协作者接受或云端发布。</small></>:<p className="callout warning">所选准确版本缺失；原定位保留，没有切换最新版。</p>}</>}</div><footer className="dialog-footer"><button className="btn secondary" onClick={onClose}>关闭</button></footer></Dialog>;
++  const r=selected===undefined?null:history?.versions.find(r=>r.version===selected);
++  return <Dialog drawer title={selected?`${history?.versions[0]?.kind==='milestone'?'节点':'项目约定'} · 准确 v${selected}`:history?.versions[0]?.kind==='milestone'?'节点 · 全部版本':history?'项目约定 · 版本历史':'项目记录版本历史'} onClose={onClose}><div className="dialog-body project-version-reader">
++    {error&&<div className="callout warning"><p>准确记录暂不可读，没有换用其他版本。</p><button className="btn secondary small" onClick={()=>setReload(n=>n+1)}>重试准确读取</button></div>}
++    {!history&&!error&&<p>正在读取准确版本…</p>}
++    {history&&selected===undefined&&<nav className="project-version-rows" aria-label="项目记录版本">{history.versions.map(v=><button className="project-version-row" aria-label={`查看 v${v.version}`} key={v.version} onClick={()=>setSelected(v.version)}><span><strong><span>v{v.version}</span> · {v.kind==='milestone'?v.name:v.content?'保存约定':'明确清空'}</strong><small>{recordTime(v.recordedAt)} · {v.actor.name} · {v.reason??'未附修改说明'}</small></span><span aria-hidden="true">›</span></button>)}</nav>}
++    {history&&selected!==undefined&&<><button className="text-link small" onClick={()=>setSelected(undefined)}>返回版本记录</button>{r?<><p className="badge subtle">{r.kind==='milestone'?states[r.state!]:'共用约定'} · v{r.version} · 第 {r.round} 轮</p><h3>{r.name||'约定正文'}</h3>{r.dueDate&&<p>节点日期 {r.dueDate}</p>}<p className="body-copy">{r.content||'此版本正文为空，未回退其他版本。'}</p><p className="record-meta">{r.actor.name} · {recordTime(r.recordedAt)}</p><p>{r.reason??'未附修改说明'}</p><small className="muted">准确身份 {r.id} · 不代表协作者接受或云端发布。</small></>:<p className="callout warning">所选准确版本缺失；原定位保留，没有切换最新版。</p>}</>}
++  </div></Dialog>;
++
+ }
+diff --git a/src/client/ui.tsx b/src/client/ui.tsx
+index 2f177a3..ace279f 100644
+--- a/src/client/ui.tsx
++++ b/src/client/ui.tsx
+@@ -4,6 +4,8 @@ import type { CaseRoot, ProjectRoot } from '../shared/root-contracts.ts';
+ 
+ const paths: Record<string, ReactNode> = {
+   case: <><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 11h16M8 15h3m-3 3h6"/></>,
++  flag: <path d="M5 22V3m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/>,
++  file: <><path d="M14 2H5v20h14V7zM14 2v5h5M8 12h8M8 16h8"/></>,
+   folder: <path d="M3 8V5h6l2 3h10v12H3z"/>,
+   home: <><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/></>,
+   task: <><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 9 2 2 4-4m-6 9h8"/></>,
+@@ -42,8 +44,8 @@ export function Panel({ title, action, children, className = '' }: { title: Reac
+ export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
+   return <div className="empty"><span className="empty-icon"><Icon name="folder" size={24}/></span><h3>{title}</h3><p>{children}</p>{action}</div>;
+ }
+-export function Dialog({ title, description, children, onClose, busy = false, wide = false }: {
+-  title: string; description?: string | undefined; children: ReactNode; onClose(): void; busy?: boolean; wide?: boolean;
++export function Dialog({ title, description, children, onClose, busy = false, wide = false, drawer = false }: {
++  title: string; description?: string | undefined; children: ReactNode; onClose(): void; busy?: boolean; wide?: boolean; drawer?: boolean;
+ }) {
+   const dialog = useRef<HTMLDialogElement>(null);
+   const returnFocus = useRef<Element | null>(null);
+@@ -54,9 +56,9 @@ export function Dialog({ title, description, children, onClose, busy = false, wi
+     dialog.current?.querySelector<HTMLElement>('input,select,textarea')?.focus();
+     return () => { if (returnFocus.current instanceof HTMLElement && returnFocus.current.isConnected) returnFocus.current.focus({ preventScroll: true }); };
+   }, []);
+-  return <dialog ref={dialog} className={`dialog ${wide ? 'dialog-wide' : ''}`} aria-labelledby={titleId}
++  return <dialog ref={dialog} className={`dialog ${wide ? 'dialog-wide' : ''} ${drawer ? 'detail-drawer' : ''}`} aria-labelledby={titleId}
+     onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
+-    <header className="dialog-header"><div><h2 id={titleId}>{title}</h2>{description && <p>{description}</p>}</div><button className="icon-btn" aria-label="关闭弹窗" disabled={busy} onClick={onClose}><Icon name="close"/></button></header>{children}
++    <header className="dialog-header"><div><h2 id={titleId}>{title}</h2>{description && <p>{description}</p>}</div><button className="icon-btn" aria-label={drawer ? '关闭详情' : '关闭弹窗'} disabled={busy} onClick={onClose}><Icon name="close"/></button></header>{children}
+   </dialog>;
+ }
+ export function readPreference<T>(key: string, fallback: T, validate: (value: unknown) => value is T): T {
+diff --git a/tests/browser/case-project.test.mjs b/tests/browser/case-project.test.mjs
+index db82833..f7c81b1 100644
+--- a/tests/browser/case-project.test.mjs
++++ b/tests/browser/case-project.test.mjs
+@@ -727,14 +727,14 @@ test('browser I02C: Project nodes and agreements save, reopen exact history, kee
+   await createCase('项目节点与约定合成事项'); await page.getByRole('button',{name:/^项目 \d+$/}).click();
+   await page.getByRole('button',{name:'新建项目',exact:true}).first().click();await page.locator('dialog input[name=name]').fill('共同交付试点');await page.getByRole('button',{name:'创建项目',exact:true}).click();await page.waitForURL(/\/projects\/[0-9a-f-]{36}$/);
+   const url=page.url();await page.locator('#project-milestones summary').click();await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('人工确认试点');await page.locator('dialog [name=dueDate]').fill('2026-12-18');await page.locator('dialog [name=note]').fill('原始说明');await shot('i02c-node-form-1440-light');await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});
+-  const node=page.locator('.project-node').filter({hasText:'人工确认试点'});await node.getByRole('button',{name:'标记完成',exact:true}).click();await page.getByRole('button',{name:'确认记录',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});assert.match(await node.innerText(),/已完成/);
++  const node=page.locator('.project-node').filter({hasText:'人工确认试点'});await node.getByRole('button',{name:'标记完成',exact:true}).click();await node.getByRole('button',{name:'恢复未完成',exact:true}).waitFor();assert.match(await node.innerText(),/已完成/);
+   await node.getByRole('button',{name:'留痕更正',exact:true}).click();await page.locator('dialog [name=note]').fill('更正说明，旧文保留');await page.locator('dialog [name=reason]').fill('修正登记');await page.getByRole('button',{name:'保存节点更正',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});
+   await page.locator('#project-agreement summary').click();await page.getByRole('button',{name:'从建议模板起草',exact:true}).click();await page.locator('dialog [name=content]').fill('仅存本设备的未提交草稿');await page.getByRole('button',{name:'取消',exact:true}).click();await page.reload();await page.locator('#project-agreement summary').click();await page.getByRole('button',{name:'设置约定',exact:true}).click();assert.equal(await page.locator('dialog [name=content]').inputValue(),'仅存本设备的未提交草稿');await page.getByRole('button',{name:'保存约定新版本',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});
+-  await page.getByRole('button',{name:'修订约定',exact:true}).click();await page.locator('dialog [name=content]').fill('本地正式约定第二版');await page.getByRole('button',{name:'保存约定新版本',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});await page.locator('#project-agreement').getByRole('button',{name:'版本记录',exact:true}).click();await page.getByRole('button',{name:'v1',exact:true}).click();assert.match(await page.locator('dialog').innerText(),/仅存本设备的未提交草稿/);await page.getByRole('button',{name:'关闭',exact:true}).last().click();
+-  await page.locator('#project-milestones summary').click();await node.getByRole('button',{name:'版本记录',exact:true}).click();await page.getByRole('button',{name:'v1',exact:true}).click();assert.match(await page.locator('dialog').innerText(),/原始说明/);await page.getByRole('button',{name:'关闭',exact:true}).last().click();
+-  await page.locator('.section-details').filter({hasText:'项目过程与结束依据'}).locator('summary').first().click();await page.getByRole('button',{name:'查看项目准确记录 v1',exact:true}).first().click();await page.locator('dialog').waitFor();await page.getByRole('button',{name:'关闭',exact:true}).last().click();
++  await page.getByRole('button',{name:'修订约定',exact:true}).click();await page.locator('dialog [name=content]').fill('本地正式约定第二版');await page.getByRole('button',{name:'保存约定新版本',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});await page.locator('#project-agreement').getByRole('button',{name:'版本记录',exact:true}).click();const drawer=await page.locator('dialog').boundingBox();assert.equal(drawer.x+drawer.width,1440);assert.equal(drawer.y,0);assert.equal(drawer.height,1000);assert.equal(await page.locator('dialog .body-copy').count(),0);await page.getByRole('button',{name:'查看 v1',exact:true}).click();assert.match(await page.locator('dialog').innerText(),/仅存本设备的未提交草稿/);await page.getByRole('button',{name:'关闭详情',exact:true}).last().click();
++  await page.locator('#project-milestones summary').click();await node.getByRole('button',{name:'版本记录',exact:true}).click();await page.getByRole('button',{name:'查看 v1',exact:true}).click();assert.match(await page.locator('dialog').innerText(),/原始说明/);await page.getByRole('button',{name:'关闭详情',exact:true}).last().click();
++  await page.locator('.section-details').filter({hasText:'项目过程与结束依据'}).locator('summary').first().click();await page.getByRole('button',{name:'查看项目准确记录 v1',exact:true}).first().click();await page.locator('dialog').waitFor();await page.getByRole('button',{name:'关闭详情',exact:true}).last().click();
+   await shot('i02c-records-1440-light');
+-  await page.getByRole('button',{name:'结束项目',exact:true}).click();await page.locator('dialog [name=reason]').fill('本轮完成，节点事实独立');await page.getByRole('button',{name:'确认结束',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});await page.reload();await page.locator('#project-milestones summary').click();assert.equal(await page.getByRole('button',{name:'添加节点',exact:true}).count(),0);await node.getByRole('button',{name:'恢复未完成',exact:true}).click();await page.getByRole('button',{name:'确认记录',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});assert.match(await node.innerText(),/待完成/);
++  await page.getByRole('button',{name:'结束项目',exact:true}).click();await page.locator('dialog [name=reason]').fill('本轮完成，节点事实独立');await page.getByRole('button',{name:'确认结束',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});await page.reload();await page.locator('#project-milestones summary').click();assert.equal(await page.getByRole('button',{name:'添加节点',exact:true}).count(),0);await node.getByRole('button',{name:'恢复未完成',exact:true}).click();await node.getByRole('button',{name:'标记完成',exact:true}).waitFor();assert.match(await node.innerText(),/待完成/);
+   await page.locator('#project-agreement summary').click();assert.match(await page.locator('#project-agreement').innerText(),/本地正式约定第二版/);assert.equal(await page.getByRole('button',{name:'修订约定',exact:true}).count(),0);
+   await shot('i02c-closed-1440-light');for(const width of [1024,390]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await shot(`i02c-closed-${width}-light`);}assert.equal(new URL(page.url()).pathname,new URL(url).pathname);
+ });
+@@ -749,9 +749,9 @@ test('browser I02C: Case exact summary warnings and parent partition failures pr
+   let directory=await(await page.request.get(host.origin+'/api/management')).json();const w=directory.workspace.id;
+   const r=await post(`/api/cases/${caseId}/records`,{workspaceId:w,operationId:randomUUID(),expectedRevision:directory.cases[0].revision,action:'create',kind:'feedback',content:'采用原始事实，尚待观察',detail:'合成独立来源',factAt:'2026-12-05T10:00:00+08:00',selectSummary:true});
+   await post(`/api/cases/${caseId}/records`,{workspaceId:w,operationId:randomUUID(),expectedRevision:r.item.revision,action:'correct',recordId:r.records[0].id,expectedVersion:1,content:'第二版事实',detail:'合成独立来源',factAt:r.records[0].factAt,reason:'登记纠错'});
+-  await page.reload();await page.locator('.project-parent').getByText('采用原始事实，尚待观察',{exact:true}).waitFor();assert.match(await page.locator('.project-parent').innerText(),/准确 v1/);assert.match(await page.locator('.project-parent').innerText(),/来源已有 v2/);await shot('i02c-parent-exact-1440-light');
+-  await page.locator('.project-parent').getByRole('button',{name:'依据反馈 · 准确 v1',exact:true}).click();assert.match(await page.locator('dialog').innerText(),/采用原始事实/);await page.getByRole('button',{name:'关闭',exact:true}).last().click();
+-  await page.route(`**/api/cases/${caseId}/records`,route=>route.abort('failed'));await page.reload();await page.locator('.project-parent').getByText('所属 Case 暂不可读',{exact:true}).waitFor();await page.getByRole('heading',{name:'所属 Case 准确摘要',exact:true}).waitFor();await page.locator('#project-milestones summary').click();assert.equal(await page.getByRole('button',{name:'添加节点',exact:true}).count(),0);await shot('i02c-parent-failure-1440-light');
++  await page.reload();await page.locator('.project-parent-card').getByText('采用原始事实，尚待观察',{exact:true}).waitFor();const geometry=await page.locator('.project-parent-card').evaluate(n=>{const h=n.querySelector('.card-header').getBoundingClientRect(),b=n.querySelector('.card-body').getBoundingClientRect();return{headerBottom:h.bottom,bodyTop:b.top,bodyWidth:b.width,cardWidth:n.getBoundingClientRect().width};});assert.ok(geometry.bodyTop>=geometry.headerBottom-.5);assert.ok(geometry.bodyWidth>=geometry.cardWidth-3);assert.match(await page.locator('.project-parent-card').innerText(),/准确 v1/);assert.match(await page.locator('.project-parent-card').innerText(),/来源已有 v2/);await shot('i02c-parent-exact-1440-light');
++  await page.locator('.project-parent-card').getByRole('button',{name:'依据反馈 · 准确 v1',exact:true}).click();await page.locator('dialog .body-copy').filter({hasText:'采用原始事实'}).waitFor();assert.match(await page.locator('dialog').innerText(),/采用原始事实/);await page.getByRole('button',{name:'关闭详情',exact:true}).last().click();
++  await page.route(`**/api/cases/${caseId}/records`,route=>route.abort('failed'));await page.reload();await page.locator('.project-parent-card').getByText('所属 Case 暂不可读',{exact:true}).waitFor();await page.getByRole('heading',{name:'所属 Case 准确摘要',exact:true}).waitFor();await page.locator('#project-milestones summary').click();assert.equal(await page.getByRole('button',{name:'添加节点',exact:true}).count(),0);await shot('i02c-parent-failure-1440-light');
+   await page.unroute(`**/api/cases/${caseId}/records`);await page.getByRole('button',{name:'重试 Case',exact:true}).click();await page.getByRole('button',{name:'添加节点',exact:true}).waitFor();assert.equal(new URL(page.url()).pathname,`/projects/${projectId}`);
+ });
+ test('browser I02C: unknown original operation persists across navigation and queries before replay',async t=>{
+@@ -785,3 +785,16 @@ test('browser I02C: storage failure blocks writes; long Project text, dark narro
+   await page.locator('#project-agreement summary').click();await page.getByRole('button',{name:'设置约定',exact:true}).click();await page.locator('dialog [name=content]').fill('长约定与准确内容 '.repeat(500));await page.getByRole('button',{name:'保存约定新版本',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});await page.getByRole('button',{name:'外观',exact:true}).click();await page.locator('select[name=theme]').selectOption('dark');await page.getByRole('button',{name:'应用外观',exact:true}).click();await shot('i02c-long-1440-dark');
+   await page.setViewportSize({width:390,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.getByRole('button',{name:'修订约定',exact:true}).click();await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.closest('dialog')!==null),true);await shot('i02c-form-390-dark');await page.keyboard.press('Escape');await page.locator('dialog').waitFor({state:'hidden'});await shot('i02c-long-390-dark');
+ });
++
++test('browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes',async t=>{
++  const f=await fixture(t),{page}=f,{projectId}=await createProjectForI02C(f);await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('提交即显示节点');await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});
++  const node=page.locator('.project-node').filter({hasText:'提交即显示节点'});await node.getByRole('button',{name:'标记完成',exact:true}).waitFor();
++  let hold=false,release;const gate=new Promise(resolve=>{release=resolve;});t.after(()=>release());await page.route(`**/api/projects/${projectId}/records`,async route=>{if(route.request().method()==='POST'){const response=await route.fetch();hold=true;await route.fulfill({response});return;}if(hold)await gate;try{await route.continue();}catch(error){if(!/already handled|Target.*closed/iu.test(error.message))throw error;}});
++  await node.getByRole('button',{name:'标记完成',exact:true}).click();await node.getByRole('button',{name:'恢复未完成',exact:true}).waitFor();
++  assert.match(await node.innerText(),/已完成/);assert.equal(await node.getByRole('button',{name:'恢复未完成',exact:true}).isDisabled(),true);assert.equal(await page.getByRole('button',{name:'结束项目',exact:true}).isDisabled(),true);await page.getByRole('status').filter({hasText:'正在核对完整项目记录，已保存的准确记录继续显示；更新前暂停新的写入。'}).waitFor();hold=false;release();await page.waitForFunction(()=>{const b=[...document.querySelectorAll('.project-node button')].find(b=>b.textContent==='恢复未完成');return b&&!b.disabled;});
++});
++
++test('browser I02C: ordinary complete and restore are one-click facts with optional separate notes',async t=>{
++  const f=await fixture(t),{page,host}=f,{projectId}=await createProjectForI02C(f);await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('一键事实节点');await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});const node=page.locator('.project-node').filter({hasText:'一键事实节点'});
++  await node.getByRole('button',{name:'标记完成',exact:true}).click();assert.equal(await page.locator('dialog[open]').count(),0);await node.getByRole('button',{name:'恢复未完成',exact:true}).waitFor();assert.match(await node.innerText(),/已完成/);await node.getByRole('button',{name:'恢复未完成',exact:true}).click();await node.getByRole('button',{name:'标记完成',exact:true}).waitFor();const v=await(await page.request.get(`${host.origin}/api/projects/${projectId}/records`)).json();assert.equal(v.milestones[0].version,3);assert.equal(v.milestones[0].state,'pending');await node.getByRole('button',{name:'完成并补充说明',exact:true}).click();await page.locator('dialog [name=reason]').fill('确认范围的补充记录');await page.getByRole('button',{name:'确认记录',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});const noted=await(await page.request.get(`${host.origin}/api/projects/${projectId}/records`)).json();assert.equal(noted.milestones[0].reason,'确认范围的补充记录');
++});

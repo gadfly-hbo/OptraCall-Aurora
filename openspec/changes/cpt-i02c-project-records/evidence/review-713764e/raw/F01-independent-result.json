@@ -1,0 +1,60 @@
+{
+  "result": "FAIL",
+  "trigger": "Delay full records GET after successful uncomplete_node receipt",
+  "receipt": {
+    "contract": "aurora.project-record-mutation/1",
+    "operationId": "26955013-c691-4eee-bf26-783996d102a3",
+    "workspaceId": "65f74fc6-a593-4eb6-ac3a-15131aeabd9d",
+    "projectId": "94359004-338b-4ab7-8b88-cf58b5f683ee",
+    "item": {
+      "kind": "project",
+      "id": "94359004-338b-4ab7-8b88-cf58b5f683ee",
+      "workspaceId": "65f74fc6-a593-4eb6-ac3a-15131aeabd9d",
+      "code": "P-000002",
+      "name": "独立复核：首购后触达改版",
+      "creator": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 7,
+      "createdAt": "2026-12-06T01:10:53.067Z",
+      "updatedAt": "2026-12-06T01:15:56.094Z",
+      "caseId": "b85c1a4e-1be6-4c9e-aa86-a6faf6855f3f",
+      "scope": "交付一套可试点的触达方案；先验证事实再判断范围。",
+      "expectedDelivery": "形成有来源和限制的可验证触达方案。",
+      "dueDate": "2026-12-18",
+      "status": "active",
+      "round": 1
+    },
+    "record": {
+      "id": "ee174bd3-8f53-4033-997e-da25591f1f49",
+      "workspaceId": "65f74fc6-a593-4eb6-ac3a-15131aeabd9d",
+      "projectId": "94359004-338b-4ab7-8b88-cf58b5f683ee",
+      "caseId": "b85c1a4e-1be6-4c9e-aa86-a6faf6855f3f",
+      "kind": "milestone",
+      "version": 4,
+      "round": 1,
+      "name": "确认触达方案（纠错）",
+      "dueDate": "2026-12-18",
+      "content": "此节点由用户判断，保留原文与完整日期。",
+      "state": "pending",
+      "action": "uncomplete_node",
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "recordedAt": "2026-12-06T01:15:56.094Z",
+      "reason": null,
+      "refs": []
+    }
+  },
+  "visibleAfterKnownCommit": "已完成\nv3\n2026/12/18\n确认触达方案（纠错）\n\n此节点由用户判断，保留原文与完整日期。\n\nagent · 2026/12/06 GMT+8 09:10\n\n恢复未完成\n留痕更正\n取消节点\n版本记录",
+  "staleActionsEnabled": true
+}

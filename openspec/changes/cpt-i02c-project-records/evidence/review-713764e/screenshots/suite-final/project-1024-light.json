@@ -1,0 +1,53 @@
+{
+  "capturedAt": "2026-12-06T01:09:54.468Z",
+  "timezone": "Asia/Shanghai",
+  "url": "http://127.0.0.1:40107/projects/57d21b86-7c5e-483f-af54-e436ceee8971",
+  "viewport": {
+    "width": 1024,
+    "height": 900
+  },
+  "fullPage": true,
+  "browser": "156.0.8078.79",
+  "host": "production bundle",
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 5
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "build": {
+    "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd",
+    "dirty": true,
+    "hostSha256": "19b67a2fec708b55e8cb940f0098cc70d1d57a844f644995df3da45a1763a38d",
+    "client": {
+      "app.js": "0928287a35bcc81ab17bb8109b9c370b3f03c2286663fc1b32a257be9e2d2ddf",
+      "app.css": "806ff7aebdd264b7025cc6e9fcf449363b8ce019e2501144fc4e5166e6e975e3",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "theme": "light",
+  "data": "Synthetic only; created through the real product UI and persisted by HTTP/SQLite; no injected styles or fixture DB seeds.",
+  "sha256": "61e6a07184b3c9c7dab2a09883df60ce5e76bf36cb8e3cc94dd64e2ba34fa8e7"
+}

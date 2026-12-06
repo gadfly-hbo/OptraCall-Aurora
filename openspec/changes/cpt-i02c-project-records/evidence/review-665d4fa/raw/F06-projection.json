@@ -1,0 +1,342 @@
+{
+  "result": "CHECK",
+  "closeEnabled": true,
+  "before": {
+    "contract": "aurora.detail/1",
+    "item": {
+      "kind": "project",
+      "id": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+      "workspaceId": "97a23bcf-2242-4e5b-a02d-d419cf7b6b9b",
+      "code": "P-000001",
+      "name": "ProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProject",
+      "creator": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 2,
+      "createdAt": "2026-12-06T01:26:14.235Z",
+      "updatedAt": "2026-12-06T01:26:14.957Z",
+      "caseId": "331d6f4e-4bf0-4f6d-bd77-d02e3532e19e",
+      "scope": "",
+      "expectedDelivery": "",
+      "dueDate": null,
+      "status": "active",
+      "round": 1
+    },
+    "parent": {
+      "kind": "case",
+      "id": "331d6f4e-4bf0-4f6d-bd77-d02e3532e19e",
+      "workspaceId": "97a23bcf-2242-4e5b-a02d-d419cf7b6b9b",
+      "code": "C-000001",
+      "name": "CaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCase",
+      "creator": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 1,
+      "createdAt": "2026-12-06T01:26:14.207Z",
+      "updatedAt": "2026-12-06T01:26:14.207Z",
+      "background": "",
+      "expectedOutcome": "",
+      "priority": "normal",
+      "status": "active",
+      "round": 1
+    },
+    "projects": [
+      {
+        "kind": "project",
+        "id": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+        "workspaceId": "97a23bcf-2242-4e5b-a02d-d419cf7b6b9b",
+        "code": "P-000001",
+        "name": "ProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProject",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 2,
+        "createdAt": "2026-12-06T01:26:14.235Z",
+        "updatedAt": "2026-12-06T01:26:14.957Z",
+        "caseId": "331d6f4e-4bf0-4f6d-bd77-d02e3532e19e",
+        "scope": "",
+        "expectedDelivery": "",
+        "dueDate": null,
+        "status": "active",
+        "round": 1
+      }
+    ],
+    "taskSummary": {
+      "total": 0,
+      "done": 0,
+      "review": 0,
+      "unfinished": 0
+    },
+    "events": [
+      {
+        "id": "74174354-faf8-4b0c-8909-ea11f2eb2a1f",
+        "workspaceId": "97a23bcf-2242-4e5b-a02d-d419cf7b6b9b",
+        "kind": "project",
+        "subjectId": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+        "caseId": "331d6f4e-4bf0-4f6d-bd77-d02e3532e19e",
+        "projectId": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+        "taskId": null,
+        "revision": 2,
+        "action": "milestone_created",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "operationId": "c907237e-362f-4fb8-bb87-aba40db03598",
+        "occurredAt": "2026-12-06T01:26:14.957Z",
+        "changes": {
+          "projectRecord": {
+            "before": null,
+            "after": {
+              "workspaceId": "97a23bcf-2242-4e5b-a02d-d419cf7b6b9b",
+              "projectId": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+              "recordId": "506f6856-55ea-4c11-8d53-e571d5e45bb1",
+              "kind": "milestone",
+              "version": 1
+            }
+          }
+        },
+        "recordId": "506f6856-55ea-4c11-8d53-e571d5e45bb1"
+      },
+      {
+        "id": "8b15ce79-2c09-4ec0-9379-8cb9f6b16b57",
+        "workspaceId": "97a23bcf-2242-4e5b-a02d-d419cf7b6b9b",
+        "kind": "project",
+        "subjectId": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+        "caseId": "331d6f4e-4bf0-4f6d-bd77-d02e3532e19e",
+        "projectId": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+        "taskId": null,
+        "revision": 1,
+        "action": "created",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "operationId": "40d41b11-49db-406b-a96f-915fa9f1f572",
+        "occurredAt": "2026-12-06T01:26:14.235Z",
+        "changes": {
+          "name": {
+            "before": null,
+            "after": "ProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProject"
+          }
+        }
+      }
+    ],
+    "closures": [],
+    "milestoneSummary": {
+      "total": 1,
+      "unfinished": 1
+    }
+  },
+  "actual": {
+    "contract": "aurora.detail/1",
+    "item": {
+      "kind": "project",
+      "id": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+      "workspaceId": "97a23bcf-2242-4e5b-a02d-d419cf7b6b9b",
+      "code": "P-000001",
+      "name": "ProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProject",
+      "creator": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 3,
+      "createdAt": "2026-12-06T01:26:14.235Z",
+      "updatedAt": "2026-12-06T01:26:15.353Z",
+      "caseId": "331d6f4e-4bf0-4f6d-bd77-d02e3532e19e",
+      "scope": "",
+      "expectedDelivery": "",
+      "dueDate": null,
+      "status": "active",
+      "round": 1
+    },
+    "parent": {
+      "kind": "case",
+      "id": "331d6f4e-4bf0-4f6d-bd77-d02e3532e19e",
+      "workspaceId": "97a23bcf-2242-4e5b-a02d-d419cf7b6b9b",
+      "code": "C-000001",
+      "name": "CaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCaseCase",
+      "creator": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 1,
+      "createdAt": "2026-12-06T01:26:14.207Z",
+      "updatedAt": "2026-12-06T01:26:14.207Z",
+      "background": "",
+      "expectedOutcome": "",
+      "priority": "normal",
+      "status": "active",
+      "round": 1
+    },
+    "projects": [
+      {
+        "kind": "project",
+        "id": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+        "workspaceId": "97a23bcf-2242-4e5b-a02d-d419cf7b6b9b",
+        "code": "P-000001",
+        "name": "ProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProject",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 3,
+        "createdAt": "2026-12-06T01:26:14.235Z",
+        "updatedAt": "2026-12-06T01:26:15.353Z",
+        "caseId": "331d6f4e-4bf0-4f6d-bd77-d02e3532e19e",
+        "scope": "",
+        "expectedDelivery": "",
+        "dueDate": null,
+        "status": "active",
+        "round": 1
+      }
+    ],
+    "taskSummary": {
+      "total": 0,
+      "done": 0,
+      "review": 0,
+      "unfinished": 0
+    },
+    "events": [
+      {
+        "id": "c28fb03e-7623-4b88-8bc7-6f7ab904e1ff",
+        "workspaceId": "97a23bcf-2242-4e5b-a02d-d419cf7b6b9b",
+        "kind": "project",
+        "subjectId": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+        "caseId": "331d6f4e-4bf0-4f6d-bd77-d02e3532e19e",
+        "projectId": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+        "taskId": null,
+        "revision": 3,
+        "action": "milestone_changed",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "operationId": "fbb6a1db-b782-468d-806f-6e2af9eb658c",
+        "occurredAt": "2026-12-06T01:26:15.353Z",
+        "changes": {
+          "projectRecord": {
+            "before": {
+              "workspaceId": "97a23bcf-2242-4e5b-a02d-d419cf7b6b9b",
+              "projectId": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+              "recordId": "506f6856-55ea-4c11-8d53-e571d5e45bb1",
+              "kind": "milestone",
+              "version": 1
+            },
+            "after": {
+              "workspaceId": "97a23bcf-2242-4e5b-a02d-d419cf7b6b9b",
+              "projectId": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+              "recordId": "506f6856-55ea-4c11-8d53-e571d5e45bb1",
+              "kind": "milestone",
+              "version": 2
+            }
+          }
+        },
+        "recordId": "506f6856-55ea-4c11-8d53-e571d5e45bb1"
+      },
+      {
+        "id": "74174354-faf8-4b0c-8909-ea11f2eb2a1f",
+        "workspaceId": "97a23bcf-2242-4e5b-a02d-d419cf7b6b9b",
+        "kind": "project",
+        "subjectId": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+        "caseId": "331d6f4e-4bf0-4f6d-bd77-d02e3532e19e",
+        "projectId": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+        "taskId": null,
+        "revision": 2,
+        "action": "milestone_created",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "operationId": "c907237e-362f-4fb8-bb87-aba40db03598",
+        "occurredAt": "2026-12-06T01:26:14.957Z",
+        "changes": {
+          "projectRecord": {
+            "before": null,
+            "after": {
+              "workspaceId": "97a23bcf-2242-4e5b-a02d-d419cf7b6b9b",
+              "projectId": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+              "recordId": "506f6856-55ea-4c11-8d53-e571d5e45bb1",
+              "kind": "milestone",
+              "version": 1
+            }
+          }
+        },
+        "recordId": "506f6856-55ea-4c11-8d53-e571d5e45bb1"
+      },
+      {
+        "id": "8b15ce79-2c09-4ec0-9379-8cb9f6b16b57",
+        "workspaceId": "97a23bcf-2242-4e5b-a02d-d419cf7b6b9b",
+        "kind": "project",
+        "subjectId": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+        "caseId": "331d6f4e-4bf0-4f6d-bd77-d02e3532e19e",
+        "projectId": "690e7067-40e6-43e5-bc6a-fee3048d43f6",
+        "taskId": null,
+        "revision": 1,
+        "action": "created",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "operationId": "40d41b11-49db-406b-a96f-915fa9f1f572",
+        "occurredAt": "2026-12-06T01:26:14.235Z",
+        "changes": {
+          "name": {
+            "before": null,
+            "after": "ProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProjectProject"
+          }
+        }
+      }
+    ],
+    "closures": [],
+    "milestoneSummary": {
+      "total": 1,
+      "unfinished": 0
+    }
+  },
+  "dialog": "结束项目\n\n记录第 1 轮的业务结束判断。任务完成数不代替业务结果。\n\n结束结果\n完成 · 已达到本轮结束条件\n终止 · 明确停止继续推进\n结束判断与依据\n仍有 0 项未完成任务、1 个未完成节点。可以说明理由后结束；不会取消外部执行或改变其他对象状态。待处理数量暂不可得。\n取消\n确认结束"
+}

@@ -1,0 +1,14 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Error: strict mode violation: getByText('v1原文：节点由用户判断，保留完整年份及来源。', { exact: true }) resolved to 2 elements:
+    1) <p class="body-copy small">v1原文：节点由用户判断，保留完整年份及来源。</p> aka locator('#project-milestones').getByText('v1原文：节点由用户判断，保留完整年份及来源。')
+    2) <p class="body-copy">v1原文：节点由用户判断，保留完整年份及来源。</p> aka getByLabel('节点 · 准确 v1').getByText('v1原文：节点由用户判断，保留完整年份及来源。')
+
+Call log:
+[2m  - waiting for getByText('v1原文：节点由用户判断，保留完整年份及来源。', { exact: true }) to be visible[22m
+
+    at /workspace/scratch/i02c-review-665d4fa/independent-browser-run2.mjs:17:1115
+
+Node.js v26.14.0

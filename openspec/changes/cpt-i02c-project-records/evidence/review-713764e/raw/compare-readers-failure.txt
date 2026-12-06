@@ -1,0 +1,5 @@
+locator.waitFor: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for getByText('节点 · 版本记录').first() to be visible[22m
+
+    at /workspace/scratch/i02c-review-713764e/compare-readers.mjs:4:357

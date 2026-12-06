@@ -1,0 +1,116 @@
+[
+  {
+    "F03": "PASS",
+    "geometry": {
+      "header": {
+        "x": 1115,
+        "y": 604.1875,
+        "width": 288,
+        "height": 67,
+        "top": 604.1875,
+        "right": 1403,
+        "bottom": 671.1875,
+        "left": 1115
+      },
+      "body": {
+        "x": 1115,
+        "y": 671.1875,
+        "width": 288,
+        "height": 212.578125,
+        "top": 671.1875,
+        "right": 1403,
+        "bottom": 883.765625,
+        "left": 1115
+      },
+      "card": {
+        "x": 1114,
+        "y": 603.1875,
+        "width": 290,
+        "height": 281.578125,
+        "top": 603.1875,
+        "right": 1404,
+        "bottom": 884.765625,
+        "left": 1114
+      },
+      "display": "block"
+    }
+  },
+  {
+    "F01": "PASS",
+    "receipt": {
+      "contract": "aurora.project-record-mutation/1",
+      "operationId": "420cfd40-c136-4eec-8910-93bf3a552146",
+      "workspaceId": "b076e772-00c2-417d-bed8-0bf0dd8287d8",
+      "projectId": "89d61804-1559-451d-b4e8-72f6703ae181",
+      "item": {
+        "kind": "project",
+        "id": "89d61804-1559-451d-b4e8-72f6703ae181",
+        "workspaceId": "b076e772-00c2-417d-bed8-0bf0dd8287d8",
+        "code": "P-000003",
+        "name": "独立复验：首购触达方案",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 3,
+        "createdAt": "2026-12-06T01:25:26.255Z",
+        "updatedAt": "2026-12-06T01:25:27.260Z",
+        "caseId": "81ae8640-13c0-4eb2-95cd-332a0b20a274",
+        "scope": "为可验证的触达方案建立共同范围，保留事实来源。",
+        "expectedDelivery": "形成方案与观察记录，效果由用户判断。",
+        "dueDate": "2026-12-18",
+        "status": "active",
+        "round": 1
+      },
+      "record": {
+        "id": "ca6e04ab-0995-44ec-a4d4-b1063f3838eb",
+        "workspaceId": "b076e772-00c2-417d-bed8-0bf0dd8287d8",
+        "projectId": "89d61804-1559-451d-b4e8-72f6703ae181",
+        "caseId": "81ae8640-13c0-4eb2-95cd-332a0b20a274",
+        "kind": "milestone",
+        "version": 2,
+        "round": 1,
+        "name": "确认触达方案",
+        "dueDate": "2026-12-18",
+        "content": "v1原文：节点由用户判断，保留完整年份及来源。",
+        "state": "done",
+        "action": "complete_node",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "recordedAt": "2026-12-06T01:25:27.260Z",
+        "reason": null,
+        "refs": []
+      }
+    },
+    "visible": "已完成\nv2\n2026/12/18\n确认触达方案\n\nv1原文：节点由用户判断，保留完整年份及来源。\n\nagent · 2026/12/06 GMT+8 09:25\n\n恢复未完成\n恢复并补充说明\n留痕更正\n取消节点\n版本记录",
+    "writesDisabled": true
+  },
+  {
+    "F02": "PASS",
+    "afterOneClickRestore": "待完成\nv3\n2026/12/18\n确认触达方案\n\nv1原文：节点由用户判断，保留完整年份及来源。\n\nagent · 2026/12/06 GMT+8 09:25\n\n标记完成\n完成并补充说明\n编辑计划\n取消节点\n版本记录"
+  },
+  {
+    "F04": "PASS",
+    "drawer": {
+      "x": 800,
+      "y": 0,
+      "width": 640,
+      "height": 1000,
+      "top": 0,
+      "right": 1440,
+      "bottom": 1000,
+      "left": 800
+    },
+    "listBeforeBody": true,
+    "focusReturned": true
+  }
+]

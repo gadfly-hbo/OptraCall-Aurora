@@ -1,0 +1,70 @@
+
+> optracall-aurora@0.1.0 test:browser
+> node --test tests/browser/*.test.mjs
+
+✔ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (14824.189251ms)
+✔ browser I02B: unknown decision save stays recoverable across closed/round states and navigation (5797.915697ms)
+✔ browser I02B: unknown feedback save stays recoverable across closed/round states and navigation (5988.383005ms)
+✔ browser I02B: concurrent correction shows both texts, rebased draft survives reopen, and an explicit old summary stays exact (5875.160769ms)
+✔ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (2426.432127ms)
+✔ browser I02B: device storage failure preserves input and blocks an untrackable write until repaired (1836.791606ms)
+✔ browser I02B: a stale second window cannot erase another unknown original operation (3383.444089ms)
+✔ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (6448.58524ms)
+✔ browser: a pending status request is not mistaken for a committed selection before closing (1676.303279ms)
+✔ browser: real C/P save, reload, close/reopen, responsive light/dark and keyboard focus (15957.970691ms)
+✔ browser: conflict keeps draft and applies only explicitly edited fields against reviewed current revision (8207.633834ms)
+✔ browser: lost response after real commit preserves pending operation across reload and resolves without duplicate writes (5346.32038ms)
+✔ browser: explicit/system/invalid appearance preferences persist independently of business changes (1793.154253ms)
+✔ browser: failed refresh keeps readable detail and offers an explicit retry; narrow navigation traps and returns focus (1681.16996ms)
+✔ browser: persisted long plain text wraps in detail and narrow directory without HTML execution (6253.655921ms)
+✔ browser: directory cards and Project list retain required priority, due date and recent change (2302.736836ms)
+✔ browser: duplicate Case/Project names warn without blocking distinct durable identities (2742.399653ms)
+✔ browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds (3774.731272ms)
+✔ browser: pending lifecycle and edit receipts stay reachable after refresh changes available actions (3806.561366ms)
+✔ browser: pending creation stays reachable from directory and after its parent closes (2766.975491ms)
+✔ browser: UNKNOWN quick status remains reachable after ordinary in-app navigation (1563.876121ms)
+✖ browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts (5535.66848ms)
+✔ browser I02C: Case exact summary warnings and parent partition failures preserve own Project (2679.378085ms)
+✔ browser I02C: unknown original operation persists across navigation and queries before replay (5613.449736ms)
+✔ browser I02C: conflict keeps both versions until explicit rebase; closed stale forms stay blocked (3466.466074ms)
+✔ browser I02C: two stale windows preserve distinct UNKNOWN operations through close/reopen rounds (13679.586667ms)
+✔ browser I02C: storage failure blocks writes; long Project text, dark narrow and keyboard stay usable (6872.807144ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 26
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 142738.911619
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:725:1
+✖ browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts (5535.66848ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /已完成/. Input:
+  
+  '待完成\n' +
+    'v1\n' +
+    '2026/12/18\n' +
+    '人工确认试点\n' +
+    '\n' +
+    '原始说明\n' +
+    '\n' +
+    'agent · 2026/12/06 GMT+8 09:06\n' +
+    '\n' +
+    '标记完成\n' +
+    '编辑计划\n' +
+    '取消节点\n' +
+    '版本记录'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:730:261)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '待完成\nv1\n2026/12/18\n人工确认试点\n\n原始说明\n\nagent · 2026/12/06 GMT+8 09:06\n\n标记完成\n编辑计划\n取消节点\n版本记录',
+    expected: /已完成/,
+    operator: 'match',
+    diff: 'simple'
+  }
