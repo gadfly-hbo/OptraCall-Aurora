@@ -1,0 +1,229 @@
+
+> optracall-aurora@0.1.0 check
+> npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke
+
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+
+> optracall-aurora@0.1.0 check:boundaries
+> node scripts/check-boundaries.mjs
+
+Source layer and current SDK-import boundaries passed.
+
+> optracall-aurora@0.1.0 test
+> node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs
+
+✔ uses read-only same-origin routes and preserves explicit integration states (54.277866ms)
+✔ rejects incompatible health contracts and misleading integration readiness (5.039132ms)
+✔ rejects invalid workspace identity and metadata instead of inventing defaults (1.087898ms)
+✔ reports HTTP failure safely without echoing a response body or retrying (0.624299ms)
+✔ distinguishes invalid JSON from transport failure without leaking errors (0.55407ms)
+✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.598952ms)
+✔ an already cancelled request performs no network work (0.276576ms)
+✔ an explicit service URL is used without copying credentials or query data (1.422159ms)
+✔ I02B client: nested records/summary references and accurate history cannot cross their requested workspace/Case (39.371636ms)
+✔ I02B client: lost acknowledgement resolves the original immutable receipt without posting or switching to latest (3.71066ms)
+✔ I02B client: only an atomically rejected original retry is known unapplied; inaccessible results stay unknown (2.70157ms)
+✔ the explicit React boundary provides transport without markup or network side effects (8.527459ms)
+✔ separate React boundaries preserve separately supplied clients (1.9327ms)
+✔ a consumer outside an explicit boundary cannot silently create a global client (1.706966ms)
+✔ the typed client reads the real local service and preserves workspace identity after restart (86.089352ms)
+✔ management client rejects misleading event actor, parent/Case assignment and invalid metadata before rendering (42.699478ms)
+✔ management client marks a lost write response UNKNOWN and checks the original operation without automatic duplicate writes (2.424114ms)
+✔ management client never turns an arbitrary server error field into its public error code/message (0.710543ms)
+✔ PC03 client: Project versions/history/receipts enforce workspace, Project, Case, record and kind identity (3.777401ms)
+✔ PC03 client: unknown original queries before unchanged retry; unavailable original never becomes absence (1.388695ms)
+✔ client cannot reach host storage or Node resources, including dynamic imports (34.377932ms)
+✔ shared contracts stay browser-safe; only future approved Pi adapter can import Runtime (7.580665ms)
+✔ relative same-layer and shared imports pass; computed imports fail closed (15.854028ms)
+✔ server cannot bypass source boundaries through absolute paths or module URLs (13.207596ms)
+✔ only exact main push CI and both successful matrix jobs authorize adoption (1.953708ms)
+✔ PID is insufficient: process command, token and start time must match (0.269734ms)
+✔ setup success proves its owned process group has exited (13.864112ms)
+✔ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (8668.663807ms)
+✔ first update from the actual old launcher opens through the new worker without a second click (2414.058745ms)
+✔ Mac UI: fixed loopback product URL rejects arbitrary ports and command text (1.438629ms)
+✔ Mac UI: exact healthy product uses system open directly once with bounded timeout (38.635947ms)
+✔ Mac UI: wrong version, failed health, missing HTML and unreadable endpoint never open (2.932199ms)
+✔ Mac UI: native error or timeout retains manual URL without throwing Host failure (1.117055ms)
+✔ Mac UI: Linux checks return a manual address and never invoke a native browser (0.396334ms)
+✔ I02: recognized I01 schema2 upgrades without rewriting roots, old events or receipts (225.333601ms)
+✔ I02B: real HTTP persists exact summary/history, protects input and resolves the original operation after restart (136.328828ms)
+✔ I02B: recognized v3 upgrades additively without rewriting existing roots, CP events, receipts or workspace (203.741898ms)
+✔ I02B: independent decisions persist and replay returns the exact original record receipt (83.43042ms)
+✔ I02B: correction, replacement and withdrawal preserve exact originals and unrelated decisions (37.041256ms)
+✔ I02B: summary locks an exact feedback version and never follows corrections or inactivation (40.095497ms)
+✔ I02B: closed Case permits facts/corrections while stale forms and new business decisions are blocked (41.76692ms)
+✔ I02B: no-op, real connection CAS, scope and factual-time validation share the same authority (49.88309ms)
+✔ I02B: event failure rolls back record, summary, root revision, number and operation as one unit (29.049136ms)
+✔ I02B: lost COMMIT acknowledgement quarantines record reads/writes and restart finds original compound result (23.43661ms)
+✔ I02B: database independently protects exact versions, record kinds and feedback-only summary references (24.824718ms)
+✔ I02B: invalid Unicode is rejected before SQLite can silently replace original text; valid Unicode round-trips exactly (20.581538ms)
+✔ defaults are independent Aurora user data paths on Linux and macOS (2.889557ms)
+✔ invalid data paths, ports and bind hosts are rejected (1.730312ms)
+✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (56.872429ms)
+✔ Host composes trusted roots, persists them across restart and protects HTTP Task writes (34.1191ms)
+✔ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (17.006197ms)
+✔ Host and Origin are restricted to the actual loopback host and port (38.80067ms)
+✖ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (23.93062ms)
+✔ close is idempotent, releases the listener and preserves workspace identity for restart (18.25001ms)
+✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (16.180086ms)
+✔ failed listener startup releases storage for the next isolated attempt (26.47574ms)
+✔ importing CLI is inert and invalid configuration reports a safe fixed error (584.082706ms)
+✔ CLI emits JSON listening receipt and exits cleanly after SIGTERM (320.22916ms)
+✔ I02 HTTP: real C/P creation, explicit owner and idempotent original receipt persist across Host reopen (132.140947ms)
+✔ I02 HTTP: revision conflicts preserve input/current basis; no-op does not add event (40.291531ms)
+✔ I02 HTTP: close/reopen retains rounds, does not cascade and rechecks closed parent for new work (103.961411ms)
+✔ I02 HTTP: write guards reject forged scope/actor, absent or hostile Origin, wrong media/header and malformed/oversize JSON (39.696562ms)
+✔ I02 HTTP: business event failure rolls back closure, state, revision and operation; original operation can then be retried (47.595648ms)
+✔ PC03/06 HTTP: Project records use URL scope, immutable exact history, same events and survive Host restart (60.441235ms)
+✔ PC01/03: stable node versions, exact replay, no-op and reopening preserve originals (68.91166ms)
+✔ PC02/04/05: agreements immutable, closed work guarded, legacy node facts allowed and closure exact (58.571385ms)
+✔ PC03/04: scope, strict input, dates, CAS and old-round forms rejected without partial writes (23.275842ms)
+✔ PC03: event failure rolls back versions/root/identity/operation; database guards immutable records (35.9792ms)
+✔ PC03: lost COMMIT acknowledgement quarantines all capabilities and original result is found after restart (35.292182ms)
+✔ PC03/06: exact v4 upgrades preserve all original rows/receipts and parent failure does not block old node facts (203.92856ms)
+✔ roots have independent identity/numbering and Case-direct or optional-Project tasks without model/session (52.936647ms)
+✔ owner precedence preserves explicit null and distinguishes manual name from identity (46.660661ms)
+✔ wrong workspace, missing Case, foreign Project and hidden identity fields are rejected without changing input (31.96479ms)
+✔ strict creation rejects impossible dates, invalid owner/priority/status/model but accepts complete leap date (20.522356ms)
+✔ two connections use revision CAS, no-op keeps revision/history, replay returns original exact result (36.666875ms)
+✖ roots, events and idempotent creation results survive close/reopen without following latest (47.092666ms)
+✔ database constraints enforce same workspace/Case and immutable root identity independently of commands (37.34074ms)
+✔ parent qualification is checked inside creation while closed-parent name correction stays possible (34.405126ms)
+✔ event write failure rolls back root, number and receipt together (30.145755ms)
+✔ lost COMMIT acknowledgement quarantines all capabilities; reopen resolves original operation without replay (28.329277ms)
+✖ I01: new workspace has independent empty roots and current schema4 (24.967411ms)
+✖ I01: known skeleton v1 upgrades without replacing workspace or metadata (26.834729ms)
+✔ I01: unexpected trigger in v1 is rejected before any schema upgrade (10.906398ms)
+✔ I01: write-lock failure during upgrade preserves v1 bytes; a later explicit open can upgrade (5048.171227ms)
+✔ I01: failed writable reopen preserves the real initialization error instead of double-close masking it (18.51938ms)
+✖ bootstrap persists one workspace and no business seed across reopen (41.349419ms)
+✔ unsupported schema is rejected without modifying the existing database (19.404972ms)
+✔ corrupt and foreign databases are rejected in place (8.722168ms)
+✔ invalid directory and symlink paths preserve their original targets (1.483526ms)
+✔ normal close is idempotent and does not read sibling legacy data (10.033509ms)
+✔ invalid workspace metadata and missing singleton are not silently rebuilt (31.970002ms)
+✔ reserved file directories and database symbolic links cannot redirect writes (1.646788ms)
+✔ a foreign hot rollback journal is rejected without recovery or any byte changes (501.798792ms)
+✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (39.415485ms)
+✔ a symbolic-link ancestor is rejected before creating any target directories or files (2.901024ms)
+✔ TC02: existing Task rename seam requires explicit correction reason after parent closes (42.687867ms)
+✔ TC01/07: real HTTP Task create, properties and original receipt survive Host restart (106.197283ms)
+✔ TC02/06: typed properties, explicit owner clearing, no-op/replay and complete Task history (214.997052ms)
+✔ TC03/04: same-Case organization preserves old attribution; lifecycle needs real never-handed origin and current parents (67.239662ms)
+✔ TC05: exact decisions and agreements persist unchanged across newer sources and organization; no forged refs (45.668681ms)
+✔ TC02/03: event failure rolls back root and receipt; lost commit ACK is quarantined and original result recovered (36.207685ms)
+✔ TC01/03: real v5 schema upgrade preserves every old row and does not invent never-handed provenance (229.759749ms)
+ℹ tests 102
+ℹ suites 0
+ℹ pass 97
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11620.237475
+
+✖ failing tests:
+
+test at tests/server/local-host.test.ts:107:1
+✖ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (23.93062ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 404
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/local-host.test.ts:119:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 404,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/root-commands.test.ts:107:1
+✖ roots, events and idempotent creation results survive close/reopen without following latest (47.092666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - '86f2df13-acf9-4acc-ab17-f1e38ced71b2'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/root-commands.test.ts:117:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '86f2df13-acf9-4acc-ab17-f1e38ced71b2',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/root-schema.test.ts:30:1
+✖ I01: new workspace has independent empty roots and current schema4 (24.967411ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  6 !== 5
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/root-schema.test.ts:35:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 6,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/root-schema.test.ts:41:1
+✖ I01: known skeleton v1 upgrades without replacing workspace or metadata (26.834729ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  6 !== 5
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/root-schema.test.ts:52:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 6,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/storage.test.ts:21:1
+✖ bootstrap persists one workspace and no business seed across reopen (41.349419ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  6 !== 5
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:31:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 6,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

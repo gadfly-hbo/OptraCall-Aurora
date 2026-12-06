@@ -1,0 +1,10 @@
+
+> optracall-aurora@0.1.0 check
+> npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke
+
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+src/client/task-forms.tsx(41,342): error TS2339: Property 'code' does not exist on type 'CaseRecord | ProjectRecord'.
+  Property 'code' does not exist on type 'ProjectRecord'.

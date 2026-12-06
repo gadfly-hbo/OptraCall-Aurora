@@ -1,0 +1,17 @@
+task-edit [{"form":"t-edit","text":"任务名称\n负责人\n\n明确留空表示待指定，不会用操作者补回。\n\n期望日期\n管理优先级\n高\n普通\n低\n\n用于本地管理排序，不改变外部承诺。\n\n用途标签\n工作摘要\n修改说明 · 可选\n取消\n保存任务信息","controls":[{"tag":"INPUT","name":"taskId","value":"t01"},{"tag":"INPUT","name":"expectedVersion","value":"1"},{"tag":"INPUT","name":"operationId","value":"task-operation-mxb7i41i-10nhoa"},{"tag":"INPUT","name":"title","value":"分析新客流失的主要原因"},{"tag":"INPUT","name":"owner","value":"林悦"},{"tag":"INPUT","name":"due","value":"2026-12-08"},{"tag":"SELECT","name":"priority","value":"normal","options":[{"value":"high","label":"高","disabled":false},{"value":"normal","label":"普通","disabled":false},{"value":"low","label":"低","disabled":false}]},{"tag":"INPUT","name":"type","value":"分析"},{"tag":"TEXTAREA","name":"summary","value":""},{"tag":"TEXTAREA","name":"reason","value":""},{"tag":"BUTTON","name":"","value":""},{"tag":"BUTTON","name":"","value":""}]}]
+task-organize [{"form":"p-organize-tasks","text":"任务\nTASK-038 · 分析新客流失的主要原因 · Case直属\n新的项目归属\n移出项目，作为Case直属任务\n首购后触达体验改版\n取消\n保存任务归属","controls":[{"tag":"INPUT","name":"id","value":"p01"},{"tag":"SELECT","name":"taskId","value":"t01","options":[{"value":"t01","label":"TASK-038 · 分析新客流失的主要原因 · Case直属","disabled":false}]},{"tag":"SELECT","name":"targetId","value":"","options":[{"value":"","label":"移出项目，作为Case直属任务","disabled":false},{"value":"p01","label":"首购后触达体验改版","disabled":false}]},{"tag":"BUTTON","name":"","value":""},{"tag":"BUTTON","name":"","value":""}]}]
+task-terminate-form [{"form":"t-terminate","text":"终止理由 · 必填\n取消\n确认终止任务","controls":[{"tag":"INPUT","name":"taskId","value":"t01"},{"tag":"INPUT","name":"expectedVersion","value":"1"},{"tag":"INPUT","name":"operationId","value":"task-operation-mxb7i4t6-hfq82r"},{"tag":"TEXTAREA","name":"reason","value":""},{"tag":"BUTTON","name":"","value":""},{"tag":"BUTTON","name":"","value":""}]}]
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Error: strict mode violation: locator('[data-action="t-restore"]') resolved to 2 elements:
+    1) <button data-id="t01" class="btn btn-primary" data-action="t-restore">…</button> aka getByRole('button', { name: '恢复准备' })
+    2) <button data-id="t01" data-action="t-restore" class="btn btn-secondary btn-small">恢复到准备阶段</button> aka getByRole('button', { name: '恢复到准备阶段' })
+
+Call log:
+[2m  - waiting for locator('[data-action="t-restore"]') to be visible[22m
+
+    at /workspace/scratch/i03t-baseline/read-task-paths.mjs:20:165
+
+Node.js v26.14.0

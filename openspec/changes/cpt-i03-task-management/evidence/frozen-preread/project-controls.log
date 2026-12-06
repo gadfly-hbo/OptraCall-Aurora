@@ -1,0 +1,352 @@
+[
+  { tag: 'BUTTON', text: '返回上个位置', action: 'nav-back', id: undefined },
+  {
+    tag: 'BUTTON',
+    text: '页面帮助',
+    action: 'help-current-page',
+    id: undefined
+  },
+  {
+    tag: 'BUTTON',
+    text: '全部项目',
+    action: 'p-ui-project-directory',
+    id: undefined
+  },
+  {
+    tag: 'BUTTON',
+    text: '提升新客 30 日复购',
+    action: undefined,
+    id: undefined
+  },
+  { tag: 'BUTTON', text: '编辑项目', action: 'edit-project', id: 'p01' },
+  {
+    tag: 'BUTTON',
+    text: '项目助手',
+    action: 'project-assistant',
+    id: 'p01'
+  },
+  { tag: 'BUTTON', text: '新建任务', action: 'new-task', id: undefined },
+  { tag: 'BUTTON', text: '3项任务', action: 'p-tasks', id: 'p01' },
+  { tag: 'BUTTON', text: '1项待验收任务', action: 'p-tasks', id: 'p01' },
+  { tag: 'BUTTON', text: '1份已接收成果', action: 'p-ui-section', id: 'p01' },
+  { tag: 'BUTTON', text: '编辑', action: 'edit-project', id: 'p01' },
+  {
+    tag: 'BUTTON',
+    text: '组织已有任务',
+    action: 'p-organize-tasks',
+    id: 'p01'
+  },
+  { tag: 'BUTTON', text: '新建任务', action: 'new-task', id: '' },
+  { tag: 'BUTTON', text: '筛选', action: undefined, id: undefined },
+  { tag: 'BUTTON', text: '搜索', action: undefined, id: undefined },
+  {
+    tag: 'BUTTON',
+    text: '分析新客流失的主要原因',
+    action: undefined,
+    id: undefined
+  },
+  { tag: 'BUTTON', text: '', action: undefined, id: undefined },
+  { tag: 'BUTTON', text: '移出', action: 'p-remove-task', id: 'p01' },
+  {
+    tag: 'BUTTON',
+    text: '设计首购后 7 日触达方案',
+    action: undefined,
+    id: undefined
+  },
+  { tag: 'BUTTON', text: '', action: undefined, id: undefined },
+  {
+    tag: 'BUTTON',
+    text: '实现首购后提醒与触达组件',
+    action: undefined,
+    id: undefined
+  },
+  { tag: 'BUTTON', text: '', action: undefined, id: undefined },
+  {
+    tag: 'SUMMARY',
+    text: '关键节点3 个人工确认进展，保留更正与取消记录',
+    action: undefined,
+    id: undefined
+  },
+  { tag: 'BUTTON', text: '添加节点', action: 'add-milestone', id: 'p01' },
+  { tag: 'BUTTON', text: '确认触达方案', action: 'p-ui-record', id: 'p01' },
+  {
+    tag: 'BUTTON',
+    text: '标记完成',
+    action: 'toggle-milestone',
+    id: 'p01'
+  },
+  {
+    tag: 'BUTTON',
+    text: '编辑计划',
+    action: 'p-edit-milestone',
+    id: 'p01'
+  },
+  {
+    tag: 'BUTTON',
+    text: '取消节点',
+    action: 'p-cancel-milestone',
+    id: 'p01'
+  },
+  {
+    tag: 'BUTTON',
+    text: '版本记录',
+    action: 'p-milestone-history',
+    id: 'p01'
+  },
+  { tag: 'BUTTON', text: '完成组件与内容', action: 'p-ui-record', id: 'p01' },
+  {
+    tag: 'BUTTON',
+    text: '标记完成',
+    action: 'toggle-milestone',
+    id: 'p01'
+  },
+  {
+    tag: 'BUTTON',
+    text: '编辑计划',
+    action: 'p-edit-milestone',
+    id: 'p01'
+  },
+  {
+    tag: 'BUTTON',
+    text: '取消节点',
+    action: 'p-cancel-milestone',
+    id: 'p01'
+  },
+  {
+    tag: 'BUTTON',
+    text: '版本记录',
+    action: 'p-milestone-history',
+    id: 'p01'
+  },
+  { tag: 'BUTTON', text: '启动小范围试点', action: 'p-ui-record', id: 'p01' },
+  {
+    tag: 'BUTTON',
+    text: '标记完成',
+    action: 'toggle-milestone',
+    id: 'p01'
+  },
+  {
+    tag: 'BUTTON',
+    text: '编辑计划',
+    action: 'p-edit-milestone',
+    id: 'p01'
+  },
+  {
+    tag: 'BUTTON',
+    text: '取消节点',
+    action: 'p-cancel-milestone',
+    id: 'p01'
+  },
+  {
+    tag: 'BUTTON',
+    text: '版本记录',
+    action: 'p-milestone-history',
+    id: 'p01'
+  },
+  {
+    tag: 'SUMMARY',
+    text: '已接收成果1 份查看任务原始交付，验收仍在对应任务内',
+    action: undefined,
+    id: undefined
+  },
+  {
+    tag: 'BUTTON',
+    text: '设计首购后 7 日触达方案',
+    action: undefined,
+    id: undefined
+  },
+  { tag: 'BUTTON', text: '预览准确交付', action: 'p-delivery', id: 'p01' },
+  {
+    tag: 'BUTTON',
+    text: '到原任务查看验收',
+    action: 'p-delivery-task',
+    id: 'p01'
+  },
+  {
+    tag: 'SUMMARY',
+    text: '共用约定未设置可选 · 尚未设置，建议模板不会自动生效',
+    action: undefined,
+    id: undefined
+  },
+  {
+    tag: 'BUTTON',
+    text: '设置约定',
+    action: 'project-agreements',
+    id: 'p01'
+  },
+  {
+    tag: 'BUTTON',
+    text: '从建议模板起草',
+    action: 'p-agreement-template',
+    id: 'p01'
+  },
+  {
+    tag: 'SUMMARY',
+    text: '项目过程与结束依据5 条项目记录完整保留，首页与 Case 显示同源事件',
+    action: undefined,
+    id: undefined
+  },
+  {
+    tag: 'BUTTON',
+    text: '调整任务「分析新客流失的主要原因」：Case直属 → 首购后触达体验改版林悦 · 本地记录 · 12/06 10:28',
+    action: 'p-history-event',
+    id: 'p01'
+  },
+  {
+    tag: 'BUTTON',
+    text: '已接收并保全交付 v1，等待验收林悦 · 本地记录 · 12/03 10:20',
+    action: 'p-history-event',
+    id: 'p01'
+  },
+  {
+    tag: 'BUTTON',
+    text: '旧节点记录：启动小范围试点原操作者未知 · 旧记录 · 原记录未提供准确时间',
+    action: 'p-history-event',
+    id: 'p01'
+  },
+  {
+    tag: 'BUTTON',
+    text: '旧节点记录：完成组件与内容原操作者未知 · 旧记录 · 原记录未提供准确时间',
+    action: 'p-history-event',
+    id: 'p01'
+  },
+  {
+    tag: 'BUTTON',
+    text: '旧节点记录：确认触达方案原操作者未知 · 旧记录 · 原记录未提供准确时间',
+    action: 'p-history-event',
+    id: 'p01'
+  },
+  {
+    tag: 'BUTTON',
+    text: '结束项目',
+    action: 'complete-project',
+    id: 'p01'
+  },
+  { tag: 'BUTTON', text: '查看全部', action: 'p-inbox', id: 'p01' },
+  {
+    tag: 'BUTTON',
+    text: '需我处理 3',
+    action: 'p-ui-reminder-scope',
+    id: undefined
+  },
+  {
+    tag: 'BUTTON',
+    text: '全部相关 3',
+    action: 'p-ui-reminder-scope',
+    id: undefined
+  },
+  {
+    tag: 'BUTTON',
+    text: '设计首购后 7 日触达方案',
+    action: 'inbox-source',
+    id: 'knowledge:t03:a01:2:3'
+  },
+  {
+    tag: 'BUTTON',
+    text: '提升新客 30 日复购',
+    action: undefined,
+    id: undefined
+  },
+  {
+    tag: 'BUTTON',
+    text: '核对知识变化',
+    action: 'inbox-source',
+    id: 'knowledge:t03:a01:2:3'
+  },
+  {
+    tag: 'BUTTON',
+    text: '标为已读',
+    action: 'inbox-read',
+    id: 'knowledge:t03:a01:2:3'
+  },
+  {
+    tag: 'BUTTON',
+    text: '稍后',
+    action: 'inbox-later',
+    id: 'knowledge:t03:a01:2:3'
+  },
+  {
+    tag: 'BUTTON',
+    text: '',
+    action: 'inbox-hide',
+    id: 'knowledge:t03:a01:2:3'
+  },
+  {
+    tag: 'BUTTON',
+    text: '设计首购后 7 日触达方案',
+    action: 'inbox-source',
+    id: 'e-review:t03:d01:1'
+  },
+  {
+    tag: 'BUTTON',
+    text: '提升新客 30 日复购',
+    action: undefined,
+    id: undefined
+  },
+  {
+    tag: 'BUTTON',
+    text: '查看交付',
+    action: 'inbox-source',
+    id: 'e-review:t03:d01:1'
+  },
+  {
+    tag: 'BUTTON',
+    text: '标为已读',
+    action: 'inbox-read',
+    id: 'e-review:t03:d01:1'
+  },
+  {
+    tag: 'BUTTON',
+    text: '稍后',
+    action: 'inbox-later',
+    id: 'e-review:t03:d01:1'
+  },
+  {
+    tag: 'BUTTON',
+    text: '',
+    action: 'inbox-hide',
+    id: 'e-review:t03:d01:1'
+  },
+  {
+    tag: 'BUTTON',
+    text: '分析新客流失的主要原因',
+    action: 'inbox-source',
+    id: 'knowledge:t01:a01:2:3'
+  },
+  {
+    tag: 'BUTTON',
+    text: '提升新客 30 日复购',
+    action: undefined,
+    id: undefined
+  },
+  {
+    tag: 'BUTTON',
+    text: '核对知识变化',
+    action: 'inbox-source',
+    id: 'knowledge:t01:a01:2:3'
+  },
+  {
+    tag: 'BUTTON',
+    text: '标为已读',
+    action: 'inbox-read',
+    id: 'knowledge:t01:a01:2:3'
+  },
+  {
+    tag: 'BUTTON',
+    text: '稍后',
+    action: 'inbox-later',
+    id: 'knowledge:t01:a01:2:3'
+  },
+  {
+    tag: 'BUTTON',
+    text: '',
+    action: 'inbox-hide',
+    id: 'knowledge:t01:a01:2:3'
+  },
+  {
+    tag: 'BUTTON',
+    text: '提升新客 30 日复购',
+    action: undefined,
+    id: undefined
+  }
+]

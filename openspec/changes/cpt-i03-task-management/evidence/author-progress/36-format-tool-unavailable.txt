@@ -1,0 +1,1 @@
+Formatting inspection only; no source writes occurred. Installed TypeScript7.0.2 exposes native APIs and has no legacy createPrinter/NewLineKind export. Initial import/LineFeed access raised TypeError before file loop. No dependency installation or third-party changes; no product RED claim.

@@ -1,0 +1,15 @@
+task-organized []
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.click: Error: strict mode violation: locator('[data-action="case-tab"][data-tab="decisions"]') resolved to 2 elements:
+    1) <button class="tab " data-tab="decisions" data-action="case-tab">决策与反馈</button> aka getByRole('button', { name: '决策与反馈' })
+    2) <button data-tab="decisions" data-action="case-tab" class="btn btn-quiet btn-small">…</button> aka getByRole('button', { name: '查看全部' }).nth(1)
+
+Call log:
+[2m  - waiting for locator('[data-action="case-tab"][data-tab="decisions"]')[22m
+
+    at /workspace/scratch/i03t-baseline/read-task-context.mjs:8:122
+
+Node.js v26.14.0

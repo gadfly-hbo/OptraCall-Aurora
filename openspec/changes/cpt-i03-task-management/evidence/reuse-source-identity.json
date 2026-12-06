@@ -1,0 +1,18 @@
+[
+  {
+    "path": "src/host/project-store.ts",
+    "sourceCommit": "418a8f8a2d6c627cd1984a4e87924b1349228bb2",
+    "blob": "b6de303633acd1be09703c5403ac7f95cce3f0aa",
+    "sha256": "d8029dc732d3edc80f655a3dbf44307b54f5fd121c912473907faea099fc22c1",
+    "bytes": 68587,
+    "local": "/workspace/scratch/i03t-source-418a8f8/project-store.ts.exact"
+  },
+  {
+    "path": "src/host/task-assignment.ts",
+    "sourceCommit": "418a8f8a2d6c627cd1984a4e87924b1349228bb2",
+    "blob": "b79566b8b810533b9cff1e515a6f443a520934c7",
+    "sha256": "02ef80d5d5bf825ef9fa3d777cd76c0e6da6b13ece4d14fc06bbd7c870ecf0ff",
+    "bytes": 5963,
+    "local": "/workspace/scratch/i03t-source-418a8f8/task-assignment.ts.exact"
+  }
+]

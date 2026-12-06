@@ -4,6 +4,8 @@ import type { LocalActor, CreateCaseInput, CreateProjectInput, EditRootInput, Cl
 import type { ManagementDirectory, ManagementDetail } from '../shared/management-contracts.ts';
 import type { CaseRecordCommand } from '../shared/case-record-contracts.ts';
 import type { ProjectRecordCommand } from '../shared/project-record-contracts.ts';
+import type { TaskUpdateInput,TaskLifecycleInput,TaskOrganizeInput,TaskDirectory } from '../shared/task-contracts.ts';
+import type { CreateTaskInput } from '../shared/root-contracts.ts';
 import { RootCommandError } from './root-commands.ts';
 import type { RootCommands } from './root-commands.ts';
 
@@ -41,9 +43,25 @@ export async function handleManagementRequest(request: IncomingMessage, response
   const operationMatch = /^\/api\/operations\/([0-9a-f-]{36})$/u.exec(pathname);
   const recordMatch = /^\/api\/cases\/([0-9a-f-]{36})\/records(?:\/([0-9a-f-]{36}))?$/u.exec(pathname);
   const projectRecordMatch = /^\/api\/projects\/([0-9a-f-]{36})\/records(?:\/([0-9a-f-]{36}))?$/u.exec(pathname);
-  if (!match && !operationMatch && !recordMatch && !projectRecordMatch && pathname !== '/api/management') return false;
+  const taskMatch = /^\/api\/tasks(?:\/([0-9a-f-]{36})(?:\/(update|organize|terminate|restore|history))?)?$/u.exec(pathname);
+  if (!match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && pathname !== '/api/management') return false;
   const { commands: c, workspace, actor } = context;
   try {
+    if(taskMatch){
+      const id=taskMatch[1],action=taskMatch[2];
+      if(request.method==='GET'){
+        if(!id){const directory:TaskDirectory={contract:'aurora.tasks/1',workspace,actor,tasks:c.list('task',workspace.id).map(t=>c.tasks.detail(workspace.id,t.id))};json(response,200,directory);}
+        else if(!action)json(response,200,c.tasks.detail(workspace.id,id));
+        else if(action==='history')json(response,200,c.tasks.history(workspace.id,id,new URLSearchParams(request.url?.split('?')[1]).get('cursor')??undefined));
+        else throw new RequestError(405,'METHOD_NOT_ALLOWED');
+      }else if(request.method==='POST'&&action!=='history'&&(!id||action)){
+        const payload=await body(request);if(Object.hasOwn(payload,'id'))throw new RequestError(400,'INVALID_INPUT');
+        const input={...payload,id};
+        const item=!id?c.createTask(payload as unknown as CreateTaskInput):action==='update'?c.tasks.update(input as unknown as TaskUpdateInput):action==='organize'?c.tasks.organize(input as unknown as TaskOrganizeInput):action==='terminate'?c.tasks.terminate(input as unknown as TaskLifecycleInput):action==='restore'?c.tasks.restore(input as unknown as TaskLifecycleInput):(()=>{throw new RequestError(405,'METHOD_NOT_ALLOWED');})();
+        json(response,id?200:201,{contract:'aurora.task-mutation/1',item});
+      }else throw new RequestError(405,'METHOD_NOT_ALLOWED');
+      return true;
+    }
     if (projectRecordMatch) {
       const projectId = projectRecordMatch[1]!, recordId = projectRecordMatch[2];
       if (request.method === 'GET') json(response, 200, recordId ? c.projectRecords.history(workspace.id, projectId, recordId) : c.projectRecords.view(workspace.id, projectId));
@@ -91,7 +109,7 @@ export async function handleManagementRequest(request: IncomingMessage, response
       const detail: ManagementDetail = { contract: 'aurora.detail/1', item,
         parent: item.kind === 'project' ? (() => { try { return c.get('case', workspace.id, item.caseId); } catch { return null; } })() : null,
         projects: c.list('project', workspace.id).filter(project => project.caseId === caseId), taskSummary: counts(id, kind),
-        events: c.events(workspace.id, caseId, item.kind === 'project' ? id : undefined).filter(event => kind === 'case' || event.projectId === id), closures: c.closures(kind, workspace.id, id),
+        events: c.events(workspace.id, caseId, item.kind === 'project' ? id : undefined), closures: c.closures(kind, workspace.id, id),
         ...(item.kind === 'project' ? { milestoneSummary: (() => { try { const nodes = c.projectRecords.view(workspace.id, item.id).milestones;
           return { total: nodes.length, unfinished: nodes.filter(n => n.state === 'pending').length }; } catch { return null; } })() } : {}) };
       json(response, 200, detail); return true;

@@ -1,0 +1,10 @@
+✔ TC02: existing Task rename seam requires explicit correction reason after parent closes (47.572458ms)
+✔ TC01/07: real HTTP Task create, properties and original receipt survive Host restart (105.710168ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 412.582233

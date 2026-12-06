@@ -1,0 +1,7 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+src/client/task-api.ts(30,7): error TS18046: 'source.record' is of type 'unknown'.
+src/client/task-api.ts(30,40): error TS18046: 'source.record' is of type 'unknown'.
+src/client/task-api.ts(35,147): error TS18046: 'value.workspace' is of type 'unknown'.

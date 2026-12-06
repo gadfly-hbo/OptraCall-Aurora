@@ -1,0 +1,12 @@
+
+> optracall-aurora@0.1.0 check
+> npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke
+
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+tests/server/task-management.test.ts(58,167): error TS18048: 'creation.changes.dueDate' is possibly 'undefined'.
+tests/server/task-management.test.ts(71,132): error TS18048: 'join.changes.projectId' is possibly 'undefined'.
+tests/server/task-management.test.ts(81,28): error TS2349: This expression is not callable.
+  Type 'RootEvent' has no call signatures.

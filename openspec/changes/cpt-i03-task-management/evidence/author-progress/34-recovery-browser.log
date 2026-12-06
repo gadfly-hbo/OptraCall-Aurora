@@ -1,0 +1,14 @@
+✔ browser I03T: explicit Case Task creation, real reload and property/lifecycle changes use one saved root (3284.453802ms)
+✔ browser I03T: center metrics, same-query list/kanban, independent tabs and exact C/P count navigation (2024.942189ms)
+✔ browser I03T: Project organizes Case-direct Task through the same command and exact agreement never upgrades (1992.653705ms)
+✔ browser I03T: two UNKNOWN requests survive navigation and resolving either preserves a newer ordinary draft (12127.687909ms)
+✔ browser I03T: storage failure blocks POST and CAS rebase keeps only explicit local edits (4308.927976ms)
+✔ browser I03T: committed receipt renders immediately during held reads and an old receipt cannot replace newer content (4276.610288ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28745.508654

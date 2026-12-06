@@ -1,0 +1,23 @@
+✔ browser I03T: explicit Case Task creation, real reload and property/lifecycle changes use one saved root (5748.391327ms)
+✖ browser I03T: center metrics, same-query list/kanban, independent tabs and exact C/P count navigation (9524.165703ms)
+✔ browser I03T: Project organizes Case-direct Task through the same command and exact agreement never upgrades (1991.813114ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18090.342816
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:97:1
+✖ browser I03T: center metrics, same-query list/kanban, independent tabs and exact C/P count navigation (9524.165703ms)
+  locator.waitFor: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for locator('.task-table tbody tr') to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:106:219) {
+    name: 'TimeoutError'
+  }

@@ -20,13 +20,21 @@ test('I02B: recognized v3 upgrades additively without rewriting existing roots, 
   const old = createRootCommands(db, w, actor);
   const a = old.createCase({ workspaceId: w, operationId: randomUUID(), name: '原Case' });
   const p = old.createProject({ workspaceId: w, operationId: randomUUID(), caseId: a.id, name: '原项目' });
-  old.createTask({ workspaceId: w, operationId: randomUUID(), caseId: a.id, projectId: p.id, name: '原直属/项目Task' });
+  // Seed a genuine old-shape Task without invoking the new Task context service.
+  const taskId=randomUUID(),operationId=randomUUID(),time='2026-12-04T01:00:00.000Z';
+  db.exec('BEGIN IMMEDIATE');
+  db.prepare(`INSERT INTO tasks (id,workspace_id,code,name,creator_id,creator_name,owner_json,revision,created_at,updated_at,case_id,project_id,summary,purpose,priority,status)
+    VALUES (?,?,?,?,?,?,?,1,?,?,?,?,?,?,'normal','draft')`).run(taskId,w,'T-000001','原直属/项目Task',actor.id,actor.name,JSON.stringify(actor),time,time,a.id,p.id,'原摘要','');
+  db.prepare('INSERT INTO root_counters VALUES (?,?,1)').run(w,'task');
+  db.prepare('INSERT INTO root_operations VALUES (?,?,?,?,?,?)').run(operationId,w,actor.id,'0'.repeat(64),JSON.stringify({originalTask:taskId}),time);
+  db.prepare('INSERT INTO root_events VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(randomUUID(),w,'task',taskId,a.id,p.id,taskId,1,'created',actor.id,actor.name,operationId,JSON.stringify({name:{before:null,after:'原直属/项目Task'}}),time);
+  db.exec('COMMIT');
   old.update('case', { workspaceId: w, operationId: randomUUID(), id: a.id, expectedRevision: 1, background: '原背景' });
   const tables = ['workspaces', 'cases', 'projects', 'tasks', 'root_events', 'root_operations', 'root_counters', 'cp_events', 'root_closures', 'root_reopens'];
   const before = Object.fromEntries(tables.map(table => [table, db.prepare(`SELECT * FROM ${table}`).all()])); db.close();
   const store = openWorkspaceStore(dir); t.after(() => store.close());
   const after = new DatabaseSync(path, { readOnly: true }); t.after(() => after.close());
-  assert.equal(after.prepare('PRAGMA user_version').get()?.user_version, 5);
+  assert.equal(after.prepare('PRAGMA user_version').get()?.user_version, 6);
   for (const table of tables) assert.deepEqual(after.prepare(`SELECT * FROM ${table}`).all(), before[table]);
   assert.equal(store.workspace.id, w); assert.equal(store.forActor(actor).caseRecords.view(w, a.id).records.length, 0);
 });

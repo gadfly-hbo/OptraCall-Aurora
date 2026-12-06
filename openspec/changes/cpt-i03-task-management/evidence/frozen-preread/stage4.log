@@ -1,0 +1,14 @@
+task-organized []
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-action="case-tab"][data-value="decisions"]')[22m
+
+    at /workspace/scratch/i03t-baseline/read-task-context.mjs:8:124 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0

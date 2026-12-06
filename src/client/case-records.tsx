@@ -60,7 +60,7 @@ export function RecordPendingRecovery({ workspaceId, navigate }: { workspaceId: 
     {!!saved.drafts.length && <section className="callout warning" aria-label="待核记录保存"><p>有 {saved.drafts.length} 项决定或观察保存结果待核对，原操作身份仍保留。</p><ul className="pending-saves">{saved.drafts.map(d => <li key={d.pending!.operationId}><button className="text-link" onClick={() => navigate(`/cases/${d.caseId}?recordRecovery=${d.pending!.operationId}&open=${crypto.randomUUID()}`)}>核对记录保存结果 · {d.kind === 'decision' ? '决定' : '观察'}{d.fields.content ? `：${d.fields.content.slice(0, 45)}` : ''}</button></li>)}</ul></section>}</>;
 }
 
-export function useCaseRecordUI(item: CaseRoot | null, actorName: string, changed: () => void, recoveryKey: string) {
+export function useCaseRecordUI(item: CaseRoot | null, actorName: string, changed: () => void, recoveryKey: string,prepareTask?: (record:CaseRecord)=>void) {
   const [view, setView] = useState<CaseRecordsView | null>(null), [error, setError] = useState<ManagementClientError | null>(null);
   const [reload, setReload] = useState(0), [request, setRequest] = useState<Request | null>(null);
   const [reader, setReader] = useState<{ id: string; version?: number } | null>(null);
@@ -90,7 +90,7 @@ export function useCaseRecordUI(item: CaseRoot | null, actorName: string, change
     const latest = view?.records.find(r => r.id === selected.id);
     if (latest) open({ action: 'select_summary', kind: 'feedback', record: latest, preview: selected, selectedVersion: selected.version });
   }}/>}</>;
-  return { view, item: current, error, retry, open, read, dialogs, notice };
+  return { view, item: current, error, retry, open, read, dialogs, notice,prepareTask };
 }
 type Controller = ReturnType<typeof useCaseRecordUI>;
 
@@ -121,7 +121,7 @@ function RecordCard({ record: r, control, compact = false }: { record: CaseRecor
       {decision && r.state === 'active' && <><button className="btn quiet small" disabled={closed} title={closed ? '新的经营决定需先重开 Case' : undefined} onClick={() => control.open({ action: 'replace', kind: r.kind, record: r })}>以新决定替代</button><button className="btn quiet small" onClick={() => control.open({ action: 'withdraw', kind: r.kind, record: r })}>撤回</button></>}
       {!decision && r.state === 'active' && <button className="btn quiet small" onClick={() => control.open({ action: 'inactivate', kind: r.kind, record: r })}>不再采用</button>}
       <button className="btn quiet small" onClick={() => control.read(r.id)}>版本记录</button>
-      {decision && r.state === 'active' && <button className="btn secondary small record-last-action" disabled title="Task 草稿入口将在 I03 接通">准备任务草稿</button>}
+      {decision && r.state === 'active' && <button className="btn secondary small record-last-action" disabled={!control.prepareTask||control.item?.status==='closed'} onClick={()=>control.prepareTask?.(r)}>准备任务草稿</button>}
       {!decision && r.state === 'active' && !adopted && <button className="btn secondary small record-last-action" onClick={() => control.open({ action: 'select_summary', kind: r.kind, record: r, selectedVersion: r.version })}>设为当前摘要</button>}
     </div>}
   </article>;

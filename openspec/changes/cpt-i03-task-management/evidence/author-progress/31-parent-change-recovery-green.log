@@ -1,0 +1,10 @@
+✔ TC05/07 client: actual Task envelopes validate parent, scope, exact source versions and immutable identities (74.498793ms)
+✔ TC07 client: UNKNOWN queries the exact operation; inaccessible is not absence and safe retry never changes input (22.995265ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 250.009527

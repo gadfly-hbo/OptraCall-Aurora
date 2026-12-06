@@ -4,6 +4,8 @@ import { createProjectRecordCommands } from './project-records.ts';
 import type { ProjectRecordCommands, ProjectRecordReceipt } from '../shared/project-record-contracts.ts';
 import { createCaseRecordCommands } from './case-records.ts';
 import type { CaseRecordCommands, CaseRecordReceipt } from '../shared/case-record-contracts.ts';
+import { createTaskManagement } from './task-management.ts';
+import type { TaskManagementCommands } from '../shared/task-contracts.ts';
 import type {
   CreateCaseInput, CreateProjectInput, CreateTaskInput, LocalActor, ManagementRoot,
   RenameRootInput, RootByKind, RootEvent, RootKind, RootOwner,
@@ -124,6 +126,7 @@ function repository<K extends RootKind>(db: DatabaseSync, workspaceId: string, k
 export interface RootCommands {
   readonly caseRecords: CaseRecordCommands;
   readonly projectRecords: ProjectRecordCommands;
+  readonly tasks: TaskManagementCommands;
   newOperationId(): string;
   createCase(input: CreateCaseInput): RootByKind['case'];
   createProject(input: CreateProjectInput): RootByKind['project'];
@@ -185,7 +188,9 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
       randomUUID(), workspaceId, root.kind, root.id, root.kind === 'case' ? root.id : root.caseId,
       root.kind === 'project' ? root.id : root.kind === 'task' ? root.projectId : null,
       root.kind === 'task' ? root.id : null, root.revision, before === null ? 'created' : 'renamed',
-      actor.id, actor.name, operationId, JSON.stringify({ name: { before, after: root.name } }), root.updatedAt,
+      actor.id, actor.name, operationId, JSON.stringify({ name: { before, after: root.name },
+        ...(root.kind==='task'&&before===null?Object.fromEntries((['owner','dueDate','priority','summary','purpose','status'] as const).map(key=>[key,{before:null,after:root[key]}])):{}),
+      }), root.updatedAt,
     );
   }
   function parents(caseId: string, projectId: string | null): RootOwner {
@@ -203,7 +208,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     rootKind(kind); scope(input.workspaceId);
     const extra = kind === 'case' ? ['background', 'expectedOutcome', 'priority']
       : kind === 'project' ? ['caseId', 'scope', 'expectedDelivery', 'dueDate']
-        : ['caseId', 'projectId', 'summary', 'purpose', 'dueDate', 'priority'];
+        : ['caseId', 'projectId', 'summary', 'purpose', 'dueDate', 'priority', 'references', 'followupOf'];
     keys(input, [...commonKeys, ...extra]);
     const data = input as unknown as Record<string, unknown>;
     const name = text(data.name).trim();
@@ -215,7 +220,8 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
       : kind === 'project'
         ? { case_id: caseId, scope: text(data.scope ?? '', 20000, true), expected_delivery: text(data.expectedDelivery ?? '', 20000, true), due_date: date(data.dueDate), status: 'active' }
         : { case_id: caseId, project_id: projectId, summary: text(data.summary ?? '', 20000, true), purpose: text(data.purpose ?? '', 20000, true), due_date: date(data.dueDate), priority: priority(data.priority), status: 'draft' };
-    return operation(input.operationId, { action: 'create', kind, name, owner: selectedOwner ?? null, inheritOwner: selectedOwner === undefined, ...details }, () => {
+    const context = kind === 'task' ? { ...(data.references === undefined ? {} : { references:data.references }), ...(data.followupOf === undefined ? {} : { followupOf:data.followupOf }) } : {};
+    return operation(input.operationId, { action: 'create', kind, name, owner: selectedOwner ?? null, inheritOwner: selectedOwner === undefined, ...details, ...context }, () => {
       const inherited = caseId ? parents(caseId, projectId) : actor;
       const resolvedOwner = selectedOwner === undefined ? inherited : selectedOwner;
       const next = db.prepare(`INSERT INTO root_counters VALUES (?,?,1)
@@ -226,6 +232,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
         creator_id: actor.id, creator_name: actor.name, owner_json: resolvedOwner === null ? null : JSON.stringify(resolvedOwner),
         revision: 1, created_at: time, updated_at: time, ...details,
       }) as RootByKind[K];
+      if (result.kind === 'task') taskManagement.created(result, input as CreateTaskInput);
       appendEvent(result, input.operationId, null);
       return result;
     });
@@ -293,8 +300,12 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     changed: before => changedRoot('project', before, {}) as RootByKind['project'],
     assertNewWork: before => { if (before.status === 'closed') fail('PARENT_CLOSED'); parents(before.caseId, null); },
   });
+  const taskManagement = createTaskManagement(db, { workspaceId,actor,scope,operation,fail,caseRecords,projectRecords,
+    getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),getProject:id=>repos.project.get(id),
+    updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),text,uuid,date,owner,priority,canonical,
+  });
   return {
-    caseRecords, projectRecords,
+    caseRecords, projectRecords, tasks:taskManagement,
     newOperationId: () => randomUUID(),
     operationResult(targetWorkspace, operationId) {
       scope(targetWorkspace);
@@ -325,8 +336,10 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
         // Name correction remains possible for closed parents; no status/new-work mutation.
         if (before.name === name) return before as RootByKind[typeof kind];
         if (before.kind !== 'task') qualifyEdit(before, ['name'], reason);
+        else taskManagement.qualifyCorrection(before,reason);
         const after = repo.rename(before as never, name, new Date().toISOString());
-        if (after.kind !== 'task' && reason) cpEvent(after, input.operationId, 'updated', { name: { before: before.name, after: after.name } }, reason);
+        if (after.kind === 'task' && before.kind === 'task') taskManagement.renamed(before,after,input.operationId,reason);
+        else if (after.kind !== 'task' && reason) cpEvent(after, input.operationId, 'updated', { name: { before: before.name, after: after.name } }, reason);
         else appendEvent(after, input.operationId, before.name);
         return after as RootByKind[typeof kind];
       });
@@ -398,14 +411,16 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
         UNION ALL SELECT id,workspace_id,kind,subject_id,case_id,project_id,NULL AS task_id,revision,action,actor_id,actor_name,operation_id,changes_json,occurred_at,reason,record_id
         FROM case_record_events WHERE workspace_id=? AND case_id=?
         UNION ALL SELECT id,workspace_id,kind,subject_id,case_id,project_id,NULL AS task_id,revision,action,actor_id,actor_name,operation_id,changes_json,occurred_at,reason,record_id
-        FROM project_record_events WHERE workspace_id=? AND case_id=? ORDER BY occurred_at DESC,id DESC`).all(workspaceId, caseId, workspaceId, caseId, workspaceId, caseId, workspaceId, caseId).map<RootEvent>(row => ({
+        FROM project_record_events WHERE workspace_id=? AND case_id=?
+        UNION ALL SELECT *,NULL AS record_id FROM task_events WHERE workspace_id=? AND case_id=? ORDER BY occurred_at DESC,id DESC`).all(workspaceId, caseId, workspaceId, caseId, workspaceId, caseId, workspaceId, caseId,workspaceId,caseId).map<RootEvent>(row => ({
         id: String(row.id), workspaceId, kind: row.kind as RootKind, subjectId: String(row.subject_id),
         caseId: String(row.case_id), projectId: row.project_id as string | null, taskId: row.task_id as string | null,
         revision: Number(row.revision), action: row.action as RootEvent['action'],
         actor: { kind: 'local', id: String(row.actor_id), name: String(row.actor_name) },
         operationId: String(row.operation_id), occurredAt: String(row.occurred_at), changes: JSON.parse(String(row.changes_json)) as RootEvent['changes'],
         ...(row.reason === null ? {} : { reason: String(row.reason) }), ...(row.record_id === null ? {} : { recordId: String(row.record_id) }),
-      })).filter(event => projectId === undefined || event.projectId === projectId);
+      })).filter(event => projectId === undefined || event.projectId === projectId
+        || event.action==='task_organized' && event.changes.projectId?.after===projectId);
     },
   };
 }

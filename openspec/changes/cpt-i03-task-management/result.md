@@ -1,0 +1,25 @@
+# I03T 实施结果（进行中）
+
+Refs #17 / #10。当前为规格/基准/来源准备，生产实现与验收未完成。正式领取见工单7449749497；Node26.14.0，最新main b1dba1a，未重装工具链，不操作Mac。
+
+前序I02-C实际已交付：PR18，产品eb11f4e→纯封存head4446758→squash/main b1dba1a；Git树一致。PR CI47596421074和main push CI47596637818精确SHA/event成功，两轮Node25/26核心/审计PASS、Node26生产浏览器PASS。用户确认原文及最终回执见[工单13](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227)。本记录只补后续真实阶段，不改写I02-C原候选中的历史待执行/失败文字。
+
+原始浏览器基准读取第一次按draft找种子Task，但默认目录只有ready等状态而超时；改选实际可见t01。其后t-restore/t-followup各有header和侧列两个同动作按钮，原严格定位失败保留，改用明确首个入口后继续。均为基准读取脚本定位问题，不是生产因果RED或产品失败。图像存在不等于已查看，查看范围在ui-baseline单列。
+
+本轮未安装/调用Pi/Semantica、模型、云或市场，无Mac动作。
+
+## 生产实现与作者验证阶段（2026-12-06）
+
+以上为领取初始阶段。当前TC01–07纵向实现已经进入同一SQLite/schema6：独立Task轻属性、组织/终止/恢复、准确创建依据、完整源过程及C/P消费者，实际/tasks中心与/tasks详情及共享表单接入真实HTTP。加法v5→6保全部旧行/根/回执；旧Task没有出生上下文仍为交接未知，不能假设从未交接。新可信出生上下文只在当前无E写入的封闭组合证明never，I04开放真实协作写入前必须以实际交接/尝试/交付查询替换资格，不能从状态反推。
+
+准确依据保存其来源ID/版，移入项目不改旧ref；默认版本/来源变化保原文本并提示核对，准确reader不换latest。普通稿与每个UNKNOWN原操作分别保全，核对旧回执不覆盖较新根或删除别的编辑器普通稿。恢复请求先查原操作，只有明确not_found才用原载荷幂等重试；原操作已原子拒绝才退出UNKNOWN。Task自己的内容/来源/准确ref/过程独立可读，局部错误不编造空/0/成功。
+
+完整check已到105 tests、typecheck/边界/build/smoke通过（49-full-check）；生产浏览器首轮全39为38PASS/1FAIL，30条既有C/P全部通过。剩余为新窄屏失败恢复测试在管理目录尚未落地时撤除故障路由，自动重读使重试按钮在click时消失的夹具竞态；先等实际workspace加载后定向51通过，完整重验进行中。最终固定受验SHA、clean构建、逐张实物对照、完整非作者结论及真实headCI仍待后续，当前不标工程完成。
+
+关键真实因果失败原字节保留：01旧Task rename可旁路closed理由、真实Task POST405；06创建事件缺原责任/日期与目标Project归入事件缺失；16真实Task导航disabled；26领域已归组但HTTP二次filter漏目标事件；28带query的/tasks路由误判；29原操作not_found重试被当前父closed拒绝后卡UNKNOWN；40新版决定警告藏在折叠补充区；46同毫秒事件按随机id乱序。均已在对应永久用例转通过。08/09为旧schema/未开放端点断言与旧fixture、旧rename标签兼容失败，旧断言保义；35/39为缺person/factAt、错误receipt字段、未等异步UI及窄屏未开导航的测试错误，未作为产品RED。41准确reader混用Case/Project record.code导致类型失败，按各自真实字段修正；格式检查工具未提供旧TS printer API且没有写源，不是产品失败。不删原FAIL或伪造RED。
+
+BE06来源身份/复用边界见reuse；冻结实际阅读31图与92输入hash/DOM映射见ui-baseline和evidence/frozen-preread，4份合成浏览器storage状态仅留隔离现场，公开映射保hash/字节数。evidence/author-wip-visual的7图明确为dirty WIP阶段、已全部实际查看，不冒充最终受验图。44条作者适用/后续消费者映射见acceptance-map；Brief全文/正式版本、真实E、提醒/知识/目标/助手仍按I03B/I04/WH/KLOCAL/REFS/A后续责任，不声称全T44/全I02/CPT38/0.1.0已完成。
+
+数据兼容：schema6不支持由旧代码直接打开；源码回退前须核数据版本，不能用旧库覆盖新Task记录。Host不加自动恢复/删除或新文件副作用，本轮不触碰Mac、真实SDK、模型、云或市场。
+
+后续完整作者生产浏览器52结果39/39 PASS，原45的38/39保持原身份；同时发现200字符自动准备标题可能截断emoji，54真实UI因果RED（isWellFormed=false）后最小修正仅去掉截断的高代理项，Case决定和后续Task同守，56定向复验结果另列。没有改变既定标题上限或用户原准确正文。
