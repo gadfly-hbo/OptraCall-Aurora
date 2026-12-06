@@ -1,0 +1,569 @@
+[
+  {
+    "width": 1440,
+    "before": {
+      "scrollY": 503,
+      "bodyHeight": 2757
+    },
+    "immediate": {
+      "label": "immediate",
+      "scrollY": 503,
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "visual": {
+          "height": 1000,
+          "offsetTop": 0,
+          "pageTop": 503
+        }
+      },
+      "dialog": {
+        "top": 177,
+        "bottom": 823,
+        "left": 355,
+        "right": 1085,
+        "height": 646,
+        "width": 730
+      },
+      "position": "fixed",
+      "scroll": 0,
+      "clientHeight": 644,
+      "scrollHeight": 644,
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "top": 200,
+          "bottom": 230,
+          "left": 1036,
+          "right": 1066,
+          "height": 30,
+          "width": 30
+        },
+        {
+          "text": "取消",
+          "aria": null,
+          "disabled": false,
+          "top": 770,
+          "bottom": 806,
+          "left": 853,
+          "right": 905,
+          "height": 36,
+          "width": 52
+        },
+        {
+          "text": "导入到编辑稿 · 不保存",
+          "aria": null,
+          "disabled": false,
+          "top": 770,
+          "bottom": 806,
+          "left": 914,
+          "right": 1059,
+          "height": 36,
+          "width": 145
+        }
+      ]
+    },
+    "stable": {
+      "label": "stable",
+      "scrollY": 503,
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "visual": {
+          "height": 1000,
+          "offsetTop": 0,
+          "pageTop": 503
+        }
+      },
+      "dialog": {
+        "top": 177,
+        "bottom": 823,
+        "left": 355,
+        "right": 1085,
+        "height": 646,
+        "width": 730
+      },
+      "position": "fixed",
+      "scroll": 0,
+      "clientHeight": 644,
+      "scrollHeight": 644,
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "top": 200,
+          "bottom": 230,
+          "left": 1036,
+          "right": 1066,
+          "height": 30,
+          "width": 30
+        },
+        {
+          "text": "取消",
+          "aria": null,
+          "disabled": false,
+          "top": 770,
+          "bottom": 806,
+          "left": 853,
+          "right": 905,
+          "height": 36,
+          "width": 52
+        },
+        {
+          "text": "导入到编辑稿 · 不保存",
+          "aria": null,
+          "disabled": false,
+          "top": 770,
+          "bottom": 806,
+          "left": 914,
+          "right": 1059,
+          "height": 36,
+          "width": 145
+        }
+      ]
+    },
+    "action": {
+      "label": "action-reachable",
+      "scrollY": 503,
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "visual": {
+          "height": 1000,
+          "offsetTop": 0,
+          "pageTop": 503
+        }
+      },
+      "dialog": {
+        "top": 177,
+        "bottom": 823,
+        "left": 355,
+        "right": 1085,
+        "height": 646,
+        "width": 730
+      },
+      "position": "fixed",
+      "scroll": 0,
+      "clientHeight": 644,
+      "scrollHeight": 644,
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "top": 200,
+          "bottom": 230,
+          "left": 1036,
+          "right": 1066,
+          "height": 30,
+          "width": 30
+        },
+        {
+          "text": "取消",
+          "aria": null,
+          "disabled": false,
+          "top": 770,
+          "bottom": 806,
+          "left": 853,
+          "right": 905,
+          "height": 36,
+          "width": 52
+        },
+        {
+          "text": "导入到编辑稿 · 不保存",
+          "aria": null,
+          "disabled": false,
+          "top": 770,
+          "bottom": 806,
+          "left": 914,
+          "right": 1059,
+          "height": 36,
+          "width": 145
+        }
+      ]
+    },
+    "applied": true,
+    "formalVersion": 1
+  },
+  {
+    "width": 1024,
+    "before": {
+      "scrollY": 483,
+      "bodyHeight": 2903
+    },
+    "immediate": {
+      "label": "immediate",
+      "scrollY": 483,
+      "viewport": {
+        "width": 1024,
+        "height": 1000,
+        "visual": {
+          "height": 1000,
+          "offsetTop": 0,
+          "pageTop": 483
+        }
+      },
+      "dialog": {
+        "top": 177,
+        "bottom": 823,
+        "left": 147,
+        "right": 877,
+        "height": 646,
+        "width": 730
+      },
+      "position": "fixed",
+      "scroll": 0,
+      "clientHeight": 644,
+      "scrollHeight": 644,
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "top": 200,
+          "bottom": 230,
+          "left": 828,
+          "right": 858,
+          "height": 30,
+          "width": 30
+        },
+        {
+          "text": "取消",
+          "aria": null,
+          "disabled": false,
+          "top": 770,
+          "bottom": 806,
+          "left": 645,
+          "right": 697,
+          "height": 36,
+          "width": 52
+        },
+        {
+          "text": "导入到编辑稿 · 不保存",
+          "aria": null,
+          "disabled": false,
+          "top": 770,
+          "bottom": 806,
+          "left": 706,
+          "right": 851,
+          "height": 36,
+          "width": 145
+        }
+      ]
+    },
+    "stable": {
+      "label": "stable",
+      "scrollY": 483,
+      "viewport": {
+        "width": 1024,
+        "height": 1000,
+        "visual": {
+          "height": 1000,
+          "offsetTop": 0,
+          "pageTop": 483
+        }
+      },
+      "dialog": {
+        "top": 177,
+        "bottom": 823,
+        "left": 147,
+        "right": 877,
+        "height": 646,
+        "width": 730
+      },
+      "position": "fixed",
+      "scroll": 0,
+      "clientHeight": 644,
+      "scrollHeight": 644,
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "top": 200,
+          "bottom": 230,
+          "left": 828,
+          "right": 858,
+          "height": 30,
+          "width": 30
+        },
+        {
+          "text": "取消",
+          "aria": null,
+          "disabled": false,
+          "top": 770,
+          "bottom": 806,
+          "left": 645,
+          "right": 697,
+          "height": 36,
+          "width": 52
+        },
+        {
+          "text": "导入到编辑稿 · 不保存",
+          "aria": null,
+          "disabled": false,
+          "top": 770,
+          "bottom": 806,
+          "left": 706,
+          "right": 851,
+          "height": 36,
+          "width": 145
+        }
+      ]
+    },
+    "action": {
+      "label": "action-reachable",
+      "scrollY": 483,
+      "viewport": {
+        "width": 1024,
+        "height": 1000,
+        "visual": {
+          "height": 1000,
+          "offsetTop": 0,
+          "pageTop": 483
+        }
+      },
+      "dialog": {
+        "top": 177,
+        "bottom": 823,
+        "left": 147,
+        "right": 877,
+        "height": 646,
+        "width": 730
+      },
+      "position": "fixed",
+      "scroll": 0,
+      "clientHeight": 644,
+      "scrollHeight": 644,
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "top": 200,
+          "bottom": 230,
+          "left": 828,
+          "right": 858,
+          "height": 30,
+          "width": 30
+        },
+        {
+          "text": "取消",
+          "aria": null,
+          "disabled": false,
+          "top": 770,
+          "bottom": 806,
+          "left": 645,
+          "right": 697,
+          "height": 36,
+          "width": 52
+        },
+        {
+          "text": "导入到编辑稿 · 不保存",
+          "aria": null,
+          "disabled": false,
+          "top": 770,
+          "bottom": 806,
+          "left": 706,
+          "right": 851,
+          "height": 36,
+          "width": 145
+        }
+      ]
+    },
+    "applied": true,
+    "formalVersion": 1
+  },
+  {
+    "width": 390,
+    "before": {
+      "scrollY": 1547,
+      "bodyHeight": 3760
+    },
+    "immediate": {
+      "label": "immediate",
+      "scrollY": 458,
+      "viewport": {
+        "width": 390,
+        "height": 1000,
+        "visual": {
+          "height": 1000,
+          "offsetTop": 0,
+          "pageTop": 458
+        }
+      },
+      "dialog": {
+        "top": 162.1875,
+        "bottom": 837.8125,
+        "left": 16,
+        "right": 374,
+        "height": 675.625,
+        "width": 358
+      },
+      "position": "fixed",
+      "scroll": 0,
+      "clientHeight": 674,
+      "scrollHeight": 674,
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "top": 182.1875,
+          "bottom": 212.1875,
+          "left": 335,
+          "right": 361,
+          "height": 30,
+          "width": 26
+        },
+        {
+          "text": "取消",
+          "aria": null,
+          "disabled": false,
+          "top": 786.8125,
+          "bottom": 822.8125,
+          "left": 148,
+          "right": 200,
+          "height": 36,
+          "width": 52
+        },
+        {
+          "text": "导入到编辑稿 · 不保存",
+          "aria": null,
+          "disabled": false,
+          "top": 786.8125,
+          "bottom": 822.8125,
+          "left": 209,
+          "right": 354,
+          "height": 36,
+          "width": 145
+        }
+      ]
+    },
+    "stable": {
+      "label": "stable",
+      "scrollY": 458,
+      "viewport": {
+        "width": 390,
+        "height": 1000,
+        "visual": {
+          "height": 1000,
+          "offsetTop": 0,
+          "pageTop": 458
+        }
+      },
+      "dialog": {
+        "top": 162.1875,
+        "bottom": 837.8125,
+        "left": 16,
+        "right": 374,
+        "height": 675.625,
+        "width": 358
+      },
+      "position": "fixed",
+      "scroll": 0,
+      "clientHeight": 674,
+      "scrollHeight": 674,
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "top": 182.1875,
+          "bottom": 212.1875,
+          "left": 335,
+          "right": 361,
+          "height": 30,
+          "width": 26
+        },
+        {
+          "text": "取消",
+          "aria": null,
+          "disabled": false,
+          "top": 786.8125,
+          "bottom": 822.8125,
+          "left": 148,
+          "right": 200,
+          "height": 36,
+          "width": 52
+        },
+        {
+          "text": "导入到编辑稿 · 不保存",
+          "aria": null,
+          "disabled": false,
+          "top": 786.8125,
+          "bottom": 822.8125,
+          "left": 209,
+          "right": 354,
+          "height": 36,
+          "width": 145
+        }
+      ]
+    },
+    "action": {
+      "label": "action-reachable",
+      "scrollY": 458,
+      "viewport": {
+        "width": 390,
+        "height": 1000,
+        "visual": {
+          "height": 1000,
+          "offsetTop": 0,
+          "pageTop": 458
+        }
+      },
+      "dialog": {
+        "top": 162.1875,
+        "bottom": 837.8125,
+        "left": 16,
+        "right": 374,
+        "height": 675.625,
+        "width": 358
+      },
+      "position": "fixed",
+      "scroll": 0,
+      "clientHeight": 674,
+      "scrollHeight": 674,
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "top": 182.1875,
+          "bottom": 212.1875,
+          "left": 335,
+          "right": 361,
+          "height": 30,
+          "width": 26
+        },
+        {
+          "text": "取消",
+          "aria": null,
+          "disabled": false,
+          "top": 786.8125,
+          "bottom": 822.8125,
+          "left": 148,
+          "right": 200,
+          "height": 36,
+          "width": 52
+        },
+        {
+          "text": "导入到编辑稿 · 不保存",
+          "aria": null,
+          "disabled": false,
+          "top": 786.8125,
+          "bottom": 822.8125,
+          "left": 209,
+          "right": 354,
+          "height": 36,
+          "width": 145
+        }
+      ]
+    },
+    "applied": true,
+    "formalVersion": 1
+  }
+]

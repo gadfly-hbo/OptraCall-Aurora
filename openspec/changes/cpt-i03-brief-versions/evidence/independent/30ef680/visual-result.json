@@ -1,0 +1,270 @@
+{
+  "shots": [
+    {
+      "name": "product-read-1440-light",
+      "url": "http://127.0.0.1:44965/tasks/ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "sha256": "7ef56f338be794a11c51f47639b778428d8e5bbe99c3e317b0ba2be2ed3a7554",
+      "at": "2026-12-06T06:16:46.957Z"
+    },
+    {
+      "name": "product-edit-1440-light",
+      "url": "http://127.0.0.1:44965/tasks/ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "sha256": "9df46a3d215e4c7a3ef0ce99d6387ad0b76a4bed3f9003e441fa50651c5923b9",
+      "at": "2026-12-06T06:16:47.827Z"
+    },
+    {
+      "name": "product-read-1440-dark",
+      "url": "http://127.0.0.1:44965/tasks/ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "sha256": "9c563ffa2dca35578464f6fe871f02411860e1618a7653b745c6a23fc2445ae9",
+      "at": "2026-12-06T06:16:49.189Z"
+    },
+    {
+      "name": "product-edit-1440-dark",
+      "url": "http://127.0.0.1:44965/tasks/ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "sha256": "d7fc1b18c2bee1f56fea1b99203d1380c3f8c793fb6eac7fbeb78600664eb32f",
+      "at": "2026-12-06T06:16:50.128Z"
+    },
+    {
+      "name": "product-read-1024-light",
+      "url": "http://127.0.0.1:44965/tasks/ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "theme": "light",
+      "sha256": "439a08b2584e5cf19e2c2b6a6288a44be7686e58906f5ea9625c1b9f796b796c",
+      "at": "2026-12-06T06:16:51.204Z"
+    },
+    {
+      "name": "product-edit-1024-light",
+      "url": "http://127.0.0.1:44965/tasks/ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "theme": "light",
+      "sha256": "980ed571ca9208bf7ff676f9de993e62d9c16159576d1655f488ea77231e1792",
+      "at": "2026-12-06T06:16:52.042Z"
+    },
+    {
+      "name": "product-read-1024-dark",
+      "url": "http://127.0.0.1:44965/tasks/ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "theme": "dark",
+      "sha256": "11f7cffe85c5b49fca358d71677c4cfb7526237adcbb070613805651c4144f12",
+      "at": "2026-12-06T06:16:53.378Z"
+    },
+    {
+      "name": "product-edit-1024-dark",
+      "url": "http://127.0.0.1:44965/tasks/ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "theme": "dark",
+      "sha256": "5792bc52f2d2231249d02090c86e8b0c2b5299d6b779507a54e8104a2776d407",
+      "at": "2026-12-06T06:16:54.303Z"
+    },
+    {
+      "name": "product-read-390-light",
+      "url": "http://127.0.0.1:44965/tasks/ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "viewport": {
+        "width": 390,
+        "height": 1000
+      },
+      "theme": "light",
+      "sha256": "02e847278719e5a09ad3e2d07d9270b0ec43783acf1666912e7def95039d71f7",
+      "at": "2026-12-06T06:16:55.097Z"
+    },
+    {
+      "name": "product-edit-390-light",
+      "url": "http://127.0.0.1:44965/tasks/ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "viewport": {
+        "width": 390,
+        "height": 1000
+      },
+      "theme": "light",
+      "sha256": "5295b6805281bbeff8bcb37577512a80b424e6017a27e4bc4723a444f8a0b079",
+      "at": "2026-12-06T06:16:55.894Z"
+    },
+    {
+      "name": "product-read-390-dark",
+      "url": "http://127.0.0.1:44965/tasks/ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "viewport": {
+        "width": 390,
+        "height": 1000
+      },
+      "theme": "dark",
+      "sha256": "7e471039bfccf8d3f5357bbcd6ea0dda91037cd94b4e4a8e9aa171b9736fbf0a",
+      "at": "2026-12-06T06:16:56.784Z"
+    },
+    {
+      "name": "product-edit-390-dark",
+      "url": "http://127.0.0.1:44965/tasks/ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "viewport": {
+        "width": 390,
+        "height": 1000
+      },
+      "theme": "dark",
+      "sha256": "ab9670e369ba492973bdd3b99623ca8c2d3fc4a1cd4ca6303a9160446084e289",
+      "at": "2026-12-06T06:16:57.398Z"
+    },
+    {
+      "name": "product-compare",
+      "url": "http://127.0.0.1:44965/tasks/ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "sha256": "c33239c3973adf80223c646215e1ff02d1c0630150653f693746af46720c0dca",
+      "at": "2026-12-06T06:16:58.589Z"
+    },
+    {
+      "name": "product-diff",
+      "url": "http://127.0.0.1:44965/tasks/ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "sha256": "1171d761018ea67b4e98f95b2da0982f4fae1d513c2a77487621626246039948",
+      "at": "2026-12-06T06:17:00.304Z"
+    },
+    {
+      "name": "product-history",
+      "url": "http://127.0.0.1:44965/tasks/ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "sha256": "e3275d8d4a0098f1e1657913cb06a5de929f62fd65f0f302cbc67fc7d33bab48",
+      "at": "2026-12-06T06:17:01.340Z"
+    },
+    {
+      "name": "product-create-picker",
+      "url": "http://127.0.0.1:44965/tasks",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "sha256": "7cace31ca30a6a7d176bd1c9e7637d7b6c994dbe91856123c57df64bd36b1b23",
+      "at": "2026-12-06T06:17:03.039Z"
+    }
+  ],
+  "frozenControls": [
+    {
+      "name": "leftVersion",
+      "value": "1",
+      "options": [
+        "保存版 v2",
+        "保存版 v1"
+      ]
+    },
+    {
+      "name": "rightVersion",
+      "value": "2",
+      "options": [
+        "保存版 v2",
+        "保存版 v1"
+      ]
+    }
+  ],
+  "task": "ac130060-4f5d-418d-9283-42e8462bc7cf",
+  "path": "/api/tasks/ac130060-4f5d-418d-9283-42e8462bc7cf/brief",
+  "current": {
+    "contract": "aurora.brief/1",
+    "item": {
+      "kind": "task",
+      "id": "ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "workspaceId": "28b7036d-1eab-468d-bc3f-4572b7cae2bc",
+      "code": "T-000001",
+      "name": "C2真实说明书对照",
+      "creator": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 2,
+      "createdAt": "2026-12-06T06:16:44.598Z",
+      "updatedAt": "2026-12-06T06:16:45.878Z",
+      "caseId": "f8c03bcb-2639-4a40-b30e-9042f1eb2751",
+      "projectId": null,
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "ready"
+    },
+    "actor": {
+      "kind": "local",
+      "id": "local:1000",
+      "name": "agent"
+    },
+    "current": {
+      "id": "b6ade01b-03fd-4940-b977-9584957aba5c",
+      "workspaceId": "28b7036d-1eab-468d-bc3f-4572b7cae2bc",
+      "taskId": "ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "caseId": "f8c03bcb-2639-4a40-b30e-9042f1eb2751",
+      "version": 2,
+      "body": "# 自定义任务要求\n\n## 背景\n\n保留用户原文与新增精确要求。\n\n## 交付物\n\n- 原始材料\n- 已知未知\n\n## 范围与约束\n\n|来源|状态|\n|---|---|\n|证据|待核|\n\n## 验收\n\n回到准确版本。",
+      "references": [],
+      "reason": "",
+      "providedBy": "",
+      "savedAt": "2026-12-06T06:16:45.878Z",
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      }
+    },
+    "draft": {
+      "id": "4476ec28-545c-4cbc-9863-5728ee239f66",
+      "workspaceId": "28b7036d-1eab-468d-bc3f-4572b7cae2bc",
+      "taskId": "ac130060-4f5d-418d-9283-42e8462bc7cf",
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 2,
+      "baseVersion": 2,
+      "baseTaskRevision": 2,
+      "body": "# 自定义任务要求\n\n## 背景\n\n保留用户原文与新增精确要求。\n\n## 交付物\n\n- 原始材料\n- 已知未知\n\n## 范围与约束\n\n|来源|状态|\n|---|---|\n|证据|待核|\n\n## 验收\n\n回到准确版本。",
+      "references": [],
+      "reason": "",
+      "providedBy": "",
+      "updatedAt": "2026-12-06T06:16:45.881Z"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "candidate": "30ef68058ea437e3cbc63367d00f2b40a1a34e96",
+  "build": {
+    "commit": "30ef68058ea437e3cbc63367d00f2b40a1a34e96",
+    "dirty": false,
+    "hostSha256": "b70f0c6b7cc9c9a710316b482313cf739fa422160d4e452ce4be316c59aecee6",
+    "client": {
+      "app.js": "b039d0f9ca607ed5da43ab6e909881cc93ab991ecf27dc0051174656d3d725bb",
+      "app.css": "c5ee6ff7ac97752133822139b62f933e37257d71f4c1181d92a7e7dd68aa5d2e",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "30ef68058ea437e3cbc63367d00f2b40a1a34e96"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 7
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "assets": {
+    "app.js": "b039d0f9ca607ed5da43ab6e909881cc93ab991ecf27dc0051174656d3d725bb",
+    "app.css": "c5ee6ff7ac97752133822139b62f933e37257d71f4c1181d92a7e7dd68aa5d2e"
+  },
+  "at": "2026-12-06T06:16:07.311Z",
+  "url": "http://127.0.0.1:38743/tasks/f9d4056b-d5fc-4a13-95be-87d991ae915d",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "theme": "light",
+  "browser": "156.0.8078.79",
+  "data": "Synthetic HTTP/API and actual UI inputs, isolated SQLite. Production bundle. No injected DOM/CSS, real model or external request.",
+  "sha256": "28bb013b33844e735d6342685e7d58fc05a19a79301bb63e9d1aaf6fbd401756"
+}

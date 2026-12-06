@@ -1,0 +1,50 @@
+{
+  "r1": {
+    "beforeVersion": 3,
+    "beforeDraft": "# 晚到未展示的C",
+    "afterVersion": 4,
+    "afterBody": "# 本窗口A"
+  },
+  "r3": [
+    {
+      "name": "leftVersion",
+      "value": "3",
+      "options": [
+        "4",
+        "3",
+        "2",
+        "1"
+      ],
+      "rect": {
+        "x": 471,
+        "y": 482.21875,
+        "width": 241,
+        "height": 42,
+        "top": 482.21875,
+        "right": 712,
+        "bottom": 524.21875,
+        "left": 471
+      }
+    },
+    {
+      "name": "rightVersion",
+      "value": "4",
+      "options": [
+        "4",
+        "3",
+        "2",
+        "1"
+      ],
+      "rect": {
+        "x": 728,
+        "y": 482.21875,
+        "width": 241,
+        "height": 42,
+        "top": 482.21875,
+        "right": 969,
+        "bottom": 524.21875,
+        "left": 728
+      }
+    }
+  ]
+}

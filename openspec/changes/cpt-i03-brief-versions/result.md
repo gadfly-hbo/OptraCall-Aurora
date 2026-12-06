@@ -46,3 +46,19 @@ c1 `eb3396aad60c9cc9b08f58b99e8610de48949e9a` 作者完整121/check/build/smoke�
 作者一次后续脚本cwd误指已完成C1复核clone，只触及两份自己的临时后续修改，原dist与原报告未改；80原始diff/事故说明保留，已逐字节还原这两文件到C1 HEAD，clone clean。79/84因调用根run-with-node自动cd根仓而实际为作者WIP，**不作为C1因果RED**；85使用clone自身入口才是准确C1反例。该事故发生于独立hashAfter/report完成后，不追溯改其报告；后续复核使用新clone。
 
 当前生命周期修正候选将另固定完整SHA、完整check/生产浏览器、独立复核及新实物图。I03B无用户UI确认/PR/实际CI/合并/结案；两台Mac未操作。
+
+
+### C2 实物与实际分支CI阶段
+
+产品固定 `30ef68058ea437e3cbc63367d00f2b40a1a34e96` 已实际push任务分支并ls-remote回读相同完整SHA，正式进度[7452893608](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7452893608)已按原文回读。作者121核心/check/build/smoke、62/62 bundled浏览器零skip通过；构建为clean C2，实际Host/assets hash匹配。16真实产品viewport原图、metadata、脚本、作者逐张实际看图hash、原截图夹具失败和单次光栅偏移原图/后续正常geometry probe，均按原身份封存于evidence/author-30ef680，图义与限制见ui-candidate.md，不以测试代实物。
+
+实际push CI [47617236517](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47617236517) head C2/event push/completed success；Node25 job145980049301、Node26 job145980049038的check和audit均success，Node26浏览器62实际success、Node25按原矩阵skip浏览器。原始完整CI日志和jobs回读已封存。独立新clone已口头回执121/62及取消/迟到draft/formal POST全部通过，完整报告仍待实际读取/封存，不借口头状态先宣布交付。
+
+下一必要共享文件[I06F工单21](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/21)已查重建立且原文回读；仅只读准备，两个旧文件原语已base64读回核Gitblob/bytes/hash，与原评估一致，来源回执[7452947922](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/21#issuecomment-7452947922)已回读。未迁I06代码或抢写当前包，不把准备等同验收。I03B适用用户实物图确认、PR/实际PR CI、merge/mainCI及结案仍待；两台Mac未操作。
+
+
+### C2 完整独立复核实际接收
+
+已实际读完新冷上下文非作者[完整书面报告](evidence/independent/30ef680/report.md)、BV12/B40逐项与适用CPT/KC/T/C/P/职责复用矩阵、机器回执和16个独立Host正常关闭回执。报告SHA256 `7894bc92e82afb2e73b764cc436ff8131ddcc45a9034673c3a5f4636ec41ddbd`，结论 **PASS_LOCAL_NO_ACTIONABLE_FINDINGS**；R1–R4新固定构建独立实跑修复，121核心/check与62 bundled零skip、SQLite真实故障整体回滚/容量/同端口重开/lostACK、五条取消及late draft/formal POST原pending/原回执全部通过。3842 tracked前后hash相同，依赖官方原包/叶组件边界及747/106输入核验通过。238 manifest原件已逐字节核，220 public-original正式归档，16合成SQLite和2可重建npm缓存只保原路径/hash/bytes/理由，不声称238全公开。原C0/C1报告、原FAIL及夹具失败均未改。
+
+作者16图及90证据项已被非作者另核身份并实际看图，作者原04空带未在独立1440/1024/390长文正常UI路径复现，所有采用按钮可见可点，原因仍未定，不捏造已修复光栅原因。其余正文/页内编辑/单列资料/真实双select/历史旧版入稿与冻结骨架对照通过。正式K/ACL/文件/Pi/Semantica/模型/云/MCP/市场/I04/WH/Mac仍保持后续责任，不借local PASS称整B40/产品完成。下一将仅封存结果/证据/索引为最终head，经非作者核C2映射；用户实物确认、PR/PRCI/merge/mainCI/结案仍未执行。

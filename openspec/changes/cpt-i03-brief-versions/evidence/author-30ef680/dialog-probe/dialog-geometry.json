@@ -1,0 +1,52 @@
+{
+  "before": {
+    "scrollY": 719,
+    "innerHeight": 1000,
+    "viewport": {
+      "offsetTop": 0,
+      "pageTop": 719,
+      "height": 1000
+    },
+    "dialog": {
+      "top": 177,
+      "bottom": 823,
+      "height": 646,
+      "left": 355,
+      "right": 1085
+    },
+    "footer": {
+      "top": 753,
+      "bottom": 822,
+      "height": 69,
+      "left": 356,
+      "right": 1084
+    },
+    "position": "fixed",
+    "scrollTop": 0
+  },
+  "after": {
+    "scrollY": 719,
+    "innerHeight": 1000,
+    "viewport": {
+      "offsetTop": 0,
+      "pageTop": 719,
+      "height": 1000
+    },
+    "dialog": {
+      "top": 177,
+      "bottom": 823,
+      "height": 646,
+      "left": 355,
+      "right": 1085
+    },
+    "footer": {
+      "top": 753,
+      "bottom": 822,
+      "height": 69,
+      "left": 356,
+      "right": 1084
+    },
+    "position": "fixed",
+    "scrollTop": 0
+  }
+}

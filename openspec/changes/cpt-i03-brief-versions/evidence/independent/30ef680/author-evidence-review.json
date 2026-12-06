@@ -1,0 +1,245 @@
+{
+  "observedAt": "2026-12-06T06:25:54.261022+00:00",
+  "productCandidate": "30ef68058ea437e3cbc63367d00f2b40a1a34e96",
+  "authorArtifacts": 90,
+  "manifestMismatches": [],
+  "shots": [
+    {
+      "name": "01-create-1440-light",
+      "sha256": "30bd3fbaeee5f81eb63a1d734925bcf7e970f667de216b9f23b2e56cebbfd73d",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "02-reading-v1-1440-light",
+      "sha256": "9a52d8d4d62cbf5f52d4feb788002e4c6f8baaf2582119ccc19f6162f4af976c",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "03-editor-1440-light",
+      "sha256": "fc764511322fc56764aa808928e81c4db6e1cd5694b1bf1b4a9a2134ba4c379e",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "04-import-draft-only",
+      "sha256": "28bb013b33844e735d6342685e7d58fc05a19a79301bb63e9d1aaf6fbd401756",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "05-reopened-v2-1440-light",
+      "sha256": "9bae3d979e793964899ce0ee1af333c229ed7dc2d3add3aeac43fecb61cc9fbd",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "06-exact-agreement-reader",
+      "sha256": "67a5953edd89fc7c799347d282637b2a9851c80c51c4d539de9fd299839ed298",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "07-reading-1440-dark",
+      "sha256": "ea1df3ce56b1d5d68a903163a4dec8aca8df8c96dfad08a889b7c26674068a37",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark"
+    },
+    {
+      "name": "08-editor-1024-light",
+      "sha256": "8a9153f8ac538200fd92e5c9cdebfb012e3829794820fab240121e9a5ae98640",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "09-editor-390-light",
+      "sha256": "07ecab551d04ba17c962c02353b9dff75a2d7a979f8fe5a14a61d25a5ce31f5c",
+      "viewport": {
+        "width": 390,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "10-editor-390-dark",
+      "sha256": "bf92efbdd5986ab6683382bc81f9419d32f3ff313a165abd4e65f52416974c1e",
+      "viewport": {
+        "width": 390,
+        "height": 1000
+      },
+      "theme": "dark"
+    },
+    {
+      "name": "11-reading-390-dark",
+      "sha256": "f265637d1911dbb6c268a37e1689fc3e9e05ada72adbed37586e74437e51908a",
+      "viewport": {
+        "width": 390,
+        "height": 1000
+      },
+      "theme": "dark"
+    },
+    {
+      "name": "12-history-1440-dark",
+      "sha256": "45c48e539f04e4ed208fd534e5e0ab1f94fd9c258841ddac6398746345774523",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark"
+    },
+    {
+      "name": "13-version-selects",
+      "sha256": "2a1993422c03f5048346083ee1a0de567cf7733467ffb08e55160910cf9d917b",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark"
+    },
+    {
+      "name": "14-compare-body-and-refs",
+      "sha256": "a92a1cd4f686ebb50bf4134886487ed129454b3ded23efcbdbf54308ba470ede",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark"
+    },
+    {
+      "name": "15-restore-old-version-to-draft",
+      "sha256": "c67ee29dc5ca8f70054f9c6392b7a67c9532f017a5ff2993ee2209c2954204bf",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark"
+    },
+    {
+      "name": "16-restored-draft-current-v2-unchanged",
+      "sha256": "e7cd972227b66aaf74374bcbc1e1c4c855794e097d470c5d5c2f7793f50cabca",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark"
+    }
+  ],
+  "observedTrackedChanges": [
+    "openspec/changes/cpt-i03-brief-versions/result.md",
+    "openspec/changes/cpt-i03-brief-versions/tasks.md"
+  ],
+  "observedUntrackedPaths": [
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt1/01-create-1440-light.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt1/capture.mjs",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt1/close.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt1/limitation.md",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/01-create-1440-light.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/01-create-1440-light.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/02-reading-v1-1440-light.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/02-reading-v1-1440-light.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/03-editor-1440-light.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/03-editor-1440-light.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/04-import-draft-only.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/04-import-draft-only.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/05-reopened-v2-1440-light.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/05-reopened-v2-1440-light.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/06-exact-agreement-reader.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/06-exact-agreement-reader.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/07-reading-1440-dark.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/07-reading-1440-dark.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/08-editor-1024-light.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/08-editor-1024-light.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/09-editor-390-light.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/09-editor-390-light.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/10-editor-390-dark.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/10-editor-390-dark.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/11-reading-390-dark.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/11-reading-390-dark.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/12-history-1440-dark.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/12-history-1440-dark.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/capture.mjs",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/close.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final-attempt2/limitation.md",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/01-create-1440-light.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/01-create-1440-light.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/02-reading-v1-1440-light.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/02-reading-v1-1440-light.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/03-editor-1440-light.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/03-editor-1440-light.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/04-import-draft-only.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/04-import-draft-only.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/05-reopened-v2-1440-light.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/05-reopened-v2-1440-light.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/06-exact-agreement-reader.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/06-exact-agreement-reader.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/07-reading-1440-dark.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/07-reading-1440-dark.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/08-editor-1024-light.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/08-editor-1024-light.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/09-editor-390-light.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/09-editor-390-light.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/10-editor-390-dark.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/10-editor-390-dark.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/11-reading-390-dark.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/11-reading-390-dark.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/12-history-1440-dark.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/12-history-1440-dark.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/13-version-selects.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/13-version-selects.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/14-compare-body-and-refs.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/14-compare-body-and-refs.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/15-restore-old-version-to-draft.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/15-restore-old-version-to-draft.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/16-restored-draft-current-v2-unchanged.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/16-restored-draft-current-v2-unchanged.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/capture-receipt.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/capture.mjs",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/close.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/viewed-images.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/build.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/dialog-probe/01-create-1440-light.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/dialog-probe/01-create-1440-light.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/dialog-probe/02-reading-v1-1440-light.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/dialog-probe/02-reading-v1-1440-light.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/dialog-probe/03-editor-1440-light.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/dialog-probe/03-editor-1440-light.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/dialog-probe/04-before-settle.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/dialog-probe/04-before-settle.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/dialog-probe/05-stable-import.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/dialog-probe/05-stable-import.png",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/dialog-probe/close.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/dialog-probe/dialog-geometry.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/dialog-probe/probe.mjs",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/evidence-manifest.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/production-inputs.json",
+    "openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/push-ci.json",
+    "openspec/changes/cpt-i03-brief-versions/ui-candidate.md"
+  ],
+  "productionDeltaEmpty": true,
+  "scope": "Root author added own result/tasks/evidence and ui-candidate only; this is an intermediate snapshot, final archival HEAD mapping must be separately reviewed. Original04 blank-top raster observed; independent three-width stable geometry and viewport captures did not reproduce; cause undetermined."
+}

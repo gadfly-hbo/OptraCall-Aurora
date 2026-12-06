@@ -1,0 +1,195 @@
+{
+  "at": "2026-12-06T06:29:39.284531+00:00",
+  "reviewer": "Codex /root/i03b_full_independent_review (non-author)",
+  "candidate": "30ef68058ea437e3cbc63367d00f2b40a1a34e96",
+  "method": "Actual original view_image output personally inspected; no contact-sheet or image edits. All 12 product read/edit width/theme images and the listed dialogs/errors/UNKNOWN viewed.",
+  "own": [
+    {
+      "path": "manual/probe-unknown.png",
+      "sha256": "fa95588ffaed510d1ed2d2a9403e86b3a0879cb93bf5600633b15d62986919fe"
+    },
+    {
+      "path": "manual/product-compare.png",
+      "sha256": "c33239c3973adf80223c646215e1ff02d1c0630150653f693746af46720c0dca"
+    },
+    {
+      "path": "manual/product-create-picker.png",
+      "sha256": "7cace31ca30a6a7d176bd1c9e7637d7b6c994dbe91856123c57df64bd36b1b23"
+    },
+    {
+      "path": "manual/product-diff.png",
+      "sha256": "1171d761018ea67b4e98f95b2da0982f4fae1d513c2a77487621626246039948"
+    },
+    {
+      "path": "manual/product-edit-1024-dark.png",
+      "sha256": "5792bc52f2d2231249d02090c86e8b0c2b5299d6b779507a54e8104a2776d407"
+    },
+    {
+      "path": "manual/product-edit-1024-light.png",
+      "sha256": "980ed571ca9208bf7ff676f9de993e62d9c16159576d1655f488ea77231e1792"
+    },
+    {
+      "path": "manual/product-edit-1440-dark.png",
+      "sha256": "d7fc1b18c2bee1f56fea1b99203d1380c3f8c793fb6eac7fbeb78600664eb32f"
+    },
+    {
+      "path": "manual/product-edit-1440-light.png",
+      "sha256": "9df46a3d215e4c7a3ef0ce99d6387ad0b76a4bed3f9003e441fa50651c5923b9"
+    },
+    {
+      "path": "manual/product-edit-390-dark.png",
+      "sha256": "ab9670e369ba492973bdd3b99623ca8c2d3fc4a1cd4ca6303a9160446084e289"
+    },
+    {
+      "path": "manual/product-edit-390-light.png",
+      "sha256": "5295b6805281bbeff8bcb37577512a80b424e6017a27e4bc4723a444f8a0b079"
+    },
+    {
+      "path": "manual/product-history.png",
+      "sha256": "e3275d8d4a0098f1e1657913cb06a5de929f62fd65f0f302cbc67fc7d33bab48"
+    },
+    {
+      "path": "manual/product-read-1024-dark.png",
+      "sha256": "11f7cffe85c5b49fca358d71677c4cfb7526237adcbb070613805651c4144f12"
+    },
+    {
+      "path": "manual/product-read-1024-light.png",
+      "sha256": "439a08b2584e5cf19e2c2b6a6288a44be7686e58906f5ea9625c1b9f796b796c"
+    },
+    {
+      "path": "manual/product-read-1440-dark.png",
+      "sha256": "9c563ffa2dca35578464f6fe871f02411860e1618a7653b745c6a23fc2445ae9"
+    },
+    {
+      "path": "manual/product-read-1440-light.png",
+      "sha256": "7ef56f338be794a11c51f47639b778428d8e5bbe99c3e317b0ba2be2ed3a7554"
+    },
+    {
+      "path": "manual/product-read-390-dark.png",
+      "sha256": "7e471039bfccf8d3f5357bbcd6ea0dda91037cd94b4e4a8e9aa171b9736fbf0a"
+    },
+    {
+      "path": "manual/product-read-390-light.png",
+      "sha256": "02e847278719e5a09ad3e2d07d9270b0ec43783acf1666912e7def95039d71f7"
+    },
+    {
+      "path": "manual/frozen-compare.png",
+      "sha256": "fd482465175964cef3d31f59c08437a0597157465e6cf806a8624788b11f3e3d"
+    },
+    {
+      "path": "dialog-scroll-1440-immediate.png",
+      "sha256": "aa34c6f87e30c090a939b03087fabe503a3ce5d3a4347a938e85dea26b206575"
+    },
+    {
+      "path": "dialog-scroll-1440-stable.png",
+      "sha256": "aa34c6f87e30c090a939b03087fabe503a3ce5d3a4347a938e85dea26b206575"
+    },
+    {
+      "path": "dialog-scroll-390-stable.png",
+      "sha256": "355f55a2c5f1319c8fde4363fb944e223a70ab549c8263c53adc304bcffecd06"
+    },
+    {
+      "path": "cancel-import.png",
+      "sha256": "a972c49811cb37dd66491902df564553ab73ecc03b5d7354016c1a213e75f8d7"
+    },
+    {
+      "path": "cancel-restore-read.png",
+      "sha256": "bbdd78349f5d51046375329a28440a529f835d5b1933a8068ea00e3e0fb38e1f"
+    },
+    {
+      "path": "late-draft-recovered.png",
+      "sha256": "7254c8933abbc9cf4dcedb893a9ceea5da254f79359277d714f9ed4882da73e0"
+    },
+    {
+      "path": "late-save-recovered.png",
+      "sha256": "3187606bd4c85535f0df9cc342288b22961ba9cba68483fbac26dc3184a12582"
+    },
+    {
+      "path": "r1-retains-old-baseline.png",
+      "sha256": "f3a0e7c9aeb7b71e07d3e06e7632240ed41781da142edd52ed0aa5925ba88924"
+    },
+    {
+      "path": "r2-legacy-cleared-and-backup.png",
+      "sha256": "e72b4cf0c18609ec6fd7ff94e9c1f1f16a417d60e3439e97bb8912eec376a45c"
+    },
+    {
+      "path": "exact-reader-forbidden.png",
+      "sha256": "f907933349610de7ce459137bb68cddcd305aa50aa94ce9ebd30271d91fb9f0b"
+    },
+    {
+      "path": "exact-reader-recovered.png",
+      "sha256": "1e8b8e664c5bb2c0ccdec47d02b89ce8bb5c791d983b533937b684607bfdbb5c"
+    },
+    {
+      "path": "exact-reader-unavailable.png",
+      "sha256": "41816f6eaf0aa0d7c386af7629b54a9c06f39f57e41d099145bbddf3d677e9bc"
+    }
+  ],
+  "author": [
+    {
+      "path": "/workspace/OptraCall-Aurora/openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/01-create-1440-light.png",
+      "sha256": "30bd3fbaeee5f81eb63a1d734925bcf7e970f667de216b9f23b2e56cebbfd73d"
+    },
+    {
+      "path": "/workspace/OptraCall-Aurora/openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/02-reading-v1-1440-light.png",
+      "sha256": "9a52d8d4d62cbf5f52d4feb788002e4c6f8baaf2582119ccc19f6162f4af976c"
+    },
+    {
+      "path": "/workspace/OptraCall-Aurora/openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/03-editor-1440-light.png",
+      "sha256": "fc764511322fc56764aa808928e81c4db6e1cd5694b1bf1b4a9a2134ba4c379e"
+    },
+    {
+      "path": "/workspace/OptraCall-Aurora/openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/04-import-draft-only.png",
+      "sha256": "28bb013b33844e735d6342685e7d58fc05a19a79301bb63e9d1aaf6fbd401756"
+    },
+    {
+      "path": "/workspace/OptraCall-Aurora/openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/05-reopened-v2-1440-light.png",
+      "sha256": "9bae3d979e793964899ce0ee1af333c229ed7dc2d3add3aeac43fecb61cc9fbd"
+    },
+    {
+      "path": "/workspace/OptraCall-Aurora/openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/06-exact-agreement-reader.png",
+      "sha256": "67a5953edd89fc7c799347d282637b2a9851c80c51c4d539de9fd299839ed298"
+    },
+    {
+      "path": "/workspace/OptraCall-Aurora/openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/07-reading-1440-dark.png",
+      "sha256": "ea1df3ce56b1d5d68a903163a4dec8aca8df8c96dfad08a889b7c26674068a37"
+    },
+    {
+      "path": "/workspace/OptraCall-Aurora/openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/08-editor-1024-light.png",
+      "sha256": "8a9153f8ac538200fd92e5c9cdebfb012e3829794820fab240121e9a5ae98640"
+    },
+    {
+      "path": "/workspace/OptraCall-Aurora/openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/09-editor-390-light.png",
+      "sha256": "07ecab551d04ba17c962c02353b9dff75a2d7a979f8fe5a14a61d25a5ce31f5c"
+    },
+    {
+      "path": "/workspace/OptraCall-Aurora/openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/10-editor-390-dark.png",
+      "sha256": "bf92efbdd5986ab6683382bc81f9419d32f3ff313a165abd4e65f52416974c1e"
+    },
+    {
+      "path": "/workspace/OptraCall-Aurora/openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/11-reading-390-dark.png",
+      "sha256": "f265637d1911dbb6c268a37e1689fc3e9e05ada72adbed37586e74437e51908a"
+    },
+    {
+      "path": "/workspace/OptraCall-Aurora/openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/12-history-1440-dark.png",
+      "sha256": "45c48e539f04e4ed208fd534e5e0ab1f94fd9c258841ddac6398746345774523"
+    },
+    {
+      "path": "/workspace/OptraCall-Aurora/openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/13-version-selects.png",
+      "sha256": "2a1993422c03f5048346083ee1a0de567cf7733467ffb08e55160910cf9d917b"
+    },
+    {
+      "path": "/workspace/OptraCall-Aurora/openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/14-compare-body-and-refs.png",
+      "sha256": "a92a1cd4f686ebb50bf4134886487ed129454b3ded23efcbdbf54308ba470ede"
+    },
+    {
+      "path": "/workspace/OptraCall-Aurora/openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/15-restore-old-version-to-draft.png",
+      "sha256": "c67ee29dc5ca8f70054f9c6392b7a67c9532f017a5ff2993ee2209c2954204bf"
+    },
+    {
+      "path": "/workspace/OptraCall-Aurora/openspec/changes/cpt-i03-brief-versions/evidence/author-30ef680/author-final/16-restored-draft-current-v2-unchanged.png",
+      "sha256": "e7cd972227b66aaf74374bcbc1e1c4c855794e097d470c5d5c2f7793f50cabca"
+    }
+  ],
+  "limits": "Only listed files personally viewed. Frozen file bytes remain unchanged. Fullpage fixed/native dialog layers can retain scroll-relative capture placement; raw images preserved; dedicated stable viewport dialog probe used for geometry. Author04 blank-top phenomenon was observed, not independently reproduced, cause undetermined."
+}

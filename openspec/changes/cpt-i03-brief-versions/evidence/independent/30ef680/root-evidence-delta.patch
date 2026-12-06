@@ -1,0 +1,29 @@
+diff --git a/openspec/changes/cpt-i03-brief-versions/result.md b/openspec/changes/cpt-i03-brief-versions/result.md
+index aa349b6..ab917ea 100644
+--- a/openspec/changes/cpt-i03-brief-versions/result.md
++++ b/openspec/changes/cpt-i03-brief-versions/result.md
+@@ -46,3 +46,12 @@ c1 `eb3396aad60c9cc9b08f58b99e8610de48949e9a` 作者完整121/check/build/smoke
+ 作者一次后续脚本cwd误指已完成C1复核clone，只触及两份自己的临时后续修改，原dist与原报告未改；80原始diff/事故说明保留，已逐字节还原这两文件到C1 HEAD，clone clean。79/84因调用根run-with-node自动cd根仓而实际为作者WIP，**不作为C1因果RED**；85使用clone自身入口才是准确C1反例。该事故发生于独立hashAfter/report完成后，不追溯改其报告；后续复核使用新clone。
+ 
+ 当前生命周期修正候选将另固定完整SHA、完整check/生产浏览器、独立复核及新实物图。I03B无用户UI确认/PR/实际CI/合并/结案；两台Mac未操作。
++
++
++### C2 实物与实际分支CI阶段
++
++产品固定 `30ef68058ea437e3cbc63367d00f2b40a1a34e96` 已实际push任务分支并ls-remote回读相同完整SHA，正式进度[7452893608](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7452893608)已按原文回读。作者121核心/check/build/smoke、62/62 bundled浏览器零skip通过；构建为clean C2，实际Host/assets hash匹配。16真实产品viewport原图、metadata、脚本、作者逐张实际看图hash、原截图夹具失败和单次光栅偏移原图/后续正常geometry probe，均按原身份封存于evidence/author-30ef680，图义与限制见ui-candidate.md，不以测试代实物。
++
++实际push CI [47617236517](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47617236517) head C2/event push/completed success；Node25 job145980049301、Node26 job145980049038的check和audit均success，Node26浏览器62实际success、Node25按原矩阵skip浏览器。原始完整CI日志和jobs回读已封存。独立新clone已口头回执121/62及取消/迟到draft/formal POST全部通过，完整报告仍待实际读取/封存，不借口头状态先宣布交付。
++
++下一必要共享文件[I06F工单21](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/21)已查重建立且原文回读；仅只读准备，两个旧文件原语已base64读回核Gitblob/bytes/hash，与原评估一致，来源回执[7452947922](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/21#issuecomment-7452947922)已回读。未迁I06代码或抢写当前包，不把准备等同验收。I03B适用用户实物图确认、PR/实际PR CI、merge/mainCI及结案仍待；两台Mac未操作。
+diff --git a/openspec/changes/cpt-i03-brief-versions/tasks.md b/openspec/changes/cpt-i03-brief-versions/tasks.md
+index 594db98..2fe15b6 100644
+--- a/openspec/changes/cpt-i03-brief-versions/tasks.md
++++ b/openspec/changes/cpt-i03-brief-versions/tasks.md
+@@ -5,6 +5,6 @@
+ - [x] UI编码前真实冻结24图亲自查看/92输入核验/DOM-CSS生产映射；回执7451764132已回读，原9图初读及定位错误保留。
+ - [x] BV01–05 schema7/草稿/不可变保存/同事务/HTTP路径及因果RED→GREEN、真实schema6逐行保全/lostACK/200k中文/分页与外态保全已验证；完整固定候选另核。
+ - [x] BV06–10 页内正文、同一创建/编辑picker、准确reader、导入/比较/旧版入稿、过程和C/P保存版消费者已接；B40真实K/A/E后续依赖按acceptance-map保持partial，未冒充全面完成。
+-- [ ] 完整核心/生产浏览器、旧数据/重启/故障/冲突/UNKNOWN/长文/三视口主题键盘。
++- [x] 完整核心121/check/build/smoke及62生产浏览器、旧数据/重启/故障/冲突/UNKNOWN/长文/三视口主题键盘；C0/C1原FAIL保留，C2完整非作者书面回执另收取。
+ - [ ] 固定完整候选非作者逐项矩阵及职责复用核定，保原FAIL，适用用户实物图确认。
+ - [ ] PR/真实CI/获准合并/mainCI/工程结案/总账；Mac采用另记。

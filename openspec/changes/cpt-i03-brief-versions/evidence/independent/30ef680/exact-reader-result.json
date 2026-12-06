@@ -1,0 +1,39 @@
+{
+  "focusReturn": true,
+  "input": "# 阅读前未提交稿\n\n当前资料与准确稿件保持。",
+  "current": {
+    "id": "3210a266-4d5c-40eb-9bcf-85a8fd9839dd",
+    "workspaceId": "1db7f8d3-10df-4dbe-8d81-1794dc8a9705",
+    "taskId": "dce3bcc4-756a-4463-8f53-d987ec207f4c",
+    "caseId": "cc61e05c-fc85-41c5-9d35-79c702cbf558",
+    "version": 1,
+    "body": "# 原任务正文",
+    "references": [
+      {
+        "kind": "agreement",
+        "workspaceId": "1db7f8d3-10df-4dbe-8d81-1794dc8a9705",
+        "caseId": "cc61e05c-fc85-41c5-9d35-79c702cbf558",
+        "projectId": "b198ca52-9ccc-444d-b102-6047068190d1",
+        "recordId": "65bdcb8a-8ffe-4b72-a2ce-bb76f766b240",
+        "version": 1,
+        "role": "constraint",
+        "coverage": "full",
+        "metadata": {
+          "label": "项目共用约定 65bdcb8a",
+          "recordedAt": "2026-12-06T06:23:03.949Z",
+          "recordedBy": "agent"
+        }
+      }
+    ],
+    "reason": "",
+    "providedBy": "",
+    "savedAt": "2026-12-06T06:23:03.959Z",
+    "actor": {
+      "kind": "local",
+      "id": "local:1000",
+      "name": "agent"
+    }
+  },
+  "forbidden": "synthetic HTTP 403 only; actual ACL not tested",
+  "unavailable": "aborted transport; exact v1 restored by explicit retry"
+}
