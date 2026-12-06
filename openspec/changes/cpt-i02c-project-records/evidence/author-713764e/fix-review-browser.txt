@@ -1,0 +1,16 @@
+✔ browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts (5205.294401ms)
+✔ browser I02C: Case exact summary warnings and parent partition failures preserve own Project (2406.840289ms)
+✔ browser I02C: unknown original operation persists across navigation and queries before replay (2480.360264ms)
+✔ browser I02C: conflict keeps both versions until explicit rebase; closed stale forms stay blocked (2999.932511ms)
+✔ browser I02C: two stale windows preserve distinct UNKNOWN operations through close/reopen rounds (13118.124933ms)
+✔ browser I02C: storage failure blocks writes; long Project text, dark narrow and keyboard stay usable (2752.960174ms)
+✔ browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes (2222.873604ms)
+✔ browser I02C: ordinary complete and restore are one-click facts with optional separate notes (3270.377057ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35130.674935

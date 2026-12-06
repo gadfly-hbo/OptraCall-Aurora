@@ -1,0 +1,21 @@
+✖ browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes (9372.018151ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10548.276411
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:789:1
+✖ browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes (9372.018151ms)
+  locator.waitFor: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for getByText('正在核对完整项目记录，已保存的准确记录继续显示；更新前暂停新的写入。', { exact: true }) to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:794:207) {
+    name: 'TimeoutError'
+  }

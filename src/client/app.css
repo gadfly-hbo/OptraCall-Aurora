@@ -50,3 +50,22 @@ h1,.breadcrumbs button,.parent-title button,.form-hint,.mobile-meta,.directory-p
 .project-node:last-child { border-bottom: 0; }
 .project-node > .badge { margin-left: 10px; }
 @media (max-width: 760px) { .project-record-toolbar { align-items: flex-start; flex-wrap: wrap; } .project-node { padding: 16px; } }
+
+.dialog.detail-drawer[open] { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(640px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; border: 0; border-left: 1px solid var(--line); display: flex; flex-direction: column; }
+.detail-drawer > .dialog-header { min-height: 80px; padding: 24px 26px; flex-shrink: 0; border-bottom: 1px solid var(--line); }
+.detail-drawer > .dialog-body { flex: 1; min-height: 0; overflow: auto; padding: 26px; }
+.detail-drawer .dialog-footer { flex-shrink: 0; }
+.project-version-rows { display: block; }
+.project-version-row { display: flex; justify-content: space-between; gap: 14px; width: 100%; text-align: left; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.project-version-row small { display: block; color: var(--muted); }
+.project-version-reader > p, .project-version-reader > h3 { margin-top: 18px; }
+
+.project-version-reader, .project-version-row { overflow-wrap: anywhere; }
+.project-version-row > span:first-child { min-width: 0; }
+.project-parent-card .parent-title a { text-decoration: none; }
+.section-details.project-section-details > summary > .project-disclosure-icon { width: 30px; height: 30px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 8px; background: var(--subtle); color: var(--muted); }
+.project-disclosure-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 5px; }
+.project-record-count { display: inline-block; background: var(--subtle); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-left: 6px; font-weight: 400; }
+
+.project-node .badge.node-done { color: var(--green); background: color-mix(in srgb, var(--green) 12%, var(--surface)); }
+.project-node .badge.node-pending { color: var(--accent); background: var(--accent-soft); }

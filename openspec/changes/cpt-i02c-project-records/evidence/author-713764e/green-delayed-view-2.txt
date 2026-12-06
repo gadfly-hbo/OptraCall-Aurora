@@ -1,0 +1,18 @@
+✖ browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes (3350.23112ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4134.741352
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:789:1
+✖ browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes (3350.23112ms)
+  route.continue: Route is already handled!
+      at /workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:792:333 {
+    name: 'Error'
+  }
