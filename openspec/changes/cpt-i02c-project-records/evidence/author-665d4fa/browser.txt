@@ -1,0 +1,60 @@
+
+> optracall-aurora@0.1.0 test:browser
+> node --test tests/browser/*.test.mjs
+
+✔ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (16148.316504ms)
+✔ browser I02B: unknown decision save stays recoverable across closed/round states and navigation (7658.422201ms)
+✔ browser I02B: unknown feedback save stays recoverable across closed/round states and navigation (6524.488863ms)
+✔ browser I02B: concurrent correction shows both texts, rebased draft survives reopen, and an explicit old summary stays exact (6072.553009ms)
+✔ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (2473.164187ms)
+✔ browser I02B: device storage failure preserves input and blocks an untrackable write until repaired (1880.002159ms)
+✔ browser I02B: a stale second window cannot erase another unknown original operation (3634.178679ms)
+✔ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (6400.833365ms)
+✔ browser: a pending status request is not mistaken for a committed selection before closing (1885.19203ms)
+✔ browser: real C/P save, reload, close/reopen, responsive light/dark and keyboard focus (16068.058638ms)
+✔ browser: conflict keeps draft and applies only explicitly edited fields against reviewed current revision (9250.622177ms)
+✔ browser: lost response after real commit preserves pending operation across reload and resolves without duplicate writes (7441.761221ms)
+✔ browser: explicit/system/invalid appearance preferences persist independently of business changes (4186.487355ms)
+✔ browser: failed refresh keeps readable detail and offers an explicit retry; narrow navigation traps and returns focus (2961.633119ms)
+✖ browser: persisted long plain text wraps in detail and narrow directory without HTML execution (4228.527046ms)
+✔ browser: directory cards and Project list retain required priority, due date and recent change (4006.818097ms)
+✔ browser: duplicate Case/Project names warn without blocking distinct durable identities (5198.120428ms)
+✔ browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds (5489.370233ms)
+✔ browser: pending lifecycle and edit receipts stay reachable after refresh changes available actions (4848.41469ms)
+✔ browser: pending creation stays reachable from directory and after its parent closes (3201.444618ms)
+✔ browser: UNKNOWN quick status remains reachable after ordinary in-app navigation (1767.108711ms)
+✔ browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts (15317.050254ms)
+✔ browser I02C: Case exact summary warnings and parent partition failures preserve own Project (2948.666314ms)
+✔ browser I02C: unknown original operation persists across navigation and queries before replay (5887.662496ms)
+✔ browser I02C: conflict keeps both versions until explicit rebase; closed stale forms stay blocked (3100.561857ms)
+✔ browser I02C: two stale windows preserve distinct UNKNOWN operations through close/reopen rounds (15089.541402ms)
+✔ browser I02C: storage failure blocks writes; long Project text, dark narrow and keyboard stay usable (9806.022222ms)
+✔ browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes (5781.825758ms)
+✔ browser I02C: ordinary complete and restore are one-click facts with optional separate notes (5993.099657ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 28
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 185802.738164
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:475:1
+✖ browser: persisted long plain text wraps in detail and narrow directory without HTML execution (4228.527046ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:507:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

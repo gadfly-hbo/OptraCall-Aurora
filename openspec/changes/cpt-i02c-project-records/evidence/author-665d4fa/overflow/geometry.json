@@ -1,0 +1,39 @@
+{
+  "build": {
+    "commit": "665d4fa3d264819e369c9bbf4c38b4d8a5ff2b43",
+    "dirty": false,
+    "hostSha256": "23824d9c14dc80f1b89c499b7a71853bf797846953afca542ec94afe6c1b32ea",
+    "client": {
+      "app.js": "ac669ea184af82d24ea7e5af099f3538826206a686a7e839d66c93414ea2ae4f",
+      "app.css": "8de2b903f28542914479fdc4cae1acb872fec39d7f8bf1371c75c54207c16853",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "geometry": {
+    "viewport": 390,
+    "width": 1641,
+    "overflow": [
+      {
+        "tag": "A",
+        "class": "text-link",
+        "right": 1640.75,
+        "width": 1604.75,
+        "text": "NameNameNameNameNameNameNameNameNameNameNameNameNameNameNameNameNameNa"
+      },
+      {
+        "tag": "svg",
+        "class": {},
+        "right": 1640.75,
+        "width": 12,
+        "text": ""
+      },
+      {
+        "tag": "path",
+        "class": {},
+        "right": 1636.75,
+        "width": 3.5,
+        "text": ""
+      }
+    ]
+  }
+}

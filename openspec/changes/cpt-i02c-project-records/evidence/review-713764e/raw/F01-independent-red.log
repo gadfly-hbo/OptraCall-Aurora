@@ -1,0 +1,27 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: known successful uncomplete receipt must replace stale done status before next read
+    at file:///workspace/scratch/i02c-review-713764e/F01-independent.mjs:3:1111 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: '已完成\n' +
+    'v3\n' +
+    '2026/12/18\n' +
+    '确认触达方案（纠错）\n' +
+    '\n' +
+    '此节点由用户判断，保留原文与完整日期。\n' +
+    '\n' +
+    'agent · 2026/12/06 GMT+8 09:10\n' +
+    '\n' +
+    '恢复未完成\n' +
+    '留痕更正\n' +
+    '取消节点\n' +
+    '版本记录',
+  expected: /待完成/u,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v26.14.0

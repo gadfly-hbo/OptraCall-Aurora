@@ -1,0 +1,368 @@
+[
+  {
+    "file": "docs/case-project.md",
+    "bytes": 4974,
+    "sha256": "b1f78f7bbd64a1bed305b57a9be06d726f0ddbfa2a5ac144db35b803130ae3c4",
+    "kind": "text"
+  },
+  {
+    "file": "docs/development-plan.md",
+    "bytes": 6150,
+    "sha256": "d0edc8b49f90e8a8069d76aa29023c4369de88b13c084158c3d96336cbdd8f9a",
+    "kind": "text"
+  },
+  {
+    "file": "docs/engineering-foundation.md",
+    "bytes": 6354,
+    "sha256": "64378ec3570f56f21a6292a9e1c9863271157278e8c6dbe8805fc3fd78bc102f",
+    "kind": "text"
+  },
+  {
+    "file": "docs/v0.1.0-execution-plan.md",
+    "bytes": 11098,
+    "sha256": "80e679351a031f24d8233c6723936c2a60ba9fc245a5b8f94faace66c1cd0657",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/02-project.png",
+    "bytes": 236711,
+    "sha256": "f3e2a1bd5bd2087106e6e157c28f8a744a3e8cab98c3d82a5c713c9b1b317148",
+    "kind": "image"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/03-node-form.png",
+    "bytes": 333159,
+    "sha256": "c0fa80af839699b7dec1e105724fe76659212a266a9cdfe234bcbf6f0e383069",
+    "kind": "image"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/04-agreement-template.png",
+    "bytes": 400601,
+    "sha256": "64dce0dce30c02c4e2e190b1526fafa251292f3571530eee251ee9963d4ddcb8",
+    "kind": "image"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/05-history.png",
+    "bytes": 353559,
+    "sha256": "672e01c33cb63282b40abc103ecc8285716a7bed9fccffd494272c5f86b3cba2",
+    "kind": "image"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/06-close.png",
+    "bytes": 405205,
+    "sha256": "47f0f086541b4e25fb41522a9e3c97482f953925f3e4f035e9d932d936071a32",
+    "kind": "image"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/07-closed.png",
+    "bytes": 331474,
+    "sha256": "7f137283456c3b6b15aa7605198e814012313fd4be88ab178ad12f0abdb6c4bd",
+    "kind": "image"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/08-closed-1024.png",
+    "bytes": 319391,
+    "sha256": "459665a48b51216118e9a48c533930366e62be14a06cf11b84f0725887256c9a",
+    "kind": "image"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/08-closed-390.png",
+    "bytes": 237969,
+    "sha256": "0ffc78f687c0bc04ba939a7ce468782e17b819a87eabbd3dd67916badd1d7b8a",
+    "kind": "image"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/browser-exact-link-2.txt",
+    "bytes": 236,
+    "sha256": "f90ccba942912c47ed84170cfb953db6d5620549ed5b10b044086e19f0701927",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/browser-exact-link.txt",
+    "bytes": 773,
+    "sha256": "97df0741776bc6adc1ff2dc4ec6b18e64ec9ef38c046ffc107edf6f8f8d87bc1",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/browser-expanded.txt",
+    "bytes": 3177,
+    "sha256": "f2ec6390cbf189fb4405fe46bc73686147cdc39ff68901ee418557f39026a178",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/browser-first.txt",
+    "bytes": 236,
+    "sha256": "c2c44d046e1e5087932c09045bca84343fb307323f0db11d1fdd6456ecdd1ee3",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/browser-six-2.txt",
+    "bytes": 821,
+    "sha256": "94bdbb558efd79f5ec9cdcad7e118fbc761e030a64c98e84ee00403fbb63768c",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/browser-six.txt",
+    "bytes": 1290,
+    "sha256": "138cc6c1f89f271912c5dcdd50365a14a50cd000dbba0a1a17e5486cfbc4fb44",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/check-candidate-2.txt",
+    "bytes": 10916,
+    "sha256": "1acd4af2070c384f3843bab27c0a106b668d754dd49fab260c35d4d30e30fb95",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/check-candidate.txt",
+    "bytes": 1435,
+    "sha256": "130d122a5ca9f44ad4f1929daff103bb2a9c2ca4e0f4d749e61643ef10877226",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/check-expanded.txt",
+    "bytes": 10663,
+    "sha256": "83c6b238f1b21415314952105040d3ae6de3eee436cde607f48733ea3ff7c9cb",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/check-first.txt",
+    "bytes": 10170,
+    "sha256": "b4ec2aa54e3c1ecc2428f50ca6d065325fa5f262db99fff318dc3c44125e6cc9",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/domain-expanded.txt",
+    "bytes": 816,
+    "sha256": "1cbb45fddacb03edd3cf7513d24271bbb8b579505e4ce7511c4615faaef6951c",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/green-domain-1.txt",
+    "bytes": 445,
+    "sha256": "fb9f0a131e8eaddce313b04bf1c39d215aa3d31f1a7906a80acc34a15cd22b6f",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/input-hashes.json",
+    "bytes": 453,
+    "sha256": "a5ffdfd714e79dc095b32582ca0fbe26c0cd4c4ea49129e5738d147dcbe30106",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/manifest.json",
+    "bytes": 2283,
+    "sha256": "ef07e2ec6f35c720a55c085465117cf1dcfec3513f7775296d18bd6749dde502",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/red-browser.txt",
+    "bytes": 687,
+    "sha256": "3afe2811d8fbdc639fbb4f3eb560fb471c4b84609bcfa3299bfcc35bb2cd4663",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/red-domain.txt",
+    "bytes": 3619,
+    "sha256": "6c711932efbc60605e052793e0eef99f88ea3d13e7021647ff78c9ef6dfb81a2",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/skeleton.json",
+    "bytes": 329,
+    "sha256": "72c8d0aa222e796e3713b3ba94d0773275e0e5637d4d3573fd1ae7c0946da50f",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/evidence/author-baseline/type-expanded.txt",
+    "bytes": 52,
+    "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/result.md",
+    "bytes": 3625,
+    "sha256": "a6b0973eb9077f3b81e87812bbe3e8269d73fd1afdef7697e5bfb02d0ada9a1a",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/spec.md",
+    "bytes": 2517,
+    "sha256": "2df2a854586e6b7669c31f50416e572f9cd3a6ac3f438078b3764073c225e137",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/tasks.md",
+    "bytes": 876,
+    "sha256": "9d0f917aff082c864a3c35f35ab3f03434016868d37183740c1477e6022bbf8f",
+    "kind": "text"
+  },
+  {
+    "file": "openspec/changes/cpt-i02c-project-records/ui-baseline.md",
+    "bytes": 2827,
+    "sha256": "2540394c920307c73bd7466c888d72c9127937757b9935fde95b75016337d058",
+    "kind": "text"
+  },
+  {
+    "file": "src/client/api.ts",
+    "bytes": 4834,
+    "sha256": "0570548e61c43597d9ee40d4d5891e793d2db8437eaec8bd50c3f41a4e9563d3",
+    "kind": "text"
+  },
+  {
+    "file": "src/client/app.css",
+    "bytes": 31502,
+    "sha256": "cee6f5a30938bb5fd09b4956cd26005ae40acea5d641366218ba757a006da58f",
+    "kind": "text"
+  },
+  {
+    "file": "src/client/app.tsx",
+    "bytes": 44793,
+    "sha256": "b9b25c718257a3626f9779d4b970b374de51d522e3a99edc184ce447e47df6e5",
+    "kind": "text"
+  },
+  {
+    "file": "src/client/case-records.tsx",
+    "bytes": 36119,
+    "sha256": "ddd55f728423953ab919797511a666f9ee525a0a5475292a8bef24543b4f624c",
+    "kind": "text"
+  },
+  {
+    "file": "src/client/forms.tsx",
+    "bytes": 17461,
+    "sha256": "db5707d160d17141a0847721e0f35800ee9356fe32550e672f9ed393da0338ea",
+    "kind": "text"
+  },
+  {
+    "file": "src/client/management-api.ts",
+    "bytes": 21820,
+    "sha256": "428a56bb3804e2b800dfaaa00e8283f4f554c83d1e89f95bd63a08b5d3e55916",
+    "kind": "text"
+  },
+  {
+    "file": "src/client/project-records.tsx",
+    "bytes": 25847,
+    "sha256": "8bc56c7b3ae5a4e806897cc850ea1010bda397ec3cca443bdb24478c0b308d92",
+    "kind": "text"
+  },
+  {
+    "file": "src/server/management-http.ts",
+    "bytes": 8822,
+    "sha256": "8b06f112b1c65ca583c440dbcf2910517a0031d6bb83835be476963a97526778",
+    "kind": "text"
+  },
+  {
+    "file": "src/server/project-record-schema.ts",
+    "bytes": 3492,
+    "sha256": "e26a686f6259b7bfc7b5318b82deab41be75017ab95fdc49f166657e687c6c16",
+    "kind": "text"
+  },
+  {
+    "file": "src/server/project-records.ts",
+    "bytes": 8829,
+    "sha256": "95fefc74b6419a2f197a7f910b1b7e3f9c05a6219dda3e66c806a6f8ccb6c0fd",
+    "kind": "text"
+  },
+  {
+    "file": "src/server/root-commands.ts",
+    "bytes": 28059,
+    "sha256": "f736c4e1fc8d6d342944ac21bc257b9c6935ce363051ec1c0a070af389a64119",
+    "kind": "text"
+  },
+  {
+    "file": "src/server/root-schema.ts",
+    "bytes": 9536,
+    "sha256": "63515a7b9b76108dfeb2c0b139b2b79fb281e6d89db4e825dbc366bf78da34a1",
+    "kind": "text"
+  },
+  {
+    "file": "src/server/storage.ts",
+    "bytes": 8963,
+    "sha256": "790bc37d667c494e132d1c2769c2c81eaed66afeac688828a5b0ffd98c5b5afb",
+    "kind": "text"
+  },
+  {
+    "file": "src/shared/contracts.ts",
+    "bytes": 1066,
+    "sha256": "ce3aca736fe759c827f1ebf623026205b26b449a810876387a5a1f23edcfa8c0",
+    "kind": "text"
+  },
+  {
+    "file": "src/shared/management-contracts.ts",
+    "bytes": 875,
+    "sha256": "62f3602f57b4ff45e073dc274513804b628efa10d6e4e7cd0549f78b6de89bc9",
+    "kind": "text"
+  },
+  {
+    "file": "src/shared/project-record-contracts.ts",
+    "bytes": 1699,
+    "sha256": "22e8d7295fbd54b63e1923f30d0966d542b96c4392f453d09174ae308e38131d",
+    "kind": "text"
+  },
+  {
+    "file": "src/shared/root-contracts.ts",
+    "bytes": 4048,
+    "sha256": "3065e5a1220a90b37d3dea62a07c6956aecadd727a76d042a9508a98ad49a4da",
+    "kind": "text"
+  },
+  {
+    "file": "tests/browser/case-project.test.mjs",
+    "bytes": 75152,
+    "sha256": "5b13e2b48e68939254aa9d3fed22e410e3a7e6ff62684a765360a9c64c137d15",
+    "kind": "text"
+  },
+  {
+    "file": "tests/client/api.test.ts",
+    "bytes": 6158,
+    "sha256": "0d435402927c5150333a3d0c4fd0a606ecf4838a148f7bd0cee1a338deabd1e0",
+    "kind": "text"
+  },
+  {
+    "file": "tests/client/management-api.test.ts",
+    "bytes": 6506,
+    "sha256": "76778c7b4ad8ab4d6969f782d9a64c3c2a263f4423db43ef7ebaa115f09c8278",
+    "kind": "text"
+  },
+  {
+    "file": "tests/server/case-project-migration.test.ts",
+    "bytes": 2840,
+    "sha256": "afaa1ea94a09cf87ec26863fb3f18ac3a818d5608d06a5d208e2b732046f322a",
+    "kind": "text"
+  },
+  {
+    "file": "tests/server/case-records-migration.test.ts",
+    "bytes": 2589,
+    "sha256": "7a6ece9800662c152e3ea1843db1af936815aa7cf9311862ad99102368b1f18c",
+    "kind": "text"
+  },
+  {
+    "file": "tests/server/local-host.test.ts",
+    "bytes": 9046,
+    "sha256": "ab69050830626fa6d30f94939b134481443b0d9c8b4a4643ef09f24dc1e98cbe",
+    "kind": "text"
+  },
+  {
+    "file": "tests/server/management-http.test.ts",
+    "bytes": 11172,
+    "sha256": "d082f4f47ffc43179647638bea42e5b9bae78d6a42965c1196d9cc04a34b1004",
+    "kind": "text"
+  },
+  {
+    "file": "tests/server/project-records.test.ts",
+    "bytes": 11252,
+    "sha256": "1ee66e7ae301074f481bbdcd3a6fe17ee66d9b08100e9118b83e5e82a922c6cd",
+    "kind": "text"
+  },
+  {
+    "file": "tests/server/root-schema.test.ts",
+    "bytes": 4629,
+    "sha256": "13d2cba7c282b724d0e20c2ce93c3da4907a9cb929cf1397bae12ec3ab35478b",
+    "kind": "text"
+  },
+  {
+    "file": "tests/server/storage.test.ts",
+    "bytes": 9994,
+    "sha256": "749439cb2389e26d57820302d1eea37b6d67110957e715250904e21f8af08657",
+    "kind": "text"
+  }
+]

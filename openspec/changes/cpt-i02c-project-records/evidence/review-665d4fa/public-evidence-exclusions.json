@@ -1,0 +1,21 @@
+{
+  "candidate": "665d4fa3d264819e369c9bbf4c38b4d8a5ff2b43",
+  "excluded": [
+    {
+      "path": "product-data/aurora.sqlite",
+      "sha256": "69c1ba21fbe75ec4d9b944377103bd8f18182fde0b608c0143924d6fa0cf86e1",
+      "disposition": "Local synthetic verification fixture; retain original scene, exclude actual SQLite from public Git evidence archive."
+    },
+    {
+      "path": "domain-data/aurora.sqlite",
+      "sha256": "f5f89b2d84157721413b198d20bf8e25f60c8f7024149bc7a0bc0714b790c609",
+      "disposition": "Local synthetic verification fixture; retain original scene, exclude actual SQLite from public Git evidence archive."
+    },
+    {
+      "path": "projection-data/aurora.sqlite",
+      "sha256": "99fea759021e644707f664f619435ec0e0f9f940801240f21b3fb58cb568b508",
+      "disposition": "Local synthetic verification fixture; retain original scene, exclude actual SQLite from public Git evidence archive."
+    }
+  ],
+  "manifestPolicy": "Full original manifest is retained. A public archive must state these exclusions and must not claim all manifest members were published."
+}

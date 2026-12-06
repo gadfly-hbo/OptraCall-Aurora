@@ -42,3 +42,23 @@ test('management client never turns an arbitrary server error field into its pub
   const client = createManagementClient(async () => Response.json({ error: { code: 'private upstream secret', message: 'private body' } }, { status: 403 }));
   await assert.rejects(client.write('/api/cases', { operationId: caseId }), (error: unknown) => error instanceof ManagementClientError && error.code === 'HTTP_ERROR' && !error.message.includes('private'));
 });
+
+test('PC03 client: Project versions/history/receipts enforce workspace, Project, Case, record and kind identity', async()=>{
+  const recordId='00000000-0000-4000-8000-000000000004',operationId='00000000-0000-4000-8000-000000000005';
+  const r={id:recordId,workspaceId,projectId,caseId,kind:'milestone',version:1,round:1,name:'节点',dueDate:null,content:'原文',state:'pending',action:'create_node',actor,recordedAt:base.createdAt,reason:null,refs:[]};
+  const view={contract:'aurora.project-records/1',item:projectItem,milestones:[r],agreement:null};let value:unknown=view;
+  const client=createManagementClient(async()=>Response.json(value));assert.equal((await client.projectRecords(workspaceId,projectId)).milestones.length,1);
+  for(const bad of [{...view,milestones:[{...r,workspaceId:caseId}]},{...view,milestones:[{...r,caseId:projectId}]},{...view,milestones:[{...r,projectId:caseId}]},{...view,milestones:[{...r,dueDate:'2026-02-30'}]},{...view,milestones:[r,r]}]){
+    value=bad;await assert.rejects(client.projectRecords(workspaceId,projectId),{code:'INVALID_RESPONSE'});
+  }
+  value={contract:'aurora.project-record-history/1',item:projectItem,versions:[{...r,id:projectId}]};await assert.rejects(client.projectHistory(workspaceId,projectId,recordId),{code:'INVALID_RESPONSE'});
+  const payload={operationId,action:'complete_node',recordId};value={contract:'aurora.project-record-mutation/1',operationId,workspaceId,projectId,item:projectItem,record:{...r,id:projectId}};
+  await assert.rejects(client.writeProjectRecord(workspaceId,projectId,payload),{code:'OUTCOME_UNKNOWN'});
+});
+test('PC03 client: unknown original queries before unchanged retry; unavailable original never becomes absence',async()=>{
+  const operationId='00000000-0000-4000-8000-000000000005',payload=Object.freeze({workspaceId,operationId,action:'create_node',name:'保留原输入'}),calls:{method:string|undefined;body:unknown}[]=[];
+  const client=createManagementClient(async(_,options)=>{calls.push({method:options?.method,body:options?.body});if(options?.method==='GET')return Response.json({contract:'aurora.operation/1',state:'not_found',item:null});return Response.json({error:{code:'REVISION_CONFLICT'}},{status:409});});
+  await assert.rejects(client.resolveProjectRecord(workspaceId,projectId,payload),(error:unknown)=>error instanceof ManagementClientError&&error.code==='REVISION_CONFLICT'&&error.knownUnapplied===true);
+  assert.deepEqual(calls.map(c=>c.method),['GET','POST']);assert.equal(calls[1]!.body,JSON.stringify(payload));
+  const unavailable=createManagementClient(async()=>{throw new Error('private unavailable');});await assert.rejects(unavailable.resolveProjectRecord(workspaceId,projectId,payload),(error:unknown)=>error instanceof ManagementClientError&&error.knownUnapplied!==true);
+});

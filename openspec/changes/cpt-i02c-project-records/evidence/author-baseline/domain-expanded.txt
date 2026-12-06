@@ -1,0 +1,14 @@
+✔ PC01/03: stable node versions, exact replay, no-op and reopening preserve originals (59.700668ms)
+✔ PC02/04/05: agreements immutable, closed work guarded, legacy node facts allowed and closure exact (43.04058ms)
+✔ PC03/04: scope, strict input, dates, CAS and old-round forms rejected without partial writes (21.454248ms)
+✔ PC03: event failure rolls back versions/root/identity/operation; database guards immutable records (23.689631ms)
+✔ PC03: lost COMMIT acknowledgement quarantines all capabilities and original result is found after restart (23.514554ms)
+✔ PC03/06: exact v4 upgrades preserve all original rows/receipts and parent failure does not block old node facts (130.239096ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 515.140356

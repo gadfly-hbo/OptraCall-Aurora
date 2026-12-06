@@ -115,3 +115,21 @@ test('I02 HTTP: business event failure rolls back closure, state, revision and o
   db.exec('DROP TRIGGER cp_failure');
   assert.equal((await request(`/api/cases/${a.id}/close`, close)).status, 200);
 });
+
+test('PC03/06 HTTP: Project records use URL scope, immutable exact history, same events and survive Host restart', async t => {
+  const {host,dataDir,request,input}=await fixture(t),a=(await request('/api/cases',input())).body.item;
+  const p=(await request('/api/projects',{...input('真实 Project'),caseId:a.id})).body.item;
+  const payload={workspaceId:host.workspace.id,operationId:randomUUID(),expectedRevision:1,expectedRound:1,action:'create_node',name:'真实节点',dueDate:'2028-02-29'};
+  const route=`/api/projects/${p.id}/records`,created=await request(route,payload);assert.equal(created.status,201);
+  const node=created.body.record;assert.equal(node.caseId,a.id);assert.equal(node.projectId,p.id);
+  assert.equal((await request(route,{...payload,operationId:randomUUID(),projectId:p.id})).status,400);
+  assert.equal((await request(route,{...payload,operationId:randomUUID(),actor:{id:'forged'}})).status,400);
+  assert.equal((await request(route,{...payload,operationId:randomUUID(),refs:[{kind:'delivery',version:1}]})).status,400);
+  assert.equal((await request(route,{...payload,operationId:randomUUID()},{Origin:'http://foreign.invalid'})).status,403);
+  assert.equal((await request(`/api/cases/${a.id}`)).body.events.filter((e:any)=>e.id&&e.action==='milestone_created').length,1);
+  const other=(await request('/api/projects',{...input('其他 Project'),caseId:a.id})).body.item;assert.equal((await request(`/api/projects/${other.id}/records/${node.id}`)).status,404);
+  assert.equal((await request(route,{...payload,operationId:randomUUID(),expectedRevision:2,action:'complete_node',recordId:node.id,expectedVersion:1,name:undefined,dueDate:undefined})).status,201);
+  await host.close();const reopened=await startLocalHost({dataDir,port:0});t.after(()=>reopened.close());
+  const history=await(await fetch(`${reopened.origin}${route}/${node.id}`)).json() as any;assert.deepEqual(history.versions.map((r:any)=>r.version),[2,1]);assert.equal(history.versions[1].name,'真实节点');
+  const original=await(await fetch(`${reopened.origin}/api/operations/${payload.operationId}`)).json() as any;assert.deepEqual(original.item,created.body);
+});

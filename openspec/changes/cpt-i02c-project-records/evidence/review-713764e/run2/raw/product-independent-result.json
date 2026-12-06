@@ -1,0 +1,275 @@
+{
+  "origin": "http://127.0.0.1:41195",
+  "browser": "156.0.8078.79",
+  "data": "synthetic, UI creation and command paths only",
+  "caseId": "b85c1a4e-1be6-4c9e-aa86-a6faf6855f3f",
+  "projectId": "94359004-338b-4ab7-8b88-cf58b5f683ee",
+  "at": "2026-12-06T01:10:58.920Z",
+  "observations": [
+    {
+      "action": "complete first click",
+      "dialog": "确认节点完成\n\n节点由你判断；原文和变更记录继续保留，任务状态不自动改变。\n\n确认触达方案\n\n修改说明可选\n\n暂无可选的正式任务或准确交付依据；可以先记录文本。\n\n取消\n确认记录",
+      "serverNode": {
+        "id": "ee174bd3-8f53-4033-997e-da25591f1f49",
+        "workspaceId": "65f74fc6-a593-4eb6-ac3a-15131aeabd9d",
+        "projectId": "94359004-338b-4ab7-8b88-cf58b5f683ee",
+        "caseId": "b85c1a4e-1be6-4c9e-aa86-a6faf6855f3f",
+        "kind": "milestone",
+        "version": 1,
+        "round": 1,
+        "name": "确认触达方案",
+        "dueDate": "2026-12-18",
+        "content": "此节点由用户判断，保留原文与完整日期。",
+        "state": "pending",
+        "action": "create_node",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "recordedAt": "2026-12-06T01:10:53.995Z",
+        "reason": null,
+        "refs": []
+      }
+    },
+    {
+      "action": "after complete receipt dialog closes",
+      "cardText": "已完成\nv2\n2026/12/18\n确认触达方案\n\n此节点由用户判断，保留原文与完整日期。\n\nagent · 2026/12/06 GMT+8 09:10\n\n恢复未完成\n留痕更正\n取消节点\n版本记录"
+    },
+    {
+      "viewport": 1440,
+      "overflow": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "viewport": 1024,
+      "overflow": {
+        "scrollWidth": 1024,
+        "innerWidth": 1024
+      }
+    },
+    {
+      "viewport": 390,
+      "overflow": {
+        "scrollWidth": 390,
+        "innerWidth": 390
+      }
+    },
+    {
+      "kind": "records",
+      "state": {
+        "contract": "aurora.project-records/1",
+        "item": {
+          "kind": "project",
+          "id": "94359004-338b-4ab7-8b88-cf58b5f683ee",
+          "workspaceId": "65f74fc6-a593-4eb6-ac3a-15131aeabd9d",
+          "code": "P-000002",
+          "name": "独立复核：首购后触达改版",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 6,
+          "createdAt": "2026-12-06T01:10:53.067Z",
+          "updatedAt": "2026-12-06T01:10:56.180Z",
+          "caseId": "b85c1a4e-1be6-4c9e-aa86-a6faf6855f3f",
+          "scope": "交付一套可试点的触达方案；先验证事实再判断范围。",
+          "expectedDelivery": "形成有来源和限制的可验证触达方案。",
+          "dueDate": "2026-12-18",
+          "status": "active",
+          "round": 1
+        },
+        "milestones": [
+          {
+            "id": "ee174bd3-8f53-4033-997e-da25591f1f49",
+            "workspaceId": "65f74fc6-a593-4eb6-ac3a-15131aeabd9d",
+            "projectId": "94359004-338b-4ab7-8b88-cf58b5f683ee",
+            "caseId": "b85c1a4e-1be6-4c9e-aa86-a6faf6855f3f",
+            "kind": "milestone",
+            "version": 3,
+            "round": 1,
+            "name": "确认触达方案（纠错）",
+            "dueDate": "2026-12-18",
+            "content": "此节点由用户判断，保留原文与完整日期。",
+            "state": "done",
+            "action": "correct_node",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "recordedAt": "2026-12-06T01:10:54.940Z",
+            "reason": "更正名称，原内容和完成事实保持。",
+            "refs": []
+          }
+        ],
+        "agreement": {
+          "id": "2acdc243-6c5c-47c5-aaf3-a03f0ad323c4",
+          "workspaceId": "65f74fc6-a593-4eb6-ac3a-15131aeabd9d",
+          "projectId": "94359004-338b-4ab7-8b88-cf58b5f683ee",
+          "caseId": "b85c1a4e-1be6-4c9e-aa86-a6faf6855f3f",
+          "kind": "agreement",
+          "version": 2,
+          "round": 1,
+          "name": "",
+          "dueDate": null,
+          "content": "本地约定 v2：保留 v1 原文，不追改历史。",
+          "state": null,
+          "action": "save_agreement",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "recordedAt": "2026-12-06T01:10:56.180Z",
+          "reason": null,
+          "refs": []
+        }
+      },
+      "history": {
+        "contract": "aurora.project-record-history/1",
+        "item": {
+          "kind": "project",
+          "id": "94359004-338b-4ab7-8b88-cf58b5f683ee",
+          "workspaceId": "65f74fc6-a593-4eb6-ac3a-15131aeabd9d",
+          "code": "P-000002",
+          "name": "独立复核：首购后触达改版",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 6,
+          "createdAt": "2026-12-06T01:10:53.067Z",
+          "updatedAt": "2026-12-06T01:10:56.180Z",
+          "caseId": "b85c1a4e-1be6-4c9e-aa86-a6faf6855f3f",
+          "scope": "交付一套可试点的触达方案；先验证事实再判断范围。",
+          "expectedDelivery": "形成有来源和限制的可验证触达方案。",
+          "dueDate": "2026-12-18",
+          "status": "active",
+          "round": 1
+        },
+        "versions": [
+          {
+            "id": "ee174bd3-8f53-4033-997e-da25591f1f49",
+            "workspaceId": "65f74fc6-a593-4eb6-ac3a-15131aeabd9d",
+            "projectId": "94359004-338b-4ab7-8b88-cf58b5f683ee",
+            "caseId": "b85c1a4e-1be6-4c9e-aa86-a6faf6855f3f",
+            "kind": "milestone",
+            "version": 3,
+            "round": 1,
+            "name": "确认触达方案（纠错）",
+            "dueDate": "2026-12-18",
+            "content": "此节点由用户判断，保留原文与完整日期。",
+            "state": "done",
+            "action": "correct_node",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "recordedAt": "2026-12-06T01:10:54.940Z",
+            "reason": "更正名称，原内容和完成事实保持。",
+            "refs": []
+          },
+          {
+            "id": "ee174bd3-8f53-4033-997e-da25591f1f49",
+            "workspaceId": "65f74fc6-a593-4eb6-ac3a-15131aeabd9d",
+            "projectId": "94359004-338b-4ab7-8b88-cf58b5f683ee",
+            "caseId": "b85c1a4e-1be6-4c9e-aa86-a6faf6855f3f",
+            "kind": "milestone",
+            "version": 2,
+            "round": 1,
+            "name": "确认触达方案",
+            "dueDate": "2026-12-18",
+            "content": "此节点由用户判断，保留原文与完整日期。",
+            "state": "done",
+            "action": "complete_node",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "recordedAt": "2026-12-06T01:10:54.612Z",
+            "reason": null,
+            "refs": []
+          },
+          {
+            "id": "ee174bd3-8f53-4033-997e-da25591f1f49",
+            "workspaceId": "65f74fc6-a593-4eb6-ac3a-15131aeabd9d",
+            "projectId": "94359004-338b-4ab7-8b88-cf58b5f683ee",
+            "caseId": "b85c1a4e-1be6-4c9e-aa86-a6faf6855f3f",
+            "kind": "milestone",
+            "version": 1,
+            "round": 1,
+            "name": "确认触达方案",
+            "dueDate": "2026-12-18",
+            "content": "此节点由用户判断，保留原文与完整日期。",
+            "state": "pending",
+            "action": "create_node",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "recordedAt": "2026-12-06T01:10:53.995Z",
+            "reason": null,
+            "refs": []
+          }
+        ]
+      },
+      "health": {
+        "contract": "aurora.health/1",
+        "service": "optracall-aurora-local",
+        "status": "ok",
+        "runtime": {
+          "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd"
+        },
+        "storage": {
+          "state": "ready",
+          "schemaVersion": 5
+        },
+        "integrations": {
+          "pi": {
+            "targetVersion": "1.4.0",
+            "state": "not_connected"
+          },
+          "semantica": {
+            "targetVersion": "0.7.0",
+            "state": "not_connected"
+          },
+          "cloudKnowledge": {
+            "state": "not_configured"
+          },
+          "externalExecution": {
+            "state": "not_configured"
+          }
+        }
+      },
+      "build": {
+        "commit": "713764e345e429523ec0974bc1ecd49b1496c3bd",
+        "dirty": true,
+        "hostSha256": "19b67a2fec708b55e8cb940f0098cc70d1d57a844f644995df3da45a1763a38d",
+        "client": {
+          "app.js": "0928287a35bcc81ab17bb8109b9c370b3f03c2286663fc1b32a257be9e2d2ddf",
+          "app.css": "806ff7aebdd264b7025cc6e9fcf449363b8ce019e2501144fc4e5166e6e975e3",
+          "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+        }
+      }
+    }
+  ],
+  "errors": []
+}

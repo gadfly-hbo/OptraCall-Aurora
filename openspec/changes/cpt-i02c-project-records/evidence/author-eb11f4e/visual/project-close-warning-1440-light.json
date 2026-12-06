@@ -1,0 +1,54 @@
+{
+  "capturedAt": "2026-12-06T01:34:07.377Z",
+  "timezone": "Asia/Shanghai",
+  "url": "http://127.0.0.1:45777/projects/bc93634d-90fb-4902-b461-320c28668150",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "fullPage": false,
+  "browser": "156.0.8078.79",
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "eb11f4e50b72b7e69801ea35856af22364e892e6"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 5
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "build": {
+    "commit": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+    "dirty": false,
+    "hostSha256": "4055985a7eb36fa4bf555b60e7ae856252185d38ba6f5c15c1b854f7cc1265af",
+    "client": {
+      "app.js": "ec6646e3555b3af117023f221d5ab3c19b62df5cb74be566893450a9b08fe66e",
+      "app.css": "15e32c70d31e2377cfcee6856344729f3f228157f7e14a86ebe76f30ad23f0f8",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "theme": "light",
+  "data": "Synthetic Case/Project/records created by real production HTTP commands, then actual UI actions; no direct database seed, injected style, model, credentials or Mac access.",
+  "caseId": "4abf0226-0df0-43e5-8007-181eb4cb9941",
+  "projectId": "bc93634d-90fb-4902-b461-320c28668150",
+  "sha256": "ad11d80935dc75af2874b228f5bc90b8726b40291d201f649a29b391fd930296"
+}

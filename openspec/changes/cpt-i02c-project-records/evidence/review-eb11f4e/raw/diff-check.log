@@ -1,0 +1,59 @@
+openspec/changes/cpt-i02c-project-records/evidence/author-665d4fa/browser.txt:48: trailing whitespace.
++  
+openspec/changes/cpt-i02c-project-records/evidence/author-665d4fa/browser.txt:50: trailing whitespace.
++  
+openspec/changes/cpt-i02c-project-records/evidence/author-665d4fa/push-ci-failed.txt:8: trailing whitespace.
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:21:58.3078292Z 
+openspec/changes/cpt-i02c-project-records/evidence/author-665d4fa/push-ci-failed.txt:11: trailing whitespace.
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:21:58.3079872Z 
+openspec/changes/cpt-i02c-project-records/evidence/author-665d4fa/push-ci-failed.txt:49: trailing whitespace.
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7742275Z 
+openspec/changes/cpt-i02c-project-records/evidence/author-665d4fa/push-ci-failed.txt:51: trailing whitespace.
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7748051Z 
+openspec/changes/cpt-i02c-project-records/evidence/author-665d4fa/push-ci-failed.txt:55: trailing whitespace.
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7749781Z   
+openspec/changes/cpt-i02c-project-records/evidence/author-665d4fa/push-ci-failed.txt:57: trailing whitespace.
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:23:12.7750477Z   
+openspec/changes/cpt-i02c-project-records/evidence/author-665d4fa/red-closure-projection.txt:16: trailing whitespace.
++  
+openspec/changes/cpt-i02c-project-records/evidence/author-665d4fa/red-closure-projection.txt:28: trailing whitespace.
++  
+openspec/changes/cpt-i02c-project-records/evidence/author-713764e/browser.txt:46: trailing whitespace.
++  
+openspec/changes/cpt-i02c-project-records/evidence/author-713764e/browser.txt:60: trailing whitespace.
++  
+openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-drawer-type.txt:4: new blank line at EOF.
+openspec/changes/cpt-i02c-project-records/evidence/author-713764e/fix-review-type.txt:4: new blank line at EOF.
+openspec/changes/cpt-i02c-project-records/evidence/author-713764e/green-delayed-view.txt:18: trailing whitespace.
++  
+openspec/changes/cpt-i02c-project-records/evidence/author-713764e/push-ci-failed.txt:8: trailing whitespace.
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:23.0762860Z 
+openspec/changes/cpt-i02c-project-records/evidence/author-713764e/push-ci-failed.txt:11: trailing whitespace.
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:05:23.0764634Z 
+openspec/changes/cpt-i02c-project-records/evidence/author-713764e/push-ci-failed.txt:47: trailing whitespace.
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5242405Z 
+openspec/changes/cpt-i02c-project-records/evidence/author-713764e/push-ci-failed.txt:49: trailing whitespace.
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5243874Z 
+openspec/changes/cpt-i02c-project-records/evidence/author-713764e/push-ci-failed.txt:53: trailing whitespace.
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5245879Z   
+openspec/changes/cpt-i02c-project-records/evidence/author-713764e/push-ci-failed.txt:55: trailing whitespace.
++check (Node 26.14.0)	Run npm run test:browser	2026-12-06T01:06:19.5246987Z   
+openspec/changes/cpt-i02c-project-records/evidence/author-713764e/red-delayed-view.txt:16: trailing whitespace.
++  
+openspec/changes/cpt-i02c-project-records/evidence/author-713764e/red-delayed-view.txt:18: trailing whitespace.
++  
+openspec/changes/cpt-i02c-project-records/evidence/author-713764e/red-one-click.txt:16: trailing whitespace.
++  
+openspec/changes/cpt-i02c-project-records/evidence/author-713764e/red-one-click.txt:18: trailing whitespace.
++  
+openspec/changes/cpt-i02c-project-records/evidence/author-baseline/browser-exact-link.txt:18: trailing whitespace.
++  
+openspec/changes/cpt-i02c-project-records/evidence/author-baseline/browser-six.txt:23: trailing whitespace.
++  
+openspec/changes/cpt-i02c-project-records/evidence/author-baseline/red-browser.txt:18: trailing whitespace.
++  
+openspec/changes/cpt-i02c-project-records/evidence/author-baseline/red-domain.txt:38: trailing whitespace.
++  
+openspec/changes/cpt-i02c-project-records/evidence/author-baseline/red-domain.txt:40: trailing whitespace.
++  
+openspec/changes/cpt-i02c-project-records/evidence/author-baseline/type-expanded.txt:4: new blank line at EOF.

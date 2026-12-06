@@ -1,0 +1,21 @@
+✖ browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts (8661.744172ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9353.138954
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:725:1
+✖ browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts (8661.744172ms)
+  locator.click: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for locator('#project-milestones summary')[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:729:74) {
+    name: 'TimeoutError'
+  }

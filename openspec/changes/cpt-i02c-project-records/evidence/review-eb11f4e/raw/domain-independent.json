@@ -1,0 +1,434 @@
+{
+  "result": "PASS",
+  "closure": {
+    "id": "806d77da-83d0-40bb-bdff-365e1ce16350",
+    "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+    "kind": "project",
+    "rootId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+    "round": 1,
+    "revision": 4,
+    "outcome": "terminated",
+    "reason": "保留未完节点结束",
+    "occurredAt": "2026-12-06T01:33:34.916Z",
+    "actor": {
+      "kind": "local",
+      "id": "independent-reviewer",
+      "name": "合成独立复核者"
+    },
+    "snapshot": {
+      "unfinishedTasks": 0,
+      "unfinishedProjects": 0,
+      "milestones": [
+        {
+          "id": "02e938af-d7d9-4a06-88a3-0bd3e31e315d",
+          "version": 1,
+          "name": "原节点",
+          "state": "pending"
+        }
+      ]
+    },
+    "reopen": null
+  },
+  "originalReceipt": {
+    "contract": "aurora.project-record-mutation/1",
+    "operationId": "cfcb144e-8bfd-484e-a435-0298d95dd9a5",
+    "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+    "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+    "item": {
+      "kind": "project",
+      "id": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+      "code": "P-000001",
+      "name": "独立计划",
+      "creator": {
+        "kind": "local",
+        "id": "independent-reviewer",
+        "name": "合成独立复核者"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "independent-reviewer",
+        "name": "合成独立复核者"
+      },
+      "revision": 2,
+      "createdAt": "2026-12-06T01:33:34.897Z",
+      "updatedAt": "2026-12-06T01:33:34.903Z",
+      "caseId": "1339f223-7ac6-4426-bdae-14430e9f1518",
+      "scope": "",
+      "expectedDelivery": "",
+      "dueDate": null,
+      "status": "active",
+      "round": 1
+    },
+    "record": {
+      "id": "02e938af-d7d9-4a06-88a3-0bd3e31e315d",
+      "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+      "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "caseId": "1339f223-7ac6-4426-bdae-14430e9f1518",
+      "kind": "milestone",
+      "version": 1,
+      "round": 1,
+      "name": "原节点",
+      "dueDate": "2028-02-29",
+      "content": "原说明",
+      "state": "pending",
+      "action": "create_node",
+      "actor": {
+        "kind": "local",
+        "id": "independent-reviewer",
+        "name": "合成独立复核者"
+      },
+      "recordedAt": "2026-12-06T01:33:34.903Z",
+      "reason": null,
+      "refs": []
+    }
+  },
+  "current": {
+    "contract": "aurora.project-records/1",
+    "item": {
+      "kind": "project",
+      "id": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+      "code": "P-000001",
+      "name": "独立计划",
+      "creator": {
+        "kind": "local",
+        "id": "independent-reviewer",
+        "name": "合成独立复核者"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "independent-reviewer",
+        "name": "合成独立复核者"
+      },
+      "revision": 8,
+      "createdAt": "2026-12-06T01:33:34.897Z",
+      "updatedAt": "2026-12-06T01:33:34.944Z",
+      "caseId": "1339f223-7ac6-4426-bdae-14430e9f1518",
+      "scope": "",
+      "expectedDelivery": "",
+      "dueDate": null,
+      "status": "active",
+      "round": 2
+    },
+    "milestones": [
+      {
+        "id": "02e938af-d7d9-4a06-88a3-0bd3e31e315d",
+        "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+        "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+        "caseId": "1339f223-7ac6-4426-bdae-14430e9f1518",
+        "kind": "milestone",
+        "version": 4,
+        "round": 2,
+        "name": "有原因纠错",
+        "dueDate": null,
+        "content": "完成事实不变",
+        "state": "pending",
+        "action": "uncomplete_node",
+        "actor": {
+          "kind": "local",
+          "id": "independent-reviewer",
+          "name": "合成独立复核者"
+        },
+        "recordedAt": "2026-12-06T01:33:34.944Z",
+        "reason": null,
+        "refs": []
+      }
+    ],
+    "agreement": {
+      "id": "0dcc7a2a-a1ce-4b87-98b3-34d2a7aacc75",
+      "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+      "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "caseId": "1339f223-7ac6-4426-bdae-14430e9f1518",
+      "kind": "agreement",
+      "version": 1,
+      "round": 1,
+      "name": "",
+      "dueDate": null,
+      "content": "原约定",
+      "state": null,
+      "action": "save_agreement",
+      "actor": {
+        "kind": "local",
+        "id": "independent-reviewer",
+        "name": "合成独立复核者"
+      },
+      "recordedAt": "2026-12-06T01:33:34.908Z",
+      "reason": null,
+      "refs": []
+    }
+  },
+  "projectEvents": [
+    {
+      "id": "d5e7483e-931e-439d-a404-e34383288cd9",
+      "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+      "kind": "project",
+      "subjectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "caseId": "1339f223-7ac6-4426-bdae-14430e9f1518",
+      "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "taskId": null,
+      "revision": 8,
+      "action": "milestone_changed",
+      "actor": {
+        "kind": "local",
+        "id": "independent-reviewer",
+        "name": "合成独立复核者"
+      },
+      "operationId": "b6e76c65-4b3c-48f6-96f1-a996dd418a4e",
+      "occurredAt": "2026-12-06T01:33:34.944Z",
+      "changes": {
+        "projectRecord": {
+          "before": {
+            "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+            "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+            "recordId": "02e938af-d7d9-4a06-88a3-0bd3e31e315d",
+            "kind": "milestone",
+            "version": 3
+          },
+          "after": {
+            "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+            "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+            "recordId": "02e938af-d7d9-4a06-88a3-0bd3e31e315d",
+            "kind": "milestone",
+            "version": 4
+          }
+        }
+      },
+      "recordId": "02e938af-d7d9-4a06-88a3-0bd3e31e315d"
+    },
+    {
+      "id": "9be7a3a3-2245-496f-b3e9-8753b455c826",
+      "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+      "kind": "project",
+      "subjectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "caseId": "1339f223-7ac6-4426-bdae-14430e9f1518",
+      "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "taskId": null,
+      "revision": 7,
+      "action": "reopened",
+      "actor": {
+        "kind": "local",
+        "id": "independent-reviewer",
+        "name": "合成独立复核者"
+      },
+      "operationId": "f1d32c75-5701-42a0-a651-bf85a0a8565e",
+      "occurredAt": "2026-12-06T01:33:34.935Z",
+      "changes": {
+        "status": {
+          "before": "closed",
+          "after": "active"
+        },
+        "round": {
+          "before": 1,
+          "after": 2
+        }
+      },
+      "reason": "开始第二轮",
+      "recordId": "1e65834b-04e4-4997-ba4d-707cdf0eb13c"
+    },
+    {
+      "id": "5cede16b-5c0f-405d-9f85-9a7506b3b9ca",
+      "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+      "kind": "project",
+      "subjectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "caseId": "1339f223-7ac6-4426-bdae-14430e9f1518",
+      "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "taskId": null,
+      "revision": 6,
+      "action": "milestone_changed",
+      "actor": {
+        "kind": "local",
+        "id": "independent-reviewer",
+        "name": "合成独立复核者"
+      },
+      "operationId": "c415fb97-cd9a-40a4-a3bc-8fa24bd88bac",
+      "occurredAt": "2026-12-06T01:33:34.931Z",
+      "changes": {
+        "projectRecord": {
+          "before": {
+            "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+            "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+            "recordId": "02e938af-d7d9-4a06-88a3-0bd3e31e315d",
+            "kind": "milestone",
+            "version": 2
+          },
+          "after": {
+            "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+            "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+            "recordId": "02e938af-d7d9-4a06-88a3-0bd3e31e315d",
+            "kind": "milestone",
+            "version": 3
+          }
+        }
+      },
+      "reason": "准确登记纠错",
+      "recordId": "02e938af-d7d9-4a06-88a3-0bd3e31e315d"
+    },
+    {
+      "id": "5f383aa3-debd-476c-b6e2-cdd9eef9d72b",
+      "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+      "kind": "project",
+      "subjectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "caseId": "1339f223-7ac6-4426-bdae-14430e9f1518",
+      "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "taskId": null,
+      "revision": 5,
+      "action": "milestone_changed",
+      "actor": {
+        "kind": "local",
+        "id": "independent-reviewer",
+        "name": "合成独立复核者"
+      },
+      "operationId": "56c0ed14-a91e-4ea0-895b-4d4cee49d2ce",
+      "occurredAt": "2026-12-06T01:33:34.922Z",
+      "changes": {
+        "projectRecord": {
+          "before": {
+            "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+            "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+            "recordId": "02e938af-d7d9-4a06-88a3-0bd3e31e315d",
+            "kind": "milestone",
+            "version": 1
+          },
+          "after": {
+            "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+            "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+            "recordId": "02e938af-d7d9-4a06-88a3-0bd3e31e315d",
+            "kind": "milestone",
+            "version": 2
+          }
+        }
+      },
+      "recordId": "02e938af-d7d9-4a06-88a3-0bd3e31e315d"
+    },
+    {
+      "id": "169be482-a4ae-4f65-ae9b-5079a23e85a0",
+      "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+      "kind": "project",
+      "subjectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "caseId": "1339f223-7ac6-4426-bdae-14430e9f1518",
+      "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "taskId": null,
+      "revision": 4,
+      "action": "closed",
+      "actor": {
+        "kind": "local",
+        "id": "independent-reviewer",
+        "name": "合成独立复核者"
+      },
+      "operationId": "98339d0e-c17f-458e-8ec6-77c5d4a237e3",
+      "occurredAt": "2026-12-06T01:33:34.916Z",
+      "changes": {
+        "status": {
+          "before": "active",
+          "after": "closed"
+        },
+        "round": {
+          "before": 1,
+          "after": 1
+        }
+      },
+      "reason": "保留未完节点结束",
+      "recordId": "806d77da-83d0-40bb-bdff-365e1ce16350"
+    },
+    {
+      "id": "312a9536-3185-4fef-8c49-1bd7816ec8f4",
+      "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+      "kind": "project",
+      "subjectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "caseId": "1339f223-7ac6-4426-bdae-14430e9f1518",
+      "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "taskId": null,
+      "revision": 3,
+      "action": "agreement_saved",
+      "actor": {
+        "kind": "local",
+        "id": "independent-reviewer",
+        "name": "合成独立复核者"
+      },
+      "operationId": "a7716e2e-dac0-4d14-802d-c7f5b7ef6d65",
+      "occurredAt": "2026-12-06T01:33:34.908Z",
+      "changes": {
+        "projectRecord": {
+          "before": null,
+          "after": {
+            "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+            "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+            "recordId": "0dcc7a2a-a1ce-4b87-98b3-34d2a7aacc75",
+            "kind": "agreement",
+            "version": 1
+          }
+        }
+      },
+      "recordId": "0dcc7a2a-a1ce-4b87-98b3-34d2a7aacc75"
+    },
+    {
+      "id": "8e48d8c9-9678-4497-b32f-1b42ddcbd6ae",
+      "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+      "kind": "project",
+      "subjectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "caseId": "1339f223-7ac6-4426-bdae-14430e9f1518",
+      "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "taskId": null,
+      "revision": 2,
+      "action": "milestone_created",
+      "actor": {
+        "kind": "local",
+        "id": "independent-reviewer",
+        "name": "合成独立复核者"
+      },
+      "operationId": "cfcb144e-8bfd-484e-a435-0298d95dd9a5",
+      "occurredAt": "2026-12-06T01:33:34.903Z",
+      "changes": {
+        "projectRecord": {
+          "before": null,
+          "after": {
+            "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+            "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+            "recordId": "02e938af-d7d9-4a06-88a3-0bd3e31e315d",
+            "kind": "milestone",
+            "version": 1
+          }
+        }
+      },
+      "recordId": "02e938af-d7d9-4a06-88a3-0bd3e31e315d"
+    },
+    {
+      "id": "dc8b74bf-f104-42f6-87a7-55c67632ed5d",
+      "workspaceId": "3fc40866-1eb6-4fb3-97aa-4416b82f70db",
+      "kind": "project",
+      "subjectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "caseId": "1339f223-7ac6-4426-bdae-14430e9f1518",
+      "projectId": "8d28da7a-52ca-40bb-ac0a-5ef1749feaee",
+      "taskId": null,
+      "revision": 1,
+      "action": "created",
+      "actor": {
+        "kind": "local",
+        "id": "independent-reviewer",
+        "name": "合成独立复核者"
+      },
+      "operationId": "69125fe5-5c1c-49b3-867f-6c906f444b16",
+      "occurredAt": "2026-12-06T01:33:34.897Z",
+      "changes": {
+        "name": {
+          "before": null,
+          "after": "独立计划"
+        }
+      }
+    }
+  ],
+  "eventIds": [
+    "d5e7483e-931e-439d-a404-e34383288cd9",
+    "5c7a15f9-ede0-444b-b5e0-35d8fd32aeaf",
+    "9be7a3a3-2245-496f-b3e9-8753b455c826",
+    "5cede16b-5c0f-405d-9f85-9a7506b3b9ca",
+    "5f383aa3-debd-476c-b6e2-cdd9eef9d72b",
+    "169be482-a4ae-4f65-ae9b-5079a23e85a0",
+    "312a9536-3185-4fef-8c49-1bd7816ec8f4",
+    "8e48d8c9-9678-4497-b32f-1b42ddcbd6ae",
+    "dc8b74bf-f104-42f6-87a7-55c67632ed5d",
+    "56d304b2-1557-4366-88ad-ad8916e81b51"
+  ],
+  "readOnlyHash": "36b7b7bbfc067621b9b125c0c28d7ad4f190002b34f43e029de79ed3a0c628b8"
+}

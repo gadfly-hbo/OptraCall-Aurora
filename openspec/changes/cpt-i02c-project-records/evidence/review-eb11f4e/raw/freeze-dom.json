@@ -1,0 +1,370 @@
+{
+  "title": "项目 · Optracall",
+  "buttons": [
+    {
+      "text": "",
+      "action": "close-menu"
+    },
+    {
+      "text": "澄\n澄川零售\n本地工作空间",
+      "action": "workspace-info"
+    },
+    {
+      "text": "工作台"
+    },
+    {
+      "text": "Case"
+    },
+    {
+      "text": "任务\n2"
+    },
+    {
+      "text": "战略与目标"
+    },
+    {
+      "text": "知识资产"
+    },
+    {
+      "text": "",
+      "action": "pins-manage"
+    },
+    {
+      "text": "提升新客 30 日复购"
+    },
+    {
+      "text": "推进华东门店体验升级"
+    },
+    {
+      "text": "验证会员权益新方案"
+    },
+    {
+      "text": "设置"
+    },
+    {
+      "text": "",
+      "action": "demo-help"
+    },
+    {
+      "text": "",
+      "action": "toggle-menu"
+    },
+    {
+      "text": "搜索工作空间\n⌘ K",
+      "action": "open-search"
+    },
+    {
+      "text": "",
+      "action": "toggle-theme"
+    },
+    {
+      "text": "",
+      "action": "notifications"
+    },
+    {
+      "text": "悦",
+      "action": "workspace-info"
+    },
+    {
+      "text": "返回上个位置",
+      "action": "nav-back"
+    },
+    {
+      "text": "页面帮助",
+      "action": "help-current-page"
+    },
+    {
+      "text": "全部项目",
+      "action": "p-ui-project-directory"
+    },
+    {
+      "text": "提升新客 30 日复购"
+    },
+    {
+      "text": "编辑项目",
+      "action": "edit-project"
+    },
+    {
+      "text": "项目助手",
+      "action": "project-assistant"
+    },
+    {
+      "text": "新建任务",
+      "action": "new-task"
+    },
+    {
+      "text": "2\n项任务",
+      "action": "p-tasks"
+    },
+    {
+      "text": "1\n项待验收任务",
+      "action": "p-tasks"
+    },
+    {
+      "text": "1\n份已接收成果",
+      "action": "p-ui-section"
+    },
+    {
+      "text": "编辑",
+      "action": "edit-project"
+    },
+    {
+      "text": "组织已有任务",
+      "action": "p-organize-tasks"
+    },
+    {
+      "text": "新建任务",
+      "action": "new-task"
+    },
+    {
+      "text": "筛选"
+    },
+    {
+      "text": "搜索"
+    },
+    {
+      "text": "设计首购后 7 日触达方案"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "实现首购后提醒与触达组件"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "",
+      "action": "add-milestone"
+    },
+    {
+      "text": "",
+      "action": "p-ui-record"
+    },
+    {
+      "text": "",
+      "action": "toggle-milestone"
+    },
+    {
+      "text": "",
+      "action": "p-edit-milestone"
+    },
+    {
+      "text": "",
+      "action": "p-cancel-milestone"
+    },
+    {
+      "text": "",
+      "action": "p-milestone-history"
+    },
+    {
+      "text": "",
+      "action": "p-ui-record"
+    },
+    {
+      "text": "",
+      "action": "toggle-milestone"
+    },
+    {
+      "text": "",
+      "action": "p-edit-milestone"
+    },
+    {
+      "text": "",
+      "action": "p-cancel-milestone"
+    },
+    {
+      "text": "",
+      "action": "p-milestone-history"
+    },
+    {
+      "text": "",
+      "action": "p-ui-record"
+    },
+    {
+      "text": "",
+      "action": "toggle-milestone"
+    },
+    {
+      "text": "",
+      "action": "p-edit-milestone"
+    },
+    {
+      "text": "",
+      "action": "p-cancel-milestone"
+    },
+    {
+      "text": "",
+      "action": "p-milestone-history"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "",
+      "action": "p-delivery"
+    },
+    {
+      "text": "",
+      "action": "p-delivery-task"
+    },
+    {
+      "text": "",
+      "action": "project-agreements"
+    },
+    {
+      "text": "",
+      "action": "p-agreement-template"
+    },
+    {
+      "text": "",
+      "action": "p-history-event"
+    },
+    {
+      "text": "",
+      "action": "p-history-event"
+    },
+    {
+      "text": "",
+      "action": "p-history-event"
+    },
+    {
+      "text": "",
+      "action": "p-history-event"
+    },
+    {
+      "text": "结束项目",
+      "action": "complete-project"
+    },
+    {
+      "text": "查看全部",
+      "action": "p-inbox"
+    },
+    {
+      "text": "需我处理 2",
+      "action": "p-ui-reminder-scope"
+    },
+    {
+      "text": "全部相关 2",
+      "action": "p-ui-reminder-scope"
+    },
+    {
+      "text": "设计首购后 7 日触达方案",
+      "action": "inbox-source"
+    },
+    {
+      "text": "提升新客 30 日复购"
+    },
+    {
+      "text": "核对知识变化",
+      "action": "inbox-source"
+    },
+    {
+      "text": "标为已读",
+      "action": "inbox-read"
+    },
+    {
+      "text": "稍后",
+      "action": "inbox-later"
+    },
+    {
+      "text": "",
+      "action": "inbox-hide"
+    },
+    {
+      "text": "设计首购后 7 日触达方案",
+      "action": "inbox-source"
+    },
+    {
+      "text": "提升新客 30 日复购"
+    },
+    {
+      "text": "查看交付",
+      "action": "inbox-source"
+    },
+    {
+      "text": "标为已读",
+      "action": "inbox-read"
+    },
+    {
+      "text": "稍后",
+      "action": "inbox-later"
+    },
+    {
+      "text": "",
+      "action": "inbox-hide"
+    },
+    {
+      "text": "提升新客 30 日复购"
+    },
+    {
+      "text": "AI 助手",
+      "action": "open-assistant"
+    }
+  ],
+  "details": [
+    {
+      "summary": "关键节点\n3 个\n人工确认进展，保留更正与取消记录",
+      "open": false
+    },
+    {
+      "summary": "已接收成果\n1 份\n查看任务原始交付，验收仍在对应任务内",
+      "open": false
+    },
+    {
+      "summary": "共用约定\n未设置\n可选 · 尚未设置，建议模板不会自动生效",
+      "open": false
+    },
+    {
+      "summary": "项目过程与结束依据\n4 条\n项目记录完整保留，首页与 Case 显示同源事件",
+      "open": false
+    }
+  ],
+  "skeleton": [
+    {
+      "class": "pc-layout",
+      "bounds": {
+        "x": 272,
+        "y": 413.9375,
+        "width": 1132,
+        "height": 1089.703125,
+        "top": 413.9375,
+        "right": 1404,
+        "bottom": 1503.640625,
+        "left": 272
+      },
+      "columns": "820px 290px",
+      "gap": "22px"
+    },
+    {
+      "class": "pc-main-column stack",
+      "bounds": {
+        "x": 272,
+        "y": 413.9375,
+        "width": 820,
+        "height": 1089.703125,
+        "top": 413.9375,
+        "right": 1092,
+        "bottom": 1503.640625,
+        "left": 272
+      },
+      "columns": "none",
+      "gap": "18px"
+    },
+    {
+      "class": "pc-side-column stack",
+      "bounds": {
+        "x": 1114,
+        "y": 413.9375,
+        "width": 290,
+        "height": 931.71875,
+        "top": 413.9375,
+        "right": 1404,
+        "bottom": 1345.65625,
+        "left": 1114
+      },
+      "columns": "none",
+      "gap": "18px"
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import type { WorkspaceInfo } from '../shared/contracts.ts';
 import type { LocalActor, CreateCaseInput, CreateProjectInput, EditRootInput, CloseRootInput, LifecycleInput, CaseStatusInput } from '../shared/root-contracts.ts';
 import type { ManagementDirectory, ManagementDetail } from '../shared/management-contracts.ts';
 import type { CaseRecordCommand } from '../shared/case-record-contracts.ts';
+import type { ProjectRecordCommand } from '../shared/project-record-contracts.ts';
 import { RootCommandError } from './root-commands.ts';
 import type { RootCommands } from './root-commands.ts';
 
@@ -39,9 +40,20 @@ export async function handleManagementRequest(request: IncomingMessage, response
   const match = /^\/api\/(cases|projects)(?:\/([0-9a-f-]{36})(?:\/(update|status|close|reopen))?)?$/u.exec(pathname);
   const operationMatch = /^\/api\/operations\/([0-9a-f-]{36})$/u.exec(pathname);
   const recordMatch = /^\/api\/cases\/([0-9a-f-]{36})\/records(?:\/([0-9a-f-]{36}))?$/u.exec(pathname);
-  if (!match && !operationMatch && !recordMatch && pathname !== '/api/management') return false;
+  const projectRecordMatch = /^\/api\/projects\/([0-9a-f-]{36})\/records(?:\/([0-9a-f-]{36}))?$/u.exec(pathname);
+  if (!match && !operationMatch && !recordMatch && !projectRecordMatch && pathname !== '/api/management') return false;
   const { commands: c, workspace, actor } = context;
   try {
+    if (projectRecordMatch) {
+      const projectId = projectRecordMatch[1]!, recordId = projectRecordMatch[2];
+      if (request.method === 'GET') json(response, 200, recordId ? c.projectRecords.history(workspace.id, projectId, recordId) : c.projectRecords.view(workspace.id, projectId));
+      else if (request.method === 'POST' && !recordId) {
+        const payload = await body(request);
+        if (Object.hasOwn(payload, 'projectId')) throw new RequestError(400, 'INVALID_INPUT');
+        json(response, 201, c.projectRecords.write({ ...payload, projectId } as unknown as ProjectRecordCommand));
+      } else throw new RequestError(405, 'METHOD_NOT_ALLOWED');
+      return true;
+    }
     if (recordMatch) {
       const caseId = recordMatch[1]!, recordId = recordMatch[2];
       if (request.method === 'GET') {
@@ -77,9 +89,11 @@ export async function handleManagementRequest(request: IncomingMessage, response
       const item = c.get(kind, workspace.id, id);
       const caseId = item.kind === 'case' ? item.id : item.caseId;
       const detail: ManagementDetail = { contract: 'aurora.detail/1', item,
-        parent: item.kind === 'project' ? c.get('case', workspace.id, item.caseId) : null,
+        parent: item.kind === 'project' ? (() => { try { return c.get('case', workspace.id, item.caseId); } catch { return null; } })() : null,
         projects: c.list('project', workspace.id).filter(project => project.caseId === caseId), taskSummary: counts(id, kind),
-        events: c.events(workspace.id, caseId).filter(event => kind === 'case' || event.projectId === id), closures: c.closures(kind, workspace.id, id) };
+        events: c.events(workspace.id, caseId, item.kind === 'project' ? id : undefined).filter(event => kind === 'case' || event.projectId === id), closures: c.closures(kind, workspace.id, id),
+        ...(item.kind === 'project' ? { milestoneSummary: (() => { try { const nodes = c.projectRecords.view(workspace.id, item.id).milestones;
+          return { total: nodes.length, unfinished: nodes.filter(n => n.state === 'pending').length }; } catch { return null; } })() } : {}) };
       json(response, 200, detail); return true;
     }
     if (request.method !== 'POST' || pathname === '/api/management' || (id && !action) || (!id && action)) {

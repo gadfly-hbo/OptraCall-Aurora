@@ -1,0 +1,42 @@
+
+> optracall-aurora@0.1.0 test:browser
+> node --test tests/browser/*.test.mjs
+
+✔ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (16586.428492ms)
+✔ browser I02B: unknown decision save stays recoverable across closed/round states and navigation (8957.733654ms)
+✔ browser I02B: unknown feedback save stays recoverable across closed/round states and navigation (7668.869103ms)
+✔ browser I02B: concurrent correction shows both texts, rebased draft survives reopen, and an explicit old summary stays exact (7179.396032ms)
+✔ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (3063.218156ms)
+✔ browser I02B: device storage failure preserves input and blocks an untrackable write until repaired (2303.435736ms)
+✔ browser I02B: a stale second window cannot erase another unknown original operation (3741.503816ms)
+✔ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (6470.363248ms)
+✔ browser: a pending status request is not mistaken for a committed selection before closing (2605.939508ms)
+✔ browser: real C/P save, reload, close/reopen, responsive light/dark and keyboard focus (16680.296924ms)
+✔ browser: conflict keeps draft and applies only explicitly edited fields against reviewed current revision (7619.949084ms)
+✔ browser: lost response after real commit preserves pending operation across reload and resolves without duplicate writes (5776.591135ms)
+✔ browser: explicit/system/invalid appearance preferences persist independently of business changes (2497.975172ms)
+✔ browser: failed refresh keeps readable detail and offers an explicit retry; narrow navigation traps and returns focus (2212.159153ms)
+✔ browser: persisted long plain text wraps in detail and narrow directory without HTML execution (7173.277392ms)
+✔ browser: directory cards and Project list retain required priority, due date and recent change (3007.480579ms)
+✔ browser: duplicate Case/Project names warn without blocking distinct durable identities (2864.103249ms)
+✔ browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds (4142.088878ms)
+✔ browser: pending lifecycle and edit receipts stay reachable after refresh changes available actions (3492.014351ms)
+✔ browser: pending creation stays reachable from directory and after its parent closes (2137.532584ms)
+✔ browser: UNKNOWN quick status remains reachable after ordinary in-app navigation (1466.983841ms)
+✔ browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts (14393.732745ms)
+✔ browser I02C: Case exact summary warnings and parent partition failures preserve own Project (2921.018015ms)
+✔ browser I02C: unknown original operation persists across navigation and queries before replay (5682.396402ms)
+✔ browser I02C: conflict keeps both versions until explicit rebase; closed stale forms stay blocked (2955.938651ms)
+✔ browser I02C: two stale windows preserve distinct UNKNOWN operations through close/reopen rounds (13392.950544ms)
+✔ browser I02C: storage failure blocks writes; long Project text, dark narrow and keyboard stay usable (6948.197565ms)
+✔ browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes (2467.046032ms)
+✔ browser I02C: ordinary complete and restore are one-click facts with optional separate notes (2404.806536ms)
+✔ browser I02C: closure warning uses current node facts when the outer detail read is delayed (2378.59018ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 171793.725346

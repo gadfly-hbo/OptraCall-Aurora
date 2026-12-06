@@ -28,10 +28,10 @@ test('bootstrap persists one workspace and no business seed across reopen', (t) 
   assert.deepEqual(reopened.workspace, original, 'workspace identity and creation time must survive a restart');
   const database = new DatabaseSync(join(dataDir, 'aurora.sqlite'), { readOnly: true });
   try {
-    assert.equal(database.prepare('PRAGMA user_version').get()?.user_version, 4);
-    assert.deepEqual(database.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map((row) => row.name), ['case_record_counters', 'case_record_events', 'case_record_versions', 'case_records', 'case_summary_selections', 'cases', 'cp_events', 'projects', 'root_closures', 'root_counters', 'root_events', 'root_operations', 'root_reopens', 'tasks', 'workspaces']);
+    assert.equal(database.prepare('PRAGMA user_version').get()?.user_version, 5);
+    assert.deepEqual(database.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map((row) => row.name), ['case_record_counters', 'case_record_events', 'case_record_versions', 'case_records', 'case_summary_selections', 'cases', 'cp_events', 'project_record_events', 'project_record_versions', 'project_records', 'projects', 'root_closures', 'root_counters', 'root_events', 'root_operations', 'root_reopens', 'tasks', 'workspaces']);
     assert.equal(database.prepare('SELECT count(*) AS count FROM workspaces').get()?.count, 1);
-    for (const table of ['case_records', 'case_record_versions', 'case_summary_selections', 'case_record_counters', 'case_record_events']) {
+    for (const table of ['project_records', 'project_record_versions', 'project_record_events', 'case_records', 'case_record_versions', 'case_summary_selections', 'case_record_counters', 'case_record_events']) {
       assert.equal(database.prepare(`SELECT count(*) n FROM ${table}`).get()?.n, 0, 'new Case records must start empty');
     }
   } finally {

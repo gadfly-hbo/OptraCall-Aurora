@@ -1,7 +1,8 @@
 import { DatabaseSync } from 'node:sqlite';
+import { PROJECT_RECORD_SCHEMA } from './project-record-schema.ts';
 import { CASE_RECORD_SCHEMA } from './case-record-schema.ts';
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 export const WORKSPACE_SCHEMA = `CREATE TABLE workspaces (
   singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
   id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),
@@ -159,6 +160,7 @@ export function hasExpectedSchema(db: DatabaseSync, version: number): boolean {
       if (version >= 2) reference.exec(ROOT_SCHEMA);
       if (version >= 3) reference.exec(CASE_PROJECT_SCHEMA);
       if (version >= 4) reference.exec(CASE_RECORD_SCHEMA);
+      if (version >= 5) reference.exec(PROJECT_RECORD_SCHEMA);
       expected.set(version, signature(reference));
     } finally { reference.close(); }
   }

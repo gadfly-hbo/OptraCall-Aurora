@@ -1,0 +1,21 @@
+{
+  "candidate": "eb11f4e50b72b7e69801ea35856af22364e892e6",
+  "excluded": [
+    {
+      "path": "product-data/aurora.sqlite",
+      "sha256": "d9540ecbd703797066ef061cea0f457260700f428ba7ed02107bf33d12292c23",
+      "disposition": "Retain local synthetic fixture; exclude actual SQLite from public Git evidence archive."
+    },
+    {
+      "path": "domain-data/aurora.sqlite",
+      "sha256": "36b7b7bbfc067621b9b125c0c28d7ad4f190002b34f43e029de79ed3a0c628b8",
+      "disposition": "Retain local synthetic fixture; exclude actual SQLite from public Git evidence archive."
+    },
+    {
+      "path": "projection-data/aurora.sqlite",
+      "sha256": "1a0389262052025d6f750df2171d41aafda51e90f8034640fe3c85bf52ad0f9a",
+      "disposition": "Retain local synthetic fixture; exclude actual SQLite from public Git evidence archive."
+    }
+  ],
+  "policy": "Retain full manifest and local scene; explicitly map public archive exclusions; do not claim every manifest member was published."
+}

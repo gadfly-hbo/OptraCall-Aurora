@@ -4,6 +4,8 @@ import type { CaseRoot, ProjectRoot } from '../shared/root-contracts.ts';
 
 const paths: Record<string, ReactNode> = {
   case: <><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 11h16M8 15h3m-3 3h6"/></>,
+  flag: <path d="M5 22V3m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/>,
+  file: <><path d="M14 2H5v20h14V7zM14 2v5h5M8 12h8M8 16h8"/></>,
   folder: <path d="M3 8V5h6l2 3h10v12H3z"/>,
   home: <><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/></>,
   task: <><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 9 2 2 4-4m-6 9h8"/></>,
@@ -42,8 +44,8 @@ export function Panel({ title, action, children, className = '' }: { title: Reac
 export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return <div className="empty"><span className="empty-icon"><Icon name="folder" size={24}/></span><h3>{title}</h3><p>{children}</p>{action}</div>;
 }
-export function Dialog({ title, description, children, onClose, busy = false, wide = false }: {
-  title: string; description?: string | undefined; children: ReactNode; onClose(): void; busy?: boolean; wide?: boolean;
+export function Dialog({ title, description, children, onClose, busy = false, wide = false, drawer = false }: {
+  title: string; description?: string | undefined; children: ReactNode; onClose(): void; busy?: boolean; wide?: boolean; drawer?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<Element | null>(null);
@@ -54,9 +56,9 @@ export function Dialog({ title, description, children, onClose, busy = false, wi
     dialog.current?.querySelector<HTMLElement>('input,select,textarea')?.focus();
     return () => { if (returnFocus.current instanceof HTMLElement && returnFocus.current.isConnected) returnFocus.current.focus({ preventScroll: true }); };
   }, []);
-  return <dialog ref={dialog} className={`dialog ${wide ? 'dialog-wide' : ''}`} aria-labelledby={titleId}
+  return <dialog ref={dialog} className={`dialog ${wide ? 'dialog-wide' : ''} ${drawer ? 'detail-drawer' : ''}`} aria-labelledby={titleId}
     onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
-    <header className="dialog-header"><div><h2 id={titleId}>{title}</h2>{description && <p>{description}</p>}</div><button className="icon-btn" aria-label="关闭弹窗" disabled={busy} onClick={onClose}><Icon name="close"/></button></header>{children}
+    <header className="dialog-header"><div><h2 id={titleId}>{title}</h2>{description && <p>{description}</p>}</div><button className="icon-btn" aria-label={drawer ? '关闭详情' : '关闭弹窗'} disabled={busy} onClick={onClose}><Icon name="close"/></button></header>{children}
   </dialog>;
 }
 export function readPreference<T>(key: string, fallback: T, validate: (value: unknown) => value is T): T {

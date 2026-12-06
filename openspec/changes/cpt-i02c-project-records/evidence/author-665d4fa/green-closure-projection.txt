@@ -1,0 +1,9 @@
+✔ browser I02C: closure warning uses current node facts when the outer detail read is delayed (4248.443869ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4811.046113

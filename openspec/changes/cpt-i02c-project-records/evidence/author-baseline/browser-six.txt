@@ -1,0 +1,26 @@
+✔ browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts (4920.942947ms)
+✔ browser I02C: Case exact summary warnings and parent partition failures preserve own Project (2512.106702ms)
+✔ browser I02C: unknown original operation persists across navigation and queries before replay (2580.91594ms)
+✔ browser I02C: conflict keeps both versions until explicit rebase; closed stale forms stay blocked (2950.647542ms)
+✔ browser I02C: two stale windows preserve distinct UNKNOWN operations through close/reopen rounds (13112.83495ms)
+✖ browser I02C: storage failure blocks writes; long Project text, dark narrow and keyboard stay usable (8723.16799ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35464.936273
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:779:1
+✖ browser I02C: storage failure blocks writes; long Project text, dark narrow and keyboard stay usable (8723.16799ms)
+  locator.click: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: '主题外观', exact: true })[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:783:376) {
+    name: 'TimeoutError'
+  }
