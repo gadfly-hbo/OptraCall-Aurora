@@ -1,0 +1,93 @@
+{
+  "candidate": "9ae11e1f4d3ef478e2519b077bc97602f35cdebd",
+  "reviewer": "/root/i04h_full_independent_review",
+  "count": 16,
+  "bytes": 613758,
+  "excludes": [
+    "candidate/",
+    "manifest.json",
+    "manifest-readback.json"
+  ],
+  "entries": [
+    {
+      "path": "archive-integrity.json",
+      "bytes": 95,
+      "sha256": "8adefc624684ba0801a6b3830883e195af6796b476309d1f54f8896b2af6c147"
+    },
+    {
+      "path": "build-equivalence.json",
+      "bytes": 1919,
+      "sha256": "7fcbdd43a2c7f21fec5fcc3b4bf682d27d0e46932c76a3c672d898bfd0802f0d"
+    },
+    {
+      "path": "build.log",
+      "bytes": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "candidate-sha.txt",
+      "bytes": 41,
+      "sha256": "248c96db72f34b6b303c89b1aea7cfbbb08afa45ddac2c5651bea0e2a6312cf1"
+    },
+    {
+      "path": "changed-paths.json",
+      "bytes": 43426,
+      "sha256": "56a39e39b7db394fbbab202c209c94f2e48d7d51a1c72c8f0e0ff9589ea45d5b"
+    },
+    {
+      "path": "equivalence-proof.json",
+      "bytes": 590,
+      "sha256": "e03389fae0bd8835354e074b7db844539f564d039c7ceada5a2cd4f1df8dce5f"
+    },
+    {
+      "path": "freeze-manifest.py",
+      "bytes": 2936,
+      "sha256": "665f1740a985c687d0fa0e9cf918487074a4e77e4fa8e925fef436d6d0213b08"
+    },
+    {
+      "path": "git-evidence-readback.json",
+      "bytes": 483763,
+      "sha256": "37b850e0e81fce8ed418437b584d1368e2b0ac7a8fcb96f4c4333a6f3de761f4"
+    },
+    {
+      "path": "new-author-log-audit.json",
+      "bytes": 29937,
+      "sha256": "e1404e0375653ab4afecd9242f01d231fb311ab1d2aed150851b702015b841a6"
+    },
+    {
+      "path": "original-review-readback.json",
+      "bytes": 753,
+      "sha256": "59ca98e5677dcf93addbb37be3342055abde80d46a22a9861e75bf38de4ff2e4"
+    },
+    {
+      "path": "progress-doc-diff.patch",
+      "bytes": 6457,
+      "sha256": "0010b1886d3a03e364cc6ece9bf402fff9d14630a8e9955e67418fb66a35598a"
+    },
+    {
+      "path": "protected-object-identities.json",
+      "bytes": 3137,
+      "sha256": "590e2b5edf528223771e12bc90da3a76824ee4cfcb97f8c7ffd3883d06d605e5"
+    },
+    {
+      "path": "report.md",
+      "bytes": 7361,
+      "sha256": "4ddb23ad362b310681d814e2095ca8c2439eb4671cbc13d70c3119f25532b38f"
+    },
+    {
+      "path": "review-scope.json",
+      "bytes": 1716,
+      "sha256": "256937d58cae4a1f9b9a1ee8cc6f3d006ceaf6880c08192cd0f11493d9146b7a"
+    },
+    {
+      "path": "screenshot-identity-audit.json",
+      "bytes": 31333,
+      "sha256": "c2b864fe9df982c4817f528341306189ad38c23ead24be055b24199203e1af4f"
+    },
+    {
+      "path": "smoke.log",
+      "bytes": 163,
+      "sha256": "898797a94ab231ad64c0f297ca70bc8e89b6363fdbc1aca522acc398ff662eb4"
+    }
+  ]
+}

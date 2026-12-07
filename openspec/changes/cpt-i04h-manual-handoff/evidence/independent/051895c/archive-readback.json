@@ -1,0 +1,9 @@
+{
+  "sourceCandidate": "051895c6ec93ae1386de0f1daabead1e71c80def",
+  "manifestEntries": 342,
+  "copiedFiles": 343,
+  "reportSha256": "7de8d334d57b975351ca5027808fa2d83b7fb80d930813f12bb5e4cc2340dd54",
+  "manifestSha256": "b59dc0cca7652baab8d892145b3f63a49a97bf2a35c669ff65d207dd6a08f6d6",
+  "allBytesEqual": true,
+  "conclusion": "FAIL_BLOCKED_original_unchanged"
+}

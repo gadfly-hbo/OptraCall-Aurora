@@ -1,3 +1,4 @@
+import {hasCollaborationTrace,collaborationTableExists} from './collaboration-commands.ts';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync,SQLInputValue } from 'node:sqlite';
 import type { TaskManagementCommands,TaskDetail,TaskReference,TaskParent,TaskSourceView } from '../shared/task-contracts.ts';
@@ -25,7 +26,7 @@ export function createTaskManagement(db:DatabaseSync,p:Port):TaskManagementComma
  /** Birth provenance and the current closed composition both matter. Old rows
   * without provenance stay unknown. I04 must replace this with its actual
   * handoff/attempt/delivery trace query before enabling Collaboration writes. */
- function never(t:TaskRoot){return ['draft','ready','terminated'].includes(t.status)&&!!db.prepare('SELECT 1 FROM task_origins WHERE workspace_id=? AND task_id=?').get(w,t.id);}
+ function never(t:TaskRoot){return !hasCollaborationTrace(db,w,t.id)&&['draft','ready','terminated'].includes(t.status)&&!!db.prepare('SELECT 1 FROM task_origins WHERE workspace_id=? AND task_id=?').get(w,t.id);}
  function qualifyCorrection(t:TaskRoot,reason?:string){let correction=['done','terminated'].includes(t.status);try{newWork(t);}catch{correction=true;}if(correction&&!reason?.trim())p.fail('INVALID_INPUT');}
  function event(before:TaskRoot,after:TaskRoot,operationId:string,action:RootEvent['action'],changes:RootEvent['changes'],reason?:string){db.prepare('INSERT INTO task_events VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(randomUUID(),w,'task',after.id,before.caseId,before.projectId,after.id,after.revision,action,p.actor.id,p.actor.name,operationId,JSON.stringify(changes),after.updatedAt,reason??null);}
  function refs(id:string):TaskReference[]{
@@ -56,7 +57,7 @@ export function createTaskManagement(db:DatabaseSync,p:Port):TaskManagementComma
   },
   qualifyCorrection,
   renamed(before,after,id,reason){event(before,after,id,'renamed',{name:{before:before.name,after:after.name}},reason);},
-  detail(workspace,id){p.scope(workspace);const item=p.getTask(p.uuid(id));return {contract:'aurora.task-detail/1',item,parent:parent(()=>p.getCase(item.caseId)),project:item.projectId?parent(()=>{const project=p.getProject(item.projectId!);if(project.caseId!==item.caseId)p.fail('FORBIDDEN');return project;}):null,references:refs(item.id).map(source),followupOf:db.prepare('SELECT followup_of FROM task_origins WHERE workspace_id=? AND task_id=?').get(w,item.id)?.followup_of as string|null??null,externalHistory:never(item)?'never':'unknown',externalConnection:'not_connected'};},
+  detail(workspace,id){p.scope(workspace);const item=p.getTask(p.uuid(id));return {contract:'aurora.task-detail/1',item,parent:parent(()=>p.getCase(item.caseId)),project:item.projectId?parent(()=>{const project=p.getProject(item.projectId!);if(project.caseId!==item.caseId)p.fail('FORBIDDEN');return project;}):null,references:refs(item.id).map(source),followupOf:db.prepare('SELECT followup_of FROM task_origins WHERE workspace_id=? AND task_id=?').get(w,item.id)?.followup_of as string|null??null,externalHistory:hasCollaborationTrace(db,w,item.id)?'recorded':never(item)?'never':'unknown',externalConnection:'not_connected',executor:collaborationTableExists(db)?db.prepare('SELECT h.recipient FROM collaboration_heads c JOIN handoffs h ON h.workspace_id=c.workspace_id AND h.id=c.adopted_handoff_id WHERE c.workspace_id=? AND c.task_id=?').get(w,item.id)?.recipient as string??null:null};},
   update(input){
    const fields=['name','owner','summary','purpose','dueDate','priority'];keys(input,['workspaceId','operationId','id','expectedRevision','reason',...fields]);p.scope(input.workspaceId);
    const values:Record<string,unknown>={};for(const key of fields){if(!Object.hasOwn(input,key))continue;const v=(input as unknown as Record<string,unknown>)[key];values[key]=key==='owner'?p.owner(v):key==='dueDate'?p.date(v):key==='priority'?p.priority(v):p.text(v,key==='name'?200:20000,key!=='name');if(key==='name')values[key]=String(values[key]).trim();}
@@ -70,7 +71,7 @@ export function createTaskManagement(db:DatabaseSync,p:Port):TaskManagementComma
   },
   terminate:input=>lifecycle(input,'terminate'),restore:input=>lifecycle(input,'restore'),
   history(workspace,id,cursor){p.scope(workspace);const item=p.getTask(p.uuid(id));if(cursor)p.uuid(cursor);
-   const rows=db.prepare(`SELECT *,NULL AS reason FROM root_events WHERE workspace_id=? AND task_id=? UNION ALL SELECT * FROM task_events WHERE workspace_id=? AND task_id=? UNION ALL SELECT * FROM brief_events WHERE workspace_id=? AND task_id=? ORDER BY revision DESC,id DESC`).all(w,item.id,w,item.id,w,item.id);
+   const rows=db.prepare(`SELECT *,NULL AS reason FROM root_events WHERE workspace_id=? AND task_id=? UNION ALL SELECT * FROM task_events WHERE workspace_id=? AND task_id=? UNION ALL SELECT * FROM brief_events WHERE workspace_id=? AND task_id=? ${collaborationTableExists(db)?'UNION ALL SELECT * FROM collaboration_events WHERE workspace_id=? AND task_id=?':''} ORDER BY revision DESC,id DESC`).all(w,item.id,w,item.id,w,item.id,...(collaborationTableExists(db)?[w,item.id]:[]));
    const start=cursor?rows.findIndex(r=>r.id===cursor)+1:0;if(cursor&&start===0)p.fail('NOT_FOUND');const selected=rows.slice(start,start+50);
    const events=selected.map<RootEvent>(r=>({id:String(r.id),workspaceId:w,kind:'task',subjectId:item.id,caseId:String(r.case_id),projectId:r.project_id as string|null,taskId:item.id,revision:Number(r.revision),action:r.action as RootEvent['action'],actor:{kind:'local',id:String(r.actor_id),name:String(r.actor_name)},operationId:String(r.operation_id),occurredAt:String(r.occurred_at),changes:JSON.parse(String(r.changes_json)),...(r.reason===null?{}:{reason:String(r.reason)})}));
    return {contract:'aurora.task-history/1',item,events,next:start+selected.length<rows.length?events.at(-1)!.id:null};

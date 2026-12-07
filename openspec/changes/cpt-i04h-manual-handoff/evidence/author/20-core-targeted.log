@@ -1,0 +1,30 @@
+✔ H01/08 client: real prepare/fact/request receipts and original UNKNOWN recovery preserve identities and payload (133.651853ms)
+✔ H09 client: actual view validates linked versions, handoff states, scoped facts and immutable request identities (35.654423ms)
+✔ H03/08 file client: a missing/unreadable original is not success or a new upload; completed exact receipt needs no bytes replay (1.867353ms)
+✔ H01/02/03: real saved Brief and original file prepare an immutable manual handoff and reopen exactly (227.089718ms)
+✔ H08 HTTP: malformed UTF-8/BOM/duplicate escaped fields, foreign origin and oversized commands never prepare or mutate (60.622067ms)
+✔ H03/04: preparation, copy, send, receipt, acceptance and start are distinct immutable manual facts (141.10231ms)
+✔ H02/03: selected exact refs export only selected records and preserve the original CRLF/bytes/actor (102.03417ms)
+✔ H02/08: missing files/unknown selected refs and semantic gaps fail before formal handoff without rewriting old content (85.713641ms)
+✔ H05/08: concurrent identical operations have one original result; distinct operations cannot both use the same baseline (31.75582ms)
+✔ H02/08: changes while exact bytes are read preserve the input and reject a stale preparation (50.501982ms)
+✔ H05: new saved Brief and sent proposal do not replace adopted requirements until explicit adoption (77.250758ms)
+✔ H05/06: stop request never fakes stop; a replacement becomes effective only after the prior engagement and rights are settled (58.08272ms)
+✔ H06: multiple clarification requests, matching replies and local termination leave external facts independent (44.961773ms)
+✔ H07: real external traces protect organization despite status; closed parents allow original facts but reject new work (39.574604ms)
+✔ H08: event failure rolls back handoff/head/task/receipt together and keeps already stored original bytes (47.125663ms)
+✔ H08: actual COMMIT with lost acknowledgement shares quarantine and restart finds the one immutable original handoff (34.979154ms)
+✔ H09: collaboration uses one source eventId and preserves occurrence-time Case/Project context (23.040682ms)
+✔ H04/09: local copy/export never advances the external last-known time or suppresses later real facts (37.632641ms)
+✔ H02/08: real content IO happens outside SQL transactions and cancellation cannot commit a late preparation (36.005941ms)
+✔ H01/08: actor/space and operation namespaces cannot be forged through a handoff (32.184065ms)
+✔ H03/05: never-sent material can be replaced without fabricating an external stop; first requirements remain linked (30.786441ms)
+✔ H04: received is a separate manual stage, not a way to bypass unprovided material or create a duplicate first round (25.5257ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1165.420516

@@ -1,0 +1,19 @@
+file:///workspace/scratch/i04h-independent/051895c/baseline-v8-source/src/server/root-commands.ts:30
+function fail(code               , current                 )        { throw new RootCommandError(code, current); }
+                                                                            ^
+
+RootCommandError: Aurora root command: INVALID_INPUT
+    at fail (file:///workspace/scratch/i04h-independent/051895c/baseline-v8-source/src/server/root-commands.ts:30:77)
+    at text (file:///workspace/scratch/i04h-independent/051895c/baseline-v8-source/src/server/case-records.ts:34:123)
+    at file:///workspace/scratch/i04h-independent/051895c/baseline-v8-source/src/server/case-records.ts:173:41
+    at file:///workspace/scratch/i04h-independent/051895c/baseline-v8-source/src/server/reliable-operations.ts:27:16
+    at runTransaction (file:///workspace/scratch/i04h-independent/051895c/baseline-v8-source/src/server/reliable-operations.ts:32:45)
+    at runOperation (file:///workspace/scratch/i04h-independent/051895c/baseline-v8-source/src/server/reliable-operations.ts:19:63)
+    at Object.operation (file:///workspace/scratch/i04h-independent/051895c/baseline-v8-source/src/server/root-commands.ts:156:12)
+    at Object.write (file:///workspace/scratch/i04h-independent/051895c/baseline-v8-source/src/server/case-records.ts:137:19)
+    at file:///workspace/scratch/i04h-independent/051895c/baseline-migration.mjs:2:393 {
+  code: 'INVALID_INPUT',
+  current: undefined
+}
+
+Node.js v26.14.0

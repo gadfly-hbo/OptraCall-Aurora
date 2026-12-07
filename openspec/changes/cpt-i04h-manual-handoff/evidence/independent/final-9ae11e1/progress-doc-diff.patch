@@ -1,0 +1,45 @@
+diff --git a/openspec/changes/cpt-i04h-manual-handoff/result.md b/openspec/changes/cpt-i04h-manual-handoff/result.md
+index aca3b8b..e45c80b 100644
+--- a/openspec/changes/cpt-i04h-manual-handoff/result.md
++++ b/openspec/changes/cpt-i04h-manual-handoff/result.md
+@@ -2,6 +2,14 @@
+ 
+ Refs #24/#10；基线/最新远端main `fd832fe73cd5baf56550d30faf14242fb1a52300`，唯一origin未改，分支codex/cpt-i04h-manual-handoff；Node26.14.0和依赖沿现成环境，无setup。H01–H12原批准目标、95条来源、E65与品牌增量未重批。
+ 
++## 当前有效结论（优先于下文历史阶段）
++
++产品受验完整候选 `cfa7055a07a37df9678b1fa26a45bfc7679ddab8`，clean生产构建；作者完整check核心169/169、typecheck/边界/build/smoke及真实production浏览器72/72通过。实际该SHA的push CI [47872033263](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47872033263) 双Node成功：25.9.0 job146813786652核心169；26.14.0 job146813785904核心169/浏览器72；高危审计均0。原始输出在evidence/author/55–57及ci-head-cfa7055-*，不把前两轮CI冒作本轮。
++
++完整非作者最终复核 **PASS，无剩余actionable**，见 [固定报告](evidence/independent/cfa7055/report.md) 和逐项实物矩阵。报告SHA256 `c1a544469efcb074a94505f320552c709f3fde73adc4c95dcf4f6b20d17b0a1c`；其manifest SHA256 `6432774adf3d7cdde0527635286998634714aaa6d2072224c834d0a2eafb3358`，146项新证据逐字节归档。复核独立重新操作冻结/实际产品、双方四态/六视口亮暗、10组I04H真实回归；169/71及HTTP/配额/UNKNOWN/late/旧库迁移的无影响范围按精确源码与调用链沿用，未冒称本候选重新全跑。原051/cae FAIL及脚本/证据缺项历史保留；cfa主1151项Git证据0缺0错，旧3及新5合成SQLite已补齐。
++
++实际产品截图在evidence/product-fixed-cfa7055，逐图元数据绑定上述clean构建。后续仅证据/进度归档候选必须由非作者核最终完整SHA→cfa源、测试、验收、构建/配置/冻结输入等价及Git证据完整性。**当前chat真实截图展示与明确候选用户确认、PR/PR CI/合并/main CI/工程结案尚待**；没有创建PR（含draft）。设备采用和整产品验收另计，I04H及95条跨包责任不提前标整体交付。
++
+ ## 当前可运行结果
+ 
+ - schema9加法、Collaboration独立revision、不可变handoff/选材/人工facts/请求及追加更新，正式结果仍同root_operations；Task状态仅通过原根命令端口改变。
+diff --git a/openspec/changes/cpt-i04h-manual-handoff/review-request.md b/openspec/changes/cpt-i04h-manual-handoff/review-request.md
+index d48e2fd..318f658 100644
+--- a/openspec/changes/cpt-i04h-manual-handoff/review-request.md
++++ b/openspec/changes/cpt-i04h-manual-handoff/review-request.md
+@@ -13,3 +13,5 @@
+ 原051完整非作者已固定FAIL：4产品反例+1重复基线日志缺路径。原报告及342项原图/日志逐字节归档evidence/independent/051895c。新修复只触3源文件/2测试与本单结果证据：R1按实际sent资格分开新工作；R2已采用合同原started收尾；R3列表accepted；R4业务先校验再记pending、普通occurredAt字符串保稿；并将E侧栏首卡回归冻结管理信息。原根层基线log强制归档，同字节副本不删。复验必须固定本修复完整提交，独立核所有差异、Case/Project两类父级、输入/普通稿/UNKNOWN/已承接跨视图、侧栏实物与原完整范围；不能将旧167/69/CI PASS改作新169/71通过。当前仍无PR/用户新候选截图确认。
+ 
+ 最后产品差异F5只有src/client/collaboration.tsx等待方纯呈现和新增实际终态回归；状态/数据/服务/存储及其他源未变。须独立核新完整候选全部差异，实际prepared/sent/answered/cancelled及双方方向，按哈希证明未失效范围可沿用；新完整169/72和真实CI由实际结果举证。该UI变化不称纯证据映射；其后仅报告/清单/日志归档提交才可核纯证据等价。全manifest路径均显式强制入Git，包括成功合成SQLite。
++
++cfa7055最终完整非作者报告已固定PASS，146项证据原样归档。最终纯证据/进度提交须另核完整SHA、所有变更路径、源/测试/规范要求/构建/配置/106冻结输入未变、全部manifest从Git逐项读取0缺0错和旧新报告原字节、actual head CI身份。可沿用受验产品及UI证据，不能将新提交称已经重新生成截图；当前chat截图确认/PR/main阶段仍待，不授权复核者写Git/GitHub或操作Mac。
+diff --git a/openspec/changes/cpt-i04h-manual-handoff/screenshots.md b/openspec/changes/cpt-i04h-manual-handoff/screenshots.md
+index bae8dec..4d9edc4 100644
+--- a/openspec/changes/cpt-i04h-manual-handoff/screenshots.md
++++ b/openspec/changes/cpt-i04h-manual-handoff/screenshots.md
+@@ -1,5 +1,11 @@
+ # I04H 作者实物截图
+ 
++## 当前明确产品受验候选
++
++`cfa7055a07a37df9678b1fa26a45bfc7679ddab8` 的clean构建/72组真实production浏览器生成 [product-fixed-cfa7055](evidence/product-fixed-cfa7055/)；每张JSON保存commit/dirty=false/health/build与真实资产hash。作者亲自查看h04主E、h02确认卡、h08窄屏暗色事实表；独立最终报告 [cfa7055](evidence/independent/cfa7055/report.md) 的逐项矩阵/62张新原图及10组实跑确认F1–F5解决。h17列表承接与h19终态历史等待方补充原h01–16场景。当前无已知待用户接受的产品代码差异；合成Task/数据与冻结样例不同，蓝色/default light为已批准AV覆盖，manual范围不等于市场/交付验收/知识/Pi完成。
++
++最终交付若仅证据/进度归档，将保存完整SHA→本受验候选的独立等价映射；当前chat截图门禁仍待实际展示/用户确认，不由本文件或复核PASS代替。下文原WIP/051/cae均为保留历史。
++
+ 当前最终WIP实物为evidence/product-06，实际production bundle/Chromium/HTTP/SQLite；metadata逐图记录运行身份、health/build/hash/视口/主题/合成资料，无注入CSS或正式DB seed。作者已实际查看关键截图（确认顶部、准确抽屉、1440主E、窄屏暗色/人工表、v2提议、语义/未保存稿、Case/Project提示）；固定提交后将重建为精确commit/clean，再补正式完整非作者实物。evidence/product-01–05是中间原图，保FAIL和差异，不能冒作最终候选截图确认。
+ 
+ | 图 | 实物场景 |

@@ -1,0 +1,23 @@
+[
+  {
+    "archive": "051895c",
+    "entries": 342,
+    "errors": [],
+    "reportSha256": "7de8d334d57b975351ca5027808fa2d83b7fb80d930813f12bb5e4cc2340dd54",
+    "manifestSha256": "b59dc0cca7652baab8d892145b3f63a49a97bf2a35c669ff65d207dd6a08f6d6"
+  },
+  {
+    "archive": "cae5eb1",
+    "entries": 326,
+    "errors": [],
+    "reportSha256": "56f015addaeaaeb360326c7cf7b9ad0fba281bd1cf3876ac0b2e11945e63c8de",
+    "manifestSha256": "b7d7fed867336d733c15cbd4e1ea1184342d2bddaf165e3b6848b4a5edadc616"
+  },
+  {
+    "archive": "cfa7055",
+    "entries": 146,
+    "errors": [],
+    "reportSha256": "c1a544469efcb074a94505f320552c709f3fde73adc4c95dcf4f6b20d17b0a1c",
+    "manifestSha256": "6432774adf3d7cdde0527635286998634714aaa6d2072224c834d0a2eafb3358"
+  }
+]

@@ -1,0 +1,64 @@
+{
+  "posts": {
+    "a6bf7f7f-0811-4305-a1b5-ca15e8a3eac8": 1,
+    "d77e1652-b565-4061-ae82-9514b731370c": 1
+  },
+  "requests": [
+    {
+      "workspaceId": "b89217b6-a4c5-42de-92ef-98114a5b110b",
+      "operationId": "83a8c9fa-1c4f-4495-9cf2-b5d96562969e",
+      "expectedRevision": 3,
+      "expectedCollaborationRevision": 2,
+      "handoffId": "90e58efa-27ed-4a34-a53a-ba7903020f9b",
+      "kind": "progress",
+      "evidence": "原授权事实 0",
+      "occurredAt": "2026-12-01T01:00:00.000Z",
+      "materialsProvided": false,
+      "rightsDisposition": "",
+      "priorStateBasis": ""
+    },
+    {
+      "workspaceId": "b89217b6-a4c5-42de-92ef-98114a5b110b",
+      "operationId": "8a32cdf3-faef-44ea-b3cc-0a7d56d79268",
+      "expectedRevision": 3,
+      "expectedCollaborationRevision": 2,
+      "handoffId": "84a04dfd-f8f1-4be5-b875-9dc441b33051",
+      "kind": "progress",
+      "evidence": "原授权事实 1",
+      "occurredAt": "2026-12-01T01:00:00.000Z",
+      "materialsProvided": false,
+      "rightsDisposition": "",
+      "priorStateBasis": ""
+    },
+    {
+      "workspaceId": "b89217b6-a4c5-42de-92ef-98114a5b110b",
+      "operationId": "2fa438d8-b9c1-48f6-a08e-46b27d4f8a83",
+      "expectedRevision": 3,
+      "expectedCollaborationRevision": 2,
+      "handoffId": "389b48b8-ff01-487c-a805-7465037325a8",
+      "kind": "progress",
+      "evidence": "未生效的原授权内容",
+      "occurredAt": null,
+      "materialsProvided": false,
+      "rightsDisposition": "",
+      "priorStateBasis": ""
+    },
+    {
+      "workspaceId": "b89217b6-a4c5-42de-92ef-98114a5b110b",
+      "operationId": "2fa438d8-b9c1-48f6-a08e-46b27d4f8a83",
+      "expectedRevision": 3,
+      "expectedCollaborationRevision": 2,
+      "handoffId": "389b48b8-ff01-487c-a805-7465037325a8",
+      "kind": "progress",
+      "evidence": "未生效的原授权内容",
+      "occurredAt": null,
+      "materialsProvided": false,
+      "rightsDisposition": "",
+      "priorStateBasis": ""
+    }
+  ],
+  "errors": [],
+  "multipleUnknownResolvedWithoutReplay": true,
+  "ordinaryDraftsPreserved": true,
+  "notFoundRetryPayloadExact": true
+}

@@ -1,0 +1,21 @@
+{
+  from: 'fd832fe73cd5baf56550d30faf14242fb1a52300 schema8 actual source',
+  to: '051895c6ec93ae1386de0f1daabead1e71c80def schema9 exact archive',
+  oldTables: 28,
+  oldRows: 39,
+  nonemptyOldTables: 21,
+  oldOperations: 8,
+  newTables: [
+    'collaboration_events',
+    'collaboration_facts',
+    'collaboration_heads',
+    'collaboration_request_events',
+    'collaboration_requests',
+    'handoff_contents',
+    'handoffs'
+  ],
+  allOldRowsAndSchemaPreserved: true,
+  originalReceipt: true,
+  actualBytes: true,
+  warmReopenByteIdentical: true
+}

@@ -1,0 +1,5 @@
+# I04H 精选复用
+
+复用现有Aurora BE02可靠操作/单root_operations/COMMIT未知隔离、准确Brief/原版本/安全Markdown/Dialog/设备草稿及I06F实际bytes服务（精选旧BE10 IO/fsync，来源原件已在I06F证据）。不复制第二正式操作账本或文件服务，不改SDK/依赖。
+
+旧BE04固定gadfly-hbo/OptraCall 418a8f8a2d6c627cd1984a4e87924b1349228bb2：src/host/decision-feedback-store.ts实际GitHub读取11828bytes，blob8f5939d7d417c8ff9d85173a84dce95e00d41918，SHA256 cf77e7fc56edd460edd43c5acd4abd1e64120da40a1c1153bf75041b5f19c959，与原评估source-inputs吻合；完整源码已阅读。只参考completed operation不可改、原载荷freeze/unknown不可盲重放思想；其旧JSON handoffs/operations/deliveries、锁/PID恢复、boardTask DTO、可改target.state及rename旧文件不迁入新Collaboration。现有SQLite/I06F已覆盖所需更强原语，未为凑迁移复制旧Store。新权威/验收另核，旧handoff名不是E已实现证明。

@@ -1,0 +1,11 @@
+✔ browser I04H: real confirmation, original file, manual stages, reopen and exact screenshot matrix (10541.81971ms)
+✔ browser I04H: saved v2, proposed exact requirements, explicit adoption and independent stop/clarification requests (7094.903862ms)
+✔ browser I04H: lost preparation ACK survives navigation/reopen and resolves the exact original without duplicate POST (2830.337258ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21099.898273

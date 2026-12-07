@@ -1,0 +1,14 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+
+> optracall-aurora@0.1.0 check:boundaries
+> node scripts/check-boundaries.mjs
+
+Source layer and current SDK-import boundaries passed.
+
+> optracall-aurora@0.1.0 build
+> node scripts/build.mjs
+
+Built local host, typed client module and Case/Project React product UI.

@@ -53,7 +53,7 @@ function detail(value: unknown): value is ManagementDetail {
     && value.events.every(event => record(event) && id(event.id) && event.workspaceId === workspaceId && id(event.caseId)
       && str(event.kind) && ['case', 'project', 'task'].includes(event.kind) && id(event.subjectId) && integer(event.revision)
       && ['created', 'renamed', 'updated', 'status_changed', 'closed', 'reopened', 'decision_created', 'decision_corrected', 'decision_replaced', 'decision_withdrawn',
-        'feedback_created', 'feedback_corrected', 'feedback_inactivated', 'summary_selected', 'milestone_created', 'milestone_changed', 'agreement_saved', 'brief_saved','task_organized','task_terminated','task_restored'].includes(String(event.action))
+        'feedback_created', 'feedback_corrected', 'feedback_inactivated', 'summary_selected', 'milestone_created', 'milestone_changed', 'agreement_saved', 'brief_saved','collaboration_changed','task_organized','task_terminated','task_restored'].includes(String(event.action))
       && record(event.changes) && Object.values(event.changes).every(change => record(change) && Object.hasOwn(change, 'before') && Object.hasOwn(change, 'after'))
       && str(event.occurredAt) && Number.isFinite(Date.parse(event.occurredAt)) && record(event.actor) && event.actor.kind === 'local' && owner(event.actor) && event.caseId === caseId)
     && value.closures.every(closure => record(closure) && id(closure.id) && closure.workspaceId === workspaceId && integer(closure.round)
@@ -167,7 +167,7 @@ export function createManagementClient(fetchRequest: typeof fetch = globalThis.f
     try { value = await response.json(); }
     catch { throw new ManagementClientError(payload ? 'OUTCOME_UNKNOWN' : 'INVALID_RESPONSE', response.status); }
     if (!response.ok) {
-      const allowedCodes = ['INVALID_INPUT', 'INVALID_HOST', 'INVALID_ORIGIN', 'INVALID_MEDIA_TYPE', 'BODY_TOO_LARGE', 'FORBIDDEN', 'NOT_FOUND', 'PARENT_CLOSED', 'INVALID_STATE', 'REVISION_CONFLICT', 'OPERATION_CONFLICT', 'STORAGE_UNKNOWN'];
+      const allowedCodes = ['INVALID_INPUT', 'INVALID_HOST', 'INVALID_ORIGIN', 'INVALID_MEDIA_TYPE', 'BODY_TOO_LARGE', 'FORBIDDEN', 'NOT_FOUND', 'PARENT_CLOSED', 'INVALID_STATE', 'REVISION_CONFLICT', 'OPERATION_CONFLICT', 'STORAGE_UNKNOWN','MATERIAL_UNAVAILABLE','REQUIREMENTS_CONFIRMATION','ACTIVE_EXECUTOR','INVALID_REFERENCE','HANDOFF_CONFLICT','CONTENT_NOT_READY','CONTENT_CHANGED','CONTENT_MISSING','ABORTED'];
       const code = record(value) && record(value.error) && str(value.error.code) && allowedCodes.includes(value.error.code) ? value.error.code : 'HTTP_ERROR';
       const current = record(value) && root(value.current) ? value.current : undefined;
       throw new ManagementClientError(payload && (response.status >= 500 || code === 'STORAGE_UNKNOWN') ? 'OUTCOME_UNKNOWN' : code, response.status, current);

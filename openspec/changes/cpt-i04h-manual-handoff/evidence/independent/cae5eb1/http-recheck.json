@@ -1,0 +1,3822 @@
+[
+  {
+    "probe": "R1-no-aux-first-send-bypass",
+    "scope": "case",
+    "marker": null,
+    "before": null,
+    "sent": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "3e8698cb-3ee6-4ebd-b2f6-746d56a5c1c2",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000001",
+          "name": "首次外发父级探针 case null",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 2,
+          "createdAt": "2026-12-07T16:30:14.271Z",
+          "updatedAt": "2026-12-07T16:30:14.294Z",
+          "caseId": "a426f6c6-2736-49c8-96de-4a3b1d38a5ec",
+          "projectId": null,
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        }
+      }
+    },
+    "operation": {
+      "contract": "aurora.operation/1",
+      "state": "not_found",
+      "item": null
+    },
+    "view": {
+      "contract": "aurora.collaboration/1",
+      "item": {
+        "kind": "task",
+        "id": "3e8698cb-3ee6-4ebd-b2f6-746d56a5c1c2",
+        "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+        "code": "T-000001",
+        "name": "首次外发父级探针 case null",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 2,
+        "createdAt": "2026-12-07T16:30:14.271Z",
+        "updatedAt": "2026-12-07T16:30:14.294Z",
+        "caseId": "a426f6c6-2736-49c8-96de-4a3b1d38a5ec",
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 1,
+      "priorHistoryUnknown": false,
+      "currentHandoffId": null,
+      "adoptedHandoffId": null,
+      "handoffs": [
+        {
+          "id": "21446fc2-b9d1-4cc7-a1a1-b6efd6ff4d16",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "3e8698cb-3ee6-4ebd-b2f6-746d56a5c1c2",
+          "caseId": "a426f6c6-2736-49c8-96de-4a3b1d38a5ec",
+          "projectId": null,
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.292Z",
+          "briefVersion": 1,
+          "state": {
+            "handoffId": "21446fc2-b9d1-4cc7-a1a1-b6efd6ff4d16",
+            "send": "unrecorded",
+            "external": "prepared",
+            "accepted": false,
+            "started": false,
+            "blocked": false,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": null
+          }
+        }
+      ],
+      "facts": [],
+      "requests": []
+    }
+  },
+  {
+    "probe": "R1-no-aux-first-send-bypass",
+    "scope": "case",
+    "marker": "progress",
+    "before": {
+      "status": 201,
+      "body": {
+        "contract": "aurora.collaboration-mutation/1",
+        "operationId": "dccaad49-f3ef-40f8-b5f9-fa2de77f1bae",
+        "taskId": "da63171e-b1bc-4f72-a1dc-14c6cfe56829",
+        "item": {
+          "kind": "task",
+          "id": "da63171e-b1bc-4f72-a1dc-14c6cfe56829",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000002",
+          "name": "首次外发父级探针 case progress",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:14.355Z",
+          "updatedAt": "2026-12-07T16:30:14.374Z",
+          "caseId": "c57a4611-3a3e-4575-a880-be00d652bd2a",
+          "projectId": null,
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        },
+        "revision": 2,
+        "action": "fact",
+        "handoff": {
+          "id": "6efe33c9-1bfe-42f9-874d-cf209ecd6412",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "da63171e-b1bc-4f72-a1dc-14c6cfe56829",
+          "caseId": "c57a4611-3a3e-4575-a880-be00d652bd2a",
+          "projectId": null,
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "snapshot": {
+            "task": {
+              "id": "da63171e-b1bc-4f72-a1dc-14c6cfe56829",
+              "code": "T-000002",
+              "name": "首次外发父级探针 case progress",
+              "caseId": "c57a4611-3a3e-4575-a880-be00d652bd2a",
+              "projectId": null
+            },
+            "brief": {
+              "id": "395e776e-2eb8-4c88-aec0-1342e2dfefe1",
+              "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+              "taskId": "da63171e-b1bc-4f72-a1dc-14c6cfe56829",
+              "caseId": "c57a4611-3a3e-4575-a880-be00d652bd2a",
+              "version": 1,
+              "body": "交付合成结果，验收核对证据。",
+              "references": [],
+              "reason": "",
+              "providedBy": "",
+              "savedAt": "2026-12-07T16:30:14.355Z",
+              "actor": {
+                "kind": "local",
+                "id": "local:1000",
+                "name": "agent"
+              }
+            },
+            "references": [],
+            "contents": []
+          },
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.366Z"
+        },
+        "recordId": "30e0a321-a88e-40cb-917a-db4c5fcdbc08",
+        "changed": true
+      }
+    },
+    "sent": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "da63171e-b1bc-4f72-a1dc-14c6cfe56829",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000002",
+          "name": "首次外发父级探针 case progress",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:14.355Z",
+          "updatedAt": "2026-12-07T16:30:14.374Z",
+          "caseId": "c57a4611-3a3e-4575-a880-be00d652bd2a",
+          "projectId": null,
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        }
+      }
+    },
+    "operation": {
+      "contract": "aurora.operation/1",
+      "state": "not_found",
+      "item": null
+    },
+    "view": {
+      "contract": "aurora.collaboration/1",
+      "item": {
+        "kind": "task",
+        "id": "da63171e-b1bc-4f72-a1dc-14c6cfe56829",
+        "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+        "code": "T-000002",
+        "name": "首次外发父级探针 case progress",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 3,
+        "createdAt": "2026-12-07T16:30:14.355Z",
+        "updatedAt": "2026-12-07T16:30:14.374Z",
+        "caseId": "c57a4611-3a3e-4575-a880-be00d652bd2a",
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 2,
+      "priorHistoryUnknown": false,
+      "currentHandoffId": null,
+      "adoptedHandoffId": null,
+      "handoffs": [
+        {
+          "id": "6efe33c9-1bfe-42f9-874d-cf209ecd6412",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "da63171e-b1bc-4f72-a1dc-14c6cfe56829",
+          "caseId": "c57a4611-3a3e-4575-a880-be00d652bd2a",
+          "projectId": null,
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.366Z",
+          "briefVersion": 1,
+          "state": {
+            "handoffId": "6efe33c9-1bfe-42f9-874d-cf209ecd6412",
+            "send": "unrecorded",
+            "external": "prepared",
+            "accepted": false,
+            "started": false,
+            "blocked": false,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:14.374Z"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "id": "30e0a321-a88e-40cb-917a-db4c5fcdbc08",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "da63171e-b1bc-4f72-a1dc-14c6cfe56829",
+          "handoffId": "6efe33c9-1bfe-42f9-874d-cf209ecd6412",
+          "kind": "progress",
+          "revision": 2,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 progress",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:14.374Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        }
+      ],
+      "requests": []
+    }
+  },
+  {
+    "probe": "R1-no-aux-first-send-bypass",
+    "scope": "case",
+    "marker": "blocked",
+    "before": {
+      "status": 201,
+      "body": {
+        "contract": "aurora.collaboration-mutation/1",
+        "operationId": "9d951306-0975-4f97-b122-2f9cf3f98399",
+        "taskId": "d247a883-8b13-4529-b458-929332ae80dd",
+        "item": {
+          "kind": "task",
+          "id": "d247a883-8b13-4529-b458-929332ae80dd",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000003",
+          "name": "首次外发父级探针 case blocked",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:14.406Z",
+          "updatedAt": "2026-12-07T16:30:14.430Z",
+          "caseId": "6ad84ee1-8d24-4806-8bf6-6a2178e4f5c4",
+          "projectId": null,
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        },
+        "revision": 2,
+        "action": "fact",
+        "handoff": {
+          "id": "b80fca69-bad5-4088-925f-b033978a16f1",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "d247a883-8b13-4529-b458-929332ae80dd",
+          "caseId": "6ad84ee1-8d24-4806-8bf6-6a2178e4f5c4",
+          "projectId": null,
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "snapshot": {
+            "task": {
+              "id": "d247a883-8b13-4529-b458-929332ae80dd",
+              "code": "T-000003",
+              "name": "首次外发父级探针 case blocked",
+              "caseId": "6ad84ee1-8d24-4806-8bf6-6a2178e4f5c4",
+              "projectId": null
+            },
+            "brief": {
+              "id": "f8465d42-ff58-4a46-a68e-d80e9f2e3cbc",
+              "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+              "taskId": "d247a883-8b13-4529-b458-929332ae80dd",
+              "caseId": "6ad84ee1-8d24-4806-8bf6-6a2178e4f5c4",
+              "version": 1,
+              "body": "交付合成结果，验收核对证据。",
+              "references": [],
+              "reason": "",
+              "providedBy": "",
+              "savedAt": "2026-12-07T16:30:14.406Z",
+              "actor": {
+                "kind": "local",
+                "id": "local:1000",
+                "name": "agent"
+              }
+            },
+            "references": [],
+            "contents": []
+          },
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.419Z"
+        },
+        "recordId": "93a5ad5b-656e-4edb-86c7-0fdaac874328",
+        "changed": true
+      }
+    },
+    "sent": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "d247a883-8b13-4529-b458-929332ae80dd",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000003",
+          "name": "首次外发父级探针 case blocked",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:14.406Z",
+          "updatedAt": "2026-12-07T16:30:14.430Z",
+          "caseId": "6ad84ee1-8d24-4806-8bf6-6a2178e4f5c4",
+          "projectId": null,
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        }
+      }
+    },
+    "operation": {
+      "contract": "aurora.operation/1",
+      "state": "not_found",
+      "item": null
+    },
+    "view": {
+      "contract": "aurora.collaboration/1",
+      "item": {
+        "kind": "task",
+        "id": "d247a883-8b13-4529-b458-929332ae80dd",
+        "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+        "code": "T-000003",
+        "name": "首次外发父级探针 case blocked",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 3,
+        "createdAt": "2026-12-07T16:30:14.406Z",
+        "updatedAt": "2026-12-07T16:30:14.430Z",
+        "caseId": "6ad84ee1-8d24-4806-8bf6-6a2178e4f5c4",
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 2,
+      "priorHistoryUnknown": false,
+      "currentHandoffId": null,
+      "adoptedHandoffId": null,
+      "handoffs": [
+        {
+          "id": "b80fca69-bad5-4088-925f-b033978a16f1",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "d247a883-8b13-4529-b458-929332ae80dd",
+          "caseId": "6ad84ee1-8d24-4806-8bf6-6a2178e4f5c4",
+          "projectId": null,
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.419Z",
+          "briefVersion": 1,
+          "state": {
+            "handoffId": "b80fca69-bad5-4088-925f-b033978a16f1",
+            "send": "unrecorded",
+            "external": "prepared",
+            "accepted": false,
+            "started": false,
+            "blocked": true,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:14.429Z"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "id": "93a5ad5b-656e-4edb-86c7-0fdaac874328",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "d247a883-8b13-4529-b458-929332ae80dd",
+          "handoffId": "b80fca69-bad5-4088-925f-b033978a16f1",
+          "kind": "blocked",
+          "revision": 2,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 blocked",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:14.429Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        }
+      ],
+      "requests": []
+    }
+  },
+  {
+    "probe": "R1-no-aux-first-send-bypass",
+    "scope": "case",
+    "marker": "paused",
+    "before": {
+      "status": 201,
+      "body": {
+        "contract": "aurora.collaboration-mutation/1",
+        "operationId": "39d5930a-237e-4afe-8a55-371632e04414",
+        "taskId": "b8cbd0db-fa21-42d6-a7e1-dfbc63e06fe7",
+        "item": {
+          "kind": "task",
+          "id": "b8cbd0db-fa21-42d6-a7e1-dfbc63e06fe7",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000004",
+          "name": "首次外发父级探针 case paused",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:14.461Z",
+          "updatedAt": "2026-12-07T16:30:14.478Z",
+          "caseId": "c859fad3-b40d-4f59-b539-099fddfe0cea",
+          "projectId": null,
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        },
+        "revision": 2,
+        "action": "fact",
+        "handoff": {
+          "id": "c1a1ab68-14f6-43fc-9a96-c030930e2ab9",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "b8cbd0db-fa21-42d6-a7e1-dfbc63e06fe7",
+          "caseId": "c859fad3-b40d-4f59-b539-099fddfe0cea",
+          "projectId": null,
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "snapshot": {
+            "task": {
+              "id": "b8cbd0db-fa21-42d6-a7e1-dfbc63e06fe7",
+              "code": "T-000004",
+              "name": "首次外发父级探针 case paused",
+              "caseId": "c859fad3-b40d-4f59-b539-099fddfe0cea",
+              "projectId": null
+            },
+            "brief": {
+              "id": "310ed413-1b52-4441-8cdd-8de9d8ccc6fe",
+              "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+              "taskId": "b8cbd0db-fa21-42d6-a7e1-dfbc63e06fe7",
+              "caseId": "c859fad3-b40d-4f59-b539-099fddfe0cea",
+              "version": 1,
+              "body": "交付合成结果，验收核对证据。",
+              "references": [],
+              "reason": "",
+              "providedBy": "",
+              "savedAt": "2026-12-07T16:30:14.461Z",
+              "actor": {
+                "kind": "local",
+                "id": "local:1000",
+                "name": "agent"
+              }
+            },
+            "references": [],
+            "contents": []
+          },
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.470Z"
+        },
+        "recordId": "a1c3b771-e504-43d8-8f53-20bbffa841e5",
+        "changed": true
+      }
+    },
+    "sent": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "b8cbd0db-fa21-42d6-a7e1-dfbc63e06fe7",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000004",
+          "name": "首次外发父级探针 case paused",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:14.461Z",
+          "updatedAt": "2026-12-07T16:30:14.478Z",
+          "caseId": "c859fad3-b40d-4f59-b539-099fddfe0cea",
+          "projectId": null,
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        }
+      }
+    },
+    "operation": {
+      "contract": "aurora.operation/1",
+      "state": "not_found",
+      "item": null
+    },
+    "view": {
+      "contract": "aurora.collaboration/1",
+      "item": {
+        "kind": "task",
+        "id": "b8cbd0db-fa21-42d6-a7e1-dfbc63e06fe7",
+        "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+        "code": "T-000004",
+        "name": "首次外发父级探针 case paused",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 3,
+        "createdAt": "2026-12-07T16:30:14.461Z",
+        "updatedAt": "2026-12-07T16:30:14.478Z",
+        "caseId": "c859fad3-b40d-4f59-b539-099fddfe0cea",
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 2,
+      "priorHistoryUnknown": false,
+      "currentHandoffId": null,
+      "adoptedHandoffId": null,
+      "handoffs": [
+        {
+          "id": "c1a1ab68-14f6-43fc-9a96-c030930e2ab9",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "b8cbd0db-fa21-42d6-a7e1-dfbc63e06fe7",
+          "caseId": "c859fad3-b40d-4f59-b539-099fddfe0cea",
+          "projectId": null,
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.470Z",
+          "briefVersion": 1,
+          "state": {
+            "handoffId": "c1a1ab68-14f6-43fc-9a96-c030930e2ab9",
+            "send": "unrecorded",
+            "external": "prepared",
+            "accepted": false,
+            "started": false,
+            "blocked": false,
+            "paused": true,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:14.478Z"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "id": "a1c3b771-e504-43d8-8f53-20bbffa841e5",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "b8cbd0db-fa21-42d6-a7e1-dfbc63e06fe7",
+          "handoffId": "c1a1ab68-14f6-43fc-9a96-c030930e2ab9",
+          "kind": "paused",
+          "revision": 2,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 paused",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:14.478Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        }
+      ],
+      "requests": []
+    }
+  },
+  {
+    "probe": "R1-no-aux-first-send-bypass",
+    "scope": "case",
+    "marker": "unblocked",
+    "before": {
+      "status": 201,
+      "body": {
+        "contract": "aurora.collaboration-mutation/1",
+        "operationId": "cb273bbc-f44a-4343-ae6d-6b9d3ccb0ccf",
+        "taskId": "a228dbfd-4168-48b2-b480-6b4b7f87521c",
+        "item": {
+          "kind": "task",
+          "id": "a228dbfd-4168-48b2-b480-6b4b7f87521c",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000005",
+          "name": "首次外发父级探针 case unblocked",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:14.509Z",
+          "updatedAt": "2026-12-07T16:30:14.531Z",
+          "caseId": "0b5e9592-eeb5-4106-b306-2284abb96bc8",
+          "projectId": null,
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        },
+        "revision": 2,
+        "action": "fact",
+        "handoff": {
+          "id": "6cb0e6dc-0052-4889-a5e4-94d71e36c549",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "a228dbfd-4168-48b2-b480-6b4b7f87521c",
+          "caseId": "0b5e9592-eeb5-4106-b306-2284abb96bc8",
+          "projectId": null,
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "snapshot": {
+            "task": {
+              "id": "a228dbfd-4168-48b2-b480-6b4b7f87521c",
+              "code": "T-000005",
+              "name": "首次外发父级探针 case unblocked",
+              "caseId": "0b5e9592-eeb5-4106-b306-2284abb96bc8",
+              "projectId": null
+            },
+            "brief": {
+              "id": "d8fd913b-a879-4e6f-a85e-85b601da3db5",
+              "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+              "taskId": "a228dbfd-4168-48b2-b480-6b4b7f87521c",
+              "caseId": "0b5e9592-eeb5-4106-b306-2284abb96bc8",
+              "version": 1,
+              "body": "交付合成结果，验收核对证据。",
+              "references": [],
+              "reason": "",
+              "providedBy": "",
+              "savedAt": "2026-12-07T16:30:14.509Z",
+              "actor": {
+                "kind": "local",
+                "id": "local:1000",
+                "name": "agent"
+              }
+            },
+            "references": [],
+            "contents": []
+          },
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.521Z"
+        },
+        "recordId": "b010e8b4-a8d4-4d1f-8f31-c00974491145",
+        "changed": true
+      }
+    },
+    "sent": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "a228dbfd-4168-48b2-b480-6b4b7f87521c",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000005",
+          "name": "首次外发父级探针 case unblocked",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:14.509Z",
+          "updatedAt": "2026-12-07T16:30:14.531Z",
+          "caseId": "0b5e9592-eeb5-4106-b306-2284abb96bc8",
+          "projectId": null,
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        }
+      }
+    },
+    "operation": {
+      "contract": "aurora.operation/1",
+      "state": "not_found",
+      "item": null
+    },
+    "view": {
+      "contract": "aurora.collaboration/1",
+      "item": {
+        "kind": "task",
+        "id": "a228dbfd-4168-48b2-b480-6b4b7f87521c",
+        "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+        "code": "T-000005",
+        "name": "首次外发父级探针 case unblocked",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 3,
+        "createdAt": "2026-12-07T16:30:14.509Z",
+        "updatedAt": "2026-12-07T16:30:14.531Z",
+        "caseId": "0b5e9592-eeb5-4106-b306-2284abb96bc8",
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 2,
+      "priorHistoryUnknown": false,
+      "currentHandoffId": null,
+      "adoptedHandoffId": null,
+      "handoffs": [
+        {
+          "id": "6cb0e6dc-0052-4889-a5e4-94d71e36c549",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "a228dbfd-4168-48b2-b480-6b4b7f87521c",
+          "caseId": "0b5e9592-eeb5-4106-b306-2284abb96bc8",
+          "projectId": null,
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.521Z",
+          "briefVersion": 1,
+          "state": {
+            "handoffId": "6cb0e6dc-0052-4889-a5e4-94d71e36c549",
+            "send": "unrecorded",
+            "external": "prepared",
+            "accepted": false,
+            "started": false,
+            "blocked": false,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:14.530Z"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "id": "b010e8b4-a8d4-4d1f-8f31-c00974491145",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "a228dbfd-4168-48b2-b480-6b4b7f87521c",
+          "handoffId": "6cb0e6dc-0052-4889-a5e4-94d71e36c549",
+          "kind": "unblocked",
+          "revision": 2,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 unblocked",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:14.530Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        }
+      ],
+      "requests": []
+    }
+  },
+  {
+    "probe": "R1-no-aux-first-send-bypass",
+    "scope": "case",
+    "marker": "resumed",
+    "before": {
+      "status": 201,
+      "body": {
+        "contract": "aurora.collaboration-mutation/1",
+        "operationId": "c0c4dc07-7672-4abc-98f4-94fc290d4daa",
+        "taskId": "cb95417c-65e7-4efc-9e29-dbc2aaa2b782",
+        "item": {
+          "kind": "task",
+          "id": "cb95417c-65e7-4efc-9e29-dbc2aaa2b782",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000006",
+          "name": "首次外发父级探针 case resumed",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:14.558Z",
+          "updatedAt": "2026-12-07T16:30:14.574Z",
+          "caseId": "dca21f40-48f4-45d5-aea8-a92b932278c2",
+          "projectId": null,
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        },
+        "revision": 2,
+        "action": "fact",
+        "handoff": {
+          "id": "0c813751-fe45-4d21-ba2a-e6f7f5db778e",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "cb95417c-65e7-4efc-9e29-dbc2aaa2b782",
+          "caseId": "dca21f40-48f4-45d5-aea8-a92b932278c2",
+          "projectId": null,
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "snapshot": {
+            "task": {
+              "id": "cb95417c-65e7-4efc-9e29-dbc2aaa2b782",
+              "code": "T-000006",
+              "name": "首次外发父级探针 case resumed",
+              "caseId": "dca21f40-48f4-45d5-aea8-a92b932278c2",
+              "projectId": null
+            },
+            "brief": {
+              "id": "d6de4c13-5453-41b8-8826-f6afa8f9a38d",
+              "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+              "taskId": "cb95417c-65e7-4efc-9e29-dbc2aaa2b782",
+              "caseId": "dca21f40-48f4-45d5-aea8-a92b932278c2",
+              "version": 1,
+              "body": "交付合成结果，验收核对证据。",
+              "references": [],
+              "reason": "",
+              "providedBy": "",
+              "savedAt": "2026-12-07T16:30:14.558Z",
+              "actor": {
+                "kind": "local",
+                "id": "local:1000",
+                "name": "agent"
+              }
+            },
+            "references": [],
+            "contents": []
+          },
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.567Z"
+        },
+        "recordId": "a5b62421-8647-4c3c-9214-9993316d8114",
+        "changed": true
+      }
+    },
+    "sent": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "cb95417c-65e7-4efc-9e29-dbc2aaa2b782",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000006",
+          "name": "首次外发父级探针 case resumed",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:14.558Z",
+          "updatedAt": "2026-12-07T16:30:14.574Z",
+          "caseId": "dca21f40-48f4-45d5-aea8-a92b932278c2",
+          "projectId": null,
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        }
+      }
+    },
+    "operation": {
+      "contract": "aurora.operation/1",
+      "state": "not_found",
+      "item": null
+    },
+    "view": {
+      "contract": "aurora.collaboration/1",
+      "item": {
+        "kind": "task",
+        "id": "cb95417c-65e7-4efc-9e29-dbc2aaa2b782",
+        "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+        "code": "T-000006",
+        "name": "首次外发父级探针 case resumed",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 3,
+        "createdAt": "2026-12-07T16:30:14.558Z",
+        "updatedAt": "2026-12-07T16:30:14.574Z",
+        "caseId": "dca21f40-48f4-45d5-aea8-a92b932278c2",
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 2,
+      "priorHistoryUnknown": false,
+      "currentHandoffId": null,
+      "adoptedHandoffId": null,
+      "handoffs": [
+        {
+          "id": "0c813751-fe45-4d21-ba2a-e6f7f5db778e",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "cb95417c-65e7-4efc-9e29-dbc2aaa2b782",
+          "caseId": "dca21f40-48f4-45d5-aea8-a92b932278c2",
+          "projectId": null,
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.567Z",
+          "briefVersion": 1,
+          "state": {
+            "handoffId": "0c813751-fe45-4d21-ba2a-e6f7f5db778e",
+            "send": "unrecorded",
+            "external": "prepared",
+            "accepted": false,
+            "started": false,
+            "blocked": false,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:14.574Z"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "id": "a5b62421-8647-4c3c-9214-9993316d8114",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "cb95417c-65e7-4efc-9e29-dbc2aaa2b782",
+          "handoffId": "0c813751-fe45-4d21-ba2a-e6f7f5db778e",
+          "kind": "resumed",
+          "revision": 2,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 resumed",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:14.574Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        }
+      ],
+      "requests": []
+    }
+  },
+  {
+    "probe": "R2-adopted-original-start-allowed",
+    "scope": "case",
+    "result": {
+      "status": 201,
+      "body": {
+        "contract": "aurora.collaboration-mutation/1",
+        "operationId": "0a457722-155d-420a-bcdb-da1251a78396",
+        "taskId": "37e907c6-5484-4893-8152-9dff559f5106",
+        "item": {
+          "kind": "task",
+          "id": "37e907c6-5484-4893-8152-9dff559f5106",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000007",
+          "name": "新版父级探针 case true",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 10,
+          "createdAt": "2026-12-07T16:30:14.599Z",
+          "updatedAt": "2026-12-07T16:30:14.690Z",
+          "caseId": "16292bc9-b0cf-4dba-ba99-64cf4db955ce",
+          "projectId": null,
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "running"
+        },
+        "revision": 8,
+        "action": "fact",
+        "handoff": {
+          "id": "5bc9f00d-d68a-4da4-8f8c-49b4ea850b69",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "37e907c6-5484-4893-8152-9dff559f5106",
+          "caseId": "16292bc9-b0cf-4dba-ba99-64cf4db955ce",
+          "projectId": null,
+          "sequence": 2,
+          "kind": "update",
+          "predecessorId": "085b0e7f-a58e-49b2-9f82-c6b0722f5170",
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "snapshot": {
+            "task": {
+              "id": "37e907c6-5484-4893-8152-9dff559f5106",
+              "code": "T-000007",
+              "name": "新版父级探针 case true",
+              "caseId": "16292bc9-b0cf-4dba-ba99-64cf4db955ce",
+              "projectId": null
+            },
+            "brief": {
+              "id": "aaa95062-8c86-4bad-92df-9a8d8559e848",
+              "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+              "taskId": "37e907c6-5484-4893-8152-9dff559f5106",
+              "caseId": "16292bc9-b0cf-4dba-ba99-64cf4db955ce",
+              "version": 2,
+              "body": "交付新版明确范围，验收核对准确要求。",
+              "references": [],
+              "reason": "独立新要求",
+              "providedBy": "",
+              "savedAt": "2026-12-07T16:30:14.647Z",
+              "actor": {
+                "kind": "local",
+                "id": "local:1000",
+                "name": "agent"
+              }
+            },
+            "references": [],
+            "contents": []
+          },
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.656Z"
+        },
+        "recordId": "95739dab-c85a-4220-9aa2-8ef46bc83cbc",
+        "changed": true
+      }
+    },
+    "fresh": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "37e907c6-5484-4893-8152-9dff559f5106",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000007",
+          "name": "新版父级探针 case true",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 10,
+          "createdAt": "2026-12-07T16:30:14.599Z",
+          "updatedAt": "2026-12-07T16:30:14.690Z",
+          "caseId": "16292bc9-b0cf-4dba-ba99-64cf4db955ce",
+          "projectId": null,
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "running"
+        }
+      }
+    },
+    "view": {
+      "contract": "aurora.collaboration/1",
+      "item": {
+        "kind": "task",
+        "id": "37e907c6-5484-4893-8152-9dff559f5106",
+        "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+        "code": "T-000007",
+        "name": "新版父级探针 case true",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 10,
+        "createdAt": "2026-12-07T16:30:14.599Z",
+        "updatedAt": "2026-12-07T16:30:14.690Z",
+        "caseId": "16292bc9-b0cf-4dba-ba99-64cf4db955ce",
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "running"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 8,
+      "priorHistoryUnknown": false,
+      "currentHandoffId": "5bc9f00d-d68a-4da4-8f8c-49b4ea850b69",
+      "adoptedHandoffId": "5bc9f00d-d68a-4da4-8f8c-49b4ea850b69",
+      "handoffs": [
+        {
+          "id": "085b0e7f-a58e-49b2-9f82-c6b0722f5170",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "37e907c6-5484-4893-8152-9dff559f5106",
+          "caseId": "16292bc9-b0cf-4dba-ba99-64cf4db955ce",
+          "projectId": null,
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.612Z",
+          "briefVersion": 1,
+          "state": {
+            "handoffId": "085b0e7f-a58e-49b2-9f82-c6b0722f5170",
+            "send": "sent",
+            "external": "superseded",
+            "accepted": true,
+            "started": true,
+            "blocked": false,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:14.635Z"
+          }
+        },
+        {
+          "id": "5bc9f00d-d68a-4da4-8f8c-49b4ea850b69",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "37e907c6-5484-4893-8152-9dff559f5106",
+          "caseId": "16292bc9-b0cf-4dba-ba99-64cf4db955ce",
+          "projectId": null,
+          "sequence": 2,
+          "kind": "update",
+          "predecessorId": "085b0e7f-a58e-49b2-9f82-c6b0722f5170",
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.656Z",
+          "briefVersion": 2,
+          "state": {
+            "handoffId": "5bc9f00d-d68a-4da4-8f8c-49b4ea850b69",
+            "send": "sent",
+            "external": "running",
+            "accepted": true,
+            "started": true,
+            "blocked": false,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:14.690Z"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "id": "6af7c65f-be6b-4b41-bfe9-7a0a1a55da6a",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "37e907c6-5484-4893-8152-9dff559f5106",
+          "handoffId": "085b0e7f-a58e-49b2-9f82-c6b0722f5170",
+          "kind": "sent",
+          "revision": 2,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 sent",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:14.620Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        },
+        {
+          "id": "9e389752-434a-46ca-860e-9259b1d9969c",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "37e907c6-5484-4893-8152-9dff559f5106",
+          "handoffId": "085b0e7f-a58e-49b2-9f82-c6b0722f5170",
+          "kind": "accepted",
+          "revision": 3,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 accepted",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:14.628Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        },
+        {
+          "id": "56382c3d-2ed6-4f5d-8c6b-d14cc09cdf20",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "37e907c6-5484-4893-8152-9dff559f5106",
+          "handoffId": "085b0e7f-a58e-49b2-9f82-c6b0722f5170",
+          "kind": "started",
+          "revision": 4,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 started",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:14.635Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        },
+        {
+          "id": "987a4624-7a0b-4d44-b70b-16652614457e",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "37e907c6-5484-4893-8152-9dff559f5106",
+          "handoffId": "5bc9f00d-d68a-4da4-8f8c-49b4ea850b69",
+          "kind": "sent",
+          "revision": 6,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 sent",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:14.663Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        },
+        {
+          "id": "e402d568-1ce4-4095-bed8-dd609b01be81",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "37e907c6-5484-4893-8152-9dff559f5106",
+          "handoffId": "5bc9f00d-d68a-4da4-8f8c-49b4ea850b69",
+          "kind": "adopted",
+          "revision": 7,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 adopted",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:14.670Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        },
+        {
+          "id": "95739dab-c85a-4220-9aa2-8ef46bc83cbc",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "37e907c6-5484-4893-8152-9dff559f5106",
+          "handoffId": "5bc9f00d-d68a-4da4-8f8c-49b4ea850b69",
+          "kind": "started",
+          "revision": 8,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 started",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:14.690Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        }
+      ],
+      "requests": []
+    }
+  },
+  {
+    "probe": "R2-unadopted-new-requirements-still-blocked",
+    "scope": "case",
+    "result": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "9ba4d6b5-51f6-4133-89dd-f6cc29e9df9e",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000008",
+          "name": "新版父级探针 case false",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 8,
+          "createdAt": "2026-12-07T16:30:14.717Z",
+          "updatedAt": "2026-12-07T16:30:14.804Z",
+          "caseId": "fd709791-e405-4d95-b49f-522038d2451b",
+          "projectId": null,
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "running"
+        }
+      }
+    },
+    "fresh": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "9ba4d6b5-51f6-4133-89dd-f6cc29e9df9e",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000008",
+          "name": "新版父级探针 case false",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 8,
+          "createdAt": "2026-12-07T16:30:14.717Z",
+          "updatedAt": "2026-12-07T16:30:14.804Z",
+          "caseId": "fd709791-e405-4d95-b49f-522038d2451b",
+          "projectId": null,
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "running"
+        }
+      }
+    },
+    "view": {
+      "contract": "aurora.collaboration/1",
+      "item": {
+        "kind": "task",
+        "id": "9ba4d6b5-51f6-4133-89dd-f6cc29e9df9e",
+        "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+        "code": "T-000008",
+        "name": "新版父级探针 case false",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 8,
+        "createdAt": "2026-12-07T16:30:14.717Z",
+        "updatedAt": "2026-12-07T16:30:14.804Z",
+        "caseId": "fd709791-e405-4d95-b49f-522038d2451b",
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "running"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 6,
+      "priorHistoryUnknown": false,
+      "currentHandoffId": "e5525b44-4e54-4aec-a27f-88e5d1640ab9",
+      "adoptedHandoffId": "e5525b44-4e54-4aec-a27f-88e5d1640ab9",
+      "handoffs": [
+        {
+          "id": "e5525b44-4e54-4aec-a27f-88e5d1640ab9",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "9ba4d6b5-51f6-4133-89dd-f6cc29e9df9e",
+          "caseId": "fd709791-e405-4d95-b49f-522038d2451b",
+          "projectId": null,
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.731Z",
+          "briefVersion": 1,
+          "state": {
+            "handoffId": "e5525b44-4e54-4aec-a27f-88e5d1640ab9",
+            "send": "sent",
+            "external": "running",
+            "accepted": true,
+            "started": true,
+            "blocked": false,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:14.763Z"
+          }
+        },
+        {
+          "id": "364ea533-77ef-40fd-961e-36acab12d75f",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "9ba4d6b5-51f6-4133-89dd-f6cc29e9df9e",
+          "caseId": "fd709791-e405-4d95-b49f-522038d2451b",
+          "projectId": null,
+          "sequence": 2,
+          "kind": "update",
+          "predecessorId": "e5525b44-4e54-4aec-a27f-88e5d1640ab9",
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.796Z",
+          "briefVersion": 2,
+          "state": {
+            "handoffId": "364ea533-77ef-40fd-961e-36acab12d75f",
+            "send": "sent",
+            "external": "sent",
+            "accepted": false,
+            "started": false,
+            "blocked": false,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:14.803Z"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "id": "30190fb2-cf5b-4393-9abf-0da71d425ab7",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "9ba4d6b5-51f6-4133-89dd-f6cc29e9df9e",
+          "handoffId": "e5525b44-4e54-4aec-a27f-88e5d1640ab9",
+          "kind": "sent",
+          "revision": 2,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 sent",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:14.740Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        },
+        {
+          "id": "cf69bce4-3ceb-40de-950a-be5f79b50d3d",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "9ba4d6b5-51f6-4133-89dd-f6cc29e9df9e",
+          "handoffId": "e5525b44-4e54-4aec-a27f-88e5d1640ab9",
+          "kind": "accepted",
+          "revision": 3,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 accepted",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:14.751Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        },
+        {
+          "id": "144b002b-cc81-431b-a771-78b224b16e88",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "9ba4d6b5-51f6-4133-89dd-f6cc29e9df9e",
+          "handoffId": "e5525b44-4e54-4aec-a27f-88e5d1640ab9",
+          "kind": "started",
+          "revision": 4,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 started",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:14.763Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        },
+        {
+          "id": "72728f0b-2911-431e-86e2-a78b5438fb1c",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "9ba4d6b5-51f6-4133-89dd-f6cc29e9df9e",
+          "handoffId": "364ea533-77ef-40fd-961e-36acab12d75f",
+          "kind": "sent",
+          "revision": 6,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 sent",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:14.803Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        }
+      ],
+      "requests": []
+    }
+  },
+  {
+    "probe": "R1-no-aux-first-send-bypass",
+    "scope": "project",
+    "marker": null,
+    "before": null,
+    "sent": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "3615850e-b84a-433c-9ed8-bee00bf17428",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000009",
+          "name": "首次外发父级探针 project null",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 2,
+          "createdAt": "2026-12-07T16:30:14.840Z",
+          "updatedAt": "2026-12-07T16:30:14.851Z",
+          "caseId": "ecb12f80-1ea2-4942-b84a-4ca133b40f92",
+          "projectId": "cc0be6ec-e15b-4555-9bd3-c59bddf42377",
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        }
+      }
+    },
+    "operation": {
+      "contract": "aurora.operation/1",
+      "state": "not_found",
+      "item": null
+    },
+    "view": {
+      "contract": "aurora.collaboration/1",
+      "item": {
+        "kind": "task",
+        "id": "3615850e-b84a-433c-9ed8-bee00bf17428",
+        "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+        "code": "T-000009",
+        "name": "首次外发父级探针 project null",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 2,
+        "createdAt": "2026-12-07T16:30:14.840Z",
+        "updatedAt": "2026-12-07T16:30:14.851Z",
+        "caseId": "ecb12f80-1ea2-4942-b84a-4ca133b40f92",
+        "projectId": "cc0be6ec-e15b-4555-9bd3-c59bddf42377",
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 1,
+      "priorHistoryUnknown": false,
+      "currentHandoffId": null,
+      "adoptedHandoffId": null,
+      "handoffs": [
+        {
+          "id": "07945054-0c1c-420d-bd3e-d33b30d66d43",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "3615850e-b84a-433c-9ed8-bee00bf17428",
+          "caseId": "ecb12f80-1ea2-4942-b84a-4ca133b40f92",
+          "projectId": "cc0be6ec-e15b-4555-9bd3-c59bddf42377",
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.850Z",
+          "briefVersion": 1,
+          "state": {
+            "handoffId": "07945054-0c1c-420d-bd3e-d33b30d66d43",
+            "send": "unrecorded",
+            "external": "prepared",
+            "accepted": false,
+            "started": false,
+            "blocked": false,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": null
+          }
+        }
+      ],
+      "facts": [],
+      "requests": []
+    }
+  },
+  {
+    "probe": "R1-no-aux-first-send-bypass",
+    "scope": "project",
+    "marker": "progress",
+    "before": {
+      "status": 201,
+      "body": {
+        "contract": "aurora.collaboration-mutation/1",
+        "operationId": "5b8322eb-50bf-40af-8d37-38794b94f473",
+        "taskId": "237577b2-ccf1-4c66-b804-15a7b8064335",
+        "item": {
+          "kind": "task",
+          "id": "237577b2-ccf1-4c66-b804-15a7b8064335",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000010",
+          "name": "首次外发父级探针 project progress",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:14.886Z",
+          "updatedAt": "2026-12-07T16:30:14.906Z",
+          "caseId": "1ed93d09-818f-4d86-95c0-b15d8bdffaa8",
+          "projectId": "bbc78ea7-6324-45f0-991a-741ebb9289cc",
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        },
+        "revision": 2,
+        "action": "fact",
+        "handoff": {
+          "id": "f627910a-61cf-4d27-903b-27a684a77235",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "237577b2-ccf1-4c66-b804-15a7b8064335",
+          "caseId": "1ed93d09-818f-4d86-95c0-b15d8bdffaa8",
+          "projectId": "bbc78ea7-6324-45f0-991a-741ebb9289cc",
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "snapshot": {
+            "task": {
+              "id": "237577b2-ccf1-4c66-b804-15a7b8064335",
+              "code": "T-000010",
+              "name": "首次外发父级探针 project progress",
+              "caseId": "1ed93d09-818f-4d86-95c0-b15d8bdffaa8",
+              "projectId": "bbc78ea7-6324-45f0-991a-741ebb9289cc"
+            },
+            "brief": {
+              "id": "0db59e8e-a929-4f70-b4d7-7642593e5469",
+              "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+              "taskId": "237577b2-ccf1-4c66-b804-15a7b8064335",
+              "caseId": "1ed93d09-818f-4d86-95c0-b15d8bdffaa8",
+              "version": 1,
+              "body": "交付合成结果，验收核对证据。",
+              "references": [],
+              "reason": "",
+              "providedBy": "",
+              "savedAt": "2026-12-07T16:30:14.886Z",
+              "actor": {
+                "kind": "local",
+                "id": "local:1000",
+                "name": "agent"
+              }
+            },
+            "references": [],
+            "contents": []
+          },
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.897Z"
+        },
+        "recordId": "7a5ac8e4-9efd-4a4f-a036-14371b114c18",
+        "changed": true
+      }
+    },
+    "sent": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "237577b2-ccf1-4c66-b804-15a7b8064335",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000010",
+          "name": "首次外发父级探针 project progress",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:14.886Z",
+          "updatedAt": "2026-12-07T16:30:14.906Z",
+          "caseId": "1ed93d09-818f-4d86-95c0-b15d8bdffaa8",
+          "projectId": "bbc78ea7-6324-45f0-991a-741ebb9289cc",
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        }
+      }
+    },
+    "operation": {
+      "contract": "aurora.operation/1",
+      "state": "not_found",
+      "item": null
+    },
+    "view": {
+      "contract": "aurora.collaboration/1",
+      "item": {
+        "kind": "task",
+        "id": "237577b2-ccf1-4c66-b804-15a7b8064335",
+        "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+        "code": "T-000010",
+        "name": "首次外发父级探针 project progress",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 3,
+        "createdAt": "2026-12-07T16:30:14.886Z",
+        "updatedAt": "2026-12-07T16:30:14.906Z",
+        "caseId": "1ed93d09-818f-4d86-95c0-b15d8bdffaa8",
+        "projectId": "bbc78ea7-6324-45f0-991a-741ebb9289cc",
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 2,
+      "priorHistoryUnknown": false,
+      "currentHandoffId": null,
+      "adoptedHandoffId": null,
+      "handoffs": [
+        {
+          "id": "f627910a-61cf-4d27-903b-27a684a77235",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "237577b2-ccf1-4c66-b804-15a7b8064335",
+          "caseId": "1ed93d09-818f-4d86-95c0-b15d8bdffaa8",
+          "projectId": "bbc78ea7-6324-45f0-991a-741ebb9289cc",
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.897Z",
+          "briefVersion": 1,
+          "state": {
+            "handoffId": "f627910a-61cf-4d27-903b-27a684a77235",
+            "send": "unrecorded",
+            "external": "prepared",
+            "accepted": false,
+            "started": false,
+            "blocked": false,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:14.905Z"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "id": "7a5ac8e4-9efd-4a4f-a036-14371b114c18",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "237577b2-ccf1-4c66-b804-15a7b8064335",
+          "handoffId": "f627910a-61cf-4d27-903b-27a684a77235",
+          "kind": "progress",
+          "revision": 2,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 progress",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:14.905Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        }
+      ],
+      "requests": []
+    }
+  },
+  {
+    "probe": "R1-no-aux-first-send-bypass",
+    "scope": "project",
+    "marker": "blocked",
+    "before": {
+      "status": 201,
+      "body": {
+        "contract": "aurora.collaboration-mutation/1",
+        "operationId": "89205c4e-fb3f-4e9f-bbde-71feb339c651",
+        "taskId": "2c4aa226-c15d-4ffb-884b-2d7bd0d20d4c",
+        "item": {
+          "kind": "task",
+          "id": "2c4aa226-c15d-4ffb-884b-2d7bd0d20d4c",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000011",
+          "name": "首次外发父级探针 project blocked",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:14.941Z",
+          "updatedAt": "2026-12-07T16:30:14.967Z",
+          "caseId": "a418cdff-ec9e-4a2b-9883-f23fec4e5ec3",
+          "projectId": "774bd6b2-d491-4c01-8e72-ab51b830e773",
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        },
+        "revision": 2,
+        "action": "fact",
+        "handoff": {
+          "id": "b4c8b464-e3a6-4775-a73e-e928de6eb091",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "2c4aa226-c15d-4ffb-884b-2d7bd0d20d4c",
+          "caseId": "a418cdff-ec9e-4a2b-9883-f23fec4e5ec3",
+          "projectId": "774bd6b2-d491-4c01-8e72-ab51b830e773",
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "snapshot": {
+            "task": {
+              "id": "2c4aa226-c15d-4ffb-884b-2d7bd0d20d4c",
+              "code": "T-000011",
+              "name": "首次外发父级探针 project blocked",
+              "caseId": "a418cdff-ec9e-4a2b-9883-f23fec4e5ec3",
+              "projectId": "774bd6b2-d491-4c01-8e72-ab51b830e773"
+            },
+            "brief": {
+              "id": "2c9bf2d0-8ef4-41ad-bf88-9584ffd2ab17",
+              "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+              "taskId": "2c4aa226-c15d-4ffb-884b-2d7bd0d20d4c",
+              "caseId": "a418cdff-ec9e-4a2b-9883-f23fec4e5ec3",
+              "version": 1,
+              "body": "交付合成结果，验收核对证据。",
+              "references": [],
+              "reason": "",
+              "providedBy": "",
+              "savedAt": "2026-12-07T16:30:14.941Z",
+              "actor": {
+                "kind": "local",
+                "id": "local:1000",
+                "name": "agent"
+              }
+            },
+            "references": [],
+            "contents": []
+          },
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.958Z"
+        },
+        "recordId": "250075a9-3160-4323-b31b-c656ae89891d",
+        "changed": true
+      }
+    },
+    "sent": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "2c4aa226-c15d-4ffb-884b-2d7bd0d20d4c",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000011",
+          "name": "首次外发父级探针 project blocked",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:14.941Z",
+          "updatedAt": "2026-12-07T16:30:14.967Z",
+          "caseId": "a418cdff-ec9e-4a2b-9883-f23fec4e5ec3",
+          "projectId": "774bd6b2-d491-4c01-8e72-ab51b830e773",
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        }
+      }
+    },
+    "operation": {
+      "contract": "aurora.operation/1",
+      "state": "not_found",
+      "item": null
+    },
+    "view": {
+      "contract": "aurora.collaboration/1",
+      "item": {
+        "kind": "task",
+        "id": "2c4aa226-c15d-4ffb-884b-2d7bd0d20d4c",
+        "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+        "code": "T-000011",
+        "name": "首次外发父级探针 project blocked",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 3,
+        "createdAt": "2026-12-07T16:30:14.941Z",
+        "updatedAt": "2026-12-07T16:30:14.967Z",
+        "caseId": "a418cdff-ec9e-4a2b-9883-f23fec4e5ec3",
+        "projectId": "774bd6b2-d491-4c01-8e72-ab51b830e773",
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 2,
+      "priorHistoryUnknown": false,
+      "currentHandoffId": null,
+      "adoptedHandoffId": null,
+      "handoffs": [
+        {
+          "id": "b4c8b464-e3a6-4775-a73e-e928de6eb091",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "2c4aa226-c15d-4ffb-884b-2d7bd0d20d4c",
+          "caseId": "a418cdff-ec9e-4a2b-9883-f23fec4e5ec3",
+          "projectId": "774bd6b2-d491-4c01-8e72-ab51b830e773",
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:14.958Z",
+          "briefVersion": 1,
+          "state": {
+            "handoffId": "b4c8b464-e3a6-4775-a73e-e928de6eb091",
+            "send": "unrecorded",
+            "external": "prepared",
+            "accepted": false,
+            "started": false,
+            "blocked": true,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:14.967Z"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "id": "250075a9-3160-4323-b31b-c656ae89891d",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "2c4aa226-c15d-4ffb-884b-2d7bd0d20d4c",
+          "handoffId": "b4c8b464-e3a6-4775-a73e-e928de6eb091",
+          "kind": "blocked",
+          "revision": 2,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 blocked",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:14.967Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        }
+      ],
+      "requests": []
+    }
+  },
+  {
+    "probe": "R1-no-aux-first-send-bypass",
+    "scope": "project",
+    "marker": "paused",
+    "before": {
+      "status": 201,
+      "body": {
+        "contract": "aurora.collaboration-mutation/1",
+        "operationId": "cd1282f9-1891-4b1e-afbb-c3d982d880c2",
+        "taskId": "7b6c1a54-1d75-445f-96c7-0c830432e37f",
+        "item": {
+          "kind": "task",
+          "id": "7b6c1a54-1d75-445f-96c7-0c830432e37f",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000012",
+          "name": "首次外发父级探针 project paused",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:14.996Z",
+          "updatedAt": "2026-12-07T16:30:15.020Z",
+          "caseId": "27958778-d68b-4196-9965-d02763875cf6",
+          "projectId": "6402b6e7-8fc4-437f-ae8b-2302a9d18aa3",
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        },
+        "revision": 2,
+        "action": "fact",
+        "handoff": {
+          "id": "f7d39276-2a6b-48e3-838d-de44d270c3f8",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "7b6c1a54-1d75-445f-96c7-0c830432e37f",
+          "caseId": "27958778-d68b-4196-9965-d02763875cf6",
+          "projectId": "6402b6e7-8fc4-437f-ae8b-2302a9d18aa3",
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "snapshot": {
+            "task": {
+              "id": "7b6c1a54-1d75-445f-96c7-0c830432e37f",
+              "code": "T-000012",
+              "name": "首次外发父级探针 project paused",
+              "caseId": "27958778-d68b-4196-9965-d02763875cf6",
+              "projectId": "6402b6e7-8fc4-437f-ae8b-2302a9d18aa3"
+            },
+            "brief": {
+              "id": "9888788a-ba65-4b02-b0c4-4f927f3a19c5",
+              "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+              "taskId": "7b6c1a54-1d75-445f-96c7-0c830432e37f",
+              "caseId": "27958778-d68b-4196-9965-d02763875cf6",
+              "version": 1,
+              "body": "交付合成结果，验收核对证据。",
+              "references": [],
+              "reason": "",
+              "providedBy": "",
+              "savedAt": "2026-12-07T16:30:14.996Z",
+              "actor": {
+                "kind": "local",
+                "id": "local:1000",
+                "name": "agent"
+              }
+            },
+            "references": [],
+            "contents": []
+          },
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:15.005Z"
+        },
+        "recordId": "f5357b07-29d1-47b2-b489-c8f3ba8f43e5",
+        "changed": true
+      }
+    },
+    "sent": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "7b6c1a54-1d75-445f-96c7-0c830432e37f",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000012",
+          "name": "首次外发父级探针 project paused",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:14.996Z",
+          "updatedAt": "2026-12-07T16:30:15.020Z",
+          "caseId": "27958778-d68b-4196-9965-d02763875cf6",
+          "projectId": "6402b6e7-8fc4-437f-ae8b-2302a9d18aa3",
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        }
+      }
+    },
+    "operation": {
+      "contract": "aurora.operation/1",
+      "state": "not_found",
+      "item": null
+    },
+    "view": {
+      "contract": "aurora.collaboration/1",
+      "item": {
+        "kind": "task",
+        "id": "7b6c1a54-1d75-445f-96c7-0c830432e37f",
+        "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+        "code": "T-000012",
+        "name": "首次外发父级探针 project paused",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 3,
+        "createdAt": "2026-12-07T16:30:14.996Z",
+        "updatedAt": "2026-12-07T16:30:15.020Z",
+        "caseId": "27958778-d68b-4196-9965-d02763875cf6",
+        "projectId": "6402b6e7-8fc4-437f-ae8b-2302a9d18aa3",
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 2,
+      "priorHistoryUnknown": false,
+      "currentHandoffId": null,
+      "adoptedHandoffId": null,
+      "handoffs": [
+        {
+          "id": "f7d39276-2a6b-48e3-838d-de44d270c3f8",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "7b6c1a54-1d75-445f-96c7-0c830432e37f",
+          "caseId": "27958778-d68b-4196-9965-d02763875cf6",
+          "projectId": "6402b6e7-8fc4-437f-ae8b-2302a9d18aa3",
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:15.005Z",
+          "briefVersion": 1,
+          "state": {
+            "handoffId": "f7d39276-2a6b-48e3-838d-de44d270c3f8",
+            "send": "unrecorded",
+            "external": "prepared",
+            "accepted": false,
+            "started": false,
+            "blocked": false,
+            "paused": true,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:15.020Z"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "id": "f5357b07-29d1-47b2-b489-c8f3ba8f43e5",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "7b6c1a54-1d75-445f-96c7-0c830432e37f",
+          "handoffId": "f7d39276-2a6b-48e3-838d-de44d270c3f8",
+          "kind": "paused",
+          "revision": 2,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 paused",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:15.020Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        }
+      ],
+      "requests": []
+    }
+  },
+  {
+    "probe": "R1-no-aux-first-send-bypass",
+    "scope": "project",
+    "marker": "unblocked",
+    "before": {
+      "status": 201,
+      "body": {
+        "contract": "aurora.collaboration-mutation/1",
+        "operationId": "5eddf042-ddaa-408d-a594-1f1744516f67",
+        "taskId": "7b7b3673-4852-4e20-a4ea-ac0fbfcee5ab",
+        "item": {
+          "kind": "task",
+          "id": "7b7b3673-4852-4e20-a4ea-ac0fbfcee5ab",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000013",
+          "name": "首次外发父级探针 project unblocked",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:15.053Z",
+          "updatedAt": "2026-12-07T16:30:15.071Z",
+          "caseId": "2727a55d-43ff-437f-94fc-d515b2e59653",
+          "projectId": "6822fbab-b9ca-485b-ad67-1554a864457f",
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        },
+        "revision": 2,
+        "action": "fact",
+        "handoff": {
+          "id": "cd7b0f02-daed-4999-a545-286eef4c072c",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "7b7b3673-4852-4e20-a4ea-ac0fbfcee5ab",
+          "caseId": "2727a55d-43ff-437f-94fc-d515b2e59653",
+          "projectId": "6822fbab-b9ca-485b-ad67-1554a864457f",
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "snapshot": {
+            "task": {
+              "id": "7b7b3673-4852-4e20-a4ea-ac0fbfcee5ab",
+              "code": "T-000013",
+              "name": "首次外发父级探针 project unblocked",
+              "caseId": "2727a55d-43ff-437f-94fc-d515b2e59653",
+              "projectId": "6822fbab-b9ca-485b-ad67-1554a864457f"
+            },
+            "brief": {
+              "id": "b9305e4f-53f9-4d13-8fe9-fd9476dfa54b",
+              "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+              "taskId": "7b7b3673-4852-4e20-a4ea-ac0fbfcee5ab",
+              "caseId": "2727a55d-43ff-437f-94fc-d515b2e59653",
+              "version": 1,
+              "body": "交付合成结果，验收核对证据。",
+              "references": [],
+              "reason": "",
+              "providedBy": "",
+              "savedAt": "2026-12-07T16:30:15.053Z",
+              "actor": {
+                "kind": "local",
+                "id": "local:1000",
+                "name": "agent"
+              }
+            },
+            "references": [],
+            "contents": []
+          },
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:15.063Z"
+        },
+        "recordId": "e8eee415-be92-4272-b4b1-bcd57970a4cc",
+        "changed": true
+      }
+    },
+    "sent": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "7b7b3673-4852-4e20-a4ea-ac0fbfcee5ab",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000013",
+          "name": "首次外发父级探针 project unblocked",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:15.053Z",
+          "updatedAt": "2026-12-07T16:30:15.071Z",
+          "caseId": "2727a55d-43ff-437f-94fc-d515b2e59653",
+          "projectId": "6822fbab-b9ca-485b-ad67-1554a864457f",
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        }
+      }
+    },
+    "operation": {
+      "contract": "aurora.operation/1",
+      "state": "not_found",
+      "item": null
+    },
+    "view": {
+      "contract": "aurora.collaboration/1",
+      "item": {
+        "kind": "task",
+        "id": "7b7b3673-4852-4e20-a4ea-ac0fbfcee5ab",
+        "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+        "code": "T-000013",
+        "name": "首次外发父级探针 project unblocked",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 3,
+        "createdAt": "2026-12-07T16:30:15.053Z",
+        "updatedAt": "2026-12-07T16:30:15.071Z",
+        "caseId": "2727a55d-43ff-437f-94fc-d515b2e59653",
+        "projectId": "6822fbab-b9ca-485b-ad67-1554a864457f",
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 2,
+      "priorHistoryUnknown": false,
+      "currentHandoffId": null,
+      "adoptedHandoffId": null,
+      "handoffs": [
+        {
+          "id": "cd7b0f02-daed-4999-a545-286eef4c072c",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "7b7b3673-4852-4e20-a4ea-ac0fbfcee5ab",
+          "caseId": "2727a55d-43ff-437f-94fc-d515b2e59653",
+          "projectId": "6822fbab-b9ca-485b-ad67-1554a864457f",
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:15.063Z",
+          "briefVersion": 1,
+          "state": {
+            "handoffId": "cd7b0f02-daed-4999-a545-286eef4c072c",
+            "send": "unrecorded",
+            "external": "prepared",
+            "accepted": false,
+            "started": false,
+            "blocked": false,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:15.071Z"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "id": "e8eee415-be92-4272-b4b1-bcd57970a4cc",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "7b7b3673-4852-4e20-a4ea-ac0fbfcee5ab",
+          "handoffId": "cd7b0f02-daed-4999-a545-286eef4c072c",
+          "kind": "unblocked",
+          "revision": 2,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 unblocked",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:15.071Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        }
+      ],
+      "requests": []
+    }
+  },
+  {
+    "probe": "R1-no-aux-first-send-bypass",
+    "scope": "project",
+    "marker": "resumed",
+    "before": {
+      "status": 201,
+      "body": {
+        "contract": "aurora.collaboration-mutation/1",
+        "operationId": "a6facda2-7184-479e-acc8-5567af1cb522",
+        "taskId": "a11abe84-ffa4-46cf-a411-203f10167dce",
+        "item": {
+          "kind": "task",
+          "id": "a11abe84-ffa4-46cf-a411-203f10167dce",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000014",
+          "name": "首次外发父级探针 project resumed",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:15.097Z",
+          "updatedAt": "2026-12-07T16:30:15.118Z",
+          "caseId": "3acd6fef-dd4c-4b8c-8f47-82fc8b1f3fd3",
+          "projectId": "ce05d250-b1c8-4af4-a507-21b27c3850ba",
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        },
+        "revision": 2,
+        "action": "fact",
+        "handoff": {
+          "id": "452f86c6-8887-41bb-a70e-895cec19d14d",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "a11abe84-ffa4-46cf-a411-203f10167dce",
+          "caseId": "3acd6fef-dd4c-4b8c-8f47-82fc8b1f3fd3",
+          "projectId": "ce05d250-b1c8-4af4-a507-21b27c3850ba",
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "snapshot": {
+            "task": {
+              "id": "a11abe84-ffa4-46cf-a411-203f10167dce",
+              "code": "T-000014",
+              "name": "首次外发父级探针 project resumed",
+              "caseId": "3acd6fef-dd4c-4b8c-8f47-82fc8b1f3fd3",
+              "projectId": "ce05d250-b1c8-4af4-a507-21b27c3850ba"
+            },
+            "brief": {
+              "id": "319ad739-e853-4389-885f-ce0285280069",
+              "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+              "taskId": "a11abe84-ffa4-46cf-a411-203f10167dce",
+              "caseId": "3acd6fef-dd4c-4b8c-8f47-82fc8b1f3fd3",
+              "version": 1,
+              "body": "交付合成结果，验收核对证据。",
+              "references": [],
+              "reason": "",
+              "providedBy": "",
+              "savedAt": "2026-12-07T16:30:15.097Z",
+              "actor": {
+                "kind": "local",
+                "id": "local:1000",
+                "name": "agent"
+              }
+            },
+            "references": [],
+            "contents": []
+          },
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:15.111Z"
+        },
+        "recordId": "63be0638-9427-4470-a625-d99a6a16f100",
+        "changed": true
+      }
+    },
+    "sent": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "a11abe84-ffa4-46cf-a411-203f10167dce",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000014",
+          "name": "首次外发父级探针 project resumed",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 3,
+          "createdAt": "2026-12-07T16:30:15.097Z",
+          "updatedAt": "2026-12-07T16:30:15.118Z",
+          "caseId": "3acd6fef-dd4c-4b8c-8f47-82fc8b1f3fd3",
+          "projectId": "ce05d250-b1c8-4af4-a507-21b27c3850ba",
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        }
+      }
+    },
+    "operation": {
+      "contract": "aurora.operation/1",
+      "state": "not_found",
+      "item": null
+    },
+    "view": {
+      "contract": "aurora.collaboration/1",
+      "item": {
+        "kind": "task",
+        "id": "a11abe84-ffa4-46cf-a411-203f10167dce",
+        "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+        "code": "T-000014",
+        "name": "首次外发父级探针 project resumed",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 3,
+        "createdAt": "2026-12-07T16:30:15.097Z",
+        "updatedAt": "2026-12-07T16:30:15.118Z",
+        "caseId": "3acd6fef-dd4c-4b8c-8f47-82fc8b1f3fd3",
+        "projectId": "ce05d250-b1c8-4af4-a507-21b27c3850ba",
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 2,
+      "priorHistoryUnknown": false,
+      "currentHandoffId": null,
+      "adoptedHandoffId": null,
+      "handoffs": [
+        {
+          "id": "452f86c6-8887-41bb-a70e-895cec19d14d",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "a11abe84-ffa4-46cf-a411-203f10167dce",
+          "caseId": "3acd6fef-dd4c-4b8c-8f47-82fc8b1f3fd3",
+          "projectId": "ce05d250-b1c8-4af4-a507-21b27c3850ba",
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:15.111Z",
+          "briefVersion": 1,
+          "state": {
+            "handoffId": "452f86c6-8887-41bb-a70e-895cec19d14d",
+            "send": "unrecorded",
+            "external": "prepared",
+            "accepted": false,
+            "started": false,
+            "blocked": false,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:15.118Z"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "id": "63be0638-9427-4470-a625-d99a6a16f100",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "a11abe84-ffa4-46cf-a411-203f10167dce",
+          "handoffId": "452f86c6-8887-41bb-a70e-895cec19d14d",
+          "kind": "resumed",
+          "revision": 2,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 resumed",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:15.118Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        }
+      ],
+      "requests": []
+    }
+  },
+  {
+    "probe": "R2-adopted-original-start-allowed",
+    "scope": "project",
+    "result": {
+      "status": 201,
+      "body": {
+        "contract": "aurora.collaboration-mutation/1",
+        "operationId": "a0f4af16-8846-413d-8ca0-d1dd605c6338",
+        "taskId": "7027617c-43db-4007-8397-bd302135c7ee",
+        "item": {
+          "kind": "task",
+          "id": "7027617c-43db-4007-8397-bd302135c7ee",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000015",
+          "name": "新版父级探针 project true",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 10,
+          "createdAt": "2026-12-07T16:30:15.149Z",
+          "updatedAt": "2026-12-07T16:30:15.237Z",
+          "caseId": "13c7c057-c848-4e13-9d4e-ce6db00c592b",
+          "projectId": "384325ca-a742-46ea-ada8-70a966448396",
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "running"
+        },
+        "revision": 8,
+        "action": "fact",
+        "handoff": {
+          "id": "c62c4597-8673-4e0d-a645-e6d61dc94a41",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "7027617c-43db-4007-8397-bd302135c7ee",
+          "caseId": "13c7c057-c848-4e13-9d4e-ce6db00c592b",
+          "projectId": "384325ca-a742-46ea-ada8-70a966448396",
+          "sequence": 2,
+          "kind": "update",
+          "predecessorId": "6308c035-7855-4839-8f1e-dcaf4df3b370",
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "snapshot": {
+            "task": {
+              "id": "7027617c-43db-4007-8397-bd302135c7ee",
+              "code": "T-000015",
+              "name": "新版父级探针 project true",
+              "caseId": "13c7c057-c848-4e13-9d4e-ce6db00c592b",
+              "projectId": "384325ca-a742-46ea-ada8-70a966448396"
+            },
+            "brief": {
+              "id": "11c0d941-69d3-4d3d-8560-d136eef38d03",
+              "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+              "taskId": "7027617c-43db-4007-8397-bd302135c7ee",
+              "caseId": "13c7c057-c848-4e13-9d4e-ce6db00c592b",
+              "version": 2,
+              "body": "交付新版明确范围，验收核对准确要求。",
+              "references": [],
+              "reason": "独立新要求",
+              "providedBy": "",
+              "savedAt": "2026-12-07T16:30:15.194Z",
+              "actor": {
+                "kind": "local",
+                "id": "local:1000",
+                "name": "agent"
+              }
+            },
+            "references": [],
+            "contents": []
+          },
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:15.207Z"
+        },
+        "recordId": "d0772654-c2a5-4a47-b374-adac126f0165",
+        "changed": true
+      }
+    },
+    "fresh": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "7027617c-43db-4007-8397-bd302135c7ee",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000015",
+          "name": "新版父级探针 project true",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 10,
+          "createdAt": "2026-12-07T16:30:15.149Z",
+          "updatedAt": "2026-12-07T16:30:15.237Z",
+          "caseId": "13c7c057-c848-4e13-9d4e-ce6db00c592b",
+          "projectId": "384325ca-a742-46ea-ada8-70a966448396",
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "running"
+        }
+      }
+    },
+    "view": {
+      "contract": "aurora.collaboration/1",
+      "item": {
+        "kind": "task",
+        "id": "7027617c-43db-4007-8397-bd302135c7ee",
+        "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+        "code": "T-000015",
+        "name": "新版父级探针 project true",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 10,
+        "createdAt": "2026-12-07T16:30:15.149Z",
+        "updatedAt": "2026-12-07T16:30:15.237Z",
+        "caseId": "13c7c057-c848-4e13-9d4e-ce6db00c592b",
+        "projectId": "384325ca-a742-46ea-ada8-70a966448396",
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "running"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 8,
+      "priorHistoryUnknown": false,
+      "currentHandoffId": "c62c4597-8673-4e0d-a645-e6d61dc94a41",
+      "adoptedHandoffId": "c62c4597-8673-4e0d-a645-e6d61dc94a41",
+      "handoffs": [
+        {
+          "id": "6308c035-7855-4839-8f1e-dcaf4df3b370",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "7027617c-43db-4007-8397-bd302135c7ee",
+          "caseId": "13c7c057-c848-4e13-9d4e-ce6db00c592b",
+          "projectId": "384325ca-a742-46ea-ada8-70a966448396",
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:15.157Z",
+          "briefVersion": 1,
+          "state": {
+            "handoffId": "6308c035-7855-4839-8f1e-dcaf4df3b370",
+            "send": "sent",
+            "external": "superseded",
+            "accepted": true,
+            "started": true,
+            "blocked": false,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:15.182Z"
+          }
+        },
+        {
+          "id": "c62c4597-8673-4e0d-a645-e6d61dc94a41",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "7027617c-43db-4007-8397-bd302135c7ee",
+          "caseId": "13c7c057-c848-4e13-9d4e-ce6db00c592b",
+          "projectId": "384325ca-a742-46ea-ada8-70a966448396",
+          "sequence": 2,
+          "kind": "update",
+          "predecessorId": "6308c035-7855-4839-8f1e-dcaf4df3b370",
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:15.207Z",
+          "briefVersion": 2,
+          "state": {
+            "handoffId": "c62c4597-8673-4e0d-a645-e6d61dc94a41",
+            "send": "sent",
+            "external": "running",
+            "accepted": true,
+            "started": true,
+            "blocked": false,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:15.237Z"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "id": "afef2715-135d-4d55-b897-085c84108778",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "7027617c-43db-4007-8397-bd302135c7ee",
+          "handoffId": "6308c035-7855-4839-8f1e-dcaf4df3b370",
+          "kind": "sent",
+          "revision": 2,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 sent",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:15.169Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        },
+        {
+          "id": "2985d458-3e86-49af-928f-294bc754af3b",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "7027617c-43db-4007-8397-bd302135c7ee",
+          "handoffId": "6308c035-7855-4839-8f1e-dcaf4df3b370",
+          "kind": "accepted",
+          "revision": 3,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 accepted",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:15.176Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        },
+        {
+          "id": "52a63811-e1ef-4d2c-904e-ec6702f8716f",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "7027617c-43db-4007-8397-bd302135c7ee",
+          "handoffId": "6308c035-7855-4839-8f1e-dcaf4df3b370",
+          "kind": "started",
+          "revision": 4,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 started",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:15.182Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        },
+        {
+          "id": "2cf415f9-5235-41b0-ad62-ad88a97d7c49",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "7027617c-43db-4007-8397-bd302135c7ee",
+          "handoffId": "c62c4597-8673-4e0d-a645-e6d61dc94a41",
+          "kind": "sent",
+          "revision": 6,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 sent",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:15.214Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        },
+        {
+          "id": "1859eea0-b6e2-403f-a5f9-ecf55cff42d0",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "7027617c-43db-4007-8397-bd302135c7ee",
+          "handoffId": "c62c4597-8673-4e0d-a645-e6d61dc94a41",
+          "kind": "adopted",
+          "revision": 7,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 adopted",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:15.221Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        },
+        {
+          "id": "d0772654-c2a5-4a47-b374-adac126f0165",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "7027617c-43db-4007-8397-bd302135c7ee",
+          "handoffId": "c62c4597-8673-4e0d-a645-e6d61dc94a41",
+          "kind": "started",
+          "revision": 8,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 started",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:15.237Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        }
+      ],
+      "requests": []
+    }
+  },
+  {
+    "probe": "R2-unadopted-new-requirements-still-blocked",
+    "scope": "project",
+    "result": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "3457c333-3e29-4395-80ed-b9c19aa27c8f",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000016",
+          "name": "新版父级探针 project false",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 8,
+          "createdAt": "2026-12-07T16:30:15.265Z",
+          "updatedAt": "2026-12-07T16:30:15.335Z",
+          "caseId": "3e005914-864e-4206-8fef-fcd064bc53b8",
+          "projectId": "48794fae-f5da-46f4-a530-1e17b3e57622",
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "running"
+        }
+      }
+    },
+    "fresh": {
+      "status": 409,
+      "body": {
+        "contract": "aurora.error/1",
+        "error": {
+          "code": "PARENT_CLOSED",
+          "message": "The collaboration request could not be completed."
+        },
+        "current": {
+          "kind": "task",
+          "id": "3457c333-3e29-4395-80ed-b9c19aa27c8f",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "code": "T-000016",
+          "name": "新版父级探针 project false",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 8,
+          "createdAt": "2026-12-07T16:30:15.265Z",
+          "updatedAt": "2026-12-07T16:30:15.335Z",
+          "caseId": "3e005914-864e-4206-8fef-fcd064bc53b8",
+          "projectId": "48794fae-f5da-46f4-a530-1e17b3e57622",
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "running"
+        }
+      }
+    },
+    "view": {
+      "contract": "aurora.collaboration/1",
+      "item": {
+        "kind": "task",
+        "id": "3457c333-3e29-4395-80ed-b9c19aa27c8f",
+        "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+        "code": "T-000016",
+        "name": "新版父级探针 project false",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 8,
+        "createdAt": "2026-12-07T16:30:15.265Z",
+        "updatedAt": "2026-12-07T16:30:15.335Z",
+        "caseId": "3e005914-864e-4206-8fef-fcd064bc53b8",
+        "projectId": "48794fae-f5da-46f4-a530-1e17b3e57622",
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "running"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 6,
+      "priorHistoryUnknown": false,
+      "currentHandoffId": "acec1371-42af-4c60-bd68-b1f6788ffaea",
+      "adoptedHandoffId": "acec1371-42af-4c60-bd68-b1f6788ffaea",
+      "handoffs": [
+        {
+          "id": "acec1371-42af-4c60-bd68-b1f6788ffaea",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "3457c333-3e29-4395-80ed-b9c19aa27c8f",
+          "caseId": "3e005914-864e-4206-8fef-fcd064bc53b8",
+          "projectId": "48794fae-f5da-46f4-a530-1e17b3e57622",
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:15.273Z",
+          "briefVersion": 1,
+          "state": {
+            "handoffId": "acec1371-42af-4c60-bd68-b1f6788ffaea",
+            "send": "sent",
+            "external": "running",
+            "accepted": true,
+            "started": true,
+            "blocked": false,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:15.307Z"
+          }
+        },
+        {
+          "id": "e9a616ac-60fb-436a-8b94-6ddda037647c",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "3457c333-3e29-4395-80ed-b9c19aa27c8f",
+          "caseId": "3e005914-864e-4206-8fef-fcd064bc53b8",
+          "projectId": "48794fae-f5da-46f4-a530-1e17b3e57622",
+          "sequence": 2,
+          "kind": "update",
+          "predecessorId": "acec1371-42af-4c60-bd68-b1f6788ffaea",
+          "recipient": "独立外部标签",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-07T16:30:15.327Z",
+          "briefVersion": 2,
+          "state": {
+            "handoffId": "e9a616ac-60fb-436a-8b94-6ddda037647c",
+            "send": "sent",
+            "external": "sent",
+            "accepted": false,
+            "started": false,
+            "blocked": false,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-07T16:30:15.334Z"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "id": "8bfd6b9e-6bb3-4c9d-a100-c93e6a4a589e",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "3457c333-3e29-4395-80ed-b9c19aa27c8f",
+          "handoffId": "acec1371-42af-4c60-bd68-b1f6788ffaea",
+          "kind": "sent",
+          "revision": 2,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 sent",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:15.281Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        },
+        {
+          "id": "2ec6947f-6a0e-432a-b9ba-cbe87e9d2cfe",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "3457c333-3e29-4395-80ed-b9c19aa27c8f",
+          "handoffId": "acec1371-42af-4c60-bd68-b1f6788ffaea",
+          "kind": "accepted",
+          "revision": 3,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 accepted",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:15.291Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        },
+        {
+          "id": "afd06707-d980-46be-b8c6-fc4870671183",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "3457c333-3e29-4395-80ed-b9c19aa27c8f",
+          "handoffId": "acec1371-42af-4c60-bd68-b1f6788ffaea",
+          "kind": "started",
+          "revision": 4,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 started",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:15.307Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        },
+        {
+          "id": "56eb58e4-29e0-4d2c-892d-108ab8112abe",
+          "workspaceId": "a0a7b5bb-eb50-4538-8ebb-6e8db7b4529f",
+          "taskId": "3457c333-3e29-4395-80ed-b9c19aa27c8f",
+          "handoffId": "e9a616ac-60fb-436a-8b94-6ddda037647c",
+          "kind": "sent",
+          "revision": 6,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立合成依据 sent",
+          "occurredAt": null,
+          "recordedAt": "2026-12-07T16:30:15.334Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        }
+      ],
+      "requests": []
+    }
+  }
+]

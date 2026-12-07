@@ -1,0 +1,14 @@
+✔ browser I04H: real confirmation, original file, manual stages, reopen and exact screenshot matrix (10996.132507ms)
+✔ browser I04H: saved v2, proposed exact requirements, explicit adoption and independent stop/clarification requests (8404.057774ms)
+✔ browser I04H: lost preparation ACK survives navigation/reopen and resolves the exact original without duplicate POST (3886.721241ms)
+✔ browser I04H: missing actual bytes block preparation, ordinary draft survives cancel, and late preflight cannot reopen or send (4284.911342ms)
+✔ browser I04H: original file lost ACK is globally recoverable after reopen and is not silently attached or sent (2833.74979ms)
+✔ browser I04H: semantic judgement and unsaved text are explicit, draft reopen restores neither authorization nor automatic handoff (6206.873825ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37163.221744

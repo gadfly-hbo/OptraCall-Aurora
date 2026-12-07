@@ -1,0 +1,22 @@
+{
+  "candidate": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+  "count": 146,
+  "bytes": 10656677,
+  "readbackErrors": [],
+  "old051AndCaeUnchanged": true,
+  "reportSha256": "c1a544469efcb074a94505f320552c709f3fde73adc4c95dcf4f6b20d17b0a1c",
+  "manifestSha256": "6432774adf3d7cdde0527635286998634714aaa6d2072224c834d0a2eafb3358",
+  "pngCount": 62,
+  "syntheticSqlite": [
+    {
+      "path": "independent-data/aurora.sqlite",
+      "bytes": 581632,
+      "sha256": "844a7e8e713e5c32e65a304c36cf1d0aff62535e3b11bffecfa7775f894a446c"
+    },
+    {
+      "path": "independent-data-02/aurora.sqlite",
+      "bytes": 651264,
+      "sha256": "192bb67260c5c5b3ced55d12b5f66559a32a1975f3af219652dbce0b3a41eefa"
+    }
+  ]
+}

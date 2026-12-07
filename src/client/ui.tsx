@@ -47,8 +47,8 @@ export function Panel({ title, action, children, className = '' }: { title: Reac
 export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return <div className="empty"><span className="empty-icon"><Icon name="folder" size={24}/></span><h3>{title}</h3><p>{children}</p>{action}</div>;
 }
-export function Dialog({ title, description, children, onClose, busy = false, wide = false, drawer = false }: {
-  title: string; description?: string | undefined; children: ReactNode; onClose(): void; busy?: boolean; wide?: boolean; drawer?: boolean;
+export function Dialog({ title, description, children, onClose, busy = false, wide = false, drawer = false, className='' }: {
+  title: string; description?: string | undefined; children: ReactNode; onClose(): void; busy?: boolean; wide?: boolean; drawer?: boolean;className?:string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<Element | null>(null);
@@ -59,7 +59,7 @@ export function Dialog({ title, description, children, onClose, busy = false, wi
     dialog.current?.querySelector<HTMLElement>('input,select,textarea')?.focus();
     return () => { if (returnFocus.current instanceof HTMLElement && returnFocus.current.isConnected) returnFocus.current.focus({ preventScroll: true }); };
   }, []);
-  return <dialog ref={dialog} className={`dialog ${wide ? 'dialog-wide' : ''} ${drawer ? 'detail-drawer' : ''}`} aria-labelledby={titleId}
+  return <dialog ref={dialog} className={`dialog ${wide ? 'dialog-wide' : ''} ${drawer ? 'detail-drawer' : ''} ${className}`} aria-labelledby={titleId}
     onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
     <header className="dialog-header"><div><h2 id={titleId}>{title}</h2>{description && <p>{description}</p>}</div><button className="icon-btn" aria-label={drawer ? '关闭详情' : '关闭弹窗'} disabled={busy} onClick={onClose}><Icon name="close"/></button></header>{children}
   </dialog>;
@@ -71,6 +71,19 @@ export function savePreference(key: string, value: unknown): boolean {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
 }
 export const errorText: Record<string, string> = {
+  MATERIAL_UNAVAILABLE:'所选准确材料暂不可读，当前选择与原件保留；核对后再准备或登记提供。',
+  REQUIREMENTS_CONFIRMATION:'请核对说明书的交付与验收表达，并由负责人明确判断可理解性。',
+  ACTIVE_EXECUTOR:'原有效委托仍在继续；改派须先核对原委托结束及旧资格处置。',
+  HANDOFF_CONFLICT:'当前交接阶段或准确要求已有变化，请核对原交接与当前事实。',
+  INVALID_REFERENCE:'所选准确资料暂不可核，原定位保留，未用新版替换。',
+  REVISION_CONFLICT:'保存基准已有变化，请核对当前记录与本次原稿，未自动覆盖。',
+  RESELECT_FILE:'尚未找到原文件保全回执；请重新选择同名、同大小与相同内容的原文件。',
+  CONTENT_NOT_READY:'原文件尚未完成保全；可重选相同原文件继续同一次操作。',
+  CONTENT_TOO_LARGE:'文件超过当前 25 MiB 保全上限，请保留原文件。',
+  CONTENT_MISMATCH:'所选文件与原请求内容不同，未替换原文件或原操作。',
+  ABORTED:'本次读取或后续采纳已取消；已发出的请求仍需核对原结果。',
+  LOCAL_STORAGE:'当前设备无法保全原请求，新的写入尚未发送。',
+  LOCAL_DATA_INVALID:'本机草稿或原请求暂不可读，原数据保留，未自动重放。',
   NETWORK_ERROR: '暂时无法连接本地服务。已有内容和当前输入已保留，可以重试。',
   INVALID_RESPONSE: '暂时无法读取有效内容。已有内容已保留，请重试。',
   NOT_FOUND: '此对象不存在。请保留原定位并返回目录核对。',

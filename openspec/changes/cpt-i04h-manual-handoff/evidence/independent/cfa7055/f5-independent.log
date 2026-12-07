@@ -1,0 +1,17 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"path":"/api/tasks/4ad5675f-b7ed-40a5-8638-42022a6e3eb7/collaboration/prepare","status":409,"body":{"contract":"aurora.error/1","error":{"code":"REQUIREMENTS_CONFIRMATION","message":"The collaboration request could not be completed."}}}
+    at req (file:///workspace/scratch/i04h-independent/cfa7055/f5-independent.mjs:7:287)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///workspace/scratch/i04h-independent/cfa7055/f5-independent.mjs:9:121 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.14.0

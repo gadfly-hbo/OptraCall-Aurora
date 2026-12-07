@@ -1,0 +1,51 @@
+{
+  "candidate": "cae5eb19cda994ceb4e72d7dd8b78d86073772b8",
+  "baseline": "fd832fe73cd5baf56550d30faf14242fb1a52300",
+  "previous": "051895c6ec93ae1386de0f1daabead1e71c80def",
+  "reviewer": "/root/i04h_full_independent_review",
+  "author": "/root",
+  "conclusion": "FAIL_PENDING_F5_AND_EVIDENCE",
+  "resolvedFrom051": [
+    "F1",
+    "F2",
+    "F3",
+    "F4"
+  ],
+  "remainingCodeFindings": [
+    "F5_P3"
+  ],
+  "gitEvidenceMissing": 3,
+  "core": {
+    "pass": 169,
+    "fail": 0,
+    "skip": 0
+  },
+  "productionBrowser": {
+    "pass": 71,
+    "fail": 0,
+    "skip": 0
+  },
+  "directHttpVariants": 16,
+  "realPrivateChromium": true,
+  "syntheticOnly": true,
+  "sourceModified": false,
+  "testsModified": false,
+  "specsModified": false,
+  "gitWrites": false,
+  "githubWrites": false,
+  "sourceArchiveBlobCount": 5085,
+  "excluded": [
+    "candidate/",
+    "baseline-v8-source/",
+    "unknown-data/",
+    "unknown-data-02/",
+    "manifest.json",
+    "manifest-readback.json"
+  ],
+  "old051ReportSha256": "7de8d334d57b975351ca5027808fa2d83b7fb80d930813f12bb5e4cc2340dd54",
+  "old051ManifestSha256": "b59dc0cca7652baab8d892145b3f63a49a97bf2a35c669ff65d207dd6a08f6d6",
+  "userScreenshotApproval": false,
+  "prOpened": false,
+  "newGitCiIndependentlyQueried": false,
+  "frozenAtUtc": "2026-12-07T16:45:01.072282+00:00"
+}

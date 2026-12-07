@@ -42,7 +42,7 @@ export interface RootEvent {
   revision: number; action: 'created' | 'renamed' | 'updated' | 'status_changed' | 'closed' | 'reopened'
     | 'decision_created' | 'decision_corrected' | 'decision_replaced' | 'decision_withdrawn'
     | 'milestone_created' | 'milestone_changed' | 'agreement_saved' | 'task_organized' | 'task_terminated' | 'task_restored'
-    | 'brief_saved' | 'feedback_created' | 'feedback_corrected' | 'feedback_inactivated' | 'summary_selected'; actor: LocalActor;
+    | 'collaboration_changed' | 'brief_saved' | 'feedback_created' | 'feedback_corrected' | 'feedback_inactivated' | 'summary_selected'; actor: LocalActor;
   operationId: string; occurredAt: string; changes: Record<string, { before: unknown; after: unknown }>;
   reason?: string; recordId?: string;
 }

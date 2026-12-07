@@ -1,0 +1,13 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 7000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: '外发与进展', exact: true })[22m
+
+    at /workspace/scratch/i04h-independent/051895c/frozen-read.mjs:7:109 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0

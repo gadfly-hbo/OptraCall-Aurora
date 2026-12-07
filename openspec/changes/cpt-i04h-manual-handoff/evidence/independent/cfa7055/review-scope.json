@@ -1,0 +1,76 @@
+{
+  "candidate": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+  "previous": "cae5eb19cda994ceb4e72d7dd8b78d86073772b8",
+  "baseline": "fd832fe73cd5baf56550d30faf14242fb1a52300",
+  "reviewer": "/root/i04h_full_independent_review",
+  "author": "/root",
+  "conclusion": "PASS_INDEPENDENT_REVIEW_CURRENT_MANUAL_SCOPE",
+  "remainingActionable": [],
+  "resolved": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "E0_ROOT_LOG_MISSING",
+    "E1_THREE_SYNTHETIC_SQLITE_MISSING"
+  ],
+  "candidateGitBlobs": 5501,
+  "gitEvidenceCount": 1151,
+  "gitEvidenceBytes": 91519724,
+  "gitEvidenceErrors": 0,
+  "currentRerun": {
+    "typecheck": "PASS",
+    "boundaries": "PASS",
+    "build": "PASS",
+    "smoke": "PASS",
+    "productionI04H": {
+      "pass": 10,
+      "fail": 0,
+      "skip": 0
+    },
+    "independentF5StateDirectionCombinations": 8,
+    "themeViewportCombinations": 6,
+    "frozenClarificationAccurateReply": "PASS"
+  },
+  "reusedCaeIndependent": {
+    "core": 169,
+    "fullProductionBrowser": 71,
+    "httpVariants": 16,
+    "realQuota": "PASS",
+    "unknown": "PASS",
+    "lateHigherKnown": "PASS",
+    "mainSchema8To9": "PASS",
+    "basis": [
+      "product-diff.patch",
+      "range-reuse-basis.json",
+      "unchanged-range-hashes.json"
+    ]
+  },
+  "sourceModified": false,
+  "testsModified": false,
+  "specsModified": false,
+  "fixedEvidenceModified": false,
+  "gitWrites": false,
+  "githubWrites": false,
+  "syntheticOnly": true,
+  "build": {
+    "commit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+    "dirty": true,
+    "hostSha256": "d5cef3d5ce8be50538fa85be85d62ac6f99f30db7a11d5e4455fae7f03c160f5",
+    "client": {
+      "app.js": "6b59506e0c41c795feb17c43baec5eeb2ed82ecb36c9ef75635755abac59b69a",
+      "app.css": "a13df54f522f11f9363bbd0b6adb2fc92702200a3cc6d56696aff8ac1b09a5c9",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "excluded": [
+    "candidate/",
+    "manifest.json",
+    "manifest-readback.json"
+  ],
+  "userCurrentCandidateScreenshotApproval": false,
+  "currentHeadCiIndependentlyQueried": false,
+  "prOpened": false,
+  "frozenAtUtc": "2026-12-07T17:03:50.253746+00:00"
+}

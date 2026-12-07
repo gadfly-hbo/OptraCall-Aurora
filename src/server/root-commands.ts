@@ -1,3 +1,6 @@
+import {createCollaborationCommands,collaborationTableExists} from './collaboration-commands.ts';
+import type {CollaborationCommands,CollaborationReceipt} from '../shared/collaboration-contracts.ts';
+import type {ContentCommands} from '../shared/content-contracts.ts';
 import { createBriefCommands } from './brief-commands.ts';
 import type { BriefCommands,BriefReceipt } from '../shared/brief-contracts.ts';
 import { randomUUID } from 'node:crypto';
@@ -16,7 +19,7 @@ import type {
   EditRootInput, LifecycleInput, CloseRootInput, CaseStatusInput, RootClosure,
 } from '../shared/root-contracts.ts';
 
-export type RootStoredResult = ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt;
+export type RootStoredResult = ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
 export type RootErrorCode = 'INVALID_INPUT' | 'FORBIDDEN' | 'NOT_FOUND' | 'PARENT_CLOSED'
   | 'REVISION_CONFLICT' | 'OPERATION_CONFLICT' | 'STORAGE_UNKNOWN' | 'INVALID_STATE';
 export class RootCommandError extends Error {
@@ -124,6 +127,7 @@ export interface RootCommands {
   readonly projectRecords: ProjectRecordCommands;
   readonly tasks: TaskManagementCommands;
   readonly briefs: BriefCommands;
+  readonly collaboration:CollaborationCommands;
   newOperationId(): string;
   createCase(input: CreateCaseInput): RootByKind['case'];
   createProject(input: CreateProjectInput): RootByKind['project'];
@@ -141,7 +145,7 @@ export interface RootCommands {
 }
 
 /** Call only from trusted Host composition. This capability is never serialized to HTTP/Pi. */
-export function createRootCommands(db: DatabaseSync, workspaceId: string, suppliedActor: LocalActor): RootCommands {
+export function createRootCommands(db: DatabaseSync, workspaceId: string, suppliedActor: LocalActor,contents?:ContentCommands): RootCommands {
   uuid(workspaceId);
   const parsedActor = owner(suppliedActor);
   if (parsedActor?.kind !== 'local') fail('FORBIDDEN');
@@ -280,8 +284,12 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     getTask:id=>repos.task.get(id),projectCase:id=>repos.project.get(id).caseId,creationReferences:id=>taskManagement.detail(workspaceId,id).references.map(r=>r.ref),
     qualifyCorrection:taskManagement.qualifyCorrection,updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),
   });
+  const collaboration=createCollaborationCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,canonical,briefs:briefCommands,caseRecords,projectRecords,
+    getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),getProject:id=>repos.project.get(id),
+    updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),...(contents?{contents}:{}),
+  });
   return {
-    caseRecords, projectRecords, tasks:taskManagement,briefs:briefCommands,
+    caseRecords, projectRecords, tasks:taskManagement,briefs:briefCommands,collaboration,
     newOperationId: () => randomUUID(),
     operationResult(targetWorkspace, operationId) {
       scope(targetWorkspace);
@@ -389,7 +397,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
         UNION ALL SELECT id,workspace_id,kind,subject_id,case_id,project_id,NULL AS task_id,revision,action,actor_id,actor_name,operation_id,changes_json,occurred_at,reason,record_id
         FROM project_record_events WHERE workspace_id=? AND case_id=?
         UNION ALL SELECT *,NULL AS record_id FROM task_events WHERE workspace_id=? AND case_id=?
-        UNION ALL SELECT *,NULL AS record_id FROM brief_events WHERE workspace_id=? AND case_id=? ORDER BY occurred_at DESC,id DESC`).all(workspaceId, caseId, workspaceId, caseId, workspaceId, caseId, workspaceId, caseId,workspaceId,caseId,workspaceId,caseId).map<RootEvent>(row => ({
+        UNION ALL SELECT *,NULL AS record_id FROM brief_events WHERE workspace_id=? AND case_id=? ${collaborationTableExists(db)?'UNION ALL SELECT *,NULL AS record_id FROM collaboration_events WHERE workspace_id=? AND case_id=?':''} ORDER BY occurred_at DESC,id DESC`).all(workspaceId, caseId, workspaceId, caseId, workspaceId, caseId, workspaceId, caseId,workspaceId,caseId,workspaceId,caseId,...(collaborationTableExists(db)?[workspaceId,caseId]:[])).map<RootEvent>(row => ({
         id: String(row.id), workspaceId, kind: row.kind as RootKind, subjectId: String(row.subject_id),
         caseId: String(row.case_id), projectId: row.project_id as string | null, taskId: row.task_id as string | null,
         revision: Number(row.revision), action: row.action as RootEvent['action'],

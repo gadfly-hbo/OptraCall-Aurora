@@ -1,0 +1,227 @@
+[
+  {
+    "path": "candidate/openspec/changes/cpt-i04h-manual-handoff/evidence/author/43-review-fixes-check.log",
+    "bytes": 20139,
+    "failures": [
+      "✔ H03/08 file client: a missing/unreadable original is not success or a new upload; completed exact receipt needs no bytes replay (1.304558ms)",
+      "✔ relative same-layer and shared imports pass; computed imports fail closed (28.902436ms)",
+      "✔ Mac UI: wrong version, failed health, missing HTML and unreadable endpoint never open (2.911091ms)",
+      "✔ BV07/08: a previously verified missing source is retained exactly; a new unverified reference cannot be introduced (36.781821ms)",
+      "✔ H02/08: missing files/unknown selected refs and semantic gaps fail before formal handoff without rewriting old content (58.838529ms)",
+      "✔ F04: corruption, missing bytes and hardlinks preserve metadata and original historical receipt (40.356323ms)",
+      "✔ wrong workspace, missing Case, foreign Project and hidden identity fields are rejected without changing input (42.182625ms)",
+      "✔ invalid workspace metadata and missing singleton are not silently rebuilt (51.763561ms)",
+      "ℹ fail 0"
+    ],
+    "tail": [
+      "",
+      "> optracall-aurora@0.1.0 build",
+      "> node scripts/build.mjs",
+      "",
+      "Built local host, typed client module and Case/Project React product UI.",
+      "",
+      "> optracall-aurora@0.1.0 smoke",
+      "> node scripts/smoke.mjs",
+      "",
+      "Built CLI, exact UI asset hashes/CSP, real C/P HTTP persistence, SIGTERM and workspace reopening passed."
+    ]
+  },
+  {
+    "path": "candidate/openspec/changes/cpt-i04h-manual-handoff/evidence/author/41-review-parent-red.log",
+    "bytes": 2760,
+    "failures": [
+      "✖ H07 review R1: auxiliary manual facts never qualify a first dispatch through a closed parent (70.727517ms)",
+      "✖ H07 review R2: an already adopted updated contract may record its original start after the parent closes (81.849326ms)",
+      "ℹ fail 2",
+      "✖ failing tests:",
+      "✖ H07 review R1: auxiliary manual facts never qualify a first dispatch through a closed parent (70.727517ms)",
+      "✖ H07 review R2: an already adopted updated contract may record its original start after the parent closes (81.849326ms)",
+      "      at Object.fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:33:77)"
+    ],
+    "tail": [
+      "      at file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:92:17",
+      "      at file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:27:16",
+      "      at runTransaction (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:32:45)",
+      "      at runOperation (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:19:63)",
+      "      at Object.operation (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:160:12)",
+      "      at change (file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:89:12)",
+      "      at Object.fact (file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:162:10) {",
+      "    code: 'PARENT_CLOSED',",
+      "    current: { kind: 'task', id: '47560b46-2c26-4ab8-b5af-b4e161694548', workspaceId: '69062d6a-b987-4b8c-84a4-a618cc6e9c64', code: 'T-000001', name: '合成Task', creator: { kind: 'local', id: 'synthetic:handoff-registrar', name: '实际登记人' }, owner: { kind: 'person', name: '业务负责人' }, revision: 9, createdAt: '2026-12-07T16:11:00.324Z', updatedAt: '2026-12-07T16:11:00.371Z', caseId: 'c43f3da4-4e32-493c-b025-cca6de18b7b8', projectId: null, summary: '', purpose: '', dueDate: null, priority: 'normal', status: 'queued' }",
+      "  }"
+    ]
+  },
+  {
+    "path": "candidate/openspec/changes/cpt-i04h-manual-handoff/evidence/author/45-review-parent-variants-green.log",
+    "bytes": 352,
+    "failures": [
+      "ℹ fail 0"
+    ],
+    "tail": [
+      "✔ H07 review R1: auxiliary manual facts never qualify a first dispatch through a closed parent (460.656719ms)",
+      "✔ H07 review R2: an already adopted updated contract may record its original start after the parent closes (190.737878ms)",
+      "ℹ tests 2",
+      "ℹ suites 0",
+      "ℹ pass 2",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 1100.826368"
+    ]
+  },
+  {
+    "path": "candidate/openspec/changes/cpt-i04h-manual-handoff/evidence/author/47-new-layout-target-browser.log",
+    "bytes": 1333,
+    "failures": [
+      "✔ browser I04H: missing actual bytes block preparation, ordinary draft survives cancel, and late preflight cannot reopen or send (3368.004072ms)",
+      "ℹ fail 0"
+    ],
+    "tail": [
+      "✔ browser I04H review R3: accepted-before-start is one accurate state in list, kanban and detail (3388.181577ms)",
+      "✔ browser I04H review R4: invalid optional time never becomes corrupt pending storage, and both unfinished and valid time drafts reopen intact (3637.425292ms)",
+      "ℹ tests 9",
+      "ℹ suites 0",
+      "ℹ pass 9",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 50004.178218"
+    ]
+  },
+  {
+    "path": "candidate/openspec/changes/cpt-i04h-manual-handoff/evidence/author/44-review-fixes-browser.log",
+    "bytes": 1334,
+    "failures": [
+      "✔ browser I04H: missing actual bytes block preparation, ordinary draft survives cancel, and late preflight cannot reopen or send (3345.063176ms)",
+      "ℹ fail 0"
+    ],
+    "tail": [
+      "✔ browser I04H review R3: accepted-before-start is one accurate state in list, kanban and detail (3765.012219ms)",
+      "✔ browser I04H review R4: invalid optional time never becomes corrupt pending storage, and both unfinished and valid time drafts reopen intact (4924.907299ms)",
+      "ℹ tests 9",
+      "ℹ suites 0",
+      "ℹ pass 9",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 53438.028207"
+    ]
+  },
+  {
+    "path": "candidate/openspec/changes/cpt-i04h-manual-handoff/evidence/author/42-review-ui-red.log",
+    "bytes": 1833,
+    "failures": [
+      "✖ browser I04H review R3: accepted-before-start is one accurate state in list, kanban and detail (3787.633012ms)",
+      "✖ browser I04H review R4: invalid optional time never becomes corrupt pending storage, and both unfinished and valid time drafts reopen intact (3307.685756ms)",
+      "ℹ fail 2",
+      "✖ failing tests:",
+      "✖ browser I04H review R3: accepted-before-start is one accurate state in list, kanban and detail (3787.633012ms)",
+      "✖ browser I04H review R4: invalid optional time never becomes corrupt pending storage, and both unfinished and valid time drafts reopen intact (3307.685756ms)"
+    ],
+    "tail": [
+      "      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1131:320)",
+      "      at async Test.run (node:internal/test_runner/test:1454:7)",
+      "      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {",
+      "    generatedMessage: true,",
+      "    code: 'ERR_ASSERTION',",
+      "    actual: 1,",
+      "    expected: 0,",
+      "    operator: 'strictEqual',",
+      "    diff: 'simple'",
+      "  }"
+    ]
+  },
+  {
+    "path": "candidate/openspec/changes/cpt-i04h-manual-handoff/evidence/author/38-fixed-051895c-check.log",
+    "bytes": 19903,
+    "failures": [
+      "✔ H03/08 file client: a missing/unreadable original is not success or a new upload; completed exact receipt needs no bytes replay (1.672531ms)",
+      "✔ relative same-layer and shared imports pass; computed imports fail closed (32.695657ms)",
+      "✔ Mac UI: wrong version, failed health, missing HTML and unreadable endpoint never open (2.109495ms)",
+      "✔ BV07/08: a previously verified missing source is retained exactly; a new unverified reference cannot be introduced (61.551705ms)",
+      "✔ H02/08: missing files/unknown selected refs and semantic gaps fail before formal handoff without rewriting old content (45.291377ms)",
+      "✔ F04: corruption, missing bytes and hardlinks preserve metadata and original historical receipt (27.115123ms)",
+      "✔ wrong workspace, missing Case, foreign Project and hidden identity fields are rejected without changing input (24.866963ms)",
+      "✔ invalid workspace metadata and missing singleton are not silently rebuilt (47.425105ms)",
+      "ℹ fail 0"
+    ],
+    "tail": [
+      "",
+      "> optracall-aurora@0.1.0 build",
+      "> node scripts/build.mjs",
+      "",
+      "Built local host, typed client module and Case/Project React product UI.",
+      "",
+      "> optracall-aurora@0.1.0 smoke",
+      "> node scripts/smoke.mjs",
+      "",
+      "Built CLI, exact UI asset hashes/CSP, real C/P HTTP persistence, SIGTERM and workspace reopening passed."
+    ]
+  },
+  {
+    "path": "candidate/openspec/changes/cpt-i04h-manual-handoff/evidence/author/39-fixed-051895c-browser.log",
+    "bytes": 8469,
+    "failures": [
+      "✔ browser I04H: missing actual bytes block preparation, ordinary draft survives cancel, and late preflight cannot reopen or send (4301.431772ms)",
+      "ℹ fail 0"
+    ],
+    "tail": [
+      "✔ browser I04H: semantic judgement and unsaved text are explicit, draft reopen restores neither authorization nor automatic handoff (6852.00381ms)",
+      "✔ browser I04H: existing Case/Project edit forms show source-change guidance without a new approval flow (9874.755799ms)",
+      "ℹ tests 69",
+      "ℹ suites 0",
+      "ℹ pass 69",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 345459.96101"
+    ]
+  },
+  {
+    "path": "candidate/openspec/changes/cpt-i04h-manual-handoff/evidence/author/40-fixed-evidence-readback.json",
+    "bytes": 156,
+    "failures": [
+      "    \"evidence/00-main-baseline-check.log:missing in commit\""
+    ],
+    "tail": [
+      "{",
+      "  \"candidate\": \"051895c6ec93ae1386de0f1daabead1e71c80def\",",
+      "  \"entries\": 279,",
+      "  \"bad\": [",
+      "    \"evidence/00-main-baseline-check.log:missing in commit\"",
+      "  ]",
+      "}"
+    ]
+  },
+  {
+    "path": "candidate/openspec/changes/cpt-i04h-manual-handoff/evidence/author/46-new-candidate-check.log",
+    "bytes": 20147,
+    "failures": [
+      "✔ H03/08 file client: a missing/unreadable original is not success or a new upload; completed exact receipt needs no bytes replay (1.889096ms)",
+      "✔ relative same-layer and shared imports pass; computed imports fail closed (145.545536ms)",
+      "✔ Mac UI: wrong version, failed health, missing HTML and unreadable endpoint never open (2.387804ms)",
+      "✔ BV07/08: a previously verified missing source is retained exactly; a new unverified reference cannot be introduced (43.406938ms)",
+      "✔ H02/08: missing files/unknown selected refs and semantic gaps fail before formal handoff without rewriting old content (73.342137ms)",
+      "✔ F04: corruption, missing bytes and hardlinks preserve metadata and original historical receipt (34.839242ms)",
+      "✔ wrong workspace, missing Case, foreign Project and hidden identity fields are rejected without changing input (18.86241ms)",
+      "✔ invalid workspace metadata and missing singleton are not silently rebuilt (42.898983ms)",
+      "ℹ fail 0"
+    ],
+    "tail": [
+      "",
+      "> optracall-aurora@0.1.0 build",
+      "> node scripts/build.mjs",
+      "",
+      "Built local host, typed client module and Case/Project React product UI.",
+      "",
+      "> optracall-aurora@0.1.0 smoke",
+      "> node scripts/smoke.mjs",
+      "",
+      "Built CLI, exact UI asset hashes/CSP, real C/P HTTP persistence, SIGTERM and workspace reopening passed."
+    ]
+  }
+]

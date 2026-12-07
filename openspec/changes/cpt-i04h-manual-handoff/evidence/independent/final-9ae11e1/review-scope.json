@@ -1,0 +1,53 @@
+{
+  "candidate": "9ae11e1f4d3ef478e2519b077bc97602f35cdebd",
+  "reviewedProduct": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+  "reviewer": "/root/i04h_full_independent_review",
+  "author": "/root",
+  "conclusion": "PASS_FINAL_EVIDENCE_EQUIVALENCE",
+  "remainingActionable": [],
+  "gitDiffPaths": 297,
+  "evidenceDelta": 293,
+  "progressDocs": 4,
+  "gitEvidenceCount": 1446,
+  "gitEvidenceBytes": 114396289,
+  "gitEvidenceErrors": 0,
+  "originalReviews": [
+    "051895c",
+    "cae5eb1",
+    "cfa7055"
+  ],
+  "originalReportsAndManifestsIdentical": true,
+  "archiveBlobs": 5793,
+  "frontendAssetsExactCfa": true,
+  "hostOnlyBuildCommitLiteralDifferent": true,
+  "newIndependentBuild": {
+    "commit": "9ae11e1f4d3ef478e2519b077bc97602f35cdebd",
+    "dirty": true,
+    "hostSha256": "1d3fe0b8e96482f40d01099eb563516d806775c4d31ded4a8decb9938622120c",
+    "client": {
+      "app.js": "6b59506e0c41c795feb17c43baec5eeb2ed82ecb36c9ef75635755abac59b69a",
+      "app.css": "a13df54f522f11f9363bbd0b6adb2fc92702200a3cc6d56696aff8ac1b09a5c9",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "build": "PASS",
+  "smoke": "PASS",
+  "newUiScreenshotsGenerated": false,
+  "fullCoreOrBrowserSuiteRerun": false,
+  "cleanCfaAuthorScreenshotMetadataCount": 69,
+  "sourceModified": false,
+  "testsModified": false,
+  "specsModified": false,
+  "fixedEvidenceModified": false,
+  "gitWrites": false,
+  "githubWrites": false,
+  "currentHeadCiIndependentlyQueried": false,
+  "userCurrentCandidateScreenshotApproval": false,
+  "prOpened": false,
+  "excludes": [
+    "candidate/",
+    "manifest.json",
+    "manifest-readback.json"
+  ],
+  "frozenAtUtc": "2026-12-07T17:09:51.838724+00:00"
+}

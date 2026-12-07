@@ -1,0 +1,7 @@
+{
+  "candidate": "051895c6ec93ae1386de0f1daabead1e71c80def",
+  "entries": 279,
+  "bad": [
+    "evidence/00-main-baseline-check.log:missing in commit"
+  ]
+}

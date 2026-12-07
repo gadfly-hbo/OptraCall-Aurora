@@ -1,0 +1,18 @@
+{
+  "candidate": "cae5eb19cda994ceb4e72d7dd8b78d86073772b8",
+  "entries": 739,
+  "errors": [
+    {
+      "path": "evidence/independent/051895c/baseline-v8-data-04/aurora.sqlite",
+      "missing": true
+    },
+    {
+      "path": "evidence/independent/051895c/http-probe-data/aurora.sqlite",
+      "missing": true
+    },
+    {
+      "path": "evidence/independent/051895c/independent-data/aurora.sqlite",
+      "missing": true
+    }
+  ]
+}

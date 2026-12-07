@@ -1,0 +1,1755 @@
+[
+  {
+    "id": "C07-1",
+    "source": "reference/optracall/openspec/changes/management-hub-case-c-v4/spec.md",
+    "line": 28,
+    "expected": "名称/背景/预期/负责人和高普通低优先级轻编辑，无评分审批。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "原C/P轻编辑/准确约定/组织/来源提示完整回归；本地属性不追改原Brief或交接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "suite-shots/h13-case-source-change-guidance.png",
+      "suite-shots/h14-project-source-change-guidance.png"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "C07-2",
+    "source": "reference/optracall/openspec/changes/management-hub-case-c-v4/spec.md",
+    "line": 29,
+    "expected": "修改人/真实时间/字段前后值留痕，可回看重要旧值，不设Case发布流程。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "原C/P轻编辑/准确约定/组织/来源提示完整回归；本地属性不追改原Brief或交接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "suite-shots/h13-case-source-change-guidance.png",
+      "suite-shots/h14-project-source-change-guidance.png"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "C07-3",
+    "source": "reference/optracall/openspec/changes/management-hub-case-c-v4/spec.md",
+    "line": 30,
+    "expected": "Case改动不追改说明书/外发快照；背景范围变化提示核对在途任务，是否修订交接由用户决定。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "原C/P轻编辑/准确约定/组织/来源提示完整回归；本地属性不追改原Brief或交接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "suite-shots/h13-case-source-change-guidance.png",
+      "suite-shots/h14-project-source-change-guidance.png"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "P03-3",
+    "source": "reference/optracall/openspec/changes/management-hub-project-p-v5/spec.md",
+    "line": 24,
+    "expected": "重要字段前后值/操作者/时间及轻项目记录，同事件进Case/H；变更只提示，不追改任务日期/说明书/外发快照。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "原C/P轻编辑/准确约定/组织/来源提示完整回归；本地属性不追改原Brief或交接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "suite-shots/h13-case-source-change-guidance.png",
+      "suite-shots/h14-project-source-change-guidance.png"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "WH"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "P04-4",
+    "source": "reference/optracall/openspec/changes/management-hub-project-p-v5/spec.md",
+    "line": 29,
+    "expected": "同Case且从未外部交接的任务可加入/移出/改挂项目，同task身份/历史/引用保留；在途迁移留T/E。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "原C/P轻编辑/准确约定/组织/来源提示完整回归；本地属性不追改原Brief或交接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "suite-shots/h13-case-source-change-guidance.png",
+      "suite-shots/h14-project-source-change-guidance.png"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "P07-3",
+    "source": "reference/optracall/openspec/changes/management-hub-project-p-v5/spec.md",
+    "line": 41,
+    "expected": "项目新任务默认可移除的准确约定参考，旧任务不追改，外发以准确交接内容为准。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "原C/P轻编辑/准确约定/组织/来源提示完整回归；本地属性不追改原Brief或交接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "suite-shots/h13-case-source-change-guidance.png",
+      "suite-shots/h14-project-source-change-guidance.png"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "P07-4",
+    "source": "reference/optracall/openspec/changes/management-hub-project-p-v5/spec.md",
+    "line": 42,
+    "expected": "仅实际引用任务提示新版；用户修订再决定交接；保存/协作者接受/云发布分别表达，不自动发布。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "原C/P轻编辑/准确约定/组织/来源提示完整回归；本地属性不追改原Brief或交接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "suite-shots/h13-case-source-change-guidance.png",
+      "suite-shots/h14-project-source-change-guidance.png"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T02-3",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 25,
+    "expected": "出现在市场视图不等于已对外发布；外发、邀请、领取与授权由 E 的明确动作和规则决定。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T03-1",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 27,
+    "expected": "八状态为 draft/ready/queued/running/review/changes/done/terminated；running明确外部执行中。首次默认未结束，collaborating仅聚合，逾期/阻塞/澄清为标记，不新增主状态。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04A"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T03-3",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 29,
+    "expected": "状态由明确业务动作或已本地接收的事实驱动；阅读、筛选、属性编辑与聊天不得直接改外部执行态。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04A"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T03-4",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 30,
+    "expected": "从未外部交接的任务可带理由终止，留痕且不永久删除；本期无回收站或永久删除。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T03-5",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 31,
+    "expected": "已交接任务的本地管理终止决定、停止请求、外部停止确认分别记录；具体停止、撤回、暂停、重派留 E，不为在途任务提供直接标记“外部已停止”。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04A"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T03-7",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 33,
+    "expected": "父 Case/Project 结束后，接收、保全、验收、事实与留痕纠错允许；首次外发、扩大要求或重启新轮先恢复父 Case及所涉Project。原要求内补交属于遗留收尾，不能借此开启新工作。",
+    "manual_review": "BLOCKED",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。 父级新工作与原要求事实分类存在已复现反例。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [
+      "F1",
+      "F2"
+    ],
+    "remaining_packages": [
+      "I04A"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T06-4",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 44,
+    "expected": "唯一Task ID、自动编号；同Case同名提示不阻止，防重复保存。多次交接继续使用同一Task主体ID。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T06-5",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 45,
+    "expected": "恢复文本、资料与准确refs；来源、默认值或默认版本变化不覆盖已输入内容，明确提示核对决定/约定依据；外发确认与提交动作不恢复。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T07-3",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 49,
+    "expected": "正式保存后主Case固定；Task侧复用P同一组织入口，仅限从未交接、同Case项目加入/移出/改挂，保ID/历史/引用。跨Case、多归属和执行中迁移后议。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T08-1",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 51,
+    "expected": "轻编辑名称、负责人、期望日期、管理优先级及可选用途；状态经业务动作改变，不在属性下拉任意改。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T08-2",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 52,
+    "expected": "high/normal/low，默认normal；仅管理排序，不改变外部约定或承诺。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T08-3",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 53,
+    "expected": "执行者来自交接记录，与本地负责人/操作者分别记录；属性编辑不能改派，改派留 E。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T08-4",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 54,
+    "expected": "属性变更保旧值/新值/操作者/准确时间；本地计划变更不追改交接，对外变更经B/E明确处理；结束后的登记纠错留痕保原记录。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T08-5",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 55,
+    "expected": "用途是可选轻标签，不引出复杂任务类型、固定工作流或另一套runtime。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T09-1",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 56,
+    "expected": "保留任务说明书/外发与进展/交付与验收，首次brief后记忆；基本属性编辑易达。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04D",
+      "PIA"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T09-2",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 57,
+    "expected": "未接收进展以条、已接收未验收交付以份、overview以Task项表达；不把status机械固定为1份交付，具体有效版本规则留 E。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04D",
+      "PIA"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T09-3",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 58,
+    "expected": "Task主体、当前归属和准确参考各自清楚；助手明确当前Task，建议不写状态。B/E/A复用原入口而非重复流程，来源/状态/变版警告一致。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04D",
+      "PIA"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T10-1",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 59,
+    "expected": "易达任务过程，覆盖创建、属性、归属、说明书及协作关键记录；Task保存完整源，同eventId投影Case/Project/Home，不另建重复过程库。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04A"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T10-2",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 60,
+    "expected": "外部发生、本地接收、管理确认分开时间与来源，点击打开准确对象/版本；旧时间、操作者、归属未知不编造，不用当前值冒充历史。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04A"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T10-3",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 61,
+    "expected": "Task ID、说明书version、handoff ID、delivery version分开；重试或换渠道不机械新建Task。幂等、未知ACK查询及可信协议留 E，不伪造成功。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04A"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "T10-4",
+    "source": "reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md",
+    "line": 62,
+    "expected": "Task源完整保留，新到旧、同事件去重、继续加载；保留事件发生时Case/Project语境，不按当前归属搬历史，H条数上限不截Task源。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "Task根、原状态、owner/executor、过程、同Task身份及准确回链实际验证；下游提醒/验收仍分包。",
+    "evidence": [
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/checks.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04A"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "B01-3",
+    "source": "reference/optracall/openspec/changes/management-hub-brief-b-v7/spec.md",
+    "line": 21,
+    "expected": "清楚区分当前保存版、未保存修改和已交接版，均有准确入口；未保存草稿不冒充当前保存内容。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "保存/草稿/准确refs及历史回链经全回归和实际UI v2保存、重开、明确选材与原交接阅读核对。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/selected-export.md",
+      "independent-followup/06-process-exact-backlink.png"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "B03-1",
+    "source": "reference/optracall/openspec/changes/management-hub-brief-b-v7/spec.md",
+    "line": 32,
+    "expected": "首次Task保存可建立不完整v1；说明书版本表示保存，不额外增加发布或审批状态。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "保存/草稿/准确refs及历史回链经全回归和实际UI v2保存、重开、明确选材与原交接阅读核对。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/selected-export.md",
+      "independent-followup/06-process-exact-backlink.png"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "PIA"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "B03-2",
+    "source": "reference/optracall/openspec/changes/management-hub-brief-b-v7/spec.md",
+    "line": 33,
+    "expected": "正文或准确refs变化才新建不可变版，人工/AI/导入共用no-op；Task本地属性变更不另成说明书版本。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "保存/草稿/准确refs及历史回链经全回归和实际UI v2保存、重开、明确选材与原交接阅读核对。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/selected-export.md",
+      "independent-followup/06-process-exact-backlink.png"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "PIA"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "B03-3",
+    "source": "reference/optracall/openspec/changes/management-hub-brief-b-v7/spec.md",
+    "line": 34,
+    "expected": "每版冻结完整正文及准确ref manifest，包括知识、项目约定、相关决定和明确输入；保存的版本不靠当前Task来源回填。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "保存/草稿/准确refs及历史回链经全回归和实际UI v2保存、重开、明确选材与原交接阅读核对。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/selected-export.md",
+      "independent-followup/06-process-exact-backlink.png"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "PIA"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "B03-4",
+    "source": "reference/optracall/openspec/changes/management-hub-brief-b-v7/spec.md",
+    "line": 35,
+    "expected": "保存人、准确时间、修改说明属于新version；外部提供者另记。修改说明可选，旧未知元数据不补造，不给旧版挂新说明。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "保存/草稿/准确refs及历史回链经全回归和实际UI v2保存、重开、明确选材与原交接阅读核对。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/selected-export.md",
+      "independent-followup/06-process-exact-backlink.png"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "PIA"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "B03-5",
+    "source": "reference/optracall/openspec/changes/management-hub-brief-b-v7/spec.md",
+    "line": 36,
+    "expected": "整体保存成功或整体失败，双击不产生重复版；失败保留编辑稿与原保存版，不部分改正文或引用。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "保存/草稿/准确refs及历史回链经全回归和实际UI v2保存、重开、明确选材与原交接阅读核对。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/selected-export.md",
+      "independent-followup/06-process-exact-backlink.png"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "PIA"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "B03-6",
+    "source": "reference/optracall/openspec/changes/management-hub-brief-b-v7/spec.md",
+    "line": 37,
+    "expected": "主阅读页提示当前新版与已交接版差异并能准确看旧版；新保存不追改既有交接，重新交接留E。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "保存/草稿/准确refs及历史回链经全回归和实际UI v2保存、重开、明确选材与原交接阅读核对。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/selected-export.md",
+      "independent-followup/06-process-exact-backlink.png"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "PIA"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "B04-1",
+    "source": "reference/optracall/openspec/changes/management-hub-brief-b-v7/spec.md",
+    "line": 39,
+    "expected": "当前与历史统一列表，显示version、保存人、准确时间、修改说明和已知采用位置。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "保存/草稿/准确refs及历史回链经全回归和实际UI v2保存、重开、明确选材与原交接阅读核对。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/selected-export.md",
+      "independent-followup/06-process-exact-backlink.png"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "B04-2",
+    "source": "reference/optracall/openspec/changes/management-hub-brief-b-v7/spec.md",
+    "line": 40,
+    "expected": "历史读回当时正文与准确refs；旧未知明确未知，不用当前正文、元数据或refs冒充。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "保存/草稿/准确refs及历史回链经全回归和实际UI v2保存、重开、明确选材与原交接阅读核对。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/selected-export.md",
+      "independent-followup/06-process-exact-backlink.png"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "B04-3",
+    "source": "reference/optracall/openspec/changes/management-hub-brief-b-v7/spec.md",
+    "line": 41,
+    "expected": "可选择两个保存版轻量比较正文与引用，默认与上一保存版比较。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "保存/草稿/准确refs及历史回链经全回归和实际UI v2保存、重开、明确选材与原交接阅读核对。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/selected-export.md",
+      "independent-followup/06-process-exact-backlink.png"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "B04-4",
+    "source": "reference/optracall/openspec/changes/management-hub-brief-b-v7/spec.md",
+    "line": 42,
+    "expected": "对可编辑Task，旧版只回填到编辑草稿，再保存成新版本；保准确旧refs和原history，不直接覆盖或倒拨当前版本。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "保存/草稿/准确refs及历史回链经全回归和实际UI v2保存、重开、明确选材与原交接阅读核对。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/selected-export.md",
+      "independent-followup/06-process-exact-backlink.png"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "B04-5",
+    "source": "reference/optracall/openspec/changes/management-hub-brief-b-v7/spec.md",
+    "line": 43,
+    "expected": "版本有序、可继续加载并关联已知handoff；已被使用版本保留，不倒拨版本号。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "保存/草稿/准确refs及历史回链经全回归和实际UI v2保存、重开、明确选材与原交接阅读核对。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/selected-export.md",
+      "independent-followup/06-process-exact-backlink.png"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E01-1",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 23,
+    "expected": "**检查放在哪里？** 放在现有外发确认中，集中列问题并能返回说明书；不另加完整性向导。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "单确认卡、默认受限、明确选材、实际bytes/导出/复制、语义负责人判断与准备/发送分离已核；MARKET/PIA等未接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/selected-export.md"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E01-2",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 24,
+    "expected": "**最低要求是什么？** 至少有保存正文、可理解的交付与验收要求；背景可简写，资料可为空。语义缺项提示负责人明确确认；空正文、准确要求不可读等客观问题阻断。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "单确认卡、默认受限、明确选材、实际bytes/导出/复制、语义负责人判断与准备/发送分离已核；MARKET/PIA等未接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/selected-export.md"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E01-3",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 25,
+    "expected": "**谁判断要求是否足够？** Pi指出缺项、歧义和冲突，负责人作最终交接判断；不以AI评分、模型是否可用或固定四章节作为外发资格。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "单确认卡、默认受限、明确选材、实际bytes/导出/复制、语义负责人判断与准备/发送分离已核；MARKET/PIA等未接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/selected-export.md"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "PIA"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E01-4",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 26,
+    "expected": "**资料何时必须可达？** 按本次渠道和共享方式核对：MCP材料要有对应准确版访问资格；手工交接要明确哪些材料已提供。不可读的必要材料先处理，不能静默删引用。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "单确认卡、默认受限、明确选材、实际bytes/导出/复制、语义负责人判断与准备/发送分离已核；MARKET/PIA等未接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/selected-export.md"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "PIA",
+      "CLOUDMCP"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E01-5",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 27,
+    "expected": "**确认途中变更怎么办？** 提交时重新核对保存版、材料/接收对象及父级边界；过时则保留填写内容，返回核对，不按旧表单发出。",
+    "manual_review": "BLOCKED",
+    "reason": "单确认卡、默认受限、明确选材、实际bytes/导出/复制、语义负责人判断与准备/发送分离已核；MARKET/PIA等未接。 父级新工作与原要求事实分类存在已复现反例。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/selected-export.md"
+    ],
+    "findings": [
+      "F1",
+      "F2"
+    ],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E02-1",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 33,
+    "expected": "**支持哪些交接方式？** 保留GitHub任务市场，并提供复制/导出说明书与材料清单、记录手工交接的路径，供任意第三方Agent、服务或人工使用；不要求安装Optracall执行器。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "单确认卡、默认受限、明确选材、实际bytes/导出/复制、语义负责人判断与准备/发送分离已核；MARKET/PIA等未接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/selected-export.md"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E02-2",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 34,
+    "expected": "**执行者如何指定？** 定向交接选择已知对象或轻量填写；市场开放领取可暂不指定，实际执行者来自承接结果。姓名标签不冒充已验证身份。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "单确认卡、默认受限、明确选材、实际bytes/导出/复制、语义负责人判断与准备/发送分离已核；MARKET/PIA等未接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/selected-export.md"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E02-3",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 35,
+    "expected": "**发布还是定向交接？** 市场支持开放领取和定向安排，受渠道实际能力约束；定向任务只允许指定对象承接，不另做竞标系统。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "单确认卡、默认受限、明确选材、实际bytes/导出/复制、语义负责人判断与准备/发送分离已核；MARKET/PIA等未接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/selected-export.md"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E02-4",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 36,
+    "expected": "**对外能看见什么？** 本次确认显示可见范围、任务要求和所选资料；默认受限共享，公开摘要需显式选择，不默认公开整个Case/项目/本地库。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "单确认卡、默认受限、明确选材、实际bytes/导出/复制、语义负责人判断与准备/发送分离已核；MARKET/PIA等未接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/selected-export.md"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E02-5",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 37,
+    "expected": "**确认需要几步？** 一张确认卡展示关键内容，以明确“发送/发布”按钮完成授权；取消重复确认勾选，技术ID和协议细节折叠。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "单确认卡、默认受限、明确选材、实际bytes/导出/复制、语义负责人判断与准备/发送分离已核；MARKET/PIA等未接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/selected-export.md"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E02-6",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 38,
+    "expected": "**谁能发出与确认？** 本地按实际操作者留痕，渠道核对真实接入权限；负责人、操作者、外部执行者分开，不用负责人姓名代替权限。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "单确认卡、默认受限、明确选材、实际bytes/导出/复制、语义负责人判断与准备/发送分离已核；MARKET/PIA等未接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/selected-export.md"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E03-1",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 44,
+    "expected": "**本次交接固定什么？** 固定完整正文、准确资料与输入、共享范围及本次接收对象/渠道；开放领取的执行者按后续承接记录关联。身份由系统生成，多次外发保持原Task。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "单确认卡、默认受限、明确选材、实际bytes/导出/复制、语义负责人判断与准备/发送分离已核；MARKET/PIA等未接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/selected-export.md"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E03-2",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 45,
+    "expected": "**存在未保存稿时发哪一版？** 明确选择先保存后重新核对，或按当前保存版交接；不默认把未保存稿发出去。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "单确认卡、默认受限、明确选材、实际bytes/导出/复制、语义负责人判断与准备/发送分离已核；MARKET/PIA等未接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/selected-export.md"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E03-3",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 46,
+    "expected": "**何时算已外发？** 准备/复制材料、已发送或发布、对方收到分别记录；手工发送由操作者明确登记，可信回执来自渠道，未知结果不写成功。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "单确认卡、默认受限、明确选材、实际bytes/导出/复制、语义负责人判断与准备/发送分离已核；MARKET/PIA等未接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/selected-export.md"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E03-4",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 47,
+    "expected": "**本地材料怎样给外部？** 手工路径可提供准确正文和选定材料清单，明确哪些内容已实际交给对方；无需强迫知识上云，本地路径也不表示已交付。具体文件服务沿K/O。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "单确认卡、默认受限、明确选材、实际bytes/导出/复制、语义负责人判断与准备/发送分离已核；MARKET/PIA等未接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/selected-export.md"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E03-5",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 48,
+    "expected": "**外发表单能否暂存？** 未授权表单保留接收对象、渠道和普通备注草稿，取消不产生已外发事实；恢复后重新核对当前版和范围，不恢复发送授权。已授权待送达请求另按E09-2保存。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "单确认卡、默认受限、明确选材、实际bytes/导出/复制、语义负责人判断与准备/发送分离已核；MARKET/PIA等未接。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-product/checks.json",
+      "independent-followup/selected-export.md"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E04-1",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 54,
+    "expected": "**显示哪几个版本？** 并列当前保存版、本次发布/交接版、对方确认采用版，并可准确打开；不把最新保存版叫外部当前要求。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E04-2",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 55,
+    "expected": "**未承接时能否更新？** 可明确更新市场发布，保留原记录；渠道确认旧发布失效后再显示新版可领，遇领取竞态先核对。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E04-3",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 56,
+    "expected": "**进行中如何交接新要求？** 明确提出新版变更并展示差异，对方确认采用后才成为有效新要求；此前保留原要求，不因本地保存自动切换。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E04-4",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 57,
+    "expected": "**补发/换渠道算不算新任务？** 同接收者同要求的补发沿原交接增加发送记录；换人、重启或要求变化明确关联新交接，始终保Task身份。送达未知先核对。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E05-1",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 63,
+    "expected": "**允许几个有效执行者？** 首期一个Task同时只有一个有效执行者；开放领取沿现有市场规则仅一方成功，暂不做多人并行执行或竞标调度。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E05-2",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 64,
+    "expected": "**承接是否等于开始？** 分开承接和开始反馈；queued细分显示“待承接/已承接待开始”，收到外部执行中事实才用running，不增加主状态。",
+    "manual_review": "BLOCKED",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。 列表缺承接细分事实。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [
+      "F3"
+    ],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E05-3",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 65,
+    "expected": "**拒绝/超时怎么办？** 未有效承接的拒绝/超时可重新安排，不自动终止Task或扩大公开范围；已承接后的超时/资格失效先核对，不能据此直接启用第二执行者或声称已停止。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E05-4",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 66,
+    "expected": "**人工怎样登记承接？** 可登记对方确认与进展，保实际登记人、时间及可附依据，标“人工登记”；不伪造市场身份或云端回执。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E07-1",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 82,
+    "expected": "**怎样看清当前情况？** 轻量呈现本地管理状态、外部最后确认事实、待接收内容与更新时间；个人提醒单列，不再堆多个含义重叠的状态面板。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E07-2",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 83,
+    "expected": "**撤回、停止、终止如何区分？** 未承接可撤回发布，已承接可请求停止；另可决定本地管理终止。请求发出与外部确认停止分别记录，不能一键伪造已停。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E07-3",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 84,
+    "expected": "**首期做暂停/继续控制吗？** 建议暂缓主动暂停/继续按钮；保留外部暂停或阻塞反馈。后续渠道支持时再补请求/回复，不控制外部执行环境。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E07-4",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 85,
+    "expected": "**运行中如何改派？** 默认先核对旧委托结束，再启用新执行者；失联时可准备改派，实际生效需明确旧委托结束与权限处置。停止未确认照实保留，超时或本地终止不等于旧方已停。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E07-5",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 86,
+    "expected": "**澄清/阻塞如何管理？** 请求和回复关联准确交接，显示待谁处理；阻塞、澄清为独立标记，不用它们替换八个Task主状态。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E09-1",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 102,
+    "expected": "**离线还能做什么？** 本地编写、准备手工交接材料、查看/验收已完整接收成果可继续；需要远端服务的动作明确待联网，不一概禁止管理。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04D",
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E09-2",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 103,
+    "expected": "**离线请求是否保留？** 明确授权的待发送请求冻结当时内容、对象和范围，联网后只续办原请求，不能改用最新正文；变化则重新核对，撤销后不发。未授权表单仍只是草稿。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04D",
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E09-3",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 104,
+    "expected": "**恢复时先做什么？** 先核对原请求与外部当前事实，再续传或重试；未知结果不当作失败，不能自动重复外发、重复停止或重新验收。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04D",
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E09-4",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 105,
+    "expected": "**关闭本地应用意味着什么？** 不代表外部任务已停止；外部可继续工作和提交，本地恢复后接收。停止必须走明确请求与确认，不新增退出审批。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04D",
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E12-1",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 130,
+    "expected": "**补交是否必须改说明书？** 原要求内缺口用补交请求说明，沿原准确合同；正文/refs未改不造新版，也不自动当成重新派发。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04A"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E12-2",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 131,
+    "expected": "**什么时候必须交接新版？** 扩大/改变要求先保存新版，再明确交接，沿E04确认；不把新工作藏在补充说明里，父级保护沿T03。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04A"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E12-3",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 132,
+    "expected": "**补交回应怎样留下来？** 新交付关联原交付和具体缺口，原成果、原验收结论继续保留；负责人可看差异，不要求重写整份委托。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04A"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E12-4",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 133,
+    "expected": "**能否一次提出并传达补充？** 同范围同执行者可明确选择“要求补充并发送”；本地结论与发送结果分别记，发送失败保留待办，不强迫重复填写/审批。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04A"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E12-5",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 134,
+    "expected": "**验收错了怎么办？** 追加更正关系、理由和影响，保原记录；需重新推进原要求时明确确认本地状态变化与外部重新承接，不自动恢复外部执行。新需求仍走后续Task。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04A"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E14-1",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 149,
+    "expected": "**重复点击/回调算几次？** 相同发送、接收、验收操作最多形成一份业务结果；身份与去重由服务维护，用户不填写技术令牌。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04D",
+      "I04A",
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E14-2",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 150,
+    "expected": "**超时后给用户什么入口？** 明示结果未知，提供“核对原操作”；确认未发生才重试。不得把超时直接写失败后自动再发。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04D",
+      "I04A",
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E14-3",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 151,
+    "expected": "**同时领取/改要求/验收冲突怎么办？** 以准确对象与版本判定，只接受有效动作；冲突保留用户填写和已有结果，提示刷新核对，不能后到覆盖先到。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04D",
+      "I04A",
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "E14-4",
+    "source": "reference/optracall/openspec/changes/management-hub-external-e-v8/spec.md",
+    "line": 152,
+    "expected": "**需要哪些留痕？** 系统自动记录实际操作人、来源、准确发生/接收时间和业务关联；未知字段明确未知，共用Task过程，不另建让用户维护的审计台账。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "准确轮次/采用/请求及答复/停止/可靠原操作按范围核；正式交付/验收/市场续办由后续包负责。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "I04D",
+      "I04A",
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "O03-2",
+    "source": "reference/optracall/openspec/changes/management-hub-settings-o-v13/spec.md",
+    "line": 46,
+    "expected": "**偏好在哪些地方自动带入？** 只预填新建交接草稿中尚未明确选择的字段，用户可修改；已有用户输入和已保存/已发交接不追改。Task/说明书仍沿原准确版本准备，不因改偏好重新交接。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "本次manual可复制导出，市场明确未连接；OLOCAL默认值与正式偏好收口仍待后续。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "OLOCAL"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "O03-4",
+    "source": "reference/optracall/openspec/changes/management-hub-settings-o-v13/spec.md",
+    "line": 48,
+    "expected": "**未连接渠道还能外发工作吗？** 保留准确说明书/材料清单复制、本地导出与人工交接，不能因为没配GitHub就阻塞任务管理。选择不可用渠道时解释原因并让用户改选；不静默换渠道或补造发送回执。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "本次manual可复制导出，市场明确未连接；OLOCAL默认值与正式偏好收口仍待后续。",
+    "evidence": [
+      "core.log",
+      "browser-suite.log"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "OLOCAL"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "DM03",
+    "source": "reference/optracall/openspec/changes/management-hub-cpt-model-services/spec.md",
+    "line": 18,
+    "expected": "实际actor/创建人、可空owner和外部executor独立。Task按Project→Case→操作者、Project按Case→操作者、Case按操作者预填owner，显式清空存null；手工姓名、外部提供者和已核渠道主体分别表达，不把显示名当身份授权。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "独立存储/身份/单有效采用指针/实际外部痕迹/Host actor/事务已核；未增加Runtime或市场权威。",
+    "evidence": [
+      "core.log",
+      "baseline-migration.json",
+      "independent-product/checks.json",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "DM09",
+    "source": "reference/optracall/openspec/changes/management-hub-cpt-model-services/spec.md",
+    "line": 24,
+    "expected": "只修改Task.project_id并追加组织事件；核源/目标项目、Case及交接/承接/交付痕迹，不能仅凭draft/ready判断可移动。数据库保证同空间/同Case；历史记录保当时项目，约定refs不自动换版。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "独立存储/身份/单有效采用指针/实际外部痕迹/Host actor/事务已核；未增加Runtime或市场权威。",
+    "evidence": [
+      "core.log",
+      "baseline-migration.json",
+      "independent-product/checks.json",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "DM13",
+    "source": "reference/optracall/openspec/changes/management-hub-cpt-model-services/spec.md",
+    "line": 28,
+    "expected": "handoff冻结brief、输入/材料、接收对象及共享范围；发送记录归handoff。同人同要求补发沿原handoff，换人/重启/改要求形成关联新handoff；渠道执行尝试和外部ID另存，不机械新建Task。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "独立存储/身份/单有效采用指针/实际外部痕迹/Host actor/事务已核；未增加Runtime或市场权威。",
+    "evidence": [
+      "core.log",
+      "baseline-migration.json",
+      "independent-product/checks.json",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "DM14",
+    "source": "reference/optracall/openspec/changes/management-hub-cpt-model-services/spec.md",
+    "line": 29,
+    "expected": "用明确承接/采用事实定位有效合同，本地保存版、已交接要求、对方已采用要求分别可查。新版提议先待采用，确认后生效；不靠last_handoff或最高briefVersion推断。单有效执行者约束不抹去历史或待核候选。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "独立存储/身份/单有效采用指针/实际外部痕迹/Host actor/事务已核；未增加Runtime或市场权威。",
+    "evidence": [
+      "core.log",
+      "baseline-migration.json",
+      "independent-product/checks.json",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "DM17",
+    "source": "reference/optracall/openspec/changes/management-hub-cpt-model-services/spec.md",
+    "line": 32,
+    "expected": "C/P/T主状态沿既定枚举；外部承接/开始/停止事实、阻塞/澄清/逾期标记、个人已读/稍后/隐藏各存各的来源。旧轮消息不回退当前轮状态，个人处理不改业务状态。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "独立存储/身份/单有效采用指针/实际外部痕迹/Host actor/事务已核；未增加Runtime或市场权威。",
+    "evidence": [
+      "core.log",
+      "baseline-migration.json",
+      "independent-product/checks.json",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "WH"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "DM20",
+    "source": "reference/optracall/openspec/changes/management-hub-cpt-model-services/spec.md",
+    "line": 35,
+    "expected": "各自独立身份及命名空间。SessionLink存对象/版次与Host管理的Pi持久定位，不把运行期SessionRef/lease持久化或交给前端填写。一个对象可零/多会话；渠道ID和operation_id不充当Task、handoff或delivery主键。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "独立存储/身份/单有效采用指针/实际外部痕迹/Host actor/事务已核；未增加Runtime或市场权威。",
+    "evidence": [
+      "core.log",
+      "baseline-migration.json",
+      "independent-product/checks.json",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "PI0"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "SB07",
+    "source": "reference/optracall/openspec/changes/management-hub-cpt-model-services/spec.md",
+    "line": 47,
+    "expected": "各聚合条件更新revision及准确基准；过时返回冲突和当前基准，保原输入，不后写覆盖。Brief另核草稿修订和保存版；父级状态在同一提交事务检查，不接受保存前界面的旧许可。",
+    "manual_review": "BLOCKED",
+    "reason": "独立存储/身份/单有效采用指针/实际外部痕迹/Host actor/事务已核；未增加Runtime或市场权威。 父级新工作与原要求事实分类存在已复现反例。",
+    "evidence": [
+      "core.log",
+      "baseline-migration.json",
+      "independent-product/checks.json",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [
+      "F1",
+      "F2"
+    ],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "SB14",
+    "source": "reference/optracall/openspec/changes/management-hub-cpt-model-services/spec.md",
+    "line": 54,
+    "expected": "市场持有可信领取/租约/尝试/回执，本地持有计划、管理终止、验收及带来源的接收投影。manual明示人工来源，不造principal/ACK；实际市场接线先核位置，不预建旧协议兼容。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "独立存储/身份/单有效采用指针/实际外部痕迹/Host actor/事务已核；未增加Runtime或市场权威。",
+    "evidence": [
+      "core.log",
+      "baseline-migration.json",
+      "independent-product/checks.json",
+      "independent-followup/checks.json",
+      "http-probes.json"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "MARKET"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "FE12",
+    "source": "reference/optracall/docs/OptraCall_前后端与工程底座_代码复用评估_v0.1.md",
+    "line": 30,
+    "expected": "[CaseBoard.tsx](../src/host/ui/CaseBoard.tsx#L57)、[ProjectBoard.tsx](../src/host/ui/ProjectBoard.tsx#L26)、[ProjectDialogs.tsx](../src/host/ui/ProjectDialogs.tsx#L12)使用旧模型/API。 | C/L：C/P/T页面按v13和独立根模型重组；不继承Task必须project+model。旧Home/Case展示可参考，新W/H/B/E仍需对应施工。 | case-board-navigation-model；新版状态/归属未验。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "重建生产App/SQLite权威，复用现成可靠操作/Markdown/Dialog/I06F；BE04仅参考freeze/unknown，旧JSON Store未迁入。",
+    "evidence": [
+      "archive-integrity.json",
+      "core.log",
+      "browser-suite.log",
+      "report.md"
+    ],
+    "findings": [],
+    "remaining_packages": [
+      "WH"
+    ],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "BE04",
+    "source": "reference/optracall/docs/OptraCall_前后端与工程底座_代码复用评估_v0.1.md",
+    "line": 44,
+    "expected": "[decision-feedback-store.ts](../src/host/decision-feedback-store.ts#L22)、[decision-feedback-routes.ts](../src/host/decision-feedback-routes.ts#L8)：JSON handoff/operations/deliveries，routes建旧Task/需求实例。 | B/M取冻结/unknown思想，C/L新Collaboration和Case反馈；不能将旧handoff命名当E合同已实现。 | feedback-case-boundary；新manual/市场接线未验。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "重建生产App/SQLite权威，复用现成可靠操作/Markdown/Dialog/I06F；BE04仅参考freeze/unknown，旧JSON Store未迁入。",
+    "evidence": [
+      "archive-integrity.json",
+      "core.log",
+      "browser-suite.log",
+      "report.md"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  },
+  {
+    "id": "BE06",
+    "source": "reference/optracall/docs/OptraCall_前后端与工程底座_代码复用评估_v0.1.md",
+    "line": 46,
+    "expected": "[project-store.ts](../src/host/project-store.ts#L278)及createTask（L380）、[task-assignment.ts](../src/host/task-assignment.ts#L31)：JSON嵌入Task、模型/session、六类专业skill/固定目录。 | C/L：独立Project/Task、Brief/协作新建；仅取适用校验/可靠文件原语，不迁旧必经层和执行类型。 | project-store、project-task-assignments-v13；创建前置断言替换。",
+    "manual_review": "CHECKED_MANUAL_SCOPE",
+    "reason": "重建生产App/SQLite权威，复用现成可靠操作/Markdown/Dialog/I06F；BE04仅参考freeze/unknown，旧JSON Store未迁入。",
+    "evidence": [
+      "archive-integrity.json",
+      "core.log",
+      "browser-suite.log",
+      "report.md"
+    ],
+    "findings": [],
+    "remaining_packages": [],
+    "whole_requirement_delivered": false
+  }
+]

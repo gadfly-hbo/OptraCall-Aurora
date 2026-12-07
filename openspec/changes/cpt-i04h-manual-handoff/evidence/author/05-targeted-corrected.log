@@ -1,0 +1,50 @@
+✔ H01/02/03: real saved Brief and original file prepare an immutable manual handoff and reopen exactly (199.689639ms)
+✔ H03/04: preparation, copy, send, receipt, acceptance and start are distinct immutable manual facts (118.352699ms)
+✔ H02/03: selected exact refs export only selected records and preserve the original CRLF/bytes/actor (65.90981ms)
+✔ H02/08: missing files/unknown selected refs and semantic gaps fail before formal handoff without rewriting old content (49.10407ms)
+✔ H05/08: concurrent identical operations have one original result; distinct operations cannot both use the same baseline (32.360681ms)
+✔ H02/08: changes while exact bytes are read preserve the input and reject a stale preparation (47.935417ms)
+✔ H05: new saved Brief and sent proposal do not replace adopted requirements until explicit adoption (67.453873ms)
+✖ H05/06: stop request never fakes stop; a replacement becomes effective only after the prior engagement and rights are settled (49.332018ms)
+✔ H06: multiple clarification requests, matching replies and local termination leave external facts independent (48.954454ms)
+✔ H07: real external traces protect organization despite status; closed parents allow original facts but reject new work (37.250308ms)
+✔ H08: event failure rolls back handoff/head/task/receipt together and keeps already stored original bytes (63.374164ms)
+✔ H08: actual COMMIT with lost acknowledgement shares quarantine and restart finds the one immutable original handoff (37.605932ms)
+✔ H09: collaboration uses one source eventId and preserves occurrence-time Case/Project context (21.898508ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 12
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 904.544384
+
+✖ failing tests:
+
+test at tests/server/collaboration-store.test.ts:64:1
+✖ H05/06: stop request never fakes stop; a replacement becomes effective only after the prior engagement and rights are settled (49.332018ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: HANDOFF_CONFLICT
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/collaboration-store.test.ts:66:116)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: HANDOFF_CONFLICT
+        at error (file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:38:62)
+        at file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:166:81
+        at file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:89:17
+        at file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:27:16
+        at runTransaction (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:32:45)
+        at runOperation (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:19:63)
+        at Object.operation (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:160:12)
+        at change (file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:86:12)
+        at Object.fact (file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:158:10)
+        at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/collaboration-store.test.ts:66:141),
+    operator: 'rejects',
+    diff: 'simple'
+  }

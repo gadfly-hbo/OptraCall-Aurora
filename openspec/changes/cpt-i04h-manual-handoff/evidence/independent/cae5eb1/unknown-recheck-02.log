@@ -1,0 +1,12 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'' !== '较新的普通稿 1'
+
+    at file:///workspace/scratch/i04h-independent/cae5eb1/unknown-recheck-02.mjs:11:496 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '',
+  expected: '较新的普通稿 1',
+  operator: 'strictEqual',
+  diff: 'simple'
+}

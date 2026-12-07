@@ -1,0 +1,65 @@
+[
+  {
+    "id": "F1",
+    "priority": 1,
+    "title": "未发送交接的进展标记绕过首次外发父级保护",
+    "file": "src/server/collaboration-commands.ts",
+    "start": 175,
+    "end": 176,
+    "expected": "T03-7 / CPT SB10 / H07：父级关闭后首次外发须先恢复父级；准备或非发送事实不能改变首次外发资格。",
+    "actual": "真实HTTP对照组prepare→close Case→sent返回409 PARENT_CLOSED；prepared先登记progress、blocked或paused后再close→sent均201，Task转queued并建立currentHandoffId。existingExternal把任意externalKinds当作已经进入原要求工作。",
+    "evidence": [
+      "http-probes.mjs",
+      "http-probes.json",
+      "http-probes.log"
+    ]
+  },
+  {
+    "id": "F2",
+    "priority": 2,
+    "title": "已采用新版的原要求开始事实被关闭父级误阻断",
+    "file": "src/server/collaboration-commands.ts",
+    "start": 176,
+    "end": 177,
+    "expected": "T03-7 / SB10 / H07：父级结束后原准确要求的事实/收尾允许，扩大要求或重启才是新工作。",
+    "actual": "v1 sent/accepted/started→保存v2→v2 sent/adopted（父级active）→close Case→v2 started返回409 PARENT_CLOSED。当前要求已由v2采用事实固定，后续started不扩大要求；却因h.kind为update无条件newWork而被挡，持续queued。",
+    "evidence": [
+      "http-probes.mjs",
+      "http-probes.json",
+      "http-probes.log"
+    ]
+  },
+  {
+    "id": "F3",
+    "priority": 2,
+    "title": "已承接待开始在列表仍显示待承接",
+    "file": "src/client/tasks.tsx",
+    "start": 33,
+    "end": 33,
+    "expected": "E05-2 / H05/H09：queued应准确细分已承接待开始；同一个Task列表/看板/详情同源。",
+    "actual": "独立实际UI创建Task、prepare、sent、received、accepted，SQLite状态queued且executor已知；详情和看板显示已承接待开始，列表显示待承接。列表TaskStatus未传accepted，默认false。",
+    "evidence": [
+      "product-review.mjs",
+      "independent-product/checks.json",
+      "independent-product/05-accepted-list.png",
+      "independent-product/06-accepted-kanban.png"
+    ]
+  },
+  {
+    "id": "F4",
+    "priority": 2,
+    "title": "无效时间输入把正常表单变成页面级存储故障",
+    "file": "src/client/collaboration-state.ts",
+    "start": 29,
+    "end": 31,
+    "expected": "H08/H09：非法输入应保稿并可修正，不制造损坏的待核请求或把可用存储永久锁定。",
+    "actual": "真实UI在progress表单的occurredAt输入yesterday并提交：command先remember，readPending发现payload不符合collaborationInput后把storageFailure置true；api.write随后拒绝INVALID_INPUT并清pending，但flag永不清除。取消表单后所有协作写入仍禁用、本机草稿或原请求暂不可读；重载才恢复。JSON证据中pending=[]而canWriteAfterInvalid=false。",
+    "evidence": [
+      "product-review.mjs",
+      "independent-product/checks.json",
+      "independent-product/12-invalid-time.png",
+      "independent-product/13-invalid-time-after-close.png",
+      "independent-product/14-after-reload.png"
+    ]
+  }
+]

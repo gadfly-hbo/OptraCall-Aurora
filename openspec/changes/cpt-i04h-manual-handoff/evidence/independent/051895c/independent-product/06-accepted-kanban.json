@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-07T16:07:40.447Z",
+  "url": "http://127.0.0.1:44195/tasks",
+  "browser": "156.0.8078.79",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "build": {
+    "commit": "051895c6ec93ae1386de0f1daabead1e71c80def",
+    "dirty": true,
+    "hostSha256": "6dc210e3845052ee34c2abef86a6e65c992532a0430a614e260e114c469ccb16",
+    "client": {
+      "app.js": "01866f5d21f52512e1c3da19165e82f428511b1db688e57cbabe7e519b1c1ac8",
+      "app.css": "a13df54f522f11f9363bbd0b6adb2fc92702200a3cc6d56696aff8ac1b09a5c9",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "errors": [],
+  "external": [],
+  "text": "跳到主要内容\nOptraCall-Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n\n工作空间\n\n工作台\nCase\n任务\n战略与目标\n知识资产\n\n我的关注\n\n关注后可以从这里继续推进\n\n本地存储\n让每一次推进都有迹可循\n设置\n任务\n搜索工作空间\n⌘ K\nt\n返回上个位置\n页面帮助\n\n任务管理\n\n任务中心\n\n记录要交接的工作，管理责任、进展与准确依据。\n\n新建任务\nAI 助手\n全部任务\n1项任务\n当前空间 · 点击查看\n待外发\n0项任务\n当前空间 · 点击查看\n外部协作中\n1项任务\n当前空间 · 点击查看\n待验收\n0项任务\n当前空间 · 点击查看\n本地管理状态按已保存记录显示\n外部协作尚未接线，不推定实时执行状态\n全部任务 1\n任务市场 1\n排序\n最近业务变化\n期望日期\n管理优先级\n名称\n全部\n我负责\n需我处理\n全部未结束\n全部状态\n外部协作中\n待完善\n待外发\n待承接\n外部执行中\n待验收\n需补充\n已完成\n已终止\n来源与人员\n清除筛选\n本次查询 1 项任务 · 提醒信息暂不可得\n视图条件独立记忆，不改业务状态\n准备中\n0 项\n\n当前查询无此状态任务\n\n待承接\n1 项\n已承接待开始\n普通\nT-000001\n独立复核·整理证据边界\n◈\n独立复核·交接要求准确性\n◇\nCase 直属\n\n负责人 业务负责人甲\n外部执行者 外部乙·人工标签\n\n期望日期 未指定日期\n\n待处理暂不可得\n外部执行中\n0 项\n\n当前查询无此状态任务\n\n待验收\n0 项\n\n当前查询无此状态任务\n\n需补充\n0 项\n\n当前查询无此状态任务\n\n已结束\n0 项\n\n当前查询无此状态任务\n\nAI 助手",
+  "theme": "light",
+  "overflow": false,
+  "active": "<button class=\"active\" aria-label=\"任务看板\" aria-pressed=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"></rect><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"></rect><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"></rect><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"></rect></svg></button>",
+  "dom": []
+}

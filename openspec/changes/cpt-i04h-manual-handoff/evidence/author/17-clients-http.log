@@ -1,0 +1,12 @@
+✔ H01/08 client: real prepare/fact/request receipts and original UNKNOWN recovery preserve identities and payload (109.579371ms)
+✔ H09 client: actual view validates linked versions, handoff states, scoped facts and immutable request identities (74.848212ms)
+✔ H03/08 file client: a missing/unreadable original is not success or a new upload; completed exact receipt needs no bytes replay (1.709314ms)
+✔ H01/02/03: real saved Brief and original file prepare an immutable manual handoff and reopen exactly (197.698426ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 526.77661

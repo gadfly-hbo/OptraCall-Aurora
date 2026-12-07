@@ -1,0 +1,134 @@
+{
+  "at": "2026-12-07T16:57:12.462Z",
+  "url": "http://127.0.0.1:45825/tasks/be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+  "build": {
+    "commit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+    "dirty": true,
+    "hostSha256": "d5cef3d5ce8be50538fa85be85d62ac6f99f30db7a11d5e4455fae7f03c160f5",
+    "client": {
+      "app.js": "6b59506e0c41c795feb17c43baec5eeb2ed82ecb36c9ef75635755abac59b69a",
+      "app.css": "a13df54f522f11f9363bbd0b6adb2fc92702200a3cc6d56696aff8ac1b09a5c9",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "browser": "156.0.8078.79",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "errors": [],
+  "external": [],
+  "text": "跳到主要内容\nOptraCall-Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n\n工作空间\n\n工作台\nCase\n任务\n战略与目标\n知识资产\n\n我的关注\n\n关注后可以从这里继续推进\n\n本地存储\n让每一次推进都有迹可循\n设置\n任务\n搜索工作空间\n⌘ K\nt\n返回上个位置\n页面帮助\n任务中心\nT-000001\nT-000001\n待承接\n普通\n请求状态与等待方准确表达\n\nTask 管理记录 · 说明书 v1\n\n编辑基本信息\n任务过程\n任务助手\n任务说明书\n外发与进展\n交付与验收\n外发与进展\n\n管理准确要求与协作事实，执行在外部完成\n\n本地管理\n待承接\n外部最后已知\n已发送，待承接反馈\n人工登记 · 12/08 00:57\n进展按需接收到本地\n\n手工事实按实际依据登记；当前未连接市场，此处不代表外部实时状态。\n\n最后本地登记 12/08 00:57\n核对本地记录\n当前保存版\n说明书 v1\n本地修订，不自动交接\n本次发布 / 交接版\n说明书 v1\n完整正文与资料固定\n对方确认采用版\n尚无准确版本\n收到明确确认后才成立\n核对并交接新版要求\n查看交接\n查看交接\n当前有效委托与待确认新版\n全部交接记录 · 1\n交接 1 · v1 · 独立合成外部标签\n当前有效委托 · 1\n已登记发送\n\n说明书 v1 · 手工交接\n\n接收对象\n独立合成外部标签\n已知进展\n已发送，待承接反馈\n对外范围\n受限共享 · 本次选材\n本地操作者\nagent · 12/08 00:57\n查看准确工作要求与资料\n登记手工交接与进展\n协作沟通与管理\n记录澄清 / 阻塞\n\n消息、阻塞与控制请求均关联准确交接 1；每项澄清独立保留。\n\n澄清 / 协作消息 #1\n草稿未发送\n\n独立external-prepared原请求\n\nagent · 12/08 00:57 · 尚未发送 · 预期对方处理\n\n处理此请求\n澄清 / 协作消息 #2\n已登记手工发送\n\n独立external-sent原请求\n\nagent · 12/08 00:57 · 等待对方处理\n\n登记已手工发送\n\nagent · 人工登记 12/08 00:57 · 外部发生 未知\n\n处理此请求\n澄清 / 协作消息 #3\n已记录答复\n\n独立external-answered原请求\n\nagent · 12/08 00:57 · 原等待方：对方\n\n登记已手工发送\n\nagent · 人工登记 12/08 00:57 · 外部发生 未知\n\n实际答复：只答复此准确external请求\n\nagent · 人工登记 12/08 00:57 · 外部发生 未知\n\n澄清 / 协作消息 #4\n已取消未发请求\n\n独立external-cancelled原请求\n\nagent · 12/08 00:57 · 原等待方：对方\n\n取消未发请求\n\nagent · 人工登记 12/08 00:57 · 外部发生 未知\n\n澄清 / 协作消息 #5\n草稿未发送\n\n独立local-prepared原请求\n\nagent · 12/08 00:57 · 尚未发送 · 预期本地处理\n\n处理此请求\n澄清 / 协作消息 #6\n已登记手工发送\n\n独立local-sent原请求\n\nagent · 12/08 00:57 · 等待本地处理\n\n登记已手工发送\n\nagent · 人工登记 12/08 00:57 · 外部发生 未知\n\n处理此请求\n澄清 / 协作消息 #7\n已记录答复\n\n独立local-answered原请求\n\nagent · 12/08 00:57 · 原等待方：本地\n\n登记已手工发送\n\nagent · 人工登记 12/08 00:57 · 外部发生 未知\n\n实际答复：只答复此准确local请求\n\nagent · 人工登记 12/08 00:57 · 外部发生 未知\n\n澄清 / 协作消息 #8\n已取消未发请求\n\n独立local-cancelled原请求\n\nagent · 12/08 00:57 · 原等待方：本地\n\n取消未发请求\n\nagent · 人工登记 12/08 00:57 · 外部发生 未知\n\n已手工发送准确要求\n人工登记\n\n独立合成已发送；无真实外部渠道\n\nagent · 本地登记 12/08 00:57 · 外部发生 未知\n\n补发原要求\n请求撤回\n准备改派草稿\n本地管理终止\n\n撤回或停止请求需要外部确认。本地终止、关闭应用和离线均不代表外部工作已经停止。\n\n任务过程\n查看完整过程\n记录交接与协作\n\nagent · 12/08 00:57\n\n记录交接与协作\n\nagent · 12/08 00:57\n\n记录交接与协作\n\nagent · 12/08 00:57\n\n任务管理信息\n编辑\n负责人\nagent\n外部执行者\n暂不可得\n管理优先级\n普通\n期望日期\n未指定日期\n用途\n未设置\n创建人\nagent\n创建时间\n12/08 00:57\n主 Case\n独立F5最终实物\n推进中\n所属项目\nCase 直属\n\n负责人管理本地计划，执行者由交接记录确定；属性修订不会追改外部约定。\n\n本任务待处理\n提醒、未接收进展与待验收交付暂不可得，当前没有用状态换算份数。\n状态与处理边界\n\n已保存 draft 是正式 Task。待外发仅表示基本准备，外部事实由真实接收记录确定。\n\nAI 助手",
+  "theme": "dark",
+  "overflow": false,
+  "dom": [
+    {
+      "tag": "DIV",
+      "class": "task-detail-grid dispatch-page ",
+      "left": 272,
+      "width": 1132,
+      "height": 2678.84375,
+      "grid": "852px 255px",
+      "gap": "25px"
+    },
+    {
+      "tag": "DIV",
+      "class": "collaboration-communication",
+      "left": 273,
+      "width": 850,
+      "height": 1366.890625,
+      "grid": "none",
+      "gap": "normal"
+    },
+    {
+      "tag": "ARTICLE",
+      "class": "",
+      "left": 295,
+      "width": 806,
+      "height": 114.09375,
+      "grid": "none",
+      "gap": "normal"
+    },
+    {
+      "tag": "ARTICLE",
+      "class": "",
+      "left": 295,
+      "width": 806,
+      "height": 153.6875,
+      "grid": "none",
+      "gap": "normal"
+    },
+    {
+      "tag": "ARTICLE",
+      "class": "",
+      "left": 295,
+      "width": 806,
+      "height": 173.28125,
+      "grid": "none",
+      "gap": "normal"
+    },
+    {
+      "tag": "ARTICLE",
+      "class": "",
+      "left": 295,
+      "width": 806,
+      "height": 133.6875,
+      "grid": "none",
+      "gap": "normal"
+    },
+    {
+      "tag": "ARTICLE",
+      "class": "",
+      "left": 295,
+      "width": 806,
+      "height": 114.09375,
+      "grid": "none",
+      "gap": "normal"
+    },
+    {
+      "tag": "ARTICLE",
+      "class": "",
+      "left": 295,
+      "width": 806,
+      "height": 153.6875,
+      "grid": "none",
+      "gap": "normal"
+    },
+    {
+      "tag": "ARTICLE",
+      "class": "",
+      "left": 295,
+      "width": 806,
+      "height": 173.28125,
+      "grid": "none",
+      "gap": "normal"
+    },
+    {
+      "tag": "ARTICLE",
+      "class": "",
+      "left": 295,
+      "width": 806,
+      "height": 133.6875,
+      "grid": "none",
+      "gap": "normal"
+    },
+    {
+      "tag": "ARTICLE",
+      "class": "",
+      "left": 295,
+      "width": 806,
+      "height": 92.390625,
+      "grid": "none",
+      "gap": "normal"
+    },
+    {
+      "tag": "ASIDE",
+      "class": "stack task-side-column",
+      "left": 1149,
+      "width": 255,
+      "height": 975.4375,
+      "grid": "none",
+      "gap": "19px"
+    }
+  ]
+}

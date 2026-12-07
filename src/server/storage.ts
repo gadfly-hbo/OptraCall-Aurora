@@ -1,3 +1,4 @@
+import {COLLABORATION_SCHEMA} from './collaboration-schema.ts';
 import {createContentCommands} from './content-commands.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
 import {CONTENT_SCHEMA} from './content-schema.ts';
@@ -93,7 +94,7 @@ function readWorkspace(database: DatabaseSync): WorkspaceInfo {
 
 function validateDatabase(database: DatabaseSync): { version: number; workspace: WorkspaceInfo } {
   const version = Number(database.prepare('PRAGMA user_version').get()?.user_version);
-  if (![1, 2, 3, 4, 5, 6, 7, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
   if (database.prepare('PRAGMA application_id').get()?.application_id !== APPLICATION_ID) {
     throw new StorageInitializationError('Existing database is not an Aurora storage database.');
   }
@@ -150,6 +151,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
         database.exec(TASK_SCHEMA);
         database.exec(BRIEF_SCHEMA);
         database.exec(CONTENT_SCHEMA);
+        database.exec(COLLABORATION_SCHEMA);
         database.exec(`PRAGMA application_id = ${APPLICATION_ID}; PRAGMA user_version = ${SCHEMA_VERSION}; COMMIT`);
       } catch (error) {
         database.exec('ROLLBACK');
@@ -168,6 +170,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
           if (version < 6) database.exec(TASK_SCHEMA);
           if (version < 7) database.exec(BRIEF_SCHEMA);
           if (version < 8) database.exec(CONTENT_SCHEMA);
+          if (version < 9) database.exec(COLLABORATION_SCHEMA);
           database.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
         }
         validateDatabase(database);
@@ -186,7 +189,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
       get available() { return !closed && rootStorageAvailable(openedDatabase); },
       forActor(actor) {
         if (closed) throw new StorageInitializationError('Aurora storage is closed.');
-        return createRootCommands(openedDatabase, workspace.id, actor);
+        return createRootCommands(openedDatabase, workspace.id, actor,createContentCommands(openedDatabase,workspace.id,actor,dataDir));
       },
       contentsForActor(actor){
         if(closed)throw new StorageInitializationError('Aurora storage is closed.');

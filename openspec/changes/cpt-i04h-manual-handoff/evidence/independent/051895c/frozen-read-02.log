@@ -1,0 +1,14 @@
+00-initial [{"tag":"BUTTON","text":"交付与验收","name":"","action":"task-detail-tab","value":""},{"tag":"BUTTON","text":"编辑正文","name":"","action":"b-edit","value":""},{"tag":"BUTTON","text":"粘贴外部全文","name":"","action":"b-import","value":""},{"tag":"BUTTON","text":"检查整稿","name":"","action":"b-assistant","value":""},{"tag":"BUTTON","text":"","name":"","action":"b-ui-outline","value":""},{"tag":"BUTTON","text":"","name":"","action":"b-ui-outline","value":""},{"tag":"BUTTON","text":"","name":"","action":"b-ui-outline","value":""},{"tag":"BUTTON","text":"","name":"","action":"b-ui-outline","value":""},{"tag":"BUTTON","text":"查看完整过程","name":"","action":"t-history","value":""},{"tag":"BUTTON","text":"任务说明书 v1 已保存\n原操作者未知 · 原记录未提供准确时间 · 原时间：今天 10:42","name":"","action":"t-event","value":""},{"tag":"BUTTON","text":"查看准确版","name":"","action":"b-ref-open","value":""},{"tag":"BUTTON","text":"到知识资产","name":"","action":"b-ref-knowledge","value":""},{"tag":"BUTTON","text":"查看准确版","name":"","action":"b-ref-open","value":""},{"tag":"BUTTON","text":"到知识资产","name":"","action":"b-ref-knowledge","value":""},{"tag":"BUTTON","text":"比较","name":"","action":"b-compare","value":""},{"tag":"BUTTON","text":"v1","name":"","action":"b-version","value":""},{"tag":"BUTTON","text":"准确阅读","name":"","action":"b-version","value":""},{"tag":"BUTTON","text":"回填到编辑稿","name":"","action":"b-restore","value":""},{"tag":"BUTTON","text":"完整版本记录","name":"","action":"b-history","value":""},{"tag":"BUTTON","text":"编辑","name":"","action":"t-edit","value":""},{"tag":"BUTTON","text":"提升新客 30 日复购","name":"","value":""},{"tag":"BUTTON","text":"整理项目归属","name":"","action":"t-organize","value":""},{"tag":"BUTTON","text":"查看提醒","name":"","action":"t-needs","value":""},{"tag":"BUTTON","text":"终止未交接任务","name":"","action":"t-terminate","value":""},{"tag":"BUTTON","text":"AI 助手","name":"","action":"open-assistant","value":""}]
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 7000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: '外发与进展', exact: true })[22m
+
+    at /workspace/scratch/i04h-independent/051895c/frozen-read.mjs:7:134 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0

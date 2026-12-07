@@ -32,7 +32,7 @@ test('I01: new workspace has independent empty roots and current schema', t => {
   openWorkspaceStore(root).close();
   const db = new DatabaseSync(join(root, 'aurora.sqlite'), { readOnly: true });
   t.after(() => db.close());
-  assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 8);
+  assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 9);
   for (const table of ['cases', 'projects', 'tasks', 'root_events', 'root_operations', 'root_counters']) {
     assert.equal(db.prepare(`SELECT count(*) AS n FROM ${table}`).get()?.n, 0, `${table} must start empty`);
   }
@@ -49,7 +49,7 @@ test('I01: known skeleton v1 upgrades without replacing workspace or metadata', 
   assert.deepEqual(readFileSync(join(root, 'aurora.sqlite')), bytes, 'warm v2 open must not write');
   const db = new DatabaseSync(join(root, 'aurora.sqlite'), { readOnly: true });
   t.after(() => db.close());
-  assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 8);
+  assert.equal(db.prepare('PRAGMA user_version').get()?.user_version, 9);
 });
 
 test('I01: unexpected trigger in v1 is rejected before any schema upgrade', t => {
