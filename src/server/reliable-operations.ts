@@ -31,4 +31,3 @@ export function runOperation<T>(db:DatabaseSync,workspaceId:string,actor:LocalAc
 export function runTransaction<T>(db:DatabaseSync,action:()=>T,fail:Fail):T{
  db.exec('BEGIN IMMEDIATE');try{const value=action();db.exec('COMMIT');return value;}catch(error){try{db.exec('ROLLBACK');}catch{poisoned.add(db);try{db.close();}catch{/* Keep UNKNOWN. */}fail('STORAGE_UNKNOWN');}throw error;}
 }
-
