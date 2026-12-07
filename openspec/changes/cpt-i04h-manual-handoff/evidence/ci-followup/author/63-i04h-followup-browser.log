@@ -1,0 +1,18 @@
+✔ browser I04H: real confirmation, original file, manual stages, reopen and exact screenshot matrix (4518.676437ms)
+✔ browser I04H: saved v2, proposed exact requirements, explicit adoption and independent stop/clarification requests (6115.900459ms)
+✔ browser I04H: lost preparation ACK survives navigation/reopen and resolves the exact original without duplicate POST (2751.380881ms)
+✔ browser I04H: missing actual bytes block preparation, ordinary draft survives cancel, and late preflight cannot reopen or send (3136.949994ms)
+✔ browser I04H: original file lost ACK is globally recoverable after reopen and is not silently attached or sent (2271.778949ms)
+✔ browser I04H: semantic judgement and unsaved text are explicit, draft reopen restores neither authorization nor automatic handoff (3171.192872ms)
+✔ browser I04H: existing Case/Project edit forms show source-change guidance without a new approval flow (1710.622827ms)
+✔ browser I04H review R3: accepted-before-start is one accurate state in list, kanban and detail (3039.436879ms)
+✔ browser I04H review R4: invalid optional time never becomes corrupt pending storage, and both unfinished and valid time drafts reopen intact (3537.82008ms)
+✔ browser I04H review R5: answered and cancelled requests no longer claim to await handling (4054.494168ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34855.516132

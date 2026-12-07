@@ -1132,8 +1132,69 @@ test('browser I04H review R4: invalid optional time never becomes corrupt pendin
 });
 
 test('browser I04H review R5: answered and cancelled requests no longer claim to await handling',async t=>{
- const f=await handoffFixture(t),{page,shot}=f;await prepareHandoff(f);await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await page.getByRole('button',{name:'关闭详情',exact:true}).click();await manualFact(f,'sent');
- async function create(message,sent){await page.getByRole('button',{name:'记录澄清 / 阻塞',exact:true}).click();await page.locator('[name=collaborationMessage]').fill(message);if(sent)await page.locator('[name=requestAlreadySent]').check();await page.getByRole('button',{name:sent?'登记已手工发出请求':'保留未发请求',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});}
- await create('已经取消的原澄清请求',false);await page.getByRole('button',{name:'处理此请求',exact:true}).click();await page.locator('[name=requestAction]').selectOption('cancel');await page.getByRole('button',{name:'记录此动作',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});const cancelled=page.locator('.collaboration-communication>article').filter({hasText:'已经取消的原澄清请求'});assert.doesNotMatch(await cancelled.innerText(),/等待对方处理|等待本地处理/);
- await create('已经答复的原澄清请求',true);await page.getByRole('button',{name:'处理此请求',exact:true}).click();await page.locator('[name=requestResponse]').fill('已核对并记录这个准确问题的答复。');await page.getByRole('button',{name:'记录此动作',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});const answered=page.locator('.collaboration-communication>article').filter({hasText:'已经答复的原澄清请求'});assert.doesNotMatch(await answered.innerText(),/等待对方处理|等待本地处理/);await shot('h19-terminal-request-status',{fullPage:false});
+ const f=await handoffFixture(t),{page,host,id,shot}=f;
+ await prepareHandoff(f);
+ await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();
+ await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();
+ await page.getByRole('button',{name:'关闭详情',exact:true}).click();
+ await manualFact(f,'sent');
+ async function create(message,sent){
+  await page.getByRole('button',{name:'记录澄清 / 阻塞',exact:true}).click();
+  await page.locator('[name=collaborationMessage]').fill(message);
+  if(sent)await page.locator('[name=requestAlreadySent]').check();
+  await page.getByRole('button',{name:sent?'登记已手工发出请求':'保留未发请求',exact:true}).click();
+  await page.locator('dialog').waitFor({state:'hidden'});
+  const card=page.locator('.collaboration-communication>article').filter({hasText:message});
+  await card.getByText(sent?'已登记手工发送':'草稿未发送',{exact:true}).waitFor();
+  return card;
+ }
+ const cancelled=await create('已经取消的原澄清请求',false);
+ await cancelled.getByRole('button',{name:'处理此请求',exact:true}).click();
+ await page.locator('[name=requestAction]').selectOption('cancel');
+ await page.getByRole('button',{name:'记录此动作',exact:true}).click();
+ await page.locator('dialog').waitFor({state:'hidden'});
+ await cancelled.getByText('已取消未发请求',{exact:true}).waitFor();
+ assert.doesNotMatch(await cancelled.innerText(),/等待对方处理|等待本地处理/);
+ assert.equal(await cancelled.getByRole('button',{name:'处理此请求',exact:true}).count(),0);
+
+ const answered=await create('已经答复的原澄清请求',true);
+ await answered.getByRole('button',{name:'处理此请求',exact:true}).click();
+ await page.locator('[name=requestResponse]').fill('已核对并记录这个准确问题的答复。');
+ // Hold only the browser's follow-up GET; the real POST and SQLite commit still run.
+ const path=`**/api/tasks/${id}/collaboration`;
+ let answerPosts=0;
+ page.on('request',r=>{if(r.method()==='POST'&&r.url().startsWith(host.origin+`/api/tasks/${id}/collaboration/requests/`))answerPosts++;});
+ let release;
+ const gate=new Promise(resolve=>release=resolve);
+ await page.route(path,async route=>{await gate;await route.continue().catch(()=>{});});
+ try{
+  await Promise.all([
+   page.waitForRequest(r=>r.method()==='GET'&&r.url()===host.origin+`/api/tasks/${id}/collaboration`),
+   page.getByRole('button',{name:'记录此动作',exact:true}).click(),
+  ]);
+  await page.locator('dialog').waitFor({state:'hidden'});
+  const saved=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json();
+  const record=saved.requests.find(r=>r.message==='已经答复的原澄清请求');
+  assert.equal(record.state,'answered');
+  assert.equal(record.updates.at(-1).response,'已核对并记录这个准确问题的答复。');
+  assert.equal(saved.requests.find(r=>r.message==='已经取消的原澄清请求').state,'cancelled');
+  assert.equal(await answered.getByRole('button',{name:'处理此请求',exact:true}).isDisabled(),true);
+  assert.match(await answered.innerText(),/等待对方处理/,'a held refresh must keep the earlier known sent snapshot');
+ }finally{release();}
+ // Dialog closure acknowledges the write, not completion of the separate view refresh.
+ await answered.getByText('已记录答复',{exact:true}).waitFor();
+ await answered.getByText('实际答复：已核对并记录这个准确问题的答复。',{exact:true}).waitFor();
+ assert.doesNotMatch(await answered.innerText(),/等待对方处理|等待本地处理/);
+ assert.equal(await answered.getByRole('button',{name:'处理此请求',exact:true}).count(),0);
+ assert.equal(answerPosts,1);
+ await page.unroute(path);
+ await page.reload();
+ await cancelled.getByText('已取消未发请求',{exact:true}).waitFor();
+ await answered.getByText('已记录答复',{exact:true}).waitFor();
+ for(const card of [cancelled,answered]){
+  assert.doesNotMatch(await card.innerText(),/等待对方处理|等待本地处理/);
+  assert.equal(await card.getByRole('button',{name:'处理此请求',exact:true}).count(),0);
+ }
+ assert.equal(answerPosts,1);
+ await shot('h19-terminal-request-status',{fullPage:false});
 });
