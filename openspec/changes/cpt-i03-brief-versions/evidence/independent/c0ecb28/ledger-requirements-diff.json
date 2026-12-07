@@ -1,0 +1,1837 @@
+[
+  {
+    "id": "H06-1",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "H06-2",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "H06-3",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C01-1",
+    "changes": {
+      "status": {
+        "before": "partial",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C04-1",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C04-2",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C04-3",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C06-1",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02b-case-records/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02b-case-records/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C06-2",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02b-case-records/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02b-case-records/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C09-1",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C09-2",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C09-3",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C10-1",
+    "changes": {
+      "status": {
+        "before": "partial",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C10-2",
+    "changes": {
+      "status": {
+        "before": "partial",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C11-3",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C14-1",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C14-2",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C14-3",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C14-4",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C14-5",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C15-1",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02b-case-records/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02b-case-records/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C15-2",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02b-case-records/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02b-case-records/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C15-3",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02b-case-records/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02b-case-records/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C17-1",
+    "changes": {
+      "status": {
+        "before": "partial",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02b-case-records/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02b-case-records/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "C17-2",
+    "changes": {
+      "packages": {
+        "before": [
+          "I02A",
+          "I02B",
+          "I03T"
+        ],
+        "after": [
+          "I02A",
+          "I02B",
+          "I03T",
+          "REFS"
+        ]
+      },
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02b-case-records/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02b-case-records/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P01-1",
+    "changes": {
+      "status": {
+        "before": "partial",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P01-2",
+    "changes": {
+      "status": {
+        "before": "partial",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P01-3",
+    "changes": {
+      "status": {
+        "before": "partial",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P01-4",
+    "changes": {
+      "status": {
+        "before": "partial",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P03-1",
+    "changes": {
+      "packages": {
+        "before": [
+          "I02A",
+          "I02C",
+          "I03T"
+        ],
+        "after": [
+          "I02A",
+          "I02C",
+          "I03T",
+          "WH",
+          "I04D"
+        ]
+      },
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P03-2",
+    "changes": {
+      "status": {
+        "before": "partial",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P03-3",
+    "changes": {
+      "packages": {
+        "before": [
+          "I02A",
+          "I02C",
+          "I03T"
+        ],
+        "after": [
+          "I02A",
+          "I02C",
+          "I03T",
+          "WH",
+          "I03B",
+          "I04H"
+        ]
+      },
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P04-1",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P04-2",
+    "changes": {
+      "packages": {
+        "before": [
+          "I03T"
+        ],
+        "after": [
+          "I03T",
+          "I04A"
+        ]
+      },
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P04-3",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P04-4",
+    "changes": {
+      "packages": {
+        "before": [
+          "I03T"
+        ],
+        "after": [
+          "I03T",
+          "I04H"
+        ]
+      },
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P04-5",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P09-1",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P09-2",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P09-3",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P09-4",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P09-5",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P09-6",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P10-1",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P10-2",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "P10-3",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02c-project-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T01-1",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T01-2",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T01-3",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T01-4",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T02-1",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T02-2",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T02-4",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T03-1",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T03-2",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T03-3",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T03-4",
+    "changes": {
+      "packages": {
+        "before": [
+          "I03T"
+        ],
+        "after": [
+          "I03T",
+          "I04H"
+        ]
+      },
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T03-5",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T03-6",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T03-7",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T04-1",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T04-2",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T04-3",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T04-4",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T05-1",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T05-2",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T05-3",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T06-1",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T06-2",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T06-3",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T06-4",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T06-5",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T06-6",
+    "changes": {
+      "packages": {
+        "before": [
+          "I03T"
+        ],
+        "after": [
+          "I03T",
+          "I03B",
+          "I04A"
+        ]
+      },
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T07-1",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T07-2",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T07-3",
+    "changes": {
+      "packages": {
+        "before": [
+          "I03T"
+        ],
+        "after": [
+          "I03T",
+          "I04H"
+        ]
+      },
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T07-4",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T08-1",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T08-2",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T08-3",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T08-4",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T08-5",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T09-1",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T09-2",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T09-3",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T10-1",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T10-2",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T10-3",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "T10-4",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "DM03",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "DM08",
+    "changes": {
+      "packages": {
+        "before": [
+          "I03T"
+        ],
+        "after": [
+          "I03T",
+          "I03B"
+        ]
+      },
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "DM09",
+    "changes": {
+      "packages": {
+        "before": [
+          "I03T"
+        ],
+        "after": [
+          "I03T",
+          "I04H"
+        ]
+      },
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "DM17",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "DM18",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "SB03",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "SB10",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "SB13",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "R01",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "R13",
+    "changes": {
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i02b-case-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11#issuecomment-7440633530"
+        ],
+        "after": [
+          "openspec/changes/cpt-i02b-case-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11#issuecomment-7440633530",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "TA01",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "FE12",
+    "changes": {
+      "packages": {
+        "before": [
+          "I03T"
+        ],
+        "after": [
+          "I03T",
+          "WH",
+          "I03B",
+          "I04H"
+        ]
+      },
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "BE02",
+    "changes": {
+      "status": {
+        "before": "partial",
+        "after": "delivered"
+      },
+      "evidence": {
+        "before": [
+          "openspec/changes/cpt-i01-root-models/reuse.md",
+          "openspec/changes/cpt-i02b-case-records/result.md"
+        ],
+        "after": [
+          "openspec/changes/cpt-i01-root-models/reuse.md",
+          "openspec/changes/cpt-i02b-case-records/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  },
+  {
+    "id": "BE06",
+    "changes": {
+      "status": {
+        "before": "pending",
+        "after": "partial"
+      },
+      "evidence": {
+        "before": [],
+        "after": [
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,133 @@
+▶ BF06: leaving Task revokes pending import, restore and discard adoption before the same editor is reopened
+  ✖ import (2341.523343ms)
+  ✖ restore (2114.955016ms)
+  ✖ restore-read (2364.369273ms)
+  ✖ discard (2216.402689ms)
+✖ BF06: leaving Task revokes pending import, restore and discard adoption before the same editor is reopened (9039.411844ms)
+✖ BF08: leaving during explicit baseline review cannot rebase or back up over the reopened local draft (2822.526573ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12284.996892
+
+✖ failing tests:
+
+test at ../../../../OptraCall-Aurora/tests/browser/case-project.test.mjs:1020:74
+✖ import (2341.523343ms)
+  AssertionError [ERR_ASSERTION]: a cancelled old adoption must never write the reopened editor cache
+  + actual - expected
+  
+  + '# 已取消弹窗候选I'
+  - '# 返回后新写但尚未自动保存的B'
+       ^
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1031:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1020:66)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '# 已取消弹窗候选I',
+    expected: '# 返回后新写但尚未自动保存的B',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../OptraCall-Aurora/tests/browser/case-project.test.mjs:1020:74
+✖ restore (2114.955016ms)
+  AssertionError [ERR_ASSERTION]: a cancelled old adoption must never write the reopened editor cache
+  + actual - expected
+  
+  + '# 原保存文A'
+  - '# 返回后新写但尚未自动保存的B'
+       ^
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1031:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1020:66)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '# 原保存文A',
+    expected: '# 返回后新写但尚未自动保存的B',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../OptraCall-Aurora/tests/browser/case-project.test.mjs:1020:74
+✖ restore-read (2364.369273ms)
+  AssertionError [ERR_ASSERTION]: a cancelled old adoption must never write the reopened editor cache
+  + actual - expected
+  
+  + '# 原保存文A'
+  - '# 返回后新写但尚未自动保存的B'
+       ^
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1031:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1020:66)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '# 原保存文A',
+    expected: '# 返回后新写但尚未自动保存的B',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../OptraCall-Aurora/tests/browser/case-project.test.mjs:1020:74
+✖ discard (2216.402689ms)
+  AssertionError [ERR_ASSERTION]: a cancelled old adoption must never write the reopened editor cache
+  + actual - expected
+  
+  + '# 原保存文A'
+  - '# 返回后新写但尚未自动保存的B'
+       ^
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1031:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1020:66)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '# 原保存文A',
+    expected: '# 返回后新写但尚未自动保存的B',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../OptraCall-Aurora/tests/browser/case-project.test.mjs:1042:1
+✖ BF08: leaving during explicit baseline review cannot rebase or back up over the reopened local draft (2822.526573ms)
+  AssertionError [ERR_ASSERTION]: unmounted review cannot alter editor baselines, body or backup history
+  + actual - expected
+  
+    [
+      [
+  +     'aurora.brief.c78a3a04-a496-4d77-9fc7-4842eb36b559.188a8b7c-7531-4865-99db-2b68158fba82.local:1000.a3a052af-5d79-4d6f-a279-60ad49f6d3d5.backups',
+  +     '[{"at":"2026-12-06T06:12:21.270Z","label":"核对基准变化前保留的稿件","editor":{"body":"# 原本我的稿A","references":[],"reason":"","providedBy":"","baseVersion":1,"baseTaskRevision":1,"draftRevision":1}},{"at":"2026-12-06T06:12:21.270Z","label":"核对基准变化时保留的 Host 草稿","editor":{"body":"# 核对的保存版C","references":[],"reason":"","providedBy":"","baseVersion":2,"baseTaskRevision":2,"draftRevision":3}}]'
+  +   ],
+  +   [
+        'aurora.brief.c78a3a04-a496-4d77-9fc7-4842eb36b559.188a8b7c-7531-4865-99db-2b68158fba82.local:1000.a3a052af-5d79-4d6f-a279-60ad49f6d3d5.editor',
+  +     '{"body":"# 原本我的稿A","references":[],"reason":"","providedBy":"","baseVersion":2,"baseTaskRevision":2,"draftRevision":3}'
+  -     '{"body":"# 返回后新稿B","references":[],"reason":"","providedBy":"","baseVersion":1,"baseTaskRevision":1,"draftRevision":1}'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1046:331)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'aurora.brief.c78a3a04-a496-4d77-9fc7-4842eb36b559.188a8b7c-7531-4865-99db-2b68158fba82.local:1000.a3a052af-5d79-4d6f-a279-60ad49f6d3d5.backups', '[{"at":"2026-12-06T06:12:21.270Z","label":"核对基准变化前保留的稿件","editor":{"body":"# 原本我的稿A","references":[],"reason":"","providedBy":"","baseVersion":1,"baseTaskRevision":1,"draftRevision":1}},{"at":"2026-12-06T06:12:21.270Z","label":"核对基准变化时保留的 Host 草稿","editor":{"body":"# 核对的保存版C","references":[],"reason":"","providedBy":"","baseVersion":2,"baseTaskRevision":2,"draftRevision":3}}]' ], [ 'aurora.brief.c78a3a04-a496-4d77-9fc7-4842eb36b559.188a8b7c-7531-4865-99db-2b68158fba82.local:1000.a3a052af-5d79-4d6f-a279-60ad49f6d3d5.editor', '{"body":"# 原本我的稿A","references":[],"reason":"","providedBy":"","baseVersion":2,"baseTaskRevision":2,"draftRevision":3}' ] ],
+    expected: [ [ 'aurora.brief.c78a3a04-a496-4d77-9fc7-4842eb36b559.188a8b7c-7531-4865-99db-2b68158fba82.local:1000.a3a052af-5d79-4d6f-a279-60ad49f6d3d5.editor', '{"body":"# 返回后新稿B","references":[],"reason":"","providedBy":"","baseVersion":1,"baseTaskRevision":1,"draftRevision":1}' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,117 @@
+{
+  "name": "brief-old-version-restore-choice-1440",
+  "at": "2026-12-06T04:00:57.211Z",
+  "url": "http://127.0.0.1:3014/#task/t01",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "sha256": "780e202b3679a086aa30e10b1cd4a476348b14365afc4de4dd08fb8ca7d6e210",
+  "dialogs": [
+    {
+      "class": "modal wide",
+      "text": "将保存版 v1 回填到编辑稿\n\n旧保存版与采用位置保持不变。回填后仍需编辑核对，再明确保存成新序号。\n\n目标：准确 v1 → 未保存编辑稿；当前保存版仍为 v2。\n预览目标保存版 v1\n取消\n回填到编辑稿 · 不保存",
+      "rect": {
+        "x": 355,
+        "y": 373.640625,
+        "width": 730,
+        "height": 252.71875,
+        "top": 373.640625,
+        "right": 1085,
+        "bottom": 626.359375,
+        "left": 355
+      }
+    }
+  ],
+  "forms": [
+    {
+      "name": "b-restore",
+      "controls": [
+        {
+          "name": "taskId",
+          "type": "hidden",
+          "value": "t01",
+          "visible": false,
+          "text": ""
+        },
+        {
+          "name": "baseVersion",
+          "type": "hidden",
+          "value": "2",
+          "visible": false,
+          "text": ""
+        },
+        {
+          "name": "draftRevision",
+          "type": "hidden",
+          "value": "0",
+          "visible": false,
+          "text": ""
+        },
+        {
+          "name": "version",
+          "type": "hidden",
+          "value": "1",
+          "visible": false,
+          "text": ""
+        },
+        {
+          "name": "currentVersion",
+          "type": "hidden",
+          "value": "2",
+          "visible": false,
+          "text": ""
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": ""
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": ""
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": ""
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": ""
+        },
+        {
+          "name": "inputRefs",
+          "type": "hidden",
+          "value": "[]",
+          "visible": false,
+          "text": ""
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "取消"
+        },
+        {
+          "name": "",
+          "type": "submit",
+          "value": "",
+          "visible": true,
+          "text": "回填到编辑稿 · 不保存"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+[
+  {
+    "id": "B01-1",
+    "expected": "保留Task说明书页签，阅读以正文为主，参考资料单列。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "BriefBody/Sidebar；真实手动三视口阅读，manual/product-read-*新截图；正文主列/资料单列。"
+  },
+  {
+    "id": "B01-2",
+    "expected": "保留四类信息为建议章节，允许自行增加章节，不强制四字段或四段表单。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "BriefBody单body/MarkdownDocument；自定义正文与标题/列表/表格保全，visual-review与121核心。"
+  },
+  {
+    "id": "B01-3",
+    "expected": "清楚区分当前保存版、未保存修改和已交接版，均有准确入口；未保存草稿不冒充当前保存内容。",
+    "result": "PARTIAL",
+    "evidenceAndBoundary": "当前vN与未保存稿分明；真实交接准确入口/差异留I04H，不能从never/unknown声称已交接。"
+  },
+  {
+    "id": "B01-4",
+    "expected": "精简呈现Case/Project及决定准确来源，按需展开，不将全部背景自动复制进正文。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "Task Source及准确refs按需展开；创建与编辑不复制Case/Project正文，62浏览器C/P来源回归。"
+  },
+  {
+    "id": "B01-5",
+    "expected": "支持Markdown标题、列表、表格及轻目录，适合长文阅读。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "markdown.tsx token→React、outline；SSR＋真实产品原图可读标题/列表/表格。"
+  },
+  {
+    "id": "B02-1",
+    "expected": "一份Markdown正文编辑，四类信息为建议章节，保留用户自定义结构。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "单textarea Markdown全文，原自定义结构通过HTTP保存/重开。"
+  },
+  {
+    "id": "B02-2",
+    "expected": "改为Task内阅读/编辑模式，大正文区可同时查看资料，替代编辑弹窗。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "Task内编辑卡+同列资料picker；1440/1024双列，390上下单列，实物已看。"
+  },
+  {
+    "id": "B02-3",
+    "expected": "自动保留未提交编辑草稿，用户明确点保存才形成版本；所有来源进入同一保存入口。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "私有自动稿与明确保存分开；新schema6完整丢稿及原副本通过。C2取消五路径/late POST原pending逐字节保全，121/62及独立探针。"
+  },
+  {
+    "id": "B02-4",
+    "expected": "正文不完整也可保存，已知缺项明示；不将外发完整性作为编辑保存门槛。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "空白/不完整v1及自定义正文可存；UI明示建议章节与不完整边界，不把未解析章节当丢段理由。"
+  },
+  {
+    "id": "B02-5",
+    "expected": "支持外部人工或agent全文粘贴，原文不丢段；文本里的资料名称、链接或声称版本不自动变为可信绑定。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "完整外部原文只入同稿；冻结打开基准，fresh变化拒绝覆盖，保存未采用候选；离开/弹窗卸载后撤销采用资格。dialog-scroll实际三宽长文采用通过。"
+  },
+  {
+    "id": "B02-6",
+    "expected": "Pi全文/选段建议先预览，采用只进入编辑稿，用户可继续修改再统一保存；取消直接保存的旧路径。",
+    "result": "PARTIAL",
+    "evidenceAndBoundary": "管理助手禁用，PIA尚未真实接线，未运行模拟AI替代。"
+  },
+  {
+    "id": "B02-7",
+    "expected": "恢复正文、选材和准确refs；来源或默认版本变化不覆盖用户输入与选择。",
+    "result": "PARTIAL",
+    "evidenceAndBoundary": "C/P/input准确refs与来源变化不改用户稿；R2与R4均独立重验修复。正式知识/文件仍KLOCAL/I06F/REFS后续。"
+  },
+  {
+    "id": "B02-8",
+    "expected": "人工、导入、AI均基于准确Task、保存版和编辑稿；任一基准变化保留双方内容并提示处理，不静默覆盖或自动合并。",
+    "result": "PASS local / AI partial",
+    "evidenceAndBoundary": "三基准与内容代际显式核对，fresh不同只更新比较；readonly重试不采用。取消及迟到旧GET不改新实例稿/基准/备份；未接真实AI。"
+  },
+  {
+    "id": "B03-1",
+    "expected": "首次Task保存可建立不完整v1；说明书版本表示保存，不额外增加发布或审批状态。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "createTask＋Brief v1同一root operation/事务，旧Task不补造；121核心及独立schema6保全。"
+  },
+  {
+    "id": "B03-2",
+    "expected": "正文或准确refs变化才新建不可变版，人工/AI/导入共用no-op；Task本地属性变更不另成说明书版本。",
+    "result": "PARTIAL",
+    "evidenceAndBoundary": "正文/refs-only才追加、reason-only/no-op不造版；Pi候选消费者后续。"
+  },
+  {
+    "id": "B03-3",
+    "expected": "每版冻结完整正文及准确ref manifest，包括知识、项目约定、相关决定和明确输入；保存的版本不靠当前Task来源回填。",
+    "result": "PARTIAL",
+    "evidenceAndBoundary": "保存版冻结body/typed C/P/input manifest；正式知识/文件尚未接线，不认作完整K manifest。"
+  },
+  {
+    "id": "B03-4",
+    "expected": "保存人、准确时间、修改说明属于新version；外部提供者另记。修改说明可选，旧未知元数据不补造，不给旧版挂新说明。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "append新actor/准确ISO时间/reason/provider；原版不可变；同原操作重放元数据保持。"
+  },
+  {
+    "id": "B03-5",
+    "expected": "整体保存成功或整体失败，双击不产生重复版；失败保留编辑稿与原保存版，不部分改正文或引用。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "121核心/62 bundled及本轮independent-probes真实SQLite trigger故障整体回滚、同operation重试原回执、异载荷409、lostACK跨Host重开只有1次save。"
+  },
+  {
+    "id": "B03-6",
+    "expected": "主阅读页提示当前新版与已交接版差异并能准确看旧版；新保存不追改既有交接，重新交接留E。",
+    "result": "PARTIAL",
+    "evidenceAndBoundary": "当前保存与外部交接明确分开，真实准确handoff/采用留I04H。"
+  },
+  {
+    "id": "B03-7",
+    "expected": "同一助手可检查整稿缺项、歧义、冲突及引用问题并提出具体建议；不替代E外发完整性门槛。",
+    "result": "PARTIAL",
+    "evidenceAndBoundary": "整稿助手尚未连接；不把格式提示说成真实歧义/冲突检查。"
+  },
+  {
+    "id": "B04-1",
+    "expected": "当前与历史统一列表，显示version、保存人、准确时间、修改说明和已知采用位置。",
+    "result": "PARTIAL",
+    "evidenceAndBoundary": "统一当前/历史actor/time/reason列表可读；真实采用位置未知，留I04H。"
+  },
+  {
+    "id": "B04-2",
+    "expected": "历史读回当时正文与准确refs；旧未知明确未知，不用当前正文、元数据或refs冒充。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "version读取准确不可变body/manifest；缺版不取current；任意历史与schema6未知不补造。"
+  },
+  {
+    "id": "B04-3",
+    "expected": "可选择两个保存版轻量比较正文与引用，默认与上一保存版比较。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "真实双select横排、previous/current默认、分页旧版本选择；独立R3原图与BF01 26版覆盖。"
+  },
+  {
+    "id": "B04-4",
+    "expected": "对可编辑Task，旧版只回填到编辑草稿，再保存成新版本；保准确旧refs和原history，不直接覆盖或倒拨当前版本。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "旧版只入编辑稿再明确保存新序号，原history不动；冻结打开输入/基准，旧版准确GET与fresh GET取消均不会写新稿。"
+  },
+  {
+    "id": "B04-5",
+    "expected": "版本有序、可继续加载并关联已知handoff；已被使用版本保留，不倒拨版本号。",
+    "result": "PARTIAL",
+    "evidenceAndBoundary": "26版分页完整有序，DB current_version仅+1且历史不可删改；真实handoff关联待I04H。"
+  },
+  {
+    "id": "B05-1",
+    "expected": "区分知识、决定、项目约定和Task输入；可用临时材料说明/链接，不强迫所有资料企业知识化。附件storage/upload留K/O。",
+    "result": "PARTIAL",
+    "evidenceAndBoundary": "真实C/P/input角色分别表达；临时链接只说明；KLOCAL/I06F正式知识与文件后续。"
+  },
+  {
+    "id": "B05-2",
+    "expected": "资料可搜索、预览、显式选材且可空，不默认勾整个Case资产；P新项目任务共约默认可移除规则保持。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "创建/编辑同BriefPicker，搜索/准确预览/版本select/可空；项目约定默认可移除，不选整Case。"
+  },
+  {
+    "id": "B05-3",
+    "expected": "新引用默认本地当前确认版，另显云端可读性；已有准确旧ref不自动升级。",
+    "result": "PARTIAL",
+    "evidenceAndBoundary": "C/P准确选择有效；知识本地确认默认与云可读性无真实K消费者，不冒充验证。"
+  },
+  {
+    "id": "B05-4",
+    "expected": "新增、移除、换版先进入编辑稿，保存时属于新说明书版本；不直接改当前保存版或已交接引用。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "增删换版先入draft；明确save冻结新manifest，no-op保旧版本。"
+  },
+  {
+    "id": "B05-5",
+    "expected": "创建与编辑共用picker；已缺失/不可读的原refs保准确占位，只有用户明确移除才移除，承接T草稿/准确来源原则。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "共享组件，selected缺失来源补准确占位；保旧metadata；新未核来源拒绝，既有失读引用保留。"
+  },
+  {
+    "id": "B05-6",
+    "expected": "仅对实际refs提示新版、缺版、撤回或读取失败，保身份且不静默升级/删除；恢复读取原准确版本。",
+    "result": "PARTIAL",
+    "evidenceAndBoundary": "实际选C/P新版/撤回/缺版/暂败/403 UI处理通过；403是合成注入，真实K撤回/ACL后续。"
+  },
+  {
+    "id": "B05-7",
+    "expected": "资料与项目约定不无条件覆盖任务正文，冲突由助手指出、负责人澄清；当前外部执行依据准确handoff，不因本地说明书变化自动改变。",
+    "result": "PARTIAL",
+    "evidenceAndBoundary": "正文与refs分别冻结，不因约定更新覆盖；助手冲突建议PIA/准确执行handoff I04H后续。"
+  },
+  {
+    "id": "B06-1",
+    "expected": "在Task内准确预览，关闭后继续原阅读/编辑位置及草稿。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "本轮exact-reader独立操作准确预览、合成403/断网重试，关闭回原焦点与未保存稿；62浏览器原位置断言和三视口实物有效。"
+  },
+  {
+    "id": "B06-2",
+    "expected": "展示所选版本metadata，不取当前title/category冒充；旧版缺字段明确未知。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "manifest固定所选版recordedAt/by/label，reader读取exact；未取当前根title或最新正文冒旧版。"
+  },
+  {
+    "id": "B06-3",
+    "expected": "当前说明书、历史版及Task过程中的refs均可点击并打开同一准确reader。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "BriefReferences用于当前/历史；TaskProcess→BriefVersionReader→同ExactReferenceReader；62浏览器入口回归。"
+  },
+  {
+    "id": "B06-4",
+    "expected": "无正文、缺版、暂时读取失败、无权分别表达，保留引用和准确定位并提供相应恢复。",
+    "result": "PARTIAL",
+    "evidenceAndBoundary": "空正文、NOT_FOUND、暂败、FORBIDDEN分别表达并可重试；真实K ACL与文件正文不存在，不能全量PASS。"
+  },
+  {
+    "id": "B06-5",
+    "expected": "全文、节选、摘要分别标明所见范围，摘要不冒充正文。",
+    "result": "PASS local",
+    "evidenceAndBoundary": "C/P记录标完整正文；input标仅链接/仅说明，URL无获取，不以摘要冒全文。"
+  },
+  {
+    "id": "B07-1",
+    "expected": "复用K准确reader读取所有已保存准确旧版，取消Task仅current/previous的旧限制；缺失版仍如实降级。",
+    "result": "PARTIAL",
+    "evidenceAndBoundary": "当前真实C/P record全历史可读，无current/previous限制；正式K reader仍KLOCAL/REFS责任。"
+  },
+  {
+    "id": "B07-2",
+    "expected": "跳到K的准确asset/version，并可返回原Task、页签及编辑稿。",
+    "result": "PARTIAL",
+    "evidenceAndBoundary": "正式K asset/version路由尚未实现，不造假K导航；真实C/P预览返回可用。"
+  },
+  {
+    "id": "B07-3",
+    "expected": "本地可读、云端已发布、外部已授权分开；绑定不自动上传、发布或授予MCP访问，本地路径不表示外部拿到文件。真实交接与授权协议留E/K/O。",
+    "result": "PARTIAL",
+    "evidenceAndBoundary": "选材未触发上传/授权/外发；真实云发布/外部权限与回执留E/K/O。"
+  }
+]

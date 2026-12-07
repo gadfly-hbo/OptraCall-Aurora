@@ -1,0 +1,23 @@
+✔ BV04/08 browser: whole-text import is a draft; exact history compare and restore create only a subsequent version (2863.773439ms)
+✔ BF01: comparison uses real saved-version selects with previous/current defaults and older-page choices (2433.320033ms)
+✔ BF02: a newer baseline arriving during explicit review is shown for another comparison, never silently adopted (2586.185714ms)
+✔ BF03: explicitly discarding a schema6 Task first draft clears its temporary refs and metadata while preserving the backup (2363.141333ms)
+▶ BF04: import and old-version restore keep their opening baseline and preserve a rejected candidate when another save arrives
+  ✔ import (1925.202619ms)
+  ✔ restore (1873.003648ms)
+✔ BF04: import and old-version restore keep their opening baseline and preserve a rejected candidate when another save arrives (3799.361061ms)
+✔ BF05: an older read cannot roll the same-Task private draft backwards after a newer autosave ACK (3316.83167ms)
+▶ BF06: leaving Task revokes pending import, restore and discard adoption before the same editor is reopened
+  ✔ import (2157.152518ms)
+  ✔ restore (2299.167574ms)
+  ✔ discard (2151.342706ms)
+✔ BF06: leaving Task revokes pending import, restore and discard adoption before the same editor is reopened (6610.383853ms)
+✔ BF07: a draft ACK after leaving Task keeps the exact pending receipt and cannot start a new formal save (1899.343443ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26332.251272

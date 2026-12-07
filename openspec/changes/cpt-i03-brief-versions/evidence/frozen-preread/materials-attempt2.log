@@ -1,0 +1,40 @@
+brief-picker-1440
+brief-picker-search-1440
+brief-reference-exact-1440
+brief-knowledge-exact-1440
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 8000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-action="b-return-task"]')[22m
+[2m    - locator resolved to <button type="button" class="btn btn-secondary" data-action="b-return-task">返回原Task与编辑稿</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <div data-backdrop="detail" class="detail-backdrop">…</div> intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <div data-backdrop="detail" class="detail-backdrop">…</div> intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    15 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <div data-backdrop="detail" class="detail-backdrop">…</div> intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+    at /workspace/scratch/i03b-baseline/read-materials.mjs:7:421 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0

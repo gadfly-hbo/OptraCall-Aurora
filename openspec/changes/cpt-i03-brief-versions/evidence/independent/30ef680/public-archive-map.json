@@ -1,0 +1,1927 @@
+{
+  "candidate": "30ef68058ea437e3cbc63367d00f2b40a1a34e96",
+  "entries": [
+    {
+      "path": "audit-stderr.log",
+      "sha256": "40713978869e4c71b631042f3a21e9990d707bc6fb70d7d3760544db4b00af85",
+      "bytes": 209,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/audit-stderr.log",
+      "public": true
+    },
+    {
+      "path": "audit.json",
+      "sha256": "b8c0f4fde354ad80fcfa4e68913142b60b0a9e35465fdd1e3d1dd936e6485a29",
+      "bytes": 361,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/audit.json",
+      "public": true
+    },
+    {
+      "path": "author-evidence-review.json",
+      "sha256": "357ad011e6095e4941b13bbb55a4152314352e770b375f39e05d464d08679e79",
+      "bytes": 13869,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/author-evidence-review.json",
+      "public": true
+    },
+    {
+      "path": "b40-matrix.json",
+      "sha256": "bba896788ad2303c5bd09fd045bcd05db27d2fabee9a6d7389c9465171722ea7",
+      "bytes": 13362,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/b40-matrix.json",
+      "public": true
+    },
+    {
+      "path": "browser-suite.log",
+      "sha256": "598e6b005caf2f4a2508c6680dd9acfe754fc2eaffb56fd3d7ce37f47bae60a4",
+      "bytes": 7528,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/browser-suite.log",
+      "public": true
+    },
+    {
+      "path": "c0ecb28-archive-receipt.json",
+      "sha256": "073ff31adb6a52e4fb984277731db2bae1d46844b2f5f315a2a609d7d7c9c213",
+      "bytes": 59,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/c0ecb28-archive-receipt.json",
+      "public": true
+    },
+    {
+      "path": "c1-archive-receipt.json",
+      "sha256": "567729f297e8b693b2240820b6719124d778fbb28b7305dac724947a8a6f25fe",
+      "bytes": 91,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/c1-archive-receipt.json",
+      "public": true
+    },
+    {
+      "path": "c1-restoration-receipt.json",
+      "sha256": "2a037eb88851010c9cc4ebd85bb67aef77464f3cbd2a4bad11f8ba5d1ea11fa1",
+      "bytes": 257,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/c1-restoration-receipt.json",
+      "public": true
+    },
+    {
+      "path": "cancel-discard-close.json",
+      "sha256": "1aff36f796932c34d424461078ea28c3b7feef0b4538624958a98e8dc7e4bca4",
+      "bytes": 24,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-discard-close.json",
+      "public": true
+    },
+    {
+      "path": "cancel-discard-data/aurora.sqlite",
+      "sha256": "f6e29e0b71067a70252f79eb3bedbb710c88cd8335d189cf88ab91453ffff871",
+      "bytes": 409600,
+      "publication": "synthetic-db-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-discard-data/aurora.sqlite",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "cancel-discard-identity.json",
+      "sha256": "fe88e35ac8dc702d314d3c6592abec75b6f9855f6719edaedc6833967f4c5dbc",
+      "bytes": 1269,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-discard-identity.json",
+      "public": true
+    },
+    {
+      "path": "cancel-discard.png",
+      "sha256": "c8fbe191aff2e987570539fe180277a90a161b8f484c8f19e64336574c840254",
+      "bytes": 234804,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-discard.png",
+      "public": true
+    },
+    {
+      "path": "cancel-import-close.json",
+      "sha256": "1aff36f796932c34d424461078ea28c3b7feef0b4538624958a98e8dc7e4bca4",
+      "bytes": 24,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-import-close.json",
+      "public": true
+    },
+    {
+      "path": "cancel-import-data/aurora.sqlite",
+      "sha256": "ae53824b2263992a9703f6b7f49b0af9a364e5c8215b7c76135b728efa3f6932",
+      "bytes": 409600,
+      "publication": "synthetic-db-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-import-data/aurora.sqlite",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "cancel-import-identity.json",
+      "sha256": "99e5376bcb94bab2a00c0e723d8cc73bb1ca2eb7b97746f95dc34d44ce7d0b24",
+      "bytes": 1268,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-import-identity.json",
+      "public": true
+    },
+    {
+      "path": "cancel-import.png",
+      "sha256": "a972c49811cb37dd66491902df564553ab73ecc03b5d7354016c1a213e75f8d7",
+      "bytes": 234029,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-import.png",
+      "public": true
+    },
+    {
+      "path": "cancel-matrix-result.json",
+      "sha256": "a2dac7cc562da56e420d516030a08548fcac053fca31dc4e1ae446796b0f65e4",
+      "bytes": 12725,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-matrix-result.json",
+      "public": true
+    },
+    {
+      "path": "cancel-matrix.log",
+      "sha256": "18ce98b6477ff3a0106d0e32ed587cba4a119e2542e12aba77af871737c85e3b",
+      "bytes": 68,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-matrix.log",
+      "public": true
+    },
+    {
+      "path": "cancel-matrix.mjs",
+      "sha256": "9e5008de0f1a65e60795025eca25cf9dda289996b10944ede1a73189369c4810",
+      "bytes": 3707,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-matrix.mjs",
+      "public": true
+    },
+    {
+      "path": "cancel-rebase-close.json",
+      "sha256": "1aff36f796932c34d424461078ea28c3b7feef0b4538624958a98e8dc7e4bca4",
+      "bytes": 24,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-rebase-close.json",
+      "public": true
+    },
+    {
+      "path": "cancel-rebase-data/aurora.sqlite",
+      "sha256": "19c5187fadec81dfc9d90e6c389cc70b125060f5afe15c2a21dd12c8795c81a4",
+      "bytes": 417792,
+      "publication": "synthetic-db-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-rebase-data/aurora.sqlite",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "cancel-rebase-identity.json",
+      "sha256": "489afae3c5003e7b19806d97a03c3d58771d795c764dc4a78075eeb1c9d2f8ec",
+      "bytes": 1268,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-rebase-identity.json",
+      "public": true
+    },
+    {
+      "path": "cancel-rebase.png",
+      "sha256": "745bf7f3b5c17bb588aab6cb7aadf821b356850ae08fe4e06310b816205be75f",
+      "bytes": 253400,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-rebase.png",
+      "public": true
+    },
+    {
+      "path": "cancel-restore-close.json",
+      "sha256": "1aff36f796932c34d424461078ea28c3b7feef0b4538624958a98e8dc7e4bca4",
+      "bytes": 24,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-restore-close.json",
+      "public": true
+    },
+    {
+      "path": "cancel-restore-data/aurora.sqlite",
+      "sha256": "f0b17f34aed9e31827d73eea356b463c6ebe5fe46c86fbecc68f034982069aef",
+      "bytes": 409600,
+      "publication": "synthetic-db-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-restore-data/aurora.sqlite",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "cancel-restore-identity.json",
+      "sha256": "5c8213f596ef696012e182543c28b000aaa682c56ccef4338e338938873fa5e9",
+      "bytes": 1269,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-restore-identity.json",
+      "public": true
+    },
+    {
+      "path": "cancel-restore-read-close.json",
+      "sha256": "1aff36f796932c34d424461078ea28c3b7feef0b4538624958a98e8dc7e4bca4",
+      "bytes": 24,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-restore-read-close.json",
+      "public": true
+    },
+    {
+      "path": "cancel-restore-read-data/aurora.sqlite",
+      "sha256": "fe9695f6626e34949a920db3fa43987063c1301051098e425a4303a356bab74d",
+      "bytes": 409600,
+      "publication": "synthetic-db-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-restore-read-data/aurora.sqlite",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "cancel-restore-read-identity.json",
+      "sha256": "05e9d27dd70f6a8d678088480b805d7f38063284a5eb895397a1e494f3b35a99",
+      "bytes": 1274,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-restore-read-identity.json",
+      "public": true
+    },
+    {
+      "path": "cancel-restore-read.png",
+      "sha256": "bbdd78349f5d51046375329a28440a529f835d5b1933a8068ea00e3e0fb38e1f",
+      "bytes": 236025,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-restore-read.png",
+      "public": true
+    },
+    {
+      "path": "cancel-restore.png",
+      "sha256": "783b7bd1e0ac53b8cdd7fded0bdae06768f0d6606463180aee7e8d0e46f5bc27",
+      "bytes": 234624,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/cancel-restore.png",
+      "public": true
+    },
+    {
+      "path": "candidate-diff-inventory.json",
+      "sha256": "bf808f1bc5ea6b9b7ef12e3a11eccb40600e35fa799550d3d8e7a7eae024459a",
+      "bytes": 257262,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/candidate-diff-inventory.json",
+      "public": true
+    },
+    {
+      "path": "check.log",
+      "sha256": "0510668bcc7e55679e103fa52ff2d017c75f528120324daa251205198af3bf57",
+      "bytes": 14161,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/check.log",
+      "public": true
+    },
+    {
+      "path": "dependency-review.json",
+      "sha256": "4625114c96aab9ec2113d51efb08b27f7de90ded289296ea4331de0a0d681665",
+      "bytes": 2311,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/dependency-review.json",
+      "public": true
+    },
+    {
+      "path": "dialog-scroll-1024-immediate.png",
+      "sha256": "5f66328de7df12e7d55e59c13ded1948bcec96501658a9547f56e59cd9eea5d4",
+      "bytes": 137646,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/dialog-scroll-1024-immediate.png",
+      "public": true
+    },
+    {
+      "path": "dialog-scroll-1024-stable.png",
+      "sha256": "5f66328de7df12e7d55e59c13ded1948bcec96501658a9547f56e59cd9eea5d4",
+      "bytes": 137646,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/dialog-scroll-1024-stable.png",
+      "public": true
+    },
+    {
+      "path": "dialog-scroll-1440-immediate.png",
+      "sha256": "aa34c6f87e30c090a939b03087fabe503a3ce5d3a4347a938e85dea26b206575",
+      "bytes": 176871,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/dialog-scroll-1440-immediate.png",
+      "public": true
+    },
+    {
+      "path": "dialog-scroll-1440-stable.png",
+      "sha256": "aa34c6f87e30c090a939b03087fabe503a3ce5d3a4347a938e85dea26b206575",
+      "bytes": 176871,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/dialog-scroll-1440-stable.png",
+      "public": true
+    },
+    {
+      "path": "dialog-scroll-390-immediate.png",
+      "sha256": "355f55a2c5f1319c8fde4363fb944e223a70ab549c8263c53adc304bcffecd06",
+      "bytes": 90979,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/dialog-scroll-390-immediate.png",
+      "public": true
+    },
+    {
+      "path": "dialog-scroll-390-stable.png",
+      "sha256": "355f55a2c5f1319c8fde4363fb944e223a70ab549c8263c53adc304bcffecd06",
+      "bytes": 90979,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/dialog-scroll-390-stable.png",
+      "public": true
+    },
+    {
+      "path": "dialog-scroll-close.json",
+      "sha256": "1aff36f796932c34d424461078ea28c3b7feef0b4538624958a98e8dc7e4bca4",
+      "bytes": 24,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/dialog-scroll-close.json",
+      "public": true
+    },
+    {
+      "path": "dialog-scroll-data/aurora.sqlite",
+      "sha256": "ed88f24ff756ebd613b5a7a56b2cac4cc75f58f0c65e0690de5732faac8a3510",
+      "bytes": 450560,
+      "publication": "synthetic-db-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/dialog-scroll-data/aurora.sqlite",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "dialog-scroll-identity.json",
+      "sha256": "05ab3d216143f36cff3dcca0f4acca8460cc91658f2a548fefac572de84579a0",
+      "bytes": 1268,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/dialog-scroll-identity.json",
+      "public": true
+    },
+    {
+      "path": "dialog-scroll-result.json",
+      "sha256": "34d443783245b524a42fe4bfc241ac1f8338d90cdee7ac0f3dd1ed754140827e",
+      "bytes": 12242,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/dialog-scroll-result.json",
+      "public": true
+    },
+    {
+      "path": "dialog-scroll.log",
+      "sha256": "f1b841f298353a640ebfa4e568bd73f7bce7638a6e2daaa3e05e68225ca568bc",
+      "bytes": 94,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/dialog-scroll.log",
+      "public": true
+    },
+    {
+      "path": "dialog-scroll.mjs",
+      "sha256": "98c24a9a5a3da920ac87708a448dca04bf9179c087806d176ae03078be86ffe6",
+      "bytes": 3342,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/dialog-scroll.mjs",
+      "public": true
+    },
+    {
+      "path": "exact-reader-close.json",
+      "sha256": "1aff36f796932c34d424461078ea28c3b7feef0b4538624958a98e8dc7e4bca4",
+      "bytes": 24,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/exact-reader-close.json",
+      "public": true
+    },
+    {
+      "path": "exact-reader-data/aurora.sqlite",
+      "sha256": "7487191aae8ab51a232cb96baefb164a15ca9dbb0e2295c7f45a830367b65546",
+      "bytes": 417792,
+      "publication": "synthetic-db-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/exact-reader-data/aurora.sqlite",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "exact-reader-final-close.json",
+      "sha256": "1aff36f796932c34d424461078ea28c3b7feef0b4538624958a98e8dc7e4bca4",
+      "bytes": 24,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/exact-reader-final-close.json",
+      "public": true
+    },
+    {
+      "path": "exact-reader-final-data/aurora.sqlite",
+      "sha256": "d2a0fcd356de3827e29a099acc6257845a8dee5ecc0612d1167fc49ea295f40b",
+      "bytes": 417792,
+      "publication": "synthetic-db-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/exact-reader-final-data/aurora.sqlite",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "exact-reader-final-identity.json",
+      "sha256": "f9c3cbc72c2280705a86ef4f7006f52d08d95b566f14cf5acf2f9a74233dd10d",
+      "bytes": 1273,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/exact-reader-final-identity.json",
+      "public": true
+    },
+    {
+      "path": "exact-reader-first.log",
+      "sha256": "dbf9ad84db5113f07bbef32a82e0784fc6872cbe020196f529831d49d64d2f2c",
+      "bytes": 348,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/exact-reader-first.log",
+      "public": true
+    },
+    {
+      "path": "exact-reader-first.mjs",
+      "sha256": "3e29e276b95bc46d5a00a95f102a2c1933745034c097a6116213afa638e7f74e",
+      "bytes": 3448,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/exact-reader-first.mjs",
+      "public": true
+    },
+    {
+      "path": "exact-reader-forbidden.png",
+      "sha256": "f907933349610de7ce459137bb68cddcd305aa50aa94ce9ebd30271d91fb9f0b",
+      "bytes": 112543,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/exact-reader-forbidden.png",
+      "public": true
+    },
+    {
+      "path": "exact-reader-identity.json",
+      "sha256": "7158f2345937641ae37f3104151d71c03bc3792906b721f2020cd625a3c23d83",
+      "bytes": 1267,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/exact-reader-identity.json",
+      "public": true
+    },
+    {
+      "path": "exact-reader-recovered.png",
+      "sha256": "1e8b8e664c5bb2c0ccdec47d02b89ce8bb5c791d983b533937b684607bfdbb5c",
+      "bytes": 110188,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/exact-reader-recovered.png",
+      "public": true
+    },
+    {
+      "path": "exact-reader-result.json",
+      "sha256": "783d7cfc662a962eb49f9414cf0d13daf8adb163f37ceff97c4b96baf9be42df",
+      "bytes": 1266,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/exact-reader-result.json",
+      "public": true
+    },
+    {
+      "path": "exact-reader-unavailable.png",
+      "sha256": "41816f6eaf0aa0d7c386af7629b54a9c06f39f57e41d099145bbddf3d677e9bc",
+      "bytes": 112040,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/exact-reader-unavailable.png",
+      "public": true
+    },
+    {
+      "path": "exact-reader.log",
+      "sha256": "a1ece09eb14b145a910c2eb182cb1c747e5c47ef5c1dc0ca2585e2ec42bd9ea0",
+      "bytes": 66,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/exact-reader.log",
+      "public": true
+    },
+    {
+      "path": "exact-reader.mjs",
+      "sha256": "3cf3e94ccc4d8ad4510977327b57a0b3fe2d666488acaa165cc92d74354f6355",
+      "bytes": 3466,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/exact-reader.mjs",
+      "public": true
+    },
+    {
+      "path": "github-c2-readback.json",
+      "sha256": "cc095982766ed18b4b46bc1375d7c8a631a930e077fa6b63de92fa69e00d6249",
+      "bytes": 5634,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/github-c2-readback.json",
+      "public": true
+    },
+    {
+      "path": "github-node26-job-log.json",
+      "sha256": "00939ab0da604752acd366e24e3f59c59ddf01bc49c26c165b1b756854f08042",
+      "bytes": 47675,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/github-node26-job-log.json",
+      "public": true
+    },
+    {
+      "path": "harness.mjs",
+      "sha256": "7801931ba505050d4352492d0be6987010743f851db1db1c438e5ec190679406",
+      "bytes": 2689,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/harness.mjs",
+      "public": true
+    },
+    {
+      "path": "hashAfter.json",
+      "sha256": "d1aae33b229a4b8ab20dece9b361a6755de303ad7f8a480a616696a9729b82d4",
+      "bytes": 620410,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/hashAfter.json",
+      "public": true
+    },
+    {
+      "path": "hashBefore.json",
+      "sha256": "d1aae33b229a4b8ab20dece9b361a6755de303ad7f8a480a616696a9729b82d4",
+      "bytes": 620410,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/hashBefore.json",
+      "public": true
+    },
+    {
+      "path": "host-close-receipt.json",
+      "sha256": "869c3ed70e8d344f4ca94bab689f2da8569d92fccaa6adfb0835f2fea6324a0f",
+      "bytes": 1786,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/host-close-receipt.json",
+      "public": true
+    },
+    {
+      "path": "independent-probes-result.json",
+      "sha256": "a29f85852ea78bd581aaac1c0e7b4def9107b31e46f32654d0ce52530a933375",
+      "bytes": 1543,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/independent-probes-result.json",
+      "public": true
+    },
+    {
+      "path": "independent-probes.log",
+      "sha256": "32fc8fc3be19889d10f2d60a47eb47d915205c2360258425951b69eb185d3800",
+      "bytes": 1544,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/independent-probes.log",
+      "public": true
+    },
+    {
+      "path": "independent-probes.mjs",
+      "sha256": "f4003964eafdb8b70a63bbae43aabc5d43c67b4f985a34ab292bfe15b0557d20",
+      "bytes": 6463,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/independent-probes.mjs",
+      "public": true
+    },
+    {
+      "path": "input-timing-close.json",
+      "sha256": "1aff36f796932c34d424461078ea28c3b7feef0b4538624958a98e8dc7e4bca4",
+      "bytes": 24,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/input-timing-close.json",
+      "public": true
+    },
+    {
+      "path": "input-timing-data/aurora.sqlite",
+      "sha256": "be43d6078186172ecfede86b9d66877bb730021ee20f448e9e380b4c6b695b37",
+      "bytes": 417792,
+      "publication": "synthetic-db-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/input-timing-data/aurora.sqlite",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "input-timing-identity.json",
+      "sha256": "eeaf709d3134adc803507aca7e117d64125799f81496bd2cb6c74a027dc80393",
+      "bytes": 1267,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/input-timing-identity.json",
+      "public": true
+    },
+    {
+      "path": "input-timing-result.json",
+      "sha256": "9dc4f8ad023349ff7fa8917d41d7fb8dcf8b9bbfb2afa9756af1109865596253",
+      "bytes": 2117,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/input-timing-result.json",
+      "public": true
+    },
+    {
+      "path": "input-timing.log",
+      "sha256": "1a9f608b9804b5e809d7756326d1ff75d962a9517b28a127aa43e401f14e9d7e",
+      "bytes": 89,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/input-timing.log",
+      "public": true
+    },
+    {
+      "path": "input-timing.mjs",
+      "sha256": "ba1a9d5c0ec5931d1764e929a1fcec5373cf0051d72df18bad67089fdf17237f",
+      "bytes": 2098,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/input-timing.mjs",
+      "public": true
+    },
+    {
+      "path": "late-draft-close.json",
+      "sha256": "1aff36f796932c34d424461078ea28c3b7feef0b4538624958a98e8dc7e4bca4",
+      "bytes": 24,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/late-draft-close.json",
+      "public": true
+    },
+    {
+      "path": "late-draft-data/aurora.sqlite",
+      "sha256": "2df88a2166387fdd8876aced4dc1553d1987dda2c7a138ed17d26c185d94b832",
+      "bytes": 417792,
+      "publication": "synthetic-db-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/late-draft-data/aurora.sqlite",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "late-draft-identity.json",
+      "sha256": "af7f68e099baa85ee06a1227d954f0c536e4956d06b585d9cc07ed23bcf33516",
+      "bytes": 1265,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/late-draft-identity.json",
+      "public": true
+    },
+    {
+      "path": "late-draft-recovered.png",
+      "sha256": "7254c8933abbc9cf4dcedb893a9ceea5da254f79359277d714f9ed4882da73e0",
+      "bytes": 212634,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/late-draft-recovered.png",
+      "public": true
+    },
+    {
+      "path": "late-post-result.json",
+      "sha256": "967592461864952f27b91bbd1838bd2e5118f981a23bd6bd84e0855d0d8502ca",
+      "bytes": 11339,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/late-post-result.json",
+      "public": true
+    },
+    {
+      "path": "late-post.log",
+      "sha256": "136b09153585d75d5e5fa4a0dfd362b8a445733046d24049876c50b39cbef98a",
+      "bytes": 121,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/late-post.log",
+      "public": true
+    },
+    {
+      "path": "late-post.mjs",
+      "sha256": "607fdeac8b5d2c0ea0926f50703f2c94990d52095a2f543bbf788cdab55b37e9",
+      "bytes": 3149,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/late-post.mjs",
+      "public": true
+    },
+    {
+      "path": "late-save-close.json",
+      "sha256": "1aff36f796932c34d424461078ea28c3b7feef0b4538624958a98e8dc7e4bca4",
+      "bytes": 24,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/late-save-close.json",
+      "public": true
+    },
+    {
+      "path": "late-save-data/aurora.sqlite",
+      "sha256": "129da6485e02c920b8a78a85f0a068aa4db01811159e34677fa49c93edb4034e",
+      "bytes": 417792,
+      "publication": "synthetic-db-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/late-save-data/aurora.sqlite",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "late-save-identity.json",
+      "sha256": "0d0ff2d54ba14e04d4914deeacb38066bb484066f52c473410c516bcd99fefb7",
+      "bytes": 1264,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/late-save-identity.json",
+      "public": true
+    },
+    {
+      "path": "late-save-recovered.png",
+      "sha256": "3187606bd4c85535f0df9cc342288b22961ba9cba68483fbac26dc3184a12582",
+      "bytes": 213101,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/late-save-recovered.png",
+      "public": true
+    },
+    {
+      "path": "ledger.log",
+      "sha256": "3013125094672463065c832114ea36d6118b14b8dc3801f129c99ff307fc2d34",
+      "bytes": 480,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/ledger.log",
+      "public": true
+    },
+    {
+      "path": "legacy-discard-close.json",
+      "sha256": "1aff36f796932c34d424461078ea28c3b7feef0b4538624958a98e8dc7e4bca4",
+      "bytes": 24,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/legacy-discard-close.json",
+      "public": true
+    },
+    {
+      "path": "legacy-discard-data/aurora.sqlite",
+      "sha256": "30140ead911bc6e18635ba8ac00777952c52c5793962b2ad2ebe46f65369cf6d",
+      "bytes": 409600,
+      "publication": "synthetic-db-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/legacy-discard-data/aurora.sqlite",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "legacy-discard-identity.json",
+      "sha256": "541184a8c845b4f774cf7557495e9e7712efd8382cbb527da562857288d145b5",
+      "bytes": 1269,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/legacy-discard-identity.json",
+      "public": true
+    },
+    {
+      "path": "legacy-discard-result.json",
+      "sha256": "4fa1fe3bfd70007e5ea5c0945936d7f8c3621b50922d69904272c76acb8c7592",
+      "bytes": 1491,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/legacy-discard-result.json",
+      "public": true
+    },
+    {
+      "path": "legacy-discard.log",
+      "sha256": "c6ac27e5e4cbe670e88c0e0d48021d8ef3af7364d3a7fea3166a2a0a620d1f7e",
+      "bytes": 62,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/legacy-discard.log",
+      "public": true
+    },
+    {
+      "path": "legacy-discard.mjs",
+      "sha256": "7d2d7c19bc9c9f945c621f86e960c4e27a032c75b561b488bcaa77fae545c9f1",
+      "bytes": 3987,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/legacy-discard.mjs",
+      "public": true
+    },
+    {
+      "path": "legacy-seed/aurora.sqlite",
+      "sha256": "6bb9bde2e71f80e0f6cb49e766f891641c53c62798efcb6ca72e747beedd2bba",
+      "bytes": 409600,
+      "publication": "synthetic-db-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/legacy-seed/aurora.sqlite",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "manual/frozen-compare.png",
+      "sha256": "fd482465175964cef3d31f59c08437a0597157465e6cf806a8624788b11f3e3d",
+      "bytes": 310817,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/frozen-compare.png",
+      "public": true
+    },
+    {
+      "path": "manual/probe-unknown.png",
+      "sha256": "fa95588ffaed510d1ed2d2a9403e86b3a0879cb93bf5600633b15d62986919fe",
+      "bytes": 248987,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/probe-unknown.png",
+      "public": true
+    },
+    {
+      "path": "manual/product-compare.png",
+      "sha256": "c33239c3973adf80223c646215e1ff02d1c0630150653f693746af46720c0dca",
+      "bytes": 268370,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/product-compare.png",
+      "public": true
+    },
+    {
+      "path": "manual/product-create-picker.png",
+      "sha256": "7cace31ca30a6a7d176bd1c9e7637d7b6c994dbe91856123c57df64bd36b1b23",
+      "bytes": 174751,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/product-create-picker.png",
+      "public": true
+    },
+    {
+      "path": "manual/product-diff.png",
+      "sha256": "1171d761018ea67b4e98f95b2da0982f4fae1d513c2a77487621626246039948",
+      "bytes": 255142,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/product-diff.png",
+      "public": true
+    },
+    {
+      "path": "manual/product-edit-1024-dark.png",
+      "sha256": "5792bc52f2d2231249d02090c86e8b0c2b5299d6b779507a54e8104a2776d407",
+      "bytes": 257673,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/product-edit-1024-dark.png",
+      "public": true
+    },
+    {
+      "path": "manual/product-edit-1024-light.png",
+      "sha256": "980ed571ca9208bf7ff676f9de993e62d9c16159576d1655f488ea77231e1792",
+      "bytes": 252680,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/product-edit-1024-light.png",
+      "public": true
+    },
+    {
+      "path": "manual/product-edit-1440-dark.png",
+      "sha256": "d7fc1b18c2bee1f56fea1b99203d1380c3f8c793fb6eac7fbeb78600664eb32f",
+      "bytes": 266908,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/product-edit-1440-dark.png",
+      "public": true
+    },
+    {
+      "path": "manual/product-edit-1440-light.png",
+      "sha256": "9df46a3d215e4c7a3ef0ce99d6387ad0b76a4bed3f9003e441fa50651c5923b9",
+      "bytes": 262283,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/product-edit-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "manual/product-edit-390-dark.png",
+      "sha256": "ab9670e369ba492973bdd3b99623ca8c2d3fc4a1cd4ca6303a9160446084e289",
+      "bytes": 217422,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/product-edit-390-dark.png",
+      "public": true
+    },
+    {
+      "path": "manual/product-edit-390-light.png",
+      "sha256": "5295b6805281bbeff8bcb37577512a80b424e6017a27e4bc4723a444f8a0b079",
+      "bytes": 210641,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/product-edit-390-light.png",
+      "public": true
+    },
+    {
+      "path": "manual/product-history.png",
+      "sha256": "e3275d8d4a0098f1e1657913cb06a5de929f62fd65f0f302cbc67fc7d33bab48",
+      "bytes": 244766,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/product-history.png",
+      "public": true
+    },
+    {
+      "path": "manual/product-read-1024-dark.png",
+      "sha256": "11f7cffe85c5b49fca358d71677c4cfb7526237adcbb070613805651c4144f12",
+      "bytes": 227487,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/product-read-1024-dark.png",
+      "public": true
+    },
+    {
+      "path": "manual/product-read-1024-light.png",
+      "sha256": "439a08b2584e5cf19e2c2b6a6288a44be7686e58906f5ea9625c1b9f796b796c",
+      "bytes": 223841,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/product-read-1024-light.png",
+      "public": true
+    },
+    {
+      "path": "manual/product-read-1440-dark.png",
+      "sha256": "9c563ffa2dca35578464f6fe871f02411860e1618a7653b745c6a23fc2445ae9",
+      "bytes": 237323,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/product-read-1440-dark.png",
+      "public": true
+    },
+    {
+      "path": "manual/product-read-1440-light.png",
+      "sha256": "7ef56f338be794a11c51f47639b778428d8e5bbe99c3e317b0ba2be2ed3a7554",
+      "bytes": 233582,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/product-read-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "manual/product-read-390-dark.png",
+      "sha256": "7e471039bfccf8d3f5357bbcd6ea0dda91037cd94b4e4a8e9aa171b9736fbf0a",
+      "bytes": 191015,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/product-read-390-dark.png",
+      "public": true
+    },
+    {
+      "path": "manual/product-read-390-light.png",
+      "sha256": "02e847278719e5a09ad3e2d07d9270b0ec43783acf1666912e7def95039d71f7",
+      "bytes": 185226,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/manual/product-read-390-light.png",
+      "public": true
+    },
+    {
+      "path": "npm-cache/_logs/2026-12-06T06_24_40_488Z-debug-0.log",
+      "sha256": "6edf0639a1e55db9ae13a1631888b305115e705e9f03fa30fe321fc4b8dd04fc",
+      "bytes": 1832,
+      "publication": "npm-cache-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/npm-cache/_logs/2026-12-06T06_24_40_488Z-debug-0.log",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "npm-cache/_update-notifier-last-checked",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "publication": "npm-cache-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/npm-cache/_update-notifier-last-checked",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "probe-close-1796538081757.json",
+      "sha256": "413c2d72f0954c8c040f27b0d44fa642cb92eb52ac8f0779d56f4d74c6567566",
+      "bytes": 58,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/probe-close-1796538081757.json",
+      "public": true
+    },
+    {
+      "path": "probe-close-1796538082290.json",
+      "sha256": "413c2d72f0954c8c040f27b0d44fa642cb92eb52ac8f0779d56f4d74c6567566",
+      "bytes": 58,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/probe-close-1796538082290.json",
+      "public": true
+    },
+    {
+      "path": "probe-data/aurora.sqlite",
+      "sha256": "ef387f0e9e961d4b215903e7182dcb96264bdc6eb09ddd458adaba79d4c82789",
+      "bytes": 1622016,
+      "publication": "synthetic-db-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/probe-data/aurora.sqlite",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "r1-retains-old-baseline.png",
+      "sha256": "f3a0e7c9aeb7b71e07d3e06e7632240ed41781da142edd52ed0aa5925ba88924",
+      "bytes": 276246,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/r1-retains-old-baseline.png",
+      "public": true
+    },
+    {
+      "path": "r2-legacy-cleared-and-backup.png",
+      "sha256": "e72b4cf0c18609ec6fd7ff94e9c1f1f16a417d60e3439e97bb8912eec376a45c",
+      "bytes": 197420,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/r2-legacy-cleared-and-backup.png",
+      "public": true
+    },
+    {
+      "path": "r3-real-selects.png",
+      "sha256": "5971a24478213c891847390fecfe7f1890be6e7d1b6f0481cb97214fe73cf65c",
+      "bytes": 260985,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/r3-real-selects.png",
+      "public": true
+    },
+    {
+      "path": "receipt.json",
+      "sha256": "8161b6de35886e390f0576fdebf053345b4bf54aa42218d281058918cd2ddb7c",
+      "bytes": 1639,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/receipt.json",
+      "public": true
+    },
+    {
+      "path": "recheck-r1-r3-close.json",
+      "sha256": "1aff36f796932c34d424461078ea28c3b7feef0b4538624958a98e8dc7e4bca4",
+      "bytes": 24,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/recheck-r1-r3-close.json",
+      "public": true
+    },
+    {
+      "path": "recheck-r1-r3-data/aurora.sqlite",
+      "sha256": "1c0c8eba07840c4b788c620a37d4682749953de8b4d527ec77d0325faf2f39f0",
+      "bytes": 425984,
+      "publication": "synthetic-db-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/recheck-r1-r3-data/aurora.sqlite",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "recheck-r1-r3-identity.json",
+      "sha256": "9fa1710c64850b57617b3ac7b368b5c0ddaf40080d9bbaf1c8412abfd55cf462",
+      "bytes": 1268,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/recheck-r1-r3-identity.json",
+      "public": true
+    },
+    {
+      "path": "recheck-r1-r3-result.json",
+      "sha256": "da7819a1fe2ee3210d87d92a2564a8b95d36493a3f23cc5cab79a7ca4a4437fb",
+      "bytes": 851,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/recheck-r1-r3-result.json",
+      "public": true
+    },
+    {
+      "path": "recheck-r1-r3.log",
+      "sha256": "c60f8da061b48e0687383534c84205eb52cb2c93018d6434d947f6fab858cf28",
+      "bytes": 78,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/recheck-r1-r3.log",
+      "public": true
+    },
+    {
+      "path": "recheck-r1-r3.mjs",
+      "sha256": "1f95cbdd465ce2aff5c154fd69aff10f29f0afb77b7d31c43852ceecc5e31669",
+      "bytes": 3420,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/recheck-r1-r3.mjs",
+      "public": true
+    },
+    {
+      "path": "report.md",
+      "sha256": "7894bc92e82afb2e73b764cc436ff8131ddcc45a9034673c3a5f4636ec41ddbd",
+      "bytes": 30382,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/report.md",
+      "public": true
+    },
+    {
+      "path": "root-evidence-delta.patch",
+      "sha256": "de3ca124e37ca94a2a4bf855b2a966ddfa67f28d861bf49f61ef79bb32887019",
+      "bytes": 4051,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/root-evidence-delta.patch",
+      "public": true
+    },
+    {
+      "path": "source-mutation-receipt.json",
+      "sha256": "360bafbbf00a83ef44c18b52401f243538796d8bc4207867c6c715b85baa72d5",
+      "bytes": 264,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/source-mutation-receipt.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/case-cards-1440-light.json",
+      "sha256": "483358e7263a6d0e9a625a8105aa2e294bea83c947604c803afe0942c3ff1778",
+      "bytes": 1580,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/case-cards-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/case-cards-1440-light.png",
+      "sha256": "5fd140d72e0905e6410e1d60d57b87b8d09ee2dc2e86f319b09d97fda187a3d6",
+      "bytes": 92256,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/case-cards-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/case-history-1440-dark.json",
+      "sha256": "27567f1b74fb9917ce7abec597a24462c30da0201110ab9b8d271c24ed6a2238",
+      "bytes": 1616,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/case-history-1440-dark.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/case-history-1440-dark.png",
+      "sha256": "35c9a9e56eebec21a89e73f78e4af40decf92ec5d46244f9acc763a0167522f9",
+      "bytes": 159689,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/case-history-1440-dark.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/case-overview-1440-light.json",
+      "sha256": "ad4371af234bbaf85191ed5403ee03f7e12ea5cd0f3a724d42968ba981603c4f",
+      "bytes": 1617,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/case-overview-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/case-overview-1440-light.png",
+      "sha256": "3447792395d4343ec0d622ed086d1bd07450e78e53235bed1c51b52bbbe06e03",
+      "bytes": 138048,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/case-overview-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/cases-1440-dark.json",
+      "sha256": "c6ff8a8678cfb1c853720ee0352eb4916dce22269d425ec83211c7dbb0935c5e",
+      "bytes": 1579,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/cases-1440-dark.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/cases-1440-dark.png",
+      "sha256": "ae69b10905bb9e23781b467cc5d52858e75ad36e3dff36d3272d96173da94d55",
+      "bytes": 88746,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/cases-1440-dark.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/close-case-1440-dark.json",
+      "sha256": "37e7e77158a16825de99a90c5dd700f6c325522410c3f424d03bf7e1bd4e35dc",
+      "bytes": 1616,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/close-case-1440-dark.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/close-case-1440-dark.png",
+      "sha256": "907af124eae657c968e35c6dbd312cee7009c48bbf0e7ff669f5e51c84a233c2",
+      "bytes": 137905,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/close-case-1440-dark.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/conflict-1440-light.json",
+      "sha256": "3efde1c316b2fdad57bd610474a7a486f51faddf4bcad77e206f900356bd07ac",
+      "bytes": 1617,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/conflict-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/conflict-1440-light.png",
+      "sha256": "bc4279c202d407727148b131f26c8f1cffd8a880f1dc5807ca8afd3048293466",
+      "bytes": 205093,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/conflict-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/duplicate-case-1440-light.json",
+      "sha256": "f69fe1f7d0ab063d439d8df9d9e024292365b3cd311f43df48d7807352e8c4e9",
+      "bytes": 1580,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/duplicate-case-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/duplicate-case-1440-light.png",
+      "sha256": "58ddaf0711120f7024e2f9ae02b32be5560f06d60285908423fe256a302b387a",
+      "bytes": 126609,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/duplicate-case-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/duplicate-project-1440-light.json",
+      "sha256": "3f8fd0959c520b53e61d3d29eebc6b5bbbe94c53a0f435572f9866c49e087a63",
+      "bytes": 1617,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/duplicate-project-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/duplicate-project-1440-light.png",
+      "sha256": "a4672a615048deab1855707697ab917023d7a642a7732c3953e41f1a5d9b4f55",
+      "bytes": 137177,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/duplicate-project-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/empty-cases-1440.json",
+      "sha256": "32960bbd33d9c85b5029163e724c73764e758899633a5fbcf317277474cf6b43",
+      "bytes": 1580,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/empty-cases-1440.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/empty-cases-1440.png",
+      "sha256": "f0f75b0e82c215cae44d5193a1f215c593705d897305d81afc93bda1be8a2de6",
+      "bytes": 84742,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/empty-cases-1440.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-conflict-preserves-both.json",
+      "sha256": "93c33e1e6b2ea653c8a772a0d07bdb53a82413cc250a785891c6088b65a06970",
+      "bytes": 1617,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-conflict-preserves-both.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-conflict-preserves-both.png",
+      "sha256": "ade0690614984d081d719d03c6bbbe4abe101d91d4cd6eface07430d5a509948",
+      "bytes": 181167,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-conflict-preserves-both.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-exact-reader-v1.json",
+      "sha256": "616d134fa6570a3cedbb186dacc3f262e947abaea0629b72bdfeca70bda00a92",
+      "bytes": 1617,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-exact-reader-v1.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-exact-reader-v1.png",
+      "sha256": "d69ad4049dc0fd5a1a164aa5a516026a75f605218646d0b5f02e23dcb0f19244",
+      "bytes": 193042,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-exact-reader-v1.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-feedback-form-1440-light.json",
+      "sha256": "9e72fc630c4fbb392f779dbf720f7a7d2ae89ea039a3887ee059b6c6da8598a0",
+      "bytes": 1617,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-feedback-form-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-feedback-form-1440-light.png",
+      "sha256": "0bf4e62d0fe050cdfccc94857b27278f4f6cb047704bd427c8c24fbae549f4ba",
+      "bytes": 184715,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-feedback-form-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-long-plain-record-390.json",
+      "sha256": "61c919e14c620bae6ccb17b0e70a6ab8adffefcd9b9aeba0ceb002a55e19a5ff",
+      "bytes": 1615,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-long-plain-record-390.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-long-plain-record-390.png",
+      "sha256": "73290a42aa7510f038823f5144e1c27906014d00ea11cf99a57b22b43401bc1a",
+      "bytes": 107743,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-long-plain-record-390.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-overview-1440-light.json",
+      "sha256": "74f169e926aa832baf35c61146f7ce30cf4e2011a1fe079cf8b7c7a8226fe135",
+      "bytes": 1617,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-overview-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-overview-1440-light.png",
+      "sha256": "4bafe58b97fcf754888cf5ee191817ef888b5f24d2928e04364d35f5f4e17514",
+      "bytes": 164137,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-overview-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-records-1024-dark.json",
+      "sha256": "b9248cc638051ace544c7bdcf6e00fb11463d11852a3598d85a1bdb8ab6c843a",
+      "bytes": 1615,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-records-1024-dark.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-records-1024-dark.png",
+      "sha256": "6386d3bd2715dee965a8bd3e3ca4749b3954bd4fddff03effdd87ee83bff81e4",
+      "bytes": 154662,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-records-1024-dark.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-records-1024-light.json",
+      "sha256": "10df143e9097041ef7db15c2666664caab0a60110a149a68c77582a97a8ece89",
+      "bytes": 1616,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-records-1024-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-records-1024-light.png",
+      "sha256": "60d1912f07a3b99162e39c4424838f12adab8ac6d8e585b324508351cd8ed80e",
+      "bytes": 151946,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-records-1024-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-records-1440-dark.json",
+      "sha256": "b2dc70b4c8861853cb92041604d3334bb644ef8584bb798fe0cc73c46aa3c217",
+      "bytes": 1616,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-records-1440-dark.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-records-1440-dark.png",
+      "sha256": "d198459644d11866cbd232988e0a27fe5497fc3997166bca71571224bbd2d7d6",
+      "bytes": 160638,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-records-1440-dark.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-records-1440-light.json",
+      "sha256": "5ef770e0e2865545514d6a1ac1684ecaefd192bdf87d1f87c34ce47f7b77546e",
+      "bytes": 1617,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-records-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-records-1440-light.png",
+      "sha256": "2d7ff6a7280984ca83181c9c1846b2da67c99c61ce9e3942bde1dc719b3ca3fa",
+      "bytes": 153230,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-records-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-records-390-dark.json",
+      "sha256": "ed10006bbd8e2faab72eff73699b0d3c9f9c39bd625f2a95418c27775f5b0a2c",
+      "bytes": 1614,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-records-390-dark.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-records-390-dark.png",
+      "sha256": "a9f88329dcdd97eb7faeed23d726cdfc6dffd33c1cbcea3ac1d540a038a38e6c",
+      "bytes": 118527,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-records-390-dark.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-records-390-light.json",
+      "sha256": "9491b82a721ca07f305a3ecbc0351f0baa7c0405444c2a4c2b83816bb81d2681",
+      "bytes": 1615,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-records-390-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-records-390-light.png",
+      "sha256": "f3c692a2010f5d9db5270c3a8b494692c9d24354237f783fb788c6232fa728a8",
+      "bytes": 115125,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-records-390-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-summary-preserves-v1.json",
+      "sha256": "ef494ed1905f5b3c014f28fcc14acc5ac4df4c9e4d5c73114d040578c22ac485",
+      "bytes": 1617,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-summary-preserves-v1.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-summary-preserves-v1.png",
+      "sha256": "90170969929a56751461c18271ca6972360b1814bf2ba7276a2ca752e4d74b46",
+      "bytes": 158300,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-summary-preserves-v1.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-unknown-decision.json",
+      "sha256": "b2515450b3f557303bc5713cdd05263ad706c09121e5be34cb1cc77a207ff145",
+      "bytes": 1617,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-unknown-decision.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-unknown-decision.png",
+      "sha256": "e668ccd7b889184a033d6623cbed99c0a9c3b13fcad1470fcc54b69d6a7e0ba7",
+      "bytes": 182101,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-unknown-decision.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-unknown-feedback.json",
+      "sha256": "539e6c3e318dd0e89b70e0f0e6ff16d34ddfa52eb91eeb2ecffc3f4abeb9fabb",
+      "bytes": 1617,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-unknown-feedback.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02b-unknown-feedback.png",
+      "sha256": "8412455f946604e25bc69b50c12fdc8c0876418e6e516354b0fddb176cbe2430",
+      "bytes": 185308,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02b-unknown-feedback.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-closed-1024-light.json",
+      "sha256": "5be056e7f3585f08815ebf9318bfb34bada4f9f057895405bca218551d96b50f",
+      "bytes": 1619,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-closed-1024-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-closed-1024-light.png",
+      "sha256": "b505889286e0a052d8f8fed06a373757a36512302b1a582ba59306d8302c959a",
+      "bytes": 192251,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-closed-1024-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-closed-1440-light.json",
+      "sha256": "ac362b19a391dadb41689aa3ee90fc81b31ae951c05ee5963e02294e3611ec61",
+      "bytes": 1620,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-closed-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-closed-1440-light.png",
+      "sha256": "bc70004b12dfdaff372ac77be362ccdb21aaf61c895d582a2304c5e82a729fc8",
+      "bytes": 200473,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-closed-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-closed-390-light.json",
+      "sha256": "8807c7d2b6d4fd9388ad3f7b6e7f8d2e595cc3a804c09aa94921974ae772118a",
+      "bytes": 1618,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-closed-390-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-closed-390-light.png",
+      "sha256": "5f99693c9749cc58d5eec50fabd96d1e5e90e2646e11471c6ca7dfbaf9ae44b9",
+      "bytes": 149012,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-closed-390-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-form-390-dark.json",
+      "sha256": "e3eba5fd0ae476dd54b4288cb2bcabb0b8e1b397c4b3d0d61dfbee63217ce659",
+      "bytes": 1617,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-form-390-dark.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-form-390-dark.png",
+      "sha256": "1696e8d6749141490a324ff4e1a63b95358790d730a068829e15a8ce1596e5c6",
+      "bytes": 289742,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-form-390-dark.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-long-1440-dark.json",
+      "sha256": "3ad57dcdc60de10085a80383266fb8be9fc0f0bf89e92aa7a3051e308a949ece",
+      "bytes": 1619,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-long-1440-dark.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-long-1440-dark.png",
+      "sha256": "e16931abd668b58431889746c4fb53d57e1f97df21c769f4de3f4cb1ba15a0df",
+      "bytes": 941017,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-long-1440-dark.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-long-390-dark.json",
+      "sha256": "7b65cc4ee7f3737eda28c3c45ed3a60b1d7f8e87e48ebeaa5c950942c204519d",
+      "bytes": 1617,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-long-390-dark.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-long-390-dark.png",
+      "sha256": "c97cccbdcbe74897ee3478de00ba07f94cbf9bf9e84f1fd5ce7285682fb31cde",
+      "bytes": 253228,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-long-390-dark.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-node-form-1440-light.json",
+      "sha256": "460916874907106c0cf700c8af8dbe7c8fc798473be4a14a4ccd7b7cd8c42b06",
+      "bytes": 1620,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-node-form-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-node-form-1440-light.png",
+      "sha256": "48fecebeb722cf779ad35ae3974301ee7198a40ae459f4b3d66911a4fb22d3b6",
+      "bytes": 191466,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-node-form-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-parent-exact-1440-light.json",
+      "sha256": "6274a4e9da2edde1e3aa692904e524e77070cd89b8f889db6466ff2b6d34ddfe",
+      "bytes": 1620,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-parent-exact-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-parent-exact-1440-light.png",
+      "sha256": "ed00ccdaba142ffb21dba9ce41a87f4389af33a03ce0fd61e93c072d8225b6e3",
+      "bytes": 160895,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-parent-exact-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-parent-failure-1440-light.json",
+      "sha256": "29c23801a126a82fbe632a7e87fd31807f21324a863aa4b67c0590eb6085a27e",
+      "bytes": 1620,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-parent-failure-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-parent-failure-1440-light.png",
+      "sha256": "f10cd3626832117cd2bd2e5b6cac0efce896c47e65e00c03d603d558d0a0d9a3",
+      "bytes": 159088,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-parent-failure-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-records-1440-light.json",
+      "sha256": "25dfdbba0053bb0f34b93d3ea0bcc3660cadf5226af1c3dd71f78d4cc2ef9476",
+      "bytes": 1723,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-records-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-records-1440-light.png",
+      "sha256": "c91099b2350a1c590c0e6dceefe2c6a810723f489f6fa12a2ad0439603ee12f9",
+      "bytes": 249550,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-records-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-unknown-1440-light.json",
+      "sha256": "5e6c306122bdb41701737f31d1908f81bb7315c6bccebc7318f2ed83a4073f82",
+      "bytes": 1620,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-unknown-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i02c-unknown-1440-light.png",
+      "sha256": "72ac9c7687eed1660bb8774ccf3f3be08b4d3adf1891f045f341a061210c1cbd",
+      "bytes": 201971,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i02c-unknown-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i03t-edit-390-dark.json",
+      "sha256": "9111103ca5e5de7f89768656cea72e5b9c6a8beff7f689fb3bbea1cd8f2a9a5b",
+      "bytes": 1615,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i03t-edit-390-dark.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i03t-edit-390-dark.png",
+      "sha256": "bc14f5f435e956d2dfab666b129610de017c8474d5765b355546c5577198b5ee",
+      "bytes": 257059,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i03t-edit-390-dark.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i03t-long-detail-390-dark.json",
+      "sha256": "7da140f4d6d7b0a20e19e9be1ef99dea9b7bd6fb805f067be705a845c50f5356",
+      "bytes": 1615,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i03t-long-detail-390-dark.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/i03t-long-detail-390-dark.png",
+      "sha256": "efe88aa0087c0cf4c8481ca07ff66a60a47235981d63a8a890c5ff989a1a06dc",
+      "bytes": 225541,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/i03t-long-detail-390-dark.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/long-case-390-light.json",
+      "sha256": "b825cba205cd38a179d04b4f75cd2821add908e6a14c116c6bb64fa4f5e92659",
+      "bytes": 1615,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/long-case-390-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/long-case-390-light.png",
+      "sha256": "68b535967d6c834403527e217bb5e8c67e3af98a58ecc7a04ba68f794278da47",
+      "bytes": 175469,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/long-case-390-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/long-project-390-light.json",
+      "sha256": "16d741164c6cd04975bab7773efbfdf02210aed58051981f1a9785cb56d20396",
+      "bytes": 1618,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/long-project-390-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/long-project-390-light.png",
+      "sha256": "f975d58251dc97dc70d77b2d9f2a76ec037d5dc33fd06732a81bd38046aa142f",
+      "bytes": 137740,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/long-project-390-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/long-project-cards-390-light.json",
+      "sha256": "73320c4bfa8e886c9718c0ad108ef971ca8d58c84ab4138fbb9ae4c3bbc18877",
+      "bytes": 1592,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/long-project-cards-390-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/long-project-cards-390-light.png",
+      "sha256": "a8561ff5b2849804006622ddded208a1dd3f42a28def945c858b32a793a88ff2",
+      "bytes": 61770,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/long-project-cards-390-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/pending-close-1440-light.json",
+      "sha256": "5696c31adea80b80a10603dde0411c4cfbb96159430d0e825aa463fab1300b04",
+      "bytes": 1617,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/pending-close-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/pending-close-1440-light.png",
+      "sha256": "8edd99f047e0da7f4640993109ea0a62721fa5afd4967667b8b1a5769e199912",
+      "bytes": 151411,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/pending-close-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/pending-reopen-1440-light.json",
+      "sha256": "7aaacedeb91cab0e1f8ef081c43876792a562115137f03d60104f0054937633e",
+      "bytes": 1617,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/pending-reopen-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/pending-reopen-1440-light.png",
+      "sha256": "f8fe2dbd8974bbeba109e1342c6331b7f2dd2520803ad39b4ef3e476002cb149",
+      "bytes": 155620,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/pending-reopen-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/project-1024-dark.json",
+      "sha256": "49a842eea1315c21d2cfb935dce16602b19d5997c49fca466095db1a980976e4",
+      "bytes": 1618,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/project-1024-dark.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/project-1024-dark.png",
+      "sha256": "b50552d4c27bc98b87ab45063c8bd76d675bbe2864bff8270b4e231910c18052",
+      "bytes": 149386,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/project-1024-dark.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/project-1024-light.json",
+      "sha256": "1cf712ec79a92dc3f92bdfe04708ab32302cf441a5e9262ae5188c7c7ffb52f9",
+      "bytes": 1619,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/project-1024-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/project-1024-light.png",
+      "sha256": "7470f31928875b0dff9008f9f0819ee5772e1f25d9a7bae327ff816bb74a04fb",
+      "bytes": 146403,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/project-1024-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/project-1440-dark.json",
+      "sha256": "e6149968ab3f2ceedaa878ce5ba432af16b5d6714994cef2537ba0c6ac260d6f",
+      "bytes": 1619,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/project-1440-dark.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/project-1440-dark.png",
+      "sha256": "09ac5b34246d916402ad0cab7fef36bb5eb64978d55ee44b8679bc8084f8c1b5",
+      "bytes": 155521,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/project-1440-dark.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/project-1440-light.json",
+      "sha256": "d145d7fedd789f26f3a41806bb43dc72c4957bdb9ad37ef58aa163e768561913",
+      "bytes": 1620,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/project-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/project-1440-light.png",
+      "sha256": "6d596e0d566848a2eb02b363b018ea16a071e8c5b14631ddb919691669b08d1e",
+      "bytes": 152895,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/project-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/project-390-dark.json",
+      "sha256": "82aa28a7e46335ec005fb24f5bf55cf5cf0de5ed685ec3da0c7222e68e2c6684",
+      "bytes": 1617,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/project-390-dark.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/project-390-dark.png",
+      "sha256": "2e70069d9d7b1aad28e9f69d4fc50e6c087f87061fcabfc4b94828cd661a4c47",
+      "bytes": 114156,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/project-390-dark.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/project-390-light.json",
+      "sha256": "4bde75bf0875e467a94f8671ed610a0e4a22f77f9dd7ddecd6b2553de12528cb",
+      "bytes": 1618,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/project-390-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/project-390-light.png",
+      "sha256": "e1fd7c30eefa46f1dc78e8e2d1df8cd091fb97d3611332bb1416d409e317c4d4",
+      "bytes": 110193,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/project-390-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/project-cards-1440-light.json",
+      "sha256": "553979c9f5b322001a441ee2d7f32e7bb5ef8cdcbae5d0d01e8ce3fa4c2fa0a0",
+      "bytes": 1594,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/project-cards-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/project-cards-1440-light.png",
+      "sha256": "efae0aaa75b5d18587fe23741cf5a53338c6231180e039cf868acbbbc1dd520b",
+      "bytes": 87077,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/project-cards-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/project-cards-390-light.json",
+      "sha256": "1f2fb2880c0fdae650cb3d6247671226633dd33d88ef1b3d7ddc5ffe8ab77d8f",
+      "bytes": 1592,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/project-cards-390-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/project-cards-390-light.png",
+      "sha256": "866717c9913cc5a2a91b5cbb0e8d851c25bc41ca76d634549198fdce6e5d2dd3",
+      "bytes": 50895,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/project-cards-390-light.png",
+      "public": true
+    },
+    {
+      "path": "suite-shots/unknown-save-1440-light.json",
+      "sha256": "527804288ba58b2a67261a75cdc9a7f586207d84e08d3c2d72f1e1b3a54cfa57",
+      "bytes": 1617,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/unknown-save-1440-light.json",
+      "public": true
+    },
+    {
+      "path": "suite-shots/unknown-save-1440-light.png",
+      "sha256": "3cd3e944fd66713598be165219c56d2123819d24dc25a2bd3d721ae85b60c5c0",
+      "bytes": 208475,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/suite-shots/unknown-save-1440-light.png",
+      "public": true
+    },
+    {
+      "path": "viewed-images.json",
+      "sha256": "7cdc928aeb6337d67a985d1d3a5168ad3972e0613fa6223fa743eae7b381d20a",
+      "bytes": 8965,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/viewed-images.json",
+      "public": true
+    },
+    {
+      "path": "visual-close.json",
+      "sha256": "1aff36f796932c34d424461078ea28c3b7feef0b4538624958a98e8dc7e4bca4",
+      "bytes": 24,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/visual-close.json",
+      "public": true
+    },
+    {
+      "path": "visual-data/aurora.sqlite",
+      "sha256": "8f5e7760c5c79252f0e6cbf029e3fe9baebf7df3cb27654c7cf6bcaae1dcbf69",
+      "bytes": 417792,
+      "publication": "synthetic-db-hash-only",
+      "source": "/workspace/scratch/i03b-independent/30ef680/visual-data/aurora.sqlite",
+      "public": false,
+      "reason": "原独立manifest已指定合成SQLite或可重建npm缓存仅保原路径/hash/bytes；保全在原隔离现场，未公开原文件。"
+    },
+    {
+      "path": "visual-identity.json",
+      "sha256": "d631fb7f9c52e6af37ca47b34075e8c344911383f294563434ec1b9f348c5c27",
+      "bytes": 1261,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/visual-identity.json",
+      "public": true
+    },
+    {
+      "path": "visual-result.json",
+      "sha256": "b06ef5c9fff5ed7016e5ae8efa48a0db9e9e89522b0a9225756c4eb6f5fd6f65",
+      "bytes": 8443,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/visual-result.json",
+      "public": true
+    },
+    {
+      "path": "visual-review.log",
+      "sha256": "3ddafb41a33b0c7e55b97b161ba7d9c3e4a00e29c1508c0c4b10f99a432972d4",
+      "bytes": 85,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/visual-review.log",
+      "public": true
+    },
+    {
+      "path": "visual-review.mjs",
+      "sha256": "330b015026c0fcd1f190c6af4f1a8470b50fcaa54961555dffd3fcb7c71ba21e",
+      "bytes": 4264,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/visual-review.mjs",
+      "public": true
+    },
+    {
+      "path": "write-report.py",
+      "sha256": "860dcfdd0e5e03abbf3f12360ed787a156afa296603e086fbfec70a544041ffa",
+      "bytes": 23861,
+      "publication": "public-original",
+      "source": "/workspace/scratch/i03b-independent/30ef680/write-report.py",
+      "public": true
+    }
+  ]
+}

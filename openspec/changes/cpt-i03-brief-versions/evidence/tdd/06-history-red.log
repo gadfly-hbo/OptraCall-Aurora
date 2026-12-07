@@ -1,0 +1,33 @@
+✔ BV03/04/05: private CAS drafts, no-op metadata, refs-only versions and immutable originals (60.959641ms)
+✔ BV05/09: Task and saved-version baselines guard stale drafts; ended parents require explicit correction (47.11616ms)
+✔ BV07: source versions and metadata are exact; forged scope, unknown versions, HTML URLs and duplicate refs rejected (40.755097ms)
+✔ BV04: atomic rollback and lost COMMIT ACK preserve exact operation and freeze all write capabilities (41.579102ms)
+✖ BV02/03/04: real HTTP incomplete v1, private draft, immutable explicit save and restart receipt (103.486141ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 474.12677
+
+✖ failing tests:
+
+test at tests/server/brief-versions.test.ts:79:1
+✖ BV02/03/04: real HTTP incomplete v1, private draft, immutable explicit save and restart receipt (103.486141ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  405 !== 200
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/brief-versions.test.ts:95:77)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 405,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

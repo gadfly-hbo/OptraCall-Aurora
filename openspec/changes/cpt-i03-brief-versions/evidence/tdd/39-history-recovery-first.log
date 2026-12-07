@@ -1,0 +1,10 @@
+✔ BV04/08 browser: whole-text import is a draft; exact history compare and restore create only a subsequent version (2857.996327ms)
+✔ BV05 browser: pending Brief save remains reachable after navigation and reads original receipt before any replay (1649.042543ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5019.054973

@@ -1,0 +1,27 @@
+✖ BV03/04/05: private CAS drafts, no-op metadata, refs-only versions and immutable originals (58.658488ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 319.496218
+
+✖ failing tests:
+
+test at tests/server/brief-versions.test.ts:25:1
+✖ BV03/04/05: private CAS drafts, no-op metadata, refs-only versions and immutable originals (58.658488ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/brief-versions.test.ts:39:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /Brief head advances/,
+    operator: 'throws',
+    diff: 'simple'
+  }

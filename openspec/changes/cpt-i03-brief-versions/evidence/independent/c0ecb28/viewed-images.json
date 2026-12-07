@@ -1,0 +1,107 @@
+{
+  "reviewer": "Codex /root/i03b_full_independent_review; non-author",
+  "method": "view_image original image emission and personal visual inspection",
+  "images": [
+    {
+      "path": "manual/frozen-read-1440.png",
+      "sha256": "ca00e239b4fe354f158eedf20a9480e7c1353b1c9fec51c0dd02175073001a7a"
+    },
+    {
+      "path": "manual/product-read-1440-light.png",
+      "sha256": "b3da8ff36833ea10299d09135c0323b2e6b5e3bb1836f6d857d44d3e8138d649"
+    },
+    {
+      "path": "manual/product-edit-1440-light.png",
+      "sha256": "daed8cf1d691b20c29c58a1d5e06b1f5354b8946c4c83d6fa38a586326d28a2a"
+    },
+    {
+      "path": "manual/frozen-edit-1440.png",
+      "sha256": "54216c9eba78e90050673b97f9f3b77f4a6dc2c4b7a8788d9148de3b4e255a82"
+    },
+    {
+      "path": "manual/frozen-ui-edit-1024-light.png",
+      "sha256": "849dfe6f39def580f8e897b2091ff5436e8f34c6004541b5794147440d878a82"
+    },
+    {
+      "path": "manual/product-ui-edit-1024-light.png",
+      "sha256": "776b077a7ee321d8be820a45f6c35be05c6f6aae512d714e141ef01ad75509bb"
+    },
+    {
+      "path": "manual/frozen-ui-read-390-dark.png",
+      "sha256": "27f9c8aa4b7ebbddca60a7619bd59133a0a3ca7780b29cf3c4f31d7fe46a1b34"
+    },
+    {
+      "path": "manual/product-ui-read-390-dark.png",
+      "sha256": "e7b6cf2a2a91db7793ac9bd3e7fdc52d64afd5e3cbda2b8b08ec1e99c06ccb5a"
+    },
+    {
+      "path": "manual/stable-frozen-ui-edit-1440-light.png",
+      "sha256": "67cc4eb088de2223061f209fe8b9183e8c20b05eef209fec3abcfa7e3b62065d"
+    },
+    {
+      "path": "manual/stable-product-ui-edit-1440-light.png",
+      "sha256": "daed8cf1d691b20c29c58a1d5e06b1f5354b8946c4c83d6fa38a586326d28a2a"
+    },
+    {
+      "path": "manual/stable-product-ui-edit-390-dark.png",
+      "sha256": "96554e3591c57fedb8b4ab365d43f127918fb17aebaae07abd7f87e148ea8cb0"
+    },
+    {
+      "path": "manual/stable-product-ui-read-1440-dark.png",
+      "sha256": "fcb98da2a0d7e95d3aa495c278db1e1c7063a2736f959dbe5d8ae445fa1295a6"
+    },
+    {
+      "path": "manual/stable-frozen-ui-read-1440-dark.png",
+      "sha256": "acc68c85ec6babb12d5d3052ca2e5c63918f071fbaffcc0e6295990006635494"
+    },
+    {
+      "path": "manual/stable-product-ui-edit-1024-dark.png",
+      "sha256": "35ce6644070d1844ac16de2aaf24692f04edeecbab5e7c42e68e8c697c811b3d"
+    },
+    {
+      "path": "manual/stable-frozen-ui-edit-1024-dark.png",
+      "sha256": "fbc6261f3fddc5fa20dd09fc60150c612c043fc0346cfbe450727cafe6fdb06e"
+    },
+    {
+      "path": "manual/stable-product-ui-edit-390-light.png",
+      "sha256": "f13f9fc176b3b7ad32d53f2d21fe6cbfac84297fd32dac845807d5f67a4e1839"
+    },
+    {
+      "path": "manual/stable-frozen-ui-edit-390-light.png",
+      "sha256": "681ec4dfd5802cfdd5a8ae7c0e7aa9a90ce84549fe1a3155f6aa8fd23134ab7f"
+    },
+    {
+      "path": "manual/frozen-compare-choice.png",
+      "sha256": "5b7d72c39cffb11bd6f29f92451b6d19c55792ae25fe66001d850b044a3efe02"
+    },
+    {
+      "path": "manual/product-compare-choice.png",
+      "sha256": "4347912cd480eb667405aca01c7222eeafda78ed0de3d707da9fb4993310e7ed"
+    },
+    {
+      "path": "manual/product-diff.png",
+      "sha256": "df44732c2f521766b4c964417c65348efbb717cade12ed52de0b44be9f1751c0"
+    },
+    {
+      "path": "manual/product-reference.png",
+      "sha256": "1accd55b47611b382daca8a20b78e0cca5e6f84757f30ca850a57a1bb6ae9d8c"
+    },
+    {
+      "path": "manual/race-rebased-unseen.png",
+      "sha256": "ab6408c58453547d46fd4c6fea180be74da3cd46c643617ff992f848c6d0fdbb"
+    },
+    {
+      "path": "manual/legacy-discard-retains-ref.png",
+      "sha256": "2c07c4c3eb6718f128044a57bb8af85dfd84737bc1d85afb502a4750ce13a71d"
+    },
+    {
+      "path": "manual/probe-unknown.png",
+      "sha256": "fb08f928be817ae303b3fb7358b2e897fdef8e50b540773076b23f961b6ac33e"
+    }
+  ],
+  "authorWipViewed": [
+    "brief-reading-1440-light.png",
+    "brief-history-1440-dark.png"
+  ],
+  "limitations": "Initial frozen theme sweep used DOM theme injection and is excluded from accepted comparison; replaced by real-theme-control capture. Initial fullpage mid-scroll/header/Toast captures remain raw, stable-* reset scroll without CSS injection. Not PR approval evidence."
+}

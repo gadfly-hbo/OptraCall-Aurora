@@ -36,7 +36,7 @@ test('roots have independent identity/numbering and Case-direct or optional-Proj
   }
   assert.equal(direct.projectId, null); assert.equal(grouped.projectId, project.id);
   assert.equal(direct.status, 'draft'); assert.equal(parent.status, 'active');
-  assert.equal(c.events(w, parent.id).length, 4);
+  assert.equal(c.events(w, parent.id).length, 6);
 });
 
 test('owner precedence preserves explicit null and distinguishes manual name from identity', t => {

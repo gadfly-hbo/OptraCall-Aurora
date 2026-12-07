@@ -1,0 +1,381 @@
+[
+  {
+    "mode": "import",
+    "before": [
+      {
+        "key": "aurora.brief.dabaaa08-4a88-4719-8b90-68de9a88f187.573d73ff-29c2-4b0b-815b-b0814b0102d4.local:1000.fcedebe1-96f2-4c2c-9c64-5733cb28e2bf.editor",
+        "value": "{\"body\":\"# 回来后新输入B import\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":1,\"baseTaskRevision\":1,\"draftRevision\":0}"
+      }
+    ],
+    "after": [
+      {
+        "key": "aurora.brief.dabaaa08-4a88-4719-8b90-68de9a88f187.573d73ff-29c2-4b0b-815b-b0814b0102d4.local:1000.fcedebe1-96f2-4c2c-9c64-5733cb28e2bf.editor",
+        "value": "{\"body\":\"# 回来后新输入B import\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":1,\"baseTaskRevision\":1,\"draftRevision\":0}"
+      }
+    ],
+    "host": {
+      "contract": "aurora.brief/1",
+      "item": {
+        "kind": "task",
+        "id": "573d73ff-29c2-4b0b-815b-b0814b0102d4",
+        "workspaceId": "dabaaa08-4a88-4719-8b90-68de9a88f187",
+        "code": "T-000001",
+        "name": "C2取消 import",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 1,
+        "createdAt": "2026-12-06T06:16:42.072Z",
+        "updatedAt": "2026-12-06T06:16:42.072Z",
+        "caseId": "a504153c-e265-46ae-b1ff-fdf48a829237",
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "current": {
+        "id": "c83932d4-6450-480e-a8f6-9f6be1d3f4ea",
+        "workspaceId": "dabaaa08-4a88-4719-8b90-68de9a88f187",
+        "taskId": "573d73ff-29c2-4b0b-815b-b0814b0102d4",
+        "caseId": "a504153c-e265-46ae-b1ff-fdf48a829237",
+        "version": 1,
+        "body": "# 原保存A",
+        "references": [],
+        "reason": "",
+        "providedBy": "",
+        "savedAt": "2026-12-06T06:16:42.072Z",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        }
+      },
+      "draft": {
+        "id": "dd6df96a-c434-4c3b-b96c-b6b785d4c3d5",
+        "workspaceId": "dabaaa08-4a88-4719-8b90-68de9a88f187",
+        "taskId": "573d73ff-29c2-4b0b-815b-b0814b0102d4",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 1,
+        "baseVersion": 1,
+        "baseTaskRevision": 1,
+        "body": "# 回来后新输入B import",
+        "references": [],
+        "reason": "",
+        "providedBy": "",
+        "updatedAt": "2026-12-06T06:16:45.902Z"
+      }
+    },
+    "result": "PASS"
+  },
+  {
+    "mode": "restore",
+    "before": [
+      {
+        "key": "aurora.brief.53d5a9ab-0c6d-48ba-8971-949b78fa4b80.594fa7cf-e9c6-4662-892d-2a58d011b7ba.local:1000.681dda06-bcbb-4dd7-bc81-12f2a922164c.editor",
+        "value": "{\"body\":\"# 回来后新输入B restore\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":1,\"baseTaskRevision\":1,\"draftRevision\":0}"
+      }
+    ],
+    "after": [
+      {
+        "key": "aurora.brief.53d5a9ab-0c6d-48ba-8971-949b78fa4b80.594fa7cf-e9c6-4662-892d-2a58d011b7ba.local:1000.681dda06-bcbb-4dd7-bc81-12f2a922164c.editor",
+        "value": "{\"body\":\"# 回来后新输入B restore\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":1,\"baseTaskRevision\":1,\"draftRevision\":0}"
+      }
+    ],
+    "host": {
+      "contract": "aurora.brief/1",
+      "item": {
+        "kind": "task",
+        "id": "594fa7cf-e9c6-4662-892d-2a58d011b7ba",
+        "workspaceId": "53d5a9ab-0c6d-48ba-8971-949b78fa4b80",
+        "code": "T-000001",
+        "name": "C2取消 restore",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 1,
+        "createdAt": "2026-12-06T06:16:47.078Z",
+        "updatedAt": "2026-12-06T06:16:47.078Z",
+        "caseId": "73037ef7-10e1-49b7-8362-d1a80fd075ae",
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "current": {
+        "id": "751b9793-f6c4-48fa-af60-e0d17a4576cb",
+        "workspaceId": "53d5a9ab-0c6d-48ba-8971-949b78fa4b80",
+        "taskId": "594fa7cf-e9c6-4662-892d-2a58d011b7ba",
+        "caseId": "73037ef7-10e1-49b7-8362-d1a80fd075ae",
+        "version": 1,
+        "body": "# 原保存A",
+        "references": [],
+        "reason": "",
+        "providedBy": "",
+        "savedAt": "2026-12-06T06:16:47.078Z",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        }
+      },
+      "draft": null
+    },
+    "result": "PASS"
+  },
+  {
+    "mode": "restore-read",
+    "before": [
+      {
+        "key": "aurora.brief.5fb8b8e6-a3ab-4020-929f-a99ddb7ab66e.d0970a46-2400-4d65-a438-c20cf0926959.local:1000.0f28b3f3-508c-4219-adae-0156115c47b3.editor",
+        "value": "{\"body\":\"# 回来后新输入B restore-read\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":1,\"baseTaskRevision\":1,\"draftRevision\":0}"
+      }
+    ],
+    "after": [
+      {
+        "key": "aurora.brief.5fb8b8e6-a3ab-4020-929f-a99ddb7ab66e.d0970a46-2400-4d65-a438-c20cf0926959.local:1000.0f28b3f3-508c-4219-adae-0156115c47b3.editor",
+        "value": "{\"body\":\"# 回来后新输入B restore-read\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":1,\"baseTaskRevision\":1,\"draftRevision\":0}"
+      }
+    ],
+    "host": {
+      "contract": "aurora.brief/1",
+      "item": {
+        "kind": "task",
+        "id": "d0970a46-2400-4d65-a438-c20cf0926959",
+        "workspaceId": "5fb8b8e6-a3ab-4020-929f-a99ddb7ab66e",
+        "code": "T-000001",
+        "name": "C2取消 restore-read",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 1,
+        "createdAt": "2026-12-06T06:16:51.586Z",
+        "updatedAt": "2026-12-06T06:16:51.586Z",
+        "caseId": "a07ed78d-91a5-4dd1-87a6-80d438a6c381",
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "current": {
+        "id": "4e64ef25-2224-4331-a8e8-ed37417beb37",
+        "workspaceId": "5fb8b8e6-a3ab-4020-929f-a99ddb7ab66e",
+        "taskId": "d0970a46-2400-4d65-a438-c20cf0926959",
+        "caseId": "a07ed78d-91a5-4dd1-87a6-80d438a6c381",
+        "version": 1,
+        "body": "# 原保存A",
+        "references": [],
+        "reason": "",
+        "providedBy": "",
+        "savedAt": "2026-12-06T06:16:51.586Z",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        }
+      },
+      "draft": null
+    },
+    "result": "PASS"
+  },
+  {
+    "mode": "discard",
+    "before": [
+      {
+        "key": "aurora.brief.81e9119d-63a4-48cf-bc42-7c5b3aefe132.a3146e94-e37b-4621-b15d-05d2a9a47b53.local:1000.e0f91dfc-cc96-4bd7-bc18-48940694376a.editor",
+        "value": "{\"body\":\"# 回来后新输入B discard\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":1,\"baseTaskRevision\":1,\"draftRevision\":0}"
+      }
+    ],
+    "after": [
+      {
+        "key": "aurora.brief.81e9119d-63a4-48cf-bc42-7c5b3aefe132.a3146e94-e37b-4621-b15d-05d2a9a47b53.local:1000.e0f91dfc-cc96-4bd7-bc18-48940694376a.editor",
+        "value": "{\"body\":\"# 回来后新输入B discard\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":1,\"baseTaskRevision\":1,\"draftRevision\":0}"
+      }
+    ],
+    "host": {
+      "contract": "aurora.brief/1",
+      "item": {
+        "kind": "task",
+        "id": "a3146e94-e37b-4621-b15d-05d2a9a47b53",
+        "workspaceId": "81e9119d-63a4-48cf-bc42-7c5b3aefe132",
+        "code": "T-000001",
+        "name": "C2取消 discard",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 1,
+        "createdAt": "2026-12-06T06:16:55.798Z",
+        "updatedAt": "2026-12-06T06:16:55.798Z",
+        "caseId": "ce3f3978-a7c1-4390-a826-3aae6e1591ca",
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "current": {
+        "id": "15840bec-299e-4b80-91cb-6dda136e6951",
+        "workspaceId": "81e9119d-63a4-48cf-bc42-7c5b3aefe132",
+        "taskId": "a3146e94-e37b-4621-b15d-05d2a9a47b53",
+        "caseId": "ce3f3978-a7c1-4390-a826-3aae6e1591ca",
+        "version": 1,
+        "body": "# 原保存A",
+        "references": [],
+        "reason": "",
+        "providedBy": "",
+        "savedAt": "2026-12-06T06:16:55.798Z",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        }
+      },
+      "draft": null
+    },
+    "result": "PASS"
+  },
+  {
+    "mode": "rebase",
+    "before": [
+      {
+        "key": "aurora.brief.2760b060-3949-45e4-b3c4-901434954a03.e987d6d5-3e70-4fcd-9f25-4db9a2230d1f.local:1000.fe3de381-3af6-4217-b725-3b12b1cabad9.editor",
+        "value": "{\"body\":\"# 回来后新输入B rebase\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":1,\"baseTaskRevision\":1,\"draftRevision\":1}"
+      }
+    ],
+    "after": [
+      {
+        "key": "aurora.brief.2760b060-3949-45e4-b3c4-901434954a03.e987d6d5-3e70-4fcd-9f25-4db9a2230d1f.local:1000.fe3de381-3af6-4217-b725-3b12b1cabad9.editor",
+        "value": "{\"body\":\"# 回来后新输入B rebase\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":1,\"baseTaskRevision\":1,\"draftRevision\":1}"
+      }
+    ],
+    "host": {
+      "contract": "aurora.brief/1",
+      "item": {
+        "kind": "task",
+        "id": "e987d6d5-3e70-4fcd-9f25-4db9a2230d1f",
+        "workspaceId": "2760b060-3949-45e4-b3c4-901434954a03",
+        "code": "T-000001",
+        "name": "C2取消 rebase",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 2,
+        "createdAt": "2026-12-06T06:16:59.654Z",
+        "updatedAt": "2026-12-06T06:17:01.995Z",
+        "caseId": "41cccb53-86e5-4ee7-9d3c-76efc1a65e50",
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "ready"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "current": {
+        "id": "a8bc8735-1e2e-41cd-89dc-9dfc1dfab5f6",
+        "workspaceId": "2760b060-3949-45e4-b3c4-901434954a03",
+        "taskId": "e987d6d5-3e70-4fcd-9f25-4db9a2230d1f",
+        "caseId": "41cccb53-86e5-4ee7-9d3c-76efc1a65e50",
+        "version": 2,
+        "body": "# 对方保存C",
+        "references": [],
+        "reason": "",
+        "providedBy": "",
+        "savedAt": "2026-12-06T06:17:01.995Z",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        }
+      },
+      "draft": {
+        "id": "17be1a69-1fd5-4ac9-afad-75ed6973fded",
+        "workspaceId": "2760b060-3949-45e4-b3c4-901434954a03",
+        "taskId": "e987d6d5-3e70-4fcd-9f25-4db9a2230d1f",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 3,
+        "baseVersion": 2,
+        "baseTaskRevision": 2,
+        "body": "# 对方保存C",
+        "references": [],
+        "reason": "",
+        "providedBy": "",
+        "updatedAt": "2026-12-06T06:17:02.002Z"
+      }
+    },
+    "result": "PASS"
+  }
+]

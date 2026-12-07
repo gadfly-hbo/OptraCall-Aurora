@@ -1,0 +1,14 @@
+{
+  "candidate": "c0ecb28ed85d0890f9db51676576ee2a613a8986",
+  "source": "live Codex exec read of dist/build.json and clean git status after author121/48; original dist subsequently rebuilt for fixes, this is an observation receipt, not a byte copy of the old build file",
+  "observedBuild": {
+    "commit": "c0ecb28ed85d0890f9db51676576ee2a613a8986",
+    "dirty": false,
+    "hostSha256": "e9010081a17ac2dc408aaf535128f9fb47334338dcd9f77c7c13c1674453ae7a",
+    "client": {
+      "app.js": "2eb4d2d7f28e3bc78c1e42ad593620fa9933b752b6c4835d8550e1d04609594b",
+      "app.css": "eeb08253aff2a66ab9a061c51711fa82482df5e28f5b3274bbcc385d9409c7fc",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  }
+}

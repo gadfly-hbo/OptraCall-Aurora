@@ -1,0 +1,68 @@
+{
+  "name": "brief-compare-choice-1440",
+  "at": "2026-12-06T04:00:56.294Z",
+  "url": "http://127.0.0.1:3014/#task/t01",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "sha256": "18beb45c6c3c696fc8859dc6f92b3216d647f901b9ad5241620cd574ae0007b4",
+  "dialogs": [
+    {
+      "class": "modal ",
+      "text": "比较两个保存版本\n\n只比较准确保存版的正文与引用，不把未保存编辑稿或当前资料补入旧版。\n\n较早版本\n保存版 v2\n保存版 v1\n对照版本\n保存版 v2\n保存版 v1\n取消\n查看差异",
+      "rect": {
+        "x": 445,
+        "y": 365.796875,
+        "width": 550,
+        "height": 268.390625,
+        "top": 365.796875,
+        "right": 995,
+        "bottom": 634.1875,
+        "left": 445
+      }
+    }
+  ],
+  "forms": [
+    {
+      "name": "b-compare",
+      "controls": [
+        {
+          "name": "taskId",
+          "type": "hidden",
+          "value": "t01",
+          "visible": false,
+          "text": ""
+        },
+        {
+          "name": "leftVersion",
+          "type": "select-one",
+          "value": "1",
+          "visible": true,
+          "text": "保存版 v2\n保存版 v1"
+        },
+        {
+          "name": "rightVersion",
+          "type": "select-one",
+          "value": "2",
+          "visible": true,
+          "text": "保存版 v2\n保存版 v1"
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "取消"
+        },
+        {
+          "name": "",
+          "type": "submit",
+          "value": "",
+          "visible": true,
+          "text": "查看差异"
+        }
+      ]
+    }
+  ]
+}

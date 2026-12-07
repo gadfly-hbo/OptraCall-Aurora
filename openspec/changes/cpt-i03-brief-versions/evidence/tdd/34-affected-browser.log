@@ -1,0 +1,14 @@
+✔ browser I03T: Project organizes Case-direct Task through the same command and exact agreement never upgrades (2546.401742ms)
+✔ browser I03T: accurate decision prepares only a draft, changed sources preserve text and explicit owner clearing (2649.336144ms)
+✔ browser I03T: narrow dark long text, keyboard, failed snapshots and full paged process preserve real Task content (2587.340481ms)
+✔ BV02/03: real Brief editor explicitly saves Markdown, leaves immutable v1 and restores after reload (1202.455177ms)
+✔ BV04/05 browser: lost save ACK survives reload and resolves the original operation without a second version (1667.09655ms)
+✔ BV05 browser: two windows preserve both drafts on CAS conflict; explicit rebase keeps readable copies (14182.067732ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25384.342586

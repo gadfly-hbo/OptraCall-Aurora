@@ -1,0 +1,222 @@
+{
+  "at": "2026-12-06T04:43:44.267Z",
+  "url": "http://127.0.0.1:3014/#task/t01",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "sha256": "2bcf679e09839118710b48e297a6755d0efd22e4f12b70fec2a77186c83afde3",
+  "errors": [],
+  "geometry": [
+    {
+      "class": "bb-editor-layout",
+      "rect": {
+        "x": 272,
+        "y": 161.6875,
+        "width": 1132,
+        "height": 992.96875,
+        "top": 161.6875,
+        "right": 1404,
+        "bottom": 1154.65625,
+        "left": 272
+      },
+      "columns": "800px 310px"
+    },
+    {
+      "class": "card bb-editor-main",
+      "rect": {
+        "x": 272,
+        "y": 161.6875,
+        "width": 800,
+        "height": 992.96875,
+        "top": 161.6875,
+        "right": 1072,
+        "bottom": 1154.65625,
+        "left": 272
+      },
+      "columns": "none"
+    },
+    {
+      "class": "bb-editor-reference",
+      "rect": {
+        "x": 1094,
+        "y": 161.6875,
+        "width": 310,
+        "height": 895.53125,
+        "top": 161.6875,
+        "right": 1404,
+        "bottom": 1057.21875,
+        "left": 1094
+      },
+      "columns": "none"
+    },
+    {
+      "class": "",
+      "rect": {
+        "x": 1112,
+        "y": 240.03125,
+        "width": 274,
+        "height": 751.484375,
+        "top": 240.03125,
+        "right": 1386,
+        "bottom": 991.515625,
+        "left": 1112
+      },
+      "columns": "none"
+    },
+    {
+      "class": "tx-task-sidebar",
+      "rect": {
+        "x": 272,
+        "y": 1415.265625,
+        "width": 1132,
+        "height": 617.78125,
+        "top": 1415.265625,
+        "right": 1404,
+        "bottom": 2033.046875,
+        "left": 272
+      },
+      "columns": "269.5px 269.5px 269.5px 269.5px"
+    }
+  ],
+  "forms": [
+    {
+      "name": "b-save",
+      "controls": [
+        {
+          "name": "taskId",
+          "value": "t01",
+          "type": "hidden",
+          "checked": false,
+          "visible": false
+        },
+        {
+          "name": "baseVersion",
+          "value": "2",
+          "type": "hidden",
+          "checked": false,
+          "visible": false
+        },
+        {
+          "name": "draftRevision",
+          "value": "0",
+          "type": "hidden",
+          "checked": false,
+          "visible": false
+        },
+        {
+          "name": "operationId",
+          "value": "brief-save-mxbcwfpv-omuqft",
+          "type": "hidden",
+          "checked": false,
+          "visible": false
+        },
+        {
+          "name": "body",
+          "value": "# 研究目标\n\n## 自定义观察章节\n\n- 保留原始线索\n- 未知与事实分开\n\n| 事项 | 状态 |\n| --- | --- |\n| 体验验证 | 待核 |",
+          "type": "textarea",
+          "visible": true
+        },
+        {
+          "name": "reason",
+          "value": "",
+          "type": "text",
+          "checked": false,
+          "visible": true
+        },
+        {
+          "name": "providedBy",
+          "value": "",
+          "type": "text",
+          "checked": false,
+          "visible": true
+        },
+        {
+          "name": "bRefManifest",
+          "value": "{\"contextRefs\":[{\"assetId\":\"a01\",\"version\":2},{\"assetId\":\"a02\",\"version\":2}],\"projectAgreementRef\":null,\"decisionRef\":null,\"inputRefs\":[]}",
+          "type": "hidden",
+          "checked": false,
+          "visible": false
+        },
+        {
+          "name": "contextAsset",
+          "value": "a01",
+          "type": "checkbox",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "name": "contextVersion-a01",
+          "value": "2",
+          "type": "select-one",
+          "visible": true
+        },
+        {
+          "name": "contextAsset",
+          "value": "a02",
+          "type": "checkbox",
+          "checked": true,
+          "visible": true
+        },
+        {
+          "name": "contextVersion-a02",
+          "value": "2",
+          "type": "select-one",
+          "visible": true
+        },
+        {
+          "name": "contextAsset",
+          "value": "a03",
+          "type": "checkbox",
+          "checked": false,
+          "visible": false
+        },
+        {
+          "name": "contextVersion-a03",
+          "value": "1",
+          "type": "select-one",
+          "visible": false
+        },
+        {
+          "name": "contextAsset",
+          "value": "a04",
+          "type": "checkbox",
+          "checked": false,
+          "visible": false
+        },
+        {
+          "name": "contextVersion-a04",
+          "value": "2",
+          "type": "select-one",
+          "visible": false
+        },
+        {
+          "name": "contextAsset",
+          "value": "a05",
+          "type": "checkbox",
+          "checked": false,
+          "visible": false
+        },
+        {
+          "name": "contextVersion-a05",
+          "value": "1",
+          "type": "select-one",
+          "visible": false
+        },
+        {
+          "name": "decisionVersion",
+          "value": "",
+          "type": "select-one",
+          "visible": true
+        },
+        {
+          "name": "inputRefs",
+          "value": "[]",
+          "type": "hidden",
+          "checked": false,
+          "visible": false
+        }
+      ]
+    }
+  ]
+}

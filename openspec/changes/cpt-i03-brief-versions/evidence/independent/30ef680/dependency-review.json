@@ -1,0 +1,44 @@
+{
+  "candidate": "30ef68058ea437e3cbc63367d00f2b40a1a34e96",
+  "packages": {
+    "marked": {
+      "version": "18.0.11",
+      "files": {
+        "LICENSE": "8e3a3f82f59a60958f56ca08f445647c32a4733dc7ca6c2c46f6eb898471ab9c",
+        "man/marked.1": "a469221ffb4a75395d3477890d146ad79ae2d196775f943d6ce7aedf4e06eb5e",
+        "bin/main.js": "48cb7df763b02b107594cd14b0da9930f66cd80fb09ff9044fcc4516bba39d9d",
+        "lib/marked.esm.js": "05e41134d075ad3a009a748d6c779c3d83cea9b942be911c2d9abade36d1dd31",
+        "bin/marked.js": "dc015672ddc613210a6fae6ab123b9295a670a4e7044a8170b41ccf4d8f5af06",
+        "lib/marked.umd.js": "69451c8541c9c1e7a4bf3ffc6f73c4d89633de92bfbe3e484dfe182ef8091f88",
+        "package.json": "5a43adf708c24038a44ecd5f642bc55e3226f9e8e7997fca20272f32037970e3",
+        "lib/marked.esm.js.map": "2140b1d34433b175421ca86d8d847e429a48556cc40be7b853e45d697699335a",
+        "lib/marked.umd.js.map": "9f1ea12f393452451d0db0c5787f712ef8ff52dc275361144d831064d413cc07",
+        "man/marked.1.md": "13f927f3c3bcf74bf32c586c81b03821e4e646a040459919cda1fd13cd25a7e3",
+        "README.md": "80e3601e942ce05b4b6f7fbdcc2e9f8ce5e51c35ecaffd75f78bac1b55aea507",
+        "lib/marked.d.ts": "f62ff59a71fdfa070d2fe9e61422038bade59f0421e22c7ab781389b75444f7a"
+      },
+      "officialTarSha256": "cef55476c7551e73e1a89118fa69fee9f7eef9960e9c774ad266e22ee966b994",
+      "sameAsOriginalOfficialTar": true
+    },
+    "marked-cjk-friendly": {
+      "version": "0.1.2",
+      "files": {
+        "README.md": "2fd72361423d07506b2853548df04dc53e3fd750585958a569774c2b91a4971c",
+        "dist/index.d.ts": "e907221d0d56c069f4cfcdd3c46ea99d1cdbd3344ebec411a7d661cbf6f706cd",
+        "dist/index.js": "122221aba03168512e65a31ec653a10082063d200d465b2b9f6e645d6b814dbf",
+        "package.json": "0d79f51535036c54e9068154f78e93ddf882449864b09e46ba726b67b29f13eb",
+        "LICENSE": "e10f2bca78e49ccdad88766032efcb50d16f7ac898a975e20c8cbbe3e81e8599"
+      },
+      "officialTarSha256": "ceb791f5040a7567be32f929317185d1e7045c50324c970910e7e8ee566ecd09",
+      "sameAsOriginalOfficialTar": true
+    }
+  },
+  "leafOnly": "src/client/markdown.tsx",
+  "scopeCompared": [
+    "package.json",
+    "package-lock.json",
+    "scripts/check-boundaries.mjs",
+    "src/client/markdown.tsx"
+  ],
+  "allScopeFilesSameAsC0": true
+}

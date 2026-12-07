@@ -1,0 +1,4 @@
+PASS rejected: 84 T/B targets replaced with old demo
+PASS rejected: unfinished row assigned only to completed package
+PASS planning coverage: 12 groups / 112 modules / 542 decisions; {'product': 542, 'cpt': 38, 'cpt_validation': 9, 'kc': 48, 'kc_validation': 8, 'integration': 7, 'retirement': 15, 'architecture': 9, 'reuse': 71}; 34 acyclic packages; 106 frozen snapshot inputs unchanged
+This is coverage of the plan, not implementation, service readiness or release acceptance.

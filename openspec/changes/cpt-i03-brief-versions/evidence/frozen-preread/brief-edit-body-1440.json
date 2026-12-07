@@ -1,0 +1,316 @@
+{
+  "name": "brief-edit-body-1440",
+  "at": "2026-12-06T03:49:48.655Z",
+  "url": "http://127.0.0.1:3014/#task/t01",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "sha256": "4c8bf3ab358d88be11854a78974eee5b17edffb972129595c5dcff28537c6a32",
+  "text": "返回上个位置\n页面帮助\n任务中心\nTASK-038\nTASK-038\n待外发\n普通\n分析\n分析新客流失的主要原因\n\n说明书 v1 · 原任务记录持续保留\n\n编辑基本信息\n任务过程\n任务助手\n外发任务\n本地管理状态\n待外发\n最近业务变化 原记录未提供准确时间\n外部最后已知\n尚无外发\n\n仅表示已保存、已接收或明确人工登记的事实；不代表实时状态。\n\n本地管理 · 原记录未提供准确时间\n任务说明书\n外发与进展\n交付与验收\n本地编辑稿已保留\n\n编辑稿基于 v1；明确保存才形成说明书版本。\n\n当前保存与外部交接分别管理\n\n尚无外发；本地保存、实际发送与对方采用分别记录。\n\n未保存编辑稿 · 基于 v1\n\n编辑任务说明书\n\n使用 Markdown 自由组织全文；建议交代背景、交付、范围与验收，章节不限于此。\n\n粘贴外部全文\n检查整稿\nMarkdown 说明书全文\nMarkdown · 可添加自定义章节\n准备全文建议\n改进选中文本\n本次修改说明\n可选，随新版本保存\n内容提供者\n可选，与保存人分别记录\n编辑稿自动保留在本地，尚未保存为版本\n正文不完整也可保存；无正文或引用变化不另造版。\n保存新版本\n退出编辑，保留稿\n明确丢弃编辑稿\n参考资料\n\n先选入编辑稿，保存后属于新版本\n\n可选\n知识资料 · 可选\n知识 a01 · 该版名称未记录\n该版分类未记录\nv3\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n有新版，当前选材不自动升级。\n\n品牌与客户运营背景\n业务背景\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n会员权益适用规则\n业务规则\nv1 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n2027 年增长与客户经营战略\n战略方案\nv2 · 本地当前确认版\nv1\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n新客触达实验复盘\n历史经验\nv1 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n项目约定\n\n当前没有已保存项目约定；任务仍可独立说明要求。\n\n决定依据\n不采用决定依据\n先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读\n\n只绑定显式选择的准确决定，不复制其他Case的背景。\n\n明确输入\n\n未添加临时输入。\n\n添加临时说明或链接\n\n普通链接不会被获取、解析、上传或自动转为可信知识。\n\n选材先进入未提交稿；本地可读、云端发布与外部授权分别管理。\n\n资料、项目约定和正文分别表达。绑定不自动发布、授权或改变外部执行要求。\n\n任务过程\n\n创建、资料、归属和协作共用原任务记录\n\n查看完整过程\n任务说明书 v1 已保存\n原操作者未知 · 原记录未提供准确时间 · 原时间：今天 10:42\n保存版本\n1\n\n当前与历史均保留原正文及准确引用\n\n比较\nv1\n当前保存\n\n未填写修改说明\n\n旧保存人未知 · 原记录未提供准确时间\n\n准确阅读\n回填到编辑稿\n已显示全部已知版本\n完整版本记录\n任务管理信息\n编辑\n负责人\n林悦\n外部执行者\n尚未指定\n管理优先级\n普通\n期望日期\n2026/12/08\n用途\n分析\n创建人\n原记录未提供\n创建时间\n原记录未提供准确时间\n主 Case\n提升新客 30 日复购\n推进中\n所属项目\nCase 直属\n整理项目归属\n\n负责人管理本地计划，执行者由交接记录确定；属性修订不会追改外发约定。\n\n本任务待处理\n查看提醒\n1\n条需我处理\n0\n条未接收进展\n0\n份已接收待验收交付\n\n来源与待处理中心一致；已读、稍后和隐藏不改任务状态。\n\n状态与处理边界\n\n待外发表示基本准备；交接前仍需核对说明书与本次外发条件。\n\n终止未交接任务",
+  "forms": [
+    {
+      "name": "b-save",
+      "controls": [
+        {
+          "name": "taskId",
+          "type": "hidden",
+          "value": "t01",
+          "visible": false,
+          "text": ""
+        },
+        {
+          "name": "baseVersion",
+          "type": "hidden",
+          "value": "1",
+          "visible": false,
+          "text": ""
+        },
+        {
+          "name": "draftRevision",
+          "type": "hidden",
+          "value": "2",
+          "visible": false,
+          "text": ""
+        },
+        {
+          "name": "operationId",
+          "type": "hidden",
+          "value": "brief-save-mxbaz330-9gox6n",
+          "visible": false,
+          "text": ""
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "粘贴外部全文"
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "检查整稿"
+        },
+        {
+          "name": "body",
+          "type": "textarea",
+          "value": "# 研究目标\n\n## 自定义观察章节\n\n- 保留原始线索\n- 未知与事实分开\n\n| 事项 | 状态 |\n| --- | --- |\n| 体验验证 | 待核 |",
+          "visible": true,
+          "text": ""
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "准备全文建议"
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "改进选中文本"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "value": "冻结原型只读准备中的合成修订",
+          "visible": true,
+          "text": ""
+        },
+        {
+          "name": "providedBy",
+          "type": "text",
+          "value": "",
+          "visible": true,
+          "text": ""
+        },
+        {
+          "name": "",
+          "type": "submit",
+          "value": "",
+          "visible": true,
+          "text": "保存新版本"
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "退出编辑，保留稿"
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "明确丢弃编辑稿"
+        },
+        {
+          "name": "bRefManifest",
+          "type": "hidden",
+          "value": "{\"contextRefs\":[{\"assetId\":\"a01\",\"version\":2},{\"assetId\":\"a02\",\"version\":2}],\"projectAgreementRef\":null,\"decisionRef\":null,\"inputRefs\":[]}",
+          "visible": false,
+          "text": ""
+        },
+        {
+          "name": "",
+          "type": "fieldset",
+          "visible": true,
+          "text": "知识资料 · 可选\n知识 a01 · 该版名称未记录\n该版分类未记录\nv3\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n有新版，当前选材不自动升级。\n\n品牌与客户运营背景\n业务背景\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n会员权益适用规则\n业务规则\nv1 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n2027 年增长与客户经营战略\n战略方案\nv2 · 本地当前确认版\nv1\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n新客触达实验复盘\n历史经验\nv1 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版"
+        },
+        {
+          "name": "",
+          "type": "search",
+          "value": "",
+          "visible": true,
+          "text": ""
+        },
+        {
+          "name": "contextAsset",
+          "type": "checkbox",
+          "value": "a01",
+          "visible": true,
+          "text": ""
+        },
+        {
+          "name": "contextVersion-a01",
+          "type": "select-one",
+          "value": "2",
+          "visible": true,
+          "text": "v3\nv2"
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "查看准确版"
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "到知识资产"
+        },
+        {
+          "name": "contextAsset",
+          "type": "checkbox",
+          "value": "a02",
+          "visible": true,
+          "text": ""
+        },
+        {
+          "name": "contextVersion-a02",
+          "type": "select-one",
+          "value": "2",
+          "visible": true,
+          "text": "v2"
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "查看准确版"
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "到知识资产"
+        },
+        {
+          "name": "contextAsset",
+          "type": "checkbox",
+          "value": "a03",
+          "visible": true,
+          "text": ""
+        },
+        {
+          "name": "contextVersion-a03",
+          "type": "select-one",
+          "value": "1",
+          "visible": true,
+          "text": "v1 · 本地当前确认版"
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "查看准确版"
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "到知识资产"
+        },
+        {
+          "name": "contextAsset",
+          "type": "checkbox",
+          "value": "a04",
+          "visible": true,
+          "text": ""
+        },
+        {
+          "name": "contextVersion-a04",
+          "type": "select-one",
+          "value": "2",
+          "visible": true,
+          "text": "v2 · 本地当前确认版\nv1"
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "查看准确版"
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "到知识资产"
+        },
+        {
+          "name": "contextAsset",
+          "type": "checkbox",
+          "value": "a05",
+          "visible": true,
+          "text": ""
+        },
+        {
+          "name": "contextVersion-a05",
+          "type": "select-one",
+          "value": "1",
+          "visible": true,
+          "text": "v1 · 本地当前确认版"
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "查看准确版"
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "到知识资产"
+        },
+        {
+          "name": "",
+          "type": "fieldset",
+          "visible": true,
+          "text": "项目约定\n\n当前没有已保存项目约定；任务仍可独立说明要求。"
+        },
+        {
+          "name": "",
+          "type": "fieldset",
+          "visible": true,
+          "text": "决定依据\n不采用决定依据\n先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读\n\n只绑定显式选择的准确决定，不复制其他Case的背景。"
+        },
+        {
+          "name": "decisionVersion",
+          "type": "select-one",
+          "value": "",
+          "visible": true,
+          "text": "不采用决定依据\n先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读"
+        },
+        {
+          "name": "",
+          "type": "fieldset",
+          "visible": true,
+          "text": "明确输入\n\n未添加临时输入。\n\n添加临时说明或链接\n\n普通链接不会被获取、解析、上传或自动转为可信知识。"
+        },
+        {
+          "name": "inputRefs",
+          "type": "hidden",
+          "value": "[]",
+          "visible": false,
+          "text": ""
+        },
+        {
+          "name": "",
+          "type": "button",
+          "value": "",
+          "visible": true,
+          "text": "添加临时说明或链接"
+        }
+      ]
+    }
+  ],
+  "dialogs": []
+}

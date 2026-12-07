@@ -1,0 +1,15 @@
+
+> optracall-aurora@0.1.0 check
+> npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke
+
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+
+> optracall-aurora@0.1.0 check:boundaries
+> node scripts/check-boundaries.mjs
+
+client/markdown.tsx: forbidden platform/dependency import marked
+client/markdown.tsx: forbidden platform/dependency import marked
+client/markdown.tsx: forbidden platform/dependency import marked-cjk-friendly

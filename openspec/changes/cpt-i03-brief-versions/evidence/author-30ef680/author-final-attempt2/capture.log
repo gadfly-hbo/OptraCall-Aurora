@@ -1,0 +1,25 @@
+01-create-1440-light
+02-reading-v1-1440-light
+03-editor-1440-light
+04-import-draft-only
+05-reopened-v2-1440-light
+06-exact-agreement-reader
+07-reading-1440-dark
+08-editor-1024-light
+09-editor-390-light
+10-editor-390-dark
+11-reading-390-dark
+12-history-1440-dark
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 8000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: '关闭弹窗', exact: true })[22m
+
+    at /workspace/scratch/i03b-author-final/capture.mjs:16:202 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0

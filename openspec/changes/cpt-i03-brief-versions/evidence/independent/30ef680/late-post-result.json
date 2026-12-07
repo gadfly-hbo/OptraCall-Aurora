@@ -1,0 +1,269 @@
+[
+  {
+    "mode": "draft",
+    "originalInput": {
+      "input": {
+        "workspaceId": "37c892fd-fca6-48ff-b473-f1347e321093",
+        "id": "f10f7b0b-6874-4ae8-97a7-e9ce6704a4b6",
+        "operationId": "2c04b7fc-408f-4223-8292-4f3c4191d867",
+        "expectedDraftRevision": 0,
+        "baseVersion": 1,
+        "baseTaskRevision": 1,
+        "body": "# 离开前的准确全文 draft",
+        "references": [],
+        "reason": "",
+        "providedBy": ""
+      },
+      "thenSave": true,
+      "taskName": "C2迟到 draft"
+    },
+    "before": [
+      {
+        "key": "aurora.brief.37c892fd-fca6-48ff-b473-f1347e321093.f10f7b0b-6874-4ae8-97a7-e9ce6704a4b6.local:1000.70507644-6a61-415b-b26f-07403bd6bf80.editor",
+        "value": "{\"body\":\"# 离开前的准确全文 draft\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":1,\"baseTaskRevision\":1,\"draftRevision\":0}"
+      },
+      {
+        "key": "aurora.brief.37c892fd-fca6-48ff-b473-f1347e321093.f10f7b0b-6874-4ae8-97a7-e9ce6704a4b6.local:1000.70507644-6a61-415b-b26f-07403bd6bf80.pending",
+        "value": "{\"input\":{\"workspaceId\":\"37c892fd-fca6-48ff-b473-f1347e321093\",\"id\":\"f10f7b0b-6874-4ae8-97a7-e9ce6704a4b6\",\"operationId\":\"2c04b7fc-408f-4223-8292-4f3c4191d867\",\"expectedDraftRevision\":0,\"baseVersion\":1,\"baseTaskRevision\":1,\"body\":\"# 离开前的准确全文 draft\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\"},\"thenSave\":true,\"taskName\":\"C2迟到 draft\"}"
+      }
+    ],
+    "afterAck": [
+      {
+        "key": "aurora.brief.37c892fd-fca6-48ff-b473-f1347e321093.f10f7b0b-6874-4ae8-97a7-e9ce6704a4b6.local:1000.70507644-6a61-415b-b26f-07403bd6bf80.editor",
+        "value": "{\"body\":\"# 离开前的准确全文 draft\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":1,\"baseTaskRevision\":1,\"draftRevision\":0}"
+      },
+      {
+        "key": "aurora.brief.37c892fd-fca6-48ff-b473-f1347e321093.f10f7b0b-6874-4ae8-97a7-e9ce6704a4b6.local:1000.70507644-6a61-415b-b26f-07403bd6bf80.pending",
+        "value": "{\"input\":{\"workspaceId\":\"37c892fd-fca6-48ff-b473-f1347e321093\",\"id\":\"f10f7b0b-6874-4ae8-97a7-e9ce6704a4b6\",\"operationId\":\"2c04b7fc-408f-4223-8292-4f3c4191d867\",\"expectedDraftRevision\":0,\"baseVersion\":1,\"baseTaskRevision\":1,\"body\":\"# 离开前的准确全文 draft\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\"},\"thenSave\":true,\"taskName\":\"C2迟到 draft\"}"
+      }
+    ],
+    "afterAckVersion": 1,
+    "events": [
+      {
+        "method": "POST",
+        "url": "http://127.0.0.1:38461/api/tasks/f10f7b0b-6874-4ae8-97a7-e9ce6704a4b6/brief/draft",
+        "body": "{\"workspaceId\":\"37c892fd-fca6-48ff-b473-f1347e321093\",\"operationId\":\"2c04b7fc-408f-4223-8292-4f3c4191d867\",\"expectedDraftRevision\":0,\"baseVersion\":1,\"baseTaskRevision\":1,\"body\":\"# 离开前的准确全文 draft\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\"}"
+      },
+      {
+        "method": "GET",
+        "url": "http://127.0.0.1:38461/api/tasks/f10f7b0b-6874-4ae8-97a7-e9ce6704a4b6/brief/versions",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "url": "http://127.0.0.1:38461/api/operations/2c04b7fc-408f-4223-8292-4f3c4191d867",
+        "body": null
+      },
+      {
+        "method": "POST",
+        "url": "http://127.0.0.1:38461/api/tasks/f10f7b0b-6874-4ae8-97a7-e9ce6704a4b6/brief/save",
+        "body": "{\"workspaceId\":\"37c892fd-fca6-48ff-b473-f1347e321093\",\"operationId\":\"4f74597a-4dd1-4f8d-91a5-d87708332036\",\"expectedRevision\":1,\"expectedVersion\":1,\"draftRevision\":1}"
+      },
+      {
+        "method": "GET",
+        "url": "http://127.0.0.1:38461/api/tasks/f10f7b0b-6874-4ae8-97a7-e9ce6704a4b6/brief/versions",
+        "body": null
+      }
+    ],
+    "recovered": {
+      "contract": "aurora.brief/1",
+      "item": {
+        "kind": "task",
+        "id": "f10f7b0b-6874-4ae8-97a7-e9ce6704a4b6",
+        "workspaceId": "37c892fd-fca6-48ff-b473-f1347e321093",
+        "code": "T-000001",
+        "name": "C2迟到 draft",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 2,
+        "createdAt": "2026-12-06T06:17:18.829Z",
+        "updatedAt": "2026-12-06T06:17:19.801Z",
+        "caseId": "2253264d-7469-43fb-954c-1f97c0bc5522",
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "ready"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "current": {
+        "id": "7520e7f6-5da6-4243-87b7-545fa8a4cb83",
+        "workspaceId": "37c892fd-fca6-48ff-b473-f1347e321093",
+        "taskId": "f10f7b0b-6874-4ae8-97a7-e9ce6704a4b6",
+        "caseId": "2253264d-7469-43fb-954c-1f97c0bc5522",
+        "version": 2,
+        "body": "# 离开前的准确全文 draft",
+        "references": [],
+        "reason": "",
+        "providedBy": "",
+        "savedAt": "2026-12-06T06:17:19.801Z",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        }
+      },
+      "draft": {
+        "id": "9fb52d61-7ac1-47fa-aebc-6f8f7ecc4429",
+        "workspaceId": "37c892fd-fca6-48ff-b473-f1347e321093",
+        "taskId": "f10f7b0b-6874-4ae8-97a7-e9ce6704a4b6",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 2,
+        "baseVersion": 2,
+        "baseTaskRevision": 2,
+        "body": "# 离开前的准确全文 draft",
+        "references": [],
+        "reason": "",
+        "providedBy": "",
+        "updatedAt": "2026-12-06T06:17:19.802Z"
+      }
+    },
+    "result": "PASS"
+  },
+  {
+    "mode": "save",
+    "originalInput": {
+      "input": {
+        "workspaceId": "63d118e3-d601-44ad-895e-474a57b8a497",
+        "id": "a20fe5fe-ed50-48a8-be76-d12515b3c4b4",
+        "operationId": "9bed514c-31df-4107-9f79-6ede4d4f0cf3",
+        "expectedRevision": 1,
+        "expectedVersion": 1,
+        "draftRevision": 1
+      },
+      "thenSave": false,
+      "taskName": "C2迟到 save"
+    },
+    "before": [
+      {
+        "key": "aurora.brief.63d118e3-d601-44ad-895e-474a57b8a497.a20fe5fe-ed50-48a8-be76-d12515b3c4b4.local:1000.68d567db-45b8-4dff-9f64-6e1722fb3817.editor",
+        "value": "{\"body\":\"# 离开前的准确全文 save\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":1,\"baseTaskRevision\":1,\"draftRevision\":1}"
+      },
+      {
+        "key": "aurora.brief.63d118e3-d601-44ad-895e-474a57b8a497.a20fe5fe-ed50-48a8-be76-d12515b3c4b4.local:1000.68d567db-45b8-4dff-9f64-6e1722fb3817.pending",
+        "value": "{\"input\":{\"workspaceId\":\"63d118e3-d601-44ad-895e-474a57b8a497\",\"id\":\"a20fe5fe-ed50-48a8-be76-d12515b3c4b4\",\"operationId\":\"9bed514c-31df-4107-9f79-6ede4d4f0cf3\",\"expectedRevision\":1,\"expectedVersion\":1,\"draftRevision\":1},\"thenSave\":false,\"taskName\":\"C2迟到 save\"}"
+      }
+    ],
+    "afterAck": [
+      {
+        "key": "aurora.brief.63d118e3-d601-44ad-895e-474a57b8a497.a20fe5fe-ed50-48a8-be76-d12515b3c4b4.local:1000.68d567db-45b8-4dff-9f64-6e1722fb3817.editor",
+        "value": "{\"body\":\"# 离开前的准确全文 save\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":1,\"baseTaskRevision\":1,\"draftRevision\":1}"
+      },
+      {
+        "key": "aurora.brief.63d118e3-d601-44ad-895e-474a57b8a497.a20fe5fe-ed50-48a8-be76-d12515b3c4b4.local:1000.68d567db-45b8-4dff-9f64-6e1722fb3817.pending",
+        "value": "{\"input\":{\"workspaceId\":\"63d118e3-d601-44ad-895e-474a57b8a497\",\"id\":\"a20fe5fe-ed50-48a8-be76-d12515b3c4b4\",\"operationId\":\"9bed514c-31df-4107-9f79-6ede4d4f0cf3\",\"expectedRevision\":1,\"expectedVersion\":1,\"draftRevision\":1},\"thenSave\":false,\"taskName\":\"C2迟到 save\"}"
+      }
+    ],
+    "afterAckVersion": 2,
+    "events": [
+      {
+        "method": "POST",
+        "url": "http://127.0.0.1:43769/api/tasks/a20fe5fe-ed50-48a8-be76-d12515b3c4b4/brief/draft",
+        "body": "{\"workspaceId\":\"63d118e3-d601-44ad-895e-474a57b8a497\",\"operationId\":\"ce4db7e1-8427-4ed6-bb72-8b6c0d496c16\",\"expectedDraftRevision\":0,\"baseVersion\":1,\"baseTaskRevision\":1,\"body\":\"# 离开前的准确全文 save\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\"}"
+      },
+      {
+        "method": "POST",
+        "url": "http://127.0.0.1:43769/api/tasks/a20fe5fe-ed50-48a8-be76-d12515b3c4b4/brief/save",
+        "body": "{\"workspaceId\":\"63d118e3-d601-44ad-895e-474a57b8a497\",\"operationId\":\"9bed514c-31df-4107-9f79-6ede4d4f0cf3\",\"expectedRevision\":1,\"expectedVersion\":1,\"draftRevision\":1}"
+      },
+      {
+        "method": "GET",
+        "url": "http://127.0.0.1:43769/api/tasks/a20fe5fe-ed50-48a8-be76-d12515b3c4b4/brief/versions",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "url": "http://127.0.0.1:43769/api/operations/9bed514c-31df-4107-9f79-6ede4d4f0cf3",
+        "body": null
+      }
+    ],
+    "recovered": {
+      "contract": "aurora.brief/1",
+      "item": {
+        "kind": "task",
+        "id": "a20fe5fe-ed50-48a8-be76-d12515b3c4b4",
+        "workspaceId": "63d118e3-d601-44ad-895e-474a57b8a497",
+        "code": "T-000001",
+        "name": "C2迟到 save",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 2,
+        "createdAt": "2026-12-06T06:17:20.920Z",
+        "updatedAt": "2026-12-06T06:17:21.887Z",
+        "caseId": "e605cff3-88a9-408e-a5e1-c62c9ac838c8",
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "ready"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "current": {
+        "id": "98980e1f-6a6a-42a2-bed4-070827776ed8",
+        "workspaceId": "63d118e3-d601-44ad-895e-474a57b8a497",
+        "taskId": "a20fe5fe-ed50-48a8-be76-d12515b3c4b4",
+        "caseId": "e605cff3-88a9-408e-a5e1-c62c9ac838c8",
+        "version": 2,
+        "body": "# 离开前的准确全文 save",
+        "references": [],
+        "reason": "",
+        "providedBy": "",
+        "savedAt": "2026-12-06T06:17:21.887Z",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        }
+      },
+      "draft": {
+        "id": "b1e97d36-e81f-4e4e-8ebb-610af2080a6d",
+        "workspaceId": "63d118e3-d601-44ad-895e-474a57b8a497",
+        "taskId": "a20fe5fe-ed50-48a8-be76-d12515b3c4b4",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 2,
+        "baseVersion": 2,
+        "baseTaskRevision": 2,
+        "body": "# 离开前的准确全文 save",
+        "references": [],
+        "reason": "",
+        "providedBy": "",
+        "updatedAt": "2026-12-06T06:17:21.889Z"
+      }
+    },
+    "result": "PASS"
+  }
+]

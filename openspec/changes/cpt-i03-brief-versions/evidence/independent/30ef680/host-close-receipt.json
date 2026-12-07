@@ -1,0 +1,90 @@
+{
+  "at": "2026-12-06T06:29:39.284531+00:00",
+  "allNormal": true,
+  "closes": [
+    {
+      "path": "cancel-discard-close.json",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "path": "cancel-import-close.json",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "path": "cancel-rebase-close.json",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "path": "cancel-restore-close.json",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "path": "cancel-restore-read-close.json",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "path": "dialog-scroll-close.json",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "path": "exact-reader-close.json",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "path": "exact-reader-final-close.json",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "path": "input-timing-close.json",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "path": "late-draft-close.json",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "path": "late-save-close.json",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "path": "legacy-discard-close.json",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "path": "recheck-r1-r3-close.json",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "path": "visual-close.json",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "path": "probe-close-1796538081757.json",
+      "origin": "http://127.0.0.1:37407",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "path": "probe-close-1796538082290.json",
+      "origin": "http://127.0.0.1:37407",
+      "code": 0,
+      "signal": null
+    }
+  ],
+  "remainingOwnHosts": [],
+  "scope": "Only independent scratch Hosts closed; root author/frozen services untouched."
+}

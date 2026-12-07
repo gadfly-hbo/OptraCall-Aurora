@@ -1,0 +1,74 @@
+{
+  "local": "# 重核等待时继续写的新输入A2",
+  "notice": "保存基准已有变化，双方内容分别保留\n\n编辑稿基于 v1，当前保存 v2。明确保存才形成版本。",
+  "host": {
+    "contract": "aurora.brief/1",
+    "item": {
+      "kind": "task",
+      "id": "1b39b06b-226c-4d33-84d9-a5f3b0fd9d1e",
+      "workspaceId": "dccb0e07-7d67-4c5e-a9a6-37bef3396184",
+      "code": "T-000001",
+      "name": "重核期间继续输入",
+      "creator": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 2,
+      "createdAt": "2026-12-06T06:16:19.527Z",
+      "updatedAt": "2026-12-06T06:16:21.343Z",
+      "caseId": "ccbfc230-fcac-4a56-84fc-397589245e94",
+      "projectId": null,
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "ready"
+    },
+    "actor": {
+      "kind": "local",
+      "id": "local:1000",
+      "name": "agent"
+    },
+    "current": {
+      "id": "7f1176e9-d9da-4dc5-80c9-905ed2605eb5",
+      "workspaceId": "dccb0e07-7d67-4c5e-a9a6-37bef3396184",
+      "taskId": "1b39b06b-226c-4d33-84d9-a5f3b0fd9d1e",
+      "caseId": "ccbfc230-fcac-4a56-84fc-397589245e94",
+      "version": 2,
+      "body": "# 另一保存B",
+      "references": [],
+      "reason": "",
+      "providedBy": "",
+      "savedAt": "2026-12-06T06:16:21.343Z",
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      }
+    },
+    "draft": {
+      "id": "58df14a7-5bee-41e6-87f4-1aa42ab51801",
+      "workspaceId": "dccb0e07-7d67-4c5e-a9a6-37bef3396184",
+      "taskId": "1b39b06b-226c-4d33-84d9-a5f3b0fd9d1e",
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 3,
+      "baseVersion": 2,
+      "baseTaskRevision": 2,
+      "body": "# 另一保存B",
+      "references": [],
+      "reason": "",
+      "providedBy": "",
+      "updatedAt": "2026-12-06T06:16:21.344Z"
+    }
+  }
+}

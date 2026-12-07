@@ -1,0 +1,17 @@
+{
+  "cause": "作者新增取消回归的shell误用了已完成复核的隔离clone为cwd；发生于C1完整复核及hashAfter完成之后。原报告不追溯修改。原生产bundle未重构建。",
+  "restoration": [
+    {
+      "path": "/workspace/scratch/i03b-independent/eb3396a/repo/tests/browser/case-project.test.mjs",
+      "accidentalSha256": "2a868a202f3fbff59b85a22f804b7a5255a18e296fd186fa04dd357232e26865",
+      "restoredExactHeadSha256": "d65312e45f96d97caf844afeb2a668f141bfd671e0b5f10b70a94fbddc68326c",
+      "bytes": 132897
+    },
+    {
+      "path": "/workspace/scratch/i03b-independent/eb3396a/repo/src/client/brief-state.ts",
+      "accidentalSha256": "c8dd033805091c40020aa5efcafe6ce282e27f8e683673dffeb1aadd6e8ba72b",
+      "restoredExactHeadSha256": "488e99b0e2efa655989cfa11b65a3fb2197f7ddb89b4bffb3a15067c13a2a733",
+      "bytes": 14558
+    }
+  ]
+}

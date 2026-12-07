@@ -1,0 +1,48 @@
+{
+  "candidate": "30ef68058ea437e3cbc63367d00f2b40a1a34e96",
+  "base": "15cdee3725201da623d213d14e270822f9e232d6",
+  "at": "2026-12-06T06:29:39.284531+00:00",
+  "reviewer": "Codex /root/i03b_full_independent_review (non-author)",
+  "result": "PASS_LOCAL_NO_ACTIONABLE_FINDINGS",
+  "fullB40OrProductComplete": false,
+  "userPrePRConfirmation": "PENDING",
+  "PRMainDelivery": "PENDING",
+  "core": {
+    "command": "bash scripts/run-with-node.sh npm run check",
+    "exitCode": 0,
+    "tests": 121,
+    "passed": 121
+  },
+  "browser": {
+    "command": "AURORA_BROWSER_BUNDLED=1 AURORA_SCREENSHOT_DIR=<scratch>/suite-shots bash scripts/run-with-node.sh npm run test:browser",
+    "exitCode": 0,
+    "tests": 62,
+    "passed": 62,
+    "skipped": 0
+  },
+  "priorFindings": {
+    "R1": "FIXED_INDEPENDENTLY_REPRODUCED",
+    "R2": "FIXED_INDEPENDENT_SCHEMA6",
+    "R3": "FIXED_REAL_SELECTS",
+    "R4": "FIXED_FIVE_CANCEL_PATHS_AND_LATE_DRAFT_FORMAL_POST"
+  },
+  "trackedFiles": 3842,
+  "sourceChanged": [],
+  "ownHostCloses": 16,
+  "ownHostsRemaining": [],
+  "reportSha256": "7894bc92e82afb2e73b764cc436ff8131ddcc45a9034673c3a5f4636ec41ddbd",
+  "viewedOwnImages": 30,
+  "viewedAuthorImages": 16,
+  "authorManifest": {
+    "items": 90,
+    "mismatches": 0
+  },
+  "original04": "OBSERVED_NOT_INDEPENDENTLY_REPRODUCED_CAUSE_UNDETERMINED",
+  "C1RestoredSource": "3664 exact original hashAfter",
+  "limits": [
+    "real K/ACL/files/Pi/Semantica/model/cloud/MCP/market/handoff/WH/Mac not run",
+    "synthetic HTTP403 and controlled external states only",
+    "author pure evidence final HEAD mapping pending",
+    "original FAIL reports preserved"
+  ]
+}

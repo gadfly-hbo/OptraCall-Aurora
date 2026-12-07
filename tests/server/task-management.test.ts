@@ -59,9 +59,9 @@ test('TC02/06: typed properties, explicit owner clearing, no-op/replay and compl
  const creation=c.tasks.history(w,task.id).events.find(e=>e.action==='created')!;assert.deepEqual(creation.changes.owner,{before:null,after:task.owner});assert.equal(creation.changes.dueDate?.after,null);
  const revision=after.revision,updatedAt=after.updatedAt;c.tasks.detail(w,task.id);c.tasks.history(w,task.id);assert.equal(c.get('task',w,task.id).revision,revision);assert.equal(c.get('task',w,task.id).updatedAt,updatedAt);
  for(let i=0;i<55;i++)c.tasks.update({workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:c.get('task',w,task.id).revision,name:'历史 '+i});
- const first=c.tasks.history(w,task.id),second=c.tasks.history(w,task.id,first.next!);assert.equal(first.events.length,50);assert.equal(second.events.length,7);assert.equal(second.next,null);assert.equal(new Set([...first.events,...second.events].map(e=>e.id)).size,57);
- assert.deepEqual([...first.events,...second.events].map(e=>e.revision),Array.from({length:57},(_,i)=>57-i),'same-millisecond Task events retain true newest revision order');
- assert.equal(c.events(w,a.id).filter(e=>e.taskId===task.id).length,57);
+ const first=c.tasks.history(w,task.id),second=c.tasks.history(w,task.id,first.next!);assert.equal(first.events.length,50);assert.equal(second.events.length,8);assert.equal(second.next,null);assert.equal(new Set([...first.events,...second.events].map(e=>e.id)).size,58);
+ assert.deepEqual([...first.events,...second.events].map(e=>e.revision),[...Array.from({length:57},(_,i)=>57-i),1],'same-millisecond Task revisions stay ordered; creation and Brief v1 share revision1 with distinct event IDs');
+ assert.equal(c.events(w,a.id).filter(e=>e.taskId===task.id).length,58);
  assert.throws(()=>c.tasks.history(randomUUID(),task.id),code('FORBIDDEN'));assert.throws(()=>c.tasks.history(w,task.id,randomUUID()),code('NOT_FOUND'));
 });
 
@@ -120,7 +120,7 @@ test('TC02/03: event failure rolls back root and receipt; lost commit ACK is qua
  const exec=DatabaseSync.prototype.exec;let inject=true;
  DatabaseSync.prototype.exec=function(sql:string){const result=exec.call(this,sql);if(inject&&sql==='COMMIT'){inject=false;throw Error('synthetic lost Task COMMIT ACK');}return result;};
  try{assert.throws(()=>c.tasks.update(change),code('STORAGE_UNKNOWN'));assert.throws(()=>c.list('task',w),code('STORAGE_UNKNOWN'));}finally{DatabaseSync.prototype.exec=exec;}
- store.close();const reopened=openWorkspaceStore(dir);t.after(()=>reopened.close());const commands=reopened.forActor(actor);assert.equal(commands.get('task',w,task.id).revision,2);assert.deepEqual(commands.tasks.update(change),commands.operationResult(w,change.operationId));assert.equal(commands.tasks.history(w,task.id).events.length,2);
+ store.close();const reopened=openWorkspaceStore(dir);t.after(()=>reopened.close());const commands=reopened.forActor(actor);assert.equal(commands.get('task',w,task.id).revision,2);assert.deepEqual(commands.tasks.update(change),commands.operationResult(w,change.operationId));assert.equal(commands.tasks.history(w,task.id).events.length,3);
 });
 
 test('TC01/03: real v5 schema upgrade preserves every old row and does not invent never-handed provenance',t=>{
@@ -132,5 +132,5 @@ test('TC01/03: real v5 schema upgrade preserves every old row and does not inven
  source.close();old.exec('PRAGMA application_id=1096110657;PRAGMA user_version=5');old.close();
  const upgraded=openWorkspaceStore(oldDir);t.after(()=>upgraded.close());const u=upgraded.forActor(actor);assert.equal(upgraded.workspace.id,w);assert.deepEqual(u.get('task',w,task.id),task);assert.equal(u.tasks.detail(w,task.id).externalHistory,'unknown');
  assert.throws(()=>u.tasks.organize({workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:1,projectId:null}),code('INVALID_STATE'));
- const verify=new DatabaseSync(join(oldDir,'aurora.sqlite'));t.after(()=>verify.close());assert.equal(verify.prepare('PRAGMA user_version').get()?.user_version,6);for(const table of tables)assert.deepEqual(JSON.parse(JSON.stringify(verify.prepare(`SELECT * FROM ${table}`).all())),before[table],table);
+ const verify=new DatabaseSync(join(oldDir,'aurora.sqlite'));t.after(()=>verify.close());assert.equal(verify.prepare('PRAGMA user_version').get()?.user_version,7);for(const table of tables)assert.deepEqual(JSON.parse(JSON.stringify(verify.prepare(`SELECT * FROM ${table}`).all())),before[table],table);
 });

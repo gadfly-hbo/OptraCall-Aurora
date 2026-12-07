@@ -1,0 +1,90 @@
+{
+  "at": "2026-12-06T04:43:45.209Z",
+  "url": "http://127.0.0.1:3014/#knowledge",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "sha256": "a580317e13bc8ccc412d56cb7b221629ed002d5d8a1ced6eb62b8e85f6f74b27",
+  "errors": [],
+  "geometry": [
+    {
+      "class": "detail-panel",
+      "rect": {
+        "x": 800,
+        "y": 0,
+        "width": 640,
+        "height": 1000,
+        "top": 0,
+        "right": 1440,
+        "bottom": 1000,
+        "left": 800
+      },
+      "columns": "none"
+    }
+  ],
+  "forms": [
+    {
+      "name": "k-directory",
+      "controls": [
+        {
+          "name": "query",
+          "value": "",
+          "type": "text",
+          "checked": false,
+          "visible": true
+        },
+        {
+          "name": "searchMode",
+          "value": "keyword",
+          "type": "select-one",
+          "visible": true
+        },
+        {
+          "name": "category",
+          "value": "all",
+          "type": "select-one",
+          "visible": true
+        },
+        {
+          "name": "owner",
+          "value": "all",
+          "type": "select-one",
+          "visible": true
+        },
+        {
+          "name": "tag",
+          "value": "",
+          "type": "text",
+          "checked": false,
+          "visible": true
+        },
+        {
+          "name": "provision",
+          "value": "all",
+          "type": "select-one",
+          "visible": true
+        },
+        {
+          "name": "archive",
+          "value": "active",
+          "type": "select-one",
+          "visible": true
+        },
+        {
+          "name": "sort",
+          "value": "recent",
+          "type": "select-one",
+          "visible": true
+        },
+        {
+          "name": "includeHistory",
+          "value": "yes",
+          "type": "checkbox",
+          "checked": false,
+          "visible": true
+        }
+      ]
+    }
+  ]
+}

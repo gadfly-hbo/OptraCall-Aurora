@@ -1,0 +1,37 @@
+{
+  "candidate": "eb3396aad60c9cc9b08f58b99e8610de48949e9a",
+  "baseline": "15cdee3725201da623d213d14e270822f9e232d6",
+  "reviewer": "Codex /root/i03b_full_independent_review",
+  "conclusion": "FAIL",
+  "fixedOriginalFindings": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "newFindings": [
+    {
+      "id": "R4",
+      "priority": 1,
+      "file": "src/client/brief-state.ts",
+      "start": 84,
+      "end": 90,
+      "evidence": "cancel-navigation-result.json"
+    }
+  ],
+  "checks": {
+    "check": {
+      "exit": 0,
+      "tests": 121,
+      "pass": 121
+    },
+    "bundledBrowser": {
+      "exit": 0,
+      "tests": 55,
+      "pass": 55
+    },
+    "ledgerSelfTest": "PASS",
+    "hashTrackedFilesEqual": 3664
+  },
+  "limitations": "Future K/A/E/WH and real integrations/devices remain partial/NOT_RUN",
+  "reportSha256": "be1767bd886db767a13a33eaa8b7bba391a0cbc16aae3b37509953f39c73f3fd"
+}

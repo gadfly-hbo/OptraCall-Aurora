@@ -1,0 +1,351 @@
+{
+  "workspaces": [
+    {
+      "singleton": 1,
+      "id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "name": "Aurora",
+      "created_at": "2026-12-06T05:27:18.360Z"
+    }
+  ],
+  "cases": [
+    {
+      "id": "db6f08b7-ddda-4f64-8183-c11e1de7f58d",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "code": "C-000001",
+      "name": "独立复核合成事项",
+      "creator_id": "local:1000",
+      "creator_name": "agent",
+      "owner_json": "{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"}",
+      "revision": 1,
+      "created_at": "2026-12-06T05:28:39.061Z",
+      "updated_at": "2026-12-06T05:28:39.061Z",
+      "background": "",
+      "expected_outcome": "",
+      "priority": "normal",
+      "status": "active",
+      "round": 1
+    },
+    {
+      "id": "e6440184-d58f-4db1-a0ed-1444a0780753",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "code": "C-000002",
+      "name": "竞态独立复核",
+      "creator_id": "local:1000",
+      "creator_name": "agent",
+      "owner_json": "{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"}",
+      "revision": 1,
+      "created_at": "2026-12-06T05:29:57.899Z",
+      "updated_at": "2026-12-06T05:29:57.899Z",
+      "background": "",
+      "expected_outcome": "",
+      "priority": "normal",
+      "status": "active",
+      "round": 1
+    }
+  ],
+  "projects": [
+    {
+      "id": "e7deb8d4-80a8-4536-ae95-cbca6674905f",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "code": "P-000001",
+      "name": "独立复核合成项目",
+      "creator_id": "local:1000",
+      "creator_name": "agent",
+      "owner_json": "{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"}",
+      "revision": 2,
+      "created_at": "2026-12-06T05:28:39.069Z",
+      "updated_at": "2026-12-06T05:28:39.077Z",
+      "case_id": "db6f08b7-ddda-4f64-8183-c11e1de7f58d",
+      "scope": "",
+      "expected_delivery": "",
+      "due_date": null,
+      "status": "active",
+      "round": 1
+    }
+  ],
+  "tasks": [
+    {
+      "id": "304c1052-628f-44c8-98b3-c05044827252",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "code": "T-000001",
+      "name": "独立复核说明书任务",
+      "creator_id": "local:1000",
+      "creator_name": "agent",
+      "owner_json": "{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"}",
+      "revision": 2,
+      "created_at": "2026-12-06T05:28:39.085Z",
+      "updated_at": "2026-12-06T05:28:39.488Z",
+      "case_id": "db6f08b7-ddda-4f64-8183-c11e1de7f58d",
+      "project_id": "e7deb8d4-80a8-4536-ae95-cbca6674905f",
+      "summary": "",
+      "purpose": "",
+      "due_date": null,
+      "priority": "normal",
+      "status": "ready"
+    },
+    {
+      "id": "b9d1697a-f4cc-4a2d-85be-f47477b99a05",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "code": "T-000002",
+      "name": "比较后基准竞态",
+      "creator_id": "local:1000",
+      "creator_name": "agent",
+      "owner_json": "{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"}",
+      "revision": 1,
+      "created_at": "2026-12-06T05:29:57.922Z",
+      "updated_at": "2026-12-06T05:29:57.922Z",
+      "case_id": "e6440184-d58f-4db1-a0ed-1444a0780753",
+      "project_id": null,
+      "summary": "",
+      "purpose": "",
+      "due_date": null,
+      "priority": "normal",
+      "status": "draft"
+    }
+  ],
+  "root_counters": [
+    {
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "kind": "case",
+      "value": 2
+    },
+    {
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "kind": "project",
+      "value": 1
+    },
+    {
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "kind": "task",
+      "value": 2
+    }
+  ],
+  "root_operations": [
+    {
+      "id": "8c4170b0-03ea-470e-b499-a9fad24551ef",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "actor_id": "local:1000",
+      "request_digest": "5a3647cb7a2c7c883b5f01b88345e23b2754f6c386b3a0ce12a0d7fcc3bab3a7",
+      "result_json": "{\"kind\":\"case\",\"id\":\"db6f08b7-ddda-4f64-8183-c11e1de7f58d\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"code\":\"C-000001\",\"name\":\"独立复核合成事项\",\"creator\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"owner\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"revision\":1,\"createdAt\":\"2026-12-06T05:28:39.061Z\",\"updatedAt\":\"2026-12-06T05:28:39.061Z\",\"background\":\"\",\"expectedOutcome\":\"\",\"priority\":\"normal\",\"status\":\"active\",\"round\":1}",
+      "created_at": "2026-12-06T05:28:39.062Z"
+    },
+    {
+      "id": "e20f3c86-2661-4b38-a188-33c6227449cc",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "actor_id": "local:1000",
+      "request_digest": "4fba89f1982e243b71c1e0290b17336fe9c2a989b05d8fd1eb58afd9771ae9ef",
+      "result_json": "{\"kind\":\"project\",\"id\":\"e7deb8d4-80a8-4536-ae95-cbca6674905f\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"code\":\"P-000001\",\"name\":\"独立复核合成项目\",\"creator\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"owner\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"revision\":1,\"createdAt\":\"2026-12-06T05:28:39.069Z\",\"updatedAt\":\"2026-12-06T05:28:39.069Z\",\"caseId\":\"db6f08b7-ddda-4f64-8183-c11e1de7f58d\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"active\",\"round\":1}",
+      "created_at": "2026-12-06T05:28:39.070Z"
+    },
+    {
+      "id": "011d18c3-fc3f-416d-989f-a4c7586972ec",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "actor_id": "local:1000",
+      "request_digest": "13e327bf3e321cda8ee636b73baca8723f4579094f2b3206a763c6aba0ff4c82",
+      "result_json": "{\"contract\":\"aurora.project-record-mutation/1\",\"operationId\":\"011d18c3-fc3f-416d-989f-a4c7586972ec\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"projectId\":\"e7deb8d4-80a8-4536-ae95-cbca6674905f\",\"item\":{\"kind\":\"project\",\"id\":\"e7deb8d4-80a8-4536-ae95-cbca6674905f\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"code\":\"P-000001\",\"name\":\"独立复核合成项目\",\"creator\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"owner\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"revision\":2,\"createdAt\":\"2026-12-06T05:28:39.069Z\",\"updatedAt\":\"2026-12-06T05:28:39.077Z\",\"caseId\":\"db6f08b7-ddda-4f64-8183-c11e1de7f58d\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"active\",\"round\":1},\"record\":{\"id\":\"3a0ef029-96dd-48e2-be9a-3b569e8d62fa\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"projectId\":\"e7deb8d4-80a8-4536-ae95-cbca6674905f\",\"caseId\":\"db6f08b7-ddda-4f64-8183-c11e1de7f58d\",\"kind\":\"agreement\",\"version\":1,\"round\":1,\"name\":\"\",\"dueDate\":null,\"content\":\"# 项目原准确约定\\n\\n保留完整来源。\",\"state\":null,\"action\":\"save_agreement\",\"actor\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"recordedAt\":\"2026-12-06T05:28:39.077Z\",\"reason\":null,\"refs\":[]}}",
+      "created_at": "2026-12-06T05:28:39.078Z"
+    },
+    {
+      "id": "ce17e1bc-d32b-43a2-b444-b6836b167360",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "actor_id": "local:1000",
+      "request_digest": "aaee5c7ddb94630f1bb5d8b1245c11ccfa497d6984af168129aac5b1b887baa4",
+      "result_json": "{\"kind\":\"task\",\"id\":\"304c1052-628f-44c8-98b3-c05044827252\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"code\":\"T-000001\",\"name\":\"独立复核说明书任务\",\"creator\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"owner\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"revision\":1,\"createdAt\":\"2026-12-06T05:28:39.085Z\",\"updatedAt\":\"2026-12-06T05:28:39.085Z\",\"caseId\":\"db6f08b7-ddda-4f64-8183-c11e1de7f58d\",\"projectId\":\"e7deb8d4-80a8-4536-ae95-cbca6674905f\",\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"draft\"}",
+      "created_at": "2026-12-06T05:28:39.089Z"
+    },
+    {
+      "id": "0f114837-ff7b-4f81-844e-83e522787c2b",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "actor_id": "local:1000",
+      "request_digest": "a057ca6cdd772315a0057fc2ae9461b911014949df9e38eed73ec3b975034828",
+      "result_json": "{\"contract\":\"aurora.brief-draft-mutation/1\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"taskId\":\"304c1052-628f-44c8-98b3-c05044827252\",\"operationId\":\"0f114837-ff7b-4f81-844e-83e522787c2b\",\"item\":{\"kind\":\"task\",\"id\":\"304c1052-628f-44c8-98b3-c05044827252\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"code\":\"T-000001\",\"name\":\"独立复核说明书任务\",\"creator\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"owner\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"revision\":1,\"createdAt\":\"2026-12-06T05:28:39.085Z\",\"updatedAt\":\"2026-12-06T05:28:39.085Z\",\"caseId\":\"db6f08b7-ddda-4f64-8183-c11e1de7f58d\",\"projectId\":\"e7deb8d4-80a8-4536-ae95-cbca6674905f\",\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"draft\"},\"current\":{\"id\":\"a5b61a5b-e3ce-4786-bb3d-d919876fa796\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"taskId\":\"304c1052-628f-44c8-98b3-c05044827252\",\"caseId\":\"db6f08b7-ddda-4f64-8183-c11e1de7f58d\",\"version\":1,\"body\":\"\",\"references\":[{\"kind\":\"agreement\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"caseId\":\"db6f08b7-ddda-4f64-8183-c11e1de7f58d\",\"projectId\":\"e7deb8d4-80a8-4536-ae95-cbca6674905f\",\"recordId\":\"3a0ef029-96dd-48e2-be9a-3b569e8d62fa\",\"version\":1,\"role\":\"constraint\",\"coverage\":\"full\",\"metadata\":{\"label\":\"项目共用约定 3a0ef029\",\"recordedAt\":\"2026-12-06T05:28:39.077Z\",\"recordedBy\":\"agent\"}}],\"reason\":\"\",\"providedBy\":\"\",\"savedAt\":\"2026-12-06T05:28:39.085Z\",\"actor\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"}},\"draft\":{\"id\":\"e2f0b9c9-f798-4d6d-a936-4d8afe8ba238\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"taskId\":\"304c1052-628f-44c8-98b3-c05044827252\",\"actor\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"revision\":1,\"baseVersion\":1,\"baseTaskRevision\":1,\"body\":\"# 独立复核任务全文\\n\\n## 背景与目的\\n\\n保留自定义内容，不从项目复制。\\n\\n## 交付物\\n\\n- 第一项\\n- 第二项\\n\\n## 范围与约束\\n\\n|内容|状态|\\n|---|---|\\n|证据|待核|\\n\\n## 验收标准\\n\\n可回到准确来源。\",\"references\":[{\"kind\":\"agreement\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"caseId\":\"db6f08b7-ddda-4f64-8183-c11e1de7f58d\",\"projectId\":\"e7deb8d4-80a8-4536-ae95-cbca6674905f\",\"recordId\":\"3a0ef029-96dd-48e2-be9a-3b569e8d62fa\",\"version\":1,\"role\":\"constraint\",\"coverage\":\"full\",\"metadata\":{\"label\":\"项目共用约定 3a0ef029\",\"recordedAt\":\"2026-12-06T05:28:39.077Z\",\"recordedBy\":\"agent\"}}],\"reason\":\"\",\"providedBy\":\"\",\"updatedAt\":\"2026-12-06T05:28:39.474Z\"},\"changed\":true}",
+      "created_at": "2026-12-06T05:28:39.475Z"
+    },
+    {
+      "id": "bae7bee8-9b82-4381-acbc-8559d668966e",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "actor_id": "local:1000",
+      "request_digest": "f938dc33c2ac01d8e509fb28d7911f1a6b23586917dfca090aa8db7b3d4c10f4",
+      "result_json": "{\"contract\":\"aurora.brief-mutation/1\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"taskId\":\"304c1052-628f-44c8-98b3-c05044827252\",\"operationId\":\"bae7bee8-9b82-4381-acbc-8559d668966e\",\"item\":{\"kind\":\"task\",\"id\":\"304c1052-628f-44c8-98b3-c05044827252\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"code\":\"T-000001\",\"name\":\"独立复核说明书任务\",\"creator\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"owner\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"revision\":2,\"createdAt\":\"2026-12-06T05:28:39.085Z\",\"updatedAt\":\"2026-12-06T05:28:39.488Z\",\"caseId\":\"db6f08b7-ddda-4f64-8183-c11e1de7f58d\",\"projectId\":\"e7deb8d4-80a8-4536-ae95-cbca6674905f\",\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"ready\"},\"current\":{\"id\":\"a5b61a5b-e3ce-4786-bb3d-d919876fa796\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"taskId\":\"304c1052-628f-44c8-98b3-c05044827252\",\"caseId\":\"db6f08b7-ddda-4f64-8183-c11e1de7f58d\",\"version\":2,\"body\":\"# 独立复核任务全文\\n\\n## 背景与目的\\n\\n保留自定义内容，不从项目复制。\\n\\n## 交付物\\n\\n- 第一项\\n- 第二项\\n\\n## 范围与约束\\n\\n|内容|状态|\\n|---|---|\\n|证据|待核|\\n\\n## 验收标准\\n\\n可回到准确来源。\",\"references\":[{\"kind\":\"agreement\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"caseId\":\"db6f08b7-ddda-4f64-8183-c11e1de7f58d\",\"projectId\":\"e7deb8d4-80a8-4536-ae95-cbca6674905f\",\"recordId\":\"3a0ef029-96dd-48e2-be9a-3b569e8d62fa\",\"version\":1,\"role\":\"constraint\",\"coverage\":\"full\",\"metadata\":{\"label\":\"项目共用约定 3a0ef029\",\"recordedAt\":\"2026-12-06T05:28:39.077Z\",\"recordedBy\":\"agent\"}}],\"reason\":\"\",\"providedBy\":\"\",\"savedAt\":\"2026-12-06T05:28:39.488Z\",\"actor\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"}},\"draft\":{\"id\":\"e2f0b9c9-f798-4d6d-a936-4d8afe8ba238\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"taskId\":\"304c1052-628f-44c8-98b3-c05044827252\",\"actor\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"revision\":2,\"baseVersion\":2,\"baseTaskRevision\":2,\"body\":\"# 独立复核任务全文\\n\\n## 背景与目的\\n\\n保留自定义内容，不从项目复制。\\n\\n## 交付物\\n\\n- 第一项\\n- 第二项\\n\\n## 范围与约束\\n\\n|内容|状态|\\n|---|---|\\n|证据|待核|\\n\\n## 验收标准\\n\\n可回到准确来源。\",\"references\":[{\"kind\":\"agreement\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"caseId\":\"db6f08b7-ddda-4f64-8183-c11e1de7f58d\",\"projectId\":\"e7deb8d4-80a8-4536-ae95-cbca6674905f\",\"recordId\":\"3a0ef029-96dd-48e2-be9a-3b569e8d62fa\",\"version\":1,\"role\":\"constraint\",\"coverage\":\"full\",\"metadata\":{\"label\":\"项目共用约定 3a0ef029\",\"recordedAt\":\"2026-12-06T05:28:39.077Z\",\"recordedBy\":\"agent\"}}],\"reason\":\"\",\"providedBy\":\"\",\"updatedAt\":\"2026-12-06T05:28:39.496Z\"},\"changed\":true}",
+      "created_at": "2026-12-06T05:28:39.496Z"
+    },
+    {
+      "id": "b29b8574-76c4-4c9a-b1b7-56ab49c46490",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "actor_id": "local:1000",
+      "request_digest": "2cf7289864504d8c0053d547e79cf23fe9bdfd8c7abcf3b7c5f2b6f19e713a97",
+      "result_json": "{\"kind\":\"case\",\"id\":\"e6440184-d58f-4db1-a0ed-1444a0780753\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"code\":\"C-000002\",\"name\":\"竞态独立复核\",\"creator\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"owner\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"revision\":1,\"createdAt\":\"2026-12-06T05:29:57.899Z\",\"updatedAt\":\"2026-12-06T05:29:57.899Z\",\"background\":\"\",\"expectedOutcome\":\"\",\"priority\":\"normal\",\"status\":\"active\",\"round\":1}",
+      "created_at": "2026-12-06T05:29:57.902Z"
+    },
+    {
+      "id": "ca8f4589-065f-4c1b-85b2-4562152ccd92",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "actor_id": "local:1000",
+      "request_digest": "d62c308eb9a1e9d9d7c1cbd0e161afb4535e315de2b72ac6396f4f95faf17466",
+      "result_json": "{\"kind\":\"task\",\"id\":\"b9d1697a-f4cc-4a2d-85be-f47477b99a05\",\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"code\":\"T-000002\",\"name\":\"比较后基准竞态\",\"creator\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"owner\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"revision\":1,\"createdAt\":\"2026-12-06T05:29:57.922Z\",\"updatedAt\":\"2026-12-06T05:29:57.922Z\",\"caseId\":\"e6440184-d58f-4db1-a0ed-1444a0780753\",\"projectId\":null,\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"draft\"}",
+      "created_at": "2026-12-06T05:29:57.925Z"
+    }
+  ],
+  "root_events": [
+    {
+      "id": "fa964ff5-7396-45e9-9491-929551771783",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "kind": "case",
+      "subject_id": "db6f08b7-ddda-4f64-8183-c11e1de7f58d",
+      "case_id": "db6f08b7-ddda-4f64-8183-c11e1de7f58d",
+      "project_id": null,
+      "task_id": null,
+      "revision": 1,
+      "action": "created",
+      "actor_id": "local:1000",
+      "actor_name": "agent",
+      "operation_id": "8c4170b0-03ea-470e-b499-a9fad24551ef",
+      "changes_json": "{\"name\":{\"before\":null,\"after\":\"独立复核合成事项\"}}",
+      "occurred_at": "2026-12-06T05:28:39.061Z"
+    },
+    {
+      "id": "6e94b3aa-95b4-4fd0-b9b3-602f34f80126",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "kind": "project",
+      "subject_id": "e7deb8d4-80a8-4536-ae95-cbca6674905f",
+      "case_id": "db6f08b7-ddda-4f64-8183-c11e1de7f58d",
+      "project_id": "e7deb8d4-80a8-4536-ae95-cbca6674905f",
+      "task_id": null,
+      "revision": 1,
+      "action": "created",
+      "actor_id": "local:1000",
+      "actor_name": "agent",
+      "operation_id": "e20f3c86-2661-4b38-a188-33c6227449cc",
+      "changes_json": "{\"name\":{\"before\":null,\"after\":\"独立复核合成项目\"}}",
+      "occurred_at": "2026-12-06T05:28:39.069Z"
+    },
+    {
+      "id": "b8e94bbf-54c7-4e96-8173-f5c73d67704b",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "kind": "task",
+      "subject_id": "304c1052-628f-44c8-98b3-c05044827252",
+      "case_id": "db6f08b7-ddda-4f64-8183-c11e1de7f58d",
+      "project_id": "e7deb8d4-80a8-4536-ae95-cbca6674905f",
+      "task_id": "304c1052-628f-44c8-98b3-c05044827252",
+      "revision": 1,
+      "action": "created",
+      "actor_id": "local:1000",
+      "actor_name": "agent",
+      "operation_id": "ce17e1bc-d32b-43a2-b444-b6836b167360",
+      "changes_json": "{\"name\":{\"before\":null,\"after\":\"独立复核说明书任务\"},\"owner\":{\"before\":null,\"after\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"}},\"dueDate\":{\"before\":null,\"after\":null},\"priority\":{\"before\":null,\"after\":\"normal\"},\"summary\":{\"before\":null,\"after\":\"\"},\"purpose\":{\"before\":null,\"after\":\"\"},\"status\":{\"before\":null,\"after\":\"draft\"}}",
+      "occurred_at": "2026-12-06T05:28:39.085Z"
+    },
+    {
+      "id": "5807482f-354b-43dd-b296-aa20e3f32451",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "kind": "case",
+      "subject_id": "e6440184-d58f-4db1-a0ed-1444a0780753",
+      "case_id": "e6440184-d58f-4db1-a0ed-1444a0780753",
+      "project_id": null,
+      "task_id": null,
+      "revision": 1,
+      "action": "created",
+      "actor_id": "local:1000",
+      "actor_name": "agent",
+      "operation_id": "b29b8574-76c4-4c9a-b1b7-56ab49c46490",
+      "changes_json": "{\"name\":{\"before\":null,\"after\":\"竞态独立复核\"}}",
+      "occurred_at": "2026-12-06T05:29:57.899Z"
+    },
+    {
+      "id": "bdf16536-700a-435a-a017-7b775005ebd0",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "kind": "task",
+      "subject_id": "b9d1697a-f4cc-4a2d-85be-f47477b99a05",
+      "case_id": "e6440184-d58f-4db1-a0ed-1444a0780753",
+      "project_id": null,
+      "task_id": "b9d1697a-f4cc-4a2d-85be-f47477b99a05",
+      "revision": 1,
+      "action": "created",
+      "actor_id": "local:1000",
+      "actor_name": "agent",
+      "operation_id": "ca8f4589-065f-4c1b-85b2-4562152ccd92",
+      "changes_json": "{\"name\":{\"before\":null,\"after\":\"比较后基准竞态\"},\"owner\":{\"before\":null,\"after\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"}},\"dueDate\":{\"before\":null,\"after\":null},\"priority\":{\"before\":null,\"after\":\"normal\"},\"summary\":{\"before\":null,\"after\":\"\"},\"purpose\":{\"before\":null,\"after\":\"\"},\"status\":{\"before\":null,\"after\":\"draft\"}}",
+      "occurred_at": "2026-12-06T05:29:57.922Z"
+    }
+  ],
+  "cp_events": [],
+  "root_closures": [],
+  "root_reopens": [],
+  "case_record_counters": [],
+  "case_records": [],
+  "case_record_versions": [],
+  "case_summary_selections": [],
+  "case_record_events": [],
+  "project_records": [
+    {
+      "id": "3a0ef029-96dd-48e2-be9a-3b569e8d62fa",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "case_id": "db6f08b7-ddda-4f64-8183-c11e1de7f58d",
+      "project_id": "e7deb8d4-80a8-4536-ae95-cbca6674905f",
+      "kind": "agreement"
+    }
+  ],
+  "project_record_versions": [
+    {
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "project_id": "e7deb8d4-80a8-4536-ae95-cbca6674905f",
+      "record_id": "3a0ef029-96dd-48e2-be9a-3b569e8d62fa",
+      "version": 1,
+      "round": 1,
+      "name": "",
+      "due_date": null,
+      "content": "# 项目原准确约定\n\n保留完整来源。",
+      "state": null,
+      "action": "save_agreement",
+      "actor_id": "local:1000",
+      "actor_name": "agent",
+      "recorded_at": "2026-12-06T05:28:39.077Z",
+      "reason": null
+    }
+  ],
+  "project_record_events": [
+    {
+      "id": "d694b6fb-8709-40e0-81b1-caada6e5bd12",
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "kind": "project",
+      "subject_id": "e7deb8d4-80a8-4536-ae95-cbca6674905f",
+      "case_id": "db6f08b7-ddda-4f64-8183-c11e1de7f58d",
+      "project_id": "e7deb8d4-80a8-4536-ae95-cbca6674905f",
+      "revision": 2,
+      "action": "agreement_saved",
+      "actor_id": "local:1000",
+      "actor_name": "agent",
+      "operation_id": "011d18c3-fc3f-416d-989f-a4c7586972ec",
+      "changes_json": "{\"projectRecord\":{\"before\":null,\"after\":{\"workspaceId\":\"750b980e-e56c-4e04-ac9f-1c6ab9912688\",\"projectId\":\"e7deb8d4-80a8-4536-ae95-cbca6674905f\",\"recordId\":\"3a0ef029-96dd-48e2-be9a-3b569e8d62fa\",\"kind\":\"agreement\",\"version\":1}}}",
+      "occurred_at": "2026-12-06T05:28:39.077Z",
+      "reason": null,
+      "record_id": "3a0ef029-96dd-48e2-be9a-3b569e8d62fa"
+    }
+  ],
+  "task_origins": [
+    {
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "task_id": "304c1052-628f-44c8-98b3-c05044827252",
+      "case_id": "db6f08b7-ddda-4f64-8183-c11e1de7f58d",
+      "followup_of": null
+    },
+    {
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "task_id": "b9d1697a-f4cc-4a2d-85be-f47477b99a05",
+      "case_id": "e6440184-d58f-4db1-a0ed-1444a0780753",
+      "followup_of": null
+    }
+  ],
+  "task_decision_refs": [],
+  "task_agreement_refs": [
+    {
+      "workspace_id": "750b980e-e56c-4e04-ac9f-1c6ab9912688",
+      "task_id": "304c1052-628f-44c8-98b3-c05044827252",
+      "case_id": "db6f08b7-ddda-4f64-8183-c11e1de7f58d",
+      "project_id": "e7deb8d4-80a8-4536-ae95-cbca6674905f",
+      "record_id": "3a0ef029-96dd-48e2-be9a-3b569e8d62fa",
+      "version": 1
+    }
+  ],
+  "task_events": []
+}

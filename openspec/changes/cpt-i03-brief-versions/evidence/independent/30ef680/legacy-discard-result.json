@@ -1,0 +1,59 @@
+{
+  "after": {
+    "contract": "aurora.brief/1",
+    "item": {
+      "kind": "task",
+      "id": "d3b4b818-b414-4a60-81a9-c3eb360c231c",
+      "workspaceId": "b04c245f-666a-4548-92bb-b686ae9e897b",
+      "code": "T-000001",
+      "name": "旧Task无保存版",
+      "creator": {
+        "kind": "local",
+        "id": "old-writer",
+        "name": "旧记录作者"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "old-writer",
+        "name": "旧记录作者"
+      },
+      "revision": 1,
+      "createdAt": "2026-12-06T06:16:11.748Z",
+      "updatedAt": "2026-12-06T06:16:11.748Z",
+      "caseId": "b05b2c5e-6ccc-46de-a957-42d7cbb58ff0",
+      "projectId": null,
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "draft"
+    },
+    "actor": {
+      "kind": "local",
+      "id": "local:1000",
+      "name": "agent"
+    },
+    "current": null,
+    "draft": {
+      "id": "c0ce4c17-0f0d-4aee-a878-9ca09a0b91c3",
+      "workspaceId": "b04c245f-666a-4548-92bb-b686ae9e897b",
+      "taskId": "d3b4b818-b414-4a60-81a9-c3eb360c231c",
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 1,
+      "baseVersion": 0,
+      "baseTaskRevision": 1,
+      "body": "",
+      "references": [],
+      "reason": "",
+      "providedBy": "",
+      "updatedAt": "2026-12-06T06:16:15.664Z"
+    }
+  },
+  "oldTables": 22,
+  "oldRows": 10,
+  "oldRowsPreserved": true
+}

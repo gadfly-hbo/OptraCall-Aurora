@@ -1,0 +1,20 @@
+✔ BV03/04/05: private CAS drafts, no-op metadata, refs-only versions and immutable originals (66.810965ms)
+✔ BV05/09: Task and saved-version baselines guard stale drafts; ended parents require explicit correction (46.389689ms)
+✔ BV07: source versions and metadata are exact; forged scope, unknown versions, HTML URLs and duplicate refs rejected (41.710987ms)
+✔ BV04: atomic rollback and lost COMMIT ACK preserve exact operation and freeze all write capabilities (48.592079ms)
+✔ BV02/07: initial full Markdown and selections form v1 atomically with the new Task (21.592427ms)
+✔ BV02/03/04: real HTTP incomplete v1, private draft, immutable explicit save and restart receipt (121.549537ms)
+✔ BV02: exact schema6 upgrade retains every row and receipt; legacy Task has no invented Brief (245.316182ms)
+✔ BV10 HTTP: accurate agreement usage comes from immutable saved manifests, including old versions after moving Task (46.060564ms)
+✔ BV07/08: a previously verified missing source is retained exactly; a new unverified reference cannot be introduced (44.338926ms)
+✔ BV08: version pagination is complete, strictly descending and read-only; every exact older version remains available (205.661894ms)
+✔ BV09: Brief saves preserve all external or ended states; controlled root-state fixtures do not invent external facts (76.150042ms)
+✔ BV04 HTTP capacity: 200k CJK characters persist exactly; oversized JSON and malformed Unicode preserve the private draft (102.253609ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1355.121164
