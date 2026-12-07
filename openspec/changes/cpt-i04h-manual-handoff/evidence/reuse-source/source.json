@@ -1,0 +1,9 @@
+{
+  "repository": "gadfly-hbo/OptraCall",
+  "ref": "418a8f8a2d6c627cd1984a4e87924b1349228bb2",
+  "path": "src/host/decision-feedback-store.ts",
+  "bytes": 11828,
+  "blob": "8f5939d7d417c8ff9d85173a84dce95e00d41918",
+  "sha256": "cf77e7fc56edd460edd43c5acd4abd1e64120da40a1c1153bf75041b5f19c959",
+  "readScope": "whole original; only reference freeze/unknown invariants; old JSON Store not migrated"
+}

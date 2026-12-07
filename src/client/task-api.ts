@@ -18,7 +18,7 @@ export function taskDetail(value:unknown,w:string,id?:string):value is TaskDetai
  if(!v.record(value)||value.contract!=='aurora.task-detail/1'||!taskRoot(value.item)||value.item.workspaceId!==w||id&&value.item.id!==id)return false;const item=value.item;
  const parent=(value:unknown,kind:'case'|'project',id:string)=>v.record(value)&&(value.state==='ready'?v.root(value.item)&&value.item.kind===kind&&value.item.workspaceId===w&&value.item.id===id&&(value.item.kind==='case'||value.item.caseId===item.caseId):['missing','unavailable'].includes(String(value.state))&&value.item===null);
  return parent(value.parent,'case',item.caseId)&&(item.projectId===null?value.project===null:parent(value.project,'project',item.projectId))
-  &&(value.followupOf===null||v.id(value.followupOf))&&['never','unknown'].includes(String(value.externalHistory))&&value.externalConnection==='not_connected'
+  &&(value.followupOf===null||v.id(value.followupOf))&&['never','unknown','recorded'].includes(String(value.externalHistory))&&value.externalConnection==='not_connected'&&(value.executor===undefined||value.executor===null||v.str(value.executor)&&!!value.executor.trim())
   &&Array.isArray(value.references)&&value.references.length<=2&&new Set(value.references.map(r=>v.record(r)&&v.record(r.ref)?r.ref.kind:null)).size===value.references.length
   &&value.references.every(source=>{
    if(!v.record(source)||!reference(source.ref,w,item.caseId)||!(source.latestVersion===null||v.integer(source.latestVersion)&&source.latestVersion>0)||!(source.currentState===null||v.str(source.currentState)))return false;
@@ -38,7 +38,7 @@ function directory(value:unknown):value is TaskDirectory{
 function history(value:unknown,w:string,id:string):value is TaskHistoryPage{
  if(!v.record(value)||value.contract!=='aurora.task-history/1'||!taskRoot(value.item)||value.item.workspaceId!==w||value.item.id!==id||!Array.isArray(value.events))return false;const item=value.item;
  return(value.next===null||v.id(value.next))&&value.events.length<=50&&new Set(value.events.map(e=>v.record(e)?e.id:null)).size===value.events.length&&value.events.every(e=>v.record(e)&&v.id(e.id)&&e.workspaceId===w&&e.kind==='task'&&e.subjectId===id&&e.taskId===id&&e.caseId===item.caseId&&(e.projectId===null||v.id(e.projectId))&&v.integer(e.revision)&&e.revision>0&&e.revision<=item.revision
-  &&['created','renamed','updated','task_organized','task_terminated','task_restored','brief_saved'].includes(String(e.action))&&v.record(e.actor)&&e.actor.kind==='local'&&v.owner(e.actor)&&v.instant(e.occurredAt)&&v.id(e.operationId)&&v.record(e.changes)&&Object.values(e.changes).every(c=>v.record(c)&&Object.hasOwn(c,'before')&&Object.hasOwn(c,'after'))&&(e.reason===undefined||v.str(e.reason)));
+  &&['created','renamed','updated','task_organized','task_terminated','task_restored','brief_saved','collaboration_changed'].includes(String(e.action))&&v.record(e.actor)&&e.actor.kind==='local'&&v.owner(e.actor)&&v.instant(e.occurredAt)&&v.id(e.operationId)&&v.record(e.changes)&&Object.values(e.changes).every(c=>v.record(c)&&Object.hasOwn(c,'before')&&Object.hasOwn(c,'after'))&&(e.reason===undefined||v.str(e.reason)));
 }
 export function createTaskClient(fetchRequest:typeof fetch=globalThis.fetch){
  const transport=createManagementClient(fetchRequest),request=transport.request;

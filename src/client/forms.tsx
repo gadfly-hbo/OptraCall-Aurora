@@ -148,7 +148,7 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
       : mode === 'reopen' ? `保留原结束依据，重开后进入第 ${item!.round + 1} 轮。` : undefined}
     busy={busy} wide={mode === 'close' || mode === 'reopen'} onClose={onClose}>
     <form onSubmit={event => { void submit(event); }}>
-      <div className="dialog-body">
+      <div className="dialog-body">{mode==='edit'&&<p className="callout">本地属性修订不会追改说明书、交接材料或任务日期。背景、范围或预期变化后，请核对本事项的在途任务，再决定是否修订并明确交接新版要求。</p>}
         {request.parent && <p className="form-hint">所属 Case：{request.parent.name}</p>}
         {priorRound && <p className="callout warning" role="status">这里保留的是此前推进轮次的待核操作。先核对原结果；不会用这些输入提交当前轮次。{!unknown && '原操作未提交。旧输入仍保留，请关闭后重新打开当前表单。'}</p>}
         {draftFailed && <p role="alert" className="callout warning">当前设备无法保全待保存输入。输入仍在页面，请恢复浏览器存储后再保存。</p>}

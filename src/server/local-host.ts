@@ -1,3 +1,4 @@
+import {handleCollaborationRequest} from './collaboration-http.ts';
 import {handleContentRequest} from './content-http.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
 import { createServer } from 'node:http';
@@ -85,6 +86,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
         return;
       }
       if(await handleContentRequest(request,response,{contents,workspace:store.workspace}))return;
+      if(await handleCollaborationRequest(request,response,{collaboration:management.collaboration,workspace:store.workspace}))return;
       if (await handleManagementRequest(request, response, { commands: management, workspace: store.workspace, actor })) return;
       if (request.method !== 'GET') {
         response.setHeader('Allow', 'GET');
