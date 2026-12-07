@@ -2,6 +2,14 @@
 
 Refs #24/#10；基线/最新远端main `fd832fe73cd5baf56550d30faf14242fb1a52300`，唯一origin未改，分支codex/cpt-i04h-manual-handoff；Node26.14.0和依赖沿现成环境，无setup。H01–H12原批准目标、95条来源、E65与品牌增量未重批。
 
+## 当前有效结论（优先于下文历史阶段）
+
+产品受验完整候选 `cfa7055a07a37df9678b1fa26a45bfc7679ddab8`，clean生产构建；作者完整check核心169/169、typecheck/边界/build/smoke及真实production浏览器72/72通过。实际该SHA的push CI [47872033263](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47872033263) 双Node成功：25.9.0 job146813786652核心169；26.14.0 job146813785904核心169/浏览器72；高危审计均0。原始输出在evidence/author/55–57及ci-head-cfa7055-*，不把前两轮CI冒作本轮。
+
+完整非作者最终复核 **PASS，无剩余actionable**，见 [固定报告](evidence/independent/cfa7055/report.md) 和逐项实物矩阵。报告SHA256 `c1a544469efcb074a94505f320552c709f3fde73adc4c95dcf4f6b20d17b0a1c`；其manifest SHA256 `6432774adf3d7cdde0527635286998634714aaa6d2072224c834d0a2eafb3358`，146项新证据逐字节归档。复核独立重新操作冻结/实际产品、双方四态/六视口亮暗、10组I04H真实回归；169/71及HTTP/配额/UNKNOWN/late/旧库迁移的无影响范围按精确源码与调用链沿用，未冒称本候选重新全跑。原051/cae FAIL及脚本/证据缺项历史保留；cfa主1151项Git证据0缺0错，旧3及新5合成SQLite已补齐。
+
+实际产品截图在evidence/product-fixed-cfa7055，逐图元数据绑定上述clean构建。后续仅证据/进度归档候选必须由非作者核最终完整SHA→cfa源、测试、验收、构建/配置/冻结输入等价及Git证据完整性。**当前chat真实截图展示与明确候选用户确认、PR/PR CI/合并/main CI/工程结案尚待**；没有创建PR（含draft）。设备采用和整产品验收另计，I04H及95条跨包责任不提前标整体交付。
+
 ## 当前可运行结果
 
 - schema9加法、Collaboration独立revision、不可变handoff/选材/人工facts/请求及追加更新，正式结果仍同root_operations；Task状态仅通过原根命令端口改变。

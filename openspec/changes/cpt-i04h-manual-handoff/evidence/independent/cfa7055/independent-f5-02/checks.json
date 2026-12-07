@@ -1,0 +1,924 @@
+{
+  "id": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+  "caseId": "81f3231a-4caa-45aa-83f6-c74de4f4a87a",
+  "origin": "http://127.0.0.1:45825",
+  "build": {
+    "commit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+    "dirty": true,
+    "hostSha256": "d5cef3d5ce8be50538fa85be85d62ac6f99f30db7a11d5e4455fae7f03c160f5",
+    "client": {
+      "app.js": "6b59506e0c41c795feb17c43baec5eeb2ed82ecb36c9ef75635755abac59b69a",
+      "app.css": "a13df54f522f11f9363bbd0b6adb2fc92702200a3cc6d56696aff8ac1b09a5c9",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "checks": [
+    {
+      "who": "external",
+      "state": "prepared",
+      "expected": "尚未发送 · 预期对方处理",
+      "before": {
+        "id": "128b4f72-52b3-4dae-ac28-f8ddcbc8a7cf",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 1,
+        "kind": "clarification",
+        "message": "独立external-prepared原请求",
+        "waitingFor": "external",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:05.623Z",
+        "state": "prepared",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:05.623Z",
+        "updates": []
+      },
+      "current": {
+        "id": "128b4f72-52b3-4dae-ac28-f8ddcbc8a7cf",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 1,
+        "kind": "clarification",
+        "message": "独立external-prepared原请求",
+        "waitingFor": "external",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:05.623Z",
+        "state": "prepared",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:05.623Z",
+        "updates": []
+      },
+      "text": "澄清 / 协作消息 #1\n草稿未发送\n\n独立external-prepared原请求\n\nagent · 12/08 00:57 · 尚未发送 · 预期对方处理\n\n处理此请求"
+    },
+    {
+      "who": "external",
+      "state": "sent",
+      "expected": "等待对方处理",
+      "before": {
+        "id": "dcb01ea8-32e3-442a-9ab5-b9a37e28a2dc",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 2,
+        "kind": "clarification",
+        "message": "独立external-sent原请求",
+        "waitingFor": "external",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:06.295Z",
+        "state": "sent",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:06.295Z",
+        "updates": [
+          {
+            "id": "a112c9f9-930f-430c-bd5f-b085bb738a95",
+            "action": "sent",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:06.295Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      },
+      "current": {
+        "id": "dcb01ea8-32e3-442a-9ab5-b9a37e28a2dc",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 2,
+        "kind": "clarification",
+        "message": "独立external-sent原请求",
+        "waitingFor": "external",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:06.295Z",
+        "state": "sent",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:06.295Z",
+        "updates": [
+          {
+            "id": "a112c9f9-930f-430c-bd5f-b085bb738a95",
+            "action": "sent",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:06.295Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      },
+      "text": "澄清 / 协作消息 #2\n已登记手工发送\n\n独立external-sent原请求\n\nagent · 12/08 00:57 · 等待对方处理\n\n登记已手工发送\n\nagent · 人工登记 12/08 00:57 · 外部发生 未知\n\n处理此请求"
+    },
+    {
+      "who": "external",
+      "state": "answered",
+      "expected": "原等待方：对方",
+      "before": {
+        "id": "5decf99d-15f3-49df-a76b-3b77cc44ce7e",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 3,
+        "kind": "clarification",
+        "message": "独立external-answered原请求",
+        "waitingFor": "external",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:07.220Z",
+        "state": "sent",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:07.220Z",
+        "updates": [
+          {
+            "id": "5701ae7a-8c0f-4a1a-bbbd-d1c04a45a216",
+            "action": "sent",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:07.220Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      },
+      "current": {
+        "id": "5decf99d-15f3-49df-a76b-3b77cc44ce7e",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 3,
+        "kind": "clarification",
+        "message": "独立external-answered原请求",
+        "waitingFor": "external",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:07.220Z",
+        "state": "answered",
+        "response": "只答复此准确external请求",
+        "updatedAt": "2026-12-07T16:57:07.550Z",
+        "updates": [
+          {
+            "id": "5701ae7a-8c0f-4a1a-bbbd-d1c04a45a216",
+            "action": "sent",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:07.220Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          },
+          {
+            "id": "cbb88e92-5c86-4833-afca-c0785f5dcae6",
+            "action": "answer",
+            "response": "只答复此准确external请求",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:07.550Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      },
+      "text": "澄清 / 协作消息 #3\n已记录答复\n\n独立external-answered原请求\n\nagent · 12/08 00:57 · 原等待方：对方\n\n登记已手工发送\n\nagent · 人工登记 12/08 00:57 · 外部发生 未知\n\n实际答复：只答复此准确external请求\n\nagent · 人工登记 12/08 00:57 · 外部发生 未知"
+    },
+    {
+      "who": "external",
+      "state": "cancelled",
+      "expected": "原等待方：对方",
+      "before": {
+        "id": "f461f5d5-003a-4350-891e-ad04f9ef7482",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 4,
+        "kind": "clarification",
+        "message": "独立external-cancelled原请求",
+        "waitingFor": "external",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:07.980Z",
+        "state": "prepared",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:07.980Z",
+        "updates": []
+      },
+      "current": {
+        "id": "f461f5d5-003a-4350-891e-ad04f9ef7482",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 4,
+        "kind": "clarification",
+        "message": "独立external-cancelled原请求",
+        "waitingFor": "external",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:07.980Z",
+        "state": "cancelled",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:08.248Z",
+        "updates": [
+          {
+            "id": "df232dac-5265-4c2b-8754-8733346cb392",
+            "action": "cancel",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:08.248Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      },
+      "text": "澄清 / 协作消息 #4\n已取消未发请求\n\n独立external-cancelled原请求\n\nagent · 12/08 00:57 · 原等待方：对方\n\n取消未发请求\n\nagent · 人工登记 12/08 00:57 · 外部发生 未知"
+    },
+    {
+      "who": "local",
+      "state": "prepared",
+      "expected": "尚未发送 · 预期本地处理",
+      "before": {
+        "id": "802d7a6f-0517-43b0-8b1f-d195f12f0520",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 5,
+        "kind": "clarification",
+        "message": "独立local-prepared原请求",
+        "waitingFor": "local",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:08.866Z",
+        "state": "prepared",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:08.866Z",
+        "updates": []
+      },
+      "current": {
+        "id": "802d7a6f-0517-43b0-8b1f-d195f12f0520",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 5,
+        "kind": "clarification",
+        "message": "独立local-prepared原请求",
+        "waitingFor": "local",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:08.866Z",
+        "state": "prepared",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:08.866Z",
+        "updates": []
+      },
+      "text": "澄清 / 协作消息 #5\n草稿未发送\n\n独立local-prepared原请求\n\nagent · 12/08 00:57 · 尚未发送 · 预期本地处理\n\n处理此请求"
+    },
+    {
+      "who": "local",
+      "state": "sent",
+      "expected": "等待本地处理",
+      "before": {
+        "id": "93d30852-a721-43d6-a473-6b72938c6dbd",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 6,
+        "kind": "clarification",
+        "message": "独立local-sent原请求",
+        "waitingFor": "local",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:09.338Z",
+        "state": "sent",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:09.338Z",
+        "updates": [
+          {
+            "id": "bdd8f188-7cc7-48d4-aae3-58761e346eb6",
+            "action": "sent",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:09.338Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      },
+      "current": {
+        "id": "93d30852-a721-43d6-a473-6b72938c6dbd",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 6,
+        "kind": "clarification",
+        "message": "独立local-sent原请求",
+        "waitingFor": "local",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:09.338Z",
+        "state": "sent",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:09.338Z",
+        "updates": [
+          {
+            "id": "bdd8f188-7cc7-48d4-aae3-58761e346eb6",
+            "action": "sent",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:09.338Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      },
+      "text": "澄清 / 协作消息 #6\n已登记手工发送\n\n独立local-sent原请求\n\nagent · 12/08 00:57 · 等待本地处理\n\n登记已手工发送\n\nagent · 人工登记 12/08 00:57 · 外部发生 未知\n\n处理此请求"
+    },
+    {
+      "who": "local",
+      "state": "answered",
+      "expected": "原等待方：本地",
+      "before": {
+        "id": "ef557ebd-8ff0-4451-b940-3a6cd932cf06",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 7,
+        "kind": "clarification",
+        "message": "独立local-answered原请求",
+        "waitingFor": "local",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:09.745Z",
+        "state": "sent",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:09.745Z",
+        "updates": [
+          {
+            "id": "a215bae6-8ec0-4cd9-a483-a8ac0d5485d0",
+            "action": "sent",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:09.745Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      },
+      "current": {
+        "id": "ef557ebd-8ff0-4451-b940-3a6cd932cf06",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 7,
+        "kind": "clarification",
+        "message": "独立local-answered原请求",
+        "waitingFor": "local",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:09.745Z",
+        "state": "answered",
+        "response": "只答复此准确local请求",
+        "updatedAt": "2026-12-07T16:57:09.990Z",
+        "updates": [
+          {
+            "id": "a215bae6-8ec0-4cd9-a483-a8ac0d5485d0",
+            "action": "sent",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:09.745Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          },
+          {
+            "id": "b656eb3c-6fa4-440b-8988-86df0f623beb",
+            "action": "answer",
+            "response": "只答复此准确local请求",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:09.990Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      },
+      "text": "澄清 / 协作消息 #7\n已记录答复\n\n独立local-answered原请求\n\nagent · 12/08 00:57 · 原等待方：本地\n\n登记已手工发送\n\nagent · 人工登记 12/08 00:57 · 外部发生 未知\n\n实际答复：只答复此准确local请求\n\nagent · 人工登记 12/08 00:57 · 外部发生 未知"
+    },
+    {
+      "who": "local",
+      "state": "cancelled",
+      "expected": "原等待方：本地",
+      "before": {
+        "id": "740d65a9-f8b3-4d62-9f6b-86eda097b7c8",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 8,
+        "kind": "clarification",
+        "message": "独立local-cancelled原请求",
+        "waitingFor": "local",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:10.433Z",
+        "state": "prepared",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:10.433Z",
+        "updates": []
+      },
+      "current": {
+        "id": "740d65a9-f8b3-4d62-9f6b-86eda097b7c8",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 8,
+        "kind": "clarification",
+        "message": "独立local-cancelled原请求",
+        "waitingFor": "local",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:10.433Z",
+        "state": "cancelled",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:10.691Z",
+        "updates": [
+          {
+            "id": "3fb02be8-9a82-4a76-9b42-468a57723334",
+            "action": "cancel",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:10.691Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      },
+      "text": "澄清 / 协作消息 #8\n已取消未发请求\n\n独立local-cancelled原请求\n\nagent · 12/08 00:57 · 原等待方：本地\n\n取消未发请求\n\nagent · 人工登记 12/08 00:57 · 外部发生 未知"
+    },
+    {
+      "keyboardFocusReturn": true
+    }
+  ],
+  "view": {
+    "contract": "aurora.collaboration/1",
+    "item": {
+      "kind": "task",
+      "id": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+      "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+      "code": "T-000001",
+      "name": "请求状态与等待方准确表达",
+      "creator": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 15,
+      "createdAt": "2026-12-07T16:57:03.519Z",
+      "updatedAt": "2026-12-07T16:57:10.692Z",
+      "caseId": "81f3231a-4caa-45aa-83f6-c74de4f4a87a",
+      "projectId": null,
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "queued"
+    },
+    "actor": {
+      "kind": "local",
+      "id": "local:1000",
+      "name": "agent"
+    },
+    "revision": 14,
+    "priorHistoryUnknown": false,
+    "currentHandoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+    "adoptedHandoffId": null,
+    "handoffs": [
+      {
+        "id": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "caseId": "81f3231a-4caa-45aa-83f6-c74de4f4a87a",
+        "projectId": null,
+        "sequence": 1,
+        "kind": "initial",
+        "predecessorId": null,
+        "recipient": "独立合成外部标签",
+        "visibility": "restricted",
+        "publicSummary": "",
+        "note": "",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "preparedAt": "2026-12-07T16:57:03.547Z",
+        "briefVersion": 1,
+        "state": {
+          "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+          "send": "sent",
+          "external": "sent",
+          "accepted": false,
+          "started": false,
+          "blocked": false,
+          "paused": false,
+          "lastOccurredAt": null,
+          "lastRecordedAt": "2026-12-07T16:57:03.575Z"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "e2641c07-4053-413f-8e8a-847b4002e1c6",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "kind": "sent",
+        "revision": 2,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "manual",
+        "evidence": "独立合成已发送；无真实外部渠道",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:57:03.575Z",
+        "materialsProvided": true,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      }
+    ],
+    "requests": [
+      {
+        "id": "128b4f72-52b3-4dae-ac28-f8ddcbc8a7cf",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 1,
+        "kind": "clarification",
+        "message": "独立external-prepared原请求",
+        "waitingFor": "external",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:05.623Z",
+        "state": "prepared",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:05.623Z",
+        "updates": []
+      },
+      {
+        "id": "dcb01ea8-32e3-442a-9ab5-b9a37e28a2dc",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 2,
+        "kind": "clarification",
+        "message": "独立external-sent原请求",
+        "waitingFor": "external",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:06.295Z",
+        "state": "sent",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:06.295Z",
+        "updates": [
+          {
+            "id": "a112c9f9-930f-430c-bd5f-b085bb738a95",
+            "action": "sent",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:06.295Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      },
+      {
+        "id": "5decf99d-15f3-49df-a76b-3b77cc44ce7e",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 3,
+        "kind": "clarification",
+        "message": "独立external-answered原请求",
+        "waitingFor": "external",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:07.220Z",
+        "state": "answered",
+        "response": "只答复此准确external请求",
+        "updatedAt": "2026-12-07T16:57:07.550Z",
+        "updates": [
+          {
+            "id": "5701ae7a-8c0f-4a1a-bbbd-d1c04a45a216",
+            "action": "sent",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:07.220Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          },
+          {
+            "id": "cbb88e92-5c86-4833-afca-c0785f5dcae6",
+            "action": "answer",
+            "response": "只答复此准确external请求",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:07.550Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      },
+      {
+        "id": "f461f5d5-003a-4350-891e-ad04f9ef7482",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 4,
+        "kind": "clarification",
+        "message": "独立external-cancelled原请求",
+        "waitingFor": "external",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:07.980Z",
+        "state": "cancelled",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:08.248Z",
+        "updates": [
+          {
+            "id": "df232dac-5265-4c2b-8754-8733346cb392",
+            "action": "cancel",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:08.248Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      },
+      {
+        "id": "802d7a6f-0517-43b0-8b1f-d195f12f0520",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 5,
+        "kind": "clarification",
+        "message": "独立local-prepared原请求",
+        "waitingFor": "local",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:08.866Z",
+        "state": "prepared",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:08.866Z",
+        "updates": []
+      },
+      {
+        "id": "93d30852-a721-43d6-a473-6b72938c6dbd",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 6,
+        "kind": "clarification",
+        "message": "独立local-sent原请求",
+        "waitingFor": "local",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:09.338Z",
+        "state": "sent",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:09.338Z",
+        "updates": [
+          {
+            "id": "bdd8f188-7cc7-48d4-aae3-58761e346eb6",
+            "action": "sent",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:09.338Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      },
+      {
+        "id": "ef557ebd-8ff0-4451-b940-3a6cd932cf06",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 7,
+        "kind": "clarification",
+        "message": "独立local-answered原请求",
+        "waitingFor": "local",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:09.745Z",
+        "state": "answered",
+        "response": "只答复此准确local请求",
+        "updatedAt": "2026-12-07T16:57:09.990Z",
+        "updates": [
+          {
+            "id": "a215bae6-8ec0-4cd9-a483-a8ac0d5485d0",
+            "action": "sent",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:09.745Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          },
+          {
+            "id": "b656eb3c-6fa4-440b-8988-86df0f623beb",
+            "action": "answer",
+            "response": "只答复此准确local请求",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:09.990Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      },
+      {
+        "id": "740d65a9-f8b3-4d62-9f6b-86eda097b7c8",
+        "workspaceId": "533f9f75-0b4b-4b49-bfe0-f70fa51dae98",
+        "taskId": "be6afba1-ea3b-49a9-aaa3-ebcbcc2bbab7",
+        "handoffId": "7e82eea8-ea5e-40da-936a-4ca45ae8e44e",
+        "sequence": 8,
+        "kind": "clarification",
+        "message": "独立local-cancelled原请求",
+        "waitingFor": "local",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:57:10.433Z",
+        "state": "cancelled",
+        "response": null,
+        "updatedAt": "2026-12-07T16:57:10.691Z",
+        "updates": [
+          {
+            "id": "3fb02be8-9a82-4a76-9b42-468a57723334",
+            "action": "cancel",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:57:10.691Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      }
+    ]
+  },
+  "errors": [],
+  "external": []
+}

@@ -1,0 +1,171 @@
+{
+  "areas": [
+    {
+      "area": "src/server",
+      "oldFiles": 27,
+      "same": 27,
+      "changed": [],
+      "missing": []
+    },
+    {
+      "area": "src/shared",
+      "oldFiles": 9,
+      "same": 9,
+      "changed": [],
+      "missing": []
+    },
+    {
+      "area": "src/client",
+      "oldFiles": 31,
+      "same": 30,
+      "changed": [
+        "src/client/collaboration.tsx"
+      ],
+      "missing": []
+    },
+    {
+      "area": "tests/server",
+      "oldFiles": 18,
+      "same": 18,
+      "changed": [],
+      "missing": []
+    },
+    {
+      "area": "tests/client",
+      "oldFiles": 8,
+      "same": 8,
+      "changed": [],
+      "missing": []
+    },
+    {
+      "area": "tests/engineering",
+      "oldFiles": 5,
+      "same": 5,
+      "changed": [],
+      "missing": []
+    },
+    {
+      "area": "scripts",
+      "oldFiles": 13,
+      "same": 13,
+      "changed": [],
+      "missing": []
+    },
+    {
+      "area": ".github",
+      "oldFiles": 1,
+      "same": 1,
+      "changed": [],
+      "missing": []
+    },
+    {
+      "area": "docs",
+      "oldFiles": 18,
+      "same": 18,
+      "changed": [],
+      "missing": []
+    },
+    {
+      "area": "reference",
+      "oldFiles": 1023,
+      "same": 1023,
+      "changed": [],
+      "missing": []
+    },
+    {
+      "area": "openspec/changes/cpt-i04h-manual-handoff",
+      "oldFiles": 749,
+      "same": 744,
+      "changed": [
+        "openspec/changes/cpt-i04h-manual-handoff/review-request.md",
+        "openspec/changes/cpt-i04h-manual-handoff/screenshots.md",
+        "openspec/changes/cpt-i04h-manual-handoff/review-fixes.md",
+        "openspec/changes/cpt-i04h-manual-handoff/result.md",
+        "openspec/changes/cpt-i04h-manual-handoff/evidence/manifest.json"
+      ],
+      "missing": []
+    }
+  ],
+  "critical": [
+    {
+      "path": "src/server/collaboration-commands.ts",
+      "sha256": "faf5581cb9c56cbd89342ba8a9c33aa88ebbfa9239a74a9ffb1aaf436cb8bf89",
+      "sameAsCae": true
+    },
+    {
+      "path": "src/client/collaboration-state.ts",
+      "sha256": "cc1505c5d0890fd9afd567decda77e7aef33bc2152824c36d1bfe2ac68eb0fec",
+      "sameAsCae": true
+    },
+    {
+      "path": "src/client/tasks.tsx",
+      "sha256": "46f3cdee4ffc13cb7292f1662ee82419b9d776379dd171c4ca5b6be55a84237c",
+      "sameAsCae": true
+    },
+    {
+      "path": "src/client/api.ts",
+      "sha256": "aae133c7b44e3891d319dc37a360ac76d2a31300bd02bd72b7ecbbb19fd3327e",
+      "sameAsCae": true
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "302ac07f8461bab26bafccf99393b9df5db61153cf280c10fcd7742bcf04a2fe",
+      "sameAsCae": true
+    },
+    {
+      "path": "scripts/build.mjs",
+      "sha256": "7f411af8bad0d66b957eb81f1be166aa88b6142308b34fc94be5d42b4f794ac6",
+      "sameAsCae": true
+    },
+    {
+      "path": "src/server/collaboration-http.ts",
+      "sha256": "e4074818fcf84a394f604c91335053504bb44438fb0061b51572fd68c583211a",
+      "sameAsCae": true
+    },
+    {
+      "path": "src/server/collaboration-schema.ts",
+      "sha256": "1902f5be7db1605c3ef04c22373b938779abf42fd133dff85fe7f82eeb4b3248",
+      "sameAsCae": true
+    },
+    {
+      "path": "src/server/storage.ts",
+      "sha256": "e7c646a253263d6b8700b1205a8d8c393e9f979984fc2a2ce858779ef3366c98",
+      "sameAsCae": true
+    },
+    {
+      "path": "src/server/reliable-operations.ts",
+      "sha256": "e6a1c368db94c693206c15e7b5433cbeaa25b7b069fe2461a1d6be0f3551b047",
+      "sameAsCae": true
+    },
+    {
+      "path": "src/server/brief-commands.ts",
+      "sha256": "ece0c1b9182216463cb097c93489305a8722e87e9045630f14c535352d2549c6",
+      "sameAsCae": true
+    },
+    {
+      "path": "src/server/content-commands.ts",
+      "sha256": "5b89fc515158136f3d8bb965d0e2291de2b23e60c9feeca824e7f0bfebc82f06",
+      "sameAsCae": true
+    },
+    {
+      "path": "src/client/collaboration-api.ts",
+      "sha256": "6419793df70793685371fbc4de0e6554ab656070a394b4da525249ff65855fa8",
+      "sameAsCae": true
+    },
+    {
+      "path": "src/client/collaboration.css",
+      "sha256": "fb115952622027680b3bbd094c5dc2164a805d45b9073f28e739c85897fca996",
+      "sameAsCae": true
+    },
+    {
+      "path": "src/client/app.css",
+      "sha256": "a357f03ef3fbcc74f285051d9e1feb151e8ac91b49e0eab56443a610e3e8668f",
+      "sameAsCae": true
+    },
+    {
+      "path": "src/shared/collaboration-contracts.ts",
+      "sha256": "7c2f25029bf882e56e50054498ebd515fcf4e1d1a622a87e6064bea14a347b92",
+      "sameAsCae": true
+    }
+  ]
+}

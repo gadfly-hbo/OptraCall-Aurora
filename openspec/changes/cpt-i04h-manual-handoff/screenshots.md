@@ -1,5 +1,11 @@
 # I04H 作者实物截图
 
+## 当前明确产品受验候选
+
+`cfa7055a07a37df9678b1fa26a45bfc7679ddab8` 的clean构建/72组真实production浏览器生成 [product-fixed-cfa7055](evidence/product-fixed-cfa7055/)；每张JSON保存commit/dirty=false/health/build与真实资产hash。作者亲自查看h04主E、h02确认卡、h08窄屏暗色事实表；独立最终报告 [cfa7055](evidence/independent/cfa7055/report.md) 的逐项矩阵/62张新原图及10组实跑确认F1–F5解决。h17列表承接与h19终态历史等待方补充原h01–16场景。当前无已知待用户接受的产品代码差异；合成Task/数据与冻结样例不同，蓝色/default light为已批准AV覆盖，manual范围不等于市场/交付验收/知识/Pi完成。
+
+最终交付若仅证据/进度归档，将保存完整SHA→本受验候选的独立等价映射；当前chat截图门禁仍待实际展示/用户确认，不由本文件或复核PASS代替。下文原WIP/051/cae均为保留历史。
+
 当前最终WIP实物为evidence/product-06，实际production bundle/Chromium/HTTP/SQLite；metadata逐图记录运行身份、health/build/hash/视口/主题/合成资料，无注入CSS或正式DB seed。作者已实际查看关键截图（确认顶部、准确抽屉、1440主E、窄屏暗色/人工表、v2提议、语义/未保存稿、Case/Project提示）；固定提交后将重建为精确commit/clean，再补正式完整非作者实物。evidence/product-01–05是中间原图，保FAIL和差异，不能冒作最终候选截图确认。
 
 | 图 | 实物场景 |

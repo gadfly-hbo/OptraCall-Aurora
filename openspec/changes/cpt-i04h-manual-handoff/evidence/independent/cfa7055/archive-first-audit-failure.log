@@ -1,0 +1,2 @@
+Initial archive hash-audit probe failed before diff/build: git ls-tree without -z quoted non-ASCII reference paths. FileNotFoundError on quoted reference/optracall product discussion path. This is reviewer path-decoding error, not a missing Git blob or product failure. Recheck uses NUL-separated raw paths. Exact archive already extracted and retained.
+Second probe using --format=%(path) with -z still inherited quote-path expansion; corrected by standard ls-tree -rz metadata TAB rawpath format. Original archive never changed.
