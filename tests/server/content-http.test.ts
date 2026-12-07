@@ -44,3 +44,19 @@ test('F03/06: real upload committed with a lost HTTP response is read after rest
  const mocked=mock.method(ServerResponse.prototype,'end',function(this:ServerResponse,...args:unknown[]){if(!injected&&typeof args[0]==='string'&&args[0].includes('aurora.content-receipt/1')&&args[0].includes(i.operationId)){injected=true;this.destroy();return this;}return Reflect.apply(end,this,args) as ServerResponse;} as typeof end);
  try{await assert.rejects(fetch(host.origin+'/api/contents',{method:'POST',headers:{Origin:host.origin,'X-Aurora-Request':'1','Content-Type':'application/octet-stream','X-Aurora-Content':Buffer.from(JSON.stringify(i)).toString('base64url')},body:b}));}finally{mocked.mock.restore();}assert.equal(injected,true);const before=host.contents.operation(w,i.operationId)!;assert.equal(before.status,'completed');await host.close();host=await startLocalHost({dataDir:dir,port:0});const after=await(await fetch(host.origin+`/api/contents/operations/${i.operationId}`)).json();assert.deepEqual(after,before);const id=before.receipt!.content.id;assert.deepEqual(Buffer.from(await(await fetch(host.origin+`/api/contents/${id}/bytes`)).arrayBuffer()),b);
 });
+
+test('F05/07 KC03: ambiguous JSON members and UTF8 BOM are rejected without reserving content or changing the original receipt',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'aurora-content-json-')),host=await startLocalHost({dataDir:dir,port:0});t.after(async()=>{await host.close();rmSync(dir,{recursive:true,force:true});});
+ const w=host.workspace.id,b=Buffer.from('准确结构不采用最后覆盖值'),base={workspaceId:w,operationId:randomUUID(),name:'精确.txt',sizeBytes:b.length,sha256:createHash('sha256').update(b).digest('hex'),mediaType:'text/plain',representation:{kind:'text',coverage:'full'}};
+ const send=(raw:Buffer)=>fetch(host.origin+'/api/contents',{method:'POST',headers:{Origin:host.origin,'X-Aurora-Request':'1','Content-Type':'application/octet-stream','X-Aurora-Content':raw.toString('base64url')},body:b});
+ for(const transform of [
+  (s:string)=>Buffer.from(s.replace('"name":','"name":"first.txt","name":')),
+  (s:string)=>Buffer.from(s.replace('"name":','"\\u006eame":"first.txt","name":')),
+  (s:string)=>Buffer.from(s.replace('"coverage":','"coverage":"summary","coverage":')),
+  (s:string)=>Buffer.concat([Buffer.from([239,187,191]),Buffer.from(s)]),
+ ]){const i={...base,operationId:randomUUID()},r=await send(transform(JSON.stringify(i)));assert.equal(r.status,400,await r.text());assert.equal(host.contents.operation(w,i.operationId),null);}
+ const i={...base,name:'真实 "name":{},[] 中文😀.txt'},r=await send(Buffer.from(JSON.stringify(i)));assert.equal(r.status,201);const receipt=await r.json();
+ for(const body of [`{"workspaceId":"ignored","workspaceId":"${w}"}`,`{"\\u0077orkspaceId":"ignored","workspaceId":"${w}"}`,'\uFEFF'+JSON.stringify({workspaceId:w})]){
+  const r=await fetch(host.origin+`/api/contents/operations/${i.operationId}/resume`,{method:'POST',headers:{Origin:host.origin,'X-Aurora-Request':'1','Content-Type':'application/json'},body});assert.equal(r.status,400,await r.text());assert.deepEqual(host.contents.operation(w,i.operationId)!.receipt,receipt);
+ }
+});

@@ -28,3 +28,11 @@ I03B前序PR22/main5fbfb80/PR及main真实CI/关闭结案已补最新阶段与74
 ### 作者继续自检发现的严格输入修复
 
 2bc6208固定后，自检发现text coverage使用String()会让数组[full]延后到SQL参数失败；27永久反例真实RED（非INVALID_INPUT而是SQLite绑定TypeError），已保原日志。改为typeof string再核enum，28文件/HTTP19/19和29类型GREEN；无效值在原意图和文件写入前拒绝。本次不扩大协议，修复F05/07原本严格字段约定。2bc6208的已运行结果仅覆盖原候选；新完整SHA另固定/重验并由非作者核定，旧FAIL保留。
+
+### 非作者发现与修复（原FAIL保留）
+
+非作者在d493独立探针发现content HTTP用JSON.parse默认接受重复JSON成员，返回201并产生正式payload/intent；按KC03准确结构边界判P2，完整原探针/日志随最终复核封存。作者30永久真实HTTP反例RED（201≠400），私有有界解码先用原生JSON.parse核标准语法，再词法扫描规范解码后的对象键，拒重复/转义等价键/嵌套重复；明确拒UTF8 BOM，metadata与resume共用。未改旧management JSON合同或加依赖，不实现JCS。31文件/API20/20及32类型GREEN；包含合法引号/花括号/逗号/中文emoji名称仍可用、坏resume不改变原回执。规格仅明示已批准KC03和严格输入的实施细节。
+
+旧2bc clean构建核心139和浏览器62均通过；浏览器运行期间作者已修改内容校验源码，dist仍标固定2bc/dirty=false，故此结果只属该原构建及原139，不冒充新SHA完整验证。旧branch CI47837560832被正常后续push的既有concurrency取消（Node25已过，Node26未完成），不能记完整CI PASS。d493及后续实际CI另核。
+
+数据/回退限制：schema8加法后不自动降级数据库，旧schema7代码不会打开8；代码回退不等于文件/数据回退。保留已有数据库、内容、暂存和原回执，先停止并隔离问题版本、按独立副本核兼容，不恢复旧快照覆盖新增工作。本单无GC/备份恢复及真实断电保证，无Mac采用。

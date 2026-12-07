@@ -111,6 +111,18 @@
     "bytes": 52,
     "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
   },
+  "30-duplicate-json-red.log": {
+    "bytes": 1541,
+    "sha256": "741fa34950fe109af292d48ea5070abb4b38299667e0ba1621a3db70e2123705"
+  },
+  "31-duplicate-json-green.log": {
+    "bytes": 2533,
+    "sha256": "20e16680d718de229a1208c24bf011fd11d6456230a21019082938e31c4de95d"
+  },
+  "32-duplicate-json-types.log": {
+    "bytes": 52,
+    "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+  },
   "client-delta.json": {
     "bytes": 769,
     "sha256": "4006c6001b4f036984d448b78330b5aacde3b21a4ecd9972b559096286751920"

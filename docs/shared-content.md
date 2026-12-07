@@ -24,7 +24,7 @@ Host的`WorkspaceStore.contentsForActor(actor)`及`LocalHost.contents`提供同�
 
 | 入口 | 行为 |
 | --- | --- |
-| POST `/api/contents` | application/octet-stream原bytes；`X-Aurora-Content`为不带padding的base64url UTF8 JSON，字段见StoreContentInput，最多8192字符。独立25MiB单文件默认，实际流/预期长度/hash均核，其他JSON业务路由上限不放宽。 |
+| POST `/api/contents` | application/octet-stream原bytes；`X-Aurora-Content`为不带padding的base64url UTF8 JSON，字段见StoreContentInput，最多8192字符；结构UTF8无BOM、拒重复JSON成员（含转义等价键/嵌套），resume正文同约束。独立25MiB单文件默认，实际流/预期长度/hash均核，其他JSON业务路由上限不放宽。 |
 | GET `/api/contents/:contentId` | 返回准确metadata，不访问其他路径或制造对象。 |
 | GET `/api/contents/:contentId/bytes` | 真实准确下载；强制attachment、application/octet-stream、nosniff/CSP sandbox/no-store，声明MIME不会让浏览器执行内容。 |
 | GET `/api/contents/operations/:operationId` | pending或原completed回执；未知404、无权403，不把unknown当无副作用。 |

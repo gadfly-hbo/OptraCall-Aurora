@@ -1,0 +1,29 @@
+✖ F05/07 KC03: ambiguous JSON members and UTF8 BOM are rejected without reserving content or changing the original receipt (94.795468ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 459.992438
+
+✖ failing tests:
+
+test at tests/server/content-http.test.ts:48:1
+✖ F05/07 KC03: ambiguous JSON members and UTF8 BOM are rejected without reserving content or changing the original receipt (94.795468ms)
+  AssertionError [ERR_ASSERTION]: {"contract":"aurora.content-receipt/1","operationId":"a0c41775-4db0-4aa0-bb7a-1c0c7f5f3c79","content":{"id":"1dfa6862-8099-4c5d-8f21-a01dcd25dcb2","workspaceId":"45b182bb-e7d6-4210-bbd7-186facd9dff5","operationId":"a0c41775-4db0-4aa0-bb7a-1c0c7f5f3c79","name":"精确.txt","sizeBytes":36,"sha256":"101a80a1dbeb08403f5f1d60bd484cffa75cea7742f91f2cb7bdfd9566df2d5d","mediaType":"text/plain","representation":{"kind":"text","coverage":"full"},"actor":{"kind":"local","id":"local:1000","name":"agent"},"savedAt":"2026-12-07T14:08:48.039Z"}}
+  
+  201 !== 400
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/content-http.test.ts:57:98)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 201,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

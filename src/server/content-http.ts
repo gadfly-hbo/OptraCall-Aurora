@@ -8,10 +8,27 @@ class RequestError extends Error{readonly status:number;readonly code:string;con
 const json=(r:ServerResponse,status:number,value:unknown)=>{r.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});r.end(JSON.stringify(value));};
 function count(r:IncomingMessage,key:string){let n=0;for(let i=0;i<r.rawHeaders.length;i+=2)if(r.rawHeaders[i]?.toLowerCase()===key)n++;return n;}
 function writeGuard(r:IncomingMessage){if(r.headers.origin!==`http://${r.headers.host}`||count(r,'x-aurora-request')!==1||r.headers['x-aurora-request']!=='1'||r.headers['sec-fetch-site']!==undefined&&r.headers['sec-fetch-site']!=='same-origin')throw new RequestError(403,'INVALID_ORIGIN');}
+/** JSON.parse owns grammar; this bounded lexical pass rejects duplicate decoded members. */
+function parseContentJson(bytes:Uint8Array):unknown {
+ if(bytes[0]===239&&bytes[1]===187&&bytes[2]===191)throw new SyntaxError('UTF8 BOM');
+ const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes),value:unknown=JSON.parse(text);
+ const stack:({kind:'object';keys:Set<string>;expectKey:boolean}|{kind:'array'})[]=[];
+ for(const match of text.matchAll(/"(?:[^"\\]|\\.)*"|[{}\[\],]/gu)){
+  const token=match[0];
+  if(token==='{')stack.push({kind:'object',keys:new Set(),expectKey:true});
+  else if(token==='[')stack.push({kind:'array'});
+  else if(token==='}'||token===']')stack.pop();
+  else {const frame=stack.at(-1);if(frame?.kind==='object'){
+   if(token===',')frame.expectKey=true;
+   else if(frame.expectKey){const key=JSON.parse(token) as string;if(frame.keys.has(key))throw new SyntaxError('Duplicate JSON member');frame.keys.add(key);frame.expectKey=false;}
+  }}
+ }
+ return value;
+}
 function decodeMetadata(r:IncomingMessage):StoreContentInput {
  if(count(r,'content-type')!==1||r.headers['content-type']!=='application/octet-stream')throw new RequestError(415,'INVALID_MEDIA_TYPE');
  const raw=r.headers['x-aurora-content'];if(count(r,'x-aurora-content')!==1||typeof raw!=='string'||raw.length>8192||!/^[a-zA-Z0-9_-]+$/u.test(raw))throw new RequestError(400,'INVALID_INPUT');
- const bytes=Buffer.from(raw,'base64url');if(bytes.toString('base64url')!==raw)throw new RequestError(400,'INVALID_INPUT');try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)) as StoreContentInput;}catch{throw new RequestError(400,'INVALID_INPUT');}
+ const bytes=Buffer.from(raw,'base64url');if(bytes.toString('base64url')!==raw)throw new RequestError(400,'INVALID_INPUT');try{return parseContentJson(bytes) as StoreContentInput;}catch{throw new RequestError(400,'INVALID_INPUT');}
 }
 export async function handleContentRequest(request:IncomingMessage,response:ServerResponse,{contents,workspace}:{contents:ContentCommands;workspace:WorkspaceInfo}):Promise<boolean>{
  const pathname=request.url?.split('?',1)[0]??'';if(!pathname.startsWith('/api/contents'))return false;
@@ -25,7 +42,7 @@ export async function handleContentRequest(request:IncomingMessage,response:Serv
   }else if(request.method==='GET'&&op&&!op[2]){const result=contents.operation(workspace.id,op[1]!);if(!result)throw new RequestError(404,'NOT_FOUND');json(response,200,result);}
   else if(request.method==='POST'&&op&&op[2]){
    writeGuard(request);if(count(request,'content-type')!==1||!/^application\/json(?:;\s*charset=utf-8)?$/iu.test(request.headers['content-type']??''))throw new RequestError(415,'INVALID_MEDIA_TYPE');
-   const chunks:Buffer[]=[];let size=0;for await(const chunk of request.iterator({destroyOnReturn:false})){size+=(chunk as Buffer).length;if(size>1024)throw new RequestError(413,'BODY_TOO_LARGE');chunks.push(chunk as Buffer);}let body:unknown;try{body=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)));}catch{throw new RequestError(400,'INVALID_INPUT');}if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==1||!('workspaceId'in body)||body.workspaceId!==workspace.id)throw new RequestError(400,'INVALID_INPUT');
+   const chunks:Buffer[]=[];let size=0;for await(const chunk of request.iterator({destroyOnReturn:false})){size+=(chunk as Buffer).length;if(size>1024)throw new RequestError(413,'BODY_TOO_LARGE');chunks.push(chunk as Buffer);}let body:unknown;try{body=parseContentJson(Buffer.concat(chunks));}catch{throw new RequestError(400,'INVALID_INPUT');}if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==1||!('workspaceId'in body)||body.workspaceId!==workspace.id)throw new RequestError(400,'INVALID_INPUT');
    json(response,200,await contents.resume(workspace.id,op[1]!,{signal:abort.signal}));
   }else if(request.method==='GET'&&item){
    if(!item[2])json(response,200,{contract:'aurora.content/1',content:contents.get(workspace.id,item[1]!)});
