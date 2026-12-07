@@ -1,0 +1,46 @@
+✖ browser I04H review R3: accepted-before-start is one accurate state in list, kanban and detail (3787.633012ms)
+✖ browser I04H review R4: invalid optional time never becomes corrupt pending storage, and both unfinished and valid time drafts reopen intact (3307.685756ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7893.860163
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:1124:1
+✖ browser I04H review R3: accepted-before-start is one accurate state in list, kanban and detail (3787.633012ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '待承接' !== '已承接待开始'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1125:443)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '待承接',
+    expected: '已承接待开始',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/browser/case-project.test.mjs:1128:1
+✖ browser I04H review R4: invalid optional time never becomes corrupt pending storage, and both unfinished and valid time drafts reopen intact (3307.685756ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1131:320)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

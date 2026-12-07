@@ -1,0 +1,4 @@
+[
+  'only selected exact input in export; unselected input retained internally',
+  'new adopted requirements queued then started running; distinct request replies; stop request remains running; original process handoff link exact'
+]

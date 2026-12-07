@@ -1,0 +1,304 @@
+{
+  "url": "http://127.0.0.1:46815/index.html#task/t01",
+  "browser": "156.0.8078.79",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "errors": [],
+  "external": [],
+  "text": "跳到主要内容\nOptraCall\n持续做出更好的决策\n澄\n澄川零售\n本地工作空间\n\n工作空间\n\n工作台\nCase\n任务\n2\n战略与目标\n知识资产\n\n我的关注 3\n\n提升新客 30 日复购\n推进华东门店体验升级\n验证会员权益新方案\n本地已保存\n让每一次推进都有迹可循\n设置\n任务\n交互原型 v13 · 示例数据\n搜索工作空间\n⌘ K\n悦\n返回上个位置\n页面帮助\n任务中心\nTASK-038\nTASK-038\n待外发\n普通\n分析\n分析新客流失的主要原因\n\n说明书 v1 · 原任务记录持续保留\n\n编辑基本信息\n任务过程\n任务助手\n外发任务\n任务说明书\n外发与进展\n交付与验收\n外发与进展\n\n管理准确要求与协作事实，执行在外部完成\n\n本地管理\n待外发\n外部最后已知\n尚无外发\n原来源未记录 · 原准确时间未知\n进展按需接收到本地\n\n暂无已发现的待接收记录；此处不代表外部实时状态。\n\n上次成功接收 尚无准确记录\n接收最新进展\n当前保存版\n说明书 v1\n本地修订，不自动交接\n本次发布 / 交接版\n尚无可读有效交接\n完整正文与资料固定\n对方确认采用版\n尚无准确采用确认\n收到确认后才成立\n查看交接\n当前无有效委托\n全部交接记录\n当前没有有效委托\n\n可以准备准确要求，交给任意外部 Agent、服务或人工完成。准备材料与已发出分别记录。\n\n准备外发 / 手工材料\n本地管理终止\n协作流程演示\n模拟外部反馈与连接情况\n任务过程\n\n创建、资料、归属和协作共用原任务记录\n\n查看完整过程\n任务说明书 v1 已保存\n原操作者未知 · 原记录未提供准确时间 · 原时间：今天 10:42\n任务管理信息\n编辑\n负责人\n林悦\n外部执行者\n尚未指定\n管理优先级\n普通\n期望日期\n2026/12/08\n用途\n分析\n创建人\n原记录未提供\n创建时间\n原记录未提供准确时间\n主 Case\n提升新客 30 日复购\n推进中\n所属项目\nCase 直属\n整理项目归属\n\n负责人管理本地计划，执行者由交接记录确定；属性修订不会追改外发约定。\n\n本任务待处理\n查看提醒\n1\n条需我处理\n0\n条未接收进展\n0\n份已接收待验收交付\n\n来源与待处理中心一致；已读、稍后和隐藏不改任务状态。\n\n状态与处理边界\n\n待外发表示基本准备；交接前仍需核对说明书与本次外发条件。\n\n终止未交接任务\nAI 助手",
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "text": "澄\n澄川零售\n本地工作空间",
+      "name": "",
+      "action": "workspace-info",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "工作台",
+      "name": "",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Case",
+      "name": "",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "任务\n2",
+      "name": "",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "战略与目标",
+      "name": "",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "知识资产",
+      "name": "",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "name": "",
+      "action": "pins-manage",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "提升新客 30 日复购",
+      "name": "",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "推进华东门店体验升级",
+      "name": "",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "验证会员权益新方案",
+      "name": "",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "设置",
+      "name": "",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "name": "",
+      "action": "demo-help",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "搜索工作空间\n⌘ K",
+      "name": "",
+      "action": "open-search",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "name": "",
+      "action": "toggle-theme",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "name": "",
+      "action": "notifications",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "悦",
+      "name": "",
+      "action": "workspace-info",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "返回上个位置",
+      "name": "",
+      "action": "nav-back",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "页面帮助",
+      "name": "",
+      "action": "help-current-page",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "任务中心",
+      "name": "",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "编辑基本信息",
+      "name": "",
+      "action": "t-edit",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "任务过程",
+      "name": "",
+      "action": "t-history",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "任务助手",
+      "name": "",
+      "action": "task-assistant",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "外发任务",
+      "name": "",
+      "action": "dispatch-task",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "任务说明书",
+      "name": "",
+      "action": "task-detail-tab",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "外发与进展",
+      "name": "",
+      "action": "task-detail-tab",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "交付与验收",
+      "name": "",
+      "action": "task-detail-tab",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "接收最新进展",
+      "name": "",
+      "action": "e-receive",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "说明书 v1",
+      "name": "",
+      "action": "b-version",
+      "value": ""
+    },
+    {
+      "tag": "SELECT",
+      "text": "当前无有效委托\n全部交接记录",
+      "name": "",
+      "value": "current"
+    },
+    {
+      "tag": "BUTTON",
+      "text": "准备外发 / 手工材料",
+      "name": "",
+      "action": "e-dispatch",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "本地管理终止",
+      "name": "",
+      "action": "e-local-end",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "name": "",
+      "action": "e-simulation",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "查看完整过程",
+      "name": "",
+      "action": "t-history",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "任务说明书 v1 已保存\n原操作者未知 · 原记录未提供准确时间 · 原时间：今天 10:42",
+      "name": "",
+      "action": "t-event",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "name": "",
+      "action": "t-edit",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "提升新客 30 日复购",
+      "name": "",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "整理项目归属",
+      "name": "",
+      "action": "t-organize",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "查看提醒",
+      "name": "",
+      "action": "t-needs",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "终止未交接任务",
+      "name": "",
+      "action": "t-terminate",
+      "value": ""
+    },
+    {
+      "tag": "BUTTON",
+      "text": "AI 助手",
+      "name": "",
+      "action": "open-assistant",
+      "value": ""
+    }
+  ],
+  "dom": [
+    {
+      "tag": "DIV",
+      "class": "e-view",
+      "width": 852,
+      "grid": "none",
+      "gap": "18px"
+    },
+    {
+      "tag": "DIV",
+      "class": "e-known",
+      "width": 850,
+      "grid": "235.797px 550.203px",
+      "gap": "22px"
+    },
+    {
+      "tag": "DIV",
+      "class": "e-version-trio",
+      "width": 850,
+      "grid": "259.328px 259.328px 259.344px",
+      "gap": "15px"
+    }
+  ]
+}

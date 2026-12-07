@@ -1,0 +1,30 @@
+{
+  "candidate": "051895c6ec93ae1386de0f1daabead1e71c80def",
+  "baseline": "fd832fe73cd5baf56550d30faf14242fb1a52300",
+  "reviewer": "/root/i04h_full_independent_review",
+  "conclusion": "FAIL_BLOCKED",
+  "findings": [
+    "F1 P1",
+    "F2 P2",
+    "F3 P2",
+    "F4 P2"
+  ],
+  "tests": {
+    "typecheck": "PASS",
+    "boundaries": "PASS",
+    "core": 167,
+    "browserProductionBundle": 69,
+    "failures": 0,
+    "skips": 0
+  },
+  "evidence": "Synthetic only; no model, market, SDK, credentials, Mac or business data; all review writes in this scratch directory",
+  "manifestExclusions": [
+    "baseline-v8-data",
+    "baseline-v8-data-02",
+    "baseline-v8-data-03",
+    "baseline-v8-source",
+    "candidate",
+    "manifest.json"
+  ],
+  "exclusionReason": "Exact source snapshots pinned separately by archive-integrity; failed partial migration DB fixtures are scratch, their original logs/scripts retained. Successful migration and product synthetic DBs included."
+}

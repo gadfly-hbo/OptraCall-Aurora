@@ -1,0 +1,42 @@
+✖ H07 review R1: auxiliary manual facts never qualify a first dispatch through a closed parent (70.727517ms)
+✖ H07 review R2: an already adopted updated contract may record its original start after the parent closes (81.849326ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 388.635706
+
+✖ failing tests:
+
+test at tests/server/collaboration-store.test.ts:152:1
+✖ H07 review R1: auxiliary manual facts never qualify a first dispatch through a closed parent (70.727517ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/collaboration-store.test.ts:153:302)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/server/collaboration-store.test.ts:156:1
+✖ H07 review R2: an already adopted updated contract may record its original start after the parent closes (81.849326ms)
+  Error [RootCommandError]: Aurora root command: PARENT_CLOSED
+      at Object.fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:33:77)
+      at newWork (file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:49:144)
+      at file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:176:96
+      at file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:92:17
+      at file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:27:16
+      at runTransaction (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:32:45)
+      at runOperation (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:19:63)
+      at Object.operation (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:160:12)
+      at change (file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:89:12)
+      at Object.fact (file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:162:10) {
+    code: 'PARENT_CLOSED',
+    current: { kind: 'task', id: '47560b46-2c26-4ab8-b5af-b4e161694548', workspaceId: '69062d6a-b987-4b8c-84a4-a618cc6e9c64', code: 'T-000001', name: '合成Task', creator: { kind: 'local', id: 'synthetic:handoff-registrar', name: '实际登记人' }, owner: { kind: 'person', name: '业务负责人' }, revision: 9, createdAt: '2026-12-07T16:11:00.324Z', updatedAt: '2026-12-07T16:11:00.371Z', caseId: 'c43f3da4-4e32-493c-b025-cca6de18b7b8', projectId: null, summary: '', purpose: '', dueDate: null, priority: 'normal', status: 'queued' }
+  }

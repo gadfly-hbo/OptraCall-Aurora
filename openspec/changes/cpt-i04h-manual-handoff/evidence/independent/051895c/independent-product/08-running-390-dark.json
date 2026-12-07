@@ -1,0 +1,63 @@
+{
+  "at": "2026-12-07T16:07:41.597Z",
+  "url": "http://127.0.0.1:44195/tasks/4e68e0cb-865d-4d38-b4fb-84f86b0b60c2",
+  "browser": "156.0.8078.79",
+  "viewport": {
+    "width": 390,
+    "height": 900
+  },
+  "build": {
+    "commit": "051895c6ec93ae1386de0f1daabead1e71c80def",
+    "dirty": true,
+    "hostSha256": "6dc210e3845052ee34c2abef86a6e65c992532a0430a614e260e114c469ccb16",
+    "client": {
+      "app.js": "01866f5d21f52512e1c3da19165e82f428511b1db688e57cbabe7e519b1c1ac8",
+      "app.css": "a13df54f522f11f9363bbd0b6adb2fc92702200a3cc6d56696aff8ac1b09a5c9",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "errors": [],
+  "external": [],
+  "text": "跳到主要内容\nOptraCall-Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n\n工作空间\n\n工作台\nCase\n任务\n战略与目标\n知识资产\n\n我的关注\n\n关注后可以从这里继续推进\n\n本地存储\n让每一次推进都有迹可循\n设置\n任务\nt\n返回上个位置\n页面帮助\n任务中心\nT-000001\nT-000001\n外部执行中\n普通\n独立复核·整理证据边界\n\nTask 管理记录 · 说明书 v1\n\n编辑基本信息\n任务过程\n任务助手\n任务说明书\n外发与进展\n交付与验收\n外发与进展\n\n管理准确要求与协作事实，执行在外部完成\n\n本地管理\n外部执行中\n外部最后已知\n已确认外部执行中\n人工登记 · 12/08 00:07\n进展按需接收到本地\n\n手工事实按实际依据登记；当前未连接市场，此处不代表外部实时状态。\n\n最后本地登记 12/08 00:07\n核对本地记录\n当前保存版\n说明书 v1\n本地修订，不自动交接\n本次发布 / 交接版\n说明书 v1\n完整正文与资料固定\n对方确认采用版\n说明书 v1\n收到明确确认后才成立\n核对并交接新版要求\n查看交接\n查看交接\n当前有效委托与待确认新版\n全部交接记录 · 1\n交接 1 · v1 · 外部乙·人工标签\n当前有效委托 · 1\n已登记发送\n\n说明书 v1 · 手工交接\n\n接收对象\n外部乙·人工标签\n已知进展\n已确认外部执行中\n对外范围\n受限共享 · 本次选材\n本地操作者\nagent · 12/08 00:07\n查看准确工作要求与资料\n登记手工交接与进展\n协作沟通与管理\n记录澄清 / 阻塞\n\n消息、阻塞与控制请求均关联准确交接 1；每项澄清独立保留。\n\n复制准确材料\n人工登记\n\n已复制本次准确交接 Markdown 文本\n\nagent · 本地登记 12/08 00:07 · 外部发生 未知\n\n生成交接导出\n人工登记\n\n已在本机生成准确交接 Markdown 导出；不证明发送或外部收到\n\nagent · 本地登记 12/08 00:07 · 外部发生 未知\n\n已手工发送准确要求\n人工登记\n\n独立合成人工事实 sent；无真实渠道\n\nagent · 本地登记 12/08 00:07 · 外部发生 未知\n\n对方已收到\n人工登记\n\n独立合成人工事实 received；无真实渠道\n\nagent · 本地登记 12/08 00:07 · 外部发生 未知\n\n对方已承接\n人工登记\n\n独立合成人工事实 accepted；无真实渠道\n\nagent · 本地登记 12/08 00:07 · 外部发生 未知\n\n对方已开始\n人工登记\n\n独立合成人工事实 started；无真实渠道\n\nagent · 本地登记 12/08 00:07 · 外部发生 未知\n\n补发原要求\n请求外部停止\n准备改派草稿\n本地管理终止\n\n撤回或停止请求需要外部确认。本地终止、关闭应用和离线均不代表外部工作已经停止。\n\n任务过程\n查看完整过程\n记录交接与协作\n\nagent · 12/08 00:07\n\n记录交接与协作\n\nagent · 12/08 00:07\n\n记录交接与协作\n\nagent · 12/08 00:07\n\n参考资料 可选\n\n创建时选择的准确依据，正式说明书与外发要求分别管理。\n\n未选择创建依据。任务管理无需必填参考资料。\n\n任务管理信息\n编辑\n负责人\n业务负责人甲\n外部执行者\n外部乙·人工标签\n管理优先级\n普通\n期望日期\n未指定日期\n用途\n未设置\n创建人\nagent\n创建时间\n12/08 00:07\n主 Case\n独立复核·交接要求准确性\n推进中\n所属项目\nCase 直属\n\n负责人管理本地计划，执行者由交接记录确定；属性修订不会追改外部约定。\n\n本任务待处理\n提醒、未接收进展与待验收交付暂不可得，当前没有用状态换算份数。\n状态与处理边界\n\n已保存 draft 是正式 Task。待外发仅表示基本准备，外部事实由真实接收记录确定。\n\nAI 助手",
+  "theme": "dark",
+  "overflow": false,
+  "active": "<button class=\"icon-btn\" aria-label=\"外观\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"></circle><path d=\"M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2\"></path></svg></button>",
+  "dom": [
+    {
+      "tag": "DIV",
+      "class": "task-detail-grid dispatch-page ",
+      "width": 356,
+      "height": 3417.59375,
+      "left": 17,
+      "grid": "356px",
+      "gap": "18px"
+    },
+    {
+      "tag": "SECTION",
+      "class": "card collaboration-panel",
+      "width": 356,
+      "height": 1139.1875,
+      "left": 17,
+      "grid": "none",
+      "gap": "normal"
+    },
+    {
+      "tag": "DIV",
+      "class": "collaboration-versions",
+      "width": 354,
+      "height": 271.28125,
+      "left": 18,
+      "grid": "310px",
+      "gap": "normal"
+    },
+    {
+      "tag": "ASIDE",
+      "class": "stack task-side-column",
+      "width": 356,
+      "height": 1038.9375,
+      "left": 17,
+      "grid": "repeat(2, minmax(0px, 1fr))",
+      "gap": "19px"
+    }
+  ]
+}

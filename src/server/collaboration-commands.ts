@@ -172,8 +172,9 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
    let fields:Record<string,SQLInputValue>={},setCurrent=false,setAdopted=false;
    if(progression&&!historical){
     const legacyBasis=prospective(t,v,h);if(legacyBasis&&!i.priorStateBasis.trim())error('HANDOFF_CONFLICT');
-    const existingExternal=v.facts.some(f=>f.handoffId===h.id&&externalKinds.includes(f.kind));
-    if(!existingExternal||h.kind==='update'&&['accepted','started','adopted'].includes(i.kind))newWork(t);
+    // Only an actually dispatched contract qualifies as original-work follow-up.
+    // Auxiliary facts cannot authorize first work; an already adopted round may finish.
+    if(state.send!=='sent'||h.kind==='update'&&i.kind==='adopted'&&v.adoptedHandoffId!==h.id)newWork(t);
     if(h.kind==='update'&&i.kind==='started'&&v.adoptedHandoffId!==h.id)error('HANDOFF_CONFLICT');
     if(h.kind==='update'&&i.kind==='accepted')error('HANDOFF_CONFLICT');
     setCurrent=h.kind!=='update'||i.kind==='adopted';setAdopted=i.kind==='accepted'||i.kind==='adopted';

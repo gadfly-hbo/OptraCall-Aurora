@@ -1,0 +1,1952 @@
+[
+  {
+    "path": "evidence/00-main-baseline-check.log",
+    "exists": false
+  },
+  {
+    "path": "evidence/author/00-main-baseline-check.log",
+    "exists": true,
+    "bytes": 16577,
+    "sha256": "f486d8c14a74c541025d672ec326ea11e9f39d29874f64472219dee5605a38c8",
+    "match": true
+  },
+  {
+    "path": "evidence/author/01-http-first-red.log",
+    "exists": true,
+    "bytes": 1079,
+    "sha256": "f0b09da21f58e056051bb4fe4d1b7f58f5dd9a3e3199092d89d25b2a774d6293",
+    "match": true
+  },
+  {
+    "path": "evidence/author/02-types-first.log",
+    "exists": true,
+    "bytes": 1189,
+    "sha256": "6d267bc713e815c185bce22ad493e04f54d31b712136dca90843a6ccd76e9b29",
+    "match": true
+  },
+  {
+    "path": "evidence/author/03-http-second.log",
+    "exists": true,
+    "bytes": 234,
+    "sha256": "95cd83349b0715523f403da946a45a43ab905e51c14ceceb268f9d7abe64f5b0",
+    "match": true
+  },
+  {
+    "path": "evidence/author/04-targeted-first.log",
+    "exists": true,
+    "bytes": 3482,
+    "sha256": "a077bd5a28557ed495f7bec163b4ec27d0fd4bffae43461364b632fd5d9b6172",
+    "match": true
+  },
+  {
+    "path": "evidence/author/05-targeted-corrected.log",
+    "exists": true,
+    "bytes": 3523,
+    "sha256": "7bf1d39d6a52006608c11e6268ebf37264c1cca2f727976de551bfb5e74de8a9",
+    "match": true
+  },
+  {
+    "path": "evidence/author/06-targeted-green.log",
+    "exists": true,
+    "bytes": 1753,
+    "sha256": "4c084b5716c337258419861057131b1b828f6bf075a4dcbb799ef91349b88a06",
+    "match": true
+  },
+  {
+    "path": "evidence/author/07-external-freshness-red.log",
+    "exists": true,
+    "bytes": 2917,
+    "sha256": "7b205c4df009eb91ee52d02015ef74ae7f00e22acd6d3fe60d3b02a506b25b48",
+    "match": true
+  },
+  {
+    "path": "evidence/author/08-freshness-files-green.log",
+    "exists": true,
+    "bytes": 5448,
+    "sha256": "1c8db49b80034bc0b88e64afb1c2ba890d4da4a704bd54d1c80f2bf833be23e6",
+    "match": true
+  },
+  {
+    "path": "evidence/author/09-first-full-check.log",
+    "exists": true,
+    "bytes": 21155,
+    "sha256": "c85adcc1e880c8d7adb153786ab31631114e0c417a7dd485c58874b379ac1632",
+    "match": true
+  },
+  {
+    "path": "evidence/author/10-client-first-types.log",
+    "exists": true,
+    "bytes": 774,
+    "sha256": "f66246933860dd21b3675a7e27e416d1c860f616616f71eb68101549e40f6ad4",
+    "match": true
+  },
+  {
+    "path": "evidence/author/11-ui-first-types.log",
+    "exists": true,
+    "bytes": 179,
+    "sha256": "9b40f4a4c5b72c5d3ae300420ef0cecd3cc6d29a0099a346feb8d3949d5afc26",
+    "match": true
+  },
+  {
+    "path": "evidence/author/12-connected-types.log",
+    "exists": true,
+    "bytes": 52,
+    "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+    "match": true
+  },
+  {
+    "path": "evidence/author/13-material-transition-red.log",
+    "exists": true,
+    "bytes": 4115,
+    "sha256": "e52d3c322121d97ec79436bd9e0c5f8352319d1cee2e6fa41598dc0bb77b9f19",
+    "match": true
+  },
+  {
+    "path": "evidence/author/14-material-transition-green.log",
+    "exists": true,
+    "bytes": 2948,
+    "sha256": "b5df5d10947604d6fea7395be6342b36a66136e46e8fa63e07d18d92f9547a01",
+    "match": true
+  },
+  {
+    "path": "evidence/author/15-first-ui-build.log",
+    "exists": true,
+    "bytes": 131,
+    "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb",
+    "match": true
+  },
+  {
+    "path": "evidence/author/16-first-product-browser.log",
+    "exists": true,
+    "bytes": 1712,
+    "sha256": "175fde439544e0833b27811b710d0475f9e9e349f509dc90a92b7797772d870c",
+    "match": true
+  },
+  {
+    "path": "evidence/author/17-clients-http.log",
+    "exists": true,
+    "bytes": 641,
+    "sha256": "979320eeaaa9ce2710d6b8f6dc2863938931e35507957012f167719ef5520f23",
+    "match": true
+  },
+  {
+    "path": "evidence/author/18-ui-build.log",
+    "exists": true,
+    "bytes": 131,
+    "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb",
+    "match": true
+  },
+  {
+    "path": "evidence/author/19-product-browser.log",
+    "exists": true,
+    "bytes": 507,
+    "sha256": "0b4331098a8d6c08c55635ce31ffd903ce111ad19d139aa8846ae3763781be62",
+    "match": true
+  },
+  {
+    "path": "evidence/author/20-core-targeted.log",
+    "exists": true,
+    "bytes": 2902,
+    "sha256": "a86f6fc36917819cf47277b607b79cb75963a4a287b67bf8d1fedc8134d97749",
+    "match": true
+  },
+  {
+    "path": "evidence/author/21-complete-check.log",
+    "exists": true,
+    "bytes": 19800,
+    "sha256": "32a45d821343ff2e8bb032a6acd5a1381f6d7f16451f5ff1869d9432d0f1e1b9",
+    "match": true
+  },
+  {
+    "path": "evidence/author/22-ui-build.log",
+    "exists": true,
+    "bytes": 131,
+    "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb",
+    "match": true
+  },
+  {
+    "path": "evidence/author/23-product-browser.log",
+    "exists": true,
+    "bytes": 784,
+    "sha256": "4f0bc287bef0b562b0e573d9949e401659560b94b454eeac420d2be7cdcf01d2",
+    "match": true
+  },
+  {
+    "path": "evidence/author/24-upgrade-core.log",
+    "exists": true,
+    "bytes": 2372,
+    "sha256": "84dc05f0d5bfc944b3053f1ee6a046880e83d6c8f8d509ea6e20edd2964a1120",
+    "match": true
+  },
+  {
+    "path": "evidence/author/25-complete-check.log",
+    "exists": true,
+    "bytes": 19516,
+    "sha256": "15bfe1e6bc4706f0d0b3547dcfe129c2b59a358b7940df5c34b78c98a0dda287",
+    "match": true
+  },
+  {
+    "path": "evidence/author/26-complete-browser.log",
+    "exists": true,
+    "bytes": 8193,
+    "sha256": "b6a8652c8dd4addf9bdf8aa4a2a0fa2c6aefe4ad8e05808e666bcda33b9f2a3b",
+    "match": true
+  },
+  {
+    "path": "evidence/author/27-last-types.log",
+    "exists": true,
+    "bytes": 52,
+    "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+    "match": true
+  },
+  {
+    "path": "evidence/author/28-last-build.log",
+    "exists": true,
+    "bytes": 131,
+    "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb",
+    "match": true
+  },
+  {
+    "path": "evidence/author/29-last-target-browser.log",
+    "exists": true,
+    "bytes": 935,
+    "sha256": "c450d740398361d34534ff6ffacc99360f3e479366fb36ae9a568a21bb8ccbfa",
+    "match": true
+  },
+  {
+    "path": "evidence/author/30-superseded-red.log",
+    "exists": true,
+    "bytes": 1046,
+    "sha256": "dcac93a49b5f8518f87969a2eddc70ff2dce65e00f50729311d7139f7dca5c4c",
+    "match": true
+  },
+  {
+    "path": "evidence/author/31-superseded-green.log",
+    "exists": true,
+    "bytes": 2524,
+    "sha256": "de680e9401efd3150ad2ab0d1d9ffd3c794bd8fe14e1e2f303bcdac1c0953142",
+    "match": true
+  },
+  {
+    "path": "evidence/author/32-last-core.log",
+    "exists": true,
+    "bytes": 2643,
+    "sha256": "1f7a7658b84add39682e106528dd12247698fef480fb00a14feabc51bd75a2b9",
+    "match": true
+  },
+  {
+    "path": "evidence/author/33-author-final-check.log",
+    "exists": true,
+    "bytes": 19799,
+    "sha256": "ed9082fb535f3e09c63f2f7a63c9f3fae91446459745db1fa261f8c6fc08fff6",
+    "match": true
+  },
+  {
+    "path": "evidence/author/34-author-final-target-browser.log",
+    "exists": true,
+    "bytes": 1058,
+    "sha256": "f566aa4b4d4c94cf8c7176167a497c2817aacdabf935c72bea9186314ac500bd",
+    "match": true
+  },
+  {
+    "path": "evidence/author/35-freeze-check.log",
+    "exists": true,
+    "bytes": 19918,
+    "sha256": "ea59e85361d19cd46d4a6a6a8592a0f307cafd2406163ee732c959aa5a456649",
+    "match": true
+  },
+  {
+    "path": "evidence/author/36-freeze-target-browser.log",
+    "exists": true,
+    "bytes": 1059,
+    "sha256": "ee6d80f544874ade95fc2e13febc2043e04625ebfc213a2408c597a3b6e81c35",
+    "match": true
+  },
+  {
+    "path": "evidence/author/37-planning-check.log",
+    "exists": true,
+    "bytes": 480,
+    "sha256": "3013125094672463065c832114ea36d6118b14b8dc3801f129c99ff307fc2d34",
+    "match": true
+  },
+  {
+    "path": "evidence/author/i06f-final-receipt.json",
+    "exists": true,
+    "bytes": 9048,
+    "sha256": "89bfaf89f270f51b9316a89b4e873b7967c131f2ec39d90df015ccf23a7554dd",
+    "match": true
+  },
+  {
+    "path": "evidence/author/v13-read-01.log",
+    "exists": true,
+    "bytes": 10689,
+    "sha256": "927d03d9c1b61fa98fabe8e6918bd696363c201a39a272ca439bf2967b4275dd",
+    "match": true
+  },
+  {
+    "path": "evidence/author/v13-read-02.log",
+    "exists": true,
+    "bytes": 20013,
+    "sha256": "132854c282f518ab87401b05c69e7b14ca7e6b223aba95a1e7ffe3f55a94642b",
+    "match": true
+  },
+  {
+    "path": "evidence/author/v13-read-03.log",
+    "exists": true,
+    "bytes": 25378,
+    "sha256": "75ea150e18e420b523ff55bdf1fa08891fcf895b2d72f7ba8d5eb6dedb44b5d1",
+    "match": true
+  },
+  {
+    "path": "evidence/author/v13-read-04.log",
+    "exists": true,
+    "bytes": 12906,
+    "sha256": "c54f37160112ed02bd2335d69aab87f65de8f5def95ef4f40816ecc23c987fb9",
+    "match": true
+  },
+  {
+    "path": "evidence/author/v13-read-05.log",
+    "exists": true,
+    "bytes": 45106,
+    "sha256": "0689c594b2a72e988aeab82b3e4193287e45051724677fc21253da068bec4b91",
+    "match": true
+  },
+  {
+    "path": "evidence/author/v13-read-06.log",
+    "exists": true,
+    "bytes": 71622,
+    "sha256": "be56529d9f7c6d2e1481116cc8e7753444c02649f92e755fa00fd5e2763b6108",
+    "match": true
+  },
+  {
+    "path": "evidence/author/v13-read-07.log",
+    "exists": true,
+    "bytes": 43872,
+    "sha256": "28bc2269547cf98b0d72da65dfdd8e750cf29997a2411b742370b0f96fb840ec",
+    "match": true
+  },
+  {
+    "path": "evidence/author/v13-read-08.log",
+    "exists": true,
+    "bytes": 703,
+    "sha256": "b25559ad3eeb164640864a9d5d8b10d54ea9184568b37fa22215ddf410feaba0",
+    "match": true
+  },
+  {
+    "path": "evidence/author/v13-read-09.log",
+    "exists": true,
+    "bytes": 80983,
+    "sha256": "55b9bc42225f6fb1e3f576b1f52242a5a1ec3c7a99b16e0e0688c59a18f74e39",
+    "match": true
+  },
+  {
+    "path": "evidence/author/v13-read-10.log",
+    "exists": true,
+    "bytes": 106064,
+    "sha256": "73ac91583a0d47c1a7268212e62d52fe8b0cff35d1beafc1064b8e07cf874d51",
+    "match": true
+  },
+  {
+    "path": "evidence/author/v13-read-12.log",
+    "exists": true,
+    "bytes": 12266,
+    "sha256": "42709e28cdd57ce4f3f4883be0333141c1eb6abadcb375aa9873800b92830ae1",
+    "match": true
+  },
+  {
+    "path": "evidence/author/v13-read-13.log",
+    "exists": true,
+    "bytes": 14219,
+    "sha256": "3b94c2f01afcd04811111a4d1757ebc291754e957826f1115ff8c518d8c77ab4",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/01-task-initial.json",
+    "exists": true,
+    "bytes": 15225,
+    "sha256": "e1d195552969c794cbff7e726b0bd443fedba917dc5500823cc192799a1c36fb",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/01-task-initial.png",
+    "exists": true,
+    "bytes": 286920,
+    "sha256": "ca00e239b4fe354f158eedf20a9480e7c1353b1c9fec51c0dd02175073001a7a",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/02-dispatch-empty.json",
+    "exists": true,
+    "bytes": 12324,
+    "sha256": "67acd5f027e298a02c7eb023c9c5871ce9f032e710da9047d033d84e7696199e",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/02-dispatch-empty.png",
+    "exists": true,
+    "bytes": 207302,
+    "sha256": "968e8d52e61f5215ac84b047d216bb8c1c30f9533eb7d23bc4789fa1d3f7cfe4",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/03-confirmation-default.json",
+    "exists": true,
+    "bytes": 16817,
+    "sha256": "3ff620c83c472fa47a408150e9d8fd0ecb976f24a313864298e96ce7fdada769",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/03-confirmation-default.png",
+    "exists": true,
+    "bytes": 271521,
+    "sha256": "11a82f6babf0a22a2ee40eb458e97230fff6e033fa9b570f339653c93e5d9846",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/04-manual-confirm-expanded.json",
+    "exists": true,
+    "bytes": 18120,
+    "sha256": "829bdc0a25962191ea86d61e7b5b3ee799e33fc26f846c721b950539be3ea255",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/04-manual-confirm-expanded.png",
+    "exists": true,
+    "bytes": 310794,
+    "sha256": "2a1bff1b0ac36b67521ac89dd7765d4be4a8c604918c7bcc5449cd4ce5597af2",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/05-manual-prepared.json",
+    "exists": true,
+    "bytes": 17530,
+    "sha256": "d002f0b9e4286d34975155b0b7bcfa70a0c77e8edb228037aa3b53215c34cfd3",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/05-manual-prepared.png",
+    "exists": true,
+    "bytes": 346186,
+    "sha256": "6791abf7683c82488c45dcd127fd9b605559c058b62ed60d3fc7953509b215ae",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/06-manual-facts-form.json",
+    "exists": true,
+    "bytes": 18408,
+    "sha256": "11817d9236921d5793457449a40f535bcbf3a7fcc2bfdc927ee830a2ae212106",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/06-manual-facts-form.png",
+    "exists": true,
+    "bytes": 317603,
+    "sha256": "08d18942436f786c4c30b2ad1d947eee350788e4856869d2246276a1c8b7cae0",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/07-manual-sent.json",
+    "exists": true,
+    "bytes": 15920,
+    "sha256": "0022d2eda560e3fbf504b218820727a6029202d8c1e8ad7205e83644a06f947c",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/07-manual-sent.png",
+    "exists": true,
+    "bytes": 264017,
+    "sha256": "90c5c6035374c6eae14a21eca9ad3756f1239976fa0c77f952a4ebd4e04b657d",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/08-manual-received.json",
+    "exists": true,
+    "bytes": 15971,
+    "sha256": "ec8e63403c36378838230ab22f996637a528884771af1332dab59bd064460e1f",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/08-manual-received.png",
+    "exists": true,
+    "bytes": 268969,
+    "sha256": "4dcfb01ea1defffdcc005672ca4c7986f0003e52168bf3e9615017c3d46682b3",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/09-manual-accepted.json",
+    "exists": true,
+    "bytes": 16309,
+    "sha256": "f528426e02dd0c9a9382e6b72a7805aee4d1ea65579b78040282b632552a7671",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/09-manual-accepted.png",
+    "exists": true,
+    "bytes": 280993,
+    "sha256": "ae97bee6bb5dcd69bb3856c701d53a99f28b34af294da11fe1bac768929bba81",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/10-manual-running.json",
+    "exists": true,
+    "bytes": 16450,
+    "sha256": "d43c6f24f61b995203eb688ae3ba81012c3e4f993019985eb34d9870c776c17d",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/10-manual-running.png",
+    "exists": true,
+    "bytes": 290567,
+    "sha256": "3d8a87c1891476e5c8b8d7f545ca73b0a8944c25399269bb66286452600751be",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/11-stop-request-form.json",
+    "exists": true,
+    "bytes": 17698,
+    "sha256": "4eba092f2ecf0c7a80715c4f897ee4bf869e22b5a2af8a6e277ce66bb5c68e0e",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/11-stop-request-form.png",
+    "exists": true,
+    "bytes": 160544,
+    "sha256": "bf19c20b2f5f04a24b8f59c42ed875811f456fa4cef34b80d4a5b58e556b329b",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/12-reassign-form.json",
+    "exists": true,
+    "bytes": 21706,
+    "sha256": "af93c55e88628273635da44cc4d12b82453e01a0871f764b33c3d98905bb05af",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/12-reassign-form.png",
+    "exists": true,
+    "bytes": 195053,
+    "sha256": "a67e66660ebf190fb8e29e74de290242ecb325083febff94e80bed26b0f4f7bc",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/13-communication-form.json",
+    "exists": true,
+    "bytes": 19277,
+    "sha256": "c78244023c825e68cca0b7d6e0a35e0f952418247f65e26f212611b063207df7",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/13-communication-form.png",
+    "exists": true,
+    "bytes": 210718,
+    "sha256": "1d0a30c2829c23c5f7a0a66ce73087bd1f7bce4c630ca3f225ced0e0b5401f02",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/14-requirements-proposal-form.json",
+    "exists": true,
+    "bytes": 20405,
+    "sha256": "22e07bdc0fe07c36969b2dbc4bbd1a6cd8f05cdf5294e06e655a54938bfbb218",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/14-requirements-proposal-form.png",
+    "exists": true,
+    "bytes": 234978,
+    "sha256": "bf6c6019fc1aa9b11d4a6b28bdd13e66ed13517802c763342ba3233c48e208c8",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/15-brief-edit-for-new-requirements.json",
+    "exists": true,
+    "bytes": 23014,
+    "sha256": "6d70b17050cd4f2750976ab98a7d713e09e18fba820f906dc40b5b99bbe90b5a",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/15-brief-edit-for-new-requirements.png",
+    "exists": true,
+    "bytes": 144425,
+    "sha256": "f25d3a27af95eaa559e13c110d581949adb517849763de02e281730e176db8da",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/16-new-save-old-adoption.json",
+    "exists": true,
+    "bytes": 17374,
+    "sha256": "8c3e028a13757e06e9a71a0c280327aeccfee6a431c185982a7f76ab4875a9e1",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/16-new-save-old-adoption.png",
+    "exists": true,
+    "bytes": 167445,
+    "sha256": "0d5dbc9338f98ca66ea3cc485b8667f300cc2228107d23e380b280f4890d70c1",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/17-manual-v2-proposal-form.json",
+    "exists": true,
+    "bytes": 22035,
+    "sha256": "0be589c3858e5c820ba87ffd99d806595982d9a2649cc19df6c07254fcd80185",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/17-manual-v2-proposal-form.png",
+    "exists": true,
+    "bytes": 239174,
+    "sha256": "1dbb167cac59e592fb68c07b47250c0e035a4fe6e8cac12999af7981352fbeb4",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/18-proposed-not-adopted.json",
+    "exists": true,
+    "bytes": 22018,
+    "sha256": "ac89114f904ce55cb5570aaabfc1a07d61a1663de47f76c8a5ea6ad9817c0a63",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/18-proposed-not-adopted.png",
+    "exists": true,
+    "bytes": 228968,
+    "sha256": "1fd6955f72f5903ad449f9282c429820e90e400f0c3101afaf678d0ca9d7e911",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/19-v2-transmitted-old-adoption.json",
+    "exists": true,
+    "bytes": 18930,
+    "sha256": "af9da99bb07f60a23ada6b19dd830af7343da5c58c53dcc931445816bc2e002f",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/19-v2-transmitted-old-adoption.png",
+    "exists": true,
+    "bytes": 150621,
+    "sha256": "c9465ee8bebf4a6c5ee21c0a4b8fac7bceb23feb4ed4ceb1fb1c7ffff5420441",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/20-v2-explicit-adoption.json",
+    "exists": true,
+    "bytes": 17226,
+    "sha256": "64702f2dbcf287e2e585eeab94c602c4ddd795781750b42e4df05702b5eac0d9",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/20-v2-explicit-adoption.png",
+    "exists": true,
+    "bytes": 143004,
+    "sha256": "9cd793e368191ecb0f2500c8c59fa3e4588d027c27df14095e77d56e30dfc1b2",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/21-stop-request-not-confirmation.json",
+    "exists": true,
+    "bytes": 17563,
+    "sha256": "376179fa8b10bf3b7ed8304332be733162408322258d2d7b8bcdde9b376c0eff",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/21-stop-request-not-confirmation.png",
+    "exists": true,
+    "bytes": 145626,
+    "sha256": "79de91d879dbcc3e928c9a77c40174a1237a91f5c650ad4c5b9a6f3dfc69fa7f",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/22-dispatch-1024-light.json",
+    "exists": true,
+    "bytes": 17551,
+    "sha256": "5390f5005147886315658bd4f0403c2adf24cb2f39552a8bbe8d97b67df72c8c",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/22-dispatch-1024-light.png",
+    "exists": true,
+    "bytes": 148890,
+    "sha256": "ab98c9ca2b4359bb59965397e70489e0d3516bd024c9b6addc3ccebfb4e24f60",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/23-dispatch-390-light.json",
+    "exists": true,
+    "bytes": 17829,
+    "sha256": "7057f9cf67e8b6e2aa95ef12abf67bd4e3b040199ab1c93eaeb590350d3d84e0",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/23-dispatch-390-light.png",
+    "exists": true,
+    "bytes": 48685,
+    "sha256": "e65fbd2c009a69fa2a14719d01c2695803fd88f451916cd1f08d0de58770e6ca",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/24-dispatch-390-dark.json",
+    "exists": true,
+    "bytes": 19427,
+    "sha256": "d4eefb00df7c7e5f65f8c2e3e2e100b8f355fb87acf7fee0f813337a24ceb78c",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/24-dispatch-390-dark.png",
+    "exists": true,
+    "bytes": 81875,
+    "sha256": "253e521efd641391ce93488511e7c0ba4cc0e5f0f752e8cf473cc57aa9380351",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r10-19-v2-transmitted-old-adoption.json",
+    "exists": true,
+    "bytes": 18934,
+    "sha256": "bd1e74aae3205746009c8172b1bf018e144565548fc38760c78305c69872ff7e",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r10-19-v2-transmitted-old-adoption.png",
+    "exists": true,
+    "bytes": 150621,
+    "sha256": "c9465ee8bebf4a6c5ee21c0a4b8fac7bceb23feb4ed4ceb1fb1c7ffff5420441",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r10-20-v2-explicit-adoption.json",
+    "exists": true,
+    "bytes": 17230,
+    "sha256": "81f6df814ba3506eed15edb571a4070da809fa6fae846d98e7b0512b2f170b0a",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r10-20-v2-explicit-adoption.png",
+    "exists": true,
+    "bytes": 143899,
+    "sha256": "bab15f4d129b3bde93f6855fe29335c14a385977e83c3a628b6e80549b4478a3",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r10-21-stop-request-not-confirmation.json",
+    "exists": true,
+    "bytes": 17567,
+    "sha256": "f8dc12982cedc0ea5cccb68bed8d489b28d908f01c24d6e30c83623ec01c6952",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r10-21-stop-request-not-confirmation.png",
+    "exists": true,
+    "bytes": 149059,
+    "sha256": "c0412aa62ce381557f009a74d1605ffe838d143733c74114e4b9b3914945748e",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r10-22-dispatch-1024-light.json",
+    "exists": true,
+    "bytes": 17555,
+    "sha256": "892a0d2547d5b61759a7c2b6eb1bd9ab81ac7cb07ba91ae3beef579185d3a4ff",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r10-22-dispatch-1024-light.png",
+    "exists": true,
+    "bytes": 147810,
+    "sha256": "6ffc590088531685ed1054f4776f6e2110ad30aa49b3053b3808cb81ed82decd",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r10-23-dispatch-390-light.json",
+    "exists": true,
+    "bytes": 17833,
+    "sha256": "c519efe8b14e3b77930a7e3c6f5c3560e772a65b2d7eae828dfce52f70440f14",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r10-23-dispatch-390-light.png",
+    "exists": true,
+    "bytes": 59596,
+    "sha256": "0fea3c9cbd065f2ad8ebdf522730e1654b3ca6e256991892349cb4052c8f3155",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r10-24-dispatch-390-dark.json",
+    "exists": true,
+    "bytes": 17785,
+    "sha256": "56592bfcdcbbf6e853debde5dc766a80469be4bb070d628dccec88a7f9a301bd",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r10-24-dispatch-390-dark.png",
+    "exists": true,
+    "bytes": 71996,
+    "sha256": "4a75fa3b03a095008f2bed1f68466514464b9d3bc9012cb0dd22aa09c795a238",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r10-25-manual-fact-390-dark.json",
+    "exists": true,
+    "bytes": 21714,
+    "sha256": "dd6434b265cf90221f28280dd7fb6e71ccebeee289464708f7a5e38cabf0774a",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r10-25-manual-fact-390-dark.png",
+    "exists": true,
+    "bytes": 72998,
+    "sha256": "087e28d8f56a1f14982e3c1a41db23310cc3e00803437ceacf1df4413cce38ba",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r10-26-task-process-dark.json",
+    "exists": true,
+    "bytes": 21624,
+    "sha256": "018ce27620a3f643c794a342807fafd445d96e43174483f13cb3ef6df6def803",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r10-26-task-process-dark.png",
+    "exists": true,
+    "bytes": 232919,
+    "sha256": "8c1a3d4711fccab26d10510f5a4597c35a37c33bfb5a424202c1df7a3c98e1e8",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r12-29-case-current-baseline.json",
+    "exists": true,
+    "bytes": 17638,
+    "sha256": "f363ccbc17c505daaddf822adbd0040444c78fa1b1c0395cd6d0919dab198e93",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r12-29-case-current-baseline.png",
+    "exists": true,
+    "bytes": 173525,
+    "sha256": "e41b0dbae27b5fe0df6df2d093fd297f69111a4dc0eadc65942721d4b66db976",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r13-30-case-edit-baseline.json",
+    "exists": true,
+    "bytes": 20421,
+    "sha256": "4f59ca678fde0ca3dc31e593b99c0d5553de5134c8c5e29006f4f5bad941ae0e",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/r13-30-case-edit-baseline.png",
+    "exists": true,
+    "bytes": 252513,
+    "sha256": "9520b3cb11ddc0c4e78469dd40d16dbf9da3691285c640e545d0c4469b6e0141",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/read-v13.mjs",
+    "exists": true,
+    "bytes": 4119,
+    "sha256": "c6574543883510dd3f928372b71a63d639c103adbae69653fd7a98031ff7debd",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/storage.json",
+    "exists": true,
+    "bytes": 87827,
+    "sha256": "3fdf44b71d89f69780ab96488049ff737482a3534d1b1c9548687b88f4fe965d",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/v13-read-01.log",
+    "exists": true,
+    "bytes": 10689,
+    "sha256": "927d03d9c1b61fa98fabe8e6918bd696363c201a39a272ca439bf2967b4275dd",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/v13-read-02.log",
+    "exists": true,
+    "bytes": 20013,
+    "sha256": "132854c282f518ab87401b05c69e7b14ca7e6b223aba95a1e7ffe3f55a94642b",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/v13-read-03.log",
+    "exists": true,
+    "bytes": 25378,
+    "sha256": "75ea150e18e420b523ff55bdf1fa08891fcf895b2d72f7ba8d5eb6dedb44b5d1",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/v13-read-04.log",
+    "exists": true,
+    "bytes": 12906,
+    "sha256": "c54f37160112ed02bd2335d69aab87f65de8f5def95ef4f40816ecc23c987fb9",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/v13-read-05.log",
+    "exists": true,
+    "bytes": 45106,
+    "sha256": "0689c594b2a72e988aeab82b3e4193287e45051724677fc21253da068bec4b91",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/v13-read-06.log",
+    "exists": true,
+    "bytes": 71622,
+    "sha256": "be56529d9f7c6d2e1481116cc8e7753444c02649f92e755fa00fd5e2763b6108",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/v13-read-07.log",
+    "exists": true,
+    "bytes": 43872,
+    "sha256": "28bc2269547cf98b0d72da65dfdd8e750cf29997a2411b742370b0f96fb840ec",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/v13-read-08.log",
+    "exists": true,
+    "bytes": 703,
+    "sha256": "b25559ad3eeb164640864a9d5d8b10d54ea9184568b37fa22215ddf410feaba0",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/v13-read-09.log",
+    "exists": true,
+    "bytes": 80983,
+    "sha256": "55b9bc42225f6fb1e3f576b1f52242a5a1ec3c7a99b16e0e0688c59a18f74e39",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/v13-read-10.log",
+    "exists": true,
+    "bytes": 106064,
+    "sha256": "73ac91583a0d47c1a7268212e62d52fe8b0cff35d1beafc1064b8e07cf874d51",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/v13-read-12.log",
+    "exists": true,
+    "bytes": 12266,
+    "sha256": "42709e28cdd57ce4f3f4883be0333141c1eb6abadcb375aa9873800b92830ae1",
+    "match": true
+  },
+  {
+    "path": "evidence/frozen-v13/v13-read-13.log",
+    "exists": true,
+    "bytes": 14219,
+    "sha256": "3b94c2f01afcd04811111a4d1757ebc291754e957826f1115ff8c518d8c77ab4",
+    "match": true
+  },
+  {
+    "path": "evidence/product-01/h01-dispatch-empty-1440-light.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "9f644d9bc7f6189e050c746dbf62489f0850b15ba1b64a5c30d823962a998f13",
+    "match": true
+  },
+  {
+    "path": "evidence/product-01/h01-dispatch-empty-1440-light.png",
+    "exists": true,
+    "bytes": 194464,
+    "sha256": "234de30ead4c835befe5f749d736660f061da19cb4a89ebec3e1378ebe17b629",
+    "match": true
+  },
+  {
+    "path": "evidence/product-01/h02-confirmation-1440-light.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "c16908f120d7727e62e1ef7eb16e4430ca501eb2d9ce01d6a7c8a45f1ff399f5",
+    "match": true
+  },
+  {
+    "path": "evidence/product-01/h02-confirmation-1440-light.png",
+    "exists": true,
+    "bytes": 252029,
+    "sha256": "08d2b31d30373ba7b873dccf09ac62e72780271c2dd5ebd8517afd1563eba40b",
+    "match": true
+  },
+  {
+    "path": "evidence/product-01/h03-exact-materials-drawer.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "8de1de7675522aa1509a76431c632f1e8fdd059bac5821412c6ad2d23a41aee3",
+    "match": true
+  },
+  {
+    "path": "evidence/product-01/h03-exact-materials-drawer.png",
+    "exists": true,
+    "bytes": 277260,
+    "sha256": "84913a54b02d9bfa7d3c16e8c54762dd188c9d2b4340024d849897e7f31a8124",
+    "match": true
+  },
+  {
+    "path": "evidence/product-01/h04-manual-running-1440-light.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "b7645fadff83aa242239918747d1c9ed788e04f57a8753341e62af585599947a",
+    "match": true
+  },
+  {
+    "path": "evidence/product-01/h04-manual-running-1440-light.png",
+    "exists": true,
+    "bytes": 298050,
+    "sha256": "8f2d9fdab2a573f649c243363e7f32e98aa3dbbd92e11cc5232d92d4203826ae",
+    "match": true
+  },
+  {
+    "path": "evidence/product-01/h05-manual-running-1024-light.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "c805b81897ef380eaab571adecb8f778c5fda3988835e1a6528af6601fe8cf1d",
+    "match": true
+  },
+  {
+    "path": "evidence/product-01/h05-manual-running-1024-light.png",
+    "exists": true,
+    "bytes": 288700,
+    "sha256": "cae8f2031dc5471268b974fedf8e175e7cf23ed49a87b6cb7f6ff1337443fdbe",
+    "match": true
+  },
+  {
+    "path": "evidence/product-01/h06-manual-running-390-light.json",
+    "exists": true,
+    "bytes": 1614,
+    "sha256": "db78411de44a63f95aec97e20f2a5b2a0a07307b5c49acb6fa3ac00a0b86fa66",
+    "match": true
+  },
+  {
+    "path": "evidence/product-01/h06-manual-running-390-light.png",
+    "exists": true,
+    "bytes": 248300,
+    "sha256": "347c4af30bb66d90667b71d3a10e703eb203db9c2f46e411883f21633304f805",
+    "match": true
+  },
+  {
+    "path": "evidence/product-01/h10-v2-sent-old-adoption.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "25dd0876ade6405f9a6858c232eef79ed75be93388c46f9e790afcb58e55dbf9",
+    "match": true
+  },
+  {
+    "path": "evidence/product-01/h10-v2-sent-old-adoption.png",
+    "exists": true,
+    "bytes": 308531,
+    "sha256": "8f2c7fa3e011b0b12f95673d4f5d20251cef5cf91c74ef74617da0f994557342",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h01-dispatch-empty-1440-light.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "bfe1ad37f39742fa780c84610a63223515506d698f7eff35aba3f4f03a9a9702",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h01-dispatch-empty-1440-light.png",
+    "exists": true,
+    "bytes": 195489,
+    "sha256": "f89136b8197473383972bdd7e7687b2e25beb248f3155ce3b1b510b3b3c522b3",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h02-confirmation-1440-light.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "0a032f55e56cf5fa85c574927b858e6554206a1e1760b95be78d260b61f57f8b",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h02-confirmation-1440-light.png",
+    "exists": true,
+    "bytes": 260603,
+    "sha256": "9b70b6b8f02234b22224afe8368fbe212b401a0cb34ed392bfc2f5a7b9096ccf",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h03-exact-materials-drawer.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "ba73d62209efdbdbde176aeec257c246a6fe2d8c9ce7c42d09cd662ebe5798bc",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h03-exact-materials-drawer.png",
+    "exists": true,
+    "bytes": 276512,
+    "sha256": "9773eb815545bccb792c18996a15123b4fa372c4a57debc7cba8afc9d0e319d7",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h04-manual-running-1440-light.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "a9b81f10f1a0efc3539bbca8c8d450787a0c1a1190844f24a8ab173bae7771f4",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h04-manual-running-1440-light.png",
+    "exists": true,
+    "bytes": 297071,
+    "sha256": "682da7ccb1bb3b7517fb629103fa091556d430e0bb4e747143c2ec2c60778fbe",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h05-manual-running-1024-light.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "f21f314461b26dde8c268638d850fd9060ef20811a2c539f2a7ae72875f6f3b2",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h05-manual-running-1024-light.png",
+    "exists": true,
+    "bytes": 285712,
+    "sha256": "f63d65c976d71f0815412763a3351090d018e5d5b6ba3b8643f1ad54e03892cb",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h06-manual-running-390-light.json",
+    "exists": true,
+    "bytes": 1614,
+    "sha256": "c2872f86996e38d231b7a7602639c5cca8088ddc88caa217bebb20cdbe2d679d",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h06-manual-running-390-light.png",
+    "exists": true,
+    "bytes": 246629,
+    "sha256": "45ee0d4fe8c4cd1f171f675947466d14cf97256da84bba9154c80b7158c8543f",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h07-manual-running-390-dark.json",
+    "exists": true,
+    "bytes": 1613,
+    "sha256": "31d63c9a1e1ac2d29c8ad473665c1c77a8f2dc09f9c21a13084092961c455d7d",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h07-manual-running-390-dark.png",
+    "exists": true,
+    "bytes": 253703,
+    "sha256": "609feaa87627120b239a63921e72e7b444c79eb50f47e2e4012b3d5f574456ac",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h08-manual-fact-390-dark.json",
+    "exists": true,
+    "bytes": 1613,
+    "sha256": "33070e1829f50d3b746fbf9fce598345fcfbde429a1bc2657a6c5aceb06ff92e",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h08-manual-fact-390-dark.png",
+    "exists": true,
+    "bytes": 253886,
+    "sha256": "e7097d0f69b979a023698ef5e7defd3058fa1a9b67ed4db5c4cfd2e501979dca",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h09-manual-running-1440-dark.json",
+    "exists": true,
+    "bytes": 1615,
+    "sha256": "87950289233d1a207fed67a0e20500a864e6905d19b2184570dd806390286bc5",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h09-manual-running-1440-dark.png",
+    "exists": true,
+    "bytes": 294613,
+    "sha256": "d4c1d146e231e94104e084663fc4d5d514896118fd4eb67da5bcf06d3c69aba1",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h10-v2-sent-old-adoption.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "18f8ae3d9b98b035a2bb6ba83bb1025ca52f8bb7d0b392bce9ef846669057585",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h10-v2-sent-old-adoption.png",
+    "exists": true,
+    "bytes": 306114,
+    "sha256": "6a6cd83d35a14cda207dad2866fdbdd9b5665fac62e6e250725810b947083d95",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h11-stop-request-not-confirmation.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "892f621a5c0db57c36cd906b6d52f8ce33c3f8defa924851848fc5fb1718d96c",
+    "match": true
+  },
+  {
+    "path": "evidence/product-02/h11-stop-request-not-confirmation.png",
+    "exists": true,
+    "bytes": 278395,
+    "sha256": "619dcef3070c5ce93b7987288a647ac7e10cbff18c578a7bbca8d73789aedb59",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h01-dispatch-empty-1440-light.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "2f817b087003dc3dc26c757caaf1d2a101f6dc28ffb070395f3908905836ae38",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h01-dispatch-empty-1440-light.png",
+    "exists": true,
+    "bytes": 195347,
+    "sha256": "152cc164cbb73c01ffd9fa1605ad583f0def4d815ce6aa2176eed90ea8dcff33",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h02-confirmation-1440-light.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "49f2e617fd8d76ad61249e813f5a4b50b28c450e3e83b5d3f65d6f2b78e933cd",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h02-confirmation-1440-light.png",
+    "exists": true,
+    "bytes": 260488,
+    "sha256": "2ca242fed14ca47f35c6f77a233249f593d025a6f11e436c737d6523d832be0c",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h03-exact-materials-drawer.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "cf60f28e2412a78ac80907a68ac52d547df4dca2358e933057c82f43da2aff8c",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h03-exact-materials-drawer.png",
+    "exists": true,
+    "bytes": 276740,
+    "sha256": "246d8e7498ec1aa0136cad5fba9b6f3f0f8c1b2dc915ba7d1b3811e269fb7d8c",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h04-manual-running-1440-light.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "f1e03d55be4a81f41a017a2c3ef7df05747da8a5f5cfeec451f23a80c85c9cc0",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h04-manual-running-1440-light.png",
+    "exists": true,
+    "bytes": 296642,
+    "sha256": "1b801c8c34863249d31864a49eb46495d1da77fc0f678772943fc9f10e09a054",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h05-manual-running-1024-light.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "645350b26838d6fad35ab884bd512d4da3120319b3c42344611e34fa4a2f2ff0",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h05-manual-running-1024-light.png",
+    "exists": true,
+    "bytes": 285269,
+    "sha256": "d8c1d344db7c49d46734dc27c563c29a6c5250c1635b82076d9519a566e94090",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h06-manual-running-390-light.json",
+    "exists": true,
+    "bytes": 1614,
+    "sha256": "c05efe63d28c58a44c1ec96751e04103fb67bde23a5ac66d1cdd00ceb760bfeb",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h06-manual-running-390-light.png",
+    "exists": true,
+    "bytes": 246177,
+    "sha256": "3540b702474004dc9aa9fb9959016b52968558936be09b14656e07e494796052",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h07-manual-running-390-dark.json",
+    "exists": true,
+    "bytes": 1613,
+    "sha256": "de22e28d43e30fffacd480ed543fff25076b30349f5c9ec7a5ecf4c7527a3d9f",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h07-manual-running-390-dark.png",
+    "exists": true,
+    "bytes": 253274,
+    "sha256": "aea9de30a8c1af98ad5b26944c8b75f5834874581581746f2882cfc3f0856c9f",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h08-manual-fact-390-dark.json",
+    "exists": true,
+    "bytes": 1613,
+    "sha256": "5400a86902bd53205def170da8bdbcc82a26e87c1c0cde93ecc400405adaa9a7",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h08-manual-fact-390-dark.png",
+    "exists": true,
+    "bytes": 253436,
+    "sha256": "17e5665ad0282780bcb6643708d62959f94125d93322c21a7945c474ad6ad121",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h09-manual-running-1440-dark.json",
+    "exists": true,
+    "bytes": 1615,
+    "sha256": "df37da456c981a4be85a815971b7f756d4fe1a8e1ac296e9ec973d8404d31efe",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h09-manual-running-1440-dark.png",
+    "exists": true,
+    "bytes": 294166,
+    "sha256": "a6742214dacf5e064c6a1d94c715ed5c8f86fbb2626191c9ea189a394489ffdd",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h10-v2-sent-old-adoption.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "cb71607163583d8bedcb909c0711b3afe9328314421a4d4500ce1e3923203741",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h10-v2-sent-old-adoption.png",
+    "exists": true,
+    "bytes": 305785,
+    "sha256": "812e24c623794907386fbfa4fa6a8631dfe965fd80c692b1831365126114fd77",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h11-stop-request-not-confirmation.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "cdd49f2db9e72ee5c03c917d9d3b5f32a992efd340a384ef474e4ea6307ced7b",
+    "match": true
+  },
+  {
+    "path": "evidence/product-03/h11-stop-request-not-confirmation.png",
+    "exists": true,
+    "bytes": 278031,
+    "sha256": "09570316844ea438a97df39e4be151b93d74caabb6c5f96a55bbbea6aafd1fc3",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h01-dispatch-empty-1440-light.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "c965d9f1207577ab3ebdd57279ded77e2ff35f0db37d740ce4ab9d584f8ba28d",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h01-dispatch-empty-1440-light.png",
+    "exists": true,
+    "bytes": 195219,
+    "sha256": "7c92bcdb8f27865b6ed882098b6a3d03976f0cdb25b6009834a9af286859e0b2",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h02-confirmation-1440-light.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "b1e58ac820a49c2362f63358344b96337be6c3ced9a257701a3a9bc7a20e9e21",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h02-confirmation-1440-light.png",
+    "exists": true,
+    "bytes": 200856,
+    "sha256": "4bd257690f8134519a4ca46aeae7806b49d2362e310aeca13108ed904a4bec30",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h03-exact-materials-drawer.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "143d7d8b490927122576172a49cfbff67c4499eac07309e8893d59dff7ab0a51",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h03-exact-materials-drawer.png",
+    "exists": true,
+    "bytes": 184696,
+    "sha256": "18ff61c4fd212333dcc4551715e93a7efedd1a53664c1360646c601f2a96ee2e",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h04-manual-running-1440-light.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "8ecba095349e2f457eee520722c1bdd32e0d831939051d9e87b7cbe1eca52035",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h04-manual-running-1440-light.png",
+    "exists": true,
+    "bytes": 143819,
+    "sha256": "753674d299cd7ca0cf5904c6291ae91f7cb159a58942a1f85fd1205f2a26f03b",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h05-manual-running-1024-light.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "d45a57cd5617f1d3e1350cbcd49ea7875c442a282b320c403be34d800b220895",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h05-manual-running-1024-light.png",
+    "exists": true,
+    "bytes": 133299,
+    "sha256": "ed4afcccce954a59fe6c49d182e40a37999f099b95e58d8687d8e04cc2f361e5",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h06-manual-running-390-light.json",
+    "exists": true,
+    "bytes": 1615,
+    "sha256": "59c1c4ea2f0a393b54194cbf893b821b6af790a56f73a92f3527e6d0701d76d2",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h06-manual-running-390-light.png",
+    "exists": true,
+    "bytes": 54247,
+    "sha256": "452e6e1a5c0289455872d75fb2f5524a6e2f74d872d4e05c492bab23e7432986",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h07-manual-running-390-dark.json",
+    "exists": true,
+    "bytes": 1614,
+    "sha256": "96b9c8e91b7a98b83ae8b7be1ef7050dfe85476bd0f2e8325dbb2d761c7d8025",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h07-manual-running-390-dark.png",
+    "exists": true,
+    "bytes": 55384,
+    "sha256": "4546721dd61bbdd3d03337d355de2cd48df7e3c92bd89d940a5e653c7381721c",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h08-manual-fact-390-dark.json",
+    "exists": true,
+    "bytes": 1614,
+    "sha256": "b4017d50f72bb0db799cfdcb1c724ae8aee5034b9542623220a7e60a5e204517",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h08-manual-fact-390-dark.png",
+    "exists": true,
+    "bytes": 81140,
+    "sha256": "b6f9bfe5aff41929066ea8b9efded2b082ba23b9ce4148814330e8e85ebe1764",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h09-manual-running-1440-dark.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "f04aa2771e46c9b3e11a1d260168d905e48abdc0a9d731c09555ad5c2a6b40f6",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h09-manual-running-1440-dark.png",
+    "exists": true,
+    "bytes": 162238,
+    "sha256": "45f454394b7b8892a5e37d52ba805ca5e35195949c3bb831135fbcaccdc07847",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h10-v2-sent-old-adoption.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "b9e83462e749f8f6e079668a568c09a090cdc50d0aae4ea5a1b0d0b7348d6090",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h10-v2-sent-old-adoption.png",
+    "exists": true,
+    "bytes": 305364,
+    "sha256": "9d3df92351dd5be4085c17cfe8668cd8625307a2e03aec5ab49b276aa4868818",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h11-stop-request-not-confirmation.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "0de995b611c348a54f8ab32d5dee0330db14e67e5a6c6556f6e30797c1d11721",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h11-stop-request-not-confirmation.png",
+    "exists": true,
+    "bytes": 277621,
+    "sha256": "57fe56b1cbd134e47bee1507f8bc3f35b6d5f0653948503c5ebac34e89634d80",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h12-explicit-saved-body-and-semantic-choice.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "453af54b7ba3dfa4a6a74fbef05f84af354eac77f78a8793272ebea4f6689f3a",
+    "match": true
+  },
+  {
+    "path": "evidence/product-04/h12-explicit-saved-body-and-semantic-choice.png",
+    "exists": true,
+    "bytes": 216696,
+    "sha256": "adfa42f3a6138949cd2556349aea0c2356508b4eae436ed85dc1d639213185be",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h01-dispatch-empty-1440-light.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "a218791fc76896c9b5c550de8d04639b81578ad9b69d8f728ec716d0b4f0afff",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h01-dispatch-empty-1440-light.png",
+    "exists": true,
+    "bytes": 195339,
+    "sha256": "ebf19010196d8df7b91f30503e5042675cd029fe110c50b9825d703110ac8b21",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h02-confirmation-1440-light.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "b7fabbe1c98baed7a0564cd598da7ca89ab4f7fc2f1b057e254105ad327edddc",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h02-confirmation-1440-light.png",
+    "exists": true,
+    "bytes": 192883,
+    "sha256": "da38e56385443c6b69fa1fa269c77df1464b270c0f349853b0d0f65df5eb06a8",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h03-exact-materials-drawer.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "c7c1b665b4997394596684ea50626a2a47625e0c01fb2efb5a24fd43115ab281",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h03-exact-materials-drawer.png",
+    "exists": true,
+    "bytes": 186258,
+    "sha256": "54090571f761f73f1db49e0305e512643a6cbf58c9c6cf916d8914ad78a80719",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h04-manual-running-1440-light.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "ac02254e75956c3184acdf8393c493af461d43e5470a8926f97ec0c265941df3",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h04-manual-running-1440-light.png",
+    "exists": true,
+    "bytes": 143900,
+    "sha256": "b533db99cedfdd2f9b53671f881002983d1029a93f14ea79939823025fd65699",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h05-manual-running-1024-light.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "fe55db2dbb64665d1a76054b300b6888cf21a76825f319062eea7f8735fa3755",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h05-manual-running-1024-light.png",
+    "exists": true,
+    "bytes": 133363,
+    "sha256": "7a162145a708f34f99fc823918d8bdd1573a5bc852cf062e38787e3cadf2dce3",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h06-manual-running-390-light.json",
+    "exists": true,
+    "bytes": 1615,
+    "sha256": "04f210e123d828ed063dde2658487e34f1fc889a383350991b86daebd069e4b2",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h06-manual-running-390-light.png",
+    "exists": true,
+    "bytes": 54356,
+    "sha256": "b52038e630e6686a57268eb7d27323777e93dbf25123fe73ce97f2ebfe6f14d6",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h07-manual-running-390-dark.json",
+    "exists": true,
+    "bytes": 1614,
+    "sha256": "8fa3257f5edff770ecfd36d9760b73a7c32a2fef73e748c871476d1128b452f3",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h07-manual-running-390-dark.png",
+    "exists": true,
+    "bytes": 55505,
+    "sha256": "4cef8dfd7973a1c3ac9ee07f074e5c8e978016c7bda1e795de21f2bd74dc0650",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h08-manual-fact-390-dark.json",
+    "exists": true,
+    "bytes": 1614,
+    "sha256": "e53afa85e0a513ccf78089b7cad87695f7139307061c2a12f205a77afef37237",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h08-manual-fact-390-dark.png",
+    "exists": true,
+    "bytes": 81148,
+    "sha256": "e9e8b835aa2adbd74ff6bdb318282c6e24c59f145dbfc512f19a81a441699aa4",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h09-manual-running-1440-dark.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "eab62dd0039c0db9148dc21ba4aa638d2935fd6e94e03e22500db38c6b285df0",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h09-manual-running-1440-dark.png",
+    "exists": true,
+    "bytes": 162525,
+    "sha256": "d01d8f248c5f11e8bdac5330e3bb323d2293b6153c7d4a6b8e9ff09f90d89fbb",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h10-v2-sent-old-adoption.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "06d07ef1b48612056de729a0ba87ca00a3d8bcc8e899a697a41d4b668729b7b2",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h10-v2-sent-old-adoption.png",
+    "exists": true,
+    "bytes": 306152,
+    "sha256": "a34d6789918318f326e7ba7db55e9e9f6c9257ef299f73f8bbf99376a2561a8d",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h11-stop-request-not-confirmation.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "30cd03e21ec0eb2518fb386eb745fa87c5f9d23ac437971d1d5f81e7f5902ed3",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h11-stop-request-not-confirmation.png",
+    "exists": true,
+    "bytes": 278362,
+    "sha256": "6296e94fb4c9b21360061cd8b0e8781ff815a8735345608d4242d74c70d2d705",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h12-explicit-saved-body-and-semantic-choice.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "ecd60c91bfd16a5ad5bb08eb9b3fea68710e77cd838a54b2c975176a54989ed7",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h12-explicit-saved-body-and-semantic-choice.png",
+    "exists": true,
+    "bytes": 216772,
+    "sha256": "75e2d9d974210c98b1ff4769013cfb87cb6285ac9a505cd084d0c33ee6a2c905",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h13-case-source-change-guidance.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "86881f35c8daee663593cc310d5df1f5b2a7c93e1f890d92982bbec501d32777",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h13-case-source-change-guidance.png",
+    "exists": true,
+    "bytes": 203036,
+    "sha256": "d2c01f168309b8fb30353f62a9540108a07b822454c6b1e71d3a7f2c22c7fb8d",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h14-project-source-change-guidance.json",
+    "exists": true,
+    "bytes": 1620,
+    "sha256": "d03684208e35a2cadde015874eedd91ac06ac707f1c7764de37945dbefdf9b8d",
+    "match": true
+  },
+  {
+    "path": "evidence/product-05/h14-project-source-change-guidance.png",
+    "exists": true,
+    "bytes": 178551,
+    "sha256": "632c3e1e79ccf16f8ac63e1f6141f6b1226eae200cffe45eb8ef7e84bbdcb152",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h01-dispatch-empty-1440-light.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "0759665bbbc1cac3e1e59ab32eba0ba39731bc7b2ab94992645c82966f96e07b",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h01-dispatch-empty-1440-light.png",
+    "exists": true,
+    "bytes": 195453,
+    "sha256": "8e5c812e95fe642238226fb2cf1a3dc921e685923d053a31c06f824368caca81",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h02-confirmation-1440-light.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "0587602d658e40af6f874679f9dff1a29536e142f3493747bc8c5a475c3613d3",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h02-confirmation-1440-light.png",
+    "exists": true,
+    "bytes": 192889,
+    "sha256": "89f7a7032ae171425b8fc0799c1850a8519b62972a92b5a8c7106f6929a2c20b",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h03-exact-materials-drawer.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "1b2340e1e645516b1e45ebd55711442c48574e8e42f0f4ba7d6c2f66c5f71566",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h03-exact-materials-drawer.png",
+    "exists": true,
+    "bytes": 186417,
+    "sha256": "0e23682b8677860587fd63f9f3933adfcf952416e68441b21c6116af82930c14",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h04-manual-running-1440-light.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "5e2e9e3323968f27c6c81e65126421452459f907ce526bb9831f6dcefa010af4",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h04-manual-running-1440-light.png",
+    "exists": true,
+    "bytes": 144068,
+    "sha256": "9606dcb5a56ac4f348043286ca363b2d1acaf3f1b16ca230acb27e48949f4ff3",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h05-manual-running-1024-light.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "14c7fbe619a3cdd68a022b5fc19692e9902821ef96df492e0fa922af70a4f151",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h05-manual-running-1024-light.png",
+    "exists": true,
+    "bytes": 133529,
+    "sha256": "6a1006d128e79c3e9dd4d0b0f24c3940c30c0aefa757744e21a0f5426e39ed71",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h06-manual-running-390-light.json",
+    "exists": true,
+    "bytes": 1615,
+    "sha256": "d0cfb996ef4740c81465839f44c9636c1f3df5985240b2ccda9e9f2946f21716",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h06-manual-running-390-light.png",
+    "exists": true,
+    "bytes": 54399,
+    "sha256": "52836b19e2d363f80ae23f7caf771bcd8f2d972a02f877cffb33ba421e9f84f9",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h07-manual-running-390-dark.json",
+    "exists": true,
+    "bytes": 1614,
+    "sha256": "3c2c30b7a11f7705a7235a429de5c19ac5af4a9bf42e315933470f5147f6c40d",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h07-manual-running-390-dark.png",
+    "exists": true,
+    "bytes": 55549,
+    "sha256": "26be4f2d2f6d0c49b66cb82440fee60c9fba0f37f0a164c91cc2112c91283486",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h08-manual-fact-390-dark.json",
+    "exists": true,
+    "bytes": 1614,
+    "sha256": "0737b031a85ef8fa80693a741ef51b0754f811d8f65f2b609433daa29c13b745",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h08-manual-fact-390-dark.png",
+    "exists": true,
+    "bytes": 81139,
+    "sha256": "1a1cfa336c9a0670c07971324d3aead7f05bdee3c89d6ee937fe24f7b3478362",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h09-manual-running-1440-dark.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "73a6dfc882dde43130a79c668d0e3ac811f88a403cdaa15318d691339e9820eb",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h09-manual-running-1440-dark.png",
+    "exists": true,
+    "bytes": 162657,
+    "sha256": "82b6611bb6c62cec6b696215c1cb2596ebf68ccc2ced5a8de052530b4c1f3c2e",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h10-v2-sent-old-adoption.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "1ca078cdbda6256ddc1aedf9972c9ffafc4217e927d5596ddba526c9037605cf",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h10-v2-sent-old-adoption.png",
+    "exists": true,
+    "bytes": 306221,
+    "sha256": "209260fbf9effaf8092264b14658969ef21b6eb5b6b977f6371d216ca2e05d8c",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h11-stop-request-not-confirmation.json",
+    "exists": true,
+    "bytes": 1616,
+    "sha256": "ba8184c037149e5ac4e9be3cdd2413cad68a661753796f5c03914314865cc626",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h11-stop-request-not-confirmation.png",
+    "exists": true,
+    "bytes": 283647,
+    "sha256": "eb6581e223e3170584923bdc1cf77a36e78177de6759503a4ffa1258caeaa104",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h12-explicit-saved-body-and-semantic-choice.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "9cfa513ada35edfc4beea339c0bb857485aa351c5a93d60c1f6284fd7a6d0009",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h12-explicit-saved-body-and-semantic-choice.png",
+    "exists": true,
+    "bytes": 216737,
+    "sha256": "b77a4e8f946f8e1d9020da2b14b13db6adb04760ea8bf2c9cd0818c88f744630",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h13-case-source-change-guidance.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "9616bef811997616c4c9ccc722deddaa004e91405f21731508fa16b165247178",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h13-case-source-change-guidance.png",
+    "exists": true,
+    "bytes": 203004,
+    "sha256": "331f5c277ddd2f2f71db9f464534800ecb4b34580aee79b5dc8fecf47ff950c3",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h14-project-source-change-guidance.json",
+    "exists": true,
+    "bytes": 1620,
+    "sha256": "2d72f8ce2abb3c96a1e7c4078d863c3067c41e699fc27adabf90225a497af4e0",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h14-project-source-change-guidance.png",
+    "exists": true,
+    "bytes": 178556,
+    "sha256": "6c27e19cf84ea1a4ffbff9c8c996410880559ec160660cfc0019c55bec3f9ccb",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h15-accurate-clarification-reply.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "f9e92020cdeac24b4b81244e8e254c7685beca372af771aa22e5f9d85e61a787",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h15-accurate-clarification-reply.png",
+    "exists": true,
+    "bytes": 162958,
+    "sha256": "5a3a5303bfc6364f38c31a20672a1c73bd02c057c0a286bd4b5ab739a9a8bdde",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h16-process-exact-handoff.json",
+    "exists": true,
+    "bytes": 1617,
+    "sha256": "64fb7a5a1369a1a8503af40853eaed42f88e86f25123eb40922f04774a211d68",
+    "match": true
+  },
+  {
+    "path": "evidence/product-06/h16-process-exact-handoff.png",
+    "exists": true,
+    "bytes": 161906,
+    "sha256": "6961dff37105ecba2bc9d901db569690aba28aea7f5c9f0fc5676ae55479aebc",
+    "match": true
+  },
+  {
+    "path": "evidence/requirements-source-95.json",
+    "exists": true,
+    "bytes": 54793,
+    "sha256": "4c4d549ae5418aac0d6852ab7a1c67ee5791f8d94eaf9374206057bce463c418",
+    "match": true
+  },
+  {
+    "path": "evidence/reuse-source/decision-feedback-store.ts",
+    "exists": true,
+    "bytes": 11828,
+    "sha256": "cf77e7fc56edd460edd43c5acd4abd1e64120da40a1c1153bf75041b5f19c959",
+    "match": true
+  },
+  {
+    "path": "evidence/reuse-source/source.json",
+    "exists": true,
+    "bytes": 401,
+    "sha256": "3f8eba8cc5bdba177c2c3b142ea3f0fc47fa5720e70ed656b50ea15da4a86093",
+    "match": true
+  }
+]

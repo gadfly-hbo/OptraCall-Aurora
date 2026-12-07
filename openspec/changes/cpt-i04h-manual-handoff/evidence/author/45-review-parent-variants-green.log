@@ -1,0 +1,10 @@
+✔ H07 review R1: auxiliary manual facts never qualify a first dispatch through a closed parent (460.656719ms)
+✔ H07 review R2: an already adopted updated contract may record its original start after the parent closes (190.737878ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1100.826368
