@@ -1,0 +1,1 @@
+归档脚本错误原事实：cae manifest为object，作者按旧051的array形状迭代，TypeError: string indices must be integers, not str。shell未设set -e，后续git add -f因路径文件未生成失败；src/client/collaboration.tsx与tests/browser/case-project.test.mjs仍单独提交为6a7d0e64cceb86d223d18a5f8f252d62aa155a41。未覆盖任何源码/报告/原始FAIL。此为作者归档编排错误，不冒作产品RED。按实际manifest结构重新归档，后续命令启用set -e；强制入全证据清单并逐Git对象核验。

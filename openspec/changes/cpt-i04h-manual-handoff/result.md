@@ -41,3 +41,9 @@ Refs #24/#10；基线/最新远端main `fd832fe73cd5baf56550d30faf14242fb1a52300
 新完整候选、对应完整非作者复验、清洁构建/71全浏览器与新head CI以及最终用户截图门禁仍按后续实际记录，不沿用051产品或UI结论。两台Mac未操作。
 
 46修复和侧栏对齐后完整核心169/169/typecheck/边界/build/smoke通过；47真实production bundle定向I04H9/9通过，含R3列表/看板/详情一致与R4非法/完整时间普通稿取消、重开、不发错请求且可继续合法保存。新布局WIP实物evidence/product-review-fix-02；38/39的原051 clean精确build/core167/全69与真实CI日志另存，只作原受验历史。新完整修复提交后仍须清洁169/71、完整非作者新结论、新headCI与明确用户截图确认。
+
+## F5与最终产品候选
+
+cae5eb1作者clean169/71、实际head CI47866957789（Node25job146795757652/Node26job146795758431，核心各169/Node26浏览器71/audit0）成功，完整非作者169/71及16 HTTP/真实quota/UNKNOWN/late/main8→9/六组合亦通过，但仍F5 P3措辞与3个合成SQLite证据缺路径。原报告/326项清单逐字节归档evidence/independent/cae5eb1，原051/cae结论不改。
+
+F5经51真实UI因果RED→52检查构建/53 I04H10/10 GREEN，只改显示当前等待/预期/原等待方，未改r.state/waitingFor/业务动作/权限。代码及真实回归单独提交6a7d0e64cceb86d223d18a5f8f252d62aa155a41；54记录作者归档脚本前提错误造成的分步提交，不影响产品源和原证据。新完整候选、clean169/72、新实际head CI及非作者最终结论/全Git证据0缺口待后补实际执行；当前chat截图确认、PR、PR/mainCI与合并尚未发生。两台Mac未操作。

@@ -1,0 +1,44 @@
+{
+  "resolvedFrom051": [
+    "F1",
+    "F2",
+    "F3",
+    "F4"
+  ],
+  "remainingCodeFindings": [
+    {
+      "id": "F5",
+      "priority": 3,
+      "file": "src/client/collaboration.tsx",
+      "start": 38,
+      "title": "终态请求仍显示当前等待处理",
+      "expected": "E07-5/H06/H09：待谁处理应反映当前请求待办；answered/cancelled不再呈现未解决等待。",
+      "actual": "真实产品answered请求显示已记录答复及实际答复，同时创建人下面仍写等待对方处理；prepared→cancelled后显示已取消未发请求但仍写等待本地处理。实际r.state正确、终态无处理按钮，属于低优先级UI措辞冲突。",
+      "evidence": [
+        "terminal-request-probe.mjs",
+        "terminal-request-probe.log",
+        "independent-terminal-request/checks.json",
+        "independent-terminal-request/01-answered-still-waiting.png",
+        "independent-terminal-request/02-cancelled-still-waiting.png",
+        "terminal-request-visible.mjs",
+        "terminal-request-visible.log",
+        "independent-terminal-request/03-answered-card-visible.png",
+        "independent-terminal-request/04-cancelled-card-visible.png"
+      ]
+    }
+  ],
+  "evidenceMissing": [
+    {
+      "path": "evidence/independent/051895c/baseline-v8-data-04/aurora.sqlite",
+      "missing": true
+    },
+    {
+      "path": "evidence/independent/051895c/http-probe-data/aurora.sqlite",
+      "missing": true
+    },
+    {
+      "path": "evidence/independent/051895c/independent-data/aurora.sqlite",
+      "missing": true
+    }
+  ]
+}

@@ -1,0 +1,2405 @@
+{
+  "report": {
+    "from": "fd832fe73cd5baf56550d30faf14242fb1a52300 schema8 actual source",
+    "to": "cae5eb19cda994ceb4e72d7dd8b78d86073772b8 schema9 exact archive",
+    "oldTables": 28,
+    "oldRows": 39,
+    "nonemptyOldTables": 21,
+    "oldOperations": 8,
+    "newTables": [
+      "collaboration_events",
+      "collaboration_facts",
+      "collaboration_heads",
+      "collaboration_request_events",
+      "collaboration_requests",
+      "handoff_contents",
+      "handoffs"
+    ],
+    "allOldRowsAndSchemaPreserved": true,
+    "originalReceipt": true,
+    "actualBytes": true,
+    "warmReopenByteIdentical": true
+  },
+  "before": {
+    "version": 8,
+    "tables": [
+      "brief_documents",
+      "brief_drafts",
+      "brief_events",
+      "brief_versions",
+      "case_record_counters",
+      "case_record_events",
+      "case_record_versions",
+      "case_records",
+      "case_summary_selections",
+      "cases",
+      "content_intents",
+      "cp_events",
+      "project_record_events",
+      "project_record_versions",
+      "project_records",
+      "projects",
+      "root_closures",
+      "root_counters",
+      "root_events",
+      "root_operations",
+      "root_reopens",
+      "stored_contents",
+      "task_agreement_refs",
+      "task_decision_refs",
+      "task_events",
+      "task_origins",
+      "tasks",
+      "workspaces"
+    ],
+    "rows": {
+      "brief_documents": [
+        {
+          "id": "015ce169-1202-4171-942e-c5043e59004b",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "task_id": "c74172c8-4c86-4c25-a702-571f3b914471",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "current_version": 1
+        }
+      ],
+      "brief_drafts": [],
+      "brief_events": [
+        {
+          "id": "0af81a96-738f-4602-b178-3495a5e94d36",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "task",
+          "subject_id": "c74172c8-4c86-4c25-a702-571f3b914471",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "task_id": "c74172c8-4c86-4c25-a702-571f3b914471",
+          "revision": 1,
+          "action": "brief_saved",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "operation_id": "41d6bf73-5616-464f-9542-1685b610559c",
+          "changes_json": "{\"brief\":{\"before\":null,\"after\":{\"id\":\"015ce169-1202-4171-942e-c5043e59004b\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T16:32:25.813Z",
+          "reason": null
+        }
+      ],
+      "brief_versions": [
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "document_id": "015ce169-1202-4171-942e-c5043e59004b",
+          "version": 1,
+          "body": "交付原件和既有准确要求；验收真实字节。\r\n",
+          "references_json": "[]",
+          "reason": "",
+          "provided_by": "合成提供者",
+          "saved_at": "2026-12-07T16:32:25.813Z",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人"
+        }
+      ],
+      "case_record_counters": [
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "decision",
+          "value": 1
+        },
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "feedback",
+          "value": 1
+        }
+      ],
+      "case_record_events": [
+        {
+          "id": "18efdd53-6179-4ea6-85fb-d0f40d696f9f",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "case",
+          "subject_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": null,
+          "revision": 2,
+          "action": "decision_created",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "operation_id": "1e8dfe1f-029d-48d1-87ae-8928fa4d35f9",
+          "changes_json": "{\"record\":{\"before\":null,\"after\":{\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"recordId\":\"f480b084-7335-40db-a5cc-5db4da089320\",\"kind\":\"decision\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T16:32:25.779Z",
+          "reason": null,
+          "record_id": "f480b084-7335-40db-a5cc-5db4da089320"
+        },
+        {
+          "id": "bf9dbd94-0109-4462-b25d-c7b9a9bdecc3",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "case",
+          "subject_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": null,
+          "revision": 3,
+          "action": "feedback_created",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "operation_id": "63a1ec40-1215-4b46-aa00-7e6a2c72b393",
+          "changes_json": "{\"record\":{\"before\":null,\"after\":{\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"recordId\":\"15b926d6-9c32-46e3-8143-06ef0bfa9490\",\"kind\":\"feedback\",\"version\":1}},\"summary\":{\"before\":null,\"after\":{\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"recordId\":\"15b926d6-9c32-46e3-8143-06ef0bfa9490\",\"kind\":\"feedback\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T16:32:25.786Z",
+          "reason": null,
+          "record_id": "15b926d6-9c32-46e3-8143-06ef0bfa9490"
+        }
+      ],
+      "case_record_versions": [
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "record_id": "f480b084-7335-40db-a5cc-5db4da089320",
+          "version": 1,
+          "state": "active",
+          "content": "基线决定正文",
+          "detail": "合成理由",
+          "person": "合成决定人",
+          "fact_at": "2026-12-01T00:00:00.000Z",
+          "recorded_at": "2026-12-07T16:32:25.779Z",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "change_kind": "created",
+          "change_reason": null,
+          "supersedes_record_id": null,
+          "supersedes_version": null,
+          "replaced_by_id": null
+        },
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "record_id": "15b926d6-9c32-46e3-8143-06ef0bfa9490",
+          "version": 1,
+          "state": "active",
+          "content": "基线观察摘要",
+          "detail": "合成观察来源",
+          "person": "独立迁移记录人",
+          "fact_at": "2026-12-01T00:00:00.000Z",
+          "recorded_at": "2026-12-07T16:32:25.786Z",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "change_kind": "created",
+          "change_reason": null,
+          "supersedes_record_id": null,
+          "supersedes_version": null,
+          "replaced_by_id": null
+        }
+      ],
+      "case_records": [
+        {
+          "id": "f480b084-7335-40db-a5cc-5db4da089320",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "kind": "decision",
+          "code": "D-000001",
+          "round": 1
+        },
+        {
+          "id": "15b926d6-9c32-46e3-8143-06ef0bfa9490",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "kind": "feedback",
+          "code": "F-000001",
+          "round": 1
+        }
+      ],
+      "case_summary_selections": [
+        {
+          "id": "99e292d2-dca5-477f-abf8-89de9aa67b14",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "record_id": "15b926d6-9c32-46e3-8143-06ef0bfa9490",
+          "version": 1,
+          "previous_id": null,
+          "revision": 3,
+          "selected_at": "2026-12-07T16:32:25.786Z",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "reason": null
+        }
+      ],
+      "cases": [
+        {
+          "id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "code": "C-000001",
+          "name": "真实基线schema8合成Case",
+          "creator_id": "independent-migration",
+          "creator_name": "独立迁移记录人",
+          "owner_json": "{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"}",
+          "revision": 3,
+          "created_at": "2026-12-07T16:32:25.753Z",
+          "updated_at": "2026-12-07T16:32:25.786Z",
+          "background": "",
+          "expected_outcome": "",
+          "priority": "normal",
+          "status": "active",
+          "round": 1
+        }
+      ],
+      "content_intents": [
+        {
+          "operation_id": "e615b3d8-9a6b-41cb-8bdf-0d26c4d44b5f",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "request_digest": "bbf3d82baac3d9359997ab8e632a84d12345f2489b523d1332ca290da8ba729c",
+          "input_json": "{\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"operationId\":\"e615b3d8-9a6b-41cb-8bdf-0d26c4d44b5f\",\"name\":\"baseline.bin\",\"sizeBytes\":6,\"sha256\":\"f1ca8f4dbc6b71a5e192f34afdf49d1999413e33fd68e401cfa48cd3bfa776e8\",\"mediaType\":\"application/octet-stream\",\"representation\":{\"kind\":\"original_bytes\"}}",
+          "content_id": "727c0e8b-ae12-41cd-9dfb-10914b5c14a0",
+          "started_at": "2026-12-07T16:32:25.820Z"
+        }
+      ],
+      "cp_events": [],
+      "project_record_events": [
+        {
+          "id": "34055893-c2bc-4ffc-b894-b5b354377776",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "project",
+          "subject_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "revision": 2,
+          "action": "milestone_created",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "operation_id": "09951c8a-1bc8-440c-be9f-10dd79736feb",
+          "changes_json": "{\"projectRecord\":{\"before\":null,\"after\":{\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"projectId\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"recordId\":\"0c73135e-f0bb-4073-a352-e1776fc9c38c\",\"kind\":\"milestone\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T16:32:25.798Z",
+          "reason": null,
+          "record_id": "0c73135e-f0bb-4073-a352-e1776fc9c38c"
+        },
+        {
+          "id": "fa0b4fd7-bbaa-441b-9193-5588d725041b",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "project",
+          "subject_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "revision": 3,
+          "action": "agreement_saved",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "operation_id": "278c7088-da63-41af-8a07-f3f109857877",
+          "changes_json": "{\"projectRecord\":{\"before\":null,\"after\":{\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"projectId\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"recordId\":\"a4db65c2-b50d-4b13-8c30-77a5c2f9cb43\",\"kind\":\"agreement\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T16:32:25.803Z",
+          "reason": null,
+          "record_id": "a4db65c2-b50d-4b13-8c30-77a5c2f9cb43"
+        }
+      ],
+      "project_record_versions": [
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "record_id": "0c73135e-f0bb-4073-a352-e1776fc9c38c",
+          "version": 1,
+          "round": 1,
+          "name": "基线节点",
+          "due_date": null,
+          "content": "",
+          "state": "pending",
+          "action": "create_node",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "recorded_at": "2026-12-07T16:32:25.798Z",
+          "reason": null
+        },
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "record_id": "a4db65c2-b50d-4b13-8c30-77a5c2f9cb43",
+          "version": 1,
+          "round": 1,
+          "name": "",
+          "due_date": null,
+          "content": "基线准确约定",
+          "state": null,
+          "action": "save_agreement",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "recorded_at": "2026-12-07T16:32:25.803Z",
+          "reason": null
+        }
+      ],
+      "project_records": [
+        {
+          "id": "0c73135e-f0bb-4073-a352-e1776fc9c38c",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "kind": "milestone"
+        },
+        {
+          "id": "a4db65c2-b50d-4b13-8c30-77a5c2f9cb43",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "kind": "agreement"
+        }
+      ],
+      "projects": [
+        {
+          "id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "code": "P-000001",
+          "name": "真实基线Project",
+          "creator_id": "independent-migration",
+          "creator_name": "独立迁移记录人",
+          "owner_json": "{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"}",
+          "revision": 3,
+          "created_at": "2026-12-07T16:32:25.772Z",
+          "updated_at": "2026-12-07T16:32:25.803Z",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "scope": "",
+          "expected_delivery": "",
+          "due_date": null,
+          "status": "active",
+          "round": 1
+        }
+      ],
+      "root_closures": [],
+      "root_counters": [
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "case",
+          "value": 1
+        },
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "project",
+          "value": 1
+        },
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "task",
+          "value": 1
+        }
+      ],
+      "root_events": [
+        {
+          "id": "591d037c-bdf3-40d5-98f3-28e03ef01638",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "case",
+          "subject_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": null,
+          "task_id": null,
+          "revision": 1,
+          "action": "created",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "operation_id": "c5f29ba5-64c9-4049-9e5c-f02b65f73cab",
+          "changes_json": "{\"name\":{\"before\":null,\"after\":\"真实基线schema8合成Case\"}}",
+          "occurred_at": "2026-12-07T16:32:25.753Z"
+        },
+        {
+          "id": "1d3ddf88-143c-49da-9c42-6bcd1d7d00b6",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "project",
+          "subject_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "task_id": null,
+          "revision": 1,
+          "action": "created",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "operation_id": "a90e4469-d677-45ca-a76c-8d72e9c0f5f2",
+          "changes_json": "{\"name\":{\"before\":null,\"after\":\"真实基线Project\"}}",
+          "occurred_at": "2026-12-07T16:32:25.772Z"
+        },
+        {
+          "id": "33c172b3-2217-42db-bce2-eb8d2d7d4b0b",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "task",
+          "subject_id": "c74172c8-4c86-4c25-a702-571f3b914471",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "task_id": "c74172c8-4c86-4c25-a702-571f3b914471",
+          "revision": 1,
+          "action": "created",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "operation_id": "41d6bf73-5616-464f-9542-1685b610559c",
+          "changes_json": "{\"name\":{\"before\":null,\"after\":\"基线Task\"},\"owner\":{\"before\":null,\"after\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"}},\"dueDate\":{\"before\":null,\"after\":null},\"priority\":{\"before\":null,\"after\":\"normal\"},\"summary\":{\"before\":null,\"after\":\"\"},\"purpose\":{\"before\":null,\"after\":\"\"},\"status\":{\"before\":null,\"after\":\"draft\"}}",
+          "occurred_at": "2026-12-07T16:32:25.813Z"
+        }
+      ],
+      "root_operations": [
+        {
+          "id": "c5f29ba5-64c9-4049-9e5c-f02b65f73cab",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "request_digest": "2034de316c4314485e988532f548861faa56e59c637685825ec303e63c2ece08",
+          "result_json": "{\"kind\":\"case\",\"id\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"code\":\"C-000001\",\"name\":\"真实基线schema8合成Case\",\"creator\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"revision\":1,\"createdAt\":\"2026-12-07T16:32:25.753Z\",\"updatedAt\":\"2026-12-07T16:32:25.753Z\",\"background\":\"\",\"expectedOutcome\":\"\",\"priority\":\"normal\",\"status\":\"active\",\"round\":1}",
+          "created_at": "2026-12-07T16:32:25.755Z"
+        },
+        {
+          "id": "a90e4469-d677-45ca-a76c-8d72e9c0f5f2",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "request_digest": "514f126cd9af3d03afa6d12e5f9cb153c52320ba4e6d243fe47a0c50cf4270dc",
+          "result_json": "{\"kind\":\"project\",\"id\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"code\":\"P-000001\",\"name\":\"真实基线Project\",\"creator\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"revision\":1,\"createdAt\":\"2026-12-07T16:32:25.772Z\",\"updatedAt\":\"2026-12-07T16:32:25.772Z\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"active\",\"round\":1}",
+          "created_at": "2026-12-07T16:32:25.773Z"
+        },
+        {
+          "id": "1e8dfe1f-029d-48d1-87ae-8928fa4d35f9",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "request_digest": "49edc28f72bed3054242119df9540fff4d02fd276555ecd179cfdea47fc93530",
+          "result_json": "{\"contract\":\"aurora.case-record-mutation/1\",\"operationId\":\"1e8dfe1f-029d-48d1-87ae-8928fa4d35f9\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"item\":{\"kind\":\"case\",\"id\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"code\":\"C-000001\",\"name\":\"真实基线schema8合成Case\",\"creator\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"revision\":2,\"createdAt\":\"2026-12-07T16:32:25.753Z\",\"updatedAt\":\"2026-12-07T16:32:25.779Z\",\"background\":\"\",\"expectedOutcome\":\"\",\"priority\":\"normal\",\"status\":\"active\",\"round\":1},\"records\":[{\"id\":\"f480b084-7335-40db-a5cc-5db4da089320\",\"code\":\"D-000001\",\"round\":1,\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"kind\":\"decision\",\"version\":1,\"state\":\"active\",\"content\":\"基线决定正文\",\"detail\":\"合成理由\",\"person\":\"合成决定人\",\"factAt\":\"2026-12-01T00:00:00.000Z\",\"recordedAt\":\"2026-12-07T16:32:25.779Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"change\":\"created\",\"changeReason\":null,\"supersedes\":null,\"replacedById\":null,\"refs\":[]}],\"summaryChange\":null}",
+          "created_at": "2026-12-07T16:32:25.781Z"
+        },
+        {
+          "id": "63a1ec40-1215-4b46-aa00-7e6a2c72b393",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "request_digest": "39885f029e72976eed9dbba810f93198f4c972e55d307ae9d2c6d44a7510123a",
+          "result_json": "{\"contract\":\"aurora.case-record-mutation/1\",\"operationId\":\"63a1ec40-1215-4b46-aa00-7e6a2c72b393\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"item\":{\"kind\":\"case\",\"id\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"code\":\"C-000001\",\"name\":\"真实基线schema8合成Case\",\"creator\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"revision\":3,\"createdAt\":\"2026-12-07T16:32:25.753Z\",\"updatedAt\":\"2026-12-07T16:32:25.786Z\",\"background\":\"\",\"expectedOutcome\":\"\",\"priority\":\"normal\",\"status\":\"active\",\"round\":1},\"records\":[{\"id\":\"15b926d6-9c32-46e3-8143-06ef0bfa9490\",\"code\":\"F-000001\",\"round\":1,\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"kind\":\"feedback\",\"version\":1,\"state\":\"active\",\"content\":\"基线观察摘要\",\"detail\":\"合成观察来源\",\"person\":\"独立迁移记录人\",\"factAt\":\"2026-12-01T00:00:00.000Z\",\"recordedAt\":\"2026-12-07T16:32:25.786Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"change\":\"created\",\"changeReason\":null,\"supersedes\":null,\"replacedById\":null,\"refs\":[]}],\"summaryChange\":{\"id\":\"99e292d2-dca5-477f-abf8-89de9aa67b14\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"ref\":{\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"recordId\":\"15b926d6-9c32-46e3-8143-06ef0bfa9490\",\"kind\":\"feedback\",\"version\":1},\"previousId\":null,\"revision\":3,\"selectedAt\":\"2026-12-07T16:32:25.786Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"reason\":null}}",
+          "created_at": "2026-12-07T16:32:25.789Z"
+        },
+        {
+          "id": "09951c8a-1bc8-440c-be9f-10dd79736feb",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "request_digest": "1a15b306ba1601fc228368cc0f4e025f38115ca19aa663ab0a07940b5d859fe7",
+          "result_json": "{\"contract\":\"aurora.project-record-mutation/1\",\"operationId\":\"09951c8a-1bc8-440c-be9f-10dd79736feb\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"projectId\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"item\":{\"kind\":\"project\",\"id\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"code\":\"P-000001\",\"name\":\"真实基线Project\",\"creator\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"revision\":2,\"createdAt\":\"2026-12-07T16:32:25.772Z\",\"updatedAt\":\"2026-12-07T16:32:25.798Z\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"active\",\"round\":1},\"record\":{\"id\":\"0c73135e-f0bb-4073-a352-e1776fc9c38c\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"projectId\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"kind\":\"milestone\",\"version\":1,\"round\":1,\"name\":\"基线节点\",\"dueDate\":null,\"content\":\"\",\"state\":\"pending\",\"action\":\"create_node\",\"actor\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"recordedAt\":\"2026-12-07T16:32:25.798Z\",\"reason\":null,\"refs\":[]}}",
+          "created_at": "2026-12-07T16:32:25.799Z"
+        },
+        {
+          "id": "278c7088-da63-41af-8a07-f3f109857877",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "request_digest": "875a9c5a0452fecaed1df9a133a98b9292d4f7454e27ca8e7450b0d25c4b690a",
+          "result_json": "{\"contract\":\"aurora.project-record-mutation/1\",\"operationId\":\"278c7088-da63-41af-8a07-f3f109857877\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"projectId\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"item\":{\"kind\":\"project\",\"id\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"code\":\"P-000001\",\"name\":\"真实基线Project\",\"creator\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"revision\":3,\"createdAt\":\"2026-12-07T16:32:25.772Z\",\"updatedAt\":\"2026-12-07T16:32:25.803Z\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"active\",\"round\":1},\"record\":{\"id\":\"a4db65c2-b50d-4b13-8c30-77a5c2f9cb43\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"projectId\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"kind\":\"agreement\",\"version\":1,\"round\":1,\"name\":\"\",\"dueDate\":null,\"content\":\"基线准确约定\",\"state\":null,\"action\":\"save_agreement\",\"actor\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"recordedAt\":\"2026-12-07T16:32:25.803Z\",\"reason\":null,\"refs\":[]}}",
+          "created_at": "2026-12-07T16:32:25.804Z"
+        },
+        {
+          "id": "41d6bf73-5616-464f-9542-1685b610559c",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "request_digest": "dd2d039d6ebb6765c6774727221da04682b7c72cf030b3d988fbff51bc3b5de6",
+          "result_json": "{\"kind\":\"task\",\"id\":\"c74172c8-4c86-4c25-a702-571f3b914471\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"code\":\"T-000001\",\"name\":\"基线Task\",\"creator\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"revision\":1,\"createdAt\":\"2026-12-07T16:32:25.813Z\",\"updatedAt\":\"2026-12-07T16:32:25.813Z\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"projectId\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"draft\"}",
+          "created_at": "2026-12-07T16:32:25.815Z"
+        },
+        {
+          "id": "e615b3d8-9a6b-41cb-8bdf-0d26c4d44b5f",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "request_digest": "bbf3d82baac3d9359997ab8e632a84d12345f2489b523d1332ca290da8ba729c",
+          "result_json": "{\"contract\":\"aurora.content-receipt/1\",\"operationId\":\"e615b3d8-9a6b-41cb-8bdf-0d26c4d44b5f\",\"content\":{\"id\":\"727c0e8b-ae12-41cd-9dfb-10914b5c14a0\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"operationId\":\"e615b3d8-9a6b-41cb-8bdf-0d26c4d44b5f\",\"name\":\"baseline.bin\",\"sizeBytes\":6,\"sha256\":\"f1ca8f4dbc6b71a5e192f34afdf49d1999413e33fd68e401cfa48cd3bfa776e8\",\"mediaType\":\"application/octet-stream\",\"representation\":{\"kind\":\"original_bytes\"},\"actor\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"savedAt\":\"2026-12-07T16:32:25.878Z\"}}",
+          "created_at": "2026-12-07T16:32:25.880Z"
+        }
+      ],
+      "root_reopens": [],
+      "stored_contents": [
+        {
+          "id": "727c0e8b-ae12-41cd-9dfb-10914b5c14a0",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "operation_id": "e615b3d8-9a6b-41cb-8bdf-0d26c4d44b5f",
+          "name": "baseline.bin",
+          "size_bytes": 6,
+          "sha256": "f1ca8f4dbc6b71a5e192f34afdf49d1999413e33fd68e401cfa48cd3bfa776e8",
+          "media_type": "application/octet-stream",
+          "representation": "original_bytes",
+          "coverage": null,
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "saved_at": "2026-12-07T16:32:25.878Z"
+        }
+      ],
+      "task_agreement_refs": [],
+      "task_decision_refs": [],
+      "task_events": [],
+      "task_origins": [
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "task_id": "c74172c8-4c86-4c25-a702-571f3b914471",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "followup_of": null
+        }
+      ],
+      "tasks": [
+        {
+          "id": "c74172c8-4c86-4c25-a702-571f3b914471",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "code": "T-000001",
+          "name": "基线Task",
+          "creator_id": "independent-migration",
+          "creator_name": "独立迁移记录人",
+          "owner_json": "{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"}",
+          "revision": 1,
+          "created_at": "2026-12-07T16:32:25.813Z",
+          "updated_at": "2026-12-07T16:32:25.813Z",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "summary": "",
+          "purpose": "",
+          "due_date": null,
+          "priority": "normal",
+          "status": "draft"
+        }
+      ],
+      "workspaces": [
+        {
+          "singleton": 1,
+          "id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "name": "Aurora",
+          "created_at": "2026-12-07T16:32:25.701Z"
+        }
+      ]
+    },
+    "schema": [
+      {
+        "type": "index",
+        "name": "brief_events_by_task",
+        "tbl_name": "brief_events",
+        "sql": "CREATE INDEX brief_events_by_task ON brief_events(workspace_id,task_id,revision,id)"
+      },
+      {
+        "type": "index",
+        "name": "case_record_events_by_case",
+        "tbl_name": "case_record_events",
+        "sql": "CREATE INDEX case_record_events_by_case ON case_record_events(workspace_id,case_id,occurred_at,id)"
+      },
+      {
+        "type": "index",
+        "name": "case_records_by_case",
+        "tbl_name": "case_records",
+        "sql": "CREATE INDEX case_records_by_case ON case_records(workspace_id,case_id,kind)"
+      },
+      {
+        "type": "index",
+        "name": "content_intents_by_actor",
+        "tbl_name": "content_intents",
+        "sql": "CREATE INDEX content_intents_by_actor ON content_intents(workspace_id,actor_id,started_at)"
+      },
+      {
+        "type": "index",
+        "name": "cp_events_by_case",
+        "tbl_name": "cp_events",
+        "sql": "CREATE INDEX cp_events_by_case ON cp_events(workspace_id,case_id,occurred_at,id)"
+      },
+      {
+        "type": "index",
+        "name": "project_one_agreement",
+        "tbl_name": "project_records",
+        "sql": "CREATE UNIQUE INDEX project_one_agreement ON project_records(workspace_id,project_id) WHERE kind='agreement'"
+      },
+      {
+        "type": "index",
+        "name": "project_record_events_by_case",
+        "tbl_name": "project_record_events",
+        "sql": "CREATE INDEX project_record_events_by_case ON project_record_events(workspace_id,case_id,occurred_at,id)"
+      },
+      {
+        "type": "index",
+        "name": "projects_by_case",
+        "tbl_name": "projects",
+        "sql": "CREATE INDEX projects_by_case ON projects(workspace_id,case_id)"
+      },
+      {
+        "type": "index",
+        "name": "root_events_by_case",
+        "tbl_name": "root_events",
+        "sql": "CREATE INDEX root_events_by_case ON root_events(workspace_id,case_id,occurred_at,id)"
+      },
+      {
+        "type": "index",
+        "name": "task_events_by_task",
+        "tbl_name": "task_events",
+        "sql": "CREATE INDEX task_events_by_task ON task_events(workspace_id,task_id,occurred_at,id)"
+      },
+      {
+        "type": "index",
+        "name": "task_root_events_by_task",
+        "tbl_name": "root_events",
+        "sql": "CREATE INDEX task_root_events_by_task ON root_events(workspace_id,task_id,occurred_at,id)"
+      },
+      {
+        "type": "index",
+        "name": "tasks_by_case",
+        "tbl_name": "tasks",
+        "sql": "CREATE INDEX tasks_by_case ON tasks(workspace_id,case_id)"
+      },
+      {
+        "type": "index",
+        "name": "tasks_by_project",
+        "tbl_name": "tasks",
+        "sql": "CREATE INDEX tasks_by_project ON tasks(workspace_id,project_id)"
+      },
+      {
+        "type": "table",
+        "name": "brief_documents",
+        "tbl_name": "brief_documents",
+        "sql": "CREATE TABLE brief_documents (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,\n current_version INTEGER NOT NULL CHECK(current_version>=1),\n UNIQUE(workspace_id,id),UNIQUE(workspace_id,task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,id,current_version) REFERENCES brief_versions(workspace_id,document_id,version) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "brief_drafts",
+        "tbl_name": "brief_drafts",
+        "sql": "CREATE TABLE brief_drafts (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,\n actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=1),\n base_version INTEGER NOT NULL CHECK(base_version>=0),base_task_revision INTEGER NOT NULL CHECK(base_task_revision>=1),\n body TEXT NOT NULL,references_json TEXT NOT NULL CHECK(json_valid(references_json) AND json_type(references_json)='array'),\n reason TEXT NOT NULL,provided_by TEXT NOT NULL,updated_at TEXT NOT NULL,\n UNIQUE(workspace_id,task_id,actor_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "brief_events",
+        "tbl_name": "brief_events",
+        "sql": "CREATE TABLE brief_events (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind='task'),subject_id TEXT NOT NULL,\n case_id TEXT NOT NULL,project_id TEXT,task_id TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action='brief_saved'),actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,\n operation_id TEXT NOT NULL,changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),occurred_at TEXT NOT NULL,reason TEXT,\n CHECK(subject_id=task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "brief_versions",
+        "tbl_name": "brief_versions",
+        "sql": "CREATE TABLE brief_versions (\n workspace_id TEXT NOT NULL,document_id TEXT NOT NULL,version INTEGER NOT NULL CHECK(version>=1),\n body TEXT NOT NULL,references_json TEXT NOT NULL CHECK(json_valid(references_json) AND json_type(references_json)='array'),\n reason TEXT NOT NULL,provided_by TEXT NOT NULL,saved_at TEXT NOT NULL,actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,\n PRIMARY KEY(workspace_id,document_id,version),\n FOREIGN KEY(workspace_id,document_id) REFERENCES brief_documents(workspace_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "case_record_counters",
+        "tbl_name": "case_record_counters",
+        "sql": "CREATE TABLE case_record_counters (\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n kind TEXT NOT NULL CHECK(kind IN ('decision','feedback')),\n value INTEGER NOT NULL CHECK(value BETWEEN 1 AND 9007199254740991),\n PRIMARY KEY(workspace_id,kind)\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "case_record_events",
+        "tbl_name": "case_record_events",
+        "sql": "CREATE TABLE case_record_events (\n id TEXT NOT NULL PRIMARY KEY, workspace_id TEXT NOT NULL,\n kind TEXT NOT NULL CHECK(kind='case'), subject_id TEXT NOT NULL, case_id TEXT NOT NULL,\n project_id TEXT CHECK(project_id IS NULL), revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action IN ('decision_created','decision_corrected','decision_replaced','decision_withdrawn','feedback_created','feedback_corrected','feedback_inactivated','summary_selected')),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, operation_id TEXT NOT NULL,\n changes_json TEXT NOT NULL CHECK(json_valid(changes_json)), occurred_at TEXT NOT NULL,\n reason TEXT, record_id TEXT NOT NULL,\n CHECK(subject_id=case_id), UNIQUE(workspace_id,case_id,revision),\n FOREIGN KEY(workspace_id,case_id,record_id) REFERENCES case_records(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "case_record_versions",
+        "tbl_name": "case_record_versions",
+        "sql": "CREATE TABLE case_record_versions (\n workspace_id TEXT NOT NULL, case_id TEXT NOT NULL, record_id TEXT NOT NULL,\n version INTEGER NOT NULL CHECK(version BETWEEN 1 AND 9007199254740991),\n state TEXT NOT NULL CHECK(state IN ('active','replaced','withdrawn','inactive')),\n content TEXT NOT NULL CHECK(length(trim(content)) BETWEEN 1 AND 20000),\n detail TEXT NOT NULL, person TEXT NOT NULL CHECK(length(trim(person)) BETWEEN 1 AND 200),\n fact_at TEXT NOT NULL, recorded_at TEXT NOT NULL, actor_id TEXT NOT NULL, actor_name TEXT NOT NULL,\n change_kind TEXT NOT NULL CHECK(change_kind IN ('created','corrected','replaced','withdrawn','inactivated')),\n change_reason TEXT, supersedes_record_id TEXT, supersedes_version INTEGER, replaced_by_id TEXT,\n PRIMARY KEY(workspace_id,case_id,record_id,version),\n CHECK((supersedes_record_id IS NULL AND supersedes_version IS NULL) OR (supersedes_record_id IS NOT NULL AND supersedes_version IS NOT NULL)),\n FOREIGN KEY(workspace_id,case_id,record_id) REFERENCES case_records(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,supersedes_record_id,supersedes_version) REFERENCES case_record_versions(workspace_id,case_id,record_id,version) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,replaced_by_id) REFERENCES case_records(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "case_records",
+        "tbl_name": "case_records",
+        "sql": "CREATE TABLE case_records (\n id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36), workspace_id TEXT NOT NULL,\n case_id TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('decision','feedback')),\n code TEXT NOT NULL, round INTEGER NOT NULL CHECK(round>=1),\n UNIQUE(workspace_id,case_id,id), UNIQUE(workspace_id,kind,code),\n FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "case_summary_selections",
+        "tbl_name": "case_summary_selections",
+        "sql": "CREATE TABLE case_summary_selections (\n id TEXT NOT NULL PRIMARY KEY, workspace_id TEXT NOT NULL, case_id TEXT NOT NULL,\n record_id TEXT NOT NULL, version INTEGER NOT NULL, previous_id TEXT,\n revision INTEGER NOT NULL CHECK(revision>=1), selected_at TEXT NOT NULL,\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, reason TEXT,\n UNIQUE(workspace_id,case_id,id), UNIQUE(workspace_id,case_id,revision),\n FOREIGN KEY(workspace_id,case_id,record_id,version) REFERENCES case_record_versions(workspace_id,case_id,record_id,version) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,previous_id) REFERENCES case_summary_selections(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "cases",
+        "tbl_name": "cases",
+        "sql": "CREATE TABLE cases (\n  id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36),\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  code TEXT NOT NULL CHECK(length(code)>0),\n  name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 200),\n  creator_id TEXT NOT NULL CHECK(length(creator_id)>0),\n  creator_name TEXT NOT NULL CHECK(length(creator_name)>0),\n  owner_json TEXT CHECK(owner_json IS NULL OR json_valid(owner_json)),\n  revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740991),\n  created_at TEXT NOT NULL, updated_at TEXT NOT NULL,\n  background TEXT NOT NULL, expected_outcome TEXT NOT NULL,\n  priority TEXT NOT NULL CHECK(priority IN ('high','normal','low')),\n  status TEXT NOT NULL CHECK(status IN ('active','observing','closed')),\n  round INTEGER NOT NULL CHECK(round>=1), UNIQUE(workspace_id, id), UNIQUE(workspace_id, code)\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "content_intents",
+        "tbl_name": "content_intents",
+        "sql": "CREATE TABLE content_intents (\n operation_id TEXT NOT NULL PRIMARY KEY CHECK(length(operation_id)=36),\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL,\n request_digest TEXT NOT NULL CHECK(length(request_digest)=64),\n input_json TEXT NOT NULL CHECK(json_valid(input_json)),\n content_id TEXT NOT NULL UNIQUE CHECK(length(content_id)=36),\n started_at TEXT NOT NULL,\n UNIQUE(workspace_id,operation_id), UNIQUE(workspace_id,content_id), UNIQUE(workspace_id,operation_id,content_id)\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "cp_events",
+        "tbl_name": "cp_events",
+        "sql": "CREATE TABLE cp_events (\n id TEXT NOT NULL PRIMARY KEY,\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n kind TEXT NOT NULL CHECK(kind IN ('case','project')), subject_id TEXT NOT NULL,\n case_id TEXT NOT NULL, project_id TEXT,\n revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action IN ('updated','status_changed','closed','reopened')),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL,\n operation_id TEXT NOT NULL, changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),\n occurred_at TEXT NOT NULL, reason TEXT, record_id TEXT,\n UNIQUE(workspace_id,kind,subject_id,revision),\n CHECK((kind='case' AND subject_id=case_id AND project_id IS NULL) OR (kind='project' AND subject_id=project_id)),\n FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "project_record_events",
+        "tbl_name": "project_record_events",
+        "sql": "CREATE TABLE project_record_events (\n id TEXT NOT NULL PRIMARY KEY, workspace_id TEXT NOT NULL,\n kind TEXT NOT NULL CHECK(kind='project'), subject_id TEXT NOT NULL, case_id TEXT NOT NULL,\n project_id TEXT NOT NULL, revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action IN ('milestone_created','milestone_changed','agreement_saved')),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, operation_id TEXT NOT NULL,\n changes_json TEXT NOT NULL CHECK(json_valid(changes_json)), occurred_at TEXT NOT NULL, reason TEXT, record_id TEXT NOT NULL,\n CHECK(subject_id=project_id), UNIQUE(workspace_id,project_id,revision),\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,project_id,record_id) REFERENCES project_records(workspace_id,project_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "project_record_versions",
+        "tbl_name": "project_record_versions",
+        "sql": "CREATE TABLE project_record_versions (\n workspace_id TEXT NOT NULL, project_id TEXT NOT NULL, record_id TEXT NOT NULL,\n version INTEGER NOT NULL CHECK(version BETWEEN 1 AND 9007199254740991),\n round INTEGER NOT NULL CHECK(round>=1),\n name TEXT NOT NULL CHECK(length(name)<=200), due_date TEXT CHECK(due_date IS NULL OR length(due_date)=10),\n content TEXT NOT NULL CHECK(length(content)<=20000),\n state TEXT CHECK(state IN ('pending','done','cancelled')),\n action TEXT NOT NULL CHECK(action IN ('create_node','edit_node','correct_node','complete_node','uncomplete_node','cancel_node','restore_node','save_agreement')),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, recorded_at TEXT NOT NULL, reason TEXT,\n PRIMARY KEY(workspace_id,project_id,record_id,version),\n FOREIGN KEY(workspace_id,project_id,record_id) REFERENCES project_records(workspace_id,project_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "project_records",
+        "tbl_name": "project_records",
+        "sql": "CREATE TABLE project_records (\n id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36), workspace_id TEXT NOT NULL,\n case_id TEXT NOT NULL, project_id TEXT NOT NULL,\n kind TEXT NOT NULL CHECK(kind IN ('milestone','agreement')),\n UNIQUE(workspace_id,project_id,id),\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "projects",
+        "tbl_name": "projects",
+        "sql": "CREATE TABLE projects (\n  id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36),\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  code TEXT NOT NULL CHECK(length(code)>0),\n  name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 200),\n  creator_id TEXT NOT NULL CHECK(length(creator_id)>0),\n  creator_name TEXT NOT NULL CHECK(length(creator_name)>0),\n  owner_json TEXT CHECK(owner_json IS NULL OR json_valid(owner_json)),\n  revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740991),\n  created_at TEXT NOT NULL, updated_at TEXT NOT NULL,\n  case_id TEXT NOT NULL,\n  scope TEXT NOT NULL, expected_delivery TEXT NOT NULL,\n  due_date TEXT CHECK(due_date IS NULL OR length(due_date)=10),\n  status TEXT NOT NULL CHECK(status IN ('active','closed')), round INTEGER NOT NULL DEFAULT 1 CHECK(round>=1),\n  UNIQUE(workspace_id, id), UNIQUE(workspace_id, code), UNIQUE(workspace_id, case_id, id),\n  FOREIGN KEY(workspace_id, case_id) REFERENCES cases(workspace_id, id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "root_closures",
+        "tbl_name": "root_closures",
+        "sql": "CREATE TABLE root_closures (\n id TEXT NOT NULL PRIMARY KEY,\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n kind TEXT NOT NULL CHECK(kind IN ('case','project')), root_id TEXT NOT NULL,\n case_id TEXT NOT NULL, project_id TEXT,\n round INTEGER NOT NULL CHECK(round>=1), revision INTEGER NOT NULL CHECK(revision>=1),\n outcome TEXT NOT NULL CHECK(outcome IN ('completed','terminated')),\n reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 1 AND 5000),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, occurred_at TEXT NOT NULL,\n snapshot_json TEXT NOT NULL CHECK(json_valid(snapshot_json)),\n UNIQUE(workspace_id,id), UNIQUE(workspace_id,kind,root_id,round),\n CHECK((kind='case' AND root_id=case_id AND project_id IS NULL) OR (kind='project' AND root_id=project_id)),\n FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "root_counters",
+        "tbl_name": "root_counters",
+        "sql": "CREATE TABLE root_counters (\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  kind TEXT NOT NULL CHECK(kind IN ('case','project','task')),\n  value INTEGER NOT NULL CHECK(value BETWEEN 1 AND 9007199254740991),\n  PRIMARY KEY(workspace_id,kind)\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "root_events",
+        "tbl_name": "root_events",
+        "sql": "CREATE TABLE root_events (\n  id TEXT NOT NULL PRIMARY KEY,\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  kind TEXT NOT NULL CHECK(kind IN ('case','project','task')),\n  subject_id TEXT NOT NULL,\n  case_id TEXT NOT NULL, project_id TEXT, task_id TEXT,\n  revision INTEGER NOT NULL CHECK(revision>=1),\n  action TEXT NOT NULL CHECK(action IN ('created','renamed')),\n  actor_id TEXT NOT NULL, actor_name TEXT NOT NULL,\n  operation_id TEXT NOT NULL,\n  changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),\n  occurred_at TEXT NOT NULL,\n  UNIQUE(workspace_id,kind,subject_id,revision),\n  CHECK((kind='case' AND subject_id=case_id AND project_id IS NULL AND task_id IS NULL)\n    OR (kind='project' AND subject_id=project_id AND task_id IS NULL)\n    OR (kind='task' AND subject_id=task_id)),\n  FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT,\n  FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n  FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n  FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "root_operations",
+        "tbl_name": "root_operations",
+        "sql": "CREATE TABLE root_operations (\n  id TEXT NOT NULL PRIMARY KEY,\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  actor_id TEXT NOT NULL,\n  request_digest TEXT NOT NULL CHECK(length(request_digest)=64),\n  result_json TEXT NOT NULL CHECK(json_valid(result_json)),\n  created_at TEXT NOT NULL,\n  UNIQUE(workspace_id,id)\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "root_reopens",
+        "tbl_name": "root_reopens",
+        "sql": "CREATE TABLE root_reopens (\n id TEXT NOT NULL PRIMARY KEY,\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n closure_id TEXT NOT NULL UNIQUE,\n new_round INTEGER NOT NULL CHECK(new_round>=2),\n reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 1 AND 5000),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, occurred_at TEXT NOT NULL,\n FOREIGN KEY(workspace_id,closure_id) REFERENCES root_closures(workspace_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "stored_contents",
+        "tbl_name": "stored_contents",
+        "sql": "CREATE TABLE stored_contents (\n id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36),\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n operation_id TEXT NOT NULL UNIQUE,\n name TEXT NOT NULL CHECK(length(name) BETWEEN 1 AND 255),\n size_bytes INTEGER NOT NULL CHECK(size_bytes BETWEEN 0 AND 26214400),\n sha256 TEXT NOT NULL CHECK(length(sha256)=64), media_type TEXT NOT NULL,\n representation TEXT NOT NULL CHECK(representation IN ('original_bytes','text')),\n coverage TEXT CHECK(coverage IN ('full','excerpt','summary')),\n actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,saved_at TEXT NOT NULL,\n CHECK((representation='original_bytes' AND coverage IS NULL) OR (representation='text' AND coverage IS NOT NULL)),\n UNIQUE(workspace_id,id),\n FOREIGN KEY(workspace_id,operation_id,id) REFERENCES content_intents(workspace_id,operation_id,content_id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES content_intents(workspace_id,operation_id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "task_agreement_refs",
+        "tbl_name": "task_agreement_refs",
+        "sql": "CREATE TABLE task_agreement_refs (\n workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,project_id TEXT NOT NULL,record_id TEXT NOT NULL,version INTEGER NOT NULL CHECK(version>=1),\n PRIMARY KEY(workspace_id,task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,project_id,record_id,version) REFERENCES project_record_versions(workspace_id,project_id,record_id,version) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "task_decision_refs",
+        "tbl_name": "task_decision_refs",
+        "sql": "CREATE TABLE task_decision_refs (\n workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,record_id TEXT NOT NULL,version INTEGER NOT NULL CHECK(version>=1),\n PRIMARY KEY(workspace_id,task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,record_id,version) REFERENCES case_record_versions(workspace_id,case_id,record_id,version) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "task_events",
+        "tbl_name": "task_events",
+        "sql": "CREATE TABLE task_events (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind='task'),subject_id TEXT NOT NULL,\n case_id TEXT NOT NULL,project_id TEXT,task_id TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action IN ('updated','renamed','task_organized','task_terminated','task_restored')),\n actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,operation_id TEXT NOT NULL,changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),occurred_at TEXT NOT NULL,reason TEXT,\n UNIQUE(workspace_id,task_id,revision),CHECK(subject_id=task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "task_origins",
+        "tbl_name": "task_origins",
+        "sql": "CREATE TABLE task_origins (\n workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,followup_of TEXT,\n PRIMARY KEY(workspace_id,task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,followup_of) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "tasks",
+        "tbl_name": "tasks",
+        "sql": "CREATE TABLE tasks (\n  id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36),\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  code TEXT NOT NULL CHECK(length(code)>0),\n  name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 200),\n  creator_id TEXT NOT NULL CHECK(length(creator_id)>0),\n  creator_name TEXT NOT NULL CHECK(length(creator_name)>0),\n  owner_json TEXT CHECK(owner_json IS NULL OR json_valid(owner_json)),\n  revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740991),\n  created_at TEXT NOT NULL, updated_at TEXT NOT NULL,\n  case_id TEXT NOT NULL, project_id TEXT,\n  summary TEXT NOT NULL, purpose TEXT NOT NULL,\n  due_date TEXT CHECK(due_date IS NULL OR length(due_date)=10),\n  priority TEXT NOT NULL CHECK(priority IN ('high','normal','low')),\n  status TEXT NOT NULL CHECK(status IN ('draft','ready','queued','running','review','changes','done','terminated')),\n  UNIQUE(workspace_id, id), UNIQUE(workspace_id, code), UNIQUE(workspace_id,case_id,id),\n  FOREIGN KEY(workspace_id, case_id) REFERENCES cases(workspace_id, id) ON DELETE RESTRICT,\n  FOREIGN KEY(workspace_id, case_id, project_id) REFERENCES projects(workspace_id, case_id, id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "workspaces",
+        "tbl_name": "workspaces",
+        "sql": "CREATE TABLE workspaces (\n  singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),\n  id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),\n  name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 200),\n  created_at TEXT NOT NULL\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_document_identity",
+        "tbl_name": "brief_documents",
+        "sql": "CREATE TRIGGER brief_document_identity BEFORE UPDATE OF id,workspace_id,task_id,case_id ON brief_documents BEGIN SELECT RAISE(ABORT,'immutable Brief identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_document_monotonic",
+        "tbl_name": "brief_documents",
+        "sql": "CREATE TRIGGER brief_document_monotonic BEFORE UPDATE OF current_version ON brief_documents WHEN NEW.current_version!=OLD.current_version+1 BEGIN SELECT RAISE(ABORT,'Brief head advances by one saved version'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_document_no_delete",
+        "tbl_name": "brief_documents",
+        "sql": "CREATE TRIGGER brief_document_no_delete BEFORE DELETE ON brief_documents BEGIN SELECT RAISE(ABORT,'formal Brief retained'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_draft_identity",
+        "tbl_name": "brief_drafts",
+        "sql": "CREATE TRIGGER brief_draft_identity BEFORE UPDATE OF id,workspace_id,task_id,case_id,actor_id ON brief_drafts BEGIN SELECT RAISE(ABORT,'immutable Brief draft identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_events_immutable",
+        "tbl_name": "brief_events",
+        "sql": "CREATE TRIGGER brief_events_immutable BEFORE UPDATE ON brief_events BEGIN SELECT RAISE(ABORT,'immutable Brief history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_events_no_delete",
+        "tbl_name": "brief_events",
+        "sql": "CREATE TRIGGER brief_events_no_delete BEFORE DELETE ON brief_events BEGIN SELECT RAISE(ABORT,'immutable Brief history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_versions_immutable",
+        "tbl_name": "brief_versions",
+        "sql": "CREATE TRIGGER brief_versions_immutable BEFORE UPDATE ON brief_versions BEGIN SELECT RAISE(ABORT,'immutable Brief history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_versions_no_delete",
+        "tbl_name": "brief_versions",
+        "sql": "CREATE TRIGGER brief_versions_no_delete BEFORE DELETE ON brief_versions BEGIN SELECT RAISE(ABORT,'immutable Brief history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_events_immutable",
+        "tbl_name": "case_record_events",
+        "sql": "CREATE TRIGGER case_record_events_immutable BEFORE UPDATE ON case_record_events BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_events_no_delete",
+        "tbl_name": "case_record_events",
+        "sql": "CREATE TRIGGER case_record_events_no_delete BEFORE DELETE ON case_record_events BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_kind",
+        "tbl_name": "case_record_versions",
+        "sql": "CREATE TRIGGER case_record_kind BEFORE INSERT ON case_record_versions\nWHEN EXISTS (SELECT 1 FROM case_records r WHERE r.workspace_id=NEW.workspace_id AND r.case_id=NEW.case_id AND r.id=NEW.record_id\n AND ((r.kind='decision' AND NEW.state='inactive') OR (r.kind='feedback' AND (NEW.state NOT IN ('active','inactive') OR length(trim(NEW.detail))=0 OR NEW.supersedes_record_id IS NOT NULL OR NEW.replaced_by_id IS NOT NULL))))\nBEGIN SELECT RAISE(ABORT,'invalid record kind or content'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_versions_immutable",
+        "tbl_name": "case_record_versions",
+        "sql": "CREATE TRIGGER case_record_versions_immutable BEFORE UPDATE ON case_record_versions BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_versions_no_delete",
+        "tbl_name": "case_record_versions",
+        "sql": "CREATE TRIGGER case_record_versions_no_delete BEFORE DELETE ON case_record_versions BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_records_immutable",
+        "tbl_name": "case_records",
+        "sql": "CREATE TRIGGER case_records_immutable BEFORE UPDATE ON case_records BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_records_no_delete",
+        "tbl_name": "case_records",
+        "sql": "CREATE TRIGGER case_records_no_delete BEFORE DELETE ON case_records BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_summary_feedback",
+        "tbl_name": "case_summary_selections",
+        "sql": "CREATE TRIGGER case_summary_feedback BEFORE INSERT ON case_summary_selections\nWHEN NOT EXISTS (SELECT 1 FROM case_records r JOIN case_record_versions v\n ON v.workspace_id=r.workspace_id AND v.case_id=r.case_id AND v.record_id=r.id\n WHERE r.workspace_id=NEW.workspace_id AND r.case_id=NEW.case_id AND r.id=NEW.record_id\n AND r.kind='feedback' AND v.version=NEW.version AND v.state='active'\n AND (SELECT state FROM case_record_versions WHERE workspace_id=r.workspace_id AND case_id=r.case_id AND record_id=r.id ORDER BY version DESC LIMIT 1)='active')\nBEGIN SELECT RAISE(ABORT,'summary requires an active exact feedback'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_summary_selections_immutable",
+        "tbl_name": "case_summary_selections",
+        "sql": "CREATE TRIGGER case_summary_selections_immutable BEFORE UPDATE ON case_summary_selections BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_summary_selections_no_delete",
+        "tbl_name": "case_summary_selections",
+        "sql": "CREATE TRIGGER case_summary_selections_no_delete BEFORE DELETE ON case_summary_selections BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "cases_identity",
+        "tbl_name": "cases",
+        "sql": "CREATE TRIGGER cases_identity BEFORE UPDATE OF id,workspace_id,code,creator_id,creator_name,created_at ON cases\nBEGIN SELECT RAISE(ABORT,'immutable root identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "cases_no_delete",
+        "tbl_name": "cases",
+        "sql": "CREATE TRIGGER cases_no_delete BEFORE DELETE ON cases\nBEGIN SELECT RAISE(ABORT,'formal roots cannot be deleted'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "content_intents_immutable",
+        "tbl_name": "content_intents",
+        "sql": "CREATE TRIGGER content_intents_immutable BEFORE UPDATE ON content_intents BEGIN SELECT RAISE(ABORT,'immutable content');END"
+      },
+      {
+        "type": "trigger",
+        "name": "content_intents_no_collision",
+        "tbl_name": "content_intents",
+        "sql": "CREATE TRIGGER content_intents_no_collision BEFORE INSERT ON content_intents\n WHEN EXISTS(SELECT 1 FROM root_operations WHERE id=NEW.operation_id)\n BEGIN SELECT RAISE(ABORT,'operation identity already used');END"
+      },
+      {
+        "type": "trigger",
+        "name": "content_intents_no_delete",
+        "tbl_name": "content_intents",
+        "sql": "CREATE TRIGGER content_intents_no_delete BEFORE DELETE ON content_intents BEGIN SELECT RAISE(ABORT,'immutable content');END"
+      },
+      {
+        "type": "trigger",
+        "name": "content_receipt_identity",
+        "tbl_name": "root_operations",
+        "sql": "CREATE TRIGGER content_receipt_identity BEFORE INSERT ON root_operations\n WHEN EXISTS(SELECT 1 FROM content_intents WHERE operation_id=NEW.id AND\n (workspace_id<>NEW.workspace_id OR actor_id<>NEW.actor_id OR request_digest<>NEW.request_digest))\n BEGIN SELECT RAISE(ABORT,'operation identity reserved');END"
+      },
+      {
+        "type": "trigger",
+        "name": "cp_events_immutable",
+        "tbl_name": "cp_events",
+        "sql": "CREATE TRIGGER cp_events_immutable BEFORE UPDATE ON cp_events BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "cp_events_no_delete",
+        "tbl_name": "cp_events",
+        "sql": "CREATE TRIGGER cp_events_no_delete BEFORE DELETE ON cp_events BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_events_immutable",
+        "tbl_name": "project_record_events",
+        "sql": "CREATE TRIGGER project_record_events_immutable BEFORE UPDATE ON project_record_events BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_events_no_delete",
+        "tbl_name": "project_record_events",
+        "sql": "CREATE TRIGGER project_record_events_no_delete BEFORE DELETE ON project_record_events BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_kind",
+        "tbl_name": "project_record_versions",
+        "sql": "CREATE TRIGGER project_record_kind BEFORE INSERT ON project_record_versions\nWHEN NOT EXISTS (SELECT 1 FROM project_records r WHERE r.workspace_id=NEW.workspace_id AND r.project_id=NEW.project_id AND r.id=NEW.record_id\n AND ((r.kind='milestone' AND length(trim(NEW.name))>0 AND NEW.state IS NOT NULL AND NEW.action!='save_agreement')\n OR (r.kind='agreement' AND NEW.name='' AND NEW.state IS NULL AND NEW.due_date IS NULL AND NEW.action='save_agreement')))\nBEGIN SELECT RAISE(ABORT,'invalid Project record kind'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_versions_immutable",
+        "tbl_name": "project_record_versions",
+        "sql": "CREATE TRIGGER project_record_versions_immutable BEFORE UPDATE ON project_record_versions BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_versions_no_delete",
+        "tbl_name": "project_record_versions",
+        "sql": "CREATE TRIGGER project_record_versions_no_delete BEFORE DELETE ON project_record_versions BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_records_immutable",
+        "tbl_name": "project_records",
+        "sql": "CREATE TRIGGER project_records_immutable BEFORE UPDATE ON project_records BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_records_no_delete",
+        "tbl_name": "project_records",
+        "sql": "CREATE TRIGGER project_records_no_delete BEFORE DELETE ON project_records BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "projects_identity",
+        "tbl_name": "projects",
+        "sql": "CREATE TRIGGER projects_identity BEFORE UPDATE OF id,workspace_id,code,creator_id,creator_name,created_at,case_id ON projects\nBEGIN SELECT RAISE(ABORT,'immutable root identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "projects_no_delete",
+        "tbl_name": "projects",
+        "sql": "CREATE TRIGGER projects_no_delete BEFORE DELETE ON projects\nBEGIN SELECT RAISE(ABORT,'formal roots cannot be deleted'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_closures_immutable",
+        "tbl_name": "root_closures",
+        "sql": "CREATE TRIGGER root_closures_immutable BEFORE UPDATE ON root_closures BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_closures_no_delete",
+        "tbl_name": "root_closures",
+        "sql": "CREATE TRIGGER root_closures_no_delete BEFORE DELETE ON root_closures BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_events_immutable",
+        "tbl_name": "root_events",
+        "sql": "CREATE TRIGGER root_events_immutable BEFORE UPDATE ON root_events BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_events_no_delete",
+        "tbl_name": "root_events",
+        "sql": "CREATE TRIGGER root_events_no_delete BEFORE DELETE ON root_events BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_operations_immutable",
+        "tbl_name": "root_operations",
+        "sql": "CREATE TRIGGER root_operations_immutable BEFORE UPDATE ON root_operations BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_operations_no_delete",
+        "tbl_name": "root_operations",
+        "sql": "CREATE TRIGGER root_operations_no_delete BEFORE DELETE ON root_operations BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_reopens_immutable",
+        "tbl_name": "root_reopens",
+        "sql": "CREATE TRIGGER root_reopens_immutable BEFORE UPDATE ON root_reopens BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_reopens_no_delete",
+        "tbl_name": "root_reopens",
+        "sql": "CREATE TRIGGER root_reopens_no_delete BEFORE DELETE ON root_reopens BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "stored_contents_immutable",
+        "tbl_name": "stored_contents",
+        "sql": "CREATE TRIGGER stored_contents_immutable BEFORE UPDATE ON stored_contents BEGIN SELECT RAISE(ABORT,'immutable content');END"
+      },
+      {
+        "type": "trigger",
+        "name": "stored_contents_no_delete",
+        "tbl_name": "stored_contents",
+        "sql": "CREATE TRIGGER stored_contents_no_delete BEFORE DELETE ON stored_contents BEGIN SELECT RAISE(ABORT,'immutable content');END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_agreement_kind",
+        "tbl_name": "task_agreement_refs",
+        "sql": "CREATE TRIGGER task_agreement_kind BEFORE INSERT ON task_agreement_refs WHEN NOT EXISTS (\n SELECT 1 FROM project_records WHERE workspace_id=NEW.workspace_id AND case_id=NEW.case_id AND project_id=NEW.project_id AND id=NEW.record_id AND kind='agreement'\n) BEGIN SELECT RAISE(ABORT,'invalid Task agreement reference'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_agreement_refs_immutable",
+        "tbl_name": "task_agreement_refs",
+        "sql": "CREATE TRIGGER task_agreement_refs_immutable BEFORE UPDATE ON task_agreement_refs BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_agreement_refs_no_delete",
+        "tbl_name": "task_agreement_refs",
+        "sql": "CREATE TRIGGER task_agreement_refs_no_delete BEFORE DELETE ON task_agreement_refs BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_decision_kind",
+        "tbl_name": "task_decision_refs",
+        "sql": "CREATE TRIGGER task_decision_kind BEFORE INSERT ON task_decision_refs WHEN NOT EXISTS (\n SELECT 1 FROM case_records WHERE workspace_id=NEW.workspace_id AND case_id=NEW.case_id AND id=NEW.record_id AND kind='decision'\n) BEGIN SELECT RAISE(ABORT,'invalid Task decision reference'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_decision_refs_immutable",
+        "tbl_name": "task_decision_refs",
+        "sql": "CREATE TRIGGER task_decision_refs_immutable BEFORE UPDATE ON task_decision_refs BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_decision_refs_no_delete",
+        "tbl_name": "task_decision_refs",
+        "sql": "CREATE TRIGGER task_decision_refs_no_delete BEFORE DELETE ON task_decision_refs BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_events_immutable",
+        "tbl_name": "task_events",
+        "sql": "CREATE TRIGGER task_events_immutable BEFORE UPDATE ON task_events BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_events_no_delete",
+        "tbl_name": "task_events",
+        "sql": "CREATE TRIGGER task_events_no_delete BEFORE DELETE ON task_events BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_origins_immutable",
+        "tbl_name": "task_origins",
+        "sql": "CREATE TRIGGER task_origins_immutable BEFORE UPDATE ON task_origins BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_origins_no_delete",
+        "tbl_name": "task_origins",
+        "sql": "CREATE TRIGGER task_origins_no_delete BEFORE DELETE ON task_origins BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "tasks_identity",
+        "tbl_name": "tasks",
+        "sql": "CREATE TRIGGER tasks_identity BEFORE UPDATE OF id,workspace_id,code,creator_id,creator_name,created_at,case_id ON tasks\nBEGIN SELECT RAISE(ABORT,'immutable root identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "tasks_no_delete",
+        "tbl_name": "tasks",
+        "sql": "CREATE TRIGGER tasks_no_delete BEFORE DELETE ON tasks\nBEGIN SELECT RAISE(ABORT,'formal roots cannot be deleted'); END"
+      }
+    ]
+  },
+  "after": {
+    "version": 9,
+    "tables": [
+      "brief_documents",
+      "brief_drafts",
+      "brief_events",
+      "brief_versions",
+      "case_record_counters",
+      "case_record_events",
+      "case_record_versions",
+      "case_records",
+      "case_summary_selections",
+      "cases",
+      "collaboration_events",
+      "collaboration_facts",
+      "collaboration_heads",
+      "collaboration_request_events",
+      "collaboration_requests",
+      "content_intents",
+      "cp_events",
+      "handoff_contents",
+      "handoffs",
+      "project_record_events",
+      "project_record_versions",
+      "project_records",
+      "projects",
+      "root_closures",
+      "root_counters",
+      "root_events",
+      "root_operations",
+      "root_reopens",
+      "stored_contents",
+      "task_agreement_refs",
+      "task_decision_refs",
+      "task_events",
+      "task_origins",
+      "tasks",
+      "workspaces"
+    ],
+    "rows": {
+      "brief_documents": [
+        {
+          "id": "015ce169-1202-4171-942e-c5043e59004b",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "task_id": "c74172c8-4c86-4c25-a702-571f3b914471",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "current_version": 1
+        }
+      ],
+      "brief_drafts": [],
+      "brief_events": [
+        {
+          "id": "0af81a96-738f-4602-b178-3495a5e94d36",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "task",
+          "subject_id": "c74172c8-4c86-4c25-a702-571f3b914471",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "task_id": "c74172c8-4c86-4c25-a702-571f3b914471",
+          "revision": 1,
+          "action": "brief_saved",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "operation_id": "41d6bf73-5616-464f-9542-1685b610559c",
+          "changes_json": "{\"brief\":{\"before\":null,\"after\":{\"id\":\"015ce169-1202-4171-942e-c5043e59004b\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T16:32:25.813Z",
+          "reason": null
+        }
+      ],
+      "brief_versions": [
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "document_id": "015ce169-1202-4171-942e-c5043e59004b",
+          "version": 1,
+          "body": "交付原件和既有准确要求；验收真实字节。\r\n",
+          "references_json": "[]",
+          "reason": "",
+          "provided_by": "合成提供者",
+          "saved_at": "2026-12-07T16:32:25.813Z",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人"
+        }
+      ],
+      "case_record_counters": [
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "decision",
+          "value": 1
+        },
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "feedback",
+          "value": 1
+        }
+      ],
+      "case_record_events": [
+        {
+          "id": "18efdd53-6179-4ea6-85fb-d0f40d696f9f",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "case",
+          "subject_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": null,
+          "revision": 2,
+          "action": "decision_created",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "operation_id": "1e8dfe1f-029d-48d1-87ae-8928fa4d35f9",
+          "changes_json": "{\"record\":{\"before\":null,\"after\":{\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"recordId\":\"f480b084-7335-40db-a5cc-5db4da089320\",\"kind\":\"decision\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T16:32:25.779Z",
+          "reason": null,
+          "record_id": "f480b084-7335-40db-a5cc-5db4da089320"
+        },
+        {
+          "id": "bf9dbd94-0109-4462-b25d-c7b9a9bdecc3",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "case",
+          "subject_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": null,
+          "revision": 3,
+          "action": "feedback_created",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "operation_id": "63a1ec40-1215-4b46-aa00-7e6a2c72b393",
+          "changes_json": "{\"record\":{\"before\":null,\"after\":{\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"recordId\":\"15b926d6-9c32-46e3-8143-06ef0bfa9490\",\"kind\":\"feedback\",\"version\":1}},\"summary\":{\"before\":null,\"after\":{\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"recordId\":\"15b926d6-9c32-46e3-8143-06ef0bfa9490\",\"kind\":\"feedback\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T16:32:25.786Z",
+          "reason": null,
+          "record_id": "15b926d6-9c32-46e3-8143-06ef0bfa9490"
+        }
+      ],
+      "case_record_versions": [
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "record_id": "f480b084-7335-40db-a5cc-5db4da089320",
+          "version": 1,
+          "state": "active",
+          "content": "基线决定正文",
+          "detail": "合成理由",
+          "person": "合成决定人",
+          "fact_at": "2026-12-01T00:00:00.000Z",
+          "recorded_at": "2026-12-07T16:32:25.779Z",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "change_kind": "created",
+          "change_reason": null,
+          "supersedes_record_id": null,
+          "supersedes_version": null,
+          "replaced_by_id": null
+        },
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "record_id": "15b926d6-9c32-46e3-8143-06ef0bfa9490",
+          "version": 1,
+          "state": "active",
+          "content": "基线观察摘要",
+          "detail": "合成观察来源",
+          "person": "独立迁移记录人",
+          "fact_at": "2026-12-01T00:00:00.000Z",
+          "recorded_at": "2026-12-07T16:32:25.786Z",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "change_kind": "created",
+          "change_reason": null,
+          "supersedes_record_id": null,
+          "supersedes_version": null,
+          "replaced_by_id": null
+        }
+      ],
+      "case_records": [
+        {
+          "id": "f480b084-7335-40db-a5cc-5db4da089320",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "kind": "decision",
+          "code": "D-000001",
+          "round": 1
+        },
+        {
+          "id": "15b926d6-9c32-46e3-8143-06ef0bfa9490",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "kind": "feedback",
+          "code": "F-000001",
+          "round": 1
+        }
+      ],
+      "case_summary_selections": [
+        {
+          "id": "99e292d2-dca5-477f-abf8-89de9aa67b14",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "record_id": "15b926d6-9c32-46e3-8143-06ef0bfa9490",
+          "version": 1,
+          "previous_id": null,
+          "revision": 3,
+          "selected_at": "2026-12-07T16:32:25.786Z",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "reason": null
+        }
+      ],
+      "cases": [
+        {
+          "id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "code": "C-000001",
+          "name": "真实基线schema8合成Case",
+          "creator_id": "independent-migration",
+          "creator_name": "独立迁移记录人",
+          "owner_json": "{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"}",
+          "revision": 3,
+          "created_at": "2026-12-07T16:32:25.753Z",
+          "updated_at": "2026-12-07T16:32:25.786Z",
+          "background": "",
+          "expected_outcome": "",
+          "priority": "normal",
+          "status": "active",
+          "round": 1
+        }
+      ],
+      "collaboration_events": [],
+      "collaboration_facts": [],
+      "collaboration_heads": [],
+      "collaboration_request_events": [],
+      "collaboration_requests": [],
+      "content_intents": [
+        {
+          "operation_id": "e615b3d8-9a6b-41cb-8bdf-0d26c4d44b5f",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "request_digest": "bbf3d82baac3d9359997ab8e632a84d12345f2489b523d1332ca290da8ba729c",
+          "input_json": "{\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"operationId\":\"e615b3d8-9a6b-41cb-8bdf-0d26c4d44b5f\",\"name\":\"baseline.bin\",\"sizeBytes\":6,\"sha256\":\"f1ca8f4dbc6b71a5e192f34afdf49d1999413e33fd68e401cfa48cd3bfa776e8\",\"mediaType\":\"application/octet-stream\",\"representation\":{\"kind\":\"original_bytes\"}}",
+          "content_id": "727c0e8b-ae12-41cd-9dfb-10914b5c14a0",
+          "started_at": "2026-12-07T16:32:25.820Z"
+        }
+      ],
+      "cp_events": [],
+      "handoff_contents": [],
+      "handoffs": [],
+      "project_record_events": [
+        {
+          "id": "34055893-c2bc-4ffc-b894-b5b354377776",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "project",
+          "subject_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "revision": 2,
+          "action": "milestone_created",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "operation_id": "09951c8a-1bc8-440c-be9f-10dd79736feb",
+          "changes_json": "{\"projectRecord\":{\"before\":null,\"after\":{\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"projectId\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"recordId\":\"0c73135e-f0bb-4073-a352-e1776fc9c38c\",\"kind\":\"milestone\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T16:32:25.798Z",
+          "reason": null,
+          "record_id": "0c73135e-f0bb-4073-a352-e1776fc9c38c"
+        },
+        {
+          "id": "fa0b4fd7-bbaa-441b-9193-5588d725041b",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "project",
+          "subject_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "revision": 3,
+          "action": "agreement_saved",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "operation_id": "278c7088-da63-41af-8a07-f3f109857877",
+          "changes_json": "{\"projectRecord\":{\"before\":null,\"after\":{\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"projectId\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"recordId\":\"a4db65c2-b50d-4b13-8c30-77a5c2f9cb43\",\"kind\":\"agreement\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T16:32:25.803Z",
+          "reason": null,
+          "record_id": "a4db65c2-b50d-4b13-8c30-77a5c2f9cb43"
+        }
+      ],
+      "project_record_versions": [
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "record_id": "0c73135e-f0bb-4073-a352-e1776fc9c38c",
+          "version": 1,
+          "round": 1,
+          "name": "基线节点",
+          "due_date": null,
+          "content": "",
+          "state": "pending",
+          "action": "create_node",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "recorded_at": "2026-12-07T16:32:25.798Z",
+          "reason": null
+        },
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "record_id": "a4db65c2-b50d-4b13-8c30-77a5c2f9cb43",
+          "version": 1,
+          "round": 1,
+          "name": "",
+          "due_date": null,
+          "content": "基线准确约定",
+          "state": null,
+          "action": "save_agreement",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "recorded_at": "2026-12-07T16:32:25.803Z",
+          "reason": null
+        }
+      ],
+      "project_records": [
+        {
+          "id": "0c73135e-f0bb-4073-a352-e1776fc9c38c",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "kind": "milestone"
+        },
+        {
+          "id": "a4db65c2-b50d-4b13-8c30-77a5c2f9cb43",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "kind": "agreement"
+        }
+      ],
+      "projects": [
+        {
+          "id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "code": "P-000001",
+          "name": "真实基线Project",
+          "creator_id": "independent-migration",
+          "creator_name": "独立迁移记录人",
+          "owner_json": "{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"}",
+          "revision": 3,
+          "created_at": "2026-12-07T16:32:25.772Z",
+          "updated_at": "2026-12-07T16:32:25.803Z",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "scope": "",
+          "expected_delivery": "",
+          "due_date": null,
+          "status": "active",
+          "round": 1
+        }
+      ],
+      "root_closures": [],
+      "root_counters": [
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "case",
+          "value": 1
+        },
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "project",
+          "value": 1
+        },
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "task",
+          "value": 1
+        }
+      ],
+      "root_events": [
+        {
+          "id": "591d037c-bdf3-40d5-98f3-28e03ef01638",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "case",
+          "subject_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": null,
+          "task_id": null,
+          "revision": 1,
+          "action": "created",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "operation_id": "c5f29ba5-64c9-4049-9e5c-f02b65f73cab",
+          "changes_json": "{\"name\":{\"before\":null,\"after\":\"真实基线schema8合成Case\"}}",
+          "occurred_at": "2026-12-07T16:32:25.753Z"
+        },
+        {
+          "id": "1d3ddf88-143c-49da-9c42-6bcd1d7d00b6",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "project",
+          "subject_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "task_id": null,
+          "revision": 1,
+          "action": "created",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "operation_id": "a90e4469-d677-45ca-a76c-8d72e9c0f5f2",
+          "changes_json": "{\"name\":{\"before\":null,\"after\":\"真实基线Project\"}}",
+          "occurred_at": "2026-12-07T16:32:25.772Z"
+        },
+        {
+          "id": "33c172b3-2217-42db-bce2-eb8d2d7d4b0b",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "kind": "task",
+          "subject_id": "c74172c8-4c86-4c25-a702-571f3b914471",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "task_id": "c74172c8-4c86-4c25-a702-571f3b914471",
+          "revision": 1,
+          "action": "created",
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "operation_id": "41d6bf73-5616-464f-9542-1685b610559c",
+          "changes_json": "{\"name\":{\"before\":null,\"after\":\"基线Task\"},\"owner\":{\"before\":null,\"after\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"}},\"dueDate\":{\"before\":null,\"after\":null},\"priority\":{\"before\":null,\"after\":\"normal\"},\"summary\":{\"before\":null,\"after\":\"\"},\"purpose\":{\"before\":null,\"after\":\"\"},\"status\":{\"before\":null,\"after\":\"draft\"}}",
+          "occurred_at": "2026-12-07T16:32:25.813Z"
+        }
+      ],
+      "root_operations": [
+        {
+          "id": "c5f29ba5-64c9-4049-9e5c-f02b65f73cab",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "request_digest": "2034de316c4314485e988532f548861faa56e59c637685825ec303e63c2ece08",
+          "result_json": "{\"kind\":\"case\",\"id\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"code\":\"C-000001\",\"name\":\"真实基线schema8合成Case\",\"creator\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"revision\":1,\"createdAt\":\"2026-12-07T16:32:25.753Z\",\"updatedAt\":\"2026-12-07T16:32:25.753Z\",\"background\":\"\",\"expectedOutcome\":\"\",\"priority\":\"normal\",\"status\":\"active\",\"round\":1}",
+          "created_at": "2026-12-07T16:32:25.755Z"
+        },
+        {
+          "id": "a90e4469-d677-45ca-a76c-8d72e9c0f5f2",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "request_digest": "514f126cd9af3d03afa6d12e5f9cb153c52320ba4e6d243fe47a0c50cf4270dc",
+          "result_json": "{\"kind\":\"project\",\"id\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"code\":\"P-000001\",\"name\":\"真实基线Project\",\"creator\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"revision\":1,\"createdAt\":\"2026-12-07T16:32:25.772Z\",\"updatedAt\":\"2026-12-07T16:32:25.772Z\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"active\",\"round\":1}",
+          "created_at": "2026-12-07T16:32:25.773Z"
+        },
+        {
+          "id": "1e8dfe1f-029d-48d1-87ae-8928fa4d35f9",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "request_digest": "49edc28f72bed3054242119df9540fff4d02fd276555ecd179cfdea47fc93530",
+          "result_json": "{\"contract\":\"aurora.case-record-mutation/1\",\"operationId\":\"1e8dfe1f-029d-48d1-87ae-8928fa4d35f9\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"item\":{\"kind\":\"case\",\"id\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"code\":\"C-000001\",\"name\":\"真实基线schema8合成Case\",\"creator\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"revision\":2,\"createdAt\":\"2026-12-07T16:32:25.753Z\",\"updatedAt\":\"2026-12-07T16:32:25.779Z\",\"background\":\"\",\"expectedOutcome\":\"\",\"priority\":\"normal\",\"status\":\"active\",\"round\":1},\"records\":[{\"id\":\"f480b084-7335-40db-a5cc-5db4da089320\",\"code\":\"D-000001\",\"round\":1,\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"kind\":\"decision\",\"version\":1,\"state\":\"active\",\"content\":\"基线决定正文\",\"detail\":\"合成理由\",\"person\":\"合成决定人\",\"factAt\":\"2026-12-01T00:00:00.000Z\",\"recordedAt\":\"2026-12-07T16:32:25.779Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"change\":\"created\",\"changeReason\":null,\"supersedes\":null,\"replacedById\":null,\"refs\":[]}],\"summaryChange\":null}",
+          "created_at": "2026-12-07T16:32:25.781Z"
+        },
+        {
+          "id": "63a1ec40-1215-4b46-aa00-7e6a2c72b393",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "request_digest": "39885f029e72976eed9dbba810f93198f4c972e55d307ae9d2c6d44a7510123a",
+          "result_json": "{\"contract\":\"aurora.case-record-mutation/1\",\"operationId\":\"63a1ec40-1215-4b46-aa00-7e6a2c72b393\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"item\":{\"kind\":\"case\",\"id\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"code\":\"C-000001\",\"name\":\"真实基线schema8合成Case\",\"creator\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"revision\":3,\"createdAt\":\"2026-12-07T16:32:25.753Z\",\"updatedAt\":\"2026-12-07T16:32:25.786Z\",\"background\":\"\",\"expectedOutcome\":\"\",\"priority\":\"normal\",\"status\":\"active\",\"round\":1},\"records\":[{\"id\":\"15b926d6-9c32-46e3-8143-06ef0bfa9490\",\"code\":\"F-000001\",\"round\":1,\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"kind\":\"feedback\",\"version\":1,\"state\":\"active\",\"content\":\"基线观察摘要\",\"detail\":\"合成观察来源\",\"person\":\"独立迁移记录人\",\"factAt\":\"2026-12-01T00:00:00.000Z\",\"recordedAt\":\"2026-12-07T16:32:25.786Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"change\":\"created\",\"changeReason\":null,\"supersedes\":null,\"replacedById\":null,\"refs\":[]}],\"summaryChange\":{\"id\":\"99e292d2-dca5-477f-abf8-89de9aa67b14\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"ref\":{\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"recordId\":\"15b926d6-9c32-46e3-8143-06ef0bfa9490\",\"kind\":\"feedback\",\"version\":1},\"previousId\":null,\"revision\":3,\"selectedAt\":\"2026-12-07T16:32:25.786Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"reason\":null}}",
+          "created_at": "2026-12-07T16:32:25.789Z"
+        },
+        {
+          "id": "09951c8a-1bc8-440c-be9f-10dd79736feb",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "request_digest": "1a15b306ba1601fc228368cc0f4e025f38115ca19aa663ab0a07940b5d859fe7",
+          "result_json": "{\"contract\":\"aurora.project-record-mutation/1\",\"operationId\":\"09951c8a-1bc8-440c-be9f-10dd79736feb\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"projectId\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"item\":{\"kind\":\"project\",\"id\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"code\":\"P-000001\",\"name\":\"真实基线Project\",\"creator\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"revision\":2,\"createdAt\":\"2026-12-07T16:32:25.772Z\",\"updatedAt\":\"2026-12-07T16:32:25.798Z\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"active\",\"round\":1},\"record\":{\"id\":\"0c73135e-f0bb-4073-a352-e1776fc9c38c\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"projectId\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"kind\":\"milestone\",\"version\":1,\"round\":1,\"name\":\"基线节点\",\"dueDate\":null,\"content\":\"\",\"state\":\"pending\",\"action\":\"create_node\",\"actor\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"recordedAt\":\"2026-12-07T16:32:25.798Z\",\"reason\":null,\"refs\":[]}}",
+          "created_at": "2026-12-07T16:32:25.799Z"
+        },
+        {
+          "id": "278c7088-da63-41af-8a07-f3f109857877",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "request_digest": "875a9c5a0452fecaed1df9a133a98b9292d4f7454e27ca8e7450b0d25c4b690a",
+          "result_json": "{\"contract\":\"aurora.project-record-mutation/1\",\"operationId\":\"278c7088-da63-41af-8a07-f3f109857877\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"projectId\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"item\":{\"kind\":\"project\",\"id\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"code\":\"P-000001\",\"name\":\"真实基线Project\",\"creator\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"revision\":3,\"createdAt\":\"2026-12-07T16:32:25.772Z\",\"updatedAt\":\"2026-12-07T16:32:25.803Z\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"active\",\"round\":1},\"record\":{\"id\":\"a4db65c2-b50d-4b13-8c30-77a5c2f9cb43\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"projectId\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"kind\":\"agreement\",\"version\":1,\"round\":1,\"name\":\"\",\"dueDate\":null,\"content\":\"基线准确约定\",\"state\":null,\"action\":\"save_agreement\",\"actor\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"recordedAt\":\"2026-12-07T16:32:25.803Z\",\"reason\":null,\"refs\":[]}}",
+          "created_at": "2026-12-07T16:32:25.804Z"
+        },
+        {
+          "id": "41d6bf73-5616-464f-9542-1685b610559c",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "request_digest": "dd2d039d6ebb6765c6774727221da04682b7c72cf030b3d988fbff51bc3b5de6",
+          "result_json": "{\"kind\":\"task\",\"id\":\"c74172c8-4c86-4c25-a702-571f3b914471\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"code\":\"T-000001\",\"name\":\"基线Task\",\"creator\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"revision\":1,\"createdAt\":\"2026-12-07T16:32:25.813Z\",\"updatedAt\":\"2026-12-07T16:32:25.813Z\",\"caseId\":\"d11f94cc-19c2-4d55-b29a-aaa2b7f0e094\",\"projectId\":\"1618116d-7d10-4a53-aaaf-c6c6a7450a96\",\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"draft\"}",
+          "created_at": "2026-12-07T16:32:25.815Z"
+        },
+        {
+          "id": "e615b3d8-9a6b-41cb-8bdf-0d26c4d44b5f",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "actor_id": "independent-migration",
+          "request_digest": "bbf3d82baac3d9359997ab8e632a84d12345f2489b523d1332ca290da8ba729c",
+          "result_json": "{\"contract\":\"aurora.content-receipt/1\",\"operationId\":\"e615b3d8-9a6b-41cb-8bdf-0d26c4d44b5f\",\"content\":{\"id\":\"727c0e8b-ae12-41cd-9dfb-10914b5c14a0\",\"workspaceId\":\"bbd3f015-4d34-43d1-9f93-e7a697c82940\",\"operationId\":\"e615b3d8-9a6b-41cb-8bdf-0d26c4d44b5f\",\"name\":\"baseline.bin\",\"sizeBytes\":6,\"sha256\":\"f1ca8f4dbc6b71a5e192f34afdf49d1999413e33fd68e401cfa48cd3bfa776e8\",\"mediaType\":\"application/octet-stream\",\"representation\":{\"kind\":\"original_bytes\"},\"actor\":{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"},\"savedAt\":\"2026-12-07T16:32:25.878Z\"}}",
+          "created_at": "2026-12-07T16:32:25.880Z"
+        }
+      ],
+      "root_reopens": [],
+      "stored_contents": [
+        {
+          "id": "727c0e8b-ae12-41cd-9dfb-10914b5c14a0",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "operation_id": "e615b3d8-9a6b-41cb-8bdf-0d26c4d44b5f",
+          "name": "baseline.bin",
+          "size_bytes": 6,
+          "sha256": "f1ca8f4dbc6b71a5e192f34afdf49d1999413e33fd68e401cfa48cd3bfa776e8",
+          "media_type": "application/octet-stream",
+          "representation": "original_bytes",
+          "coverage": null,
+          "actor_id": "independent-migration",
+          "actor_name": "独立迁移记录人",
+          "saved_at": "2026-12-07T16:32:25.878Z"
+        }
+      ],
+      "task_agreement_refs": [],
+      "task_decision_refs": [],
+      "task_events": [],
+      "task_origins": [
+        {
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "task_id": "c74172c8-4c86-4c25-a702-571f3b914471",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "followup_of": null
+        }
+      ],
+      "tasks": [
+        {
+          "id": "c74172c8-4c86-4c25-a702-571f3b914471",
+          "workspace_id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "code": "T-000001",
+          "name": "基线Task",
+          "creator_id": "independent-migration",
+          "creator_name": "独立迁移记录人",
+          "owner_json": "{\"kind\":\"local\",\"id\":\"independent-migration\",\"name\":\"独立迁移记录人\"}",
+          "revision": 1,
+          "created_at": "2026-12-07T16:32:25.813Z",
+          "updated_at": "2026-12-07T16:32:25.813Z",
+          "case_id": "d11f94cc-19c2-4d55-b29a-aaa2b7f0e094",
+          "project_id": "1618116d-7d10-4a53-aaaf-c6c6a7450a96",
+          "summary": "",
+          "purpose": "",
+          "due_date": null,
+          "priority": "normal",
+          "status": "draft"
+        }
+      ],
+      "workspaces": [
+        {
+          "singleton": 1,
+          "id": "bbd3f015-4d34-43d1-9f93-e7a697c82940",
+          "name": "Aurora",
+          "created_at": "2026-12-07T16:32:25.701Z"
+        }
+      ]
+    },
+    "schema": [
+      {
+        "type": "index",
+        "name": "brief_events_by_task",
+        "tbl_name": "brief_events",
+        "sql": "CREATE INDEX brief_events_by_task ON brief_events(workspace_id,task_id,revision,id)"
+      },
+      {
+        "type": "index",
+        "name": "case_record_events_by_case",
+        "tbl_name": "case_record_events",
+        "sql": "CREATE INDEX case_record_events_by_case ON case_record_events(workspace_id,case_id,occurred_at,id)"
+      },
+      {
+        "type": "index",
+        "name": "case_records_by_case",
+        "tbl_name": "case_records",
+        "sql": "CREATE INDEX case_records_by_case ON case_records(workspace_id,case_id,kind)"
+      },
+      {
+        "type": "index",
+        "name": "collaboration_events_by_task",
+        "tbl_name": "collaboration_events",
+        "sql": "CREATE INDEX collaboration_events_by_task ON collaboration_events(workspace_id,task_id,occurred_at,id)"
+      },
+      {
+        "type": "index",
+        "name": "collaboration_facts_by_handoff",
+        "tbl_name": "collaboration_facts",
+        "sql": "CREATE INDEX collaboration_facts_by_handoff ON collaboration_facts(workspace_id,handoff_id,revision)"
+      },
+      {
+        "type": "index",
+        "name": "content_intents_by_actor",
+        "tbl_name": "content_intents",
+        "sql": "CREATE INDEX content_intents_by_actor ON content_intents(workspace_id,actor_id,started_at)"
+      },
+      {
+        "type": "index",
+        "name": "cp_events_by_case",
+        "tbl_name": "cp_events",
+        "sql": "CREATE INDEX cp_events_by_case ON cp_events(workspace_id,case_id,occurred_at,id)"
+      },
+      {
+        "type": "index",
+        "name": "handoffs_by_task",
+        "tbl_name": "handoffs",
+        "sql": "CREATE INDEX handoffs_by_task ON handoffs(workspace_id,task_id,sequence)"
+      },
+      {
+        "type": "index",
+        "name": "project_one_agreement",
+        "tbl_name": "project_records",
+        "sql": "CREATE UNIQUE INDEX project_one_agreement ON project_records(workspace_id,project_id) WHERE kind='agreement'"
+      },
+      {
+        "type": "index",
+        "name": "project_record_events_by_case",
+        "tbl_name": "project_record_events",
+        "sql": "CREATE INDEX project_record_events_by_case ON project_record_events(workspace_id,case_id,occurred_at,id)"
+      },
+      {
+        "type": "index",
+        "name": "projects_by_case",
+        "tbl_name": "projects",
+        "sql": "CREATE INDEX projects_by_case ON projects(workspace_id,case_id)"
+      },
+      {
+        "type": "index",
+        "name": "root_events_by_case",
+        "tbl_name": "root_events",
+        "sql": "CREATE INDEX root_events_by_case ON root_events(workspace_id,case_id,occurred_at,id)"
+      },
+      {
+        "type": "index",
+        "name": "task_events_by_task",
+        "tbl_name": "task_events",
+        "sql": "CREATE INDEX task_events_by_task ON task_events(workspace_id,task_id,occurred_at,id)"
+      },
+      {
+        "type": "index",
+        "name": "task_root_events_by_task",
+        "tbl_name": "root_events",
+        "sql": "CREATE INDEX task_root_events_by_task ON root_events(workspace_id,task_id,occurred_at,id)"
+      },
+      {
+        "type": "index",
+        "name": "tasks_by_case",
+        "tbl_name": "tasks",
+        "sql": "CREATE INDEX tasks_by_case ON tasks(workspace_id,case_id)"
+      },
+      {
+        "type": "index",
+        "name": "tasks_by_project",
+        "tbl_name": "tasks",
+        "sql": "CREATE INDEX tasks_by_project ON tasks(workspace_id,project_id)"
+      },
+      {
+        "type": "table",
+        "name": "brief_documents",
+        "tbl_name": "brief_documents",
+        "sql": "CREATE TABLE brief_documents (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,\n current_version INTEGER NOT NULL CHECK(current_version>=1),\n UNIQUE(workspace_id,id),UNIQUE(workspace_id,task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,id,current_version) REFERENCES brief_versions(workspace_id,document_id,version) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "brief_drafts",
+        "tbl_name": "brief_drafts",
+        "sql": "CREATE TABLE brief_drafts (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,\n actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=1),\n base_version INTEGER NOT NULL CHECK(base_version>=0),base_task_revision INTEGER NOT NULL CHECK(base_task_revision>=1),\n body TEXT NOT NULL,references_json TEXT NOT NULL CHECK(json_valid(references_json) AND json_type(references_json)='array'),\n reason TEXT NOT NULL,provided_by TEXT NOT NULL,updated_at TEXT NOT NULL,\n UNIQUE(workspace_id,task_id,actor_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "brief_events",
+        "tbl_name": "brief_events",
+        "sql": "CREATE TABLE brief_events (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind='task'),subject_id TEXT NOT NULL,\n case_id TEXT NOT NULL,project_id TEXT,task_id TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action='brief_saved'),actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,\n operation_id TEXT NOT NULL,changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),occurred_at TEXT NOT NULL,reason TEXT,\n CHECK(subject_id=task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "brief_versions",
+        "tbl_name": "brief_versions",
+        "sql": "CREATE TABLE brief_versions (\n workspace_id TEXT NOT NULL,document_id TEXT NOT NULL,version INTEGER NOT NULL CHECK(version>=1),\n body TEXT NOT NULL,references_json TEXT NOT NULL CHECK(json_valid(references_json) AND json_type(references_json)='array'),\n reason TEXT NOT NULL,provided_by TEXT NOT NULL,saved_at TEXT NOT NULL,actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,\n PRIMARY KEY(workspace_id,document_id,version),\n FOREIGN KEY(workspace_id,document_id) REFERENCES brief_documents(workspace_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "case_record_counters",
+        "tbl_name": "case_record_counters",
+        "sql": "CREATE TABLE case_record_counters (\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n kind TEXT NOT NULL CHECK(kind IN ('decision','feedback')),\n value INTEGER NOT NULL CHECK(value BETWEEN 1 AND 9007199254740991),\n PRIMARY KEY(workspace_id,kind)\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "case_record_events",
+        "tbl_name": "case_record_events",
+        "sql": "CREATE TABLE case_record_events (\n id TEXT NOT NULL PRIMARY KEY, workspace_id TEXT NOT NULL,\n kind TEXT NOT NULL CHECK(kind='case'), subject_id TEXT NOT NULL, case_id TEXT NOT NULL,\n project_id TEXT CHECK(project_id IS NULL), revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action IN ('decision_created','decision_corrected','decision_replaced','decision_withdrawn','feedback_created','feedback_corrected','feedback_inactivated','summary_selected')),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, operation_id TEXT NOT NULL,\n changes_json TEXT NOT NULL CHECK(json_valid(changes_json)), occurred_at TEXT NOT NULL,\n reason TEXT, record_id TEXT NOT NULL,\n CHECK(subject_id=case_id), UNIQUE(workspace_id,case_id,revision),\n FOREIGN KEY(workspace_id,case_id,record_id) REFERENCES case_records(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "case_record_versions",
+        "tbl_name": "case_record_versions",
+        "sql": "CREATE TABLE case_record_versions (\n workspace_id TEXT NOT NULL, case_id TEXT NOT NULL, record_id TEXT NOT NULL,\n version INTEGER NOT NULL CHECK(version BETWEEN 1 AND 9007199254740991),\n state TEXT NOT NULL CHECK(state IN ('active','replaced','withdrawn','inactive')),\n content TEXT NOT NULL CHECK(length(trim(content)) BETWEEN 1 AND 20000),\n detail TEXT NOT NULL, person TEXT NOT NULL CHECK(length(trim(person)) BETWEEN 1 AND 200),\n fact_at TEXT NOT NULL, recorded_at TEXT NOT NULL, actor_id TEXT NOT NULL, actor_name TEXT NOT NULL,\n change_kind TEXT NOT NULL CHECK(change_kind IN ('created','corrected','replaced','withdrawn','inactivated')),\n change_reason TEXT, supersedes_record_id TEXT, supersedes_version INTEGER, replaced_by_id TEXT,\n PRIMARY KEY(workspace_id,case_id,record_id,version),\n CHECK((supersedes_record_id IS NULL AND supersedes_version IS NULL) OR (supersedes_record_id IS NOT NULL AND supersedes_version IS NOT NULL)),\n FOREIGN KEY(workspace_id,case_id,record_id) REFERENCES case_records(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,supersedes_record_id,supersedes_version) REFERENCES case_record_versions(workspace_id,case_id,record_id,version) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,replaced_by_id) REFERENCES case_records(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "case_records",
+        "tbl_name": "case_records",
+        "sql": "CREATE TABLE case_records (\n id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36), workspace_id TEXT NOT NULL,\n case_id TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('decision','feedback')),\n code TEXT NOT NULL, round INTEGER NOT NULL CHECK(round>=1),\n UNIQUE(workspace_id,case_id,id), UNIQUE(workspace_id,kind,code),\n FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "case_summary_selections",
+        "tbl_name": "case_summary_selections",
+        "sql": "CREATE TABLE case_summary_selections (\n id TEXT NOT NULL PRIMARY KEY, workspace_id TEXT NOT NULL, case_id TEXT NOT NULL,\n record_id TEXT NOT NULL, version INTEGER NOT NULL, previous_id TEXT,\n revision INTEGER NOT NULL CHECK(revision>=1), selected_at TEXT NOT NULL,\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, reason TEXT,\n UNIQUE(workspace_id,case_id,id), UNIQUE(workspace_id,case_id,revision),\n FOREIGN KEY(workspace_id,case_id,record_id,version) REFERENCES case_record_versions(workspace_id,case_id,record_id,version) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,previous_id) REFERENCES case_summary_selections(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "cases",
+        "tbl_name": "cases",
+        "sql": "CREATE TABLE cases (\n  id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36),\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  code TEXT NOT NULL CHECK(length(code)>0),\n  name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 200),\n  creator_id TEXT NOT NULL CHECK(length(creator_id)>0),\n  creator_name TEXT NOT NULL CHECK(length(creator_name)>0),\n  owner_json TEXT CHECK(owner_json IS NULL OR json_valid(owner_json)),\n  revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740991),\n  created_at TEXT NOT NULL, updated_at TEXT NOT NULL,\n  background TEXT NOT NULL, expected_outcome TEXT NOT NULL,\n  priority TEXT NOT NULL CHECK(priority IN ('high','normal','low')),\n  status TEXT NOT NULL CHECK(status IN ('active','observing','closed')),\n  round INTEGER NOT NULL CHECK(round>=1), UNIQUE(workspace_id, id), UNIQUE(workspace_id, code)\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "collaboration_events",
+        "tbl_name": "collaboration_events",
+        "sql": "CREATE TABLE collaboration_events (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind='task'),subject_id TEXT NOT NULL,\n case_id TEXT NOT NULL,project_id TEXT,task_id TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action='collaboration_changed'),actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,operation_id TEXT NOT NULL,\n changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),occurred_at TEXT NOT NULL,reason TEXT,\n UNIQUE(workspace_id,task_id,revision),CHECK(subject_id=task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "collaboration_facts",
+        "tbl_name": "collaboration_facts",
+        "sql": "CREATE TABLE collaboration_facts (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,handoff_id TEXT NOT NULL,\n revision INTEGER NOT NULL CHECK(revision>=1),kind TEXT NOT NULL,\n payload_json TEXT NOT NULL CHECK(json_valid(payload_json)),operation_id TEXT NOT NULL,\n UNIQUE(workspace_id,task_id,revision),\n FOREIGN KEY(workspace_id,task_id,handoff_id) REFERENCES handoffs(workspace_id,task_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "collaboration_heads",
+        "tbl_name": "collaboration_heads",
+        "sql": "CREATE TABLE collaboration_heads (\n workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=0),\n current_handoff_id TEXT,adopted_handoff_id TEXT,\n PRIMARY KEY(workspace_id,task_id),\n FOREIGN KEY(workspace_id,task_id) REFERENCES tasks(workspace_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,task_id,current_handoff_id) REFERENCES handoffs(workspace_id,task_id,id) DEFERRABLE INITIALLY DEFERRED,\n FOREIGN KEY(workspace_id,task_id,adopted_handoff_id) REFERENCES handoffs(workspace_id,task_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "collaboration_request_events",
+        "tbl_name": "collaboration_request_events",
+        "sql": "CREATE TABLE collaboration_request_events (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,request_id TEXT NOT NULL,\n action TEXT NOT NULL CHECK(action IN ('sent','cancel','answer')),response TEXT NOT NULL,occurred_at TEXT,\n recorded_at TEXT NOT NULL,actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=1),operation_id TEXT NOT NULL,\n UNIQUE(workspace_id,task_id,revision),\n FOREIGN KEY(workspace_id,task_id,request_id) REFERENCES collaboration_requests(workspace_id,task_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "collaboration_requests",
+        "tbl_name": "collaboration_requests",
+        "sql": "CREATE TABLE collaboration_requests (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,handoff_id TEXT NOT NULL,\n sequence INTEGER NOT NULL CHECK(sequence>=1),kind TEXT NOT NULL CHECK(kind IN ('stop','withdraw','clarification')),\n message TEXT NOT NULL,waiting_for TEXT NOT NULL CHECK(waiting_for IN ('local','external')),\n actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,created_at TEXT NOT NULL,operation_id TEXT NOT NULL,\n UNIQUE(workspace_id,id),UNIQUE(workspace_id,task_id,id),UNIQUE(workspace_id,handoff_id,sequence),\n FOREIGN KEY(workspace_id,task_id,handoff_id) REFERENCES handoffs(workspace_id,task_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "content_intents",
+        "tbl_name": "content_intents",
+        "sql": "CREATE TABLE content_intents (\n operation_id TEXT NOT NULL PRIMARY KEY CHECK(length(operation_id)=36),\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL,\n request_digest TEXT NOT NULL CHECK(length(request_digest)=64),\n input_json TEXT NOT NULL CHECK(json_valid(input_json)),\n content_id TEXT NOT NULL UNIQUE CHECK(length(content_id)=36),\n started_at TEXT NOT NULL,\n UNIQUE(workspace_id,operation_id), UNIQUE(workspace_id,content_id), UNIQUE(workspace_id,operation_id,content_id)\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "cp_events",
+        "tbl_name": "cp_events",
+        "sql": "CREATE TABLE cp_events (\n id TEXT NOT NULL PRIMARY KEY,\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n kind TEXT NOT NULL CHECK(kind IN ('case','project')), subject_id TEXT NOT NULL,\n case_id TEXT NOT NULL, project_id TEXT,\n revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action IN ('updated','status_changed','closed','reopened')),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL,\n operation_id TEXT NOT NULL, changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),\n occurred_at TEXT NOT NULL, reason TEXT, record_id TEXT,\n UNIQUE(workspace_id,kind,subject_id,revision),\n CHECK((kind='case' AND subject_id=case_id AND project_id IS NULL) OR (kind='project' AND subject_id=project_id)),\n FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "handoff_contents",
+        "tbl_name": "handoff_contents",
+        "sql": "CREATE TABLE handoff_contents (\n workspace_id TEXT NOT NULL,handoff_id TEXT NOT NULL,content_id TEXT NOT NULL,\n PRIMARY KEY(workspace_id,handoff_id,content_id),\n FOREIGN KEY(workspace_id,handoff_id) REFERENCES handoffs(workspace_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,content_id) REFERENCES stored_contents(workspace_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "handoffs",
+        "tbl_name": "handoffs",
+        "sql": "CREATE TABLE handoffs (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,project_id TEXT,\n sequence INTEGER NOT NULL CHECK(sequence>=1),kind TEXT NOT NULL CHECK(kind IN ('initial','update','reassign')),predecessor_id TEXT,\n brief_id TEXT NOT NULL,brief_version INTEGER NOT NULL CHECK(brief_version>=1),\n recipient TEXT NOT NULL CHECK(length(recipient) BETWEEN 1 AND 200),visibility TEXT NOT NULL CHECK(visibility IN ('restricted','public')),\n public_summary TEXT NOT NULL,note TEXT NOT NULL,snapshot_json TEXT NOT NULL CHECK(json_valid(snapshot_json)),\n actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,prepared_at TEXT NOT NULL,operation_id TEXT NOT NULL,\n UNIQUE(workspace_id,task_id,id),UNIQUE(workspace_id,id),UNIQUE(workspace_id,task_id,sequence),UNIQUE(workspace_id,operation_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,task_id,predecessor_id) REFERENCES handoffs(workspace_id,task_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,brief_id,brief_version) REFERENCES brief_versions(workspace_id,document_id,version) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "project_record_events",
+        "tbl_name": "project_record_events",
+        "sql": "CREATE TABLE project_record_events (\n id TEXT NOT NULL PRIMARY KEY, workspace_id TEXT NOT NULL,\n kind TEXT NOT NULL CHECK(kind='project'), subject_id TEXT NOT NULL, case_id TEXT NOT NULL,\n project_id TEXT NOT NULL, revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action IN ('milestone_created','milestone_changed','agreement_saved')),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, operation_id TEXT NOT NULL,\n changes_json TEXT NOT NULL CHECK(json_valid(changes_json)), occurred_at TEXT NOT NULL, reason TEXT, record_id TEXT NOT NULL,\n CHECK(subject_id=project_id), UNIQUE(workspace_id,project_id,revision),\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,project_id,record_id) REFERENCES project_records(workspace_id,project_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "project_record_versions",
+        "tbl_name": "project_record_versions",
+        "sql": "CREATE TABLE project_record_versions (\n workspace_id TEXT NOT NULL, project_id TEXT NOT NULL, record_id TEXT NOT NULL,\n version INTEGER NOT NULL CHECK(version BETWEEN 1 AND 9007199254740991),\n round INTEGER NOT NULL CHECK(round>=1),\n name TEXT NOT NULL CHECK(length(name)<=200), due_date TEXT CHECK(due_date IS NULL OR length(due_date)=10),\n content TEXT NOT NULL CHECK(length(content)<=20000),\n state TEXT CHECK(state IN ('pending','done','cancelled')),\n action TEXT NOT NULL CHECK(action IN ('create_node','edit_node','correct_node','complete_node','uncomplete_node','cancel_node','restore_node','save_agreement')),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, recorded_at TEXT NOT NULL, reason TEXT,\n PRIMARY KEY(workspace_id,project_id,record_id,version),\n FOREIGN KEY(workspace_id,project_id,record_id) REFERENCES project_records(workspace_id,project_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "project_records",
+        "tbl_name": "project_records",
+        "sql": "CREATE TABLE project_records (\n id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36), workspace_id TEXT NOT NULL,\n case_id TEXT NOT NULL, project_id TEXT NOT NULL,\n kind TEXT NOT NULL CHECK(kind IN ('milestone','agreement')),\n UNIQUE(workspace_id,project_id,id),\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "projects",
+        "tbl_name": "projects",
+        "sql": "CREATE TABLE projects (\n  id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36),\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  code TEXT NOT NULL CHECK(length(code)>0),\n  name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 200),\n  creator_id TEXT NOT NULL CHECK(length(creator_id)>0),\n  creator_name TEXT NOT NULL CHECK(length(creator_name)>0),\n  owner_json TEXT CHECK(owner_json IS NULL OR json_valid(owner_json)),\n  revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740991),\n  created_at TEXT NOT NULL, updated_at TEXT NOT NULL,\n  case_id TEXT NOT NULL,\n  scope TEXT NOT NULL, expected_delivery TEXT NOT NULL,\n  due_date TEXT CHECK(due_date IS NULL OR length(due_date)=10),\n  status TEXT NOT NULL CHECK(status IN ('active','closed')), round INTEGER NOT NULL DEFAULT 1 CHECK(round>=1),\n  UNIQUE(workspace_id, id), UNIQUE(workspace_id, code), UNIQUE(workspace_id, case_id, id),\n  FOREIGN KEY(workspace_id, case_id) REFERENCES cases(workspace_id, id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "root_closures",
+        "tbl_name": "root_closures",
+        "sql": "CREATE TABLE root_closures (\n id TEXT NOT NULL PRIMARY KEY,\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n kind TEXT NOT NULL CHECK(kind IN ('case','project')), root_id TEXT NOT NULL,\n case_id TEXT NOT NULL, project_id TEXT,\n round INTEGER NOT NULL CHECK(round>=1), revision INTEGER NOT NULL CHECK(revision>=1),\n outcome TEXT NOT NULL CHECK(outcome IN ('completed','terminated')),\n reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 1 AND 5000),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, occurred_at TEXT NOT NULL,\n snapshot_json TEXT NOT NULL CHECK(json_valid(snapshot_json)),\n UNIQUE(workspace_id,id), UNIQUE(workspace_id,kind,root_id,round),\n CHECK((kind='case' AND root_id=case_id AND project_id IS NULL) OR (kind='project' AND root_id=project_id)),\n FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "root_counters",
+        "tbl_name": "root_counters",
+        "sql": "CREATE TABLE root_counters (\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  kind TEXT NOT NULL CHECK(kind IN ('case','project','task')),\n  value INTEGER NOT NULL CHECK(value BETWEEN 1 AND 9007199254740991),\n  PRIMARY KEY(workspace_id,kind)\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "root_events",
+        "tbl_name": "root_events",
+        "sql": "CREATE TABLE root_events (\n  id TEXT NOT NULL PRIMARY KEY,\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  kind TEXT NOT NULL CHECK(kind IN ('case','project','task')),\n  subject_id TEXT NOT NULL,\n  case_id TEXT NOT NULL, project_id TEXT, task_id TEXT,\n  revision INTEGER NOT NULL CHECK(revision>=1),\n  action TEXT NOT NULL CHECK(action IN ('created','renamed')),\n  actor_id TEXT NOT NULL, actor_name TEXT NOT NULL,\n  operation_id TEXT NOT NULL,\n  changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),\n  occurred_at TEXT NOT NULL,\n  UNIQUE(workspace_id,kind,subject_id,revision),\n  CHECK((kind='case' AND subject_id=case_id AND project_id IS NULL AND task_id IS NULL)\n    OR (kind='project' AND subject_id=project_id AND task_id IS NULL)\n    OR (kind='task' AND subject_id=task_id)),\n  FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT,\n  FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n  FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n  FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "root_operations",
+        "tbl_name": "root_operations",
+        "sql": "CREATE TABLE root_operations (\n  id TEXT NOT NULL PRIMARY KEY,\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  actor_id TEXT NOT NULL,\n  request_digest TEXT NOT NULL CHECK(length(request_digest)=64),\n  result_json TEXT NOT NULL CHECK(json_valid(result_json)),\n  created_at TEXT NOT NULL,\n  UNIQUE(workspace_id,id)\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "root_reopens",
+        "tbl_name": "root_reopens",
+        "sql": "CREATE TABLE root_reopens (\n id TEXT NOT NULL PRIMARY KEY,\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n closure_id TEXT NOT NULL UNIQUE,\n new_round INTEGER NOT NULL CHECK(new_round>=2),\n reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 1 AND 5000),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, occurred_at TEXT NOT NULL,\n FOREIGN KEY(workspace_id,closure_id) REFERENCES root_closures(workspace_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "stored_contents",
+        "tbl_name": "stored_contents",
+        "sql": "CREATE TABLE stored_contents (\n id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36),\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n operation_id TEXT NOT NULL UNIQUE,\n name TEXT NOT NULL CHECK(length(name) BETWEEN 1 AND 255),\n size_bytes INTEGER NOT NULL CHECK(size_bytes BETWEEN 0 AND 26214400),\n sha256 TEXT NOT NULL CHECK(length(sha256)=64), media_type TEXT NOT NULL,\n representation TEXT NOT NULL CHECK(representation IN ('original_bytes','text')),\n coverage TEXT CHECK(coverage IN ('full','excerpt','summary')),\n actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,saved_at TEXT NOT NULL,\n CHECK((representation='original_bytes' AND coverage IS NULL) OR (representation='text' AND coverage IS NOT NULL)),\n UNIQUE(workspace_id,id),\n FOREIGN KEY(workspace_id,operation_id,id) REFERENCES content_intents(workspace_id,operation_id,content_id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES content_intents(workspace_id,operation_id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "task_agreement_refs",
+        "tbl_name": "task_agreement_refs",
+        "sql": "CREATE TABLE task_agreement_refs (\n workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,project_id TEXT NOT NULL,record_id TEXT NOT NULL,version INTEGER NOT NULL CHECK(version>=1),\n PRIMARY KEY(workspace_id,task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,project_id,record_id,version) REFERENCES project_record_versions(workspace_id,project_id,record_id,version) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "task_decision_refs",
+        "tbl_name": "task_decision_refs",
+        "sql": "CREATE TABLE task_decision_refs (\n workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,record_id TEXT NOT NULL,version INTEGER NOT NULL CHECK(version>=1),\n PRIMARY KEY(workspace_id,task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,record_id,version) REFERENCES case_record_versions(workspace_id,case_id,record_id,version) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "task_events",
+        "tbl_name": "task_events",
+        "sql": "CREATE TABLE task_events (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind='task'),subject_id TEXT NOT NULL,\n case_id TEXT NOT NULL,project_id TEXT,task_id TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action IN ('updated','renamed','task_organized','task_terminated','task_restored')),\n actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,operation_id TEXT NOT NULL,changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),occurred_at TEXT NOT NULL,reason TEXT,\n UNIQUE(workspace_id,task_id,revision),CHECK(subject_id=task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "task_origins",
+        "tbl_name": "task_origins",
+        "sql": "CREATE TABLE task_origins (\n workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,followup_of TEXT,\n PRIMARY KEY(workspace_id,task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,followup_of) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "tasks",
+        "tbl_name": "tasks",
+        "sql": "CREATE TABLE tasks (\n  id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36),\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  code TEXT NOT NULL CHECK(length(code)>0),\n  name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 200),\n  creator_id TEXT NOT NULL CHECK(length(creator_id)>0),\n  creator_name TEXT NOT NULL CHECK(length(creator_name)>0),\n  owner_json TEXT CHECK(owner_json IS NULL OR json_valid(owner_json)),\n  revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740991),\n  created_at TEXT NOT NULL, updated_at TEXT NOT NULL,\n  case_id TEXT NOT NULL, project_id TEXT,\n  summary TEXT NOT NULL, purpose TEXT NOT NULL,\n  due_date TEXT CHECK(due_date IS NULL OR length(due_date)=10),\n  priority TEXT NOT NULL CHECK(priority IN ('high','normal','low')),\n  status TEXT NOT NULL CHECK(status IN ('draft','ready','queued','running','review','changes','done','terminated')),\n  UNIQUE(workspace_id, id), UNIQUE(workspace_id, code), UNIQUE(workspace_id,case_id,id),\n  FOREIGN KEY(workspace_id, case_id) REFERENCES cases(workspace_id, id) ON DELETE RESTRICT,\n  FOREIGN KEY(workspace_id, case_id, project_id) REFERENCES projects(workspace_id, case_id, id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "workspaces",
+        "tbl_name": "workspaces",
+        "sql": "CREATE TABLE workspaces (\n  singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),\n  id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),\n  name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 200),\n  created_at TEXT NOT NULL\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_document_identity",
+        "tbl_name": "brief_documents",
+        "sql": "CREATE TRIGGER brief_document_identity BEFORE UPDATE OF id,workspace_id,task_id,case_id ON brief_documents BEGIN SELECT RAISE(ABORT,'immutable Brief identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_document_monotonic",
+        "tbl_name": "brief_documents",
+        "sql": "CREATE TRIGGER brief_document_monotonic BEFORE UPDATE OF current_version ON brief_documents WHEN NEW.current_version!=OLD.current_version+1 BEGIN SELECT RAISE(ABORT,'Brief head advances by one saved version'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_document_no_delete",
+        "tbl_name": "brief_documents",
+        "sql": "CREATE TRIGGER brief_document_no_delete BEFORE DELETE ON brief_documents BEGIN SELECT RAISE(ABORT,'formal Brief retained'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_draft_identity",
+        "tbl_name": "brief_drafts",
+        "sql": "CREATE TRIGGER brief_draft_identity BEFORE UPDATE OF id,workspace_id,task_id,case_id,actor_id ON brief_drafts BEGIN SELECT RAISE(ABORT,'immutable Brief draft identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_events_immutable",
+        "tbl_name": "brief_events",
+        "sql": "CREATE TRIGGER brief_events_immutable BEFORE UPDATE ON brief_events BEGIN SELECT RAISE(ABORT,'immutable Brief history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_events_no_delete",
+        "tbl_name": "brief_events",
+        "sql": "CREATE TRIGGER brief_events_no_delete BEFORE DELETE ON brief_events BEGIN SELECT RAISE(ABORT,'immutable Brief history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_versions_immutable",
+        "tbl_name": "brief_versions",
+        "sql": "CREATE TRIGGER brief_versions_immutable BEFORE UPDATE ON brief_versions BEGIN SELECT RAISE(ABORT,'immutable Brief history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_versions_no_delete",
+        "tbl_name": "brief_versions",
+        "sql": "CREATE TRIGGER brief_versions_no_delete BEFORE DELETE ON brief_versions BEGIN SELECT RAISE(ABORT,'immutable Brief history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_events_immutable",
+        "tbl_name": "case_record_events",
+        "sql": "CREATE TRIGGER case_record_events_immutable BEFORE UPDATE ON case_record_events BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_events_no_delete",
+        "tbl_name": "case_record_events",
+        "sql": "CREATE TRIGGER case_record_events_no_delete BEFORE DELETE ON case_record_events BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_kind",
+        "tbl_name": "case_record_versions",
+        "sql": "CREATE TRIGGER case_record_kind BEFORE INSERT ON case_record_versions\nWHEN EXISTS (SELECT 1 FROM case_records r WHERE r.workspace_id=NEW.workspace_id AND r.case_id=NEW.case_id AND r.id=NEW.record_id\n AND ((r.kind='decision' AND NEW.state='inactive') OR (r.kind='feedback' AND (NEW.state NOT IN ('active','inactive') OR length(trim(NEW.detail))=0 OR NEW.supersedes_record_id IS NOT NULL OR NEW.replaced_by_id IS NOT NULL))))\nBEGIN SELECT RAISE(ABORT,'invalid record kind or content'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_versions_immutable",
+        "tbl_name": "case_record_versions",
+        "sql": "CREATE TRIGGER case_record_versions_immutable BEFORE UPDATE ON case_record_versions BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_versions_no_delete",
+        "tbl_name": "case_record_versions",
+        "sql": "CREATE TRIGGER case_record_versions_no_delete BEFORE DELETE ON case_record_versions BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_records_immutable",
+        "tbl_name": "case_records",
+        "sql": "CREATE TRIGGER case_records_immutable BEFORE UPDATE ON case_records BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_records_no_delete",
+        "tbl_name": "case_records",
+        "sql": "CREATE TRIGGER case_records_no_delete BEFORE DELETE ON case_records BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_summary_feedback",
+        "tbl_name": "case_summary_selections",
+        "sql": "CREATE TRIGGER case_summary_feedback BEFORE INSERT ON case_summary_selections\nWHEN NOT EXISTS (SELECT 1 FROM case_records r JOIN case_record_versions v\n ON v.workspace_id=r.workspace_id AND v.case_id=r.case_id AND v.record_id=r.id\n WHERE r.workspace_id=NEW.workspace_id AND r.case_id=NEW.case_id AND r.id=NEW.record_id\n AND r.kind='feedback' AND v.version=NEW.version AND v.state='active'\n AND (SELECT state FROM case_record_versions WHERE workspace_id=r.workspace_id AND case_id=r.case_id AND record_id=r.id ORDER BY version DESC LIMIT 1)='active')\nBEGIN SELECT RAISE(ABORT,'summary requires an active exact feedback'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_summary_selections_immutable",
+        "tbl_name": "case_summary_selections",
+        "sql": "CREATE TRIGGER case_summary_selections_immutable BEFORE UPDATE ON case_summary_selections BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_summary_selections_no_delete",
+        "tbl_name": "case_summary_selections",
+        "sql": "CREATE TRIGGER case_summary_selections_no_delete BEFORE DELETE ON case_summary_selections BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "cases_identity",
+        "tbl_name": "cases",
+        "sql": "CREATE TRIGGER cases_identity BEFORE UPDATE OF id,workspace_id,code,creator_id,creator_name,created_at ON cases\nBEGIN SELECT RAISE(ABORT,'immutable root identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "cases_no_delete",
+        "tbl_name": "cases",
+        "sql": "CREATE TRIGGER cases_no_delete BEFORE DELETE ON cases\nBEGIN SELECT RAISE(ABORT,'formal roots cannot be deleted'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "collaboration_events_immutable",
+        "tbl_name": "collaboration_events",
+        "sql": "CREATE TRIGGER collaboration_events_immutable BEFORE UPDATE ON collaboration_events BEGIN SELECT RAISE(ABORT,'immutable collaboration history');END"
+      },
+      {
+        "type": "trigger",
+        "name": "collaboration_events_no_delete",
+        "tbl_name": "collaboration_events",
+        "sql": "CREATE TRIGGER collaboration_events_no_delete BEFORE DELETE ON collaboration_events BEGIN SELECT RAISE(ABORT,'immutable collaboration history');END"
+      },
+      {
+        "type": "trigger",
+        "name": "collaboration_facts_immutable",
+        "tbl_name": "collaboration_facts",
+        "sql": "CREATE TRIGGER collaboration_facts_immutable BEFORE UPDATE ON collaboration_facts BEGIN SELECT RAISE(ABORT,'immutable collaboration history');END"
+      },
+      {
+        "type": "trigger",
+        "name": "collaboration_facts_no_delete",
+        "tbl_name": "collaboration_facts",
+        "sql": "CREATE TRIGGER collaboration_facts_no_delete BEFORE DELETE ON collaboration_facts BEGIN SELECT RAISE(ABORT,'immutable collaboration history');END"
+      },
+      {
+        "type": "trigger",
+        "name": "collaboration_request_events_immutable",
+        "tbl_name": "collaboration_request_events",
+        "sql": "CREATE TRIGGER collaboration_request_events_immutable BEFORE UPDATE ON collaboration_request_events BEGIN SELECT RAISE(ABORT,'immutable collaboration history');END"
+      },
+      {
+        "type": "trigger",
+        "name": "collaboration_request_events_no_delete",
+        "tbl_name": "collaboration_request_events",
+        "sql": "CREATE TRIGGER collaboration_request_events_no_delete BEFORE DELETE ON collaboration_request_events BEGIN SELECT RAISE(ABORT,'immutable collaboration history');END"
+      },
+      {
+        "type": "trigger",
+        "name": "collaboration_requests_immutable",
+        "tbl_name": "collaboration_requests",
+        "sql": "CREATE TRIGGER collaboration_requests_immutable BEFORE UPDATE ON collaboration_requests BEGIN SELECT RAISE(ABORT,'immutable collaboration history');END"
+      },
+      {
+        "type": "trigger",
+        "name": "collaboration_requests_no_delete",
+        "tbl_name": "collaboration_requests",
+        "sql": "CREATE TRIGGER collaboration_requests_no_delete BEFORE DELETE ON collaboration_requests BEGIN SELECT RAISE(ABORT,'immutable collaboration history');END"
+      },
+      {
+        "type": "trigger",
+        "name": "content_intents_immutable",
+        "tbl_name": "content_intents",
+        "sql": "CREATE TRIGGER content_intents_immutable BEFORE UPDATE ON content_intents BEGIN SELECT RAISE(ABORT,'immutable content');END"
+      },
+      {
+        "type": "trigger",
+        "name": "content_intents_no_collision",
+        "tbl_name": "content_intents",
+        "sql": "CREATE TRIGGER content_intents_no_collision BEFORE INSERT ON content_intents\n WHEN EXISTS(SELECT 1 FROM root_operations WHERE id=NEW.operation_id)\n BEGIN SELECT RAISE(ABORT,'operation identity already used');END"
+      },
+      {
+        "type": "trigger",
+        "name": "content_intents_no_delete",
+        "tbl_name": "content_intents",
+        "sql": "CREATE TRIGGER content_intents_no_delete BEFORE DELETE ON content_intents BEGIN SELECT RAISE(ABORT,'immutable content');END"
+      },
+      {
+        "type": "trigger",
+        "name": "content_receipt_identity",
+        "tbl_name": "root_operations",
+        "sql": "CREATE TRIGGER content_receipt_identity BEFORE INSERT ON root_operations\n WHEN EXISTS(SELECT 1 FROM content_intents WHERE operation_id=NEW.id AND\n (workspace_id<>NEW.workspace_id OR actor_id<>NEW.actor_id OR request_digest<>NEW.request_digest))\n BEGIN SELECT RAISE(ABORT,'operation identity reserved');END"
+      },
+      {
+        "type": "trigger",
+        "name": "cp_events_immutable",
+        "tbl_name": "cp_events",
+        "sql": "CREATE TRIGGER cp_events_immutable BEFORE UPDATE ON cp_events BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "cp_events_no_delete",
+        "tbl_name": "cp_events",
+        "sql": "CREATE TRIGGER cp_events_no_delete BEFORE DELETE ON cp_events BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "handoff_contents_immutable",
+        "tbl_name": "handoff_contents",
+        "sql": "CREATE TRIGGER handoff_contents_immutable BEFORE UPDATE ON handoff_contents BEGIN SELECT RAISE(ABORT,'immutable collaboration history');END"
+      },
+      {
+        "type": "trigger",
+        "name": "handoff_contents_no_delete",
+        "tbl_name": "handoff_contents",
+        "sql": "CREATE TRIGGER handoff_contents_no_delete BEFORE DELETE ON handoff_contents BEGIN SELECT RAISE(ABORT,'immutable collaboration history');END"
+      },
+      {
+        "type": "trigger",
+        "name": "handoffs_immutable",
+        "tbl_name": "handoffs",
+        "sql": "CREATE TRIGGER handoffs_immutable BEFORE UPDATE ON handoffs BEGIN SELECT RAISE(ABORT,'immutable collaboration history');END"
+      },
+      {
+        "type": "trigger",
+        "name": "handoffs_no_delete",
+        "tbl_name": "handoffs",
+        "sql": "CREATE TRIGGER handoffs_no_delete BEFORE DELETE ON handoffs BEGIN SELECT RAISE(ABORT,'immutable collaboration history');END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_events_immutable",
+        "tbl_name": "project_record_events",
+        "sql": "CREATE TRIGGER project_record_events_immutable BEFORE UPDATE ON project_record_events BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_events_no_delete",
+        "tbl_name": "project_record_events",
+        "sql": "CREATE TRIGGER project_record_events_no_delete BEFORE DELETE ON project_record_events BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_kind",
+        "tbl_name": "project_record_versions",
+        "sql": "CREATE TRIGGER project_record_kind BEFORE INSERT ON project_record_versions\nWHEN NOT EXISTS (SELECT 1 FROM project_records r WHERE r.workspace_id=NEW.workspace_id AND r.project_id=NEW.project_id AND r.id=NEW.record_id\n AND ((r.kind='milestone' AND length(trim(NEW.name))>0 AND NEW.state IS NOT NULL AND NEW.action!='save_agreement')\n OR (r.kind='agreement' AND NEW.name='' AND NEW.state IS NULL AND NEW.due_date IS NULL AND NEW.action='save_agreement')))\nBEGIN SELECT RAISE(ABORT,'invalid Project record kind'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_versions_immutable",
+        "tbl_name": "project_record_versions",
+        "sql": "CREATE TRIGGER project_record_versions_immutable BEFORE UPDATE ON project_record_versions BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_versions_no_delete",
+        "tbl_name": "project_record_versions",
+        "sql": "CREATE TRIGGER project_record_versions_no_delete BEFORE DELETE ON project_record_versions BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_records_immutable",
+        "tbl_name": "project_records",
+        "sql": "CREATE TRIGGER project_records_immutable BEFORE UPDATE ON project_records BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_records_no_delete",
+        "tbl_name": "project_records",
+        "sql": "CREATE TRIGGER project_records_no_delete BEFORE DELETE ON project_records BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "projects_identity",
+        "tbl_name": "projects",
+        "sql": "CREATE TRIGGER projects_identity BEFORE UPDATE OF id,workspace_id,code,creator_id,creator_name,created_at,case_id ON projects\nBEGIN SELECT RAISE(ABORT,'immutable root identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "projects_no_delete",
+        "tbl_name": "projects",
+        "sql": "CREATE TRIGGER projects_no_delete BEFORE DELETE ON projects\nBEGIN SELECT RAISE(ABORT,'formal roots cannot be deleted'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_closures_immutable",
+        "tbl_name": "root_closures",
+        "sql": "CREATE TRIGGER root_closures_immutable BEFORE UPDATE ON root_closures BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_closures_no_delete",
+        "tbl_name": "root_closures",
+        "sql": "CREATE TRIGGER root_closures_no_delete BEFORE DELETE ON root_closures BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_events_immutable",
+        "tbl_name": "root_events",
+        "sql": "CREATE TRIGGER root_events_immutable BEFORE UPDATE ON root_events BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_events_no_delete",
+        "tbl_name": "root_events",
+        "sql": "CREATE TRIGGER root_events_no_delete BEFORE DELETE ON root_events BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_operations_immutable",
+        "tbl_name": "root_operations",
+        "sql": "CREATE TRIGGER root_operations_immutable BEFORE UPDATE ON root_operations BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_operations_no_delete",
+        "tbl_name": "root_operations",
+        "sql": "CREATE TRIGGER root_operations_no_delete BEFORE DELETE ON root_operations BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_reopens_immutable",
+        "tbl_name": "root_reopens",
+        "sql": "CREATE TRIGGER root_reopens_immutable BEFORE UPDATE ON root_reopens BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_reopens_no_delete",
+        "tbl_name": "root_reopens",
+        "sql": "CREATE TRIGGER root_reopens_no_delete BEFORE DELETE ON root_reopens BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "stored_contents_immutable",
+        "tbl_name": "stored_contents",
+        "sql": "CREATE TRIGGER stored_contents_immutable BEFORE UPDATE ON stored_contents BEGIN SELECT RAISE(ABORT,'immutable content');END"
+      },
+      {
+        "type": "trigger",
+        "name": "stored_contents_no_delete",
+        "tbl_name": "stored_contents",
+        "sql": "CREATE TRIGGER stored_contents_no_delete BEFORE DELETE ON stored_contents BEGIN SELECT RAISE(ABORT,'immutable content');END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_agreement_kind",
+        "tbl_name": "task_agreement_refs",
+        "sql": "CREATE TRIGGER task_agreement_kind BEFORE INSERT ON task_agreement_refs WHEN NOT EXISTS (\n SELECT 1 FROM project_records WHERE workspace_id=NEW.workspace_id AND case_id=NEW.case_id AND project_id=NEW.project_id AND id=NEW.record_id AND kind='agreement'\n) BEGIN SELECT RAISE(ABORT,'invalid Task agreement reference'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_agreement_refs_immutable",
+        "tbl_name": "task_agreement_refs",
+        "sql": "CREATE TRIGGER task_agreement_refs_immutable BEFORE UPDATE ON task_agreement_refs BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_agreement_refs_no_delete",
+        "tbl_name": "task_agreement_refs",
+        "sql": "CREATE TRIGGER task_agreement_refs_no_delete BEFORE DELETE ON task_agreement_refs BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_decision_kind",
+        "tbl_name": "task_decision_refs",
+        "sql": "CREATE TRIGGER task_decision_kind BEFORE INSERT ON task_decision_refs WHEN NOT EXISTS (\n SELECT 1 FROM case_records WHERE workspace_id=NEW.workspace_id AND case_id=NEW.case_id AND id=NEW.record_id AND kind='decision'\n) BEGIN SELECT RAISE(ABORT,'invalid Task decision reference'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_decision_refs_immutable",
+        "tbl_name": "task_decision_refs",
+        "sql": "CREATE TRIGGER task_decision_refs_immutable BEFORE UPDATE ON task_decision_refs BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_decision_refs_no_delete",
+        "tbl_name": "task_decision_refs",
+        "sql": "CREATE TRIGGER task_decision_refs_no_delete BEFORE DELETE ON task_decision_refs BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_events_immutable",
+        "tbl_name": "task_events",
+        "sql": "CREATE TRIGGER task_events_immutable BEFORE UPDATE ON task_events BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_events_no_delete",
+        "tbl_name": "task_events",
+        "sql": "CREATE TRIGGER task_events_no_delete BEFORE DELETE ON task_events BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_origins_immutable",
+        "tbl_name": "task_origins",
+        "sql": "CREATE TRIGGER task_origins_immutable BEFORE UPDATE ON task_origins BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_origins_no_delete",
+        "tbl_name": "task_origins",
+        "sql": "CREATE TRIGGER task_origins_no_delete BEFORE DELETE ON task_origins BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "tasks_identity",
+        "tbl_name": "tasks",
+        "sql": "CREATE TRIGGER tasks_identity BEFORE UPDATE OF id,workspace_id,code,creator_id,creator_name,created_at,case_id ON tasks\nBEGIN SELECT RAISE(ABORT,'immutable root identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "tasks_no_delete",
+        "tbl_name": "tasks",
+        "sql": "CREATE TRIGGER tasks_no_delete BEFORE DELETE ON tasks\nBEGIN SELECT RAISE(ABORT,'formal roots cannot be deleted'); END"
+      }
+    ]
+  }
+}

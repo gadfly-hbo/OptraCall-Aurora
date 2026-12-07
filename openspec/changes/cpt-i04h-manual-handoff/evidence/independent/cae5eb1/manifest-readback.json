@@ -1,0 +1,36 @@
+{
+  "candidate": "cae5eb19cda994ceb4e72d7dd8b78d86073772b8",
+  "count": 326,
+  "bytes": 25748160,
+  "readbackErrors": [],
+  "old051Unchanged": true,
+  "reportSha256": "56f015addaeaaeb360326c7cf7b9ad0fba281bd1cf3876ac0b2e11945e63c8de",
+  "manifestSha256": "b7d7fed867336d733c15cbd4e1ea1184342d2bddaf165e3b6848b4a5edadc616",
+  "successfulSyntheticSqlite": [
+    {
+      "path": "baseline-v8-data/aurora.sqlite",
+      "bytes": 593920,
+      "sha256": "16ac8ee8647fb47115b2f7f2c476606738fefd0188830fd99a044cdbf73ad295"
+    },
+    {
+      "path": "http-recheck-data/aurora.sqlite",
+      "bytes": 983040,
+      "sha256": "c28f4683fa683d429c33ba461c0f43e154e16378372dc7bef8dc59ee8ab9f2e9"
+    },
+    {
+      "path": "independent-data/aurora.sqlite",
+      "bytes": 696320,
+      "sha256": "83c7d48e0992f5318255c4335bd041e8bbe83aa0d884069704153e16b6fc4e94"
+    },
+    {
+      "path": "late-receipt-data/aurora.sqlite",
+      "bytes": 593920,
+      "sha256": "8ebecf4518f0b718e2b64f63bfb67355ce8888d47920335e17f6f20a8e16574d"
+    },
+    {
+      "path": "unknown-data-03/aurora.sqlite",
+      "bytes": 622592,
+      "sha256": "f1e56a40eb0182a578fdbdbcf440910715461b81a6bb438c996c9d2fd5afeb59"
+    }
+  ]
+}

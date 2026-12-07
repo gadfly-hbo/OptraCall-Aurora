@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-07T16:34:17.449Z",
+  "url": "http://127.0.0.1:44067/cases",
+  "text": "跳到主要内容\nOptraCall-Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n\n工作空间\n\n工作台\nCase\n任务\n战略与目标\n知识资产\n\n我的关注\n\n关注后可以从这里继续推进\n\n本地存储\n让每一次推进都有迹可循\n设置\nCase\n搜索工作空间\n⌘ K\nt\n返回上个位置\n页面帮助\n\n有 2 项交接或文件保全结果待核对，原请求持续保留。\n\n核对交接原请求 · 原请求任务 2\n\n核对交接原请求 · 原请求任务 1\n\n业务事项\n\nDecision Case\n\n围绕业务问题持续推进，按需要组织项目与任务。\n\n新建 Case\nCase 2\n全部项目 0\n排序\n最近业务变化\n名称\n业务优先级\n全部\n我负责\n我关注\n全部状态\n全部未结束\n推进中\n待观察\n已结束\n当前空间共 2 个 Case · 本次筛选 2 个结果\n筛选与关注不改变业务归属或访问资格\n业务事项\t状态\t负责人\t优先级\t工作与待处理\t最近变化\t\n打开\n\n\n独立UNKNOWN 2\nC-000002\n\t\n推进中\t\na\nagent\n\t\n普通\t\n1 项任务 · 0 项已完成\n待处理暂不可得\n\t12/08 00:34\t\n\n\n独立UNKNOWN 1\nC-000001\n\t\n推进中\t\na\nagent\n\t\n普通\t\n1 项任务 · 0 项已完成\n待处理暂不可得\n\t12/08 00:34\t\nAI 助手",
+  "build": {
+    "commit": "cae5eb19cda994ceb4e72d7dd8b78d86073772b8",
+    "dirty": true,
+    "hostSha256": "d6bc8f33c2433f6099256ee3428a8dccae816898bc34d9e7d64d6491a860a954",
+    "client": {
+      "app.js": "33a5e8b0270db6e21c26536667c72f5fde035d8a39cadcb1939d49717bf35e10",
+      "app.css": "a13df54f522f11f9363bbd0b6adb2fc92702200a3cc6d56696aff8ac1b09a5c9",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "errors": []
+}

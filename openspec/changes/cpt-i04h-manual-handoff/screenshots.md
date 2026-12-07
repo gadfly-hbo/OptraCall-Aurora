@@ -18,3 +18,5 @@
 fullPage长图中的固定壳位置随起始滚动呈现，是浏览器fullPage捕获特性；实际视口图h02–09/12–16另有逐图fullPage标记，最终展示优先采用真实viewport图。没有裁切编辑或用原型图充产品。冻结对照/95条责任和范围差异见ui-mapping/requirements-matrix。用户对明确候选的截图确认仍待，不以本清单/图片路径或作者检查替代。
 
 051原完整非作者FAIL及实物在evidence/independent/051895c，不能沿用为新候选PASS。修复前后真实WIP图在product-review-fix-01/02：02已对齐E侧栏首卡，h17已承接待开始同源列表、h18时间修正后继续写入；产品首卡及图像均无注入样式。原051的精确clean组product-fixed-051895c是历史，不冒作新候选。最终新提交clean截图与独立复核/用户确认待后续实际记录。
+
+cae的clean组product-fixed-cae5eb1及independent/cae5eb1是原71阶段，含F5措辞，不冒作最终UI。product-terminal-fix为F5后真实WIP十组，h19显示已取消/已答复及原等待方；最终新提交clean图/非作者结论和用户明确确认另记。

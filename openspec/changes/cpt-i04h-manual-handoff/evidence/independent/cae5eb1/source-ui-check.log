@@ -1,0 +1,7 @@
+locator.waitFor: Timeout 8000ms exceeded.
+Call log:
+[2m  - waiting for locator('.task-side-column .card-header h2').getByText('参考资料', { exact: true }) to be visible[22m
+
+    at /workspace/scratch/i04h-independent/cae5eb1/source-ui-check.mjs:5:1267 {
+  name: 'TimeoutError'
+}

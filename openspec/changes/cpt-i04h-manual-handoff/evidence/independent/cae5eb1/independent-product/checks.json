@@ -1,0 +1,297 @@
+{
+  "id": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+  "caseId": "a993c07f-813a-4a64-a23d-108a848f3357",
+  "checks": [
+    "actual original binary download exact",
+    "clipboard and downloaded markdown equal",
+    {
+      "acceptedList": "独立复核·整理证据边界\nT-000001\n◈\n独立复核·交接要求准确性\n◇\nCase 直属\n\t\n已承接待开始\t\n负责人\n业务负责人甲\n外部执行者\n外部乙·人工标签\n\t\n普通\n\n未指定日期\n\n\t\n待处理暂不可得\n\t",
+      "acceptedKanban": "已承接待开始\n普通\nT-000001\n独立复核·整理证据边界\n◈\n独立复核·交接要求准确性\n◇\nCase 直属\n\n负责人 业务负责人甲\n外部执行者 外部乙·人工标签\n\n期望日期 未指定日期\n\n待处理暂不可得"
+    },
+    {
+      "focusReturned": true
+    },
+    "R4 invalid time no POST/no pending/no false storage failure; invalid and valid ISO ordinary drafts reopen; corrected exactly one POST",
+    {
+      "realChromiumQuota": {
+        "chars": 5241972,
+        "quotaErrors": 10
+      },
+      "blockedWithoutPOST": true,
+      "reloadedDraftPreserved": true
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "cae5eb19cda994ceb4e72d7dd8b78d86073772b8"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 9
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "view": {
+    "contract": "aurora.collaboration/1",
+    "item": {
+      "kind": "task",
+      "id": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+      "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+      "code": "T-000001",
+      "name": "独立复核·整理证据边界",
+      "creator": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "owner": {
+        "kind": "person",
+        "name": "业务负责人甲"
+      },
+      "revision": 10,
+      "createdAt": "2026-12-07T16:32:05.596Z",
+      "updatedAt": "2026-12-07T16:32:15.110Z",
+      "caseId": "a993c07f-813a-4a64-a23d-108a848f3357",
+      "projectId": null,
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "running"
+    },
+    "actor": {
+      "kind": "local",
+      "id": "local:1000",
+      "name": "agent"
+    },
+    "revision": 9,
+    "priorHistoryUnknown": false,
+    "currentHandoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+    "adoptedHandoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+    "handoffs": [
+      {
+        "id": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "caseId": "a993c07f-813a-4a64-a23d-108a848f3357",
+        "projectId": null,
+        "sequence": 1,
+        "kind": "initial",
+        "predecessorId": null,
+        "recipient": "外部乙·人工标签",
+        "visibility": "restricted",
+        "publicSummary": "",
+        "note": "",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "preparedAt": "2026-12-07T16:32:07.303Z",
+        "briefVersion": 1,
+        "state": {
+          "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+          "send": "sent",
+          "external": "running",
+          "accepted": true,
+          "started": true,
+          "blocked": false,
+          "paused": false,
+          "lastOccurredAt": "2026-12-01T12:00:00.000Z",
+          "lastRecordedAt": "2026-12-07T16:32:15.110Z"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "d22c57c4-f80b-4eb9-a128-a338290bf6cd",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "kind": "copied",
+        "revision": 2,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "local-preparation",
+        "evidence": "已复制本次准确交接 Markdown 文本",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:32:07.909Z",
+        "materialsProvided": false,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      },
+      {
+        "id": "bb86e0e7-6de2-4c8e-9eba-cd1ec1e6ff26",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "kind": "exported",
+        "revision": 3,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "local-preparation",
+        "evidence": "已在本机生成准确交接 Markdown 导出；不证明发送或外部收到",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:32:08.080Z",
+        "materialsProvided": false,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      },
+      {
+        "id": "57cfd584-8a2b-4606-b4b7-b3247d025fc0",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "kind": "sent",
+        "revision": 4,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "manual",
+        "evidence": "独立合成人工事实 sent；无真实渠道",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:32:08.599Z",
+        "materialsProvided": true,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      },
+      {
+        "id": "682fdc8a-50b5-4f7e-bc5a-c67d7ebf3529",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "kind": "received",
+        "revision": 5,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "manual",
+        "evidence": "独立合成人工事实 received；无真实渠道",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:32:08.954Z",
+        "materialsProvided": false,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      },
+      {
+        "id": "b98b9d11-a7bc-4132-b627-533947144c22",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "kind": "accepted",
+        "revision": 6,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "manual",
+        "evidence": "独立合成人工事实 accepted；无真实渠道",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:32:09.326Z",
+        "materialsProvided": false,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      },
+      {
+        "id": "96bef060-7f33-4269-8619-805d32830efc",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "kind": "started",
+        "revision": 7,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "manual",
+        "evidence": "独立合成人工事实 started；无真实渠道",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:32:11.073Z",
+        "materialsProvided": false,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      },
+      {
+        "id": "803ab344-3207-496f-8724-17f3aceaece9",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "kind": "progress",
+        "revision": 8,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "manual",
+        "evidence": "独立合成人工事实 progress；无真实渠道",
+        "occurredAt": "2026-12-01T12:00:00.000Z",
+        "recordedAt": "2026-12-07T16:32:13.668Z",
+        "materialsProvided": false,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      },
+      {
+        "id": "6b2af17f-1eeb-4b61-a72c-c43dc29a17a8",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "kind": "progress",
+        "revision": 9,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "manual",
+        "evidence": "真实浏览器配额不足时不应派发",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:32:15.110Z",
+        "materialsProvided": false,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      }
+    ],
+    "requests": []
+  }
+}

@@ -1,0 +1,462 @@
+{
+  "id": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+  "checks": [
+    "only selected exact input in export; unselected input retained internally",
+    "new adopted requirements queued then started running; distinct request replies; stop request remains running; original process handoff link exact"
+  ],
+  "errors": [],
+  "view": {
+    "contract": "aurora.collaboration/1",
+    "item": {
+      "kind": "task",
+      "id": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+      "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+      "code": "T-000001",
+      "name": "独立复核·整理证据边界",
+      "creator": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "owner": {
+        "kind": "person",
+        "name": "业务负责人甲"
+      },
+      "revision": 19,
+      "createdAt": "2026-12-07T16:32:05.596Z",
+      "updatedAt": "2026-12-07T16:33:40.339Z",
+      "caseId": "a993c07f-813a-4a64-a23d-108a848f3357",
+      "projectId": null,
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "running"
+    },
+    "actor": {
+      "kind": "local",
+      "id": "local:1000",
+      "name": "agent"
+    },
+    "revision": 17,
+    "priorHistoryUnknown": false,
+    "currentHandoffId": "c94e4374-3b6a-490f-b54e-f640f0729b96",
+    "adoptedHandoffId": "c94e4374-3b6a-490f-b54e-f640f0729b96",
+    "handoffs": [
+      {
+        "id": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "caseId": "a993c07f-813a-4a64-a23d-108a848f3357",
+        "projectId": null,
+        "sequence": 1,
+        "kind": "initial",
+        "predecessorId": null,
+        "recipient": "外部乙·人工标签",
+        "visibility": "restricted",
+        "publicSummary": "",
+        "note": "",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "preparedAt": "2026-12-07T16:32:07.303Z",
+        "briefVersion": 1,
+        "state": {
+          "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+          "send": "sent",
+          "external": "superseded",
+          "accepted": true,
+          "started": true,
+          "blocked": false,
+          "paused": false,
+          "lastOccurredAt": "2026-12-01T12:00:00.000Z",
+          "lastRecordedAt": "2026-12-07T16:32:15.110Z"
+        }
+      },
+      {
+        "id": "c94e4374-3b6a-490f-b54e-f640f0729b96",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "caseId": "a993c07f-813a-4a64-a23d-108a848f3357",
+        "projectId": null,
+        "sequence": 2,
+        "kind": "update",
+        "predecessorId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "recipient": "外部乙·人工标签",
+        "visibility": "restricted",
+        "publicSummary": "",
+        "note": "",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "preparedAt": "2026-12-07T16:33:36.797Z",
+        "briefVersion": 2,
+        "state": {
+          "handoffId": "c94e4374-3b6a-490f-b54e-f640f0729b96",
+          "send": "sent",
+          "external": "running",
+          "accepted": true,
+          "started": true,
+          "blocked": false,
+          "paused": false,
+          "lastOccurredAt": null,
+          "lastRecordedAt": "2026-12-07T16:33:38.371Z"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "d22c57c4-f80b-4eb9-a128-a338290bf6cd",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "kind": "copied",
+        "revision": 2,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "local-preparation",
+        "evidence": "已复制本次准确交接 Markdown 文本",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:32:07.909Z",
+        "materialsProvided": false,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      },
+      {
+        "id": "bb86e0e7-6de2-4c8e-9eba-cd1ec1e6ff26",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "kind": "exported",
+        "revision": 3,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "local-preparation",
+        "evidence": "已在本机生成准确交接 Markdown 导出；不证明发送或外部收到",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:32:08.080Z",
+        "materialsProvided": false,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      },
+      {
+        "id": "57cfd584-8a2b-4606-b4b7-b3247d025fc0",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "kind": "sent",
+        "revision": 4,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "manual",
+        "evidence": "独立合成人工事实 sent；无真实渠道",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:32:08.599Z",
+        "materialsProvided": true,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      },
+      {
+        "id": "682fdc8a-50b5-4f7e-bc5a-c67d7ebf3529",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "kind": "received",
+        "revision": 5,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "manual",
+        "evidence": "独立合成人工事实 received；无真实渠道",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:32:08.954Z",
+        "materialsProvided": false,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      },
+      {
+        "id": "b98b9d11-a7bc-4132-b627-533947144c22",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "kind": "accepted",
+        "revision": 6,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "manual",
+        "evidence": "独立合成人工事实 accepted；无真实渠道",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:32:09.326Z",
+        "materialsProvided": false,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      },
+      {
+        "id": "96bef060-7f33-4269-8619-805d32830efc",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "kind": "started",
+        "revision": 7,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "manual",
+        "evidence": "独立合成人工事实 started；无真实渠道",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:32:11.073Z",
+        "materialsProvided": false,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      },
+      {
+        "id": "803ab344-3207-496f-8724-17f3aceaece9",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "kind": "progress",
+        "revision": 8,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "manual",
+        "evidence": "独立合成人工事实 progress；无真实渠道",
+        "occurredAt": "2026-12-01T12:00:00.000Z",
+        "recordedAt": "2026-12-07T16:32:13.668Z",
+        "materialsProvided": false,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      },
+      {
+        "id": "6b2af17f-1eeb-4b61-a72c-c43dc29a17a8",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "27be1253-9902-48de-b58b-f941dbb5e9da",
+        "kind": "progress",
+        "revision": 9,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "manual",
+        "evidence": "真实浏览器配额不足时不应派发",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:32:15.110Z",
+        "materialsProvided": false,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      },
+      {
+        "id": "fdc82f9f-8b10-4053-a68d-f41c2d122013",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "c94e4374-3b6a-490f-b54e-f640f0729b96",
+        "kind": "sent",
+        "revision": 11,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "manual",
+        "evidence": "独立实际UI合成事实 sent",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:33:37.549Z",
+        "materialsProvided": true,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      },
+      {
+        "id": "3ee17606-ab70-4845-a9a0-af8abdadde34",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "c94e4374-3b6a-490f-b54e-f640f0729b96",
+        "kind": "adopted",
+        "revision": 12,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "manual",
+        "evidence": "独立实际UI合成事实 adopted",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:33:37.978Z",
+        "materialsProvided": false,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      },
+      {
+        "id": "496fb5a1-89e8-461a-8eb1-c18fa364892b",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "c94e4374-3b6a-490f-b54e-f640f0729b96",
+        "kind": "started",
+        "revision": 13,
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "source": "manual",
+        "evidence": "独立实际UI合成事实 started",
+        "occurredAt": null,
+        "recordedAt": "2026-12-07T16:33:38.371Z",
+        "materialsProvided": false,
+        "rightsDisposition": "",
+        "priorStateBasis": "",
+        "applied": true
+      }
+    ],
+    "requests": [
+      {
+        "id": "92f590c6-56ea-4b92-9271-d9fcd10ac8b7",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "c94e4374-3b6a-490f-b54e-f640f0729b96",
+        "sequence": 1,
+        "kind": "clarification",
+        "message": "独立澄清请求甲",
+        "waitingFor": "external",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:33:38.774Z",
+        "state": "answered",
+        "response": "只答复甲，不动乙",
+        "updatedAt": "2026-12-07T16:33:39.709Z",
+        "updates": [
+          {
+            "id": "56c7a6c5-b98b-436a-9818-2b7f15b79393",
+            "action": "sent",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:33:38.774Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          },
+          {
+            "id": "6f7f8bc5-034c-430e-b31e-be679b79e9aa",
+            "action": "answer",
+            "response": "只答复甲，不动乙",
+            "occurredAt": "2026-12-01T12:00:00.000Z",
+            "recordedAt": "2026-12-07T16:33:39.709Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      },
+      {
+        "id": "97eaea2e-ebfe-4191-8361-6ce06c5b84f6",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "c94e4374-3b6a-490f-b54e-f640f0729b96",
+        "sequence": 2,
+        "kind": "clarification",
+        "message": "独立澄清请求乙",
+        "waitingFor": "external",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:33:39.215Z",
+        "state": "sent",
+        "response": null,
+        "updatedAt": "2026-12-07T16:33:39.215Z",
+        "updates": [
+          {
+            "id": "08e42cf9-4be2-4df8-8359-6a6c856d9cec",
+            "action": "sent",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:33:39.215Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      },
+      {
+        "id": "a3fd9c8f-19b3-435f-9d6e-a70bb36f7384",
+        "workspaceId": "b5fe4013-5bcf-4dff-beda-6ee4da6c56f0",
+        "taskId": "dae1ce09-ca10-4c2c-80d2-895e2434b4f1",
+        "handoffId": "c94e4374-3b6a-490f-b54e-f640f0729b96",
+        "sequence": 3,
+        "kind": "stop",
+        "message": "请明确确认停止与旧访问处置",
+        "waitingFor": "external",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "createdAt": "2026-12-07T16:33:40.338Z",
+        "state": "sent",
+        "response": null,
+        "updatedAt": "2026-12-07T16:33:40.338Z",
+        "updates": [
+          {
+            "id": "9e16fe11-dcf4-4f0f-a0f8-7adb12bc7364",
+            "action": "sent",
+            "response": "",
+            "occurredAt": null,
+            "recordedAt": "2026-12-07T16:33:40.338Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "source": "manual"
+          }
+        ]
+      }
+    ]
+  }
+}
