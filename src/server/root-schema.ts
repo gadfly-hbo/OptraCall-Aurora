@@ -1,10 +1,11 @@
+import {CONTENT_SCHEMA} from './content-schema.ts';
 import { BRIEF_SCHEMA } from './brief-schema.ts';
 import { DatabaseSync } from 'node:sqlite';
 import { PROJECT_RECORD_SCHEMA } from './project-record-schema.ts';
 import { CASE_RECORD_SCHEMA } from './case-record-schema.ts';
 import { TASK_SCHEMA } from './task-schema.ts';
 
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 export const WORKSPACE_SCHEMA = `CREATE TABLE workspaces (
   singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
   id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),
@@ -165,6 +166,7 @@ export function hasExpectedSchema(db: DatabaseSync, version: number): boolean {
       if (version >= 5) reference.exec(PROJECT_RECORD_SCHEMA);
       if (version >= 6) reference.exec(TASK_SCHEMA);
       if (version >= 7) reference.exec(BRIEF_SCHEMA);
+      if (version >= 8) reference.exec(CONTENT_SCHEMA);
       expected.set(version, signature(reference));
     } finally { reference.close(); }
   }

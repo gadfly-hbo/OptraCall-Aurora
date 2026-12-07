@@ -1,0 +1,39 @@
+RESOURCE_CLOSED /workspace/scratch/i06f-independent-2bc6208/out/probe-data-EIWoQb
+✔ independent HTTP strict coverage rejection has zero intent/files side effects (148.404493ms)
+{"status":201,"body":"{\"contract\":\"aurora.content-receipt/1\",\"operationId\":\"fcc734c4-9790-4cc6-bc33-794e3656eb2d\",\"content\":{\"id\":\"1c5174e3-de04-406d-b4ea-de099cddfb41\",\"workspaceId\":\"b2bc2b4e-32d1-4e00-bd44-e8b62ca040d8\",\"operationId\":\"fcc734c4-9790-4cc6-bc33-794e3656eb2d\",\"name\":\"精确.txt\",\"sizeBytes\":9,\"sha256\":\"3155555bbdff1cc55ef52a8723887281bce38752b6e21f8276a556de9fde94a4\",\"mediaType\":\"text/plain\",\"representation\":{\"kind\":\"text\",\"coverage\":\"full\"},\"actor\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"savedAt\":\"2026-12-07T14:07:26.767Z\"}}","operation":{"contract":"aurora.content-operation/1","operationId":"fcc734c4-9790-4cc6-bc33-794e3656eb2d","status":"completed","input":{"workspaceId":"b2bc2b4e-32d1-4e00-bd44-e8b62ca040d8","operationId":"fcc734c4-9790-4cc6-bc33-794e3656eb2d","name":"精确.txt","sizeBytes":9,"sha256":"3155555bbdff1cc55ef52a8723887281bce38752b6e21f8276a556de9fde94a4","mediaType":"text/plain","representation":{"kind":"text","coverage":"full"}},"contentId":"1c5174e3-de04-406d-b4ea-de099cddfb41","startedAt":"2026-12-07T14:07:26.735Z","receipt":{"contract":"aurora.content-receipt/1","operationId":"fcc734c4-9790-4cc6-bc33-794e3656eb2d","content":{"id":"1c5174e3-de04-406d-b4ea-de099cddfb41","workspaceId":"b2bc2b4e-32d1-4e00-bd44-e8b62ca040d8","operationId":"fcc734c4-9790-4cc6-bc33-794e3656eb2d","name":"精确.txt","sizeBytes":9,"sha256":"3155555bbdff1cc55ef52a8723887281bce38752b6e21f8276a556de9fde94a4","mediaType":"text/plain","representation":{"kind":"text","coverage":"full"},"actor":{"kind":"local","id":"local:1000","name":"agent"},"savedAt":"2026-12-07T14:07:26.767Z"}}}}
+RESOURCE_CLOSED /workspace/scratch/i06f-independent-2bc6208/out/probe-data-SgWnQV
+✖ independent duplicate JSON metadata members are rejected before reservation (KC03) (70.897176ms)
+RESOURCE_CLOSED /workspace/scratch/i06f-independent-2bc6208/out/probe-data-Gl4z3m
+✔ independent actual incomplete HTTP upload retains original pending then exact retry completes (124.850781ms)
+RESOURCE_CLOSED /workspace/scratch/i06f-independent-2bc6208/out/probe-store-3sCmgo
+✔ independent existing conflicting original payload is never overwritten by same pending upload (53.713715ms)
+RESOURCE_CLOSED /workspace/scratch/i06f-independent-2bc6208/out/probe-unreadable-RUUX5t
+✔ independent unreadable bytes remain distinct from authorized immutable metadata and prior receipt (56.738663ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 912.082461
+
+✖ failing tests:
+
+test at out/independent-probes.mjs:18:1
+✖ independent duplicate JSON metadata members are rejected before reservation (KC03) (70.897176ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  201 !== 400
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/i06f-independent-2bc6208/out/independent-probes.mjs:19:320)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 201,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,27 @@
+✔ F01/02/05: real content bytes, metadata and exact receipt survive Host restart without changing existing roots (208.787101ms)
+✔ F05: same-origin, strict metadata, real length/hash, unsafe names and download execution boundaries (174.785602ms)
+✔ F05: duplicate metadata headers and chunked overflow cannot create a completed content object (625.500733ms)
+✔ F03/06: real upload committed with a lost HTTP response is read after restart without a second object (94.535897ms)
+✔ F01/03/04: immutable independent identity, original receipt, actor/space and cross-domain reservation (176.908715ms)
+✔ F02/03: SQL failure leaves reliable bytes and frozen input, restart resumes original ID with no partial metadata (74.701781ms)
+✔ F02/06: cancellation before start, partial stream and after atomic publication never fabricate a completed receipt (72.767421ms)
+✔ F02/03: concurrent identical attempts publish one stable immutable target and share the exact first receipt (74.141722ms)
+✔ F04: corruption, missing bytes and hardlinks preserve metadata and original historical receipt (62.176901ms)
+✔ F04: static ancestor links and fd-open parent replacement return no outside bytes (89.156546ms)
+✔ F02/07: real capacity, original bytes versus full/excerpt/summary and invalid text never get rewritten (857.661679ms)
+✔ F03/06: lost content COMMIT acknowledgement quarantines the shared connection and restart reads the one original receipt (53.104242ms)
+✔ F01: real schema7 upgrade preserves every old table row and exact receipt, with no seeded content (177.353595ms)
+✔ F03: original root operation UUID validation cannot be weakened by extracting the shared primitive (9.868058ms)
+✔ F02: controlled file fsync failure keeps pending intent and original bytes without registering metadata (22.747903ms)
+✔ F03/06: lost intent COMMIT acknowledgement is shared UNKNOWN, restart preserves the exact pending target (30.635976ms)
+✔ F03: input mutation while reading a stream cannot change the reserved descriptor or target (23.196973ms)
+✔ F04/06: cancelling a real fd read returns no partial bytes and keeps the exact immutable receipt (24.337867ms)
+✔ F05/07: non-string text coverage is rejected before reserving an intent or writing bytes (13.330029ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2022.107205

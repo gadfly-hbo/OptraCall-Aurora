@@ -1,0 +1,19 @@
+✔ F01/02/05: real content bytes, metadata and exact receipt survive Host restart without changing existing roots (489.304886ms)
+✔ F05: same-origin, strict metadata, real length/hash, unsafe names and download execution boundaries (187.74139ms)
+✔ F01/03/04: immutable independent identity, original receipt, actor/space and cross-domain reservation (94.881691ms)
+✔ F02/03: SQL failure leaves reliable bytes and frozen input, restart resumes original ID with no partial metadata (88.630856ms)
+✔ F02/06: cancellation before start, partial stream and after atomic publication never fabricate a completed receipt (55.563451ms)
+✔ F02/03: concurrent identical attempts publish one stable immutable target and share the exact first receipt (55.401851ms)
+✔ F04: corruption, missing bytes and hardlinks preserve metadata and original historical receipt (30.357303ms)
+✔ F04: static ancestor links and fd-open parent replacement return no outside bytes (46.866625ms)
+✔ F02/07: real capacity, original bytes versus full/excerpt/summary and invalid text never get rewritten (1325.907185ms)
+✔ F03/06: lost content COMMIT acknowledgement quarantines the shared connection and restart reads the one original receipt (37.817025ms)
+✔ F01: real schema7 upgrade preserves every old table row and exact receipt, with no seeded content (230.019501ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2258.909614

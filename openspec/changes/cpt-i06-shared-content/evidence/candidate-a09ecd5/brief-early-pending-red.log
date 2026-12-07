@@ -1,0 +1,182 @@
+DIAG HTTP 200 http://127.0.0.1:45953/api/tasks/5ec06cb0-2faf-4255-b55b-14b4c38a65d8/brief {"contract":"aurora.brief/1","item":{"kind":"task","id":"5ec06cb0-2faf-4255-b55b-14b4c38a65d8","workspaceId":"7567748f-afac-4759-ad9f-8aa131a81351","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":1,"createdAt":"2026-12-07T14:16:38.325Z","updatedAt":"2026-12-07T14:16:38.325Z","caseId":"299cdf87-5809-483c-a768-b7e43686439b","projectId":"cfad8f82-37dc-4c4a-b45a-7c5b4b9fa422","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"draft"},"actor":{"kind":"local","id":"local:1000","name":"agent"},"current":{"id":"c85ed176-8c01-4dfb-bcfb-67e5e96fcdb1","workspaceId":"7567748f-afac-4759-ad9f-8aa131a81351","taskId":"5ec06cb0-2faf-4255-b55b-14b4c38a65d8","caseId":"299cdf87-5809-483c-a768-b7e43686439b","version":1,"body":"","references":[],"reason":"","providedBy":"","savedAt":"2026-12-07T14:16:38.325Z","actor":{"kind":"local","id":"local:1000","name":"agent"}},"draft":null}
+DIAG HTTP 200 http://127.0.0.1:45953/api/tasks/5ec06cb0-2faf-4255-b55b-14b4c38a65d8/brief/versions {"contract":"aurora.brief-history/1","item":{"kind":"task","id":"5ec06cb0-2faf-4255-b55b-14b4c38a65d8","workspaceId":"7567748f-afac-4759-ad9f-8aa131a81351","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":1,"createdAt":"2026-12-07T14:16:38.325Z","updatedAt":"2026-12-07T14:16:38.325Z","caseId":"299cdf87-5809-483c-a768-b7e43686439b","projectId":"cfad8f82-37dc-4c4a-b45a-7c5b4b9fa422","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"draft"},"versions":[{"id":"c85ed176-8c01-4dfb-bcfb-67e5e96fcdb1","workspaceId":"7567748f-afac-4759-ad9f-8aa131a81351","taskId":"5ec06cb0-2faf-4255-b55b-14b4c38a65d8","caseId":"299cdf87-5809-483c-a768-b7e43686439b","version":1,"reason":"","providedBy":"","savedAt":"2026-12-07T14:16:38.325Z","actor":{"kind":"local","id":"local:1000","name":"agent"},"referenceCount":0}],"next":null}
+CAUSAL BEFORE RELOAD {"aurora.brief.7567748f-afac-4759-ad9f-8aa131a81351.5ec06cb0-2faf-4255-b55b-14b4c38a65d8.local:1000.dfda1aa8-e3b5-4e54-8801-feedee7847a4.editor":"{\"body\":\"# 确认丢失后的准确全文\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":1,\"baseTaskRevision\":1,\"draftRevision\":0}","aurora.brief.7567748f-afac-4759-ad9f-8aa131a81351.5ec06cb0-2faf-4255-b55b-14b4c38a65d8.local:1000.dfda1aa8-e3b5-4e54-8801-feedee7847a4.pending":"{\"input\":{\"workspaceId\":\"7567748f-afac-4759-ad9f-8aa131a81351\",\"id\":\"5ec06cb0-2faf-4255-b55b-14b4c38a65d8\",\"operationId\":\"def60bf3-de31-413b-9443-4b713fb355c3\",\"expectedDraftRevision\":0,\"baseVersion\":1,\"baseTaskRevision\":1,\"body\":\"# 确认丢失后的准确全文\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\"},\"thenSave\":true,\"taskName\":\"甲验证任务\"}"}
+DIAG HTTP 200 http://127.0.0.1:45953/api/tasks/5ec06cb0-2faf-4255-b55b-14b4c38a65d8/brief {"contract":"aurora.brief/1","item":{"kind":"task","id":"5ec06cb0-2faf-4255-b55b-14b4c38a65d8","workspaceId":"7567748f-afac-4759-ad9f-8aa131a81351","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":1,"createdAt":"2026-12-07T14:16:38.325Z","updatedAt":"2026-12-07T14:16:38.325Z","caseId":"299cdf87-5809-483c-a768-b7e43686439b","projectId":"cfad8f82-37dc-4c4a-b45a-7c5b4b9fa422","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"draft"},"actor":{"kind":"local","id":"local:1000","name":"agent"},"current":{"id":"c85ed176-8c01-4dfb-bcfb-67e5e96fcdb1","workspaceId":"7567748f-afac-4759-ad9f-8aa131a81351","taskId":"5ec06cb0-2faf-4255-b55b-14b4c38a65d8","caseId":"299cdf87-5809-483c-a768-b7e43686439b","version":1,"body":"","references":[],"reason":"","providedBy":"","savedAt":"2026-12-07T14:16:38.325Z","actor":{"kind":"local","id":"local:1000","name":"agent"}},"draft":{"id":"724ada01-0408-4274-bc19-63d1d8725472","workspaceId":"7567748f-afac-4759-ad9f-8aa131a81351","taskId":"5ec06cb0-2faf-4255-b55b-14b4c38a65d8","actor":{"kind":"local","id":"local:1000","name":"agent"},"revision":1,"baseVersion":1,"baseTaskRevision":1,"body":"# 确认丢失后的准确全文","references":[],"reason":"","providedBy":"","updatedAt":"2026-12-07T14:16:38.765Z"}}
+DIAG HTTP 200 http://127.0.0.1:45953/api/tasks/5ec06cb0-2faf-4255-b55b-14b4c38a65d8/brief/versions {"contract":"aurora.brief-history/1","item":{"kind":"task","id":"5ec06cb0-2faf-4255-b55b-14b4c38a65d8","workspaceId":"7567748f-afac-4759-ad9f-8aa131a81351","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":1,"createdAt":"2026-12-07T14:16:38.325Z","updatedAt":"2026-12-07T14:16:38.325Z","caseId":"299cdf87-5809-483c-a768-b7e43686439b","projectId":"cfad8f82-37dc-4c4a-b45a-7c5b4b9fa422","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"draft"},"versions":[{"id":"c85ed176-8c01-4dfb-bcfb-67e5e96fcdb1","workspaceId":"7567748f-afac-4759-ad9f-8aa131a81351","taskId":"5ec06cb0-2faf-4255-b55b-14b4c38a65d8","caseId":"299cdf87-5809-483c-a768-b7e43686439b","version":1,"reason":"","providedBy":"","savedAt":"2026-12-07T14:16:38.325Z","actor":{"kind":"local","id":"local:1000","name":"agent"},"referenceCount":0}],"next":null}
+DIAG HTTP 200 http://127.0.0.1:45953/api/operations/def60bf3-de31-413b-9443-4b713fb355c3 {"contract":"aurora.operation/1","state":"committed","item":{"contract":"aurora.brief-draft-mutation/1","workspaceId":"7567748f-afac-4759-ad9f-8aa131a81351","taskId":"5ec06cb0-2faf-4255-b55b-14b4c38a65d8","operationId":"def60bf3-de31-413b-9443-4b713fb355c3","item":{"kind":"task","id":"5ec06cb0-2faf-4255-b55b-14b4c38a65d8","workspaceId":"7567748f-afac-4759-ad9f-8aa131a81351","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":1,"createdAt":"2026-12-07T14:16:38.325Z","updatedAt":"2026-12-07T14:16:38.325Z","caseId":"299cdf87-5809-483c-a768-b7e43686439b","projectId":"cfad8f82-37dc-4c4a-b45a-7c5b4b9fa422","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"draft"},"current":{"id":"c85ed176-8c01-4dfb-bcfb-67e5e96fcdb1","workspaceId":"7567748f-afac-4759-ad9f-8aa131a81351","taskId":"5ec06cb0-2faf-4255-b55b-14b4c38a65d8","caseId":"299cdf87-5809-483c-a768-b7e43686439b","version":1,"body":"","references":[],"reason":"","providedBy":"","savedAt":"2026-12-07T14:16:38.325Z","actor":{"kind":"local","id":"local:1000","name":"agent"}},"draft":{"id":"724ada01-0408-4274-bc19-63d1d8725472","workspaceId":"7567748f-afac-4759-ad9f-8aa131a81351","taskId":"5ec06cb0-2faf-4255-b55b-14b4c38a65d8","actor":{"kind":"local","id":"local:1000","name":"agent"},"revision":1,"baseVersion":1,"baseTaskRevision":1,"body":"# 确认丢失后的准确全文","references":[],"reason":"","providedBy":"","updatedAt":"2026-12-07T14:16:38.765Z"},"changed":true}}
+DIAG SAVE 200 {"contract":"aurora.brief-mutation/1","workspaceId":"7567748f-afac-4759-ad9f-8aa131a81351","taskId":"5ec06cb0-2faf-4255-b55b-14b4c38a65d8","operationId":"c7d32144-eda7-4107-8fa4-91a7852d7eaf","item":{"kind":"task","id":"5ec06cb0-2faf-4255-b55b-14b4c38a65d8","workspaceId":"7567748f-afac-4759-ad9f-8aa131a81351","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":2,"createdAt":"2026-12-07T14:16:38.325Z","updatedAt":"2026-12-07T14:16:39.067Z","caseId":"299cdf87-5809-483c-a768-b7e43686439b","projectId":"cfad8f82-37dc-4c4a-b45a-7c5b4b9fa422","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"ready"},"current":{"id":"c85ed176-8c01-4dfb-bcfb-67e5e96fcdb1","workspaceId":"7567748f-afac-4759-ad9f-8aa131a81351","taskId":"5ec06cb0-2faf-4255-b55b-14b4c38a65d8","caseId":"299cdf87-5809-483c-a768-b7e43686439b","version":2,"body":"# 确认丢失后的准确全文","references":[],"reason":"","providedBy":"","savedAt":"2026-12-07T14:16:39.067Z","actor":{"kind":"local","id":"local:1000","name":"agent"}},"draft":{"id":"724ada01-0408-4274-bc19-63d1d8725472","workspaceId":"7567748f-afac-4759-ad9f-8aa131a81351","taskId":"5ec06cb0-2faf-4255-b55b-14b4c38a65d8","actor":{"kind":"local","id":"local:1000","name":"agent"},"revision":2,"baseVersion":2,"baseTaskRevision":2,"body":"# 确认丢失后的准确全文","references":[],"reason":"","providedBy":"","updatedAt":"2026-12-07T14:16:39.069Z"},"changed":true}
+DIAG BEFORE CLOSE 跳到主要内容
+OptraCall-Aurora
+持续做出更好的决策
+A
+Aurora
+本地工作空间
+
+工作空间
+
+工作台
+Case
+任务
+战略与目标
+知识资产
+
+我的关注
+
+关注后可以从这里继续推进
+
+本地存储
+让每一次推进都有迹可循
+设置
+任务
+搜索工作空间
+⌘ K
+t
+返回上个位置
+页面帮助
+
+有 1 项说明书保存结果待核对，导航或重开后原请求继续保留。
+
+核对说明书原请求 · 甲验证任务
+
+任务中心
+T-000001
+T-000001
+待完善
+高
+甲验证任务
+
+Task 管理记录 · 说明书 v1
+
+编辑基本信息
+任务过程
+任务助手
+本地管理状态
+待完善
+最近业务变化 12/07 22:16
+外部最后已知
+尚无已记录的外部交接
+
+外部协作尚未连接，不推定实时状态。
+
+当前本地记录 · 2026-12-07T14:16:38.325Z
+任务说明书
+外发与进展
+交付与验收
+当前保存与外部交接分别管理
+
+尚无外发；本地保存、实际发送与对方采用分别记录。
+
+上次保存结果待核对。当前输入已保留，请核对原结果后继续。
+
+原保存结果待核对，正文、选材与原请求已保全。
+
+核对说明书原结果
+有尚未保存为版本的修改
+
+编辑稿基于 v1，当前保存 v1。明确保存才形成版本。
+
+继续编辑稿
+
+当前保存版
+
+任务说明书 v1
+
+本地保存版本，不代表已外发、发布或满足全部交接条件。
+
+编辑正文
+粘贴外部全文
+检查整稿
+
+保存人 agent
+12/07 22:16
+
+正文尚未填写
+
+当前版本可以是不完整的本地记录，建议章节和自定义结构均可逐步补充。
+
+任务过程
+查看完整过程
+保存任务说明书
+
+agent · 12/07 22:16
+
+创建任务
+
+agent · 12/07 22:16
+
+参考资料
+
+此保存版冻结的准确来源 · 可选
+
+此版未选择参考资料。
+
+绑定不自动发布、授权或改变外部执行要求。
+
+保存版本 · 1
+比较
+v1
+当前保存
+
+未填写修改说明
+
+agent · 12/07 22:16
+
+0 项准确引用 · 交接采用暂不可核
+
+准确阅读回填到编辑稿
+完整版本记录
+任务管理信息
+编辑
+负责人
+周宁
+外部执行者
+尚未指定
+管理优先级
+高
+期望日期
+2026/12/18
+用途
+未设置
+创建人
+agent
+创建时间
+12/07 22:16
+主 Case
+Task查询与归属
+推进中
+所属项目
+任务共同交付项目
+推进中
+整理项目归属
+
+负责人管理本地计划，执行者由交接记录确定；属性修订不会追改外部约定。
+
+本任务待处理
+提醒、未接收进展与待验收交付暂不可得，当前没有用状态换算份数。
+状态与处理边界
+
+已保存 draft 是正式 Task。待外发仅表示基本准备，外部事实由真实接收记录确定。
+
+终止未交接任务
+AI 助手 {"aurora.brief.7567748f-afac-4759-ad9f-8aa131a81351.5ec06cb0-2faf-4255-b55b-14b4c38a65d8.local:1000.dfda1aa8-e3b5-4e54-8801-feedee7847a4.editor":"{\"body\":\"# 确认丢失后的准确全文\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":1,\"baseTaskRevision\":1,\"draftRevision\":1}","aurora.brief.7567748f-afac-4759-ad9f-8aa131a81351.5ec06cb0-2faf-4255-b55b-14b4c38a65d8.local:1000.dfda1aa8-e3b5-4e54-8801-feedee7847a4.pending":"{\"input\":{\"workspaceId\":\"7567748f-afac-4759-ad9f-8aa131a81351\",\"id\":\"5ec06cb0-2faf-4255-b55b-14b4c38a65d8\",\"operationId\":\"c7d32144-eda7-4107-8fa4-91a7852d7eaf\",\"expectedRevision\":1,\"expectedVersion\":1,\"draftRevision\":1},\"thenSave\":false,\"taskName\":\"甲验证任务\"}"}
+✖ BV04/05 browser: lost save ACK survives reload and resolves the original operation without a second version (9437.445783ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10187.45171
+
+✖ failing tests:
+
+test at ../scratch/i06f-candidate-a09ecd5/brief-early-pending-causal.mjs:949:1
+✖ BV04/05 browser: lost save ACK survives reload and resolves the original operation without a second version (9437.445783ms)
+  locator.waitFor: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for getByTestId('brief-saved-body').getByRole('heading', { name: '确认丢失后的准确全文', exact: true }) to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/scratch/i06f-candidate-a09ecd5/brief-early-pending-causal.mjs:952:410) {
+    name: 'TimeoutError'
+  }

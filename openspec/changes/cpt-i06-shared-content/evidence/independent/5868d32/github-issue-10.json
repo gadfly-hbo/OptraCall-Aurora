@@ -1,0 +1,40 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "issue": {
+      "id": 6811985181,
+      "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/10",
+      "title": "v0.1.0：全产品实施总账与持续交付",
+      "issue_number": 10,
+      "body": "## 目标\n按已批准产品方案、冻结 v13＋品牌增量及现行工程流程，建立覆盖 0.1.0 的唯一实施总账，并持续推进实际开发；不重开已确认规划。\n\n## 完整范围\n- 12 组 Spec：112 主模块／542 子决定逐项映射到实施包、依赖、状态和验收证据。\n- CPT38（DM20＋SB18）、KC48、IN01–07、RU20／SM11／FE15／BE15／EN10 分别追踪，不与产品计数相加。\n- 保留已交付骨架、启动器、I01、I02-A 的真实证据；从 I02-B 决策／反馈／当前摘要继续纵向开发。\n- 每次复用核来源可访问性、精确身份、边界差异及新验证；不整搬旧 App／Store／JSON 账本。\n- 任务包按依赖逐项领取，SDD/TDD、非作者完整候选复核、适用 PR 和真实 CI；UI 编码前真实浏览器阅读 v13，PR 前真实产品截图取得明确候选确认。\n\n## 边界\n不操作两台 Mac；普通技术选择自主处理；新增权限、提供方、费用或实质产品变化时只提出聚焦问题。真实云／市场／模型／SDK 未接通时不得将未连接或模拟当成版本验收完成。\n\n## 当前基线\nmain `8b8f18c2601feeed81c2971a09345ae929e44e3e`，工作树干净。I02-A 的 Git／CI／用户截图确认及结案见 #8、PR #9。\n\n本工单保持开放，直至全部强制范围有适用真实证据并完成 0.1.0 发布验收。总账文档与覆盖清单在任务分支交付；后续切片另用子工单，不为 542 行机械创建 542 张票。",
+      "state": "open",
+      "user": {
+        "login": "gadfly-hbo",
+        "name": "gadfly-hbo",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+        "id": 252105819
+      },
+      "assignees": null,
+      "labels": null,
+      "milestone": null,
+      "state_reason": null,
+      "comments": 5,
+      "created_at": "2026-12-05T13:10:45Z",
+      "updated_at": "2026-12-07T11:15:59Z",
+      "closed_at": null,
+      "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/10",
+      "display_title": "v0.1.0：全产品实施总账与持续交付"
+    },
+    "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/10",
+    "title": "v0.1.0：全产品实施总账与持续交付",
+    "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/10",
+    "display_title": "v0.1.0：全产品实施总账与持续交付"
+  },
+  "isError": false
+}

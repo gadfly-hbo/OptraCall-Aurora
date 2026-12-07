@@ -1,0 +1,10 @@
+✔ BV04/05 browser: lost save ACK survives reload and resolves the original operation without a second version (3264.067946ms)
+✔ BV05 browser: pending Brief save remains reachable after navigation and reads original receipt before any replay (2221.015545ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6213.284812

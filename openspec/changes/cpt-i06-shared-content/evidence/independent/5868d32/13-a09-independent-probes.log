@@ -1,0 +1,23 @@
+RESOURCE_CLOSED /workspace/scratch/i06f-independent-2bc6208/out/probe-data-gvS6ja
+✔ independent HTTP strict coverage rejection has zero intent/files side effects (164.810968ms)
+{"status":400,"body":"{\"contract\":\"aurora.error/1\",\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"The content request could not be completed.\"}}","operation":null}
+RESOURCE_CLOSED /workspace/scratch/i06f-independent-2bc6208/out/probe-data-mDQUPs
+✔ independent duplicate JSON metadata members are rejected before reservation (KC03) (37.596173ms)
+RESOURCE_CLOSED /workspace/scratch/i06f-independent-2bc6208/out/probe-data-N23Ksj
+✔ independent actual incomplete HTTP upload retains original pending then exact retry completes (158.998748ms)
+RESOURCE_CLOSED /workspace/scratch/i06f-independent-2bc6208/out/probe-store-9oJ04z
+✔ independent existing conflicting original payload is never overwritten by same pending upload (39.318338ms)
+RESOURCE_CLOSED /workspace/scratch/i06f-independent-2bc6208/out/probe-unreadable-XEJlxS
+✔ independent unreadable bytes remain distinct from authorized immutable metadata and prior receipt (59.607457ms)
+RESOURCE_CLOSED /workspace/scratch/i06f-independent-2bc6208/out/json-probe-ZnNS55
+✔ independent strict scanner rejects decoded-equivalent nested duplicates and BOM on upload and resume (73.009985ms)
+RESOURCE_CLOSED /workspace/scratch/i06f-independent-2bc6208/out/json-probe-30jVJf
+✔ independent legal JSON whitespace, key escapes, order and punctuation preserve exact request and bytes (375.479654ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1221.673673

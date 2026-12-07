@@ -1,0 +1,12 @@
+{
+  "candidate": "a09ecd5543737f599bcff2ddc6666a4db791a000",
+  "baseline": "5fbfb80d80fbd08a97c708a4f49e44571088244d",
+  "dirty": false,
+  "actualProductBytesEqual": true,
+  "client": {
+    "app.js": "b039d0f9ca607ed5da43ab6e909881cc93ab991ecf27dc0051174656d3d725bb",
+    "app.css": "c5ee6ff7ac97752133822139b62f933e37257d71f4c1181d92a7e7dd68aa5d2e",
+    "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+  },
+  "sourceApiDiff": "diff --git a/src/client/api.ts b/src/client/api.ts\nindex 0e82fa0..d2606b3 100644\n--- a/src/client/api.ts\n+++ b/src/client/api.ts\n@@ -39,7 +39,7 @@ function nonempty(value: unknown): value is string {\n \n function healthResponse(value: unknown): value is HealthResponse {\n   if (!record(value) || value.contract !== 'aurora.health/1' || value.service !== 'optracall-aurora-local' || value.status !== 'ok') return false;\n-  if (!record(value.storage) || value.storage.state !== 'ready' || value.storage.schemaVersion !== 7) return false;\n+  if (!record(value.storage) || value.storage.state !== 'ready' || value.storage.schemaVersion !== 8) return false;\n   const integrations = value.integrations;\n   if (!record(integrations)) return false;\n   return record(integrations.pi) && integrations.pi.targetVersion === '1.4.0' && integrations.pi.state === 'not_connected'\n"
+}

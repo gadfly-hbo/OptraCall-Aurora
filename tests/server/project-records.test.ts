@@ -93,7 +93,7 @@ test('PC03/06: exact v4 upgrades preserve all original rows/receipts and parent 
   old.caseRecords.write({workspaceId:w,caseId:a.id,operationId:randomUUID(),expectedRevision:a.revision,action:'create',kind:'feedback',content:'原反馈',detail:'原来源',factAt:'2026-12-04T00:00:00Z',selectSummary:true});
   const tables=db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'").all().map(r=>String(r.name)),before=Object.fromEntries(tables.map(name=>[name,db.prepare(`SELECT * FROM ${name}`).all()]));db.close();
   const store=openWorkspaceStore(dir);t.after(()=>store.close());const after=new DatabaseSync(join(dir,'aurora.sqlite'));t.after(()=>after.close());
-  for(const table of tables)assert.deepEqual(after.prepare(`SELECT * FROM ${table}`).all(),before[table]);assert.equal(after.prepare('PRAGMA user_version').get()?.user_version,7);
+  for(const table of tables)assert.deepEqual(after.prepare(`SELECT * FROM ${table}`).all(),before[table]);assert.equal(after.prepare('PRAGMA user_version').get()?.user_version,8);
   const command=store.forActor(actor),node=command.projectRecords.write({workspaceId:w,projectId:p.id,operationId:randomUUID(),expectedRevision:1,expectedRound:1,action:'create_node',name:'已有节点'}).record;
   // Deliberate connection-local read failure, never a production bypass or fixture database deletion.
   const prepare=after.prepare.bind(after);after.prepare=sql=>{if(sql.includes('SELECT * FROM cases'))throw new Error('synthetic parent unavailable');return prepare(sql);};

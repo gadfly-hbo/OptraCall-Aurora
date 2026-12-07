@@ -1,3 +1,5 @@
+import {handleContentRequest} from './content-http.ts';
+import type {ContentCommands} from '../shared/content-contracts.ts';
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Socket } from 'node:net';
@@ -18,6 +20,7 @@ export interface LocalHost {
   readonly workspace: WorkspaceInfo;
   /** Host-bound capability; HTTP exposes only explicitly supported management commands. */
   readonly management: RootCommands;
+  readonly contents:ContentCommands;
   close(): Promise<void>;
 }
 
@@ -64,6 +67,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   const actor = { kind: 'local' as const, id: `local:${localUser.uid}`, name: localUser.username };
   const store = openWorkspaceStore(dataDir);
   const management = store.forActor(actor);
+  const contents=store.contentsForActor(actor);
   const allowedHosts = new Set<string>();
   const server = createServer(async (request, response) => {
     request.on('error', () => { /* A cancelled read owns no business operation to retry. */ });
@@ -80,6 +84,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
         request.resume();
         return;
       }
+      if(await handleContentRequest(request,response,{contents,workspace:store.workspace}))return;
       if (await handleManagementRequest(request, response, { commands: management, workspace: store.workspace, actor })) return;
       if (request.method !== 'GET') {
         response.setHeader('Allow', 'GET');
@@ -142,6 +147,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
     origin: `http://127.0.0.1:${address.port}`,
     workspace: store.workspace,
     management,
+    contents,
     close() {
       closing ??= new Promise<void>((resolve, reject) => {
         // Normal responses drain first; incomplete/cancelled clients cannot pin shutdown.

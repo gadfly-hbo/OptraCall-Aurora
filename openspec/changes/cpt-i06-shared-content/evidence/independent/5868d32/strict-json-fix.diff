@@ -1,0 +1,210 @@
+diff --git a/docs/shared-content.md b/docs/shared-content.md
+index 0a47d34..c2b2f5a 100644
+--- a/docs/shared-content.md
++++ b/docs/shared-content.md
+@@ -24,7 +24,7 @@ Host的`WorkspaceStore.contentsForActor(actor)`及`LocalHost.contents`提供同
+ 
+ | 入口 | 行为 |
+ | --- | --- |
+-| POST `/api/contents` | application/octet-stream原bytes；`X-Aurora-Content`为不带padding的base64url UTF8 JSON，字段见StoreContentInput，最多8192字符。独立25MiB单文件默认，实际流/预期长度/hash均核，其他JSON业务路由上限不放宽。 |
++| POST `/api/contents` | application/octet-stream原bytes；`X-Aurora-Content`为不带padding的base64url UTF8 JSON，字段见StoreContentInput，最多8192字符；结构UTF8无BOM、拒重复JSON成员（含转义等价键/嵌套），resume正文同约束。独立25MiB单文件默认，实际流/预期长度/hash均核，其他JSON业务路由上限不放宽。 |
+ | GET `/api/contents/:contentId` | 返回准确metadata，不访问其他路径或制造对象。 |
+ | GET `/api/contents/:contentId/bytes` | 真实准确下载；强制attachment、application/octet-stream、nosniff/CSP sandbox/no-store，声明MIME不会让浏览器执行内容。 |
+ | GET `/api/contents/operations/:operationId` | pending或原completed回执；未知404、无权403，不把unknown当无副作用。 |
+diff --git a/openspec/changes/cpt-i06-shared-content/evidence/author-wip/30-duplicate-json-red.log b/openspec/changes/cpt-i06-shared-content/evidence/author-wip/30-duplicate-json-red.log
+new file mode 100644
+index 0000000..a73fc70
+--- /dev/null
++++ b/openspec/changes/cpt-i06-shared-content/evidence/author-wip/30-duplicate-json-red.log
+@@ -0,0 +1,29 @@
++✖ F05/07 KC03: ambiguous JSON members and UTF8 BOM are rejected without reserving content or changing the original receipt (94.795468ms)
++ℹ tests 1
++ℹ suites 0
++ℹ pass 0
++ℹ fail 1
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 459.992438
++
++✖ failing tests:
++
++test at tests/server/content-http.test.ts:48:1
++✖ F05/07 KC03: ambiguous JSON members and UTF8 BOM are rejected without reserving content or changing the original receipt (94.795468ms)
++  AssertionError [ERR_ASSERTION]: {"contract":"aurora.content-receipt/1","operationId":"a0c41775-4db0-4aa0-bb7a-1c0c7f5f3c79","content":{"id":"1dfa6862-8099-4c5d-8f21-a01dcd25dcb2","workspaceId":"45b182bb-e7d6-4210-bbd7-186facd9dff5","operationId":"a0c41775-4db0-4aa0-bb7a-1c0c7f5f3c79","name":"精确.txt","sizeBytes":36,"sha256":"101a80a1dbeb08403f5f1d60bd484cffa75cea7742f91f2cb7bdfd9566df2d5d","mediaType":"text/plain","representation":{"kind":"text","coverage":"full"},"actor":{"kind":"local","id":"local:1000","name":"agent"},"savedAt":"2026-12-07T14:08:48.039Z"}}
++  
++  201 !== 400
++  
++      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/content-http.test.ts:57:98)
++      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
++      at async Test.run (node:internal/test_runner/test:1454:7)
++      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
++    generatedMessage: false,
++    code: 'ERR_ASSERTION',
++    actual: 201,
++    expected: 400,
++    operator: 'strictEqual',
++    diff: 'simple'
++  }
+diff --git a/openspec/changes/cpt-i06-shared-content/evidence/author-wip/31-duplicate-json-green.log b/openspec/changes/cpt-i06-shared-content/evidence/author-wip/31-duplicate-json-green.log
+new file mode 100644
+index 0000000..ce6f1f3
+--- /dev/null
++++ b/openspec/changes/cpt-i06-shared-content/evidence/author-wip/31-duplicate-json-green.log
+@@ -0,0 +1,28 @@
++✔ F01/02/05: real content bytes, metadata and exact receipt survive Host restart without changing existing roots (205.860334ms)
++✔ F05: same-origin, strict metadata, real length/hash, unsafe names and download execution boundaries (163.859442ms)
++✔ F05: duplicate metadata headers and chunked overflow cannot create a completed content object (456.647354ms)
++✔ F03/06: real upload committed with a lost HTTP response is read after restart without a second object (68.542747ms)
++✔ F05/07 KC03: ambiguous JSON members and UTF8 BOM are rejected without reserving content or changing the original receipt (56.491019ms)
++✔ F01/03/04: immutable independent identity, original receipt, actor/space and cross-domain reservation (123.371794ms)
++✔ F02/03: SQL failure leaves reliable bytes and frozen input, restart resumes original ID with no partial metadata (54.347875ms)
++✔ F02/06: cancellation before start, partial stream and after atomic publication never fabricate a completed receipt (37.249516ms)
++✔ F02/03: concurrent identical attempts publish one stable immutable target and share the exact first receipt (78.372456ms)
++✔ F04: corruption, missing bytes and hardlinks preserve metadata and original historical receipt (46.730719ms)
++✔ F04: static ancestor links and fd-open parent replacement return no outside bytes (54.98288ms)
++✔ F02/07: real capacity, original bytes versus full/excerpt/summary and invalid text never get rewritten (674.234265ms)
++✔ F03/06: lost content COMMIT acknowledgement quarantines the shared connection and restart reads the one original receipt (47.148549ms)
++✔ F01: real schema7 upgrade preserves every old table row and exact receipt, with no seeded content (579.219902ms)
++✔ F03: original root operation UUID validation cannot be weakened by extracting the shared primitive (18.354073ms)
++✔ F02: controlled file fsync failure keeps pending intent and original bytes without registering metadata (53.627927ms)
++✔ F03/06: lost intent COMMIT acknowledgement is shared UNKNOWN, restart preserves the exact pending target (53.511202ms)
++✔ F03: input mutation while reading a stream cannot change the reserved descriptor or target (42.198973ms)
++✔ F04/06: cancelling a real fd read returns no partial bytes and keeps the exact immutable receipt (53.261056ms)
++✔ F05/07: non-string text coverage is rejected before reserving an intent or writing bytes (16.274862ms)
++ℹ tests 20
++ℹ suites 0
++ℹ pass 20
++ℹ fail 0
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 2240.278161
+diff --git a/openspec/changes/cpt-i06-shared-content/evidence/author-wip/32-duplicate-json-types.log b/openspec/changes/cpt-i06-shared-content/evidence/author-wip/32-duplicate-json-types.log
+new file mode 100644
+index 0000000..fce6115
+--- /dev/null
++++ b/openspec/changes/cpt-i06-shared-content/evidence/author-wip/32-duplicate-json-types.log
+@@ -0,0 +1,4 @@
++
++> optracall-aurora@0.1.0 typecheck
++> tsc --noEmit
++
+diff --git a/openspec/changes/cpt-i06-shared-content/evidence/author-wip/manifest.json b/openspec/changes/cpt-i06-shared-content/evidence/author-wip/manifest.json
+index c8718af..00340ba 100644
+--- a/openspec/changes/cpt-i06-shared-content/evidence/author-wip/manifest.json
++++ b/openspec/changes/cpt-i06-shared-content/evidence/author-wip/manifest.json
+@@ -111,6 +111,18 @@
+     "bytes": 52,
+     "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+   },
++  "30-duplicate-json-red.log": {
++    "bytes": 1541,
++    "sha256": "741fa34950fe109af292d48ea5070abb4b38299667e0ba1621a3db70e2123705"
++  },
++  "31-duplicate-json-green.log": {
++    "bytes": 2533,
++    "sha256": "20e16680d718de229a1208c24bf011fd11d6456230a21019082938e31c4de95d"
++  },
++  "32-duplicate-json-types.log": {
++    "bytes": 52,
++    "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
++  },
+   "client-delta.json": {
+     "bytes": 769,
+     "sha256": "4006c6001b4f036984d448b78330b5aacde3b21a4ecd9972b559096286751920"
+diff --git a/openspec/changes/cpt-i06-shared-content/result.md b/openspec/changes/cpt-i06-shared-content/result.md
+index 9657ef0..f4c7ea2 100644
+--- a/openspec/changes/cpt-i06-shared-content/result.md
++++ b/openspec/changes/cpt-i06-shared-content/result.md
+@@ -28,3 +28,11 @@ I03B前序PR22/main5fbfb80/PR及main真实CI/关闭结案已补最新阶段与74
+ ### 作者继续自检发现的严格输入修复
+ 
+ 2bc6208固定后，自检发现text coverage使用String()会让数组[full]延后到SQL参数失败；27永久反例真实RED（非INVALID_INPUT而是SQLite绑定TypeError），已保原日志。改为typeof string再核enum，28文件/HTTP19/19和29类型GREEN；无效值在原意图和文件写入前拒绝。本次不扩大协议，修复F05/07原本严格字段约定。2bc6208的已运行结果仅覆盖原候选；新完整SHA另固定/重验并由非作者核定，旧FAIL保留。
++
++### 非作者发现与修复（原FAIL保留）
++
++非作者在d493独立探针发现content HTTP用JSON.parse默认接受重复JSON成员，返回201并产生正式payload/intent；按KC03准确结构边界判P2，完整原探针/日志随最终复核封存。作者30永久真实HTTP反例RED（201≠400），私有有界解码先用原生JSON.parse核标准语法，再词法扫描规范解码后的对象键，拒重复/转义等价键/嵌套重复；明确拒UTF8 BOM，metadata与resume共用。未改旧management JSON合同或加依赖，不实现JCS。31文件/API20/20及32类型GREEN；包含合法引号/花括号/逗号/中文emoji名称仍可用、坏resume不改变原回执。规格仅明示已批准KC03和严格输入的实施细节。
++
++旧2bc clean构建核心139和浏览器62均通过；浏览器运行期间作者已修改内容校验源码，dist仍标固定2bc/dirty=false，故此结果只属该原构建及原139，不冒充新SHA完整验证。旧branch CI47837560832被正常后续push的既有concurrency取消（Node25已过，Node26未完成），不能记完整CI PASS。d493及后续实际CI另核。
++
++数据/回退限制：schema8加法后不自动降级数据库，旧schema7代码不会打开8；代码回退不等于文件/数据回退。保留已有数据库、内容、暂存和原回执，先停止并隔离问题版本、按独立副本核兼容，不恢复旧快照覆盖新增工作。本单无GC/备份恢复及真实断电保证，无Mac采用。
+diff --git a/openspec/changes/cpt-i06-shared-content/spec.md b/openspec/changes/cpt-i06-shared-content/spec.md
+index 2bd30ac..3fe2d80 100644
+--- a/openspec/changes/cpt-i06-shared-content/spec.md
++++ b/openspec/changes/cpt-i06-shared-content/spec.md
+@@ -8,7 +8,7 @@ Refs #21/#10。唯一作者Codex /root，领取7483691916，分支codex/cpt-i06-
+ | F02 可靠文件 | 私有暂存目录中独占写payload，校验真实流的长度/hash、fsync文件及目录，然后原子移动整个非空内容目录到正式contents/独立UUID，再短事务关联metadata/原回执；不得以rename覆盖正式payload。损坏/超限/中断/写盘失败无半份正式记录；保原意图与已知文件事实，不自动清理未知原件。|
+ | F03 幂等/续办 | 复用现有root_operations、请求摘要及COMMIT未知隔离的小原语，不建第二正式操作账本或全产品队列。意图固定workspace/actor/operation/准确声明/独立content ID；同操作异载荷冲突，跨领域操作号碰撞拒绝。同请求返回原回执；准确GET先核结果。已可靠发布但未提交metadata者可明确resume，核真实bytes后同原请求完成，不补新操作或覆盖现稿。|
+ | F04 准确读/权限 | Host绑定当前actor/workspace，metadata/bytes/原操作分别准确读；metadata保留已知身份，不因文件缺失归零。下载前核固定路径组件/真实普通文件/nlink/打开fd/前后ino/dev/size/纳秒时间及准确SHA。缺件、损坏、暂不可读与无权分开；不把查metadata当bytes已读取/验收。|
+-| F05 HTTP | loopback原Host/Origin边界保持。POST /api/contents以application/octet-stream原bytes＋有界base64url JSON元数据header输入，含操作与预期size/hash；写需同源/x-aurora-request。GET /api/contents/:id及/bytes、/api/contents/operations/:operationId；POST同operation的/resume只核原意图。未知字段/重复headers/非法ID、越界声明/实际流超限拒绝，其他原JSON路由上限不放宽。原件单文件25MiB工程默认，标准MIME为声明，下载强制attachment/octet-stream/nosniff/CSP sandbox、无跨域或可执行内容。|
++| F05 HTTP | loopback原Host/Origin边界保持。POST /api/contents以application/octet-stream原bytes＋有界base64url JSON元数据header输入，含操作与预期size/hash；写需同源/x-aurora-request。GET /api/contents/:id及/bytes、/api/contents/operations/:operationId；POST同operation的/resume只核原意图。未知字段/重复headers或JSON成员（含转义等价键及嵌套）/UTF8 BOM/非法ID、越界声明/实际流超限拒绝，其他原JSON路由上限不放宽。原件单文件25MiB工程默认，标准MIME为声明，下载强制attachment/octet-stream/nosniff/CSP sandbox、无跨域或可执行内容。|
+ | F06 取消/未知 | read/save可取消，await后核资格；未提交metadata不宣称完成，发布后取消仍保文件及原意图可核。已提交POST ACK丢失不当未发生，先读原回执；COMMIT无法确定时沿原共享隔离，重开按原操作核，不盲重放。|
+ | F07 范围/所见 | representation为original_bytes或text（full/excerpt/summary）；text须实际UTF8无BOM但不改bytes/换行，原件可任意binary。普通链接继续只是已有明确输入，无文件bytes/hash或自动抓取。服务不做选材、知识确认、业务验收、发布/授权；I04H/D/K/KC正式消费者后续，不造模拟业务对象。|
+ | F08 复用/可见影响 | BE10固定旧源readBytes/独占写/fsync精选抽离，RU03准确已存在目标/原载荷续办仅参考，不迁JSON catalog/业务Store/旧Project路径/JCS假替代。现有可靠操作仅等价抽离，旧消费者全回归。此次只新增服务/typed API，无新页面/样式/前端接线，CSS/HTML与页面渲染源应逐hash不变；客户端JS仅允许health精确schema guard的7→8协议常量适配并逐差异核定，非作者独立核定无可见UI影响；如变更实际涉及UI，先停该编码、真实浏览器读适用v13并走实物门禁。|
+diff --git a/src/server/content-http.ts b/src/server/content-http.ts
+index 8b13f70..b75d625 100644
+--- a/src/server/content-http.ts
++++ b/src/server/content-http.ts
+@@ -8,10 +8,27 @@ class RequestError extends Error{readonly status:number;readonly code:string;con
+ const json=(r:ServerResponse,status:number,value:unknown)=>{r.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});r.end(JSON.stringify(value));};
+ function count(r:IncomingMessage,key:string){let n=0;for(let i=0;i<r.rawHeaders.length;i+=2)if(r.rawHeaders[i]?.toLowerCase()===key)n++;return n;}
+ function writeGuard(r:IncomingMessage){if(r.headers.origin!==`http://${r.headers.host}`||count(r,'x-aurora-request')!==1||r.headers['x-aurora-request']!=='1'||r.headers['sec-fetch-site']!==undefined&&r.headers['sec-fetch-site']!=='same-origin')throw new RequestError(403,'INVALID_ORIGIN');}
++/** JSON.parse owns grammar; this bounded lexical pass rejects duplicate decoded members. */
++function parseContentJson(bytes:Uint8Array):unknown {
++ if(bytes[0]===239&&bytes[1]===187&&bytes[2]===191)throw new SyntaxError('UTF8 BOM');
++ const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes),value:unknown=JSON.parse(text);
++ const stack:({kind:'object';keys:Set<string>;expectKey:boolean}|{kind:'array'})[]=[];
++ for(const match of text.matchAll(/"(?:[^"\\]|\\.)*"|[{}\[\],]/gu)){
++  const token=match[0];
++  if(token==='{')stack.push({kind:'object',keys:new Set(),expectKey:true});
++  else if(token==='[')stack.push({kind:'array'});
++  else if(token==='}'||token===']')stack.pop();
++  else {const frame=stack.at(-1);if(frame?.kind==='object'){
++   if(token===',')frame.expectKey=true;
++   else if(frame.expectKey){const key=JSON.parse(token) as string;if(frame.keys.has(key))throw new SyntaxError('Duplicate JSON member');frame.keys.add(key);frame.expectKey=false;}
++  }}
++ }
++ return value;
++}
+ function decodeMetadata(r:IncomingMessage):StoreContentInput {
+  if(count(r,'content-type')!==1||r.headers['content-type']!=='application/octet-stream')throw new RequestError(415,'INVALID_MEDIA_TYPE');
+  const raw=r.headers['x-aurora-content'];if(count(r,'x-aurora-content')!==1||typeof raw!=='string'||raw.length>8192||!/^[a-zA-Z0-9_-]+$/u.test(raw))throw new RequestError(400,'INVALID_INPUT');
+- const bytes=Buffer.from(raw,'base64url');if(bytes.toString('base64url')!==raw)throw new RequestError(400,'INVALID_INPUT');try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)) as StoreContentInput;}catch{throw new RequestError(400,'INVALID_INPUT');}
++ const bytes=Buffer.from(raw,'base64url');if(bytes.toString('base64url')!==raw)throw new RequestError(400,'INVALID_INPUT');try{return parseContentJson(bytes) as StoreContentInput;}catch{throw new RequestError(400,'INVALID_INPUT');}
+ }
+ export async function handleContentRequest(request:IncomingMessage,response:ServerResponse,{contents,workspace}:{contents:ContentCommands;workspace:WorkspaceInfo}):Promise<boolean>{
+  const pathname=request.url?.split('?',1)[0]??'';if(!pathname.startsWith('/api/contents'))return false;
+@@ -25,7 +42,7 @@ export async function handleContentRequest(request:IncomingMessage,response:Serv
+   }else if(request.method==='GET'&&op&&!op[2]){const result=contents.operation(workspace.id,op[1]!);if(!result)throw new RequestError(404,'NOT_FOUND');json(response,200,result);}
+   else if(request.method==='POST'&&op&&op[2]){
+    writeGuard(request);if(count(request,'content-type')!==1||!/^application\/json(?:;\s*charset=utf-8)?$/iu.test(request.headers['content-type']??''))throw new RequestError(415,'INVALID_MEDIA_TYPE');
+-   const chunks:Buffer[]=[];let size=0;for await(const chunk of request.iterator({destroyOnReturn:false})){size+=(chunk as Buffer).length;if(size>1024)throw new RequestError(413,'BODY_TOO_LARGE');chunks.push(chunk as Buffer);}let body:unknown;try{body=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)));}catch{throw new RequestError(400,'INVALID_INPUT');}if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==1||!('workspaceId'in body)||body.workspaceId!==workspace.id)throw new RequestError(400,'INVALID_INPUT');
++   const chunks:Buffer[]=[];let size=0;for await(const chunk of request.iterator({destroyOnReturn:false})){size+=(chunk as Buffer).length;if(size>1024)throw new RequestError(413,'BODY_TOO_LARGE');chunks.push(chunk as Buffer);}let body:unknown;try{body=parseContentJson(Buffer.concat(chunks));}catch{throw new RequestError(400,'INVALID_INPUT');}if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==1||!('workspaceId'in body)||body.workspaceId!==workspace.id)throw new RequestError(400,'INVALID_INPUT');
+    json(response,200,await contents.resume(workspace.id,op[1]!,{signal:abort.signal}));
+   }else if(request.method==='GET'&&item){
+    if(!item[2])json(response,200,{contract:'aurora.content/1',content:contents.get(workspace.id,item[1]!)});
+diff --git a/tests/server/content-http.test.ts b/tests/server/content-http.test.ts
+index 9a2dcf0..695ad44 100644
+--- a/tests/server/content-http.test.ts
++++ b/tests/server/content-http.test.ts
+@@ -44,3 +44,19 @@ test('F03/06: real upload committed with a lost HTTP response is read after rest
+  const mocked=mock.method(ServerResponse.prototype,'end',function(this:ServerResponse,...args:unknown[]){if(!injected&&typeof args[0]==='string'&&args[0].includes('aurora.content-receipt/1')&&args[0].includes(i.operationId)){injected=true;this.destroy();return this;}return Reflect.apply(end,this,args) as ServerResponse;} as typeof end);
+  try{await assert.rejects(fetch(host.origin+'/api/contents',{method:'POST',headers:{Origin:host.origin,'X-Aurora-Request':'1','Content-Type':'application/octet-stream','X-Aurora-Content':Buffer.from(JSON.stringify(i)).toString('base64url')},body:b}));}finally{mocked.mock.restore();}assert.equal(injected,true);const before=host.contents.operation(w,i.operationId)!;assert.equal(before.status,'completed');await host.close();host=await startLocalHost({dataDir:dir,port:0});const after=await(await fetch(host.origin+`/api/contents/operations/${i.operationId}`)).json();assert.deepEqual(after,before);const id=before.receipt!.content.id;assert.deepEqual(Buffer.from(await(await fetch(host.origin+`/api/contents/${id}/bytes`)).arrayBuffer()),b);
+ });
++
++test('F05/07 KC03: ambiguous JSON members and UTF8 BOM are rejected without reserving content or changing the original receipt',async t=>{
++ const dir=mkdtempSync(join(tmpdir(),'aurora-content-json-')),host=await startLocalHost({dataDir:dir,port:0});t.after(async()=>{await host.close();rmSync(dir,{recursive:true,force:true});});
++ const w=host.workspace.id,b=Buffer.from('准确结构不采用最后覆盖值'),base={workspaceId:w,operationId:randomUUID(),name:'精确.txt',sizeBytes:b.length,sha256:createHash('sha256').update(b).digest('hex'),mediaType:'text/plain',representation:{kind:'text',coverage:'full'}};
++ const send=(raw:Buffer)=>fetch(host.origin+'/api/contents',{method:'POST',headers:{Origin:host.origin,'X-Aurora-Request':'1','Content-Type':'application/octet-stream','X-Aurora-Content':raw.toString('base64url')},body:b});
++ for(const transform of [
++  (s:string)=>Buffer.from(s.replace('"name":','"name":"first.txt","name":')),
++  (s:string)=>Buffer.from(s.replace('"name":','"\\u006eame":"first.txt","name":')),
++  (s:string)=>Buffer.from(s.replace('"coverage":','"coverage":"summary","coverage":')),
++  (s:string)=>Buffer.concat([Buffer.from([239,187,191]),Buffer.from(s)]),
++ ]){const i={...base,operationId:randomUUID()},r=await send(transform(JSON.stringify(i)));assert.equal(r.status,400,await r.text());assert.equal(host.contents.operation(w,i.operationId),null);}
++ const i={...base,name:'真实 "name":{},[] 中文😀.txt'},r=await send(Buffer.from(JSON.stringify(i)));assert.equal(r.status,201);const receipt=await r.json();
++ for(const body of [`{"workspaceId":"ignored","workspaceId":"${w}"}`,`{"\\u0077orkspaceId":"ignored","workspaceId":"${w}"}`,'\uFEFF'+JSON.stringify({workspaceId:w})]){
++  const r=await fetch(host.origin+`/api/contents/operations/${i.operationId}/resume`,{method:'POST',headers:{Origin:host.origin,'X-Aurora-Request':'1','Content-Type':'application/json'},body});assert.equal(r.status,400,await r.text());assert.deepEqual(host.contents.operation(w,i.operationId)!.receipt,receipt);
++ }
++});

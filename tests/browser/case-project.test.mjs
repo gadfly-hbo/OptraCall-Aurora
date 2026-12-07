@@ -946,10 +946,27 @@ test('BV02/03: real Brief editor explicitly saves Markdown, leaves immutable v1 
  const saved=(await(await page.request.get(host.origin+`/api/tasks/${task.id}/brief`)).json());assert.equal(saved.current.version,2);assert(saved.current.body.includes('完整保留 🧭'));assert.equal((await(await page.request.get(host.origin+`/api/tasks/${task.id}/brief/versions/1`)).json()).version.body,'');
 });
 
+// The pending notice also exists during draft upload. Only navigate after the exact
+// formal save has committed and its response was actually discarded.
+async function loseNextBriefSaveAck(page,taskId){
+ let posts=0,ack=null;
+ await page.route(`**/api/tasks/${taskId}/brief/save`,async route=>{
+  let result;
+  try{const response=await route.fetch();result={status:response.status(),receipt:await response.json()};}
+  catch(error){result={error};}
+  try{await route.abort('failed');}catch(error){result={error};}
+  ack=result;posts++;
+ },{times:1});
+ return {get posts(){return posts;},async wait(expectedBody){
+  await assertEventually(async()=>ack!==null);if(ack.error)throw ack.error;
+  assert.equal(ack.status,200,JSON.stringify(ack.receipt));assert.equal(ack.receipt.current.body,expectedBody);
+  await assertEventually(async()=>!await page.getByRole('button',{name:'核对说明书原结果',exact:true}).isDisabled());
+ }};
+}
+
 test('BV04/05 browser: lost save ACK survives reload and resolves the original operation without a second version',async t=>{
- const {page,host,task}=await seedI03(await fixture(t));await page.goto(host.origin+`/tasks/${task.id}`);await page.getByRole('button',{name:'编辑正文',exact:true}).click();await page.getByRole('textbox',{name:'Markdown 说明书全文'}).fill('# 确认丢失后的准确全文');let posts=0;
- await page.route(`**/api/tasks/${task.id}/brief/save`,async route=>{posts++;await route.fetch();await route.abort('failed');},{times:1});
- await page.getByRole('button',{name:'保存新版本',exact:true}).click();await page.getByRole('button',{name:'核对说明书原结果',exact:true}).waitFor();await page.reload();await page.getByRole('button',{name:'核对说明书原结果',exact:true}).click();await page.getByTestId('brief-saved-body').getByRole('heading',{name:'确认丢失后的准确全文',exact:true}).waitFor();assert.equal(posts,1);assert.equal((await(await page.request.get(host.origin+`/api/tasks/${task.id}/brief`)).json()).current.version,2);
+ const {page,host,task}=await seedI03(await fixture(t));await page.goto(host.origin+`/tasks/${task.id}`);await page.getByRole('button',{name:'编辑正文',exact:true}).click();await page.getByRole('textbox',{name:'Markdown 说明书全文'}).fill('# 确认丢失后的准确全文');const lost=await loseNextBriefSaveAck(page,task.id);
+ await page.getByRole('button',{name:'保存新版本',exact:true}).click();await lost.wait('# 确认丢失后的准确全文');await page.reload();await page.getByRole('button',{name:'核对说明书原结果',exact:true}).click();await page.getByTestId('brief-saved-body').getByRole('heading',{name:'确认丢失后的准确全文',exact:true}).waitFor();assert.equal(lost.posts,1);assert.equal((await(await page.request.get(host.origin+`/api/tasks/${task.id}/brief`)).json()).current.version,2);
 });
 
 test('BV05 browser: two windows preserve both drafts on CAS conflict; explicit rebase keeps readable copies',async t=>{
@@ -966,7 +983,7 @@ test('BV04/08 browser: whole-text import is a draft; exact history compare and r
 });
 
 test('BV05 browser: pending Brief save remains reachable after navigation and reads original receipt before any replay',async t=>{
- const {page,host,task}=await seedI03(await fixture(t));await page.goto(host.origin+`/tasks/${task.id}`);await page.getByRole('button',{name:'编辑正文',exact:true}).click();await page.getByRole('textbox',{name:'Markdown 说明书全文'}).fill('# 导航后核对原结果');let posts=0;await page.route(`**/api/tasks/${task.id}/brief/save`,async route=>{posts++;await route.fetch();await route.abort('failed');},{times:1});await page.getByRole('button',{name:'保存新版本',exact:true}).click();await page.getByRole('button',{name:'核对说明书原结果',exact:true}).waitFor();await page.goto(host.origin+'/cases');await page.getByRole('button',{name:`核对说明书原请求 · ${task.name}`,exact:true}).click();await page.getByRole('button',{name:'核对说明书原结果',exact:true}).click();await page.getByTestId('brief-saved-body').getByRole('heading',{name:'导航后核对原结果',exact:true}).waitFor();assert.equal(posts,1);assert.equal((await(await page.request.get(host.origin+`/api/tasks/${task.id}/brief`)).json()).current.version,2);
+ const {page,host,task}=await seedI03(await fixture(t));await page.goto(host.origin+`/tasks/${task.id}`);await page.getByRole('button',{name:'编辑正文',exact:true}).click();await page.getByRole('textbox',{name:'Markdown 说明书全文'}).fill('# 导航后核对原结果');const lost=await loseNextBriefSaveAck(page,task.id);await page.getByRole('button',{name:'保存新版本',exact:true}).click();await lost.wait('# 导航后核对原结果');await page.goto(host.origin+'/cases');await page.getByRole('button',{name:`核对说明书原请求 · ${task.name}`,exact:true}).click();await page.getByRole('button',{name:'核对说明书原结果',exact:true}).click();await page.getByTestId('brief-saved-body').getByRole('heading',{name:'导航后核对原结果',exact:true}).waitFor();assert.equal(lost.posts,1);assert.equal((await(await page.request.get(host.origin+`/api/tasks/${task.id}/brief`)).json()).current.version,2);
 });
 
 test('BV03/04/07 browser: temporary input is refs-only draft until explicit save, no-op keeps exact version and raw Markdown stays safe',async t=>{

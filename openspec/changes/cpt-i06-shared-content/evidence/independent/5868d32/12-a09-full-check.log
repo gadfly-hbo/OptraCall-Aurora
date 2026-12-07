@@ -1,0 +1,176 @@
+
+> optracall-aurora@0.1.0 check
+> npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke
+
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+
+> optracall-aurora@0.1.0 check:boundaries
+> node scripts/check-boundaries.mjs
+
+Source layer and current SDK-import boundaries passed.
+
+> optracall-aurora@0.1.0 test
+> node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs
+
+✔ uses read-only same-origin routes and preserves explicit integration states (52.192087ms)
+✔ rejects incompatible health contracts and misleading integration readiness (9.006851ms)
+✔ rejects invalid workspace identity and metadata instead of inventing defaults (0.970044ms)
+✔ reports HTTP failure safely without echoing a response body or retrying (0.382293ms)
+✔ distinguishes invalid JSON from transport failure without leaking errors (0.697631ms)
+✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (1.564774ms)
+✔ an already cancelled request performs no network work (0.16264ms)
+✔ an explicit service URL is used without copying credentials or query data (0.860885ms)
+✔ BV05/07 client: actual Brief envelopes reject foreign roots, nested sources, duplicate refs and a different private actor (125.256691ms)
+✔ BV04 client: unknown save reads the exact receipt before retry; unavailable and malformed receipts never become absence (29.334518ms)
+✔ I02B client: nested records/summary references and accurate history cannot cross their requested workspace/Case (79.610007ms)
+✔ I02B client: lost acknowledgement resolves the original immutable receipt without posting or switching to latest (2.667903ms)
+✔ I02B client: only an atomically rejected original retry is known unapplied; inaccessible results stay unknown (2.532053ms)
+✔ the explicit React boundary provides transport without markup or network side effects (9.95885ms)
+✔ separate React boundaries preserve separately supplied clients (2.221075ms)
+✔ a consumer outside an explicit boundary cannot silently create a global client (1.953883ms)
+✔ the typed client reads the real local service and preserves workspace identity after restart (177.475459ms)
+✔ management client rejects misleading event actor, parent/Case assignment and invalid metadata before rendering (57.525601ms)
+✔ management client marks a lost write response UNKNOWN and checks the original operation without automatic duplicate writes (1.413936ms)
+✔ management client never turns an arbitrary server error field into its public error code/message (0.760208ms)
+✔ PC03 client: Project versions/history/receipts enforce workspace, Project, Case, record and kind identity (2.96904ms)
+✔ PC03 client: unknown original queries before unchanged retry; unavailable original never becomes absence (0.980938ms)
+✔ TC05/07 client: actual Task envelopes validate parent, scope, exact source versions and immutable identities (267.713786ms)
+✔ TC07 client: UNKNOWN queries the exact operation; inaccessible is not absence and safe retry never changes input (58.537368ms)
+✔ client cannot reach host storage or Node resources, including dynamic imports (45.373791ms)
+✔ shared contracts stay browser-safe; only future approved Pi adapter can import Runtime (18.893547ms)
+✔ relative same-layer and shared imports pass; computed imports fail closed (51.057014ms)
+✔ server cannot bypass source boundaries through absolute paths or module URLs (18.188607ms)
+✔ I03B: only the reviewed Markdown leaf can import Marked/CJK; arbitrary clients and subpaths remain closed (86.247086ms)
+✔ BV06 FE06: real React renderer retains CJK Markdown structure and unique anchors without HTML, unsafe links or image loads (343.997173ms)
+✔ only exact main push CI and both successful matrix jobs authorize adoption (2.128686ms)
+✔ PID is insufficient: process command, token and start time must match (0.280779ms)
+✔ setup success proves its owned process group has exited (31.114742ms)
+✔ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (24674.713336ms)
+✔ first update from the actual old launcher opens through the new worker without a second click (7187.422925ms)
+✔ Mac UI: fixed loopback product URL rejects arbitrary ports and command text (5.468547ms)
+✔ Mac UI: exact healthy product uses system open directly once with bounded timeout (82.266494ms)
+✔ Mac UI: wrong version, failed health, missing HTML and unreadable endpoint never open (1.769694ms)
+✔ Mac UI: native error or timeout retains manual URL without throwing Host failure (1.182636ms)
+✔ Mac UI: Linux checks return a manual address and never invoke a native browser (0.672388ms)
+✔ BV03/04/05: private CAS drafts, no-op metadata, refs-only versions and immutable originals (188.860499ms)
+✔ BV05/09: Task and saved-version baselines guard stale drafts; ended parents require explicit correction (180.258962ms)
+✔ BV07: source versions and metadata are exact; forged scope, unknown versions, HTML URLs and duplicate refs rejected (123.122173ms)
+✔ BV04: atomic rollback and lost COMMIT ACK preserve exact operation and freeze all write capabilities (115.11207ms)
+✔ BV02/07: initial full Markdown and selections form v1 atomically with the new Task (60.792697ms)
+✔ BV02/03/04: real HTTP incomplete v1, private draft, immutable explicit save and restart receipt (200.632705ms)
+✔ BV02: exact schema6 upgrade retains every row and receipt; legacy Task has no invented Brief (545.424496ms)
+✔ BV10 HTTP: accurate agreement usage comes from immutable saved manifests, including old versions after moving Task (85.890647ms)
+✔ BV07/08: a previously verified missing source is retained exactly; a new unverified reference cannot be introduced (81.249858ms)
+✔ BV08: version pagination is complete, strictly descending and read-only; every exact older version remains available (354.02467ms)
+✔ BV09: Brief saves preserve all external or ended states; controlled root-state fixtures do not invent external facts (142.909372ms)
+✔ BV04 HTTP capacity: 200k CJK characters persist exactly; oversized JSON and malformed Unicode preserve the private draft (203.719045ms)
+✔ I02: recognized I01 schema2 upgrades without rewriting roots, old events or receipts (114.420882ms)
+✔ I02B: real HTTP persists exact summary/history, protects input and resolves the original operation after restart (157.453183ms)
+✔ I02B: recognized v3 upgrades additively without rewriting existing roots, CP events, receipts or workspace (278.090869ms)
+✔ I02B: independent decisions persist and replay returns the exact original record receipt (134.764224ms)
+✔ I02B: correction, replacement and withdrawal preserve exact originals and unrelated decisions (72.551946ms)
+✔ I02B: summary locks an exact feedback version and never follows corrections or inactivation (73.089928ms)
+✔ I02B: closed Case permits facts/corrections while stale forms and new business decisions are blocked (72.877974ms)
+✔ I02B: no-op, real connection CAS, scope and factual-time validation share the same authority (63.192489ms)
+✔ I02B: event failure rolls back record, summary, root revision, number and operation as one unit (36.46408ms)
+✔ I02B: lost COMMIT acknowledgement quarantines record reads/writes and restart finds original compound result (36.836038ms)
+✔ I02B: database independently protects exact versions, record kinds and feedback-only summary references (34.454818ms)
+✔ I02B: invalid Unicode is rejected before SQLite can silently replace original text; valid Unicode round-trips exactly (21.72799ms)
+✔ defaults are independent Aurora user data paths on Linux and macOS (3.690722ms)
+✔ invalid data paths, ports and bind hosts are rejected (1.406818ms)
+✔ F01/02/05: real content bytes, metadata and exact receipt survive Host restart without changing existing roots (208.693261ms)
+✔ F05: same-origin, strict metadata, real length/hash, unsafe names and download execution boundaries (288.368901ms)
+✔ F05: duplicate metadata headers and chunked overflow cannot create a completed content object (608.629643ms)
+✔ F03/06: real upload committed with a lost HTTP response is read after restart without a second object (199.684925ms)
+✔ F05/07 KC03: ambiguous JSON members and UTF8 BOM are rejected without reserving content or changing the original receipt (121.539047ms)
+✔ F01/03/04: immutable independent identity, original receipt, actor/space and cross-domain reservation (127.433687ms)
+✔ F02/03: SQL failure leaves reliable bytes and frozen input, restart resumes original ID with no partial metadata (130.292015ms)
+✔ F02/06: cancellation before start, partial stream and after atomic publication never fabricate a completed receipt (115.365585ms)
+✔ F02/03: concurrent identical attempts publish one stable immutable target and share the exact first receipt (49.97226ms)
+✔ F04: corruption, missing bytes and hardlinks preserve metadata and original historical receipt (42.338585ms)
+✔ F04: static ancestor links and fd-open parent replacement return no outside bytes (60.622511ms)
+✔ F02/07: real capacity, original bytes versus full/excerpt/summary and invalid text never get rewritten (921.170874ms)
+✔ F03/06: lost content COMMIT acknowledgement quarantines the shared connection and restart reads the one original receipt (68.374881ms)
+✔ F01: real schema7 upgrade preserves every old table row and exact receipt, with no seeded content (583.87049ms)
+✔ F03: original root operation UUID validation cannot be weakened by extracting the shared primitive (40.51274ms)
+✔ F02: controlled file fsync failure keeps pending intent and original bytes without registering metadata (93.020108ms)
+✔ F03/06: lost intent COMMIT acknowledgement is shared UNKNOWN, restart preserves the exact pending target (69.65676ms)
+✔ F03: input mutation while reading a stream cannot change the reserved descriptor or target (55.087086ms)
+✔ F04/06: cancelling a real fd read returns no partial bytes and keeps the exact immutable receipt (43.247362ms)
+✔ F05/07: non-string text coverage is rejected before reserving an intent or writing bytes (17.591942ms)
+✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (103.744226ms)
+✔ Host composes trusted roots, persists them across restart and protects HTTP Task writes (97.622926ms)
+✔ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (34.562157ms)
+✔ Host and Origin are restricted to the actual loopback host and port (42.334677ms)
+✔ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (38.128477ms)
+✔ close is idempotent, releases the listener and preserves workspace identity for restart (39.784087ms)
+✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (43.962969ms)
+✔ failed listener startup releases storage for the next isolated attempt (55.125672ms)
+✔ importing CLI is inert and invalid configuration reports a safe fixed error (558.989589ms)
+✔ CLI emits JSON listening receipt and exits cleanly after SIGTERM (481.169208ms)
+✔ I02 HTTP: real C/P creation, explicit owner and idempotent original receipt persist across Host reopen (185.75181ms)
+✔ I02 HTTP: revision conflicts preserve input/current basis; no-op does not add event (54.336716ms)
+✔ I02 HTTP: close/reopen retains rounds, does not cascade and rechecks closed parent for new work (196.932508ms)
+✔ I02 HTTP: write guards reject forged scope/actor, absent or hostile Origin, wrong media/header and malformed/oversize JSON (84.002401ms)
+✔ I02 HTTP: business event failure rolls back closure, state, revision and operation; original operation can then be retried (63.045171ms)
+✔ PC03/06 HTTP: Project records use URL scope, immutable exact history, same events and survive Host restart (92.224798ms)
+✔ PC01/03: stable node versions, exact replay, no-op and reopening preserve originals (145.086218ms)
+✔ PC02/04/05: agreements immutable, closed work guarded, legacy node facts allowed and closure exact (86.226762ms)
+✔ PC03/04: scope, strict input, dates, CAS and old-round forms rejected without partial writes (45.195803ms)
+✔ PC03: event failure rolls back versions/root/identity/operation; database guards immutable records (57.468045ms)
+✔ PC03: lost COMMIT acknowledgement quarantines all capabilities and original result is found after restart (55.810698ms)
+✔ PC03/06: exact v4 upgrades preserve all original rows/receipts and parent failure does not block old node facts (326.835945ms)
+✔ roots have independent identity/numbering and Case-direct or optional-Project tasks without model/session (102.394692ms)
+✔ owner precedence preserves explicit null and distinguishes manual name from identity (94.990826ms)
+✔ wrong workspace, missing Case, foreign Project and hidden identity fields are rejected without changing input (49.408571ms)
+✔ strict creation rejects impossible dates, invalid owner/priority/status/model but accepts complete leap date (40.805619ms)
+✔ two connections use revision CAS, no-op keeps revision/history, replay returns original exact result (58.964599ms)
+✔ roots, events and idempotent creation results survive close/reopen without following latest (70.552818ms)
+✔ database constraints enforce same workspace/Case and immutable root identity independently of commands (50.328643ms)
+✔ parent qualification is checked inside creation while closed-parent name correction stays possible (72.631032ms)
+✔ event write failure rolls back root, number and receipt together (62.017005ms)
+✔ lost COMMIT acknowledgement quarantines all capabilities; reopen resolves original operation without replay (34.370152ms)
+✔ I01: new workspace has independent empty roots and current schema (53.047068ms)
+✔ I01: known skeleton v1 upgrades without replacing workspace or metadata (59.60403ms)
+✔ I01: unexpected trigger in v1 is rejected before any schema upgrade (29.876373ms)
+✔ I01: write-lock failure during upgrade preserves v1 bytes; a later explicit open can upgrade (5151.407855ms)
+✔ I01: failed writable reopen preserves the real initialization error instead of double-close masking it (18.294806ms)
+✔ bootstrap persists one workspace and no business seed across reopen (65.464803ms)
+✔ unsupported schema is rejected without modifying the existing database (28.931708ms)
+✔ corrupt and foreign databases are rejected in place (12.192458ms)
+✔ invalid directory and symlink paths preserve their original targets (3.851783ms)
+✔ normal close is idempotent and does not read sibling legacy data (20.892573ms)
+✔ invalid workspace metadata and missing singleton are not silently rebuilt (85.362407ms)
+✔ reserved file directories and database symbolic links cannot redirect writes (5.984994ms)
+✔ a foreign hot rollback journal is rejected without recovery or any byte changes (825.646402ms)
+✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (84.150392ms)
+✔ a symbolic-link ancestor is rejected before creating any target directories or files (2.549171ms)
+✔ TC02: existing Task rename seam requires explicit correction reason after parent closes (60.523765ms)
+✔ TC01/07: real HTTP Task create, properties and original receipt survive Host restart (113.149524ms)
+✔ TC02/06: typed properties, explicit owner clearing, no-op/replay and complete Task history (401.975822ms)
+✔ TC03/04: same-Case organization preserves old attribution; lifecycle needs real never-handed origin and current parents (98.999536ms)
+✔ TC04: follow-up is a distinct draft linked only to a completed same-Case root, without copying external facts (60.161405ms)
+✔ TC05: exact decisions and agreements persist unchanged across newer sources and organization; no forged refs (77.695989ms)
+✔ TC02/03: event failure rolls back root and receipt; lost commit ACK is quarantined and original result recovered (75.769588ms)
+✔ TC01/03: real v5 schema upgrade preserves every old row and does not invent never-handed provenance (345.851556ms)
+ℹ tests 141
+ℹ suites 0
+ℹ pass 141
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33212.420605
+
+> optracall-aurora@0.1.0 build
+> node scripts/build.mjs
+
+Built local host, typed client module and Case/Project React product UI.
+
+> optracall-aurora@0.1.0 smoke
+> node scripts/smoke.mjs
+
+Built CLI, exact UI asset hashes/CSP, real C/P HTTP persistence, SIGTERM and workspace reopening passed.

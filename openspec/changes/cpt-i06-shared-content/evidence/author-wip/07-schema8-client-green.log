@@ -1,0 +1,16 @@
+✔ uses read-only same-origin routes and preserves explicit integration states (51.096259ms)
+✔ rejects incompatible health contracts and misleading integration readiness (4.074556ms)
+✔ rejects invalid workspace identity and metadata instead of inventing defaults (0.809966ms)
+✔ reports HTTP failure safely without echoing a response body or retrying (0.286472ms)
+✔ distinguishes invalid JSON from transport failure without leaking errors (0.564299ms)
+✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.378283ms)
+✔ an already cancelled request performs no network work (0.246787ms)
+✔ an explicit service URL is used without copying credentials or query data (0.819724ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 238.304982

@@ -1,0 +1,10 @@
+{
+  "node": "v26.14.0",
+  "execPath": "/workspace/OptraCall-Aurora/.local/toolchain/node-v26.14.0-linux-x64/bin/node",
+  "platform": "linux",
+  "arch": "x64",
+  "npm": "11.21.3",
+  "chromium": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+  "dependenciesSymlink": "/workspace/OptraCall-Aurora/node_modules",
+  "dependenciesRealpath": "/workspace/OptraCall-Aurora/node_modules"
+}

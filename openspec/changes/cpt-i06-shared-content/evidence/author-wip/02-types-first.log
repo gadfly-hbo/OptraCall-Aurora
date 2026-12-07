@@ -1,0 +1,21 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+src/server/content-commands.ts(30,198): error TS18048: 'r' is possibly 'undefined'.
+src/server/content-commands.ts(30,254): error TS2345: Argument of type 'Record<string, SQLOutputValue> | undefined' is not assignable to parameter of type 'Row'.
+  Type 'undefined' is not assignable to type 'Row'.
+src/server/content-commands.ts(34,130): error TS18047: 'op' is possibly 'null'.
+src/server/content-commands.ts(34,148): error TS18047: 'op' is possibly 'null'.
+src/server/content-commands.ts(34,183): error TS18047: 'op' is possibly 'null'.
+src/server/content-commands.ts(34,196): error TS18047: 'op' is possibly 'null'.
+src/server/content-commands.ts(34,364): error TS2345: Argument of type 'ContentOperation | null' is not assignable to parameter of type 'ContentOperation'.
+  Type 'null' is not assignable to type 'ContentOperation'.
+src/server/content-errors.ts(2,54): error TS1294: This syntax is not allowed when 'erasableSyntaxOnly' is enabled.
+src/server/content-http.ts(7,46): error TS1294: This syntax is not allowed when 'erasableSyntaxOnly' is enabled.
+src/server/content-http.ts(7,69): error TS1294: This syntax is not allowed when 'erasableSyntaxOnly' is enabled.
+src/server/local-host.ts(32,30): error TS2322: Type '8' is not assignable to type '7'.
+src/server/root-commands.ts(277,121): error TS18004: No value exists in scope for the shorthand property 'canonical'. Either declare one or provide an initializer.
+src/server/root-commands.ts(279,96): error TS18004: No value exists in scope for the shorthand property 'canonical'. Either declare one or provide an initializer.
+src/server/root-commands.ts(344,15): error TS2304: Cannot find name 'canonical'.
+src/server/root-commands.ts(344,34): error TS2304: Cannot find name 'canonical'.

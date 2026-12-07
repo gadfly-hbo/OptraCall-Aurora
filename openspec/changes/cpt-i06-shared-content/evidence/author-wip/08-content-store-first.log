@@ -1,0 +1,34 @@
+✔ F01/03/04: immutable independent identity, original receipt, actor/space and cross-domain reservation (69.328729ms)
+✔ F02/03: SQL failure leaves reliable bytes and frozen input, restart resumes original ID with no partial metadata (36.539714ms)
+✔ F02/06: cancellation before start, partial stream and after atomic publication never fabricate a completed receipt (27.532386ms)
+✔ F02/03: concurrent identical attempts publish one stable immutable target and share the exact first receipt (42.165597ms)
+✔ F04: corruption, missing bytes and hardlinks preserve metadata and original historical receipt (22.77256ms)
+✔ F04: static ancestor links and fd-open parent replacement return no outside bytes (25.996415ms)
+✔ F02/07: real capacity, original bytes versus full/excerpt/summary and invalid text never get rewritten (714.202656ms)
+✔ F03/06: lost content COMMIT acknowledgement quarantines the shared connection and restart reads the one original receipt (32.842131ms)
+✖ F01: real schema7 upgrade preserves every old table row and exact receipt, with no seeded content (182.390444ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1367.854134
+
+✖ failing tests:
+
+test at tests/server/content-store.test.ts:70:1
+✖ F01: real schema7 upgrade preserves every old table row and exact receipt, with no seeded content (182.390444ms)
+  Error: FOREIGN KEY constraint failed
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/content-store.test.ts:71:1053)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    code: 'ERR_SQLITE_ERROR',
+    errcode: 787,
+    errstr: 'constraint failed'
+  }

@@ -2,7 +2,7 @@
 
 开发前准备基线 v0.1 · 2026-12-05。本文编排已确认方案，不把后续实施标作完成。完整原件见[参考索引](reference-index.md)。
 
-**0.1.0 持续施工入口：** [全产品执行计划](v0.1.0-execution-plan.md)和[全部任务逐项索引](v0.1.0-task-index.md)已承接 542 子决定、CPT38、KC48 及精选复用责任；总工单 [#10](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/10)。沿本页五步顺序持续推进，不重新讨论已确认方案；I02-B已交付（PR14/工单11），本机启动入口修复已交付（PR16/工单15；设备由用户手动采用），I02-C项目节点／约定已交付（[PR18](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/18)、[工单13回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227)，main b1dba1a、实际PR/main CI通过；Task/交付/知识真实消费者仍按后续接线），I03T已按[PR20](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/20)交付，当前已领取[I03B #19](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19)说明书准确版本；未操作Mac。
+**0.1.0 持续施工入口：** [全产品执行计划](v0.1.0-execution-plan.md)和[全部任务逐项索引](v0.1.0-task-index.md)已承接 542 子决定、CPT38、KC48 及精选复用责任；总工单 [#10](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/10)。沿本页五步顺序持续推进，不重新讨论已确认方案；I02-B已交付（PR14/工单11），本机启动入口修复已交付（PR16/工单15；设备由用户手动采用），I02-C项目节点／约定已交付（[PR18](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/18)、[工单13回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227)，main b1dba1a、实际PR/main CI通过；Task/交付/知识真实消费者仍按后续接线），I03T已按[PR20](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/20)交付，I03B已由[PR22](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)交付，当前已领取[I06F #21](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/21)共享内容/文件；未操作Mac。
 
 ## 已确认方案覆盖
 
@@ -46,3 +46,6 @@ Pi 1.4.0／Semantica 0.7.0 的官方精确基线按工程规则继承；Python �
 2026-12-06合并前历史进展（保留，以下最新阶段已推进）：I03T产品候选dfeb326已完成作者与冷上下文非作者105核心/41生产浏览器及实物对照，真实分支CI通过，当前待本chat明确候选截图确认后PR/实际PR和mainCI交付；总账仍pending。下一[ I03B说明书工单19](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19)只读准备，沿既定B40方案，不改冻结输入或提前声明Brief/E消费者完成。Mac未操作。
 
 2026-12-06最新工程阶段：I03T确认候选ec26259（产品dfeb326）经[PR20](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/20)合并main `15cdee3725201da623d213d14e270822f9e232d6`，PR CI47607641105与main push CI47607907087精确SHA/实际jobs均success；[工单17结案回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160)已回读并closed。I03B工单19领取7451545576，正开发草稿/不可变保存版/准确选材/全文和历史恢复；B40未来K/A/E消费者及整个0.1.0仍未完成。Mac未操作。
+
+
+2026-12-07 最新阶段：I03B经[PR22](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)交付，main `5fbfb80d80fbd08a97c708a4f49e44571088244d`；PR CI47806802662/main push CI47807479044精确SHA与实际Node25/26步骤成功（核心各121、Node26浏览器62），[结案回执7480250941](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941)已回读，Issue19 closed/completed。前文“待确认/待PR”保留当时历史身份。用户随后明确“继续I06F”，现领取[工单21](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/21#issuecomment-7483691916)，共享不可变内容/文件按原计划实施；尚未交付I06F或I04。B40真实K/PIA/I04消费者仍partial，不能以本地Brief交付称全B40或整个产品完成。两台Mac未操作。

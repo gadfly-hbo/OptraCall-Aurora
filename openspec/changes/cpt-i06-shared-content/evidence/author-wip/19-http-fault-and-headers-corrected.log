@@ -1,0 +1,25 @@
+✔ F01/02/05: real content bytes, metadata and exact receipt survive Host restart without changing existing roots (161.6668ms)
+✔ F05: same-origin, strict metadata, real length/hash, unsafe names and download execution boundaries (95.447924ms)
+✔ F05: duplicate metadata headers and chunked overflow cannot create a completed content object (375.806582ms)
+✔ F03/06: real upload committed with a lost HTTP response is read after restart without a second object (43.445181ms)
+✔ F01/03/04: immutable independent identity, original receipt, actor/space and cross-domain reservation (126.939106ms)
+✔ F02/03: SQL failure leaves reliable bytes and frozen input, restart resumes original ID with no partial metadata (56.25273ms)
+✔ F02/06: cancellation before start, partial stream and after atomic publication never fabricate a completed receipt (54.022845ms)
+✔ F02/03: concurrent identical attempts publish one stable immutable target and share the exact first receipt (62.942371ms)
+✔ F04: corruption, missing bytes and hardlinks preserve metadata and original historical receipt (30.430705ms)
+✔ F04: static ancestor links and fd-open parent replacement return no outside bytes (29.209352ms)
+✔ F02/07: real capacity, original bytes versus full/excerpt/summary and invalid text never get rewritten (746.010829ms)
+✔ F03/06: lost content COMMIT acknowledgement quarantines the shared connection and restart reads the one original receipt (35.112438ms)
+✔ F01: real schema7 upgrade preserves every old table row and exact receipt, with no seeded content (219.692421ms)
+✔ F03: original root operation UUID validation cannot be weakened by extracting the shared primitive (12.756304ms)
+✔ F02: controlled file fsync failure keeps pending intent and original bytes without registering metadata (27.229681ms)
+✔ F03/06: lost intent COMMIT acknowledgement is shared UNKNOWN, restart preserves the exact pending target (37.582931ms)
+✔ F03: input mutation while reading a stream cannot change the reserved descriptor or target (20.79051ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1744.440851

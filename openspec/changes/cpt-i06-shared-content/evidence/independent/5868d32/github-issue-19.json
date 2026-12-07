@@ -1,0 +1,40 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "issue": {
+      "id": 6821728723,
+      "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19",
+      "title": "CPT-I03B：Task 说明书全文、准确版本与历史恢复",
+      "issue_number": 19,
+      "body": "## 阶段与依据\n接续总工单 #10 和 I03T #17，属于已批准0.1.0计划中的下一包I03B，不重新讨论产品/UI。当前只做只读基准/旧源准备；I03T实际工程交付后，再核当时实际最新main、WIP、分支及评论领取生产编码。当前main为b1dba1a5cb8780efc08ca37962c9eacb5aa8481f；I03T候选dfeb326116d767325fd74e80d778069ce1d4adb2尚在非作者复核/真实CI与本chat截图门禁中，未合入main。禁止访问、安装、更新或切换两台Mac。\n\n依据 reference/optracall/openspec/changes/management-hub-brief-b-v7/spec.md 已确认目标列B01–B07全部40项、CPT DM08/10/11/12/19/20及SB03/04/06–10/13事务/版本/权限边界、KC48准确版本边界、冻结v13＋品牌增量；逐条归属沿 docs/v0.1.0-coverage.json，不把旧四段表单当生产要求，不将原型模拟当真实服务。\n\n## 目标与纵向范围\n- Task内正文阅读/编辑模式，一份Markdown全文，建议章节而非固定四字段；标题/列表/表格/轻目录、安全呈现。来源单列并可同时查看，不自动复制全部Case背景。\n- 区分未保存编辑稿、本地当前保存版、准确历史及未来已交接版本；正文可不完整保存，明确保存才形成版本，不增发布/审批状态。\n- 说明书领域拥有全文/准确ref manifest/不可变版与自己的草稿基准；复用同一SQLite短事务/CAS/root_operations/Host actor，Task身份/轻属性/状态继续由Task领域拥有。创建Task＋不完整初版的适用联动原子落地，旧Task无Brief不补造旧作者/时间/已保存版本。\n- 正文或准确refs变化才造下一版；属性、可选修改说明单独变化不造版。修改说明/实际保存人/时间属于新版本，内容提供者另记；双击/原回执/原子失败不生成半份正文或半份refs。\n- 手工全文粘贴/导入与后续助手候选进入同一编辑稿/保存入口；采用只入稿，不自动保存。当前不接真实Pi，保后续A接缝；正文中的名称/URL/声称版本不自动变成可信绑定。\n- 自动保稿、明确差异/冲突、来源/默认版变化不覆用户正文或准确选材，UNKNOWN每原操作独立保全、先核原回执、仅明确not_found后原载荷安全重试。\n- 当前/历史统一列表、有序继续加载、准确旧版正文与当时manifest、两保存版轻比较；旧版恢复仅回填编辑稿，再保存成新序号，不倒拨或覆盖旧版。\n- 复用统一准确picker/reader，接真实Case决定/Project约定和本地明确输入；既有约定默认可移除。准确ref保身份/版/所见范围，缺正文/缺版/暂败/无权分别说明，不拿latest或摘要冒充全文。本地可读/云发布/外部授权分别表达。\n- 当前尚无真实知识资产/文件/交接消费者的条目保后续KLOCAL/I06F/REFS/I04责任与准确接缝，不用模拟asset/handoff/授权凑完成；需要当前闭环的最小文件能力依原计划I06F切片推进，不扩大权限/云范围。\n- 父Case/Project已结束时沿T/P闭环边界：遗留事实/留痕纠错可处理，扩大要求/新工作先恢复父级；属性与Brief/交接/交付各自守权威，不机械改Task完成或Case结果。\n\n## 精选复用与写入归属\n领取时固定唯一实际实施者/Cloud/最新main/任务分支与允许路径：本单OpenSpec、必要shared/server/client Brief/Task应用command及准确reader、相关tests、工程docs/总账。冻结reference/provenance原件不改；SDK、CI、设备及真实外部调用不在默认改动范围。\n优先复用本仓I01/I02/I03T同一存储/事务/transport/准确读取/草稿与UNKNOWN机制；FE06安全Markdown、FE03面板、FE11保稿、BE06 Task/Brief旧源需按参考索引/provenance核固定GitHub源/字节hash/依赖后精选抽离。来源可达/已读/迁入/新验收分证，不整搬旧App/专业Transcript/业务Store/JSON账本，不假定云端可读Mac旧仓。必要正常Markdown库按已批准复用评估核官方现有能力与精确依赖，不能顺带安装/升级Pi1.4.0或Semantica0.7.0。\n\n## 验收与交付\n编码前实施者亲自真实浏览器操作冻结v13的阅读/页内编辑/全文粘贴/保存/历史/比较/旧版回稿/准确资料reader与返回、来源变化/错误恢复、1440/1024/390亮暗，记录DOM/CSS及生产映射；沿已批准UI施工，不另画重复Demo。\nSDD/TDD覆盖正文与refs-only/no-op、不可变原历史/新元数据、双击/原子失败/CAS/编辑稿基准、UNKNOWN/多窗口/迟到旧回执、刷新/Host重启、旧schema全部旧行保全、嵌套空间/准确旧版及缺失refs、closed边界、安全Markdown/长文/键盘/主题、受影响W/H/C/P/T回归。历史失败不删，fixture/环境失败不当产品RED。\n完整候选冷上下文非作者逐B40/CPT/KC/职责复用矩阵与真实浏览器实物对照，向本chat展示明确候选真实产品图并取得用户确认后才开PR；实际head/PR/main CI、工程回执/总账及下一责任包。真实Pi/云/市场/专业执行/外发/交付/验收消费者按既定后续范围接线，不为消除未接线状态提前调用。\n",
+      "state": "closed",
+      "user": {
+        "login": "gadfly-hbo",
+        "name": "gadfly-hbo",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+        "id": 252105819
+      },
+      "assignees": null,
+      "labels": null,
+      "milestone": null,
+      "state_reason": "completed",
+      "comments": 8,
+      "created_at": "2026-12-06T03:43:50Z",
+      "updated_at": "2026-12-07T11:15:30Z",
+      "closed_at": "2026-12-07T11:15:30Z",
+      "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19",
+      "display_title": "CPT-I03B：Task 说明书全文、准确版本与历史恢复"
+    },
+    "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19",
+    "title": "CPT-I03B：Task 说明书全文、准确版本与历史恢复",
+    "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19",
+    "display_title": "CPT-I03B：Task 说明书全文、准确版本与历史恢复"
+  },
+  "isError": false
+}

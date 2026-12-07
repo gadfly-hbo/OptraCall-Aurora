@@ -1,0 +1,13 @@
+{
+  "baseline": "5fbfb80d80fbd08a97c708a4f49e44571088244d",
+  "sourceChange": "src/client/api.ts bootstrap typed health guard 7 to 8 only; product app.tsx does not import it",
+  "productAppJsCssHtmlAllIdentical": true,
+  "client": {
+    "app.js": "b039d0f9ca607ed5da43ab6e909881cc93ab991ecf27dc0051174656d3d725bb",
+    "app.css": "c5ee6ff7ac97752133822139b62f933e37257d71f4c1181d92a7e7dd68aa5d2e",
+    "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+  },
+  "standaloneApiIndexJsHasSchema8": true,
+  "phase": "WIP; fixed candidate verification follows",
+  "priorProbeError": "Assumed schemaVersion guard was in app.js; actual product bundle has no such code. Original failed assertion was harness expectation, not a product mismatch."
+}

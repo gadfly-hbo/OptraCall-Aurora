@@ -1,0 +1,13 @@
+{
+  "candidate": "5868d321d76104509603e683eae6b29f44413401",
+  "baseline": "5fbfb80d80fbd08a97c708a4f49e44571088244d",
+  "clean": true,
+  "productBytesIdenticalToBaseline": {
+    "app.js": "b039d0f9ca607ed5da43ab6e909881cc93ab991ecf27dc0051174656d3d725bb",
+    "app.css": "c5ee6ff7ac97752133822139b62f933e37257d71f4c1181d92a7e7dd68aa5d2e",
+    "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+  },
+  "productionInputsIdenticalToA09": true,
+  "browserResult": "62/62; exact actual output browser.log",
+  "coreResult": "actual push CI47840382682, Node25/26 each141/141; original a09 author full check also141"
+}

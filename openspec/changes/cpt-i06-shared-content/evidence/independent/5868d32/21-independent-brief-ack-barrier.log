@@ -1,0 +1,16 @@
+{"phase":"EARLY_VISIBLE_DRAFT","pending":{"input":{"workspaceId":"45f4ac0b-50f4-4972-af78-635af620471b","id":"01120761-a1fc-42d6-b938-9b281e74bef8","operationId":"bd1c0df8-70b2-481a-a610-bd7fd3acd99d","expectedDraftRevision":0,"baseVersion":1,"baseTaskRevision":1,"body":"# 独立阶段证据","references":[],"reason":"","providedBy":""},"thenSave":true,"taskName":"独立ACK阶段任务"},"buttonDisabled":true,"formalPosts":0}
+{"phase":"FORMAL_ACK_LOST","request":{"workspaceId":"45f4ac0b-50f4-4972-af78-635af620471b","operationId":"6d02d0ae-fa25-474f-ac51-8865073fed5c","expectedRevision":1,"expectedVersion":1,"draftRevision":1},"receiptVersion":2}
+{"phase":"SECOND_FORMAL_PENDING","pending":{"input":{"workspaceId":"45f4ac0b-50f4-4972-af78-635af620471b","id":"01120761-a1fc-42d6-b938-9b281e74bef8","operationId":"6d02d0ae-fa25-474f-ac51-8865073fed5c","expectedRevision":1,"expectedVersion":1,"draftRevision":1},"thenSave":false,"taskName":"独立ACK阶段任务"},"formalPosts":1}
+RESOURCE_CLOSED /workspace/scratch/i06f-independent-2bc6208/out/ack-barrier-data-GRLyTu
+✔ independent causal proof: draft pending is visible before formal save; navigating there preserves both exact phases (1896.999315ms)
+{"phase":"FORMAL_ACK_LOST","request":{"workspaceId":"a2daea64-4846-4005-bdc6-40afcbea1611","operationId":"622311e9-6488-4804-9bd6-99ffb342533a","expectedRevision":1,"expectedVersion":1,"draftRevision":1},"receiptVersion":2}
+RESOURCE_CLOSED /workspace/scratch/i06f-independent-2bc6208/out/ack-barrier-data-11QzrG
+✔ independent correct ACK precondition: wait for real formal 200+abort then one recovery survives reload (4228.520336ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6816.824843
