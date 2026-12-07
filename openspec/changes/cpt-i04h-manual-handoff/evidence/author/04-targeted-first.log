@@ -1,0 +1,56 @@
+✔ H01/02/03: real saved Brief and original file prepare an immutable manual handoff and reopen exactly (220.201206ms)
+✔ H03/04: preparation, copy, send, receipt, acceptance and start are distinct immutable manual facts (202.420635ms)
+✔ H02/03: selected exact refs export only selected records and preserve the original CRLF/bytes/actor (78.182374ms)
+✔ H02/08: missing files/unknown selected refs and semantic gaps fail before formal handoff without rewriting old content (64.465593ms)
+✔ H05/08: concurrent identical operations have one original result; distinct operations cannot both use the same baseline (31.623357ms)
+✔ H02/08: changes while exact bytes are read preserve the input and reject a stale preparation (47.36668ms)
+✖ H05: new saved Brief and sent proposal do not replace adopted requirements until explicit adoption (64.28193ms)
+✔ H05/06: stop request never fakes stop; a replacement becomes effective only after the prior engagement and rights are settled (51.634547ms)
+✔ H06: multiple clarification requests, matching replies and local termination leave external facts independent (60.619469ms)
+✖ H07: real external traces protect organization despite status; closed parents allow original facts but reject new work (28.065903ms)
+✔ H08: event failure rolls back handoff/head/task/receipt together and keeps already stored original bytes (69.705762ms)
+✔ H08: actual COMMIT with lost acknowledgement shares quarantine and restart finds the one immutable original handoff (44.075332ms)
+✖ H09: collaboration uses one source eventId and preserves occurrence-time Case/Project context (28.96911ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 10
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1136.489786
+
+✖ failing tests:
+
+test at tests/server/collaboration-store.test.ts:57:1
+✖ H05: new saved Brief and sent proposal do not replace adopted requirements until explicit adoption (64.28193ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'accepted'
+  - 'running'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/collaboration-store.test.ts:60:194)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'accepted',
+    expected: 'running',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/collaboration-store.test.ts:76:1
+✖ H07: real external traces protect organization despite status; closed parents allow original facts but reject new work (28.065903ms)
+  TypeError [Error]: f.r.close is not a function
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/collaboration-store.test.ts:78:6)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at tests/server/collaboration-store.test.ts:91:1
+✖ H09: collaboration uses one source eventId and preserves occurrence-time Case/Project context (28.96911ms)
+  TypeError [Error]: f.r.timeline is not a function
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/collaboration-store.test.ts:92:113)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)

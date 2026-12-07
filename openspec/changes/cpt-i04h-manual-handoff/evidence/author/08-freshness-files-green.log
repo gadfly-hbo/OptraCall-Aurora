@@ -1,0 +1,67 @@
+✔ H01/02/03: real saved Brief and original file prepare an immutable manual handoff and reopen exactly (210.288796ms)
+✔ H03/04: preparation, copy, send, receipt, acceptance and start are distinct immutable manual facts (135.717855ms)
+✔ H02/03: selected exact refs export only selected records and preserve the original CRLF/bytes/actor (92.841615ms)
+✔ H02/08: missing files/unknown selected refs and semantic gaps fail before formal handoff without rewriting old content (78.179435ms)
+✔ H05/08: concurrent identical operations have one original result; distinct operations cannot both use the same baseline (31.992485ms)
+✔ H02/08: changes while exact bytes are read preserve the input and reject a stale preparation (66.808297ms)
+✔ H05: new saved Brief and sent proposal do not replace adopted requirements until explicit adoption (102.390719ms)
+✔ H05/06: stop request never fakes stop; a replacement becomes effective only after the prior engagement and rights are settled (83.556223ms)
+✔ H06: multiple clarification requests, matching replies and local termination leave external facts independent (75.643143ms)
+✔ H07: real external traces protect organization despite status; closed parents allow original facts but reject new work (61.576849ms)
+✔ H08: event failure rolls back handoff/head/task/receipt together and keeps already stored original bytes (100.202693ms)
+✔ H08: actual COMMIT with lost acknowledgement shares quarantine and restart finds the one immutable original handoff (62.351076ms)
+✔ H09: collaboration uses one source eventId and preserves occurrence-time Case/Project context (35.13125ms)
+✔ H04/09: local copy/export never advances the external last-known time or suppresses later real facts (54.622013ms)
+✔ H02/08: real content IO happens outside SQL transactions and cancellation cannot commit a late preparation (54.699432ms)
+✔ H01/08: actor/space and operation namespaces cannot be forged through a handoff (45.788459ms)
+✔ F01/02/05: real content bytes, metadata and exact receipt survive Host restart without changing existing roots (171.312677ms)
+✔ F05: same-origin, strict metadata, real length/hash, unsafe names and download execution boundaries (116.81532ms)
+✔ F05: duplicate metadata headers and chunked overflow cannot create a completed content object (450.475772ms)
+✔ F03/06: real upload committed with a lost HTTP response is read after restart without a second object (75.2597ms)
+✔ F05/07 KC03: ambiguous JSON members and UTF8 BOM are rejected without reserving content or changing the original receipt (53.346503ms)
+✔ F01/03/04: immutable independent identity, original receipt, actor/space and cross-domain reservation (135.190366ms)
+✔ F02/03: SQL failure leaves reliable bytes and frozen input, restart resumes original ID with no partial metadata (96.635426ms)
+✔ F02/06: cancellation before start, partial stream and after atomic publication never fabricate a completed receipt (48.981435ms)
+✔ F02/03: concurrent identical attempts publish one stable immutable target and share the exact first receipt (63.458964ms)
+✔ F04: corruption, missing bytes and hardlinks preserve metadata and original historical receipt (40.442208ms)
+✔ F04: static ancestor links and fd-open parent replacement return no outside bytes (41.911107ms)
+✔ F02/07: real capacity, original bytes versus full/excerpt/summary and invalid text never get rewritten (496.177326ms)
+✔ F03/06: lost content COMMIT acknowledgement quarantines the shared connection and restart reads the one original receipt (35.107199ms)
+✖ F01: real schema7 upgrade preserves every old table row and exact receipt, with no seeded content (198.092839ms)
+✔ F03: original root operation UUID validation cannot be weakened by extracting the shared primitive (10.37988ms)
+✔ F02: controlled file fsync failure keeps pending intent and original bytes without registering metadata (24.310208ms)
+✔ F03/06: lost intent COMMIT acknowledgement is shared UNKNOWN, restart preserves the exact pending target (28.714628ms)
+✔ F03: input mutation while reading a stream cannot change the reserved descriptor or target (22.856696ms)
+✔ F04/06: cancelling a real fd read returns no partial bytes and keeps the exact immutable receipt (23.542261ms)
+✔ F05/07: non-string text coverage is rejected before reserving an intent or writing bytes (9.853904ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 35
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2215.072468
+
+✖ failing tests:
+
+test at tests/server/content-store.test.ts:70:1
+✖ F01: real schema7 upgrade preserves every old table row and exact receipt, with no seeded content (198.092839ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 8
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/content-store.test.ts:72:183)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 8,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

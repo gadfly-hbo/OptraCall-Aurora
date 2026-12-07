@@ -1,0 +1,44 @@
+✔ H03/04: preparation, copy, send, receipt, acceptance and start are distinct immutable manual facts (120.79475ms)
+✔ H02/03: selected exact refs export only selected records and preserve the original CRLF/bytes/actor (70.212843ms)
+✔ H02/08: missing files/unknown selected refs and semantic gaps fail before formal handoff without rewriting old content (49.222884ms)
+✖ H05/08: concurrent identical operations have one original result; distinct operations cannot both use the same baseline (34.166646ms)
+✔ H02/08: changes while exact bytes are read preserve the input and reject a stale preparation (53.375149ms)
+✔ H05: new saved Brief and sent proposal do not replace adopted requirements until explicit adoption (73.184851ms)
+✔ H05/06: stop request never fakes stop; a replacement becomes effective only after the prior engagement and rights are settled (75.91499ms)
+✔ H06: multiple clarification requests, matching replies and local termination leave external facts independent (64.072624ms)
+✔ H07: real external traces protect organization despite status; closed parents allow original facts but reject new work (44.440173ms)
+✔ H08: event failure rolls back handoff/head/task/receipt together and keeps already stored original bytes (62.613226ms)
+✔ H08: actual COMMIT with lost acknowledgement shares quarantine and restart finds the one immutable original handoff (46.52476ms)
+✔ H09: collaboration uses one source eventId and preserves occurrence-time Case/Project context (24.841606ms)
+✔ H04/09: local copy/export never advances the external last-known time or suppresses later real facts (56.011237ms)
+✔ H02/08: real content IO happens outside SQL transactions and cancellation cannot commit a late preparation (40.278901ms)
+✔ H01/08: actor/space and operation namespaces cannot be forged through a handoff (88.864233ms)
+✔ H03/05: never-sent material can be replaced without fabricating an external stop; first requirements remain linked (46.648543ms)
+✔ H04: received is a separate manual stage, not a way to bypass unprovided material or create a duplicate first round (33.234691ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1242.978185
+
+✖ failing tests:
+
+test at tests/server/collaboration-store.test.ts:47:1
+✖ H05/08: concurrent identical operations have one original result; distinct operations cannot both use the same baseline (34.166646ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/collaboration-store.test.ts:49:153)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,56 @@
+✔ H03/04: preparation, copy, send, receipt, acceptance and start are distinct immutable manual facts (91.526117ms)
+✔ H02/03: selected exact refs export only selected records and preserve the original CRLF/bytes/actor (58.246335ms)
+✔ H02/08: missing files/unknown selected refs and semantic gaps fail before formal handoff without rewriting old content (43.472991ms)
+✔ H05/08: concurrent identical operations have one original result; distinct operations cannot both use the same baseline (32.375182ms)
+✔ H02/08: changes while exact bytes are read preserve the input and reject a stale preparation (40.636383ms)
+✔ H05: new saved Brief and sent proposal do not replace adopted requirements until explicit adoption (61.340659ms)
+✔ H05/06: stop request never fakes stop; a replacement becomes effective only after the prior engagement and rights are settled (60.707287ms)
+✔ H06: multiple clarification requests, matching replies and local termination leave external facts independent (45.224949ms)
+✔ H07: real external traces protect organization despite status; closed parents allow original facts but reject new work (39.690251ms)
+✔ H08: event failure rolls back handoff/head/task/receipt together and keeps already stored original bytes (76.190769ms)
+✔ H08: actual COMMIT with lost acknowledgement shares quarantine and restart finds the one immutable original handoff (36.770833ms)
+✔ H09: collaboration uses one source eventId and preserves occurrence-time Case/Project context (30.607182ms)
+✔ H04/09: local copy/export never advances the external last-known time or suppresses later real facts (44.125839ms)
+✔ H02/08: real content IO happens outside SQL transactions and cancellation cannot commit a late preparation (32.675757ms)
+✔ H01/08: actor/space and operation namespaces cannot be forged through a handoff (35.337198ms)
+✖ H03/05: never-sent material can be replaced without fabricating an external stop; first requirements remain linked (31.636951ms)
+✖ H04: received is a separate manual stage, not a way to bypass unprovided material or create a duplicate first round (32.487944ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 15
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1059.131194
+
+✖ failing tests:
+
+test at tests/server/collaboration-store.test.ts:114:1
+✖ H03/05: never-sent material can be replaced without fabricating an external stop; first requirements remain linked (31.636951ms)
+  Error: ACTIVE_EXECUTOR
+      at error (file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:38:62)
+      at prospective (file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:151:127)
+      at file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:170:23
+      at file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:89:17
+      at file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:27:16
+      at runTransaction (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:32:45)
+      at runOperation (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:19:63)
+      at Object.operation (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:160:12)
+      at change (file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:86:12)
+      at Object.fact (file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:158:10) {
+    code: 'ACTIVE_EXECUTOR'
+  }
+
+test at tests/server/collaboration-store.test.ts:122:1
+✖ H04: received is a separate manual stage, not a way to bypass unprovided material or create a duplicate first round (32.487944ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/collaboration-store.test.ts:124:2)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }

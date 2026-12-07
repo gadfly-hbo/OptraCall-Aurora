@@ -1,0 +1,46 @@
+✔ H01/02/03: real saved Brief and original file prepare an immutable manual handoff and reopen exactly (224.296417ms)
+✔ H03/04: preparation, copy, send, receipt, acceptance and start are distinct immutable manual facts (148.726851ms)
+✔ H02/03: selected exact refs export only selected records and preserve the original CRLF/bytes/actor (80.111253ms)
+✔ H02/08: missing files/unknown selected refs and semantic gaps fail before formal handoff without rewriting old content (64.346755ms)
+✔ H05/08: concurrent identical operations have one original result; distinct operations cannot both use the same baseline (34.191833ms)
+✔ H02/08: changes while exact bytes are read preserve the input and reject a stale preparation (42.464617ms)
+✔ H05: new saved Brief and sent proposal do not replace adopted requirements until explicit adoption (64.225084ms)
+✔ H05/06: stop request never fakes stop; a replacement becomes effective only after the prior engagement and rights are settled (61.520496ms)
+✔ H06: multiple clarification requests, matching replies and local termination leave external facts independent (54.003963ms)
+✔ H07: real external traces protect organization despite status; closed parents allow original facts but reject new work (53.072355ms)
+✔ H08: event failure rolls back handoff/head/task/receipt together and keeps already stored original bytes (45.465846ms)
+✔ H08: actual COMMIT with lost acknowledgement shares quarantine and restart finds the one immutable original handoff (37.487298ms)
+✔ H09: collaboration uses one source eventId and preserves occurrence-time Case/Project context (24.77572ms)
+✖ H04/09: local copy/export never advances the external last-known time or suppresses later real facts (37.587821ms)
+✔ H02/08: real content IO happens outside SQL transactions and cancellation cannot commit a late preparation (49.853804ms)
+✔ H01/08: actor/space and operation namespaces cannot be forged through a handoff (49.278331ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 15
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1136.086642
+
+✖ failing tests:
+
+test at tests/server/collaboration-store.test.ts:95:1
+✖ H04/09: local copy/export never advances the external last-known time or suppresses later real facts (37.587821ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '2030-01-01T00:00:00.000Z'
+  - '2026-12-02T00:00:00.000Z'
+       ^
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/collaboration-store.test.ts:97:142)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '2030-01-01T00:00:00.000Z',
+    expected: '2026-12-02T00:00:00.000Z',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

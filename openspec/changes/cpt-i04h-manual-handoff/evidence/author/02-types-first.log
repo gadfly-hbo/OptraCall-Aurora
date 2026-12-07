@@ -1,0 +1,9 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+src/client/app.tsx(90,9): error TS2741: Property 'collaboration_changed' is missing in type '{ brief_saved: string; task_organized: string; task_terminated: string; task_restored: string; milestone_created: string; milestone_changed: string; agreement_saved: string; created: string; renamed: string; updated: string; status_changed: string; closed: string; reopened: string; ... 7 more ...; summary_selected: ...' but required in type 'Record<"agreement_saved" | "brief_saved" | "closed" | "collaboration_changed" | "created" | "decision_corrected" | "decision_created" | "decision_replaced" | "decision_withdrawn" | ... 12 more ... | "updated", string>'.
+src/server/collaboration-commands.ts(116,95): error TS2379: Argument of type '{ signal: AbortSignal | undefined; }' is not assignable to parameter of type '{ signal?: AbortSignal; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'signal' are incompatible.
+    Type 'AbortSignal | undefined' is not assignable to type 'AbortSignal'.
+      Type 'undefined' is not assignable to type 'AbortSignal'.

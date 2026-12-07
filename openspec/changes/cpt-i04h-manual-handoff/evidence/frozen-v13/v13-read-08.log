@@ -1,0 +1,14 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for locator('form[data-form="e-manual-record"]') to be hidden[22m
+[2m    17 × locator resolved to visible <form data-form="e-manual-record" data-initial-values="{"fact":"sent","recipient":"基准阅读 · 外部协作者","evidence":"","occurredAt":""}" data-draft-key="task/t01|e-manual-record|taskId=t01&baseVersion=2&handoffId=handoff-mxde92jh-ns6mdg&requirementsConfirmed=yes|||记录这一事实|登记手工交接与对方反馈">…</form>[22m
+
+    at /workspace/scratch/i04h-preparation/read-v13.mjs:24:58 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0

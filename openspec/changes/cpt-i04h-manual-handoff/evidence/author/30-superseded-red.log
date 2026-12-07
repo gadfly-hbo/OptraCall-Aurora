@@ -1,0 +1,30 @@
+✖ H05/08: adopted requirements remain superseded after their successor stops; an undated old fact cannot reactivate the old contract (152.780769ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 575.38408
+
+✖ failing tests:
+
+test at tests/server/collaboration-store.test.ts:139:1
+✖ H05/08: adopted requirements remain superseded after their successor stops; an undated old fact cannot reactivate the old contract (152.780769ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'running'
+  - 'superseded'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/collaboration-store.test.ts:141:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'running',
+    expected: 'superseded',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
