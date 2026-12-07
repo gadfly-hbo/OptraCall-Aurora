@@ -1,0 +1,30 @@
+{
+  "status": 500,
+  "body": "{\"contract\":\"aurora.error/1\",\"error\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"The content request could not be completed.\"}}",
+  "operation": {
+    "contract": "aurora.content-operation/1",
+    "operationId": "ee7d010b-2a1e-43a6-a40c-e03d857c2711",
+    "status": "pending",
+    "input": {
+      "workspaceId": "91c92b1d-76ba-405a-9479-2ad0c2652ad9",
+      "operationId": "ee7d010b-2a1e-43a6-a40c-e03d857c2711",
+      "name": "x.txt",
+      "sizeBytes": 12,
+      "sha256": "b12e6392f96a9aa2d9fdb7a45957ae675d9b058d1fba13b8c38e926f36327dc1",
+      "mediaType": "text/plain",
+      "representation": {
+        "kind": "text",
+        "coverage": [
+          "full"
+        ]
+      }
+    },
+    "contentId": "6d996c45-7ee4-4a60-bc89-10493c4a7c20",
+    "startedAt": "2026-12-07T14:06:30.286Z",
+    "receipt": null
+  },
+  "published": [
+    "6d996c45-7ee4-4a60-bc89-10493c4a7c20"
+  ]
+}
+RESOURCE_CLOSED

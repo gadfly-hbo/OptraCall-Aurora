@@ -1,0 +1,58 @@
+{
+  "candidate": "5868d321d76104509603e683eae6b29f44413401",
+  "baseline": "5fbfb80d80fbd08a97c708a4f49e44571088244d",
+  "conclusion": "PASS_LOCAL_NO_ACTIONABLE_FINDINGS",
+  "core": {
+    "candidateRun": "a09ecd5543737f599bcff2ddc6666a4db791a000",
+    "tests": 141,
+    "pass": 141,
+    "fail": 0,
+    "skipped": 0,
+    "equivalenceToFinal": "a09-to-final-product-equivalence.json"
+  },
+  "finalBrowser": {
+    "tests": 62,
+    "pass": 62,
+    "fail": 0,
+    "skipped": 0
+  },
+  "independentHttpIoProbes": {
+    "tests": 7,
+    "pass": 7,
+    "fail": 0
+  },
+  "independentBriefPhaseProbes": {
+    "tests": 2,
+    "pass": 2,
+    "fail": 0
+  },
+  "realV7Migration": {
+    "oldTables": 26,
+    "populatedTables": 23,
+    "oldRows": 48,
+    "result": "PASS"
+  },
+  "finalBranchCI": {
+    "run": 47840382682,
+    "conclusion": "success",
+    "node25Core": 141,
+    "node26Core": 141,
+    "node26Browser": 62
+  },
+  "originalA09CI": {
+    "run": 47838705168,
+    "conclusion": "failure",
+    "browserPass": 60,
+    "browserFail": 2,
+    "keptOriginal": true,
+    "cause": "old harness navigated during draft pending; independent two-phase proof"
+  },
+  "uiScreenshotGate": "NOT_APPLICABLE_WITH_INDEPENDENT_SOURCE_BUILD_BEHAVIOR_EVIDENCE",
+  "prMainDelivery": "NOT_RUN",
+  "resources": {
+    "remainingOwnedLongLivedProcesses": [],
+    "remainingSyntheticFixtureDirectories": [],
+    "allScopedResourcesClosed": true,
+    "note": "Inspector and ancestors excluded; retained baseline clone/npm cache/out evidence are intentional artifacts."
+  }
+}

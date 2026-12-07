@@ -1,0 +1,12 @@
+{
+  "candidate": "5868d321d76104509603e683eae6b29f44413401",
+  "trackedFiles": 4229,
+  "beforeAfterEqual": true,
+  "statusBefore": "",
+  "statusAfter": "",
+  "mainSourceHeadAfter": "5868d321d76104509603e683eae6b29f44413401",
+  "mainSourceStatusAfter": "",
+  "mainSourceMatchesCandidate": true,
+  "frozenInputsCheck": "16-a09-ledger-check.log",
+  "authorManifestEntriesMatched": 52
+}

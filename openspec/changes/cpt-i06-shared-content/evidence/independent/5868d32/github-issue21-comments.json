@@ -1,0 +1,105 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "comments": [
+      {
+        "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/21#issuecomment-7452947922",
+        "body": "I06F只读来源准备回执（未领取生产编码、未迁入）：已实际从旧仓固定 `418a8f8a2d6c627cd1984a4e87924b1349228bb2` 以GitHub base64原字节读取两候选，并重算Git blob/bytes/SHA256，对照原评估source-inputs一致。\n\n- `src/host/project-data-context-io.ts`：6430 bytes，blob `4d959e84df422366df76cfc7010bcfec1788e74f`，SHA256 `66ee0ffac45d6c3a9671217080af34707bf3b54ff6284e575443f840b7f95554`；已读全文件。可精选readBytes对lstat/fstat/ino/dev/nlink/纳秒时间/size/最终path复核、O_NOFOLLOW/独占落盘/fsync小原语；safePath父目录遍历仍须按新Host实际目录与竞态验证，不把旧函数当跨平台安全结论。\n- `src/host/enterprise-materials-store.ts`：29725 bytes，blob `7cf3d47acbc92b1ac1425dd0f5d48be335e46042`，SHA256 `64d29f6fd6e138700470622ac68595233dd5b115e09aac0e3c8203da702ca936`；已读imports、safeRead/writeExclusive/readBody/verifiedFile、freezeExact及addFile/readSourceFile相关实际调用。旧安全读对纳秒/最终path检查弱于BE10，不整搬；freezeExact的“先核已有准确目标与原载荷再看当前稿”仅参考原则，新仓root_operations继续为持久操作权威。JSON catalog/index、enterprise对象/旧Case sidecar/原字段数组摘要不迁，不能当KC JCS或新授权模型。\n\n原字节/本地复算JSON现存Cloud `/workspace/scratch/i06f-source-418a8f8`；固定GitHub源和原source-inputs为持久可恢复来源，未声称新文件服务或验收已完成。下一步实际领取时记录正式Spec和最小port/测试；若涉及UI先读冻结。I03B仍独立复核/实物确认门禁中，不抢写其源码，不操作Mac/真实SDK/模型/云/市场。",
+        "user": {
+          "login": "gadfly-hbo",
+          "name": "gadfly-hbo",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+          "id": 252105819
+        },
+        "id": 7452947922,
+        "pull_request_review_id": null,
+        "in_reply_to_id": null,
+        "created_at": null,
+        "updated_at": null,
+        "review": null,
+        "side": null,
+        "line": null,
+        "start_line": null,
+        "path": null,
+        "body_html": "<p dir=\"auto\">I06F只读来源准备回执（未领取生产编码、未迁入）：已实际从旧仓固定 <code class=\"notranslate\">418a8f8a2d6c627cd1984a4e87924b1349228bb2</code> 以GitHub base64原字节读取两候选，并重算Git blob/bytes/SHA256，对照原评估source-inputs一致。</p>\n<ul dir=\"auto\">\n<li><code class=\"notranslate\">src/host/project-data-context-io.ts</code>：6430 bytes，blob <code class=\"notranslate\">4d959e84df422366df76cfc7010bcfec1788e74f</code>，SHA256 <code class=\"notranslate\">66ee0ffac45d6c3a9671217080af34707bf3b54ff6284e575443f840b7f95554</code>；已读全文件。可精选readBytes对lstat/fstat/ino/dev/nlink/纳秒时间/size/最终path复核、O_NOFOLLOW/独占落盘/fsync小原语；safePath父目录遍历仍须按新Host实际目录与竞态验证，不把旧函数当跨平台安全结论。</li>\n<li><code class=\"notranslate\">src/host/enterprise-materials-store.ts</code>：29725 bytes，blob <code class=\"notranslate\">7cf3d47acbc92b1ac1425dd0f5d48be335e46042</code>，SHA256 <code class=\"notranslate\">64d29f6fd6e138700470622ac68595233dd5b115e09aac0e3c8203da702ca936</code>；已读imports、safeRead/writeExclusive/readBody/verifiedFile、freezeExact及addFile/readSourceFile相关实际调用。旧安全读对纳秒/最终path检查弱于BE10，不整搬；freezeExact的“先核已有准确目标与原载荷再看当前稿”仅参考原则，新仓root_operations继续为持久操作权威。JSON catalog/index、enterprise对象/旧Case sidecar/原字段数组摘要不迁，不能当KC JCS或新授权模型。</li>\n</ul>\n<p dir=\"auto\">原字节/本地复算JSON现存Cloud <code class=\"notranslate\">/workspace/scratch/i06f-source-418a8f8</code>；固定GitHub源和原source-inputs为持久可恢复来源，未声称新文件服务或验收已完成。下一步实际领取时记录正式Spec和最小port/测试；若涉及UI先读冻结。I03B仍独立复核/实物确认门禁中，不抢写其源码，不操作Mac/真实SDK/模型/云/市场。</p>"
+      },
+      {
+        "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/21#issuecomment-7483691916",
+        "body": "领取 · Codex /root · Cloud ccarenv_b64_Y2NhcmVudl9hNjg3ZDA5NDQwM2M4MTkxYTRjNWM1ZTRiMTc1YzgxNQ · 任务分支 codex/cpt-i06-shared-content · 基线main完整 `5fbfb80d80fbd08a97c708a4f49e44571088244d`。用户现明确“继续I06F”，恢复本单实施授权；I03B PR22已合并，PR CI47806802662/main push CI47807479044及结案7480250941已实际核定，Issue19 closed/completed，不重复施工。当前最新origin/main与本地main同SHA、clean无WIP；Node26.14.0现成工具链，完整121基线check/build/smoke已通过，未重复setup。\n\n唯一写入者/root。允许本单OpenSpec、src/shared内容typed合同、src/server共享文件/SQLite加法/Host与HTTP薄接缝、必要现有可靠操作小原语抽离、相关tests、工程docs/总账和前序I03B实际结案阶段追加记录。reference/provenance/冻结v13原件、CI、官方SDK、两台Mac不改；不访问或启停两台Mac，不调用真实模型/云/市场。\n\n落实I06F原合同：实际bytes/长度/SHA256/media type及独立内容身份、原件/全文/节选/摘要与普通链接分界；同一workspace/Host actor/SQLite，暂存校验fsync后原子发布、再短事务提交准确metadata/原可靠回执。不得覆盖正式文件；中断/取消/提交故障保原请求和已知文件事实，可按同操作准确续办、先查原结果。真实HTTP上传/metadata/准确下载/操作查询，加法升级逐行保全、超限/路径/链接/漂移/损坏/重复/并发/ACK未知反例。\n\n本单是共享服务与typed API纵向接缝，不新增产品页面或假Task/handoff/knowledge消费者；读取/下载不执行内容、不抓URL，不自动验收、发布或授权。I04H/I04D/KLOCAL/KC接实际业务入口时另按冻结v13映射与实物门禁。本单如保持无可见UI影响，由完整非作者核定并核客户端资产不变；若实施需要可见UI，先本人真实浏览器阅读适用v13再编码及适用截图确认后PR。\n\n旧BE10/RU03来源准备7452947922仍有效，现将再核本地原字节/Gitblob/hash和实际闭包后精选迁入；只抽安全读/独占落盘/准确续办原语，不搬旧JSON catalog/Project目录/专业链。正式Spec/SDD/TDD、完整固定候选非作者复核、适用PR与真实CI照常；当前本单仍未实现，不把准备与基线PASS当文件交付。",
+        "user": {
+          "login": "gadfly-hbo",
+          "name": "gadfly-hbo",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+          "id": 252105819
+        },
+        "id": 7483691916,
+        "pull_request_review_id": null,
+        "in_reply_to_id": null,
+        "created_at": null,
+        "updated_at": null,
+        "review": null,
+        "side": null,
+        "line": null,
+        "start_line": null,
+        "path": null,
+        "body_html": "<p dir=\"auto\">领取 · Codex /root · Cloud ccarenv_b64_Y2NhcmVudl9hNjg3ZDA5NDQwM2M4MTkxYTRjNWM1ZTRiMTc1YzgxNQ · 任务分支 codex/cpt-i06-shared-content · 基线main完整 <code class=\"notranslate\">5fbfb80d80fbd08a97c708a4f49e44571088244d</code>。用户现明确“继续I06F”，恢复本单实施授权；I03B PR22已合并，PR CI47806802662/main push CI47807479044及结案7480250941已实际核定，Issue19 closed/completed，不重复施工。当前最新origin/main与本地main同SHA、clean无WIP；Node26.14.0现成工具链，完整121基线check/build/smoke已通过，未重复setup。</p>\n<p dir=\"auto\">唯一写入者/root。允许本单OpenSpec、src/shared内容typed合同、src/server共享文件/SQLite加法/Host与HTTP薄接缝、必要现有可靠操作小原语抽离、相关tests、工程docs/总账和前序I03B实际结案阶段追加记录。reference/provenance/冻结v13原件、CI、官方SDK、两台Mac不改；不访问或启停两台Mac，不调用真实模型/云/市场。</p>\n<p dir=\"auto\">落实I06F原合同：实际bytes/长度/SHA256/media type及独立内容身份、原件/全文/节选/摘要与普通链接分界；同一workspace/Host actor/SQLite，暂存校验fsync后原子发布、再短事务提交准确metadata/原可靠回执。不得覆盖正式文件；中断/取消/提交故障保原请求和已知文件事实，可按同操作准确续办、先查原结果。真实HTTP上传/metadata/准确下载/操作查询，加法升级逐行保全、超限/路径/链接/漂移/损坏/重复/并发/ACK未知反例。</p>\n<p dir=\"auto\">本单是共享服务与typed API纵向接缝，不新增产品页面或假Task/handoff/knowledge消费者；读取/下载不执行内容、不抓URL，不自动验收、发布或授权。I04H/I04D/KLOCAL/KC接实际业务入口时另按冻结v13映射与实物门禁。本单如保持无可见UI影响，由完整非作者核定并核客户端资产不变；若实施需要可见UI，先本人真实浏览器阅读适用v13再编码及适用截图确认后PR。</p>\n<p dir=\"auto\">旧BE10/RU03来源准备7452947922仍有效，现将再核本地原字节/Gitblob/hash和实际闭包后精选迁入；只抽安全读/独占落盘/准确续办原语，不搬旧JSON catalog/Project目录/专业链。正式Spec/SDD/TDD、完整固定候选非作者复核、适用PR与真实CI照常；当前本单仍未实现，不把准备与基线PASS当文件交付。</p>"
+      },
+      {
+        "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/21#issuecomment-7483918267",
+        "body": "I06F 范围内必要协议适配补充：schema加法升级到8后，已有客户端health精确校验仍只接受7，刚新增基线客户端契约8的实际RED已保留。将仅允许src/client/api.ts原schemaVersion guard常量7→8及相应契约测试/升级期望同步；不改页面、交互、样式或主题，不把真实DB8回报成7来绕过校验。因此F08从“全部JS hash不变”精确调整为“CSS/HTML及渲染/页面源不变，JS差异须仅健康协议常量适配并独立核定无可见影响”，完整62产品浏览器仍实跑。此为既定加法schema的必要接缝，不新增UI方案；若实际引入可见变化，仍先读冻结并走截图门禁。其余领取7483691916范围和唯一写入不变。",
+        "user": {
+          "login": "gadfly-hbo",
+          "name": "gadfly-hbo",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+          "id": 252105819
+        },
+        "id": 7483918267,
+        "pull_request_review_id": null,
+        "in_reply_to_id": null,
+        "created_at": null,
+        "updated_at": null,
+        "review": null,
+        "side": null,
+        "line": null,
+        "start_line": null,
+        "path": null,
+        "body_html": "<p dir=\"auto\">I06F 范围内必要协议适配补充：schema加法升级到8后，已有客户端health精确校验仍只接受7，刚新增基线客户端契约8的实际RED已保留。将仅允许src/client/api.ts原schemaVersion guard常量7→8及相应契约测试/升级期望同步；不改页面、交互、样式或主题，不把真实DB8回报成7来绕过校验。因此F08从“全部JS hash不变”精确调整为“CSS/HTML及渲染/页面源不变，JS差异须仅健康协议常量适配并独立核定无可见影响”，完整62产品浏览器仍实跑。此为既定加法schema的必要接缝，不新增UI方案；若实际引入可见变化，仍先读冻结并走截图门禁。其余领取7483691916范围和唯一写入不变。</p>"
+      },
+      {
+        "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/21#issuecomment-7484472662",
+        "body": "I06F 作者候选固定：2bc6208a1b72affe6d0f13f26c401517090f9d75，相对 main 5fbfb80d80fbd08a97c708a4f49e44571088244d，分支 codex/cpt-i06-shared-content；clean 无未提交修改。已实现 F01–08 的实际 bytes/私有暂存与不覆盖发布/schema8/共享 root_operations 和 UNKNOWN/Host typed 与同源 HTTP；真实写盘/SQL/COMMIT/HTTP ACK 故障、取消、准确续办、旧 schema7 所有旧行保全和既有消费者回归。WIP完整 check 139/139 + build/smoke，产品浏览器62/62；固定 clean SHA 复核正在执行，原 FAIL 与 harness 限制逐字节存入本单 evidence/author-wip，不追溯改绿。\n\n协议影响实际核实：独立 bootstrap src/client/api.ts guard 7→8；app.tsx 未导入它，实际产品 app.js/CSS/HTML 与 main 基线完全同字节。没有新增 UI/前端内容接线，独立非作者将核完整调用链/真实产物及行为并判门禁是否适用，不按目录自行豁免。BE10/RU03 原 bytes/blob/SHA 公开保存在 evidence/reuse-source；仅精选 BE10 fd IO/fsync，RU03 freezeExact 原则参考；不迁旧 JSON/Store/路径。I03B PR22/main CI实际交付补最新记录与747总账，后续知识/协作消费者责任仍保留。本单完整冷上下文非作者复核进行中，未开 PR/合并/关闭；不操作两台 Mac，不接真模型/SDK/MCP/云/市场。",
+        "user": {
+          "login": "gadfly-hbo",
+          "name": "gadfly-hbo",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+          "id": 252105819
+        },
+        "id": 7484472662,
+        "pull_request_review_id": null,
+        "in_reply_to_id": null,
+        "created_at": null,
+        "updated_at": null,
+        "review": null,
+        "side": null,
+        "line": null,
+        "start_line": null,
+        "path": null,
+        "body_html": "<p dir=\"auto\">I06F 作者候选固定：2bc6208a1b72affe6d0f13f26c401517090f9d75，相对 main <a class=\"commit-link\" data-hovercard-type=\"commit\" data-hovercard-url=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/5fbfb80d80fbd08a97c708a4f49e44571088244d/hovercard\" href=\"https://github.com/gadfly-hbo/OptraCall-Aurora/commit/5fbfb80d80fbd08a97c708a4f49e44571088244d\"><tt>5fbfb80</tt></a>，分支 codex/cpt-i06-shared-content；clean 无未提交修改。已实现 F01–08 的实际 bytes/私有暂存与不覆盖发布/schema8/共享 root_operations 和 UNKNOWN/Host typed 与同源 HTTP；真实写盘/SQL/COMMIT/HTTP ACK 故障、取消、准确续办、旧 schema7 所有旧行保全和既有消费者回归。WIP完整 check 139/139 + build/smoke，产品浏览器62/62；固定 clean SHA 复核正在执行，原 FAIL 与 harness 限制逐字节存入本单 evidence/author-wip，不追溯改绿。</p>\n<p dir=\"auto\">协议影响实际核实：独立 bootstrap src/client/api.ts guard 7→8；app.tsx 未导入它，实际产品 app.js/CSS/HTML 与 main 基线完全同字节。没有新增 UI/前端内容接线，独立非作者将核完整调用链/真实产物及行为并判门禁是否适用，不按目录自行豁免。BE10/RU03 原 bytes/blob/SHA 公开保存在 evidence/reuse-source；仅精选 BE10 fd IO/fsync，RU03 freezeExact 原则参考；不迁旧 JSON/Store/路径。I03B PR22/main CI实际交付补最新记录与747总账，后续知识/协作消费者责任仍保留。本单完整冷上下文非作者复核进行中，未开 PR/合并/关闭；不操作两台 Mac，不接真模型/SDK/MCP/云/市场。</p>"
+      }
+    ],
+    "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/21",
+    "title": "gadfly-hbo/OptraCall-Aurora Issue #21 comments",
+    "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/21",
+    "display_title": "gadfly-hbo/OptraCall-Aurora Issue #21 comments"
+  },
+  "isError": false
+}

@@ -1,0 +1,21 @@
+RESOURCE_CLOSED /workspace/scratch/i06f-independent-2bc6208/out/migration-data-03w8nH
+file:///workspace/scratch/i06f-independent-2bc6208/out/baseline/src/server/root-commands.ts:28
+function fail(code               , current                 )        { throw new RootCommandError(code, current); }
+                                                                            ^
+
+RootCommandError: Aurora root command: INVALID_INPUT
+    at fail (file:///workspace/scratch/i06f-independent-2bc6208/out/baseline/src/server/root-commands.ts:28:77)
+    at file:///workspace/scratch/i06f-independent-2bc6208/out/baseline/src/server/case-records.ts:159:115
+    at Object.operation (file:///workspace/scratch/i06f-independent-2bc6208/out/baseline/src/server/root-commands.ts:174:22)
+    at Object.write (file:///workspace/scratch/i06f-independent-2bc6208/out/baseline/src/server/case-records.ts:137:19)
+    at file:///workspace/scratch/i06f-independent-2bc6208/out/independent-migration.mjs:12:31
+    at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+    at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)
+    at node:internal/modules/esm/loader:383:11
+    at TracingChannel.traceSync (node:diagnostics_channel:557:14)
+    at ModuleLoader.importForEntryPoint (node:internal/modules/esm/loader:372:21) {
+  code: 'INVALID_INPUT',
+  current: undefined
+}
+
+Node.js v26.14.0

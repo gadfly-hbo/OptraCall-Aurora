@@ -1,0 +1,742 @@
+{
+  "inputs": {
+    "../../OptraCall-Aurora/node_modules/react/cjs/react.production.js": {
+      "bytes": 18040,
+      "imports": [],
+      "format": "cjs"
+    },
+    "../../OptraCall-Aurora/node_modules/react/index.js": {
+      "bytes": 186,
+      "imports": [
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/cjs/react.production.js",
+          "kind": "require-call",
+          "original": "./cjs/react.production.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "src/client/management-api.ts": {
+      "bytes": 22128,
+      "imports": [],
+      "format": "esm"
+    },
+    "../../OptraCall-Aurora/node_modules/react/cjs/react-jsx-runtime.production.js": {
+      "bytes": 976,
+      "imports": [],
+      "format": "cjs"
+    },
+    "../../OptraCall-Aurora/node_modules/react/jsx-runtime.js": {
+      "bytes": 210,
+      "imports": [
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/cjs/react-jsx-runtime.production.js",
+          "kind": "require-call",
+          "original": "./cjs/react-jsx-runtime.production.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "src/client/brief-recovery.tsx": {
+      "bytes": 1947,
+      "imports": [
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/client/management-api.ts",
+          "kind": "import-statement",
+          "original": "./management-api.ts"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/jsx-runtime.js",
+          "kind": "import-statement",
+          "original": "react/jsx-runtime"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/client/task-api.ts": {
+      "bytes": 7728,
+      "imports": [
+        {
+          "path": "src/client/management-api.ts",
+          "kind": "import-statement",
+          "original": "./management-api.ts"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/client/brief-api.ts": {
+      "bytes": 7257,
+      "imports": [
+        {
+          "path": "src/client/task-api.ts",
+          "kind": "import-statement",
+          "original": "./task-api.ts"
+        },
+        {
+          "path": "src/client/management-api.ts",
+          "kind": "import-statement",
+          "original": "./management-api.ts"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/client/ui.tsx": {
+      "bytes": 6520,
+      "imports": [
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/jsx-runtime.js",
+          "kind": "import-statement",
+          "original": "react/jsx-runtime"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/client/brief-state.ts": {
+      "bytes": 15947,
+      "imports": [
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/client/brief-api.ts",
+          "kind": "import-statement",
+          "original": "./brief-api.ts"
+        },
+        {
+          "path": "src/client/management-api.ts",
+          "kind": "import-statement",
+          "original": "./management-api.ts"
+        },
+        {
+          "path": "src/client/ui.tsx",
+          "kind": "import-statement",
+          "original": "./ui.tsx"
+        }
+      ],
+      "format": "esm"
+    },
+    "../../OptraCall-Aurora/node_modules/react-dom/cjs/react-dom.production.js": {
+      "bytes": 7326,
+      "imports": [
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/index.js",
+          "kind": "require-call",
+          "original": "react"
+        }
+      ],
+      "format": "cjs"
+    },
+    "../../OptraCall-Aurora/node_modules/react-dom/index.js": {
+      "bytes": 1359,
+      "imports": [
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react-dom/cjs/react-dom.production.js",
+          "kind": "require-call",
+          "original": "./cjs/react-dom.production.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "../../OptraCall-Aurora/node_modules/marked/lib/marked.esm.js": {
+      "bytes": 43800,
+      "imports": [],
+      "format": "esm"
+    },
+    "../../OptraCall-Aurora/node_modules/marked-cjk-friendly/dist/index.js": {
+      "bytes": 10189,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/client/markdown.tsx": {
+      "bytes": 3677,
+      "imports": [
+        {
+          "path": "../../OptraCall-Aurora/node_modules/marked/lib/marked.esm.js",
+          "kind": "import-statement",
+          "original": "marked"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/marked-cjk-friendly/dist/index.js",
+          "kind": "import-statement",
+          "original": "marked-cjk-friendly"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/jsx-runtime.js",
+          "kind": "import-statement",
+          "original": "react/jsx-runtime"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/client/brief-sources.tsx": {
+      "bytes": 13267,
+      "imports": [
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react-dom/index.js",
+          "kind": "import-statement",
+          "original": "react-dom"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/client/management-api.ts",
+          "kind": "import-statement",
+          "original": "./management-api.ts"
+        },
+        {
+          "path": "src/client/brief-api.ts",
+          "kind": "import-statement",
+          "original": "./brief-api.ts"
+        },
+        {
+          "path": "src/client/ui.tsx",
+          "kind": "import-statement",
+          "original": "./ui.tsx"
+        },
+        {
+          "path": "src/client/markdown.tsx",
+          "kind": "import-statement",
+          "original": "./markdown.tsx"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/jsx-runtime.js",
+          "kind": "import-statement",
+          "original": "react/jsx-runtime"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/client/brief.css": {
+      "bytes": 10262,
+      "imports": []
+    },
+    "src/client/brief.tsx": {
+      "bytes": 21651,
+      "imports": [
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/client/brief-state.ts",
+          "kind": "import-statement",
+          "original": "./brief-state.ts"
+        },
+        {
+          "path": "src/client/brief-api.ts",
+          "kind": "import-statement",
+          "original": "./brief-api.ts"
+        },
+        {
+          "path": "src/client/brief-sources.tsx",
+          "kind": "import-statement",
+          "original": "./brief-sources.tsx"
+        },
+        {
+          "path": "src/client/markdown.tsx",
+          "kind": "import-statement",
+          "original": "./markdown.tsx"
+        },
+        {
+          "path": "src/client/ui.tsx",
+          "kind": "import-statement",
+          "original": "./ui.tsx"
+        },
+        {
+          "path": "src/client/brief.css",
+          "kind": "import-statement",
+          "original": "./brief.css"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/jsx-runtime.js",
+          "kind": "import-statement",
+          "original": "react/jsx-runtime"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/client/brief-usage.tsx": {
+      "bytes": 1967,
+      "imports": [
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/client/brief-api.ts",
+          "kind": "import-statement",
+          "original": "./brief-api.ts"
+        },
+        {
+          "path": "src/client/brief.tsx",
+          "kind": "import-statement",
+          "original": "./brief.tsx"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/jsx-runtime.js",
+          "kind": "import-statement",
+          "original": "react/jsx-runtime"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/client/case-records.tsx": {
+      "bytes": 36286,
+      "imports": [
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/client/management-api.ts",
+          "kind": "import-statement",
+          "original": "./management-api.ts"
+        },
+        {
+          "path": "src/client/ui.tsx",
+          "kind": "import-statement",
+          "original": "./ui.tsx"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/jsx-runtime.js",
+          "kind": "import-statement",
+          "original": "react/jsx-runtime"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/client/project-records.tsx": {
+      "bytes": 29482,
+      "imports": [
+        {
+          "path": "src/client/brief-usage.tsx",
+          "kind": "import-statement",
+          "original": "./brief-usage.tsx"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/client/management-api.ts",
+          "kind": "import-statement",
+          "original": "./management-api.ts"
+        },
+        {
+          "path": "src/client/case-records.tsx",
+          "kind": "import-statement",
+          "original": "./case-records.tsx"
+        },
+        {
+          "path": "src/client/ui.tsx",
+          "kind": "import-statement",
+          "original": "./ui.tsx"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/jsx-runtime.js",
+          "kind": "import-statement",
+          "original": "react/jsx-runtime"
+        }
+      ],
+      "format": "esm"
+    },
+    "../../OptraCall-Aurora/node_modules/scheduler/cjs/scheduler.production.js": {
+      "bytes": 10181,
+      "imports": [],
+      "format": "cjs"
+    },
+    "../../OptraCall-Aurora/node_modules/scheduler/index.js": {
+      "bytes": 194,
+      "imports": [
+        {
+          "path": "../../OptraCall-Aurora/node_modules/scheduler/cjs/scheduler.production.js",
+          "kind": "require-call",
+          "original": "./cjs/scheduler.production.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "../../OptraCall-Aurora/node_modules/react-dom/cjs/react-dom-client.production.js": {
+      "bytes": 625168,
+      "imports": [
+        {
+          "path": "../../OptraCall-Aurora/node_modules/scheduler/index.js",
+          "kind": "require-call",
+          "original": "scheduler"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/index.js",
+          "kind": "require-call",
+          "original": "react"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react-dom/index.js",
+          "kind": "require-call",
+          "original": "react-dom"
+        }
+      ],
+      "format": "cjs"
+    },
+    "../../OptraCall-Aurora/node_modules/react-dom/client.js": {
+      "bytes": 1373,
+      "imports": [
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react-dom/cjs/react-dom-client.production.js",
+          "kind": "require-call",
+          "original": "./cjs/react-dom-client.production.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "src/client/forms.tsx": {
+      "bytes": 17461,
+      "imports": [
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/client/management-api.ts",
+          "kind": "import-statement",
+          "original": "./management-api.ts"
+        },
+        {
+          "path": "src/client/ui.tsx",
+          "kind": "import-statement",
+          "original": "./ui.tsx"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/jsx-runtime.js",
+          "kind": "import-statement",
+          "original": "react/jsx-runtime"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/client/task-forms.tsx": {
+      "bytes": 27680,
+      "imports": [
+        {
+          "path": "src/client/brief-sources.tsx",
+          "kind": "import-statement",
+          "original": "./brief-sources.tsx"
+        },
+        {
+          "path": "src/client/brief-api.ts",
+          "kind": "import-statement",
+          "original": "./brief-api.ts"
+        },
+        {
+          "path": "src/client/brief-state.ts",
+          "kind": "import-statement",
+          "original": "./brief-state.ts"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/client/task-api.ts",
+          "kind": "import-statement",
+          "original": "./task-api.ts"
+        },
+        {
+          "path": "src/client/management-api.ts",
+          "kind": "import-statement",
+          "original": "./management-api.ts"
+        },
+        {
+          "path": "src/client/forms.tsx",
+          "kind": "import-statement",
+          "original": "./forms.tsx"
+        },
+        {
+          "path": "src/client/ui.tsx",
+          "kind": "import-statement",
+          "original": "./ui.tsx"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/jsx-runtime.js",
+          "kind": "import-statement",
+          "original": "react/jsx-runtime"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/client/tasks.tsx": {
+      "bytes": 36592,
+      "imports": [
+        {
+          "path": "src/client/brief-state.ts",
+          "kind": "import-statement",
+          "original": "./brief-state.ts"
+        },
+        {
+          "path": "src/client/brief.tsx",
+          "kind": "import-statement",
+          "original": "./brief.tsx"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/client/task-api.ts",
+          "kind": "import-statement",
+          "original": "./task-api.ts"
+        },
+        {
+          "path": "src/client/management-api.ts",
+          "kind": "import-statement",
+          "original": "./management-api.ts"
+        },
+        {
+          "path": "src/client/task-forms.tsx",
+          "kind": "import-statement",
+          "original": "./task-forms.tsx"
+        },
+        {
+          "path": "src/client/ui.tsx",
+          "kind": "import-statement",
+          "original": "./ui.tsx"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/jsx-runtime.js",
+          "kind": "import-statement",
+          "original": "react/jsx-runtime"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/client/app.css": {
+      "bytes": 33545,
+      "imports": []
+    },
+    "src/client/tasks.css": {
+      "bytes": 15177,
+      "imports": []
+    },
+    "src/client/app.tsx": {
+      "bytes": 50532,
+      "imports": [
+        {
+          "path": "src/client/brief-recovery.tsx",
+          "kind": "import-statement",
+          "original": "./brief-recovery.tsx"
+        },
+        {
+          "path": "src/client/brief.tsx",
+          "kind": "import-statement",
+          "original": "./brief.tsx"
+        },
+        {
+          "path": "src/client/project-records.tsx",
+          "kind": "import-statement",
+          "original": "./project-records.tsx"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react-dom/client.js",
+          "kind": "import-statement",
+          "original": "react-dom/client"
+        },
+        {
+          "path": "src/client/tasks.tsx",
+          "kind": "import-statement",
+          "original": "./tasks.tsx"
+        },
+        {
+          "path": "src/client/task-forms.tsx",
+          "kind": "import-statement",
+          "original": "./task-forms.tsx"
+        },
+        {
+          "path": "src/client/management-api.ts",
+          "kind": "import-statement",
+          "original": "./management-api.ts"
+        },
+        {
+          "path": "src/client/forms.tsx",
+          "kind": "import-statement",
+          "original": "./forms.tsx"
+        },
+        {
+          "path": "src/client/case-records.tsx",
+          "kind": "import-statement",
+          "original": "./case-records.tsx"
+        },
+        {
+          "path": "src/client/ui.tsx",
+          "kind": "import-statement",
+          "original": "./ui.tsx"
+        },
+        {
+          "path": "src/client/app.css",
+          "kind": "import-statement",
+          "original": "./app.css"
+        },
+        {
+          "path": "src/client/tasks.css",
+          "kind": "import-statement",
+          "original": "./tasks.css"
+        },
+        {
+          "path": "../../OptraCall-Aurora/node_modules/react/jsx-runtime.js",
+          "kind": "import-statement",
+          "original": "react/jsx-runtime"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "out/graph-app.js": {
+      "imports": [],
+      "exports": [],
+      "entryPoint": "src/client/app.tsx",
+      "cssBundle": "out/graph-app.css",
+      "inputs": {
+        "../../OptraCall-Aurora/node_modules/react/cjs/react.production.js": {
+          "bytesInOutput": 8014
+        },
+        "../../OptraCall-Aurora/node_modules/react/index.js": {
+          "bytesInOutput": 51
+        },
+        "../../OptraCall-Aurora/node_modules/react/cjs/react-jsx-runtime.production.js": {
+          "bytesInOutput": 364
+        },
+        "../../OptraCall-Aurora/node_modules/react/jsx-runtime.js": {
+          "bytesInOutput": 51
+        },
+        "../../OptraCall-Aurora/node_modules/react-dom/cjs/react-dom.production.js": {
+          "bytesInOutput": 3666
+        },
+        "../../OptraCall-Aurora/node_modules/react-dom/index.js": {
+          "bytesInOutput": 253
+        },
+        "../../OptraCall-Aurora/node_modules/scheduler/cjs/scheduler.production.js": {
+          "bytesInOutput": 3662
+        },
+        "../../OptraCall-Aurora/node_modules/scheduler/index.js": {
+          "bytesInOutput": 51
+        },
+        "../../OptraCall-Aurora/node_modules/react-dom/cjs/react-dom-client.production.js": {
+          "bytesInOutput": 205683
+        },
+        "../../OptraCall-Aurora/node_modules/react-dom/client.js": {
+          "bytesInOutput": 253
+        },
+        "src/client/brief-recovery.tsx": {
+          "bytesInOutput": 1882
+        },
+        "src/client/management-api.ts": {
+          "bytesInOutput": 11954
+        },
+        "src/client/brief.tsx": {
+          "bytesInOutput": 25702
+        },
+        "src/client/brief-state.ts": {
+          "bytesInOutput": 10106
+        },
+        "src/client/task-api.ts": {
+          "bytesInOutput": 5088
+        },
+        "src/client/brief-api.ts": {
+          "bytesInOutput": 4748
+        },
+        "src/client/ui.tsx": {
+          "bytesInOutput": 7074
+        },
+        "src/client/brief-sources.tsx": {
+          "bytesInOutput": 13944
+        },
+        "../../OptraCall-Aurora/node_modules/marked/lib/marked.esm.js": {
+          "bytesInOutput": 43418
+        },
+        "../../OptraCall-Aurora/node_modules/marked-cjk-friendly/dist/index.js": {
+          "bytesInOutput": 4483
+        },
+        "src/client/markdown.tsx": {
+          "bytesInOutput": 2526
+        },
+        "src/client/brief.css": {
+          "bytesInOutput": 0
+        },
+        "src/client/brief-usage.tsx": {
+          "bytesInOutput": 1897
+        },
+        "src/client/project-records.tsx": {
+          "bytesInOutput": 28275
+        },
+        "src/client/case-records.tsx": {
+          "bytesInOutput": 32636
+        },
+        "src/client/app.tsx": {
+          "bytesInOutput": 46926
+        },
+        "src/client/tasks.tsx": {
+          "bytesInOutput": 39995
+        },
+        "src/client/task-forms.tsx": {
+          "bytesInOutput": 25097
+        },
+        "src/client/forms.tsx": {
+          "bytesInOutput": 13044
+        },
+        "src/client/app.css": {
+          "bytesInOutput": 0
+        },
+        "src/client/tasks.css": {
+          "bytesInOutput": 0
+        }
+      },
+      "bytes": 542950
+    },
+    "out/graph-app.css": {
+      "imports": [],
+      "inputs": {
+        "src/client/brief.css": {
+          "bytesInOutput": 10252
+        },
+        "src/client/app.css": {
+          "bytesInOutput": 33071
+        },
+        "src/client/tasks.css": {
+          "bytesInOutput": 15170
+        }
+      },
+      "bytes": 58494
+    }
+  }
+}

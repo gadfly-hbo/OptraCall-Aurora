@@ -14,3 +14,5 @@
 src/server/reliable-operations.ts从本仓BE02抽离canonical/requestDigest/短事务/root_operations/COMMIT未知隔离，root-commands等原消费者继续共用；schema8内容意图仅占位原请求和独立target，不存第二正式结果。新增互斥操作号保留检查，现有根和内容共用一份receipt/connection quarantine。14抽离时漏typeof字符串检查的真实反例已保留，恢复原严格校验；无盲目新弱化。RU03仅参考freezeExact先核已有准确目标原则，不迁其JSON Store或弱于BE10的safeRead。
 
 依赖/锁/官方SDK/CI未变，没有新增SDK或自造Agent Runtime。产品布局/样式/JS实际字节仍与main基线相同，仅独立bootstrap API schema guard 7→8。最终完整候选与非作者实际验证另核；不能从迁入或旧PASS推导新服务验收。
+
+完整候选5868的实际复用/四原则已由冷上下文非作者核定PASS（evidence/independent/5868d32/report.md）；旧原件bytes/blob/hash一致、完整闭包读取及采用边界已独立复查。此结论限当前实际共享文件调用链，不代表后续I04/K/Pi/Semantica/备份消费者完成。

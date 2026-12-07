@@ -44,3 +44,15 @@ a09作者clean完整141/check/build/smoke及62浏览器均PASS（原输出/构�
 诊断：旧两测试看到pending按钮visible就reload/navigate，但同一提示在draft upload(thenSave=true)期间已显示且disabled。scratch旧测试对真实draft提交回执仅延迟500ms，稳定复现相同heading超时；before-reload的原localStorage明确是含body/expectedDraftRevision的草稿请求，正式save尚未派发。第一次恢复先查原草稿再继续正式save，原拦截器这时才丢正式ACK，产品正确保留新的正式pending，测试却误等已恢复的正文。因果RED及其脚本原字节见brief-early-pending-*。无延迟正常诊断两项PASS不消除该反例。
 
 只修tests/browser/case-project.test.mjs两故障夹具：先等准确正式route.fetch HTTP200/current.body，实际abort后并等pending按钮可操作，再执行原reload/nav/同正文/仅1 POST/v2断言。未增等待超时、删断言、改产品/样式/Host/CI；未扩scope为UI修复。完全相同500ms草稿延迟下，修正夹具2/2 GREEN（brief-barrier-controlled-green及脚本）。新完整固定SHA、非作者核该因果/夹具及62、真实新CI仍待；旧失败不改绿。
+
+### 完整非作者及作者验证完成（PR前固定快照）
+
+独立实例/root/i06f_full_independent_review从冷上下文/私有clone复核完整5868d321d76104509603e683eae6b29f44413401，原基线5fbfb80；完整F01–09、CPT/KC、职责/精选复用、I03B总账/冻结输入、UI影响矩阵PASS，无剩余actionable finding。实际读取并验证作者52个已归档原件；自身4229文件前后hash一致，资源关闭。完整原报告SHA256 c8be53e8815acd839bc209925f2b5792dfcaf4f7536d2a827bd7ff9f2a7ea1d4，81项manifest SHA256 cf50ec5e4ee6388de51067bfcb0050d8373d4922985fae52dad7110aa2606c28。已按manifest逐bytes/SHA核并公开封存evidence/independent/5868d32，不复制baseline/cache/临时数据，报告未改字节；作者候选证据见evidence/candidate-5868d32。
+
+非作者a09完整核心141/check/build/smoke，5868按生产源码/核心测试/配置/输入严格同一映射（未伪称另跑核心）；5868新clean build与全62浏览器均PASS。自有独立探针7/7、两阶段Brief因果2/2；真实main-v7生成业务再升级，26张旧表48行（23表非空、12原operation）及旧schema逐项保全。B40精确22 delivered/17 partial/1 pending，B03-7助手整稿检查仍pending；全0.1.0/知识/外发消费者未标完成。
+
+作者5868 clean新构建、实际app.js/CSS/HTML逐byte同基线，浏览器62/62；实际push CI47840382682，Node25 job146702167206与Node26 job146702166819，各141/141和audit0，Node26浏览器62/62，日志已读取并公开封存。旧a09 CI FAIL及非作者重复键FAIL/夹具失败均保留。
+
+UI门禁非作者核定有依据不适用：独立main及5868真实三资产字节相等，实际31输入构建图不含bootstrap api.ts，新内容服务未入页面；仅独立typed API health guard8。无新页面、可见样式或行为实施，不伪造新截图/冻结v13对照。本结论不延伸到未来接线UI。
+
+下一提交仅封存上述既有原证据和进度，不改src/tests/scripts/配置/依赖/冻结输入或验收要求。完整受验5868与最终证据提交等价须由原非作者再核，之后适用PR/精确head CI/获准squash/mainCI/Issue21结案尚待实际执行。最后Git交付及工程结案回执见Issue21，不把本PR前历史快照追溯改成已合并或设备采用。

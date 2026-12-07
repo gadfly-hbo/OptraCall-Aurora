@@ -1,0 +1,47 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22",
+    "number": 22,
+    "state": "closed",
+    "merged": true,
+    "mergeable": false,
+    "draft": false,
+    "body": "Task 说明书现在可在任务内编辑完整 Markdown，自动保留私有草稿，明确保存后生成不可变版本。创建 Task 与初版同事务；支持 Case 决定／Project 约定和临时输入的准确引用、外部全文先入稿、准确历史阅读、两版比较及旧版只回填草稿。真实保存、重开、CAS 冲突和 UNKNOWN 原回执保持一致；离开任务后的迟到响应不会覆盖返回后的新稿或继续发起新的保存。\n\n沿冻结 v13＋品牌增量实施，并从固定旧源精选迁入安全 Markdown 原语。正式知识、文件、助手与外部交接仍归后续包，C0/C1 失败及修正证据保留。\n\n- 产品候选：`30ef68058ea437e3cbc63367d00f2b40a1a34e96`；交付头：`ab688b50cc0968624b2f5bf076cc5124168453a5`，仅证据差异经非作者核定等价。\n- 验证：121 核心、62 生产浏览器、构建／smoke、旧数据保全、故障／原回执、三视口亮暗；完整非作者 B40/CPT/KC 矩阵通过本地适用范围。候选 push CI [47618344370](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47618344370) 两组通过；[实际 PR CI 47806802662](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47806802662) 的 Node25/26 check、audit 通过，Node26 实际浏览器 62/62 通过。\n- [实物图、逐项报告及原始证据](https://github.com/gadfly-hbo/OptraCall-Aurora/blob/ab688b50cc0968624b2f5bf076cc5124168453a5/openspec/changes/cpt-i03-brief-versions/ui-candidate.md)。[2026-12-07 用户确认回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480039390)已在开 PR 前回读，授权本 PR／核 CI／合并，完成后停住。\n\n本次不操作两台 Mac，不继续 I06F 或其他开发。已 squash 合并为 `5fbfb80d80fbd08a97c708a4f49e44571088244d`，文件树与交付头 ab688 完全相同。[main push CI 47807479044](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/47807479044) 精确提交及 Node25/26 jobs 全部通过（核心各121/121、Node26 浏览器62/62）。完整回执回读后关闭工程单；按用户指令停住。\n\nRefs #19, #10",
+    "title": "feat: 接通任务说明书全文、私有草稿与准确版本（I03B）",
+    "base": "main",
+    "base_sha": "15cdee3725201da623d213d14e270822f9e232d6",
+    "head": "codex/cpt-i03-brief-versions",
+    "head_sha": "ab688b50cc0968624b2f5bf076cc5124168453a5",
+    "head_repo_id": 1484314252,
+    "head_repo_full_name": "gadfly-hbo/OptraCall-Aurora",
+    "merge_commit_sha": "5fbfb80d80fbd08a97c708a4f49e44571088244d",
+    "user": {
+      "login": "gadfly-hbo",
+      "name": "gadfly-hbo",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+      "id": 252105819
+    },
+    "requested_reviewers": null,
+    "requested_team_reviewers": null,
+    "diff": null,
+    "comments": null,
+    "created_at": "2026-12-07T11:06:49Z",
+    "updated_at": "2026-12-07T11:15:03Z",
+    "closed_at": "2026-12-07T11:10:49Z",
+    "merged_at": "2026-12-07T11:10:49Z",
+    "commits": 4,
+    "changed_files": 964,
+    "additions": 75881,
+    "deletions": 375,
+    "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22",
+    "display_title": "feat: 接通任务说明书全文、私有草稿与准确版本（I03B）"
+  },
+  "isError": false
+}

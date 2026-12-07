@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {mkdtempSync,rmSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import {openWorkspaceStore as oldOpen} from './baseline/src/server/storage.ts';
+import {openWorkspaceStore as newOpen} from '../src/server/storage.ts';
+const dir=mkdtempSync(process.cwd()+'/out/migration-data-'),actor={kind:'local',id:'independent:migration',name:'合成升级操作者'};let store;
+function snap(){const db=new DatabaseSync(join(dir,'aurora.sqlite'),{readOnly:true});try{const schema=db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY name").all();const tables=schema.filter(x=>x.type==='table').map(x=>x.name);return {version:db.prepare('PRAGMA user_version').get().user_version,schema,rows:Object.fromEntries(tables.map(name=>[name,db.prepare(`SELECT * FROM ${name} ORDER BY rowid`).all()])),fk:db.prepare('PRAGMA foreign_key_check').all()};}finally{db.close();}}
+try{
+ store=oldOpen(dir);let c=store.forActor(actor);const w=store.workspace.id,op=()=>({workspaceId:w,operationId:randomUUID()}),caseInput={...op(),name:'合成真实v7事项'},a=c.createCase(caseInput);let p=c.createProject({...op(),caseId:a.id,name:'合成v7项目'});
+ const decision=c.caseRecords.write({...op(),caseId:a.id,expectedRevision:c.get('case',w,a.id).revision,action:'create',kind:'decision',content:'准确决定',factAt:'2026-01-02',selectSummary:true});
+ c.caseRecords.write({...op(),caseId:a.id,expectedRevision:c.get('case',w,a.id).revision,action:'create',kind:'feedback',content:'合成反馈',factAt:'2026-01-02'});
+ const pbase=()=>({...op(),projectId:p.id,expectedRevision:c.get('project',w,p.id).revision,expectedRound:c.get('project',w,p.id).round});
+ c.projectRecords.write({...pbase(),action:'create_node',name:'合成节点'});const agreement=c.projectRecords.write({...pbase(),action:'save_agreement',expectedVersion:0,content:'原约定'});
+ const task=c.createTask({...op(),caseId:a.id,projectId:p.id,name:'合成v7任务',initialBrief:{body:'初版\r\n',references:[],providedBy:'外部合成者'}});
+ const v=c.briefs.view(w,task.id);c.briefs.saveDraft({...op(),id:task.id,expectedDraftRevision:0,baseVersion:v.current.version,baseTaskRevision:v.item.revision,body:'第二版',references:[],reason:'合成',providedBy:''});let v2=c.briefs.view(w,task.id);c.briefs.save({...op(),id:task.id,expectedRevision:v2.item.revision,expectedVersion:v2.current.version,draftRevision:v2.draft.revision});v2=c.briefs.view(w,task.id);c.briefs.saveDraft({...op(),id:task.id,expectedDraftRevision:v2.draft?.revision??0,baseVersion:v2.current.version,baseTaskRevision:v2.item.revision,body:'未提交的合成稿',references:[],reason:'',providedBy:''});
+ p=c.get('project',w,p.id);c.closeRoot('project',{...op(),id:p.id,expectedRevision:p.revision,reason:'合成结束',outcome:'completed'});p=c.get('project',w,p.id);c.reopenRoot('project',{...op(),id:p.id,expectedRevision:p.revision,reason:'合成恢复'});
+ store.close();const before=snap();assert.equal(before.version,7);store=newOpen(dir);c=store.forActor(actor);const after=snap();assert.equal(after.version,8);for(const [name,rows]of Object.entries(before.rows)){assert.deepEqual(after.rows[name],rows,name);}for(const s of before.schema)assert.deepEqual(after.schema.find(x=>x.name===s.name),s,s.name);assert.deepEqual(after.fk,[]);assert.equal(after.rows.content_intents.length,0);assert.equal(after.rows.stored_contents.length,0);assert.deepEqual(c.createCase(caseInput),a);assert.equal(c.briefs.view(w,task.id).draft.body,'未提交的合成稿');writeFileSync('out/independent-migration-snapshots.json',JSON.stringify({before,after},null,2)+'\n');console.log(JSON.stringify({result:'PASS',oldTables:Object.keys(before.rows).length,populatedTables:Object.entries(before.rows).filter(([k,v])=>v.length).map(([k,v])=>[k,v.length]),oldRows:Object.values(before.rows).reduce((n,r)=>n+r.length,0),addedTables:Object.keys(after.rows).filter(x=>!Object.hasOwn(before.rows,x)),newVersion:after.version},null,2));
+}finally{store?.close();rmSync(dir,{recursive:true,force:true});console.log('RESOURCE_CLOSED '+dir);}

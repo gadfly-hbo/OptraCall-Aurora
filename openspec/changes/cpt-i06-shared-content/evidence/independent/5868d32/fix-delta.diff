@@ -1,0 +1,153 @@
+diff --git a/openspec/changes/cpt-i06-shared-content/evidence/author-wip/27-coverage-shape-red.log b/openspec/changes/cpt-i06-shared-content/evidence/author-wip/27-coverage-shape-red.log
+new file mode 100644
+index 0000000..938c92f
+--- /dev/null
++++ b/openspec/changes/cpt-i06-shared-content/evidence/author-wip/27-coverage-shape-red.log
+@@ -0,0 +1,38 @@
++✖ F05/07: non-string text coverage is rejected before reserving an intent or writing bytes (96.512616ms)
++ℹ tests 1
++ℹ suites 0
++ℹ pass 0
++ℹ fail 1
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 295.44809
++
++✖ failing tests:
++
++test at tests/server/content-store.test.ts:101:1
++✖ F05/07: non-string text coverage is rejected before reserving an intent or writing bytes (96.512616ms)
++  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
++  
++  Caught error:
++  
++  TypeError: Provided value cannot be bound to SQLite parameter 9.
++      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/content-store.test.ts:105:3)
++      at async Test.run (node:internal/test_runner/test:1454:7)
++      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
++    generatedMessage: true,
++    code: 'ERR_ASSERTION',
++    actual: TypeError: Provided value cannot be bound to SQLite parameter 9.
++        at file:///workspace/OptraCall-Aurora/src/server/content-commands.ts:31:346
++        at file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:27:16
++        at runTransaction (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:32:45)
++        at runOperation (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:19:63)
++        at commit (file:///workspace/OptraCall-Aurora/src/server/content-commands.ts:31:153)
++        at Object.save (file:///workspace/OptraCall-Aurora/src/server/content-commands.ts:33:327)
++        at async waitForActual (node:assert:615:5)
++        at async strict.rejects (node:assert:738:25)
++        at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/content-store.test.ts:105:3)
++        at async Test.run (node:internal/test_runner/test:1454:7),
++    operator: 'rejects',
++    diff: 'simple'
++  }
+diff --git a/openspec/changes/cpt-i06-shared-content/evidence/author-wip/28-coverage-shape-green.log b/openspec/changes/cpt-i06-shared-content/evidence/author-wip/28-coverage-shape-green.log
+new file mode 100644
+index 0000000..ada786e
+--- /dev/null
++++ b/openspec/changes/cpt-i06-shared-content/evidence/author-wip/28-coverage-shape-green.log
+@@ -0,0 +1,27 @@
++✔ F01/02/05: real content bytes, metadata and exact receipt survive Host restart without changing existing roots (208.787101ms)
++✔ F05: same-origin, strict metadata, real length/hash, unsafe names and download execution boundaries (174.785602ms)
++✔ F05: duplicate metadata headers and chunked overflow cannot create a completed content object (625.500733ms)
++✔ F03/06: real upload committed with a lost HTTP response is read after restart without a second object (94.535897ms)
++✔ F01/03/04: immutable independent identity, original receipt, actor/space and cross-domain reservation (176.908715ms)
++✔ F02/03: SQL failure leaves reliable bytes and frozen input, restart resumes original ID with no partial metadata (74.701781ms)
++✔ F02/06: cancellation before start, partial stream and after atomic publication never fabricate a completed receipt (72.767421ms)
++✔ F02/03: concurrent identical attempts publish one stable immutable target and share the exact first receipt (74.141722ms)
++✔ F04: corruption, missing bytes and hardlinks preserve metadata and original historical receipt (62.176901ms)
++✔ F04: static ancestor links and fd-open parent replacement return no outside bytes (89.156546ms)
++✔ F02/07: real capacity, original bytes versus full/excerpt/summary and invalid text never get rewritten (857.661679ms)
++✔ F03/06: lost content COMMIT acknowledgement quarantines the shared connection and restart reads the one original receipt (53.104242ms)
++✔ F01: real schema7 upgrade preserves every old table row and exact receipt, with no seeded content (177.353595ms)
++✔ F03: original root operation UUID validation cannot be weakened by extracting the shared primitive (9.868058ms)
++✔ F02: controlled file fsync failure keeps pending intent and original bytes without registering metadata (22.747903ms)
++✔ F03/06: lost intent COMMIT acknowledgement is shared UNKNOWN, restart preserves the exact pending target (30.635976ms)
++✔ F03: input mutation while reading a stream cannot change the reserved descriptor or target (23.196973ms)
++✔ F04/06: cancelling a real fd read returns no partial bytes and keeps the exact immutable receipt (24.337867ms)
++✔ F05/07: non-string text coverage is rejected before reserving an intent or writing bytes (13.330029ms)
++ℹ tests 19
++ℹ suites 0
++ℹ pass 19
++ℹ fail 0
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 2022.107205
+diff --git a/openspec/changes/cpt-i06-shared-content/evidence/author-wip/29-coverage-shape-types.log b/openspec/changes/cpt-i06-shared-content/evidence/author-wip/29-coverage-shape-types.log
+new file mode 100644
+index 0000000..fce6115
+--- /dev/null
++++ b/openspec/changes/cpt-i06-shared-content/evidence/author-wip/29-coverage-shape-types.log
+@@ -0,0 +1,4 @@
++
++> optracall-aurora@0.1.0 typecheck
++> tsc --noEmit
++
+diff --git a/openspec/changes/cpt-i06-shared-content/evidence/author-wip/manifest.json b/openspec/changes/cpt-i06-shared-content/evidence/author-wip/manifest.json
+index cb60333..c8718af 100644
+--- a/openspec/changes/cpt-i06-shared-content/evidence/author-wip/manifest.json
++++ b/openspec/changes/cpt-i06-shared-content/evidence/author-wip/manifest.json
+@@ -99,6 +99,18 @@
+     "bytes": 7520,
+     "sha256": "1086986e34fef4613718ca427c2f282dd6ddf1dba04ff864bb7c719abea4e5d4"
+   },
++  "27-coverage-shape-red.log": {
++    "bytes": 1892,
++    "sha256": "a8af44882f5bffe63dd95e549c9f292d52f48fa2540e0af6d47e2a868ed6916f"
++  },
++  "28-coverage-shape-green.log": {
++    "bytes": 2394,
++    "sha256": "0290ffe138131d7594fabe1d41ca81afcccb9157a77dcff56940ae68867cacb0"
++  },
++  "29-coverage-shape-types.log": {
++    "bytes": 52,
++    "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
++  },
+   "client-delta.json": {
+     "bytes": 769,
+     "sha256": "4006c6001b4f036984d448b78330b5aacde3b21a4ecd9972b559096286751920"
+diff --git a/openspec/changes/cpt-i06-shared-content/result.md b/openspec/changes/cpt-i06-shared-content/result.md
+index 9a604ed..9657ef0 100644
+--- a/openspec/changes/cpt-i06-shared-content/result.md
++++ b/openspec/changes/cpt-i06-shared-content/result.md
+@@ -24,3 +24,7 @@ I03B前序PR22/main5fbfb80/PR及main真实CI/关闭结案已补最新阶段与74
+ 证据已从scratch按原字节公开保全在evidence/author-wip（含00–26实际存在日志、main-build.json及client-delta.json，逐文件bytes/SHA256见manifest.json）；遗漏编号不补造。复用原件见evidence/reuse-source。作者Codex /root负责，接收复核者可从本任务目录实际读取，不依赖Cloud scratch。WIP构建UI app.js/CSS/HTML与main5fbfb80相等，独立API index.js仅schema8 guard；完整clean候选构建/非作者核定/PR/CI另记，未据此自行豁免适用门禁。
+ 
+ 原始日志的Node断言空白行/尾空行按原字节保留，整体git diff --check因此有证据文件格式提示；生产源码末尾多余空行已修正，源码/测试/docs/规格排除原始evidence后格式检查另通过，不修剪原始FAIL输出。
++
++### 作者继续自检发现的严格输入修复
++
++2bc6208固定后，自检发现text coverage使用String()会让数组[full]延后到SQL参数失败；27永久反例真实RED（非INVALID_INPUT而是SQLite绑定TypeError），已保原日志。改为typeof string再核enum，28文件/HTTP19/19和29类型GREEN；无效值在原意图和文件写入前拒绝。本次不扩大协议，修复F05/07原本严格字段约定。2bc6208的已运行结果仅覆盖原候选；新完整SHA另固定/重验并由非作者核定，旧FAIL保留。
+diff --git a/src/server/content-commands.ts b/src/server/content-commands.ts
+index 1ac390f..0f289f0 100644
+--- a/src/server/content-commands.ts
++++ b/src/server/content-commands.ts
+@@ -16,7 +16,7 @@ function input(value:StoreContentInput):StoreContentInput {
+  if(!uuid(value.workspaceId)||!uuid(value.operationId)||typeof value.name!=='string'||!value.name.trim()||value.name.length>255||/[/\\\u0000-\u001f\u007f\uD800-\uDFFF]/u.test(value.name)||value.name==='.'||value.name==='..'||!Number.isSafeInteger(value.sizeBytes)||value.sizeBytes<0||typeof value.sha256!=='string'||!/^[a-f0-9]{64}$/u.test(value.sha256)||typeof value.mediaType!=='string'||value.mediaType.length>127||! /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/u.test(value.mediaType))fail('INVALID_INPUT');
+  if(value.sizeBytes>CONTENT_MAX_BYTES)throw new ContentError('CONTENT_TOO_LARGE');
+  if(!record(value.representation))fail('INVALID_INPUT');const r=value.representation;
+- if(r.kind==='original_bytes')keys(r,['kind']);else if(r.kind==='text'){keys(r,['kind','coverage']);if(!['full','excerpt','summary'].includes(String(r.coverage))||!['text/plain','text/markdown'].includes(value.mediaType))fail('INVALID_INPUT');}else fail('INVALID_INPUT');
++ if(r.kind==='original_bytes')keys(r,['kind']);else if(r.kind==='text'){keys(r,['kind','coverage']);if(typeof r.coverage!=='string'||!['full','excerpt','summary'].includes(r.coverage)||!['text/plain','text/markdown'].includes(value.mediaType))fail('INVALID_INPUT');}else fail('INVALID_INPUT');
+  return structuredClone(value);
+ }
+ type Row=Record<string,SQLOutputValue>;
+diff --git a/tests/server/content-store.test.ts b/tests/server/content-store.test.ts
+index 6c1a965..ae55b07 100644
+--- a/tests/server/content-store.test.ts
++++ b/tests/server/content-store.test.ts
+@@ -97,3 +97,13 @@ test('F04/06: cancelling a real fd read returns no partial bytes and keeps the e
+  const {c,w}=fixture(t),b=Buffer.alloc(256*1024,31),i=input(w,b),saved=await c.save(i,b),abort=new AbortController(),open=fs.open.bind(fs);let hit=false;
+  const mocked=mock.method(fs,'open',async(...args:Parameters<typeof fs.open>)=>{const h=await open(...args);if(String(args[0]).endsWith('/payload')&&typeof args[1]==='number'&&(args[1]&constants.O_NOFOLLOW)!==0&&(args[1]&constants.O_WRONLY)===0){const read=h.read.bind(h);mock.method(h,'read',async(...parts:unknown[])=>{const result=await Reflect.apply(read,h,parts);hit=true;abort.abort();return result;});}return h;});try{await assert.rejects(c.read(w,saved.content.id,{signal:abort.signal}),code('ABORTED'));}finally{mocked.mock.restore();}assert.equal(hit,true);assert.deepEqual(c.operation(w,i.operationId)!.receipt,saved);assert.deepEqual(Buffer.from((await c.read(w,saved.content.id)).bytes),b);
+ });
++
++test('F05/07: non-string text coverage is rejected before reserving an intent or writing bytes',async t=>{
++ const {c,w,dir}=fixture(t),b=Buffer.from('范围必须是明确枚举');
++ for(const coverage of [['full'],{toString:'full'},null,1,true]){
++  const i=input(w,b,{mediaType:'text/plain',representation:{kind:'text',coverage} as never});
++  await assert.rejects(c.save(i,b),code('INVALID_INPUT'));
++  assert.equal(c.operation(w,i.operationId),null);
++ }
++ assert.deepEqual(readdirSync(join(dir,'contents')),[]);assert.deepEqual(readdirSync(join(dir,'staging')),[]);
++});

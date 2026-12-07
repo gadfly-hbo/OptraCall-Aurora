@@ -1,0 +1,2354 @@
+{
+  "before": {
+    "version": 7,
+    "schema": [
+      {
+        "type": "trigger",
+        "name": "brief_document_identity",
+        "tbl_name": "brief_documents",
+        "sql": "CREATE TRIGGER brief_document_identity BEFORE UPDATE OF id,workspace_id,task_id,case_id ON brief_documents BEGIN SELECT RAISE(ABORT,'immutable Brief identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_document_monotonic",
+        "tbl_name": "brief_documents",
+        "sql": "CREATE TRIGGER brief_document_monotonic BEFORE UPDATE OF current_version ON brief_documents WHEN NEW.current_version!=OLD.current_version+1 BEGIN SELECT RAISE(ABORT,'Brief head advances by one saved version'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_document_no_delete",
+        "tbl_name": "brief_documents",
+        "sql": "CREATE TRIGGER brief_document_no_delete BEFORE DELETE ON brief_documents BEGIN SELECT RAISE(ABORT,'formal Brief retained'); END"
+      },
+      {
+        "type": "table",
+        "name": "brief_documents",
+        "tbl_name": "brief_documents",
+        "sql": "CREATE TABLE brief_documents (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,\n current_version INTEGER NOT NULL CHECK(current_version>=1),\n UNIQUE(workspace_id,id),UNIQUE(workspace_id,task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,id,current_version) REFERENCES brief_versions(workspace_id,document_id,version) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_draft_identity",
+        "tbl_name": "brief_drafts",
+        "sql": "CREATE TRIGGER brief_draft_identity BEFORE UPDATE OF id,workspace_id,task_id,case_id,actor_id ON brief_drafts BEGIN SELECT RAISE(ABORT,'immutable Brief draft identity'); END"
+      },
+      {
+        "type": "table",
+        "name": "brief_drafts",
+        "tbl_name": "brief_drafts",
+        "sql": "CREATE TABLE brief_drafts (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,\n actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=1),\n base_version INTEGER NOT NULL CHECK(base_version>=0),base_task_revision INTEGER NOT NULL CHECK(base_task_revision>=1),\n body TEXT NOT NULL,references_json TEXT NOT NULL CHECK(json_valid(references_json) AND json_type(references_json)='array'),\n reason TEXT NOT NULL,provided_by TEXT NOT NULL,updated_at TEXT NOT NULL,\n UNIQUE(workspace_id,task_id,actor_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "brief_events",
+        "tbl_name": "brief_events",
+        "sql": "CREATE TABLE brief_events (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind='task'),subject_id TEXT NOT NULL,\n case_id TEXT NOT NULL,project_id TEXT,task_id TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action='brief_saved'),actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,\n operation_id TEXT NOT NULL,changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),occurred_at TEXT NOT NULL,reason TEXT,\n CHECK(subject_id=task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "brief_events_by_task",
+        "tbl_name": "brief_events",
+        "sql": "CREATE INDEX brief_events_by_task ON brief_events(workspace_id,task_id,revision,id)"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_events_immutable",
+        "tbl_name": "brief_events",
+        "sql": "CREATE TRIGGER brief_events_immutable BEFORE UPDATE ON brief_events BEGIN SELECT RAISE(ABORT,'immutable Brief history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_events_no_delete",
+        "tbl_name": "brief_events",
+        "sql": "CREATE TRIGGER brief_events_no_delete BEFORE DELETE ON brief_events BEGIN SELECT RAISE(ABORT,'immutable Brief history'); END"
+      },
+      {
+        "type": "table",
+        "name": "brief_versions",
+        "tbl_name": "brief_versions",
+        "sql": "CREATE TABLE brief_versions (\n workspace_id TEXT NOT NULL,document_id TEXT NOT NULL,version INTEGER NOT NULL CHECK(version>=1),\n body TEXT NOT NULL,references_json TEXT NOT NULL CHECK(json_valid(references_json) AND json_type(references_json)='array'),\n reason TEXT NOT NULL,provided_by TEXT NOT NULL,saved_at TEXT NOT NULL,actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,\n PRIMARY KEY(workspace_id,document_id,version),\n FOREIGN KEY(workspace_id,document_id) REFERENCES brief_documents(workspace_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_versions_immutable",
+        "tbl_name": "brief_versions",
+        "sql": "CREATE TRIGGER brief_versions_immutable BEFORE UPDATE ON brief_versions BEGIN SELECT RAISE(ABORT,'immutable Brief history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_versions_no_delete",
+        "tbl_name": "brief_versions",
+        "sql": "CREATE TRIGGER brief_versions_no_delete BEFORE DELETE ON brief_versions BEGIN SELECT RAISE(ABORT,'immutable Brief history'); END"
+      },
+      {
+        "type": "table",
+        "name": "case_record_counters",
+        "tbl_name": "case_record_counters",
+        "sql": "CREATE TABLE case_record_counters (\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n kind TEXT NOT NULL CHECK(kind IN ('decision','feedback')),\n value INTEGER NOT NULL CHECK(value BETWEEN 1 AND 9007199254740991),\n PRIMARY KEY(workspace_id,kind)\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "case_record_events",
+        "tbl_name": "case_record_events",
+        "sql": "CREATE TABLE case_record_events (\n id TEXT NOT NULL PRIMARY KEY, workspace_id TEXT NOT NULL,\n kind TEXT NOT NULL CHECK(kind='case'), subject_id TEXT NOT NULL, case_id TEXT NOT NULL,\n project_id TEXT CHECK(project_id IS NULL), revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action IN ('decision_created','decision_corrected','decision_replaced','decision_withdrawn','feedback_created','feedback_corrected','feedback_inactivated','summary_selected')),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, operation_id TEXT NOT NULL,\n changes_json TEXT NOT NULL CHECK(json_valid(changes_json)), occurred_at TEXT NOT NULL,\n reason TEXT, record_id TEXT NOT NULL,\n CHECK(subject_id=case_id), UNIQUE(workspace_id,case_id,revision),\n FOREIGN KEY(workspace_id,case_id,record_id) REFERENCES case_records(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "case_record_events_by_case",
+        "tbl_name": "case_record_events",
+        "sql": "CREATE INDEX case_record_events_by_case ON case_record_events(workspace_id,case_id,occurred_at,id)"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_events_immutable",
+        "tbl_name": "case_record_events",
+        "sql": "CREATE TRIGGER case_record_events_immutable BEFORE UPDATE ON case_record_events BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_events_no_delete",
+        "tbl_name": "case_record_events",
+        "sql": "CREATE TRIGGER case_record_events_no_delete BEFORE DELETE ON case_record_events BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_kind",
+        "tbl_name": "case_record_versions",
+        "sql": "CREATE TRIGGER case_record_kind BEFORE INSERT ON case_record_versions\nWHEN EXISTS (SELECT 1 FROM case_records r WHERE r.workspace_id=NEW.workspace_id AND r.case_id=NEW.case_id AND r.id=NEW.record_id\n AND ((r.kind='decision' AND NEW.state='inactive') OR (r.kind='feedback' AND (NEW.state NOT IN ('active','inactive') OR length(trim(NEW.detail))=0 OR NEW.supersedes_record_id IS NOT NULL OR NEW.replaced_by_id IS NOT NULL))))\nBEGIN SELECT RAISE(ABORT,'invalid record kind or content'); END"
+      },
+      {
+        "type": "table",
+        "name": "case_record_versions",
+        "tbl_name": "case_record_versions",
+        "sql": "CREATE TABLE case_record_versions (\n workspace_id TEXT NOT NULL, case_id TEXT NOT NULL, record_id TEXT NOT NULL,\n version INTEGER NOT NULL CHECK(version BETWEEN 1 AND 9007199254740991),\n state TEXT NOT NULL CHECK(state IN ('active','replaced','withdrawn','inactive')),\n content TEXT NOT NULL CHECK(length(trim(content)) BETWEEN 1 AND 20000),\n detail TEXT NOT NULL, person TEXT NOT NULL CHECK(length(trim(person)) BETWEEN 1 AND 200),\n fact_at TEXT NOT NULL, recorded_at TEXT NOT NULL, actor_id TEXT NOT NULL, actor_name TEXT NOT NULL,\n change_kind TEXT NOT NULL CHECK(change_kind IN ('created','corrected','replaced','withdrawn','inactivated')),\n change_reason TEXT, supersedes_record_id TEXT, supersedes_version INTEGER, replaced_by_id TEXT,\n PRIMARY KEY(workspace_id,case_id,record_id,version),\n CHECK((supersedes_record_id IS NULL AND supersedes_version IS NULL) OR (supersedes_record_id IS NOT NULL AND supersedes_version IS NOT NULL)),\n FOREIGN KEY(workspace_id,case_id,record_id) REFERENCES case_records(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,supersedes_record_id,supersedes_version) REFERENCES case_record_versions(workspace_id,case_id,record_id,version) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,replaced_by_id) REFERENCES case_records(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_versions_immutable",
+        "tbl_name": "case_record_versions",
+        "sql": "CREATE TRIGGER case_record_versions_immutable BEFORE UPDATE ON case_record_versions BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_versions_no_delete",
+        "tbl_name": "case_record_versions",
+        "sql": "CREATE TRIGGER case_record_versions_no_delete BEFORE DELETE ON case_record_versions BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "table",
+        "name": "case_records",
+        "tbl_name": "case_records",
+        "sql": "CREATE TABLE case_records (\n id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36), workspace_id TEXT NOT NULL,\n case_id TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('decision','feedback')),\n code TEXT NOT NULL, round INTEGER NOT NULL CHECK(round>=1),\n UNIQUE(workspace_id,case_id,id), UNIQUE(workspace_id,kind,code),\n FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "case_records_by_case",
+        "tbl_name": "case_records",
+        "sql": "CREATE INDEX case_records_by_case ON case_records(workspace_id,case_id,kind)"
+      },
+      {
+        "type": "trigger",
+        "name": "case_records_immutable",
+        "tbl_name": "case_records",
+        "sql": "CREATE TRIGGER case_records_immutable BEFORE UPDATE ON case_records BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_records_no_delete",
+        "tbl_name": "case_records",
+        "sql": "CREATE TRIGGER case_records_no_delete BEFORE DELETE ON case_records BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_summary_feedback",
+        "tbl_name": "case_summary_selections",
+        "sql": "CREATE TRIGGER case_summary_feedback BEFORE INSERT ON case_summary_selections\nWHEN NOT EXISTS (SELECT 1 FROM case_records r JOIN case_record_versions v\n ON v.workspace_id=r.workspace_id AND v.case_id=r.case_id AND v.record_id=r.id\n WHERE r.workspace_id=NEW.workspace_id AND r.case_id=NEW.case_id AND r.id=NEW.record_id\n AND r.kind='feedback' AND v.version=NEW.version AND v.state='active'\n AND (SELECT state FROM case_record_versions WHERE workspace_id=r.workspace_id AND case_id=r.case_id AND record_id=r.id ORDER BY version DESC LIMIT 1)='active')\nBEGIN SELECT RAISE(ABORT,'summary requires an active exact feedback'); END"
+      },
+      {
+        "type": "table",
+        "name": "case_summary_selections",
+        "tbl_name": "case_summary_selections",
+        "sql": "CREATE TABLE case_summary_selections (\n id TEXT NOT NULL PRIMARY KEY, workspace_id TEXT NOT NULL, case_id TEXT NOT NULL,\n record_id TEXT NOT NULL, version INTEGER NOT NULL, previous_id TEXT,\n revision INTEGER NOT NULL CHECK(revision>=1), selected_at TEXT NOT NULL,\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, reason TEXT,\n UNIQUE(workspace_id,case_id,id), UNIQUE(workspace_id,case_id,revision),\n FOREIGN KEY(workspace_id,case_id,record_id,version) REFERENCES case_record_versions(workspace_id,case_id,record_id,version) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,previous_id) REFERENCES case_summary_selections(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "case_summary_selections_immutable",
+        "tbl_name": "case_summary_selections",
+        "sql": "CREATE TRIGGER case_summary_selections_immutable BEFORE UPDATE ON case_summary_selections BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_summary_selections_no_delete",
+        "tbl_name": "case_summary_selections",
+        "sql": "CREATE TRIGGER case_summary_selections_no_delete BEFORE DELETE ON case_summary_selections BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "table",
+        "name": "cases",
+        "tbl_name": "cases",
+        "sql": "CREATE TABLE cases (\n  id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36),\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  code TEXT NOT NULL CHECK(length(code)>0),\n  name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 200),\n  creator_id TEXT NOT NULL CHECK(length(creator_id)>0),\n  creator_name TEXT NOT NULL CHECK(length(creator_name)>0),\n  owner_json TEXT CHECK(owner_json IS NULL OR json_valid(owner_json)),\n  revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740991),\n  created_at TEXT NOT NULL, updated_at TEXT NOT NULL,\n  background TEXT NOT NULL, expected_outcome TEXT NOT NULL,\n  priority TEXT NOT NULL CHECK(priority IN ('high','normal','low')),\n  status TEXT NOT NULL CHECK(status IN ('active','observing','closed')),\n  round INTEGER NOT NULL CHECK(round>=1), UNIQUE(workspace_id, id), UNIQUE(workspace_id, code)\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "cases_identity",
+        "tbl_name": "cases",
+        "sql": "CREATE TRIGGER cases_identity BEFORE UPDATE OF id,workspace_id,code,creator_id,creator_name,created_at ON cases\nBEGIN SELECT RAISE(ABORT,'immutable root identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "cases_no_delete",
+        "tbl_name": "cases",
+        "sql": "CREATE TRIGGER cases_no_delete BEFORE DELETE ON cases\nBEGIN SELECT RAISE(ABORT,'formal roots cannot be deleted'); END"
+      },
+      {
+        "type": "table",
+        "name": "cp_events",
+        "tbl_name": "cp_events",
+        "sql": "CREATE TABLE cp_events (\n id TEXT NOT NULL PRIMARY KEY,\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n kind TEXT NOT NULL CHECK(kind IN ('case','project')), subject_id TEXT NOT NULL,\n case_id TEXT NOT NULL, project_id TEXT,\n revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action IN ('updated','status_changed','closed','reopened')),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL,\n operation_id TEXT NOT NULL, changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),\n occurred_at TEXT NOT NULL, reason TEXT, record_id TEXT,\n UNIQUE(workspace_id,kind,subject_id,revision),\n CHECK((kind='case' AND subject_id=case_id AND project_id IS NULL) OR (kind='project' AND subject_id=project_id)),\n FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "cp_events_by_case",
+        "tbl_name": "cp_events",
+        "sql": "CREATE INDEX cp_events_by_case ON cp_events(workspace_id,case_id,occurred_at,id)"
+      },
+      {
+        "type": "trigger",
+        "name": "cp_events_immutable",
+        "tbl_name": "cp_events",
+        "sql": "CREATE TRIGGER cp_events_immutable BEFORE UPDATE ON cp_events BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "cp_events_no_delete",
+        "tbl_name": "cp_events",
+        "sql": "CREATE TRIGGER cp_events_no_delete BEFORE DELETE ON cp_events BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "index",
+        "name": "project_one_agreement",
+        "tbl_name": "project_records",
+        "sql": "CREATE UNIQUE INDEX project_one_agreement ON project_records(workspace_id,project_id) WHERE kind='agreement'"
+      },
+      {
+        "type": "table",
+        "name": "project_record_events",
+        "tbl_name": "project_record_events",
+        "sql": "CREATE TABLE project_record_events (\n id TEXT NOT NULL PRIMARY KEY, workspace_id TEXT NOT NULL,\n kind TEXT NOT NULL CHECK(kind='project'), subject_id TEXT NOT NULL, case_id TEXT NOT NULL,\n project_id TEXT NOT NULL, revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action IN ('milestone_created','milestone_changed','agreement_saved')),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, operation_id TEXT NOT NULL,\n changes_json TEXT NOT NULL CHECK(json_valid(changes_json)), occurred_at TEXT NOT NULL, reason TEXT, record_id TEXT NOT NULL,\n CHECK(subject_id=project_id), UNIQUE(workspace_id,project_id,revision),\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,project_id,record_id) REFERENCES project_records(workspace_id,project_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "project_record_events_by_case",
+        "tbl_name": "project_record_events",
+        "sql": "CREATE INDEX project_record_events_by_case ON project_record_events(workspace_id,case_id,occurred_at,id)"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_events_immutable",
+        "tbl_name": "project_record_events",
+        "sql": "CREATE TRIGGER project_record_events_immutable BEFORE UPDATE ON project_record_events BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_events_no_delete",
+        "tbl_name": "project_record_events",
+        "sql": "CREATE TRIGGER project_record_events_no_delete BEFORE DELETE ON project_record_events BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_kind",
+        "tbl_name": "project_record_versions",
+        "sql": "CREATE TRIGGER project_record_kind BEFORE INSERT ON project_record_versions\nWHEN NOT EXISTS (SELECT 1 FROM project_records r WHERE r.workspace_id=NEW.workspace_id AND r.project_id=NEW.project_id AND r.id=NEW.record_id\n AND ((r.kind='milestone' AND length(trim(NEW.name))>0 AND NEW.state IS NOT NULL AND NEW.action!='save_agreement')\n OR (r.kind='agreement' AND NEW.name='' AND NEW.state IS NULL AND NEW.due_date IS NULL AND NEW.action='save_agreement')))\nBEGIN SELECT RAISE(ABORT,'invalid Project record kind'); END"
+      },
+      {
+        "type": "table",
+        "name": "project_record_versions",
+        "tbl_name": "project_record_versions",
+        "sql": "CREATE TABLE project_record_versions (\n workspace_id TEXT NOT NULL, project_id TEXT NOT NULL, record_id TEXT NOT NULL,\n version INTEGER NOT NULL CHECK(version BETWEEN 1 AND 9007199254740991),\n round INTEGER NOT NULL CHECK(round>=1),\n name TEXT NOT NULL CHECK(length(name)<=200), due_date TEXT CHECK(due_date IS NULL OR length(due_date)=10),\n content TEXT NOT NULL CHECK(length(content)<=20000),\n state TEXT CHECK(state IN ('pending','done','cancelled')),\n action TEXT NOT NULL CHECK(action IN ('create_node','edit_node','correct_node','complete_node','uncomplete_node','cancel_node','restore_node','save_agreement')),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, recorded_at TEXT NOT NULL, reason TEXT,\n PRIMARY KEY(workspace_id,project_id,record_id,version),\n FOREIGN KEY(workspace_id,project_id,record_id) REFERENCES project_records(workspace_id,project_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_versions_immutable",
+        "tbl_name": "project_record_versions",
+        "sql": "CREATE TRIGGER project_record_versions_immutable BEFORE UPDATE ON project_record_versions BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_versions_no_delete",
+        "tbl_name": "project_record_versions",
+        "sql": "CREATE TRIGGER project_record_versions_no_delete BEFORE DELETE ON project_record_versions BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "table",
+        "name": "project_records",
+        "tbl_name": "project_records",
+        "sql": "CREATE TABLE project_records (\n id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36), workspace_id TEXT NOT NULL,\n case_id TEXT NOT NULL, project_id TEXT NOT NULL,\n kind TEXT NOT NULL CHECK(kind IN ('milestone','agreement')),\n UNIQUE(workspace_id,project_id,id),\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "project_records_immutable",
+        "tbl_name": "project_records",
+        "sql": "CREATE TRIGGER project_records_immutable BEFORE UPDATE ON project_records BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_records_no_delete",
+        "tbl_name": "project_records",
+        "sql": "CREATE TRIGGER project_records_no_delete BEFORE DELETE ON project_records BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "table",
+        "name": "projects",
+        "tbl_name": "projects",
+        "sql": "CREATE TABLE projects (\n  id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36),\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  code TEXT NOT NULL CHECK(length(code)>0),\n  name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 200),\n  creator_id TEXT NOT NULL CHECK(length(creator_id)>0),\n  creator_name TEXT NOT NULL CHECK(length(creator_name)>0),\n  owner_json TEXT CHECK(owner_json IS NULL OR json_valid(owner_json)),\n  revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740991),\n  created_at TEXT NOT NULL, updated_at TEXT NOT NULL,\n  case_id TEXT NOT NULL,\n  scope TEXT NOT NULL, expected_delivery TEXT NOT NULL,\n  due_date TEXT CHECK(due_date IS NULL OR length(due_date)=10),\n  status TEXT NOT NULL CHECK(status IN ('active','closed')), round INTEGER NOT NULL DEFAULT 1 CHECK(round>=1),\n  UNIQUE(workspace_id, id), UNIQUE(workspace_id, code), UNIQUE(workspace_id, case_id, id),\n  FOREIGN KEY(workspace_id, case_id) REFERENCES cases(workspace_id, id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "projects_by_case",
+        "tbl_name": "projects",
+        "sql": "CREATE INDEX projects_by_case ON projects(workspace_id,case_id)"
+      },
+      {
+        "type": "trigger",
+        "name": "projects_identity",
+        "tbl_name": "projects",
+        "sql": "CREATE TRIGGER projects_identity BEFORE UPDATE OF id,workspace_id,code,creator_id,creator_name,created_at,case_id ON projects\nBEGIN SELECT RAISE(ABORT,'immutable root identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "projects_no_delete",
+        "tbl_name": "projects",
+        "sql": "CREATE TRIGGER projects_no_delete BEFORE DELETE ON projects\nBEGIN SELECT RAISE(ABORT,'formal roots cannot be deleted'); END"
+      },
+      {
+        "type": "table",
+        "name": "root_closures",
+        "tbl_name": "root_closures",
+        "sql": "CREATE TABLE root_closures (\n id TEXT NOT NULL PRIMARY KEY,\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n kind TEXT NOT NULL CHECK(kind IN ('case','project')), root_id TEXT NOT NULL,\n case_id TEXT NOT NULL, project_id TEXT,\n round INTEGER NOT NULL CHECK(round>=1), revision INTEGER NOT NULL CHECK(revision>=1),\n outcome TEXT NOT NULL CHECK(outcome IN ('completed','terminated')),\n reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 1 AND 5000),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, occurred_at TEXT NOT NULL,\n snapshot_json TEXT NOT NULL CHECK(json_valid(snapshot_json)),\n UNIQUE(workspace_id,id), UNIQUE(workspace_id,kind,root_id,round),\n CHECK((kind='case' AND root_id=case_id AND project_id IS NULL) OR (kind='project' AND root_id=project_id)),\n FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "root_closures_immutable",
+        "tbl_name": "root_closures",
+        "sql": "CREATE TRIGGER root_closures_immutable BEFORE UPDATE ON root_closures BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_closures_no_delete",
+        "tbl_name": "root_closures",
+        "sql": "CREATE TRIGGER root_closures_no_delete BEFORE DELETE ON root_closures BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "table",
+        "name": "root_counters",
+        "tbl_name": "root_counters",
+        "sql": "CREATE TABLE root_counters (\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  kind TEXT NOT NULL CHECK(kind IN ('case','project','task')),\n  value INTEGER NOT NULL CHECK(value BETWEEN 1 AND 9007199254740991),\n  PRIMARY KEY(workspace_id,kind)\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "root_events",
+        "tbl_name": "root_events",
+        "sql": "CREATE TABLE root_events (\n  id TEXT NOT NULL PRIMARY KEY,\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  kind TEXT NOT NULL CHECK(kind IN ('case','project','task')),\n  subject_id TEXT NOT NULL,\n  case_id TEXT NOT NULL, project_id TEXT, task_id TEXT,\n  revision INTEGER NOT NULL CHECK(revision>=1),\n  action TEXT NOT NULL CHECK(action IN ('created','renamed')),\n  actor_id TEXT NOT NULL, actor_name TEXT NOT NULL,\n  operation_id TEXT NOT NULL,\n  changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),\n  occurred_at TEXT NOT NULL,\n  UNIQUE(workspace_id,kind,subject_id,revision),\n  CHECK((kind='case' AND subject_id=case_id AND project_id IS NULL AND task_id IS NULL)\n    OR (kind='project' AND subject_id=project_id AND task_id IS NULL)\n    OR (kind='task' AND subject_id=task_id)),\n  FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT,\n  FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n  FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n  FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "root_events_by_case",
+        "tbl_name": "root_events",
+        "sql": "CREATE INDEX root_events_by_case ON root_events(workspace_id,case_id,occurred_at,id)"
+      },
+      {
+        "type": "trigger",
+        "name": "root_events_immutable",
+        "tbl_name": "root_events",
+        "sql": "CREATE TRIGGER root_events_immutable BEFORE UPDATE ON root_events BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_events_no_delete",
+        "tbl_name": "root_events",
+        "sql": "CREATE TRIGGER root_events_no_delete BEFORE DELETE ON root_events BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "table",
+        "name": "root_operations",
+        "tbl_name": "root_operations",
+        "sql": "CREATE TABLE root_operations (\n  id TEXT NOT NULL PRIMARY KEY,\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  actor_id TEXT NOT NULL,\n  request_digest TEXT NOT NULL CHECK(length(request_digest)=64),\n  result_json TEXT NOT NULL CHECK(json_valid(result_json)),\n  created_at TEXT NOT NULL,\n  UNIQUE(workspace_id,id)\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "root_operations_immutable",
+        "tbl_name": "root_operations",
+        "sql": "CREATE TRIGGER root_operations_immutable BEFORE UPDATE ON root_operations BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_operations_no_delete",
+        "tbl_name": "root_operations",
+        "sql": "CREATE TRIGGER root_operations_no_delete BEFORE DELETE ON root_operations BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "table",
+        "name": "root_reopens",
+        "tbl_name": "root_reopens",
+        "sql": "CREATE TABLE root_reopens (\n id TEXT NOT NULL PRIMARY KEY,\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n closure_id TEXT NOT NULL UNIQUE,\n new_round INTEGER NOT NULL CHECK(new_round>=2),\n reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 1 AND 5000),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, occurred_at TEXT NOT NULL,\n FOREIGN KEY(workspace_id,closure_id) REFERENCES root_closures(workspace_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "root_reopens_immutable",
+        "tbl_name": "root_reopens",
+        "sql": "CREATE TRIGGER root_reopens_immutable BEFORE UPDATE ON root_reopens BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_reopens_no_delete",
+        "tbl_name": "root_reopens",
+        "sql": "CREATE TRIGGER root_reopens_no_delete BEFORE DELETE ON root_reopens BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_agreement_kind",
+        "tbl_name": "task_agreement_refs",
+        "sql": "CREATE TRIGGER task_agreement_kind BEFORE INSERT ON task_agreement_refs WHEN NOT EXISTS (\n SELECT 1 FROM project_records WHERE workspace_id=NEW.workspace_id AND case_id=NEW.case_id AND project_id=NEW.project_id AND id=NEW.record_id AND kind='agreement'\n) BEGIN SELECT RAISE(ABORT,'invalid Task agreement reference'); END"
+      },
+      {
+        "type": "table",
+        "name": "task_agreement_refs",
+        "tbl_name": "task_agreement_refs",
+        "sql": "CREATE TABLE task_agreement_refs (\n workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,project_id TEXT NOT NULL,record_id TEXT NOT NULL,version INTEGER NOT NULL CHECK(version>=1),\n PRIMARY KEY(workspace_id,task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,project_id,record_id,version) REFERENCES project_record_versions(workspace_id,project_id,record_id,version) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "task_agreement_refs_immutable",
+        "tbl_name": "task_agreement_refs",
+        "sql": "CREATE TRIGGER task_agreement_refs_immutable BEFORE UPDATE ON task_agreement_refs BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_agreement_refs_no_delete",
+        "tbl_name": "task_agreement_refs",
+        "sql": "CREATE TRIGGER task_agreement_refs_no_delete BEFORE DELETE ON task_agreement_refs BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_decision_kind",
+        "tbl_name": "task_decision_refs",
+        "sql": "CREATE TRIGGER task_decision_kind BEFORE INSERT ON task_decision_refs WHEN NOT EXISTS (\n SELECT 1 FROM case_records WHERE workspace_id=NEW.workspace_id AND case_id=NEW.case_id AND id=NEW.record_id AND kind='decision'\n) BEGIN SELECT RAISE(ABORT,'invalid Task decision reference'); END"
+      },
+      {
+        "type": "table",
+        "name": "task_decision_refs",
+        "tbl_name": "task_decision_refs",
+        "sql": "CREATE TABLE task_decision_refs (\n workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,record_id TEXT NOT NULL,version INTEGER NOT NULL CHECK(version>=1),\n PRIMARY KEY(workspace_id,task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,record_id,version) REFERENCES case_record_versions(workspace_id,case_id,record_id,version) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "task_decision_refs_immutable",
+        "tbl_name": "task_decision_refs",
+        "sql": "CREATE TRIGGER task_decision_refs_immutable BEFORE UPDATE ON task_decision_refs BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_decision_refs_no_delete",
+        "tbl_name": "task_decision_refs",
+        "sql": "CREATE TRIGGER task_decision_refs_no_delete BEFORE DELETE ON task_decision_refs BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "table",
+        "name": "task_events",
+        "tbl_name": "task_events",
+        "sql": "CREATE TABLE task_events (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind='task'),subject_id TEXT NOT NULL,\n case_id TEXT NOT NULL,project_id TEXT,task_id TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action IN ('updated','renamed','task_organized','task_terminated','task_restored')),\n actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,operation_id TEXT NOT NULL,changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),occurred_at TEXT NOT NULL,reason TEXT,\n UNIQUE(workspace_id,task_id,revision),CHECK(subject_id=task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "task_events_by_task",
+        "tbl_name": "task_events",
+        "sql": "CREATE INDEX task_events_by_task ON task_events(workspace_id,task_id,occurred_at,id)"
+      },
+      {
+        "type": "trigger",
+        "name": "task_events_immutable",
+        "tbl_name": "task_events",
+        "sql": "CREATE TRIGGER task_events_immutable BEFORE UPDATE ON task_events BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_events_no_delete",
+        "tbl_name": "task_events",
+        "sql": "CREATE TRIGGER task_events_no_delete BEFORE DELETE ON task_events BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "table",
+        "name": "task_origins",
+        "tbl_name": "task_origins",
+        "sql": "CREATE TABLE task_origins (\n workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,followup_of TEXT,\n PRIMARY KEY(workspace_id,task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,followup_of) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "task_origins_immutable",
+        "tbl_name": "task_origins",
+        "sql": "CREATE TRIGGER task_origins_immutable BEFORE UPDATE ON task_origins BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_origins_no_delete",
+        "tbl_name": "task_origins",
+        "sql": "CREATE TRIGGER task_origins_no_delete BEFORE DELETE ON task_origins BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "index",
+        "name": "task_root_events_by_task",
+        "tbl_name": "root_events",
+        "sql": "CREATE INDEX task_root_events_by_task ON root_events(workspace_id,task_id,occurred_at,id)"
+      },
+      {
+        "type": "table",
+        "name": "tasks",
+        "tbl_name": "tasks",
+        "sql": "CREATE TABLE tasks (\n  id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36),\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  code TEXT NOT NULL CHECK(length(code)>0),\n  name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 200),\n  creator_id TEXT NOT NULL CHECK(length(creator_id)>0),\n  creator_name TEXT NOT NULL CHECK(length(creator_name)>0),\n  owner_json TEXT CHECK(owner_json IS NULL OR json_valid(owner_json)),\n  revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740991),\n  created_at TEXT NOT NULL, updated_at TEXT NOT NULL,\n  case_id TEXT NOT NULL, project_id TEXT,\n  summary TEXT NOT NULL, purpose TEXT NOT NULL,\n  due_date TEXT CHECK(due_date IS NULL OR length(due_date)=10),\n  priority TEXT NOT NULL CHECK(priority IN ('high','normal','low')),\n  status TEXT NOT NULL CHECK(status IN ('draft','ready','queued','running','review','changes','done','terminated')),\n  UNIQUE(workspace_id, id), UNIQUE(workspace_id, code), UNIQUE(workspace_id,case_id,id),\n  FOREIGN KEY(workspace_id, case_id) REFERENCES cases(workspace_id, id) ON DELETE RESTRICT,\n  FOREIGN KEY(workspace_id, case_id, project_id) REFERENCES projects(workspace_id, case_id, id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "tasks_by_case",
+        "tbl_name": "tasks",
+        "sql": "CREATE INDEX tasks_by_case ON tasks(workspace_id,case_id)"
+      },
+      {
+        "type": "index",
+        "name": "tasks_by_project",
+        "tbl_name": "tasks",
+        "sql": "CREATE INDEX tasks_by_project ON tasks(workspace_id,project_id)"
+      },
+      {
+        "type": "trigger",
+        "name": "tasks_identity",
+        "tbl_name": "tasks",
+        "sql": "CREATE TRIGGER tasks_identity BEFORE UPDATE OF id,workspace_id,code,creator_id,creator_name,created_at,case_id ON tasks\nBEGIN SELECT RAISE(ABORT,'immutable root identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "tasks_no_delete",
+        "tbl_name": "tasks",
+        "sql": "CREATE TRIGGER tasks_no_delete BEFORE DELETE ON tasks\nBEGIN SELECT RAISE(ABORT,'formal roots cannot be deleted'); END"
+      },
+      {
+        "type": "table",
+        "name": "workspaces",
+        "tbl_name": "workspaces",
+        "sql": "CREATE TABLE workspaces (\n  singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),\n  id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),\n  name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 200),\n  created_at TEXT NOT NULL\n) STRICT"
+      }
+    ],
+    "rows": {
+      "brief_documents": [
+        {
+          "id": "528f9832-ed16-4264-a48f-ffcf3c3b4b8c",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "task_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "current_version": 2
+        }
+      ],
+      "brief_drafts": [
+        {
+          "id": "a75674dd-91bb-48f0-9101-6cd0187caca6",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "task_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "revision": 3,
+          "base_version": 2,
+          "base_task_revision": 2,
+          "body": "未提交的合成稿",
+          "references_json": "[]",
+          "reason": "",
+          "provided_by": "",
+          "updated_at": "2026-12-07T14:13:15.352Z"
+        }
+      ],
+      "brief_events": [
+        {
+          "id": "f2ee1125-4b97-4f1d-9acc-ae0b1e03eda8",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "task",
+          "subject_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "task_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "revision": 1,
+          "action": "brief_saved",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "a84b92e8-a888-4dbc-9c50-7141c386b8c4",
+          "changes_json": "{\"brief\":{\"before\":null,\"after\":{\"id\":\"528f9832-ed16-4264-a48f-ffcf3c3b4b8c\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T14:13:15.327Z",
+          "reason": null
+        },
+        {
+          "id": "3990f050-4c0a-4f5e-8e48-c4c76beb42a2",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "task",
+          "subject_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "task_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "revision": 2,
+          "action": "brief_saved",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "667664f2-eb27-4ba3-91cd-fb56715992da",
+          "changes_json": "{\"brief\":{\"before\":{\"id\":\"528f9832-ed16-4264-a48f-ffcf3c3b4b8c\",\"version\":1},\"after\":{\"id\":\"528f9832-ed16-4264-a48f-ffcf3c3b4b8c\",\"version\":2}},\"status\":{\"before\":\"draft\",\"after\":\"ready\"}}",
+          "occurred_at": "2026-12-07T14:13:15.346Z",
+          "reason": "合成"
+        }
+      ],
+      "brief_versions": [
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "document_id": "528f9832-ed16-4264-a48f-ffcf3c3b4b8c",
+          "version": 1,
+          "body": "初版\r\n",
+          "references_json": "[]",
+          "reason": "",
+          "provided_by": "外部合成者",
+          "saved_at": "2026-12-07T14:13:15.327Z",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者"
+        },
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "document_id": "528f9832-ed16-4264-a48f-ffcf3c3b4b8c",
+          "version": 2,
+          "body": "第二版",
+          "references_json": "[]",
+          "reason": "合成",
+          "provided_by": "",
+          "saved_at": "2026-12-07T14:13:15.346Z",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者"
+        }
+      ],
+      "case_record_counters": [
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "decision",
+          "value": 1
+        },
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "feedback",
+          "value": 1
+        }
+      ],
+      "case_record_events": [
+        {
+          "id": "b60f0059-e149-4b62-8f3e-6c53536b0e46",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "case",
+          "subject_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": null,
+          "revision": 2,
+          "action": "decision_created",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "7f54f35e-355e-4804-bc42-e5d17c3c2175",
+          "changes_json": "{\"record\":{\"before\":null,\"after\":{\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"recordId\":\"6d12c792-7588-4a54-a918-8c0048212e45\",\"kind\":\"decision\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T14:13:15.307Z",
+          "reason": null,
+          "record_id": "6d12c792-7588-4a54-a918-8c0048212e45"
+        },
+        {
+          "id": "a8d0a058-f6e7-420c-bcb4-afb857f4a5dc",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "case",
+          "subject_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": null,
+          "revision": 3,
+          "action": "feedback_created",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "e65579a7-6f5d-4635-80b8-3ca5ecf97433",
+          "changes_json": "{\"record\":{\"before\":null,\"after\":{\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"recordId\":\"002b27d0-d4ea-4528-a60b-3774f1f937b9\",\"kind\":\"feedback\",\"version\":1}},\"summary\":{\"before\":null,\"after\":{\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"recordId\":\"002b27d0-d4ea-4528-a60b-3774f1f937b9\",\"kind\":\"feedback\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T14:13:15.312Z",
+          "reason": null,
+          "record_id": "002b27d0-d4ea-4528-a60b-3774f1f937b9"
+        }
+      ],
+      "case_record_versions": [
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "record_id": "6d12c792-7588-4a54-a918-8c0048212e45",
+          "version": 1,
+          "state": "active",
+          "content": "准确决定",
+          "detail": "",
+          "person": "合成决定人",
+          "fact_at": "2026-01-02T10:30:00.000Z",
+          "recorded_at": "2026-12-07T14:13:15.307Z",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "change_kind": "created",
+          "change_reason": null,
+          "supersedes_record_id": null,
+          "supersedes_version": null,
+          "replaced_by_id": null
+        },
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "record_id": "002b27d0-d4ea-4528-a60b-3774f1f937b9",
+          "version": 1,
+          "state": "active",
+          "content": "合成反馈",
+          "detail": "合成观察来源",
+          "person": "合成升级操作者",
+          "fact_at": "2026-01-02T10:30:00.000Z",
+          "recorded_at": "2026-12-07T14:13:15.312Z",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "change_kind": "created",
+          "change_reason": null,
+          "supersedes_record_id": null,
+          "supersedes_version": null,
+          "replaced_by_id": null
+        }
+      ],
+      "case_records": [
+        {
+          "id": "6d12c792-7588-4a54-a918-8c0048212e45",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "kind": "decision",
+          "code": "D-000001",
+          "round": 1
+        },
+        {
+          "id": "002b27d0-d4ea-4528-a60b-3774f1f937b9",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "kind": "feedback",
+          "code": "F-000001",
+          "round": 1
+        }
+      ],
+      "case_summary_selections": [
+        {
+          "id": "902cfa70-ec4c-4e65-b7cf-1b047c23de70",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "record_id": "002b27d0-d4ea-4528-a60b-3774f1f937b9",
+          "version": 1,
+          "previous_id": null,
+          "revision": 3,
+          "selected_at": "2026-12-07T14:13:15.312Z",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "reason": null
+        }
+      ],
+      "cases": [
+        {
+          "id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "code": "C-000001",
+          "name": "合成真实v7事项",
+          "creator_id": "independent:migration",
+          "creator_name": "合成升级操作者",
+          "owner_json": "{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"}",
+          "revision": 3,
+          "created_at": "2026-12-07T14:13:15.287Z",
+          "updated_at": "2026-12-07T14:13:15.312Z",
+          "background": "",
+          "expected_outcome": "",
+          "priority": "normal",
+          "status": "active",
+          "round": 1
+        }
+      ],
+      "cp_events": [
+        {
+          "id": "601f4978-1437-4681-b3e1-4b7e6c1bbdf6",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "project",
+          "subject_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "revision": 4,
+          "action": "closed",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "1bf909d9-fec5-49ef-b810-bd72b29fb3f6",
+          "changes_json": "{\"status\":{\"before\":\"active\",\"after\":\"closed\"},\"round\":{\"before\":1,\"after\":1}}",
+          "occurred_at": "2026-12-07T14:13:15.361Z",
+          "reason": "合成结束",
+          "record_id": "d859d230-6c64-4bfe-8088-37c40e70e1c6"
+        },
+        {
+          "id": "a8609ec8-bebd-4cf9-ae28-7ae218ef5e86",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "project",
+          "subject_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "revision": 5,
+          "action": "reopened",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "b4c07936-60b4-4273-8296-8321955e6b0e",
+          "changes_json": "{\"status\":{\"before\":\"closed\",\"after\":\"active\"},\"round\":{\"before\":1,\"after\":2}}",
+          "occurred_at": "2026-12-07T14:13:15.369Z",
+          "reason": "合成恢复",
+          "record_id": "2b78582c-d9ab-48af-a849-cf96fe06f36a"
+        }
+      ],
+      "project_record_events": [
+        {
+          "id": "025f6a36-b130-4b1b-a04c-25402e0ca744",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "project",
+          "subject_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "revision": 2,
+          "action": "milestone_created",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "7e26faa7-9842-4c42-abd9-a706a3d63640",
+          "changes_json": "{\"projectRecord\":{\"before\":null,\"after\":{\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"recordId\":\"f273818b-01b3-4bbd-970f-a4cbfb505476\",\"kind\":\"milestone\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T14:13:15.317Z",
+          "reason": null,
+          "record_id": "f273818b-01b3-4bbd-970f-a4cbfb505476"
+        },
+        {
+          "id": "dab9dca2-7a3c-42e1-a8f0-c156ec44b319",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "project",
+          "subject_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "revision": 3,
+          "action": "agreement_saved",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "3af1d98d-e3ea-493e-8379-b8eeb6196f01",
+          "changes_json": "{\"projectRecord\":{\"before\":null,\"after\":{\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"recordId\":\"c473f830-c13f-4847-a2d8-742683fad58d\",\"kind\":\"agreement\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T14:13:15.322Z",
+          "reason": null,
+          "record_id": "c473f830-c13f-4847-a2d8-742683fad58d"
+        }
+      ],
+      "project_record_versions": [
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "record_id": "f273818b-01b3-4bbd-970f-a4cbfb505476",
+          "version": 1,
+          "round": 1,
+          "name": "合成节点",
+          "due_date": null,
+          "content": "",
+          "state": "pending",
+          "action": "create_node",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "recorded_at": "2026-12-07T14:13:15.317Z",
+          "reason": null
+        },
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "record_id": "c473f830-c13f-4847-a2d8-742683fad58d",
+          "version": 1,
+          "round": 1,
+          "name": "",
+          "due_date": null,
+          "content": "原约定",
+          "state": null,
+          "action": "save_agreement",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "recorded_at": "2026-12-07T14:13:15.322Z",
+          "reason": null
+        }
+      ],
+      "project_records": [
+        {
+          "id": "f273818b-01b3-4bbd-970f-a4cbfb505476",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "kind": "milestone"
+        },
+        {
+          "id": "c473f830-c13f-4847-a2d8-742683fad58d",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "kind": "agreement"
+        }
+      ],
+      "projects": [
+        {
+          "id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "code": "P-000001",
+          "name": "合成v7项目",
+          "creator_id": "independent:migration",
+          "creator_name": "合成升级操作者",
+          "owner_json": "{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"}",
+          "revision": 5,
+          "created_at": "2026-12-07T14:13:15.301Z",
+          "updated_at": "2026-12-07T14:13:15.369Z",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "scope": "",
+          "expected_delivery": "",
+          "due_date": null,
+          "status": "active",
+          "round": 2
+        }
+      ],
+      "root_closures": [
+        {
+          "id": "d859d230-6c64-4bfe-8088-37c40e70e1c6",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "project",
+          "root_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "round": 1,
+          "revision": 4,
+          "outcome": "completed",
+          "reason": "合成结束",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "occurred_at": "2026-12-07T14:13:15.361Z",
+          "snapshot_json": "{\"unfinishedTasks\":1,\"unfinishedProjects\":0,\"milestones\":[{\"id\":\"f273818b-01b3-4bbd-970f-a4cbfb505476\",\"version\":1,\"name\":\"合成节点\",\"state\":\"pending\"}]}"
+        }
+      ],
+      "root_counters": [
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "case",
+          "value": 1
+        },
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "project",
+          "value": 1
+        },
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "task",
+          "value": 1
+        }
+      ],
+      "root_events": [
+        {
+          "id": "e1cb154b-815f-423e-a15f-f2fb8c76c86a",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "case",
+          "subject_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": null,
+          "task_id": null,
+          "revision": 1,
+          "action": "created",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "982fcd9a-2bfc-4f48-82c7-2a20d77ce1e5",
+          "changes_json": "{\"name\":{\"before\":null,\"after\":\"合成真实v7事项\"}}",
+          "occurred_at": "2026-12-07T14:13:15.287Z"
+        },
+        {
+          "id": "ecddfbe2-f302-45fb-8389-ff7758b25121",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "project",
+          "subject_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "task_id": null,
+          "revision": 1,
+          "action": "created",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "704eac78-55a1-4873-aa63-3c814ebb1771",
+          "changes_json": "{\"name\":{\"before\":null,\"after\":\"合成v7项目\"}}",
+          "occurred_at": "2026-12-07T14:13:15.301Z"
+        },
+        {
+          "id": "4ed298a7-9987-4eda-94da-e426a5c2cefa",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "task",
+          "subject_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "task_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "revision": 1,
+          "action": "created",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "a84b92e8-a888-4dbc-9c50-7141c386b8c4",
+          "changes_json": "{\"name\":{\"before\":null,\"after\":\"合成v7任务\"},\"owner\":{\"before\":null,\"after\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"}},\"dueDate\":{\"before\":null,\"after\":null},\"priority\":{\"before\":null,\"after\":\"normal\"},\"summary\":{\"before\":null,\"after\":\"\"},\"purpose\":{\"before\":null,\"after\":\"\"},\"status\":{\"before\":null,\"after\":\"draft\"}}",
+          "occurred_at": "2026-12-07T14:13:15.327Z"
+        }
+      ],
+      "root_operations": [
+        {
+          "id": "982fcd9a-2bfc-4f48-82c7-2a20d77ce1e5",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "a6b534f1681f260ef35aacf97833ac97823488abc938a857ba09d6333130fa7e",
+          "result_json": "{\"kind\":\"case\",\"id\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"C-000001\",\"name\":\"合成真实v7事项\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":1,\"createdAt\":\"2026-12-07T14:13:15.287Z\",\"updatedAt\":\"2026-12-07T14:13:15.287Z\",\"background\":\"\",\"expectedOutcome\":\"\",\"priority\":\"normal\",\"status\":\"active\",\"round\":1}",
+          "created_at": "2026-12-07T14:13:15.291Z"
+        },
+        {
+          "id": "704eac78-55a1-4873-aa63-3c814ebb1771",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "a0b62b918b68a34021b29f3b3d8a583dfbea7e91f1866bfbd66402cdf1709099",
+          "result_json": "{\"kind\":\"project\",\"id\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"P-000001\",\"name\":\"合成v7项目\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":1,\"createdAt\":\"2026-12-07T14:13:15.301Z\",\"updatedAt\":\"2026-12-07T14:13:15.301Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"active\",\"round\":1}",
+          "created_at": "2026-12-07T14:13:15.302Z"
+        },
+        {
+          "id": "7f54f35e-355e-4804-bc42-e5d17c3c2175",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "2b35387a5352c9a448bc928be840d3ea21087d9c6c284a680fdf179dbf5ce70b",
+          "result_json": "{\"contract\":\"aurora.case-record-mutation/1\",\"operationId\":\"7f54f35e-355e-4804-bc42-e5d17c3c2175\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"item\":{\"kind\":\"case\",\"id\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"C-000001\",\"name\":\"合成真实v7事项\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":2,\"createdAt\":\"2026-12-07T14:13:15.287Z\",\"updatedAt\":\"2026-12-07T14:13:15.307Z\",\"background\":\"\",\"expectedOutcome\":\"\",\"priority\":\"normal\",\"status\":\"active\",\"round\":1},\"records\":[{\"id\":\"6d12c792-7588-4a54-a918-8c0048212e45\",\"code\":\"D-000001\",\"round\":1,\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"kind\":\"decision\",\"version\":1,\"state\":\"active\",\"content\":\"准确决定\",\"detail\":\"\",\"person\":\"合成决定人\",\"factAt\":\"2026-01-02T10:30:00.000Z\",\"recordedAt\":\"2026-12-07T14:13:15.307Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"change\":\"created\",\"changeReason\":null,\"supersedes\":null,\"replacedById\":null,\"refs\":[]}],\"summaryChange\":null}",
+          "created_at": "2026-12-07T14:13:15.310Z"
+        },
+        {
+          "id": "e65579a7-6f5d-4635-80b8-3ca5ecf97433",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "998dd70e617bc0bdee80e8ad976c134ba370e74b9309ab76be75041e0100a3e3",
+          "result_json": "{\"contract\":\"aurora.case-record-mutation/1\",\"operationId\":\"e65579a7-6f5d-4635-80b8-3ca5ecf97433\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"item\":{\"kind\":\"case\",\"id\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"C-000001\",\"name\":\"合成真实v7事项\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":3,\"createdAt\":\"2026-12-07T14:13:15.287Z\",\"updatedAt\":\"2026-12-07T14:13:15.312Z\",\"background\":\"\",\"expectedOutcome\":\"\",\"priority\":\"normal\",\"status\":\"active\",\"round\":1},\"records\":[{\"id\":\"002b27d0-d4ea-4528-a60b-3774f1f937b9\",\"code\":\"F-000001\",\"round\":1,\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"kind\":\"feedback\",\"version\":1,\"state\":\"active\",\"content\":\"合成反馈\",\"detail\":\"合成观察来源\",\"person\":\"合成升级操作者\",\"factAt\":\"2026-01-02T10:30:00.000Z\",\"recordedAt\":\"2026-12-07T14:13:15.312Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"change\":\"created\",\"changeReason\":null,\"supersedes\":null,\"replacedById\":null,\"refs\":[]}],\"summaryChange\":{\"id\":\"902cfa70-ec4c-4e65-b7cf-1b047c23de70\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"ref\":{\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"recordId\":\"002b27d0-d4ea-4528-a60b-3774f1f937b9\",\"kind\":\"feedback\",\"version\":1},\"previousId\":null,\"revision\":3,\"selectedAt\":\"2026-12-07T14:13:15.312Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"reason\":null}}",
+          "created_at": "2026-12-07T14:13:15.314Z"
+        },
+        {
+          "id": "7e26faa7-9842-4c42-abd9-a706a3d63640",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "0fb48f01c0cea41a78702bc8128faccdbc7c5bd94ee2e4f838ff0254e29a37d0",
+          "result_json": "{\"contract\":\"aurora.project-record-mutation/1\",\"operationId\":\"7e26faa7-9842-4c42-abd9-a706a3d63640\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"item\":{\"kind\":\"project\",\"id\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"P-000001\",\"name\":\"合成v7项目\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":2,\"createdAt\":\"2026-12-07T14:13:15.301Z\",\"updatedAt\":\"2026-12-07T14:13:15.317Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"active\",\"round\":1},\"record\":{\"id\":\"f273818b-01b3-4bbd-970f-a4cbfb505476\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"kind\":\"milestone\",\"version\":1,\"round\":1,\"name\":\"合成节点\",\"dueDate\":null,\"content\":\"\",\"state\":\"pending\",\"action\":\"create_node\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"recordedAt\":\"2026-12-07T14:13:15.317Z\",\"reason\":null,\"refs\":[]}}",
+          "created_at": "2026-12-07T14:13:15.318Z"
+        },
+        {
+          "id": "3af1d98d-e3ea-493e-8379-b8eeb6196f01",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "ce6093160dac1e40bfd8264a874812d605d458cb193c010865dda0d0197b5c03",
+          "result_json": "{\"contract\":\"aurora.project-record-mutation/1\",\"operationId\":\"3af1d98d-e3ea-493e-8379-b8eeb6196f01\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"item\":{\"kind\":\"project\",\"id\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"P-000001\",\"name\":\"合成v7项目\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":3,\"createdAt\":\"2026-12-07T14:13:15.301Z\",\"updatedAt\":\"2026-12-07T14:13:15.322Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"active\",\"round\":1},\"record\":{\"id\":\"c473f830-c13f-4847-a2d8-742683fad58d\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"kind\":\"agreement\",\"version\":1,\"round\":1,\"name\":\"\",\"dueDate\":null,\"content\":\"原约定\",\"state\":null,\"action\":\"save_agreement\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"recordedAt\":\"2026-12-07T14:13:15.322Z\",\"reason\":null,\"refs\":[]}}",
+          "created_at": "2026-12-07T14:13:15.323Z"
+        },
+        {
+          "id": "a84b92e8-a888-4dbc-9c50-7141c386b8c4",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "c2cf7726c6fe257ac3821bc4c2f4a7fd8ba6a51a96bd040b2e3869901c8c7519",
+          "result_json": "{\"kind\":\"task\",\"id\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"T-000001\",\"name\":\"合成v7任务\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":1,\"createdAt\":\"2026-12-07T14:13:15.327Z\",\"updatedAt\":\"2026-12-07T14:13:15.327Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"draft\"}",
+          "created_at": "2026-12-07T14:13:15.330Z"
+        },
+        {
+          "id": "66c5205a-3e2c-4733-b415-4e85f2485ddd",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "50738d97fa99399e9b95e736c4c3bd8240685313a1ccb4627ce2eeacb5144295",
+          "result_json": "{\"contract\":\"aurora.brief-draft-mutation/1\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"operationId\":\"66c5205a-3e2c-4733-b415-4e85f2485ddd\",\"item\":{\"kind\":\"task\",\"id\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"T-000001\",\"name\":\"合成v7任务\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":1,\"createdAt\":\"2026-12-07T14:13:15.327Z\",\"updatedAt\":\"2026-12-07T14:13:15.327Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"draft\"},\"current\":{\"id\":\"528f9832-ed16-4264-a48f-ffcf3c3b4b8c\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"version\":1,\"body\":\"初版\\r\\n\",\"references\":[],\"reason\":\"\",\"providedBy\":\"外部合成者\",\"savedAt\":\"2026-12-07T14:13:15.327Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"}},\"draft\":{\"id\":\"a75674dd-91bb-48f0-9101-6cd0187caca6\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":1,\"baseVersion\":1,\"baseTaskRevision\":1,\"body\":\"第二版\",\"references\":[],\"reason\":\"合成\",\"providedBy\":\"\",\"updatedAt\":\"2026-12-07T14:13:15.341Z\"},\"changed\":true}",
+          "created_at": "2026-12-07T14:13:15.342Z"
+        },
+        {
+          "id": "667664f2-eb27-4ba3-91cd-fb56715992da",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "b6d0288c927c78c8a8699012402e696f3dde4046fc58be330ce18ea0c1a6c415",
+          "result_json": "{\"contract\":\"aurora.brief-mutation/1\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"operationId\":\"667664f2-eb27-4ba3-91cd-fb56715992da\",\"item\":{\"kind\":\"task\",\"id\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"T-000001\",\"name\":\"合成v7任务\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":2,\"createdAt\":\"2026-12-07T14:13:15.327Z\",\"updatedAt\":\"2026-12-07T14:13:15.346Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"ready\"},\"current\":{\"id\":\"528f9832-ed16-4264-a48f-ffcf3c3b4b8c\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"version\":2,\"body\":\"第二版\",\"references\":[],\"reason\":\"合成\",\"providedBy\":\"\",\"savedAt\":\"2026-12-07T14:13:15.346Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"}},\"draft\":{\"id\":\"a75674dd-91bb-48f0-9101-6cd0187caca6\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":2,\"baseVersion\":2,\"baseTaskRevision\":2,\"body\":\"第二版\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"updatedAt\":\"2026-12-07T14:13:15.348Z\"},\"changed\":true}",
+          "created_at": "2026-12-07T14:13:15.348Z"
+        },
+        {
+          "id": "fc0f0116-1968-4bc5-a316-ab7cda77a887",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "b92703e45842f95a56130fc3af7b077b23551dfd07a1386d323fc0219555d462",
+          "result_json": "{\"contract\":\"aurora.brief-draft-mutation/1\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"operationId\":\"fc0f0116-1968-4bc5-a316-ab7cda77a887\",\"item\":{\"kind\":\"task\",\"id\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"T-000001\",\"name\":\"合成v7任务\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":2,\"createdAt\":\"2026-12-07T14:13:15.327Z\",\"updatedAt\":\"2026-12-07T14:13:15.346Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"ready\"},\"current\":{\"id\":\"528f9832-ed16-4264-a48f-ffcf3c3b4b8c\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"version\":2,\"body\":\"第二版\",\"references\":[],\"reason\":\"合成\",\"providedBy\":\"\",\"savedAt\":\"2026-12-07T14:13:15.346Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"}},\"draft\":{\"id\":\"a75674dd-91bb-48f0-9101-6cd0187caca6\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":3,\"baseVersion\":2,\"baseTaskRevision\":2,\"body\":\"未提交的合成稿\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"updatedAt\":\"2026-12-07T14:13:15.352Z\"},\"changed\":true}",
+          "created_at": "2026-12-07T14:13:15.354Z"
+        },
+        {
+          "id": "1bf909d9-fec5-49ef-b810-bd72b29fb3f6",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "104848ba7e432749dfa0c001ff61d617e269872834af6da00d97e28818b100e1",
+          "result_json": "{\"kind\":\"project\",\"id\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"P-000001\",\"name\":\"合成v7项目\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":4,\"createdAt\":\"2026-12-07T14:13:15.301Z\",\"updatedAt\":\"2026-12-07T14:13:15.361Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"closed\",\"round\":1}",
+          "created_at": "2026-12-07T14:13:15.364Z"
+        },
+        {
+          "id": "b4c07936-60b4-4273-8296-8321955e6b0e",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "0ab18b401432afd3211a3ee7f119227ee3628f50492d2e7baba1106f3552e433",
+          "result_json": "{\"kind\":\"project\",\"id\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"P-000001\",\"name\":\"合成v7项目\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":5,\"createdAt\":\"2026-12-07T14:13:15.301Z\",\"updatedAt\":\"2026-12-07T14:13:15.369Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"active\",\"round\":2}",
+          "created_at": "2026-12-07T14:13:15.371Z"
+        }
+      ],
+      "root_reopens": [
+        {
+          "id": "2b78582c-d9ab-48af-a849-cf96fe06f36a",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "closure_id": "d859d230-6c64-4bfe-8088-37c40e70e1c6",
+          "new_round": 2,
+          "reason": "合成恢复",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "occurred_at": "2026-12-07T14:13:15.369Z"
+        }
+      ],
+      "task_agreement_refs": [],
+      "task_decision_refs": [],
+      "task_events": [],
+      "task_origins": [
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "task_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "followup_of": null
+        }
+      ],
+      "tasks": [
+        {
+          "id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "code": "T-000001",
+          "name": "合成v7任务",
+          "creator_id": "independent:migration",
+          "creator_name": "合成升级操作者",
+          "owner_json": "{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"}",
+          "revision": 2,
+          "created_at": "2026-12-07T14:13:15.327Z",
+          "updated_at": "2026-12-07T14:13:15.346Z",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "summary": "",
+          "purpose": "",
+          "due_date": null,
+          "priority": "normal",
+          "status": "ready"
+        }
+      ],
+      "workspaces": [
+        {
+          "singleton": 1,
+          "id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "name": "Aurora",
+          "created_at": "2026-12-07T14:13:15.197Z"
+        }
+      ]
+    },
+    "fk": []
+  },
+  "after": {
+    "version": 8,
+    "schema": [
+      {
+        "type": "trigger",
+        "name": "brief_document_identity",
+        "tbl_name": "brief_documents",
+        "sql": "CREATE TRIGGER brief_document_identity BEFORE UPDATE OF id,workspace_id,task_id,case_id ON brief_documents BEGIN SELECT RAISE(ABORT,'immutable Brief identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_document_monotonic",
+        "tbl_name": "brief_documents",
+        "sql": "CREATE TRIGGER brief_document_monotonic BEFORE UPDATE OF current_version ON brief_documents WHEN NEW.current_version!=OLD.current_version+1 BEGIN SELECT RAISE(ABORT,'Brief head advances by one saved version'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_document_no_delete",
+        "tbl_name": "brief_documents",
+        "sql": "CREATE TRIGGER brief_document_no_delete BEFORE DELETE ON brief_documents BEGIN SELECT RAISE(ABORT,'formal Brief retained'); END"
+      },
+      {
+        "type": "table",
+        "name": "brief_documents",
+        "tbl_name": "brief_documents",
+        "sql": "CREATE TABLE brief_documents (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,\n current_version INTEGER NOT NULL CHECK(current_version>=1),\n UNIQUE(workspace_id,id),UNIQUE(workspace_id,task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,id,current_version) REFERENCES brief_versions(workspace_id,document_id,version) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_draft_identity",
+        "tbl_name": "brief_drafts",
+        "sql": "CREATE TRIGGER brief_draft_identity BEFORE UPDATE OF id,workspace_id,task_id,case_id,actor_id ON brief_drafts BEGIN SELECT RAISE(ABORT,'immutable Brief draft identity'); END"
+      },
+      {
+        "type": "table",
+        "name": "brief_drafts",
+        "tbl_name": "brief_drafts",
+        "sql": "CREATE TABLE brief_drafts (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,\n actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=1),\n base_version INTEGER NOT NULL CHECK(base_version>=0),base_task_revision INTEGER NOT NULL CHECK(base_task_revision>=1),\n body TEXT NOT NULL,references_json TEXT NOT NULL CHECK(json_valid(references_json) AND json_type(references_json)='array'),\n reason TEXT NOT NULL,provided_by TEXT NOT NULL,updated_at TEXT NOT NULL,\n UNIQUE(workspace_id,task_id,actor_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "brief_events",
+        "tbl_name": "brief_events",
+        "sql": "CREATE TABLE brief_events (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind='task'),subject_id TEXT NOT NULL,\n case_id TEXT NOT NULL,project_id TEXT,task_id TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action='brief_saved'),actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,\n operation_id TEXT NOT NULL,changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),occurred_at TEXT NOT NULL,reason TEXT,\n CHECK(subject_id=task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "brief_events_by_task",
+        "tbl_name": "brief_events",
+        "sql": "CREATE INDEX brief_events_by_task ON brief_events(workspace_id,task_id,revision,id)"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_events_immutable",
+        "tbl_name": "brief_events",
+        "sql": "CREATE TRIGGER brief_events_immutable BEFORE UPDATE ON brief_events BEGIN SELECT RAISE(ABORT,'immutable Brief history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_events_no_delete",
+        "tbl_name": "brief_events",
+        "sql": "CREATE TRIGGER brief_events_no_delete BEFORE DELETE ON brief_events BEGIN SELECT RAISE(ABORT,'immutable Brief history'); END"
+      },
+      {
+        "type": "table",
+        "name": "brief_versions",
+        "tbl_name": "brief_versions",
+        "sql": "CREATE TABLE brief_versions (\n workspace_id TEXT NOT NULL,document_id TEXT NOT NULL,version INTEGER NOT NULL CHECK(version>=1),\n body TEXT NOT NULL,references_json TEXT NOT NULL CHECK(json_valid(references_json) AND json_type(references_json)='array'),\n reason TEXT NOT NULL,provided_by TEXT NOT NULL,saved_at TEXT NOT NULL,actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,\n PRIMARY KEY(workspace_id,document_id,version),\n FOREIGN KEY(workspace_id,document_id) REFERENCES brief_documents(workspace_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_versions_immutable",
+        "tbl_name": "brief_versions",
+        "sql": "CREATE TRIGGER brief_versions_immutable BEFORE UPDATE ON brief_versions BEGIN SELECT RAISE(ABORT,'immutable Brief history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "brief_versions_no_delete",
+        "tbl_name": "brief_versions",
+        "sql": "CREATE TRIGGER brief_versions_no_delete BEFORE DELETE ON brief_versions BEGIN SELECT RAISE(ABORT,'immutable Brief history'); END"
+      },
+      {
+        "type": "table",
+        "name": "case_record_counters",
+        "tbl_name": "case_record_counters",
+        "sql": "CREATE TABLE case_record_counters (\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n kind TEXT NOT NULL CHECK(kind IN ('decision','feedback')),\n value INTEGER NOT NULL CHECK(value BETWEEN 1 AND 9007199254740991),\n PRIMARY KEY(workspace_id,kind)\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "case_record_events",
+        "tbl_name": "case_record_events",
+        "sql": "CREATE TABLE case_record_events (\n id TEXT NOT NULL PRIMARY KEY, workspace_id TEXT NOT NULL,\n kind TEXT NOT NULL CHECK(kind='case'), subject_id TEXT NOT NULL, case_id TEXT NOT NULL,\n project_id TEXT CHECK(project_id IS NULL), revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action IN ('decision_created','decision_corrected','decision_replaced','decision_withdrawn','feedback_created','feedback_corrected','feedback_inactivated','summary_selected')),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, operation_id TEXT NOT NULL,\n changes_json TEXT NOT NULL CHECK(json_valid(changes_json)), occurred_at TEXT NOT NULL,\n reason TEXT, record_id TEXT NOT NULL,\n CHECK(subject_id=case_id), UNIQUE(workspace_id,case_id,revision),\n FOREIGN KEY(workspace_id,case_id,record_id) REFERENCES case_records(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "case_record_events_by_case",
+        "tbl_name": "case_record_events",
+        "sql": "CREATE INDEX case_record_events_by_case ON case_record_events(workspace_id,case_id,occurred_at,id)"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_events_immutable",
+        "tbl_name": "case_record_events",
+        "sql": "CREATE TRIGGER case_record_events_immutable BEFORE UPDATE ON case_record_events BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_events_no_delete",
+        "tbl_name": "case_record_events",
+        "sql": "CREATE TRIGGER case_record_events_no_delete BEFORE DELETE ON case_record_events BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_kind",
+        "tbl_name": "case_record_versions",
+        "sql": "CREATE TRIGGER case_record_kind BEFORE INSERT ON case_record_versions\nWHEN EXISTS (SELECT 1 FROM case_records r WHERE r.workspace_id=NEW.workspace_id AND r.case_id=NEW.case_id AND r.id=NEW.record_id\n AND ((r.kind='decision' AND NEW.state='inactive') OR (r.kind='feedback' AND (NEW.state NOT IN ('active','inactive') OR length(trim(NEW.detail))=0 OR NEW.supersedes_record_id IS NOT NULL OR NEW.replaced_by_id IS NOT NULL))))\nBEGIN SELECT RAISE(ABORT,'invalid record kind or content'); END"
+      },
+      {
+        "type": "table",
+        "name": "case_record_versions",
+        "tbl_name": "case_record_versions",
+        "sql": "CREATE TABLE case_record_versions (\n workspace_id TEXT NOT NULL, case_id TEXT NOT NULL, record_id TEXT NOT NULL,\n version INTEGER NOT NULL CHECK(version BETWEEN 1 AND 9007199254740991),\n state TEXT NOT NULL CHECK(state IN ('active','replaced','withdrawn','inactive')),\n content TEXT NOT NULL CHECK(length(trim(content)) BETWEEN 1 AND 20000),\n detail TEXT NOT NULL, person TEXT NOT NULL CHECK(length(trim(person)) BETWEEN 1 AND 200),\n fact_at TEXT NOT NULL, recorded_at TEXT NOT NULL, actor_id TEXT NOT NULL, actor_name TEXT NOT NULL,\n change_kind TEXT NOT NULL CHECK(change_kind IN ('created','corrected','replaced','withdrawn','inactivated')),\n change_reason TEXT, supersedes_record_id TEXT, supersedes_version INTEGER, replaced_by_id TEXT,\n PRIMARY KEY(workspace_id,case_id,record_id,version),\n CHECK((supersedes_record_id IS NULL AND supersedes_version IS NULL) OR (supersedes_record_id IS NOT NULL AND supersedes_version IS NOT NULL)),\n FOREIGN KEY(workspace_id,case_id,record_id) REFERENCES case_records(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,supersedes_record_id,supersedes_version) REFERENCES case_record_versions(workspace_id,case_id,record_id,version) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,replaced_by_id) REFERENCES case_records(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_versions_immutable",
+        "tbl_name": "case_record_versions",
+        "sql": "CREATE TRIGGER case_record_versions_immutable BEFORE UPDATE ON case_record_versions BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_record_versions_no_delete",
+        "tbl_name": "case_record_versions",
+        "sql": "CREATE TRIGGER case_record_versions_no_delete BEFORE DELETE ON case_record_versions BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "table",
+        "name": "case_records",
+        "tbl_name": "case_records",
+        "sql": "CREATE TABLE case_records (\n id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36), workspace_id TEXT NOT NULL,\n case_id TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('decision','feedback')),\n code TEXT NOT NULL, round INTEGER NOT NULL CHECK(round>=1),\n UNIQUE(workspace_id,case_id,id), UNIQUE(workspace_id,kind,code),\n FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "case_records_by_case",
+        "tbl_name": "case_records",
+        "sql": "CREATE INDEX case_records_by_case ON case_records(workspace_id,case_id,kind)"
+      },
+      {
+        "type": "trigger",
+        "name": "case_records_immutable",
+        "tbl_name": "case_records",
+        "sql": "CREATE TRIGGER case_records_immutable BEFORE UPDATE ON case_records BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_records_no_delete",
+        "tbl_name": "case_records",
+        "sql": "CREATE TRIGGER case_records_no_delete BEFORE DELETE ON case_records BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_summary_feedback",
+        "tbl_name": "case_summary_selections",
+        "sql": "CREATE TRIGGER case_summary_feedback BEFORE INSERT ON case_summary_selections\nWHEN NOT EXISTS (SELECT 1 FROM case_records r JOIN case_record_versions v\n ON v.workspace_id=r.workspace_id AND v.case_id=r.case_id AND v.record_id=r.id\n WHERE r.workspace_id=NEW.workspace_id AND r.case_id=NEW.case_id AND r.id=NEW.record_id\n AND r.kind='feedback' AND v.version=NEW.version AND v.state='active'\n AND (SELECT state FROM case_record_versions WHERE workspace_id=r.workspace_id AND case_id=r.case_id AND record_id=r.id ORDER BY version DESC LIMIT 1)='active')\nBEGIN SELECT RAISE(ABORT,'summary requires an active exact feedback'); END"
+      },
+      {
+        "type": "table",
+        "name": "case_summary_selections",
+        "tbl_name": "case_summary_selections",
+        "sql": "CREATE TABLE case_summary_selections (\n id TEXT NOT NULL PRIMARY KEY, workspace_id TEXT NOT NULL, case_id TEXT NOT NULL,\n record_id TEXT NOT NULL, version INTEGER NOT NULL, previous_id TEXT,\n revision INTEGER NOT NULL CHECK(revision>=1), selected_at TEXT NOT NULL,\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, reason TEXT,\n UNIQUE(workspace_id,case_id,id), UNIQUE(workspace_id,case_id,revision),\n FOREIGN KEY(workspace_id,case_id,record_id,version) REFERENCES case_record_versions(workspace_id,case_id,record_id,version) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,previous_id) REFERENCES case_summary_selections(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "case_summary_selections_immutable",
+        "tbl_name": "case_summary_selections",
+        "sql": "CREATE TRIGGER case_summary_selections_immutable BEFORE UPDATE ON case_summary_selections BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "case_summary_selections_no_delete",
+        "tbl_name": "case_summary_selections",
+        "sql": "CREATE TRIGGER case_summary_selections_no_delete BEFORE DELETE ON case_summary_selections BEGIN SELECT RAISE(ABORT,'immutable Case record'); END"
+      },
+      {
+        "type": "table",
+        "name": "cases",
+        "tbl_name": "cases",
+        "sql": "CREATE TABLE cases (\n  id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36),\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  code TEXT NOT NULL CHECK(length(code)>0),\n  name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 200),\n  creator_id TEXT NOT NULL CHECK(length(creator_id)>0),\n  creator_name TEXT NOT NULL CHECK(length(creator_name)>0),\n  owner_json TEXT CHECK(owner_json IS NULL OR json_valid(owner_json)),\n  revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740991),\n  created_at TEXT NOT NULL, updated_at TEXT NOT NULL,\n  background TEXT NOT NULL, expected_outcome TEXT NOT NULL,\n  priority TEXT NOT NULL CHECK(priority IN ('high','normal','low')),\n  status TEXT NOT NULL CHECK(status IN ('active','observing','closed')),\n  round INTEGER NOT NULL CHECK(round>=1), UNIQUE(workspace_id, id), UNIQUE(workspace_id, code)\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "cases_identity",
+        "tbl_name": "cases",
+        "sql": "CREATE TRIGGER cases_identity BEFORE UPDATE OF id,workspace_id,code,creator_id,creator_name,created_at ON cases\nBEGIN SELECT RAISE(ABORT,'immutable root identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "cases_no_delete",
+        "tbl_name": "cases",
+        "sql": "CREATE TRIGGER cases_no_delete BEFORE DELETE ON cases\nBEGIN SELECT RAISE(ABORT,'formal roots cannot be deleted'); END"
+      },
+      {
+        "type": "table",
+        "name": "content_intents",
+        "tbl_name": "content_intents",
+        "sql": "CREATE TABLE content_intents (\n operation_id TEXT NOT NULL PRIMARY KEY CHECK(length(operation_id)=36),\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL,\n request_digest TEXT NOT NULL CHECK(length(request_digest)=64),\n input_json TEXT NOT NULL CHECK(json_valid(input_json)),\n content_id TEXT NOT NULL UNIQUE CHECK(length(content_id)=36),\n started_at TEXT NOT NULL,\n UNIQUE(workspace_id,operation_id), UNIQUE(workspace_id,content_id), UNIQUE(workspace_id,operation_id,content_id)\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "content_intents_by_actor",
+        "tbl_name": "content_intents",
+        "sql": "CREATE INDEX content_intents_by_actor ON content_intents(workspace_id,actor_id,started_at)"
+      },
+      {
+        "type": "trigger",
+        "name": "content_intents_immutable",
+        "tbl_name": "content_intents",
+        "sql": "CREATE TRIGGER content_intents_immutable BEFORE UPDATE ON content_intents BEGIN SELECT RAISE(ABORT,'immutable content');END"
+      },
+      {
+        "type": "trigger",
+        "name": "content_intents_no_collision",
+        "tbl_name": "content_intents",
+        "sql": "CREATE TRIGGER content_intents_no_collision BEFORE INSERT ON content_intents\n WHEN EXISTS(SELECT 1 FROM root_operations WHERE id=NEW.operation_id)\n BEGIN SELECT RAISE(ABORT,'operation identity already used');END"
+      },
+      {
+        "type": "trigger",
+        "name": "content_intents_no_delete",
+        "tbl_name": "content_intents",
+        "sql": "CREATE TRIGGER content_intents_no_delete BEFORE DELETE ON content_intents BEGIN SELECT RAISE(ABORT,'immutable content');END"
+      },
+      {
+        "type": "trigger",
+        "name": "content_receipt_identity",
+        "tbl_name": "root_operations",
+        "sql": "CREATE TRIGGER content_receipt_identity BEFORE INSERT ON root_operations\n WHEN EXISTS(SELECT 1 FROM content_intents WHERE operation_id=NEW.id AND\n (workspace_id<>NEW.workspace_id OR actor_id<>NEW.actor_id OR request_digest<>NEW.request_digest))\n BEGIN SELECT RAISE(ABORT,'operation identity reserved');END"
+      },
+      {
+        "type": "table",
+        "name": "cp_events",
+        "tbl_name": "cp_events",
+        "sql": "CREATE TABLE cp_events (\n id TEXT NOT NULL PRIMARY KEY,\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n kind TEXT NOT NULL CHECK(kind IN ('case','project')), subject_id TEXT NOT NULL,\n case_id TEXT NOT NULL, project_id TEXT,\n revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action IN ('updated','status_changed','closed','reopened')),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL,\n operation_id TEXT NOT NULL, changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),\n occurred_at TEXT NOT NULL, reason TEXT, record_id TEXT,\n UNIQUE(workspace_id,kind,subject_id,revision),\n CHECK((kind='case' AND subject_id=case_id AND project_id IS NULL) OR (kind='project' AND subject_id=project_id)),\n FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "cp_events_by_case",
+        "tbl_name": "cp_events",
+        "sql": "CREATE INDEX cp_events_by_case ON cp_events(workspace_id,case_id,occurred_at,id)"
+      },
+      {
+        "type": "trigger",
+        "name": "cp_events_immutable",
+        "tbl_name": "cp_events",
+        "sql": "CREATE TRIGGER cp_events_immutable BEFORE UPDATE ON cp_events BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "cp_events_no_delete",
+        "tbl_name": "cp_events",
+        "sql": "CREATE TRIGGER cp_events_no_delete BEFORE DELETE ON cp_events BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "index",
+        "name": "project_one_agreement",
+        "tbl_name": "project_records",
+        "sql": "CREATE UNIQUE INDEX project_one_agreement ON project_records(workspace_id,project_id) WHERE kind='agreement'"
+      },
+      {
+        "type": "table",
+        "name": "project_record_events",
+        "tbl_name": "project_record_events",
+        "sql": "CREATE TABLE project_record_events (\n id TEXT NOT NULL PRIMARY KEY, workspace_id TEXT NOT NULL,\n kind TEXT NOT NULL CHECK(kind='project'), subject_id TEXT NOT NULL, case_id TEXT NOT NULL,\n project_id TEXT NOT NULL, revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action IN ('milestone_created','milestone_changed','agreement_saved')),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, operation_id TEXT NOT NULL,\n changes_json TEXT NOT NULL CHECK(json_valid(changes_json)), occurred_at TEXT NOT NULL, reason TEXT, record_id TEXT NOT NULL,\n CHECK(subject_id=project_id), UNIQUE(workspace_id,project_id,revision),\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,project_id,record_id) REFERENCES project_records(workspace_id,project_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "project_record_events_by_case",
+        "tbl_name": "project_record_events",
+        "sql": "CREATE INDEX project_record_events_by_case ON project_record_events(workspace_id,case_id,occurred_at,id)"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_events_immutable",
+        "tbl_name": "project_record_events",
+        "sql": "CREATE TRIGGER project_record_events_immutable BEFORE UPDATE ON project_record_events BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_events_no_delete",
+        "tbl_name": "project_record_events",
+        "sql": "CREATE TRIGGER project_record_events_no_delete BEFORE DELETE ON project_record_events BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_kind",
+        "tbl_name": "project_record_versions",
+        "sql": "CREATE TRIGGER project_record_kind BEFORE INSERT ON project_record_versions\nWHEN NOT EXISTS (SELECT 1 FROM project_records r WHERE r.workspace_id=NEW.workspace_id AND r.project_id=NEW.project_id AND r.id=NEW.record_id\n AND ((r.kind='milestone' AND length(trim(NEW.name))>0 AND NEW.state IS NOT NULL AND NEW.action!='save_agreement')\n OR (r.kind='agreement' AND NEW.name='' AND NEW.state IS NULL AND NEW.due_date IS NULL AND NEW.action='save_agreement')))\nBEGIN SELECT RAISE(ABORT,'invalid Project record kind'); END"
+      },
+      {
+        "type": "table",
+        "name": "project_record_versions",
+        "tbl_name": "project_record_versions",
+        "sql": "CREATE TABLE project_record_versions (\n workspace_id TEXT NOT NULL, project_id TEXT NOT NULL, record_id TEXT NOT NULL,\n version INTEGER NOT NULL CHECK(version BETWEEN 1 AND 9007199254740991),\n round INTEGER NOT NULL CHECK(round>=1),\n name TEXT NOT NULL CHECK(length(name)<=200), due_date TEXT CHECK(due_date IS NULL OR length(due_date)=10),\n content TEXT NOT NULL CHECK(length(content)<=20000),\n state TEXT CHECK(state IN ('pending','done','cancelled')),\n action TEXT NOT NULL CHECK(action IN ('create_node','edit_node','correct_node','complete_node','uncomplete_node','cancel_node','restore_node','save_agreement')),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, recorded_at TEXT NOT NULL, reason TEXT,\n PRIMARY KEY(workspace_id,project_id,record_id,version),\n FOREIGN KEY(workspace_id,project_id,record_id) REFERENCES project_records(workspace_id,project_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_versions_immutable",
+        "tbl_name": "project_record_versions",
+        "sql": "CREATE TRIGGER project_record_versions_immutable BEFORE UPDATE ON project_record_versions BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_record_versions_no_delete",
+        "tbl_name": "project_record_versions",
+        "sql": "CREATE TRIGGER project_record_versions_no_delete BEFORE DELETE ON project_record_versions BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "table",
+        "name": "project_records",
+        "tbl_name": "project_records",
+        "sql": "CREATE TABLE project_records (\n id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36), workspace_id TEXT NOT NULL,\n case_id TEXT NOT NULL, project_id TEXT NOT NULL,\n kind TEXT NOT NULL CHECK(kind IN ('milestone','agreement')),\n UNIQUE(workspace_id,project_id,id),\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "project_records_immutable",
+        "tbl_name": "project_records",
+        "sql": "CREATE TRIGGER project_records_immutable BEFORE UPDATE ON project_records BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "project_records_no_delete",
+        "tbl_name": "project_records",
+        "sql": "CREATE TRIGGER project_records_no_delete BEFORE DELETE ON project_records BEGIN SELECT RAISE(ABORT,'immutable Project record'); END"
+      },
+      {
+        "type": "table",
+        "name": "projects",
+        "tbl_name": "projects",
+        "sql": "CREATE TABLE projects (\n  id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36),\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  code TEXT NOT NULL CHECK(length(code)>0),\n  name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 200),\n  creator_id TEXT NOT NULL CHECK(length(creator_id)>0),\n  creator_name TEXT NOT NULL CHECK(length(creator_name)>0),\n  owner_json TEXT CHECK(owner_json IS NULL OR json_valid(owner_json)),\n  revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740991),\n  created_at TEXT NOT NULL, updated_at TEXT NOT NULL,\n  case_id TEXT NOT NULL,\n  scope TEXT NOT NULL, expected_delivery TEXT NOT NULL,\n  due_date TEXT CHECK(due_date IS NULL OR length(due_date)=10),\n  status TEXT NOT NULL CHECK(status IN ('active','closed')), round INTEGER NOT NULL DEFAULT 1 CHECK(round>=1),\n  UNIQUE(workspace_id, id), UNIQUE(workspace_id, code), UNIQUE(workspace_id, case_id, id),\n  FOREIGN KEY(workspace_id, case_id) REFERENCES cases(workspace_id, id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "projects_by_case",
+        "tbl_name": "projects",
+        "sql": "CREATE INDEX projects_by_case ON projects(workspace_id,case_id)"
+      },
+      {
+        "type": "trigger",
+        "name": "projects_identity",
+        "tbl_name": "projects",
+        "sql": "CREATE TRIGGER projects_identity BEFORE UPDATE OF id,workspace_id,code,creator_id,creator_name,created_at,case_id ON projects\nBEGIN SELECT RAISE(ABORT,'immutable root identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "projects_no_delete",
+        "tbl_name": "projects",
+        "sql": "CREATE TRIGGER projects_no_delete BEFORE DELETE ON projects\nBEGIN SELECT RAISE(ABORT,'formal roots cannot be deleted'); END"
+      },
+      {
+        "type": "table",
+        "name": "root_closures",
+        "tbl_name": "root_closures",
+        "sql": "CREATE TABLE root_closures (\n id TEXT NOT NULL PRIMARY KEY,\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n kind TEXT NOT NULL CHECK(kind IN ('case','project')), root_id TEXT NOT NULL,\n case_id TEXT NOT NULL, project_id TEXT,\n round INTEGER NOT NULL CHECK(round>=1), revision INTEGER NOT NULL CHECK(revision>=1),\n outcome TEXT NOT NULL CHECK(outcome IN ('completed','terminated')),\n reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 1 AND 5000),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, occurred_at TEXT NOT NULL,\n snapshot_json TEXT NOT NULL CHECK(json_valid(snapshot_json)),\n UNIQUE(workspace_id,id), UNIQUE(workspace_id,kind,root_id,round),\n CHECK((kind='case' AND root_id=case_id AND project_id IS NULL) OR (kind='project' AND root_id=project_id)),\n FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "root_closures_immutable",
+        "tbl_name": "root_closures",
+        "sql": "CREATE TRIGGER root_closures_immutable BEFORE UPDATE ON root_closures BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_closures_no_delete",
+        "tbl_name": "root_closures",
+        "sql": "CREATE TRIGGER root_closures_no_delete BEFORE DELETE ON root_closures BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "table",
+        "name": "root_counters",
+        "tbl_name": "root_counters",
+        "sql": "CREATE TABLE root_counters (\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  kind TEXT NOT NULL CHECK(kind IN ('case','project','task')),\n  value INTEGER NOT NULL CHECK(value BETWEEN 1 AND 9007199254740991),\n  PRIMARY KEY(workspace_id,kind)\n) STRICT"
+      },
+      {
+        "type": "table",
+        "name": "root_events",
+        "tbl_name": "root_events",
+        "sql": "CREATE TABLE root_events (\n  id TEXT NOT NULL PRIMARY KEY,\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  kind TEXT NOT NULL CHECK(kind IN ('case','project','task')),\n  subject_id TEXT NOT NULL,\n  case_id TEXT NOT NULL, project_id TEXT, task_id TEXT,\n  revision INTEGER NOT NULL CHECK(revision>=1),\n  action TEXT NOT NULL CHECK(action IN ('created','renamed')),\n  actor_id TEXT NOT NULL, actor_name TEXT NOT NULL,\n  operation_id TEXT NOT NULL,\n  changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),\n  occurred_at TEXT NOT NULL,\n  UNIQUE(workspace_id,kind,subject_id,revision),\n  CHECK((kind='case' AND subject_id=case_id AND project_id IS NULL AND task_id IS NULL)\n    OR (kind='project' AND subject_id=project_id AND task_id IS NULL)\n    OR (kind='task' AND subject_id=task_id)),\n  FOREIGN KEY(workspace_id,case_id) REFERENCES cases(workspace_id,id) ON DELETE RESTRICT,\n  FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n  FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n  FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "root_events_by_case",
+        "tbl_name": "root_events",
+        "sql": "CREATE INDEX root_events_by_case ON root_events(workspace_id,case_id,occurred_at,id)"
+      },
+      {
+        "type": "trigger",
+        "name": "root_events_immutable",
+        "tbl_name": "root_events",
+        "sql": "CREATE TRIGGER root_events_immutable BEFORE UPDATE ON root_events BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_events_no_delete",
+        "tbl_name": "root_events",
+        "sql": "CREATE TRIGGER root_events_no_delete BEFORE DELETE ON root_events BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "table",
+        "name": "root_operations",
+        "tbl_name": "root_operations",
+        "sql": "CREATE TABLE root_operations (\n  id TEXT NOT NULL PRIMARY KEY,\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  actor_id TEXT NOT NULL,\n  request_digest TEXT NOT NULL CHECK(length(request_digest)=64),\n  result_json TEXT NOT NULL CHECK(json_valid(result_json)),\n  created_at TEXT NOT NULL,\n  UNIQUE(workspace_id,id)\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "root_operations_immutable",
+        "tbl_name": "root_operations",
+        "sql": "CREATE TRIGGER root_operations_immutable BEFORE UPDATE ON root_operations BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_operations_no_delete",
+        "tbl_name": "root_operations",
+        "sql": "CREATE TRIGGER root_operations_no_delete BEFORE DELETE ON root_operations BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "table",
+        "name": "root_reopens",
+        "tbl_name": "root_reopens",
+        "sql": "CREATE TABLE root_reopens (\n id TEXT NOT NULL PRIMARY KEY,\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n closure_id TEXT NOT NULL UNIQUE,\n new_round INTEGER NOT NULL CHECK(new_round>=2),\n reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 1 AND 5000),\n actor_id TEXT NOT NULL, actor_name TEXT NOT NULL, occurred_at TEXT NOT NULL,\n FOREIGN KEY(workspace_id,closure_id) REFERENCES root_closures(workspace_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "root_reopens_immutable",
+        "tbl_name": "root_reopens",
+        "sql": "CREATE TRIGGER root_reopens_immutable BEFORE UPDATE ON root_reopens BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "root_reopens_no_delete",
+        "tbl_name": "root_reopens",
+        "sql": "CREATE TRIGGER root_reopens_no_delete BEFORE DELETE ON root_reopens BEGIN SELECT RAISE(ABORT,'immutable history'); END"
+      },
+      {
+        "type": "table",
+        "name": "stored_contents",
+        "tbl_name": "stored_contents",
+        "sql": "CREATE TABLE stored_contents (\n id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36),\n workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n operation_id TEXT NOT NULL UNIQUE,\n name TEXT NOT NULL CHECK(length(name) BETWEEN 1 AND 255),\n size_bytes INTEGER NOT NULL CHECK(size_bytes BETWEEN 0 AND 26214400),\n sha256 TEXT NOT NULL CHECK(length(sha256)=64), media_type TEXT NOT NULL,\n representation TEXT NOT NULL CHECK(representation IN ('original_bytes','text')),\n coverage TEXT CHECK(coverage IN ('full','excerpt','summary')),\n actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,saved_at TEXT NOT NULL,\n CHECK((representation='original_bytes' AND coverage IS NULL) OR (representation='text' AND coverage IS NOT NULL)),\n UNIQUE(workspace_id,id),\n FOREIGN KEY(workspace_id,operation_id,id) REFERENCES content_intents(workspace_id,operation_id,content_id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES content_intents(workspace_id,operation_id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "stored_contents_immutable",
+        "tbl_name": "stored_contents",
+        "sql": "CREATE TRIGGER stored_contents_immutable BEFORE UPDATE ON stored_contents BEGIN SELECT RAISE(ABORT,'immutable content');END"
+      },
+      {
+        "type": "trigger",
+        "name": "stored_contents_no_delete",
+        "tbl_name": "stored_contents",
+        "sql": "CREATE TRIGGER stored_contents_no_delete BEFORE DELETE ON stored_contents BEGIN SELECT RAISE(ABORT,'immutable content');END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_agreement_kind",
+        "tbl_name": "task_agreement_refs",
+        "sql": "CREATE TRIGGER task_agreement_kind BEFORE INSERT ON task_agreement_refs WHEN NOT EXISTS (\n SELECT 1 FROM project_records WHERE workspace_id=NEW.workspace_id AND case_id=NEW.case_id AND project_id=NEW.project_id AND id=NEW.record_id AND kind='agreement'\n) BEGIN SELECT RAISE(ABORT,'invalid Task agreement reference'); END"
+      },
+      {
+        "type": "table",
+        "name": "task_agreement_refs",
+        "tbl_name": "task_agreement_refs",
+        "sql": "CREATE TABLE task_agreement_refs (\n workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,project_id TEXT NOT NULL,record_id TEXT NOT NULL,version INTEGER NOT NULL CHECK(version>=1),\n PRIMARY KEY(workspace_id,task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,project_id,record_id,version) REFERENCES project_record_versions(workspace_id,project_id,record_id,version) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "task_agreement_refs_immutable",
+        "tbl_name": "task_agreement_refs",
+        "sql": "CREATE TRIGGER task_agreement_refs_immutable BEFORE UPDATE ON task_agreement_refs BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_agreement_refs_no_delete",
+        "tbl_name": "task_agreement_refs",
+        "sql": "CREATE TRIGGER task_agreement_refs_no_delete BEFORE DELETE ON task_agreement_refs BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_decision_kind",
+        "tbl_name": "task_decision_refs",
+        "sql": "CREATE TRIGGER task_decision_kind BEFORE INSERT ON task_decision_refs WHEN NOT EXISTS (\n SELECT 1 FROM case_records WHERE workspace_id=NEW.workspace_id AND case_id=NEW.case_id AND id=NEW.record_id AND kind='decision'\n) BEGIN SELECT RAISE(ABORT,'invalid Task decision reference'); END"
+      },
+      {
+        "type": "table",
+        "name": "task_decision_refs",
+        "tbl_name": "task_decision_refs",
+        "sql": "CREATE TABLE task_decision_refs (\n workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,record_id TEXT NOT NULL,version INTEGER NOT NULL CHECK(version>=1),\n PRIMARY KEY(workspace_id,task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,record_id,version) REFERENCES case_record_versions(workspace_id,case_id,record_id,version) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "task_decision_refs_immutable",
+        "tbl_name": "task_decision_refs",
+        "sql": "CREATE TRIGGER task_decision_refs_immutable BEFORE UPDATE ON task_decision_refs BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_decision_refs_no_delete",
+        "tbl_name": "task_decision_refs",
+        "sql": "CREATE TRIGGER task_decision_refs_no_delete BEFORE DELETE ON task_decision_refs BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "table",
+        "name": "task_events",
+        "tbl_name": "task_events",
+        "sql": "CREATE TABLE task_events (\n id TEXT NOT NULL PRIMARY KEY,workspace_id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind='task'),subject_id TEXT NOT NULL,\n case_id TEXT NOT NULL,project_id TEXT,task_id TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=1),\n action TEXT NOT NULL CHECK(action IN ('updated','renamed','task_organized','task_terminated','task_restored')),\n actor_id TEXT NOT NULL,actor_name TEXT NOT NULL,operation_id TEXT NOT NULL,changes_json TEXT NOT NULL CHECK(json_valid(changes_json)),occurred_at TEXT NOT NULL,reason TEXT,\n UNIQUE(workspace_id,task_id,revision),CHECK(subject_id=task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,project_id) REFERENCES projects(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,operation_id) REFERENCES root_operations(workspace_id,id) DEFERRABLE INITIALLY DEFERRED\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "task_events_by_task",
+        "tbl_name": "task_events",
+        "sql": "CREATE INDEX task_events_by_task ON task_events(workspace_id,task_id,occurred_at,id)"
+      },
+      {
+        "type": "trigger",
+        "name": "task_events_immutable",
+        "tbl_name": "task_events",
+        "sql": "CREATE TRIGGER task_events_immutable BEFORE UPDATE ON task_events BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_events_no_delete",
+        "tbl_name": "task_events",
+        "sql": "CREATE TRIGGER task_events_no_delete BEFORE DELETE ON task_events BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "table",
+        "name": "task_origins",
+        "tbl_name": "task_origins",
+        "sql": "CREATE TABLE task_origins (\n workspace_id TEXT NOT NULL,task_id TEXT NOT NULL,case_id TEXT NOT NULL,followup_of TEXT,\n PRIMARY KEY(workspace_id,task_id),\n FOREIGN KEY(workspace_id,case_id,task_id) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT,\n FOREIGN KEY(workspace_id,case_id,followup_of) REFERENCES tasks(workspace_id,case_id,id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "trigger",
+        "name": "task_origins_immutable",
+        "tbl_name": "task_origins",
+        "sql": "CREATE TRIGGER task_origins_immutable BEFORE UPDATE ON task_origins BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "task_origins_no_delete",
+        "tbl_name": "task_origins",
+        "sql": "CREATE TRIGGER task_origins_no_delete BEFORE DELETE ON task_origins BEGIN SELECT RAISE(ABORT,'immutable Task source history'); END"
+      },
+      {
+        "type": "index",
+        "name": "task_root_events_by_task",
+        "tbl_name": "root_events",
+        "sql": "CREATE INDEX task_root_events_by_task ON root_events(workspace_id,task_id,occurred_at,id)"
+      },
+      {
+        "type": "table",
+        "name": "tasks",
+        "tbl_name": "tasks",
+        "sql": "CREATE TABLE tasks (\n  id TEXT NOT NULL PRIMARY KEY CHECK(length(id)=36),\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,\n  code TEXT NOT NULL CHECK(length(code)>0),\n  name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 200),\n  creator_id TEXT NOT NULL CHECK(length(creator_id)>0),\n  creator_name TEXT NOT NULL CHECK(length(creator_name)>0),\n  owner_json TEXT CHECK(owner_json IS NULL OR json_valid(owner_json)),\n  revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740991),\n  created_at TEXT NOT NULL, updated_at TEXT NOT NULL,\n  case_id TEXT NOT NULL, project_id TEXT,\n  summary TEXT NOT NULL, purpose TEXT NOT NULL,\n  due_date TEXT CHECK(due_date IS NULL OR length(due_date)=10),\n  priority TEXT NOT NULL CHECK(priority IN ('high','normal','low')),\n  status TEXT NOT NULL CHECK(status IN ('draft','ready','queued','running','review','changes','done','terminated')),\n  UNIQUE(workspace_id, id), UNIQUE(workspace_id, code), UNIQUE(workspace_id,case_id,id),\n  FOREIGN KEY(workspace_id, case_id) REFERENCES cases(workspace_id, id) ON DELETE RESTRICT,\n  FOREIGN KEY(workspace_id, case_id, project_id) REFERENCES projects(workspace_id, case_id, id) ON DELETE RESTRICT\n) STRICT"
+      },
+      {
+        "type": "index",
+        "name": "tasks_by_case",
+        "tbl_name": "tasks",
+        "sql": "CREATE INDEX tasks_by_case ON tasks(workspace_id,case_id)"
+      },
+      {
+        "type": "index",
+        "name": "tasks_by_project",
+        "tbl_name": "tasks",
+        "sql": "CREATE INDEX tasks_by_project ON tasks(workspace_id,project_id)"
+      },
+      {
+        "type": "trigger",
+        "name": "tasks_identity",
+        "tbl_name": "tasks",
+        "sql": "CREATE TRIGGER tasks_identity BEFORE UPDATE OF id,workspace_id,code,creator_id,creator_name,created_at,case_id ON tasks\nBEGIN SELECT RAISE(ABORT,'immutable root identity'); END"
+      },
+      {
+        "type": "trigger",
+        "name": "tasks_no_delete",
+        "tbl_name": "tasks",
+        "sql": "CREATE TRIGGER tasks_no_delete BEFORE DELETE ON tasks\nBEGIN SELECT RAISE(ABORT,'formal roots cannot be deleted'); END"
+      },
+      {
+        "type": "table",
+        "name": "workspaces",
+        "tbl_name": "workspaces",
+        "sql": "CREATE TABLE workspaces (\n  singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),\n  id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),\n  name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 200),\n  created_at TEXT NOT NULL\n) STRICT"
+      }
+    ],
+    "rows": {
+      "brief_documents": [
+        {
+          "id": "528f9832-ed16-4264-a48f-ffcf3c3b4b8c",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "task_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "current_version": 2
+        }
+      ],
+      "brief_drafts": [
+        {
+          "id": "a75674dd-91bb-48f0-9101-6cd0187caca6",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "task_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "revision": 3,
+          "base_version": 2,
+          "base_task_revision": 2,
+          "body": "未提交的合成稿",
+          "references_json": "[]",
+          "reason": "",
+          "provided_by": "",
+          "updated_at": "2026-12-07T14:13:15.352Z"
+        }
+      ],
+      "brief_events": [
+        {
+          "id": "f2ee1125-4b97-4f1d-9acc-ae0b1e03eda8",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "task",
+          "subject_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "task_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "revision": 1,
+          "action": "brief_saved",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "a84b92e8-a888-4dbc-9c50-7141c386b8c4",
+          "changes_json": "{\"brief\":{\"before\":null,\"after\":{\"id\":\"528f9832-ed16-4264-a48f-ffcf3c3b4b8c\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T14:13:15.327Z",
+          "reason": null
+        },
+        {
+          "id": "3990f050-4c0a-4f5e-8e48-c4c76beb42a2",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "task",
+          "subject_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "task_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "revision": 2,
+          "action": "brief_saved",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "667664f2-eb27-4ba3-91cd-fb56715992da",
+          "changes_json": "{\"brief\":{\"before\":{\"id\":\"528f9832-ed16-4264-a48f-ffcf3c3b4b8c\",\"version\":1},\"after\":{\"id\":\"528f9832-ed16-4264-a48f-ffcf3c3b4b8c\",\"version\":2}},\"status\":{\"before\":\"draft\",\"after\":\"ready\"}}",
+          "occurred_at": "2026-12-07T14:13:15.346Z",
+          "reason": "合成"
+        }
+      ],
+      "brief_versions": [
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "document_id": "528f9832-ed16-4264-a48f-ffcf3c3b4b8c",
+          "version": 1,
+          "body": "初版\r\n",
+          "references_json": "[]",
+          "reason": "",
+          "provided_by": "外部合成者",
+          "saved_at": "2026-12-07T14:13:15.327Z",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者"
+        },
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "document_id": "528f9832-ed16-4264-a48f-ffcf3c3b4b8c",
+          "version": 2,
+          "body": "第二版",
+          "references_json": "[]",
+          "reason": "合成",
+          "provided_by": "",
+          "saved_at": "2026-12-07T14:13:15.346Z",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者"
+        }
+      ],
+      "case_record_counters": [
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "decision",
+          "value": 1
+        },
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "feedback",
+          "value": 1
+        }
+      ],
+      "case_record_events": [
+        {
+          "id": "b60f0059-e149-4b62-8f3e-6c53536b0e46",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "case",
+          "subject_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": null,
+          "revision": 2,
+          "action": "decision_created",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "7f54f35e-355e-4804-bc42-e5d17c3c2175",
+          "changes_json": "{\"record\":{\"before\":null,\"after\":{\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"recordId\":\"6d12c792-7588-4a54-a918-8c0048212e45\",\"kind\":\"decision\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T14:13:15.307Z",
+          "reason": null,
+          "record_id": "6d12c792-7588-4a54-a918-8c0048212e45"
+        },
+        {
+          "id": "a8d0a058-f6e7-420c-bcb4-afb857f4a5dc",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "case",
+          "subject_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": null,
+          "revision": 3,
+          "action": "feedback_created",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "e65579a7-6f5d-4635-80b8-3ca5ecf97433",
+          "changes_json": "{\"record\":{\"before\":null,\"after\":{\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"recordId\":\"002b27d0-d4ea-4528-a60b-3774f1f937b9\",\"kind\":\"feedback\",\"version\":1}},\"summary\":{\"before\":null,\"after\":{\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"recordId\":\"002b27d0-d4ea-4528-a60b-3774f1f937b9\",\"kind\":\"feedback\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T14:13:15.312Z",
+          "reason": null,
+          "record_id": "002b27d0-d4ea-4528-a60b-3774f1f937b9"
+        }
+      ],
+      "case_record_versions": [
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "record_id": "6d12c792-7588-4a54-a918-8c0048212e45",
+          "version": 1,
+          "state": "active",
+          "content": "准确决定",
+          "detail": "",
+          "person": "合成决定人",
+          "fact_at": "2026-01-02T10:30:00.000Z",
+          "recorded_at": "2026-12-07T14:13:15.307Z",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "change_kind": "created",
+          "change_reason": null,
+          "supersedes_record_id": null,
+          "supersedes_version": null,
+          "replaced_by_id": null
+        },
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "record_id": "002b27d0-d4ea-4528-a60b-3774f1f937b9",
+          "version": 1,
+          "state": "active",
+          "content": "合成反馈",
+          "detail": "合成观察来源",
+          "person": "合成升级操作者",
+          "fact_at": "2026-01-02T10:30:00.000Z",
+          "recorded_at": "2026-12-07T14:13:15.312Z",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "change_kind": "created",
+          "change_reason": null,
+          "supersedes_record_id": null,
+          "supersedes_version": null,
+          "replaced_by_id": null
+        }
+      ],
+      "case_records": [
+        {
+          "id": "6d12c792-7588-4a54-a918-8c0048212e45",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "kind": "decision",
+          "code": "D-000001",
+          "round": 1
+        },
+        {
+          "id": "002b27d0-d4ea-4528-a60b-3774f1f937b9",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "kind": "feedback",
+          "code": "F-000001",
+          "round": 1
+        }
+      ],
+      "case_summary_selections": [
+        {
+          "id": "902cfa70-ec4c-4e65-b7cf-1b047c23de70",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "record_id": "002b27d0-d4ea-4528-a60b-3774f1f937b9",
+          "version": 1,
+          "previous_id": null,
+          "revision": 3,
+          "selected_at": "2026-12-07T14:13:15.312Z",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "reason": null
+        }
+      ],
+      "cases": [
+        {
+          "id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "code": "C-000001",
+          "name": "合成真实v7事项",
+          "creator_id": "independent:migration",
+          "creator_name": "合成升级操作者",
+          "owner_json": "{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"}",
+          "revision": 3,
+          "created_at": "2026-12-07T14:13:15.287Z",
+          "updated_at": "2026-12-07T14:13:15.312Z",
+          "background": "",
+          "expected_outcome": "",
+          "priority": "normal",
+          "status": "active",
+          "round": 1
+        }
+      ],
+      "content_intents": [],
+      "cp_events": [
+        {
+          "id": "601f4978-1437-4681-b3e1-4b7e6c1bbdf6",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "project",
+          "subject_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "revision": 4,
+          "action": "closed",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "1bf909d9-fec5-49ef-b810-bd72b29fb3f6",
+          "changes_json": "{\"status\":{\"before\":\"active\",\"after\":\"closed\"},\"round\":{\"before\":1,\"after\":1}}",
+          "occurred_at": "2026-12-07T14:13:15.361Z",
+          "reason": "合成结束",
+          "record_id": "d859d230-6c64-4bfe-8088-37c40e70e1c6"
+        },
+        {
+          "id": "a8609ec8-bebd-4cf9-ae28-7ae218ef5e86",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "project",
+          "subject_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "revision": 5,
+          "action": "reopened",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "b4c07936-60b4-4273-8296-8321955e6b0e",
+          "changes_json": "{\"status\":{\"before\":\"closed\",\"after\":\"active\"},\"round\":{\"before\":1,\"after\":2}}",
+          "occurred_at": "2026-12-07T14:13:15.369Z",
+          "reason": "合成恢复",
+          "record_id": "2b78582c-d9ab-48af-a849-cf96fe06f36a"
+        }
+      ],
+      "project_record_events": [
+        {
+          "id": "025f6a36-b130-4b1b-a04c-25402e0ca744",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "project",
+          "subject_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "revision": 2,
+          "action": "milestone_created",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "7e26faa7-9842-4c42-abd9-a706a3d63640",
+          "changes_json": "{\"projectRecord\":{\"before\":null,\"after\":{\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"recordId\":\"f273818b-01b3-4bbd-970f-a4cbfb505476\",\"kind\":\"milestone\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T14:13:15.317Z",
+          "reason": null,
+          "record_id": "f273818b-01b3-4bbd-970f-a4cbfb505476"
+        },
+        {
+          "id": "dab9dca2-7a3c-42e1-a8f0-c156ec44b319",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "project",
+          "subject_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "revision": 3,
+          "action": "agreement_saved",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "3af1d98d-e3ea-493e-8379-b8eeb6196f01",
+          "changes_json": "{\"projectRecord\":{\"before\":null,\"after\":{\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"recordId\":\"c473f830-c13f-4847-a2d8-742683fad58d\",\"kind\":\"agreement\",\"version\":1}}}",
+          "occurred_at": "2026-12-07T14:13:15.322Z",
+          "reason": null,
+          "record_id": "c473f830-c13f-4847-a2d8-742683fad58d"
+        }
+      ],
+      "project_record_versions": [
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "record_id": "f273818b-01b3-4bbd-970f-a4cbfb505476",
+          "version": 1,
+          "round": 1,
+          "name": "合成节点",
+          "due_date": null,
+          "content": "",
+          "state": "pending",
+          "action": "create_node",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "recorded_at": "2026-12-07T14:13:15.317Z",
+          "reason": null
+        },
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "record_id": "c473f830-c13f-4847-a2d8-742683fad58d",
+          "version": 1,
+          "round": 1,
+          "name": "",
+          "due_date": null,
+          "content": "原约定",
+          "state": null,
+          "action": "save_agreement",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "recorded_at": "2026-12-07T14:13:15.322Z",
+          "reason": null
+        }
+      ],
+      "project_records": [
+        {
+          "id": "f273818b-01b3-4bbd-970f-a4cbfb505476",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "kind": "milestone"
+        },
+        {
+          "id": "c473f830-c13f-4847-a2d8-742683fad58d",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "kind": "agreement"
+        }
+      ],
+      "projects": [
+        {
+          "id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "code": "P-000001",
+          "name": "合成v7项目",
+          "creator_id": "independent:migration",
+          "creator_name": "合成升级操作者",
+          "owner_json": "{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"}",
+          "revision": 5,
+          "created_at": "2026-12-07T14:13:15.301Z",
+          "updated_at": "2026-12-07T14:13:15.369Z",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "scope": "",
+          "expected_delivery": "",
+          "due_date": null,
+          "status": "active",
+          "round": 2
+        }
+      ],
+      "root_closures": [
+        {
+          "id": "d859d230-6c64-4bfe-8088-37c40e70e1c6",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "project",
+          "root_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "round": 1,
+          "revision": 4,
+          "outcome": "completed",
+          "reason": "合成结束",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "occurred_at": "2026-12-07T14:13:15.361Z",
+          "snapshot_json": "{\"unfinishedTasks\":1,\"unfinishedProjects\":0,\"milestones\":[{\"id\":\"f273818b-01b3-4bbd-970f-a4cbfb505476\",\"version\":1,\"name\":\"合成节点\",\"state\":\"pending\"}]}"
+        }
+      ],
+      "root_counters": [
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "case",
+          "value": 1
+        },
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "project",
+          "value": 1
+        },
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "task",
+          "value": 1
+        }
+      ],
+      "root_events": [
+        {
+          "id": "e1cb154b-815f-423e-a15f-f2fb8c76c86a",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "case",
+          "subject_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": null,
+          "task_id": null,
+          "revision": 1,
+          "action": "created",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "982fcd9a-2bfc-4f48-82c7-2a20d77ce1e5",
+          "changes_json": "{\"name\":{\"before\":null,\"after\":\"合成真实v7事项\"}}",
+          "occurred_at": "2026-12-07T14:13:15.287Z"
+        },
+        {
+          "id": "ecddfbe2-f302-45fb-8389-ff7758b25121",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "project",
+          "subject_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "task_id": null,
+          "revision": 1,
+          "action": "created",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "704eac78-55a1-4873-aa63-3c814ebb1771",
+          "changes_json": "{\"name\":{\"before\":null,\"after\":\"合成v7项目\"}}",
+          "occurred_at": "2026-12-07T14:13:15.301Z"
+        },
+        {
+          "id": "4ed298a7-9987-4eda-94da-e426a5c2cefa",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "kind": "task",
+          "subject_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "task_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "revision": 1,
+          "action": "created",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "operation_id": "a84b92e8-a888-4dbc-9c50-7141c386b8c4",
+          "changes_json": "{\"name\":{\"before\":null,\"after\":\"合成v7任务\"},\"owner\":{\"before\":null,\"after\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"}},\"dueDate\":{\"before\":null,\"after\":null},\"priority\":{\"before\":null,\"after\":\"normal\"},\"summary\":{\"before\":null,\"after\":\"\"},\"purpose\":{\"before\":null,\"after\":\"\"},\"status\":{\"before\":null,\"after\":\"draft\"}}",
+          "occurred_at": "2026-12-07T14:13:15.327Z"
+        }
+      ],
+      "root_operations": [
+        {
+          "id": "982fcd9a-2bfc-4f48-82c7-2a20d77ce1e5",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "a6b534f1681f260ef35aacf97833ac97823488abc938a857ba09d6333130fa7e",
+          "result_json": "{\"kind\":\"case\",\"id\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"C-000001\",\"name\":\"合成真实v7事项\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":1,\"createdAt\":\"2026-12-07T14:13:15.287Z\",\"updatedAt\":\"2026-12-07T14:13:15.287Z\",\"background\":\"\",\"expectedOutcome\":\"\",\"priority\":\"normal\",\"status\":\"active\",\"round\":1}",
+          "created_at": "2026-12-07T14:13:15.291Z"
+        },
+        {
+          "id": "704eac78-55a1-4873-aa63-3c814ebb1771",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "a0b62b918b68a34021b29f3b3d8a583dfbea7e91f1866bfbd66402cdf1709099",
+          "result_json": "{\"kind\":\"project\",\"id\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"P-000001\",\"name\":\"合成v7项目\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":1,\"createdAt\":\"2026-12-07T14:13:15.301Z\",\"updatedAt\":\"2026-12-07T14:13:15.301Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"active\",\"round\":1}",
+          "created_at": "2026-12-07T14:13:15.302Z"
+        },
+        {
+          "id": "7f54f35e-355e-4804-bc42-e5d17c3c2175",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "2b35387a5352c9a448bc928be840d3ea21087d9c6c284a680fdf179dbf5ce70b",
+          "result_json": "{\"contract\":\"aurora.case-record-mutation/1\",\"operationId\":\"7f54f35e-355e-4804-bc42-e5d17c3c2175\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"item\":{\"kind\":\"case\",\"id\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"C-000001\",\"name\":\"合成真实v7事项\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":2,\"createdAt\":\"2026-12-07T14:13:15.287Z\",\"updatedAt\":\"2026-12-07T14:13:15.307Z\",\"background\":\"\",\"expectedOutcome\":\"\",\"priority\":\"normal\",\"status\":\"active\",\"round\":1},\"records\":[{\"id\":\"6d12c792-7588-4a54-a918-8c0048212e45\",\"code\":\"D-000001\",\"round\":1,\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"kind\":\"decision\",\"version\":1,\"state\":\"active\",\"content\":\"准确决定\",\"detail\":\"\",\"person\":\"合成决定人\",\"factAt\":\"2026-01-02T10:30:00.000Z\",\"recordedAt\":\"2026-12-07T14:13:15.307Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"change\":\"created\",\"changeReason\":null,\"supersedes\":null,\"replacedById\":null,\"refs\":[]}],\"summaryChange\":null}",
+          "created_at": "2026-12-07T14:13:15.310Z"
+        },
+        {
+          "id": "e65579a7-6f5d-4635-80b8-3ca5ecf97433",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "998dd70e617bc0bdee80e8ad976c134ba370e74b9309ab76be75041e0100a3e3",
+          "result_json": "{\"contract\":\"aurora.case-record-mutation/1\",\"operationId\":\"e65579a7-6f5d-4635-80b8-3ca5ecf97433\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"item\":{\"kind\":\"case\",\"id\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"C-000001\",\"name\":\"合成真实v7事项\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":3,\"createdAt\":\"2026-12-07T14:13:15.287Z\",\"updatedAt\":\"2026-12-07T14:13:15.312Z\",\"background\":\"\",\"expectedOutcome\":\"\",\"priority\":\"normal\",\"status\":\"active\",\"round\":1},\"records\":[{\"id\":\"002b27d0-d4ea-4528-a60b-3774f1f937b9\",\"code\":\"F-000001\",\"round\":1,\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"kind\":\"feedback\",\"version\":1,\"state\":\"active\",\"content\":\"合成反馈\",\"detail\":\"合成观察来源\",\"person\":\"合成升级操作者\",\"factAt\":\"2026-01-02T10:30:00.000Z\",\"recordedAt\":\"2026-12-07T14:13:15.312Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"change\":\"created\",\"changeReason\":null,\"supersedes\":null,\"replacedById\":null,\"refs\":[]}],\"summaryChange\":{\"id\":\"902cfa70-ec4c-4e65-b7cf-1b047c23de70\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"ref\":{\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"recordId\":\"002b27d0-d4ea-4528-a60b-3774f1f937b9\",\"kind\":\"feedback\",\"version\":1},\"previousId\":null,\"revision\":3,\"selectedAt\":\"2026-12-07T14:13:15.312Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"reason\":null}}",
+          "created_at": "2026-12-07T14:13:15.314Z"
+        },
+        {
+          "id": "7e26faa7-9842-4c42-abd9-a706a3d63640",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "0fb48f01c0cea41a78702bc8128faccdbc7c5bd94ee2e4f838ff0254e29a37d0",
+          "result_json": "{\"contract\":\"aurora.project-record-mutation/1\",\"operationId\":\"7e26faa7-9842-4c42-abd9-a706a3d63640\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"item\":{\"kind\":\"project\",\"id\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"P-000001\",\"name\":\"合成v7项目\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":2,\"createdAt\":\"2026-12-07T14:13:15.301Z\",\"updatedAt\":\"2026-12-07T14:13:15.317Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"active\",\"round\":1},\"record\":{\"id\":\"f273818b-01b3-4bbd-970f-a4cbfb505476\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"kind\":\"milestone\",\"version\":1,\"round\":1,\"name\":\"合成节点\",\"dueDate\":null,\"content\":\"\",\"state\":\"pending\",\"action\":\"create_node\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"recordedAt\":\"2026-12-07T14:13:15.317Z\",\"reason\":null,\"refs\":[]}}",
+          "created_at": "2026-12-07T14:13:15.318Z"
+        },
+        {
+          "id": "3af1d98d-e3ea-493e-8379-b8eeb6196f01",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "ce6093160dac1e40bfd8264a874812d605d458cb193c010865dda0d0197b5c03",
+          "result_json": "{\"contract\":\"aurora.project-record-mutation/1\",\"operationId\":\"3af1d98d-e3ea-493e-8379-b8eeb6196f01\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"item\":{\"kind\":\"project\",\"id\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"P-000001\",\"name\":\"合成v7项目\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":3,\"createdAt\":\"2026-12-07T14:13:15.301Z\",\"updatedAt\":\"2026-12-07T14:13:15.322Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"active\",\"round\":1},\"record\":{\"id\":\"c473f830-c13f-4847-a2d8-742683fad58d\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"kind\":\"agreement\",\"version\":1,\"round\":1,\"name\":\"\",\"dueDate\":null,\"content\":\"原约定\",\"state\":null,\"action\":\"save_agreement\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"recordedAt\":\"2026-12-07T14:13:15.322Z\",\"reason\":null,\"refs\":[]}}",
+          "created_at": "2026-12-07T14:13:15.323Z"
+        },
+        {
+          "id": "a84b92e8-a888-4dbc-9c50-7141c386b8c4",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "c2cf7726c6fe257ac3821bc4c2f4a7fd8ba6a51a96bd040b2e3869901c8c7519",
+          "result_json": "{\"kind\":\"task\",\"id\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"T-000001\",\"name\":\"合成v7任务\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":1,\"createdAt\":\"2026-12-07T14:13:15.327Z\",\"updatedAt\":\"2026-12-07T14:13:15.327Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"draft\"}",
+          "created_at": "2026-12-07T14:13:15.330Z"
+        },
+        {
+          "id": "66c5205a-3e2c-4733-b415-4e85f2485ddd",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "50738d97fa99399e9b95e736c4c3bd8240685313a1ccb4627ce2eeacb5144295",
+          "result_json": "{\"contract\":\"aurora.brief-draft-mutation/1\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"operationId\":\"66c5205a-3e2c-4733-b415-4e85f2485ddd\",\"item\":{\"kind\":\"task\",\"id\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"T-000001\",\"name\":\"合成v7任务\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":1,\"createdAt\":\"2026-12-07T14:13:15.327Z\",\"updatedAt\":\"2026-12-07T14:13:15.327Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"draft\"},\"current\":{\"id\":\"528f9832-ed16-4264-a48f-ffcf3c3b4b8c\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"version\":1,\"body\":\"初版\\r\\n\",\"references\":[],\"reason\":\"\",\"providedBy\":\"外部合成者\",\"savedAt\":\"2026-12-07T14:13:15.327Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"}},\"draft\":{\"id\":\"a75674dd-91bb-48f0-9101-6cd0187caca6\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":1,\"baseVersion\":1,\"baseTaskRevision\":1,\"body\":\"第二版\",\"references\":[],\"reason\":\"合成\",\"providedBy\":\"\",\"updatedAt\":\"2026-12-07T14:13:15.341Z\"},\"changed\":true}",
+          "created_at": "2026-12-07T14:13:15.342Z"
+        },
+        {
+          "id": "667664f2-eb27-4ba3-91cd-fb56715992da",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "b6d0288c927c78c8a8699012402e696f3dde4046fc58be330ce18ea0c1a6c415",
+          "result_json": "{\"contract\":\"aurora.brief-mutation/1\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"operationId\":\"667664f2-eb27-4ba3-91cd-fb56715992da\",\"item\":{\"kind\":\"task\",\"id\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"T-000001\",\"name\":\"合成v7任务\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":2,\"createdAt\":\"2026-12-07T14:13:15.327Z\",\"updatedAt\":\"2026-12-07T14:13:15.346Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"ready\"},\"current\":{\"id\":\"528f9832-ed16-4264-a48f-ffcf3c3b4b8c\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"version\":2,\"body\":\"第二版\",\"references\":[],\"reason\":\"合成\",\"providedBy\":\"\",\"savedAt\":\"2026-12-07T14:13:15.346Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"}},\"draft\":{\"id\":\"a75674dd-91bb-48f0-9101-6cd0187caca6\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":2,\"baseVersion\":2,\"baseTaskRevision\":2,\"body\":\"第二版\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"updatedAt\":\"2026-12-07T14:13:15.348Z\"},\"changed\":true}",
+          "created_at": "2026-12-07T14:13:15.348Z"
+        },
+        {
+          "id": "fc0f0116-1968-4bc5-a316-ab7cda77a887",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "b92703e45842f95a56130fc3af7b077b23551dfd07a1386d323fc0219555d462",
+          "result_json": "{\"contract\":\"aurora.brief-draft-mutation/1\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"operationId\":\"fc0f0116-1968-4bc5-a316-ab7cda77a887\",\"item\":{\"kind\":\"task\",\"id\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"T-000001\",\"name\":\"合成v7任务\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":2,\"createdAt\":\"2026-12-07T14:13:15.327Z\",\"updatedAt\":\"2026-12-07T14:13:15.346Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"projectId\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"ready\"},\"current\":{\"id\":\"528f9832-ed16-4264-a48f-ffcf3c3b4b8c\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"version\":2,\"body\":\"第二版\",\"references\":[],\"reason\":\"合成\",\"providedBy\":\"\",\"savedAt\":\"2026-12-07T14:13:15.346Z\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"}},\"draft\":{\"id\":\"a75674dd-91bb-48f0-9101-6cd0187caca6\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"taskId\":\"a69c0581-3ae5-4d7d-8202-eba30d38ee89\",\"actor\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":3,\"baseVersion\":2,\"baseTaskRevision\":2,\"body\":\"未提交的合成稿\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"updatedAt\":\"2026-12-07T14:13:15.352Z\"},\"changed\":true}",
+          "created_at": "2026-12-07T14:13:15.354Z"
+        },
+        {
+          "id": "1bf909d9-fec5-49ef-b810-bd72b29fb3f6",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "104848ba7e432749dfa0c001ff61d617e269872834af6da00d97e28818b100e1",
+          "result_json": "{\"kind\":\"project\",\"id\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"P-000001\",\"name\":\"合成v7项目\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":4,\"createdAt\":\"2026-12-07T14:13:15.301Z\",\"updatedAt\":\"2026-12-07T14:13:15.361Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"closed\",\"round\":1}",
+          "created_at": "2026-12-07T14:13:15.364Z"
+        },
+        {
+          "id": "b4c07936-60b4-4273-8296-8321955e6b0e",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "actor_id": "independent:migration",
+          "request_digest": "0ab18b401432afd3211a3ee7f119227ee3628f50492d2e7baba1106f3552e433",
+          "result_json": "{\"kind\":\"project\",\"id\":\"68f497da-3316-4d32-be05-1f16f3ea9dd5\",\"workspaceId\":\"c9baf577-c490-4aa0-a2c2-efd08ec72301\",\"code\":\"P-000001\",\"name\":\"合成v7项目\",\"creator\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"},\"revision\":5,\"createdAt\":\"2026-12-07T14:13:15.301Z\",\"updatedAt\":\"2026-12-07T14:13:15.369Z\",\"caseId\":\"1c7b780f-d36c-44b4-92c9-44e6caec9968\",\"scope\":\"\",\"expectedDelivery\":\"\",\"dueDate\":null,\"status\":\"active\",\"round\":2}",
+          "created_at": "2026-12-07T14:13:15.371Z"
+        }
+      ],
+      "root_reopens": [
+        {
+          "id": "2b78582c-d9ab-48af-a849-cf96fe06f36a",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "closure_id": "d859d230-6c64-4bfe-8088-37c40e70e1c6",
+          "new_round": 2,
+          "reason": "合成恢复",
+          "actor_id": "independent:migration",
+          "actor_name": "合成升级操作者",
+          "occurred_at": "2026-12-07T14:13:15.369Z"
+        }
+      ],
+      "stored_contents": [],
+      "task_agreement_refs": [],
+      "task_decision_refs": [],
+      "task_events": [],
+      "task_origins": [
+        {
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "task_id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "followup_of": null
+        }
+      ],
+      "tasks": [
+        {
+          "id": "a69c0581-3ae5-4d7d-8202-eba30d38ee89",
+          "workspace_id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "code": "T-000001",
+          "name": "合成v7任务",
+          "creator_id": "independent:migration",
+          "creator_name": "合成升级操作者",
+          "owner_json": "{\"kind\":\"local\",\"id\":\"independent:migration\",\"name\":\"合成升级操作者\"}",
+          "revision": 2,
+          "created_at": "2026-12-07T14:13:15.327Z",
+          "updated_at": "2026-12-07T14:13:15.346Z",
+          "case_id": "1c7b780f-d36c-44b4-92c9-44e6caec9968",
+          "project_id": "68f497da-3316-4d32-be05-1f16f3ea9dd5",
+          "summary": "",
+          "purpose": "",
+          "due_date": null,
+          "priority": "normal",
+          "status": "ready"
+        }
+      ],
+      "workspaces": [
+        {
+          "singleton": 1,
+          "id": "c9baf577-c490-4aa0-a2c2-efd08ec72301",
+          "name": "Aurora",
+          "created_at": "2026-12-07T14:13:15.197Z"
+        }
+      ]
+    },
+    "fk": []
+  }
+}

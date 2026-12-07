@@ -1,0 +1,6 @@
+{
+  "inputs": 31,
+  "bootstrapApiIncluded": false,
+  "newContentModulesIncluded": [],
+  "entryHtml": "<!doctype html>\n<html lang=\"zh-CN\" data-theme=\"light\">\n<head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light dark\"><title>Case · OptraCall-Aurora</title><link rel=\"stylesheet\" href=\"/assets/app.css\"><script type=\"module\" src=\"/assets/app.js\"></script></head>\n<body><div id=\"app\"></div><noscript>请启用 JavaScript 以使用本地管理界面。</noscript></body>\n</html>\n"
+}

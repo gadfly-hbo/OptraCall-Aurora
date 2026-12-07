@@ -1,0 +1,17 @@
+{
+  "app.js": {
+    "equal": true,
+    "sha256": "b039d0f9ca607ed5da43ab6e909881cc93ab991ecf27dc0051174656d3d725bb"
+  },
+  "app.css": {
+    "equal": true,
+    "sha256": "c5ee6ff7ac97752133822139b62f933e37257d71f4c1181d92a7e7dd68aa5d2e"
+  },
+  "index.html": {
+    "equal": true,
+    "sha256": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+  },
+  "index.js": {
+    "equal": false
+  }
+}
