@@ -36,3 +36,11 @@ I03B前序PR22/main5fbfb80/PR及main真实CI/关闭结案已补最新阶段与74
 旧2bc clean构建核心139和浏览器62均通过；浏览器运行期间作者已修改内容校验源码，dist仍标固定2bc/dirty=false，故此结果只属该原构建及原139，不冒充新SHA完整验证。旧branch CI47837560832被正常后续push的既有concurrency取消（Node25已过，Node26未完成），不能记完整CI PASS。d493及后续实际CI另核。
 
 数据/回退限制：schema8加法后不自动降级数据库，旧schema7代码不会打开8；代码回退不等于文件/数据回退。保留已有数据库、内容、暂存和原回执，先停止并隔离问题版本、按独立副本核兼容，不恢复旧快照覆盖新增工作。本单无GC/备份恢复及真实断电保证，无Mac采用。
+
+### 真实分支CI失败与测试竞态的因果修正
+
+a09作者clean完整141/check/build/smoke及62浏览器均PASS（原输出/构建/树/资产核验见evidence/candidate-a09ecd5）。真实push CI47838705168 Node25 PASS；Node26核心141/build/smoke/audit PASS，浏览器60/62，原BV04/05及BV05正式保存UNKNOWN两项heading等待6000ms失败。原job146696346766日志和run身份已封存，保持FAIL，不能以本地PASS覆盖。d493真实push CI47838029492在更新前已双Node完成SUCCESS；2bc旧run取消保持原结论。
+
+诊断：旧两测试看到pending按钮visible就reload/navigate，但同一提示在draft upload(thenSave=true)期间已显示且disabled。scratch旧测试对真实draft提交回执仅延迟500ms，稳定复现相同heading超时；before-reload的原localStorage明确是含body/expectedDraftRevision的草稿请求，正式save尚未派发。第一次恢复先查原草稿再继续正式save，原拦截器这时才丢正式ACK，产品正确保留新的正式pending，测试却误等已恢复的正文。因果RED及其脚本原字节见brief-early-pending-*。无延迟正常诊断两项PASS不消除该反例。
+
+只修tests/browser/case-project.test.mjs两故障夹具：先等准确正式route.fetch HTTP200/current.body，实际abort后并等pending按钮可操作，再执行原reload/nav/同正文/仅1 POST/v2断言。未增等待超时、删断言、改产品/样式/Host/CI；未扩scope为UI修复。完全相同500ms草稿延迟下，修正夹具2/2 GREEN（brief-barrier-controlled-green及脚本）。新完整固定SHA、非作者核该因果/夹具及62、真实新CI仍待；旧失败不改绿。

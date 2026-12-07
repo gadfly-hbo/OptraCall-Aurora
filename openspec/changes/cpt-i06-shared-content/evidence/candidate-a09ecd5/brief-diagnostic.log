@@ -1,0 +1,334 @@
+DIAG HTTP 200 http://127.0.0.1:45033/api/tasks/f432b5a3-6136-48cc-9e78-161c4e835c0b/brief {"contract":"aurora.brief/1","item":{"kind":"task","id":"f432b5a3-6136-48cc-9e78-161c4e835c0b","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":1,"createdAt":"2026-12-07T14:15:25.137Z","updatedAt":"2026-12-07T14:15:25.137Z","caseId":"864e3cf3-6e83-4926-bcc8-6fe6f15dc191","projectId":"65029260-6e67-4c26-83b9-364fd671cdc0","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"draft"},"actor":{"kind":"local","id":"local:1000","name":"agent"},"current":{"id":"f7446dfc-6b09-45df-81bf-f78de8b19456","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","taskId":"f432b5a3-6136-48cc-9e78-161c4e835c0b","caseId":"864e3cf3-6e83-4926-bcc8-6fe6f15dc191","version":1,"body":"","references":[],"reason":"","providedBy":"","savedAt":"2026-12-07T14:15:25.137Z","actor":{"kind":"local","id":"local:1000","name":"agent"}},"draft":null}
+DIAG HTTP 200 http://127.0.0.1:45033/api/tasks/f432b5a3-6136-48cc-9e78-161c4e835c0b/brief/versions {"contract":"aurora.brief-history/1","item":{"kind":"task","id":"f432b5a3-6136-48cc-9e78-161c4e835c0b","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":1,"createdAt":"2026-12-07T14:15:25.137Z","updatedAt":"2026-12-07T14:15:25.137Z","caseId":"864e3cf3-6e83-4926-bcc8-6fe6f15dc191","projectId":"65029260-6e67-4c26-83b9-364fd671cdc0","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"draft"},"versions":[{"id":"f7446dfc-6b09-45df-81bf-f78de8b19456","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","taskId":"f432b5a3-6136-48cc-9e78-161c4e835c0b","caseId":"864e3cf3-6e83-4926-bcc8-6fe6f15dc191","version":1,"reason":"","providedBy":"","savedAt":"2026-12-07T14:15:25.137Z","actor":{"kind":"local","id":"local:1000","name":"agent"},"referenceCount":0}],"next":null}
+DIAG HTTP 200 http://127.0.0.1:45033/api/tasks/f432b5a3-6136-48cc-9e78-161c4e835c0b/brief/draft {"contract":"aurora.brief-draft-mutation/1","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","taskId":"f432b5a3-6136-48cc-9e78-161c4e835c0b","operationId":"12e41c1c-80d2-41b7-a542-4f801780ba3e","item":{"kind":"task","id":"f432b5a3-6136-48cc-9e78-161c4e835c0b","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":1,"createdAt":"2026-12-07T14:15:25.137Z","updatedAt":"2026-12-07T14:15:25.137Z","caseId":"864e3cf3-6e83-4926-bcc8-6fe6f15dc191","projectId":"65029260-6e67-4c26-83b9-364fd671cdc0","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"draft"},"current":{"id":"f7446dfc-6b09-45df-81bf-f78de8b19456","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","taskId":"f432b5a3-6136-48cc-9e78-161c4e835c0b","caseId":"864e3cf3-6e83-4926-bcc8-6fe6f15dc191","version":1,"body":"","references":[],"reason":"","providedBy":"","savedAt":"2026-12-07T14:15:25.137Z","actor":{"kind":"local","id":"local:1000","name":"agent"}},"draft":{"id":"e4186ad8-3746-4345-837e-5c1bcad195af","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","taskId":"f432b5a3-6136-48cc-9e78-161c4e835c0b","actor":{"kind":"local","id":"local:1000","name":"agent"},"revision":1,"baseVersion":1,"baseTaskRevision":1,"body":"# 确认丢失后的准确全文","references":[],"reason":"","providedBy":"","updatedAt":"2026-12-07T14:15:25.530Z"},"changed":true}
+DIAG SAVE 200 {"contract":"aurora.brief-mutation/1","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","taskId":"f432b5a3-6136-48cc-9e78-161c4e835c0b","operationId":"f31ed756-5491-49cc-89fe-0255e1781660","item":{"kind":"task","id":"f432b5a3-6136-48cc-9e78-161c4e835c0b","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":2,"createdAt":"2026-12-07T14:15:25.137Z","updatedAt":"2026-12-07T14:15:25.562Z","caseId":"864e3cf3-6e83-4926-bcc8-6fe6f15dc191","projectId":"65029260-6e67-4c26-83b9-364fd671cdc0","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"ready"},"current":{"id":"f7446dfc-6b09-45df-81bf-f78de8b19456","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","taskId":"f432b5a3-6136-48cc-9e78-161c4e835c0b","caseId":"864e3cf3-6e83-4926-bcc8-6fe6f15dc191","version":2,"body":"# 确认丢失后的准确全文","references":[],"reason":"","providedBy":"","savedAt":"2026-12-07T14:15:25.562Z","actor":{"kind":"local","id":"local:1000","name":"agent"}},"draft":{"id":"e4186ad8-3746-4345-837e-5c1bcad195af","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","taskId":"f432b5a3-6136-48cc-9e78-161c4e835c0b","actor":{"kind":"local","id":"local:1000","name":"agent"},"revision":2,"baseVersion":2,"baseTaskRevision":2,"body":"# 确认丢失后的准确全文","references":[],"reason":"","providedBy":"","updatedAt":"2026-12-07T14:15:25.562Z"},"changed":true}
+DIAG HTTP 200 http://127.0.0.1:45033/api/tasks/f432b5a3-6136-48cc-9e78-161c4e835c0b/brief {"contract":"aurora.brief/1","item":{"kind":"task","id":"f432b5a3-6136-48cc-9e78-161c4e835c0b","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":2,"createdAt":"2026-12-07T14:15:25.137Z","updatedAt":"2026-12-07T14:15:25.562Z","caseId":"864e3cf3-6e83-4926-bcc8-6fe6f15dc191","projectId":"65029260-6e67-4c26-83b9-364fd671cdc0","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"ready"},"actor":{"kind":"local","id":"local:1000","name":"agent"},"current":{"id":"f7446dfc-6b09-45df-81bf-f78de8b19456","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","taskId":"f432b5a3-6136-48cc-9e78-161c4e835c0b","caseId":"864e3cf3-6e83-4926-bcc8-6fe6f15dc191","version":2,"body":"# 确认丢失后的准确全文","references":[],"reason":"","providedBy":"","savedAt":"2026-12-07T14:15:25.562Z","actor":{"kind":"local","id":"local:1000","name":"agent"}},"draft":{"id":"e4186ad8-3746-4345-837e-5c1bcad195af","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","taskId":"f432b5a3-6136-48cc-9e78-161c4e835c0b","actor":{"kind":"local","id":"local:1000","name":"agent"},"revision":2,"baseVersion":2,"baseTaskRevision":2,"body":"# 确认丢失后的准确全文","references":[],"reason":"","providedBy":"","updatedAt":"2026-12-07T14:15:25.562Z"}}
+DIAG HTTP 200 http://127.0.0.1:45033/api/tasks/f432b5a3-6136-48cc-9e78-161c4e835c0b/brief/versions {"contract":"aurora.brief-history/1","item":{"kind":"task","id":"f432b5a3-6136-48cc-9e78-161c4e835c0b","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":2,"createdAt":"2026-12-07T14:15:25.137Z","updatedAt":"2026-12-07T14:15:25.562Z","caseId":"864e3cf3-6e83-4926-bcc8-6fe6f15dc191","projectId":"65029260-6e67-4c26-83b9-364fd671cdc0","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"ready"},"versions":[{"id":"f7446dfc-6b09-45df-81bf-f78de8b19456","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","taskId":"f432b5a3-6136-48cc-9e78-161c4e835c0b","caseId":"864e3cf3-6e83-4926-bcc8-6fe6f15dc191","version":2,"reason":"","providedBy":"","savedAt":"2026-12-07T14:15:25.562Z","actor":{"kind":"local","id":"local:1000","name":"agent"},"referenceCount":0},{"id":"f7446dfc-6b09-45df-81bf-f78de8b19456","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","taskId":"f432b5a3-6136-48cc-9e78-161c4e835c0b","caseId":"864e3cf3-6e83-4926-bcc8-6fe6f15dc191","version":1,"reason":"","providedBy":"","savedAt":"2026-12-07T14:15:25.137Z","actor":{"kind":"local","id":"local:1000","name":"agent"},"referenceCount":0}],"next":null}
+DIAG HTTP 200 http://127.0.0.1:45033/api/operations/f31ed756-5491-49cc-89fe-0255e1781660 {"contract":"aurora.operation/1","state":"committed","item":{"contract":"aurora.brief-mutation/1","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","taskId":"f432b5a3-6136-48cc-9e78-161c4e835c0b","operationId":"f31ed756-5491-49cc-89fe-0255e1781660","item":{"kind":"task","id":"f432b5a3-6136-48cc-9e78-161c4e835c0b","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":2,"createdAt":"2026-12-07T14:15:25.137Z","updatedAt":"2026-12-07T14:15:25.562Z","caseId":"864e3cf3-6e83-4926-bcc8-6fe6f15dc191","projectId":"65029260-6e67-4c26-83b9-364fd671cdc0","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"ready"},"current":{"id":"f7446dfc-6b09-45df-81bf-f78de8b19456","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","taskId":"f432b5a3-6136-48cc-9e78-161c4e835c0b","caseId":"864e3cf3-6e83-4926-bcc8-6fe6f15dc191","version":2,"body":"# 确认丢失后的准确全文","references":[],"reason":"","providedBy":"","savedAt":"2026-12-07T14:15:25.562Z","actor":{"kind":"local","id":"local:1000","name":"agent"}},"draft":{"id":"e4186ad8-3746-4345-837e-5c1bcad195af","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","taskId":"f432b5a3-6136-48cc-9e78-161c4e835c0b","actor":{"kind":"local","id":"local:1000","name":"agent"},"revision":2,"baseVersion":2,"baseTaskRevision":2,"body":"# 确认丢失后的准确全文","references":[],"reason":"","providedBy":"","updatedAt":"2026-12-07T14:15:25.562Z"},"changed":true}}
+DIAG HTTP 200 http://127.0.0.1:45033/api/tasks/f432b5a3-6136-48cc-9e78-161c4e835c0b/brief {"contract":"aurora.brief/1","item":{"kind":"task","id":"f432b5a3-6136-48cc-9e78-161c4e835c0b","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":2,"createdAt":"2026-12-07T14:15:25.137Z","updatedAt":"2026-12-07T14:15:25.562Z","caseId":"864e3cf3-6e83-4926-bcc8-6fe6f15dc191","projectId":"65029260-6e67-4c26-83b9-364fd671cdc0","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"ready"},"actor":{"kind":"local","id":"local:1000","name":"agent"},"current":{"id":"f7446dfc-6b09-45df-81bf-f78de8b19456","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","taskId":"f432b5a3-6136-48cc-9e78-161c4e835c0b","caseId":"864e3cf3-6e83-4926-bcc8-6fe6f15dc191","version":2,"body":"# 确认丢失后的准确全文","references":[],"reason":"","providedBy":"","savedAt":"2026-12-07T14:15:25.562Z","actor":{"kind":"local","id":"local:1000","name":"agent"}},"draft":{"id":"e4186ad8-3746-4345-837e-5c1bcad195af","workspaceId":"948b3d56-6750-4b7a-b58a-434fa1a1d4c1","taskId":"f432b5a3-6136-48cc-9e78-161c4e835c0b","actor":{"kind":"local","id":"local:1000","name":"agent"},"revision":2,"baseVersion":2,"baseTaskRevision":2,"body":"# 确认丢失后的准确全文","references":[],"reason":"","providedBy":"","updatedAt":"2026-12-07T14:15:25.562Z"}}
+DIAG BEFORE CLOSE 跳到主要内容
+OptraCall-Aurora
+持续做出更好的决策
+A
+Aurora
+本地工作空间
+
+工作空间
+
+工作台
+Case
+任务
+战略与目标
+知识资产
+
+我的关注
+
+关注后可以从这里继续推进
+
+本地存储
+让每一次推进都有迹可循
+设置
+任务
+搜索工作空间
+⌘ K
+t
+返回上个位置
+页面帮助
+任务中心
+T-000001
+T-000001
+待外发
+高
+甲验证任务
+
+Task 管理记录 · 说明书 v2
+
+编辑基本信息
+任务过程
+任务助手
+本地管理状态
+待外发
+最近业务变化 12/07 22:15
+外部最后已知
+尚无已记录的外部交接
+
+外部协作尚未连接，不推定实时状态。
+
+当前本地记录 · 2026-12-07T14:15:25.562Z
+任务说明书
+外发与进展
+交付与验收
+当前保存与外部交接分别管理
+
+尚无外发；本地保存、实际发送与对方采用分别记录。
+
+编辑稿已保留
+
+编辑稿基于 v2，当前保存 v2。明确保存才形成版本。
+
+继续编辑稿
+
+当前保存版
+
+任务说明书 v2
+
+本地保存版本，不代表已外发、发布或满足全部交接条件。
+
+编辑正文
+粘贴外部全文
+检查整稿
+
+保存人 agent
+12/07 22:15
+
+确认丢失后的准确全文
+任务过程
+查看完整过程
+保存任务说明书
+
+agent · 12/07 22:15
+
+保存任务说明书
+
+agent · 12/07 22:15
+
+创建任务
+
+agent · 12/07 22:15
+
+参考资料
+
+此保存版冻结的准确来源 · 可选
+
+此版未选择参考资料。
+
+绑定不自动发布、授权或改变外部执行要求。
+
+保存版本 · 2
+比较
+v2
+当前保存
+
+未填写修改说明
+
+agent · 12/07 22:15
+
+0 项准确引用 · 交接采用暂不可核
+
+准确阅读回填到编辑稿
+v1
+
+未填写修改说明
+
+agent · 12/07 22:15
+
+0 项准确引用 · 交接采用暂不可核
+
+准确阅读回填到编辑稿
+完整版本记录
+任务管理信息
+编辑
+负责人
+周宁
+外部执行者
+尚未指定
+管理优先级
+高
+期望日期
+2026/12/18
+用途
+未设置
+创建人
+agent
+创建时间
+12/07 22:15
+主 Case
+Task查询与归属
+推进中
+所属项目
+任务共同交付项目
+推进中
+整理项目归属
+
+负责人管理本地计划，执行者由交接记录确定；属性修订不会追改外部约定。
+
+本任务待处理
+提醒、未接收进展与待验收交付暂不可得，当前没有用状态换算份数。
+状态与处理边界
+
+已保存 draft 是正式 Task。待外发仅表示基本准备，外部事实由真实接收记录确定。
+
+终止未交接任务
+AI 助手 {"aurora.brief.948b3d56-6750-4b7a-b58a-434fa1a1d4c1.f432b5a3-6136-48cc-9e78-161c4e835c0b.local:1000.b73a50ab-3ddf-4b42-a45c-274812557be8.pending":"null","aurora.brief.948b3d56-6750-4b7a-b58a-434fa1a1d4c1.f432b5a3-6136-48cc-9e78-161c4e835c0b.local:1000.b73a50ab-3ddf-4b42-a45c-274812557be8.editor":"{\"body\":\"# 确认丢失后的准确全文\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":2,\"baseTaskRevision\":2,\"draftRevision\":2}"}
+✔ BV04/05 browser: lost save ACK survives reload and resolves the original operation without a second version (3119.681797ms)
+DIAG HTTP 200 http://127.0.0.1:40249/api/tasks/b9fa9632-48fc-48be-981a-4637329dac20/brief {"contract":"aurora.brief/1","item":{"kind":"task","id":"b9fa9632-48fc-48be-981a-4637329dac20","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":1,"createdAt":"2026-12-07T14:15:28.027Z","updatedAt":"2026-12-07T14:15:28.027Z","caseId":"28a22bb5-36da-4209-a857-777fdb1f80ec","projectId":"6a7b65aa-2a64-46ce-9437-7c3633faf3ac","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"draft"},"actor":{"kind":"local","id":"local:1000","name":"agent"},"current":{"id":"10b84a3e-825a-47c3-a011-2434c8544c5d","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","taskId":"b9fa9632-48fc-48be-981a-4637329dac20","caseId":"28a22bb5-36da-4209-a857-777fdb1f80ec","version":1,"body":"","references":[],"reason":"","providedBy":"","savedAt":"2026-12-07T14:15:28.027Z","actor":{"kind":"local","id":"local:1000","name":"agent"}},"draft":null}
+DIAG HTTP 200 http://127.0.0.1:40249/api/tasks/b9fa9632-48fc-48be-981a-4637329dac20/brief/versions {"contract":"aurora.brief-history/1","item":{"kind":"task","id":"b9fa9632-48fc-48be-981a-4637329dac20","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":1,"createdAt":"2026-12-07T14:15:28.027Z","updatedAt":"2026-12-07T14:15:28.027Z","caseId":"28a22bb5-36da-4209-a857-777fdb1f80ec","projectId":"6a7b65aa-2a64-46ce-9437-7c3633faf3ac","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"draft"},"versions":[{"id":"10b84a3e-825a-47c3-a011-2434c8544c5d","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","taskId":"b9fa9632-48fc-48be-981a-4637329dac20","caseId":"28a22bb5-36da-4209-a857-777fdb1f80ec","version":1,"reason":"","providedBy":"","savedAt":"2026-12-07T14:15:28.027Z","actor":{"kind":"local","id":"local:1000","name":"agent"},"referenceCount":0}],"next":null}
+DIAG SAVE 200 {"contract":"aurora.brief-mutation/1","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","taskId":"b9fa9632-48fc-48be-981a-4637329dac20","operationId":"cbbdea17-9bef-4543-b1f5-addb3775ebe5","item":{"kind":"task","id":"b9fa9632-48fc-48be-981a-4637329dac20","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":2,"createdAt":"2026-12-07T14:15:28.027Z","updatedAt":"2026-12-07T14:15:28.397Z","caseId":"28a22bb5-36da-4209-a857-777fdb1f80ec","projectId":"6a7b65aa-2a64-46ce-9437-7c3633faf3ac","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"ready"},"current":{"id":"10b84a3e-825a-47c3-a011-2434c8544c5d","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","taskId":"b9fa9632-48fc-48be-981a-4637329dac20","caseId":"28a22bb5-36da-4209-a857-777fdb1f80ec","version":2,"body":"# 导航后核对原结果","references":[],"reason":"","providedBy":"","savedAt":"2026-12-07T14:15:28.397Z","actor":{"kind":"local","id":"local:1000","name":"agent"}},"draft":{"id":"a96e6843-635f-478d-8baf-bdd002ad927a","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","taskId":"b9fa9632-48fc-48be-981a-4637329dac20","actor":{"kind":"local","id":"local:1000","name":"agent"},"revision":2,"baseVersion":2,"baseTaskRevision":2,"body":"# 导航后核对原结果","references":[],"reason":"","providedBy":"","updatedAt":"2026-12-07T14:15:28.398Z"},"changed":true}
+DIAG HTTP 200 http://127.0.0.1:40249/api/tasks/b9fa9632-48fc-48be-981a-4637329dac20/brief/draft 
+DIAG HTTP 200 http://127.0.0.1:40249/api/tasks/b9fa9632-48fc-48be-981a-4637329dac20/brief {"contract":"aurora.brief/1","item":{"kind":"task","id":"b9fa9632-48fc-48be-981a-4637329dac20","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":2,"createdAt":"2026-12-07T14:15:28.027Z","updatedAt":"2026-12-07T14:15:28.397Z","caseId":"28a22bb5-36da-4209-a857-777fdb1f80ec","projectId":"6a7b65aa-2a64-46ce-9437-7c3633faf3ac","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"ready"},"actor":{"kind":"local","id":"local:1000","name":"agent"},"current":{"id":"10b84a3e-825a-47c3-a011-2434c8544c5d","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","taskId":"b9fa9632-48fc-48be-981a-4637329dac20","caseId":"28a22bb5-36da-4209-a857-777fdb1f80ec","version":2,"body":"# 导航后核对原结果","references":[],"reason":"","providedBy":"","savedAt":"2026-12-07T14:15:28.397Z","actor":{"kind":"local","id":"local:1000","name":"agent"}},"draft":{"id":"a96e6843-635f-478d-8baf-bdd002ad927a","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","taskId":"b9fa9632-48fc-48be-981a-4637329dac20","actor":{"kind":"local","id":"local:1000","name":"agent"},"revision":2,"baseVersion":2,"baseTaskRevision":2,"body":"# 导航后核对原结果","references":[],"reason":"","providedBy":"","updatedAt":"2026-12-07T14:15:28.398Z"}}
+DIAG HTTP 200 http://127.0.0.1:40249/api/tasks/b9fa9632-48fc-48be-981a-4637329dac20/brief/versions {"contract":"aurora.brief-history/1","item":{"kind":"task","id":"b9fa9632-48fc-48be-981a-4637329dac20","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":2,"createdAt":"2026-12-07T14:15:28.027Z","updatedAt":"2026-12-07T14:15:28.397Z","caseId":"28a22bb5-36da-4209-a857-777fdb1f80ec","projectId":"6a7b65aa-2a64-46ce-9437-7c3633faf3ac","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"ready"},"versions":[{"id":"10b84a3e-825a-47c3-a011-2434c8544c5d","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","taskId":"b9fa9632-48fc-48be-981a-4637329dac20","caseId":"28a22bb5-36da-4209-a857-777fdb1f80ec","version":2,"reason":"","providedBy":"","savedAt":"2026-12-07T14:15:28.397Z","actor":{"kind":"local","id":"local:1000","name":"agent"},"referenceCount":0},{"id":"10b84a3e-825a-47c3-a011-2434c8544c5d","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","taskId":"b9fa9632-48fc-48be-981a-4637329dac20","caseId":"28a22bb5-36da-4209-a857-777fdb1f80ec","version":1,"reason":"","providedBy":"","savedAt":"2026-12-07T14:15:28.027Z","actor":{"kind":"local","id":"local:1000","name":"agent"},"referenceCount":0}],"next":null}
+DIAG HTTP 200 http://127.0.0.1:40249/api/operations/cbbdea17-9bef-4543-b1f5-addb3775ebe5 {"contract":"aurora.operation/1","state":"committed","item":{"contract":"aurora.brief-mutation/1","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","taskId":"b9fa9632-48fc-48be-981a-4637329dac20","operationId":"cbbdea17-9bef-4543-b1f5-addb3775ebe5","item":{"kind":"task","id":"b9fa9632-48fc-48be-981a-4637329dac20","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":2,"createdAt":"2026-12-07T14:15:28.027Z","updatedAt":"2026-12-07T14:15:28.397Z","caseId":"28a22bb5-36da-4209-a857-777fdb1f80ec","projectId":"6a7b65aa-2a64-46ce-9437-7c3633faf3ac","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"ready"},"current":{"id":"10b84a3e-825a-47c3-a011-2434c8544c5d","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","taskId":"b9fa9632-48fc-48be-981a-4637329dac20","caseId":"28a22bb5-36da-4209-a857-777fdb1f80ec","version":2,"body":"# 导航后核对原结果","references":[],"reason":"","providedBy":"","savedAt":"2026-12-07T14:15:28.397Z","actor":{"kind":"local","id":"local:1000","name":"agent"}},"draft":{"id":"a96e6843-635f-478d-8baf-bdd002ad927a","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","taskId":"b9fa9632-48fc-48be-981a-4637329dac20","actor":{"kind":"local","id":"local:1000","name":"agent"},"revision":2,"baseVersion":2,"baseTaskRevision":2,"body":"# 导航后核对原结果","references":[],"reason":"","providedBy":"","updatedAt":"2026-12-07T14:15:28.398Z"},"changed":true}}
+DIAG HTTP 200 http://127.0.0.1:40249/api/tasks/b9fa9632-48fc-48be-981a-4637329dac20/brief {"contract":"aurora.brief/1","item":{"kind":"task","id":"b9fa9632-48fc-48be-981a-4637329dac20","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","code":"T-000001","name":"甲验证任务","creator":{"kind":"local","id":"local:1000","name":"agent"},"owner":{"kind":"person","name":"周宁"},"revision":2,"createdAt":"2026-12-07T14:15:28.027Z","updatedAt":"2026-12-07T14:15:28.397Z","caseId":"28a22bb5-36da-4209-a857-777fdb1f80ec","projectId":"6a7b65aa-2a64-46ce-9437-7c3633faf3ac","summary":"","purpose":"","dueDate":"2026-12-18","priority":"high","status":"ready"},"actor":{"kind":"local","id":"local:1000","name":"agent"},"current":{"id":"10b84a3e-825a-47c3-a011-2434c8544c5d","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","taskId":"b9fa9632-48fc-48be-981a-4637329dac20","caseId":"28a22bb5-36da-4209-a857-777fdb1f80ec","version":2,"body":"# 导航后核对原结果","references":[],"reason":"","providedBy":"","savedAt":"2026-12-07T14:15:28.397Z","actor":{"kind":"local","id":"local:1000","name":"agent"}},"draft":{"id":"a96e6843-635f-478d-8baf-bdd002ad927a","workspaceId":"3a22e6d2-4325-4ca6-875b-01ff113fdfde","taskId":"b9fa9632-48fc-48be-981a-4637329dac20","actor":{"kind":"local","id":"local:1000","name":"agent"},"revision":2,"baseVersion":2,"baseTaskRevision":2,"body":"# 导航后核对原结果","references":[],"reason":"","providedBy":"","updatedAt":"2026-12-07T14:15:28.398Z"}}
+DIAG BEFORE CLOSE 跳到主要内容
+OptraCall-Aurora
+持续做出更好的决策
+A
+Aurora
+本地工作空间
+
+工作空间
+
+工作台
+Case
+任务
+战略与目标
+知识资产
+
+我的关注
+
+关注后可以从这里继续推进
+
+本地存储
+让每一次推进都有迹可循
+设置
+任务
+搜索工作空间
+⌘ K
+t
+返回上个位置
+页面帮助
+任务中心
+T-000001
+T-000001
+待外发
+高
+甲验证任务
+
+Task 管理记录 · 说明书 v2
+
+编辑基本信息
+任务过程
+任务助手
+本地管理状态
+待外发
+最近业务变化 12/07 22:15
+外部最后已知
+尚无已记录的外部交接
+
+外部协作尚未连接，不推定实时状态。
+
+当前本地记录 · 2026-12-07T14:15:28.397Z
+任务说明书
+外发与进展
+交付与验收
+当前保存与外部交接分别管理
+
+尚无外发；本地保存、实际发送与对方采用分别记录。
+
+编辑稿已保留
+
+编辑稿基于 v2，当前保存 v2。明确保存才形成版本。
+
+继续编辑稿
+
+当前保存版
+
+任务说明书 v2
+
+本地保存版本，不代表已外发、发布或满足全部交接条件。
+
+编辑正文
+粘贴外部全文
+检查整稿
+
+保存人 agent
+12/07 22:15
+
+导航后核对原结果
+任务过程
+查看完整过程
+保存任务说明书
+
+agent · 12/07 22:15
+
+保存任务说明书
+
+agent · 12/07 22:15
+
+创建任务
+
+agent · 12/07 22:15
+
+参考资料
+
+此保存版冻结的准确来源 · 可选
+
+此版未选择参考资料。
+
+绑定不自动发布、授权或改变外部执行要求。
+
+保存版本 · 2
+比较
+v2
+当前保存
+
+未填写修改说明
+
+agent · 12/07 22:15
+
+0 项准确引用 · 交接采用暂不可核
+
+准确阅读回填到编辑稿
+v1
+
+未填写修改说明
+
+agent · 12/07 22:15
+
+0 项准确引用 · 交接采用暂不可核
+
+准确阅读回填到编辑稿
+完整版本记录
+任务管理信息
+编辑
+负责人
+周宁
+外部执行者
+尚未指定
+管理优先级
+高
+期望日期
+2026/12/18
+用途
+未设置
+创建人
+agent
+创建时间
+12/07 22:15
+主 Case
+Task查询与归属
+推进中
+所属项目
+任务共同交付项目
+推进中
+整理项目归属
+
+负责人管理本地计划，执行者由交接记录确定；属性修订不会追改外部约定。
+
+本任务待处理
+提醒、未接收进展与待验收交付暂不可得，当前没有用状态换算份数。
+状态与处理边界
+
+已保存 draft 是正式 Task。待外发仅表示基本准备，外部事实由真实接收记录确定。
+
+终止未交接任务
+AI 助手 {"aurora.brief.3a22e6d2-4325-4ca6-875b-01ff113fdfde.b9fa9632-48fc-48be-981a-4637329dac20.local:1000.993beccf-1636-45e7-a76f-a5de45f751cb.editor":"{\"body\":\"# 导航后核对原结果\",\"references\":[],\"reason\":\"\",\"providedBy\":\"\",\"baseVersion\":2,\"baseTaskRevision\":2,\"draftRevision\":2}","aurora.brief.3a22e6d2-4325-4ca6-875b-01ff113fdfde.b9fa9632-48fc-48be-981a-4637329dac20.local:1000.993beccf-1636-45e7-a76f-a5de45f751cb.pending":"null","aurora.task.tab.3a22e6d2-4325-4ca6-875b-01ff113fdfde.b9fa9632-48fc-48be-981a-4637329dac20":"\"brief\""}
+✔ BV05 browser: pending Brief save remains reachable after navigation and reads original receipt before any replay (2801.051137ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6724.915505
