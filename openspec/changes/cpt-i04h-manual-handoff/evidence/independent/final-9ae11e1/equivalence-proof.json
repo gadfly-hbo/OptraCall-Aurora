@@ -1,0 +1,19 @@
+{
+  "candidate": "9ae11e1f4d3ef478e2519b077bc97602f35cdebd",
+  "reviewedProduct": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+  "deltaPaths": 297,
+  "statuses": {
+    "A": 292,
+    "M": 5
+  },
+  "progressDocs": [
+    "openspec/changes/cpt-i04h-manual-handoff/result.md",
+    "openspec/changes/cpt-i04h-manual-handoff/review-request.md",
+    "openspec/changes/cpt-i04h-manual-handoff/screenshots.md",
+    "openspec/changes/cpt-i04h-manual-handoff/tasks.md"
+  ],
+  "evidenceDelta": 293,
+  "outsideAllowed": [],
+  "previousMainManifestEntriesRetainedExact": 1151,
+  "protectedTreeDelta": ""
+}

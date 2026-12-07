@@ -1,0 +1,836 @@
+{
+  "candidateMappingTarget": "9ae11e1f4d3ef478e2519b077bc97602f35cdebd",
+  "actualScreenshotCandidate": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+  "count": 69,
+  "allCleanCfa": true,
+  "entries": [
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/case-cards-1440-light.json",
+      "pngSha256": "08074868510d268355743bf6dc9fc0f6bffe372094f12dee82de6e999bd0d9d4",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:57:34.066Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/case-history-1440-dark.json",
+      "pngSha256": "48464b91f20163795f7627a1f37de56d56fdf620e94fd27f954bd7e58febeeb4",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "capturedAt": "2026-12-07T16:57:04.994Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/case-overview-1440-light.json",
+      "pngSha256": "3f1dec36fb41b8e727107b31254360f3650c1d64a75d6bd1cb65d45c78cc1916",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:56:54.108Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/cases-1440-dark.json",
+      "pngSha256": "0053b37222d91ef2dcaaa53786c0b055ebe35efc6ab8c7dbda39db7784992233",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "capturedAt": "2026-12-07T16:57:05.398Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/close-case-1440-dark.json",
+      "pngSha256": "582f14131f6cd2528df1e37737a3963719e002393316a722eb923ebb32fc2898",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "capturedAt": "2026-12-07T16:57:00.753Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/conflict-1440-light.json",
+      "pngSha256": "b2dd9a0e082a7c9c2128933a06fe2f54aed046ec02d592ab9a44ffdf68e935e8",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:57:13.472Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/duplicate-case-1440-light.json",
+      "pngSha256": "bc1b15c5f313a24a271419833d68d4320698176d161f3a7a7349136728f0ccda",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:57:37.028Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/duplicate-project-1440-light.json",
+      "pngSha256": "fe3616955a02e9ba73d45568af9aad9b4dcdf5e1ed54dc3c9aaf427a68c9b1c0",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:57:37.883Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/empty-cases-1440.json",
+      "pngSha256": "f0f75b0e82c215cae44d5193a1f215c593705d897305d81afc93bda1be8a2de6",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:56:49.867Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h01-dispatch-empty-1440-light.json",
+      "pngSha256": "98dd49058af7d411b323d0de0a484dfca04ea7347e7a05f0b602cad58495a8d2",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:59:49.688Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h02-confirmation-1440-light.json",
+      "pngSha256": "cd00cc0d8d13536571bb921cddeb38f47c03295b61c10fc961c7e86e4f2edc57",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:59:50.556Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h03-exact-materials-drawer.json",
+      "pngSha256": "82ec25aa4595f545b1c33a900720e756decfcbae873ef2e1b4e683c86a4a9d5a",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:59:51.033Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h04-manual-running-1440-light.json",
+      "pngSha256": "ba53e1b0290acfa5f1fb5c838d812dbd02872b6f97b8d03266989d473a2b69d5",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:59:52.776Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h05-manual-running-1024-light.json",
+      "pngSha256": "e53221c3e1b0deb3ade561fe613b0855f305dd5411dfbabfec81df7a28366e6d",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:59:52.880Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h06-manual-running-390-light.json",
+      "pngSha256": "38f19c6b046e390b10efa7d1a6621dca3f4057eb8d7041dfc1bdd82338f6545d",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:59:53.112Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h07-manual-running-390-dark.json",
+      "pngSha256": "2a957813e671bea2079a165689b952b7c666519a5121b6583b481a546a230596",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "theme": "dark",
+      "capturedAt": "2026-12-07T16:59:53.276Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h08-manual-fact-390-dark.json",
+      "pngSha256": "d67af4c708b23f0a81176621c8d9b8a183b61015122f018f07fb7fa29979eab3",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "theme": "dark",
+      "capturedAt": "2026-12-07T16:59:53.408Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h09-manual-running-1440-dark.json",
+      "pngSha256": "fd2caff5405bd27641603bde56bd1da7c2ba5519bfc26cd9ef7a383e5c840189",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "capturedAt": "2026-12-07T16:59:53.712Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h10-v2-sent-old-adoption.json",
+      "pngSha256": "22a82d1f3784ceb4425929a4262386edea3bca9096b0b6f3c62e9c6615caad95",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:59:59.096Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h11-stop-request-not-confirmation.json",
+      "pngSha256": "26b89b410149ae9dd5c6819efa22bbeea61dd1e5c378d1b25312fc5355dba21e",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T17:00:00.053Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h12-explicit-saved-body-and-semantic-choice.json",
+      "pngSha256": "cb37e1e024148fff4e994e5d5290a04cd27710a90e9b014d17fab2404ecda7bf",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T17:00:18.972Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h13-case-source-change-guidance.json",
+      "pngSha256": "0348a7b2330b914c07912d6ca0305e01d84fa24656b4a875761be98bafe9f320",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T17:00:24.642Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h14-project-source-change-guidance.json",
+      "pngSha256": "632c3e1e79ccf16f8ac63e1f6141f6b1226eae200cffe45eb8ef7e84bbdcb152",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T17:00:28.631Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h15-accurate-clarification-reply.json",
+      "pngSha256": "c0345b5b9c65589beea46a4b0d6a9dad284250e797471e7b1b3ac12b48f3a351",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T17:00:01.109Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h16-process-exact-handoff.json",
+      "pngSha256": "5bbbb5241d4c0db4520d0c4c3e4ac7b15e3f0c8a6ff5ffa20bd0acf7e1119d2e",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T17:00:01.805Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h17-accepted-state-list.json",
+      "pngSha256": "5330237577901df4ee0b892da6fff7035421cb7e36d2960a88797876c55cc6e7",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T17:00:31.863Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h18-time-validation-recovered.json",
+      "pngSha256": "5c9dcdc75e0a21c7bb2d0b754b02c92fc640fff1c40b6bfaedb81a5ee3e4f68c",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T17:00:35.631Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h19-terminal-request-status.json",
+      "pngSha256": "c908a78600bccef3a24715359958ec8fa91469871908fd364ea7d996c4da4a1b",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T17:00:41.085Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-conflict-preserves-both.json",
+      "pngSha256": "e4fb3f1c079acf185c86bee23b11ae862cdaf4916b038c0fbe7b533fdc15c281",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:56:30.205Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-exact-reader-v1.json",
+      "pngSha256": "6f224853a73dbf82f055858da86872f1816215f7d2d3890b1dd750b073d0a6ca",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:56:06.736Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-feedback-form-1440-light.json",
+      "pngSha256": "0bf4e62d0fe050cdfccc94857b27278f4f6cb047704bd427c8c24fbae549f4ba",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:56:01.797Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-long-plain-record-390.json",
+      "pngSha256": "9e13598f6fc9c640eea0675c06d30cfd877fb3a44e13225608b784f6e5f4a173",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:56:46.688Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-overview-1440-light.json",
+      "pngSha256": "c623c8c2dd5fa1289e9c3a7694f902cc2c14fccfa111ebd0867be41b4d5ed470",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:56:05.883Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-1024-dark.json",
+      "pngSha256": "afa228033e2e66bbef65490e3aa464f17d347354799a24d4660942ca52e66086",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "theme": "dark",
+      "capturedAt": "2026-12-07T16:56:11.545Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-1024-light.json",
+      "pngSha256": "f2724dab2bdc0f537b4a45f8223997e8599268bdbc7d824b4a47788efc6d225e",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:56:10.758Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-1440-dark.json",
+      "pngSha256": "540ce62673f3823e3742b1046fe7a31d41f856f5b12d54ab4d63134b53c9ebc1",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "capturedAt": "2026-12-07T16:56:11.677Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-1440-light.json",
+      "pngSha256": "fd50187afdf707b6b6aba1da57b6d7c74f7a9c5b96f5122f2116ce86642ea8cf",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:56:05.596Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-390-dark.json",
+      "pngSha256": "27106cce028c8196139fc5286b2d5534cc8bd025d9e39d7037b836902826af80",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "capturedAt": "2026-12-07T16:56:11.239Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-390-light.json",
+      "pngSha256": "e6aa58067f0fcb48b0930e7f5a25dfbeaddc8c37ac83ae612561a3e66d694e7d",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:56:11.024Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-summary-preserves-v1.json",
+      "pngSha256": "32819455c6ffa79ae6145c17f0bdfe75f8e3aa0a0ea39628bd43d6d82b2e1950",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:56:10.580Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-unknown-decision.json",
+      "pngSha256": "e668ccd7b889184a033d6623cbed99c0a9c3b13fcad1470fcc54b69d6a7e0ba7",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:56:16.871Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-unknown-feedback.json",
+      "pngSha256": "8412455f946604e25bc69b50c12fdc8c0876418e6e516354b0fddb176cbe2430",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:56:23.255Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-closed-1024-light.json",
+      "pngSha256": "29edff2468aebb45f3b0c2fce57ad07ba802c560c96d9dc523964bdf2c46da1e",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:58:04.556Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-closed-1440-light.json",
+      "pngSha256": "ed01081d18ac563449aec43fa6283cfc361e8dd4367b6dbb92c142749b2f57e8",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:58:04.413Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-closed-390-light.json",
+      "pngSha256": "f69695bc54dec8b661f1d8b643db29074a4b38a78a7f0fc7ef3d82ca48076c2b",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:58:04.847Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-form-390-dark.json",
+      "pngSha256": "bf55bc7badd7009e72d780372366a788437f2b7aaf60da97114f87269cc97e75",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "theme": "dark",
+      "capturedAt": "2026-12-07T16:58:36.198Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-long-1440-dark.json",
+      "pngSha256": "9b0f3396405680ff1ed99d3772d6651208b5972ccbd41dae52ae8c3e3747bfa2",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "capturedAt": "2026-12-07T16:58:35.745Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-long-390-dark.json",
+      "pngSha256": "7ab8d698650bb2ffe9ff870f787f208b087cc8e1312a0156cd4459909da9cdde",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "theme": "dark",
+      "capturedAt": "2026-12-07T16:58:36.401Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-node-form-1440-light.json",
+      "pngSha256": "439399b5c5468390533ad87f332a5c3ee285449c1a7dec87313dc29c99df6f92",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:57:55.304Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-parent-exact-1440-light.json",
+      "pngSha256": "21c0c24ce4a91ea5e25e3e96da9966bcec2834ed405c04a476bec9908fb6bc53",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:58:07.126Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-parent-failure-1440-light.json",
+      "pngSha256": "7808eb86cb582d9092f560faa74e46cb5171b3734f866d923b6ef1d8271c39d4",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:58:07.640Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-records-1440-light.json",
+      "pngSha256": "4a88041b31999797d7621006066190c2417edbdcc795e97fa8ff6e77471a4f50",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:58:00.198Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-unknown-1440-light.json",
+      "pngSha256": "67d349d7f34663e88ee375be7a38ca36d76e4223e3227fb95cf271b9bf4a5c55",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:58:12.822Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i03t-edit-390-dark.json",
+      "pngSha256": "a7e6070b991ef2007c0bff8550ab36752084474ebffec3402a727a071fe49979",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:55:49.938Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i03t-long-detail-390-dark.json",
+      "pngSha256": "ae2158ef41718c2665f1f65ab6a791a98c5f25b0e24561f09f29b348e2330970",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:55:49.628Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/long-case-390-light.json",
+      "pngSha256": "41edc96d6d1bbdba6ebaf1b5db9ccb58f504ada39d039138ae5bf794a0630cb0",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:57:28.104Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/long-project-390-light.json",
+      "pngSha256": "7ed47f4ae7c2ae40193cd508107b9f489192cb18cf0ee89670e9a353b67535d3",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:57:32.167Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/long-project-cards-390-light.json",
+      "pngSha256": "7e17ae0733cac3640d6ccee9361bd62938a17703cde20d10ee7d7d1dcc1dbc4e",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:57:32.383Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/pending-close-1440-light.json",
+      "pngSha256": "1066d7e7f037cdb51c2340ed1e57ea42c557eaa8de42fb0d771606fab6b07f2b",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:57:44.108Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/pending-reopen-1440-light.json",
+      "pngSha256": "7214c3aed725bcf2c060b9a90631bcc01fbd9da362715377dcb2c7f407d58e77",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:57:45.509Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-1024-dark.json",
+      "pngSha256": "6a557dd3ca3a0f3dbc664fffb07b4cfd2eb5a16a415b905beb2b5cbcaad39f97",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "theme": "dark",
+      "capturedAt": "2026-12-07T16:56:56.131Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-1024-light.json",
+      "pngSha256": "a599b440bd18ea53614d5a519f63cf0dc70fa249a7108215aa8aa04290728b7e",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:56:54.987Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-1440-dark.json",
+      "pngSha256": "dcb3620d6e6e7383c8edd7e9ccdcc6d2c0813d1a88e9b314e40e8f7abcb711b4",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "capturedAt": "2026-12-07T16:56:56.276Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-1440-light.json",
+      "pngSha256": "4f086b6b58fec8b88a4688e35f5f36185226433dbac1615c951b6c09ddd44b78",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:56:54.877Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-390-dark.json",
+      "pngSha256": "3b19d5440bb511b26054853b5553a1c931b619f7504b0005e4c6ba71166d88fb",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "capturedAt": "2026-12-07T16:56:55.829Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-390-light.json",
+      "pngSha256": "79ad62a24621283b7859a7b16169751f13a57c2b731dd72bdabb815f6f25dfea",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:56:55.253Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-cards-1440-light.json",
+      "pngSha256": "c8a846571fff400a47c8e18f4bc1d682b300765b30fb4afac1e7fcba84f16ae8",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:57:34.758Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-cards-390-light.json",
+      "pngSha256": "602abc5f3492823e9ff542bf4a1f143f294b5a42e12a0638379e8a4299644039",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:57:35.036Z"
+    },
+    {
+      "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/unknown-save-1440-light.json",
+      "pngSha256": "c14b34bbc899578cd884510de4375759c5cb1e441aa8a816484d917ba7700f7b",
+      "buildCommit": "cfa7055a07a37df9678b1fa26a45bfc7679ddab8",
+      "dirty": false,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "capturedAt": "2026-12-07T16:57:21.126Z"
+    }
+  ]
+}

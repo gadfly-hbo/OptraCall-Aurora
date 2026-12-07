@@ -1,0 +1,1190 @@
+[
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/author/55-fixed-cfa7055-check.log"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/author/56-fixed-evidence-readback.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/author/57-fixed-cfa7055-browser.log"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/author/ci-head-cfa7055-node25.txt"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/author/ci-head-cfa7055-node26.txt"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/author/ci-head-cfa7055-run.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/archive-first-audit-failure.log"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/archive-integrity.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/author-log-audit.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/boundaries.log"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/build.log"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/changed-paths.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/coverage-ledger.log"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/f5-independent-02.log"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/f5-independent-02.mjs"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/f5-independent.log"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/f5-independent.mjs"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/freeze-manifest-first-failure.log"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/freeze-manifest-first.py"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/freeze-manifest.py"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/frozen-f5-02.log"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/frozen-f5-02.mjs"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/frozen-f5.log"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/frozen-f5.mjs"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/frozen-final.log"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/frozen-final.mjs"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/git-evidence-readback.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/i04h-browser.log"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-data-02/aurora.sqlite"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-data/aurora.sqlite"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/cancelled-1024-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/cancelled-1024-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/cancelled-1440-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/cancelled-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/cancelled-390-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/cancelled-390-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/card-external-answered-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/card-external-cancelled-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/card-external-prepared-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/card-external-sent-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/card-local-answered-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/card-local-cancelled-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/card-local-prepared-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/card-local-sent-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/checks.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/main-1024-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/main-1024-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/main-1024-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/main-1024-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/main-1440-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/main-1440-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/main-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/main-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/main-390-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/main-390-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/main-390-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/main-390-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/terminal-1024-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/terminal-1024-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/terminal-1024-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/terminal-1024-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/terminal-1440-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/terminal-1440-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/terminal-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/terminal-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/terminal-390-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/terminal-390-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/terminal-390-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-f5-02/terminal-390-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-f5-02/01-two-current-waiting.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-f5-02/01-two-current-waiting.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-f5-02/02-replied-no-current-waiting.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-f5-02/02-replied-no-current-waiting.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-f5-02/checks.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/04-empty-frozen.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/04-empty-frozen.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/05-confirm-expanded.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/05-confirm-expanded.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/06-prepared.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/06-prepared.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/07-reader.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/07-reader.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/08-accepted.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/08-accepted.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/08-received.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/08-received.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/08-sent.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/08-sent.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/08-started.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/08-started.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/09-running-1024-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/09-running-1024-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/09-running-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/09-running-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/09-running-390-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/09-running-390-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/10-running-390-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/10-running-390-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/11-fact-390-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/11-fact-390-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/12-running-1024-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/12-running-1024-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/12-running-1440-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/independent-frozen-final/12-running-1440-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/manifest-readback.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/manifest.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/old-review-archive-readback.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/product-diff.patch"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/range-reuse-basis.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/report.md"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/requirements-95-independent.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/review-scope.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/smoke.log"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h01-dispatch-empty-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h01-dispatch-empty-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h02-confirmation-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h02-confirmation-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h03-exact-materials-drawer.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h03-exact-materials-drawer.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h04-manual-running-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h04-manual-running-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h05-manual-running-1024-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h05-manual-running-1024-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h06-manual-running-390-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h06-manual-running-390-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h07-manual-running-390-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h07-manual-running-390-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h08-manual-fact-390-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h08-manual-fact-390-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h09-manual-running-1440-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h09-manual-running-1440-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h10-v2-sent-old-adoption.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h10-v2-sent-old-adoption.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h11-stop-request-not-confirmation.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h11-stop-request-not-confirmation.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h12-explicit-saved-body-and-semantic-choice.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h12-explicit-saved-body-and-semantic-choice.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h13-case-source-change-guidance.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h13-case-source-change-guidance.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h14-project-source-change-guidance.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h14-project-source-change-guidance.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h15-accurate-clarification-reply.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h15-accurate-clarification-reply.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h16-process-exact-handoff.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h16-process-exact-handoff.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h17-accepted-state-list.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h17-accepted-state-list.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h18-time-validation-recovered.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h18-time-validation-recovered.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h19-terminal-request-status.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/suite-shots/h19-terminal-request-status.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/typecheck.log"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/unchanged-range-hashes.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/independent/cfa7055/write-report.py"
+  },
+  {
+    "status": "M",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/manifest.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/case-cards-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/case-cards-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/case-history-1440-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/case-history-1440-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/case-overview-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/case-overview-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/cases-1440-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/cases-1440-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/close-case-1440-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/close-case-1440-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/conflict-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/conflict-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/duplicate-case-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/duplicate-case-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/duplicate-project-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/duplicate-project-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/empty-cases-1440.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/empty-cases-1440.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h01-dispatch-empty-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h01-dispatch-empty-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h02-confirmation-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h02-confirmation-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h03-exact-materials-drawer.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h03-exact-materials-drawer.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h04-manual-running-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h04-manual-running-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h05-manual-running-1024-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h05-manual-running-1024-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h06-manual-running-390-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h06-manual-running-390-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h07-manual-running-390-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h07-manual-running-390-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h08-manual-fact-390-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h08-manual-fact-390-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h09-manual-running-1440-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h09-manual-running-1440-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h10-v2-sent-old-adoption.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h10-v2-sent-old-adoption.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h11-stop-request-not-confirmation.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h11-stop-request-not-confirmation.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h12-explicit-saved-body-and-semantic-choice.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h12-explicit-saved-body-and-semantic-choice.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h13-case-source-change-guidance.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h13-case-source-change-guidance.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h14-project-source-change-guidance.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h14-project-source-change-guidance.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h15-accurate-clarification-reply.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h15-accurate-clarification-reply.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h16-process-exact-handoff.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h16-process-exact-handoff.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h17-accepted-state-list.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h17-accepted-state-list.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h18-time-validation-recovered.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h18-time-validation-recovered.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h19-terminal-request-status.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/h19-terminal-request-status.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-conflict-preserves-both.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-conflict-preserves-both.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-exact-reader-v1.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-exact-reader-v1.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-feedback-form-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-feedback-form-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-long-plain-record-390.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-long-plain-record-390.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-overview-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-overview-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-1024-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-1024-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-1024-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-1024-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-1440-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-1440-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-390-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-390-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-390-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-records-390-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-summary-preserves-v1.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-summary-preserves-v1.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-unknown-decision.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-unknown-decision.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-unknown-feedback.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02b-unknown-feedback.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-closed-1024-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-closed-1024-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-closed-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-closed-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-closed-390-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-closed-390-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-form-390-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-form-390-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-long-1440-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-long-1440-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-long-390-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-long-390-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-node-form-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-node-form-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-parent-exact-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-parent-exact-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-parent-failure-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-parent-failure-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-records-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-records-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-unknown-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i02c-unknown-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i03t-edit-390-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i03t-edit-390-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i03t-long-detail-390-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/i03t-long-detail-390-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/long-case-390-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/long-case-390-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/long-project-390-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/long-project-390-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/long-project-cards-390-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/long-project-cards-390-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/pending-close-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/pending-close-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/pending-reopen-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/pending-reopen-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-1024-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-1024-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-1024-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-1024-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-1440-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-1440-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-390-dark.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-390-dark.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-390-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-390-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-cards-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-cards-1440-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-cards-390-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/project-cards-390-light.png"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/unknown-save-1440-light.json"
+  },
+  {
+    "status": "A",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/evidence/product-fixed-cfa7055/unknown-save-1440-light.png"
+  },
+  {
+    "status": "M",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/result.md"
+  },
+  {
+    "status": "M",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/review-request.md"
+  },
+  {
+    "status": "M",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/screenshots.md"
+  },
+  {
+    "status": "M",
+    "path": "openspec/changes/cpt-i04h-manual-handoff/tasks.md"
+  }
+]

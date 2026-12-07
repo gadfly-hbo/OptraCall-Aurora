@@ -1,0 +1,98 @@
+[
+  {
+    "path": "src",
+    "cfaGitObject": "6e089c967546aecde0f8037d754e231cbe0d7765",
+    "finalGitObject": "6e089c967546aecde0f8037d754e231cbe0d7765",
+    "equal": true
+  },
+  {
+    "path": "tests",
+    "cfaGitObject": "528bea9b28c94895a213e7f27d21d9ed4663253d",
+    "finalGitObject": "528bea9b28c94895a213e7f27d21d9ed4663253d",
+    "equal": true
+  },
+  {
+    "path": "scripts",
+    "cfaGitObject": "3096c0cf176fb33455d65a32da072ef744d1cae5",
+    "finalGitObject": "3096c0cf176fb33455d65a32da072ef744d1cae5",
+    "equal": true
+  },
+  {
+    "path": ".github",
+    "cfaGitObject": "8a155f74e3375c3e17e61ea050146b2f6a160452",
+    "finalGitObject": "8a155f74e3375c3e17e61ea050146b2f6a160452",
+    "equal": true
+  },
+  {
+    "path": "docs",
+    "cfaGitObject": "cddcd69ee345dd683d4455ef4f87aaff94eb2dc9",
+    "finalGitObject": "cddcd69ee345dd683d4455ef4f87aaff94eb2dc9",
+    "equal": true
+  },
+  {
+    "path": "reference",
+    "cfaGitObject": "59c21b3af0a22fa7605246bb42a0a7d469e26dfa",
+    "finalGitObject": "59c21b3af0a22fa7605246bb42a0a7d469e26dfa",
+    "equal": true
+  },
+  {
+    "path": "AGENTS.md",
+    "cfaGitObject": "039b05988bcde7ada6f92edc4f6a72b8876ca2e0",
+    "finalGitObject": "039b05988bcde7ada6f92edc4f6a72b8876ca2e0",
+    "equal": true
+  },
+  {
+    "path": "package.json",
+    "cfaGitObject": "93dcace38e887ef6bcdb783b3d8c7c7fde189fb7",
+    "finalGitObject": "93dcace38e887ef6bcdb783b3d8c7c7fde189fb7",
+    "equal": true
+  },
+  {
+    "path": "package-lock.json",
+    "cfaGitObject": "56b5c98177fc1344c579252099761b063db3dcd1",
+    "finalGitObject": "56b5c98177fc1344c579252099761b063db3dcd1",
+    "equal": true
+  },
+  {
+    "path": "tsconfig.json",
+    "cfaGitObject": "ead7a7edd9f8346c033f5f7d945d8586c57d7bc6",
+    "finalGitObject": "ead7a7edd9f8346c033f5f7d945d8586c57d7bc6",
+    "equal": true
+  },
+  {
+    "path": ".gitignore",
+    "cfaGitObject": "897ac75f0610983aba08c160c550e38fbf17943d",
+    "finalGitObject": "897ac75f0610983aba08c160c550e38fbf17943d",
+    "equal": true
+  },
+  {
+    "path": "openspec/changes/cpt-i04h-manual-handoff/spec.md",
+    "cfaGitObject": "2f8253c132b76e7828c8e27215c610d6467ec5b6",
+    "finalGitObject": "2f8253c132b76e7828c8e27215c610d6467ec5b6",
+    "equal": true
+  },
+  {
+    "path": "openspec/changes/cpt-i04h-manual-handoff/requirements-matrix.md",
+    "cfaGitObject": "ba1ae06715e1c41af45a030cf40cb48cf28bf8bf",
+    "finalGitObject": "ba1ae06715e1c41af45a030cf40cb48cf28bf8bf",
+    "equal": true
+  },
+  {
+    "path": "openspec/changes/cpt-i04h-manual-handoff/ui-mapping.md",
+    "cfaGitObject": "d0ce29e0b0195388521fbc07f0b97fbf9d6ad8b8",
+    "finalGitObject": "d0ce29e0b0195388521fbc07f0b97fbf9d6ad8b8",
+    "equal": true
+  },
+  {
+    "path": "openspec/changes/cpt-i04h-manual-handoff/reuse.md",
+    "cfaGitObject": "682c9a22ca7bc49f0695e46e938b93ca34670f34",
+    "finalGitObject": "682c9a22ca7bc49f0695e46e938b93ca34670f34",
+    "equal": true
+  },
+  {
+    "path": "openspec/changes/cpt-i04h-manual-handoff/review-fixes.md",
+    "cfaGitObject": "9d2f591dac5f0f004c52fe34ebe641b012a50a6b",
+    "finalGitObject": "9d2f591dac5f0f004c52fe34ebe641b012a50a6b",
+    "equal": true
+  }
+]
