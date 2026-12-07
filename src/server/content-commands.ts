@@ -16,7 +16,7 @@ function input(value:StoreContentInput):StoreContentInput {
  if(!uuid(value.workspaceId)||!uuid(value.operationId)||typeof value.name!=='string'||!value.name.trim()||value.name.length>255||/[/\\\u0000-\u001f\u007f\uD800-\uDFFF]/u.test(value.name)||value.name==='.'||value.name==='..'||!Number.isSafeInteger(value.sizeBytes)||value.sizeBytes<0||typeof value.sha256!=='string'||!/^[a-f0-9]{64}$/u.test(value.sha256)||typeof value.mediaType!=='string'||value.mediaType.length>127||! /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/u.test(value.mediaType))fail('INVALID_INPUT');
  if(value.sizeBytes>CONTENT_MAX_BYTES)throw new ContentError('CONTENT_TOO_LARGE');
  if(!record(value.representation))fail('INVALID_INPUT');const r=value.representation;
- if(r.kind==='original_bytes')keys(r,['kind']);else if(r.kind==='text'){keys(r,['kind','coverage']);if(!['full','excerpt','summary'].includes(String(r.coverage))||!['text/plain','text/markdown'].includes(value.mediaType))fail('INVALID_INPUT');}else fail('INVALID_INPUT');
+ if(r.kind==='original_bytes')keys(r,['kind']);else if(r.kind==='text'){keys(r,['kind','coverage']);if(typeof r.coverage!=='string'||!['full','excerpt','summary'].includes(r.coverage)||!['text/plain','text/markdown'].includes(value.mediaType))fail('INVALID_INPUT');}else fail('INVALID_INPUT');
  return structuredClone(value);
 }
 type Row=Record<string,SQLOutputValue>;

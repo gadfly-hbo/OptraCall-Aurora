@@ -24,3 +24,7 @@ I03B前序PR22/main5fbfb80/PR及main真实CI/关闭结案已补最新阶段与74
 证据已从scratch按原字节公开保全在evidence/author-wip（含00–26实际存在日志、main-build.json及client-delta.json，逐文件bytes/SHA256见manifest.json）；遗漏编号不补造。复用原件见evidence/reuse-source。作者Codex /root负责，接收复核者可从本任务目录实际读取，不依赖Cloud scratch。WIP构建UI app.js/CSS/HTML与main5fbfb80相等，独立API index.js仅schema8 guard；完整clean候选构建/非作者核定/PR/CI另记，未据此自行豁免适用门禁。
 
 原始日志的Node断言空白行/尾空行按原字节保留，整体git diff --check因此有证据文件格式提示；生产源码末尾多余空行已修正，源码/测试/docs/规格排除原始evidence后格式检查另通过，不修剪原始FAIL输出。
+
+### 作者继续自检发现的严格输入修复
+
+2bc6208固定后，自检发现text coverage使用String()会让数组[full]延后到SQL参数失败；27永久反例真实RED（非INVALID_INPUT而是SQLite绑定TypeError），已保原日志。改为typeof string再核enum，28文件/HTTP19/19和29类型GREEN；无效值在原意图和文件写入前拒绝。本次不扩大协议，修复F05/07原本严格字段约定。2bc6208的已运行结果仅覆盖原候选；新完整SHA另固定/重验并由非作者核定，旧FAIL保留。

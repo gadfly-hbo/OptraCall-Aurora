@@ -1,0 +1,38 @@
+✖ F05/07: non-string text coverage is rejected before reserving an intent or writing bytes (96.512616ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 295.44809
+
+✖ failing tests:
+
+test at tests/server/content-store.test.ts:101:1
+✖ F05/07: non-string text coverage is rejected before reserving an intent or writing bytes (96.512616ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  TypeError: Provided value cannot be bound to SQLite parameter 9.
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/content-store.test.ts:105:3)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: TypeError: Provided value cannot be bound to SQLite parameter 9.
+        at file:///workspace/OptraCall-Aurora/src/server/content-commands.ts:31:346
+        at file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:27:16
+        at runTransaction (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:32:45)
+        at runOperation (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:19:63)
+        at commit (file:///workspace/OptraCall-Aurora/src/server/content-commands.ts:31:153)
+        at Object.save (file:///workspace/OptraCall-Aurora/src/server/content-commands.ts:33:327)
+        at async waitForActual (node:assert:615:5)
+        at async strict.rejects (node:assert:738:25)
+        at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/content-store.test.ts:105:3)
+        at async Test.run (node:internal/test_runner/test:1454:7),
+    operator: 'rejects',
+    diff: 'simple'
+  }

@@ -97,3 +97,13 @@ test('F04/06: cancelling a real fd read returns no partial bytes and keeps the e
  const {c,w}=fixture(t),b=Buffer.alloc(256*1024,31),i=input(w,b),saved=await c.save(i,b),abort=new AbortController(),open=fs.open.bind(fs);let hit=false;
  const mocked=mock.method(fs,'open',async(...args:Parameters<typeof fs.open>)=>{const h=await open(...args);if(String(args[0]).endsWith('/payload')&&typeof args[1]==='number'&&(args[1]&constants.O_NOFOLLOW)!==0&&(args[1]&constants.O_WRONLY)===0){const read=h.read.bind(h);mock.method(h,'read',async(...parts:unknown[])=>{const result=await Reflect.apply(read,h,parts);hit=true;abort.abort();return result;});}return h;});try{await assert.rejects(c.read(w,saved.content.id,{signal:abort.signal}),code('ABORTED'));}finally{mocked.mock.restore();}assert.equal(hit,true);assert.deepEqual(c.operation(w,i.operationId)!.receipt,saved);assert.deepEqual(Buffer.from((await c.read(w,saved.content.id)).bytes),b);
 });
+
+test('F05/07: non-string text coverage is rejected before reserving an intent or writing bytes',async t=>{
+ const {c,w,dir}=fixture(t),b=Buffer.from('范围必须是明确枚举');
+ for(const coverage of [['full'],{toString:'full'},null,1,true]){
+  const i=input(w,b,{mediaType:'text/plain',representation:{kind:'text',coverage} as never});
+  await assert.rejects(c.save(i,b),code('INVALID_INPUT'));
+  assert.equal(c.operation(w,i.operationId),null);
+ }
+ assert.deepEqual(readdirSync(join(dir,'contents')),[]);assert.deepEqual(readdirSync(join(dir,'staging')),[]);
+});
