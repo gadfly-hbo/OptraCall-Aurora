@@ -1,0 +1,1 @@
+PASS causal diagnosis: committed answer persists, dialog hides before GET, original R5 sees stale sent and deterministically fails; prepared cancel negative-only predicate falsely passes before refresh; released real GET renders correct terminal and reply, zero product mutation
