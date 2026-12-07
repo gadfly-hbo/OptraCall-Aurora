@@ -1,0 +1,13 @@
+{
+  "repository": "gadfly-hbo/OptraCall",
+  "commit": "418a8f8a2d6c627cd1984a4e87924b1349228bb2",
+  "path": "src/host/enterprise-materials-store.ts",
+  "bytes": 29725,
+  "gitBlob": "7cf3d47acbc92b1ac1425dd0f5d48be335e46042",
+  "sha256": "64d29f6fd6e138700470622ac68595233dd5b115e09aac0e3c8203da702ca936",
+  "retrieval": "GitHub fetch_file base64; original bytes decoded and Git blob recomputed",
+  "status": "read-only preparation; no migration or new validation claim",
+  "assessmentMatches": [
+    "reference/optracall/openspec/changes/management-hub-semantic-reuse-assessment/evidence/source-inputs.json"
+  ]
+}

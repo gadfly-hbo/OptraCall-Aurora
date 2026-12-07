@@ -1,0 +1,46 @@
+✔ F01/02/05: real content bytes, metadata and exact receipt survive Host restart without changing existing roots (128.129183ms)
+✔ F05: same-origin, strict metadata, real length/hash, unsafe names and download execution boundaries (83.289417ms)
+✖ F05: duplicate metadata headers and chunked overflow cannot create a completed content object (11.307788ms)
+✖ F03/06: real upload committed with a lost HTTP response is read after restart without a second object (12.202784ms)
+✔ F01/03/04: immutable independent identity, original receipt, actor/space and cross-domain reservation (85.723145ms)
+✔ F02/03: SQL failure leaves reliable bytes and frozen input, restart resumes original ID with no partial metadata (45.185356ms)
+✔ F02/06: cancellation before start, partial stream and after atomic publication never fabricate a completed receipt (35.387213ms)
+✔ F02/03: concurrent identical attempts publish one stable immutable target and share the exact first receipt (47.114699ms)
+✔ F04: corruption, missing bytes and hardlinks preserve metadata and original historical receipt (40.214827ms)
+✔ F04: static ancestor links and fd-open parent replacement return no outside bytes (35.844073ms)
+✔ F02/07: real capacity, original bytes versus full/excerpt/summary and invalid text never get rewritten (686.60589ms)
+✔ F03/06: lost content COMMIT acknowledgement quarantines the shared connection and restart reads the one original receipt (32.987631ms)
+✔ F01: real schema7 upgrade preserves every old table row and exact receipt, with no seeded content (206.471016ms)
+✔ F03: original root operation UUID validation cannot be weakened by extracting the shared primitive (8.984452ms)
+✔ F02: controlled file fsync failure keeps pending intent and original bytes without registering metadata (22.414392ms)
+✔ F03/06: lost intent COMMIT acknowledgement is shared UNKNOWN, restart preserves the exact pending target (31.881604ms)
+✔ F03: input mutation while reading a stream cannot change the reserved descriptor or target (19.710377ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 15
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1555.050766
+
+✖ failing tests:
+
+test at tests/server/content-http.test.ts:34:1
+✖ F05: duplicate metadata headers and chunked overflow cannot create a completed content object (11.307788ms)
+  ReferenceError [Error]: httpRequest is not defined
+      at file:///workspace/OptraCall-Aurora/tests/server/content-http.test.ts:36:118
+      at new Promise (<anonymous>)
+      at raw (file:///workspace/OptraCall-Aurora/tests/server/content-http.test.ts:36:48)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/content-http.test.ts:37:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at tests/server/content-http.test.ts:41:1
+✖ F03/06: real upload committed with a lost HTTP response is read after restart without a second object (12.202784ms)
+  ReferenceError [Error]: ServerResponse is not defined
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/content-http.test.ts:42:459)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)

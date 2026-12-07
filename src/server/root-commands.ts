@@ -1,6 +1,8 @@
 import { createBriefCommands } from './brief-commands.ts';
 import type { BriefCommands,BriefReceipt } from '../shared/brief-contracts.ts';
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
+import {runOperation,isStoragePoisoned,storageAvailable,canonical} from './reliable-operations.ts';
+import type {ContentReceipt} from '../shared/content-contracts.ts';
 import type { DatabaseSync, SQLInputValue, SQLOutputValue } from 'node:sqlite';
 import { createProjectRecordCommands } from './project-records.ts';
 import type { ProjectRecordCommands, ProjectRecordReceipt } from '../shared/project-record-contracts.ts';
@@ -14,7 +16,7 @@ import type {
   EditRootInput, LifecycleInput, CloseRootInput, CaseStatusInput, RootClosure,
 } from '../shared/root-contracts.ts';
 
-export type RootStoredResult = ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt;
+export type RootStoredResult = ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt;
 export type RootErrorCode = 'INVALID_INPUT' | 'FORBIDDEN' | 'NOT_FOUND' | 'PARENT_CLOSED'
   | 'REVISION_CONFLICT' | 'OPERATION_CONFLICT' | 'STORAGE_UNKNOWN' | 'INVALID_STATE';
 export class RootCommandError extends Error {
@@ -28,10 +30,7 @@ export class RootCommandError extends Error {
 function fail(code: RootErrorCode, current?: ManagementRoot): never { throw new RootCommandError(code, current); }
 type Row = Record<string, SQLOutputValue>;
 const tables = { case: 'cases', project: 'projects', task: 'tasks' } as const;
-const poisoned = new WeakSet<DatabaseSync>();
-export function rootStorageAvailable(db: DatabaseSync): boolean {
-  return !poisoned.has(db) && db.isOpen;
-}
+export function rootStorageAvailable(db: DatabaseSync): boolean { return storageAvailable(db); }
 const commonKeys = ['workspaceId', 'operationId', 'name', 'owner'];
 
 function object(value: unknown): value is Record<string, unknown> {
@@ -72,12 +71,6 @@ function priority(value: unknown): 'high' | 'normal' | 'low' {
   if (value === undefined) return 'normal';
   if (value !== 'high' && value !== 'normal' && value !== 'low') fail('INVALID_INPUT');
   return value;
-}
-/** Internal request digest only; this is not KC48's RFC8785 content fingerprint. */
-function canonical(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
-  if (object(value)) return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}`;
-  return JSON.stringify(value);
 }
 function fromRow<K extends RootKind>(kind: K, row: Row): RootByKind[K] {
   const base = {
@@ -156,36 +149,11 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
   const repos = { case: repository(db, workspaceId, 'case'), project: repository(db, workspaceId, 'project'), task: repository(db, workspaceId, 'task') };
   function scope(input: unknown): void {
     if (input !== workspaceId) fail('FORBIDDEN');
-    if (poisoned.has(db)) fail('STORAGE_UNKNOWN');
+    if (isStoragePoisoned(db)) fail('STORAGE_UNKNOWN');
   }
   function rootKind(value: RootKind): void { if (!Object.hasOwn(tables, value)) fail('INVALID_INPUT'); }
   function operation<T extends RootStoredResult>(operationId: string, request: object, action: () => T): T {
-    uuid(operationId);
-    const digest = createHash('sha256').update(canonical({ workspaceId, actor, ...request })).digest('hex');
-    db.exec('BEGIN IMMEDIATE');
-    try {
-      const previous = db.prepare('SELECT * FROM root_operations WHERE id=?').get(operationId);
-      if (previous) {
-        if (previous.workspace_id !== workspaceId || previous.actor_id !== actor.id || previous.request_digest !== digest) fail('OPERATION_CONFLICT');
-        const original = JSON.parse(String(previous.result_json)) as T;
-        db.exec('COMMIT');
-        return original;
-      }
-      const result = action();
-      db.prepare('INSERT INTO root_operations VALUES (?,?,?,?,?,?)')
-        .run(operationId, workspaceId, actor.id, digest, JSON.stringify(result), new Date().toISOString());
-      db.exec('COMMIT');
-      return result;
-    } catch (error) {
-      try { db.exec('ROLLBACK'); }
-      catch {
-        // COMMIT may be durable with a lost acknowledgement. Quarantine every capability.
-        poisoned.add(db);
-        try { db.close(); } catch { /* Keep the original outcome unknown. */ }
-        fail('STORAGE_UNKNOWN');
-      }
-      throw error;
-    }
+    return runOperation(db,workspaceId,actor,operationId,request,action,fail);
   }
   function appendEvent(root: ManagementRoot, operationId: string, before: string | null): void {
     db.prepare('INSERT INTO root_events VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(

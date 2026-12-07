@@ -1,0 +1,24 @@
+# I06F 结果
+
+2026-12-07。用户“继续I06F”，正式领取7483691916已回读。main完整5fbfb80d80fbd08a97c708a4f49e44571088244d实际最新、clean，唯一origin正确；现成Node26.14.0，完整基线121核心/check/build/smoke PASS，原日志00-main-baseline-check保留在Cloud scratch待固定候选封存。未运行setup、未操作Mac。
+
+I03B已按PR22合并，PR CI47806802662/main CI47807479044及工程结案7480250941已实际回读；其仓内旧“待确认/待PR”保持历史身份，后续会补最新阶段/总账，不重复实施。此时仅规格/任务固化，无文件实现完成声明。
+
+
+### WIP 真实实现与原失败（保留）
+
+01真实POST文件405 RED→05上传/准确下载/Host重开GREEN。02初次typecheck缺非擦除constructor写法、旧canonical闭包/health版本等已保原日志，04类型通过。06独立API health只接受schema7的契约8真实RED→07 guard适配GREEN；实际产品app.tsx不导入该bootstrap，后续实测app.js/CSS/HTML逐字节均同基线，未伪造JS可见差异。
+
+08九文件场景中8过/1升级夹具失败，原因是循环FK在逐条autocommit复制时校验，改整批事务复制后10真实HTTP/文件/升级项全过；是夹具错误，原失败不改成产品RED。11首次完整131测试121过/10 fail均为旧schema7的升级/health期望，保全断言未删除，仅同步8；13第二次132项只剩旧bootstrap表名清单未含两个新空表，明确补齐并验证无seed。14新增原根操作UUID数组的真实反例检出抽离校验把数组转字符串，已恢复typeof，15定向15全过；16完整136/check/build/smoke通过。
+
+17新增HTTP lost response/duplicate/chunked测试首跑因捕获脚本先验断言假定app.js含health guard而失败，后续import更新未执行，两新测试ReferenceError；均保harness限制。实际product app.js没有该guard，字节完整相等，独立index.js才包含8；19修正import/探针后17定向全过，20类型通过。21新增真实fd中途取消且保原回执，18定向全过；scope内PID/文件fd原件不清理未知，文件不存在/损坏不以回执重试静默覆盖。
+
+已验证SQL关联失败时完整bytes保留、重开按原ID resume；文件fsync受控故障留pending；private actor/workspace与跨领域操作号碰撞；3并发同操作同载荷只1正式target；实际25MiB与chunked超限；UTF8/CRLF/二进制/空文件及full/excerpt/summary分界；静态链接/硬链及打开fd时目录替换拒绝；intent/final COMMIT lost ACK共享UNKNOWN、HTTP真实提交后响应丢失重开查原receipt。controlled fsync/COMMIT/SQL故障不是突然断电或Mac实测。
+
+I03B前序PR22/main5fbfb80/PR及main真实CI/关闭结案已补最新阶段与747总账；未变542/38/48/106冻结输入。I06F仍未交付，正式文件业务消费者/I04/KC/备份/模型/云/Mac均保后续责任。完整最终check、62旧产品浏览器、固定非作者复核和Git/CI另核。
+
+### 作者实现阶段完成（尚未交付）
+
+24定向18/18，25完整139/139（原121＋新增18）、typecheck/boundaries/build/smoke PASS；26实际原产品浏览器62/62 PASS。Linux Node26.14.0，合成独立临时目录，实际25MiB/超限、Node公开IO/SQLite/HTTP故障注入；非真实断电、无Mac验证。工程747/34包/106冻结输入及反例自测通过（23），I03B更新只记录已实际交付、未吞并后续责任。
+
+证据已从scratch按原字节公开保全在evidence/author-wip（含00–26实际存在日志、main-build.json及client-delta.json，逐文件bytes/SHA256见manifest.json）；遗漏编号不补造。复用原件见evidence/reuse-source。作者Codex /root负责，接收复核者可从本任务目录实际读取，不依赖Cloud scratch。WIP构建UI app.js/CSS/HTML与main5fbfb80相等，独立API index.js仅schema8 guard；完整clean候选构建/非作者核定/PR/CI另记，未据此自行豁免适用门禁。

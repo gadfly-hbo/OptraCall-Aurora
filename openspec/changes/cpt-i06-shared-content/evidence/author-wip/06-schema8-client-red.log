@@ -1,0 +1,29 @@
+✖ uses read-only same-origin routes and preserves explicit integration states (46.916018ms)
+✔ rejects incompatible health contracts and misleading integration readiness (4.033086ms)
+✔ rejects invalid workspace identity and metadata instead of inventing defaults (1.918677ms)
+✔ reports HTTP failure safely without echoing a response body or retrying (0.28148ms)
+✔ distinguishes invalid JSON from transport failure without leaking errors (0.559587ms)
+✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.405495ms)
+✔ an already cancelled request performs no network work (0.342064ms)
+✔ an explicit service URL is used without copying credentials or query data (1.274788ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 224.643717
+
+✖ failing tests:
+
+test at tests/client/api.test.ts:33:1
+✖ uses read-only same-origin routes and preserves explicit integration states (46.916018ms)
+  Error [AuroraClientError]: The local service returned an incompatible response.
+      at read (file:///workspace/OptraCall-Aurora/src/client/api.ts:100:32)
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/client/api.test.ts:40:20)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    code: 'INVALID_RESPONSE',
+    status: undefined
+  }
