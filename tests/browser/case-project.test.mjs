@@ -1210,6 +1210,7 @@ test('browser TASK-ALIGN: independent Task, Brief and first Case association kee
  await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/\/tasks\/[0-9a-f-]{36}$/);const url=page.url(),id=url.split('/').at(-1);
  await page.getByRole('heading',{name:'TASK-ALIGN 独立行动',exact:true}).waitFor();await page.reload();
  await page.getByText('独立任务 · 暂未关联 Case',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'整理项目归属',exact:true}).count(),0);
+ await page.getByRole('button',{name:'终止未交接任务',exact:true}).click();await page.locator('dialog [name=reason]').fill('合成终止后恢复核验');await page.getByRole('button',{name:'确认终止任务',exact:true}).click();await page.getByRole('dialog').waitFor({state:'hidden'});await page.getByRole('button',{name:'恢复准备',exact:true}).click();await page.locator('dialog [name=reason]').fill('恢复独立任务准备');await page.getByRole('button',{name:'恢复到待完善',exact:true}).click();await page.getByRole('dialog').waitFor({state:'hidden'});
  const before=await(await page.request.get(host.origin+`/api/tasks/${id}/brief`)).json();assert.equal(before.item.caseId,null);assert.equal(before.item.owner,null);assert.equal(before.current.caseId,null);
  await f.shot('task-align-independent-1440');
  const caseId=await f.createCase('TASK-ALIGN 后补主 Case');await page.goto(url);

@@ -1,0 +1,110 @@
+✖ NA01/03 schema10: nullable Task birth and immutable occurrence-time records survive first Case binding (34.701008ms)
+✖ NA04/05 schema10: stable Task FKs reject null-bypass, orphan, cross-workspace and forged root kinds (22.878349ms)
+✖ NA05 schema9→10: every original row, exact Project ref, draft, handoff, receipt and payload survives (272.989913ms)
+✖ NA05 schema1–9 signatures remain exact; known upgrades preserve workspace and old rows (28.294163ms)
+✖ NA05/06 schema10 rebuild interruption rolls back original schema, rows and file bytes (285.69576ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 814.768954
+
+✖ failing tests:
+
+test at tests/server/task-align-migration.test.ts:44:1
+✖ NA01/03 schema10: nullable Task birth and immutable occurrence-time records survive first Case binding (34.701008ms)
+  Error [StorageInitializationError]: Unable to initialize Aurora local storage.
+      at openWorkspaceStore (file:///workspace/OptraCall-Aurora/src/server/storage.ts:206:11)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:45:30)
+      ... 3 lines matching cause stack trace ...
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    [cause]: Error: Task migration requires a locked transaction with FK enforcement suspended.
+        at migrateTaskAlignmentSchema (file:///workspace/OptraCall-Aurora/src/server/task-alignment-schema.ts:55:88)
+        at hasExpectedSchema (file:///workspace/OptraCall-Aurora/src/server/root-schema.ts:175:9)
+        at validateDatabase (file:///workspace/OptraCall-Aurora/src/server/storage.ts:102:8)
+        at openWorkspaceStore (file:///workspace/OptraCall-Aurora/src/server/storage.ts:171:9)
+        at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:45:30)
+        at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+        at Test.run (node:internal/test_runner/test:1447:25)
+        at Test.start (node:internal/test_runner/test:1307:17)
+        at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+  }
+
+test at tests/server/task-align-migration.test.ts:58:1
+✖ NA04/05 schema10: stable Task FKs reject null-bypass, orphan, cross-workspace and forged root kinds (22.878349ms)
+  Error [StorageInitializationError]: Unable to initialize Aurora local storage.
+      at openWorkspaceStore (file:///workspace/OptraCall-Aurora/src/server/storage.ts:206:11)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:59:30)
+      ... 4 lines matching cause stack trace ...
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    [cause]: Error: Task migration requires a locked transaction with FK enforcement suspended.
+        at migrateTaskAlignmentSchema (file:///workspace/OptraCall-Aurora/src/server/task-alignment-schema.ts:55:88)
+        at hasExpectedSchema (file:///workspace/OptraCall-Aurora/src/server/root-schema.ts:175:9)
+        at validateDatabase (file:///workspace/OptraCall-Aurora/src/server/storage.ts:102:8)
+        at openWorkspaceStore (file:///workspace/OptraCall-Aurora/src/server/storage.ts:171:9)
+        at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:59:30)
+        at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+        at Test.run (node:internal/test_runner/test:1447:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+        at Test.postRun (node:internal/test_runner/test:1587:19)
+        at Test.run (node:internal/test_runner/test:1512:12)
+  }
+
+test at tests/server/task-align-migration.test.ts:81:1
+✖ NA05 schema9→10: every original row, exact Project ref, draft, handoff, receipt and payload survives (272.989913ms)
+  Error [StorageInitializationError]: Unable to initialize Aurora local storage.
+      at openWorkspaceStore (file:///workspace/OptraCall-Aurora/src/server/storage.ts:206:11)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:82:123)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    [cause]: Error: Task migration requires a locked transaction with FK enforcement suspended.
+        at migrateTaskAlignmentSchema (file:///workspace/OptraCall-Aurora/src/server/task-alignment-schema.ts:55:88)
+        at hasExpectedSchema (file:///workspace/OptraCall-Aurora/src/server/root-schema.ts:175:9)
+        at validateDatabase (file:///workspace/OptraCall-Aurora/src/server/storage.ts:102:8)
+        at openWorkspaceStore (file:///workspace/OptraCall-Aurora/src/server/storage.ts:171:9)
+        at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:82:123)
+        at async Test.run (node:internal/test_runner/test:1454:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+  }
+
+test at tests/server/task-align-migration.test.ts:87:1
+✖ NA05 schema1–9 signatures remain exact; known upgrades preserve workspace and old rows (28.294163ms)
+  Error [StorageInitializationError]: Unable to initialize Aurora local storage.
+      at openWorkspaceStore (file:///workspace/OptraCall-Aurora/src/server/storage.ts:206:11)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:88:179)
+      ... 4 lines matching cause stack trace ...
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    [cause]: Error: Task migration requires a locked transaction with FK enforcement suspended.
+        at migrateTaskAlignmentSchema (file:///workspace/OptraCall-Aurora/src/server/task-alignment-schema.ts:55:88)
+        at hasExpectedSchema (file:///workspace/OptraCall-Aurora/src/server/root-schema.ts:175:9)
+        at validateDatabase (file:///workspace/OptraCall-Aurora/src/server/storage.ts:102:8)
+        at openWorkspaceStore (file:///workspace/OptraCall-Aurora/src/server/storage.ts:171:9)
+        at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:88:179)
+        at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+        at Test.run (node:internal/test_runner/test:1447:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+        at Test.postRun (node:internal/test_runner/test:1587:19)
+        at Test.run (node:internal/test_runner/test:1512:12)
+  }
+
+test at tests/server/task-align-migration.test.ts:91:1
+✖ NA05/06 schema10 rebuild interruption rolls back original schema, rows and file bytes (285.69576ms)
+  Error [StorageInitializationError]: Unable to initialize Aurora local storage.
+      at openWorkspaceStore (file:///workspace/OptraCall-Aurora/src/server/storage.ts:206:11)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:96:18)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    [cause]: Error: Task migration requires a locked transaction with FK enforcement suspended.
+        at migrateTaskAlignmentSchema (file:///workspace/OptraCall-Aurora/src/server/task-alignment-schema.ts:55:88)
+        at hasExpectedSchema (file:///workspace/OptraCall-Aurora/src/server/root-schema.ts:175:9)
+        at validateDatabase (file:///workspace/OptraCall-Aurora/src/server/storage.ts:102:8)
+        at openWorkspaceStore (file:///workspace/OptraCall-Aurora/src/server/storage.ts:171:9)
+        at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:96:18)
+        at async Test.run (node:internal/test_runner/test:1454:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+  }

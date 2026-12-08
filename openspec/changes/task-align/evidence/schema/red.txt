@@ -1,0 +1,110 @@
+✖ NA01/03 schema10: nullable Task birth and immutable occurrence-time records survive first Case binding (133.933491ms)
+✖ NA04/05 schema10: stable Task FKs reject null-bypass, orphan, cross-workspace and forged root kinds (42.305532ms)
+✖ NA05 schema9→10: every original row, exact Project ref, draft, handoff, receipt and payload survives (589.711149ms)
+✖ NA05 schema1–9 signatures remain exact; known upgrades preserve workspace and old rows (26.597431ms)
+✖ NA05/06 schema10 rebuild interruption rolls back original schema, rows and file bytes (423.328854ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1607.624671
+
+✖ failing tests:
+
+test at tests/server/task-align-migration.test.ts:44:1
+✖ NA01/03 schema10: nullable Task birth and immutable occurrence-time records survive first Case binding (133.933491ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 10
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:46:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 10,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/task-align-migration.test.ts:59:1
+✖ NA04/05 schema10: stable Task FKs reject null-bypass, orphan, cross-workspace and forged root kinds (42.305532ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 10
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:61:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 10,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/task-align-migration.test.ts:81:1
+✖ NA05 schema9→10: every original row, exact Project ref, draft, handoff, receipt and payload survives (589.711149ms)
+  Error [RootCommandError]: Aurora root command: INVALID_INPUT
+      at Object.fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:33:77)
+      at keys (file:///workspace/OptraCall-Aurora/src/server/brief-commands.ts:22:112)
+      at file:///workspace/OptraCall-Aurora/src/server/brief-commands.ts:57:4
+      at Array.map (<anonymous>)
+      at references (file:///workspace/OptraCall-Aurora/src/server/brief-commands.ts:48:24)
+      at file:///workspace/OptraCall-Aurora/src/server/brief-commands.ts:122:16
+      at file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:27:16
+      at runTransaction (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:32:45)
+      at runOperation (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:19:63)
+      at Object.operation (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:160:12) {
+    code: 'INVALID_INPUT',
+    current: undefined
+  }
+
+test at tests/server/task-align-migration.test.ts:87:1
+✖ NA05 schema1–9 signatures remain exact; known upgrades preserve workspace and old rows (26.597431ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 10
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:88:319)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 10,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/task-align-migration.test.ts:91:1
+✖ NA05/06 schema10 rebuild interruption rolls back original schema, rows and file bytes (423.328854ms)
+  Error [RootCommandError]: Aurora root command: INVALID_INPUT
+      at Object.fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:33:77)
+      at keys (file:///workspace/OptraCall-Aurora/src/server/brief-commands.ts:22:112)
+      at file:///workspace/OptraCall-Aurora/src/server/brief-commands.ts:57:4
+      at Array.map (<anonymous>)
+      at references (file:///workspace/OptraCall-Aurora/src/server/brief-commands.ts:48:24)
+      at file:///workspace/OptraCall-Aurora/src/server/brief-commands.ts:122:16
+      at file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:27:16
+      at runTransaction (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:32:45)
+      at runOperation (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:19:63)
+      at Object.operation (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:160:12) {
+    code: 'INVALID_INPUT',
+    current: undefined
+  }

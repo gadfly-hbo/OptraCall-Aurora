@@ -22,3 +22,11 @@ Refs #32。基线86259f4d99a043c6b2992c9b271d88be95aad626；分支codex/task-ali
 ## 待完成门禁
 
 完整候选非作者逐条NA01–07复核、真实截图展示及明确候选用户确认、PR／实际head CI／获准合并／main push CI仍待发生。未创建PR或宣称工程交付；Task整链完成不等于后续CASE-TRANSFER／MAIL／I04D完成。
+
+## 首轮候选与修复
+
+121b2236a7d78113750c725b428eb04c669d27cc已推送。真实push CI [48092121008](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/48092121008)两Node均因迁移测试将夹具路径写死为Cloud绝对路径EACCES失败；未到audit／浏览器步骤。root将默认夹具改用系统tmpdir、测试结束清理，可显式AURORA_TASK_ALIGN_ARTIFACTS保留隔离证据，不放宽CI权限。原check步骤见[摘录](evidence/author/ci-121b-check-excerpt.txt)。
+
+非作者独立反例发现首次关联后新选旧Project准确约定的使用清单漏项（误用Brief出生Case过滤），已改为稳定Task身份join当前Case且保全部准确ref筛选；并修复独立Task终止入口误受Case限制。补永久使用清单断言与真实UI终止／恢复链。schema六项和应用三项针对修复通过。原schema作者RED／中间夹具失败原字节补归档，旧声明仅对应其原候选。
+
+先前WIP全套浏览器75/75通过（build为旧main＋dirty），原记录[evidence](evidence/author/browser-wip-75.txt)保留；不将它冒作修后源码身份的最终验证。修后完整check、生产构建、75项及截图／独立复验继续执行。

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
+import {test,after} from 'node:test';
 import type {TestContext} from 'node:test';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash,randomUUID} from 'node:crypto';
-import {mkdirSync,mkdtempSync,readFileSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {openWorkspaceStore} from '../../src/server/storage.ts';
 import {createRootCommands} from '../../src/server/root-commands.ts';
@@ -17,7 +18,9 @@ import {CONTENT_SCHEMA} from '../../src/server/content-schema.ts';
 import {COLLABORATION_SCHEMA} from '../../src/server/collaboration-schema.ts';
 import {handoffReferenceKey} from '../../src/shared/collaboration-contracts.ts';
 
-const artifacts='/workspace/artifacts/task-align/schema';
+const retainedArtifacts=process.env.AURORA_TASK_ALIGN_ARTIFACTS;
+const artifacts=retainedArtifacts??mkdtempSync(join(tmpdir(),'aurora-task-align-schema-'));
+after(()=>{if(!retainedArtifacts)rmSync(artifacts,{recursive:true,force:true});});
 const actor={kind:'local' as const,id:'synthetic:schema10',name:'合成迁移操作者'};
 function directory(){mkdirSync(artifacts,{recursive:true});return mkdtempSync(join(artifacts,'fixture-'));}
 function legacy(dir:string,version=9){
