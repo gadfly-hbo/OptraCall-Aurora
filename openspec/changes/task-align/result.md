@@ -30,3 +30,5 @@ Refs #32。基线86259f4d99a043c6b2992c9b271d88be95aad626；分支codex/task-ali
 非作者独立反例发现首次关联后新选旧Project准确约定的使用清单漏项（误用Brief出生Case过滤），已改为稳定Task身份join当前Case且保全部准确ref筛选；并修复独立Task终止入口误受Case限制。补永久使用清单断言与真实UI终止／恢复链。schema六项和应用三项针对修复通过。原schema作者RED／中间夹具失败原字节补归档，旧声明仅对应其原候选。
 
 先前WIP全套浏览器75/75通过（build为旧main＋dirty），原记录[evidence](evidence/author/browser-wip-75.txt)保留；不将它冒作修后源码身份的最终验证。修后完整check、生产构建、75项及截图／独立复验继续执行。
+
+非作者在822216e进一步独立验证了首次关联Case冲突／ACK丢失、COMMIT未明隔离和重启原键恢复、无Case终止／恢复、manual原件与取消授权重置，均通过。实物对照指出Task模态圆角／字体栈细节偏差；root将仅本包模态从12px改为04实际16px、Inter优先系统fallback，不加远端字体请求，原12px记录更正但原日志／旧候选不覆盖。新视觉身份须再构建／截图及适用复验。

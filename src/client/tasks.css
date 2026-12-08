@@ -6,7 +6,7 @@
 @media(max-width:760px){.project-stats .work-stats>button{justify-content:flex-start;padding-left:10px}.task-panel-query{padding:12px;gap:8px}.task-panel-query input{flex-basis:40%}}
 
 /* TASK-ALIGN uses the confirmed04 task modal geometry; legacy shell stays scoped. */
-.dialog:has(.task-form){border-radius:12px;max-width:740px}
+.dialog:has(.task-form){border-radius:16px;max-width:740px;font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 .dialog:has(.task-association-form){max-width:560px}
 .dialog:has(.task-form) .dialog-header h2{font-size:18px}
 .task-form{font-size:13px}
