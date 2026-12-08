@@ -11,7 +11,7 @@ Refs #32。基线86259f4d99a043c6b2992c9b271d88be95aad626；分支codex/task-ali
 - 新三项浏览器真实UI／HTTP／SQLite通过：独立创建并重开、首次关联／身份和Brief源保留、创建ACK丢失查原操作，以及独立任务Brief v2／实际文件／manual准确材料／人工事实重开。全套75项及最终构建身份待本候选固定后更新；此前74项通过仅说明当时版本。
 - 作者亲看产品截图时发现无Case详情仍有旧整理项目入口，已收紧为有主Case才显示，并加真实浏览器断言；最终截图以修后候选为准。
 
-原check-01失败输出的断言空行含尾随空白，原字节保留（与临时原日志逐字节相等）；Git差异格式检查仅排除此一原始输出，其余新增／修改文字及源码必须通过。
+原始失败／CI／非作者日志中的断言空行和时间戳尾空白保留原字节，完整原样输出路径与SHA见[原输出清单](evidence/raw-output-manifest.json)。Git差异格式检查仅排除该逐一列举的原输出；其余全部新增／修改文字及源码必须通过。首轮只列check-01的描述已更正；不修剪原日志来隐藏FAIL。
 
 ## UI范围与数据边界
 
@@ -32,3 +32,19 @@ Refs #32。基线86259f4d99a043c6b2992c9b271d88be95aad626；分支codex/task-ali
 先前WIP全套浏览器75/75通过（build为旧main＋dirty），原记录[evidence](evidence/author/browser-wip-75.txt)保留；不将它冒作修后源码身份的最终验证。修后完整check、生产构建、75项及截图／独立复验继续执行。
 
 非作者在822216e进一步独立验证了首次关联Case冲突／ACK丢失、COMMIT未明隔离和重启原键恢复、无Case终止／恢复、manual原件与取消授权重置，均通过。实物对照指出Task模态圆角／字体栈细节偏差；root将仅本包模态从12px改为04实际16px、Inter优先系统fallback，不加远端字体请求，原12px记录更正但原日志／旧候选不覆盖。新视觉身份须再构建／截图及适用复验。
+
+## 最终产品候选81a与验证
+
+产品源码 **81a1c0ff7670e7722f55b4432c9a3c7f5a6fc4cf**，完整变更文件SHA和实际构建hash见[候选身份](evidence/candidate-81a1c0f.json)。tracked源码与提交相同；build.dirty=true仅因原未跟踪attachments/，构建不读取该目录。
+
+| 检查 | 实际范围与结果 |
+| --- | --- |
+| 作者完整check | 81a typecheck／边界／178测试／生产build／隔离smoke均PASS，见[原输出](evidence/author/check-81a1c0f.txt) |
+| 作者真浏览器 | 822功能候选75/75完整生产bundle PASS；81a只改TaskForm样式及两文档，14项I03T/TASK受影响真浏览器再PASS，见[75项](evidence/author/browser-822216e-full.txt)／[14项](evidence/author/browser-81a1c0f-affected.txt) |
+| 真实push CI | [48094048138](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/48094048138)，81a双Node25.9.0／26.14.0 check和audit success；Node26真实Chrome75/75 PASS。jobs147575213706／147575214591及[原验证摘录](evidence/author/ci-81a1c0f-verification.txt)、[回读JSON](evidence/ci-81a1c0f.json) |
+| 非作者完整复核 | 独立于全部作者，源81a完整76变更文件、NA01–07矩阵、迁移／COMMIT未明／精确源／真实Host两次重开／实际04及产品明暗多视口，技术与适用实物PASS，无未解决代码发现。见[最终报告](evidence/independent/review-final-81a.md)及[首轮缺陷闭环](evidence/independent/review-121b-822216e.md) |
+| 当前阶段 | 用户截图确认PENDING，尚未建PR（含draft）；PR head／获准合并／main push CI／Issue结案仍待实际发生，不将分支CI混成PR或main CI |
+
+最新图为[evidence/product-81a1c0f](evidence/product-81a1c0f/)，独立最终图为[evidence/independent](evidence/independent/)。每图JSON有候选／运行health／HTTP资产hash／时间／视口／合成数据范围；原图没有注入样式。最终对齐16px和Inter优先系统fallback（不下载字体），完整邮箱外壳、SELF／策略仍属范围差异，详见非作者矩阵。
+
+本次收尾仅归档原字节证据、更新任务和结果／索引，不改验收要求、产品代码、测试、构建、配置、依赖或冻结输入；受验产品身份始终81a，最终元数据提交身份另外映射，由同一非作者再查此差异后才沿用以上产品验证与截图。不把新证据hash冒作旧运行身份。

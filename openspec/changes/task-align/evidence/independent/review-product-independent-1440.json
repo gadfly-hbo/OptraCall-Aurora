@@ -1,0 +1,49 @@
+{
+  "at": "2026-12-08T15:27:53.592Z",
+  "url": "http://127.0.0.1:36045/tasks/9ab9589a-88dd-4b42-94d4-c3c3dc228d3c",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "browser": "156.0.8078.79",
+  "build": {
+    "commit": "822216ef68e2ccc1ac60adc839329414b6ef712c",
+    "dirty": true,
+    "hostSha256": "d36e909e3583ce57b6ec54748c2a37cd33d4ff32e1d94165c55f964ed242232b",
+    "client": {
+      "app.js": "c325538626866667babcd0ccbe15db15e0acf360392e71ca422b7970b8537b1e",
+      "app.css": "351c4fd27ad8090342719493140cdd41fd500d055144cceb655aefeabbb215ff",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "822216ef68e2ccc1ac60adc839329414b6ef712c"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 10
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "dataDir": "/workspace/artifacts/task-align/review-121b/product-workspace-ZNtCLV",
+  "data": "synthetic only, actual production bundle and HTTP/SQLite"
+}

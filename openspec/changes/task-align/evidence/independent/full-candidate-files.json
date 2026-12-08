@@ -1,0 +1,610 @@
+{
+  "base": "86259f4d99a043c6b2992c9b271d88be95aad626",
+  "candidate": "81a1c0ff7670e7722f55b4432c9a3c7f5a6fc4cf",
+  "files": [
+    {
+      "status": "M",
+      "path": "AGENTS.md",
+      "sha256": "11c795e950751d04dfebf411cccd99aacdc8224feb1cc5493cb42f875c6211da",
+      "bytes": 5021,
+      "lines": 27,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "README.md",
+      "sha256": "933b6b5a6ae9533c171127feff61cf17eeeb40845c515b3d48fdec50112bca99",
+      "bytes": 4590,
+      "lines": 37,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "docs/DEVELOPMENT-PACKAGE.md",
+      "sha256": "aa5d197a4b0f6d6a1cdc9a41a8a0d5970e2420202b6f8f8a7ab170f129b052a2",
+      "bytes": 4237,
+      "lines": 35,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "docs/development-plan.md",
+      "sha256": "eb9cbb7569a1c5a5c07ce1b9aa8a71037ed997920df7bd8e07000d8d32ddc0a6",
+      "bytes": 9846,
+      "lines": 58,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "docs/engineering-workflow.md",
+      "sha256": "d4ee757003bd9d0f84fb3a831b49c2c5591e29e2084285ddc9ca8322ac06e8f9",
+      "bytes": 43803,
+      "lines": 275,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "docs/ui-baseline.md",
+      "sha256": "dca7321b05208ed0755fba5e57e906152cc71b1653cbdfb7d7c332e26783eef0",
+      "bytes": 6811,
+      "lines": 44,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "docs/v0.1.0-coverage.json",
+      "sha256": "fb45ce05ac95bd9efa5e885a9eccfca020ac8070e2cca1e7e22b18ecf469763c",
+      "bytes": 824703,
+      "lines": 24020,
+      "contains_nul": false,
+      "json_valid": true
+    },
+    {
+      "status": "M",
+      "path": "docs/v0.1.0-execution-plan.md",
+      "sha256": "1b619040de2b454eebcdf14ea2ca77d5d4564ee291b9b3811a3919ffb7d7ef12",
+      "bytes": 13761,
+      "lines": 77,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "docs/v0.1.0-task-index.md",
+      "sha256": "54888dd5ffc592bedef2833d84d132184c3c6a267a9cdb34afd6afbda12b9ae4",
+      "bytes": 728205,
+      "lines": 874,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/browser-reading.md",
+      "sha256": "f601604ec1bc719c94621849675abd929a3cd1f098a7a4d1a98f59cb2b44f405",
+      "bytes": 2471,
+      "lines": 15,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/author/app-context.txt",
+      "sha256": "a77a4ba9b99284e4fc7b0318e1634081b2d3ed4ff210302cd89f89ed87db2830",
+      "bytes": 480,
+      "lines": 11,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/author/app-red.txt",
+      "sha256": "0a4c3f1506cda6f92221f121965c92faa88d73d59e82579efe2c7a87245ea9a4",
+      "bytes": 2455,
+      "lines": 45,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/author/app-review-fix.txt",
+      "sha256": "7954a6717145a8fd32e923d26ce8ab3c652f404ca08e23f5ea3cf59192e3a6c7",
+      "bytes": 479,
+      "lines": 11,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/author/baseline-check.txt",
+      "sha256": "591f332a21f351867c6d1665cf9ba12666ed2806328da27a9c3b6940f9074487",
+      "bytes": 20150,
+      "lines": 204,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/author/browser-wip-75.txt",
+      "sha256": "e1d1f0a507bfceafa03206a7172e4c300f5d24e888b8e1a0313ec5860e0b065f",
+      "bytes": 9239,
+      "lines": 89,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/author/check-01.txt",
+      "sha256": "3afa964a2f14642aff1f1c84de2ef7747b08baa882eacac9f4b6d051e872dacc",
+      "bytes": 31545,
+      "lines": 458,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/author/check-03.txt",
+      "sha256": "c8790fc5c0058aff87a500c684413aaf202fe0d7f5d5c20b87c515e8b2823889",
+      "bytes": 21067,
+      "lines": 212,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/author/check-final.txt",
+      "sha256": "8c4753796364abbfef8ff1a73fc6dcb29f1b047ebab73966ebfd692e7c537fa4",
+      "bytes": 21196,
+      "lines": 213,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/author/ci-121b-check-excerpt.txt",
+      "sha256": "c22df7d2948d78aed5bfba86524a53eaa8f232f54e3078432a8ec947a7bd21ec",
+      "bytes": 37004,
+      "lines": 320,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/author/demo-link-save.txt",
+      "sha256": "1f53a885ec54a18ccabb35c27be8ef5ed6e11848a97ccf587e3c92b7cd7b34bd",
+      "bytes": 2340,
+      "lines": 115,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/author/demo-link3.txt",
+      "sha256": "cff703db44345d19d5d2694378f2f688633b2676cf1c8d60dead4595d7999285",
+      "bytes": 2577,
+      "lines": 130,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/author/demo-reading.txt",
+      "sha256": "986ea3093b9e2a194673b2279f5bb44cae388f2ba924beb83c8bab0c2dc880d7",
+      "bytes": 4418,
+      "lines": 153,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/author/first-check.txt",
+      "sha256": "df0cece37ee480ad69cb5f7db9df7904b3830ef6f4de1b69eddc56a437ce19f0",
+      "bytes": 334,
+      "lines": 9,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/author/schema-portable.txt",
+      "sha256": "94c1c0fe6c2f9e62057db00c871edb33c5ae589def08b05e140e6c432963e32c",
+      "bytes": 797,
+      "lines": 14,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/demo/demo-associated.png",
+      "sha256": "47409933018623f3b0a5a3005ff03d8a0e4c7db3d3da0946f03215430495a19c",
+      "bytes": 113662
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/demo/demo-compose.png",
+      "sha256": "b4f51a7c263cd89128a01f5f711ca2b85d53a426f14297b26e3ac570de5efd1a",
+      "bytes": 211611
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/demo/demo-link.png",
+      "sha256": "41542bb9a14e889d337b24db3fef1e9f591fc4a28f0ddf1826dee7ca642d15af",
+      "bytes": 145302
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/schema/green-final.txt",
+      "sha256": "b1a1b822f3748d59241b31bfc34e9fe1d0f1998bcbad9e8e1d556b80274de3a3",
+      "bytes": 797,
+      "lines": 14,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/schema/green-initial.txt",
+      "sha256": "7e5b9ba59aa76c7eec93fdd0d882521ccd4a105837154b784f91bb54a988b9e3",
+      "bytes": 8215,
+      "lines": 110,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/schema/green-second.txt",
+      "sha256": "2cc7e9d518e055d832a2e03f8c282e887540185f9947e4e457a524f6b4bed0b0",
+      "bytes": 1596,
+      "lines": 30,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/schema/green-third.txt",
+      "sha256": "0cf14779735cbd3d0fbb9eed814f754013a3fa3ab7e96fc70393853a9b0b19a9",
+      "bytes": 796,
+      "lines": 14,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/schema/manifest.json",
+      "sha256": "cddbf938a18213844eff5203258f1e92e1679ee0bd50a82c2ee4c4a3277fcb93",
+      "bytes": 81152,
+      "lines": 2531,
+      "contains_nul": false,
+      "json_valid": true
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/schema/red-valid-fixture.txt",
+      "sha256": "1265a6f1fb6e36d5d31ba9c921bde3e62f85b648ebf111a6e9fffb214a906e53",
+      "bytes": 4690,
+      "lines": 102,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/schema/red.txt",
+      "sha256": "29da113517fa80263fb22f0f7e3ee9288a1c205d286142b441f2f9eb9ca0b9a8",
+      "bytes": 5630,
+      "lines": 110,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/evidence/schema/schema-validation.md",
+      "sha256": "d13783fb6b275cd57dbb4879c766a4845e0a9d3961c898d28e96b5b5c8008891",
+      "bytes": 1798,
+      "lines": 9,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/result.md",
+      "sha256": "d2197b03d5f676f3151b6d6df76dde2130092d933d1cfaa01099afbaa66c00cc",
+      "bytes": 4680,
+      "lines": 34,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/spec.md",
+      "sha256": "182b22f668d29dcf84962998fd2d5de8aee597aa160aee6c4476bb02033d7b2b",
+      "bytes": 2016,
+      "lines": 13,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "openspec/changes/task-align/tasks.md",
+      "sha256": "1181c88b6ad9038dab88a9721ecc8602756c0d60ad985ae0209d2511d4ed93fc",
+      "bytes": 801,
+      "lines": 11,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/client/api.ts",
+      "sha256": "cebc7362142d3dcebc7ce972b14d9bd7b4210d01f8ef6803f6f848dd9343182c",
+      "bytes": 4835,
+      "lines": 107,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/client/brief-api.ts",
+      "sha256": "1b191459fd009efaf4ad1f5261c4fa88ba8b6d9566d8e30bcdd031fb1b9f8aa0",
+      "bytes": 7315,
+      "lines": 47,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/client/brief-sources.tsx",
+      "sha256": "20abbb702c7f8f153fba6dafe219662a2563ef85881e38ce0953054572ab536c",
+      "bytes": 13290,
+      "lines": 45,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/client/brief-state.ts",
+      "sha256": "decf24b5401dcd4331465d41417622a4bc3ca7b99351f3c8810bab1d243cb51f",
+      "bytes": 15952,
+      "lines": 105,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/client/collaboration-api.ts",
+      "sha256": "3376e9afe62ae0bc3163bd88b3af26ebad8f50d8523278bd2cecd9a5df1a3458",
+      "bytes": 11987,
+      "lines": 51,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/client/collaboration.tsx",
+      "sha256": "63827522fe441e844521c5bb0070ef79d186f9a4ddb19af7bb9a2dd88a4a7410",
+      "bytes": 38938,
+      "lines": 97,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/client/task-api.ts",
+      "sha256": "67d6fd2848d2ef199da157ea8c8f8d94ebc7ea59f451442a39e3c3a3627387c6",
+      "bytes": 8147,
+      "lines": 65,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/client/task-forms.tsx",
+      "sha256": "d7ff8cbcd13b7155e30f8d67ce1c8469d46450693754d5e76f5d321729b7e25f",
+      "bytes": 29699,
+      "lines": 142,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/client/tasks.css",
+      "sha256": "907ff03ac28d5abc3d29cb5898fbefe87ac3a2e200068011fd2b31ef8a6c4ce6",
+      "bytes": 15816,
+      "lines": 16,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/client/tasks.tsx",
+      "sha256": "46eb8f963e6b623ab0eb43ff0bf6dbd1852c0c0f0ca3fb5bdc45a0a4cc628db6",
+      "bytes": 39473,
+      "lines": 124,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/server/brief-commands.ts",
+      "sha256": "bceac2ba861b2805056ec59629c48f0f58275eca33e8c20a998440ce465205b1",
+      "bytes": 14210,
+      "lines": 139,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/server/collaboration-commands.ts",
+      "sha256": "fc41b13367ed3276ce7300c696b551c544d0c09c759dbd68cd93ff7ceff37c5d",
+      "bytes": 28635,
+      "lines": 227,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/server/management-http.ts",
+      "sha256": "db341558db7b8bbf64ff6f5a482a90b2fbccb46a8270eb79edfef9b8107d92ff",
+      "bytes": 12643,
+      "lines": 163,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/server/root-commands.ts",
+      "sha256": "20eef0aa2856b53d906cfd10e0893a5796efcfc35a4cab74bb1a4bbf4733139c",
+      "bytes": 30223,
+      "lines": 412,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/server/root-schema.ts",
+      "sha256": "436e8cfebd9d178f97b64b15d1d9640f70bdb364ca723fcf6571768ec4330f22",
+      "bytes": 10233,
+      "lines": 182,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/server/storage.ts",
+      "sha256": "0c894030943924dd39dbeb522b702b2599b5b96ca9b4b3694dba7dbc43669f36",
+      "bytes": 10224,
+      "lines": 208,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "src/server/task-alignment-schema.ts",
+      "sha256": "b0fd31eec5da8592775064c7587c501f5294bbb428bcea95d53bf7f0a8096469",
+      "bytes": 6415,
+      "lines": 84,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/server/task-management.ts",
+      "sha256": "c6b8e295ed1df2809b18e7c2b0299607f8892451d3057b6d3ab11bb871d35d1d",
+      "bytes": 13078,
+      "lines": 90,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/shared/brief-contracts.ts",
+      "sha256": "fe2c13b9cdff348679aac2fc4b1514cbf8907f147c66da8ec7a693bbf5ce92b0",
+      "bytes": 2626,
+      "lines": 37,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/shared/collaboration-contracts.ts",
+      "sha256": "0f421f9d7c1d66a5e1638dd92c6bca8c15836430b83ed9b1804dc18c8642211d",
+      "bytes": 5681,
+      "lines": 82,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/shared/contracts.ts",
+      "sha256": "85cee6ffd575786129c92a4f6c279a7de782040298f4b75b6d328caa8cde5bc9",
+      "bytes": 1067,
+      "lines": 34,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/shared/root-contracts.ts",
+      "sha256": "0921783ce64257aa0c966a3d5ff65dc0fb583b35dd2cd305f2f55f4c0ab5c488",
+      "bytes": 4414,
+      "lines": 64,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "src/shared/task-contracts.ts",
+      "sha256": "911a0743774f37f2969266877ef7fb4b47ebdb90393ee1b2cfee2db9c88acd64",
+      "bytes": 2301,
+      "lines": 33,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "tests/browser/case-project.test.mjs",
+      "sha256": "e52cfa7eeb4432732b7b51fe5c706547707a81632e050920d22aee04de75b73f",
+      "bytes": 176050,
+      "lines": 1238,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "tests/client/api.test.ts",
+      "sha256": "1d7f394abd58c10d6e6c9a2fc5e2b57c72fefff18fec787a189cbb5f2db9c05e",
+      "bytes": 6227,
+      "lines": 135,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "tests/server/brief-versions.test.ts",
+      "sha256": "0f3a68dc2c1b74ca8c9e75b535e25f5508dff3473f987535e8f169361e502e54",
+      "bytes": 20808,
+      "lines": 156,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "tests/server/case-project-migration.test.ts",
+      "sha256": "61928cd893b9b4142c28110b84a6b24770613169c17fb76b982452608a8e75d9",
+      "bytes": 2841,
+      "lines": 37,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "tests/server/case-records-migration.test.ts",
+      "sha256": "c9b6e6c9a9214d4c3912bf72958f6d9627129a0b28b84b7b1d1e536a006238e3",
+      "bytes": 3514,
+      "lines": 40,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "tests/server/collaboration-store.test.ts",
+      "sha256": "28d7e8e831b29e764a9857952320bc0530130095d19a8ed8294c53666b484f5c",
+      "bytes": 30088,
+      "lines": 158,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "tests/server/content-store.test.ts",
+      "sha256": "8eeecae6604f078bf4e9d0dd025093296fecd05a7ed3532552db9ffb44b99398",
+      "bytes": 18961,
+      "lines": 109,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "tests/server/local-host.test.ts",
+      "sha256": "ccee0ab8625e5ff797b396b303b3907e1c46c4a3d04003a594486a6e7d792544",
+      "bytes": 9179,
+      "lines": 175,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "tests/server/project-records.test.ts",
+      "sha256": "bd202603b098cadc9e170ca1469f3d0ea4346a0ec7575ff1db3a70f37bad4942",
+      "bytes": 11253,
+      "lines": 102,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "tests/server/root-commands.test.ts",
+      "sha256": "bb832f9999c6ee47c7629f06a4d4747dc7e90ecc5fa4700ce198839fa8fd85c3",
+      "bytes": 12299,
+      "lines": 193,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "tests/server/root-schema.test.ts",
+      "sha256": "61e4289c6373a8c3512394c3c0bdf7a642155f2518c73bb6aff6e1ca5100ab4c",
+      "bytes": 4630,
+      "lines": 101,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "tests/server/storage.test.ts",
+      "sha256": "3a775bda5ae6f1c8043dc484998eec0f33f2aea4d9a2f3ec865f5dcd5536ff84",
+      "bytes": 10660,
+      "lines": 194,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "tests/server/task-align-migration.test.ts",
+      "sha256": "05f1080106a00281c340e2aeadee74e86f830de6ce9bbc2a5403af4413eb7d2b",
+      "bytes": 14117,
+      "lines": 106,
+      "contains_nul": false
+    },
+    {
+      "status": "A",
+      "path": "tests/server/task-align.test.ts",
+      "sha256": "548a05237618007dd7ae9d763ea1fae43587f5c81e3b3e2d1954981b23af9e2b",
+      "bytes": 7331,
+      "lines": 42,
+      "contains_nul": false
+    },
+    {
+      "status": "M",
+      "path": "tests/server/task-management.test.ts",
+      "sha256": "b25f66f84db8a2e84dc7d67061260c2d76ddcbb2090a8eb4e2a795d1dc8ed785",
+      "bytes": 16498,
+      "lines": 136,
+      "contains_nul": false
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "check": "post-association agreement usage",
+  "expectedTask": "edfdb6fe-f3c4-41ba-b8db-1487c56df64a",
+  "actualTasks": [],
+  "savedVersion": 2,
+  "briefOrigin": null
+}
+file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:33
+function fail(code               , current                 )        { throw new RootCommandError(code, current); }
+                                                                            ^
+
+RootCommandError: Aurora root command: INVALID_STATE
+    at Object.fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:33:77)
+    at preview (file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:125:133)
+    at Object.prepare (file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:132:29)
+    at file:///workspace/artifacts/task-align/review-121b/independent.mjs:23:31 {
+  code: 'INVALID_STATE',
+  current: {
+    kind: 'task',
+    id: '736d34e5-27be-40e8-8752-866bec913733',
+    workspaceId: '99b8f419-37a3-41e6-809e-2dd75db6e0b2',
+    code: 'T-000002',
+    name: '明确无负责人',
+    creator: { kind: 'local', id: 'independent:review-121b', name: '独立复核者' },
+    owner: null,
+    revision: 1,
+    createdAt: '2026-12-08T15:21:21.865Z',
+    updatedAt: '2026-12-08T15:21:21.865Z',
+    caseId: null,
+    projectId: null,
+    summary: '',
+    purpose: '',
+    dueDate: null,
+    priority: 'normal',
+    status: 'draft'
+  }
+}
+
+Node.js v26.14.0

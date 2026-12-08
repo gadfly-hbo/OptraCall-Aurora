@@ -1,0 +1,11 @@
+file:///workspace/artifacts/task-align/review-121b/host-restart.mjs:9
+async function read(host){const get=async path=>{const res=await fetch(host.origin+path);assert(res.ok(),path);return res.json();},brief=await get(`/api/tasks/${task}/brief`),collaboration=await get(`/api/tasks/${task}/collaboration`),handoff=await get(`/api/tasks/${task}/collaboration/handoffs/${h.id}`),operation=await get(`/api/operations/${receiptRow.id}`),bytes=Buffer.from(await(await fetch(host.origin+`/api/contents/${content.id}/bytes`)).arrayBuffer());assert.equal(brief.item.caseId,null);assert.equal(brief.current.body,h.snapshot.brief.body);assert.equal(collaboration.handoffs[0].id,h.id);assert.equal(collaboration.facts[0].source,'manual');assert.equal(collaboration.facts[0].kind,'sent');assert.deepEqual(handoff.handoff,h);assert.deepEqual(operation.item,original);assert.equal(createHash('sha256').update(bytes).digest('hex'),content.sha256);assert.deepEqual(bytes,Buffer.from([0,13,10,255,123,1]));return {brief,collaboration,handoff,operation,hash:content.sha256};}
+                                                                                                    ^
+
+TypeError: res.ok is not a function
+    at get (file:///workspace/artifacts/task-align/review-121b/host-restart.mjs:9:101)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async read (file:///workspace/artifacts/task-align/review-121b/host-restart.mjs:9:138)
+    at async file:///workspace/artifacts/task-align/review-121b/host-restart.mjs:10:44
+
+Node.js v26.14.0

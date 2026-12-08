@@ -1,0 +1,441 @@
+收件箱 · OptraCall
+COMPOSE [
+  {
+    tag: 'SELECT',
+    id: '',
+    name: '',
+    value: 'mail',
+    disabled: false,
+    required: false,
+    placeholder: undefined
+  },
+  {
+    tag: 'INPUT',
+    id: 'mail-list-search',
+    name: '',
+    value: '',
+    disabled: false,
+    required: false,
+    placeholder: '搜索任务、执行者、Case 或交付…'
+  },
+  {
+    tag: 'SELECT',
+    id: '',
+    name: '',
+    value: '',
+    disabled: false,
+    required: false,
+    placeholder: undefined
+  },
+  {
+    tag: 'INPUT',
+    id: 'ct-title',
+    name: 'title',
+    value: '',
+    disabled: false,
+    required: true,
+    placeholder: ''
+  },
+  {
+    tag: 'SELECT',
+    id: 'ct-caseId',
+    name: 'caseId',
+    value: '',
+    disabled: false,
+    required: false,
+    placeholder: undefined
+  },
+  {
+    tag: 'SELECT',
+    id: 'ct-strategyId',
+    name: 'strategyId',
+    value: '',
+    disabled: true,
+    required: false,
+    placeholder: undefined
+  },
+  {
+    tag: 'SELECT',
+    id: 'ct-workKind',
+    name: 'workKind',
+    value: 'self',
+    disabled: false,
+    required: false,
+    placeholder: undefined
+  },
+  {
+    tag: 'INPUT',
+    id: 'ct-owner',
+    name: 'owner',
+    value: '林悦',
+    disabled: false,
+    required: false,
+    placeholder: ''
+  },
+  {
+    tag: 'TEXTAREA',
+    id: 'ct-body',
+    name: 'body',
+    value: '',
+    disabled: false,
+    required: false,
+    placeholder: ''
+  }
+]
+DIALOG [
+  '新建任务 / 行动任务名称主 Case（可选）独立任务 · 暂不关联 Case提升新客 30 日复购推进华东门店体验升级验证会员权益新方案梳理企业业务口径策略（可选）暂未指定策略未指定策略也可推进；独立任务不要求 Case 先存在。处理方式自办行动 · 轻量记录与完成委派协作 · 完善说明书再外发负责人（可选）行动说明（可稍后补充）取消创建任务'
+]
+BUTTONS [
+  '',
+  '澄澄川零售本地工作空间',
+  '撰写任务⌘N',
+  '收件箱3',
+  '草稿箱4',
+  '已外发2',
+  '全部任务9',
+  '已归档1',
+  '决策星图',
+  '目标管理',
+  '知识资产',
+  '设置',
+  '',
+  '',
+  '',
+  '搜索任务、Case、知识…/',
+  '中EN',
+  '',
+  '',
+  '悦',
+  '\n                收取\n              ',
+  '\n              Case\n            ',
+  '全部',
+  '需我处理',
+  '有交付',
+  '\n' +
+    '      \n' +
+    '      \n' +
+    '        \n' +
+    '          外部运营 Agent\n' +
+    '          \n' +
+    '            ↙ 收回\n' +
+    '            12/5\n' +
+    '          \n' +
+    '        \n' +
+    '        设计首购后 7 日触达方案\n' +
+    '        提交 3 个服务触点、配套文案和试点观察计划。退款与取消客户排除规则已注明。\n' +
+    '        \n' +
+    '          提升新客 30 日复购\n' +
+    '          待验收\n' +
+    '          交付 v1\n' +
+    '        \n' +
+    '      \n' +
+    '    ',
+  '\n' +
+    '      \n' +
+    '      \n' +
+    '        \n' +
+    '          人工协作者\n' +
+    '          \n' +
+    '            ↙ 收回\n' +
+    '            12/4\n' +
+    '          \n' +
+    '        \n' +
+    '        核对会员权益试点反馈\n' +
+    '        整理 12 条反馈、3 项待确认问题，业务效果仍待观察。\n' +
+    '        \n' +
+    '          验证会员权益新方案\n' +
+    '          待验收\n' +
+    '          交付 v1\n' +
+    '        \n' +
+    '      \n' +
+    '    ',
+  '\n' +
+    '      \n' +
+    '      \n' +
+    '        \n' +
+    '          用户研究伙伴\n' +
+    '          \n' +
+    '            ↗ 在途\n' +
+    '            12/6\n' +
+    '          \n' +
+    '        \n' +
+    '        完成新客访谈并整理需求\n' +
+    '        用户研究伙伴已承接，正在整理访谈\n' +
+    '        \n' +
+    '          提升新客 30 日复购\n' +
+    '          外部执行中\n' +
+    '          1 份资料\n' +
+    '        \n' +
+    '      \n' +
+    '    ',
+  '返回列表',
+  '验收收回',
+  '退回补充',
+  '不予通过',
+  'AI 助手',
+  '完整任务页 ↗',
+  '提升新客 30 日复购',
+  '\n            展开正文 \n          ',
+  '\n' +
+    '          7 日触达方案、消息内容草案、试点观察指标与退出条件。\n' +
+    '          点击展开完整说明书 v2 · 2 份参考资料\n' +
+    '        ',
+  '检查回执',
+  '承接',
+  '开始',
+  '提交交付',
+  '请求澄清',
+  '阅读完整原件与验收依据',
+  '验收通过并收回',
+  '要求补充说明',
+  '不予通过',
+  'AI 助手',
+  '',
+  '取消',
+  '创建任务'
+]
+CSS [
+  {
+    className: 'modal wide',
+    width: '740px',
+    background: 'rgb(255, 255, 255)',
+    borderRadius: '16px',
+    fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif'
+  }
+]
+AFTER CREATE 跳到主要内容
+OptraCall
+Aurora
+持续做出更好的决策
+澄
+澄川零售
+本地工作空间
+撰写任务
+⌘N
+
+任务信箱
+
+收件箱
+3
+草稿箱
+5
+已外发
+2
+全部任务
+10
+已归档
+1
+
+业务中枢
+
+决策星图
+目标管理
+知识资产
+本地已保存
+离线演示 · 示例数据
+设置
+澄川零售
+/
+任务
+设计预览 · 04
+搜索任务、Case、知识…
+/
+中
+EN
+悦
+返回上个位置
+页面帮助
+任务中心
+独立任务
+TASK-109
+待完善
+独立复核冻结任务
+
+A · 自办行动 · 独立任务 · 林悦
+
+关联 Case
+编辑说明
+完成自办行动
+行动说明 / Brief
+v1
+当前保存版 · 尚未外发
+保留准确说明与历史，不自动外发。
+行动过程
+已创建任务，尚无其它过程记录。
+AI 助手
+任务已创建，行动与 Task 为同一对象
+LINKS [
+  '跳到主要内容',           '',
+  '澄澄川零售本地工作空间', '撰写任务⌘N',
+  '收件箱3',                '草稿箱5',
+  '已外发2',                '全部任务10',
+  '已归档1',                '决策星图',
+  '目标管理',               '知识资产',
+  '设置',                   '',
+  '',                       '',
+  '搜索任务、Case、知识…/', '中EN',
+  '',                       '',
+  '悦',                     '返回上个位置',
+  '页面帮助',               '任务中心',
+  '关联 Case',              '编辑说明',
+  '完成自办行动',           'AI 助手'
+]
+ASSOC FORM 关联 Case 与策略
+
+独立复核冻结任务
+
+主 Case
+提升新客 30 日复购
+推进华东门店体验升级
+验证会员权益新方案
+梳理企业业务口径
+策略（可选）
+暂未指定策略
+先解决首购后的使用疑问
+小范围验证持续触达方案
+
+保留 Task 身份、说明书和历史，不自动带入共同约定或生成交接。
+
+取消
+确认关联
+ASSOC FIELDS [
+  {
+    id: 'ct-caseId',
+    value: 'c01',
+    disabled: false,
+    options: [ [Object], [Object], [Object], [Object] ]
+  },
+  {
+    id: 'ct-strategyId',
+    value: '',
+    disabled: false,
+    options: [ [Object], [Object], [Object] ]
+  }
+]
+ASSOCIATED 跳到主要内容
+OptraCall
+Aurora
+持续做出更好的决策
+澄
+澄川零售
+本地工作空间
+撰写任务
+⌘N
+
+任务信箱
+
+收件箱
+3
+草稿箱
+5
+已外发
+2
+全部任务
+10
+已归档
+1
+
+业务中枢
+
+决策星图
+目标管理
+知识资产
+本地已保存
+离线演示 · 示例数据
+设置
+澄川零售
+/
+任务
+设计预览 · 04
+搜索任务、Case、知识…
+/
+中
+EN
+悦
+返回上个位置
+页面帮助
+任务中心
+推进华东门店体验升级
+TASK-109
+待完善
+独立复核冻结任务
+
+A · 自办行动 · 推进华东门店体验升级 / 未指定策略 · 林悦
+
+调整策略
+编辑说明
+完成自办行动
+行动说明 / Brief
+v1
+当前保存版 · 尚未外发
+保留准确说明与历史，不自动外发。
+行动过程
+
+调整归属：独立任务 → 推进华东门店体验升级 / 未指定策略
+
+林悦 · 2026-12-08T15:22:49.982Z
+AI 助手
+任务归属已保存，原身份与要求保持
+REOPENED 跳到主要内容
+OptraCall
+Aurora
+持续做出更好的决策
+澄
+澄川零售
+本地工作空间
+撰写任务
+⌘N
+
+任务信箱
+
+收件箱
+3
+草稿箱
+5
+已外发
+2
+全部任务
+10
+已归档
+1
+
+业务中枢
+
+决策星图
+目标管理
+知识资产
+本地已保存
+离线演示 · 示例数据
+设置
+澄川零售
+/
+任务
+设计预览 · 04
+搜索任务、Case、知识…
+/
+中
+EN
+悦
+返回上个位置
+页面帮助
+任务中心
+推进华东门店体验升级
+TASK-109
+待完善
+独立复核冻结任务
+
+A · 自办行动 · 推进华东门店体验升级 / 未指定策略 · 林悦
+
+调整策略
+编辑说明
+完成自办行动
+行动说明 / Brief
+v1
+当前保存版 · 尚未外发
+保留准确说明与历史，不自动外发。
+行动过程
+
+调整归属：独立任务 → 推进华东门店体验升级 / 未指定策略
+
+林悦 · 2026-12-08T15:22:49.982Z
+AI 助手

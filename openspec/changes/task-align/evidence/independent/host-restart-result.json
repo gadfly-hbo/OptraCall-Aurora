@@ -1,0 +1,374 @@
+{
+  "dataDir": "/workspace/artifacts/task-align/review-121b/product-workspace-ZNtCLV",
+  "task": "017828c3-598f-4efc-9c85-4354992974d6",
+  "operationId": "61c0e129-c4d4-46e6-8b1b-61276856a48b",
+  "handoffId": "a439ae03-4ed0-44f5-99e7-56ba4d43fae9",
+  "checks": {
+    "brief": {
+      "contract": "aurora.brief/1",
+      "item": {
+        "kind": "task",
+        "id": "017828c3-598f-4efc-9c85-4354992974d6",
+        "workspaceId": "a3bc0dee-c1c8-4ee1-a3c7-4eb84903c12c",
+        "code": "T-000002",
+        "name": "独立复核人工交接",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 3,
+        "createdAt": "2026-12-08T15:28:00.318Z",
+        "updatedAt": "2026-12-08T15:28:05.445Z",
+        "caseId": null,
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "queued"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "current": {
+        "id": "cde8385d-82f0-4816-8871-86f572be112b",
+        "workspaceId": "a3bc0dee-c1c8-4ee1-a3c7-4eb84903c12c",
+        "taskId": "017828c3-598f-4efc-9c85-4354992974d6",
+        "caseId": null,
+        "version": 1,
+        "body": "# 独立工作\n交付完整结果与原件。验收核对证据和准确范围。",
+        "references": [],
+        "reason": "",
+        "providedBy": "",
+        "savedAt": "2026-12-08T15:28:00.318Z",
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        }
+      },
+      "draft": null
+    },
+    "collaboration": {
+      "contract": "aurora.collaboration/1",
+      "item": {
+        "kind": "task",
+        "id": "017828c3-598f-4efc-9c85-4354992974d6",
+        "workspaceId": "a3bc0dee-c1c8-4ee1-a3c7-4eb84903c12c",
+        "code": "T-000002",
+        "name": "独立复核人工交接",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 3,
+        "createdAt": "2026-12-08T15:28:00.318Z",
+        "updatedAt": "2026-12-08T15:28:05.445Z",
+        "caseId": null,
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "queued"
+      },
+      "actor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "revision": 2,
+      "priorHistoryUnknown": false,
+      "currentHandoffId": "a439ae03-4ed0-44f5-99e7-56ba4d43fae9",
+      "adoptedHandoffId": null,
+      "handoffs": [
+        {
+          "id": "a439ae03-4ed0-44f5-99e7-56ba4d43fae9",
+          "workspaceId": "a3bc0dee-c1c8-4ee1-a3c7-4eb84903c12c",
+          "taskId": "017828c3-598f-4efc-9c85-4354992974d6",
+          "caseId": null,
+          "projectId": null,
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "合成人工执行者",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-08T15:28:04.773Z",
+          "briefVersion": 1,
+          "state": {
+            "handoffId": "a439ae03-4ed0-44f5-99e7-56ba4d43fae9",
+            "send": "sent",
+            "external": "sent",
+            "accepted": false,
+            "started": false,
+            "blocked": false,
+            "paused": false,
+            "lastOccurredAt": null,
+            "lastRecordedAt": "2026-12-08T15:28:05.443Z"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "id": "bdc9e5be-a277-43b8-a1aa-dd94f693fb1b",
+          "workspaceId": "a3bc0dee-c1c8-4ee1-a3c7-4eb84903c12c",
+          "taskId": "017828c3-598f-4efc-9c85-4354992974d6",
+          "handoffId": "a439ae03-4ed0-44f5-99e7-56ba4d43fae9",
+          "kind": "sent",
+          "revision": 2,
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "source": "manual",
+          "evidence": "独立复核合成发送事实，未调用真实渠道",
+          "occurredAt": null,
+          "recordedAt": "2026-12-08T15:28:05.443Z",
+          "materialsProvided": true,
+          "rightsDisposition": "",
+          "priorStateBasis": "",
+          "applied": true
+        }
+      ],
+      "requests": []
+    },
+    "handoff": {
+      "contract": "aurora.handoff/1",
+      "item": {
+        "kind": "task",
+        "id": "017828c3-598f-4efc-9c85-4354992974d6",
+        "workspaceId": "a3bc0dee-c1c8-4ee1-a3c7-4eb84903c12c",
+        "code": "T-000002",
+        "name": "独立复核人工交接",
+        "creator": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "revision": 3,
+        "createdAt": "2026-12-08T15:28:00.318Z",
+        "updatedAt": "2026-12-08T15:28:05.445Z",
+        "caseId": null,
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "queued"
+      },
+      "handoff": {
+        "id": "a439ae03-4ed0-44f5-99e7-56ba4d43fae9",
+        "workspaceId": "a3bc0dee-c1c8-4ee1-a3c7-4eb84903c12c",
+        "taskId": "017828c3-598f-4efc-9c85-4354992974d6",
+        "caseId": null,
+        "projectId": null,
+        "sequence": 1,
+        "kind": "initial",
+        "predecessorId": null,
+        "recipient": "合成人工执行者",
+        "visibility": "restricted",
+        "publicSummary": "",
+        "note": "",
+        "snapshot": {
+          "task": {
+            "id": "017828c3-598f-4efc-9c85-4354992974d6",
+            "code": "T-000002",
+            "name": "独立复核人工交接",
+            "caseId": null,
+            "projectId": null
+          },
+          "brief": {
+            "id": "cde8385d-82f0-4816-8871-86f572be112b",
+            "workspaceId": "a3bc0dee-c1c8-4ee1-a3c7-4eb84903c12c",
+            "taskId": "017828c3-598f-4efc-9c85-4354992974d6",
+            "caseId": null,
+            "version": 1,
+            "body": "# 独立工作\n交付完整结果与原件。验收核对证据和准确范围。",
+            "references": [],
+            "reason": "",
+            "providedBy": "",
+            "savedAt": "2026-12-08T15:28:00.318Z",
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            }
+          },
+          "references": [],
+          "contents": [
+            {
+              "id": "24856cb0-38cf-4800-98e6-70e9a4e3d213",
+              "workspaceId": "a3bc0dee-c1c8-4ee1-a3c7-4eb84903c12c",
+              "operationId": "275c6334-50e1-4492-9b3a-2f59946ede74",
+              "name": "独立复核原件.bin",
+              "sizeBytes": 6,
+              "sha256": "2d8cfbfcec820d250fcb1360aef012cb43298632504dea6c076686903e4460ee",
+              "mediaType": "application/octet-stream",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "local:1000",
+                "name": "agent"
+              },
+              "savedAt": "2026-12-08T15:28:00.809Z"
+            }
+          ]
+        },
+        "actor": {
+          "kind": "local",
+          "id": "local:1000",
+          "name": "agent"
+        },
+        "preparedAt": "2026-12-08T15:28:04.773Z"
+      },
+      "state": {
+        "handoffId": "a439ae03-4ed0-44f5-99e7-56ba4d43fae9",
+        "send": "sent",
+        "external": "sent",
+        "accepted": false,
+        "started": false,
+        "blocked": false,
+        "paused": false,
+        "lastOccurredAt": null,
+        "lastRecordedAt": "2026-12-08T15:28:05.443Z"
+      }
+    },
+    "operation": {
+      "contract": "aurora.operation/1",
+      "state": "committed",
+      "item": {
+        "contract": "aurora.collaboration-mutation/1",
+        "operationId": "61c0e129-c4d4-46e6-8b1b-61276856a48b",
+        "taskId": "017828c3-598f-4efc-9c85-4354992974d6",
+        "item": {
+          "kind": "task",
+          "id": "017828c3-598f-4efc-9c85-4354992974d6",
+          "workspaceId": "a3bc0dee-c1c8-4ee1-a3c7-4eb84903c12c",
+          "code": "T-000002",
+          "name": "独立复核人工交接",
+          "creator": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "owner": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "revision": 2,
+          "createdAt": "2026-12-08T15:28:00.318Z",
+          "updatedAt": "2026-12-08T15:28:04.778Z",
+          "caseId": null,
+          "projectId": null,
+          "summary": "",
+          "purpose": "",
+          "dueDate": null,
+          "priority": "normal",
+          "status": "draft"
+        },
+        "revision": 1,
+        "action": "prepare",
+        "handoff": {
+          "id": "a439ae03-4ed0-44f5-99e7-56ba4d43fae9",
+          "workspaceId": "a3bc0dee-c1c8-4ee1-a3c7-4eb84903c12c",
+          "taskId": "017828c3-598f-4efc-9c85-4354992974d6",
+          "caseId": null,
+          "projectId": null,
+          "sequence": 1,
+          "kind": "initial",
+          "predecessorId": null,
+          "recipient": "合成人工执行者",
+          "visibility": "restricted",
+          "publicSummary": "",
+          "note": "",
+          "snapshot": {
+            "task": {
+              "id": "017828c3-598f-4efc-9c85-4354992974d6",
+              "code": "T-000002",
+              "name": "独立复核人工交接",
+              "caseId": null,
+              "projectId": null
+            },
+            "brief": {
+              "id": "cde8385d-82f0-4816-8871-86f572be112b",
+              "workspaceId": "a3bc0dee-c1c8-4ee1-a3c7-4eb84903c12c",
+              "taskId": "017828c3-598f-4efc-9c85-4354992974d6",
+              "caseId": null,
+              "version": 1,
+              "body": "# 独立工作\n交付完整结果与原件。验收核对证据和准确范围。",
+              "references": [],
+              "reason": "",
+              "providedBy": "",
+              "savedAt": "2026-12-08T15:28:00.318Z",
+              "actor": {
+                "kind": "local",
+                "id": "local:1000",
+                "name": "agent"
+              }
+            },
+            "references": [],
+            "contents": [
+              {
+                "id": "24856cb0-38cf-4800-98e6-70e9a4e3d213",
+                "workspaceId": "a3bc0dee-c1c8-4ee1-a3c7-4eb84903c12c",
+                "operationId": "275c6334-50e1-4492-9b3a-2f59946ede74",
+                "name": "独立复核原件.bin",
+                "sizeBytes": 6,
+                "sha256": "2d8cfbfcec820d250fcb1360aef012cb43298632504dea6c076686903e4460ee",
+                "mediaType": "application/octet-stream",
+                "representation": {
+                  "kind": "original_bytes"
+                },
+                "actor": {
+                  "kind": "local",
+                  "id": "local:1000",
+                  "name": "agent"
+                },
+                "savedAt": "2026-12-08T15:28:00.809Z"
+              }
+            ]
+          },
+          "actor": {
+            "kind": "local",
+            "id": "local:1000",
+            "name": "agent"
+          },
+          "preparedAt": "2026-12-08T15:28:04.773Z"
+        },
+        "recordId": "a439ae03-4ed0-44f5-99e7-56ba4d43fae9",
+        "changed": true
+      }
+    },
+    "hash": "2d8cfbfcec820d250fcb1360aef012cb43298632504dea6c076686903e4460ee"
+  }
+}

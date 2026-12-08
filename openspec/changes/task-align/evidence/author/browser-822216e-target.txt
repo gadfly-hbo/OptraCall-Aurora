@@ -1,0 +1,11 @@
+✔ browser TASK-ALIGN: independent Task, Brief and first Case association keep saved identity/origin after reload (8244.39762ms)
+✔ browser TASK-ALIGN: lost independent create ACK resolves original operation once without inventing a Case (1593.81267ms)
+✔ browser TASK-ALIGN: independent Brief edits, actual file/manual handoff and historical exact reader stay usable (6024.942741ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16354.027259
