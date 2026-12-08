@@ -1,5 +1,5 @@
 {
-  "kind": "prior read-only Demo assessment and documentation checks; not production UI acceptance",
+  "kind": "prior Demo assessment, documentation checks and initial independent review; not production UI acceptance",
   "files": [
     {
       "path": "archive-comparison.json",
@@ -8,13 +8,28 @@
     },
     {
       "path": "author-checks.md",
-      "bytes": 1251,
-      "sha256": "02d96667c0e12c601f87662b098d18b37bc33a74c7ede6f014e176bb20cb5a43"
+      "bytes": 1607,
+      "sha256": "ddd0f025576bcd6ccec6bf405883a602c9ba421bdb237e5fd180a7e35db09f89"
     },
     {
       "path": "browser-reading.md",
       "bytes": 3500,
       "sha256": "a8d36d86ec4b8ba0cfc88d888162352b79c7cab188cf8e7526f321fdb73453dd"
+    },
+    {
+      "path": "independent-initial/audit.json",
+      "bytes": 3709,
+      "sha256": "a254ba91309404b4d7fb6788d74940ade6540dfdb3728697a58df262cf351737"
+    },
+    {
+      "path": "independent-initial/candidate-manifest.json",
+      "bytes": 25180,
+      "sha256": "13af9fdf4448758ddf4fd6e6dd4407c4e5e3a78725bc750774f8d0636ed44f75"
+    },
+    {
+      "path": "independent-initial/report-initial.md",
+      "bytes": 13509,
+      "sha256": "9e945c99b9c1edea259806a7e3ea76bc099be98beba8c12eeb5e15c78f6f4be8"
     },
     {
       "path": "new-390-reader.png",
