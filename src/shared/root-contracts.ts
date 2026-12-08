@@ -21,7 +21,7 @@ export interface ProjectRoot extends RootBase {
   dueDate: string | null; status: 'active' | 'closed'; round: number;
 }
 export interface TaskRoot extends RootBase {
-  kind: 'task'; caseId: string; projectId: string | null; summary: string; purpose: string;
+  kind: 'task'; caseId: string | null; projectId: string | null; summary: string; purpose: string;
   dueDate: string | null; priority: Priority;
   status: 'draft' | 'ready' | 'queued' | 'running' | 'review' | 'changes' | 'done' | 'terminated';
 }
@@ -32,13 +32,13 @@ export interface CreateRootInput {
 }
 export interface CreateCaseInput extends CreateRootInput { background?: string; expectedOutcome?: string; priority?: Priority }
 export interface CreateProjectInput extends CreateRootInput { caseId: string; scope?: string; expectedDelivery?: string; dueDate?: string | null }
-export interface CreateTaskInput extends CreateRootInput { caseId: string; projectId?: string | null; summary?: string; purpose?: string; dueDate?: string | null; priority?: Priority; references?:TaskReference[];followupOf?:string|null;initialBrief?:{body:string;references:BriefSelection[];providedBy:string} }
+export interface CreateTaskInput extends CreateRootInput { caseId?: string | null; projectId?: string | null; summary?: string; purpose?: string; dueDate?: string | null; priority?: Priority; references?:TaskReference[];followupOf?:string|null;initialBrief?:{body:string;references:BriefSelection[];providedBy:string} }
 export interface RenameRootInput {
   workspaceId: string; operationId: string; id: string; expectedRevision: number; name: string; reason?: string;
 }
 export interface RootEvent {
   id: string; workspaceId: string; kind: RootKind; subjectId: string;
-  caseId: string; projectId: string | null; taskId: string | null;
+  caseId: string | null; projectId: string | null; taskId: string | null;
   revision: number; action: 'created' | 'renamed' | 'updated' | 'status_changed' | 'closed' | 'reopened'
     | 'decision_created' | 'decision_corrected' | 'decision_replaced' | 'decision_withdrawn'
     | 'milestone_created' | 'milestone_changed' | 'agreement_saved' | 'task_organized' | 'task_terminated' | 'task_restored'

@@ -1,0 +1,205 @@
+{
+  "kind": "verbatim raw outputs; no source/spec/test exclusions",
+  "files": [
+    {
+      "path": "openspec/changes/task-align/evidence/author/app-context.txt",
+      "sha256": "a77a4ba9b99284e4fc7b0318e1634081b2d3ed4ff210302cd89f89ed87db2830"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/app-red.txt",
+      "sha256": "0a4c3f1506cda6f92221f121965c92faa88d73d59e82579efe2c7a87245ea9a4"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/app-review-fix.txt",
+      "sha256": "7954a6717145a8fd32e923d26ce8ab3c652f404ca08e23f5ea3cf59192e3a6c7"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/audit-822216e.txt",
+      "sha256": "6d8c5c8f3d7684adb070417bd608d01ae90aa3dc26a65af03ffda4955f38d9a3"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/baseline-check.txt",
+      "sha256": "591f332a21f351867c6d1665cf9ba12666ed2806328da27a9c3b6940f9074487"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/browser-81a1c0f-affected.txt",
+      "sha256": "d1886ccb8d65b53e5b667db6a88f79fe650934f5b86a355b05cef48ac02ff469"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/browser-822216e-full.txt",
+      "sha256": "5628f13736ab9849de46bc73e1df8851d3b9b7ff9aab076482057e012d30d8a4"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/browser-822216e-target.txt",
+      "sha256": "970c07aafc58bf008131ef994476613fd8214e4c094d385bc67cd8fe504a6503"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/browser-wip-75.txt",
+      "sha256": "e1d1f0a507bfceafa03206a7172e4c300f5d24e888b8e1a0313ec5860e0b065f"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/check-01.txt",
+      "sha256": "3afa964a2f14642aff1f1c84de2ef7747b08baa882eacac9f4b6d051e872dacc"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/check-03.txt",
+      "sha256": "c8790fc5c0058aff87a500c684413aaf202fe0d7f5d5c20b87c515e8b2823889"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/check-81a1c0f.txt",
+      "sha256": "2aa4d9b57657749ecb34ae252e386ff77b6bea389899213cb4e4bfd70af768e7"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/check-822216e.txt",
+      "sha256": "3ad9f7211f468db226c99c05a9d5357061065574a183155e0efc283df50f4cb9"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/check-final.txt",
+      "sha256": "8c4753796364abbfef8ff1a73fc6dcb29f1b047ebab73966ebfd692e7c537fa4"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/ci-121b-check-excerpt.txt",
+      "sha256": "c22df7d2948d78aed5bfba86524a53eaa8f232f54e3078432a8ec947a7bd21ec"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/ci-81a1c0f-verification.txt",
+      "sha256": "697d7adc2852e2d8b60e602fb92e6deef24395689321f5aca0a2814f89b048f0"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/coverage-822216e.txt",
+      "sha256": "1bc1b33d92d69f4211f5772d3829f768ccf72f42108f94aa8cfa6eadb1052670"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/demo-link-save.txt",
+      "sha256": "1f53a885ec54a18ccabb35c27be8ef5ed6e11848a97ccf587e3c92b7cd7b34bd"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/demo-link3.txt",
+      "sha256": "cff703db44345d19d5d2694378f2f688633b2676cf1c8d60dead4595d7999285"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/demo-reading.txt",
+      "sha256": "986ea3093b9e2a194673b2279f5bb44cae388f2ba924beb83c8bab0c2dc880d7"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/first-check.txt",
+      "sha256": "df0cece37ee480ad69cb5f7db9df7904b3830ef6f4de1b69eddc56a437ce19f0"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/author/schema-portable.txt",
+      "sha256": "94c1c0fe6c2f9e62057db00c871edb33c5ae589def08b05e140e6c432963e32c"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/coverage.log",
+      "sha256": "1bc1b33d92d69f4211f5772d3829f768ccf72f42108f94aa8cfa6eadb1052670"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/demo-reading.log",
+      "sha256": "00838acf70e0f919354e3fa764eb694bc70470fdf61dbd0c71e5046cb302b27d"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/diff-check.log",
+      "sha256": "f172e649c3247cc22f4daf003c8524fa10d373d0f6c459a62b9fe81cc174248c"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/host-restart-harness-fail.log",
+      "sha256": "b817eda7ca36c542df130ecd39263290fdf130e527c77baa6f901e750d79e4a8"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/host-restart.log",
+      "sha256": "f13ab8a6fe45762ebaa89ad2ab894c2370c7504b87edf677db13539805e6aeb2"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/independent-121b.log",
+      "sha256": "5d0b476e9d90475610d75b9b6ae6262518097962b1dc9421a8992f3fd4a9b75d"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/independent-822216e.log",
+      "sha256": "20ce29498f0cf15a5fc53b8e89a4f983b867a6ffc35285ff011b9401f4562603"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/independent-first-fixture-fail.log",
+      "sha256": "08a864f48673549e3696d34850f89947efed05a37ad8d2e646bd4db6e83f0a40"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/independent.log",
+      "sha256": "5d0b476e9d90475610d75b9b6ae6262518097962b1dc9421a8992f3fd4a9b75d"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/metadata-0093-coverage.log",
+      "sha256": "1bc1b33d92d69f4211f5772d3829f768ccf72f42108f94aa8cfa6eadb1052670"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/metadata-0093-first-harness-fail.log",
+      "sha256": "ffafcd725f435c28f5e433186e85cab17bceaae27582d02fda0c2fd393ff28ca"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/metadata-0093-verify.log",
+      "sha256": "0959c3be780810633aadf530cfbf6d1bec0e1b088d37cde32c7046d8103a366c"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/migration-first-harness-fail.log",
+      "sha256": "46bd248d086048ab12660795f8f0c272ab361f177504714122b9b78377a812f0"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/migration.log",
+      "sha256": "c8d940ef98e5ae9801854a5b2d04265ed788b952fa3bab4a893d8ef2e83c616f"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/product-browser.log",
+      "sha256": "0c15702525fd4409bec4ba523465ee029af334003fcf94e3bb23cd536115233f"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/product-first-harness-fail.log",
+      "sha256": "9974138be9ee2edf041a9fc884c6d0fa979fafe08b0a7454cc2910a59d16069f"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/product-host.log",
+      "sha256": "cbca464f6ce48011f54d63a5b9f62ef6f8b87a099436662fb4a6755214173588"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/source-guards.log",
+      "sha256": "dd8454e0c2c75f80aef5577e06806e310f0ba3bf72b3661d7a7388e77b0e7537"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/targeted-tests.log",
+      "sha256": "fd23364cc776c8c86bcb3d4864776b1ec479cd47eab66de09be62888e5f268d8"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/unknown-and-guards.log",
+      "sha256": "fb77ede702a8cc35781ae4a7cb76f2540b1cdf1181d0ed1183a43566db8057f9"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/visual-81a.log",
+      "sha256": "492efceeb8346b45760d2a2c03f348c239e057c8aa9c0581bd36d5d53c6a6adf"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/visual81-host.log",
+      "sha256": "26ca4b6bce9ad92d055b5488c8621a4e25bbff477fad477d7b9084644266d9c2"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/schema/green-final.txt",
+      "sha256": "b1a1b822f3748d59241b31bfc34e9fe1d0f1998bcbad9e8e1d556b80274de3a3"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/schema/green-initial.txt",
+      "sha256": "7e5b9ba59aa76c7eec93fdd0d882521ccd4a105837154b784f91bb54a988b9e3"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/schema/green-second.txt",
+      "sha256": "2cc7e9d518e055d832a2e03f8c282e887540185f9947e4e457a524f6b4bed0b0"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/schema/green-third.txt",
+      "sha256": "0cf14779735cbd3d0fbb9eed814f754013a3fa3ab7e96fc70393853a9b0b19a9"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/schema/red-valid-fixture.txt",
+      "sha256": "1265a6f1fb6e36d5d31ba9c921bde3e62f85b648ebf111a6e9fffb214a906e53"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/schema/red.txt",
+      "sha256": "29da113517fa80263fb22f0f7e3ee9288a1c205d286142b441f2f9eb9ca0b9a8"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "build": {
+    "commit": "822216ef68e2ccc1ac60adc839329414b6ef712c",
+    "dirty": true,
+    "hostSha256": "d36e909e3583ce57b6ec54748c2a37cd33d4ff32e1d94165c55f964ed242232b",
+    "client": {
+      "app.js": "c325538626866667babcd0ccbe15db15e0acf360392e71ca422b7970b8537b1e",
+      "app.css": "351c4fd27ad8090342719493140cdd41fd500d055144cceb655aefeabbb215ff",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "dataDir": "/workspace/artifacts/task-align/review-121b/product-workspace-ZNtCLV",
+  "origin": "http://127.0.0.1:36045",
+  "task": "9ab9589a-88dd-4b42-94d4-c3c3dc228d3c",
+  "caseId": "ffc2dfb0-ab9b-4c9e-8e14-ff3c5346e6f1",
+  "manualTask": "017828c3-598f-4efc-9c85-4354992974d6",
+  "assocRequest": {
+    "workspaceId": "a3bc0dee-c1c8-4ee1-a3c7-4eb84903c12c",
+    "operationId": "a53aa269-35a5-47de-89d8-de9171b06585",
+    "expectedRevision": 3,
+    "caseId": "ffc2dfb0-ab9b-4c9e-8e14-ff3c5346e6f1",
+    "expectedCaseRevision": 2
+  },
+  "errors": []
+}

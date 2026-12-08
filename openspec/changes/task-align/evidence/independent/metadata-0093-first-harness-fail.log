@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/artifacts/task-align/review-121b/metadata-0093-verify.py", line 34, in <module>
+    matches=[str(f) for f in sources.get(Path(p).name,[]) if sha(f.read_bytes())==item['sha256']];assert matches,p
+                                                                                                         ^^^^^^^
+AssertionError: openspec/changes/task-align/evidence/author/app-context.txt

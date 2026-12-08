@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {mkdirSync,mkdtempSync,readFileSync,cpSync,writeFileSync} from 'node:fs';
+import {randomUUID,createHash} from 'node:crypto';
+import {DatabaseSync} from 'node:sqlite';
+import {openWorkspaceStore} from '/workspace/OptraCall-Aurora/src/server/storage.ts';
+import {createRootCommands} from '/workspace/OptraCall-Aurora/src/server/root-commands.ts';
+import {createContentCommands} from '/workspace/OptraCall-Aurora/src/server/content-commands.ts';
+import {WORKSPACE_SCHEMA,ROOT_SCHEMA,CASE_PROJECT_SCHEMA,hasExpectedSchema} from '/workspace/OptraCall-Aurora/src/server/root-schema.ts';
+import {CASE_RECORD_SCHEMA} from '/workspace/OptraCall-Aurora/src/server/case-record-schema.ts';
+import {PROJECT_RECORD_SCHEMA} from '/workspace/OptraCall-Aurora/src/server/project-record-schema.ts';
+import {TASK_SCHEMA} from '/workspace/OptraCall-Aurora/src/server/task-schema.ts';
+import {BRIEF_SCHEMA} from '/workspace/OptraCall-Aurora/src/server/brief-schema.ts';
+import {CONTENT_SCHEMA} from '/workspace/OptraCall-Aurora/src/server/content-schema.ts';
+import {COLLABORATION_SCHEMA} from '/workspace/OptraCall-Aurora/src/server/collaboration-schema.ts';
+const out='/workspace/artifacts/task-align/review-121b',dir=mkdtempSync(out+'/migration-v9-'),w=randomUUID(),actor={kind:'local',id:'independent:migration',name:'独立迁移核对'},op=()=>({workspaceId:w,operationId:randomUUID()});
+for(const p of ['contents','staging','native','derived'])mkdirSync(dir+'/'+p);
+const db=new DatabaseSync(dir+'/aurora.sqlite');
+for(const sql of [WORKSPACE_SCHEMA,ROOT_SCHEMA,CASE_PROJECT_SCHEMA,CASE_RECORD_SCHEMA,PROJECT_RECORD_SCHEMA,TASK_SCHEMA,BRIEF_SCHEMA,CONTENT_SCHEMA,COLLABORATION_SCHEMA])db.exec(sql);
+db.prepare('INSERT INTO workspaces VALUES(1,?,?,?)').run(w,'独立schema9副本','2026-12-08T00:00:00.000Z');db.exec('PRAGMA foreign_keys=ON; PRAGMA application_id=1096110657; PRAGMA user_version=9');
+const files=createContentCommands(db,w,actor,dir),r=createRootCommands(db,w,actor,files),a=r.createCase({...op(),name:'原Case'}),p1=r.createProject({...op(),caseId:a.id,name:'同名旧Project',scope:'范围一',owner:null}),p2=r.createProject({...op(),caseId:a.id,name:'同名旧Project',scope:'范围二',owner:{kind:'person',name:'另责任人'}});
+const g1=r.projectRecords.write({...op(),projectId:p1.id,expectedRevision:p1.revision,expectedRound:1,action:'save_agreement',expectedVersion:0,content:'原约定一\r\n原字节'}).record;
+const g2=r.projectRecords.write({...op(),projectId:p2.id,expectedRevision:p2.revision,expectedRound:1,action:'save_agreement',expectedVersion:0,content:'原约定二不同\n'}).record;
+const ref={kind:'agreement',workspaceId:w,caseId:a.id,projectId:p1.id,recordId:g1.id,version:g1.version},request={...op(),name:'原Task',caseId:a.id,projectId:p1.id,initialBrief:{body:'交付原结果。验收核对原件。\r\n',references:[ref],providedBy:'原提供人'}},task=r.createTask(request);
+r.briefs.saveDraft({...op(),id:task.id,expectedDraftRevision:0,baseVersion:1,baseTaskRevision:1,body:'未提交原稿\r\n',references:[ref],reason:'原原因',providedBy:'原提供人'});
+const bytes=Buffer.from('原件二进制\r\n\0'),file=await files.save({...op(),name:'原件.bin',sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),mediaType:'application/octet-stream',representation:{kind:'original_bytes'}},bytes);
+const handoff=await r.collaboration.prepare({...op(),id:task.id,expectedRevision:1,expectedCollaborationRevision:0,expectedBriefVersion:1,kind:'initial',predecessorId:null,recipient:'原人工',visibility:'restricted',publicSummary:'',referenceKeys:[`agreement:${a.id}:${p1.id}:${g1.id}:1`],contentIds:[file.content.id],requirementsConfirmed:true,note:'原交接'});
+const raw=()=>Object.fromEntries(db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*' ORDER BY name").all().map(({name})=>{const pk=db.prepare(`PRAGMA table_info(${name})`).all().filter(x=>x.pk).sort((a,b)=>a.pk-b.pk).map(x=>x.name);return [name,db.prepare(`SELECT * FROM ${name} ORDER BY ${pk.join(',')}`).all()];}));
+const original=raw();assert.equal(hasExpectedSchema(db,9),true);db.close();const originalBytes=readFileSync(dir+'/aurora.sqlite'),rollback=mkdtempSync(out+'/migration-rollback-');cpSync(dir,rollback,{recursive:true});
+let store=openWorkspaceStore(dir);const migratedDb=new DatabaseSync(dir+'/aurora.sqlite');
+for(const [name,rows] of Object.entries(original)){const pk=migratedDb.prepare(`PRAGMA table_info(${name})`).all().filter(x=>x.pk).sort((a,b)=>a.pk-b.pk).map(x=>x.name);assert.deepEqual(migratedDb.prepare(`SELECT * FROM ${name} ORDER BY ${pk.join(',')}`).all(),rows,name);}
+assert.equal(hasExpectedSchema(migratedDb,10),true);assert.deepEqual(migratedDb.prepare('PRAGMA foreign_key_check').all(),[]);const migrated=store.forActor(actor);assert.deepEqual(migrated.createTask(request),task);assert.deepEqual(migrated.collaboration.handoff(w,task.id,handoff.handoff.id).handoff,handoff.handoff);assert.deepEqual(Buffer.from((await store.contentsForActor(actor).read(w,file.content.id)).bytes),bytes);assert.equal(migrated.get('project',w,p1.id).scope,'范围一');assert.equal(migrated.get('project',w,p2.id).scope,'范围二');assert.equal(migrated.briefs.agreementUsage(w,p1.id,g1.id,1).tasks.length,1);migratedDb.close();store.close();
+const exec=DatabaseSync.prototype.exec;let injected=false;DatabaseSync.prototype.exec=function(sql){const v=exec.call(this,sql);if(!injected&&/^DROP TABLE "tasks"$/u.test(sql)){injected=true;throw Error('independent interruption after tasks DROP');}return v;};
+try{assert.throws(()=>openWorkspaceStore(rollback),e=>e.cause?.message==='independent interruption after tasks DROP');}finally{DatabaseSync.prototype.exec=exec;}
+assert.equal(injected,true);assert.deepEqual(readFileSync(rollback+'/aurora.sqlite'),originalBytes);store=openWorkspaceStore(rollback);assert.equal(store.workspace.id,w);store.close();
+writeFileSync(out+'/migration-fixtures.json',JSON.stringify({dir,rollback,workspace:w,task:task.id,projects:[p1.id,p2.id],agreements:[g1.id,g2.id],tables:Object.fromEntries(Object.entries(original).map(([k,v])=>[k,v.length])),originalHash:createHash('sha256').update(originalBytes).digest('hex')},null,2));console.log('Independent populated v9 →10 all raw rows / exact refs / operation replay / handoff / bytes / duplicate Project identities PASS; DROP interruption rollback exact bytes PASS');

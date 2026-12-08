@@ -1,0 +1,102 @@
+✖ NA01/03 schema10: nullable Task birth and immutable occurrence-time records survive first Case binding (60.092926ms)
+✖ NA04/05 schema10: stable Task FKs reject null-bypass, orphan, cross-workspace and forged root kinds (73.19116ms)
+✖ NA05 schema9→10: every original row, exact Project ref, draft, handoff, receipt and payload survives (350.129664ms)
+✖ NA05 schema1–9 signatures remain exact; known upgrades preserve workspace and old rows (21.625979ms)
+✖ NA05/06 schema10 rebuild interruption rolls back original schema, rows and file bytes (318.735026ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1005.808538
+
+✖ failing tests:
+
+test at tests/server/task-align-migration.test.ts:44:1
+✖ NA01/03 schema10: nullable Task birth and immutable occurrence-time records survive first Case binding (60.092926ms)
+  Error: NOT NULL constraint failed: tasks.case_id
+      at insertTask (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:35:98)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:46:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    code: 'ERR_SQLITE_ERROR',
+    errcode: 1299,
+    errstr: 'constraint failed'
+  }
+
+test at tests/server/task-align-migration.test.ts:58:1
+✖ NA04/05 schema10: stable Task FKs reject null-bypass, orphan, cross-workspace and forged root kinds (73.19116ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 10
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:60:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 10,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/task-align-migration.test.ts:81:1
+✖ NA05 schema9→10: every original row, exact Project ref, draft, handoff, receipt and payload survives (350.129664ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 10
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:82:262)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 10,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/task-align-migration.test.ts:87:1
+✖ NA05 schema1–9 signatures remain exact; known upgrades preserve workspace and old rows (21.625979ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  9 !== 10
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:88:319)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 10,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/task-align-migration.test.ts:91:1
+✖ NA05/06 schema10 rebuild interruption rolls back original schema, rows and file bytes (318.735026ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:94:13)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }

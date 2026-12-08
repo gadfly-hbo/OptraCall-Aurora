@@ -1,0 +1,30 @@
+✔ NA01/03 schema10: nullable Task birth and immutable occurrence-time records survive first Case binding (119.698247ms)
+✔ NA04/05 schema10: stable Task FKs reject null-bypass, orphan, cross-workspace and forged root kinds (41.184428ms)
+✖ NA05 schema9→10: every original row, exact Project ref, draft, handoff, receipt and payload survives (295.205211ms)
+✔ NA05 schema1–9 signatures remain exact; known upgrades preserve workspace and old rows (1532.391093ms)
+✔ NA05/06 schema10 rebuild interruption rolls back original schema, rows and file bytes (264.623044ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2435.385109
+
+✖ failing tests:
+
+test at tests/server/task-align-migration.test.ts:81:1
+✖ NA05 schema9→10: every original row, exact Project ref, draft, handoff, receipt and payload survives (295.205211ms)
+  Error: database is not open
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align-migration.test.ts:82:246)
+      at TestHook.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at TestHook.run (node:internal/test_runner/test:1447:25)
+      at TestHook.run (node:internal/test_runner/test:1802:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.runHook (node:internal/test_runner/test:1334:20)
+      at async after (node:internal/test_runner/test:1387:9)
+      at async Test.run (node:internal/test_runner/test:1473:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    code: 'ERR_INVALID_STATE'
+  }

@@ -1,0 +1,36 @@
+{
+  "build": {
+    "commit": "81a1c0ff7670e7722f55b4432c9a3c7f5a6fc4cf",
+    "dirty": true,
+    "hostSha256": "aa3931e0d244b45075a7f1a855dd1b0c183038aebf990ae8db0a9532dabc5697",
+    "client": {
+      "app.js": "c325538626866667babcd0ccbe15db15e0acf360392e71ca422b7970b8537b1e",
+      "app.css": "d44d4230ca8ab91d26cd6620234704d6b08059be8d23fd439c0bf9dcd3800d82",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "dataDir": "/workspace/artifacts/task-align/review-121b/visual81-workspace-UrA7Yc",
+  "origin": "http://127.0.0.1:37777",
+  "css": [
+    {
+      "kind": "create1440",
+      "width": "740px",
+      "radius": "16px",
+      "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "header": true,
+      "body": true,
+      "footer": true
+    },
+    {
+      "kind": "associate1440",
+      "width": "560px",
+      "radius": "16px",
+      "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "header": true,
+      "body": true,
+      "footer": true
+    }
+  ],
+  "external": [],
+  "errors": []
+}

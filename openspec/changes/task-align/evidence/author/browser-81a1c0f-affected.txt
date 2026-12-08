@@ -1,0 +1,22 @@
+✔ browser I03T: explicit Case Task creation, real reload and property/lifecycle changes use one saved root (2921.825866ms)
+✔ browser I03T: center metrics, same-query list/kanban, independent tabs and exact C/P count navigation (2062.166096ms)
+✔ browser I03T: Project organizes Case-direct Task through the same command and exact agreement never upgrades (2185.398286ms)
+✔ browser I03T: two UNKNOWN requests survive navigation and resolving either preserves a newer ordinary draft (11969.825333ms)
+✔ browser I03T: storage failure blocks POST and CAS rebase keeps only explicit local edits (2207.272832ms)
+✔ browser I03T: committed receipt renders immediately during held reads and an old receipt cannot replace newer content (2659.680536ms)
+✔ browser I03T: accurate decision prepares only a draft, changed sources preserve text and explicit owner clearing (2725.516961ms)
+✔ browser I03T: lightweight Case creation returns to intact Task draft; closed parent requires explicit correction (2586.733635ms)
+✔ browser I03T: narrow dark long text, keyboard, failed snapshots and full paged process preserve real Task content (2976.40636ms)
+✔ browser I03T: a real v5 Task stays external-history unknown after upgrade across every detail pane (1446.757144ms)
+✔ browser I03T: unapplied recovered edit rebases without demanding a closed-parent correction reason (2249.132585ms)
+✔ browser TASK-ALIGN: independent Task, Brief and first Case association keep saved identity/origin after reload (7583.791813ms)
+✔ browser TASK-ALIGN: lost independent create ACK resolves original operation once without inventing a Case (1521.700962ms)
+✔ browser TASK-ALIGN: independent Brief edits, actual file/manual handoff and historical exact reader stay usable (6008.188016ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51611.757767

@@ -1,0 +1,25 @@
+{
+  "css": [
+    {
+      "kind": "create1440",
+      "width": "740px",
+      "radius": "16px",
+      "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "header": true,
+      "body": true,
+      "footer": true
+    },
+    {
+      "kind": "associate1440",
+      "width": "560px",
+      "radius": "16px",
+      "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "header": true,
+      "body": true,
+      "footer": true
+    }
+  ],
+  "external": [],
+  "errors": []
+}
+81a final actual Task form/association 1440/1024/390 light+dark, 16px/Inter fallback, same-origin assets, no font network and real save/reopen PASS

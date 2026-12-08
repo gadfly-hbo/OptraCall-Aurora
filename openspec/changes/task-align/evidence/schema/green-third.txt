@@ -1,0 +1,14 @@
+✔ NA01/03 schema10: nullable Task birth and immutable occurrence-time records survive first Case binding (116.716712ms)
+✔ NA04/05 schema10: stable Task FKs reject null-bypass, orphan, cross-workspace and forged root kinds (46.564528ms)
+✔ NA05 schema9→10: every original row, exact Project ref, draft, handoff, receipt and payload survives (370.801144ms)
+✔ NA05 schema1–9 signatures remain exact; known upgrades preserve workspace and old rows (1949.628123ms)
+✔ NA05/06 schema10 rebuild interruption rolls back original schema, rows and file bytes (347.768854ms)
+✔ NA05 schema9 malicious executable schema and broken references are rejected read-only (587.69084ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3708.709076

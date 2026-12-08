@@ -1,0 +1,165 @@
+{
+  "task": {
+    "kind": "task",
+    "id": "31813cf0-eaa5-4571-9428-4c65f5e4e034",
+    "workspaceId": "07a01363-777e-4b35-b396-4a7c194542e5",
+    "code": "T-000001",
+    "name": "仅名称独立任务",
+    "creator": {
+      "kind": "local",
+      "id": "independent:review-121b",
+      "name": "独立复核者"
+    },
+    "owner": {
+      "kind": "local",
+      "id": "independent:review-121b",
+      "name": "独立复核者"
+    },
+    "revision": 1,
+    "createdAt": "2026-12-08T15:21:43.323Z",
+    "updatedAt": "2026-12-08T15:21:43.323Z",
+    "caseId": null,
+    "projectId": null,
+    "summary": "",
+    "purpose": "",
+    "dueDate": null,
+    "priority": "normal",
+    "status": "draft"
+  },
+  "linked": {
+    "kind": "task",
+    "id": "31813cf0-eaa5-4571-9428-4c65f5e4e034",
+    "workspaceId": "07a01363-777e-4b35-b396-4a7c194542e5",
+    "code": "T-000001",
+    "name": "仅名称独立任务",
+    "creator": {
+      "kind": "local",
+      "id": "independent:review-121b",
+      "name": "独立复核者"
+    },
+    "owner": {
+      "kind": "local",
+      "id": "independent:review-121b",
+      "name": "独立复核者"
+    },
+    "revision": 2,
+    "createdAt": "2026-12-08T15:21:43.323Z",
+    "updatedAt": "2026-12-08T15:21:43.353Z",
+    "caseId": "44b4fb69-eb6d-47c1-b363-d8146613fdf9",
+    "projectId": null,
+    "summary": "",
+    "purpose": "",
+    "dueDate": null,
+    "priority": "normal",
+    "status": "draft"
+  },
+  "saved": {
+    "contract": "aurora.brief-mutation/1",
+    "workspaceId": "07a01363-777e-4b35-b396-4a7c194542e5",
+    "taskId": "31813cf0-eaa5-4571-9428-4c65f5e4e034",
+    "operationId": "68432ccf-0ea1-4fee-9bcd-cd34d748e42d",
+    "item": {
+      "kind": "task",
+      "id": "31813cf0-eaa5-4571-9428-4c65f5e4e034",
+      "workspaceId": "07a01363-777e-4b35-b396-4a7c194542e5",
+      "code": "T-000001",
+      "name": "仅名称独立任务",
+      "creator": {
+        "kind": "local",
+        "id": "independent:review-121b",
+        "name": "独立复核者"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "independent:review-121b",
+        "name": "独立复核者"
+      },
+      "revision": 3,
+      "createdAt": "2026-12-08T15:21:43.323Z",
+      "updatedAt": "2026-12-08T15:21:43.366Z",
+      "caseId": "44b4fb69-eb6d-47c1-b363-d8146613fdf9",
+      "projectId": null,
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "ready"
+    },
+    "current": {
+      "id": "d7da8d7f-126b-4d19-b163-d8f908dabb77",
+      "workspaceId": "07a01363-777e-4b35-b396-4a7c194542e5",
+      "taskId": "31813cf0-eaa5-4571-9428-4c65f5e4e034",
+      "caseId": null,
+      "version": 2,
+      "body": "交付准确分析结果。验收核对原件。",
+      "references": [
+        {
+          "kind": "agreement",
+          "workspaceId": "07a01363-777e-4b35-b396-4a7c194542e5",
+          "caseId": "44b4fb69-eb6d-47c1-b363-d8146613fdf9",
+          "projectId": "a396c6ca-d63a-4df4-9394-158701e8f386",
+          "recordId": "2cacde86-6890-4213-9be2-1ec951ff1c26",
+          "version": 1,
+          "role": "constraint",
+          "coverage": "full",
+          "metadata": {
+            "label": "项目共用约定 2cacde86",
+            "recordedAt": "2026-12-08T15:21:43.344Z",
+            "recordedBy": "独立复核者"
+          }
+        }
+      ],
+      "reason": "",
+      "providedBy": "",
+      "savedAt": "2026-12-08T15:21:43.366Z",
+      "actor": {
+        "kind": "local",
+        "id": "independent:review-121b",
+        "name": "独立复核者"
+      }
+    },
+    "draft": {
+      "id": "d7d0d909-6622-41d8-850c-2171682520b0",
+      "workspaceId": "07a01363-777e-4b35-b396-4a7c194542e5",
+      "taskId": "31813cf0-eaa5-4571-9428-4c65f5e4e034",
+      "actor": {
+        "kind": "local",
+        "id": "independent:review-121b",
+        "name": "独立复核者"
+      },
+      "revision": 2,
+      "baseVersion": 2,
+      "baseTaskRevision": 3,
+      "body": "交付准确分析结果。验收核对原件。",
+      "references": [
+        {
+          "kind": "agreement",
+          "workspaceId": "07a01363-777e-4b35-b396-4a7c194542e5",
+          "caseId": "44b4fb69-eb6d-47c1-b363-d8146613fdf9",
+          "projectId": "a396c6ca-d63a-4df4-9394-158701e8f386",
+          "recordId": "2cacde86-6890-4213-9be2-1ec951ff1c26",
+          "version": 1,
+          "role": "constraint",
+          "coverage": "full",
+          "metadata": {
+            "label": "项目共用约定 2cacde86",
+            "recordedAt": "2026-12-08T15:21:43.344Z",
+            "recordedBy": "独立复核者"
+          }
+        }
+      ],
+      "reason": "",
+      "providedBy": "",
+      "updatedAt": "2026-12-08T15:21:43.368Z"
+    },
+    "changed": true
+  },
+  "uses": {
+    "contract": "aurora.brief-agreement-usage/1",
+    "workspaceId": "07a01363-777e-4b35-b396-4a7c194542e5",
+    "projectId": "a396c6ca-d63a-4df4-9394-158701e8f386",
+    "recordId": "2cacde86-6890-4213-9be2-1ec951ff1c26",
+    "version": 1,
+    "tasks": []
+  }
+}

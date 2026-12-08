@@ -1,0 +1,24 @@
+✔ BV05/07 client: actual Brief envelopes reject foreign roots, nested sources, duplicate refs and a different private actor (202.974663ms)
+✔ BV04 client: unknown save reads the exact receipt before retry; unavailable and malformed receipts never become absence (71.381732ms)
+✔ H01/08 client: real prepare/fact/request receipts and original UNKNOWN recovery preserve identities and payload (178.378451ms)
+✔ H09 client: actual view validates linked versions, handoff states, scoped facts and immutable request identities (53.134446ms)
+✔ H03/08 file client: a missing/unreadable original is not success or a new upload; completed exact receipt needs no bytes replay (1.557656ms)
+✔ TC05/07 client: actual Task envelopes validate parent, scope, exact source versions and immutable identities (210.907705ms)
+✔ TC07 client: UNKNOWN queries the exact operation; inaccessible is not absence and safe retry never changes input (70.116973ms)
+✔ NA01/03 schema10: nullable Task birth and immutable occurrence-time records survive first Case binding (101.319107ms)
+✔ NA04/05 schema10: stable Task FKs reject null-bypass, orphan, cross-workspace and forged root kinds (36.759643ms)
+✔ NA05 schema9→10: every original row, exact Project ref, draft, handoff, receipt and payload survives (327.378477ms)
+✔ NA05 schema1–9 signatures remain exact; known upgrades preserve workspace and old rows (1469.632142ms)
+✔ NA05/06 schema10 rebuild interruption rolls back original schema, rows and file bytes (266.672076ms)
+✔ NA05 schema9 malicious executable schema and broken references are rejected read-only (353.221444ms)
+✔ NA01/02: empty workspace independent Task and exact manual requirements survive reopening (129.413518ms)
+✔ NA03/04: first Case association preserves origin, requires both revisions and rejects traces/cross-Case (58.144063ms)
+✔ NA04/06: closed, foreign, unknown provenance and failed association event cannot change identity or leave receipts (74.086556ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3277.58737

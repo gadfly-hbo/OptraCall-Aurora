@@ -1,0 +1,9 @@
+CREATE DOM CSS {
+  width: '740px',
+  borderRadius: '12px',
+  background: 'rgb(255, 255, 255)',
+  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif'
+}
+Independent termination/recovery UI PASS
+Double-CAS conflict, original ACK loss/reload/receipt and immutable origin UI PASS
+Independent manual original bytes, cancel/reopen authorization reset, sent fact and reload UI PASS

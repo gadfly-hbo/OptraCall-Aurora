@@ -3,20 +3,20 @@ import {taskRoot} from './task-api.ts';
 import {createManagementClient,ManagementClientError,managementValidation as v} from './management-api.ts';
 
 export function briefSelection(r:BriefSelection|BriefReference):BriefSelection{return r.kind==='input'?{kind:r.kind,workspaceId:r.workspaceId,id:r.id,title:r.title,note:r.note,url:r.url}:{kind:r.kind,workspaceId:r.workspaceId,caseId:r.caseId,recordId:r.recordId,version:r.version,...(r.kind==='agreement'?{projectId:r.projectId}:{})} as BriefSelection;}
-export function briefReference(value:unknown,w:string,c:string):value is BriefReference{
+export function briefReference(value:unknown,w:string,c:string|null):value is BriefReference{
  if(!v.record(value)||value.workspaceId!==w)return false;
  if(value.kind==='input')return v.id(value.id)&&v.str(value.title)&&!!value.title.trim()&&v.str(value.note)&&v.str(value.url)&&value.role==='input'&&['metadata','link'].includes(String(value.coverage));
- return value.caseId===c&&v.id(value.recordId)&&v.integer(value.version)&&value.version>0&&value.coverage==='full'&&(value.kind==='decision'&&value.role==='basis'||value.kind==='agreement'&&value.role==='constraint'&&v.id(value.projectId))&&v.record(value.metadata)&&v.str(value.metadata.label)&&v.instant(value.metadata.recordedAt)&&v.str(value.metadata.recordedBy);
+ return c!==null&&value.caseId===c&&v.id(value.recordId)&&v.integer(value.version)&&value.version>0&&value.coverage==='full'&&(value.kind==='decision'&&value.role==='basis'||value.kind==='agreement'&&value.role==='constraint'&&v.id(value.projectId))&&v.record(value.metadata)&&v.str(value.metadata.label)&&v.instant(value.metadata.recordedAt)&&v.str(value.metadata.recordedBy);
 }
-function references(value:unknown,w:string,c:string):value is BriefReference[]{
+function references(value:unknown,w:string,c:string|null):value is BriefReference[]{
  if(!Array.isArray(value)||value.length>64||!value.every(r=>briefReference(r,w,c)))return false;
  const keys=value.map(r=>r.kind==='input'?`input:${r.id}`:`${r.kind}:${r.recordId}:${r.version}`);return new Set(keys).size===keys.length;
 }
 function actor(value:unknown){return v.record(value)&&value.kind==='local'&&v.owner(value);}
-export function briefVersion(value:unknown,w:string,t:string,c:string):value is BriefVersion{
- return v.record(value)&&v.id(value.id)&&value.workspaceId===w&&value.taskId===t&&value.caseId===c&&v.integer(value.version)&&value.version>0&&v.str(value.body)&&v.str(value.reason)&&v.str(value.providedBy)&&v.instant(value.savedAt)&&actor(value.actor)&&references(value.references,w,c);
+export function briefVersion(value:unknown,w:string,t:string,c:string|null):value is BriefVersion{
+ return v.record(value)&&v.id(value.id)&&value.workspaceId===w&&value.taskId===t&&(value.caseId===null||value.caseId===c)&&v.integer(value.version)&&value.version>0&&v.str(value.body)&&v.str(value.reason)&&v.str(value.providedBy)&&v.instant(value.savedAt)&&actor(value.actor)&&references(value.references,w,c);
 }
-function draft(value:unknown,w:string,t:string,c:string):value is BriefDraft{
+function draft(value:unknown,w:string,t:string,c:string|null):value is BriefDraft{
  return v.record(value)&&v.id(value.id)&&value.workspaceId===w&&value.taskId===t&&actor(value.actor)&&v.integer(value.revision)&&value.revision>0&&v.integer(value.baseVersion)&&value.baseVersion>=0&&v.integer(value.baseTaskRevision)&&value.baseTaskRevision>0&&v.str(value.body)&&v.str(value.reason)&&v.str(value.providedBy)&&v.instant(value.updatedAt)&&references(value.references,w,c);
 }
 export function briefView(value:unknown,w:string,id:string):value is BriefView{
@@ -39,7 +39,7 @@ export function createBriefClient(fetchRequest:typeof fetch=globalThis.fetch){
    return versions.every((r,i)=>v.record(r)&&briefVersion({...r,body:'',references:[]},w,id,item.caseId)&&r.id===versions[0]?.id&&v.integer(r.referenceCount)&&r.referenceCount>=0&&r.referenceCount<=64&&(before===undefined||Number(r.version)<before)&&(i===0||v.record(versions[i-1])&&Number(versions[i-1].version)>Number(r.version)))&&(x.next===null||v.integer(x.next)&&x.next===versions.at(-1)?.version);
   },undefined,signal),
   write,
-  agreementUsage:(w:string,c:string,p:string,r:string,n:number,signal?:AbortSignal)=>request(`/api/projects/${encodeURIComponent(p)}/brief-uses?recordId=${encodeURIComponent(r)}&version=${n}`,(x):x is BriefAgreementUsage=>v.record(x)&&x.contract==='aurora.brief-agreement-usage/1'&&x.workspaceId===w&&x.projectId===p&&x.recordId===r&&x.version===n&&Array.isArray(x.tasks)&&x.tasks.every(row=>v.record(row)&&taskRoot(row.task)&&row.task.workspaceId===w&&row.task.caseId===c&&Array.isArray(row.versions)&&row.versions.length>0&&row.versions.every(vn=>v.integer(vn)&&vn>0)),undefined,signal),
+  agreementUsage:(w:string,c:string|null,p:string,r:string,n:number,signal?:AbortSignal)=>request(`/api/projects/${encodeURIComponent(p)}/brief-uses?recordId=${encodeURIComponent(r)}&version=${n}`,(x):x is BriefAgreementUsage=>v.record(x)&&x.contract==='aurora.brief-agreement-usage/1'&&x.workspaceId===w&&x.projectId===p&&x.recordId===r&&x.version===n&&Array.isArray(x.tasks)&&x.tasks.every(row=>v.record(row)&&taskRoot(row.task)&&row.task.workspaceId===w&&row.task.caseId===c&&Array.isArray(row.versions)&&row.versions.length>0&&row.versions.every(vn=>v.integer(vn)&&vn>0)),undefined,signal),
   async resolve(input:BriefDraftInput|BriefSaveInput){route(input);const found=await request(`/api/operations/${input.operationId}`,(x):x is {state:'committed'|'not_found';item:BriefReceipt|null}=>v.record(x)&&x.contract==='aurora.operation/1'&&(x.state==='committed'&&receipt(x.item,input)||x.state==='not_found'&&x.item===null));if(found.item)return found.item;
    try{return await write(input);}catch(error){if(error instanceof ManagementClientError&&['REVISION_CONFLICT','PARENT_CLOSED','INVALID_STATE','INVALID_INPUT','FORBIDDEN','NOT_FOUND'].includes(error.code))error.knownUnapplied=true;throw error;}
   },

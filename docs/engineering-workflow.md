@@ -14,7 +14,7 @@
 
 已确认业务基线为 12 组、112 主条目、542 子决定；CPT38 的 38 项工程决定与 KC48 的 48 项知识交付合同分别计数。确认规格、离线原型、工程产物和生产实施分别报告，不将原 `tasks/result` 的 DONE 当作新仓实现完成。
 
-当前UI为**用户已确认候选04＋Case／GSA正式增量**，唯一当前指针及覆盖见[UI基准](ui-baseline.md)和[CA01–24](../openspec/changes/case-gsa-alignment/spec.md)；蓝色、默认亮色与三主题沿[品牌增量](brand-visual-delta.md)。原12组／112／542是保留的批准来源，新关系与P／S职责逐项覆盖，不作简单减法；新旧冻结文件保持原字节。用户现授权第一步正式规格／覆盖与工程衔接（工单30）；生产改造、真实产品回归与截图、I04D和设备采用不在本步执行。后续次序见[总计划](v0.1.0-execution-plan.md)，产品及来源见[产品与品牌](product-and-brand.md)和[参考索引](reference-index.md)。
+当前UI为**用户已确认候选04＋Case／GSA正式增量**，唯一当前指针及覆盖见[UI基准](ui-baseline.md)和[CA01–24](../openspec/changes/case-gsa-alignment/spec.md)；蓝色、默认亮色与三主题沿[品牌增量](brand-visual-delta.md)。原12组／112／542是保留的批准来源，新关系与P／S职责逐项覆盖，不作简单减法；新旧冻结文件保持原字节。工单30第一步已交付；用户现授权TASK-ALIGN（工单32）按NA01–07实施独立Task整链及最小真实UI，适用真实产品截图门禁不变。完整MAIL／Case-S／I04D及设备采用不在本包。后续次序见[总计划](v0.1.0-execution-plan.md)，产品及来源见[产品与品牌](product-and-brand.md)和[参考索引](reference-index.md)。
 
 新仓不承担旧 JSON／旧 Task／旧业务会话指针迁移，也不保留 legacy 模式。旧项目内任务、三目录、专业分析／核算消费者、旧命令和兼容开关只按历史身份阅读；不因继承工程规则重新引入旧业务链。原材料、源码和历史证据保留在参考来源，不要求清空旧仓。
 

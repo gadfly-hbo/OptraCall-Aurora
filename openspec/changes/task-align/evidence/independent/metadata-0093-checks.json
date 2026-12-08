@@ -1,0 +1,184 @@
+{
+  "source_product": "81a1c0ff7670e7722f55b4432c9a3c7f5a6fc4cf",
+  "metadata_candidate": "0093baa08ce6c3841cc6caed965028013318dcca",
+  "delta_count": 116,
+  "modified_metadata": [
+    "docs/v0.1.0-coverage.json",
+    "docs/v0.1.0-task-index.md",
+    "openspec/changes/task-align/result.md",
+    "openspec/changes/task-align/tasks.md"
+  ],
+  "independent_byte_equal": 83,
+  "product_byte_equal": 18,
+  "raw_sha_and_original_equal": 47,
+  "source_manifest_equal": 76,
+  "protected_runtime_spec_config_input_delta": [],
+  "raw_excluded_diff_check_exit": 0,
+  "ci_archived_jobs_success": [
+    147575213706,
+    147575214591
+  ],
+  "raw_original_matches": {
+    "openspec/changes/task-align/evidence/author/app-context.txt": [
+      "/workspace/artifacts/task-align/app-context.log"
+    ],
+    "openspec/changes/task-align/evidence/author/app-red.txt": [
+      "/workspace/artifacts/task-align/app-red.log"
+    ],
+    "openspec/changes/task-align/evidence/author/app-review-fix.txt": [
+      "/workspace/artifacts/task-align/app-review-fix.log"
+    ],
+    "openspec/changes/task-align/evidence/author/audit-822216e.txt": [
+      "/workspace/artifacts/task-align/audit-822216e.log",
+      "/workspace/artifacts/task-align/final-evidence/author/audit-822216e.txt"
+    ],
+    "openspec/changes/task-align/evidence/author/baseline-check.txt": [
+      "/workspace/artifacts/task-align/baseline-check.log"
+    ],
+    "openspec/changes/task-align/evidence/author/browser-81a1c0f-affected.txt": [
+      "/workspace/artifacts/task-align/browser-81a1c0f-affected.log",
+      "/workspace/artifacts/task-align/final-evidence/author/browser-81a1c0f-affected.txt"
+    ],
+    "openspec/changes/task-align/evidence/author/browser-822216e-full.txt": [
+      "/workspace/artifacts/task-align/browser-822216e-full.log",
+      "/workspace/artifacts/task-align/final-evidence/author/browser-822216e-full.txt"
+    ],
+    "openspec/changes/task-align/evidence/author/browser-822216e-target.txt": [
+      "/workspace/artifacts/task-align/browser-822216e-target.log",
+      "/workspace/artifacts/task-align/final-evidence/author/browser-822216e-target.txt"
+    ],
+    "openspec/changes/task-align/evidence/author/browser-wip-75.txt": [
+      "/workspace/artifacts/task-align/browser-full-candidate.log"
+    ],
+    "openspec/changes/task-align/evidence/author/check-01.txt": [
+      "/workspace/artifacts/task-align/check-01.log"
+    ],
+    "openspec/changes/task-align/evidence/author/check-03.txt": [
+      "/workspace/artifacts/task-align/check-03.log"
+    ],
+    "openspec/changes/task-align/evidence/author/check-81a1c0f.txt": [
+      "/workspace/artifacts/task-align/check-81a1c0f.log",
+      "/workspace/artifacts/task-align/final-evidence/author/check-81a1c0f.txt"
+    ],
+    "openspec/changes/task-align/evidence/author/check-822216e.txt": [
+      "/workspace/artifacts/task-align/check-822216e.log",
+      "/workspace/artifacts/task-align/final-evidence/author/check-822216e.txt"
+    ],
+    "openspec/changes/task-align/evidence/author/check-final.txt": [
+      "/workspace/artifacts/task-align/check-final.log"
+    ],
+    "openspec/changes/task-align/evidence/author/ci-121b-check-excerpt.txt": [
+      "git:81a1c0ff7670e7722f55b4432c9a3c7f5a6fc4cf:openspec/changes/task-align/evidence/author/ci-121b-check-excerpt.txt"
+    ],
+    "openspec/changes/task-align/evidence/author/ci-81a1c0f-verification.txt": [
+      "/workspace/artifacts/task-align/final-evidence/author/ci-81a1c0f-verification.txt"
+    ],
+    "openspec/changes/task-align/evidence/author/coverage-822216e.txt": [
+      "/workspace/artifacts/task-align/coverage-final.log",
+      "/workspace/artifacts/task-align/coverage-archive.log",
+      "/workspace/artifacts/task-align/planning.log",
+      "/workspace/artifacts/task-align/coverage-822216e.log",
+      "/workspace/artifacts/task-align/final-evidence/author/coverage-822216e.txt",
+      "/workspace/artifacts/task-align/review-121b/metadata-0093-coverage.log",
+      "/workspace/artifacts/task-align/review-121b/coverage.log"
+    ],
+    "openspec/changes/task-align/evidence/author/demo-link-save.txt": [
+      "/workspace/artifacts/task-align/demo-link-save.log"
+    ],
+    "openspec/changes/task-align/evidence/author/demo-link3.txt": [
+      "/workspace/artifacts/task-align/demo-link3.log"
+    ],
+    "openspec/changes/task-align/evidence/author/demo-reading.txt": [
+      "/workspace/artifacts/task-align/demo-reading.log"
+    ],
+    "openspec/changes/task-align/evidence/author/first-check.txt": [
+      "/workspace/artifacts/task-align/first-check.log"
+    ],
+    "openspec/changes/task-align/evidence/author/schema-portable.txt": [
+      "/workspace/artifacts/task-align/schema-portable.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/coverage.log": [
+      "/workspace/artifacts/task-align/coverage-final.log",
+      "/workspace/artifacts/task-align/coverage-archive.log",
+      "/workspace/artifacts/task-align/planning.log",
+      "/workspace/artifacts/task-align/coverage-822216e.log",
+      "/workspace/artifacts/task-align/final-evidence/author/coverage-822216e.txt",
+      "/workspace/artifacts/task-align/review-121b/metadata-0093-coverage.log",
+      "/workspace/artifacts/task-align/review-121b/coverage.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/demo-reading.log": [
+      "/workspace/artifacts/task-align/review-121b/demo-reading.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/diff-check.log": [
+      "/workspace/artifacts/task-align/review-121b/diff-check.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/host-restart-harness-fail.log": [
+      "/workspace/artifacts/task-align/review-121b/host-restart-harness-fail.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/host-restart.log": [
+      "/workspace/artifacts/task-align/review-121b/host-restart.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/independent-121b.log": [
+      "/workspace/artifacts/task-align/review-121b/independent.log",
+      "/workspace/artifacts/task-align/review-121b/independent-121b.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/independent-822216e.log": [
+      "/workspace/artifacts/task-align/review-121b/independent-822216e.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/independent-first-fixture-fail.log": [
+      "/workspace/artifacts/task-align/review-121b/independent-first-fixture-fail.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/independent.log": [
+      "/workspace/artifacts/task-align/review-121b/independent.log",
+      "/workspace/artifacts/task-align/review-121b/independent-121b.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/migration-first-harness-fail.log": [
+      "/workspace/artifacts/task-align/review-121b/migration-first-harness-fail.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/migration.log": [
+      "/workspace/artifacts/task-align/review-121b/migration.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/product-browser.log": [
+      "/workspace/artifacts/task-align/review-121b/product-browser.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/product-first-harness-fail.log": [
+      "/workspace/artifacts/task-align/review-121b/product-first-harness-fail.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/product-host.log": [
+      "/workspace/artifacts/task-align/review-121b/product-host.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/source-guards.log": [
+      "/workspace/artifacts/task-align/review-121b/source-guards.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/targeted-tests.log": [
+      "/workspace/artifacts/task-align/review-121b/targeted-tests.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/unknown-and-guards.log": [
+      "/workspace/artifacts/task-align/review-121b/unknown-and-guards.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/visual-81a.log": [
+      "/workspace/artifacts/task-align/review-121b/visual-81a.log"
+    ],
+    "openspec/changes/task-align/evidence/independent/visual81-host.log": [
+      "/workspace/artifacts/task-align/review-121b/visual81-host.log"
+    ],
+    "openspec/changes/task-align/evidence/schema/green-final.txt": [
+      "/workspace/artifacts/task-align/schema/green-final.txt"
+    ],
+    "openspec/changes/task-align/evidence/schema/green-initial.txt": [
+      "/workspace/artifacts/task-align/schema/green-initial.txt"
+    ],
+    "openspec/changes/task-align/evidence/schema/green-second.txt": [
+      "/workspace/artifacts/task-align/schema/green-second.txt"
+    ],
+    "openspec/changes/task-align/evidence/schema/green-third.txt": [
+      "/workspace/artifacts/task-align/schema/green-third.txt"
+    ],
+    "openspec/changes/task-align/evidence/schema/red-valid-fixture.txt": [
+      "/workspace/artifacts/task-align/schema/red-valid-fixture.txt"
+    ],
+    "openspec/changes/task-align/evidence/schema/red.txt": [
+      "/workspace/artifacts/task-align/schema/red.txt"
+    ]
+  }
+}

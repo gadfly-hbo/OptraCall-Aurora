@@ -12,7 +12,7 @@ export interface HandoffSnapshot {
  brief:BriefVersion;references:HandoffReference[];contents:StoredContent[];
 }
 export interface Handoff {
- id:string;workspaceId:string;taskId:string;caseId:string;projectId:string|null;sequence:number;
+ id:string;workspaceId:string;taskId:string;caseId:string|null;projectId:string|null;sequence:number;
  kind:HandoffKind;predecessorId:string|null;recipient:string;visibility:SharingVisibility;publicSummary:string;note:string;
  snapshot:HandoffSnapshot;actor:LocalActor;preparedAt:string;
 }

@@ -1,0 +1,31 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /interruption/. Input:
+
+'StorageInitializationError: Unable to initialize Aurora local storage.'
+
+    at file:///workspace/artifacts/task-align/review-121b/migration.mjs:33:12 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: StorageInitializationError: Unable to initialize Aurora local storage.
+      at openWorkspaceStore (file:///workspace/OptraCall-Aurora/src/server/storage.ts:206:11)
+      at file:///workspace/artifacts/task-align/review-121b/migration.mjs:33:23
+      ... 2 lines matching cause stack trace ...
+      at file:///workspace/artifacts/task-align/review-121b/migration.mjs:33:12 {
+    [cause]: Error: independent interruption after tasks DROP
+        at DatabaseSync.exec (file:///workspace/artifacts/task-align/review-121b/migration.mjs:32:198)
+        at migrateTaskAlignmentSchema (file:///workspace/OptraCall-Aurora/src/server/task-alignment-schema.ts:62:37)
+        at openWorkspaceStore (file:///workspace/OptraCall-Aurora/src/server/storage.ts:167:11)
+        at file:///workspace/artifacts/task-align/review-121b/migration.mjs:33:23
+        at getActual (node:assert:580:5)
+        at strict.throws (node:assert:728:24)
+        at file:///workspace/artifacts/task-align/review-121b/migration.mjs:33:12
+  },
+  expected: /interruption/,
+  operator: 'throws',
+  diff: 'simple'
+}
+
+Node.js v26.14.0

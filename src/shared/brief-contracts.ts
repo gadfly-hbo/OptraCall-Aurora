@@ -5,7 +5,7 @@ export type BriefSelection = TaskReference | {kind:'input';workspaceId:string;id
 export type BriefReference = (TaskReference & {role:'basis'|'constraint';coverage:'full';metadata:{label:string;recordedAt:string;recordedBy:string}})
   | {kind:'input';workspaceId:string;id:string;title:string;note:string;url:string;role:'input';coverage:'metadata'|'link'};
 export interface BriefVersion {
-  id:string;workspaceId:string;taskId:string;caseId:string;version:number;body:string;references:BriefReference[];
+  id:string;workspaceId:string;taskId:string;caseId:string|null;version:number;body:string;references:BriefReference[];
   reason:string;providedBy:string;savedAt:string;actor:LocalActor;
 }
 export interface BriefDraft {

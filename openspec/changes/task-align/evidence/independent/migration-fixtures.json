@@ -1,0 +1,52 @@
+{
+  "dir": "/workspace/artifacts/task-align/review-121b/migration-v9-9ttgPV",
+  "rollback": "/workspace/artifacts/task-align/review-121b/migration-rollback-k6hCAx",
+  "workspace": "fe029b8a-8b9d-4bd3-bb20-770575e465cd",
+  "task": "d22db8ca-c0d8-4a9b-abb2-89ae752f028c",
+  "projects": [
+    "449be69c-18de-42d9-a7d5-ffb6de18effc",
+    "44c6ebbe-6292-4004-9a8e-6609dd2c8970"
+  ],
+  "agreements": [
+    "dceb02f8-d142-46df-b919-28da81363f37",
+    "0bdcb4ef-fa98-4177-958f-75b428295ced"
+  ],
+  "tables": {
+    "brief_documents": 1,
+    "brief_drafts": 1,
+    "brief_events": 1,
+    "brief_versions": 1,
+    "case_record_counters": 0,
+    "case_record_events": 0,
+    "case_record_versions": 0,
+    "case_records": 0,
+    "case_summary_selections": 0,
+    "cases": 1,
+    "collaboration_events": 1,
+    "collaboration_facts": 0,
+    "collaboration_heads": 1,
+    "collaboration_request_events": 0,
+    "collaboration_requests": 0,
+    "content_intents": 1,
+    "cp_events": 0,
+    "handoff_contents": 1,
+    "handoffs": 1,
+    "project_record_events": 2,
+    "project_record_versions": 2,
+    "project_records": 2,
+    "projects": 2,
+    "root_closures": 0,
+    "root_counters": 3,
+    "root_events": 4,
+    "root_operations": 9,
+    "root_reopens": 0,
+    "stored_contents": 1,
+    "task_agreement_refs": 0,
+    "task_decision_refs": 0,
+    "task_events": 0,
+    "task_origins": 1,
+    "tasks": 1,
+    "workspaces": 1
+  },
+  "originalHash": "e34b62c7449b63797369781411d5546d1b98befdafecef15c116d7d7ba26d9c9"
+}

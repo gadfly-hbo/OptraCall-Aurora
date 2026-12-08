@@ -1198,3 +1198,41 @@ test('browser I04H review R5: answered and cancelled requests no longer claim to
  assert.equal(answerPosts,1);
  await shot('h19-terminal-request-status',{fullPage:false});
 });
+
+test('browser TASK-ALIGN: independent Task, Brief and first Case association keep saved identity/origin after reload',async t=>{
+ const f=await fixture(t),{page,host}=f;await page.goto(host.origin+'/tasks');
+ await page.getByRole('button',{name:'新建任务',exact:true}).first().click();
+ assert.equal(await page.locator('dialog [name=caseId]').inputValue(),'');
+ await page.locator('dialog [name=name]').fill('TASK-ALIGN 独立行动');
+ await page.locator('dialog details summary').click();await page.locator('dialog [name=owner]').fill('');
+ await page.locator('dialog [name=initialBriefBody]').fill('# 原始要求\n交付结果和证据，验收核对原始材料。');
+ await page.locator('dialog details summary').click();await f.shot('task-align-create-1440');
+ await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/\/tasks\/[0-9a-f-]{36}$/);const url=page.url(),id=url.split('/').at(-1);
+ await page.getByRole('heading',{name:'TASK-ALIGN 独立行动',exact:true}).waitFor();await page.reload();
+ await page.getByText('独立任务 · 暂未关联 Case',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'整理项目归属',exact:true}).count(),0);
+ await page.getByRole('button',{name:'终止未交接任务',exact:true}).click();await page.locator('dialog [name=reason]').fill('合成终止后恢复核验');await page.getByRole('button',{name:'确认终止任务',exact:true}).click();await page.getByRole('dialog').waitFor({state:'hidden'});await page.getByRole('button',{name:'恢复准备',exact:true}).click();await page.locator('dialog [name=reason]').fill('恢复独立任务准备');await page.getByRole('button',{name:'恢复到待完善',exact:true}).click();await page.getByRole('dialog').waitFor({state:'hidden'});
+ const before=await(await page.request.get(host.origin+`/api/tasks/${id}/brief`)).json();assert.equal(before.item.caseId,null);assert.equal(before.item.owner,null);assert.equal(before.current.caseId,null);
+ await f.shot('task-align-independent-1440');
+ const caseId=await f.createCase('TASK-ALIGN 后补主 Case');await page.goto(url);
+ await page.getByRole('button',{name:'关联 Case',exact:true}).click();await page.locator('dialog [name=caseId]').selectOption(caseId);await f.shot('task-align-associate-1440');
+ await page.getByRole('button',{name:'确认关联',exact:true}).click();await page.getByRole('dialog').waitFor({state:'hidden'});await page.reload();
+ await page.getByRole('heading',{name:'TASK-ALIGN 独立行动',exact:true}).waitFor();await page.getByRole('button',{name:'TASK-ALIGN 后补主 Case',exact:true}).waitFor();
+ const after=await(await page.request.get(host.origin+`/api/tasks/${id}/brief`)).json();assert.equal(after.item.id,id);assert.equal(after.item.caseId,caseId);assert.equal(after.item.owner,null);assert.deepEqual(after.current,before.current);
+ await f.shot('task-align-associated-1440');await page.setViewportSize({width:390,height:844});await f.shot('task-align-associated-390',{fullPage:false});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+});
+
+test('browser TASK-ALIGN: lost independent create ACK resolves original operation once without inventing a Case',async t=>{
+ const {page,host}=await fixture(t);let posts=0,operation;
+ await page.goto(host.origin+'/tasks');await page.getByRole('button',{name:'新建任务',exact:true}).first().click();await page.locator('dialog [name=name]').fill('独立任务待核');
+ await page.route('**/api/tasks',async route=>{if(route.request().method()!=='POST')return route.continue();posts++;operation=route.request().postDataJSON();await route.fetch();await route.abort();});
+ await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.getByRole('button',{name:'核对原保存结果',exact:true}).waitFor();assert.equal(operation.caseId,null);await page.unroute('**/api/tasks');
+ await page.getByRole('button',{name:'核对原保存结果',exact:true}).click();await page.waitForURL(/\/tasks\/[0-9a-f-]{36}$/);await page.getByText('独立任务 · 暂未关联 Case',{exact:true}).waitFor();
+ const data=await(await page.request.get(host.origin+'/api/tasks')).json(),management=await(await page.request.get(host.origin+'/api/management')).json();assert.equal(data.tasks.length,1);assert.equal(management.cases.length,0);assert.equal(posts,1);
+});
+
+test('browser TASK-ALIGN: independent Brief edits, actual file/manual handoff and historical exact reader stay usable',async t=>{
+ const f=await fixture(t,{colorScheme:'light'}),{page,host}=f;await page.goto(host.origin+'/tasks');await page.getByRole('button',{name:'新建任务',exact:true}).first().click();await page.locator('dialog [name=name]').fill('独立任务真实外发');await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/\/tasks\/[0-9a-f-]{36}$/);const id=page.url().split('/').at(-1);f.id=id;
+ await page.getByRole('button',{name:'编辑正文',exact:true}).click();await page.getByRole('textbox',{name:'Markdown 说明书全文'}).fill('# 独立要求\n交付原始证据和结论。验收核对原件与适用范围。');await page.getByRole('button',{name:'保存新版本',exact:true}).click();await page.getByTestId('brief-saved-body').getByRole('heading',{name:'独立要求',exact:true}).waitFor();await page.getByRole('button',{name:'外发与进展',exact:true}).click();await prepareHandoff(f,{file:true});await f.shot('task-align-manual-confirmation-1440',{fullPage:false});
+ await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();const download=page.waitForEvent('download');await page.getByRole('link',{name:'下载准确原件',exact:true}).click();assert.deepEqual(readFileSync(await(await download).path()),Buffer.from([0,255,13,10,1,2]));await page.getByRole('button',{name:'关闭详情',exact:true}).click();
+ await manualFact(f,'sent');const before=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json();assert.equal(before.item.caseId,null);assert.equal(before.handoffs[0].caseId,null);assert.equal(before.handoffs[0].briefVersion,2);await page.reload();await page.locator('.collaboration-panel .handoff-card').waitFor();assert.equal(await page.getByRole('button',{name:'关联 Case',exact:true}).count(),0);const after=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json();assert.deepEqual(after.handoffs,before.handoffs);assert.deepEqual(after.facts,before.facts);await f.shot('task-align-manual-sent-1440');
+});

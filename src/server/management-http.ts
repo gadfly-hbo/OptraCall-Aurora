@@ -5,7 +5,7 @@ import type { LocalActor, CreateCaseInput, CreateProjectInput, EditRootInput, Cl
 import type { ManagementDirectory, ManagementDetail } from '../shared/management-contracts.ts';
 import type { CaseRecordCommand } from '../shared/case-record-contracts.ts';
 import type { ProjectRecordCommand } from '../shared/project-record-contracts.ts';
-import type { TaskUpdateInput,TaskLifecycleInput,TaskOrganizeInput,TaskDirectory } from '../shared/task-contracts.ts';
+import type { TaskCaseInput,TaskUpdateInput,TaskLifecycleInput,TaskOrganizeInput,TaskDirectory } from '../shared/task-contracts.ts';
 import type { CreateTaskInput } from '../shared/root-contracts.ts';
 import { RootCommandError } from './root-commands.ts';
 import type { RootCommands } from './root-commands.ts';
@@ -46,7 +46,7 @@ export async function handleManagementRequest(request: IncomingMessage, response
   const projectRecordMatch = /^\/api\/projects\/([0-9a-f-]{36})\/records(?:\/([0-9a-f-]{36}))?$/u.exec(pathname);
   const briefUsageMatch=/^\/api\/projects\/([0-9a-f-]{36})\/brief-uses$/u.exec(pathname);
   const briefMatch=/^\/api\/tasks\/([0-9a-f-]{36})\/brief(?:\/(draft|save|versions)(?:\/([1-9][0-9]*))?)?$/u.exec(pathname);
-  const taskMatch = /^\/api\/tasks(?:\/([0-9a-f-]{36})(?:\/(update|organize|terminate|restore|history))?)?$/u.exec(pathname);
+  const taskMatch = /^\/api\/tasks(?:\/([0-9a-f-]{36})(?:\/(update|organize|associate|terminate|restore|history))?)?$/u.exec(pathname);
   if (!match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management') return false;
   const { commands: c, workspace, actor } = context;
   try {
@@ -81,7 +81,7 @@ export async function handleManagementRequest(request: IncomingMessage, response
       }else if(request.method==='POST'&&action!=='history'&&(!id||action)){
         const payload=await body(request,!id?1024*1024:128*1024);if(Object.hasOwn(payload,'id'))throw new RequestError(400,'INVALID_INPUT');
         const input={...payload,id};
-        const item=!id?c.createTask(payload as unknown as CreateTaskInput):action==='update'?c.tasks.update(input as unknown as TaskUpdateInput):action==='organize'?c.tasks.organize(input as unknown as TaskOrganizeInput):action==='terminate'?c.tasks.terminate(input as unknown as TaskLifecycleInput):action==='restore'?c.tasks.restore(input as unknown as TaskLifecycleInput):(()=>{throw new RequestError(405,'METHOD_NOT_ALLOWED');})();
+        const item=!id?c.createTask(payload as unknown as CreateTaskInput):action==='update'?c.tasks.update(input as unknown as TaskUpdateInput):action==='associate'?c.tasks.associate(input as unknown as TaskCaseInput):action==='organize'?c.tasks.organize(input as unknown as TaskOrganizeInput):action==='terminate'?c.tasks.terminate(input as unknown as TaskLifecycleInput):action==='restore'?c.tasks.restore(input as unknown as TaskLifecycleInput):(()=>{throw new RequestError(405,'METHOD_NOT_ALLOWED');})();
         json(response,id?200:201,{contract:'aurora.task-mutation/1',item});
       }else throw new RequestError(405,'METHOD_NOT_ALLOWED');
       return true;

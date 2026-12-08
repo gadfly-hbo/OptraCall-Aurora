@@ -1,0 +1,10 @@
+{
+  "check": "post-association agreement usage",
+  "expectedTask": "27aec5d2-65e3-4027-a77c-17d5c966f4a5",
+  "actualTasks": [
+    "27aec5d2-65e3-4027-a77c-17d5c966f4a5"
+  ],
+  "savedVersion": 2,
+  "briefOrigin": null
+}
+independent core assertions PASS; agreementUsage observation preserved

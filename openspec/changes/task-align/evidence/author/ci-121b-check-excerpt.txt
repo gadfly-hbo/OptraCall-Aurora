@@ -1,0 +1,320 @@
+CI run48092121008 / job147568278134 / 121b2236a7d78113750c725b428eb04c669d27cc. Verbatim check-step excerpt; setup/cleanup omitted.
+##[group]Run npm run check
+2026-12-08T15:19:59.9968998Z [36;1mnpm run check[0m
+2026-12-08T15:19:59.9998452Z shell: /usr/bin/bash -e {0}
+2026-12-08T15:19:59.9998741Z ##[endgroup]
+2026-12-08T15:20:00.0711475Z 
+2026-12-08T15:20:00.0712056Z > optracall-aurora@0.1.0 check
+2026-12-08T15:20:00.0712966Z > npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke
+2026-12-08T15:20:00.0713355Z 
+2026-12-08T15:20:00.1422748Z 
+2026-12-08T15:20:00.1423590Z > optracall-aurora@0.1.0 typecheck
+2026-12-08T15:20:00.1424063Z > tsc --noEmit
+2026-12-08T15:20:00.1424390Z 
+2026-12-08T15:20:00.6920715Z 
+2026-12-08T15:20:00.6921804Z > optracall-aurora@0.1.0 check:boundaries
+2026-12-08T15:20:00.6922516Z > node scripts/check-boundaries.mjs
+2026-12-08T15:20:00.6922808Z 
+2026-12-08T15:20:00.9265898Z Source layer and current SDK-import boundaries passed.
+2026-12-08T15:20:01.0077307Z 
+2026-12-08T15:20:01.0078236Z > optracall-aurora@0.1.0 test
+2026-12-08T15:20:01.0079333Z > node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs
+2026-12-08T15:20:01.0079751Z 
+2026-12-08T15:20:01.2142797Z ✔ uses read-only same-origin routes and preserves explicit integration states (55.55043ms)
+2026-12-08T15:20:01.2183225Z ✔ rejects incompatible health contracts and misleading integration readiness (4.455398ms)
+2026-12-08T15:20:01.2184385Z ✔ rejects invalid workspace identity and metadata instead of inventing defaults (0.69721ms)
+2026-12-08T15:20:01.2243883Z ✔ reports HTTP failure safely without echoing a response body or retrying (0.319598ms)
+2026-12-08T15:20:01.2245047Z ✔ distinguishes invalid JSON from transport failure without leaking errors (0.389441ms)
+2026-12-08T15:20:01.2245960Z ✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.757416ms)
+2026-12-08T15:20:01.2246782Z ✔ an already cancelled request performs no network work (0.299614ms)
+2026-12-08T15:20:01.2247678Z ✔ an explicit service URL is used without copying credentials or query data (0.713838ms)
+2026-12-08T15:20:01.3895547Z ✔ BV05/07 client: actual Brief envelopes reject foreign roots, nested sources, duplicate refs and a different private actor (107.387575ms)
+2026-12-08T15:20:01.3897636Z ✔ BV04 client: unknown save reads the exact receipt before retry; unavailable and malformed receipts never become absence (57.913844ms)
+2026-12-08T15:20:01.4040039Z ✔ I02B client: nested records/summary references and accurate history cannot cross their requested workspace/Case (35.934933ms)
+2026-12-08T15:20:01.4041789Z ✔ I02B client: lost acknowledgement resolves the original immutable receipt without posting or switching to latest (1.654192ms)
+2026-12-08T15:20:01.4043696Z ✔ I02B client: only an atomically rejected original retry is known unapplied; inaccessible results stay unknown (1.315358ms)
+2026-12-08T15:20:01.5614649Z ✔ H01/08 client: real prepare/fact/request receipts and original UNKNOWN recovery preserve identities and payload (111.738048ms)
+2026-12-08T15:20:01.5616964Z ✔ H09 client: actual view validates linked versions, handoff states, scoped facts and immutable request identities (67.646351ms)
+2026-12-08T15:20:01.5634803Z ✔ H03/08 file client: a missing/unreadable original is not success or a new upload; completed exact receipt needs no bytes replay (1.602796ms)
+2026-12-08T15:20:01.5854201Z ✔ the explicit React boundary provides transport without markup or network side effects (3.857435ms)
+2026-12-08T15:20:01.5893824Z ✔ separate React boundaries preserve separately supplied clients (1.145064ms)
+2026-12-08T15:20:01.5900186Z ✔ a consumer outside an explicit boundary cannot silently create a global client (0.470651ms)
+2026-12-08T15:20:01.7023375Z ✔ the typed client reads the real local service and preserves workspace identity after restart (113.860739ms)
+2026-12-08T15:20:01.7154542Z ✔ management client rejects misleading event actor, parent/Case assignment and invalid metadata before rendering (38.565971ms)
+2026-12-08T15:20:01.7156916Z ✔ management client marks a lost write response UNKNOWN and checks the original operation without automatic duplicate writes (3.271384ms)
+2026-12-08T15:20:01.7158452Z ✔ management client never turns an arbitrary server error field into its public error code/message (0.72779ms)
+2026-12-08T15:20:01.7159890Z ✔ PC03 client: Project versions/history/receipts enforce workspace, Project, Case, record and kind identity (3.86438ms)
+2026-12-08T15:20:01.7161351Z ✔ PC03 client: unknown original queries before unchanged retry; unavailable original never becomes absence (1.225428ms)
+2026-12-08T15:20:01.8341441Z ✔ TC05/07 client: actual Task envelopes validate parent, scope, exact source versions and immutable identities (98.459761ms)
+2026-12-08T15:20:01.8386283Z ✔ TC07 client: UNKNOWN queries the exact operation; inaccessible is not absence and safe retry never changes input (33.425432ms)
+2026-12-08T15:20:01.8604400Z ✔ client cannot reach host storage or Node resources, including dynamic imports (49.180682ms)
+2026-12-08T15:20:01.8613841Z ✔ shared contracts stay browser-safe; only future approved Pi adapter can import Runtime (6.419243ms)
+2026-12-08T15:20:01.8633338Z ✔ relative same-layer and shared imports pass; computed imports fail closed (5.686223ms)
+2026-12-08T15:20:01.8643514Z ✔ server cannot bypass source boundaries through absolute paths or module URLs (2.632599ms)
+2026-12-08T15:20:01.8644496Z ✔ I03B: only the reviewed Markdown leaf can import Marked/CJK; arbitrary clients and subpaths remain closed (6.896192ms)
+2026-12-08T15:20:01.9225612Z ✔ BV06 FE06: real React renderer retains CJK Markdown structure and unique anchors without HTML, unsafe links or image loads (156.938391ms)
+2026-12-08T15:20:01.9286563Z ✔ only exact main push CI and both successful matrix jobs authorize adoption (0.980454ms)
+2026-12-08T15:20:01.9287843Z ✔ PID is insufficient: process command, token and start time must match (0.165151ms)
+2026-12-08T15:20:01.9289350Z ✔ setup success proves its owned process group has exited (10.507759ms)
+2026-12-08T15:20:07.8394991Z ✔ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (4822.569202ms)
+2026-12-08T15:20:08.1026832Z ✔ first update from the actual old launcher opens through the new worker without a second click (1449.198444ms)
+2026-12-08T15:20:08.1084406Z ✔ Mac UI: fixed loopback product URL rejects arbitrary ports and command text (0.658394ms)
+2026-12-08T15:20:08.1085381Z ✔ Mac UI: exact healthy product uses system open directly once with bounded timeout (23.65596ms)
+2026-12-08T15:20:08.1086212Z ✔ Mac UI: wrong version, failed health, missing HTML and unreadable endpoint never open (0.990206ms)
+2026-12-08T15:20:08.1087022Z ✔ Mac UI: native error or timeout retains manual URL without throwing Host failure (0.64741ms)
+2026-12-08T15:20:08.1087797Z ✔ Mac UI: Linux checks return a manual address and never invoke a native browser (0.321705ms)
+2026-12-08T15:20:08.1088632Z ✔ BV03/04/05: private CAS drafts, no-op metadata, refs-only versions and immutable originals (77.782347ms)
+2026-12-08T15:20:08.1089625Z ✔ BV05/09: Task and saved-version baselines guard stale drafts; ended parents require explicit correction (32.813426ms)
+2026-12-08T15:20:08.1090647Z ✔ BV07: source versions and metadata are exact; forged scope, unknown versions, HTML URLs and duplicate refs rejected (35.242326ms)
+2026-12-08T15:20:08.1091602Z ✔ BV04: atomic rollback and lost COMMIT ACK preserve exact operation and freeze all write capabilities (82.785516ms)
+2026-12-08T15:20:08.1093049Z ✔ BV02/07: initial full Markdown and selections form v1 atomically with the new Task (26.391004ms)
+2026-12-08T15:20:08.1093992Z ✔ BV02/03/04: real HTTP incomplete v1, private draft, immutable explicit save and restart receipt (119.481321ms)
+2026-12-08T15:20:08.1094691Z ✔ BV02: exact schema6 upgrade retains every row and receipt; legacy Task has no invented Brief (156.423963ms)
+2026-12-08T15:20:08.1095449Z ✔ BV10 HTTP: accurate agreement usage comes from immutable saved manifests, including old versions after moving Task (59.320546ms)
+2026-12-08T15:20:08.1096509Z ✔ BV07/08: a previously verified missing source is retained exactly; a new unverified reference cannot be introduced (37.852407ms)
+2026-12-08T15:20:08.1097389Z ✔ BV08: version pagination is complete, strictly descending and read-only; every exact older version remains available (197.813588ms)
+2026-12-08T15:20:08.1098216Z ✔ BV09: Brief saves preserve all external or ended states; controlled root-state fixtures do not invent external facts (70.786077ms)
+2026-12-08T15:20:08.1099165Z ✔ BV04 HTTP capacity: 200k CJK characters persist exactly; oversized JSON and malformed Unicode preserve the private draft (83.695693ms)
+2026-12-08T15:20:08.1099929Z ✔ I02: recognized I01 schema2 upgrades without rewriting roots, old events or receipts (96.642027ms)
+2026-12-08T15:20:08.1100695Z ✔ I02B: real HTTP persists exact summary/history, protects input and resolves the original operation after restart (168.41392ms)
+2026-12-08T15:20:08.1101564Z ✔ I02B: recognized v3 upgrades additively without rewriting existing roots, CP events, receipts or workspace (127.35628ms)
+2026-12-08T15:20:08.1102425Z ✔ I02B: independent decisions persist and replay returns the exact original record receipt (84.598259ms)
+2026-12-08T15:20:08.1103161Z ✔ I02B: correction, replacement and withdrawal preserve exact originals and unrelated decisions (55.404989ms)
+2026-12-08T15:20:08.1103849Z ✔ I02B: summary locks an exact feedback version and never follows corrections or inactivation (32.906362ms)
+2026-12-08T15:20:08.1104517Z ✔ I02B: closed Case permits facts/corrections while stale forms and new business decisions are blocked (30.000342ms)
+2026-12-08T15:20:08.1105253Z ✔ I02B: no-op, real connection CAS, scope and factual-time validation share the same authority (43.633628ms)
+2026-12-08T15:20:08.1105916Z ✔ I02B: event failure rolls back record, summary, root revision, number and operation as one unit (38.65574ms)
+2026-12-08T15:20:08.1106688Z ✔ I02B: lost COMMIT acknowledgement quarantines record reads/writes and restart finds original compound result (36.433416ms)
+2026-12-08T15:20:08.1107444Z ✔ I02B: database independently protects exact versions, record kinds and feedback-only summary references (20.085953ms)
+2026-12-08T15:20:08.1108209Z ✔ I02B: invalid Unicode is rejected before SQLite can silently replace original text; valid Unicode round-trips exactly (18.953693ms)
+2026-12-08T15:20:08.1108982Z ✔ H01/02/03: real saved Brief and original file prepare an immutable manual handoff and reopen exactly (113.15909ms)
+2026-12-08T15:20:08.1109749Z ✔ H08 HTTP: malformed UTF-8/BOM/duplicate escaped fields, foreign origin and oversized commands never prepare or mutate (92.682774ms)
+2026-12-08T15:20:08.1110515Z ✔ H03/04: preparation, copy, send, receipt, acceptance and start are distinct immutable manual facts (74.911415ms)
+2026-12-08T15:20:08.1111260Z ✔ H02/03: selected exact refs export only selected records and preserve the original CRLF/bytes/actor (54.942932ms)
+2026-12-08T15:20:08.1112852Z ✔ H02/08: missing files/unknown selected refs and semantic gaps fail before formal handoff without rewriting old content (52.055213ms)
+2026-12-08T15:20:08.1113670Z ✔ H05/08: concurrent identical operations have one original result; distinct operations cannot both use the same baseline (51.056251ms)
+2026-12-08T15:20:08.1114393Z ✔ H02/08: changes while exact bytes are read preserve the input and reject a stale preparation (58.684899ms)
+2026-12-08T15:20:08.1115112Z ✔ H05: new saved Brief and sent proposal do not replace adopted requirements until explicit adoption (47.109274ms)
+2026-12-08T15:20:08.1115861Z ✔ H05/06: stop request never fakes stop; a replacement becomes effective only after the prior engagement and rights are settled (49.097437ms)
+2026-12-08T15:20:08.1116687Z ✔ H06: multiple clarification requests, matching replies and local termination leave external facts independent (33.915722ms)
+2026-12-08T15:20:08.1117466Z ✔ H07: real external traces protect organization despite status; closed parents allow original facts but reject new work (31.641501ms)
+2026-12-08T15:20:08.1118326Z ✔ H08: event failure rolls back handoff/head/task/receipt together and keeps already stored original bytes (40.641701ms)
+2026-12-08T15:20:08.1119112Z ✔ H08: actual COMMIT with lost acknowledgement shares quarantine and restart finds the one immutable original handoff (35.11418ms)
+2026-12-08T15:20:08.1119827Z ✔ H09: collaboration uses one source eventId and preserves occurrence-time Case/Project context (24.724219ms)
+2026-12-08T15:20:08.1120514Z ✔ H04/09: local copy/export never advances the external last-known time or suppresses later real facts (31.849715ms)
+2026-12-08T15:20:08.1121243Z ✔ H02/08: real content IO happens outside SQL transactions and cancellation cannot commit a late preparation (30.224737ms)
+2026-12-08T15:20:08.1121925Z ✔ H01/08: actor/space and operation namespaces cannot be forged through a handoff (26.825802ms)
+2026-12-08T15:20:08.1122796Z ✔ H03/05: never-sent material can be replaced without fabricating an external stop; first requirements remain linked (25.035913ms)
+2026-12-08T15:20:08.1123666Z ✔ H04: received is a separate manual stage, not a way to bypass unprovided material or create a duplicate first round (22.617799ms)
+2026-12-08T15:20:08.1124422Z ✔ H01/08: exact schema8 rows, operation receipts and original file bytes survive additive schema9 and a warm reopen (177.930375ms)
+2026-12-08T15:20:08.1125287Z ✔ H05/08: adopted requirements remain superseded after their successor stops; an undated old fact cannot reactivate the old contract (54.171788ms)
+2026-12-08T15:20:08.1126039Z ✔ H08: a local copy note cannot qualify unknown legacy external history for first manual sending (138.02613ms)
+2026-12-08T15:20:08.1126845Z ✔ H04/06: request replies preserve their actual recorder and known occurrence separately from original requester and local receive time (31.165074ms)
+2026-12-08T15:20:08.1127616Z ✔ H07 review R1: auxiliary manual facts never qualify a first dispatch through a closed parent (160.561045ms)
+2026-12-08T15:20:08.1128335Z ✔ H07 review R2: an already adopted updated contract may record its original start after the parent closes (86.329332ms)
+2026-12-08T15:20:08.1128970Z ✔ defaults are independent Aurora user data paths on Linux and macOS (1.427412ms)
+2026-12-08T15:20:08.1129468Z ✔ invalid data paths, ports and bind hosts are rejected (0.678791ms)
+2026-12-08T15:20:08.1130088Z ✔ F01/02/05: real content bytes, metadata and exact receipt survive Host restart without changing existing roots (111.183128ms)
+2026-12-08T15:20:08.1130838Z ✔ F05: same-origin, strict metadata, real length/hash, unsafe names and download execution boundaries (51.83621ms)
+2026-12-08T15:20:08.1131527Z ✔ F05: duplicate metadata headers and chunked overflow cannot create a completed content object (107.244421ms)
+2026-12-08T15:20:08.1132348Z ✔ F03/06: real upload committed with a lost HTTP response is read after restart without a second object (43.8552ms)
+2026-12-08T15:20:08.1133208Z ✔ F05/07 KC03: ambiguous JSON members and UTF8 BOM are rejected without reserving content or changing the original receipt (41.02144ms)
+2026-12-08T15:20:08.1133983Z ✔ F01/03/04: immutable independent identity, original receipt, actor/space and cross-domain reservation (78.865993ms)
+2026-12-08T15:20:08.1134788Z ✔ F02/03: SQL failure leaves reliable bytes and frozen input, restart resumes original ID with no partial metadata (45.609056ms)
+2026-12-08T15:20:08.1135552Z ✔ F02/06: cancellation before start, partial stream and after atomic publication never fabricate a completed receipt (30.769023ms)
+2026-12-08T15:20:08.1136349Z ✔ F02/03: concurrent identical attempts publish one stable immutable target and share the exact first receipt (42.552351ms)
+2026-12-08T15:20:08.1137104Z ✔ F04: corruption, missing bytes and hardlinks preserve metadata and original historical receipt (24.808264ms)
+2026-12-08T15:20:08.1137911Z ✔ F04: static ancestor links and fd-open parent replacement return no outside bytes (24.710467ms)
+2026-12-08T15:20:08.1138629Z ✔ F02/07: real capacity, original bytes versus full/excerpt/summary and invalid text never get rewritten (252.656403ms)
+2026-12-08T15:20:08.1139533Z ✔ F03/06: lost content COMMIT acknowledgement quarantines the shared connection and restart reads the one original receipt (27.787418ms)
+2026-12-08T15:20:08.1140357Z ✔ F01: real schema7 upgrade preserves every old table row and exact receipt, with no seeded content (138.054378ms)
+2026-12-08T15:20:08.1141073Z ✔ F03: original root operation UUID validation cannot be weakened by extracting the shared primitive (21.469982ms)
+2026-12-08T15:20:08.1141832Z ✔ F02: controlled file fsync failure keeps pending intent and original bytes without registering metadata (35.723071ms)
+2026-12-08T15:20:08.1142715Z ✔ F03/06: lost intent COMMIT acknowledgement is shared UNKNOWN, restart preserves the exact pending target (36.439413ms)
+2026-12-08T15:20:08.1143464Z ✔ F03: input mutation while reading a stream cannot change the reserved descriptor or target (23.338843ms)
+2026-12-08T15:20:08.1144178Z ✔ F04/06: cancelling a real fd read returns no partial bytes and keeps the exact immutable receipt (28.308943ms)
+2026-12-08T15:20:08.1144898Z ✔ F05/07: non-string text coverage is rejected before reserving an intent or writing bytes (18.725453ms)
+2026-12-08T15:20:08.1145548Z ✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (69.127152ms)
+2026-12-08T15:20:08.1146187Z ✔ Host composes trusted roots, persists them across restart and protects HTTP Task writes (48.949134ms)
+2026-12-08T15:20:08.1146902Z ✔ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (22.46545ms)
+2026-12-08T15:20:08.1147515Z ✔ Host and Origin are restricted to the actual loopback host and port (28.471678ms)
+2026-12-08T15:20:08.1148095Z ✔ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (36.110496ms)
+2026-12-08T15:20:08.1148765Z ✔ close is idempotent, releases the listener and preserves workspace identity for restart (32.222262ms)
+2026-12-08T15:20:08.1149376Z ✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (35.959276ms)
+2026-12-08T15:20:08.1149967Z ✔ failed listener startup releases storage for the next isolated attempt (54.581256ms)
+2026-12-08T15:20:08.1150563Z ✔ importing CLI is inert and invalid configuration reports a safe fixed error (390.768676ms)
+2026-12-08T15:20:08.1151137Z ✔ CLI emits JSON listening receipt and exits cleanly after SIGTERM (283.488049ms)
+2026-12-08T15:20:08.1151781Z ✔ I02 HTTP: real C/P creation, explicit owner and idempotent original receipt persist across Host reopen (124.706996ms)
+2026-12-08T15:20:08.1152618Z ✔ I02 HTTP: revision conflicts preserve input/current basis; no-op does not add event (42.034133ms)
+2026-12-08T15:20:08.1153279Z ✔ I02 HTTP: close/reopen retains rounds, does not cascade and rechecks closed parent for new work (68.118395ms)
+2026-12-08T15:20:08.1154091Z ✔ I02 HTTP: write guards reject forged scope/actor, absent or hostile Origin, wrong media/header and malformed/oversize JSON (40.208202ms)
+2026-12-08T15:20:08.1154971Z ✔ I02 HTTP: business event failure rolls back closure, state, revision and operation; original operation can then be retried (35.132446ms)
+2026-12-08T15:20:08.1155742Z ✔ PC03/06 HTTP: Project records use URL scope, immutable exact history, same events and survive Host restart (49.391427ms)
+2026-12-08T15:20:08.1156462Z ✔ PC01/03: stable node versions, exact replay, no-op and reopening preserve originals (82.917016ms)
+2026-12-08T15:20:08.1157132Z ✔ PC02/04/05: agreements immutable, closed work guarded, legacy node facts allowed and closure exact (41.049847ms)
+2026-12-08T15:20:08.1157822Z ✔ PC03/04: scope, strict input, dates, CAS and old-round forms rejected without partial writes (27.316609ms)
+2026-12-08T15:20:08.1158572Z ✔ PC03: event failure rolls back versions/root/identity/operation; database guards immutable records (29.961689ms)
+2026-12-08T15:20:08.1159324Z ✔ PC03: lost COMMIT acknowledgement quarantines all capabilities and original result is found after restart (35.87535ms)
+2026-12-08T15:20:08.1160209Z ✔ PC03/06: exact v4 upgrades preserve all original rows/receipts and parent failure does not block old node facts (58.806693ms)
+2026-12-08T15:20:08.1160995Z ✔ roots have independent identity/numbering and Case-direct or optional-Project tasks without model/session (67.799068ms)
+2026-12-08T15:20:08.1161744Z ✔ owner precedence preserves explicit null and distinguishes manual name from identity (35.429536ms)
+2026-12-08T15:20:08.1162606Z ✔ wrong workspace, missing Case, foreign Project and hidden identity fields are rejected without changing input (24.647375ms)
+2026-12-08T15:20:08.1163381Z ✔ strict creation rejects impossible dates, invalid owner/priority/status/model but accepts complete leap date (26.805041ms)
+2026-12-08T15:20:08.1164192Z ✔ two connections use revision CAS, no-op keeps revision/history, replay returns original exact result (28.841603ms)
+2026-12-08T15:20:08.1164930Z ✔ roots, events and idempotent creation results survive close/reopen without following latest (31.289727ms)
+2026-12-08T15:20:08.1165712Z ✔ database constraints enforce same workspace/Case and immutable root identity independently of commands (26.296743ms)
+2026-12-08T15:20:08.1166421Z ✔ parent qualification is checked inside creation while closed-parent name correction stays possible (18.071479ms)
+2026-12-08T15:20:08.1167016Z ✔ event write failure rolls back root, number and receipt together (21.816693ms)
+2026-12-08T15:20:08.1167719Z ✔ lost COMMIT acknowledgement quarantines all capabilities; reopen resolves original operation without replay (26.209954ms)
+2026-12-08T15:20:11.6392070Z ✔ I01: new workspace has independent empty roots and current schema (54.833129ms)
+2026-12-08T15:20:11.6393407Z ✔ I01: known skeleton v1 upgrades without replacing workspace or metadata (34.508479ms)
+2026-12-08T15:20:11.6394194Z ✔ I01: unexpected trigger in v1 is rejected before any schema upgrade (15.414188ms)
+2026-12-08T15:20:11.6395079Z ✔ I01: write-lock failure during upgrade preserves v1 bytes; a later explicit open can upgrade (5038.550662ms)
+2026-12-08T15:20:11.6396136Z ✔ I01: failed writable reopen preserves the real initialization error instead of double-close masking it (15.25683ms)
+2026-12-08T15:20:11.6505301Z ✔ bootstrap persists one workspace and no business seed across reopen (43.403193ms)
+2026-12-08T15:20:11.6506120Z ✔ unsupported schema is rejected without modifying the existing database (16.124048ms)
+2026-12-08T15:20:11.6506656Z ✔ corrupt and foreign databases are rejected in place (2.807912ms)
+2026-12-08T15:20:11.6507360Z ✔ invalid directory and symlink paths preserve their original targets (0.756626ms)
+2026-12-08T15:20:11.6508058Z ✔ normal close is idempotent and does not read sibling legacy data (16.691429ms)
+2026-12-08T15:20:11.6508750Z ✔ invalid workspace metadata and missing singleton are not silently rebuilt (34.21192ms)
+2026-12-08T15:20:11.6509526Z ✔ reserved file directories and database symbolic links cannot redirect writes (0.753122ms)
+2026-12-08T15:20:11.6510322Z ✔ a foreign hot rollback journal is rejected without recovery or any byte changes (178.746922ms)
+2026-12-08T15:20:11.6511286Z ✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (49.97663ms)
+2026-12-08T15:20:11.6512048Z ✔ a symbolic-link ancestor is rejected before creating any target directories or files (0.703007ms)
+2026-12-08T15:20:11.6513495Z ✖ NA01/03 schema10: nullable Task birth and immutable occurrence-time records survive first Case binding (0.832339ms)
+2026-12-08T15:20:11.6514297Z ✖ NA04/05 schema10: stable Task FKs reject null-bypass, orphan, cross-workspace and forged root kinds (0.240029ms)
+2026-12-08T15:20:11.6515407Z ✖ NA05 schema9→10: every original row, exact Project ref, draft, handoff, receipt and payload survives (0.368223ms)
+2026-12-08T15:20:11.6516191Z ✖ NA05 schema1–9 signatures remain exact; known upgrades preserve workspace and old rows (0.196747ms)
+2026-12-08T15:20:11.6516822Z ✖ NA05/06 schema10 rebuild interruption rolls back original schema, rows and file bytes (0.225719ms)
+2026-12-08T15:20:11.6517682Z ✖ NA05 schema9 malicious executable schema and broken references are rejected read-only (0.161368ms)
+2026-12-08T15:20:11.6518396Z ✔ NA01/02: empty workspace independent Task and exact manual requirements survive reopening (86.897805ms)
+2026-12-08T15:20:11.6519369Z ✔ NA03/04: first Case association preserves origin, requires both revisions and rejects traces/cross-Case (19.600186ms)
+2026-12-08T15:20:11.6520268Z ✔ NA04/06: closed, foreign, unknown provenance and failed association event cannot change identity or leave receipts (24.36952ms)
+2026-12-08T15:20:11.6520997Z ✔ TC02: existing Task rename seam requires explicit correction reason after parent closes (44.367957ms)
+2026-12-08T15:20:11.6521633Z ✔ TC01/07: real HTTP Task create, properties and original receipt survive Host restart (64.423368ms)
+2026-12-08T15:20:11.6522528Z ✔ TC02/06: typed properties, explicit owner clearing, no-op/replay and complete Task history (80.043115ms)
+2026-12-08T15:20:11.6523515Z ✔ TC03/04: same-Case organization preserves old attribution; lifecycle needs real never-handed origin and current parents (34.957249ms)
+2026-12-08T15:20:11.6524291Z ✔ TC04: follow-up is a distinct draft linked only to a completed same-Case root, without copying external facts (33.896811ms)
+2026-12-08T15:20:11.6525080Z ✔ TC05: exact decisions and agreements persist unchanged across newer sources and organization; no forged refs (44.942506ms)
+2026-12-08T15:20:11.6525834Z ✔ TC02/03: event failure rolls back root and receipt; lost commit ACK is quarantined and original result recovered (29.786138ms)
+2026-12-08T15:20:11.6526526Z ✔ TC01/03: real v5 schema upgrade preserves every old row and does not invent never-handed provenance (80.753445ms)
+2026-12-08T15:20:11.6527017Z ℹ tests 178
+2026-12-08T15:20:11.6527295Z ℹ suites 0
+2026-12-08T15:20:11.6527532Z ℹ pass 172
+2026-12-08T15:20:11.6527774Z ℹ fail 6
+2026-12-08T15:20:11.6528046Z ℹ cancelled 0
+2026-12-08T15:20:11.6528290Z ℹ skipped 0
+2026-12-08T15:20:11.6528524Z ℹ todo 0
+2026-12-08T15:20:11.6528804Z ℹ duration_ms 10618.19657
+2026-12-08T15:20:11.6531646Z 
+2026-12-08T15:20:11.6532083Z ✖ failing tests:
+2026-12-08T15:20:11.6533100Z 
+2026-12-08T15:20:11.6533333Z test at tests/server/task-align-migration.test.ts:44:1
+2026-12-08T15:20:11.6533987Z ✖ NA01/03 schema10: nullable Task birth and immutable occurrence-time records survive first Case binding (0.832339ms)
+2026-12-08T15:20:11.6534586Z   Error: EACCES: permission denied, mkdir '/workspace/artifacts/task-align/schema'
+2026-12-08T15:20:11.6534973Z       at mkdirSync (node:fs:1763:26)
+2026-12-08T15:20:11.6535515Z       at directory (file:///home/runner/work/OptraCall-Aurora/OptraCall-Aurora/tests/server/task-align-migration.test.ts:22:22)
+2026-12-08T15:20:11.6536267Z       at TestContext.<anonymous> (file:///home/runner/work/OptraCall-Aurora/OptraCall-Aurora/tests/server/task-align-migration.test.ts:45:12)
+2026-12-08T15:20:11.6536857Z       at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+2026-12-08T15:20:11.6537279Z       at Test.run (node:internal/test_runner/test:1447:25)
+2026-12-08T15:20:11.6537810Z       at Test.start (node:internal/test_runner/test:1307:17)
+2026-12-08T15:20:11.6538333Z       at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+2026-12-08T15:20:11.6538710Z     errno: -13,
+2026-12-08T15:20:11.6538964Z     code: 'EACCES',
+2026-12-08T15:20:11.6539226Z     syscall: 'mkdir',
+2026-12-08T15:20:11.6539511Z     path: '/workspace/artifacts/task-align/schema'
+2026-12-08T15:20:11.6539799Z   }
+2026-12-08T15:20:11.6539943Z 
+2026-12-08T15:20:11.6540148Z test at tests/server/task-align-migration.test.ts:58:1
+2026-12-08T15:20:11.6540761Z ✖ NA04/05 schema10: stable Task FKs reject null-bypass, orphan, cross-workspace and forged root kinds (0.240029ms)
+2026-12-08T15:20:11.6541330Z   Error: EACCES: permission denied, mkdir '/workspace/artifacts/task-align/schema'
+2026-12-08T15:20:11.6541709Z       at mkdirSync (node:fs:1763:26)
+2026-12-08T15:20:11.6542429Z       at directory (file:///home/runner/work/OptraCall-Aurora/OptraCall-Aurora/tests/server/task-align-migration.test.ts:22:22)
+2026-12-08T15:20:11.6543401Z       at TestContext.<anonymous> (file:///home/runner/work/OptraCall-Aurora/OptraCall-Aurora/tests/server/task-align-migration.test.ts:59:12)
+2026-12-08T15:20:11.6543982Z       at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+2026-12-08T15:20:11.6544362Z       at Test.run (node:internal/test_runner/test:1447:25)
+2026-12-08T15:20:11.6544802Z       at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+2026-12-08T15:20:11.6545229Z       at Test.postRun (node:internal/test_runner/test:1587:19)
+2026-12-08T15:20:11.6545585Z       at Test.run (node:internal/test_runner/test:1512:12)
+2026-12-08T15:20:11.6546037Z       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+2026-12-08T15:20:11.6546382Z     errno: -13,
+2026-12-08T15:20:11.6546630Z     code: 'EACCES',
+2026-12-08T15:20:11.6546909Z     syscall: 'mkdir',
+2026-12-08T15:20:11.6547260Z     path: '/workspace/artifacts/task-align/schema'
+2026-12-08T15:20:11.6547538Z   }
+2026-12-08T15:20:11.6547676Z 
+2026-12-08T15:20:11.6547874Z test at tests/server/task-align-migration.test.ts:83:1
+2026-12-08T15:20:11.6548578Z ✖ NA05 schema9→10: every original row, exact Project ref, draft, handoff, receipt and payload survives (0.368223ms)
+2026-12-08T15:20:11.6549132Z   Error: EACCES: permission denied, mkdir '/workspace/artifacts/task-align/schema'
+2026-12-08T15:20:11.6549531Z       at mkdirSync (node:fs:1763:26)
+2026-12-08T15:20:11.6550023Z       at directory (file:///home/runner/work/OptraCall-Aurora/OptraCall-Aurora/tests/server/task-align-migration.test.ts:22:22)
+2026-12-08T15:20:11.6550760Z       at populatedLegacy (file:///home/runner/work/OptraCall-Aurora/OptraCall-Aurora/tests/server/task-align-migration.test.ts:72:12)
+2026-12-08T15:20:11.6551516Z       at TestContext.<anonymous> (file:///home/runner/work/OptraCall-Aurora/OptraCall-Aurora/tests/server/task-align-migration.test.ts:84:16)
+2026-12-08T15:20:11.6552435Z       at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+2026-12-08T15:20:11.6552845Z       at Test.run (node:internal/test_runner/test:1447:25)
+2026-12-08T15:20:11.6553251Z       at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+2026-12-08T15:20:11.6553745Z       at Test.postRun (node:internal/test_runner/test:1587:19)
+2026-12-08T15:20:11.6554155Z       at Test.run (node:internal/test_runner/test:1512:12)
+2026-12-08T15:20:11.6554686Z       at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+2026-12-08T15:20:11.6555075Z     errno: -13,
+2026-12-08T15:20:11.6555293Z     code: 'EACCES',
+2026-12-08T15:20:11.6555566Z     syscall: 'mkdir',
+2026-12-08T15:20:11.6555872Z     path: '/workspace/artifacts/task-align/schema'
+2026-12-08T15:20:11.6556155Z   }
+2026-12-08T15:20:11.6556279Z 
+2026-12-08T15:20:11.6556461Z test at tests/server/task-align-migration.test.ts:89:1
+2026-12-08T15:20:11.6557112Z ✖ NA05 schema1–9 signatures remain exact; known upgrades preserve workspace and old rows (0.196747ms)
+2026-12-08T15:20:11.6557667Z   Error: EACCES: permission denied, mkdir '/workspace/artifacts/task-align/schema'
+2026-12-08T15:20:11.6558037Z       at mkdirSync (node:fs:1763:26)
+2026-12-08T15:20:11.6558565Z       at directory (file:///home/runner/work/OptraCall-Aurora/OptraCall-Aurora/tests/server/task-align-migration.test.ts:22:22)
+2026-12-08T15:20:11.6559271Z       at TestContext.<anonymous> (file:///home/runner/work/OptraCall-Aurora/OptraCall-Aurora/tests/server/task-align-migration.test.ts:90:52)
+2026-12-08T15:20:11.6559886Z       at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+2026-12-08T15:20:11.6560253Z       at Test.run (node:internal/test_runner/test:1447:25)
+2026-12-08T15:20:11.6560641Z       at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+2026-12-08T15:20:11.6561086Z       at Test.postRun (node:internal/test_runner/test:1587:19)
+2026-12-08T15:20:11.6561432Z       at Test.run (node:internal/test_runner/test:1512:12)
+2026-12-08T15:20:11.6561954Z       at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+2026-12-08T15:20:11.6562687Z     errno: -13,
+2026-12-08T15:20:11.6562942Z     code: 'EACCES',
+2026-12-08T15:20:11.6563182Z     syscall: 'mkdir',
+2026-12-08T15:20:11.6563482Z     path: '/workspace/artifacts/task-align/schema'
+2026-12-08T15:20:11.6563778Z   }
+2026-12-08T15:20:11.6563923Z 
+2026-12-08T15:20:11.6564101Z test at tests/server/task-align-migration.test.ts:93:1
+2026-12-08T15:20:11.6564715Z ✖ NA05/06 schema10 rebuild interruption rolls back original schema, rows and file bytes (0.225719ms)
+2026-12-08T15:20:11.6565220Z   Error: EACCES: permission denied, mkdir '/workspace/artifacts/task-align/schema'
+2026-12-08T15:20:11.6565577Z       at mkdirSync (node:fs:1763:26)
+2026-12-08T15:20:11.6566121Z       at directory (file:///home/runner/work/OptraCall-Aurora/OptraCall-Aurora/tests/server/task-align-migration.test.ts:22:22)
+2026-12-08T15:20:11.6566840Z       at populatedLegacy (file:///home/runner/work/OptraCall-Aurora/OptraCall-Aurora/tests/server/task-align-migration.test.ts:72:12)
+2026-12-08T15:20:11.6567705Z       at TestContext.<anonymous> (file:///home/runner/work/OptraCall-Aurora/OptraCall-Aurora/tests/server/task-align-migration.test.ts:94:16)
+2026-12-08T15:20:11.6568272Z       at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+2026-12-08T15:20:11.6568649Z       at Test.run (node:internal/test_runner/test:1447:25)
+2026-12-08T15:20:11.6569107Z       at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+2026-12-08T15:20:11.6569499Z       at Test.postRun (node:internal/test_runner/test:1587:19)
+2026-12-08T15:20:11.6569875Z       at Test.run (node:internal/test_runner/test:1512:12)
+2026-12-08T15:20:11.6570310Z       at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+2026-12-08T15:20:11.6570674Z     errno: -13,
+2026-12-08T15:20:11.6570920Z     code: 'EACCES',
+2026-12-08T15:20:11.6571173Z     syscall: 'mkdir',
+2026-12-08T15:20:11.6571491Z     path: '/workspace/artifacts/task-align/schema'
+2026-12-08T15:20:11.6571836Z   }
+2026-12-08T15:20:11.6571998Z 
+2026-12-08T15:20:11.6572493Z test at tests/server/task-align-migration.test.ts:101:1
+2026-12-08T15:20:11.6573284Z ✖ NA05 schema9 malicious executable schema and broken references are rejected read-only (0.161368ms)
+2026-12-08T15:20:11.6573812Z   Error: EACCES: permission denied, mkdir '/workspace/artifacts/task-align/schema'
+2026-12-08T15:20:11.6574364Z       at mkdirSync (node:fs:1763:26)
+2026-12-08T15:20:11.6574903Z       at directory (file:///home/runner/work/OptraCall-Aurora/OptraCall-Aurora/tests/server/task-align-migration.test.ts:22:22)
+2026-12-08T15:20:11.6575652Z       at TestContext.<anonymous> (file:///home/runner/work/OptraCall-Aurora/OptraCall-Aurora/tests/server/task-align-migration.test.ts:102:63)
+2026-12-08T15:20:11.6576218Z       at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+2026-12-08T15:20:11.6576624Z       at Test.run (node:internal/test_runner/test:1447:25)
+2026-12-08T15:20:11.6577030Z       at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+2026-12-08T15:20:11.6577488Z       at Test.postRun (node:internal/test_runner/test:1587:19)
+2026-12-08T15:20:11.6577972Z       at Test.run (node:internal/test_runner/test:1512:12)
+2026-12-08T15:20:11.6578380Z       at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+2026-12-08T15:20:11.6578787Z     errno: -13,
+2026-12-08T15:20:11.6579020Z     code: 'EACCES',
+2026-12-08T15:20:11.6579279Z     syscall: 'mkdir',
+2026-12-08T15:20:11.6579593Z     path: '/workspace/artifacts/task-align/schema'
+2026-12-08T15:20:11.6579875Z   }
+2026-12-08T15:20:11.6682919Z ##[error]Process completed with exit code 1.
+2026-12-08T15:20:11.68125
