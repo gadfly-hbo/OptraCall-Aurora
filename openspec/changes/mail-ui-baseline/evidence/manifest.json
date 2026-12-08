@@ -1,0 +1,45 @@
+{
+  "kind": "prior read-only Demo assessment and documentation checks; not production UI acceptance",
+  "files": [
+    {
+      "path": "archive-comparison.json",
+      "bytes": 568,
+      "sha256": "a19c1248227d5f2e40e05e00408c853293e6fa3fbcf7769d6c32e7f8b340d46a"
+    },
+    {
+      "path": "author-checks.md",
+      "bytes": 1251,
+      "sha256": "02d96667c0e12c601f87662b098d18b37bc33a74c7ede6f014e176bb20cb5a43"
+    },
+    {
+      "path": "browser-reading.md",
+      "bytes": 3500,
+      "sha256": "a8d36d86ec4b8ba0cfc88d888162352b79c7cab188cf8e7526f321fdb73453dd"
+    },
+    {
+      "path": "new-390-reader.png",
+      "bytes": 81356,
+      "sha256": "13c8a3534980e11bff94307fea3740eb9cd5276ca1170f323dbdbb23cdc84cb2"
+    },
+    {
+      "path": "new-dark-final-1440.png",
+      "bytes": 244425,
+      "sha256": "62d0c07bf36a856c0631545dbabc35ddc4ba244ab3da32f3acad75975f10c9b2"
+    },
+    {
+      "path": "new-initial-1440.png",
+      "bytes": 244058,
+      "sha256": "9a3bbe4d2c91c9343cba0540ca88d18925cc01d3319b3783e7417ac5bc3e6c7b"
+    },
+    {
+      "path": "new-saved-vs-handoff.png",
+      "bytes": 215325,
+      "sha256": "cbd7e463cffb2e62f4973a9a9744a2cef3142ab5f5637fcbb4e61cf1fe0c82df"
+    },
+    {
+      "path": "receive-scope.json",
+      "bytes": 1237,
+      "sha256": "6e83a91f1042de2a173593c317b90c635cab6d175a5ace3a8bc6110869836202"
+    }
+  ]
+}

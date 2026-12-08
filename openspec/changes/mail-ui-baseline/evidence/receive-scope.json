@@ -1,0 +1,47 @@
+{
+  "before": {
+    "taskStatus": "running",
+    "pending": 1,
+    "delivery": null
+  },
+  "after": {
+    "taskStatus": "running",
+    "pending": 0,
+    "delivery": {
+      "id": "delivery-mxebmuf8-sg4gxe",
+      "title": "UI评估合成阶段交付",
+      "received": true,
+      "materialStatus": [
+        {
+          "artifactId": "material-mxebmuf8-8mzto8",
+          "status": "preserved",
+          "checksum": "20d2ae5ba00f303b9638bd5ff501ed14a585717642d1466403ad0b40cb559ce9",
+          "byteLength": 67
+        }
+      ]
+    }
+  },
+  "screenshot": {
+    "path": "/workspace/scratch/ui-mail-redesign-review/screenshots/new-global-receive-after.png",
+    "sha256": "a300657edd2d2b449834eda261c0f790b47d54571cc3bbca386c9e66b960f9ba"
+  },
+  "reopened": {
+    "taskStatus": "running",
+    "pending": 0,
+    "delivery": {
+      "id": "delivery-mxebmuf8-sg4gxe",
+      "title": "UI评估合成阶段交付",
+      "received": true,
+      "materialStatus": [
+        {
+          "artifactId": "material-mxebmuf8-8mzto8",
+          "status": "preserved",
+          "checksum": "20d2ae5ba00f303b9638bd5ff501ed14a585717642d1466403ad0b40cb559ce9",
+          "byteLength": 67
+        }
+      ]
+    }
+  },
+  "errors": [],
+  "network": []
+}

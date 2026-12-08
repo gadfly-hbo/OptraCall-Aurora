@@ -2,13 +2,15 @@
 
 开发前准备基线 v0.1 · 2026-12-05。本文编排已确认方案，不把后续实施标作完成。完整原件见[参考索引](reference-index.md)。
 
+**2026-12-08 当前执行覆盖：** UI 改用[新版邮箱基准及增量](ui-baseline.md)；本轮仅固定输入和规格。产品代码对齐、真实回归和截图验收、I04D 均暂缓；开发方案等待用户后续调整。下列原顺序／历史进度保留，不构成继续开工指令。I04H 已由 PR25／26 交付 main `81122b8e25114263a8964864266f5dab51effa67`，以[工单24最终回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/24#issuecomment-7499523462)为准，不按下文旧领取文字重复实施。
+
 **0.1.0 持续施工入口：** [全产品执行计划](v0.1.0-execution-plan.md)和[全部任务逐项索引](v0.1.0-task-index.md)已承接 542 子决定、CPT38、KC48 及精选复用责任；总工单 [#10](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/10)。沿本页五步顺序持续推进，不重新讨论已确认方案；I02-B已交付（PR14/工单11），本机启动入口修复已交付（PR16/工单15；设备由用户手动采用），I02-C项目节点／约定已交付（[PR18](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/18)、[工单13回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227)，main b1dba1a、实际PR/main CI通过；Task/交付/知识真实消费者仍按后续接线），I03T已按[PR20](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/20)交付，I03B已由[PR22](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)交付，I06F已由[PR23](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/23)交付，当前已领取[I04H #24](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/24)真实manual交接；未操作Mac。
 
 ## 已确认方案覆盖
 
 | 分域 | 依据 | 实施范围 |
 | --- | --- | --- |
-| 产品与交互 | 产品 v0.5、112 主模块清单、12 正式 Spec、冻结 v13＋[视觉增量](brand-visual-delta.md) | W/H/C/P/T/B/E/A/S/G/K/O，542 子决定；生产组件、路由及 API 需要真实接线 |
+| 产品与交互 | 产品 v0.5、112 主模块清单、12 正式 Spec、[当前 UI 基准及增量](ui-baseline.md)＋[品牌增量](brand-visual-delta.md) | W/H/C/P/T/B/E/A/S/G/K/O，542 子决定；生产组件、路由及 API 需要真实接线 |
 | 本地管理核心 | CPT38：DM20＋SB18 | Case／Project／Task 独立根模型、单 SQLite、领域写权、短事务、revision、准确引用、幂等及 UNKNOWN |
 | 知识生产／应用解耦 | 已确认 v0.1 方案 | 外部生产，本地接收治理，选定发布到云；职责和权威独立 |
 | 知识交付 | KC01–KC48 正式 Spec | `knowledge-delivery/0.1.0`、JSON Schema 2020-12、来源／版本／接收／冲突合同；真实 Schema 和导入器待实现 |

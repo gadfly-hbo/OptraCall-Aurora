@@ -34,6 +34,8 @@
 
 ## UI及批准原件
 
+- **当前有效 UI：** [邮箱式新版基准与最小增量](ui-baseline.md)、[新离线 HTML](../reference/ui/management-hub-v13-redesign-2/source/index.html)、[来源与逐文件摘要](../reference/ui/management-hub-v13-redesign-2/manifest.json)。用户原 ZIP 独立保全；当前仅固定输入／规格，产品对齐、真实回归／截图验收与 I04D 暂缓。以下旧 v13 是保留的批准来源，不再单独决定新版布局。
+
 - [v13确认基线](../reference/optracall/docs/OptraCall_v13及Spec_确认基线_2026-12-05.md)、[v13离线HTML](../reference/optracall/docs/prototypes/management-hub-v13/index.html)、[演示说明](../reference/optracall/docs/prototypes/management-hub-v13/README.md)、[原离线ZIP](../reference/optracall/docs/prototypes/management-hub-v13/optracall-management-hub-v13.zip)。v13目录完整92文件。
 - [原批准manifest](../reference/optracall/openspec/changes/management-hub-v13-approved-baseline/baseline-manifest.json)及其同目录 `snapshot/` 保留106项批准输入：92原型＋12 Spec＋当时产品／功能稿2份。不能用当前修订稿替换当时快照。
 - 原型v1–v12位于同级历史目录，对应迭代结果和评审记录按原身份阅读；不是新产品蓝色UI已完成。
