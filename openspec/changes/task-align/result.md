@@ -48,3 +48,7 @@ Refs #32。基线86259f4d99a043c6b2992c9b271d88be95aad626；分支codex/task-ali
 最新图为[evidence/product-81a1c0f](evidence/product-81a1c0f/)，独立最终图为[evidence/independent](evidence/independent/)。每图JSON有候选／运行health／HTTP资产hash／时间／视口／合成数据范围；原图没有注入样式。最终对齐16px和Inter优先系统fallback（不下载字体），完整邮箱外壳、SELF／策略仍属范围差异，详见非作者矩阵。
 
 本次收尾仅归档原字节证据、更新任务和结果／索引，不改验收要求、产品代码、测试、构建、配置、依赖或冻结输入；受验产品身份始终81a，最终元数据提交身份另外映射，由同一非作者再查此差异后才沿用以上产品验证与截图。不把新证据hash冒作旧运行身份。
+
+## PR前截图门禁完成
+
+用户在本聊天看过最终81a新建／首次关联／manual截图及NA矩阵后明确“确认本候选，按流程开PR并合并”，[原意与展示身份](ui-acceptance.md)已记录。0093纯归档差异经[非作者核定](evidence/independent/metadata-0093baa.md)PASS，可沿源81a；此次确认回执／核定原件和任务状态追加也只为元数据，产品／验收／输入不变。较早PENDING是当时事实，当前UI门禁PASS；PR／实际head和main CI／工程结案以Issue32后续真实最终回执为准，不预填。

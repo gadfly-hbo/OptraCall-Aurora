@@ -1,0 +1,21 @@
+{
+  "source_product": "81a1c0ff7670e7722f55b4432c9a3c7f5a6fc4cf",
+  "metadata_candidate": "0093baa08ce6c3841cc6caed965028013318dcca",
+  "delta_count": 116,
+  "modified_metadata": [
+    "docs/v0.1.0-coverage.json",
+    "docs/v0.1.0-task-index.md",
+    "openspec/changes/task-align/result.md",
+    "openspec/changes/task-align/tasks.md"
+  ],
+  "independent_byte_equal": 83,
+  "product_byte_equal": 18,
+  "raw_sha_and_original_equal": 47,
+  "source_manifest_equal": 76,
+  "protected_runtime_spec_config_input_delta": [],
+  "raw_excluded_diff_check_exit": 0,
+  "ci_archived_jobs_success": [
+    147575213706,
+    147575214591
+  ]
+}

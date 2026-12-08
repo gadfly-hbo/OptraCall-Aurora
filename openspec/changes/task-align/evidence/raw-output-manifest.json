@@ -126,6 +126,18 @@
       "sha256": "5d0b476e9d90475610d75b9b6ae6262518097962b1dc9421a8992f3fd4a9b75d"
     },
     {
+      "path": "openspec/changes/task-align/evidence/independent/metadata-0093-coverage.log",
+      "sha256": "1bc1b33d92d69f4211f5772d3829f768ccf72f42108f94aa8cfa6eadb1052670"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/metadata-0093-first-harness-fail.log",
+      "sha256": "ffafcd725f435c28f5e433186e85cab17bceaae27582d02fda0c2fd393ff28ca"
+    },
+    {
+      "path": "openspec/changes/task-align/evidence/independent/metadata-0093-verify.log",
+      "sha256": "0959c3be780810633aadf530cfbf6d1bec0e1b088d37cde32c7046d8103a366c"
+    },
+    {
       "path": "openspec/changes/task-align/evidence/independent/migration-first-harness-fail.log",
       "sha256": "46bd248d086048ab12660795f8f0c272ab361f177504714122b9b78377a812f0"
     },
