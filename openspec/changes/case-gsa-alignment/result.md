@@ -17,7 +17,7 @@
 | 覆盖校验及反例 | `python3 scripts/check-v010-coverage.py --write --self-test`通过；9组反例拒绝错误T/B列、仅闭包责任、无效CA、退役责任／依赖、遗漏CA、P静默保留、旧证据冒充新版完成、冻结内容漂移。 |
 | 冻结与来源 | 校验747原来源、106旧批准快照、202完整04字节；独立验证原153项候选manifest对应当前副本。未执行原型脚本／生产服务。 |
 | 范围／UTF-8／本地链接 | `python3 openspec/changes/case-gsa-alignment/evidence/verify-scope.py`通过；原来源正文／责任／source_access保留，四manual状态同步可追溯，当前链接可读，运行时／产品测试／旧冻结输入／依赖／构建／CI／启动器不变，公开内容有限模式扫描未发现匹配项。 |
-| Git格式 | 原字节04三处尾随空白及原输出对应空白保留；新增独立原日志`independent-probes.log`／`zip-and-format.log`各有原始EOF空行，也不改字节。格式检查仅排除冻结`candidate/**`、原空白输出和这两份固定日志，其他活动文档／脚本须通过。原失败记录保留，未修剪冻结字节或失败日志。 |
+| Git格式 | 原字节04三处尾随空白及原输出对应空白保留；独立原日志有原始EOF空行，也不改字节。格式检查仅排除冻结`candidate/**`、原空白输出和独立证据目录的原字节`*.log`；活动文档／脚本及独立报告／JSON清单均须通过。独立日志归档另核逐字节相等，未修剪冻结字节或失败日志。 |
 | 真实产品回归／截图 | 本包无运行时或产品可见变化，仅复制冻结输入／写规格和规划工具；不重跑产品浏览器回归、不将历史169检查或Demo图当新版生产验收。截图门禁不适用待非作者核定，未来产品门禁原样保留。 |
 | 完整候选非作者／PR／CI | 尚待本候选实际完成后追加；不以作者自测替代。 |
 
@@ -30,6 +30,12 @@
 首轮非作者已核本包产品截图N/A成立：运行时／测试／依赖／构建／CI／启动器不变，reference代码无生产接线；未来UI门禁不变。分支90c实际push CI [48079155278](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/48079155278)双Node job147522141457／147522141957及其check／audit／Node26浏览器步骤success；该CI只对应旧候选，不替代修后实际head／PR／main CI。修后完整候选与进度／结果／证据差异仍须非作者重验。
 
 修后预检曾因两份独立原日志EOF空行退出2（[原输出](evidence/author/format-evidence-blank-lines.log)）；同轮后续封装命令误在提交未成功时继续，产生旧HEAD路径集配工作树新字节的无效临时清单，未提交复核或PR、未创建新远端提交。已停止沿用该清单，保原错误，在格式检查成功并提交后重新固定真实完整候选；后续依赖操作只在前一步实际成功后继续。
+
+## 修订完整候选复核
+
+`65ecfc93a1a629442d3d6dcedcf97f224e9d55eb` 的247文件／清单SHA `22cfc625b5be70cee30193f852638fb09e3baa032bcf0d69cf6cf26703770100` 经[独立复验](evidence/independent/65ecfc9/review-65ecfc9.md)PASS，两项发现均关闭，无新增问题；747行及current、CA24正文、43包图／状态、202冻结输入和旧源不变，原报告8文件逐字节一致，两Python实跑通过（9反例、4489当前链接），截图N/A继续成立。
+
+本次追加只持久接纳独立报告／日志／清单及进度状态，不改受验合同、规划源、输入或产品。归档后的完整最终身份仍由非作者检查此元数据差异；最终head／PR／main实际CI及交付回执以Issue30追加事实为准，不能从本段预填。覆盖包／Git清单是合并前快照：下次领取须先读Issue30最终回执并同步SPEC-ALIGN的实交证据，不按旧pending重复做本步。
 
 原始记录见[coverage RED](evidence/author/coverage-red.log)、[coverage GREEN](evidence/author/coverage-green.log)、[范围脚本首次误判](evidence/author/scope-first-red.log)、[修正后范围检查](evidence/author/scope-check.log)、[冻结尾空白原输出](evidence/author/diff-frozen-whitespace.log)。首次范围脚本因Git对中文路径加引号误判，改为NUL分隔读路径，未改候选内容换绿。校验脚本随仓可重跑。
 

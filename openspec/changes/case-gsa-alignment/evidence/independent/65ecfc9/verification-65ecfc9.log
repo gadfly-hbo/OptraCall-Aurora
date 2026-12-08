@@ -1,0 +1,9 @@
+PASS new full candidate 65ecfc93a1a629442d3d6dcedcf97f224e9d55eb; 247 exact paths/bytes/SHA256; manifest SHA256 22cfc625b5be70cee30193f852638fb09e3baa032bcf0d69cf6cf26703770100; no tracked dirty changes
+PASS all 747 original/current rows, CA24 requirements, sources, package graph/status/evidence unchanged; only three acceptance texts and spec scope SHA changed
+PASS frozen202/all old input/runtime/build/CI/SDK/root rules/CA transition and next slice unchanged relative to reviewed 90c
+PASS 8 original independent report/log/manifest archive files exact bytes preserved
+coverage-65ecfc9.log exit=0
+scope-65ecfc9.log exit=0
+$ git diff --check 3c5fa0914a853d1fc698d1dbfb5150e127b9344c 65ecfc93a1a629442d3d6dcedcf97f224e9d55eb -- . :(exclude)reference/ui/case-gsa-04/candidate/** :(exclude)openspec/changes/case-gsa-alignment/evidence/author/diff-frozen-whitespace.log :(exclude)openspec/changes/case-gsa-alignment/evidence/independent/90c57a2/independent-probes.log :(exclude)openspec/changes/case-gsa-alignment/evidence/independent/90c57a2/zip-and-format.log
+exit=0
+
