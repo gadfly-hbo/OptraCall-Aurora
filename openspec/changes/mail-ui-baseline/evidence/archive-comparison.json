@@ -1,0 +1,32 @@
+{
+  "zipSha256": "39459f0da61480dfef1fe2dc49cdcb49021b36b564836655cd9e8f468166d11d",
+  "newCount": 95,
+  "oldCount": 92,
+  "newOnly": [
+    "i18n.js",
+    "mail.css",
+    "optrapulse.css",
+    "views-mail.js"
+  ],
+  "oldOnly": [
+    "optracall-management-hub-v13.zip"
+  ],
+  "changed": [
+    "app.js",
+    "assets.css",
+    "base.js",
+    "build.py",
+    "c.css",
+    "cases.css",
+    "demo.css",
+    "global-state.js",
+    "home.css",
+    "index.html",
+    "t.css",
+    "tasks.css",
+    "views-home.js",
+    "w-inbox.css",
+    "w-search.css"
+  ],
+  "sameCount": 76
+}

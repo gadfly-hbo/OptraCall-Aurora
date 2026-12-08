@@ -15,6 +15,8 @@ OptraCall-Aurora 是以 Decision Case 为核心的任务管理与知识资产中
 | 品牌与外观 | 品牌理念不变；蓝色系，亮／暗可切换，首次使用默认亮色 |
 | 开发方式 | 新仓新骨架＋白名单复用旧 OptraCall；云端主开发，两台 Mac 后续手动更新 |
 
+**当前 UI 输入：** [邮箱式新版基准与最小增量](docs/ui-baseline.md)。现只固定该输入与规格，产品代码对齐、真实回归和截图验收、I04D 暂缓；开发方案还将由用户调整。以下准备阶段说明保留历史身份，实际交付见当前工单。
+
 从[资料包总览](docs/DEVELOPMENT-PACKAGE.md)开始阅读，开发 Agent 先读 [AGENTS.md](AGENTS.md) 及[工程规范](docs/engineering-workflow.md)。
 
 工程安装与检查：在仓库根运行 `bash scripts/codex-setup.sh`。之后可运行 `bash scripts/run-with-node.sh npm run dev` 启动本地API，或 `bash scripts/run-with-node.sh npm run check` 验证。首选Node26.14.0 LTS（最低25），安装在项目隔离目录。详细命令、数据与范围见[工程底座](docs/engineering-foundation.md)。

@@ -1,0 +1,158 @@
+{
+  "identity": {
+    "base": "81122b8e25114263a8964864266f5dab51effa67",
+    "candidate": "e6719d10cd0423f9590e6697cf0b074d0b618c1e",
+    "tree": "bb93421a68c6cfb29101adcd34b9b3dfd692bd5d",
+    "head": "e6719d10cd0423f9590e6697cf0b074d0b618c1e",
+    "status": "# branch.oid e6719d10cd0423f9590e6697cf0b074d0b618c1e\n# branch.head codex/mail-ui-baseline\n? attachments/\n",
+    "remote": "origin\thttps://github.com/gadfly-hbo/OptraCall-Aurora.git (fetch)\norigin\thttps://github.com/gadfly-hbo/OptraCall-Aurora.git (push)\n"
+  },
+  "full_candidate_worktree_equal": {
+    "result": "PASS",
+    "detail": 120
+  },
+  "changed_count_120": {
+    "result": "PASS",
+    "detail": 120
+  },
+  "allowed_paths": {
+    "result": "PASS",
+    "detail": null
+  },
+  "no_runtime_build_ci_changes": {
+    "result": "PASS",
+    "detail": null
+  },
+  "old_tree_equal": {
+    "result": "PASS",
+    "detail": {
+      "base": "2c31deec35755b7c1a9fb61b4b486699dc5ed765",
+      "candidate": "2c31deec35755b7c1a9fb61b4b486699dc5ed765",
+      "files": 1023
+    }
+  },
+  "old_worktree_all_bytes_equal": {
+    "result": "PASS",
+    "detail": 1023
+  },
+  "approved_106_snapshot_bytes": {
+    "result": "PASS",
+    "detail": 106
+  },
+  "original_zip_fixed_bytes": {
+    "result": "PASS",
+    "detail": {
+      "bytes": 1430724,
+      "sha256": "39459f0da61480dfef1fe2dc49cdcb49021b36b564836655cd9e8f468166d11d"
+    }
+  },
+  "zip_paths_safe": {
+    "result": "PASS",
+    "detail": null
+  },
+  "zip_95_effective_plus_resource_fork": {
+    "result": "PASS",
+    "detail": {
+      "all_members": 97,
+      "regular": 96,
+      "effective": 95,
+      "excluded": [
+        {
+          "path": "__MACOSX/optracall-management-hub-v13-redesign-2/._index.html",
+          "bytes": 276
+        }
+      ]
+    }
+  },
+  "manifest_unique_complete": {
+    "result": "PASS",
+    "detail": null
+  },
+  "expanded_95_bytes_and_manifest": {
+    "result": "PASS",
+    "detail": 95
+  },
+  "expanded_directory_exact": {
+    "result": "PASS",
+    "detail": null
+  },
+  "excluded_manifest_exact": {
+    "result": "PASS",
+    "detail": null
+  },
+  "archive_comparison_exact": {
+    "result": "PASS",
+    "detail": {
+      "zipSha256": "39459f0da61480dfef1fe2dc49cdcb49021b36b564836655cd9e8f468166d11d",
+      "newCount": 95,
+      "oldCount": 92,
+      "newOnly": [
+        "i18n.js",
+        "mail.css",
+        "optrapulse.css",
+        "views-mail.js"
+      ],
+      "oldOnly": [
+        "optracall-management-hub-v13.zip"
+      ],
+      "changed": [
+        "app.js",
+        "assets.css",
+        "base.js",
+        "build.py",
+        "c.css",
+        "cases.css",
+        "demo.css",
+        "global-state.js",
+        "home.css",
+        "index.html",
+        "t.css",
+        "tasks.css",
+        "views-home.js",
+        "w-inbox.css",
+        "w-search.css"
+      ],
+      "sameCount": 76
+    }
+  },
+  "twelve_contracts_identical": {
+    "result": "PASS",
+    "detail": 12
+  },
+  "evidence_manifest": {
+    "result": "PASS",
+    "detail": 8
+  },
+  "ledger_only_one_source_sha": {
+    "result": "PASS",
+    "detail": [
+      [
+        "/sources/16/sha256",
+        "f7527be9ed209ce9648a177e39fe4dca29ef24b6fe4559a0ec662de0a05b6997",
+        "e5c03cb54dc8ac9e3ad1b04b0d511ab26bcb657dfbd4e0c66061182c729aa1b9"
+      ]
+    ]
+  },
+  "ledger_requirements_packages_unchanged": {
+    "result": "PASS",
+    "detail": {
+      "requirements": 747,
+      "packages": 34
+    }
+  },
+  "IN_01_07_bytes_unchanged": {
+    "result": "PASS",
+    "detail": 7
+  },
+  "changed_text_utf8": {
+    "result": "PASS",
+    "detail": {
+      "files": 115,
+      "errors": []
+    }
+  },
+  "source_unchanged_no_files_outside_allowed": {
+    "result": "PASS",
+    "detail": null
+  }
+}

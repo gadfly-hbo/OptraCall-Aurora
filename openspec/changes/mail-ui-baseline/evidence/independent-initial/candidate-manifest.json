@@ -1,0 +1,722 @@
+[
+  {
+    "path": "AGENTS.md",
+    "bytes": 4789,
+    "sha256": "edf1d15c3ab141e8cffc57b48d943972f30ade55a94d376fe0231828df72cc34",
+    "worktreeEqual": true
+  },
+  {
+    "path": "README.md",
+    "bytes": 3845,
+    "sha256": "cdc717c38fd6c97f6636f33e7ade410ec2a5169011f4149146fb426cbd8d800c",
+    "worktreeEqual": true
+  },
+  {
+    "path": "docs/brand-visual-delta.md",
+    "bytes": 3057,
+    "sha256": "80928d0d3be482372b7bdc27f1391763dd4682b69356392e3203bdb48a6c462f",
+    "worktreeEqual": true
+  },
+  {
+    "path": "docs/development-plan.md",
+    "bytes": 9986,
+    "sha256": "9939460ac5db43f3fecc5de25e4450b049118ab17eb723d37f07e5a070ab6bdb",
+    "worktreeEqual": true
+  },
+  {
+    "path": "docs/engineering-workflow.md",
+    "bytes": 43553,
+    "sha256": "e5c03cb54dc8ac9e3ad1b04b0d511ab26bcb657dfbd4e0c66061182c729aa1b9",
+    "worktreeEqual": true
+  },
+  {
+    "path": "docs/product-and-brand.md",
+    "bytes": 2996,
+    "sha256": "c8e848263e9a43ba241b8dcd549ccad7500256417f3f88bbb53120c9af7084ca",
+    "worktreeEqual": true
+  },
+  {
+    "path": "docs/reference-index.md",
+    "bytes": 6879,
+    "sha256": "10ba47a5a2c365daf6cd22757c27f8c44891729a2cb7e28ca403aea98c2a406f",
+    "worktreeEqual": true
+  },
+  {
+    "path": "docs/ui-baseline.md",
+    "bytes": 8006,
+    "sha256": "be944af49a80caf96391565c7eb7b09c7033c486b4bcee1f18c42cba6e4f0401",
+    "worktreeEqual": true
+  },
+  {
+    "path": "docs/v0.1.0-coverage.json",
+    "bytes": 451581,
+    "sha256": "137ccf55ee88c6ec6dfb79adf4784ec52dc5d170164cb1e82fcc1e4878214cfb",
+    "worktreeEqual": true
+  },
+  {
+    "path": "docs/v0.1.0-execution-plan.md",
+    "bytes": 14926,
+    "sha256": "9c595eff8018c2953b02cf847b4d07a298fe12b044389af09eeadf818daaa717",
+    "worktreeEqual": true
+  },
+  {
+    "path": "openspec/changes/mail-ui-baseline/evidence/archive-comparison.json",
+    "bytes": 568,
+    "sha256": "a19c1248227d5f2e40e05e00408c853293e6fa3fbcf7769d6c32e7f8b340d46a",
+    "worktreeEqual": true
+  },
+  {
+    "path": "openspec/changes/mail-ui-baseline/evidence/author-checks.md",
+    "bytes": 1251,
+    "sha256": "02d96667c0e12c601f87662b098d18b37bc33a74c7ede6f014e176bb20cb5a43",
+    "worktreeEqual": true
+  },
+  {
+    "path": "openspec/changes/mail-ui-baseline/evidence/browser-reading.md",
+    "bytes": 3500,
+    "sha256": "a8d36d86ec4b8ba0cfc88d888162352b79c7cab188cf8e7526f321fdb73453dd",
+    "worktreeEqual": true
+  },
+  {
+    "path": "openspec/changes/mail-ui-baseline/evidence/manifest.json",
+    "bytes": 1366,
+    "sha256": "86ef547acd8361d5ccd0dcba2e0a6e6c833793afe1a8b926a032e4ab32b7ce55",
+    "worktreeEqual": true
+  },
+  {
+    "path": "openspec/changes/mail-ui-baseline/evidence/new-390-reader.png",
+    "bytes": 81356,
+    "sha256": "13c8a3534980e11bff94307fea3740eb9cd5276ca1170f323dbdbb23cdc84cb2",
+    "worktreeEqual": true
+  },
+  {
+    "path": "openspec/changes/mail-ui-baseline/evidence/new-dark-final-1440.png",
+    "bytes": 244425,
+    "sha256": "62d0c07bf36a856c0631545dbabc35ddc4ba244ab3da32f3acad75975f10c9b2",
+    "worktreeEqual": true
+  },
+  {
+    "path": "openspec/changes/mail-ui-baseline/evidence/new-initial-1440.png",
+    "bytes": 244058,
+    "sha256": "9a3bbe4d2c91c9343cba0540ca88d18925cc01d3319b3783e7417ac5bc3e6c7b",
+    "worktreeEqual": true
+  },
+  {
+    "path": "openspec/changes/mail-ui-baseline/evidence/new-saved-vs-handoff.png",
+    "bytes": 215325,
+    "sha256": "cbd7e463cffb2e62f4973a9a9744a2cef3142ab5f5637fcbb4e61cf1fe0c82df",
+    "worktreeEqual": true
+  },
+  {
+    "path": "openspec/changes/mail-ui-baseline/evidence/receive-scope.json",
+    "bytes": 1237,
+    "sha256": "6e83a91f1042de2a173593c317b90c635cab6d175a5ace3a8bc6110869836202",
+    "worktreeEqual": true
+  },
+  {
+    "path": "openspec/changes/mail-ui-baseline/result.md",
+    "bytes": 1076,
+    "sha256": "d2301edb9e97620c4af941f931822e3223219b82763e9e01a5e14ebe6673742e",
+    "worktreeEqual": true
+  },
+  {
+    "path": "openspec/changes/mail-ui-baseline/spec.md",
+    "bytes": 2521,
+    "sha256": "bd7199eb3658ed20091af80fde2b6877cf4ac5664e4efe3df4e594eff931e0b9",
+    "worktreeEqual": true
+  },
+  {
+    "path": "openspec/changes/mail-ui-baseline/tasks.md",
+    "bytes": 701,
+    "sha256": "6d353deaa8891559aae1c446c27ac38e934d75c1ef66b798ead0ab305a06b6ce",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/README.md",
+    "bytes": 955,
+    "sha256": "e5beeb23f8534636a22739cf792da7d17ae65cddf44090c09796ef03fff60812",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/manifest.json",
+    "bytes": 23165,
+    "sha256": "bbc95d6b6dc18a60bf00040c41d17c351853c25b02068989d108fd2507002539",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/optracall-management-hub-v13-redesign-2.zip",
+    "bytes": 1430724,
+    "sha256": "39459f0da61480dfef1fe2dc49cdcb49021b36b564836655cd9e8f468166d11d",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/CONTRACT-A.md",
+    "bytes": 13646,
+    "sha256": "ed1ece88799cc0b323396cdef697084775ef8b9b166ddbf5eed6900720e9223a",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/CONTRACT-B.md",
+    "bytes": 8398,
+    "sha256": "f681f2accf3d81f18a01802059bb839266f3cec4e89cac728bf049beeee58308",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/CONTRACT-C.md",
+    "bytes": 8762,
+    "sha256": "650ad4e6a46776a265f25307a3ceee09261bc93c64e01fbbb28d49bca960b36d",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/CONTRACT-E.md",
+    "bytes": 13087,
+    "sha256": "9b4b244b22cde437fbff73ddb03f03ca73528d053b12057f0b8589a7e3b13a20",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/CONTRACT-G.md",
+    "bytes": 20907,
+    "sha256": "a6a2d904e27c36fc7247d4be3ed4bfbdae5a226d47f96df661589260b1886695",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/CONTRACT-H.md",
+    "bytes": 5049,
+    "sha256": "75bb1201dede65d06e27f50fd8ba9cfdb60846df34b655f0a93a763ec6c578db",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/CONTRACT-K.md",
+    "bytes": 4924,
+    "sha256": "202bf46e52a8f2e4bba14038e67733d15fd78431e6439acf4e1447210345ea2f",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/CONTRACT-O.md",
+    "bytes": 5653,
+    "sha256": "fb92049ce2cd095fbe2e475c4f5581b805f909842f0bd249d1ff37b0dd6dda77",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/CONTRACT-P.md",
+    "bytes": 9734,
+    "sha256": "35742af7af5949581b04260d766f31efa83065ef85cd708559720263a61c9c3d",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/CONTRACT-S.md",
+    "bytes": 15166,
+    "sha256": "68937a0a7ac3c525127b6d7f7332fea63f9e761e2a612fed78ab68d55f61a3af",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/CONTRACT-T.md",
+    "bytes": 6808,
+    "sha256": "b43a652028ff3cbb8b991913a54dda71f8e0c6a241b79705468080f5bcf86b2a",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/CONTRACT-W.md",
+    "bytes": 3786,
+    "sha256": "259cefcb9990243cd4e9a69f7d92e79385367f2e902e3f2977ec6603c40b72b5",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/README.md",
+    "bytes": 4031,
+    "sha256": "cced938da07179dfe4a625ada793b66342f07fc440f731d0aa011c76c48d380c",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/a-actions.js",
+    "bytes": 45189,
+    "sha256": "e3d38e7c6a82c54098fc5f9be46fd25383745531fdb9bb25bc34def111401535",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/a-context.js",
+    "bytes": 63529,
+    "sha256": "bac34e5e7c75b9586fe18804fe8d81de8785085cf4e4e79cb175a9ba380e5111",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/a-model.js",
+    "bytes": 21156,
+    "sha256": "53e835477dc5e2279d03b47696575582063ed0e8e9f517e345e05eae625e91a1",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/a-seams.js",
+    "bytes": 37586,
+    "sha256": "86923066cb5a2ffc34864ba3caaf7547436565be4a80cf6835f45247cb3a8a28",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/a-views.js",
+    "bytes": 21719,
+    "sha256": "be6dc80321dee545180874bf5fdf518a42f45b671973b7bad1b5b281fe991cf2",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/a.css",
+    "bytes": 18596,
+    "sha256": "98d4a58b4de031d39ad8937ae5a63f7a2eb02255f57ea2278a69314fec7af67a",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/app.js",
+    "bytes": 33979,
+    "sha256": "b69f20ec46acaa02fbc49b6676213fba6aabdf16b2d6c98b302854dc0e54d320",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/assets.css",
+    "bytes": 14352,
+    "sha256": "f95b7808d6d9f778f9ba18e22fd27305559b0d7eeb732ecf9da4915fec9dffdd",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/b-assets.js",
+    "bytes": 46989,
+    "sha256": "7c9a438bf3690001b82f6799b7987e01a386fffab69326cc00709b08952a26a5",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/b-model.js",
+    "bytes": 16083,
+    "sha256": "766b80adcd8f121f269155fd2c556e66ee16872d82cfcc0a67d8411e237ab330",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/b-records.js",
+    "bytes": 30040,
+    "sha256": "cfcc0cc1da9fe58bdd29d3818438387bca4236ff1ca8c7f2ddac3984270e5804",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/b-seams.js",
+    "bytes": 13496,
+    "sha256": "10f06d984749c3149065c1d80b40d97f8cd92567af33fd993485047be1ed1bfb",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/b-views.js",
+    "bytes": 12962,
+    "sha256": "d69a2938ba1b259fbf9d5cff828950dbf6ac52cc59cac724af7f3ffec6290ca6",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/b.css",
+    "bytes": 20956,
+    "sha256": "e7da92133961f04f89e15219850445d5b8b1fd30e7707961a67f7040fbf7e42b",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/base.js",
+    "bytes": 22620,
+    "sha256": "b23d9eb7da57d0e588140acc7559bc897da445fe540e12392230261d4fdea746",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/build.py",
+    "bytes": 2260,
+    "sha256": "28d82c7515ef655e2c642454f661867eb685cd336ac267d9b5139026bb37c932",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/c-model.js",
+    "bytes": 30029,
+    "sha256": "784ea6d1234af3f6ebd76e2f6fda9de38da745a5d262272c8959dfa2a2c26cd9",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/c-records.js",
+    "bytes": 49435,
+    "sha256": "4d41559946b117644db6e6ebca162c91f5341ff720785b4390ac5ca1a8a635ed",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/c-relations.js",
+    "bytes": 23773,
+    "sha256": "603976d44d7428ca76276f8d95a5cd21ef7639876dde9b766acb3870713ddb9c",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/c-views.js",
+    "bytes": 41776,
+    "sha256": "aaecf0aa5e12229c097f130d729e00e0aa97d3dde349b5d6c326b44011e6c343",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/c.css",
+    "bytes": 23446,
+    "sha256": "0e8af65a0ef23029128930387770f832f9c3658761468f7dd49565d9ea8f32f6",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/cases.css",
+    "bytes": 18991,
+    "sha256": "ddccf815b93534f4b0638bf2c3f8cb4a2779c9de36d75f2ae9b9129defc0c32a",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/demo.css",
+    "bytes": 44948,
+    "sha256": "f3df4a31b13c6b5b19277449be3932977c892607f97f248da3713b7b3bb2dac6",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/e-delivery.js",
+    "bytes": 47998,
+    "sha256": "46d7e402d55bab748957f05b540c0c2717080868e6249d678d7df55b16c21f1e",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/e-model.js",
+    "bytes": 23548,
+    "sha256": "9da6367daba4465f08a4d099a14d3daea6c737d1b34ec408859422aaba418334",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/e-outgoing.js",
+    "bytes": 51266,
+    "sha256": "8bf93fe3f09876876f38f6852a661a6b2be4d1568e68de8b6a8f80fb3ea58d89",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/e-seams.js",
+    "bytes": 12678,
+    "sha256": "47d33bd07c0e6a11c00d80aab503ac91613d41c022b226ba08a7a45d8ee49e13",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/e-views.js",
+    "bytes": 32702,
+    "sha256": "0c38aaa2a2fd89abf463bfbe123190bc973249fe034794f08030c5fc3eb32007",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/e.css",
+    "bytes": 18315,
+    "sha256": "d064e6a81d1d0b9d06d791d8c21930c720ac39cfb5bab249c74deff1ff4ae876",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/g-assistant.js",
+    "bytes": 48161,
+    "sha256": "bad902dc9b8cf5a27bbb079ec5f888cb99c07eeefa66a63c7c25db5790490c95",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/g-inputs.js",
+    "bytes": 10492,
+    "sha256": "b23ce0c0806046324ebfe2e4478a0f5620083493da9376072f05969e3efd1b48",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/g-model.js",
+    "bytes": 47838,
+    "sha256": "b95dee303e4ced490e62de7059c1d2701c5a1e32c397e62c6ecc9eb2bf7fc20e",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/g-records.js",
+    "bytes": 30092,
+    "sha256": "4139b6b108cb00e4d0e01a8e3783d0b01640b58d80880336c1cd5dc64a95271d",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/g-seams.js",
+    "bytes": 37973,
+    "sha256": "761924c8b588fee22e9859b202ab889263899d2f11ea7f74f4be073e0ba01065",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/g-views.js",
+    "bytes": 61581,
+    "sha256": "66e56ef8ab25fdac813fc0d3a9409a5e2fd2ab92c74af6fb4e917dc970d73ac8",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/g.css",
+    "bytes": 21599,
+    "sha256": "019ca6b55f56f58189749474c0eaee1091dba3bf9733d77cc16479fff130fde5",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/global-state.js",
+    "bytes": 17639,
+    "sha256": "3fde1e80d88fa11440d80dd32488a4b6ca8c9dad3c5971adef36007885987793",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/home-model.js",
+    "bytes": 25958,
+    "sha256": "ada8c61da9ba5470602d448e72d271b0f4f47d3ec7e41f0b15626ed358ae60b5",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/home.css",
+    "bytes": 20595,
+    "sha256": "1a35ed988a52a6b7b07789457b7fb099979a5b3c69d8a71fea7fed5abd24b263",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/i18n.js",
+    "bytes": 40361,
+    "sha256": "34d298d5c4126bd589a2f3c9b765642d0c274fd1ab02a85b390a7dd4b2188c63",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/index.html",
+    "bytes": 2500710,
+    "sha256": "da151978577e9b7dc49c240ed731265d1524c7f8d219daf8962e09e344408e87",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/k-assistant.js",
+    "bytes": 34204,
+    "sha256": "e1d7218c5d1fa59d4e574e446b15630f76aaef1428a7dd458576a291f4dc1949",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/k-cloud.js",
+    "bytes": 83792,
+    "sha256": "23c06637896cccc56138ccdf2589edde81d5d259ec369aa7c7a939781e0a7e07",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/k-model.js",
+    "bytes": 29868,
+    "sha256": "2eaf3cf17d070a340f6f89ab53fc47d02bbbd0a4ac1115959a6f9d1121c19fd9",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/k-records.js",
+    "bytes": 28944,
+    "sha256": "41d7d9dd2ad89adbca46ce74c2dfb5fa7b12075ad53d69d26a1557dd82781d6c",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/k-seams.js",
+    "bytes": 88646,
+    "sha256": "ebc06b7587d979f4bb59cad22f8bff8a533b221ed025af9d7dc5630a442f4503",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/k-views.js",
+    "bytes": 81065,
+    "sha256": "2b6608bb81d6d54f91bcf55cd3ca1b738838d5fa293ef8f6be8bcf4c84660a13",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/k.css",
+    "bytes": 22312,
+    "sha256": "71f9e980de1473ff9e6ea2726dc46d80c23199fc85df618d073c7db28f81be02",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/mail.css",
+    "bytes": 25046,
+    "sha256": "2e37c56f327cb49dcc8d51d6ccc03f2441a1b971935ba3f7ba5602f082deac3f",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/o-data.js",
+    "bytes": 29047,
+    "sha256": "36c806fb938bba9687635344e6c3e742fb7bfc2305413382439337e43e8a64a6",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/o-model.js",
+    "bytes": 28708,
+    "sha256": "37fb3c8395ae7305a3f4f37b27f3f233414ef8873cf583812b8fef45415ecb72",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/o-seams.js",
+    "bytes": 31489,
+    "sha256": "d1a21731bfbfe5b0289fc66922e2cf9c32358d24fb9eb6765c78ac7c43162243",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/o-views.js",
+    "bytes": 29090,
+    "sha256": "3d98d0e6a3374734165678f7aea4429de013e3758354732eb39c4eabdd5f80f8",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/o.css",
+    "bytes": 10116,
+    "sha256": "6bd0cb4ab41a06bb4c5cd5b6f7c090ab09f45beada44b87c39fdbc5b85549fa2",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/optrapulse.css",
+    "bytes": 2187,
+    "sha256": "edc98405b32b9a1fed406f3c432499bfada1d1ddd691279f6dd04e36a2859588",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/p-model.js",
+    "bytes": 25276,
+    "sha256": "efaf4790506d4ac0c1252d72e224e83e4cc372aa9050f988b90570110fe54ce8",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/p-records.js",
+    "bytes": 55748,
+    "sha256": "79cd69a8a1b808fcfe3677667c172cfee44af580e19a4035d7c8f7114932bcfd",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/p-task-seams.js",
+    "bytes": 9429,
+    "sha256": "a2e65d872292d9095f09f054e79035e146751a53e8438a98b24761624d8c68f6",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/p-views.js",
+    "bytes": 38424,
+    "sha256": "04bb48f18ac69c03d522417e366a38a8789206daaa6163092928de9efa9583dd",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/p.css",
+    "bytes": 26664,
+    "sha256": "9ea807d618849f00fbba8231878bb4c9b71a6900b98358e7c8df6ede403cd746",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/s-assistant.js",
+    "bytes": 30141,
+    "sha256": "71e4ad4a18fdf5114b29f4c1619842b846bcdd0acf3ebc8bc6603c76cf8d0827",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/s-model.js",
+    "bytes": 32335,
+    "sha256": "a005630d94bcd7240331c162abbe55c1b8cc612776ee6bdc8c9dff7e9c299f8e",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/s-records.js",
+    "bytes": 18447,
+    "sha256": "9a54b41388ef36ad1075574fb4fc697debe96312b95a86212d7f5e23f3f97e5f",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/s-seams.js",
+    "bytes": 37892,
+    "sha256": "1e88bf34fbf45a86d6af9666c3e11b11f42a0b64d9d2510158badabc4a8e0f90",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/s-views.js",
+    "bytes": 38339,
+    "sha256": "51a6e0a5a9514b328b2a1deb0a622bb59a552bb50e756f09eac945d22fa1f5e3",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/s.css",
+    "bytes": 21506,
+    "sha256": "581183e2173f239ad939ccd409a8b563b3278a7eea4d09ba42015c154fdd9711",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/t-model.js",
+    "bytes": 26418,
+    "sha256": "a3245c8d2bf34cadef8e93bd99264cc3df3d3432bf2a683e4fff6422add54e8c",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/t-records.js",
+    "bytes": 32850,
+    "sha256": "71ebf692cd1886b35dcb6fda42ceb0e0d00274fa41a98642c70d4e79b1121a8c",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/t-views.js",
+    "bytes": 31618,
+    "sha256": "918464e7d501c4aae510b2d9226a3361624d289630d228aadbfb850da5fdcead",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/t.css",
+    "bytes": 21556,
+    "sha256": "aa6ec3f1e20b294bed11183f0d31aa00ab89b3cc21174b03db243ae740261be0",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/tasks.css",
+    "bytes": 20411,
+    "sha256": "d0ccc73f75ec05ccb3e2fc84fb358a1a31e66117ba57c1d66c18b9107b3f9721",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/views-assets.js",
+    "bytes": 51809,
+    "sha256": "48f3293dedce00b60578237984db228f67eee2dccfc579cd1f6363531eafefe7",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/views-cases.js",
+    "bytes": 14220,
+    "sha256": "4e565d01c4254a0d99fdbe700d69ff5a3f6c78c838baf2e74bdf7868d1cf12bf",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/views-home.js",
+    "bytes": 23613,
+    "sha256": "3ddc46a6c8423d054d8f345d4eba6cdadaec370d96225d46f1745924029a97a1",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/views-mail.js",
+    "bytes": 41860,
+    "sha256": "1f7f6145f8fbdc5f6d7d802f8908636b148a1ef4a31be3612d223a54f19bd6dc",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/views-tasks.js",
+    "bytes": 48055,
+    "sha256": "a505ae8605c92ae8f6830127f64756c65c0a2a37125142d1dd0711a414c60cd4",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/w-help.css",
+    "bytes": 10720,
+    "sha256": "693600f0bdcfdb5dc14a8af83072b6fbd7d33a1c8944296258ddd316932ca194",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/w-help.js",
+    "bytes": 40972,
+    "sha256": "0dd074c2e962e0b24ec7cd9f088d34fb61cff2fca82bd9185fec19aa45886379",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/w-inbox.css",
+    "bytes": 8140,
+    "sha256": "0315d616e41f9785d4f9fafae0be6778756a5f3d0d6b6fcb0c98bb672b4871ab",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/w-inbox.js",
+    "bytes": 33013,
+    "sha256": "8f9eb7dbc626ff482a824e7611ddd958875f852266db325391e8d407d79dc1a5",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/w-search.css",
+    "bytes": 8829,
+    "sha256": "d279b5986df9d43261d8113a3f7b3d6d0178efff756e1de5efded6d92d111641",
+    "worktreeEqual": true
+  },
+  {
+    "path": "reference/ui/management-hub-v13-redesign-2/source/w-search.js",
+    "bytes": 26747,
+    "sha256": "2d20b88e748e3e86e73f4345657f2401d5fc030e2254d905591255b46d0a5e59",
+    "worktreeEqual": true
+  }
+]
