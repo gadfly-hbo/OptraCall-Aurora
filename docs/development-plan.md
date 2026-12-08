@@ -2,16 +2,16 @@
 
 开发前准备基线 v0.1 · 2026-12-05。本文编排已确认方案，不把后续实施标作完成。完整原件见[参考索引](reference-index.md)。
 
-**2026-12-08 当前执行覆盖：** UI 改用[新版邮箱基准及增量](ui-baseline.md)；本轮仅固定输入和规格。产品代码对齐、真实回归和截图验收、I04D 均暂缓；开发方案等待用户后续调整。下列原顺序／历史进度保留，不构成继续开工指令。I04H 已由 PR25／26 交付 main `81122b8e25114263a8964864266f5dab51effa67`，以[工单24最终回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/24#issuecomment-7499523462)为准，不按下文旧领取文字重复实施。
+**2026-12-08 当前执行：** 已确认[04及Case／GSA正式增量](ui-baseline.md)，用户授权先做[工单30正式合同／覆盖与工程衔接](../openspec/changes/case-gsa-alignment/spec.md)。生产改造／真实产品回归和截图、I04D及两台Mac不在本步执行。已交付I01、I02A/B/C、I03T/B、I06F、I04H继续保原证据；I04H以[最终回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/24#issuecomment-7499523462)为准，不依旧领取文字重做。
 
-**0.1.0 持续施工入口：** [全产品执行计划](v0.1.0-execution-plan.md)和[全部任务逐项索引](v0.1.0-task-index.md)已承接 542 子决定、CPT38、KC48 及精选复用责任；总工单 [#10](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/10)。沿本页五步顺序持续推进，不重新讨论已确认方案；I02-B已交付（PR14/工单11），本机启动入口修复已交付（PR16/工单15；设备由用户手动采用），I02-C项目节点／约定已交付（[PR18](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/18)、[工单13回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/13#issuecomment-7449741227)，main b1dba1a、实际PR/main CI通过；Task/交付/知识真实消费者仍按后续接线），I03T已按[PR20](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/20)交付，I03B已由[PR22](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)交付，I06F已由[PR23](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/23)交付，当前已领取[I04H #24](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/24)真实manual交接；未操作Mac。
+**持续施工入口：** [新总计划](v0.1.0-execution-plan.md)、[完整逐项索引](v0.1.0-task-index.md)、[下一TASK-ALIGN包验收](../openspec/changes/case-gsa-alignment/next-slice.md)。先SPEC-ALIGN → TASK-ALIGN／CASE-TRANSFER → MAIL；GCORE／CASE-S／SELF／STAR与新链稳定后的I04D／A按真实依赖推进，知识／权限早期持续落实。原五步保持工程阶段框架，具体活动依赖以下述增量及总账为准。
 
 ## 已确认方案覆盖
 
 | 分域 | 依据 | 实施范围 |
 | --- | --- | --- |
-| 产品与交互 | 产品 v0.5、112 主模块清单、12 正式 Spec、[当前 UI 基准及增量](ui-baseline.md)＋[品牌增量](brand-visual-delta.md) | W/H/C/P/T/B/E/A/S/G/K/O，542 子决定；生产组件、路由及 API 需要真实接线 |
-| 本地管理核心 | CPT38：DM20＋SB18 | Case／Project／Task 独立根模型、单 SQLite、领域写权、短事务、revision、准确引用、幂等及 UNKNOWN |
+| 产品与交互 | 产品 v0.5、112 主模块清单、12 正式 Spec、[当前 UI 基准及增量](ui-baseline.md)＋[品牌增量](brand-visual-delta.md) | 原W/H/C/P/T/B/E/A/S/G/K/O的542条保源；CA逐项覆盖P／独立战略退役与Case／Task／G／Case-S，同源组件／API接线仍待实施 |
+| 本地管理核心 | CPT38：DM20＋SB18 | 沿已有单SQLite／领域写权／CAS／准确引用／UNKNOWN，演进Case／Task／Goal及Case-S；旧Project历史保全，Task可无Case |
 | 知识生产／应用解耦 | 已确认 v0.1 方案 | 外部生产，本地接收治理，选定发布到云；职责和权威独立 |
 | 知识交付 | KC01–KC48 正式 Spec | `knowledge-delivery/0.1.0`、JSON Schema 2020-12、来源／版本／接收／冲突合同；真实 Schema 和导入器待实现 |
 | Pi 管理辅助 | 统一接入规则 IN01–07、A43、CPT I05 | 官方 Pi 1.4.0，统一 Runtime／native 历史、真实 owner/profile，不把 Task 等同会话 |
@@ -26,7 +26,7 @@
 | 1 文档与规则 | 本资料包确认、入新远端，建立统一规则及新仓来源索引 | 已完成，原包与确认状态已入main，见确认记录 |
 | 2 新产品骨架 | 新目录、依赖／锁、检查入口、空数据 workspace／SQLite、前后端连接及独立持久数据位置 | 已交付；[工单1](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/1)与[骨架任务](../openspec/changes/engineering-skeleton/tasks.md)；云环境已创建验证，双Mac及启动器见已结案[工单3](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/3) |
 | 3 白名单复用 | 逐候选记录来源、改造、依赖、适用验证及移入结果；不整搬旧 App／业务 Store | I01根模型及BE02机制适配已实施、非作者复验PASS；实际Git/CI交付见[工单6](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/6)、[I01任务](../openspec/changes/cpt-i01-root-models/tasks.md)与[复用回执](../openspec/changes/cpt-i01-root-models/reuse.md)；其他候选仍按后续切片 |
-| 4 真实 manual 管理闭环 | Case → 可选 Project → Task → Brief → 外发 → 交付 → 验收，真实保存／重开／错误／权限 | 首个[I02-A C/P轻管理切片](../openspec/changes/cpt-i02-case-project/tasks.md)实现/非作者复核及用户实物截图确认完成；实际Git／CI交付和结案见[工单8](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8)。完整I02及Task/Brief/manual闭环尚未完成 |
+| 4 真实 manual 管理闭环 | 独立Task或Case→Task → Brief → manual外发 → 交付 → 验收，真实保存／重开／错误／权限 | 首个[I02-A C/P轻管理切片](../openspec/changes/cpt-i02-case-project/tasks.md)实现/非作者复核及用户实物截图确认完成；实际Git／CI交付和结案见[工单8](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8)。原I02B/C、Task／Brief／manual交接已分别交付；完整交付／验收及新关系／新UI尚未完成 |
 | 5 扩展接线与完整验收 | 统一 Pi、云知识、真实市场及其余模块，按 Spec 逐项接线和验收 | 未实施 |
 
 阶段 4 依赖 CPT I01–I04、必要的 I06 共享文件和 I07 界面；不等待真实市场才能通过 manual 路径，也不能把 manual 当完整市场验收。阶段 5 的知识能力包括 KC-I01–KC-I06，不意味着需等到最后才设计知识接缝；早期数据库／文件／权限设计必须保留其准确版本边界。

@@ -1,0 +1,86 @@
+/* OptraPulse Structural Polish — 2px Rules, Yellow Citations, Dark Drawer Headers */
+
+/* 2px Structural Rules on Kanban Columns, Inbox & Evidence Headers (DESIGN.md) */
+.tt-kanban-heading {
+  border-top: 2px solid var(--p-night);
+  border-radius: 0;
+  padding-top: 12px;
+}
+.tt-kanban-column {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+/* Inbox & Assistant Dark Header Framing */
+.wi-panel {
+  border-left: 1px solid var(--line);
+  box-shadow: -20px 0 60px oklch(0.12 0.01 170 / 0.16);
+}
+.wi-header {
+  border-bottom: 2px solid var(--p-night);
+}
+
+.aa-panel {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  border: 1px solid var(--line-strong);
+}
+.aa-header {
+  background: var(--p-night);
+  color: var(--p-paper);
+  border-bottom: 1px solid var(--p-night-border);
+}
+.aa-header .icon-btn,
+.aa-header .btn-quiet {
+  color: var(--p-night-muted);
+}
+.aa-header .icon-btn:hover,
+.aa-header .btn-quiet:hover {
+  background: var(--p-night-raised);
+  color: var(--p-paper);
+}
+.aa-header .badge-gray {
+  background: var(--p-night-raised);
+  color: var(--p-mint);
+}
+.aa-heading { color: var(--p-paper); }
+
+/* Signature Highlight-Yellow Evidence Citations (DESIGN.md) */
+.aa-citation {
+  background: var(--p-yellow) !important;
+  color: var(--p-night) !important;
+  border: 1px solid color-mix(in srgb, var(--p-yellow-dark) 35%, transparent) !important;
+  border-radius: var(--radius-xs) !important;
+  font-weight: 650;
+  transition: transform 140ms ease, outline 140ms ease;
+}
+.aa-citation:hover {
+  transform: translateY(-1px);
+  outline: 1.5px solid var(--p-night);
+}
+
+/* Search Highlights */
+.w-search-result mark {
+  background: var(--p-yellow);
+  color: var(--p-night);
+  padding: 0 3px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+/* Studio / Knowledge Asset Navigation & Switch */
+.asset-switch.is-on {
+  background: var(--p-mint-dark);
+}
+.asset-goal-progress > i {
+  background: var(--p-mint);
+}
+.asset-strategy-card {
+  border-top: 2px solid var(--p-night);
+}
+
+/* Remove any leftover soft box shadows on flat cards */
+.card, .hh-stat, .case-stat, .case-tile, .case-project-tile {
+  box-shadow: none;
+}

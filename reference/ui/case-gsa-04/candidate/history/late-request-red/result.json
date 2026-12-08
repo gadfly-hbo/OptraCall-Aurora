@@ -1,0 +1,16 @@
+{
+  "hash": "56021ae28e355cef68cc13a5a6626374fe722883515b7ae8783a115d3de7a7ff",
+  "scenario": "受控延迟申请；最后由诊断按钮的真实点击调用原生Fullscreen模拟迟到获准，不是普通进入成功证明",
+  "state": {
+    "route": "home",
+    "mode": null,
+    "pending": false,
+    "fullscreen": true,
+    "owns": false,
+    "bodyFull": false
+  },
+  "status": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: 离开星图后，迟到获准应被退出\n\ntrue !== false\n\n    at file:///workspace/artifacts/aurora-layout-controls-04/review/check-late-fullscreen.mjs:2:1165",
+  "errors": [],
+  "external": []
+}

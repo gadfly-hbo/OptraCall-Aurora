@@ -1,0 +1,152 @@
+{
+  "time": "2026-12-08T12:54:46.433328+00:00",
+  "candidate": "LC-04-c1",
+  "html_sha256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+  "scope": "Demo screenshots only; not production UI acceptance",
+  "images": [
+    {
+      "file": "initial-starmap.png",
+      "sha256": "bc6f2e0579cd857cd1f27e0f5fdda40afe8a6bc82e1cc75a5863d4e29eb4a42c",
+      "width": 1440,
+      "height": 1000,
+      "personallyViewed": true,
+      "method": "tools.view_image returned full image and visually inspected by cold reviewer",
+      "observation": "原入口240px侧栏、默认星图/工具与空详情；已实际查看。"
+    },
+    {
+      "file": "desktop-1440-light-collapsed.png",
+      "sha256": "31361d102569970c13c0bb006ad6629d8ee3b0f3d6361d6d37524372e0e92ce9",
+      "width": 1440,
+      "height": 1000,
+      "personallyViewed": true,
+      "method": "tools.view_image returned full image and visually inspected by cold reviewer",
+      "observation": "76px栏保图标与徽标，主要图区加宽，展开入口保留。"
+    },
+    {
+      "file": "native-1024-dark-selected.png",
+      "sha256": "e058d220c7835d79679de02f7847d26962f9fe9263544feddd2f4fcd871341ed",
+      "width": 1024,
+      "height": 900,
+      "personallyViewed": true,
+      "method": "tools.view_image returned full image and visually inspected by cold reviewer",
+      "observation": "全屏查询/范围/过滤/详情及退出按钮完整；选中c01与120%相机保留。"
+    },
+    {
+      "file": "full-390-light.png",
+      "sha256": "5df218fb913e1a88a4bc4c9b28ec4c932ae38bd62757aa58067cb9d0f856127a",
+      "width": 390,
+      "height": 844,
+      "personallyViewed": true,
+      "method": "tools.view_image returned full image and visually inspected by cold reviewer",
+      "observation": "全屏窄屏工具三行、过滤、对象列表及图例/退出可见。"
+    },
+    {
+      "file": "mobile-detail-dark.png",
+      "sha256": "0b4cbdb6bf8ada452f0d94135d8bd10c7d693aa418295e4dedb9650b8b1e4927",
+      "width": 390,
+      "height": 844,
+      "personallyViewed": true,
+      "method": "tools.view_image returned full image and visually inspected by cold reviewer",
+      "observation": "深色详情正文/字段/主动作可读，右上专用退出可见，下部关系可滚动。"
+    },
+    {
+      "file": "layout-1024-light.png",
+      "sha256": "3ce8de3f6cff22756755bd90806e505869a775732b8ca2bb19adc5f9526a818b",
+      "width": 1024,
+      "height": 1000,
+      "personallyViewed": true,
+      "method": "tools.view_image returned full image and visually inspected by cold reviewer",
+      "observation": "窄桌面收起栏与全屏入口完整，字段和按钮无内部裁切。"
+    },
+    {
+      "file": "full-1440-dark.png",
+      "sha256": "6d3e361ba44fa292067c7dfd6f35a2eb24333491ae524124dfebb76e41996f32",
+      "width": 1440,
+      "height": 1000,
+      "personallyViewed": true,
+      "method": "tools.view_image returned full image and visually inspected by cold reviewer",
+      "observation": "深色全屏铺满、原图/工具/图例/退出及空详情完整。"
+    },
+    {
+      "file": "layout-390-dark.png",
+      "sha256": "0017084787b3b23644ac420580f5c704b907dcf1fc18e1c19011db557424b1af",
+      "width": 390,
+      "height": 844,
+      "personallyViewed": true,
+      "method": "tools.view_image returned full image and visually inspected by cold reviewer",
+      "observation": "普通窄屏原抽屉导航入口与星图工具正常。"
+    },
+    {
+      "file": "drawer-900.png",
+      "sha256": "46a7b1924535c4fe1abe1c92746beb6a1102aaaf52414dd8dde8298196374c28",
+      "width": 900,
+      "height": 900,
+      "personallyViewed": true,
+      "method": "tools.view_image returned full image and visually inspected by cold reviewer",
+      "observation": "抽屉宽255px，焦点最后项可辨，名称和计数完整。"
+    },
+    {
+      "file": "fallback-reject.png",
+      "sha256": "db1f0e81109b999b5eebe61a1ab6830d3339fd0564edb58a40ef2c3312fca6d5",
+      "width": 1024,
+      "height": 900,
+      "personallyViewed": true,
+      "method": "tools.view_image returned full image and visually inspected by cold reviewer",
+      "observation": "页面专注提示与退出专注按钮明确，并显示浏览器回退toast。"
+    },
+    {
+      "file": "preference-write-failure.png",
+      "sha256": "a28625eff627da93bcaf35702fc1e348a6153246e1cfe91119690c3343b3fa86",
+      "width": 1440,
+      "height": 1000,
+      "personallyViewed": true,
+      "method": "tools.view_image returned full image and visually inspected by cold reviewer",
+      "observation": "英文设备偏好保留，侧栏当页展开，未存/本页生效提示明确（沿既有Save翻译）。"
+    },
+    {
+      "file": "layout-1024-dark.png",
+      "sha256": "2826b4d60e289e7f0490b72f43dc0df887524a274bbb23f6d95ac19bce035650",
+      "width": 1024,
+      "height": 1000,
+      "personallyViewed": true,
+      "method": "tools.view_image returned full image and visually inspected by cold reviewer",
+      "observation": "深色收起栏、工具、详情和图例完整；页面当前位置按既有滚动保留。"
+    },
+    {
+      "file": "full-1440-light.png",
+      "sha256": "224fd6fba76f3534c300abeabf0b5e129b8d278934749aeb87852be7c73335b2",
+      "width": 1440,
+      "height": 1000,
+      "personallyViewed": true,
+      "method": "tools.view_image returned full image and visually inspected by cold reviewer",
+      "observation": "亮色原生全屏主图/工具/图例/退出完整。"
+    },
+    {
+      "file": "full-390-dark.png",
+      "sha256": "22988d0bf8825f28f2a19f781a41ba1a272834e8df60b79bead275cc93c209ea",
+      "width": 390,
+      "height": 844,
+      "personallyViewed": true,
+      "method": "tools.view_image returned full image and visually inspected by cold reviewer",
+      "observation": "深色窄屏全屏工具与对象列表可用；图形标签较小，列表/详情提供阅读路径。"
+    },
+    {
+      "file": "mobile-detail-light.png",
+      "sha256": "35347447875692d5f0a1061c57bc30fb64b1ab980027577e7c94c9d1f29a85ab",
+      "width": 390,
+      "height": 844,
+      "personallyViewed": true,
+      "method": "tools.view_image returned full image and visually inspected by cold reviewer",
+      "observation": "亮色窄屏详情完整显示关键字段/动作和退出，底部关系可滚动。"
+    },
+    {
+      "file": "drawer-390.png",
+      "sha256": "b563e80b745e29bd886158e443d54278981668409e053e38254247b176aedfde",
+      "width": 390,
+      "height": 900,
+      "personallyViewed": true,
+      "method": "tools.view_image returned full image and visually inspected by cold reviewer",
+      "observation": "窄屏保255px完整抽屉和名称/计数，不套76px桌面样式。"
+    }
+  ]
+}

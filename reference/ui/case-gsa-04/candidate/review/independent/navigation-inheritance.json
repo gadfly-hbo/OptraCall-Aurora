@@ -1,0 +1,276 @@
+{
+  "old": {
+    "hash": "29ed1c2fca1c47ba7acd16533ed55b4dbdae4c4aadfcabb51b8b0f08e34ff13f",
+    "delta": [
+      {
+        "path": "/assets/0/cloudReleases",
+        "after": [
+          {
+            "title": null,
+            "summary": null,
+            "category": null,
+            "owner": null,
+            "source": null,
+            "scope": null,
+            "conditions": null,
+            "validFrom": null,
+            "validUntil": null,
+            "externalConfirmedBy": null,
+            "externalConfirmedAt": null,
+            "receivedBy": null,
+            "receivedAt": null,
+            "tags": [],
+            "content": "新客：在本品牌完成首次有效购买的客户。\n30 日复购率：首购后 30 日内再次有效购买的客户数 / 首购客户数。\n排除全额退款与取消订单；观察窗成熟情况须另行说明。",
+            "visibility": "full",
+            "sourceRefs": [],
+            "semantics": {},
+            "version": 2,
+            "publicationId": "legacy-publication-a01-v2-0",
+            "active": true,
+            "audience": "获准协作者",
+            "audienceNote": "",
+            "confirmedAt": null,
+            "workspaceId": "workspace-local",
+            "contentHash": "b8bb3957fa30f263eccc672dceafc41c70efef3b3895efd9ef43b73087b1b458",
+            "simulated": true
+          }
+        ]
+      },
+      {
+        "path": "/assets/0/cloudContent",
+        "after": "新客：在本品牌完成首次有效购买的客户。\n30 日复购率：首购后 30 日内再次有效购买的客户数 / 首购客户数。\n排除全额退款与取消订单；观察窗成熟情况须另行说明。"
+      },
+      {
+        "path": "/assets/0/cloudAudience",
+        "after": "获准协作者"
+      },
+      {
+        "path": "/assets/1/audience",
+        "before": "获准协作者",
+        "after": "林悦 · 协作者、通用研究 Agent"
+      },
+      {
+        "path": "/assets/1/cloudReleases",
+        "after": [
+          {
+            "title": "品牌与客户运营背景",
+            "summary": "品牌定位、客户范围、当前运营重点与业务约束。",
+            "category": "业务背景",
+            "owner": "林悦",
+            "source": "品牌与客户运营背景.md",
+            "scope": null,
+            "conditions": null,
+            "validFrom": null,
+            "validUntil": null,
+            "externalConfirmedBy": null,
+            "externalConfirmedAt": null,
+            "receivedBy": null,
+            "receivedAt": null,
+            "tags": [],
+            "content": "澄川零售为本原型虚构企业。\n当前重点：以服务体验促进客户长期留存。\n客户触达须遵守既有授权与偏好，避免无差别促销。\n外部协作先形成建议，具体经营动作由业务负责人另行决定。",
+            "visibility": "full",
+            "sourceRefs": [],
+            "semantics": {},
+            "version": 2,
+            "publicationId": "legacy-publication-a02-v2-1",
+            "active": true,
+            "audience": "林悦 · 协作者、通用研究 Agent",
+            "audienceNote": "",
+            "confirmedAt": null,
+            "workspaceId": "workspace-local",
+            "contentHash": "929930dba42ba7889688f60273b2e5998b9aedeb1542f837d0deed247bdf804e",
+            "simulated": true
+          }
+        ]
+      },
+      {
+        "path": "/assets/1/cloudContent",
+        "after": "澄川零售为本原型虚构企业。\n当前重点：以服务体验促进客户长期留存。\n客户触达须遵守既有授权与偏好，避免无差别促销。\n外部协作先形成建议，具体经营动作由业务负责人另行决定。"
+      },
+      {
+        "path": "/assets/1/cloudAudience",
+        "after": "林悦 · 协作者、通用研究 Agent"
+      },
+      {
+        "path": "/assets/3/cloudReleases",
+        "after": [
+          {
+            "title": "2027 年增长与客户经营战略",
+            "summary": "已确认的战略方向、关键选择与适用范围。",
+            "category": "战略方案",
+            "owner": "林悦",
+            "source": "2027 年战略方案.md",
+            "scope": null,
+            "conditions": null,
+            "validFrom": null,
+            "validUntil": null,
+            "externalConfirmedBy": null,
+            "externalConfirmedAt": null,
+            "receivedBy": null,
+            "receivedAt": null,
+            "tags": [],
+            "content": "战略方向：以客户服务体验与长期留存形成稳定增长。\n优先选择：先验证关键客户体验，再扩大促销投入。\n范围：2027 年经营规划；具体目标与行动按各自确认版本管理。",
+            "visibility": "full",
+            "sourceRefs": [],
+            "semantics": {},
+            "version": 2,
+            "publicationId": "legacy-publication-a04-v2-2",
+            "active": true,
+            "audience": "获准协作者",
+            "audienceNote": "",
+            "confirmedAt": null,
+            "workspaceId": "workspace-local",
+            "contentHash": "d7f55eac9b2bb6f47c988e5ceed8500cfe6bea1417238584695543c38513a228",
+            "simulated": true
+          }
+        ]
+      },
+      {
+        "path": "/assets/3/cloudContent",
+        "after": "战略方向：以客户服务体验与长期留存形成稳定增长。\n优先选择：先验证关键客户体验，再扩大促销投入。\n范围：2027 年经营规划；具体目标与行动按各自确认版本管理。"
+      },
+      {
+        "path": "/assets/3/cloudAudience",
+        "after": "获准协作者"
+      }
+    ]
+  },
+  "current": {
+    "hash": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "delta": [
+      {
+        "path": "/assets/0/cloudReleases",
+        "after": [
+          {
+            "title": null,
+            "summary": null,
+            "category": null,
+            "owner": null,
+            "source": null,
+            "scope": null,
+            "conditions": null,
+            "validFrom": null,
+            "validUntil": null,
+            "externalConfirmedBy": null,
+            "externalConfirmedAt": null,
+            "receivedBy": null,
+            "receivedAt": null,
+            "tags": [],
+            "content": "新客：在本品牌完成首次有效购买的客户。\n30 日复购率：首购后 30 日内再次有效购买的客户数 / 首购客户数。\n排除全额退款与取消订单；观察窗成熟情况须另行说明。",
+            "visibility": "full",
+            "sourceRefs": [],
+            "semantics": {},
+            "version": 2,
+            "publicationId": "legacy-publication-a01-v2-0",
+            "active": true,
+            "audience": "获准协作者",
+            "audienceNote": "",
+            "confirmedAt": null,
+            "workspaceId": "workspace-local",
+            "contentHash": "b8bb3957fa30f263eccc672dceafc41c70efef3b3895efd9ef43b73087b1b458",
+            "simulated": true
+          }
+        ]
+      },
+      {
+        "path": "/assets/0/cloudContent",
+        "after": "新客：在本品牌完成首次有效购买的客户。\n30 日复购率：首购后 30 日内再次有效购买的客户数 / 首购客户数。\n排除全额退款与取消订单；观察窗成熟情况须另行说明。"
+      },
+      {
+        "path": "/assets/0/cloudAudience",
+        "after": "获准协作者"
+      },
+      {
+        "path": "/assets/1/audience",
+        "before": "获准协作者",
+        "after": "林悦 · 协作者、通用研究 Agent"
+      },
+      {
+        "path": "/assets/1/cloudReleases",
+        "after": [
+          {
+            "title": "品牌与客户运营背景",
+            "summary": "品牌定位、客户范围、当前运营重点与业务约束。",
+            "category": "业务背景",
+            "owner": "林悦",
+            "source": "品牌与客户运营背景.md",
+            "scope": null,
+            "conditions": null,
+            "validFrom": null,
+            "validUntil": null,
+            "externalConfirmedBy": null,
+            "externalConfirmedAt": null,
+            "receivedBy": null,
+            "receivedAt": null,
+            "tags": [],
+            "content": "澄川零售为本原型虚构企业。\n当前重点：以服务体验促进客户长期留存。\n客户触达须遵守既有授权与偏好，避免无差别促销。\n外部协作先形成建议，具体经营动作由业务负责人另行决定。",
+            "visibility": "full",
+            "sourceRefs": [],
+            "semantics": {},
+            "version": 2,
+            "publicationId": "legacy-publication-a02-v2-1",
+            "active": true,
+            "audience": "林悦 · 协作者、通用研究 Agent",
+            "audienceNote": "",
+            "confirmedAt": null,
+            "workspaceId": "workspace-local",
+            "contentHash": "929930dba42ba7889688f60273b2e5998b9aedeb1542f837d0deed247bdf804e",
+            "simulated": true
+          }
+        ]
+      },
+      {
+        "path": "/assets/1/cloudContent",
+        "after": "澄川零售为本原型虚构企业。\n当前重点：以服务体验促进客户长期留存。\n客户触达须遵守既有授权与偏好，避免无差别促销。\n外部协作先形成建议，具体经营动作由业务负责人另行决定。"
+      },
+      {
+        "path": "/assets/1/cloudAudience",
+        "after": "林悦 · 协作者、通用研究 Agent"
+      },
+      {
+        "path": "/assets/3/cloudReleases",
+        "after": [
+          {
+            "title": "2027 年增长与客户经营战略",
+            "summary": "已确认的战略方向、关键选择与适用范围。",
+            "category": "战略方案",
+            "owner": "林悦",
+            "source": "2027 年战略方案.md",
+            "scope": null,
+            "conditions": null,
+            "validFrom": null,
+            "validUntil": null,
+            "externalConfirmedBy": null,
+            "externalConfirmedAt": null,
+            "receivedBy": null,
+            "receivedAt": null,
+            "tags": [],
+            "content": "战略方向：以客户服务体验与长期留存形成稳定增长。\n优先选择：先验证关键客户体验，再扩大促销投入。\n范围：2027 年经营规划；具体目标与行动按各自确认版本管理。",
+            "visibility": "full",
+            "sourceRefs": [],
+            "semantics": {},
+            "version": 2,
+            "publicationId": "legacy-publication-a04-v2-2",
+            "active": true,
+            "audience": "获准协作者",
+            "audienceNote": "",
+            "confirmedAt": null,
+            "workspaceId": "workspace-local",
+            "contentHash": "d7f55eac9b2bb6f47c988e5ceed8500cfe6bea1417238584695543c38513a228",
+            "simulated": true
+          }
+        ]
+      },
+      {
+        "path": "/assets/3/cloudContent",
+        "after": "战略方向：以客户服务体验与长期留存形成稳定增长。\n优先选择：先验证关键客户体验，再扩大促销投入。\n范围：2027 年经营规划；具体目标与行动按各自确认版本管理。"
+      },
+      {
+        "path": "/assets/3/cloudAudience",
+        "after": "获准协作者"
+      }
+    ]
+  },
+  "status": "PASS",
+  "meaning": "Cross-navigation asset lazy-normalization exists byte-equivalently in predecessor and candidate, not introduced by collapse. Sidebar-only control and actual fullscreen controls have separate unchanged-business assertions."
+}

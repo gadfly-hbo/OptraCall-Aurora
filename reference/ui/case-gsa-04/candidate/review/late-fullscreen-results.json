@@ -1,0 +1,15 @@
+{
+  "hash": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+  "scenario": "受控延迟申请；最后由诊断按钮的真实点击调用原生Fullscreen模拟迟到获准，不是普通进入成功证明",
+  "state": {
+    "route": "home",
+    "mode": null,
+    "pending": false,
+    "fullscreen": false,
+    "owns": false,
+    "bodyFull": false
+  },
+  "status": "PASS",
+  "errors": [],
+  "external": []
+}

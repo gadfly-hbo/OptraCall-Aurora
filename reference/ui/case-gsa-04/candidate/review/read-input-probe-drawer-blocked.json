@@ -1,0 +1,5 @@
+{
+  "status": "PROBE_ERROR",
+  "exit_code": 1,
+  "reason": "在390已打开节点详情抽屉时误点被inert背景缩放按钮，浏览器正确阻挡。补测先Escape关闭详情。"
+}

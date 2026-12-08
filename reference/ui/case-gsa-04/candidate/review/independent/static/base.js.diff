@@ -1,0 +1,11 @@
+--- 03/source/base.js
++++ 04/source/base.js
+@@ -90,7 +90,7 @@
+   });
+   initial.cases.forEach(item=>{if(item.goalId)item.goalVersion=initial.goals.find(goal=>goal.id===item.goalId)?.version||null;});
+   initial.goals.forEach(goal=>{goal.observations=[{value:goal.current,source:goal.source,note:goal.note,date:'2026-11-30',goalVersion:goal.version,target:goal.target,unit:goal.unit,period:goal.period,synthetic:true}];});
+-  const storageKey = 'optracall-aurora-decision-map-demo-03';
++  const storageKey = 'optracall-aurora-layout-controls-demo-04';
+   let state;
+   try { const saved = JSON.parse(localStorage.getItem(storageKey) || 'null'); state = saved && saved.schemaVersion === 1 ? saved : structuredClone(initial); } catch (_) { state = structuredClone(initial); }
+   const D = window.Demo = {

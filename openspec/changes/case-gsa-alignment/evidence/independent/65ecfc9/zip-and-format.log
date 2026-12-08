@@ -1,0 +1,4 @@
+PASS confirmed original ZIP sha256 f222360cf5de9a2d63051b5c38b431d4df5c5077124fb9cb0cd58b5104877610; exact file set and all 202 raw bytes equal frozen copy; archive not executed or added to repository
+$ git diff --check 3c5fa0914a853d1fc698d1dbfb5150e127b9344c 90c57a26a506d39b19c993809d69aff997956028 -- . :(exclude)reference/ui/case-gsa-04/candidate/** :(exclude)openspec/changes/case-gsa-alignment/evidence/author/diff-frozen-whitespace.log
+exit=0
+

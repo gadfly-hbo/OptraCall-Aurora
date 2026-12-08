@@ -1,0 +1,14 @@
+$ python3 scripts/check-v010-coverage.py --self-test
+exit=0
+PASS rejected: 84 T/B targets replaced with old demo
+PASS rejected: unfinished row assigned only to completed package
+PASS rejected: unknown delta hidden in a current row
+PASS rejected: retired strategy used as current owner
+PASS rejected: Goal waits for retired strategy
+PASS rejected: new mandatory clause omitted
+PASS rejected: Project silently remains unchanged
+PASS rejected: old manual evidence declared new-model completion
+PASS rejected: altered frozen04 content identity (without changing original files)
+PASS historical coverage: 12 groups / 112 modules / 542 decisions; {'product': 542, 'cpt': 38, 'cpt_validation': 9, 'kc': 48, 'kc_validation': 8, 'integration': 7, 'retirement': 15, 'architecture': 9, 'reuse': 71}; 747 source rows preserved
+PASS current mapping: 24 separate CA clauses; P40/S37 explicit transitions; 43 acyclic packages, no active retired dependency; 106 old snapshot and 202 frozen04 inputs verified
+This is coverage of the plan, not implementation, service readiness or release acceptance.

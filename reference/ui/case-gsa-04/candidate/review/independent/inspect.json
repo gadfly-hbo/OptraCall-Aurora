@@ -1,0 +1,212 @@
+{
+  "text": "返回上个位置\n页面帮助\nDECISION CONSTELLATION\n关系视图\n决策星图\n\n把目标、策略与行动，连成一张可探索的图。\n\n当前空间 · 同源关系\n星图范围\n全局星图\n提升新客 30 日复购\n推进华东门店体验升级\n验证会员权益新方案\n梳理企业业务口径\n对象列表\n全屏\nCase\n目标 G\n策略 S\n行动 Task\n独立任务\n名称\nG\n新客 30 日复购率\n准确 v3\nG\n重点门店服务满意度\n准确 v2\nC\n提升新客 30 日复购\nCASE-024 · 5 项可读行动\nS\n先解决首购后的使用疑问\nS\n小范围验证持续触达方案\nC\n推进华东门店体验升级\nCASE-023 · 1 项可读行动\nS\n优化重点门店服务流程\nC\n验证会员权益新方案\nCASE-021 · 1 项可读行动\nC\n梳理企业业务口径\nCASE-019 · 1 项可读行动\n整理下周例会的讨论事项\n整理本周新客反馈\n分析新客流失的主要原因\n完成新客访谈并整理需求\n设计首购后 7 日触达方…\n实现首购后提醒与触达组件\n整理重点门店服务改进建议\n核对会员权益试点反馈\n统一新客与复购指标说明\nYOUR DECISION UNIVERSE\n18 个节点 · 19 条关系\n−\n100%\n+\n拖动画布平移 · 滚轮缩放 · 点选节点查看关联\nCase\n目标 G\n策略 S\n行动 Task\n已有组织／准确关联\n只读引用\n\n从一颗星开始\n\n看见选择背后的关联\n\n点选一个节点，查看它的目标、策略与行动。原记录仍在原来的位置。\n\n01 选择 Case，聚焦一片星群\n02 沿连线，查看工作关系\n03 打开原对象，继续推进\n合成资料 · 图中位置只为阅读，不表示优先级或达成程度。\n返回任务信箱\n\nCase 总览保留在信箱的“切换视图”中。星图仅呈现已有关系，点击“打开原对象”继续管理。",
+  "buttons": [
+    {
+      "text": "返回上个位置",
+      "action": "nav-back",
+      "aria": null,
+      "id": "",
+      "data": {
+        "action": "nav-back"
+      }
+    },
+    {
+      "text": "页面帮助",
+      "action": "help-current-page",
+      "aria": "查看工作台页面帮助",
+      "id": "",
+      "data": {
+        "action": "help-current-page",
+        "route": "starmap"
+      }
+    },
+    {
+      "text": "",
+      "action": "sg-search",
+      "aria": "应用星图搜索",
+      "id": "",
+      "data": {
+        "action": "sg-search"
+      }
+    },
+    {
+      "text": "对象列表",
+      "action": "sg-list",
+      "aria": null,
+      "id": "",
+      "data": {
+        "action": "sg-list"
+      }
+    },
+    {
+      "text": "",
+      "action": "sg-fit",
+      "aria": "回到初始视图",
+      "id": "",
+      "data": {
+        "action": "sg-fit"
+      }
+    },
+    {
+      "text": "全屏",
+      "action": "lc-fullscreen",
+      "aria": "全屏显示决策星图",
+      "id": "lc-fullscreen-toggle",
+      "data": {
+        "action": "lc-fullscreen"
+      }
+    },
+    {
+      "text": "−",
+      "action": "sg-zoom-out",
+      "aria": "缩小星图",
+      "id": "",
+      "data": {
+        "action": "sg-zoom-out"
+      }
+    },
+    {
+      "text": "+",
+      "action": "sg-zoom-in",
+      "aria": "放大星图",
+      "id": "",
+      "data": {
+        "action": "sg-zoom-in"
+      }
+    },
+    {
+      "text": "返回任务信箱",
+      "aria": null,
+      "id": "",
+      "data": {
+        "go": "home"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "tag": "INPUT",
+      "id": "sg-query",
+      "value": "",
+      "data": {}
+    },
+    {
+      "tag": "SELECT",
+      "id": "sg-scope",
+      "value": "",
+      "data": {
+        "sgFocus": ""
+      }
+    },
+    {
+      "tag": "INPUT",
+      "id": "sg-filter-case",
+      "value": "on",
+      "data": {
+        "sgFilter": "case"
+      }
+    },
+    {
+      "tag": "INPUT",
+      "id": "sg-filter-goal",
+      "value": "on",
+      "data": {
+        "sgFilter": "goal"
+      }
+    },
+    {
+      "tag": "INPUT",
+      "id": "sg-filter-strategy",
+      "value": "on",
+      "data": {
+        "sgFilter": "strategy"
+      }
+    },
+    {
+      "tag": "INPUT",
+      "id": "sg-filter-task",
+      "value": "on",
+      "data": {
+        "sgFilter": "task"
+      }
+    },
+    {
+      "tag": "INPUT",
+      "id": "sg-filter-independent",
+      "value": "on",
+      "data": {
+        "sgFilter": "independent"
+      }
+    },
+    {
+      "tag": "INPUT",
+      "id": "sg-filter-labels",
+      "value": "on",
+      "data": {
+        "sgFilter": "labels"
+      }
+    }
+  ],
+  "keys": [
+    "route",
+    "modal",
+    "detail",
+    "sidebar",
+    "assistant",
+    "assistantMessages",
+    "assistantProposal",
+    "assistantTask",
+    "taskFilter",
+    "taskView",
+    "taskTab",
+    "caseTab",
+    "caseFilter",
+    "caseView",
+    "caseScope",
+    "caseSort",
+    "managementTab",
+    "knowledgeFilter",
+    "settingsTab",
+    "mailFolder",
+    "mailSelectedTask",
+    "mailCaseFilter",
+    "mailQuickFilter",
+    "mailQuery",
+    "mailBriefExpanded",
+    "mailMobileReader",
+    "ctGoalId",
+    "ctGoalVersion",
+    "oFormDrafts",
+    "routeNotice",
+    "taskSearch",
+    "taskCenterTab",
+    "caseIndex",
+    "caseQuery",
+    "assetQuery",
+    "homeCaseFilter",
+    "caseTaskFilter",
+    "caseTaskQuery",
+    "caseTaskOwner",
+    "caseReminderScope",
+    "projectTaskFilter",
+    "projectTaskQuery",
+    "projectTaskOwner",
+    "projectReminderScope",
+    "projectHistoryLimit",
+    "sGoalStrategyId",
+    "sRelationVersion",
+    "sRelationScope",
+    "search",
+    "inboxOpen",
+    "kLastRoute",
+    "aScrollToEnd",
+    "oStorageState"
+  ],
+  "local": [
+    "optracall-aurora-layout-controls-demo-04"
+  ],
+  "native": {
+    "enabled": true,
+    "request": "function"
+  }
+}

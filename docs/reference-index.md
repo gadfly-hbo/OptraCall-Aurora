@@ -15,7 +15,7 @@
 
 ## 12组正式产品 Spec
 
-这12组均已确认。542是产品子决定；CPT38和KC48是另外的工程／交付契约基线，不合并计数。
+以下12组是原已确认来源，原字节／112主条目／542子决定保历史身份。当前有效关系和P／S逐项去向由[CA01–24及覆盖台账](../openspec/changes/case-gsa-alignment/spec.md)承接，不能按本表旧标题继续建立活跃Project或独立战略。CPT38和KC48分别计数，不与产品或增量相加。
 
 | 组 | 功能范围 | 正式 Spec | 子决定 |
 | --- | --- | --- | --- |
@@ -34,7 +34,8 @@
 
 ## UI及批准原件
 
-- **当前有效 UI：** [邮箱式新版基准与最小增量](ui-baseline.md)、[新离线 HTML](../reference/ui/management-hub-v13-redesign-2/source/index.html)、[来源与逐文件摘要](../reference/ui/management-hub-v13-redesign-2/manifest.json)。用户原 ZIP 独立保全；当前仅固定输入／规格，产品对齐、真实回归／截图验收与 I04D 暂缓。以下旧 v13 是保留的批准来源，不再单独决定新版布局。
+- **当前有效UI：** [已确认04随仓入口](../reference/ui/case-gsa-04/README.md)、[完整离线HTML](../reference/ui/case-gsa-04/candidate/OptraCall-Aurora-侧栏与星图全屏-候选04.html)、[202文件摘要](../reference/ui/case-gsa-04/manifest.json)和[CA正式增量](../openspec/changes/case-gsa-alignment/spec.md)。AD／CT／SG／LC和确认回执从该入口可读。本步交付正式合同／台账，不宣称生产对齐。
+- 前身[原邮箱冻结输入](../reference/ui/management-hub-v13-redesign-2/source/index.html)、[原摘要／ZIP](../reference/ui/management-hub-v13-redesign-2/manifest.json)及以下旧v13保原字节；其未被明确覆盖的合同继续，不单独决定新版布局／关系。
 
 - [v13确认基线](../reference/optracall/docs/OptraCall_v13及Spec_确认基线_2026-12-05.md)、[v13离线HTML](../reference/optracall/docs/prototypes/management-hub-v13/index.html)、[演示说明](../reference/optracall/docs/prototypes/management-hub-v13/README.md)、[原离线ZIP](../reference/optracall/docs/prototypes/management-hub-v13/optracall-management-hub-v13.zip)。v13目录完整92文件。
 - [原批准manifest](../reference/optracall/openspec/changes/management-hub-v13-approved-baseline/baseline-manifest.json)及其同目录 `snapshot/` 保留106项批准输入：92原型＋12 Spec＋当时产品／功能稿2份。不能用当前修订稿替换当时快照。

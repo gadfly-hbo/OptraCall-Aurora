@@ -1,0 +1,1 @@
+Reviewer diagnostic failure only. First archive comparison used suffix matching for README.md and found both root README.md and source/README.md; AssertionError before candidate comparison. Corrected to exact observed ZIP prefix aurora-layout-controls-04/. No source/frozen file modified.

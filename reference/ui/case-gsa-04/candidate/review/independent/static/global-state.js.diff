@@ -1,0 +1,30 @@
+--- 03/source/global-state.js
++++ 04/source/global-state.js
+@@ -1,15 +1,16 @@
+ (function (D) {
+   'use strict';
+-  const h=D.h, icon=D.icon, deviceKey='optracall-device-preferences-v13-redesign-2';
++  const h=D.h, icon=D.icon, deviceKey='optracall-device-preferences-layout-controls-04';
+   const viewKeys=['taskFilter','taskView','taskTab','taskSearch','taskCenterTab','caseTab','caseFilter','caseView','caseIndex','caseQuery','managementTab','knowledgeFilter','assetQuery','settingsTab','homeCaseFilter','caseScope','caseSort','caseTaskFilter','caseTaskQuery','caseTaskOwner','caseReminderScope','projectTaskFilter','projectTaskQuery','projectTaskOwner','projectReminderScope','projectHistoryLimit','sGoalStrategyId','sRelationVersion','sRelationScope','mailFolder','mailSelectedTask','mailCaseFilter','mailQuickFilter','mailQuery'];
+   const viewDefaults=Object.fromEntries(viewKeys.map(key=>[key,D.ui[key]??'']));
+   let saving=false, lastScroll=0;
+   try { D.devicePrefs=JSON.parse(localStorage.getItem(deviceKey))||{}; } catch(_){ D.devicePrefs={}; }
+   if(!['system','light','dark'].includes(D.devicePrefs.themeMode))D.devicePrefs.themeMode='light';
+   if(!['zh','en'].includes(D.devicePrefs.lang))D.devicePrefs.lang='zh';
++  D.persistDevicePrefs=()=>{try{localStorage.setItem(deviceKey,JSON.stringify(D.devicePrefs));return true;}catch(_){return false;}};
+   D.actions['toggle-lang']=()=>{
+     D.devicePrefs.lang=D.devicePrefs.lang==='en'?'zh':'en';
+-    try{localStorage.setItem(deviceKey,JSON.stringify(D.devicePrefs));}catch(_){}
++    D.persistDevicePrefs();
+     D.render();
+     D.toast(D.devicePrefs.lang==='en'?'Switched to English':'已切换为中文');
+   };
+@@ -101,7 +102,7 @@
+   window.addEventListener('scroll',()=>{if(Date.now()-lastScroll>120){lastScroll=Date.now();D.capturePosition();persist();}},{passive:true});
+   D.systemTheme.addEventListener('change',()=>{if(D.devicePrefs.themeMode==='system')D.render();});
+   D.actions['toggle-theme']=()=>D.openModal({title:'外观',description:'保存在当前设备，不随工作空间或演示数据重置。',form:'theme-preference',body:`<div class="field"><label for="theme-mode">主题偏好</label><select id="theme-mode" name="mode" data-no-draft>${[['system','跟随系统'],['light','浅色'],['dark','深色']].map(([id,name])=>`<option value="${id}" ${D.devicePrefs.themeMode===id?'selected':''}>${name}</option>`).join('')}</select><p class="form-hint">当前显示：${D.effectiveTheme()==='dark'?'深色':'浅色'} · 系统${D.systemTheme.matches?'深色':'浅色'}</p></div>`,submitLabel:'应用外观'});
+-  D.forms['theme-preference']=data=>{D.devicePrefs.themeMode=data.get('mode');try{localStorage.setItem(deviceKey,JSON.stringify(D.devicePrefs));}catch(_){}D.closeModal();D.toast('已保存设备外观偏好');};
++  D.forms['theme-preference']=data=>{D.devicePrefs.themeMode=data.get('mode');D.persistDevicePrefs();D.closeModal();D.toast('已保存设备外观偏好');};
+   D.actions['workspace-info']=()=>D.openModal({title:'本地工作空间',description:'首期一个管理者与多位外部协作者。工作空间数据独立；多空间与团队共同编辑后续讨论。',form:'workspace-save',body:`<div class="field"><label for="workspace-name">空间名称</label><input id="workspace-name" name="name" value="${h(D.state.workspace.name)}" maxlength="60" required></div><div class="field"><label for="profile-name">本地操作者</label><input id="profile-name" name="operator" value="${h(D.state.profile.name)}" maxlength="40" required><p class="form-hint">操作者记录管理动作；业务负责人和外部执行者在各对象分别指定。修改此处不改写已有责任记录。</p></div><div class="callout">${icon('shield',16)}<div>本地管理无需登录。需要云端知识或任务市场时，再连接相应账号。<br>云端账号：${h(D.state.profile.cloudAccount||'未连接（演示）')}</div></div><button class="btn btn-quiet" type="button" data-action="workspace-cloud">${D.state.profile.cloudAccount?'管理演示云连接':'连接演示云账号'}</button>`,submitLabel:'保存本地资料'});
+   D.forms['workspace-save']=data=>{const name=String(data.get('name')||'').trim(),operator=String(data.get('operator')||'').trim();if(!name||!operator)return D.error('请填写空间名称和本地操作者。');D.state.workspace.name=name;D.state.profile.name=operator;D.closeModal();D.commit('已保存本地空间资料');};
+   D.actions['workspace-cloud']=()=>D.openModal({title:'连接云端服务 · 演示',description:'只演示按需连接，不收集账号密码，不进行真实认证。',form:'workspace-cloud-save',body:`<div class="field"><label for="cloud-label">演示账号标记</label><input id="cloud-label" name="account" value="${h(D.state.profile.cloudAccount||'')}" maxlength="80" placeholder="例如：林悦的知识服务账号"><p class="form-hint">留空可断开此演示绑定。本地管理始终可用。真实服务授权在生产阶段验证。</p></div>`,submitLabel:'保存演示连接'});

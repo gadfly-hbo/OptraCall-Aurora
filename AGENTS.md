@@ -8,7 +8,7 @@
 
 **严重验收事故警示。** 旧 OptraCall 在 2026-11-28 的 Issue #149／PR #151 工程结案后，实际 UI 与冻结 Demo 严重不一致。测试、非作者复核和 CI 总 PASS 不能替代真实 UI 一致性证据。保留旧结论及更正，经过见[历史原文](reference/optracall/docs/engineering-workflow-history.md#严重验收事故)。
 
-当前 UI 输入与明确覆盖见[新 UI 基准及增量](docs/ui-baseline.md)；旧 v13 和原业务 Spec 保留原字节。产品对齐、真实回归和截图验收、I04D 现暂缓，开发方案待用户后续调整。
+当前 UI 为已确认候选04及Case／GSA增量，见[UI基准](docs/ui-baseline.md)和[正式衔接Spec](openspec/changes/case-gsa-alignment/spec.md)。用户已授权先完成正式增量、覆盖台账与工程衔接（工单30）；旧冻结输入保原字节。后续生产改造／真实产品回归和截图、I04D依新计划另包推进，本步不执行，也不操作两台Mac。
 
 有冻结 UI 的工作，编码前须由实施者用真实浏览器阅读并操作基准、记录 DOM/CSS 骨架与生产映射；交付时由非作者独立复核实际产品。**适用的真实产品截图须在开 PR 前（含 draft）展示并取得用户对明确候选的确认**。这是工程交付门禁，普通读取、正常管理操作和既有授权内的修复不增加逐步确认。详见[UI 开发要求](docs/engineering-workflow.md#冻结-ui-阅读与开发要求)和[PR 前截图门禁](docs/engineering-workflow.md#冻结基准逐项复核与-pr-前截图确认)。
 
