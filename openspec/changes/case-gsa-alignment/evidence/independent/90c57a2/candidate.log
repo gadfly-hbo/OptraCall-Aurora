@@ -1,0 +1,6 @@
+PASS fixed full candidate 90c57a26a506d39b19c993809d69aff997956028
+PASS base 3c5fa0914a853d1fc698d1dbfb5150e127b9344c
+PASS manifest 234 exact changed paths; sha256 283df494ca3038d0708d8d6f8ccf2e99144088ff3f941ed31977cca3e01a63ac
+PASS working bytes match each listed SHA256/length and no tracked dirty changes
+coverage.log exit=0
+scope.log exit=0

@@ -8,7 +8,7 @@
 
 当前明确用户决定 → 本增量的明确覆盖 → 未覆盖的原12组 Spec、CPT38、KC48、IN01–07。具体 UI 对照为[已确认04](../../../reference/ui/case-gsa-04/README.md)，继承原邮箱输入和 AD／CT／SG／LC；冻结文件中“待确认／继续暂停”按原任务历史身份阅读，当前工程阶段以本包和正式工单为准。
 
-允许修改：本 change、活动 AGENTS／docs、覆盖数据及生成索引、独立新增的冻结04副本、必要的覆盖校验。保留原 `reference/optracall/`、原邮箱冻结目录、历史 PASS／FAIL／UNKNOWN 原字节。不修改 src、产品测试、依赖／锁、构建／启动／CI 配置；不迁移正式库、不调用 SDK／模型／云／市场，不操作两台 Mac。产品 UI 对齐／真实回归和截图、I04D 不在本步执行。
+允许修改：本 change、活动 README／AGENTS／docs、覆盖数据及生成索引、独立新增的冻结04副本、必要的覆盖校验。保留原 `reference/optracall/`、原邮箱冻结目录、历史 PASS／FAIL／UNKNOWN 原字节。不修改 src、产品测试、依赖／锁、构建／启动／CI 配置；不迁移正式库、不调用 SDK／模型／云／市场，不操作两台 Mac。产品 UI 对齐／真实回归和截图、I04D 不在本步执行。
 
 ## 正式增量合同
 

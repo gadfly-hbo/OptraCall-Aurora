@@ -25,7 +25,7 @@ for id, row in old.items():
 print("PASS 747 original bodies/owners/access retained; four manual rows synced to final delivered receipt")
 
 changed = [path for path in run("git", "diff", "--name-only", "-z", BASE).split("\0") if path]
-allowed = lambda path: path == "AGENTS.md" or path.startswith(("docs/", "openspec/changes/case-gsa-alignment/", "reference/ui/case-gsa-04/")) or path == "scripts/check-v010-coverage.py"
+allowed = lambda path: path in ("AGENTS.md", "README.md") or path.startswith(("docs/", "openspec/changes/case-gsa-alignment/", "reference/ui/case-gsa-04/")) or path == "scripts/check-v010-coverage.py"
 assert changed and all(allowed(p) for p in changed), "out-of-scope change"
 assert not any(p.startswith(("src/", "tests/", ".github/", "reference/optracall/", "reference/ui/management-hub-v13-redesign-2/", "attachments/")) for p in changed)
 assert run("git", "diff", BASE, "--", "src", "tests", "package.json", "package-lock.json", ".github", "scripts/macos", "scripts/build.mjs", "scripts/smoke.mjs", "reference/optracall", "reference/ui/management-hub-v13-redesign-2") == ""

@@ -173,7 +173,7 @@
         "MAIL"
       ],
       "status": "pending",
-      "acceptance": "进展/阶段/提交验收分开；不可变 delivery/version、准确 handoff/采用或 local-assessment、真实文件保全/缺件/部分成功、补收/去重/乱序/旧轮迟到；Project 成果只聚合同源。",
+      "acceptance": "进展／阶段／提交验收分开；不可变delivery/version、准确handoff／采用或local-assessment、真实文件保全／缺件／部分成功、补收／去重／乱序／旧轮迟到；Case成果只聚合原Task同源准确交付。沿TASK-ALIGN／CASE-TRANSFER新关系，无Case路径同权利，不恢复活跃Project。",
       "evidence": []
     },
     {
@@ -194,7 +194,7 @@
         "I04A"
       ],
       "status": "pending",
-      "acceptance": "生产根路由工作台、明确深链优先/位置草稿、单空间改名/个人关注排序、同源搜索、本人待处理及偏好、准确指标下钻/推荐/完整来源动态、局部失败/离线、帮助与可跳过引导；不合成待办算法或后台提醒。",
+      "acceptance": "沿MAIL信箱默认入口／Case视图／提醒及往来承接H指标、推荐、待办、持续推进Case和近期动态；明确深链优先／位置草稿、单空间改名／关注排序、同源搜索、本人待处理与偏好、准确数量下钻／完整来源、局部失败／离线／帮助和可跳过引导。不新建第二首页权威，不合成待办算法或后台提醒，活跃Project／独立战略退出入口。",
       "evidence": []
     },
     {
@@ -245,7 +245,7 @@
         "TASK-ALIGN"
       ],
       "status": "pending",
-      "acceptance": "C08 主/参考目标、战略/知识准确引用；C/P 当前摘要、节点/约定/Task/交付准确来源；G/S 只读关系及真实数量下钻、Brief picker/reader/历史/变化提醒和输入快照；缺版无权保占位，不升级、扩权或追改历史。",
+      "acceptance": "Case可选准确主G及其他目标／知识准确材料；Case-S组织关系与正文选材分开，Case节点／约定／Task／交付准确来源、G与Case-S同源只读汇总及去重下钻、Brief picker／reader／历史／变化提醒和输入快照。旧Project约定及旧独立战略准确来源仅历史只读定位，不改ref key／snapshot／operation原文；缺版／无权保占位，不升级、扩权或追改旧要求。",
       "evidence": []
     },
     {
@@ -23730,7 +23730,7 @@
     "issue": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/30",
     "previous_ledger": "https://github.com/gadfly-hbo/OptraCall-Aurora/blob/3c5fa0914a853d1fc698d1dbfb5150e127b9344c/docs/v0.1.0-coverage.json",
     "spec": "openspec/changes/case-gsa-alignment/spec.md",
-    "spec_sha256": "5fa1e4d3aca8e8aa45b83e4c1067ed9d88ed0c70a97cd471529f5bca98417efa",
+    "spec_sha256": "40e404bc1fa0d175d4db17c7c622bdb4fae93f705b111f1611cb79d55c2bfb84",
     "input_manifest": "reference/ui/case-gsa-04/manifest.json",
     "requirements": [
       {

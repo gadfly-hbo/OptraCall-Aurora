@@ -1,0 +1,11 @@
+PASS rejected missing original row: coverage differs: missing {'EN10'}, extra set()
+PASS rejected cycle between GCORE and CASE-S: dependency cycle: GCORE
+PASS rejected CA24 assigned solely to delivered manual: unfinished row has no open owner: CA24
+PASS rejected duplicate current owner: missing/duplicate current owner: W01-1
+PASS rejected altered P original body: source mismatch: P05-1
+PASS independent delivery-manifest 201 entries match frozen copy
+PASS full frozen copy bytes 20055846
+PASS independently compared candidate/base immutable and runtime path sets
+git diff --check excluding frozen copied bytes and immutable failure log exit=0
+
+
