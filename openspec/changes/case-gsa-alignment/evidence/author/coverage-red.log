@@ -1,0 +1,3 @@
+Traceback (most recent call last):
+  File "<stdin>", line 9, in <module>
+AssertionError: RED: old checker accepted an unowned delta and retired strategy as current completed work

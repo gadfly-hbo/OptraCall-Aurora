@@ -1,0 +1,2313 @@
+{
+  "kind": "Evidence index: final focused checks + unaffected passing first-run checks; not raw run output",
+  "candidate": "LC-04-c1",
+  "hash": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+  "time": "2026-12-08T12:54:00.709816+00:00",
+  "environment": {
+    "browser": "156.0.8078.79",
+    "node": "v26.14.0",
+    "transport": "private loopback HTTP exact HTML bytes",
+    "external": "blocked"
+  },
+  "tests": [
+    {
+      "name": "LC01 desktop width, labels/counts, all original navigation and expand",
+      "evidence": {
+        "navigationDelta": [
+          {
+            "path": "/assets/0/cloudReleases",
+            "after": [
+              {
+                "title": null,
+                "summary": null,
+                "category": null,
+                "owner": null,
+                "source": null,
+                "scope": null,
+                "conditions": null,
+                "validFrom": null,
+                "validUntil": null,
+                "externalConfirmedBy": null,
+                "externalConfirmedAt": null,
+                "receivedBy": null,
+                "receivedAt": null,
+                "tags": [],
+                "content": "新客：在本品牌完成首次有效购买的客户。\n30 日复购率：首购后 30 日内再次有效购买的客户数 / 首购客户数。\n排除全额退款与取消订单；观察窗成熟情况须另行说明。",
+                "visibility": "full",
+                "sourceRefs": [],
+                "semantics": {},
+                "version": 2,
+                "publicationId": "legacy-publication-a01-v2-0",
+                "active": true,
+                "audience": "获准协作者",
+                "audienceNote": "",
+                "confirmedAt": null,
+                "workspaceId": "workspace-local",
+                "contentHash": "b8bb3957fa30f263eccc672dceafc41c70efef3b3895efd9ef43b73087b1b458",
+                "simulated": true
+              }
+            ]
+          },
+          {
+            "path": "/assets/0/cloudContent",
+            "after": "新客：在本品牌完成首次有效购买的客户。\n30 日复购率：首购后 30 日内再次有效购买的客户数 / 首购客户数。\n排除全额退款与取消订单；观察窗成熟情况须另行说明。"
+          },
+          {
+            "path": "/assets/0/cloudAudience",
+            "after": "获准协作者"
+          },
+          {
+            "path": "/assets/1/audience",
+            "before": "获准协作者",
+            "after": "林悦 · 协作者、通用研究 Agent"
+          },
+          {
+            "path": "/assets/1/cloudReleases",
+            "after": [
+              {
+                "title": "品牌与客户运营背景",
+                "summary": "品牌定位、客户范围、当前运营重点与业务约束。",
+                "category": "业务背景",
+                "owner": "林悦",
+                "source": "品牌与客户运营背景.md",
+                "scope": null,
+                "conditions": null,
+                "validFrom": null,
+                "validUntil": null,
+                "externalConfirmedBy": null,
+                "externalConfirmedAt": null,
+                "receivedBy": null,
+                "receivedAt": null,
+                "tags": [],
+                "content": "澄川零售为本原型虚构企业。\n当前重点：以服务体验促进客户长期留存。\n客户触达须遵守既有授权与偏好，避免无差别促销。\n外部协作先形成建议，具体经营动作由业务负责人另行决定。",
+                "visibility": "full",
+                "sourceRefs": [],
+                "semantics": {},
+                "version": 2,
+                "publicationId": "legacy-publication-a02-v2-1",
+                "active": true,
+                "audience": "林悦 · 协作者、通用研究 Agent",
+                "audienceNote": "",
+                "confirmedAt": null,
+                "workspaceId": "workspace-local",
+                "contentHash": "929930dba42ba7889688f60273b2e5998b9aedeb1542f837d0deed247bdf804e",
+                "simulated": true
+              }
+            ]
+          },
+          {
+            "path": "/assets/1/cloudContent",
+            "after": "澄川零售为本原型虚构企业。\n当前重点：以服务体验促进客户长期留存。\n客户触达须遵守既有授权与偏好，避免无差别促销。\n外部协作先形成建议，具体经营动作由业务负责人另行决定。"
+          },
+          {
+            "path": "/assets/1/cloudAudience",
+            "after": "林悦 · 协作者、通用研究 Agent"
+          },
+          {
+            "path": "/assets/3/cloudReleases",
+            "after": [
+              {
+                "title": "2027 年增长与客户经营战略",
+                "summary": "已确认的战略方向、关键选择与适用范围。",
+                "category": "战略方案",
+                "owner": "林悦",
+                "source": "2027 年战略方案.md",
+                "scope": null,
+                "conditions": null,
+                "validFrom": null,
+                "validUntil": null,
+                "externalConfirmedBy": null,
+                "externalConfirmedAt": null,
+                "receivedBy": null,
+                "receivedAt": null,
+                "tags": [],
+                "content": "战略方向：以客户服务体验与长期留存形成稳定增长。\n优先选择：先验证关键客户体验，再扩大促销投入。\n范围：2027 年经营规划；具体目标与行动按各自确认版本管理。",
+                "visibility": "full",
+                "sourceRefs": [],
+                "semantics": {},
+                "version": 2,
+                "publicationId": "legacy-publication-a04-v2-2",
+                "active": true,
+                "audience": "获准协作者",
+                "audienceNote": "",
+                "confirmedAt": null,
+                "workspaceId": "workspace-local",
+                "contentHash": "d7f55eac9b2bb6f47c988e5ceed8500cfe6bea1417238584695543c38513a228",
+                "simulated": true
+              }
+            ]
+          },
+          {
+            "path": "/assets/3/cloudContent",
+            "after": "战略方向：以客户服务体验与长期留存形成稳定增长。\n优先选择：先验证关键客户体验，再扩大促销投入。\n范围：2027 年经营规划；具体目标与行动按各自确认版本管理。"
+          },
+          {
+            "path": "/assets/3/cloudAudience",
+            "after": "获准协作者"
+          }
+        ],
+        "nav": [
+          {
+            "action": "mail-folder",
+            "folder": "inbox",
+            "title": "收件箱3",
+            "aria": "收件箱3",
+            "text": "收件箱3",
+            "badge": "3"
+          },
+          {
+            "action": "mail-folder",
+            "folder": "drafts",
+            "title": "草稿箱4",
+            "aria": "草稿箱4",
+            "text": "草稿箱4",
+            "badge": "4"
+          },
+          {
+            "action": "mail-folder",
+            "folder": "sent",
+            "title": "已外发2",
+            "aria": "已外发2",
+            "text": "已外发2",
+            "badge": "2"
+          },
+          {
+            "action": "mail-folder",
+            "folder": "all",
+            "title": "全部任务9",
+            "aria": "全部任务9",
+            "text": "全部任务9",
+            "badge": "9"
+          },
+          {
+            "action": "mail-folder",
+            "folder": "archive",
+            "title": "已归档1",
+            "aria": "已归档1",
+            "text": "已归档1",
+            "badge": "1"
+          },
+          {
+            "go": "starmap",
+            "title": "决策星图",
+            "aria": "决策星图",
+            "text": "决策星图"
+          },
+          {
+            "go": "management",
+            "title": "目标管理",
+            "aria": "目标管理",
+            "text": "目标管理"
+          },
+          {
+            "go": "knowledge",
+            "title": "知识资产",
+            "aria": "知识资产",
+            "text": "知识资产"
+          },
+          {
+            "go": "settings",
+            "title": "设置",
+            "aria": "设置",
+            "text": "设置"
+          }
+        ],
+        "expandedWidth": 1200,
+        "collapsedWidth": 76,
+        "screenshot": "desktop-1440-light-collapsed.png",
+        "sidebarControlsBusinessUnchanged": true,
+        "navigationDeltaInherited": true
+      },
+      "status": "PASS",
+      "evidenceSource": "browser-results.json"
+    },
+    {
+      "name": "LC02 preference merge, reopen, old key isolation, save rejection",
+      "evidence": {
+        "saved": {
+          "themeMode": "dark",
+          "lang": "en",
+          "sidebarCollapsed": true
+        },
+        "screenshot": "preference-write-failure.png",
+        "failure": "controlled Storage.prototype.setItem rejection for candidate preference key only",
+        "reload": "last saved collapse/dark/en preserved"
+      },
+      "status": "PASS",
+      "evidenceSource": "browser-results.json"
+    },
+    {
+      "name": "LC02 900 drawer focus loop, close and Esc",
+      "evidence": {
+        "width": 256,
+        "focusables": [
+          {
+            "action": "close-menu"
+          },
+          {
+            "action": "workspace-info"
+          },
+          {
+            "action": "new-task"
+          },
+          {
+            "action": "mail-folder"
+          },
+          {
+            "action": "mail-folder"
+          },
+          {
+            "action": "mail-folder"
+          },
+          {
+            "action": "mail-folder"
+          },
+          {
+            "action": "mail-folder"
+          },
+          {
+            "go": "starmap"
+          },
+          {
+            "go": "management"
+          },
+          {
+            "go": "knowledge"
+          },
+          {
+            "go": "settings"
+          },
+          {
+            "action": "demo-help"
+          }
+        ],
+        "screenshot": "drawer-900.png"
+      },
+      "status": "PASS",
+      "evidenceSource": "browser-first-probe.json"
+    },
+    {
+      "name": "LC02 390 drawer focus loop, close and Esc",
+      "evidence": {
+        "width": 256,
+        "focusables": [
+          {
+            "action": "close-menu"
+          },
+          {
+            "action": "workspace-info"
+          },
+          {
+            "action": "new-task"
+          },
+          {
+            "action": "mail-folder"
+          },
+          {
+            "action": "mail-folder"
+          },
+          {
+            "action": "mail-folder"
+          },
+          {
+            "action": "mail-folder"
+          },
+          {
+            "action": "mail-folder"
+          },
+          {
+            "go": "starmap"
+          },
+          {
+            "go": "management"
+          },
+          {
+            "go": "knowledge"
+          },
+          {
+            "go": "settings"
+          },
+          {
+            "action": "demo-help"
+          }
+        ],
+        "screenshot": "drawer-390.png"
+      },
+      "status": "PASS",
+      "evidenceSource": "browser-first-probe.json"
+    },
+    {
+      "name": "LC03-LC05 true native, redraw, retained view, Esc/button/browser exit and refresh",
+      "evidence": {
+        "enteredFrom": {
+          "mode": null,
+          "pending": false,
+          "owns": false,
+          "native": null,
+          "route": "starmap",
+          "bodyFull": false,
+          "overflow": "",
+          "prefs": {
+            "focus": "c01",
+            "selected": "c:c01",
+            "query": "新客",
+            "case": true,
+            "goal": true,
+            "strategy": true,
+            "task": true,
+            "independent": true,
+            "labels": true,
+            "list": false
+          },
+          "camera": "translate(-129 -72) scale(1.2)",
+          "points": "translate(566.7371328529733 372.9087478779961)",
+          "focus": null,
+          "scroll": 135
+        },
+        "real": {
+          "mode": "native",
+          "pending": false,
+          "owns": true,
+          "native": "HTML",
+          "route": "starmap",
+          "bodyFull": true,
+          "overflow": "hidden",
+          "prefs": {
+            "focus": "c01",
+            "selected": "c:c01",
+            "query": "新客",
+            "case": true,
+            "goal": true,
+            "strategy": true,
+            "task": true,
+            "independent": true,
+            "labels": true,
+            "list": false
+          },
+          "camera": "translate(-129 -72) scale(1.2)",
+          "points": "translate(566.7371328529733 372.9087478779961)",
+          "focus": "lc-fullscreen-toggle",
+          "scroll": 0
+        },
+        "retained": {
+          "mode": "native",
+          "pending": false,
+          "owns": true,
+          "native": "HTML",
+          "route": "starmap",
+          "bodyFull": true,
+          "overflow": "hidden",
+          "prefs": {
+            "focus": "c01",
+            "selected": "c:c01",
+            "query": "新客",
+            "case": true,
+            "goal": true,
+            "strategy": true,
+            "task": true,
+            "independent": false,
+            "labels": true,
+            "list": false
+          },
+          "camera": "translate(-129 -72) scale(1.2)",
+          "points": "translate(566.7371328529733 372.9087478779961)",
+          "focus": null,
+          "scroll": 0
+        },
+        "escaped": {
+          "mode": null,
+          "pending": false,
+          "owns": false,
+          "native": null,
+          "route": "starmap",
+          "bodyFull": false,
+          "overflow": "",
+          "prefs": {
+            "focus": "c01",
+            "selected": "c:c01",
+            "query": "新客",
+            "case": true,
+            "goal": true,
+            "strategy": true,
+            "task": true,
+            "independent": false,
+            "labels": true,
+            "list": false
+          },
+          "camera": "translate(-129 -72) scale(1.2)",
+          "points": "translate(566.7371328529733 372.9087478779961)",
+          "focus": "lc-fullscreen-toggle",
+          "scroll": 135
+        },
+        "screenshot": "native-1024-dark-selected.png",
+        "nativeEntry": "actual requestFullscreen original method through trusted Playwright click; HTML target asserted",
+        "callsBeforeReload": [
+          {
+            "target": "HTML",
+            "time": 831.5,
+            "activation": true
+          },
+          {
+            "target": "HTML",
+            "time": 1694.800000011921,
+            "activation": true
+          },
+          {
+            "target": "HTML",
+            "time": 1814.5,
+            "activation": true
+          },
+          {
+            "target": "HTML",
+            "time": 1929,
+            "activation": true
+          }
+        ],
+        "callsAfterReload": [],
+        "browserExit": "actual document.exitFullscreen()",
+        "businessUnchanged": true
+      },
+      "status": "PASS",
+      "evidenceSource": "browser-results.json"
+    },
+    {
+      "name": "LC05 native original-object and route cleanup",
+      "evidence": {
+        "after": {
+          "mode": null,
+          "pending": false,
+          "owns": false,
+          "native": null,
+          "route": "home",
+          "bodyFull": false,
+          "overflow": "",
+          "prefs": {
+            "focus": "",
+            "selected": "c:c01",
+            "query": "",
+            "case": true,
+            "goal": true,
+            "strategy": true,
+            "task": true,
+            "independent": true,
+            "labels": true,
+            "list": false
+          },
+          "focus": null,
+          "scroll": 0
+        },
+        "businessUnchanged": true
+      },
+      "status": "PASS",
+      "evidenceSource": "browser-first-probe.json"
+    },
+    {
+      "name": "LC03-LC05 reject explicit fallback and safe exit",
+      "evidence": {
+        "simulation": "reject",
+        "screenshot": "fallback-reject.png",
+        "businessUnchanged": true
+      },
+      "status": "PASS",
+      "evidenceSource": "browser-first-probe.json"
+    },
+    {
+      "name": "LC03-LC05 unsupported explicit fallback and safe exit",
+      "evidence": {
+        "simulation": "unsupported",
+        "screenshot": "fallback-unsupported.png",
+        "businessUnchanged": true
+      },
+      "status": "PASS",
+      "evidenceSource": "browser-first-probe.json"
+    },
+    {
+      "name": "LC05 does not take or exit foreign fullscreen",
+      "evidence": {
+        "foreignTarget": "sg-shell",
+        "diagnostic": "trusted click requests foreign native fullscreen, LC button/leave retain ownership"
+      },
+      "status": "PASS",
+      "evidenceSource": "browser-first-probe.json"
+    },
+    {
+      "name": "LC05 late native grant after pending route",
+      "evidence": {
+        "simulation": "Promise held; diagnostic trusted click invokes original native API then resolves held request",
+        "nativeGrantObserved": true,
+        "after": {
+          "mode": null,
+          "pending": false,
+          "owns": false,
+          "native": null,
+          "route": "management",
+          "bodyFull": false,
+          "overflow": "",
+          "prefs": {
+            "focus": "",
+            "selected": "",
+            "query": "",
+            "case": true,
+            "goal": true,
+            "strategy": true,
+            "task": true,
+            "independent": true,
+            "labels": true,
+            "list": false
+          },
+          "focus": "review-grant",
+          "scroll": 0
+        },
+        "businessUnchanged": true
+      },
+      "status": "PASS",
+      "evidenceSource": "browser-first-probe.json"
+    },
+    {
+      "name": "LC05 late native grant after pending escape",
+      "evidence": {
+        "simulation": "Promise held; diagnostic trusted click invokes original native API then resolves held request",
+        "nativeGrantObserved": true,
+        "after": {
+          "mode": null,
+          "pending": false,
+          "owns": false,
+          "native": null,
+          "route": "starmap",
+          "bodyFull": false,
+          "overflow": "",
+          "prefs": {
+            "focus": "",
+            "selected": "",
+            "query": "",
+            "case": true,
+            "goal": true,
+            "strategy": true,
+            "task": true,
+            "independent": true,
+            "labels": true,
+            "list": false
+          },
+          "camera": "translate(0 0) scale(1)",
+          "points": "translate(568.3906010106356 196.96359418221235)",
+          "focus": "review-grant",
+          "scroll": 0
+        },
+        "businessUnchanged": true
+      },
+      "status": "PASS",
+      "evidenceSource": "browser-first-probe.json"
+    },
+    {
+      "name": "LC06 1440 light screenshot and internal controls",
+      "evidence": {
+        "screenshots": [
+          "layout-1440-light.png",
+          "full-1440-light.png"
+        ],
+        "geometry": {
+          "w": 1440,
+          "doc": 1440,
+          "shell": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 1000,
+            "top": 0,
+            "right": 1440,
+            "bottom": 1000,
+            "left": 0
+          },
+          "controls": [
+            {
+              "tag": "INPUT",
+              "text": "搜索星图节点",
+              "box": {
+                "x": 51.171875,
+                "y": 18,
+                "width": 236.828125,
+                "height": 29,
+                "top": 18,
+                "right": 288,
+                "bottom": 47,
+                "left": 51.171875
+              },
+              "client": 237,
+              "scroll": 237
+            },
+            {
+              "tag": "BUTTON",
+              "text": "应用星图搜索",
+              "box": {
+                "x": 297,
+                "y": 20,
+                "width": 25,
+                "height": 25,
+                "top": 20,
+                "right": 322,
+                "bottom": 45,
+                "left": 297
+              },
+              "client": 25,
+              "scroll": 25
+            },
+            {
+              "tag": "SELECT",
+              "text": "全局星图\n提升新客 30 日复购\n推进华东门店体验升级\n验证会员权益新方案\n梳理企业业务口径",
+              "box": {
+                "x": 340,
+                "y": 14.5,
+                "width": 169,
+                "height": 36,
+                "top": 14.5,
+                "right": 509,
+                "bottom": 50.5,
+                "left": 340
+              },
+              "client": 167,
+              "scroll": 167
+            },
+            {
+              "tag": "BUTTON",
+              "text": "对象列表",
+              "box": {
+                "x": 1163,
+                "y": 16.703125,
+                "width": 74,
+                "height": 31.59375,
+                "top": 16.703125,
+                "right": 1237,
+                "bottom": 48.296875,
+                "left": 1163
+              },
+              "client": 74,
+              "scroll": 74
+            },
+            {
+              "tag": "BUTTON",
+              "text": "回到初始视图",
+              "box": {
+                "x": 1247,
+                "y": 15.5,
+                "width": 34,
+                "height": 34,
+                "top": 15.5,
+                "right": 1281,
+                "bottom": 49.5,
+                "left": 1247
+              },
+              "client": 34,
+              "scroll": 34
+            },
+            {
+              "tag": "BUTTON",
+              "text": "退出全屏",
+              "box": {
+                "x": 1291,
+                "y": 15.703125,
+                "width": 87,
+                "height": 33.59375,
+                "top": 15.703125,
+                "right": 1378,
+                "bottom": 49.296875,
+                "left": 1291
+              },
+              "client": 85,
+              "scroll": 85
+            },
+            {
+              "tag": "BUTTON",
+              "text": "全屏外观",
+              "box": {
+                "x": 1388,
+                "y": 15.5,
+                "width": 34,
+                "height": 34,
+                "top": 15.5,
+                "right": 1422,
+                "bottom": 49.5,
+                "left": 1388
+              },
+              "client": 34,
+              "scroll": 34
+            },
+            {
+              "tag": "LABEL",
+              "text": "Case",
+              "box": {
+                "x": 20,
+                "y": 82,
+                "width": 39.234375,
+                "height": 16,
+                "top": 82,
+                "right": 59.234375,
+                "bottom": 98,
+                "left": 20
+              },
+              "client": 39,
+              "scroll": 39
+            },
+            {
+              "tag": "LABEL",
+              "text": "目标 G",
+              "box": {
+                "x": 74.234375,
+                "y": 82,
+                "width": 46.140625,
+                "height": 16,
+                "top": 82,
+                "right": 120.375,
+                "bottom": 98,
+                "left": 74.234375
+              },
+              "client": 46,
+              "scroll": 46
+            },
+            {
+              "tag": "LABEL",
+              "text": "策略 S",
+              "box": {
+                "x": 135.375,
+                "y": 82,
+                "width": 45.203125,
+                "height": 16,
+                "top": 82,
+                "right": 180.578125,
+                "bottom": 98,
+                "left": 135.375
+              },
+              "client": 45,
+              "scroll": 45
+            },
+            {
+              "tag": "LABEL",
+              "text": "行动 Task",
+              "box": {
+                "x": 195.578125,
+                "y": 82,
+                "width": 60.25,
+                "height": 16,
+                "top": 82,
+                "right": 255.828125,
+                "bottom": 98,
+                "left": 195.578125
+              },
+              "client": 60,
+              "scroll": 60
+            },
+            {
+              "tag": "LABEL",
+              "text": "独立任务",
+              "box": {
+                "x": 270.828125,
+                "y": 82,
+                "width": 57,
+                "height": 16,
+                "top": 82,
+                "right": 327.828125,
+                "bottom": 98,
+                "left": 270.828125
+              },
+              "client": 57,
+              "scroll": 57
+            },
+            {
+              "tag": "LABEL",
+              "text": "名称",
+              "box": {
+                "x": 342.828125,
+                "y": 82,
+                "width": 37,
+                "height": 16,
+                "top": 82,
+                "right": 379.828125,
+                "bottom": 98,
+                "left": 342.828125
+              },
+              "client": 37,
+              "scroll": 37
+            },
+            {
+              "tag": "BUTTON",
+              "text": "−",
+              "box": {
+                "x": 1055,
+                "y": 869.421875,
+                "width": 31,
+                "height": 31,
+                "top": 869.421875,
+                "right": 1086,
+                "bottom": 900.421875,
+                "left": 1055
+              },
+              "client": 31,
+              "scroll": 31
+            },
+            {
+              "tag": "BUTTON",
+              "text": "+",
+              "box": {
+                "x": 1126,
+                "y": 869.421875,
+                "width": 31,
+                "height": 31,
+                "top": 869.421875,
+                "right": 1157,
+                "bottom": 900.421875,
+                "left": 1126
+              },
+              "client": 31,
+              "scroll": 31
+            },
+            {
+              "tag": "BUTTON",
+              "text": "返回任务信箱",
+              "box": {
+                "x": 1337.984375,
+                "y": 971.8125,
+                "width": 83.015625,
+                "height": 18.1875,
+                "top": 971.8125,
+                "right": 1421,
+                "bottom": 990,
+                "left": 1337.984375
+              },
+              "client": 83,
+              "scroll": 83
+            }
+          ]
+        }
+      },
+      "status": "PASS",
+      "evidenceSource": "browser-first-probe.json"
+    },
+    {
+      "name": "LC06 1440 dark screenshot and internal controls",
+      "evidence": {
+        "screenshots": [
+          "layout-1440-dark.png",
+          "full-1440-dark.png"
+        ],
+        "geometry": {
+          "w": 1440,
+          "doc": 1440,
+          "shell": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 1000,
+            "top": 0,
+            "right": 1440,
+            "bottom": 1000,
+            "left": 0
+          },
+          "controls": [
+            {
+              "tag": "INPUT",
+              "text": "搜索星图节点",
+              "box": {
+                "x": 51.171875,
+                "y": 18,
+                "width": 236.828125,
+                "height": 29,
+                "top": 18,
+                "right": 288,
+                "bottom": 47,
+                "left": 51.171875
+              },
+              "client": 237,
+              "scroll": 237
+            },
+            {
+              "tag": "BUTTON",
+              "text": "应用星图搜索",
+              "box": {
+                "x": 297,
+                "y": 20,
+                "width": 25,
+                "height": 25,
+                "top": 20,
+                "right": 322,
+                "bottom": 45,
+                "left": 297
+              },
+              "client": 25,
+              "scroll": 25
+            },
+            {
+              "tag": "SELECT",
+              "text": "全局星图\n提升新客 30 日复购\n推进华东门店体验升级\n验证会员权益新方案\n梳理企业业务口径",
+              "box": {
+                "x": 340,
+                "y": 14.5,
+                "width": 169,
+                "height": 36,
+                "top": 14.5,
+                "right": 509,
+                "bottom": 50.5,
+                "left": 340
+              },
+              "client": 167,
+              "scroll": 167
+            },
+            {
+              "tag": "BUTTON",
+              "text": "对象列表",
+              "box": {
+                "x": 1163,
+                "y": 16.703125,
+                "width": 74,
+                "height": 31.59375,
+                "top": 16.703125,
+                "right": 1237,
+                "bottom": 48.296875,
+                "left": 1163
+              },
+              "client": 74,
+              "scroll": 74
+            },
+            {
+              "tag": "BUTTON",
+              "text": "回到初始视图",
+              "box": {
+                "x": 1247,
+                "y": 15.5,
+                "width": 34,
+                "height": 34,
+                "top": 15.5,
+                "right": 1281,
+                "bottom": 49.5,
+                "left": 1247
+              },
+              "client": 34,
+              "scroll": 34
+            },
+            {
+              "tag": "BUTTON",
+              "text": "退出全屏",
+              "box": {
+                "x": 1291,
+                "y": 15.703125,
+                "width": 87,
+                "height": 33.59375,
+                "top": 15.703125,
+                "right": 1378,
+                "bottom": 49.296875,
+                "left": 1291
+              },
+              "client": 85,
+              "scroll": 85
+            },
+            {
+              "tag": "BUTTON",
+              "text": "全屏外观",
+              "box": {
+                "x": 1388,
+                "y": 15.5,
+                "width": 34,
+                "height": 34,
+                "top": 15.5,
+                "right": 1422,
+                "bottom": 49.5,
+                "left": 1388
+              },
+              "client": 34,
+              "scroll": 34
+            },
+            {
+              "tag": "LABEL",
+              "text": "Case",
+              "box": {
+                "x": 20,
+                "y": 82,
+                "width": 39.234375,
+                "height": 16,
+                "top": 82,
+                "right": 59.234375,
+                "bottom": 98,
+                "left": 20
+              },
+              "client": 39,
+              "scroll": 39
+            },
+            {
+              "tag": "LABEL",
+              "text": "目标 G",
+              "box": {
+                "x": 74.234375,
+                "y": 82,
+                "width": 46.140625,
+                "height": 16,
+                "top": 82,
+                "right": 120.375,
+                "bottom": 98,
+                "left": 74.234375
+              },
+              "client": 46,
+              "scroll": 46
+            },
+            {
+              "tag": "LABEL",
+              "text": "策略 S",
+              "box": {
+                "x": 135.375,
+                "y": 82,
+                "width": 45.203125,
+                "height": 16,
+                "top": 82,
+                "right": 180.578125,
+                "bottom": 98,
+                "left": 135.375
+              },
+              "client": 45,
+              "scroll": 45
+            },
+            {
+              "tag": "LABEL",
+              "text": "行动 Task",
+              "box": {
+                "x": 195.578125,
+                "y": 82,
+                "width": 60.25,
+                "height": 16,
+                "top": 82,
+                "right": 255.828125,
+                "bottom": 98,
+                "left": 195.578125
+              },
+              "client": 60,
+              "scroll": 60
+            },
+            {
+              "tag": "LABEL",
+              "text": "独立任务",
+              "box": {
+                "x": 270.828125,
+                "y": 82,
+                "width": 57,
+                "height": 16,
+                "top": 82,
+                "right": 327.828125,
+                "bottom": 98,
+                "left": 270.828125
+              },
+              "client": 57,
+              "scroll": 57
+            },
+            {
+              "tag": "LABEL",
+              "text": "名称",
+              "box": {
+                "x": 342.828125,
+                "y": 82,
+                "width": 37,
+                "height": 16,
+                "top": 82,
+                "right": 379.828125,
+                "bottom": 98,
+                "left": 342.828125
+              },
+              "client": 37,
+              "scroll": 37
+            },
+            {
+              "tag": "BUTTON",
+              "text": "−",
+              "box": {
+                "x": 1055,
+                "y": 869.421875,
+                "width": 31,
+                "height": 31,
+                "top": 869.421875,
+                "right": 1086,
+                "bottom": 900.421875,
+                "left": 1055
+              },
+              "client": 31,
+              "scroll": 31
+            },
+            {
+              "tag": "BUTTON",
+              "text": "+",
+              "box": {
+                "x": 1126,
+                "y": 869.421875,
+                "width": 31,
+                "height": 31,
+                "top": 869.421875,
+                "right": 1157,
+                "bottom": 900.421875,
+                "left": 1126
+              },
+              "client": 31,
+              "scroll": 31
+            },
+            {
+              "tag": "BUTTON",
+              "text": "返回任务信箱",
+              "box": {
+                "x": 1337.984375,
+                "y": 971.8125,
+                "width": 83.015625,
+                "height": 18.1875,
+                "top": 971.8125,
+                "right": 1421,
+                "bottom": 990,
+                "left": 1337.984375
+              },
+              "client": 83,
+              "scroll": 83
+            }
+          ]
+        }
+      },
+      "status": "PASS",
+      "evidenceSource": "browser-first-probe.json"
+    },
+    {
+      "name": "LC06 1024 light screenshot and internal controls",
+      "evidence": {
+        "screenshots": [
+          "layout-1024-light.png",
+          "full-1024-light.png"
+        ],
+        "geometry": {
+          "w": 1024,
+          "doc": 1024,
+          "shell": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 1000,
+            "top": 0,
+            "right": 1024,
+            "bottom": 1000,
+            "left": 0
+          },
+          "controls": [
+            {
+              "tag": "INPUT",
+              "text": "搜索星图节点",
+              "box": {
+                "x": 50.734375,
+                "y": 18,
+                "width": 197.265625,
+                "height": 29,
+                "top": 18,
+                "right": 248,
+                "bottom": 47,
+                "left": 50.734375
+              },
+              "client": 197,
+              "scroll": 197
+            },
+            {
+              "tag": "BUTTON",
+              "text": "应用星图搜索",
+              "box": {
+                "x": 257,
+                "y": 20,
+                "width": 25,
+                "height": 25,
+                "top": 20,
+                "right": 282,
+                "bottom": 45,
+                "left": 257
+              },
+              "client": 25,
+              "scroll": 25
+            },
+            {
+              "tag": "SELECT",
+              "text": "全局星图\n提升新客 30 日复购\n推进华东门店体验升级\n验证会员权益新方案\n梳理企业业务口径",
+              "box": {
+                "x": 297,
+                "y": 14.5,
+                "width": 169,
+                "height": 36,
+                "top": 14.5,
+                "right": 466,
+                "bottom": 50.5,
+                "left": 297
+              },
+              "client": 167,
+              "scroll": 167
+            },
+            {
+              "tag": "BUTTON",
+              "text": "对象列表",
+              "box": {
+                "x": 747,
+                "y": 16.703125,
+                "width": 74,
+                "height": 31.59375,
+                "top": 16.703125,
+                "right": 821,
+                "bottom": 48.296875,
+                "left": 747
+              },
+              "client": 74,
+              "scroll": 74
+            },
+            {
+              "tag": "BUTTON",
+              "text": "回到初始视图",
+              "box": {
+                "x": 831,
+                "y": 15.5,
+                "width": 34,
+                "height": 34,
+                "top": 15.5,
+                "right": 865,
+                "bottom": 49.5,
+                "left": 831
+              },
+              "client": 34,
+              "scroll": 34
+            },
+            {
+              "tag": "BUTTON",
+              "text": "退出全屏",
+              "box": {
+                "x": 875,
+                "y": 15.703125,
+                "width": 87,
+                "height": 33.59375,
+                "top": 15.703125,
+                "right": 962,
+                "bottom": 49.296875,
+                "left": 875
+              },
+              "client": 85,
+              "scroll": 85
+            },
+            {
+              "tag": "BUTTON",
+              "text": "全屏外观",
+              "box": {
+                "x": 972,
+                "y": 15.5,
+                "width": 34,
+                "height": 34,
+                "top": 15.5,
+                "right": 1006,
+                "bottom": 49.5,
+                "left": 972
+              },
+              "client": 34,
+              "scroll": 34
+            },
+            {
+              "tag": "LABEL",
+              "text": "Case",
+              "box": {
+                "x": 20,
+                "y": 82,
+                "width": 39.234375,
+                "height": 16,
+                "top": 82,
+                "right": 59.234375,
+                "bottom": 98,
+                "left": 20
+              },
+              "client": 39,
+              "scroll": 39
+            },
+            {
+              "tag": "LABEL",
+              "text": "目标 G",
+              "box": {
+                "x": 70.234375,
+                "y": 82,
+                "width": 46.140625,
+                "height": 16,
+                "top": 82,
+                "right": 116.375,
+                "bottom": 98,
+                "left": 70.234375
+              },
+              "client": 46,
+              "scroll": 46
+            },
+            {
+              "tag": "LABEL",
+              "text": "策略 S",
+              "box": {
+                "x": 127.375,
+                "y": 82,
+                "width": 45.203125,
+                "height": 16,
+                "top": 82,
+                "right": 172.578125,
+                "bottom": 98,
+                "left": 127.375
+              },
+              "client": 45,
+              "scroll": 45
+            },
+            {
+              "tag": "LABEL",
+              "text": "行动 Task",
+              "box": {
+                "x": 183.578125,
+                "y": 82,
+                "width": 60.25,
+                "height": 16,
+                "top": 82,
+                "right": 243.828125,
+                "bottom": 98,
+                "left": 183.578125
+              },
+              "client": 60,
+              "scroll": 60
+            },
+            {
+              "tag": "LABEL",
+              "text": "独立任务",
+              "box": {
+                "x": 254.828125,
+                "y": 82,
+                "width": 57,
+                "height": 16,
+                "top": 82,
+                "right": 311.828125,
+                "bottom": 98,
+                "left": 254.828125
+              },
+              "client": 57,
+              "scroll": 57
+            },
+            {
+              "tag": "LABEL",
+              "text": "名称",
+              "box": {
+                "x": 322.828125,
+                "y": 82,
+                "width": 37,
+                "height": 16,
+                "top": 82,
+                "right": 359.828125,
+                "bottom": 98,
+                "left": 322.828125
+              },
+              "client": 37,
+              "scroll": 37
+            },
+            {
+              "tag": "BUTTON",
+              "text": "−",
+              "box": {
+                "x": 668,
+                "y": 869.421875,
+                "width": 31,
+                "height": 31,
+                "top": 869.421875,
+                "right": 699,
+                "bottom": 900.421875,
+                "left": 668
+              },
+              "client": 31,
+              "scroll": 31
+            },
+            {
+              "tag": "BUTTON",
+              "text": "+",
+              "box": {
+                "x": 739,
+                "y": 869.421875,
+                "width": 31,
+                "height": 31,
+                "top": 869.421875,
+                "right": 770,
+                "bottom": 900.421875,
+                "left": 739
+              },
+              "client": 31,
+              "scroll": 31
+            },
+            {
+              "tag": "BUTTON",
+              "text": "返回任务信箱",
+              "box": {
+                "x": 921.984375,
+                "y": 971.8125,
+                "width": 83.015625,
+                "height": 18.1875,
+                "top": 971.8125,
+                "right": 1005,
+                "bottom": 990,
+                "left": 921.984375
+              },
+              "client": 83,
+              "scroll": 83
+            }
+          ]
+        }
+      },
+      "status": "PASS",
+      "evidenceSource": "browser-first-probe.json"
+    },
+    {
+      "name": "LC06 1024 dark screenshot and internal controls",
+      "evidence": {
+        "screenshots": [
+          "layout-1024-dark.png",
+          "full-1024-dark.png"
+        ],
+        "geometry": {
+          "w": 1024,
+          "doc": 1024,
+          "shell": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 1000,
+            "top": 0,
+            "right": 1024,
+            "bottom": 1000,
+            "left": 0
+          },
+          "controls": [
+            {
+              "tag": "INPUT",
+              "text": "搜索星图节点",
+              "box": {
+                "x": 50.734375,
+                "y": 18,
+                "width": 197.265625,
+                "height": 29,
+                "top": 18,
+                "right": 248,
+                "bottom": 47,
+                "left": 50.734375
+              },
+              "client": 197,
+              "scroll": 197
+            },
+            {
+              "tag": "BUTTON",
+              "text": "应用星图搜索",
+              "box": {
+                "x": 257,
+                "y": 20,
+                "width": 25,
+                "height": 25,
+                "top": 20,
+                "right": 282,
+                "bottom": 45,
+                "left": 257
+              },
+              "client": 25,
+              "scroll": 25
+            },
+            {
+              "tag": "SELECT",
+              "text": "全局星图\n提升新客 30 日复购\n推进华东门店体验升级\n验证会员权益新方案\n梳理企业业务口径",
+              "box": {
+                "x": 297,
+                "y": 14.5,
+                "width": 169,
+                "height": 36,
+                "top": 14.5,
+                "right": 466,
+                "bottom": 50.5,
+                "left": 297
+              },
+              "client": 167,
+              "scroll": 167
+            },
+            {
+              "tag": "BUTTON",
+              "text": "对象列表",
+              "box": {
+                "x": 747,
+                "y": 16.703125,
+                "width": 74,
+                "height": 31.59375,
+                "top": 16.703125,
+                "right": 821,
+                "bottom": 48.296875,
+                "left": 747
+              },
+              "client": 74,
+              "scroll": 74
+            },
+            {
+              "tag": "BUTTON",
+              "text": "回到初始视图",
+              "box": {
+                "x": 831,
+                "y": 15.5,
+                "width": 34,
+                "height": 34,
+                "top": 15.5,
+                "right": 865,
+                "bottom": 49.5,
+                "left": 831
+              },
+              "client": 34,
+              "scroll": 34
+            },
+            {
+              "tag": "BUTTON",
+              "text": "退出全屏",
+              "box": {
+                "x": 875,
+                "y": 15.703125,
+                "width": 87,
+                "height": 33.59375,
+                "top": 15.703125,
+                "right": 962,
+                "bottom": 49.296875,
+                "left": 875
+              },
+              "client": 85,
+              "scroll": 85
+            },
+            {
+              "tag": "BUTTON",
+              "text": "全屏外观",
+              "box": {
+                "x": 972,
+                "y": 15.5,
+                "width": 34,
+                "height": 34,
+                "top": 15.5,
+                "right": 1006,
+                "bottom": 49.5,
+                "left": 972
+              },
+              "client": 34,
+              "scroll": 34
+            },
+            {
+              "tag": "LABEL",
+              "text": "Case",
+              "box": {
+                "x": 20,
+                "y": 82,
+                "width": 39.234375,
+                "height": 16,
+                "top": 82,
+                "right": 59.234375,
+                "bottom": 98,
+                "left": 20
+              },
+              "client": 39,
+              "scroll": 39
+            },
+            {
+              "tag": "LABEL",
+              "text": "目标 G",
+              "box": {
+                "x": 70.234375,
+                "y": 82,
+                "width": 46.140625,
+                "height": 16,
+                "top": 82,
+                "right": 116.375,
+                "bottom": 98,
+                "left": 70.234375
+              },
+              "client": 46,
+              "scroll": 46
+            },
+            {
+              "tag": "LABEL",
+              "text": "策略 S",
+              "box": {
+                "x": 127.375,
+                "y": 82,
+                "width": 45.203125,
+                "height": 16,
+                "top": 82,
+                "right": 172.578125,
+                "bottom": 98,
+                "left": 127.375
+              },
+              "client": 45,
+              "scroll": 45
+            },
+            {
+              "tag": "LABEL",
+              "text": "行动 Task",
+              "box": {
+                "x": 183.578125,
+                "y": 82,
+                "width": 60.25,
+                "height": 16,
+                "top": 82,
+                "right": 243.828125,
+                "bottom": 98,
+                "left": 183.578125
+              },
+              "client": 60,
+              "scroll": 60
+            },
+            {
+              "tag": "LABEL",
+              "text": "独立任务",
+              "box": {
+                "x": 254.828125,
+                "y": 82,
+                "width": 57,
+                "height": 16,
+                "top": 82,
+                "right": 311.828125,
+                "bottom": 98,
+                "left": 254.828125
+              },
+              "client": 57,
+              "scroll": 57
+            },
+            {
+              "tag": "LABEL",
+              "text": "名称",
+              "box": {
+                "x": 322.828125,
+                "y": 82,
+                "width": 37,
+                "height": 16,
+                "top": 82,
+                "right": 359.828125,
+                "bottom": 98,
+                "left": 322.828125
+              },
+              "client": 37,
+              "scroll": 37
+            },
+            {
+              "tag": "BUTTON",
+              "text": "−",
+              "box": {
+                "x": 668,
+                "y": 869.421875,
+                "width": 31,
+                "height": 31,
+                "top": 869.421875,
+                "right": 699,
+                "bottom": 900.421875,
+                "left": 668
+              },
+              "client": 31,
+              "scroll": 31
+            },
+            {
+              "tag": "BUTTON",
+              "text": "+",
+              "box": {
+                "x": 739,
+                "y": 869.421875,
+                "width": 31,
+                "height": 31,
+                "top": 869.421875,
+                "right": 770,
+                "bottom": 900.421875,
+                "left": 739
+              },
+              "client": 31,
+              "scroll": 31
+            },
+            {
+              "tag": "BUTTON",
+              "text": "返回任务信箱",
+              "box": {
+                "x": 921.984375,
+                "y": 971.8125,
+                "width": 83.015625,
+                "height": 18.1875,
+                "top": 971.8125,
+                "right": 1005,
+                "bottom": 990,
+                "left": 921.984375
+              },
+              "client": 83,
+              "scroll": 83
+            }
+          ]
+        }
+      },
+      "status": "PASS",
+      "evidenceSource": "browser-first-probe.json"
+    },
+    {
+      "name": "LC06 390 light screenshot and internal controls",
+      "evidence": {
+        "screenshots": [
+          "layout-390-light.png",
+          "full-390-light.png",
+          "mobile-detail-light.png"
+        ],
+        "geometry": {
+          "w": 390,
+          "doc": 390,
+          "shell": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "top": 0,
+            "right": 390,
+            "bottom": 844,
+            "left": 0
+          },
+          "controls": [
+            {
+              "tag": "INPUT",
+              "text": "搜索星图节点",
+              "box": {
+                "x": 45.609375,
+                "y": 14,
+                "width": 292.390625,
+                "height": 29,
+                "top": 14,
+                "right": 338,
+                "bottom": 43,
+                "left": 45.609375
+              },
+              "client": 292,
+              "scroll": 292
+            },
+            {
+              "tag": "BUTTON",
+              "text": "应用星图搜索",
+              "box": {
+                "x": 347,
+                "y": 16,
+                "width": 25,
+                "height": 25,
+                "top": 16,
+                "right": 372,
+                "bottom": 41,
+                "left": 347
+              },
+              "client": 25,
+              "scroll": 25
+            },
+            {
+              "tag": "SELECT",
+              "text": "全局星图\n提升新客 30 日复购\n推进华东门店体验升级\n验证会员权益新方案\n梳理企业业务口径",
+              "box": {
+                "x": 12,
+                "y": 56,
+                "width": 366,
+                "height": 36,
+                "top": 56,
+                "right": 378,
+                "bottom": 92,
+                "left": 12
+              },
+              "client": 364,
+              "scroll": 364
+            },
+            {
+              "tag": "BUTTON",
+              "text": "对象列表",
+              "box": {
+                "x": 133,
+                "y": 102.203125,
+                "width": 74,
+                "height": 31.59375,
+                "top": 102.203125,
+                "right": 207,
+                "bottom": 133.796875,
+                "left": 133
+              },
+              "client": 74,
+              "scroll": 74
+            },
+            {
+              "tag": "BUTTON",
+              "text": "回到初始视图",
+              "box": {
+                "x": 215,
+                "y": 101,
+                "width": 34,
+                "height": 34,
+                "top": 101,
+                "right": 249,
+                "bottom": 135,
+                "left": 215
+              },
+              "client": 34,
+              "scroll": 34
+            },
+            {
+              "tag": "BUTTON",
+              "text": "退出全屏",
+              "box": {
+                "x": 257,
+                "y": 102,
+                "width": 79,
+                "height": 32,
+                "top": 102,
+                "right": 336,
+                "bottom": 134,
+                "left": 257
+              },
+              "client": 77,
+              "scroll": 77
+            },
+            {
+              "tag": "BUTTON",
+              "text": "全屏外观",
+              "box": {
+                "x": 344,
+                "y": 101,
+                "width": 34,
+                "height": 34,
+                "top": 101,
+                "right": 378,
+                "bottom": 135,
+                "left": 344
+              },
+              "client": 34,
+              "scroll": 34
+            },
+            {
+              "tag": "LABEL",
+              "text": "Case",
+              "box": {
+                "x": 13,
+                "y": 159,
+                "width": 39.234375,
+                "height": 16,
+                "top": 159,
+                "right": 52.234375,
+                "bottom": 175,
+                "left": 13
+              },
+              "client": 39,
+              "scroll": 39
+            },
+            {
+              "tag": "LABEL",
+              "text": "目标 G",
+              "box": {
+                "x": 62.234375,
+                "y": 159,
+                "width": 46.140625,
+                "height": 16,
+                "top": 159,
+                "right": 108.375,
+                "bottom": 175,
+                "left": 62.234375
+              },
+              "client": 46,
+              "scroll": 46
+            },
+            {
+              "tag": "LABEL",
+              "text": "策略 S",
+              "box": {
+                "x": 118.375,
+                "y": 159,
+                "width": 45.203125,
+                "height": 16,
+                "top": 159,
+                "right": 163.578125,
+                "bottom": 175,
+                "left": 118.375
+              },
+              "client": 45,
+              "scroll": 45
+            },
+            {
+              "tag": "LABEL",
+              "text": "行动 Task",
+              "box": {
+                "x": 173.578125,
+                "y": 159,
+                "width": 60.25,
+                "height": 16,
+                "top": 159,
+                "right": 233.828125,
+                "bottom": 175,
+                "left": 173.578125
+              },
+              "client": 60,
+              "scroll": 60
+            },
+            {
+              "tag": "LABEL",
+              "text": "独立任务",
+              "box": {
+                "x": 243.828125,
+                "y": 159,
+                "width": 57,
+                "height": 16,
+                "top": 159,
+                "right": 300.828125,
+                "bottom": 175,
+                "left": 243.828125
+              },
+              "client": 57,
+              "scroll": 57
+            },
+            {
+              "tag": "LABEL",
+              "text": "名称",
+              "box": {
+                "x": 310.828125,
+                "y": 159,
+                "width": 37,
+                "height": 16,
+                "top": 159,
+                "right": 347.828125,
+                "bottom": 175,
+                "left": 310.828125
+              },
+              "client": 37,
+              "scroll": 37
+            },
+            {
+              "tag": "BUTTON",
+              "text": "−",
+              "box": {
+                "x": 275,
+                "y": 584.8125,
+                "width": 31,
+                "height": 31,
+                "top": 584.8125,
+                "right": 306,
+                "bottom": 615.8125,
+                "left": 275
+              },
+              "client": 31,
+              "scroll": 31
+            },
+            {
+              "tag": "BUTTON",
+              "text": "+",
+              "box": {
+                "x": 346,
+                "y": 584.8125,
+                "width": 31,
+                "height": 31,
+                "top": 584.8125,
+                "right": 377,
+                "bottom": 615.8125,
+                "left": 346
+              },
+              "client": 31,
+              "scroll": 31
+            },
+            {
+              "tag": "BUTTON",
+              "text": "返回任务信箱",
+              "box": {
+                "x": 300,
+                "y": 819.609375,
+                "width": 77,
+                "height": 16.390625,
+                "top": 819.609375,
+                "right": 377,
+                "bottom": 836,
+                "left": 300
+              },
+              "client": 77,
+              "scroll": 77
+            }
+          ]
+        }
+      },
+      "status": "PASS",
+      "evidenceSource": "browser-first-probe.json"
+    },
+    {
+      "name": "LC06 390 dark screenshot and internal controls",
+      "evidence": {
+        "screenshots": [
+          "layout-390-dark.png",
+          "full-390-dark.png",
+          "mobile-detail-dark.png"
+        ],
+        "geometry": {
+          "w": 390,
+          "doc": 390,
+          "shell": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "top": 0,
+            "right": 390,
+            "bottom": 844,
+            "left": 0
+          },
+          "controls": [
+            {
+              "tag": "INPUT",
+              "text": "搜索星图节点",
+              "box": {
+                "x": 45.609375,
+                "y": 14,
+                "width": 292.390625,
+                "height": 29,
+                "top": 14,
+                "right": 338,
+                "bottom": 43,
+                "left": 45.609375
+              },
+              "client": 292,
+              "scroll": 292
+            },
+            {
+              "tag": "BUTTON",
+              "text": "应用星图搜索",
+              "box": {
+                "x": 347,
+                "y": 16,
+                "width": 25,
+                "height": 25,
+                "top": 16,
+                "right": 372,
+                "bottom": 41,
+                "left": 347
+              },
+              "client": 25,
+              "scroll": 25
+            },
+            {
+              "tag": "SELECT",
+              "text": "全局星图\n提升新客 30 日复购\n推进华东门店体验升级\n验证会员权益新方案\n梳理企业业务口径",
+              "box": {
+                "x": 12,
+                "y": 56,
+                "width": 366,
+                "height": 36,
+                "top": 56,
+                "right": 378,
+                "bottom": 92,
+                "left": 12
+              },
+              "client": 364,
+              "scroll": 364
+            },
+            {
+              "tag": "BUTTON",
+              "text": "对象列表",
+              "box": {
+                "x": 133,
+                "y": 102.203125,
+                "width": 74,
+                "height": 31.59375,
+                "top": 102.203125,
+                "right": 207,
+                "bottom": 133.796875,
+                "left": 133
+              },
+              "client": 74,
+              "scroll": 74
+            },
+            {
+              "tag": "BUTTON",
+              "text": "回到初始视图",
+              "box": {
+                "x": 215,
+                "y": 101,
+                "width": 34,
+                "height": 34,
+                "top": 101,
+                "right": 249,
+                "bottom": 135,
+                "left": 215
+              },
+              "client": 34,
+              "scroll": 34
+            },
+            {
+              "tag": "BUTTON",
+              "text": "退出全屏",
+              "box": {
+                "x": 257,
+                "y": 102,
+                "width": 79,
+                "height": 32,
+                "top": 102,
+                "right": 336,
+                "bottom": 134,
+                "left": 257
+              },
+              "client": 77,
+              "scroll": 77
+            },
+            {
+              "tag": "BUTTON",
+              "text": "全屏外观",
+              "box": {
+                "x": 344,
+                "y": 101,
+                "width": 34,
+                "height": 34,
+                "top": 101,
+                "right": 378,
+                "bottom": 135,
+                "left": 344
+              },
+              "client": 34,
+              "scroll": 34
+            },
+            {
+              "tag": "LABEL",
+              "text": "Case",
+              "box": {
+                "x": 13,
+                "y": 159,
+                "width": 39.234375,
+                "height": 16,
+                "top": 159,
+                "right": 52.234375,
+                "bottom": 175,
+                "left": 13
+              },
+              "client": 39,
+              "scroll": 39
+            },
+            {
+              "tag": "LABEL",
+              "text": "目标 G",
+              "box": {
+                "x": 62.234375,
+                "y": 159,
+                "width": 46.140625,
+                "height": 16,
+                "top": 159,
+                "right": 108.375,
+                "bottom": 175,
+                "left": 62.234375
+              },
+              "client": 46,
+              "scroll": 46
+            },
+            {
+              "tag": "LABEL",
+              "text": "策略 S",
+              "box": {
+                "x": 118.375,
+                "y": 159,
+                "width": 45.203125,
+                "height": 16,
+                "top": 159,
+                "right": 163.578125,
+                "bottom": 175,
+                "left": 118.375
+              },
+              "client": 45,
+              "scroll": 45
+            },
+            {
+              "tag": "LABEL",
+              "text": "行动 Task",
+              "box": {
+                "x": 173.578125,
+                "y": 159,
+                "width": 60.25,
+                "height": 16,
+                "top": 159,
+                "right": 233.828125,
+                "bottom": 175,
+                "left": 173.578125
+              },
+              "client": 60,
+              "scroll": 60
+            },
+            {
+              "tag": "LABEL",
+              "text": "独立任务",
+              "box": {
+                "x": 243.828125,
+                "y": 159,
+                "width": 57,
+                "height": 16,
+                "top": 159,
+                "right": 300.828125,
+                "bottom": 175,
+                "left": 243.828125
+              },
+              "client": 57,
+              "scroll": 57
+            },
+            {
+              "tag": "LABEL",
+              "text": "名称",
+              "box": {
+                "x": 310.828125,
+                "y": 159,
+                "width": 37,
+                "height": 16,
+                "top": 159,
+                "right": 347.828125,
+                "bottom": 175,
+                "left": 310.828125
+              },
+              "client": 37,
+              "scroll": 37
+            },
+            {
+              "tag": "BUTTON",
+              "text": "−",
+              "box": {
+                "x": 275,
+                "y": 584.8125,
+                "width": 31,
+                "height": 31,
+                "top": 584.8125,
+                "right": 306,
+                "bottom": 615.8125,
+                "left": 275
+              },
+              "client": 31,
+              "scroll": 31
+            },
+            {
+              "tag": "BUTTON",
+              "text": "+",
+              "box": {
+                "x": 346,
+                "y": 584.8125,
+                "width": 31,
+                "height": 31,
+                "top": 584.8125,
+                "right": 377,
+                "bottom": 615.8125,
+                "left": 346
+              },
+              "client": 31,
+              "scroll": 31
+            },
+            {
+              "tag": "BUTTON",
+              "text": "返回任务信箱",
+              "box": {
+                "x": 300,
+                "y": 819.609375,
+                "width": 77,
+                "height": 16.390625,
+                "top": 819.609375,
+                "right": 377,
+                "bottom": 836,
+                "left": 300
+              },
+              "client": 77,
+              "scroll": 77
+            }
+          ]
+        }
+      },
+      "status": "PASS",
+      "evidenceSource": "browser-first-probe.json"
+    }
+  ],
+  "totals": {
+    "PASS": 17
+  },
+  "pageErrors": [],
+  "external": [],
+  "probeNotes": [
+    "First probe retains 3 original assertion failures: inherited knowledge navigation normalization; English Save substitution; focus read before requestAnimationFrame.",
+    "Cross-navigation delta compared independently against SG-03-c3 and equal; only sidebar controls themselves assert unchanged business state.",
+    "Followup serialization probe retained: in-memory undefined before field vs JSON omission; compare via JSON serialization.",
+    "Initial syntax error occurred before any browser execution and is a harness error, not product RED."
+  ]
+}

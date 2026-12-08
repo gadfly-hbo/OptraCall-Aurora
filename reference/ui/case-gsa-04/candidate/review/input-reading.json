@@ -1,0 +1,119 @@
+{
+  "hash": "29ed1c2fca1c47ba7acd16533ed55b4dbdae4c4aadfcabb51b8b0f08e34ff13f",
+  "desktop": {
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 240,
+      "height": 1050,
+      "top": 0,
+      "right": 240,
+      "bottom": 1050,
+      "left": 0
+    },
+    "main": {
+      "x": 240,
+      "y": 0,
+      "width": 1200,
+      "height": 1134.78125,
+      "top": 0,
+      "right": 1440,
+      "bottom": 1134.78125,
+      "left": 240
+    },
+    "stage": {
+      "x": 277,
+      "y": 379.59375,
+      "width": 862,
+      "height": 560,
+      "top": 379.59375,
+      "right": 1139,
+      "bottom": 939.59375,
+      "left": 277
+    },
+    "controls": [
+      {
+        "text": "",
+        "action": "close-menu"
+      },
+      {
+        "text": "澄\n澄川零售\n本地工作空间",
+        "action": "workspace-info"
+      },
+      {
+        "text": "撰写任务\n⌘N",
+        "action": "new-task"
+      },
+      {
+        "text": "收件箱\n3",
+        "action": "mail-folder"
+      },
+      {
+        "text": "草稿箱\n4",
+        "action": "mail-folder"
+      },
+      {
+        "text": "已外发\n2",
+        "action": "mail-folder"
+      },
+      {
+        "text": "全部任务\n9",
+        "action": "mail-folder"
+      },
+      {
+        "text": "已归档\n1",
+        "action": "mail-folder"
+      },
+      {
+        "text": "决策星图",
+        "go": "starmap"
+      },
+      {
+        "text": "目标管理",
+        "go": "management"
+      },
+      {
+        "text": "知识资产",
+        "go": "knowledge"
+      },
+      {
+        "text": "设置",
+        "go": "settings"
+      },
+      {
+        "text": "",
+        "action": "demo-help"
+      },
+      {
+        "text": "",
+        "action": "sg-search"
+      },
+      {
+        "text": "对象列表",
+        "action": "sg-list"
+      },
+      {
+        "text": "",
+        "action": "sg-fit"
+      }
+    ],
+    "camera": "translate(-104 -72) scale(1.2)",
+    "view": {
+      "focus": "c01",
+      "selected": "c:c01",
+      "query": "",
+      "case": true,
+      "goal": true,
+      "strategy": true,
+      "task": true,
+      "independent": true,
+      "labels": true,
+      "list": false
+    },
+    "fullscreenEnabled": true
+  },
+  "drawer": "OptraCall\nAurora\n持续做出更好的决策\n澄\n澄川零售\n本地工作空间\n撰写任务\n⌘N\n\n任务信箱\n\n收件箱\n3\n草稿箱\n4\n已外发\n2\n全部任务\n9\n已归档\n1\n\n业务中枢\n\n决策星图\n目标管理\n知识资产\n本地已保存\n离线演示 · 示例数据\n设置",
+  "drawerAfterEscape": false,
+  "errors": [],
+  "external": []
+}

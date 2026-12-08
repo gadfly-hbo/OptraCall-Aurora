@@ -1,5 +1,7 @@
 # Case／Project 纵向切片
 
+以下保留既有切片的实际行为／历史说明，不能作为新建活跃Project的目标合同。当前main已交付I03T／I03B／I06F／I04H；新关系与承接责任见[CA正式增量](../openspec/changes/case-gsa-alignment/spec.md)和[总计划](v0.1.0-execution-plan.md)。新模型／04产品对齐尚待后续实施；以下旧入口和设备情况不因规格同步改变。
+
 I02-A提供真实Case/Project轻管理：目录/搜索/筛选/列表卡片，创建/编辑，Case推进与观察，明确结束/带原因重开，逐轮依据和同源历史。实施及交付状态见[工单8](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/8)与[任务结果](../openspec/changes/cpt-i02-case-project/result.md)。I02-B在任务分支接入决定／反馈／当前摘要，交付门禁状态见[工单11](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11)与[本包结果](../openspec/changes/cpt-i02b-case-records/result.md)。这些切片不是完整I02或manual任务闭环。
 
 使用项目Node包装器先`npm run build`，再`npm start`；实际命令为`bash scripts/run-with-node.sh npm run build`和`bash scripts/run-with-node.sh npm start`。默认产品入口 **http://127.0.0.1:4319/cases**；根路径`/`仍404，未来工作台尚未提供。生产JS/CSS/HTML均在dist/client，Host仅服务固定产品路由和三份白名单资产。`npm run dev`只监听Host源码；修改前端后需重新build。

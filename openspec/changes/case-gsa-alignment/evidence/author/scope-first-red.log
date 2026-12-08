@@ -1,0 +1,6 @@
+PASS 747 original bodies/owners/access retained; four manual rows synced to final delivered receipt
+Traceback (most recent call last):
+  File "/workspace/OptraCall-Aurora/openspec/changes/case-gsa-alignment/evidence/verify-scope.py", line 29, in <module>
+    assert changed and all(allowed(p) for p in changed), "out-of-scope change"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: out-of-scope change

@@ -1,0 +1,171 @@
+{
+  "time": "2026-12-08T12:52:25.236Z",
+  "hash": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+  "environment": {
+    "browser": "156.0.8078.79",
+    "node": "v26.14.0",
+    "transport": "private loopback HTTP exact HTML bytes",
+    "external": "blocked"
+  },
+  "tests": [
+    {
+      "name": "LC01 desktop width, labels/counts, all original navigation and expand",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      after: [\n        {\n          active: true,\n...\n      ],\n+     before: undefined,\n      path: '/assets/0/cloudReleases'\n    },\n    {\n      after: '新客：在本品牌完成首次有效购买的客户。\\n' +\n        '30 日复购率：首购后 30 日内再次有效购买的客户数 / 首购客户数。\\n' +\n        '排除全额退款与取消订单；观察窗成熟情况须另行说明。',\n+     before: undefined,\n      path: '/assets/0/cloudContent'\n    },\n    {\n      after: '获准协作者',\n+     before: undefined,\n      path: '/assets/0/cloudAudience'\n    },\n    {\n      after: '林悦 · 协作者、通用研究 Agent',\n      before: '获准协作者',\n...\n      ],\n+     before: undefined,\n      path: '/assets/1/cloudReleases'\n    },\n    {\n      after: '澄川零售为本原型虚构企业。\\n' +\n        '当前重点：以服务体验促进客户长期留存。\\n' +\n        '客户触达须遵守既有授权与偏好，避免无差别促销。\\n' +\n        '外部协作先形成建议，具体经营动作由业务负责人另行决定。',\n+     before: undefined,\n      path: '/assets/1/cloudContent'\n    },\n    {\n      after: '林悦 · 协作者、通用研究 Agent',\n+     before: undefined,\n      path: '/assets/1/cloudAudience'\n    },\n    {\n      after: [\n        {\n...\n      ],\n+     before: undefined,\n      path: '/assets/3/cloudReleases'\n    },\n    {\n      after: '战略方向：以客户服务体验与长期留存形成稳定增长。\\n' +\n        '优先选择：先验证关键客户体验，再扩大促销投入。\\n' +\n        '范围：2027 年经营规划；具体目标与行动按各自确认版本管理。',\n+     before: undefined,\n      path: '/assets/3/cloudContent'\n    },\n    {\n      after: '获准协作者',\n+     before: undefined,\n      path: '/assets/3/cloudAudience'\n    }\n  ]\n\n    at file:///workspace/scratch/lc04-review/browser-review.mjs:15:1799\n    at async test (file:///workspace/scratch/lc04-review/browser-review.mjs:7:170)\n    at async file:///workspace/scratch/lc04-review/browser-review.mjs:15:1"
+    },
+    {
+      "name": "LC02 preference merge, reopen, old key isolation, save rejection",
+      "evidence": {
+        "saved": {
+          "themeMode": "dark",
+          "lang": "en",
+          "sidebarCollapsed": true
+        },
+        "screenshot": "preference-write-failure.png",
+        "failure": "controlled Storage.prototype.setItem rejection for candidate preference key only",
+        "reload": "last saved collapse/dark/en preserved"
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "LC03-LC05 true native, redraw, retained view, Esc/button/browser exit and refresh",
+      "evidence": {
+        "enteredFrom": {
+          "mode": null,
+          "pending": false,
+          "owns": false,
+          "native": null,
+          "route": "starmap",
+          "bodyFull": false,
+          "overflow": "",
+          "prefs": {
+            "focus": "c01",
+            "selected": "c:c01",
+            "query": "新客",
+            "case": true,
+            "goal": true,
+            "strategy": true,
+            "task": true,
+            "independent": true,
+            "labels": true,
+            "list": false
+          },
+          "camera": "translate(-129 -72) scale(1.2)",
+          "points": "translate(566.7371328529733 372.9087478779961)",
+          "focus": null,
+          "scroll": 135
+        },
+        "real": {
+          "mode": "native",
+          "pending": false,
+          "owns": true,
+          "native": "HTML",
+          "route": "starmap",
+          "bodyFull": true,
+          "overflow": "hidden",
+          "prefs": {
+            "focus": "c01",
+            "selected": "c:c01",
+            "query": "新客",
+            "case": true,
+            "goal": true,
+            "strategy": true,
+            "task": true,
+            "independent": true,
+            "labels": true,
+            "list": false
+          },
+          "camera": "translate(-129 -72) scale(1.2)",
+          "points": "translate(566.7371328529733 372.9087478779961)",
+          "focus": "lc-fullscreen-toggle",
+          "scroll": 0
+        },
+        "retained": {
+          "mode": "native",
+          "pending": false,
+          "owns": true,
+          "native": "HTML",
+          "route": "starmap",
+          "bodyFull": true,
+          "overflow": "hidden",
+          "prefs": {
+            "focus": "c01",
+            "selected": "c:c01",
+            "query": "新客",
+            "case": true,
+            "goal": true,
+            "strategy": true,
+            "task": true,
+            "independent": false,
+            "labels": true,
+            "list": false
+          },
+          "camera": "translate(-129 -72) scale(1.2)",
+          "points": "translate(566.7371328529733 372.9087478779961)",
+          "focus": null,
+          "scroll": 0
+        },
+        "escaped": {
+          "mode": null,
+          "pending": false,
+          "owns": false,
+          "native": null,
+          "route": "starmap",
+          "bodyFull": false,
+          "overflow": "",
+          "prefs": {
+            "focus": "c01",
+            "selected": "c:c01",
+            "query": "新客",
+            "case": true,
+            "goal": true,
+            "strategy": true,
+            "task": true,
+            "independent": false,
+            "labels": true,
+            "list": false
+          },
+          "camera": "translate(-129 -72) scale(1.2)",
+          "points": "translate(566.7371328529733 372.9087478779961)",
+          "focus": "lc-fullscreen-toggle",
+          "scroll": 135
+        },
+        "screenshot": "native-1024-dark-selected.png",
+        "nativeEntry": "actual requestFullscreen original method through trusted Playwright click; HTML target asserted",
+        "callsBeforeReload": [
+          {
+            "target": "HTML",
+            "time": 997.8000000119209,
+            "activation": true
+          },
+          {
+            "target": "HTML",
+            "time": 1780.2000000178814,
+            "activation": true
+          },
+          {
+            "target": "HTML",
+            "time": 1895.6000000238419,
+            "activation": true
+          },
+          {
+            "target": "HTML",
+            "time": 1961.9000000059605,
+            "activation": true
+          }
+        ],
+        "callsAfterReload": [],
+        "browserExit": "actual document.exitFullscreen()",
+        "businessUnchanged": true
+      },
+      "status": "PASS"
+    }
+  ],
+  "pageErrors": [],
+  "external": [],
+  "finish": "2026-12-08T12:52:34.129Z",
+  "totals": {
+    "FAIL": 1,
+    "PASS": 2
+  }
+}

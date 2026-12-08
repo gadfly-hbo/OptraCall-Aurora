@@ -1,0 +1,25 @@
+{
+  "hash": "56021ae28e355cef68cc13a5a6626374fe722883515b7ae8783a115d3de7a7ff",
+  "native": {
+    "mode": "native",
+    "full": true,
+    "width": 1440,
+    "height": 1050,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 1050,
+      "top": 0,
+      "right": 1440,
+      "bottom": 1050,
+      "left": 0
+    }
+  },
+  "after": {
+    "full": false,
+    "collapsed": true
+  },
+  "errors": [],
+  "external": []
+}
