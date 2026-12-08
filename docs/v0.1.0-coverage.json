@@ -447,13 +447,15 @@
     {
       "id": "SPEC-ALIGN",
       "title": "新方案正式增量、冻结04与覆盖台账",
-      "status": "pending",
+      "status": "delivered",
       "depends_on": [
         "I04H"
       ],
       "acceptance": "CA01–24正式合同／旧条款去向／202冻结文件／引用／依赖／I04H交付同步及下一包NA验收；仅文档与规划校验，不执行生产／Mac。",
       "evidence": [
-        "openspec/changes/case-gsa-alignment/spec.md"
+        "openspec/changes/case-gsa-alignment/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/30#issuecomment-7520514499",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/31"
       ]
     },
     {
@@ -468,7 +470,10 @@
         "I04H"
       ],
       "acceptance": "NA01–07：无Case正式Task→Brief／文件→manual整链保存重开；S=null首次关联、有痕／未知拒绝、旧准确refs／snapshot／事件／原operation保全，最小真UI及未来产品截图门禁。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/task-align/spec.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/32"
+      ]
     },
     {
       "id": "CASE-TRANSFER",
@@ -662,7 +667,7 @@
     },
     {
       "path": "docs/engineering-workflow.md",
-      "sha256": "64e55516b061a8dba36bfedc9c092f561bb842ecb3c9eb97311c30400e6080b9",
+      "sha256": "d4ee757003bd9d0f84fb3a831b49c2c5591e29e2084285ddc9ca8322ac06e8f9",
       "kind": "integration",
       "requirement_column": 1,
       "id_pattern": "IN0[1-7](?=\\s|$)"

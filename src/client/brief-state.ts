@@ -14,7 +14,7 @@ interface Replacement {body:string;providedBy:string;references?:(BriefSelection
 type Input=BriefDraftInput|BriefSaveInput;
 interface Pending {input:Input;thenSave:boolean;taskName?:string}
 function editorFrom(view:BriefView):BriefEditorState{const s=view.draft??view.current;return {body:s?.body??'',references:(s?.references??[]).map(briefSelection),reason:view.draft?.reason??'',providedBy:s?.providedBy??'',baseVersion:view.draft?.baseVersion??view.current?.version??0,baseTaskRevision:view.draft?.baseTaskRevision??view.item.revision,draftRevision:view.draft?.revision??0};}
-export function validEditor(x:unknown,w:string,c:string):x is BriefEditorState{
+export function validEditor(x:unknown,w:string,c:string|null):x is BriefEditorState{
  return v.record(x)&&v.str(x.body)&&v.str(x.reason)&&v.str(x.providedBy)&&v.integer(x.baseVersion)&&x.baseVersion>=0&&v.integer(x.baseTaskRevision)&&x.baseTaskRevision>0&&v.integer(x.draftRevision)&&x.draftRevision>=0&&Array.isArray(x.references)&&x.references.length<=64&&x.references.every(r=>v.record(r)&&r.workspaceId===w&&(r.kind==='input'?v.id(r.id)&&v.str(r.title)&&v.str(r.note)&&v.str(r.url):r.caseId===c&&v.id(r.recordId)&&v.integer(r.version)&&r.version>0&&(r.kind==='decision'||r.kind==='agreement'&&v.id(r.projectId))));
 }
 function same(a:Pick<BriefEditorState,'body'|'references'|'reason'|'providedBy'>,b:Pick<BriefEditorState,'body'|'references'|'reason'|'providedBy'>){return a.body===b.body&&JSON.stringify(a.references.map(briefSelection))===JSON.stringify(b.references.map(briefSelection))&&a.reason===b.reason&&a.providedBy===b.providedBy;}

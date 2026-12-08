@@ -1,0 +1,153 @@
+CSS {"form":"<form data-form=\"ct-task-create\" data-draft-key=\"home|ct-task-create||||创建任务|新建任务 / 行动\" data-initial-values=\"{&quot;title&quot;:&quot;&quot;,&quot;caseId&quot;:&quot;&quot;,&quot;workKind&quot;:&quot;self&quot;,&quot;owner&quot;:&quot;林悦&quot;,&quot;body&quot;:&quot;&quot;}\"><div class=\"modal-body\"><div class=\"form-error\" role=\"alert\"></div><div class=\"field\"><label for=\"ct-title\">任务名称</label><input id=\"ct-title\" name=\"title\" value=\"\" required=\"\"></div><div class=\"form-grid\"><div class=\"field\"><label for=\"ct-caseId\">主 Case（可选）</label><select id=\"ct-caseId\" name=\"caseId\" data-ct-task-case=\"\"><option value=\"\">独立任务 · 暂不关联 Case</option><option value=\"c01\">提升新客 30 日复购</option><option value=\"c02\">推进华东门店体验升级</option><option value=\"c03\">验证会员权益新方案</option><option value=\"c04\">梳理企业业务口径</option></select></div><div class=\"field\"><label for=\"ct-strategyId\">策略（可选）</label><select id=\"ct-strategyId\" name=\"strategyId\" disabled=\"\"><option value=\"\">暂未指定策略</option></select></div></div><p class=\"form-hint\" data-ct-strategy-hint=\"\">未指定策略也可推进；独立任务不要求 Case 先存在。</p><div class=\"field\"><label for=\"ct-workKind\">处理方式</label><select id=\"ct-workKind\" name=\"workKind\"><option value=\"self\">自办行动 · 轻量记录与完成</option><option value=\"collaborative\">委派协作 · 完善说明书再外发</option></select></div><div class=\"field\"><label for=\"ct-owner\">负责人（可选）</label><input id=\"ct-owner\" name=\"owner\" value=\"林悦\"></div><div class=\"field\"><label for=\"ct-body\">行动说明（可稍后补充）</label><textarea id=\"ct-body\" name=\"body\" rows=\"3\"></textarea></div></div><footer class=\"modal-footer\"><button type=\"button\" class=\"btn btn-secondary\" data-action=\"close-modal\">取消</button><button type=\"submit\" class=\"btn btn-primary\">创建任务</button></footer></form>","dialogClass":"modal wide","width":"740px","gap":"normal","font":"Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif"}
+AFTER 跳到主要内容
+OptraCall
+Aurora
+持续做出更好的决策
+澄
+澄川零售
+本地工作空间
+撰写任务
+⌘N
+
+任务信箱
+
+收件箱
+3
+草稿箱
+5
+已外发
+2
+全部任务
+10
+已归档
+1
+
+业务中枢
+
+决策星图
+目标管理
+知识资产
+本地已保存
+离线演示 · 示例数据
+设置
+澄川零售
+/
+任务
+设计预览 · 04
+搜索任务、Case、知识…
+/
+中
+EN
+悦
+返回上个位置
+页面帮助
+任务中心
+独立任务
+TASK-109
+待完善
+TASK-ALIGN 基准阅读样例
+
+A · 自办行动 · 独立任务 · 林悦
+
+关联 Case
+编辑说明
+完成自办行动
+行动说明 / Brief
+v1
+当前保存版 · 尚未外发
+浏览器阅读合成样例，可独立保存后关联。
+行动过程
+已创建任务，尚无其它过程记录。
+AI 助手
+任务已创建，行动与 Task 为同一对象
+REOPEN 跳到主要内容
+OptraCall
+Aurora
+持续做出更好的决策
+澄
+澄川零售
+本地工作空间
+撰写任务
+⌘N
+
+任务信箱
+
+收件箱
+3
+草稿箱
+5
+已外发
+2
+全部任务
+10
+已归档
+1
+
+业务中枢
+
+决策星图
+目标管理
+知识资产
+本地已保存
+离线演示 · 示例数据
+设置
+澄川零售
+/
+任务
+设计预览 · 04
+搜索任务、Case、知识…
+/
+中
+EN
+悦
+返回上个位置
+页面帮助
+任务中心
+独立任务
+TASK-109
+待完善
+TASK-ALIGN 基准阅读样例
+
+A · 自办行动 · 独立任务 · 林悦
+
+关联 Case
+编辑说明
+完成自办行动
+行动说明 / Brief
+v1
+当前保存版 · 尚未外发
+浏览器阅读合成样例，可独立保存后关联。
+行动过程
+已创建任务，尚无其它过程记录。
+AI 助手
+{
+  "title": "任务 · OptraCall",
+  "buttons": [
+    "澄澄川零售本地工作空间",
+    "撰写任务⌘N",
+    "收件箱3",
+    "草稿箱5",
+    "已外发2",
+    "全部任务10",
+    "已归档1",
+    "决策星图",
+    "目标管理",
+    "知识资产",
+    "设置",
+    "",
+    "",
+    "搜索任务、Case、知识…/",
+    "中EN",
+    "",
+    "",
+    "悦",
+    "返回上个位置",
+    "页面帮助",
+    "任务中心",
+    "关联 Case",
+    "编辑说明",
+    "完成自办行动",
+    "AI 助手"
+  ],
+  "fields": []
+}

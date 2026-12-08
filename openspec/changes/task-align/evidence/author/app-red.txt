@@ -1,0 +1,45 @@
+✖ NA01/02: empty workspace independent Task and exact manual requirements survive reopening (35.476886ms)
+✖ NA03/04: first Case association preserves origin, requires both revisions and rejects traces/cross-Case (13.762621ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 382.431083
+
+✖ failing tests:
+
+test at tests/server/task-align.test.ts:10:1
+✖ NA01/02: empty workspace independent Task and exact manual requirements survive reopening (35.476886ms)
+  Error [RootCommandError]: Aurora root command: INVALID_INPUT
+      at fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:33:77)
+      at uuid (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:50:123)
+      at create (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:192:45)
+      at Object.createTask (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:301:26)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align.test.ts:13:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    code: 'INVALID_INPUT',
+    current: undefined
+  }
+
+test at tests/server/task-align.test.ts:18:1
+✖ NA03/04: first Case association preserves origin, requires both revisions and rejects traces/cross-Case (13.762621ms)
+  Error [RootCommandError]: Aurora root command: INVALID_INPUT
+      at fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:33:77)
+      at uuid (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:50:123)
+      at create (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:192:45)
+      at Object.createTask (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:301:26)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/task-align.test.ts:20:15)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12) {
+    code: 'INVALID_INPUT',
+    current: undefined
+  }

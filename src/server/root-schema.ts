@@ -5,8 +5,9 @@ import { DatabaseSync } from 'node:sqlite';
 import { PROJECT_RECORD_SCHEMA } from './project-record-schema.ts';
 import { CASE_RECORD_SCHEMA } from './case-record-schema.ts';
 import { TASK_SCHEMA } from './task-schema.ts';
+import {migrateTaskAlignmentSchema} from './task-alignment-schema.ts';
 
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 export const WORKSPACE_SCHEMA = `CREATE TABLE workspaces (
   singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
   id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),
@@ -169,6 +170,11 @@ export function hasExpectedSchema(db: DatabaseSync, version: number): boolean {
       if (version >= 7) reference.exec(BRIEF_SCHEMA);
       if (version >= 8) reference.exec(CONTENT_SCHEMA);
       if (version >= 9) reference.exec(COLLABORATION_SCHEMA);
+      if (version >= 10) {
+        reference.exec('PRAGMA foreign_keys = OFF; BEGIN IMMEDIATE');
+        migrateTaskAlignmentSchema(reference);
+        reference.exec('COMMIT');
+      }
       expected.set(version, signature(reference));
     } finally { reference.close(); }
   }

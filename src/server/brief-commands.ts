@@ -25,7 +25,7 @@ export function createBriefCommands(db:DatabaseSync,p:Port):BriefCommands & {cre
  function task(workspace:unknown,id:unknown){p.scope(workspace);return p.getTask(p.uuid(id));}
  function document(taskId:string){return db.prepare('SELECT * FROM brief_documents WHERE workspace_id=? AND task_id=?').get(w,taskId);}
  function versionValue(t:TaskRoot,doc:Row,row:Row):BriefVersion{return {
-  id:String(doc.id),workspaceId:w,taskId:t.id,caseId:t.caseId,version:Number(row.version),body:String(row.body),references:JSON.parse(String(row.references_json)),
+  id:String(doc.id),workspaceId:w,taskId:t.id,caseId:doc.case_id as string|null,version:Number(row.version),body:String(row.body),references:JSON.parse(String(row.references_json)),
   reason:String(row.reason),providedBy:String(row.provided_by),savedAt:String(row.saved_at),actor:{kind:'local',id:String(row.actor_id),name:String(row.actor_name)},
  };}
  function readVersion(t:TaskRoot,number:number):BriefVersion {
@@ -55,7 +55,7 @@ export function createBriefCommands(db:DatabaseSync,p:Port):BriefCommands & {cre
    }
    if(ref.kind!=='decision'&&ref.kind!=='agreement')p.fail('INVALID_INPUT');
    keys(ref,['kind','workspaceId','caseId','recordId','version',...(ref.kind==='agreement'?['projectId']:[])]);
-   if(ref.caseId!==t.caseId)p.fail('FORBIDDEN');const recordId=p.uuid(ref.recordId),v=integer(ref.version,1);
+   if(!t.caseId||ref.caseId!==t.caseId)p.fail('FORBIDDEN');const recordId=p.uuid(ref.recordId),v=integer(ref.version,1);
    const identity:TaskReference=ref.kind==='decision'?{kind:'decision',workspaceId:w,caseId:t.caseId,recordId,version:v}:{kind:'agreement',workspaceId:w,caseId:t.caseId,projectId:p.uuid(ref.projectId),recordId,version:v};
    const previous=known.find(r=>refKey(r)===refKey(identity));
    try{

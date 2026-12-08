@@ -1,0 +1,11 @@
+✔ NA01/02: empty workspace independent Task and exact manual requirements survive reopening (133.828387ms)
+✔ NA03/04: first Case association preserves origin, requires both revisions and rejects traces/cross-Case (43.983399ms)
+✔ NA04/06: closed, foreign, unknown provenance and failed association event cannot change identity or leave receipts (131.282589ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 552.757771

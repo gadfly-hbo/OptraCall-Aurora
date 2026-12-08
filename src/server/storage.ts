@@ -16,6 +16,7 @@ import { TASK_SCHEMA } from './task-schema.ts';
 import { createRootCommands, rootStorageAvailable } from './root-commands.ts';
 import type { RootCommands } from './root-commands.ts';
 import type { LocalActor } from '../shared/root-contracts.ts';
+import {migrateTaskAlignmentSchema} from './task-alignment-schema.ts';
 
 export interface WorkspaceStore {
   readonly workspace: WorkspaceInfo;
@@ -94,7 +95,7 @@ function readWorkspace(database: DatabaseSync): WorkspaceInfo {
 
 function validateDatabase(database: DatabaseSync): { version: number; workspace: WorkspaceInfo } {
   const version = Number(database.prepare('PRAGMA user_version').get()?.user_version);
-  if (![1, 2, 3, 4, 5, 6, 7, 8, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
   if (database.prepare('PRAGMA application_id').get()?.application_id !== APPLICATION_ID) {
     throw new StorageInitializationError('Existing database is not an Aurora storage database.');
   }
@@ -138,32 +139,21 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
     }
     database = new DatabaseSync(databasePath);
     database.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000');
-    if (!existing) {
-      database.exec('BEGIN IMMEDIATE');
-      try {
-        database.exec(WORKSPACE_SCHEMA);
-        database.prepare('INSERT INTO workspaces (singleton, id, name, created_at) VALUES (1, ?, ?, ?)')
-          .run(randomUUID(), 'Aurora', new Date().toISOString());
-        database.exec(ROOT_SCHEMA);
-        database.exec(CASE_PROJECT_SCHEMA);
-        database.exec(CASE_RECORD_SCHEMA);
-        database.exec(PROJECT_RECORD_SCHEMA);
-        database.exec(TASK_SCHEMA);
-        database.exec(BRIEF_SCHEMA);
-        database.exec(CONTENT_SCHEMA);
-        database.exec(COLLABORATION_SCHEMA);
-        database.exec(`PRAGMA application_id = ${APPLICATION_ID}; PRAGMA user_version = ${SCHEMA_VERSION}; COMMIT`);
-      } catch (error) {
-        database.exec('ROLLBACK');
-        throw error;
-      }
-    } else if (validateDatabase(database).version < SCHEMA_VERSION) {
+    if (!existing || validateDatabase(database).version < SCHEMA_VERSION) {
+      // SQLite cannot change this setting within a transaction. Recheck the
+      // complete old schema/data only AFTER acquiring the write lock below.
+      database.exec('PRAGMA foreign_keys = OFF');
       database.exec('BEGIN IMMEDIATE');
       try {
         // Recheck under the write lock; another Host may already have upgraded.
-        const version = validateDatabase(database).version;
+        const version = existing ? validateDatabase(database).version : 0;
         if (version < SCHEMA_VERSION) {
-          if (version === 1) database.exec(ROOT_SCHEMA);
+          if (version === 0) {
+            database.exec(WORKSPACE_SCHEMA);
+            database.prepare('INSERT INTO workspaces (singleton, id, name, created_at) VALUES (1, ?, ?, ?)')
+              .run(randomUUID(), 'Aurora', new Date().toISOString());
+          }
+          if (version < 2) database.exec(ROOT_SCHEMA);
           if (version < 3) database.exec(CASE_PROJECT_SCHEMA);
           if (version < 4) database.exec(CASE_RECORD_SCHEMA);
           if (version < 5) database.exec(PROJECT_RECORD_SCHEMA);
@@ -171,13 +161,20 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
           if (version < 7) database.exec(BRIEF_SCHEMA);
           if (version < 8) database.exec(CONTENT_SCHEMA);
           if (version < 9) database.exec(COLLABORATION_SCHEMA);
+          if (!hasExpectedSchema(database, 9) || database.prepare('PRAGMA foreign_key_check').all().length) {
+            throw new StorageInitializationError('Incompatible Aurora database before Task migration.');
+          }
+          migrateTaskAlignmentSchema(database);
+          database.exec(`PRAGMA application_id = ${APPLICATION_ID}`);
           database.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
         }
         validateDatabase(database);
         database.exec('COMMIT');
       } catch (error) {
-        database.exec('ROLLBACK');
+        if (database.isTransaction) database.exec('ROLLBACK');
         throw error;
+      } finally {
+        database.exec('PRAGMA foreign_keys = ON');
       }
     }
     const workspace = validateDatabase(database).workspace;

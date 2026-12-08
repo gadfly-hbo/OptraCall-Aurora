@@ -1,5 +1,7 @@
 # 前端＋后端整套开发计划
 
+**TASK-ALIGN当前执行覆盖：** 用户已明确继续[工单32切片](../openspec/changes/task-align/spec.md)，前置工单30已实际交付（main86259f4，回执7520514499）。本包只实现独立Task整链／首次关联／最小UI，状态与实际CI／产品截图门禁以工单32最新回执为准；完整MAIL、G/S、自办完成、I04D及两Mac不在本包。下列第一步／原阶段文字按历史身份保留。
+
 开发前准备基线 v0.1 · 2026-12-05。本文编排已确认方案，不把后续实施标作完成。完整原件见[参考索引](reference-index.md)。
 
 **2026-12-08 当前执行：** 已确认[04及Case／GSA正式增量](ui-baseline.md)，用户授权先做[工单30正式合同／覆盖与工程衔接](../openspec/changes/case-gsa-alignment/spec.md)。生产改造／真实产品回归和截图、I04D及两台Mac不在本步执行。已交付I01、I02A/B/C、I03T/B、I06F、I04H继续保原证据；I04H以[最终回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/24#issuecomment-7499523462)为准，不依旧领取文字重做。

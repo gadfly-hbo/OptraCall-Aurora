@@ -30,7 +30,7 @@ test('BV03/04/05: private CAS drafts, no-op metadata, refs-only versions and imm
  const committed=save();assert.equal(committed.current!.version,2);const old=committed.current;
  const transition=c.tasks.history(w,task.id).events.find(e=>e.operationId===committed.operationId)!;
  assert.deepEqual(transition.changes.status,{before:'draft',after:'ready'});
- assert.equal(c.events(w,task.caseId).find(e=>e.id===transition.id)!.action,'brief_saved');
+ assert.equal(c.events(w,task.caseId!).find(e=>e.id===transition.id)!.action,'brief_saved');
  draft('原文',[],'仅补说明');const noop=save();assert.equal(noop.changed,false);assert.deepEqual(noop.current,old);assert.equal(noop.item.revision,2);
  const inputRef={kind:'input' as const,workspaceId:w,id:randomUUID(),title:'临时材料',note:'仅此说明，不冒充文件正文',url:'https://example.com/source'};
  draft('原文',[inputRef],'准确选材变化');const changed=save();assert.equal(changed.current!.version,3);assert.equal(changed.current!.reason,'准确选材变化');assert.equal(changed.current!.references[0]!.coverage,'metadata');
@@ -113,7 +113,7 @@ test('BV02: exact schema6 upgrade retains every row and receipt; legacy Task has
  const tables=old.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*'").all().map(x=>String(x.name)),before:Record<string,unknown>={};
  for(const table of tables){const rows=source.prepare(`SELECT * FROM ${table}`).all();before[table]=JSON.parse(JSON.stringify(rows));for(const row of rows){const keys=Object.keys(row);old.prepare(`INSERT INTO ${table} (${keys.join(',')}) VALUES (${keys.map(()=>'?').join(',')})`).run(...Object.values(row));}}
  source.close();old.exec('PRAGMA application_id=1096110657;PRAGMA user_version=6');old.close();const upgraded=openWorkspaceStore(oldDir);t.after(()=>upgraded.close());const u=upgraded.forActor(actor),view=u.briefs.view(w,task.id);assert.equal(view.current,null);assert.equal(view.draft,null);assert.equal(view.item.summary,'旧任务摘要不冒充说明书');
- const verify=new DatabaseSync(join(oldDir,'aurora.sqlite'));try{for(const table of tables)assert.deepEqual(JSON.parse(JSON.stringify(verify.prepare(`SELECT * FROM ${table}`).all())),before[table],table);for(const table of ['brief_documents','brief_drafts','brief_versions','brief_events'])assert.equal(verify.prepare(`SELECT count(*) n FROM ${table}`).get()!.n,0);assert.equal(verify.prepare('PRAGMA user_version').get()!.user_version,9);}finally{verify.close();}
+ const verify=new DatabaseSync(join(oldDir,'aurora.sqlite'));try{for(const table of tables)assert.deepEqual(JSON.parse(JSON.stringify(verify.prepare(`SELECT * FROM ${table}`).all())),before[table],table);for(const table of ['brief_documents','brief_drafts','brief_versions','brief_events'])assert.equal(verify.prepare(`SELECT count(*) n FROM ${table}`).get()!.n,0);assert.equal(verify.prepare('PRAGMA user_version').get()!.user_version,10);}finally{verify.close();}
  const draft=u.briefs.saveDraft({...op(),id:task.id,expectedDraftRevision:0,baseTaskRevision:view.item.revision,baseVersion:0,body:'明确首次新存',references:[],reason:'',providedBy:''});const saved=u.briefs.save({...op(),id:task.id,expectedRevision:view.item.revision,expectedVersion:0,draftRevision:draft.draft!.revision});assert.equal(saved.current!.version,1);assert.equal(saved.current!.body,'明确首次新存');assert.equal(saved.current!.actor.id,actor.id);
 });
 

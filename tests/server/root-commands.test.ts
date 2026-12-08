@@ -77,9 +77,10 @@ test('strict creation rejects impossible dates, invalid owner/priority/status/mo
   for (const value of ['2026-02-29', '2026-04-31', '12-05', '2026-12-05T00:00Z', '']) {
     assert.throws(() => c.createTask({ ...input(), caseId: a.id, dueDate: value }), code('INVALID_INPUT'));
   }
-  for (const extra of [{ priority: 'urgent' }, { owner: { kind: 'local', name: 'spoof' } }, { status: 'running' }, { model: 'x' }, { caseId: null }, { name: ' ' }]) {
+  for (const extra of [{ priority: 'urgent' }, { owner: { kind: 'local', name: 'spoof' } }, { status: 'running' }, { model: 'x' }, { caseId: '' }, { name: ' ' }]) {
     assert.throws(() => c.createTask({ ...input(), caseId: a.id, ...extra } as CreateTaskInput), code('INVALID_INPUT'));
   }
+  assert.equal(c.createTask({ ...input(), caseId: null }).caseId, null); // CA05 supersedes the former mandatory parent.
   const leap = c.createTask({ ...input(), caseId: a.id, dueDate: '2028-02-29' });
   assert.equal(leap.dueDate, '2028-02-29');
 });

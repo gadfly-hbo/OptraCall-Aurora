@@ -5,7 +5,7 @@ import type { CaseRoot,ProjectRoot,TaskRoot,RootOwner,Priority,RootEvent,LocalAc
 
 export type TaskReference = { workspaceId:string;caseId:string;recordId:string;version:number } & (
  {kind:'decision'} | {kind:'agreement';projectId:string});
-export type TaskParent<T> = {state:'ready';item:T} | {state:'missing'|'unavailable';item:null};
+export type TaskParent<T> = {state:'ready';item:T} | {state:'none'|'missing'|'unavailable';item:null};
 export interface TaskSourceView {ref:TaskReference;state:'ready'|'missing'|'unavailable';record:CaseRecord|ProjectRecord|null;latestVersion:number|null;currentState:string|null}
 export interface TaskDetail {
  contract:'aurora.task-detail/1';item:TaskRoot;
@@ -21,7 +21,9 @@ export interface TaskUpdateInput {workspaceId:string;operationId:string;id:strin
 export interface TaskLifecycleInput {workspaceId:string;operationId:string;id:string;expectedRevision:number;reason:string}
 export interface TaskOrganizeInput {workspaceId:string;operationId:string;id:string;expectedRevision:number;projectId:string|null}
 export interface TaskHistoryPage {contract:'aurora.task-history/1';item:TaskRoot;events:RootEvent[];next:string|null}
+export interface TaskCaseInput {workspaceId:string;operationId:string;id:string;expectedRevision:number;caseId:string;expectedCaseRevision:number}
 export interface TaskManagementCommands {
+ associate(input:TaskCaseInput):TaskRoot;
  detail(workspaceId:string,id:string):TaskDetail;
  update(input:TaskUpdateInput):TaskRoot;
  organize(input:TaskOrganizeInput):TaskRoot;

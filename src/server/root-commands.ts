@@ -189,8 +189,9 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     const data = input as unknown as Record<string, unknown>;
     const name = text(data.name).trim();
     const selectedOwner = data.owner === undefined ? undefined : owner(data.owner);
-    const caseId = kind === 'case' ? null : uuid(data.caseId);
+    const caseId = kind === 'case' || kind === 'task' && (data.caseId === undefined || data.caseId === null) ? null : uuid(data.caseId);
     const projectId = kind === 'task' && data.projectId !== undefined && data.projectId !== null ? uuid(data.projectId) : null;
+    if (projectId && !caseId) fail('INVALID_INPUT');
     const details: Record<string, SQLInputValue> = kind === 'case'
       ? { background: text(data.background ?? '', 20000, true), expected_outcome: text(data.expectedOutcome ?? '', 20000, true), priority: priority(data.priority), status: 'active', round: 1 }
       : kind === 'project'
