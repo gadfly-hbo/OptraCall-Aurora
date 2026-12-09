@@ -1,4 +1,5 @@
 import type {CasePlanningInput} from '../shared/case-planning-contracts.ts';
+import {readMailbox} from './mail.ts';
 import type { BriefDraftInput,BriefSaveInput } from '../shared/brief-contracts.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { WorkspaceInfo } from '../shared/contracts.ts';
@@ -50,9 +51,14 @@ export async function handleManagementRequest(request: IncomingMessage, response
   const briefUsageMatch=/^\/api\/projects\/([0-9a-f-]{36})\/brief-uses$/u.exec(pathname);
   const briefMatch=/^\/api\/tasks\/([0-9a-f-]{36})\/brief(?:\/(draft|save|versions)(?:\/([1-9][0-9]*))?)?$/u.exec(pathname);
   const taskMatch = /^\/api\/tasks(?:\/([0-9a-f-]{36})(?:\/(update|organize|associate|terminate|restore|history))?)?$/u.exec(pathname);
-  if (!caseUsageMatch && !planningMatch && !match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management') return false;
+  if (!caseUsageMatch && !planningMatch && !match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management' && pathname !== '/api/mail') return false;
   const { commands: c, workspace, actor } = context;
   try {
+    if(pathname==='/api/mail'){
+      if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');
+      if(new URLSearchParams(request.url?.split('?')[1]).size)throw new RequestError(400,'INVALID_INPUT');
+      json(response,200,readMailbox(c,workspace,actor));return true;
+    }
     if(caseUsageMatch){if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');const query=new URLSearchParams(request.url?.split('?')[1]);if(query.size!==2||!query.get('recordId')||!/^[1-9][0-9]*$/u.test(query.get('version')??''))throw new RequestError(400,'INVALID_INPUT');json(response,200,c.briefs.caseAgreementUsage(workspace.id,caseUsageMatch[1]!,query.get('recordId')!,Number(query.get('version'))));return true;}
     if(planningMatch){
       const caseId=planningMatch[1]!,recordId=planningMatch[2];

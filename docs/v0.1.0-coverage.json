@@ -481,7 +481,7 @@
     {
       "id": "CASE-TRANSFER",
       "title": "Case承接节点／约定及Project活跃退役",
-      "status": "pending",
+      "status": "delivered",
       "depends_on": [
         "TASK-ALIGN",
         "I02B",
@@ -490,7 +490,9 @@
       "acceptance": "逐Aurora记录映射与隔离副本故障／回退验证，Case节点／约定准确版与新ref／reader，旧Project准确只读，活跃目录／写入／搜索／表单退役；不变造原关闭／owner事实，完整交付成果消费者归I04D/A。",
       "evidence": [
         "openspec/changes/case-transfer/spec.md",
-        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/34"
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/34",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/35",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/34#issuecomment-7537618892"
       ]
     },
     {
@@ -501,7 +503,10 @@
         "CASE-TRANSFER"
       ],
       "acceptance": "CA18／19／22：同源Task信箱／Case总览／Brief／准确往来／恢复，默认入口与command URL，主题／设备偏好／折叠／窄屏；生产真数据／重开／错误，UI04实物对照与PR前产品截图确认，不等全WH／I04A。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/mail/spec.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36"
+      ]
     },
     {
       "id": "GCORE",
@@ -4597,8 +4602,11 @@
         "packages": [
           "CASE-TRANSFER"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/35",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/34#issuecomment-7537618892"
+        ],
         "note": "节点移至Case，稳定ID／人工状态／准确依据与原历史继续；旧Project上下文保真。"
       }
     },
@@ -4625,8 +4633,11 @@
         "packages": [
           "CASE-TRANSFER"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/35",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/34#issuecomment-7537618892"
+        ],
         "note": "节点移至Case，稳定ID／人工状态／准确依据与原历史继续；旧Project上下文保真。"
       }
     },
@@ -4653,8 +4664,11 @@
         "packages": [
           "CASE-TRANSFER"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/35",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/34#issuecomment-7537618892"
+        ],
         "note": "节点移至Case，稳定ID／人工状态／准确依据与原历史继续；旧Project上下文保真。"
       }
     },
@@ -4680,11 +4694,15 @@
           "CA15"
         ],
         "packages": [
-          "CASE-TRANSFER"
+          "CASE-TRANSFER",
+          "I04D"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "节点移至Case，稳定ID／人工状态／准确依据与原历史继续；旧Project上下文保真。"
+        "status": "partial",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/35",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/34#issuecomment-7537618892"
+        ],
+        "note": "节点移至Case，稳定ID／人工状态／准确依据与原历史继续；旧Project上下文保真。Case准确Task revision依据已交付；准确交付依据消费者待I04D，不以拒绝伪依据冒称真实交付已接通。"
       }
     },
     {
@@ -23863,10 +23881,14 @@
         "line": 29,
         "requirement": "关键节点由 Case 承接，保稳定节点ID、人工完成／恢复／取消／纠错、说明、真实人员／时间和准确Task／交付依据；日期不猜年份，比例不自动达成。原节点版本保原身份并有来源映射；新节点／计划遵守Case结束保护，既有节点收尾可留事实。",
         "packages": [
-          "CASE-TRANSFER"
+          "CASE-TRANSFER",
+          "I04D"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "partial",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/35",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/34#issuecomment-7537618892"
+        ]
       },
       {
         "id": "CA12",

@@ -1,0 +1,97 @@
+import {useEffect,useRef,useState} from 'react';
+import type {MailDirectory,MailFolder,MailQuery,MailThread} from '../shared/mail-contracts.ts';
+import {mailFolders,queryMail} from '../shared/mail-contracts.ts';
+import type {TaskDetail} from '../shared/task-contracts.ts';
+import type {TaskRoot} from '../shared/root-contracts.ts';
+import type {ManagementDirectory} from '../shared/management-contracts.ts';
+import type {TaskFormRequest} from './task-forms.tsx';
+import {readMail} from './mail-api.ts';
+import {createTaskClient} from './task-api.ts';
+import {useBrief} from './brief-state.ts';
+import {BriefBody,BriefSidebar,BriefVersionReader} from './brief.tsx';
+import {useCollaboration} from './collaboration-state.ts';
+import {CollaborationPanel,HandoffReader,externalSummary} from './collaboration.tsx';
+import {TaskStatus} from './tasks.tsx';
+import {Icon,Empty} from './ui.tsx';
+
+const api=createTaskClient();
+export const folderLabels:Record<MailFolder,string>={inbox:'收件箱',drafts:'草稿箱',sent:'已外发',all:'全部任务',archive:'已归档'};
+export function mailQuery(path:string):MailQuery&{selected:string} {
+ const q=new URLSearchParams(path.split('?')[1]),folder=q.get('folder') as MailFolder;
+ return {folder:mailFolders.includes(folder)?folder:'inbox',caseId:q.get('caseId')??'',query:q.get('q')?.slice(0,200)??'',needs:q.get('filter')==='needs',selected:q.get('task')??''};
+}
+export function mailPath(q:MailQuery&{selected?:string}):string {
+ const p=new URLSearchParams();if(q.folder!=='inbox')p.set('folder',q.folder);if(q.caseId)p.set('caseId',q.caseId);
+ if(q.query)p.set('q',q.query);if(q.needs)p.set('filter','needs');if(q.selected)p.set('task',q.selected);
+ return '/mail'+(p.size?'?'+p:'');
+}
+export function useMailbox(refresh:number){
+ const [data,setData]=useState<MailDirectory|null>(null),[failed,setFailed]=useState(false),[epoch,setEpoch]=useState(0);
+ useEffect(()=>{const abort=new AbortController();void readMail(abort.signal).then(v=>{if(!abort.signal.aborted){setData(v);setFailed(false);}}).catch(e=>{if(e.code!=='ABORTED')setFailed(true);});return()=>abort.abort();},[refresh,epoch]);
+ return {data,failed,retry:()=>setEpoch(n=>n+1)};
+}
+export function MailFolders({path,data,failed,navigate}:{path:string;data:MailDirectory|null;failed:boolean;navigate(path:string):void}){
+ const folder=path.startsWith('/mail')?mailQuery(path).folder:null;
+ return <nav className="primary-nav mail-folder-nav" aria-label="任务信箱">{mailFolders.map((id,i)=>{
+  const result=data?queryMail(data.threads,{folder:id,caseId:'',query:'',needs:false}):null;
+  const count=failed||!result?'—':result.complete?String(result.rows.length):'待核';
+  return <button key={id} className={`nav-item ${id===folder?'active':''}`} title={folderLabels[id]} aria-label={folderLabels[id]} aria-description={count==='待核'?'任务数量尚未核全':count==='—'?'数量暂不可得':`${count} 项任务`} aria-current={id===folder?'page':undefined} onClick={()=>navigate(mailPath({folder:id,caseId:'',query:'',needs:false}))}><Icon name={['inbox','edit','send','mail','archive'][i]!}/><span>{folderLabels[id]}</span><small aria-hidden="true" className="mail-folder-count">{count}</small></button>;
+ })}</nav>;
+}
+
+export function MailView({path,box,management,navigate,form,createCase,onChanged}:{path:string;box:ReturnType<typeof useMailbox>;management:ManagementDirectory|null;navigate(path:string,options?:{replace?:boolean;focus?:boolean}):void;form(r:TaskFormRequest):void;createCase():void;onChanged():void}){
+ const q=mailQuery(path),result=box.data?queryMail(box.data.threads,q):null;
+ const signature=JSON.stringify([q.folder,q.caseId,q.query,q.needs]);
+ const [defaultSelection,setDefaultSelection]=useState<{key:string;id:string}|null>(null);
+ const initialId=result?.rows[0]?.task.item.id??'';
+ useEffect(()=>{setDefaultSelection(old=>old?.key===signature&&old.id?old:{key:signature,id:initialId});},[signature,initialId]);
+ const selectedId=q.selected||(defaultSelection?.key===signature?defaultSelection.id:initialId);
+ const selected=box.data?.threads.find(t=>t.task.item.id===selectedId);
+ const change=(patch:Partial<typeof q>)=>navigate(mailPath({...q,selected:'',...patch}));
+ const list=useRef<HTMLDivElement>(null);
+ // URL carries selection and query; changing only the reader preserves the list scroll.
+ useEffect(()=>{if(list.current)list.current.scrollTop=0;},[q.folder,q.caseId,q.query,q.needs]);
+ return <section className={`mail-shell ${q.selected?'is-reading':''}`} aria-label="任务信箱">
+  <aside className="mail-list-pane" aria-label="任务列表"><header className="mail-list-header"><div className="mail-list-heading"><div><h1>{folderLabels[q.folder]}</h1><span>{box.failed?'数量暂不可得':result?result.complete?result.rows.length+' 封任务':result.rows.length?'已核实 '+result.rows.length+' 封':'数量尚待核全':'正在读取…'}</span></div><select aria-label="信箱视图" className="mail-view-select" value="mail" onChange={e=>navigate(e.target.value==='cases'?'/cases':'/tasks')}><option value="mail">信箱视图</option><option value="tasks">任务中心 · 表格/看板</option><option value="cases">Case 总览</option></select><button className="icon-btn" aria-label="刷新信箱元数据" title="只读取本地协作元数据，不收取正文" onClick={box.retry}><Icon name="refresh"/></button></div>
+   <label className="mail-search-box"><Icon name="search"/><input aria-label="搜索信箱任务" maxLength={200} placeholder="搜索任务、执行者、Case…" value={q.query} onChange={e=>navigate(mailPath({...q,query:e.target.value,selected:''}),{replace:true,focus:false})}/></label>
+   <div className="mail-case-filter-row"><select aria-label="信箱Case筛选" value={q.caseId} onChange={e=>change({caseId:e.target.value})}><option value="">全部 Case 与独立任务</option><option value="none">独立任务 · 未关联 Case</option>{management?.cases.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}{q.caseId&&!['none',...(management?.cases.map(c=>c.id)??[])].includes(q.caseId)&&<option value={q.caseId}>原筛选Case暂不可读</option>}</select><button className="btn secondary small" disabled={!management} title={management?'新建 Case':'Case目录暂不可读'} onClick={createCase}>＋ Case</button></div>
+   <div className="mail-quick-filters"><button className={!q.needs?'is-active':''} aria-pressed={!q.needs} onClick={()=>change({needs:false})}>全部</button><button className={q.needs?'is-active':''} aria-pressed={q.needs} onClick={()=>change({needs:true})}>需我处理</button><button disabled title="交付接收尚未开放">有交付</button></div>
+  </header><div className="mail-thread-list" ref={list}>
+   {box.failed&&<div role="alert" className="callout warning"><p>信箱读取暂时失败，已有内容和选择保留，数量未重新核定。</p><button className="text-link" onClick={box.retry}>重试信箱读取</button></div>}
+   {result&&!result.complete&&<p className="callout warning">部分协作元数据暂不可读；以下仅为已核实匹配项，未把未知算作零。</p>}
+   {result?.rows.map(t=><ThreadRow key={t.task.item.id} thread={t} active={selected?.task.item.id===t.task.item.id} onClick={()=>navigate(mailPath({...q,selected:t.task.item.id}))}/>)}
+   {result&&!result.rows.length&&!box.failed&&<Empty title={result.complete?"当前信箱没有匹配任务":"协作信息尚未核全"}>{result.complete?<>可切换分类或撰写任务。独立任务无需先建立 Case。<button className="btn primary small" onClick={()=>form({mode:'create'})}>撰写任务</button></>:<>不能据此判断收件箱为空。<button className="text-link" onClick={box.retry}>重试读取</button><button className="btn secondary small" onClick={()=>change({folder:'all',needs:false})}>查看全部任务</button></>}</Empty>}
+   {!box.data&&!box.failed&&<p role="status" className="card-body">正在读取真实任务…</p>}
+  </div></aside>
+  <div className="mail-reading-pane" aria-label="任务阅读区">
+   {selectedId&&!selected?<div className="card-body"><p role="alert">原任务暂不可读或不存在，保留原定位，未改选其他任务。</p><button className="btn secondary" onClick={box.retry}>重试原任务</button><button className="text-link" onClick={()=>{setDefaultSelection(null);change({selected:''});}}>返回列表</button></div>:selected?<><div className="mail-selection-note">{result&&!result.rows.some(t=>t.task.item.id===selectedId)&&'所选任务已移出当前筛选，原阅读位置保留。'}</div><MailTaskReader key={selected.task.item.id} initial={selected.task} stale={box.failed} navigate={navigate} form={form} onSaved={onChanged} back={()=>change({selected:''})}/></>:<Empty title="从任务信箱继续工作">选择任务即可阅读说明书与准确往来，或直接撰写新任务。</Empty>}
+  </div>
+ </section>;
+}
+function ThreadRow({thread:t,active,onClick}:{thread:MailThread;active:boolean;onClick():void}){
+ const item=t.task.item;
+ return <button className={`mail-thread-item ${active?'is-selected':''}`} aria-pressed={active} data-task-id={item.id} onClick={onClick}><div className="mail-thread-top"><strong>{t.recipient??(t.task.externalHistory==='never'?'草稿 · 未指定收件方':'外部接收对象待核对')}</strong><time dateTime={item.updatedAt}>{new Date(item.updatedAt).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'})}</time></div><h2>{item.name}</h2><p>{item.summary||'打开阅读任务说明书与准确往来'}</p><footer><span>{t.task.parent.state==='none'?'独立任务':t.task.parent.state==='ready'?t.task.parent.item.name:'原Case暂不可读'}</span><TaskStatus item={item} accepted={!!t.task.executor}/>{t.blocked&&<span className="badge">受阻</span>}{t.waitingLocal&&<span className="badge">待本地答复</span>}</footer></button>;
+}
+function MailTaskReader({initial,stale,navigate,form,onSaved,back}:{initial:TaskDetail;stale:boolean;navigate(path:string):void;form(r:TaskFormRequest):void;onSaved():void;back():void}){
+ const [detail,setDetail]=useState(initial),[known,setKnown]=useState(false),[failed,setFailed]=useState(false),[epoch,setEpoch]=useState(0);
+ const [readBrief,setReadBrief]=useState<number|null>(null),[readHandoff,setReadHandoff]=useState<string|null>(null);
+ const item=detail.item;
+ useEffect(()=>{const abort=new AbortController();void api.detail(item.workspaceId,item.id,abort.signal).then(v=>{setDetail(v);setKnown(true);setFailed(false);}).catch(e=>{if(e.code!=='ABORTED')setFailed(true);});return()=>abort.abort();},[item.id,item.workspaceId,initial.item.revision,epoch]);
+ const saved=(next:TaskRoot)=>{setDetail(old=>({...old,item:next}));setEpoch(n=>n+1);onSaved();};
+ const readonly=stale||failed||!known;
+ const b=useBrief(detail,readonly,saved),c=useCollaboration(item,readonly,saved);
+ const closed=detail.parent.state==='ready'&&detail.parent.item.status==='closed';
+ const recipient=c.view?.handoffs.find(h=>h.id===c.view?.currentHandoffId)??c.view?.handoffs.find(h=>h.id===c.view?.adoptedHandoffId)??c.view?.handoffs.at(-1);
+ const canNew=!readonly&&(detail.parent.state==='none'||detail.parent.state==='ready'&&!closed)&&!['done','terminated'].includes(item.status);
+ return <><header className="mail-reader-toolbar"><button className="text-link mail-back" onClick={back}><Icon name="back"/>返回列表</button><button className="btn primary small" disabled={readonly} onClick={()=>document.getElementById('mail-correspondence')?.scrollIntoView({block:'start'})}><Icon name="send"/>外发与往来</button><button className="btn secondary small" disabled={!b.canWrite} onClick={()=>{b.edit();requestAnimationFrame(()=>document.querySelector('.mail-document')?.scrollIntoView({block:'start'}));}}>编辑说明书</button><button className="text-link" onClick={()=>navigate(`/tasks/${item.id}`)}>完整任务页 ↗</button></header>
+  <div className="mail-reader-content">
+   {failed&&<div className="callout warning" role="alert">任务读取暂时失败，已有正文与原定位保留，新的写入已暂停。<button className="text-link" onClick={()=>setEpoch(n=>n+1)}>重试任务读取</button></div>}
+   <section className="card mail-envelope"><div className="mail-envelope-labels"><span className="code">{item.code}</span><TaskStatus item={item}/><span className="badge subtle">{({high:'高',normal:'普通',low:'低'})[item.priority]}优先级</span></div><h2>{item.name}</h2><dl><dt>创建人</dt><dd>{item.creator.name}</dd><dt>收件方</dt><dd>{recipient?recipient.recipient+(recipient.state.send==='unrecorded'?' · 交接准备':''):c.failed?'暂不可得':c.view?'尚未指定 · 本地准备':'正在核对'}</dd><dt>所属 Case</dt><dd>{detail.parent.state==='none'?'独立任务':detail.parent.state==='ready'?<button className="text-link" onClick={()=>navigate(`/cases/${detail.parent.state==='ready'?detail.parent.item.id:''}`)}>{detail.parent.item.name}</button>:'原Case暂不可读'}</dd><dt>期望收回</dt><dd>{item.dueDate??'尚未设置'}<button className="text-link small" disabled={readonly} onClick={()=>form({mode:'edit',task:detail})}>编辑任务信息</button></dd></dl></section>
+   {c.view&&<div className="mail-version-line"><span>当前保存 {b.view?.current?`v${b.view.current.version}`:'尚未建立'}</span><span>准确已发出 {c.view.handoffs.filter(h=>h.state.send==='sent').length?c.view.handoffs.filter(h=>h.state.send==='sent').map(h=><button key={h.id} className="text-link" onClick={()=>setReadHandoff(h.id)}>交接 {h.sequence} · v{h.briefVersion}</button>):'尚未登记'}</span><span>明确采用 {c.view.adoptedHandoffId?`v${c.view.handoffs.find(h=>h.id===c.view?.adoptedHandoffId)?.briefVersion??'待核对'}`:'尚未登记'}</span></div>}
+   <div className="mail-document"><BriefBody b={b} projectId={item.projectId} quietSavedDraft/><details className="card mail-versions"><summary>当前保存版资料与准确版本历史</summary><BriefSidebar b={b} collaboration={c.view} collaborationFailed={c.failed} onReadHandoff={setReadHandoff}/></details></div>
+   <section id="mail-correspondence" className="mail-correspondence" aria-label="在途回执与协作往来"><CollaborationPanel c={c} b={b} canNew={canNew} onReadBrief={setReadBrief} onEditBrief={()=>{b.edit();requestAnimationFrame(()=>document.querySelector('.mail-document')?.scrollIntoView({block:'start'}));}}/></section>
+   <p className="mail-truth-note">{externalSummary(c.view,detail.externalHistory==='never')}。外部渠道尚未连接；交付接收与验收尚未开放。</p>
+  </div>
+  {readBrief!==null&&<BriefVersionReader workspaceId={item.workspaceId} id={item.id} number={readBrief} onClose={()=>setReadBrief(null)}/>}{readHandoff&&c.view&&<HandoffReader c={c} id={readHandoff} onClose={()=>setReadHandoff(null)}/>}
+ </>;
+}

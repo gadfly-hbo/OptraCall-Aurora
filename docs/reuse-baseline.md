@@ -26,3 +26,6 @@ Semantica 不只等于旧六查询接缝；其 ContextGraph、GraphBuilder、持
 ## 证据限制
 
 RU20 所引四组旧测试 41 项通过，发生于旧候选和 Node 24；它不是目标 Node ≥25、新仓、云 MCP 或完整 Semantica 的验收。两份补充评估主要是源码／官方资料静态核对，本次未运行组件、安装依赖、迁移代码或重跑旧测试。旧原始测试输出与复核报告按原任务身份保存；未随包携带的历史证据在 provenance 登记，不能将不可访问的历史输出宣称为新仓 PASS。
+
+
+MAIL（工单36）复用现Aurora Task/Brief/Collaboration领域服务、command/CAS/可靠operation、稿与准确reader及Dialog/Markdown叶，不另迁旧App/Store/JSON或Runtime。04仅作为已确认呈现来源，CSS骨架按browser-reading映射重建；首次新增只读信箱投影无业务根/表/写权。MAIL联调发现Case约定引用被Brief本地校验误拒，保真实RED并修自有校验，不改变SDK/依赖。具体候选验证和复核沿MAIL结果记录。

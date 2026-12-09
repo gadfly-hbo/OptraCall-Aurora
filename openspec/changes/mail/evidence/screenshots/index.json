@@ -1,0 +1,69 @@
+{
+  "head": "483824263b4cf1c4502b0e478e2d5be2cb681c30",
+  "build": {
+    "commit": "483824263b4cf1c4502b0e478e2d5be2cb681c30",
+    "dirty": true,
+    "hostSha256": "1a39c02e147cb1234dbc2f6322e405774c4c593806095285123e51e743eef0a4",
+    "client": {
+      "app.js": "5dfcc7134686f2e374566efd9e2a2d40ee9219f15b8be66d3dac8433239d5582",
+      "app.css": "21efbab4cf72e264912a95f9eef45d2e4f64ac4be6be3773a11038ed4dca81a4",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "captures": [
+    {
+      "name": "mail-inbox-1440-light",
+      "sha256": "fcbb7403218a55202de330a7b3145bcc94dc83f4f3f43908266fd4261843860b"
+    },
+    {
+      "name": "mail-exact-handoff-v1",
+      "sha256": "2129644ccbd182061d6a4a069d795934d7f1284639d1cc0d34fbe9cbccc1b438"
+    },
+    {
+      "name": "mail-correspondence-1440",
+      "sha256": "1748165a565846626210b1f0d07dfe156b7c83516fa0bd421f0c6321e2de45ed"
+    },
+    {
+      "name": "mail-case-overview-1440",
+      "sha256": "897602faf956920e9ac3b56c6267c8c377c619a8c4bfb87aeac9b1b4c4db50a5"
+    },
+    {
+      "name": "mail-compose-1440",
+      "sha256": "9c45da81666f6252c1bb40a50481ecc2bc4b1cee43c05444266f98acacf98b98"
+    },
+    {
+      "name": "mail-1024-light",
+      "sha256": "55941cb10e6fc93b36003801988c6db9d0f4c8524baef12f477d49e9ee501b6b"
+    },
+    {
+      "name": "mail-collapsed-1024",
+      "sha256": "fb6a4eb5b1890ef802e8c813a2b68236028eda49617be698126c32e1c7ac3fa8"
+    },
+    {
+      "name": "mail-list-390-light",
+      "sha256": "9e0363c82dfef111c403245a75ed7b974890a9e76227399abbb6968789f7b77d"
+    },
+    {
+      "name": "mail-reader-390-light",
+      "sha256": "65d9d75c0925351be7eadcca6f8f5c87b1ab1ee8414111c6677f1ce2a0adabbd"
+    },
+    {
+      "name": "mail-theme-picker-390",
+      "sha256": "4df3b779d72ad6199eba5e0e561d678b291b5da0a02955e4663a757dacdd2305"
+    },
+    {
+      "name": "mail-reader-390-dark",
+      "sha256": "44640a05e6324d82fdfc7266677de973cf76fbed1a24ccaef604f7eb3556a5b4"
+    },
+    {
+      "name": "mail-editor-390-dark",
+      "sha256": "fc75210eb736dff8482987918f83d8a8479fc6f54b4d1a2b4c37e70b62abbd42"
+    },
+    {
+      "name": "mail-offline-1440",
+      "sha256": "50b210584510cf6abdb39aadad097214cec55b7b6c86c8bb9dfdc26cfb50f949"
+    }
+  ],
+  "errors": [],
+  "workspaceReopenedUnchanged": true
+}

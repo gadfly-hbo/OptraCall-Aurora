@@ -1,0 +1,235 @@
+{
+  "archive": "author-history.tar.gz",
+  "bytes": 2010252,
+  "sha256": "c62d35d9e0887d2c55d5e7c7be511ade5cc1adc1436f934aa4b838b0e832b2d8",
+  "head": "7ebccc0731ffe559f4ab428384bb97dd22323229",
+  "includesOriginalFailure": true,
+  "excludes": "all temporary clones, .git, SQLite/profile directories and original attachment ZIP",
+  "members": [
+    {
+      "path": "author/ci-followup/browser-c2-clean.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "author/ci-followup/browser-c2-clean.log",
+      "bytes": 12525,
+      "sha256": "c5b528f214f68b546845a94d6f2afac71c1569201d98926da36c1ce598bbc401"
+    },
+    {
+      "path": "author/ci-followup/capture-c2.log",
+      "bytes": 78,
+      "sha256": "222cfc3d53a32dd3c2c1db2aa5a1838e75495e244ea99a6468898471c2aac662"
+    },
+    {
+      "path": "author/ci-followup/check-c2-clean.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "author/ci-followup/check-c2-clean.log",
+      "bytes": 23158,
+      "sha256": "823708f4580325af5b7c9a8cb420bb63c88f3aaec2223cb0b9ab5825504ed581"
+    },
+    {
+      "path": "author/ci-followup/ci-c2-node25.log",
+      "bytes": 50371,
+      "sha256": "a52b3ddc1cbffc8005b8afdea58b76a93ad3bcf522241f0a3a135275fe848d28"
+    },
+    {
+      "path": "author/ci-followup/ci-c2-node26.log",
+      "bytes": 66965,
+      "sha256": "b460070314277521e0c5af329995183eb0767caf795a8a4e4cb8b61b103fbf65"
+    },
+    {
+      "path": "author/ci-followup/ci-c2.json",
+      "bytes": 5078,
+      "sha256": "bbd528e911af12e856d4df31c6eaa26a326c31aecddd04d55528c8b2d10eab88"
+    },
+    {
+      "path": "author/ci-followup/metadata-node26-failure.log",
+      "bytes": 67012,
+      "sha256": "d57e00cfc6dd9e656d770e56efade4fade35682e3f00eaee6517e5d33202f283"
+    },
+    {
+      "path": "author/ci-followup/metadata-run-failure.json",
+      "bytes": 4365,
+      "sha256": "51bf64f101d7dd19ff37d53d66c5fffcf3ea0bd8c2b747e12664edbaadd94dae"
+    },
+    {
+      "path": "author/ci-followup/recovery-readiness-green.log",
+      "bytes": 492,
+      "sha256": "6fc972686244afaf563aead0eb07ee68f4d244ff321cf015001f4b0473174f05"
+    },
+    {
+      "path": "author/ci-followup/recovery-readiness-red.log",
+      "bytes": 944,
+      "sha256": "021a4acb011c78e7e5bc5012644d498a0725dbaa7a84c67cbdfa09f2df49665d"
+    },
+    {
+      "path": "author/screenshots-c2/index.json",
+      "bytes": 2616,
+      "sha256": "4ad85f1ba460b8e979be20cefcf2e4cc97ec276f6cc2123657421d14018b6462"
+    },
+    {
+      "path": "author/screenshots-c2/mail-1024-light.json",
+      "bytes": 3207,
+      "sha256": "b456684098edde8dffcd7b9247b8a08672e5f117a281bd285533affecd9669de"
+    },
+    {
+      "path": "author/screenshots-c2/mail-1024-light.png",
+      "bytes": 141337,
+      "sha256": "55941cb10e6fc93b36003801988c6db9d0f4c8524baef12f477d49e9ee501b6b"
+    },
+    {
+      "path": "author/screenshots-c2/mail-case-overview-1440.json",
+      "bytes": 2286,
+      "sha256": "dc45b3afb7bf324f410bb3a56a6f4daa1b40bca790bf3fe54fc3603b71f63bb2"
+    },
+    {
+      "path": "author/screenshots-c2/mail-case-overview-1440.png",
+      "bytes": 103342,
+      "sha256": "897602faf956920e9ac3b56c6267c8c377c619a8c4bfb87aeac9b1b4c4db50a5"
+    },
+    {
+      "path": "author/screenshots-c2/mail-collapsed-1024.json",
+      "bytes": 3201,
+      "sha256": "4397a2e77df196db9ed931834f04aea0b48c8d382069de3be4d5a4a9a5e5826e"
+    },
+    {
+      "path": "author/screenshots-c2/mail-collapsed-1024.png",
+      "bytes": 124050,
+      "sha256": "fb6a4eb5b1890ef802e8c813a2b68236028eda49617be698126c32e1c7ac3fa8"
+    },
+    {
+      "path": "author/screenshots-c2/mail-compose-1440.json",
+      "bytes": 3162,
+      "sha256": "ce036a61088b9ca100477a1e337b09adb18558343d6029d621435ea4a1d4bbbf"
+    },
+    {
+      "path": "author/screenshots-c2/mail-compose-1440.png",
+      "bytes": 184437,
+      "sha256": "9c45da81666f6252c1bb40a50481ecc2bc4b1cee43c05444266f98acacf98b98"
+    },
+    {
+      "path": "author/screenshots-c2/mail-correspondence-1440.json",
+      "bytes": 3204,
+      "sha256": "8c7b97a0412302270dcdd33b3e3ad9f67f2e7324a975c0d1dc3aab72579e5786"
+    },
+    {
+      "path": "author/screenshots-c2/mail-correspondence-1440.png",
+      "bytes": 170015,
+      "sha256": "1748165a565846626210b1f0d07dfe156b7c83516fa0bd421f0c6321e2de45ed"
+    },
+    {
+      "path": "author/screenshots-c2/mail-editor-390-dark.json",
+      "bytes": 3175,
+      "sha256": "67a48198de2914a4a2f94038853662cceb3931afd284a98f70ea89b4d7b51c9a"
+    },
+    {
+      "path": "author/screenshots-c2/mail-editor-390-dark.png",
+      "bytes": 47375,
+      "sha256": "5407ff88d6b302854a5c14fbbcad67a0253bcd8d0ebe8498c49404c4a6fb0a2a"
+    },
+    {
+      "path": "author/screenshots-c2/mail-exact-handoff-v1.json",
+      "bytes": 3204,
+      "sha256": "5118cb09e109facaeb91b24d9b21b4b13ab014501b6b24bdc821d095b9414484"
+    },
+    {
+      "path": "author/screenshots-c2/mail-exact-handoff-v1.png",
+      "bytes": 248952,
+      "sha256": "2129644ccbd182061d6a4a069d795934d7f1284639d1cc0d34fbe9cbccc1b438"
+    },
+    {
+      "path": "author/screenshots-c2/mail-inbox-1440-light.json",
+      "bytes": 3204,
+      "sha256": "817edf8f0b8a0d39a207dcd78849a059743f4ab0a2f79481d7a09819aa483791"
+    },
+    {
+      "path": "author/screenshots-c2/mail-inbox-1440-light.png",
+      "bytes": 160774,
+      "sha256": "4253d26eaa2a4ddad88f10c433089f14e95137d2c131185991a236af7a5f4c9f"
+    },
+    {
+      "path": "author/screenshots-c2/mail-list-390-light.json",
+      "bytes": 3117,
+      "sha256": "44611e295376101b5a810fde5164f51acdf1a9794466daf6e985dd6ed8076aee"
+    },
+    {
+      "path": "author/screenshots-c2/mail-list-390-light.png",
+      "bytes": 47064,
+      "sha256": "9e0363c82dfef111c403245a75ed7b974890a9e76227399abbb6968789f7b77d"
+    },
+    {
+      "path": "author/screenshots-c2/mail-offline-1440.json",
+      "bytes": 3340,
+      "sha256": "4488e1dbbae561903f335e52b4a3ebb924a7d56b31356c78f8c3c82e5c8a3dc0"
+    },
+    {
+      "path": "author/screenshots-c2/mail-offline-1440.png",
+      "bytes": 168134,
+      "sha256": "50b210584510cf6abdb39aadad097214cec55b7b6c86c8bb9dfdc26cfb50f949"
+    },
+    {
+      "path": "author/screenshots-c2/mail-reader-390-dark.json",
+      "bytes": 3175,
+      "sha256": "da957cbeefdc9bdf11b5d5fcabdd3c35cd8b52ccc3d8e51b7addd604489c4f07"
+    },
+    {
+      "path": "author/screenshots-c2/mail-reader-390-dark.png",
+      "bytes": 70640,
+      "sha256": "44640a05e6324d82fdfc7266677de973cf76fbed1a24ccaef604f7eb3556a5b4"
+    },
+    {
+      "path": "author/screenshots-c2/mail-reader-390-light.json",
+      "bytes": 3176,
+      "sha256": "9d26a25dc877b2bae6fe4b857fe435f5cfb9a88b8158d036a3cdc65772b1e233"
+    },
+    {
+      "path": "author/screenshots-c2/mail-reader-390-light.png",
+      "bytes": 68608,
+      "sha256": "65d9d75c0925351be7eadcca6f8f5c87b1ab1ee8414111c6677f1ce2a0adabbd"
+    },
+    {
+      "path": "author/screenshots-c2/mail-recovery-resolved-1440.json",
+      "bytes": 3334,
+      "sha256": "b555ecf77bd238daf43b9b0c91372d4184fcd32954c6dacf9453ca8b23b7f1e3"
+    },
+    {
+      "path": "author/screenshots-c2/mail-recovery-resolved-1440.png",
+      "bytes": 175881,
+      "sha256": "b2b5169b5b2c3284eeb3600151da72f35337aa1c48d7045a71e609cfaffe9ed0"
+    },
+    {
+      "path": "author/screenshots-c2/mail-recovery-waiting-task-1440.json",
+      "bytes": 3515,
+      "sha256": "d83ac813d2825f79a8aee2eb61d0355e4049daa5eb52923390f28ac4ea5e2221"
+    },
+    {
+      "path": "author/screenshots-c2/mail-recovery-waiting-task-1440.png",
+      "bytes": 179337,
+      "sha256": "bf1d05d7e422860e97fea536bc69c5fb8beafb3793e04a534ceb1b4af42e5916"
+    },
+    {
+      "path": "author/screenshots-c2/mail-theme-picker-390.json",
+      "bytes": 3176,
+      "sha256": "578298dfe3a82d0564c2ac01099dcd1773dad18d500058f920161e85a32675ed"
+    },
+    {
+      "path": "author/screenshots-c2/mail-theme-picker-390.png",
+      "bytes": 74673,
+      "sha256": "4df3b779d72ad6199eba5e0e561d678b291b5da0a02955e4663a757dacdd2305"
+    },
+    {
+      "path": "author/capture-c2.mjs",
+      "bytes": 10322,
+      "sha256": "fa1c1336facf617c1b59c2d6588b53f3e4ca151d208b41a684630df81f5eb7f7"
+    },
+    {
+      "path": "author/candidate-files-c2.json",
+      "bytes": 13589,
+      "sha256": "50a16ff5a935d8b6b4e8df004a684a629de6b38e53cea08f92a5b37e490dd1f3"
+    }
+  ]
+}

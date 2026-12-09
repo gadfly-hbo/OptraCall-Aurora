@@ -1,0 +1,16 @@
+import type {MailDirectory} from '../shared/mail-contracts.ts';
+import {ManagementClientError} from './management-api.ts';
+import {taskDetail} from './task-api.ts';
+export async function readMail(signal:AbortSignal):Promise<MailDirectory> {
+ try {
+  const response=await fetch('/api/mail',{signal,cache:'no-store'});
+  if(!response.ok)throw new ManagementClientError('READ_FAILED');
+  const v=await response.json();
+  if(v?.contract!=='aurora.mail/1'||typeof v.workspace?.id!=='string'||typeof v.workspace.name!=='string'
+   ||v.actor?.kind!=='local'||typeof v.actor.id!=='string'||typeof v.actor.name!=='string'||!Array.isArray(v.threads)
+   ||v.threads.some((t:MailDirectory['threads'][number])=>!t||!taskDetail(t.task,v.workspace.id)
+    ||!['ready','unknown','unavailable'].includes(t.collaboration)||typeof t.blocked!=='boolean'||typeof t.waitingLocal!=='boolean'
+    ||t.recipient!==null&&typeof t.recipient!=='string'))throw new ManagementClientError('INVALID_RESPONSE');
+  return v as MailDirectory;
+ }catch(error){if(signal.aborted)throw new ManagementClientError('ABORTED');throw error instanceof ManagementClientError?error:new ManagementClientError('NETWORK_ERROR');}
+}

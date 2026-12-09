@@ -81,7 +81,7 @@ async function fixture(t, options = {}, prepareData) {
 
 test('browser I03T: explicit Case Task creation, real reload and property/lifecycle changes use one saved root',async t=>{
  const {page,host,createCase}=await fixture(t);const caseId=await createCase('Task创建的主Case');
- const entry=page.getByRole('button',{name:'任务',exact:true});assert.equal(await entry.isDisabled(),false,'the real Task navigation must be connected');await entry.click();
+ const entry=page.getByRole('combobox',{name:'工作视图',exact:true});assert.equal(await entry.isDisabled(),false,'the real Task navigation must be connected');await entry.selectOption('tasks');
  await page.getByRole('heading',{name:'任务中心',exact:true}).waitFor();await page.getByRole('button',{name:'新建任务',exact:true}).first().click();
  assert.equal(await page.locator('dialog [name=caseId]').inputValue(),'','center must not choose the first Case');
  await page.locator('dialog [name=caseId]').selectOption(caseId);await page.locator('dialog [name=name]').fill('要真正保存的Task');
@@ -540,8 +540,8 @@ test('browser: explicit/system/invalid appearance preferences persist independen
   await page.emulateMedia({ colorScheme: 'light' });
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
   await createCase('外观与业务分别保存');
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('aurora.theme'))), 'system');
-  await page.evaluate(() => localStorage.setItem('aurora.theme', '"invalid"'));
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('aurora.device')).theme), 'system');
+  await page.evaluate(() => localStorage.setItem('aurora.device', JSON.stringify({...JSON.parse(localStorage.getItem('aurora.device')),theme:'invalid'})));
   await page.emulateMedia({ colorScheme: 'dark' }); await page.reload();
   await page.getByRole('heading', { name: '外观与业务分别保存', exact: true }).waitFor();
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
@@ -729,7 +729,7 @@ test('browser: UNKNOWN quick status remains reachable after ordinary in-app navi
   await page.route(`**/api/cases/${id}/status`, async route => { await route.fetch(); await route.abort('failed'); }, { times: 1 });
   await page.getByRole('button', { name: '待观察', exact: true }).click();
   await page.getByRole('button', { name: /核对原结果并重试|核对原推进状态结果/ }).waitFor();
-  await page.locator('.primary-nav').getByRole('button', { name: 'Case', exact: true }).click();
+  await page.getByRole('combobox', { name: '工作视图', exact: true }).selectOption('cases');
   const recovery = page.getByRole('button', { name: /核对原结果并重试|核对原推进状态结果/ });
   assert.equal(await recovery.count(), 1);
   await recovery.click();
