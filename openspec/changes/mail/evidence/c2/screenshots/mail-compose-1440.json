@@ -1,0 +1,129 @@
+{
+  "capturedAt": "2026-12-09T13:48:52.261Z",
+  "timezone": "Asia/Shanghai",
+  "url": "http://127.0.0.1:4319/mail",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "browser": "156.0.8078.79",
+  "theme": "light",
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "7ebccc0731ffe559f4ab428384bb97dd22323229"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 11
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "build": {
+    "commit": "7ebccc0731ffe559f4ab428384bb97dd22323229",
+    "dirty": true,
+    "hostSha256": "197b32648c9bc4c9b6e859199df7b80c5671c8334d3eaf0cd18689ac0920061c",
+    "client": {
+      "app.js": "ba3a28d7b6c994ddeabc158283dc52a9dd2d3677fa45340d7ec3f91fb8f26418",
+      "app.css": "21efbab4cf72e264912a95f9eef45d2e4f64ac4be6be3773a11038ed4dca81a4",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "identity": "Source C2 exact; build dirty=true only original untracked attachments at build; runtime and HTTP assets verified. No injected styles or static product imitation.",
+  "data": "Synthetic Case/Tasks via real HTTP and SQLite; manual facts are synthetic local records, no actual external channel/model/Mac.",
+  "sha256": "9c45da81666f6252c1bb40a50481ecc2bc4b1cee43c05444266f98acacf98b98",
+  "geometry": [
+    {
+      "class": "sidebar ",
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 1000,
+        "top": 0,
+        "right": 240,
+        "bottom": 1000,
+        "left": 0
+      },
+      "scrollHeight": 1000,
+      "clientHeight": 1000
+    },
+    {
+      "class": "topbar",
+      "box": {
+        "x": 240,
+        "y": 0,
+        "width": 1200,
+        "height": 48,
+        "top": 0,
+        "right": 1440,
+        "bottom": 48,
+        "left": 240
+      },
+      "scrollHeight": 47,
+      "clientHeight": 47
+    },
+    {
+      "class": "mail-list-pane",
+      "box": {
+        "x": 240,
+        "y": 48,
+        "width": 368,
+        "height": 952,
+        "top": 48,
+        "right": 608,
+        "bottom": 1000,
+        "left": 240
+      },
+      "scrollHeight": 952,
+      "clientHeight": 952
+    },
+    {
+      "class": "mail-reading-pane",
+      "box": {
+        "x": 608,
+        "y": 48,
+        "width": 832,
+        "height": 952,
+        "top": 48,
+        "right": 1440,
+        "bottom": 1000,
+        "left": 608
+      },
+      "scrollHeight": 952,
+      "clientHeight": 952
+    },
+    {
+      "class": "mail-reader-content",
+      "box": {
+        "x": 608,
+        "y": 101,
+        "width": 832,
+        "height": 899,
+        "top": 101,
+        "right": 1440,
+        "bottom": 1000,
+        "left": 608
+      },
+      "scrollHeight": 2504,
+      "clientHeight": 899
+    }
+  ]
+}

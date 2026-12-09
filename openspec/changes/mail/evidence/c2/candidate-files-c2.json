@@ -1,0 +1,344 @@
+{
+  "base": "dac83492675b88c4ca828d0b7b4f2dba7d0ebbf1",
+  "head": "7ebccc0731ffe559f4ab428384bb97dd22323229",
+  "sourceDeltaFromC1": [
+    "src/client/brief-state.ts",
+    "src/client/brief.tsx",
+    "tests/browser/mail.test.mjs"
+  ],
+  "excluded": "original untracked attachments/ only",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "149848821248afdf2d9f0c788b0abe437b2ab7dc8bc52b2d6c350e7bd30f333a"
+    },
+    {
+      "path": "README.md",
+      "sha256": "3399cab10e1abb5c4f545db1adeeb8795b2dba9d97b204126461a927042e235b"
+    },
+    {
+      "path": "docs/development-plan.md",
+      "sha256": "243adeac217d1876fee11af03c03315b69bc41f022e5ae3374cb436017cc4d09"
+    },
+    {
+      "path": "docs/engineering-foundation.md",
+      "sha256": "aa1b4ad2911ae999224efcc9f3d5e52fda44586300760ad19b91c9f3f772e123"
+    },
+    {
+      "path": "docs/macos-launchers.md",
+      "sha256": "5b2129907a6c599f200b71658145fc5d6d7998f2da10ff834b49584c00ea5d7d"
+    },
+    {
+      "path": "docs/reuse-baseline.md",
+      "sha256": "6cf4608c44909dafd6a493866bc2c98c1da4549077bbed42b45f7adc4b25802c"
+    },
+    {
+      "path": "docs/ui-baseline.md",
+      "sha256": "5ff945df1058016faf1a6ec43f3446379fe99078a6d194969926911a363f0edc"
+    },
+    {
+      "path": "docs/v0.1.0-coverage.json",
+      "sha256": "e3cdaa5d763f853252e12ce67f6bcd5d8be21a99381aef98b1e62b2345800605"
+    },
+    {
+      "path": "docs/v0.1.0-execution-plan.md",
+      "sha256": "605c0a409baf2581a6fdfb9337174ae0d254f7fcbc08779f5f7560da9be0bbff"
+    },
+    {
+      "path": "docs/v0.1.0-task-index.md",
+      "sha256": "c4f16f893d5ba8312a51bb2c99c3e5505e4699dc384031cfa0b9b3e0012f31c3"
+    },
+    {
+      "path": "openspec/changes/mail/browser-reading.md",
+      "sha256": "81901c7a7f68fd7dd2aebe3674e383b5e74f1a18a91ad55717b6791c7b054c8f"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/README.md",
+      "sha256": "8e18db3244ee65dad92b1124e1e60f4e09d4a74a0329cbdd80b5b09fec393615"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/SHA256SUMS",
+      "sha256": "65a0a3ae3f8ba078a6f3b6521a3ecd7aed73d748b1f15dc08eb0837b38e6b8a8"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/candidate-files-c0.json",
+      "sha256": "d1537f12e10d7174fcc2d937eaa49933cb0283233dd758308393310f64e70041"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/candidate-files-c1.json",
+      "sha256": "900992e31ace78bf114445993cecc72b5536d08884cc086be34975e95a51d99d"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/ci-c1.json",
+      "sha256": "66519212580c3e22c88cba454fe8e48219f46aaf036ef8d5fb12aa936933d077"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/independent/evidence-index-c0.json",
+      "sha256": "53882ee511dd7df4929092cd2d8a8488d5fb6ba6a914a95762dad1b03577f08d"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/independent/evidence-index-c1.json",
+      "sha256": "8b1aa660954c2fa3856e323dff8dab221ed72d5f269b2106d3309c9320ec0af3"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/independent/review-c0.md",
+      "sha256": "563240ae9334c14b8cc57563cc47a9cb52fb6303a7e6f6219ded8455ffc38c24"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/independent/review-c1.md",
+      "sha256": "4ca3213a541d1cc7da75dfb74d6dad3ba6abba890ac0bf592f380ed790f6ae8f"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/product-identity.json",
+      "sha256": "43fb770f407d835ceaa810743286dcc10dc3243a5ea5b2c17dee73c2b45dc432"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/raw-history-index.json",
+      "sha256": "80451fc35f5cf12a1e2804d737406e9ea05c50ec1bff1eb1f44b2a3f92f9c68b"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/raw-history.tar.gz",
+      "sha256": "7f4bb38808f6e43192e39ae87345e328b62a9121fea9fcce1f1e8aaefb8e42a5"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/index.json",
+      "sha256": "13189aa6a4be9fb9f41e967d7aced0cf36979f055cbb0904d08e36991663ea61"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-1024-light.json",
+      "sha256": "aae1688d46810d2419032a486ce4ab6c351b5786946f77e27f6c5bd8584a9dc8"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-1024-light.png",
+      "sha256": "55941cb10e6fc93b36003801988c6db9d0f4c8524baef12f477d49e9ee501b6b"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-case-overview-1440.json",
+      "sha256": "db7f764af84eba1c8ee1a547b2d421d9e8c9a95b6353e5c805e6af6f247e7b9c"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-case-overview-1440.png",
+      "sha256": "897602faf956920e9ac3b56c6267c8c377c619a8c4bfb87aeac9b1b4c4db50a5"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-collapsed-1024.json",
+      "sha256": "1be894ef29ee5ca2af58a8bfb8769c9c2ba5f931af555af079c0e0e4283b4236"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-collapsed-1024.png",
+      "sha256": "fb6a4eb5b1890ef802e8c813a2b68236028eda49617be698126c32e1c7ac3fa8"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-compose-1440.json",
+      "sha256": "847e8e55350584305566ef30aa86d74d3808ac4ebf05cb8dce3f992fe2583987"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-compose-1440.png",
+      "sha256": "9c45da81666f6252c1bb40a50481ecc2bc4b1cee43c05444266f98acacf98b98"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-correspondence-1440.json",
+      "sha256": "bfe755af9a84295f3f9e2925667fc549482cf8af1c7e8e6fcb8b2858380cef22"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-correspondence-1440.png",
+      "sha256": "1748165a565846626210b1f0d07dfe156b7c83516fa0bd421f0c6321e2de45ed"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-editor-390-dark.json",
+      "sha256": "014b60258a4f00e3898a4b4b663f89aaa381799bf6e4a6e0a83cd56db925b853"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-editor-390-dark.png",
+      "sha256": "fc75210eb736dff8482987918f83d8a8479fc6f54b4d1a2b4c37e70b62abbd42"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-exact-handoff-v1.json",
+      "sha256": "a8906b435b76779ac2742e18c4b50cc2406db98bd3c8c6e6ad776df1ebe2f02a"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-exact-handoff-v1.png",
+      "sha256": "2129644ccbd182061d6a4a069d795934d7f1284639d1cc0d34fbe9cbccc1b438"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-inbox-1440-light.json",
+      "sha256": "67018cc5e35d2afc32cbaac3c7133c7c171e4964ecbff817b4bdb410606ce269"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-inbox-1440-light.png",
+      "sha256": "fcbb7403218a55202de330a7b3145bcc94dc83f4f3f43908266fd4261843860b"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-list-390-light.json",
+      "sha256": "35ed88f907be8d57a5f3b6c9a6ac44670738c88fa9db09f950d813e9eb5f4e0d"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-list-390-light.png",
+      "sha256": "9e0363c82dfef111c403245a75ed7b974890a9e76227399abbb6968789f7b77d"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-offline-1440.json",
+      "sha256": "b79ba7dd1a8af8afd3c8f34af3d30e8d98baaf7cbc57b450e5715d6feb3875aa"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-offline-1440.png",
+      "sha256": "50b210584510cf6abdb39aadad097214cec55b7b6c86c8bb9dfdc26cfb50f949"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-reader-390-dark.json",
+      "sha256": "a274fee8832ef7d7907572f35b878d7bf6edb39fee07a7b65b2d45aeb0a827fd"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-reader-390-dark.png",
+      "sha256": "44640a05e6324d82fdfc7266677de973cf76fbed1a24ccaef604f7eb3556a5b4"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-reader-390-light.json",
+      "sha256": "b801e226aefedd18e3d4776d294468fef4b9c93a408864e87f42c9c863fd57a2"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-reader-390-light.png",
+      "sha256": "65d9d75c0925351be7eadcca6f8f5c87b1ab1ee8414111c6677f1ce2a0adabbd"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-ready-request-inbox.json",
+      "sha256": "e78a7e5ce75bce7c0513ffc58248d28ef6b4246c2243310c92d951a73fc888fa"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-ready-request-inbox.png",
+      "sha256": "8e797b6a70b43d6d0abc2556156849fc8dd16261438f260c44da6a5cc65cc3d4"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-theme-picker-390.json",
+      "sha256": "5af8bced4e7383b3ec9a1fe2c5125dbe847109d93b84b4bdd6720231d81b5a39"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-theme-picker-390.png",
+      "sha256": "4df3b779d72ad6199eba5e0e561d678b291b5da0a02955e4663a757dacdd2305"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-unknown-draft-inbox.json",
+      "sha256": "035abea355b54e115cb7fd9c1b26f8c533ce2bb96da6edc3a5efedb7e3329db4"
+    },
+    {
+      "path": "openspec/changes/mail/evidence/screenshots/mail-unknown-draft-inbox.png",
+      "sha256": "4eb7e9f0062545e6e2b8d3acdfd5621bf72dd11385ccbfc249aa72270d2e2513"
+    },
+    {
+      "path": "openspec/changes/mail/metadata-handoff-review.md",
+      "sha256": "71b8e7d8d69e2374770e19f5e14295902a4fe8d1b8d6969fd6f10135ac33d6f8"
+    },
+    {
+      "path": "openspec/changes/mail/result.md",
+      "sha256": "85816a4d944d2907e41d75726b77d60e7bff1cd23e03a01a897ffa9dcc5ca744"
+    },
+    {
+      "path": "openspec/changes/mail/spec.md",
+      "sha256": "34e2a8c0266e3bbf4220ae682cc63ee1d4acf9a21a101c20b5d843813cd383c0"
+    },
+    {
+      "path": "openspec/changes/mail/tasks.md",
+      "sha256": "377a25d02cb7f58a6e409052e9b716903b9fce5a4b178272d5ccff7abe3e11a4"
+    },
+    {
+      "path": "openspec/changes/mail/test-mapping.md",
+      "sha256": "9feb6ff92709c9635cb4fc8388d5a054c27db59ed5824ef76a3fa6de574559ff"
+    },
+    {
+      "path": "openspec/changes/mail/ui-acceptance.md",
+      "sha256": "9807bf2188c7e642583ea11716ac84387fcf26be6cf4e19ec89f132271546973"
+    },
+    {
+      "path": "openspec/changes/mail/verification-environment-incident.md",
+      "sha256": "a692df716b9ae08787e26d58a049c67f1cdbc6ace16b9590d8c4d0d9122ffe6a"
+    },
+    {
+      "path": "scripts/macos/open-product.mjs",
+      "sha256": "c910ab2f0d4980d745f0f3afaa6a5d4c2113e9252da41699b6baefb461d2cc45"
+    },
+    {
+      "path": "scripts/smoke.mjs",
+      "sha256": "715b3e2e8d605f80082356177ce067bd48a8ea8c44254ad6957e377fb85750ef"
+    },
+    {
+      "path": "src/client/app.tsx",
+      "sha256": "8d345e042f13553d18c13c818933b268431cddb7bba8af8386242e72022af155"
+    },
+    {
+      "path": "src/client/brief-state.ts",
+      "sha256": "009378b58d8586a00825af956784c1cb8ba8a7ec6e2164991678f19b5b517d97"
+    },
+    {
+      "path": "src/client/brief.tsx",
+      "sha256": "db358bbd820349c9fb3bd491cff0a24f1254a85838aabfb6a273cc9904dca16c"
+    },
+    {
+      "path": "src/client/device-preferences.ts",
+      "sha256": "06e030cd6abcf5bea4006b520959cec4668cadcb81e07b3d4ed7e092d5c16dfa"
+    },
+    {
+      "path": "src/client/mail-api.ts",
+      "sha256": "c591c7f55cdc5e99cfe06451868fc9d03e3293b972b79800bd24795f4c3ccdab"
+    },
+    {
+      "path": "src/client/mail.css",
+      "sha256": "718ffa5691358796f33bcea540a60b815c6b67082a4c99cd19fd165397a76e92"
+    },
+    {
+      "path": "src/client/mail.tsx",
+      "sha256": "0653228f7e42db7a42486120e2346994062a8bb4d5b137280a8c45adfbe84c42"
+    },
+    {
+      "path": "src/client/ui.tsx",
+      "sha256": "36ff0d2081e44d65d876292f40b721790178a7e8ef885dac5171e39ea28eb8e4"
+    },
+    {
+      "path": "src/server/mail.ts",
+      "sha256": "256fac2ffbe7c96a7793937ac47e25c77489ff6b0ea40f343908a4c9f7ab0448"
+    },
+    {
+      "path": "src/server/management-http.ts",
+      "sha256": "49b09754fe15a7c44ad058730e21c68dc032db5c498219c9cadbde6949c0c3b6"
+    },
+    {
+      "path": "src/server/ui-assets.ts",
+      "sha256": "19f4bebccfea9be04d42ed7ffa17aeb53ad9b3d171aceac7b4ade956e4037a38"
+    },
+    {
+      "path": "src/shared/mail-contracts.ts",
+      "sha256": "6e7fb7fbec4f8c1aa70f818384141e37252d61f2ccee80129fdb04bb7466a838"
+    },
+    {
+      "path": "tests/browser/case-project.test.mjs",
+      "sha256": "5c9c56ed16b42f4d947a417e9b848587ac2f068b6b77a5bd74eb147cdcaccbc4"
+    },
+    {
+      "path": "tests/browser/mail-host.mjs",
+      "sha256": "15ed4eb80b77b97565d705c227fad4b0e357d24b7e067fde5ca0e6504356a6b0"
+    },
+    {
+      "path": "tests/browser/mail.test.mjs",
+      "sha256": "3d8250d0d9ab39043149b8b8a56a125f4ad3941af87e9a72d183f3e6f8658f24"
+    },
+    {
+      "path": "tests/client/mail-query.test.ts",
+      "sha256": "c7012a6224650ead4ffe807dc656d15c83583957dc1c33c7aa3ff16506b68a2c"
+    },
+    {
+      "path": "tests/engineering/macos-launcher.test.mjs",
+      "sha256": "21ff4a03e0d03021897a2ecf49a9b207d8db5c610efd5a1437202cca87159a47"
+    },
+    {
+      "path": "tests/engineering/macos-product-entry.test.mjs",
+      "sha256": "1977fe8a216eb9fe9e4ef18ff6cb79f0a6dcb63acf535e3c6177bc2e8ebce62a"
+    },
+    {
+      "path": "tests/server/local-host.test.ts",
+      "sha256": "7fd2e34b3e7e7a793110887843d55131c4a736972dd18dc0639996796842ab42"
+    },
+    {
+      "path": "tests/server/mail.test.ts",
+      "sha256": "8e85dc4366fd5b32fbce722511940fd55a870c5ad01288c531c859577b614bf8"
+    }
+  ]
+}

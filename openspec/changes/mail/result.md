@@ -25,3 +25,15 @@ C1修复服务器测试严格区分无UI资产503/UI_UNAVAILABLE和已构建200/
 C1实际push CI run48310528062两矩阵均SUCCESS，Node26日志193核心+99浏览器全部PASS/0skip；Node25按既有workflow不运行浏览器。C0真实FAIL仍保留。详见[CI](evidence/ci-c1.json)、[独立最终报告](evidence/independent/review-c1.md)和[截图验收](ui-acceptance.md)。13组作者实物及2组独立补充图均亲看，运行身份/合成边界/原始465份证据和hash清单已固定。
 
 本次证据/进度追加不改产品源码、测试、构建/配置、依赖、冻结输入或原始证据，沿明确C1产品身份交付。当前待向用户展示明确C1并取得截图确认；尚未创建PR（含draft），后续PR/head/main CI/合并及工单结案另记，不预写完成。两Mac不操作。
+
+## C2：交付CI暴露的恢复时序
+
+以上C1段落为该阶段原记录，不代替最终head。元数据head `7475ed425f934a291ec4bbbfaf938295a4f1ca77` 的真实push run48314341952随后FAIL：两Node核心193/193及check/audit通过，Node26浏览器98/99，唯一失败为丢失Brief保存ACK后重开，点击核对原结果后未出现保存正文。原日志与此前C1成功均保留，不以重跑掩盖。
+
+确定性RED在重开时暂缓真实Task GET：Brief原请求已读出，但Task明细未就绪，原按钮enabled；其内部save因stale正常拒绝执行，留下悬空可点控件。C2 `7ebccc0731ffe559f4ab428384bb97dd22323229`仅改共享Brief的恢复可用性、按钮disabled和该因果永久回归3路径。控件与原save就绪守门一致；就绪后仍只核原operation，POST/版本不增加。原单与新增定向2/2 GREEN，源码/测试之外未改业务合同、服务权威、布局/样式/冻结输入、SDK、构建或CI。
+
+C2完整83路径manifest `50a16ff5a935d8b6b4e8df004a684a629de6b38e53cea08f92a5b37e490dd1f3`。作者无dist独立Git临时clone、去全部GIT_*后check193/193、完整浏览器100/100 PASS，均0fail/skip/cancel。非作者独立确定性重现C1缺陷并核C2：MAIL12、共享Brief12、核心14及Task/Brief读失败、存储读写拒绝、原GET忙碌/原键恢复全部PASS；无剩余源码问题，[报告及影响矩阵](evidence/c2/independent/review-c2.md)保原字节。不是非作者重跑全193/100。真实C2 push run48316163532两Node矩阵success，Node26核心193/浏览器100、Node25核心193且浏览器按原workflow不跑；双方各自独立读回精确head与原日志。
+
+本次真实C2运行重新拍15图，含原13状态与等待/恢复成功2图；root全部亲看，合成workspace重开身份不变，临时Host已SIGTERM正常停止。C2作者45份及独立53份原始静态证据用新增归档固定，含原CI FAIL、确定性RED与非作者夹具/脚本错误；不覆盖原C0/C1固定42文件/原归档。
+
+C1已在当前chat展示原图与矩阵并发出明确候选确认卡，尚未收到确认。该卡不授权新C2交付；最终以[C2截图候选](ui-acceptance-c2.md)实际展示和明确确认承接，PR仍未创建。原C0/C1固定证据不改写；两Mac未操作。
