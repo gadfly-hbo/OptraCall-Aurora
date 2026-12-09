@@ -71,6 +71,8 @@ export function savePreference(key: string, value: unknown): boolean {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
 }
 export const errorText: Record<string, string> = {
+  INVALID_INPUT:'请核对必填内容、完整日期和所选范围。当前输入已保留。',
+  PROJECT_RETIRED: 'Project活跃写入已退役，请在Case中继续；原历史与操作定位已保留。',
   MATERIAL_UNAVAILABLE:'所选准确材料暂不可读，当前选择与原件保留；核对后再准备或登记提供。',
   REQUIREMENTS_CONFIRMATION:'请核对说明书的交付与验收表达，并由负责人明确判断可理解性。',
   ACTIVE_EXECUTOR:'原有效委托仍在继续；改派须先核对原委托结束及旧资格处置。',
@@ -87,9 +89,8 @@ export const errorText: Record<string, string> = {
   NETWORK_ERROR: '暂时无法连接本地服务。已有内容和当前输入已保留，可以重试。',
   INVALID_RESPONSE: '暂时无法读取有效内容。已有内容已保留，请重试。',
   NOT_FOUND: '此对象不存在。请保留原定位并返回目录核对。',
-  PARENT_CLOSED: '所属 Case 或项目已结束。新工作需先恢复；名称纠错可通过专门入口处理。',
+  PARENT_CLOSED: '所属 Case 已结束。新工作需先恢复；既有事实与留痕纠错可继续处理。',
   INVALID_STATE: '对象状态已变化，请刷新并核对当前状态。当前输入已保留。',
-  INVALID_INPUT: '请核对必填内容、完整日期和所选范围。当前输入已保留。',
   BODY_TOO_LARGE: '本次内容超过单次保存上限，尚未保存。请先复制保留原稿，再缩短内容重试。',
   FORBIDDEN: '当前范围不能完成此操作。当前输入已保留。',
   OPERATION_CONFLICT: '本次保存的输入与原请求不一致，请核对原保存结果。',

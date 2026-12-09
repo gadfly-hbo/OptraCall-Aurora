@@ -1,12 +1,14 @@
+import type {CasePlanningRecord} from './case-planning-contracts.ts';
 import type { WorkspaceInfo } from './contracts.ts';
 import type { CaseRecord } from './case-record-contracts.ts';
 import type { ProjectRecord } from './project-record-contracts.ts';
 import type { CaseRoot,ProjectRoot,TaskRoot,RootOwner,Priority,RootEvent,LocalActor } from './root-contracts.ts';
 
 export type TaskReference = { workspaceId:string;caseId:string;recordId:string;version:number } & (
- {kind:'decision'} | {kind:'agreement';projectId:string});
+ {kind:'decision'} | {kind:'case_agreement'} | {kind:'agreement';projectId:string});
 export type TaskParent<T> = {state:'ready';item:T} | {state:'none'|'missing'|'unavailable';item:null};
-export interface TaskSourceView {ref:TaskReference;state:'ready'|'missing'|'unavailable';record:CaseRecord|ProjectRecord|null;latestVersion:number|null;currentState:string|null}
+export type TaskSourceRecord=CaseRecord|ProjectRecord|CasePlanningRecord;
+export interface TaskSourceView {ref:TaskReference;state:'ready'|'missing'|'unavailable';record:TaskSourceRecord|null;latestVersion:number|null;currentState:string|null}
 export interface TaskDetail {
  contract:'aurora.task-detail/1';item:TaskRoot;
  parent:TaskParent<CaseRoot>;project:TaskParent<ProjectRoot>|null;

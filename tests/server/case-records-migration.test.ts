@@ -1,3 +1,4 @@
+import {historicalProject} from '../fixtures/historical-project.ts';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -19,7 +20,7 @@ test('I02B: recognized v3 upgrades additively without rewriting existing roots, 
   // Only unchanged pre-record root commands are used to populate the exact old DDL.
   const old = createRootCommands(db, w, actor);
   const a = old.createCase({ workspaceId: w, operationId: randomUUID(), name: '原Case' });
-  const p = old.createProject({ workspaceId: w, operationId: randomUUID(), caseId: a.id, name: '原项目' });
+  const p = historicalProject(db,w,a.id,actor,{name:'原项目'});
   // Seed a genuine old-shape Task without invoking the new Task context service.
   const taskId=randomUUID(),operationId=randomUUID(),time='2026-12-04T01:00:00.000Z';
   db.exec('BEGIN IMMEDIATE');
@@ -34,7 +35,7 @@ test('I02B: recognized v3 upgrades additively without rewriting existing roots, 
   const before = Object.fromEntries(tables.map(table => [table, db.prepare(`SELECT * FROM ${table}`).all()])); db.close();
   const store = openWorkspaceStore(dir); t.after(() => store.close());
   const after = new DatabaseSync(path, { readOnly: true }); t.after(() => after.close());
-  assert.equal(after.prepare('PRAGMA user_version').get()?.user_version, 10);
+  assert.equal(after.prepare('PRAGMA user_version').get()?.user_version, 11);
   for (const table of tables) assert.deepEqual(after.prepare(`SELECT * FROM ${table}`).all(), before[table]);
   assert.equal(store.workspace.id, w); assert.equal(store.forActor(actor).caseRecords.view(w, a.id).records.length, 0);
 });

@@ -2,7 +2,7 @@
 
 2026-12-08 · [工单30](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/30)承接[设计确认29](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/29)和原冻结工单27。
 
-**当前基准是已确认候选04（LC-04-c1），包含Case／GSA、决策星图、侧栏收起和全屏／Esc。正式合同／台账已由工单30交付；当前用户授权工单32 TASK-ALIGN的整链与最小真实UI。完整邮箱壳／G/S／I04D不在本包，两台Mac不自动采用。**
+**当前基准是已确认候选04（LC-04-c1），包含Case／GSA、决策星图、侧栏收起和全屏／Esc。正式合同／台账已由工单30交付；TASK-ALIGN已由PR33/main42aeb8e交付；当前用户授权工单34 CASE-TRANSFER的Case节点／共同约定与Project活跃退役。完整邮箱壳／G/S／I04D不在本包，两台Mac不自动采用。**
 
 ## 固定输入与优先关系
 

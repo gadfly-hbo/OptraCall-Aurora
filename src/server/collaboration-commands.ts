@@ -1,3 +1,4 @@
+import type {TaskReference,TaskSourceRecord} from '../shared/task-contracts.ts';
 import {randomUUID} from 'node:crypto';
 import type {DatabaseSync,SQLOutputValue,SQLInputValue} from 'node:sqlite';
 import type {CollaborationCommands,CollaborationInput,CollaborationReceipt,CollaborationView,Handoff,HandoffSnapshot,HandoffState,HandoffSummary,ManualFact,ManualFactInput,ManualFactKind,PrepareHandoffInput,CollaborationRequest,CollaborationRequestInput,CollaborationRequestUpdate} from '../shared/collaboration-contracts.ts';
@@ -13,6 +14,7 @@ import {checkContentSignal} from './content-errors.ts';
 
 type Row=Record<string,SQLOutputValue>;
 interface Port {
+ sourceHistory(ref:TaskReference):TaskSourceRecord[];
  workspaceId:string;actor:LocalActor;scope(value:unknown):void;uuid(value:unknown):string;text(value:unknown,max?:number,empty?:boolean):string;
  canonical(value:unknown):string;fail(code:RootErrorCode,current?:TaskRoot):never;
  getTask(id:string):TaskRoot;getCase(id:string):CaseRoot;getProject(id:string):ProjectRoot;
@@ -46,7 +48,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
  function scope(workspace:string,id:string){p.scope(workspace);return p.getTask(p.uuid(id));}
  function head(id:string){return db.prepare('SELECT * FROM collaboration_heads WHERE workspace_id=? AND task_id=?').get(w,id);}
  function baseline(i:CollaborationInput){const t=scope(i.workspaceId,i.id);p.uuid(i.operationId);integer(i.expectedRevision,1);integer(i.expectedCollaborationRevision);if(t.revision!==i.expectedRevision||Number(head(t.id)?.revision??0)!==i.expectedCollaborationRevision)p.fail('REVISION_CONFLICT',t);return t;}
- function newWork(t:TaskRoot){if(['done','terminated'].includes(t.status))p.fail('INVALID_STATE',t);if(t.caseId&&p.getCase(t.caseId).status==='closed')p.fail('PARENT_CLOSED',t);if(t.projectId){const project=p.getProject(t.projectId);if(project.caseId!==t.caseId)p.fail('FORBIDDEN');if(project.status==='closed')p.fail('PARENT_CLOSED',t);}}
+ function newWork(t:TaskRoot){if(['done','terminated'].includes(t.status))p.fail('INVALID_STATE',t);if(t.caseId&&p.getCase(t.caseId).status==='closed')p.fail('PARENT_CLOSED',t);}
  function handoffValue(r:Row):Handoff{return {id:String(r.id),workspaceId:w,taskId:String(r.task_id),caseId:r.case_id as string|null,projectId:r.project_id as string|null,sequence:Number(r.sequence),kind:r.kind as Handoff['kind'],predecessorId:r.predecessor_id as string|null,recipient:String(r.recipient),visibility:r.visibility as Handoff['visibility'],publicSummary:String(r.public_summary),note:String(r.note),snapshot:JSON.parse(String(r.snapshot_json)) as HandoffSnapshot,actor:{kind:'local',id:String(r.actor_id),name:String(r.actor_name)},preparedAt:String(r.prepared_at)};}
  function getHandoff(t:TaskRoot,id:string){const row=db.prepare('SELECT * FROM handoffs WHERE workspace_id=? AND task_id=? AND id=?').get(w,t.id,p.uuid(id));if(!row)p.fail('NOT_FOUND');return handoffValue(row);}
  function taskHandoffs(id:string){return db.prepare('SELECT * FROM handoffs WHERE workspace_id=? AND task_id=? ORDER BY sequence').all(w,id).map(handoffValue);}
@@ -109,8 +111,8 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
    if(reference.workspaceId!==w||reference.kind!=='input'&&reference.caseId!==t.caseId)p.fail('FORBIDDEN');
    if(reference.kind==='input')return {key,reference,record:null};if(!t.caseId)p.fail('FORBIDDEN');
    try{
-    const h=reference.kind==='decision'?p.caseRecords.history(w,t.caseId,reference.recordId):p.projectRecords.history(w,reference.projectId,reference.recordId);
-    const record=h.versions.find(r=>r.version===reference.version&&r.kind===reference.kind);if(!record)error('INVALID_REFERENCE');return {key,reference,record};
+    const h=p.sourceHistory(reference);
+    const record=h.find(r=>r.version===reference.version&&r.kind===(reference.kind==='case_agreement'?'agreement':reference.kind));if(!record)error('INVALID_REFERENCE');return {key,reference,record};
    }catch(e){if(e&&typeof e==='object'&&'code'in e&&e.code==='FORBIDDEN')throw e;error('INVALID_REFERENCE');}
   });
  }

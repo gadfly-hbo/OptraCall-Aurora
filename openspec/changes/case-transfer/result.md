@@ -1,0 +1,21 @@
+# CASE-TRANSFER 结果（交付进行中）
+
+工单34；基线42aeb8e8c8c7054e7dcc3bd3e9ccff6679383e9f；codex/case-transfer。单作者root在Cloud实施；不读取Mac旧源码，不操作两台Mac。当前为候选检查阶段，**尚无本包用户截图确认、PR或合并**。
+
+XF01–06已接线：schema11增量Case节点/共同约定；精确旧schema只读预检、升级前私有固定SQLite/文件副本与同步、表行/文件hash核验及事务回滚；Case稳定ID/版本/人物/时间/理由/Task准确revision依据；准确case_agreement贯通Task/Brief/manual；原Project全部新写退役、旧深链/准确版本/原操作和来源责任保留；成果准确状态未实现。
+
+`check-final-r4.log`已完整PASS（187项、typecheck/边界/build/隔离smoke）；此前检查原记录保留。Case约定v2不改原v1手工交接、真实原文件保全与重开已用实际产品跑通。旧测试替换依据见[test-mapping](test-mapping.md)；原FAIL保留，不改历史结论。
+
+## 证据状态
+
+- 修改前baseline-check.log：Node26.14.0、178项/build/smoke PASS。
+- 真实RED：xf-red.log、xf-ref-red.log；后续迁移/原回执/备份恢复/依据/闭Case/全退役通道/旧行投影/丢COMMIT ACK及typed client已通过定向检查。
+- 已实施者亲自操作并亲看04及实际产品图，见[browser-reading](browser-reading.md)。真实浏览器全套曾76项71PASS/5FAIL，已修工具定位/旧入口及本包通用提示误删，仍保留该轮结果。随后完整浏览器78/78 PASS；该轮仍不覆盖冷复核新增发现，不能替代最终修复重核。R1–3修复后的作者与独立Node26完整85/85 PASS，R4另补3项及受影响恢复链9/9 PASS；最终集成浏览器现为88项，届时分支/PR真实CI另核。
+- 完整候选已固定71文件作非作者冷复核，初始结论不通过：R1原Project根pending被重写、R2Case较新普通稿被旧回执/UNKNOWN覆盖或删除、R3 1024规划布局偏离04；原独立报告和真实RED保留。已修并通过4项只读恢复及6项保稿/1024定向回归，又发现R4成功旧回执删除另一窗口Project普通稿，已作record/root真实RED→GREEN修复。最终完整候选/逐项矩阵正在重核；职责与复用初核通过，非最终通过。
+- PR前明确候选截图展示/用户确认、实际head/main CI、工单最终回执：待执行；未获门禁不创建PR含draft。
+
+## 数据与运行边界
+
+真实存量未知，已验证为隔离合成库；没有打开用户正式业务库。升级前备份只解决本次变更固定保全，不代表完整I06备份恢复产品。固定备份恢复验证使用另一个隔离目录，未覆盖原库。正常回退应保留schema11数据与原副本，按manifest在新目录恢复旧版本核验，不能用旧二进制直接打开新schema或覆盖当前数据。
+
+当前完整邮箱壳/目标G/S/自办完成/星图/I04D另包；Pi1.4.0、Semantica0.7.0和云知识/市场状态未接线，依赖和锁文件未改。Mac手动采用和用户产品验收分别报告。

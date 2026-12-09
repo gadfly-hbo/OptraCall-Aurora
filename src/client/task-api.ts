@@ -2,24 +2,18 @@ import type { TaskRoot } from '../shared/root-contracts.ts';
 import type { TaskDetail,TaskDirectory,TaskHistoryPage,TaskReference } from '../shared/task-contracts.ts';
 import {createManagementClient,ManagementClientError,managementValidation as v} from './management-api.ts';
 
-const states=['draft','ready','queued','running','review','changes','done','terminated'];
-const priority=(value:unknown)=>['high','normal','low'].includes(String(value));
-function fullDate(value:unknown){return value===null||typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/u.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;}
-export function taskRoot(value:unknown):value is TaskRoot{
- return v.record(value)&&value.kind==='task'&&v.id(value.id)&&v.id(value.workspaceId)&&(value.caseId===null||v.id(value.caseId))&&(value.projectId===null||v.id(value.projectId))&&(value.caseId!==null||value.projectId===null)
-  &&v.str(value.code)&&!!value.code&&v.str(value.name)&&!!value.name.trim()&&v.integer(value.revision)&&value.revision>0
-  &&v.record(value.creator)&&value.creator.kind==='local'&&v.owner(value.creator)&&v.owner(value.owner)&&v.instant(value.createdAt)&&v.instant(value.updatedAt)
-  &&v.str(value.summary)&&v.str(value.purpose)&&priority(value.priority)&&states.includes(String(value.status))&&fullDate(value.dueDate);
-}
+import {taskRoot} from './task-validation.ts';
+export {taskRoot} from './task-validation.ts';
+import {casePlanningRecord} from './case-planning-api.ts';
 function reference(value:unknown,w:string,c:string|null):value is TaskReference{
- return c!==null&&v.record(value)&&value.workspaceId===w&&value.caseId===c&&v.id(value.recordId)&&v.integer(value.version)&&value.version>0&&(value.kind==='decision'||value.kind==='agreement'&&v.id(value.projectId));
+ return c!==null&&v.record(value)&&value.workspaceId===w&&value.caseId===c&&v.id(value.recordId)&&v.integer(value.version)&&value.version>0&&(value.kind==='decision'||value.kind==='case_agreement'||value.kind==='agreement'&&v.id(value.projectId));
 }
 export function taskDetail(value:unknown,w:string,id?:string):value is TaskDetail{
  if(!v.record(value)||value.contract!=='aurora.task-detail/1'||!taskRoot(value.item)||value.item.workspaceId!==w||id&&value.item.id!==id)return false;const item=value.item;
  const parent=(value:unknown,kind:'case'|'project',id:string)=>v.record(value)&&(value.state==='ready'?v.root(value.item)&&value.item.kind===kind&&value.item.workspaceId===w&&value.item.id===id&&(value.item.kind==='case'||value.item.caseId===item.caseId):['missing','unavailable'].includes(String(value.state))&&value.item===null);
  return (item.caseId===null?v.record(value.parent)&&value.parent.state==='none'&&value.parent.item===null:parent(value.parent,'case',item.caseId))&&(item.projectId===null?value.project===null:parent(value.project,'project',item.projectId))
   &&(value.followupOf===null||v.id(value.followupOf))&&['never','unknown','recorded'].includes(String(value.externalHistory))&&value.externalConnection==='not_connected'&&(value.executor===undefined||value.executor===null||v.str(value.executor)&&!!value.executor.trim())
-  &&Array.isArray(value.references)&&value.references.length<=2&&new Set(value.references.map(r=>v.record(r)&&v.record(r.ref)?r.ref.kind:null)).size===value.references.length
+  &&Array.isArray(value.references)&&value.references.length<=3&&new Set(value.references.map(r=>v.record(r)&&v.record(r.ref)?r.ref.kind:null)).size===value.references.length
   &&value.references.every(source=>{
    if(!v.record(source)||!reference(source.ref,w,item.caseId)||!(source.latestVersion===null||v.integer(source.latestVersion)&&source.latestVersion>0)||!(source.currentState===null||v.str(source.currentState)))return false;
    const ref=source.ref;
@@ -27,6 +21,7 @@ export function taskDetail(value:unknown,w:string,id?:string):value is TaskDetai
    if(!v.integer(source.latestVersion)||source.latestVersion<ref.version)return false;
    const record=source.record;
    if(ref.kind==='decision')return v.caseRecord(record,w,ref.caseId)&&record.kind==='decision'&&record.id===ref.recordId&&record.version===ref.version;
+   if(ref.kind==='case_agreement')return casePlanningRecord(record,w,ref.caseId)&&record.kind==='agreement'&&record.id===ref.recordId&&record.version===ref.version;
    return v.projectRecord(record,{workspaceId:w,id:ref.projectId,caseId:ref.caseId,round:Number.MAX_SAFE_INTEGER})&&record.kind==='agreement'&&record.id===ref.recordId&&record.version===ref.version;
   });
 }
@@ -59,7 +54,8 @@ export function createTaskClient(fetchRequest:typeof fetch=globalThis.fetch){
    guard(path,input);
    const result=await request(`/api/operations/${encodeURIComponent(input.operationId)}`,(value):value is {state:'committed'|'not_found';item:TaskRoot|null}=>v.record(value)&&value.contract==='aurora.operation/1'&&(value.state==='committed'&&expected(value.item,path,input)||value.state==='not_found'&&value.item===null));
    if(result.item)return {contract:'aurora.task-mutation/1' as const,item:result.item};
-   try{return await request(path,(value):value is {contract:'aurora.task-mutation/1';item:TaskRoot}=>valid(value,path,input),input);}catch(error){if(error instanceof ManagementClientError&&['REVISION_CONFLICT','PARENT_CLOSED','INVALID_STATE','INVALID_INPUT','FORBIDDEN','NOT_FOUND'].includes(error.code))error.knownUnapplied=true;throw error;}
+   if(path.endsWith('/organize')||input.projectId!=null){const e=new ManagementClientError('PROJECT_RETIRED');e.knownUnapplied=true;throw e;}
+   try{return await request(path,(value):value is {contract:'aurora.task-mutation/1';item:TaskRoot}=>valid(value,path,input),input);}catch(error){if(error instanceof ManagementClientError&&['PROJECT_RETIRED','REVISION_CONFLICT','PARENT_CLOSED','INVALID_STATE','INVALID_INPUT','FORBIDDEN','NOT_FOUND'].includes(error.code))error.knownUnapplied=true;throw error;}
   },
  };
 }

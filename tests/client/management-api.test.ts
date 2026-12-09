@@ -58,7 +58,7 @@ test('PC03 client: Project versions/history/receipts enforce workspace, Project,
 test('PC03 client: unknown original queries before unchanged retry; unavailable original never becomes absence',async()=>{
   const operationId='00000000-0000-4000-8000-000000000005',payload=Object.freeze({workspaceId,operationId,action:'create_node',name:'保留原输入'}),calls:{method:string|undefined;body:unknown}[]=[];
   const client=createManagementClient(async(_,options)=>{calls.push({method:options?.method,body:options?.body});if(options?.method==='GET')return Response.json({contract:'aurora.operation/1',state:'not_found',item:null});return Response.json({error:{code:'REVISION_CONFLICT'}},{status:409});});
-  await assert.rejects(client.resolveProjectRecord(workspaceId,projectId,payload),(error:unknown)=>error instanceof ManagementClientError&&error.code==='REVISION_CONFLICT'&&error.knownUnapplied===true);
-  assert.deepEqual(calls.map(c=>c.method),['GET','POST']);assert.equal(calls[1]!.body,JSON.stringify(payload));
+  await assert.rejects(client.resolveProjectRecord(workspaceId,projectId,payload),(error:unknown)=>error instanceof ManagementClientError&&error.code==='PROJECT_RETIRED'&&error.knownUnapplied===true);
+  assert.deepEqual(calls.map(c=>c.method),['GET']);assert.deepEqual(payload.name,'保留原输入');
   const unavailable=createManagementClient(async()=>{throw new Error('private unavailable');});await assert.rejects(unavailable.resolveProjectRecord(workspaceId,projectId,payload),(error:unknown)=>error instanceof ManagementClientError&&error.knownUnapplied!==true);
 });

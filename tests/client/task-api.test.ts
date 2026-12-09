@@ -4,13 +4,13 @@ import {openWorkspaceStore} from '../../src/server/storage.ts';import {createTas
 const json=(value:unknown,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}});
 const error=(code:string)=>(e:unknown)=>e instanceof ManagementClientError&&e.code===code;
 function fixture(t:{after(fn:()=>void):void}){const dir=mkdtempSync(join(tmpdir(),'aurora-task-client-')),store=openWorkspaceStore(dir);t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});const c=store.forActor({kind:'local',id:'synthetic',name:'合成记录人'}),w=store.workspace.id;
- const a=c.createCase({workspaceId:w,operationId:randomUUID(),name:'合成Case'}),p=c.createProject({workspaceId:w,operationId:randomUUID(),name:'合成项目',caseId:a.id});
- const agreement=c.projectRecords.write({workspaceId:w,operationId:randomUUID(),projectId:p.id,expectedRevision:p.revision,expectedRound:1,expectedVersion:0,action:'save_agreement',content:'准确约定'}).record;
- const task=c.createTask({workspaceId:w,operationId:randomUUID(),name:'合成Task',caseId:a.id,projectId:p.id,references:[{kind:'agreement',workspaceId:w,caseId:a.id,projectId:p.id,recordId:agreement.id,version:1}]});return {w,a,p,task,detail:c.tasks.detail(w,task.id)};
+ const a=c.createCase({workspaceId:w,operationId:randomUUID(),name:'合成Case'}),p=a;
+ const agreement=c.casePlanning.write({workspaceId:w,operationId:randomUUID(),caseId:a.id,expectedRevision:c.get('case',w,a.id).revision,expectedRound:1,expectedVersion:0,action:'save_agreement',content:'准确约定'}).record;
+ const task=c.createTask({workspaceId:w,operationId:randomUUID(),name:'合成Task',caseId:a.id,references:[{kind:'case_agreement',workspaceId:w,caseId:a.id,recordId:agreement.id,version:1}]});return {w,a,p,task,detail:c.tasks.detail(w,task.id)};
 }
 test('TC05/07 client: actual Task envelopes validate parent, scope, exact source versions and immutable identities',async t=>{
  const {w,task,detail}=fixture(t);const api=createTaskClient(async()=>json(detail));assert.deepEqual(await api.detail(w,task.id),detail);
- const bads=[{...detail,item:{...task,workspaceId:randomUUID()}},{...detail,parent:{state:'ready',item:{...detail.parent.item,id:randomUUID()}}},{...detail,project:null},{...detail,references:[{...detail.references[0],record:{...detail.references[0]!.record,version:2}}]},{...detail,references:[{...detail.references[0],ref:{...detail.references[0]!.ref,caseId:randomUUID()}}]},{...detail,item:{...task,creator:{kind:'person',name:'不能冒充实际操作者'}}}];
+ const bads=[{...detail,item:{...task,workspaceId:randomUUID()}},{...detail,parent:{state:'ready',item:{...detail.parent.item,id:randomUUID()}}},{...detail,project:{state:'ready',item:detail.parent.item}},{...detail,references:[{...detail.references[0],record:{...detail.references[0]!.record,version:2}}]},{...detail,references:[{...detail.references[0],ref:{...detail.references[0]!.ref,caseId:randomUUID()}}]},{...detail,item:{...task,creator:{kind:'person',name:'不能冒充实际操作者'}}}];
  for(const bad of bads)await assert.rejects(createTaskClient(async()=>json(bad)).detail(w,task.id),error('INVALID_RESPONSE'));
  const missing={...detail,references:detail.references.map(r=>({...r,state:'unavailable',record:null,latestVersion:null,currentState:null}))};assert.equal((await createTaskClient(async()=>json(missing)).detail(w,task.id)).references[0]!.state,'unavailable');
 });

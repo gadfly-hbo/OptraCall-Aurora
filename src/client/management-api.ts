@@ -167,7 +167,7 @@ export function createManagementClient(fetchRequest: typeof fetch = globalThis.f
     try { value = await response.json(); }
     catch { throw new ManagementClientError(payload ? 'OUTCOME_UNKNOWN' : 'INVALID_RESPONSE', response.status); }
     if (!response.ok) {
-      const allowedCodes = ['INVALID_INPUT', 'INVALID_HOST', 'INVALID_ORIGIN', 'INVALID_MEDIA_TYPE', 'BODY_TOO_LARGE', 'FORBIDDEN', 'NOT_FOUND', 'PARENT_CLOSED', 'INVALID_STATE', 'REVISION_CONFLICT', 'OPERATION_CONFLICT', 'STORAGE_UNKNOWN','MATERIAL_UNAVAILABLE','REQUIREMENTS_CONFIRMATION','ACTIVE_EXECUTOR','INVALID_REFERENCE','HANDOFF_CONFLICT','CONTENT_NOT_READY','CONTENT_CHANGED','CONTENT_MISSING','ABORTED'];
+      const allowedCodes = ['PROJECT_RETIRED','INVALID_INPUT', 'INVALID_HOST', 'INVALID_ORIGIN', 'INVALID_MEDIA_TYPE', 'BODY_TOO_LARGE', 'FORBIDDEN', 'NOT_FOUND', 'PARENT_CLOSED', 'INVALID_STATE', 'REVISION_CONFLICT', 'OPERATION_CONFLICT', 'STORAGE_UNKNOWN','MATERIAL_UNAVAILABLE','REQUIREMENTS_CONFIRMATION','ACTIVE_EXECUTOR','INVALID_REFERENCE','HANDOFF_CONFLICT','CONTENT_NOT_READY','CONTENT_CHANGED','CONTENT_MISSING','ABORTED'];
       const code = record(value) && record(value.error) && str(value.error.code) && allowedCodes.includes(value.error.code) ? value.error.code : 'HTTP_ERROR';
       const current = record(value) && root(value.current) ? value.current : undefined;
       throw new ManagementClientError(payload && (response.status >= 500 || code === 'STORAGE_UNKNOWN') ? 'OUTCOME_UNKNOWN' : code, response.status, current);
@@ -191,8 +191,7 @@ export function createManagementClient(fetchRequest: typeof fetch = globalThis.f
         record(value) && value.contract === 'aurora.operation/1' && (value.state === 'committed' && projectReceipt(value.item,workspaceId,projectId,payload)
           || value.state === 'not_found' && value.item === null));
       if (result.item) return result.item;
-      try { return await request(`/api/projects/${encodeURIComponent(projectId)}/records`, (value: unknown): value is ProjectRecordReceipt => projectReceipt(value,workspaceId,projectId,payload),payload); }
-      catch (error) { if (error instanceof ManagementClientError && ['REVISION_CONFLICT','PARENT_CLOSED','INVALID_STATE'].includes(error.code)) error.knownUnapplied = true; throw error; }
+      const retired=new ManagementClientError('PROJECT_RETIRED');retired.knownUnapplied=true;throw retired;
     },
     records: (workspaceId: string, caseId: string, signal?: AbortSignal) => request(`/api/cases/${encodeURIComponent(caseId)}/records`,
       (value: unknown): value is CaseRecordsView => recordsView(value, workspaceId, caseId), undefined, signal),
@@ -219,7 +218,9 @@ export function createManagementClient(fetchRequest: typeof fetch = globalThis.f
       const result = await request(`/api/operations/${encodeURIComponent(payload.operationId)}`, (value: unknown): value is { state: 'committed' | 'not_found'; item: CaseRoot | ProjectRoot | null } =>
         record(value) && value.contract === 'aurora.operation/1' && ((value.state === 'committed' && root(value.item)) || (value.state === 'not_found' && value.item === null)));
       // Not-found alone is not failure. Only this wholly local, durable-idempotent command is safe to retry unchanged.
-      return result.item ? { contract: 'aurora.mutation/1', item: result.item } : request(path, mutation, payload);
+      if(result.item)return {contract:'aurora.mutation/1',item:result.item};
+      if(path.startsWith('/api/projects')){const e=new ManagementClientError('PROJECT_RETIRED');e.knownUnapplied=true;throw e;}
+      return request(path,mutation,payload);
     },
   };
 }

@@ -1,0 +1,830 @@
+{
+  "schema": 10,
+  "actor": {
+    "kind": "local",
+    "id": "synthetic:legacy10",
+    "name": "合成历史操作者"
+  },
+  "workspaceId": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+  "caseId": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+  "otherCaseId": "fa3f4f62-419b-438a-9226-8052e939c79b",
+  "projectId": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+  "otherProjectId": "bde217b0-967a-4a77-bc02-0e546eb1a302",
+  "nodeId": "dda89aec-f8fe-44c1-83ad-7f5f8d9b80e5",
+  "agreementId": "804e938f-4a84-4553-9880-1f6560080f14",
+  "taskId": "2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf",
+  "handoffId": "de344458-94f8-44b7-8c9d-8d89a9f8df93",
+  "contentId": "3ad54fda-bdd6-4470-8ae4-970bc6f6d796",
+  "inputs": {
+    "project": {
+      "workspaceId": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+      "operationId": "7e486b2b-70cb-47c8-a62f-25a40e731dee",
+      "name": "同名原项目",
+      "caseId": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+      "owner": {
+        "kind": "person",
+        "name": "原Project甲"
+      },
+      "scope": "甲的范围",
+      "expectedDelivery": "甲的预期",
+      "dueDate": "2026-12-30"
+    },
+    "agreement": {
+      "workspaceId": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+      "operationId": "1f701cc8-a877-4e45-ba57-009df413bb42",
+      "projectId": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+      "expectedRevision": 3,
+      "expectedRound": 1,
+      "action": "save_agreement",
+      "expectedVersion": 1,
+      "content": "甲准确约定v2\r\n"
+    },
+    "task": {
+      "workspaceId": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+      "operationId": "57e524e3-ff78-4b7a-a90a-9287143b501c",
+      "caseId": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+      "projectId": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+      "name": "旧Project任务",
+      "owner": {
+        "kind": "person",
+        "name": "原任务负责人"
+      },
+      "initialBrief": {
+        "body": "交付原始证据与结论\r\n验收核对原件。",
+        "references": [
+          {
+            "kind": "agreement",
+            "workspaceId": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+            "caseId": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+            "projectId": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+            "recordId": "804e938f-4a84-4553-9880-1f6560080f14",
+            "version": 1
+          }
+        ],
+        "providedBy": "原提供人"
+      }
+    }
+  },
+  "tables": {
+    "brief_documents": [
+      {
+        "id": "68ef9b51-cbc1-44b0-88fa-c5d702575001",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "task_id": "2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "current_version": 1
+      }
+    ],
+    "brief_drafts": [
+      {
+        "id": "0110dea7-2e54-40b9-9486-25c20b3a67e8",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "task_id": "2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "revision": 1,
+        "base_version": 1,
+        "base_task_revision": 1,
+        "body": "尚未提交稿\r\n",
+        "references_json": "[{\"kind\":\"agreement\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"recordId\":\"804e938f-4a84-4553-9880-1f6560080f14\",\"version\":1,\"role\":\"constraint\",\"coverage\":\"full\",\"metadata\":{\"label\":\"项目共用约定 804e938f\",\"recordedAt\":\"2026-12-08T23:29:43.476Z\",\"recordedBy\":\"合成历史操作者\"}}]",
+        "reason": "",
+        "provided_by": "",
+        "updated_at": "2026-12-08T23:29:43.488Z"
+      }
+    ],
+    "brief_events": [
+      {
+        "id": "142f89d5-732c-46c0-ad90-6066283b39b2",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "task",
+        "subject_id": "2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "task_id": "2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf",
+        "revision": 1,
+        "action": "brief_saved",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "operation_id": "57e524e3-ff78-4b7a-a90a-9287143b501c",
+        "changes_json": "{\"brief\":{\"before\":null,\"after\":{\"id\":\"68ef9b51-cbc1-44b0-88fa-c5d702575001\",\"version\":1}}}",
+        "occurred_at": "2026-12-08T23:29:43.484Z",
+        "reason": null
+      }
+    ],
+    "brief_versions": [
+      {
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "document_id": "68ef9b51-cbc1-44b0-88fa-c5d702575001",
+        "version": 1,
+        "body": "交付原始证据与结论\r\n验收核对原件。",
+        "references_json": "[{\"kind\":\"agreement\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"recordId\":\"804e938f-4a84-4553-9880-1f6560080f14\",\"version\":1,\"role\":\"constraint\",\"coverage\":\"full\",\"metadata\":{\"label\":\"项目共用约定 804e938f\",\"recordedAt\":\"2026-12-08T23:29:43.476Z\",\"recordedBy\":\"合成历史操作者\"}}]",
+        "reason": "",
+        "provided_by": "原提供人",
+        "saved_at": "2026-12-08T23:29:43.484Z",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者"
+      }
+    ],
+    "case_record_counters": [],
+    "case_record_events": [],
+    "case_record_versions": [],
+    "case_records": [],
+    "case_summary_selections": [],
+    "cases": [
+      {
+        "id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "code": "C-000001",
+        "name": "多来源承接Case",
+        "creator_id": "synthetic:legacy10",
+        "creator_name": "合成历史操作者",
+        "owner_json": "{\"kind\":\"person\",\"name\":\"Case原责任人\"}",
+        "revision": 1,
+        "created_at": "2026-12-08T23:29:43.461Z",
+        "updated_at": "2026-12-08T23:29:43.461Z",
+        "background": "保留Case原背景",
+        "expected_outcome": "不以Project关闭代结束",
+        "priority": "normal",
+        "status": "active",
+        "round": 1
+      },
+      {
+        "id": "fa3f4f62-419b-438a-9226-8052e939c79b",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "code": "C-000002",
+        "name": "其他Case",
+        "creator_id": "synthetic:legacy10",
+        "creator_name": "合成历史操作者",
+        "owner_json": "{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"}",
+        "revision": 1,
+        "created_at": "2026-12-08T23:29:43.464Z",
+        "updated_at": "2026-12-08T23:29:43.464Z",
+        "background": "",
+        "expected_outcome": "",
+        "priority": "normal",
+        "status": "active",
+        "round": 1
+      }
+    ],
+    "collaboration_events": [
+      {
+        "id": "2e35924f-1893-4044-82ff-df4c5e1eed94",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "task",
+        "subject_id": "2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "task_id": "2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf",
+        "revision": 2,
+        "action": "collaboration_changed",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "operation_id": "dcfe92fd-e05d-41a7-a931-58facbc1f2d7",
+        "changes_json": "{\"collaboration\":{\"before\":{\"revision\":0},\"after\":{\"revision\":1,\"action\":\"prepare\",\"recordId\":\"de344458-94f8-44b7-8c9d-8d89a9f8df93\",\"handoffId\":\"de344458-94f8-44b7-8c9d-8d89a9f8df93\",\"label\":\"准备手工交接准确材料，尚未登记发送\"}}}",
+        "occurred_at": "2026-12-08T23:29:43.513Z",
+        "reason": "准备手工交接准确材料，尚未登记发送"
+      },
+      {
+        "id": "7ffd7d88-c995-4f61-96ea-435766cee558",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "task",
+        "subject_id": "2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "task_id": "2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf",
+        "revision": 3,
+        "action": "collaboration_changed",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "operation_id": "d74fcc86-458f-4c0f-a1bd-535619fb53a4",
+        "changes_json": "{\"collaboration\":{\"before\":{\"revision\":1},\"after\":{\"revision\":2,\"action\":\"fact\",\"recordId\":\"2e475e66-dac9-466a-bf77-3a8652fc5ecd\",\"handoffId\":\"de344458-94f8-44b7-8c9d-8d89a9f8df93\",\"label\":\"人工交接记录：sent\"}},\"status\":{\"before\":\"draft\",\"after\":\"queued\"}}",
+        "occurred_at": "2026-12-08T23:29:43.520Z",
+        "reason": "人工交接记录：sent"
+      }
+    ],
+    "collaboration_facts": [
+      {
+        "id": "2e475e66-dac9-466a-bf77-3a8652fc5ecd",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "task_id": "2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf",
+        "handoff_id": "de344458-94f8-44b7-8c9d-8d89a9f8df93",
+        "revision": 2,
+        "kind": "sent",
+        "payload_json": "{\"id\":\"2e475e66-dac9-466a-bf77-3a8652fc5ecd\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"taskId\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"handoffId\":\"de344458-94f8-44b7-8c9d-8d89a9f8df93\",\"kind\":\"sent\",\"revision\":2,\"actor\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"source\":\"manual\",\"evidence\":\"合成历史事实\",\"occurredAt\":null,\"recordedAt\":\"2026-12-08T23:29:43.518Z\",\"materialsProvided\":true,\"rightsDisposition\":\"\",\"priorStateBasis\":\"\",\"applied\":true}",
+        "operation_id": "d74fcc86-458f-4c0f-a1bd-535619fb53a4"
+      }
+    ],
+    "collaboration_heads": [
+      {
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "task_id": "2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf",
+        "revision": 2,
+        "current_handoff_id": "de344458-94f8-44b7-8c9d-8d89a9f8df93",
+        "adopted_handoff_id": null
+      }
+    ],
+    "collaboration_request_events": [],
+    "collaboration_requests": [],
+    "content_intents": [
+      {
+        "operation_id": "edc77aac-8cca-458f-8c5e-9d785347a39b",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "request_digest": "a50181d4d2421417496bd8a894ca79dfb7cefae5b560ee8b33aab23d375778e0",
+        "input_json": "{\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"operationId\":\"edc77aac-8cca-458f-8c5e-9d785347a39b\",\"name\":\"原件.bin\",\"sizeBytes\":5,\"sha256\":\"4259d3f5151edfc7205e3e7c3fde341e237968666aad8946dcbcf6a374502c60\",\"mediaType\":\"application/octet-stream\",\"representation\":{\"kind\":\"original_bytes\"}}",
+        "content_id": "3ad54fda-bdd6-4470-8ae4-970bc6f6d796",
+        "started_at": "2026-12-08T23:29:43.491Z"
+      }
+    ],
+    "cp_events": [
+      {
+        "id": "6beccb70-85cf-4581-af75-6e00b80f683c",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "project",
+        "subject_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "revision": 5,
+        "action": "closed",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "operation_id": "9ae43eb4-f1ac-4c6c-ab30-8c27892fe018",
+        "changes_json": "{\"status\":{\"before\":\"active\",\"after\":\"closed\"},\"round\":{\"before\":1,\"after\":1}}",
+        "occurred_at": "2026-12-08T23:29:43.522Z",
+        "reason": "原Project结束",
+        "record_id": "1affa5a5-8794-4123-8ffb-97fb79c30eaa"
+      }
+    ],
+    "handoff_contents": [
+      {
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "handoff_id": "de344458-94f8-44b7-8c9d-8d89a9f8df93",
+        "content_id": "3ad54fda-bdd6-4470-8ae4-970bc6f6d796"
+      }
+    ],
+    "handoffs": [
+      {
+        "id": "de344458-94f8-44b7-8c9d-8d89a9f8df93",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "task_id": "2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "sequence": 1,
+        "kind": "initial",
+        "predecessor_id": null,
+        "brief_id": "68ef9b51-cbc1-44b0-88fa-c5d702575001",
+        "brief_version": 1,
+        "recipient": "原人工协作者",
+        "visibility": "restricted",
+        "public_summary": "",
+        "note": "原准确交接",
+        "snapshot_json": "{\"task\":{\"id\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"code\":\"T-000001\",\"name\":\"旧Project任务\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\"},\"brief\":{\"id\":\"68ef9b51-cbc1-44b0-88fa-c5d702575001\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"taskId\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"version\":1,\"body\":\"交付原始证据与结论\\r\\n验收核对原件。\",\"references\":[{\"kind\":\"agreement\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"recordId\":\"804e938f-4a84-4553-9880-1f6560080f14\",\"version\":1,\"role\":\"constraint\",\"coverage\":\"full\",\"metadata\":{\"label\":\"项目共用约定 804e938f\",\"recordedAt\":\"2026-12-08T23:29:43.476Z\",\"recordedBy\":\"合成历史操作者\"}}],\"reason\":\"\",\"providedBy\":\"原提供人\",\"savedAt\":\"2026-12-08T23:29:43.484Z\",\"actor\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"}},\"references\":[],\"contents\":[{\"id\":\"3ad54fda-bdd6-4470-8ae4-970bc6f6d796\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"operationId\":\"edc77aac-8cca-458f-8c5e-9d785347a39b\",\"name\":\"原件.bin\",\"sizeBytes\":5,\"sha256\":\"4259d3f5151edfc7205e3e7c3fde341e237968666aad8946dcbcf6a374502c60\",\"mediaType\":\"application/octet-stream\",\"representation\":{\"kind\":\"original_bytes\"},\"actor\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"savedAt\":\"2026-12-08T23:29:43.504Z\"}]}",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "prepared_at": "2026-12-08T23:29:43.512Z",
+        "operation_id": "dcfe92fd-e05d-41a7-a931-58facbc1f2d7"
+      }
+    ],
+    "project_record_events": [
+      {
+        "id": "0fd4ecfa-21ba-436f-8e1f-2d1dff735b1b",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "project",
+        "subject_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "revision": 2,
+        "action": "milestone_created",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "operation_id": "1d37401d-911b-4050-be54-10216f25981d",
+        "changes_json": "{\"projectRecord\":{\"before\":null,\"after\":{\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"recordId\":\"dda89aec-f8fe-44c1-83ad-7f5f8d9b80e5\",\"kind\":\"milestone\",\"version\":1}}}",
+        "occurred_at": "2026-12-08T23:29:43.472Z",
+        "reason": null,
+        "record_id": "dda89aec-f8fe-44c1-83ad-7f5f8d9b80e5"
+      },
+      {
+        "id": "7c9edfef-8459-48d1-a186-b0c01f3cd2f8",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "project",
+        "subject_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "revision": 3,
+        "action": "agreement_saved",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "operation_id": "7f4c83dd-4722-4b34-a90e-dd92350c8095",
+        "changes_json": "{\"projectRecord\":{\"before\":null,\"after\":{\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"recordId\":\"804e938f-4a84-4553-9880-1f6560080f14\",\"kind\":\"agreement\",\"version\":1}}}",
+        "occurred_at": "2026-12-08T23:29:43.476Z",
+        "reason": null,
+        "record_id": "804e938f-4a84-4553-9880-1f6560080f14"
+      },
+      {
+        "id": "b92dc847-a107-4f84-89a3-06ab5b3b6d59",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "project",
+        "subject_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "revision": 4,
+        "action": "agreement_saved",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "operation_id": "1f701cc8-a877-4e45-ba57-009df413bb42",
+        "changes_json": "{\"projectRecord\":{\"before\":{\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"recordId\":\"804e938f-4a84-4553-9880-1f6560080f14\",\"kind\":\"agreement\",\"version\":1},\"after\":{\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"recordId\":\"804e938f-4a84-4553-9880-1f6560080f14\",\"kind\":\"agreement\",\"version\":2}}}",
+        "occurred_at": "2026-12-08T23:29:43.478Z",
+        "reason": null,
+        "record_id": "804e938f-4a84-4553-9880-1f6560080f14"
+      },
+      {
+        "id": "10abd69e-1567-406f-928b-b8ee3811bcde",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "project",
+        "subject_id": "bde217b0-967a-4a77-bc02-0e546eb1a302",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "bde217b0-967a-4a77-bc02-0e546eb1a302",
+        "revision": 2,
+        "action": "milestone_created",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "operation_id": "e26448be-8ea3-4f4f-acf8-ac51ffbdbf26",
+        "changes_json": "{\"projectRecord\":{\"before\":null,\"after\":{\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"projectId\":\"bde217b0-967a-4a77-bc02-0e546eb1a302\",\"recordId\":\"eac5c7be-5e9e-42d8-8775-8ce160ce08ba\",\"kind\":\"milestone\",\"version\":1}}}",
+        "occurred_at": "2026-12-08T23:29:43.480Z",
+        "reason": null,
+        "record_id": "eac5c7be-5e9e-42d8-8775-8ce160ce08ba"
+      },
+      {
+        "id": "18bb879a-bf2c-40e6-9261-8c1f134e2f08",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "project",
+        "subject_id": "bde217b0-967a-4a77-bc02-0e546eb1a302",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "bde217b0-967a-4a77-bc02-0e546eb1a302",
+        "revision": 3,
+        "action": "agreement_saved",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "operation_id": "aad5964d-5465-4b96-8d69-342e68d30890",
+        "changes_json": "{\"projectRecord\":{\"before\":null,\"after\":{\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"projectId\":\"bde217b0-967a-4a77-bc02-0e546eb1a302\",\"recordId\":\"634a5588-161f-4375-a378-3cdc59def303\",\"kind\":\"agreement\",\"version\":1}}}",
+        "occurred_at": "2026-12-08T23:29:43.482Z",
+        "reason": null,
+        "record_id": "634a5588-161f-4375-a378-3cdc59def303"
+      }
+    ],
+    "project_record_versions": [
+      {
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "project_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "record_id": "dda89aec-f8fe-44c1-83ad-7f5f8d9b80e5",
+        "version": 1,
+        "round": 1,
+        "name": "同名关键节点",
+        "due_date": "2026-12-20",
+        "content": "原节点正文",
+        "state": "pending",
+        "action": "create_node",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "recorded_at": "2026-12-08T23:29:43.472Z",
+        "reason": null
+      },
+      {
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "project_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "record_id": "804e938f-4a84-4553-9880-1f6560080f14",
+        "version": 1,
+        "round": 1,
+        "name": "",
+        "due_date": null,
+        "content": "甲准确约定v1",
+        "state": null,
+        "action": "save_agreement",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "recorded_at": "2026-12-08T23:29:43.476Z",
+        "reason": null
+      },
+      {
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "project_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "record_id": "804e938f-4a84-4553-9880-1f6560080f14",
+        "version": 2,
+        "round": 1,
+        "name": "",
+        "due_date": null,
+        "content": "甲准确约定v2",
+        "state": null,
+        "action": "save_agreement",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "recorded_at": "2026-12-08T23:29:43.478Z",
+        "reason": null
+      },
+      {
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "project_id": "bde217b0-967a-4a77-bc02-0e546eb1a302",
+        "record_id": "eac5c7be-5e9e-42d8-8775-8ce160ce08ba",
+        "version": 1,
+        "round": 1,
+        "name": "同名关键节点",
+        "due_date": null,
+        "content": "乙节点不可合并",
+        "state": "pending",
+        "action": "create_node",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "recorded_at": "2026-12-08T23:29:43.480Z",
+        "reason": null
+      },
+      {
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "project_id": "bde217b0-967a-4a77-bc02-0e546eb1a302",
+        "record_id": "634a5588-161f-4375-a378-3cdc59def303",
+        "version": 1,
+        "round": 1,
+        "name": "",
+        "due_date": null,
+        "content": "乙不同约定",
+        "state": null,
+        "action": "save_agreement",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "recorded_at": "2026-12-08T23:29:43.482Z",
+        "reason": null
+      }
+    ],
+    "project_records": [
+      {
+        "id": "dda89aec-f8fe-44c1-83ad-7f5f8d9b80e5",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "kind": "milestone"
+      },
+      {
+        "id": "804e938f-4a84-4553-9880-1f6560080f14",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "kind": "agreement"
+      },
+      {
+        "id": "eac5c7be-5e9e-42d8-8775-8ce160ce08ba",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "bde217b0-967a-4a77-bc02-0e546eb1a302",
+        "kind": "milestone"
+      },
+      {
+        "id": "634a5588-161f-4375-a378-3cdc59def303",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "bde217b0-967a-4a77-bc02-0e546eb1a302",
+        "kind": "agreement"
+      }
+    ],
+    "projects": [
+      {
+        "id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "code": "P-000001",
+        "name": "同名原项目",
+        "creator_id": "synthetic:legacy10",
+        "creator_name": "合成历史操作者",
+        "owner_json": "{\"kind\":\"person\",\"name\":\"原Project甲\"}",
+        "revision": 5,
+        "created_at": "2026-12-08T23:29:43.467Z",
+        "updated_at": "2026-12-08T23:29:43.522Z",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "scope": "甲的范围",
+        "expected_delivery": "甲的预期",
+        "due_date": "2026-12-30",
+        "status": "closed",
+        "round": 1
+      },
+      {
+        "id": "bde217b0-967a-4a77-bc02-0e546eb1a302",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "code": "P-000002",
+        "name": "同名原项目",
+        "creator_id": "synthetic:legacy10",
+        "creator_name": "合成历史操作者",
+        "owner_json": "{\"kind\":\"person\",\"name\":\"原Project乙\"}",
+        "revision": 3,
+        "created_at": "2026-12-08T23:29:43.469Z",
+        "updated_at": "2026-12-08T23:29:43.482Z",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "scope": "乙的范围",
+        "expected_delivery": "乙的预期",
+        "due_date": null,
+        "status": "active",
+        "round": 1
+      }
+    ],
+    "root_closures": [
+      {
+        "id": "1affa5a5-8794-4123-8ffb-97fb79c30eaa",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "project",
+        "root_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "round": 1,
+        "revision": 5,
+        "outcome": "completed",
+        "reason": "原Project结束",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "occurred_at": "2026-12-08T23:29:43.522Z",
+        "snapshot_json": "{\"unfinishedTasks\":1,\"unfinishedProjects\":0,\"milestones\":[{\"id\":\"dda89aec-f8fe-44c1-83ad-7f5f8d9b80e5\",\"version\":1,\"name\":\"同名关键节点\",\"state\":\"pending\"}]}"
+      }
+    ],
+    "root_counters": [
+      {
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "case",
+        "value": 2
+      },
+      {
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "project",
+        "value": 2
+      },
+      {
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "task",
+        "value": 1
+      }
+    ],
+    "root_events": [
+      {
+        "id": "2c5c4e0d-77b4-4e85-959e-969b1762b4e3",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "case",
+        "subject_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": null,
+        "task_id": null,
+        "revision": 1,
+        "action": "created",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "operation_id": "db5868e1-a2f4-4f97-9dec-60e631a0c7c9",
+        "changes_json": "{\"name\":{\"before\":null,\"after\":\"多来源承接Case\"}}",
+        "occurred_at": "2026-12-08T23:29:43.461Z"
+      },
+      {
+        "id": "164ade50-7ef2-40a3-8cd0-cad5c6176507",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "case",
+        "subject_id": "fa3f4f62-419b-438a-9226-8052e939c79b",
+        "case_id": "fa3f4f62-419b-438a-9226-8052e939c79b",
+        "project_id": null,
+        "task_id": null,
+        "revision": 1,
+        "action": "created",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "operation_id": "87d34887-f0d1-434f-b69c-bd5d62276bb7",
+        "changes_json": "{\"name\":{\"before\":null,\"after\":\"其他Case\"}}",
+        "occurred_at": "2026-12-08T23:29:43.464Z"
+      },
+      {
+        "id": "0a8875ec-f1b7-4ea9-a397-52304eeb2360",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "project",
+        "subject_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "task_id": null,
+        "revision": 1,
+        "action": "created",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "operation_id": "7e486b2b-70cb-47c8-a62f-25a40e731dee",
+        "changes_json": "{\"name\":{\"before\":null,\"after\":\"同名原项目\"}}",
+        "occurred_at": "2026-12-08T23:29:43.467Z"
+      },
+      {
+        "id": "b5654329-e022-44b2-8f66-ff55e54b3777",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "project",
+        "subject_id": "bde217b0-967a-4a77-bc02-0e546eb1a302",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "bde217b0-967a-4a77-bc02-0e546eb1a302",
+        "task_id": null,
+        "revision": 1,
+        "action": "created",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "operation_id": "2c4492a9-d3b5-4bd0-946f-b5ea4efbfb1f",
+        "changes_json": "{\"name\":{\"before\":null,\"after\":\"同名原项目\"}}",
+        "occurred_at": "2026-12-08T23:29:43.469Z"
+      },
+      {
+        "id": "0a99fc21-3025-41f3-8a7c-8f288f904fc0",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "kind": "task",
+        "subject_id": "2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "task_id": "2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf",
+        "revision": 1,
+        "action": "created",
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "operation_id": "57e524e3-ff78-4b7a-a90a-9287143b501c",
+        "changes_json": "{\"name\":{\"before\":null,\"after\":\"旧Project任务\"},\"owner\":{\"before\":null,\"after\":{\"kind\":\"person\",\"name\":\"原任务负责人\"}},\"dueDate\":{\"before\":null,\"after\":null},\"priority\":{\"before\":null,\"after\":\"normal\"},\"summary\":{\"before\":null,\"after\":\"\"},\"purpose\":{\"before\":null,\"after\":\"\"},\"status\":{\"before\":null,\"after\":\"draft\"}}",
+        "occurred_at": "2026-12-08T23:29:43.484Z"
+      }
+    ],
+    "root_operations": [
+      {
+        "id": "db5868e1-a2f4-4f97-9dec-60e631a0c7c9",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "actor_id": "synthetic:legacy10",
+        "request_digest": "9292c2fd34e87fe95d171612f6d6f4ba0696841f942d2664a6fcb70af76871bb",
+        "result_json": "{\"kind\":\"case\",\"id\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"code\":\"C-000001\",\"name\":\"多来源承接Case\",\"creator\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"owner\":{\"kind\":\"person\",\"name\":\"Case原责任人\"},\"revision\":1,\"createdAt\":\"2026-12-08T23:29:43.461Z\",\"updatedAt\":\"2026-12-08T23:29:43.461Z\",\"background\":\"保留Case原背景\",\"expectedOutcome\":\"不以Project关闭代结束\",\"priority\":\"normal\",\"status\":\"active\",\"round\":1}",
+        "created_at": "2026-12-08T23:29:43.462Z"
+      },
+      {
+        "id": "87d34887-f0d1-434f-b69c-bd5d62276bb7",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "actor_id": "synthetic:legacy10",
+        "request_digest": "f52c7942e2d86ac494aac2e0069ecb11af3549e09ec91e8bd31c9831403a6d99",
+        "result_json": "{\"kind\":\"case\",\"id\":\"fa3f4f62-419b-438a-9226-8052e939c79b\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"code\":\"C-000002\",\"name\":\"其他Case\",\"creator\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"owner\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"revision\":1,\"createdAt\":\"2026-12-08T23:29:43.464Z\",\"updatedAt\":\"2026-12-08T23:29:43.464Z\",\"background\":\"\",\"expectedOutcome\":\"\",\"priority\":\"normal\",\"status\":\"active\",\"round\":1}",
+        "created_at": "2026-12-08T23:29:43.465Z"
+      },
+      {
+        "id": "7e486b2b-70cb-47c8-a62f-25a40e731dee",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "actor_id": "synthetic:legacy10",
+        "request_digest": "4149db6dba53a9728e9f4f3086a16fc5cbd2fe74310d7c9fb687d80f8a4c124d",
+        "result_json": "{\"kind\":\"project\",\"id\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"code\":\"P-000001\",\"name\":\"同名原项目\",\"creator\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"owner\":{\"kind\":\"person\",\"name\":\"原Project甲\"},\"revision\":1,\"createdAt\":\"2026-12-08T23:29:43.467Z\",\"updatedAt\":\"2026-12-08T23:29:43.467Z\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"scope\":\"甲的范围\",\"expectedDelivery\":\"甲的预期\",\"dueDate\":\"2026-12-30\",\"status\":\"active\",\"round\":1}",
+        "created_at": "2026-12-08T23:29:43.467Z"
+      },
+      {
+        "id": "2c4492a9-d3b5-4bd0-946f-b5ea4efbfb1f",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "actor_id": "synthetic:legacy10",
+        "request_digest": "87124afbff6fbd40ec39a00c2bf476d8623ee158c7dcf4eda0e1db991709b1d1",
+        "result_json": "{\"kind\":\"project\",\"id\":\"bde217b0-967a-4a77-bc02-0e546eb1a302\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"code\":\"P-000002\",\"name\":\"同名原项目\",\"creator\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"owner\":{\"kind\":\"person\",\"name\":\"原Project乙\"},\"revision\":1,\"createdAt\":\"2026-12-08T23:29:43.469Z\",\"updatedAt\":\"2026-12-08T23:29:43.469Z\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"scope\":\"乙的范围\",\"expectedDelivery\":\"乙的预期\",\"dueDate\":null,\"status\":\"active\",\"round\":1}",
+        "created_at": "2026-12-08T23:29:43.470Z"
+      },
+      {
+        "id": "1d37401d-911b-4050-be54-10216f25981d",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "actor_id": "synthetic:legacy10",
+        "request_digest": "5ffe762b89470790112a96b4a381f2b58c62df4686cacccaaa3fc853ff522e13",
+        "result_json": "{\"contract\":\"aurora.project-record-mutation/1\",\"operationId\":\"1d37401d-911b-4050-be54-10216f25981d\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"item\":{\"kind\":\"project\",\"id\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"code\":\"P-000001\",\"name\":\"同名原项目\",\"creator\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"owner\":{\"kind\":\"person\",\"name\":\"原Project甲\"},\"revision\":2,\"createdAt\":\"2026-12-08T23:29:43.467Z\",\"updatedAt\":\"2026-12-08T23:29:43.472Z\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"scope\":\"甲的范围\",\"expectedDelivery\":\"甲的预期\",\"dueDate\":\"2026-12-30\",\"status\":\"active\",\"round\":1},\"record\":{\"id\":\"dda89aec-f8fe-44c1-83ad-7f5f8d9b80e5\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"kind\":\"milestone\",\"version\":1,\"round\":1,\"name\":\"同名关键节点\",\"dueDate\":\"2026-12-20\",\"content\":\"原节点正文\",\"state\":\"pending\",\"action\":\"create_node\",\"actor\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"recordedAt\":\"2026-12-08T23:29:43.472Z\",\"reason\":null,\"refs\":[]}}",
+        "created_at": "2026-12-08T23:29:43.473Z"
+      },
+      {
+        "id": "7f4c83dd-4722-4b34-a90e-dd92350c8095",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "actor_id": "synthetic:legacy10",
+        "request_digest": "7bc7a1c7a0452ac1c9b9880f2756e306660fe643affe6dd0c56472db7c9e4704",
+        "result_json": "{\"contract\":\"aurora.project-record-mutation/1\",\"operationId\":\"7f4c83dd-4722-4b34-a90e-dd92350c8095\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"item\":{\"kind\":\"project\",\"id\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"code\":\"P-000001\",\"name\":\"同名原项目\",\"creator\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"owner\":{\"kind\":\"person\",\"name\":\"原Project甲\"},\"revision\":3,\"createdAt\":\"2026-12-08T23:29:43.467Z\",\"updatedAt\":\"2026-12-08T23:29:43.476Z\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"scope\":\"甲的范围\",\"expectedDelivery\":\"甲的预期\",\"dueDate\":\"2026-12-30\",\"status\":\"active\",\"round\":1},\"record\":{\"id\":\"804e938f-4a84-4553-9880-1f6560080f14\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"kind\":\"agreement\",\"version\":1,\"round\":1,\"name\":\"\",\"dueDate\":null,\"content\":\"甲准确约定v1\",\"state\":null,\"action\":\"save_agreement\",\"actor\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"recordedAt\":\"2026-12-08T23:29:43.476Z\",\"reason\":null,\"refs\":[]}}",
+        "created_at": "2026-12-08T23:29:43.476Z"
+      },
+      {
+        "id": "1f701cc8-a877-4e45-ba57-009df413bb42",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "actor_id": "synthetic:legacy10",
+        "request_digest": "294053003b88328c4f5f27764648657131c5cf392238cdb717993c10b1d1cbe6",
+        "result_json": "{\"contract\":\"aurora.project-record-mutation/1\",\"operationId\":\"1f701cc8-a877-4e45-ba57-009df413bb42\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"item\":{\"kind\":\"project\",\"id\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"code\":\"P-000001\",\"name\":\"同名原项目\",\"creator\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"owner\":{\"kind\":\"person\",\"name\":\"原Project甲\"},\"revision\":4,\"createdAt\":\"2026-12-08T23:29:43.467Z\",\"updatedAt\":\"2026-12-08T23:29:43.478Z\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"scope\":\"甲的范围\",\"expectedDelivery\":\"甲的预期\",\"dueDate\":\"2026-12-30\",\"status\":\"active\",\"round\":1},\"record\":{\"id\":\"804e938f-4a84-4553-9880-1f6560080f14\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"kind\":\"agreement\",\"version\":2,\"round\":1,\"name\":\"\",\"dueDate\":null,\"content\":\"甲准确约定v2\",\"state\":null,\"action\":\"save_agreement\",\"actor\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"recordedAt\":\"2026-12-08T23:29:43.478Z\",\"reason\":null,\"refs\":[]}}",
+        "created_at": "2026-12-08T23:29:43.478Z"
+      },
+      {
+        "id": "e26448be-8ea3-4f4f-acf8-ac51ffbdbf26",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "actor_id": "synthetic:legacy10",
+        "request_digest": "88cac22adbc38ac42f997330a1cfae68175cb0b79ed6aabe3b20150feea8c97c",
+        "result_json": "{\"contract\":\"aurora.project-record-mutation/1\",\"operationId\":\"e26448be-8ea3-4f4f-acf8-ac51ffbdbf26\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"projectId\":\"bde217b0-967a-4a77-bc02-0e546eb1a302\",\"item\":{\"kind\":\"project\",\"id\":\"bde217b0-967a-4a77-bc02-0e546eb1a302\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"code\":\"P-000002\",\"name\":\"同名原项目\",\"creator\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"owner\":{\"kind\":\"person\",\"name\":\"原Project乙\"},\"revision\":2,\"createdAt\":\"2026-12-08T23:29:43.469Z\",\"updatedAt\":\"2026-12-08T23:29:43.480Z\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"scope\":\"乙的范围\",\"expectedDelivery\":\"乙的预期\",\"dueDate\":null,\"status\":\"active\",\"round\":1},\"record\":{\"id\":\"eac5c7be-5e9e-42d8-8775-8ce160ce08ba\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"projectId\":\"bde217b0-967a-4a77-bc02-0e546eb1a302\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"kind\":\"milestone\",\"version\":1,\"round\":1,\"name\":\"同名关键节点\",\"dueDate\":null,\"content\":\"乙节点不可合并\",\"state\":\"pending\",\"action\":\"create_node\",\"actor\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"recordedAt\":\"2026-12-08T23:29:43.480Z\",\"reason\":null,\"refs\":[]}}",
+        "created_at": "2026-12-08T23:29:43.480Z"
+      },
+      {
+        "id": "aad5964d-5465-4b96-8d69-342e68d30890",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "actor_id": "synthetic:legacy10",
+        "request_digest": "39e55e2d6b48fd978765b28a410aa0dd3a490346531a6e4daf808fcee356c818",
+        "result_json": "{\"contract\":\"aurora.project-record-mutation/1\",\"operationId\":\"aad5964d-5465-4b96-8d69-342e68d30890\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"projectId\":\"bde217b0-967a-4a77-bc02-0e546eb1a302\",\"item\":{\"kind\":\"project\",\"id\":\"bde217b0-967a-4a77-bc02-0e546eb1a302\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"code\":\"P-000002\",\"name\":\"同名原项目\",\"creator\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"owner\":{\"kind\":\"person\",\"name\":\"原Project乙\"},\"revision\":3,\"createdAt\":\"2026-12-08T23:29:43.469Z\",\"updatedAt\":\"2026-12-08T23:29:43.482Z\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"scope\":\"乙的范围\",\"expectedDelivery\":\"乙的预期\",\"dueDate\":null,\"status\":\"active\",\"round\":1},\"record\":{\"id\":\"634a5588-161f-4375-a378-3cdc59def303\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"projectId\":\"bde217b0-967a-4a77-bc02-0e546eb1a302\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"kind\":\"agreement\",\"version\":1,\"round\":1,\"name\":\"\",\"dueDate\":null,\"content\":\"乙不同约定\",\"state\":null,\"action\":\"save_agreement\",\"actor\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"recordedAt\":\"2026-12-08T23:29:43.482Z\",\"reason\":null,\"refs\":[]}}",
+        "created_at": "2026-12-08T23:29:43.482Z"
+      },
+      {
+        "id": "57e524e3-ff78-4b7a-a90a-9287143b501c",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "actor_id": "synthetic:legacy10",
+        "request_digest": "04833320f854e2b79814daee773a8ac32300895406f3a8961e4b1e083335ddc7",
+        "result_json": "{\"kind\":\"task\",\"id\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"code\":\"T-000001\",\"name\":\"旧Project任务\",\"creator\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"owner\":{\"kind\":\"person\",\"name\":\"原任务负责人\"},\"revision\":1,\"createdAt\":\"2026-12-08T23:29:43.484Z\",\"updatedAt\":\"2026-12-08T23:29:43.484Z\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"draft\"}",
+        "created_at": "2026-12-08T23:29:43.486Z"
+      },
+      {
+        "id": "1d237d2c-f53e-43f3-8da3-780e5ef20ef5",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "actor_id": "synthetic:legacy10",
+        "request_digest": "f6043bf7e98b54cde3a074272a6e6a55d809ad39af084389c30ebf1890d76d0d",
+        "result_json": "{\"contract\":\"aurora.brief-draft-mutation/1\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"taskId\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"operationId\":\"1d237d2c-f53e-43f3-8da3-780e5ef20ef5\",\"item\":{\"kind\":\"task\",\"id\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"code\":\"T-000001\",\"name\":\"旧Project任务\",\"creator\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"owner\":{\"kind\":\"person\",\"name\":\"原任务负责人\"},\"revision\":1,\"createdAt\":\"2026-12-08T23:29:43.484Z\",\"updatedAt\":\"2026-12-08T23:29:43.484Z\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"draft\"},\"current\":{\"id\":\"68ef9b51-cbc1-44b0-88fa-c5d702575001\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"taskId\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"version\":1,\"body\":\"交付原始证据与结论\\r\\n验收核对原件。\",\"references\":[{\"kind\":\"agreement\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"recordId\":\"804e938f-4a84-4553-9880-1f6560080f14\",\"version\":1,\"role\":\"constraint\",\"coverage\":\"full\",\"metadata\":{\"label\":\"项目共用约定 804e938f\",\"recordedAt\":\"2026-12-08T23:29:43.476Z\",\"recordedBy\":\"合成历史操作者\"}}],\"reason\":\"\",\"providedBy\":\"原提供人\",\"savedAt\":\"2026-12-08T23:29:43.484Z\",\"actor\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"}},\"draft\":{\"id\":\"0110dea7-2e54-40b9-9486-25c20b3a67e8\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"taskId\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"actor\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"revision\":1,\"baseVersion\":1,\"baseTaskRevision\":1,\"body\":\"尚未提交稿\\r\\n\",\"references\":[{\"kind\":\"agreement\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"recordId\":\"804e938f-4a84-4553-9880-1f6560080f14\",\"version\":1,\"role\":\"constraint\",\"coverage\":\"full\",\"metadata\":{\"label\":\"项目共用约定 804e938f\",\"recordedAt\":\"2026-12-08T23:29:43.476Z\",\"recordedBy\":\"合成历史操作者\"}}],\"reason\":\"\",\"providedBy\":\"\",\"updatedAt\":\"2026-12-08T23:29:43.488Z\"},\"changed\":true}",
+        "created_at": "2026-12-08T23:29:43.489Z"
+      },
+      {
+        "id": "edc77aac-8cca-458f-8c5e-9d785347a39b",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "actor_id": "synthetic:legacy10",
+        "request_digest": "a50181d4d2421417496bd8a894ca79dfb7cefae5b560ee8b33aab23d375778e0",
+        "result_json": "{\"contract\":\"aurora.content-receipt/1\",\"operationId\":\"edc77aac-8cca-458f-8c5e-9d785347a39b\",\"content\":{\"id\":\"3ad54fda-bdd6-4470-8ae4-970bc6f6d796\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"operationId\":\"edc77aac-8cca-458f-8c5e-9d785347a39b\",\"name\":\"原件.bin\",\"sizeBytes\":5,\"sha256\":\"4259d3f5151edfc7205e3e7c3fde341e237968666aad8946dcbcf6a374502c60\",\"mediaType\":\"application/octet-stream\",\"representation\":{\"kind\":\"original_bytes\"},\"actor\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"savedAt\":\"2026-12-08T23:29:43.504Z\"}}",
+        "created_at": "2026-12-08T23:29:43.504Z"
+      },
+      {
+        "id": "dcfe92fd-e05d-41a7-a931-58facbc1f2d7",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "actor_id": "synthetic:legacy10",
+        "request_digest": "215c77c2c884cc88fbf8a69711255775f3639ee76a87c5201c2f4bdfde2bfb2b",
+        "result_json": "{\"contract\":\"aurora.collaboration-mutation/1\",\"operationId\":\"dcfe92fd-e05d-41a7-a931-58facbc1f2d7\",\"taskId\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"item\":{\"kind\":\"task\",\"id\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"code\":\"T-000001\",\"name\":\"旧Project任务\",\"creator\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"owner\":{\"kind\":\"person\",\"name\":\"原任务负责人\"},\"revision\":2,\"createdAt\":\"2026-12-08T23:29:43.484Z\",\"updatedAt\":\"2026-12-08T23:29:43.513Z\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"draft\"},\"revision\":1,\"action\":\"prepare\",\"handoff\":{\"id\":\"de344458-94f8-44b7-8c9d-8d89a9f8df93\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"taskId\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"sequence\":1,\"kind\":\"initial\",\"predecessorId\":null,\"recipient\":\"原人工协作者\",\"visibility\":\"restricted\",\"publicSummary\":\"\",\"note\":\"原准确交接\",\"snapshot\":{\"task\":{\"id\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"code\":\"T-000001\",\"name\":\"旧Project任务\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\"},\"brief\":{\"id\":\"68ef9b51-cbc1-44b0-88fa-c5d702575001\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"taskId\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"version\":1,\"body\":\"交付原始证据与结论\\r\\n验收核对原件。\",\"references\":[{\"kind\":\"agreement\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"recordId\":\"804e938f-4a84-4553-9880-1f6560080f14\",\"version\":1,\"role\":\"constraint\",\"coverage\":\"full\",\"metadata\":{\"label\":\"项目共用约定 804e938f\",\"recordedAt\":\"2026-12-08T23:29:43.476Z\",\"recordedBy\":\"合成历史操作者\"}}],\"reason\":\"\",\"providedBy\":\"原提供人\",\"savedAt\":\"2026-12-08T23:29:43.484Z\",\"actor\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"}},\"references\":[],\"contents\":[{\"id\":\"3ad54fda-bdd6-4470-8ae4-970bc6f6d796\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"operationId\":\"edc77aac-8cca-458f-8c5e-9d785347a39b\",\"name\":\"原件.bin\",\"sizeBytes\":5,\"sha256\":\"4259d3f5151edfc7205e3e7c3fde341e237968666aad8946dcbcf6a374502c60\",\"mediaType\":\"application/octet-stream\",\"representation\":{\"kind\":\"original_bytes\"},\"actor\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"savedAt\":\"2026-12-08T23:29:43.504Z\"}]},\"actor\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"preparedAt\":\"2026-12-08T23:29:43.512Z\"},\"recordId\":\"de344458-94f8-44b7-8c9d-8d89a9f8df93\",\"changed\":true}",
+        "created_at": "2026-12-08T23:29:43.513Z"
+      },
+      {
+        "id": "d74fcc86-458f-4c0f-a1bd-535619fb53a4",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "actor_id": "synthetic:legacy10",
+        "request_digest": "30a09b159c14a96cc06b606d9ff8b40ca0908d67429ca417c860b64e27f7a12d",
+        "result_json": "{\"contract\":\"aurora.collaboration-mutation/1\",\"operationId\":\"d74fcc86-458f-4c0f-a1bd-535619fb53a4\",\"taskId\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"item\":{\"kind\":\"task\",\"id\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"code\":\"T-000001\",\"name\":\"旧Project任务\",\"creator\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"owner\":{\"kind\":\"person\",\"name\":\"原任务负责人\"},\"revision\":3,\"createdAt\":\"2026-12-08T23:29:43.484Z\",\"updatedAt\":\"2026-12-08T23:29:43.520Z\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"summary\":\"\",\"purpose\":\"\",\"dueDate\":null,\"priority\":\"normal\",\"status\":\"queued\"},\"revision\":2,\"action\":\"fact\",\"handoff\":{\"id\":\"de344458-94f8-44b7-8c9d-8d89a9f8df93\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"taskId\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"sequence\":1,\"kind\":\"initial\",\"predecessorId\":null,\"recipient\":\"原人工协作者\",\"visibility\":\"restricted\",\"publicSummary\":\"\",\"note\":\"原准确交接\",\"snapshot\":{\"task\":{\"id\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"code\":\"T-000001\",\"name\":\"旧Project任务\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\"},\"brief\":{\"id\":\"68ef9b51-cbc1-44b0-88fa-c5d702575001\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"taskId\":\"2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"version\":1,\"body\":\"交付原始证据与结论\\r\\n验收核对原件。\",\"references\":[{\"kind\":\"agreement\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"projectId\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"recordId\":\"804e938f-4a84-4553-9880-1f6560080f14\",\"version\":1,\"role\":\"constraint\",\"coverage\":\"full\",\"metadata\":{\"label\":\"项目共用约定 804e938f\",\"recordedAt\":\"2026-12-08T23:29:43.476Z\",\"recordedBy\":\"合成历史操作者\"}}],\"reason\":\"\",\"providedBy\":\"原提供人\",\"savedAt\":\"2026-12-08T23:29:43.484Z\",\"actor\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"}},\"references\":[],\"contents\":[{\"id\":\"3ad54fda-bdd6-4470-8ae4-970bc6f6d796\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"operationId\":\"edc77aac-8cca-458f-8c5e-9d785347a39b\",\"name\":\"原件.bin\",\"sizeBytes\":5,\"sha256\":\"4259d3f5151edfc7205e3e7c3fde341e237968666aad8946dcbcf6a374502c60\",\"mediaType\":\"application/octet-stream\",\"representation\":{\"kind\":\"original_bytes\"},\"actor\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"savedAt\":\"2026-12-08T23:29:43.504Z\"}]},\"actor\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"preparedAt\":\"2026-12-08T23:29:43.512Z\"},\"recordId\":\"2e475e66-dac9-466a-bf77-3a8652fc5ecd\",\"changed\":true}",
+        "created_at": "2026-12-08T23:29:43.520Z"
+      },
+      {
+        "id": "9ae43eb4-f1ac-4c6c-ab30-8c27892fe018",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "actor_id": "synthetic:legacy10",
+        "request_digest": "8454ac3256dcfedc4469c12eed59521615e2003c2961cc7fad2057857f9a138a",
+        "result_json": "{\"kind\":\"project\",\"id\":\"6e1da243-7b22-4aa0-870a-5dcd281a6443\",\"workspaceId\":\"f664f569-ee78-4b1c-9983-a321f44e93e7\",\"code\":\"P-000001\",\"name\":\"同名原项目\",\"creator\":{\"kind\":\"local\",\"id\":\"synthetic:legacy10\",\"name\":\"合成历史操作者\"},\"owner\":{\"kind\":\"person\",\"name\":\"原Project甲\"},\"revision\":5,\"createdAt\":\"2026-12-08T23:29:43.467Z\",\"updatedAt\":\"2026-12-08T23:29:43.522Z\",\"caseId\":\"2f41eb30-04d3-40b2-b5c5-78941a1cf73b\",\"scope\":\"甲的范围\",\"expectedDelivery\":\"甲的预期\",\"dueDate\":\"2026-12-30\",\"status\":\"closed\",\"round\":1}",
+        "created_at": "2026-12-08T23:29:43.523Z"
+      }
+    ],
+    "root_reopens": [],
+    "stored_contents": [
+      {
+        "id": "3ad54fda-bdd6-4470-8ae4-970bc6f6d796",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "operation_id": "edc77aac-8cca-458f-8c5e-9d785347a39b",
+        "name": "原件.bin",
+        "size_bytes": 5,
+        "sha256": "4259d3f5151edfc7205e3e7c3fde341e237968666aad8946dcbcf6a374502c60",
+        "media_type": "application/octet-stream",
+        "representation": "original_bytes",
+        "coverage": null,
+        "actor_id": "synthetic:legacy10",
+        "actor_name": "合成历史操作者",
+        "saved_at": "2026-12-08T23:29:43.504Z"
+      }
+    ],
+    "task_agreement_refs": [],
+    "task_decision_refs": [],
+    "task_events": [],
+    "task_origins": [
+      {
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "task_id": "2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "followup_of": null
+      }
+    ],
+    "tasks": [
+      {
+        "id": "2ee15a35-b4e6-4954-a0d5-c8bd6e14afcf",
+        "workspace_id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "code": "T-000001",
+        "name": "旧Project任务",
+        "creator_id": "synthetic:legacy10",
+        "creator_name": "合成历史操作者",
+        "owner_json": "{\"kind\":\"person\",\"name\":\"原任务负责人\"}",
+        "revision": 3,
+        "created_at": "2026-12-08T23:29:43.484Z",
+        "updated_at": "2026-12-08T23:29:43.520Z",
+        "case_id": "2f41eb30-04d3-40b2-b5c5-78941a1cf73b",
+        "project_id": "6e1da243-7b22-4aa0-870a-5dcd281a6443",
+        "summary": "",
+        "purpose": "",
+        "due_date": null,
+        "priority": "normal",
+        "status": "queued"
+      }
+    ],
+    "workspaces": [
+      {
+        "singleton": 1,
+        "id": "f664f569-ee78-4b1c-9983-a321f44e93e7",
+        "name": "Aurora",
+        "created_at": "2026-12-08T23:29:43.389Z"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "contents/3ad54fda-bdd6-4470-8ae4-970bc6f6d796/payload",
+      "base64": "AP8NCkE="
+    }
+  ]
+}

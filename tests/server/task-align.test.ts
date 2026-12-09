@@ -24,10 +24,10 @@ test('NA03/04: first Case association preserves origin, requires both revisions 
  assert.throws(()=>r.tasks.associate({...request,expectedCaseRevision:99}),code('REVISION_CONFLICT'));
  const linked=r.tasks.associate(request);assert.equal(linked.caseId,c.id);assert.equal(linked.owner,null);assert.equal(linked.id,task.id);assert.deepEqual(r.tasks.associate(request),linked);assert.deepEqual(r.briefs.view(w,task.id).current,brief);assert.equal(r.tasks.history(w,task.id).events.find(x=>x.action==='created')!.caseId,null);assert.ok(r.events(w,c.id).some(e=>e.taskId===task.id&&e.action==='task_organized'));assert.ok(!r.events(w,c.id).some(e=>e.taskId===task.id&&e.action==='created'));
  assert.throws(()=>r.tasks.associate({...request,operationId:randomUUID(),expectedRevision:linked.revision}),code('INVALID_STATE'));
- const project=r.createProject({workspaceId:w,operationId:randomUUID(),name:'原项目兼容',caseId:c.id}),agreement=r.projectRecords.write({workspaceId:w,operationId:randomUUID(),projectId:project.id,expectedRevision:project.revision,expectedRound:1,action:'save_agreement',expectedVersion:0,content:'首次关联后明确采用的准确约定'}).record;
- const refs=[{kind:'agreement' as const,workspaceId:w,caseId:c.id,projectId:project.id,recordId:agreement.id,version:1}];
+ const agreement=r.casePlanning.write({workspaceId:w,operationId:randomUUID(),caseId:c.id,expectedRevision:c.revision,expectedRound:1,action:'save_agreement',expectedVersion:0,content:'首次关联后明确采用的准确约定'}).record;
+ const refs=[{kind:'case_agreement' as const,workspaceId:w,caseId:c.id,recordId:agreement.id,version:1}];
  const draft=r.briefs.saveDraft({workspaceId:w,operationId:randomUUID(),id:task.id,expectedDraftRevision:0,baseVersion:1,baseTaskRevision:linked.revision,body:'关联后的工作要求',references:refs,reason:'明确选材',providedBy:''});
- const saved=r.briefs.save({workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:linked.revision,expectedVersion:1,draftRevision:draft.draft!.revision});assert.equal(saved.current!.caseId,null);assert.deepEqual(r.briefs.agreementUsage(w,project.id,agreement.id,1).tasks,[{task:saved.item,versions:[2]}]);assert.deepEqual(r.briefs.version(w,task.id,1).version,brief);
+ const saved=r.briefs.save({workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:linked.revision,expectedVersion:1,draftRevision:draft.draft!.revision});assert.equal(saved.current!.caseId,null);assert.deepEqual(r.briefs.caseAgreementUsage(w,c.id,agreement.id,1).tasks,[{task:saved.item,versions:[2]}]);assert.deepEqual(r.briefs.version(w,task.id,1).version,brief);
 });
 
 test('NA04/06: closed, foreign, unknown provenance and failed association event cannot change identity or leave receipts',t=>{

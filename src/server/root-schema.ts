@@ -1,3 +1,4 @@
+import {CASE_PLANNING_SCHEMA} from './case-planning-schema.ts';
 import {COLLABORATION_SCHEMA} from './collaboration-schema.ts';
 import {CONTENT_SCHEMA} from './content-schema.ts';
 import { BRIEF_SCHEMA } from './brief-schema.ts';
@@ -7,7 +8,7 @@ import { CASE_RECORD_SCHEMA } from './case-record-schema.ts';
 import { TASK_SCHEMA } from './task-schema.ts';
 import {migrateTaskAlignmentSchema} from './task-alignment-schema.ts';
 
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 export const WORKSPACE_SCHEMA = `CREATE TABLE workspaces (
   singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
   id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),
@@ -175,6 +176,7 @@ export function hasExpectedSchema(db: DatabaseSync, version: number): boolean {
         migrateTaskAlignmentSchema(reference);
         reference.exec('COMMIT');
       }
+      if(version>=11)reference.exec(CASE_PLANNING_SCHEMA);
       expected.set(version, signature(reference));
     } finally { reference.close(); }
   }

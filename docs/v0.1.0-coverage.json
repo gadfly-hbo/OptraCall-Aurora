@@ -461,7 +461,7 @@
     {
       "id": "TASK-ALIGN",
       "title": "独立Task、首次主Case关联与Brief/manual适配",
-      "status": "pending",
+      "status": "delivered",
       "depends_on": [
         "SPEC-ALIGN",
         "I03T",
@@ -473,7 +473,9 @@
       "evidence": [
         "openspec/changes/task-align/spec.md",
         "openspec/changes/task-align/result.md",
-        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/32"
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/32",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/33",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/32#issuecomment-7522502306"
       ]
     },
     {
@@ -486,7 +488,10 @@
         "I02C"
       ],
       "acceptance": "逐Aurora记录映射与隔离副本故障／回退验证，Case节点／约定准确版与新ref／reader，旧Project准确只读，活跃目录／写入／搜索／表单退役；不变造原关闭／owner事实，完整交付成果消费者归I04D/A。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/case-transfer/spec.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/34"
+      ]
     },
     {
       "id": "MAIL",

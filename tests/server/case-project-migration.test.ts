@@ -28,10 +28,9 @@ test('I02: recognized I01 schema2 upgrades without rewriting roots, old events o
   const store = openWorkspaceStore(dir); t.after(() => store.close());
   assert.equal(store.workspace.id, workspaceId);
   const upgraded = new DatabaseSync(path, { readOnly: true }); t.after(() => upgraded.close());
-  assert.equal(upgraded.prepare('PRAGMA user_version').get()?.user_version, 10);
+  assert.equal(upgraded.prepare('PRAGMA user_version').get()?.user_version, 11);
   for (const table of tables) assert.deepEqual(upgraded.prepare(`SELECT * FROM ${table}`).all(), before[table]);
   const c = store.forActor({ kind: 'local', id: 'synthetic', name: '合成操作者' });
   assert.equal(c.createCase({ workspaceId, operationId: randomUUID(), name: '新Case' }).code, 'C-000002');
-  const p = c.createProject({ workspaceId, operationId: randomUUID(), name: '新Project', caseId: id });
-  assert.equal(p.round, 1);
+  assert.throws(()=>c.createProject({workspaceId,operationId:randomUUID(),name:'退役Project',caseId:id}),/PROJECT_RETIRED/);
 });

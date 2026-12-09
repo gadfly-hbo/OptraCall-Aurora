@@ -58,7 +58,7 @@ async function stop(server) {
 try {
   const first = await start();
   const health = await fetch(first.origin + '/api/health').then((r) => { assert.equal(r.status, 200); return r.json(); });
-  assert.equal(health.contract, 'aurora.health/1');
+  assert.equal(health.contract,'aurora.health/1');assert.equal(health.storage.schemaVersion,11);
   assert.equal(health.integrations.pi.state, 'not_connected');
   assert.equal(health.integrations.semantica.state, 'not_connected');
   const workspace = await fetch(first.origin + '/api/workspace').then((r) => r.json());
@@ -78,14 +78,21 @@ try {
   });
   assert.equal(created.status, 201);
   const savedCase = (await created.json()).item;
+  async function write(path,payload,status=200){const r=await fetch(first.origin+path,{method:'POST',headers:{Origin:first.origin,'Content-Type':'application/json','X-Aurora-Request':'1'},body:JSON.stringify({workspaceId:workspace.workspace.id,operationId:crypto.randomUUID(),...payload})});assert.equal(r.status,status);return r.json();}
+  const agreement=await write(`/api/cases/${savedCase.id}/planning`,{expectedRevision:1,expectedRound:1,action:'save_agreement',expectedVersion:0,content:'Smoke准确Case共同约定'});
+  const reference={kind:'case_agreement',workspaceId:workspace.workspace.id,caseId:savedCase.id,recordId:agreement.record.id,version:1};
+  const task=await write('/api/tasks',{caseId:savedCase.id,name:'Smoke正式Task',references:[reference],initialBrief:{body:'交付原始结果；验收核对证据。',references:[reference],providedBy:''}},201);
+  const retired=await write('/api/projects',{caseId:savedCase.id,name:'不能新建的Project'},409);assert.equal(retired.error.code,'PROJECT_RETIRED');
   await stop(first);
   const second = await start();
   const reopened = await fetch(second.origin + '/api/workspace').then((r) => r.json());
   assert.equal(reopened.workspace.id, workspace.workspace.id);
   const saved = await fetch(second.origin + `/api/cases/${savedCase.id}`).then(response => response.json());
-  assert.equal(saved.item.name, 'Smoke 合成Case'); assert.equal(saved.events.length, 1);
+  assert.equal(saved.item.name,'Smoke 合成Case');assert.equal(saved.events.filter(e=>e.action==='agreement_saved').length,1);
+  const plans=await fetch(second.origin+`/api/cases/${savedCase.id}/planning`).then(r=>r.json());assert.deepEqual(plans.agreement,agreement.record);
+  const brief=await fetch(second.origin+`/api/tasks/${task.item.id}/brief`).then(r=>r.json());assert.equal(brief.current.references[0].kind,'case_agreement');assert.equal(brief.current.references[0].recordId,agreement.record.id);
   await stop(second);
-  console.log('Built CLI, exact UI asset hashes/CSP, real C/P HTTP persistence, SIGTERM and workspace reopening passed.');
+  console.log('Built CLI, exact UI asset hashes/CSP, Case planning/Task exact-reference HTTP persistence, SIGTERM and workspace reopening passed.');
 } finally {
   const stopped = [...children].map((child) => new Promise((resolveExit) => {
     child.once('exit', resolveExit);

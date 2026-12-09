@@ -2,13 +2,14 @@ import {randomUUID} from 'node:crypto';
 import type {DatabaseSync,SQLInputValue,SQLOutputValue} from 'node:sqlite';
 import type {BriefCommands,BriefReceipt,BriefDraft,BriefDraftInput,BriefVersion,BriefReference,BriefSelection} from '../shared/brief-contracts.ts';
 import type {CreateTaskInput,LocalActor,TaskRoot} from '../shared/root-contracts.ts';
-import type {TaskReference} from '../shared/task-contracts.ts';
+import type {TaskReference,TaskSourceRecord} from '../shared/task-contracts.ts';
 import type {CaseRecordCommands} from '../shared/case-record-contracts.ts';
 import type {ProjectRecordCommands} from '../shared/project-record-contracts.ts';
 import type {RootErrorCode,RootStoredResult} from './root-commands.ts';
 
 type Row=Record<string,SQLOutputValue>;
 interface Port {
+ sourceHistory(ref:TaskReference):TaskSourceRecord[];
  workspaceId:string;actor:LocalActor;scope(value:unknown):void;uuid(value:unknown):string;
  text(value:unknown,max?:number,empty?:boolean):string;canonical(value:unknown):string;fail(code:RootErrorCode,current?:TaskRoot):never;
  getTask(id:string):TaskRoot;projectCase(id:string):string;creationReferences(id:string):TaskReference[];
@@ -53,17 +54,18 @@ export function createBriefCommands(db:DatabaseSync,p:Port):BriefCommands & {cre
     if(url){let parsed:URL;try{parsed=new URL(url);}catch{p.fail('INVALID_INPUT');}if(!['http:','https:'].includes(parsed.protocol)||parsed.username||parsed.password)p.fail('INVALID_INPUT');}
     return {kind:'input',workspaceId:w,id,title,note,url,role:'input',coverage:url&&!note?'link':'metadata'};
    }
-   if(ref.kind!=='decision'&&ref.kind!=='agreement')p.fail('INVALID_INPUT');
+   if(ref.kind!=='decision'&&ref.kind!=='agreement'&&ref.kind!=='case_agreement')p.fail('INVALID_INPUT');
    keys(ref,['kind','workspaceId','caseId','recordId','version',...(ref.kind==='agreement'?['projectId']:[])]);
    if(!t.caseId||ref.caseId!==t.caseId)p.fail('FORBIDDEN');const recordId=p.uuid(ref.recordId),v=integer(ref.version,1);
-   const identity:TaskReference=ref.kind==='decision'?{kind:'decision',workspaceId:w,caseId:t.caseId,recordId,version:v}:{kind:'agreement',workspaceId:w,caseId:t.caseId,projectId:p.uuid(ref.projectId),recordId,version:v};
+   const identity:TaskReference=ref.kind==='agreement'?{kind:'agreement',workspaceId:w,caseId:t.caseId,projectId:p.uuid(ref.projectId),recordId,version:v}:{kind:ref.kind,workspaceId:w,caseId:t.caseId,recordId,version:v};
    const previous=known.find(r=>refKey(r)===refKey(identity));
+   if(identity.kind==='agreement'&&!previous)p.fail('PROJECT_RETIRED');
    try{
     if(identity.kind==='agreement'&&p.projectCase(identity.projectId)!==t.caseId)p.fail('FORBIDDEN');
-    const history=identity.kind==='decision'?p.caseRecords.history(w,t.caseId,recordId):p.projectRecords.history(w,identity.projectId,recordId);
-    const exact=history.versions.find(r=>r.id===recordId&&r.version===v&&r.kind===identity.kind);if(!exact)p.fail('NOT_FOUND');
+    const history=p.sourceHistory(identity);
+    const exact=history.find(r=>r.id===recordId&&r.version===v&&r.kind===(identity.kind==='case_agreement'?'agreement':identity.kind));if(!exact)p.fail('NOT_FOUND');
     if(previous&&previous.kind!=='input')return previous;
-    return {...identity,role:identity.kind==='decision'?'basis':'constraint',coverage:'full',metadata:{label:identity.kind==='decision'&&'code' in exact?`Case 决定 ${exact.code}`:`项目共用约定 ${recordId.slice(0,8)}`,recordedAt:exact.recordedAt,recordedBy:exact.actor.name}};
+    return {...identity,role:identity.kind==='decision'?'basis':'constraint',coverage:'full',metadata:{label:identity.kind==='decision'&&'code' in exact?`Case 决定 ${exact.code}`:`${identity.kind==='case_agreement'?'Case共同约定':'原Project约定'} ${recordId.slice(0,8)}`,recordedAt:exact.recordedAt,recordedBy:exact.actor.name}};
    }catch(error){
     if(error&&typeof error==='object'&&'code' in error&&error.code==='FORBIDDEN')throw error;
     if(previous&&previous.kind!=='input')return previous;throw error;
@@ -103,6 +105,14 @@ export function createBriefCommands(db:DatabaseSync,p:Port):BriefCommands & {cre
    const rows=doc?db.prepare('SELECT * FROM brief_versions WHERE workspace_id=? AND document_id=? AND version<? ORDER BY version DESC LIMIT 21').all(w,String(doc.id),before??Number.MAX_SAFE_INTEGER):[];
    const versions=rows.slice(0,20).map(row=>{const {body,references,...metadata}=versionValue(t,doc!,row);return {...metadata,referenceCount:references.length};});
    return {contract:'aurora.brief-history/1',item:t,versions,next:rows.length>20?versions.at(-1)!.version:null};
+  },
+  caseAgreementUsage(workspace,caseId,recordId,number){
+   p.scope(workspace);p.uuid(caseId);p.uuid(recordId);integer(number,1);
+   const exact=p.sourceHistory({kind:'case_agreement',workspaceId:w,caseId,recordId,version:number}).find(r=>r.kind==='agreement'&&r.version===number);if(!exact)p.fail('NOT_FOUND');
+   const rows=db.prepare(`SELECT d.task_id,v.version FROM brief_documents d JOIN brief_versions v ON v.workspace_id=d.workspace_id AND v.document_id=d.id JOIN tasks t ON t.workspace_id=d.workspace_id AND t.id=d.task_id,json_each(v.references_json) r
+    WHERE d.workspace_id=? AND t.case_id=? AND json_extract(r.value,'$.workspaceId')=? AND json_extract(r.value,'$.caseId')=? AND json_extract(r.value,'$.kind')='case_agreement' AND json_extract(r.value,'$.recordId')=? AND json_extract(r.value,'$.version')=? ORDER BY d.task_id,v.version DESC`).all(w,caseId,w,caseId,recordId,number);
+   const used=new Map<string,{task:TaskRoot;versions:number[]}>();for(const row of rows){const id=String(row.task_id);if(!used.has(id))used.set(id,{task:p.getTask(id),versions:[]});used.get(id)!.versions.push(Number(row.version));}
+   return {contract:'aurora.brief-case-agreement-usage/1',workspaceId:w,caseId,recordId,version:number,tasks:[...used.values()]};
   },
   agreementUsage(workspace,projectId,recordId,number){
    p.scope(workspace);p.uuid(projectId);p.uuid(recordId);integer(number,1);const caseId=p.projectCase(projectId);

@@ -1,3 +1,4 @@
+import type {CasePlanningRecord} from './case-planning-contracts.ts';
 import type {BriefReference,BriefVersion} from './brief-contracts.ts';
 import type {CaseRecord} from './case-record-contracts.ts';
 import type {ProjectRecord} from './project-record-contracts.ts';
@@ -6,7 +7,7 @@ import type {LocalActor,TaskRoot} from './root-contracts.ts';
 
 export type HandoffKind='initial'|'update'|'reassign';
 export type SharingVisibility='restricted'|'public';
-export interface HandoffReference {key:string;reference:BriefReference;record:CaseRecord|ProjectRecord|null}
+export interface HandoffReference {key:string;reference:BriefReference;record:CaseRecord|ProjectRecord|CasePlanningRecord|null}
 export interface HandoffSnapshot {
  task:Pick<TaskRoot,'id'|'code'|'name'|'caseId'|'projectId'>;
  brief:BriefVersion;references:HandoffReference[];contents:StoredContent[];

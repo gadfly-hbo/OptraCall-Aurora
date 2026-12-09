@@ -28,6 +28,7 @@ export interface BriefCommands {
   view(workspaceId:string,id:string):BriefView;
   version(workspaceId:string,id:string,version:number):{contract:'aurora.brief-version/1';item:TaskRoot;version:BriefVersion};
   history(workspaceId:string,id:string,before?:number):BriefHistory;
+  caseAgreementUsage(workspaceId:string,caseId:string,recordId:string,version:number):BriefCaseAgreementUsage;
   agreementUsage(workspaceId:string,projectId:string,recordId:string,version:number):BriefAgreementUsage;
   saveDraft(input:BriefDraftInput):BriefReceipt;
   save(input:BriefSaveInput):BriefReceipt;
@@ -35,3 +36,5 @@ export interface BriefCommands {
 export type BriefSummary=Omit<BriefVersion,'body'|'references'>&{referenceCount:number};
 export interface BriefHistory {contract:'aurora.brief-history/1';item:TaskRoot;versions:BriefSummary[];next:number|null}
 export interface BriefAgreementUsage {contract:'aurora.brief-agreement-usage/1';workspaceId:string;projectId:string;recordId:string;version:number;tasks:{task:TaskRoot;versions:number[]}[]}
+
+export interface BriefCaseAgreementUsage {contract:'aurora.brief-case-agreement-usage/1';workspaceId:string;caseId:string;recordId:string;version:number;tasks:{task:TaskRoot;versions:number[]}[]}

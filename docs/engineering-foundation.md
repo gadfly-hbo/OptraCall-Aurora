@@ -47,7 +47,10 @@ bash scripts/run-with-node.sh npm run dev
 
 代码与持久业务数据分离，默认不使用仓库内或旧`.optracall`数据。I01建立schema2根/编号/事件/回执；I02-A扩展到schema3，添加C/P变更事件和逐轮结束/重开依据。I02-B候选扩展到schema4，添加不可变决定/反馈版本、准确摘要更替及同源事件。I02-C候选扩展schema5，添加Project节点/约定不可变版本及同源事件。初始业务为空；完整核验的Aurora v1/v2/v3/v4可事务升级，保workspace及已有根/历史/回执，这不是旧OptraCall迁移。文件职责目录当前无会话或知识内容；高版本、损坏、外来/零字节库及非预期schema明确失败保全，不静默重建。
 
-任何SQLite打开前先拒绝待处理的`-journal/-wal/-shm`侧文件，防止验证身份之前自动恢复并改写现场；既有库先只读核验身份/schema/完整性，再打开写连接。I01采用SQLite默认回滚日志短事务，没有自动恢复/WAL流程，后续由I06明确处理。目录祖先仍拒绝自定义符号链接；macOS仅规范化实际匹配的系统`/tmp`和`/var`别名。无备份/恢复实现，不把初始化当I06完成。
+CASE-TRANSFER当前实现将精确Aurora schema1–10增量升到11，新增Case节点／共同约定和准确引用，保留原Project表、旧JSON与原身份。写锁内、任何升级DDL前固定SQLite和contents/staging/native/derived副本，校验表行摘要与文件hash，完成同步后才发布副本目录；失败停止升级并保留原库／部分副本。仅在隔离合成数据中验证恢复；完整备份管理、自动恢复及真实设备采用仍未交付。`/api/cases/:id/planning`提供真实读取／写入，准确历史沿recordId/version读取；原Project API只读，历史原operation回执可核，新写入返回PROJECT_RETIRED。
+
+
+任何SQLite打开前先拒绝待处理的`-journal/-wal/-shm`侧文件，防止验证身份之前自动恢复并改写现场；既有库先只读核验身份/schema/完整性，再打开写连接。I01采用SQLite默认回滚日志短事务，没有自动恢复/WAL流程，后续由I06明确处理。目录祖先仍拒绝自定义符号链接；macOS仅规范化实际匹配的系统`/tmp`和`/var`别名。原骨架阶段无备份/恢复实现；当前仅有上述升级前固定副本，不把初始化或该副本机制当完整I06备份产品完成。
 
 ## 服务与未来领域接线
 

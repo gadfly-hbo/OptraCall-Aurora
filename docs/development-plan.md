@@ -1,6 +1,6 @@
 # 前端＋后端整套开发计划
 
-**TASK-ALIGN当前执行覆盖：** 用户已明确继续[工单32切片](../openspec/changes/task-align/spec.md)，前置工单30已实际交付（main86259f4，回执7520514499）。本包只实现独立Task整链／首次关联／最小UI，状态与实际CI／产品截图门禁以工单32最新回执为准；完整MAIL、G/S、自办完成、I04D及两Mac不在本包。下列第一步／原阶段文字按历史身份保留。
+**CASE-TRANSFER当前执行覆盖：** 用户已明确继续[工单34切片](../openspec/changes/case-transfer/spec.md)。TASK-ALIGN已由PR33/main42aeb8e交付（工单32最终回执7522502306）；本包承接Case节点／共同约定及Project活跃退役，准确历史与存量保全，交付与截图门禁以工单34为准。完整MAIL、G/S、自办完成、I04D及两Mac不在本包。下列旧阶段文字按历史身份保留。
 
 开发前准备基线 v0.1 · 2026-12-05。本文编排已确认方案，不把后续实施标作完成。完整原件见[参考索引](reference-index.md)。
 

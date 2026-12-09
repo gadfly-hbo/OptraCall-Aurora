@@ -39,7 +39,7 @@ function nonempty(value: unknown): value is string {
 
 function healthResponse(value: unknown): value is HealthResponse {
   if (!record(value) || value.contract !== 'aurora.health/1' || value.service !== 'optracall-aurora-local' || value.status !== 'ok') return false;
-  if (!record(value.storage) || value.storage.state !== 'ready' || value.storage.schemaVersion !== 10) return false;
+  if (!record(value.storage) || value.storage.state !== 'ready' || value.storage.schemaVersion !== 11) return false;
   const integrations = value.integrations;
   if (!record(integrations)) return false;
   return record(integrations.pi) && integrations.pi.targetVersion === '1.4.0' && integrations.pi.state === 'not_connected'
