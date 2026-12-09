@@ -1,5 +1,8 @@
 # 代码复用评估确认固化 v0.1
 
+CASE-TRANSFER复用当前Aurora main42aeb8e已有operation/CAS、不可变版本／事件、准确reader、草稿／UNKNOWN和I06F文件原语；节点表单／版本读取从原Project局部组件按Case权威改接，并以已确认04重新对照。未迁入旧OptraCall App、业务Store或JSON账本；本包没有读取Mac旧源码，第三方SDK无新增安装／改造。
+
+
 2026-12-05。依据用户「将复用评估方案固化」。以下三份最新报告以原字节复制，当前确认覆盖其建议及边界，不代表已迁代码、重跑测试或证明新产品可用。
 
 | 评估 | 固化范围 | SHA-256 |

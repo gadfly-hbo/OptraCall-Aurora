@@ -6,7 +6,7 @@ export function briefSelection(r:BriefSelection|BriefReference):BriefSelection{r
 export function briefReference(value:unknown,w:string,c:string|null):value is BriefReference{
  if(!v.record(value)||value.workspaceId!==w)return false;
  if(value.kind==='input')return v.id(value.id)&&v.str(value.title)&&!!value.title.trim()&&v.str(value.note)&&v.str(value.url)&&value.role==='input'&&['metadata','link'].includes(String(value.coverage));
- return c!==null&&value.caseId===c&&v.id(value.recordId)&&v.integer(value.version)&&value.version>0&&value.coverage==='full'&&(value.kind==='decision'&&value.role==='basis'||value.kind==='agreement'&&value.role==='constraint'&&v.id(value.projectId))&&v.record(value.metadata)&&v.str(value.metadata.label)&&v.instant(value.metadata.recordedAt)&&v.str(value.metadata.recordedBy);
+ return c!==null&&value.caseId===c&&v.id(value.recordId)&&v.integer(value.version)&&value.version>0&&value.coverage==='full'&&(value.kind==='decision'&&value.role==='basis'||(value.kind==='case_agreement'||value.kind==='agreement'&&v.id(value.projectId))&&value.role==='constraint')&&v.record(value.metadata)&&v.str(value.metadata.label)&&v.instant(value.metadata.recordedAt)&&v.str(value.metadata.recordedBy);
 }
 function references(value:unknown,w:string,c:string|null):value is BriefReference[]{
  if(!Array.isArray(value)||value.length>64||!value.every(r=>briefReference(r,w,c)))return false;

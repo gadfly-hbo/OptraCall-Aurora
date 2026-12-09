@@ -17,7 +17,7 @@ const code=(value:string)=>(e:unknown)=>e instanceof RootCommandError&&e.code===
 function fixture(t:{after(fn:()=>void):void}){
  const dir=mkdtempSync(join(tmpdir(),'aurora-task-'));const store=openWorkspaceStore(dir);t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});
  const c=store.forActor(actor),w=store.workspace.id,input=(name='合成任务')=>({workspaceId:w,operationId:randomUUID(),name});
- const a=c.createCase({...input('主Case'),owner:{kind:'person',name:'Case负责人'}}),p=c.createProject({...input('可选项目'),caseId:a.id,owner:{kind:'person',name:'项目负责人'},dueDate:'2026-12-31'});
+ const a=c.createCase({...input('主Case'),owner:{kind:'person',name:'Case负责人'}}),p=a;
  return {dir,store,c,w,input,a,p};
 }
 
@@ -49,13 +49,13 @@ test('TC01/07: real HTTP Task create, properties and original receipt survive Ho
 
 test('TC02/06: typed properties, explicit owner clearing, no-op/replay and complete Task history',t=>{
  t.mock.timers.enable({apis:['Date'],now:new Date('2026-12-06T02:00:00.000Z')});
- const {c,w,input,a,p}=fixture(t),task=c.createTask({...input(),caseId:a.id,projectId:p.id});
+ const {c,w,input,a,p}=fixture(t),task=c.createTask({...input(),caseId:a.id});
  const edit={workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:1,name:'修订名称',owner:null,purpose:'核对',summary:'保存摘要',priority:'high' as const,dueDate:'2028-02-29'};
  const after=c.tasks.update(edit);assert.equal(after.status,'draft');assert.equal(after.owner,null);assert.equal(after.revision,2);assert.deepEqual(c.tasks.update(edit),after);
  assert.throws(()=>c.tasks.update({...edit,name:'不同'}),code('OPERATION_CONFLICT'));
  assert.throws(()=>c.tasks.update({...edit,operationId:randomUUID()}),code('REVISION_CONFLICT'));
  const noop=c.tasks.update({...edit,operationId:randomUUID(),expectedRevision:2});assert.equal(noop.revision,2);
- const change=c.tasks.history(w,task.id).events.find(e=>e.revision===2)!;assert.equal(change.actor.id,actor.id);assert.deepEqual(change.changes.owner,{before:{kind:'person',name:'项目负责人'},after:null});assert.equal(change.projectId,p.id);
+ const change=c.tasks.history(w,task.id).events.find(e=>e.revision===2)!;assert.equal(change.actor.id,actor.id);assert.deepEqual(change.changes.owner,{before:{kind:'person',name:'Case负责人'},after:null});assert.equal(change.projectId,null);
  const creation=c.tasks.history(w,task.id).events.find(e=>e.action==='created')!;assert.deepEqual(creation.changes.owner,{before:null,after:task.owner});assert.equal(creation.changes.dueDate?.after,null);
  const revision=after.revision,updatedAt=after.updatedAt;c.tasks.detail(w,task.id);c.tasks.history(w,task.id);assert.equal(c.get('task',w,task.id).revision,revision);assert.equal(c.get('task',w,task.id).updatedAt,updatedAt);
  for(let i=0;i<55;i++)c.tasks.update({workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:c.get('task',w,task.id).revision,name:'历史 '+i});
@@ -65,24 +65,14 @@ test('TC02/06: typed properties, explicit owner clearing, no-op/replay and compl
  assert.throws(()=>c.tasks.history(randomUUID(),task.id),code('FORBIDDEN'));assert.throws(()=>c.tasks.history(w,task.id,randomUUID()),code('NOT_FOUND'));
 });
 
-test('TC03/04: same-Case organization preserves old attribution; lifecycle needs real never-handed origin and current parents',t=>{
- const {c,w,input,a,p,dir}=fixture(t),p2=c.createProject({...input('第二项目'),caseId:a.id}),foreign=c.createCase(input('另一Case')),q=c.createProject({...input('其他项目'),caseId:foreign.id});
- const task=c.createTask({...input(),caseId:a.id}),base=()=>({workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:c.get('task',w,task.id).revision});
- assert.equal(c.tasks.detail(w,task.id).externalHistory,'never');assert.throws(()=>c.tasks.organize({...base(),projectId:q.id}),code('INVALID_INPUT'));
- const grouped=c.tasks.organize({...base(),projectId:p.id});assert.equal(grouped.id,task.id);assert.equal(grouped.caseId,a.id);assert.equal(grouped.projectId,p.id);
- const joined=c.tasks.history(w,task.id).events.find(e=>e.action==='task_organized')!;assert.equal(joined.projectId,null);assert.equal(joined.changes.projectId?.after,p.id);assert(c.events(w,a.id,p.id).some(e=>e.id===joined.id));
- c.tasks.organize({...base(),projectId:p2.id});const history=c.tasks.history(w,task.id).events;assert.equal(history.find(e=>e.action==='created')!.projectId,null);assert.equal(history.find(e=>e.revision===3)!.projectId,p.id);
- assert(!c.events(w,a.id,p2.id).some(e=>e.action==='created'&&e.taskId===task.id));
- assert.throws(()=>c.tasks.terminate({...base(),reason:''}),code('INVALID_INPUT'));
- const term=c.tasks.terminate({...base(),reason:'停止本地计划'});assert.equal(term.status,'terminated');assert.equal(c.tasks.detail(w,task.id).externalConnection,'not_connected');
- c.closeRoot('case',{workspaceId:w,operationId:randomUUID(),id:a.id,expectedRevision:c.get('case',w,a.id).revision,reason:'父事项结束',outcome:'completed'});
- assert.throws(()=>c.tasks.restore({...base(),reason:'新一轮'}),code('PARENT_CLOSED'));
- const corrected=c.tasks.update({...base(),summary:'登记纠错',reason:'更正旧计划摘要'});assert.equal(corrected.status,'terminated');
- c.reopenRoot('case',{workspaceId:w,operationId:randomUUID(),id:a.id,expectedRevision:c.get('case',w,a.id).revision,reason:'恢复父事项'});
- assert.equal(c.tasks.restore({...base(),reason:'重新核对准备'}).status,'draft');
- const db=new DatabaseSync(join(dir,'aurora.sqlite'));t.after(()=>db.close());db.prepare("UPDATE tasks SET status='running' WHERE id=?").run(task.id);
- assert.equal(c.tasks.detail(w,task.id).externalHistory,'unknown');assert.throws(()=>c.tasks.organize({...base(),projectId:null}),code('INVALID_STATE'));assert.throws(()=>c.tasks.terminate({...base(),reason:'不能伪造外部停止'}),code('INVALID_STATE'));
- assert.throws(()=>db.prepare('UPDATE tasks SET case_id=? WHERE id=?').run(foreign.id,task.id),/immutable/);
+test('XF05 (TC03/04): organization retires without side effects; Task lifecycle follows actual Case',t=>{
+ const {c,w,input,a,dir}=fixture(t),task=c.createTask({...input(),caseId:a.id}),base=()=>({workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:c.get('task',w,task.id).revision});
+ const before=c.tasks.detail(w,task.id),op=base();assert.throws(()=>c.tasks.organize({...op,projectId:null}),code('PROJECT_RETIRED'));assert.deepEqual(c.tasks.detail(w,task.id),before);assert.equal(c.operationResult(w,op.operationId),null);
+ assert.throws(()=>c.tasks.terminate({...base(),reason:''}),code('INVALID_INPUT'));assert.equal(c.tasks.terminate({...base(),reason:'停止本地计划'}).status,'terminated');
+ c.closeRoot('case',{...base(),id:a.id,expectedRevision:c.get('case',w,a.id).revision,reason:'父事项结束',outcome:'completed'});
+ assert.throws(()=>c.tasks.restore({...base(),reason:'新一轮'}),code('PARENT_CLOSED'));assert.equal(c.tasks.update({...base(),summary:'登记纠错',reason:'更正旧计划'}).status,'terminated');
+ c.reopenRoot('case',{...base(),id:a.id,expectedRevision:c.get('case',w,a.id).revision,reason:'恢复父事项'});assert.equal(c.tasks.restore({...base(),reason:'核对后准备'}).status,'draft');
+ const db=new DatabaseSync(join(dir,'aurora.sqlite'));t.after(()=>db.close());db.prepare("UPDATE tasks SET status='running' WHERE id=?").run(task.id);assert.equal(c.tasks.detail(w,task.id).externalHistory,'unknown');assert.throws(()=>c.tasks.terminate({...base(),reason:'不能伪造外部停止'}),code('INVALID_STATE'));
 });
 
 test('TC04: follow-up is a distinct draft linked only to a completed same-Case root, without copying external facts',t=>{
@@ -97,19 +87,19 @@ test('TC04: follow-up is a distinct draft linked only to a completed same-Case r
 test('TC05: exact decisions and agreements persist unchanged across newer sources and organization; no forged refs',t=>{
  const {c,w,input,a,p,dir}=fixture(t);
  const decision=c.caseRecords.write({workspaceId:w,operationId:randomUUID(),caseId:a.id,expectedRevision:a.revision,action:'create',kind:'decision',content:'准确原决定',person:'合成负责人',factAt:'2026-12-06T02:00:00.000Z'}).records[0]!;
- const agreement=c.projectRecords.write({workspaceId:w,operationId:randomUUID(),projectId:p.id,expectedRevision:p.revision,expectedRound:p.round,action:'save_agreement',expectedVersion:0,content:'原约定'}).record;
- const references=[{kind:'decision' as const,workspaceId:w,caseId:a.id,recordId:decision.id,version:1},{kind:'agreement' as const,workspaceId:w,caseId:a.id,projectId:p.id,recordId:agreement.id,version:1}];
- const create={...input(),caseId:a.id,projectId:p.id,references},task=c.createTask(create);assert.equal(task.dueDate,null);assert.deepEqual(task.owner,p.owner);
+ const agreement=c.casePlanning.write({workspaceId:w,operationId:randomUUID(),caseId:a.id,expectedRevision:c.get('case',w,a.id).revision,expectedRound:p.round,action:'save_agreement',expectedVersion:0,content:'原约定'}).record;
+ const references=[{kind:'decision' as const,workspaceId:w,caseId:a.id,recordId:decision.id,version:1},{kind:'case_agreement' as const,workspaceId:w,caseId:a.id,recordId:agreement.id,version:1}];
+ const create={...input(),caseId:a.id,references},task=c.createTask(create);assert.equal(task.dueDate,null);assert.deepEqual(task.owner,p.owner);
  assert.equal(c.tasks.detail(w,task.id).references.length,2);
- c.projectRecords.write({workspaceId:w,operationId:randomUUID(),projectId:p.id,expectedRevision:c.get('project',w,p.id).revision,expectedRound:p.round,action:'save_agreement',expectedVersion:1,content:'新约定'});
- c.tasks.organize({workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:task.revision,projectId:null});
- const selected=c.tasks.detail(w,task.id).references.find(r=>r.ref.kind==='agreement')!;assert.equal(selected.ref.version,1);assert.equal(selected.latestVersion,2);assert.equal(selected.record!.content,'原约定');assert.deepEqual(c.createTask(create),task);
+ c.casePlanning.write({workspaceId:w,operationId:randomUUID(),caseId:a.id,expectedRevision:c.get('case',w,a.id).revision,expectedRound:p.round,action:'save_agreement',expectedVersion:1,content:'新约定'});
+ assert.throws(()=>c.tasks.organize({workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:task.revision,projectId:null}),code('PROJECT_RETIRED'));
+ const selected=c.tasks.detail(w,task.id).references.find(r=>r.ref.kind==='case_agreement')!;assert.equal(selected.ref.version,1);assert.equal(selected.latestVersion,2);assert.equal(selected.record!.content,'原约定');assert.deepEqual(c.createTask(create),task);
  for(const invalid of [[null],[{...references[0],workspaceId:randomUUID()}],[{...references[0],version:99}],[{...references[0],kind:'feedback'}]]){
   assert.throws(()=>c.createTask({...input(),caseId:a.id,references:invalid as any}));
  }
  const read=c.caseRecords.history;c.caseRecords.history=()=>{throw Error('synthetic source partition unreadable');};
  const unavailable=c.tasks.detail(w,task.id).references.find(r=>r.ref.kind==='decision')!;assert.equal(unavailable.state,'unavailable');assert.equal(unavailable.record,null);assert.equal(unavailable.ref.recordId,decision.id);c.caseRecords.history=read;
- const db=new DatabaseSync(join(dir,'aurora.sqlite'));t.after(()=>db.close());assert.throws(()=>db.exec('UPDATE task_decision_refs SET version=2'),/immutable/);assert.throws(()=>db.exec('DELETE FROM task_agreement_refs'),/immutable/);
+ const db=new DatabaseSync(join(dir,'aurora.sqlite'));t.after(()=>db.close());assert.throws(()=>db.exec('UPDATE task_decision_refs SET version=2'),/immutable/);assert.throws(()=>db.exec('DELETE FROM task_case_agreement_refs'),/immutable/);
 });
 
 test('TC02/03: event failure rolls back root and receipt; lost commit ACK is quarantined and original result recovered',t=>{
@@ -131,6 +121,6 @@ test('TC01/03: real v5 schema upgrade preserves every old row and does not inven
  for(const table of tables){const rows=source.prepare(`SELECT * FROM ${table}`).all();before[table]=JSON.parse(JSON.stringify(rows));for(const row of rows){const columns=Object.keys(row);old.prepare(`INSERT INTO ${table} (${columns.join(',')}) VALUES (${columns.map(()=>'?').join(',')})`).run(...Object.values(row));}}
  source.close();old.exec('PRAGMA application_id=1096110657;PRAGMA user_version=5');old.close();
  const upgraded=openWorkspaceStore(oldDir);t.after(()=>upgraded.close());const u=upgraded.forActor(actor);assert.equal(upgraded.workspace.id,w);assert.deepEqual(u.get('task',w,task.id),task);assert.equal(u.tasks.detail(w,task.id).externalHistory,'unknown');
- assert.throws(()=>u.tasks.organize({workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:1,projectId:null}),code('INVALID_STATE'));
- const verify=new DatabaseSync(join(oldDir,'aurora.sqlite'));t.after(()=>verify.close());assert.equal(verify.prepare('PRAGMA user_version').get()?.user_version,10);for(const table of tables)assert.deepEqual(JSON.parse(JSON.stringify(verify.prepare(`SELECT * FROM ${table}`).all())),before[table],table);
+ assert.throws(()=>u.tasks.organize({workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:1,projectId:null}),code('PROJECT_RETIRED'));
+ const verify=new DatabaseSync(join(oldDir,'aurora.sqlite'));t.after(()=>verify.close());assert.equal(verify.prepare('PRAGMA user_version').get()?.user_version,11);for(const table of tables)assert.deepEqual(JSON.parse(JSON.stringify(verify.prepare(`SELECT * FROM ${table}`).all())),before[table],table);
 });

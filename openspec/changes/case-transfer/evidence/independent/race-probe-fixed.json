@@ -1,0 +1,8 @@
+{
+  "key": "aurora.case-plan-draft.7562e68e-349f-4000-8b42-f374a62805c0.8ff1953f-7bc4-4ccb-b1f3-708638a6e4b2.create_node.new.v0.round1",
+  "before": "{\"version\":1,\"workspaceId\":\"7562e68e-349f-4000-8b42-f374a62805c0\",\"caseId\":\"8ff1953f-7bc4-4ccb-b1f3-708638a6e4b2\",\"action\":\"create_node\",\"recordId\":null,\"recordVersion\":0,\"revision\":1,\"round\":1,\"sourceKey\":\"aurora.case-plan-draft.7562e68e-349f-4000-8b42-f374a62805c0.8ff1953f-7bc4-4ccb-b1f3-708638a6e4b2.create_node.new.v0.round1\",\"pending\":null,\"fields\":{\"name\":\"B较新未提交稿\",\"dueDate\":\"\",\"note\":\"\",\"content\":\"\",\"reason\":\"\",\"basis\":\"\"},\"baseFields\":{\"name\":\"\",\"dueDate\":\"\",\"note\":\"\",\"content\":\"\",\"reason\":\"\",\"basis\":\"\"},\"editorId\":\"f0b3c0b3-95d3-4b1a-bbba-9e7d70140521\"}",
+  "after": "{\"version\":1,\"workspaceId\":\"7562e68e-349f-4000-8b42-f374a62805c0\",\"caseId\":\"8ff1953f-7bc4-4ccb-b1f3-708638a6e4b2\",\"action\":\"create_node\",\"recordId\":null,\"recordVersion\":0,\"revision\":1,\"round\":1,\"sourceKey\":\"aurora.case-plan-draft.7562e68e-349f-4000-8b42-f374a62805c0.8ff1953f-7bc4-4ccb-b1f3-708638a6e4b2.create_node.new.v0.round1\",\"pending\":null,\"fields\":{\"name\":\"B较新未提交稿\",\"dueDate\":\"\",\"note\":\"\",\"content\":\"\",\"reason\":\"\",\"basis\":\"\"},\"baseFields\":{\"name\":\"\",\"dueDate\":\"\",\"note\":\"\",\"content\":\"\",\"reason\":\"\",\"basis\":\"\"},\"editorId\":\"f0b3c0b3-95d3-4b1a-bbba-9e7d70140521\"}",
+  "restored": "B较新未提交稿",
+  "expected": "B较新未提交稿",
+  "failed": false
+}

@@ -1,0 +1,33 @@
+{
+  "run": {
+    "id": 48199777214,
+    "name": "Engineering checks",
+    "status": "completed",
+    "conclusion": "success",
+    "run_number": 98,
+    "jobs_url": "https://api.github.com/repos/gadfly-hbo/OptraCall-Aurora/actions/runs/48199777214/jobs",
+    "logs_url": "https://api.github.com/repos/gadfly-hbo/OptraCall-Aurora/actions/runs/48199777214/logs",
+    "workflow_id": 441808448
+  },
+  "jobsMatchReceipt": true,
+  "allReceiptCountLinesPresent": true,
+  "commitPresentInJobLog": true,
+  "branchPresentInJobLog": true,
+  "verifiedCountLines": [
+    "2026-12-09T00:52:28.2323930Z ℹ tests 187",
+    "2026-12-09T00:52:28.2324240Z ℹ suites 0",
+    "2026-12-09T00:52:28.2324518Z ℹ pass 187",
+    "2026-12-09T00:52:28.2324782Z ℹ fail 0",
+    "2026-12-09T00:52:28.2325115Z ℹ cancelled 0",
+    "2026-12-09T00:52:28.2325401Z ℹ skipped 0",
+    "2026-12-09T00:52:28.2325669Z ℹ todo 0",
+    "2026-12-09T00:55:20.3992481Z ℹ tests 88",
+    "2026-12-09T00:55:20.3992847Z ℹ suites 0",
+    "2026-12-09T00:55:20.3993107Z ℹ pass 88",
+    "2026-12-09T00:55:20.3993367Z ℹ fail 0",
+    "2026-12-09T00:55:20.3993593Z ℹ cancelled 0",
+    "2026-12-09T00:55:20.3993839Z ℹ skipped 0",
+    "2026-12-09T00:55:20.3994067Z ℹ todo 0"
+  ],
+  "issueComment7536499087Present": true
+}

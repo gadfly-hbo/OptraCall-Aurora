@@ -1,3 +1,6 @@
+import type {TaskReference,TaskSourceRecord} from '../shared/task-contracts.ts';
+import {createCasePlanningCommands} from './case-planning.ts';
+import type {CasePlanningCommands,CasePlanningReceipt} from '../shared/case-planning-contracts.ts';
 import {createCollaborationCommands,collaborationTableExists} from './collaboration-commands.ts';
 import type {CollaborationCommands,CollaborationReceipt} from '../shared/collaboration-contracts.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
@@ -19,8 +22,8 @@ import type {
   EditRootInput, LifecycleInput, CloseRootInput, CaseStatusInput, RootClosure,
 } from '../shared/root-contracts.ts';
 
-export type RootStoredResult = ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
-export type RootErrorCode = 'INVALID_INPUT' | 'FORBIDDEN' | 'NOT_FOUND' | 'PARENT_CLOSED'
+export type RootStoredResult = CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
+export type RootErrorCode = 'PROJECT_RETIRED' | 'INVALID_INPUT' | 'FORBIDDEN' | 'NOT_FOUND' | 'PARENT_CLOSED'
   | 'REVISION_CONFLICT' | 'OPERATION_CONFLICT' | 'STORAGE_UNKNOWN' | 'INVALID_STATE';
 export class RootCommandError extends Error {
   readonly code: RootErrorCode;
@@ -123,6 +126,7 @@ function repository<K extends RootKind>(db: DatabaseSync, workspaceId: string, k
 }
 
 export interface RootCommands {
+  readonly casePlanning:CasePlanningCommands;
   readonly caseRecords: CaseRecordCommands;
   readonly projectRecords: ProjectRecordCommands;
   readonly tasks: TaskManagementCommands;
@@ -199,7 +203,8 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
         : { case_id: caseId, project_id: projectId, summary: text(data.summary ?? '', 20000, true), purpose: text(data.purpose ?? '', 20000, true), due_date: date(data.dueDate), priority: priority(data.priority), status: 'draft' };
     const context = kind === 'task' ? { ...(data.references === undefined ? {} : { references:data.references }), ...(data.followupOf === undefined ? {} : { followupOf:data.followupOf }), ...(data.initialBrief === undefined ? {} : { initialBrief:data.initialBrief }) } : {};
     return operation(input.operationId, { action: 'create', kind, name, owner: selectedOwner ?? null, inheritOwner: selectedOwner === undefined, ...details, ...context }, () => {
-      const inherited = caseId ? parents(caseId, projectId) : actor;
+      if(kind==='project'||projectId)fail('PROJECT_RETIRED');
+      const inherited = caseId ? parents(caseId, null) : actor;
       const resolvedOwner = selectedOwner === undefined ? inherited : selectedOwner;
       const next = db.prepare(`INSERT INTO root_counters VALUES (?,?,1)
         ON CONFLICT(workspace_id,kind) DO UPDATE SET value=value+1 RETURNING value`).get(workspaceId, kind);
@@ -243,6 +248,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     const outcome = 'outcome' in input ? input.outcome : null;
     if (action === 'close' && outcome !== 'completed' && outcome !== 'terminated') fail('INVALID_INPUT');
     return operation(input.operationId, { action, kind, id: uuid(input.id), expectedRevision: input.expectedRevision, reason, outcome }, () => {
+      if(kind==='project')fail('PROJECT_RETIRED');
       const before = baseline(kind, input);
       if ((action === 'close') === (before.status === 'closed')) fail('INVALID_STATE');
       if (action === 'reopen' && before.kind === 'project') parents(before.caseId, null);
@@ -251,10 +257,10 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
       if (action === 'close') {
         const caseId = before.kind === 'case' ? before.id : before.caseId;
         const unfinishedTasks = repos.task.list().filter(task => task.caseId === caseId && (before.kind === 'case' || task.projectId === before.id) && !['done', 'terminated'].includes(task.status)).length;
-        const unfinishedProjects = before.kind === 'case' ? repos.project.list().filter(project => project.caseId === before.id && project.status !== 'closed').length : 0;
+        const unfinishedProjects = 0; // Project is historical; old closure JSON remains untouched.
         db.prepare('INSERT INTO root_closures VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(recordId, workspaceId, kind, before.id,
           caseId, before.kind === 'project' ? before.id : null, before.round, after.revision, String(outcome), reason, actor.id, actor.name, after.updatedAt,
-          JSON.stringify({ unfinishedTasks, unfinishedProjects, ...(before.kind === 'project' ? { milestones: projectRecords.view(workspaceId, before.id).milestones.filter(n => n.state === 'pending').map(n => ({ id:n.id,version:n.version,name:n.name,state:n.state! })) } : {}), ...(before.kind === 'case' ? { summaryRef: caseRecords.view(workspaceId, before.id).summary?.selection.ref ?? null } : {}) }));
+          JSON.stringify({ unfinishedTasks, unfinishedProjects, ...(before.kind === 'project' ? { milestones: projectRecords.view(workspaceId, before.id).milestones.filter(n => n.state === 'pending').map(n => ({ id:n.id,version:n.version,name:n.name,state:n.state! })) } : {}), ...(before.kind === 'case' ? { milestones:casePlanning.view(workspaceId,before.id).milestones.filter(n=>n.state==='pending').map(n=>({id:n.id,version:n.version,name:n.name,state:n.state!})),summaryRef: caseRecords.view(workspaceId, before.id).summary?.selection.ref ?? null } : {}) }));
       } else {
         const closure = db.prepare('SELECT id FROM root_closures WHERE workspace_id=? AND kind=? AND root_id=? AND round=?').get(workspaceId, kind, before.id, before.round);
         if (!closure) fail('INVALID_STATE');
@@ -277,20 +283,28 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     changed: before => changedRoot('project', before, {}) as RootByKind['project'],
     assertNewWork: before => { if (before.status === 'closed') fail('PARENT_CLOSED'); parents(before.caseId, null); },
   });
-  const taskManagement = createTaskManagement(db, { workspaceId,actor,scope,operation,fail,caseRecords,projectRecords,
+  const casePlanning=createCasePlanningCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,date,canonical,getCase:id=>repos.case.get(id),getTask:id=>repos.task.get(id),projects:()=>repos.project.list(),baseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changed:before=>changedRoot('case',before,{}) as RootByKind['case']});
+  const sourceHistory=(ref:TaskReference):TaskSourceRecord[]=>{
+    scope(ref.workspaceId);
+    if(ref.kind==='decision')return caseRecords.history(workspaceId,ref.caseId,ref.recordId).versions;
+    if(ref.kind==='case_agreement')return casePlanning.history(workspaceId,ref.caseId,ref.recordId).versions;
+    if(repos.project.get(ref.projectId).caseId!==ref.caseId)fail('FORBIDDEN');
+    return projectRecords.history(workspaceId,ref.projectId,ref.recordId).versions;
+  };
+  const taskManagement = createTaskManagement(db, { workspaceId,actor,scope,operation,fail,caseRecords,projectRecords,sourceHistory,
     getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),getProject:id=>repos.project.get(id),
     updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),text,uuid,date,owner,priority,canonical,
   });
-  const briefCommands=createBriefCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,canonical,caseRecords,projectRecords,
+  const briefCommands=createBriefCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,canonical,caseRecords,projectRecords,sourceHistory,
     getTask:id=>repos.task.get(id),projectCase:id=>repos.project.get(id).caseId,creationReferences:id=>taskManagement.detail(workspaceId,id).references.map(r=>r.ref),
     qualifyCorrection:taskManagement.qualifyCorrection,updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),
   });
-  const collaboration=createCollaborationCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,canonical,briefs:briefCommands,caseRecords,projectRecords,
+  const collaboration=createCollaborationCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,canonical,briefs:briefCommands,caseRecords,projectRecords,sourceHistory,
     getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),getProject:id=>repos.project.get(id),
     updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),...(contents?{contents}:{}),
   });
   return {
-    caseRecords, projectRecords, tasks:taskManagement,briefs:briefCommands,collaboration,
+    casePlanning,caseRecords, projectRecords, tasks:taskManagement,briefs:briefCommands,collaboration,
     newOperationId: () => randomUUID(),
     operationResult(targetWorkspace, operationId) {
       scope(targetWorkspace);
@@ -315,6 +329,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
       const reason = input.reason === undefined ? undefined : text(input.reason, 5000).trim();
       if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 1) fail('INVALID_INPUT');
       return operation(input.operationId, { action: 'rename', kind, id, name, expectedRevision: input.expectedRevision, ...(reason === undefined ? {} : { reason }) }, () => {
+        if(kind==='project')fail('PROJECT_RETIRED');
         const repo = repos[kind];
         const before = repo.get(id);
         if (before.revision !== input.expectedRevision) fail('REVISION_CONFLICT', before);
@@ -344,6 +359,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
       }
       const reason = input.reason === undefined ? undefined : text(input.reason, 5000).trim();
       return operation(input.operationId, { action: 'edit', kind, id: uuid(input.id), expectedRevision: input.expectedRevision, values, reason: reason ?? null }, () => {
+        if(kind==='project')fail('PROJECT_RETIRED');
         const before = baseline(kind, input);
         const changes: RootEvent['changes'] = {};
         const fields: Record<string, SQLInputValue> = {};
@@ -397,8 +413,9 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
         FROM case_record_events WHERE workspace_id=? AND case_id=?
         UNION ALL SELECT id,workspace_id,kind,subject_id,case_id,project_id,NULL AS task_id,revision,action,actor_id,actor_name,operation_id,changes_json,occurred_at,reason,record_id
         FROM project_record_events WHERE workspace_id=? AND case_id=?
+        UNION ALL SELECT id,workspace_id,kind,subject_id,case_id,project_id,NULL AS task_id,revision,action,actor_id,actor_name,operation_id,changes_json,occurred_at,reason,record_id FROM case_plan_events WHERE workspace_id=? AND case_id=?
         UNION ALL SELECT *,NULL AS record_id FROM task_events WHERE workspace_id=? AND case_id=?
-        UNION ALL SELECT *,NULL AS record_id FROM brief_events WHERE workspace_id=? AND case_id=? ${collaborationTableExists(db)?'UNION ALL SELECT *,NULL AS record_id FROM collaboration_events WHERE workspace_id=? AND case_id=?':''} ORDER BY occurred_at DESC,id DESC`).all(workspaceId, caseId, workspaceId, caseId, workspaceId, caseId, workspaceId, caseId,workspaceId,caseId,workspaceId,caseId,...(collaborationTableExists(db)?[workspaceId,caseId]:[])).map<RootEvent>(row => ({
+        UNION ALL SELECT *,NULL AS record_id FROM brief_events WHERE workspace_id=? AND case_id=? ${collaborationTableExists(db)?'UNION ALL SELECT *,NULL AS record_id FROM collaboration_events WHERE workspace_id=? AND case_id=?':''} ORDER BY occurred_at DESC,id DESC`).all(workspaceId, caseId, workspaceId, caseId, workspaceId, caseId, workspaceId, caseId,workspaceId,caseId,workspaceId,caseId,workspaceId,caseId,...(collaborationTableExists(db)?[workspaceId,caseId]:[])).map<RootEvent>(row => ({
         id: String(row.id), workspaceId, kind: row.kind as RootKind, subjectId: String(row.subject_id),
         caseId: String(row.case_id), projectId: row.project_id as string | null, taskId: row.task_id as string | null,
         revision: Number(row.revision), action: row.action as RootEvent['action'],

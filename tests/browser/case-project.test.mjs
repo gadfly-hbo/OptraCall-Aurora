@@ -1,6 +1,7 @@
+import {installLegacyV10,legacyV10} from '../fixtures/legacy-v10.ts';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import {tmpdir,userInfo} from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { spawn } from 'node:child_process';
@@ -57,7 +58,7 @@ async function fixture(t, options = {}, prepareData) {
       }
       writeFileSync(join(directory, `${name}.json`), JSON.stringify({ capturedAt: new Date().toISOString(), timezone: 'Asia/Shanghai', url: page.url(), viewport: page.viewportSize(), fullPage,
         browser: browser.version(), host: bundled ? 'production bundle' : 'TypeScript source host', health, build,
-        theme: await page.locator('html').getAttribute('data-theme'), data: 'Synthetic only; created through the real product UI and persisted by HTTP/SQLite; no injected styles or fixture DB seeds.',
+        theme: await page.locator('html').getAttribute('data-theme'), data: prepareData?'Synthetic historical fixture loaded before Host start; inspected through real product UI, no injected styles.':'Synthetic only; created through real UI/HTTP and persisted by SQLite; no injected styles or fixture DB seeds.',
         sha256: createHash('sha256').update(readFileSync(join(directory, `${name}.png`))).digest('hex') }, null, 2) + '\n');
     }
   }
@@ -96,31 +97,20 @@ test('browser I03T: explicit Case Task creation, real reload and property/lifecy
 async function seedI03(f){
  const {page,host}=f,caseId=await f.createCase('Task查询与归属');const d=await(await page.request.get(host.origin+'/api/management')).json(),w=d.workspace.id;
  const post=async(path,input)=>{const r=await page.request.post(host.origin+path,{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{workspaceId:w,operationId:randomUUID(),...input}});assert(r.ok(),await r.text());return r.json();};
- const project=(await post('/api/projects',{caseId,name:'任务共同交付项目',owner:{kind:'person',name:'周宁'}})).item;
- const task=(await post('/api/tasks',{caseId,name:'甲验证任务',projectId:project.id,priority:'high',dueDate:'2026-12-18'})).item;
+ const project=(await(await page.request.get(host.origin+`/api/cases/${caseId}`)).json()).item;
+ const task=(await post('/api/tasks',{caseId,name:'甲验证任务',priority:'high',dueDate:'2026-12-18'})).item;
  return {...f,w,caseId,project,task,post};
 }
-test('browser I03T: center metrics, same-query list/kanban, independent tabs and exact C/P count navigation',async t=>{
- const {page,host,w,caseId,project,task,post}=await seedI03(await fixture(t));
- await post('/api/tasks',{caseId,name:'乙直属任务',owner:null});const other=(await post('/api/cases',{name:'另一个明确Case'})).item;await post('/api/tasks',{caseId:other.id,name:'其他Case任务'});
- const ended=(await post('/api/tasks',{caseId,name:'终止的本地计划'})).item;await post(`/api/tasks/${ended.id}/terminate`,{expectedRevision:ended.revision,reason:'合成终止依据'});
- await page.goto(host.origin+'/tasks');await page.locator('.task-table tbody tr').nth(2).waitFor();assert.equal(await page.locator('.task-table tbody tr').count(),3);assert.match(await page.locator('.task-metric').first().innerText(),/4.*项任务/s);
- await page.getByLabel('搜索任务',{exact:true}).fill('甲验证');await page.getByRole('button',{name:'任务看板',exact:true}).click();assert.equal(await page.locator('.task-kanban-card').count(),1);assert.equal(await page.locator('.task-kanban-card').getAttribute('data-task-id'),task.id);
- await page.getByRole('button',{name:'任务列表',exact:true}).click();assert.equal(await page.locator('.task-table tbody tr').count(),1);await page.locator('.task-metric').first().click();assert.equal(await page.locator('.task-table tbody tr').count(),4);assert.equal(await page.getByLabel('搜索任务',{exact:true}).inputValue(),'');
- await page.getByRole('button',{name:'来源与人员',exact:true}).click();await page.getByLabel('按 Case 筛选',{exact:true}).selectOption(caseId);await page.getByLabel('按项目筛选',{exact:true}).selectOption('direct');assert.equal(await page.locator('.task-table tbody tr').count(),2);assert.match(await page.locator('.task-metric').first().innerText(),/4.*项任务/s);
- await page.locator('.task-center-tabs').getByRole('button',{name:/^任务市场 /}).click();await page.getByRole('heading',{name:'尚无待外发或已记录外部协作的任务',exact:true}).waitFor();await page.locator('.task-center-tabs').getByRole('button',{name:/^全部任务 /}).click();assert.equal(await page.getByLabel('按 Case 筛选',{exact:true}).inputValue(),caseId);assert.equal(await page.getByLabel('按项目筛选',{exact:true}).inputValue(),'direct');
- await page.goto(host.origin+`/projects/${project.id}`);await page.locator('.project-stats .work-stats button').first().click();await page.waitForURL(new RegExp('/tasks\\?'));await page.locator('.task-table tbody tr').waitFor();assert.equal(await page.locator('.task-table tbody tr').count(),1);assert.equal(await page.locator('.task-table tbody tr').getAttribute('data-task-id'),task.id);assert.equal(new URL(page.url()).searchParams.get('projectId'),project.id);
- const after=await(await page.request.get(host.origin+`/api/tasks/${task.id}`)).json();assert.equal(after.item.revision,1);assert.equal(after.item.workspaceId,w);
+test('browser XF05 (I03T): center metrics, same-query list/kanban and Case filters exclude active Project organization',async t=>{
+ const {page,host,w,caseId,task,post}=await seedI03(await fixture(t));await post('/api/tasks',{caseId,name:'乙验证任务',owner:null});await post('/api/tasks',{name:'独立任务'});await page.goto(host.origin+'/tasks');await page.locator('.task-table tbody tr').first().waitFor();assert.match(await page.locator('.task-metric').first().innerText(),/3.*项任务/s);
+ await page.getByRole('button',{name:'来源与人员',exact:true}).click();await page.getByLabel('按 Case 筛选',{exact:true}).selectOption(caseId);assert.equal(await page.locator('.task-table tbody tr').count(),2);assert.equal(await page.getByLabel('按项目筛选',{exact:true}).count(),0);
+ await page.getByRole('button',{name:'任务看板',exact:true}).click();await page.locator('.task-kanban-card').first().waitFor();assert.equal(await page.locator('.task-kanban-card').count(),2);await page.getByRole('button',{name:'任务列表',exact:true}).click();await page.getByRole('button',{name:'新建任务',exact:true}).first().click();assert.equal(await page.locator('dialog [name=projectId]').count(),0);await page.getByRole('button',{name:'取消',exact:true}).click();assert.equal((await(await page.request.get(host.origin+`/api/tasks/${task.id}`)).json()).item.revision,1);
 });
-test('browser I03T: Project organizes Case-direct Task through the same command and exact agreement never upgrades',async t=>{
- const {page,host,caseId,project,task,post}=await seedI03(await fixture(t));
- const agreement=(await post(`/api/projects/${project.id}/records`,{expectedRevision:project.revision,expectedRound:1,action:'save_agreement',expectedVersion:0,content:'准确原约定正文'})).record;
- const direct=(await post('/api/tasks',{caseId,name:'待组织的直属Task',owner:null,references:[{kind:'agreement',workspaceId:task.workspaceId,caseId,projectId:project.id,recordId:agreement.id,version:1}]})).item;
- await page.goto(host.origin+`/projects/${project.id}`);await page.getByRole('button',{name:'组织已有任务',exact:true}).click();await page.locator('dialog [name=taskId]').selectOption(direct.id);await page.locator('dialog [name=projectId]').selectOption(project.id);await page.getByRole('button',{name:'保存任务归属',exact:true}).click();await page.waitForURL(new RegExp('/tasks/'+direct.id+'$'));await page.getByRole('heading',{name:direct.name,exact:true}).waitFor();
- const updated=await(await page.request.get(host.origin+`/api/tasks/${direct.id}`)).json();assert.equal(updated.item.id,direct.id);assert.equal(updated.item.caseId,caseId);assert.equal(updated.item.projectId,project.id);assert.equal(updated.item.owner,null);
- const currentProject=(await(await page.request.get(host.origin+`/api/projects/${project.id}`)).json()).item;await post(`/api/projects/${project.id}/records`,{expectedRevision:currentProject.revision,expectedRound:1,action:'save_agreement',expectedVersion:1,content:'新的第二版约定'});await page.reload();await page.getByText('有新版，原准确选择不自动升级。',{exact:true}).waitFor();await page.locator('.brief-reference-list').getByRole('button',{name:'查看准确版',exact:true}).click();await page.locator('.brief-markdown').getByText('准确原约定正文',{exact:true}).waitFor();assert(!await page.locator('dialog').getByText('新的第二版约定',{exact:true}).count());
- const events=(await(await page.request.get(host.origin+`/api/tasks/${direct.id}/history`)).json()).events,organized=events.find(e=>e.action==='task_organized');assert.equal(organized.projectId,null);assert.equal(organized.changes.projectId.after,project.id);
- const projectEvents=(await(await page.request.get(host.origin+`/api/projects/${project.id}`)).json()).events;assert(projectEvents.some(e=>e.id===organized.id));
+
+test('browser XF04/05 (I03T): Case agreement prefill is removable and saves an exact source without Project organization',async t=>{
+ const {page,host,w,caseId,post}=await seedI03(await fixture(t));const c=(await(await page.request.get(host.origin+`/api/cases/${caseId}`)).json()).item;const a=(await post(`/api/cases/${caseId}/planning`,{expectedRevision:c.revision,expectedRound:1,action:'save_agreement',expectedVersion:0,content:'准确原约定正文'})).record;
+ await page.goto(host.origin+`/cases/${caseId}`);await page.getByRole('button',{name:'新建任务',exact:true}).click();await page.locator('dialog [name=name]').fill('采用准确Case约定');await page.locator('dialog details summary').click();await page.locator('.brief-picker').getByText('Case共同约定',{exact:true}).waitFor();await page.waitForFunction(()=>[...document.querySelectorAll('.brief-choice')].some(row=>row.textContent.includes('Case共同约定')&&row.querySelector('input')?.checked));await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/\/tasks\/[0-9a-f-]{36}$/);const id=new URL(page.url()).pathname.split('/').at(-1);let detail=(await(await page.request.get(host.origin+`/api/tasks/${id}`)).json());assert.equal(detail.item.projectId,null);assert.equal(detail.references[0].ref.kind,'case_agreement');assert.equal(detail.references[0].ref.recordId,a.id);
+ const current=(await(await page.request.get(host.origin+`/api/cases/${caseId}`)).json()).item;await post(`/api/cases/${caseId}/planning`,{expectedRevision:current.revision,expectedRound:1,action:'save_agreement',expectedVersion:1,content:'新的第二版约定'});await page.reload();await page.getByText('有新版，原准确选择不自动升级。',{exact:true}).waitFor();await page.locator('.brief-reference-list').getByRole('button',{name:'查看准确版',exact:true}).click();await page.getByText('准确原约定正文',{exact:true}).last().waitFor();assert.equal(await page.locator('dialog').getByText('新的第二版约定',{exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:'整理项目归属',exact:true}).count(),0);
 });
 
 test('browser I03T: two UNKNOWN requests survive navigation and resolving either preserves a newer ordinary draft',async t=>{
@@ -166,7 +156,7 @@ test('browser I03T: accurate decision prepares only a draft, changed sources pre
  await page.locator('dialog [name=name]').fill('我输入的任务标题');await page.locator('dialog summary').click();await page.locator('dialog [name=owner]').fill('');await page.locator('dialog [name=summary]').fill('保留工作要求，不自动复制 Case 背景');await page.keyboard.press('Escape');
  parent=(await(await page.request.get(host.origin+`/api/cases/${caseId}`)).json()).item;await post(`/api/cases/${caseId}/records`,{expectedRevision:parent.revision,action:'correct',recordId:decision.id,expectedVersion:1,reason:'新的准确版本',content:'第二版决定',detail:'',person:'合成决策人',factAt:'2026-12-06T02:00:00.000Z'});
  await page.reload();await page.getByRole('button',{name:'准备任务草稿',exact:true}).click();await page.locator('dialog').getByText('来源决定有新版，原准确选择保留，不自动采用新版。',{exact:true}).waitFor();assert.equal(await page.locator('dialog [name=name]').inputValue(),'我输入的任务标题');await page.locator('dialog summary').click();assert.equal(await page.locator('dialog [name=summary]').inputValue(),'保留工作要求，不自动复制 Case 背景');assert.equal(await page.locator('dialog [name=owner]').inputValue(),'');
- await page.locator('dialog [name=projectId]').selectOption(project.id);assert.equal(await page.locator('dialog [name=owner]').inputValue(),'');await page.getByRole('button',{name:'查看准确版',exact:true}).click();await page.locator('.brief-markdown').getByText(decisionText,{exact:true}).waitFor();await page.getByRole('button',{name:'关闭并继续原工作',exact:true}).click();assert.equal(await page.locator('dialog [name=name]').inputValue(),'我输入的任务标题');
+ assert.equal(await page.locator('dialog [name=projectId]').count(),0);assert.equal(await page.locator('dialog [name=owner]').inputValue(),'');await page.getByRole('button',{name:'查看准确版',exact:true}).click();await page.locator('.brief-markdown').getByText(decisionText,{exact:true}).waitFor();await page.getByRole('button',{name:'关闭并继续原工作',exact:true}).click();assert.equal(await page.locator('dialog [name=name]').inputValue(),'我输入的任务标题');
  const before=(await(await page.request.get(host.origin+'/api/tasks')).json()).tasks;assert.equal(before.length,1);await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.getByRole('heading',{name:'我输入的任务标题',exact:true}).waitFor();const saved=(await(await page.request.get(host.origin+new URL(page.url()).pathname.replace('/tasks/','/api/tasks/'))).json());assert.equal(saved.item.owner,null);assert.equal(saved.references[0].ref.version,1);
 });
 
@@ -460,7 +450,7 @@ test('browser: a pending status request is not mistaken for a committed selectio
   assert.equal(after.item.status, 'closed');
 });
 
-test('browser: real C/P save, reload, close/reopen, responsive light/dark and keyboard focus', async t => {
+test('browser: Case save and Case planning layout, reload, close/reopen, responsive light/dark and keyboard focus', async t => {
   const { page, host, createCase, shot } = await fixture(t);
   await page.goto(host.origin + '/cases');
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'light', 'first use stays light even when system is dark');
@@ -471,21 +461,9 @@ test('browser: real C/P save, reload, close/reopen, responsive light/dark and ke
   assert.equal(await page.locator('input[name=name]').evaluate(element => element === document.activeElement), true);
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('dialog').count(), 0);
-  await page.getByRole('button', { name: '项目 0', exact: true }).click();
-  await page.getByRole('button', { name: '新建项目', exact: true }).first().click();
-  await page.locator('input[name=name]').fill('首购后触达体验改版');
-  await page.locator('dialog summary').click();
-  await page.locator('textarea[name=scope]').fill('交付一套可试点的首购后触达方案与组件。');
-  await page.locator('textarea[name=expectedDelivery]').fill('形成可验证的触达方案，并保留试点反馈。');
-  await page.locator('input[name=dueDate]').fill('2026-12-18');
-  await page.getByRole('button', { name: '创建项目', exact: true }).click();
-  await page.waitForURL(/\/projects\/[0-9a-f-]{36}$/);
-  await page.getByRole('heading', { name: '首购后触达体验改版', exact: true }).waitFor();
-  const projectId = page.url().split('/').at(-1);
-  await page.reload(); await page.getByRole('heading', { name: '首购后触达体验改版', exact: true }).waitFor();
-  await shot('project-1440-light');
-  await page.setViewportSize({ width: 1024, height: 900 }); await shot('project-1024-light');
-  await page.setViewportSize({ width: 390, height: 844 }); await shot('project-390-light');
+  await page.getByRole('button',{name:'约定与节点',exact:true}).click();
+  await page.setViewportSize({ width: 1024, height: 900 }); await shot('case-plan-1024-light');
+  await page.setViewportSize({ width: 390, height: 844 }); await shot('case-plan-390-light');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'narrow view must not overflow horizontally');
   await page.getByRole('button', { name: '打开导航', exact: true }).click();
   await page.getByRole('button', { name: '关闭导航', exact: true }).click();
@@ -493,28 +471,15 @@ test('browser: real C/P save, reload, close/reopen, responsive light/dark and ke
   await page.locator('select[name=theme]').selectOption('dark');
   await page.getByRole('button', { name: '应用外观', exact: true }).click();
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
-  await shot('project-390-dark');
-  await page.setViewportSize({ width: 1024, height: 900 }); await shot('project-1024-dark');
-  await page.setViewportSize({ width: 1440, height: 1000 }); await shot('project-1440-dark');
-  await page.reload(); await page.getByRole('heading', { name: '首购后触达体验改版', exact: true }).waitFor();
-  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
-  await page.getByRole('button', { name: '结束项目', exact: true }).click();
-  await page.locator('select[name=outcome]').selectOption('terminated');
-  await page.locator('textarea[name=reason]').fill('本轮试点结束，保留项目事实。');
-  await page.getByRole('button', { name: '确认结束', exact: true }).click();
-  await page.getByRole('button', { name: '恢复项目', exact: true }).waitFor();
-  await page.getByRole('button', { name: '恢复项目', exact: true }).click();
-  await page.locator('textarea[name=reason]').fill('依据复盘开始第二轮。');
-  await page.getByRole('button', { name: '确认重开新一轮', exact: true }).click();
-  await page.getByText('第 2 轮推进', { exact: true }).waitFor();
+  await shot('case-plan-390-dark');
+  await page.setViewportSize({ width: 1024, height: 900 }); await shot('case-plan-1024-dark');
+  await page.setViewportSize({ width: 1440, height: 1000 }); await shot('case-plan-1440-dark');
   await page.goto(`${host.origin}/cases/${caseId}`); await page.getByRole('button', { name: '待观察', exact: true }).click();
   await page.waitForFunction(caseStatusCommitted, '待观察');
   await page.getByRole('button', { name: '结束 Case', exact: true }).click();
   await page.locator('textarea[name=reason]').fill('有在途项目，明确结束本轮验证。'); await shot('close-case-1440-dark');
   await page.getByRole('button', { name: '确认结束', exact: true }).click();
   await page.getByRole('button', { name: '重新推进 Case', exact: true }).waitFor();
-  const project = await (await page.request.get(`${host.origin}/api/projects/${projectId}`)).json();
-  assert.equal(project.item.status, 'active', 'closing Case must not close Project');
   await page.getByRole('button', { name: '重新推进 Case', exact: true }).click();
   await page.locator('textarea[name=reason]').fill('明确开启新一轮验证。');
   await page.getByRole('button', { name: '确认重开新一轮', exact: true }).click();
@@ -627,53 +592,11 @@ test('browser: persisted long plain text wraps in detail and narrow directory wi
   await page.getByRole('button', { name: '历史', exact: true }).click();
   await page.locator('.history-entry summary').first().click();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await page.getByRole('button', { name: '项目 0', exact: true }).click();
-  await page.getByRole('button', { name: '新建项目', exact: true }).first().click();
-  const projectName = 'Project'.repeat(28);
-  await page.locator('input[name=name]').fill(projectName);
-  await page.getByRole('button', { name: '创建项目', exact: true }).click();
-  await page.getByRole('heading', { name: projectName, exact: true }).waitFor();
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await shot('long-project-390-light');
-  await page.goto(host.origin + '/cases?type=projects');
-  await page.getByRole('button', { name: projectName, exact: true }).first().waitFor();
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await page.getByRole('button', { name: '卡片视图', exact: true }).click();
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await shot('long-project-cards-390-light');
-  const detail = await (await page.request.get(`${host.origin}/api/cases/${id}`)).json();
-  assert.equal(detail.item.background, background);
-  assert.equal(detail.item.owner.name, owner);
+  await page.getByRole('button',{name:'约定与节点',exact:true}).click();await page.getByRole('button',{name:'补充约定',exact:true}).click();await page.locator('dialog [name=content]').fill(background);await page.getByRole('button',{name:'保存约定新版本',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});assert.equal(await page.locator('script[data-user]').count(),0);await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 });
 
-test('browser: directory cards and Project list retain required priority, due date and recent change', async t => {
-  const { page, host, createCase, shot } = await fixture(t);
-  const id = await createCase('目录字段核验');
-  await page.goto(host.origin + '/cases');
-  await page.getByRole('button', { name: '卡片视图', exact: true }).click();
-  const card = page.locator('.root-card').first();
-  assert.match(await card.innerText(), /高/);
-  assert.match(await card.innerText(), /最近变化/);
-  await shot('case-cards-1440-light');
-  await page.goto(`${host.origin}/cases/${id}`);
-  await page.getByRole('button', { name: '项目 0', exact: true }).click();
-  await page.getByRole('button', { name: '新建项目', exact: true }).first().click();
-  await page.locator('input[name=name]').fill('日期与最近变化');
-  await page.locator('dialog summary').click();
-  await page.locator('input[name=dueDate]').fill('2026-12-18');
-  await page.getByRole('button', { name: '创建项目', exact: true }).click();
-  await page.waitForURL(/\/projects\/[0-9a-f-]{36}$/);
-  await page.goto(host.origin + '/cases?type=projects');
-  assert.match(await page.locator('tbody tr').first().innerText(), /2026\/12\/18/);
-  assert.equal(await page.getByRole('columnheader', { name: '最近变化', exact: true }).count(), 1);
-  assert.ok(await page.locator('tbody .time-column time').first().getAttribute('datetime'));
-  await page.getByRole('button', { name: '卡片视图', exact: true }).click();
-  assert.match(await card.innerText(), /2026\/12\/18/);
-  assert.match(await card.innerText(), /最近变化/);
-  await shot('project-cards-1440-light');
-  await page.setViewportSize({ width: 390, height: 844 });
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await shot('project-cards-390-light');
+test('browser XF05: Case directory retains priority and recent change without active Project navigation',async t=>{
+ const {page,host,createCase,shot}=await fixture(t);await createCase('目录字段核验');await page.goto(host.origin+'/cases');await page.getByRole('button',{name:'卡片视图',exact:true}).click();const card=page.locator('.root-card').first();assert.match(await card.innerText(),/高/);assert.match(await card.innerText(),/最近变化/);await shot('xf-case-cards-1440');await page.goto(host.origin+'/cases?type=projects');assert.equal(await page.getByRole('button',{name:'新建项目',exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:/^全部项目/}).count(),0);await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 });
 
 test('browser: duplicate Case/Project names warn without blocking distinct durable identities', async t => {
@@ -687,80 +610,58 @@ test('browser: duplicate Case/Project names warn without blocking distinct durab
   await page.getByRole('button', { name: '创建 Case', exact: true }).click();
   await page.waitForURL(/\/cases\/[0-9a-f-]{36}$/);
   assert.notEqual(page.url().split('/').at(-1), caseId);
-  const ids = [];
-  for (let i = 0; i < 2; i++) {
-    await page.goto(`${host.origin}/cases/${caseId}`);
-    await page.getByRole('button', { name: /^项目 \d+$/ }).click();
-    await page.getByRole('button', { name: '新建项目', exact: true }).first().click();
-    await page.locator('input[name=name]').fill('同名 Project');
-    if (i === 1) { assert.equal(await page.locator('dialog [role=status]').filter({ hasText: '已有同名项目' }).count(), 1); await shot('duplicate-project-1440-light'); }
-    await page.getByRole('button', { name: '创建项目', exact: true }).click();
-    await page.waitForURL(/\/projects\/[0-9a-f-]{36}$/);
-    ids.push(page.url().split('/').at(-1));
-  }
-  assert.notEqual(ids[0], ids[1]);
-  const data = await (await page.request.get(host.origin + '/api/management')).json();
-  assert.equal(data.cases.length, 2); assert.equal(data.projects.length, 2);
+  const data=await(await page.request.get(host.origin+'/api/management')).json();assert.equal(data.cases.length,2);assert.equal(data.projects.length,0);
 });
 
 test('browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds', async t => {
   const { page, host, createCase } = await fixture(t);
   const caseId = await createCase('轮次草稿核验');
-  await page.getByRole('button', { name: '项目 0', exact: true }).click();
-  await page.getByRole('button', { name: '新建项目', exact: true }).first().click();
-  await page.locator('input[name=name]').fill('轮次草稿项目');
-  await page.getByRole('button', { name: '创建项目', exact: true }).click();
-  await page.waitForURL(/\/projects\/[0-9a-f-]{36}$/);
-  const projectId = page.url().split('/').at(-1);
-  const workspaceId = (await (await page.request.get(host.origin + '/api/workspace')).json()).workspace.id;
-  async function command(path, fields) {
-    const response = await page.request.post(host.origin + path, { headers: { Origin: host.origin, 'X-Aurora-Request': '1' }, data: { workspaceId, operationId: crypto.randomUUID(), ...fields } });
-    assert.equal(response.status(), 200); return (await response.json()).item;
-  }
-  await page.getByRole('button', { name: '结束项目', exact: true }).click();
+  const projectId=caseId,workspaceId=(await(await page.request.get(host.origin+'/api/workspace')).json()).workspace.id;
+  async function command(path,fields){const response=await page.request.post(host.origin+path,{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{workspaceId,operationId:randomUUID(),...fields}});assert.equal(response.status(),200);return(await response.json()).item;}
+  await page.getByRole('button', { name: '结束 Case', exact: true }).click();
   await page.locator('textarea[name=reason]').fill('只属于第一轮的普通草稿');
   await page.getByRole('button', { name: '取消', exact: true }).click();
-  await command(`/api/projects/${projectId}/close`, { expectedRevision: 1, outcome: 'terminated', reason: '另一窗口结束第一轮' });
-  await command(`/api/projects/${projectId}/reopen`, { expectedRevision: 2, reason: '另一窗口重开第二轮' });
+  await command(`/api/cases/${projectId}/close`, { expectedRevision: 1, outcome: 'terminated', reason: '另一窗口结束第一轮' });
+  await command(`/api/cases/${projectId}/reopen`, { expectedRevision: 2, reason: '另一窗口重开第二轮' });
   await page.reload(); await page.getByText('第 2 轮推进', { exact: true }).waitFor();
-  await page.getByRole('button', { name: '结束项目', exact: true }).click();
+  await page.getByRole('button', { name: '结束 Case', exact: true }).click();
   assert.equal(await page.locator('textarea[name=reason]').inputValue(), '');
   await page.getByRole('button', { name: '取消', exact: true }).click();
-  await page.getByRole('button', { name: '编辑项目', exact: true }).click();
+  await page.getByRole('button', { name: '编辑事项', exact: true }).click();
   await page.locator('input[name=name]').fill('已提交的第二轮名称');
-  await page.route(`**/api/projects/${projectId}/update`, async route => { await route.fetch(); await route.abort('failed'); }, { times: 1 });
+  await page.route(`**/api/cases/${projectId}/update`, async route => { await route.fetch(); await route.abort('failed'); }, { times: 1 });
   await page.getByRole('button', { name: '保存修改', exact: true }).click();
   await page.getByRole('button', { name: '核对原结果并重试', exact: true }).waitFor();
   await page.getByRole('button', { name: '取消', exact: true }).click();
-  await command(`/api/projects/${projectId}/close`, { expectedRevision: 4, outcome: 'completed', reason: '另一窗口结束第二轮' });
-  await command(`/api/projects/${projectId}/reopen`, { expectedRevision: 5, reason: '第三轮开始' });
+  await command(`/api/cases/${projectId}/close`, { expectedRevision: 4, outcome: 'completed', reason: '另一窗口结束第二轮' });
+  await command(`/api/cases/${projectId}/reopen`, { expectedRevision: 5, reason: '第三轮开始' });
   await page.reload(); await page.getByText('第 3 轮推进', { exact: true }).waitFor();
-  await page.getByRole('button', { name: '编辑项目', exact: true }).click();
+  await page.getByRole('button', { name: '编辑事项', exact: true }).click();
   assert.equal(await page.locator('input[name=name]').inputValue(), '已提交的第二轮名称');
   assert.equal(await page.locator('input[name=name]').isDisabled(), true);
   await page.getByRole('button', { name: '核对原结果并重试', exact: true }).click();
   await page.locator('dialog').waitFor({ state: 'detached' });
-  const detail = await (await page.request.get(`${host.origin}/api/projects/${projectId}`)).json();
+  const detail = await (await page.request.get(`${host.origin}/api/cases/${projectId}`)).json();
   assert.equal(detail.item.round, 3); assert.equal(detail.item.revision, 6);
   assert.equal(detail.events.filter(event => event.action === 'updated').length, 1);
-  assert.equal(detail.item.caseId, caseId);
-  await page.getByRole('button', { name: '编辑项目', exact: true }).click();
+  assert.equal(detail.item.id,caseId);
+  await page.getByRole('button', { name: '编辑事项', exact: true }).click();
   await page.locator('input[name=name]').fill('从未提交的第三轮输入');
-  await page.route(`**/api/projects/${projectId}/update`, route => route.abort('failed'), { times: 1 });
+  await page.route(`**/api/cases/${projectId}/update`, route => route.abort('failed'), { times: 1 });
   await page.getByRole('button', { name: '保存修改', exact: true }).click();
   await page.getByRole('button', { name: '核对原结果并重试', exact: true }).waitFor();
   await page.getByRole('button', { name: '取消', exact: true }).click();
-  await command(`/api/projects/${projectId}/close`, { expectedRevision: 6, outcome: 'terminated', reason: '结束第三轮' });
-  await command(`/api/projects/${projectId}/reopen`, { expectedRevision: 7, reason: '第四轮开始' });
+  await command(`/api/cases/${projectId}/close`, { expectedRevision: 6, outcome: 'terminated', reason: '结束第三轮' });
+  await command(`/api/cases/${projectId}/reopen`, { expectedRevision: 7, reason: '第四轮开始' });
   await page.reload(); await page.getByText('第 4 轮推进', { exact: true }).waitFor();
-  await page.getByRole('button', { name: '编辑项目', exact: true }).click();
+  await page.getByRole('button', { name: '编辑事项', exact: true }).click();
   await page.getByRole('button', { name: '核对原结果并重试', exact: true }).click();
   await page.getByText('原操作未提交。旧输入仍保留，请关闭后重新打开当前表单。', { exact: false }).waitFor();
   assert.equal(await page.locator('input[name=name]').isDisabled(), true);
   assert.equal(await page.getByRole('button', { name: '保存修改', exact: true }).isDisabled(), true);
   assert.equal(await page.getByRole('button', { name: '采用当前修订作为保存基准', exact: true }).count(), 0);
   await page.getByRole('button', { name: '取消', exact: true }).click();
-  await page.getByRole('button', { name: '编辑项目', exact: true }).click();
+  await page.getByRole('button', { name: '编辑事项', exact: true }).click();
   assert.equal(await page.locator('input[name=name]').inputValue(), '已提交的第二轮名称');
   assert.equal(await page.locator('input[name=name]').isDisabled(), false);
 });
@@ -818,22 +719,8 @@ test('browser: pending creation stays reachable from directory and after its par
   await page.getByRole('button', { name: '核对原结果并重试', exact: true }).click();
   await page.waitForURL(/\/cases\/[0-9a-f-]{36}$/);
   const id = page.url().split('/').at(-1);
-  await page.getByRole('button', { name: '项目 0', exact: true }).click();
-  await page.getByRole('button', { name: '新建项目', exact: true }).first().click();
-  await page.locator('input[name=name]').fill('父级结束后仍可核对');
-  await page.route('**/api/projects', async route => { await route.fetch(); await route.abort('failed'); }, { times: 1 });
-  await page.getByRole('button', { name: '创建项目', exact: true }).click();
-  await page.getByRole('button', { name: '核对原结果并重试', exact: true }).waitFor();
-  const workspaceId = (await (await page.request.get(host.origin + '/api/workspace')).json()).workspace.id;
-  const response = await page.request.post(`${host.origin}/api/cases/${id}/close`, { headers: { Origin: host.origin, 'X-Aurora-Request': '1' }, data: { workspaceId, operationId: crypto.randomUUID(), expectedRevision: 1, outcome: 'terminated', reason: '另一窗口结束父Case' } });
-  assert.equal(response.status(), 200);
-  await page.reload();
-  await page.getByRole('button', { name: '核对新建项目原结果', exact: false }).click();
-  await page.getByRole('button', { name: '核对原结果并重试', exact: true }).click();
-  await page.waitForURL(/\/projects\/[0-9a-f-]{36}$/);
-  const data = await (await page.request.get(host.origin + '/api/management')).json();
-  assert.equal(data.cases.length, 1); assert.equal(data.projects.length, 1);
-  assert.equal(data.cases[0].status, 'closed'); assert.equal(data.projects[0].status, 'active');
+  const data=await(await page.request.get(host.origin+'/api/management')).json();assert.equal(data.cases.length,1);assert.equal(data.projects.length,0);
+
 });
 
 test('browser: UNKNOWN quick status remains reachable after ordinary in-app navigation', async t => {
@@ -851,87 +738,40 @@ test('browser: UNKNOWN quick status remains reachable after ordinary in-app navi
   assert.equal(detail.events.filter(event => event.action === 'status_changed').length, 1);
 });
 
-test('browser I02C: Project nodes and agreements save, reopen exact history, keep drafts and closed facts', async t => {
-  const {page,host,createCase,shot}=await fixture(t);
-  await createCase('项目节点与约定合成事项'); await page.getByRole('button',{name:/^项目 \d+$/}).click();
-  await page.getByRole('button',{name:'新建项目',exact:true}).first().click();await page.locator('dialog input[name=name]').fill('共同交付试点');await page.getByRole('button',{name:'创建项目',exact:true}).click();await page.waitForURL(/\/projects\/[0-9a-f-]{36}$/);
-  const url=page.url();await page.locator('#project-milestones summary').click();await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('人工确认试点');await page.locator('dialog [name=dueDate]').fill('2026-12-18');await page.locator('dialog [name=note]').fill('原始说明');await shot('i02c-node-form-1440-light');await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});
-  const node=page.locator('.project-node').filter({hasText:'人工确认试点'});await node.getByRole('button',{name:'标记完成',exact:true}).click();await node.getByRole('button',{name:'恢复未完成',exact:true}).waitFor();assert.match(await node.innerText(),/已完成/);
-  await node.getByRole('button',{name:'留痕更正',exact:true}).click();await page.locator('dialog [name=note]').fill('更正说明，旧文保留');await page.locator('dialog [name=reason]').fill('修正登记');await page.getByRole('button',{name:'保存节点更正',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});
-  await page.locator('#project-agreement summary').click();await page.getByRole('button',{name:'从建议模板起草',exact:true}).click();await page.locator('dialog [name=content]').fill('仅存本设备的未提交草稿');await page.getByRole('button',{name:'取消',exact:true}).click();await page.reload();await page.locator('#project-agreement summary').click();await page.getByRole('button',{name:'设置约定',exact:true}).click();assert.equal(await page.locator('dialog [name=content]').inputValue(),'仅存本设备的未提交草稿');await page.getByRole('button',{name:'保存约定新版本',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});
-  await page.getByRole('button',{name:'修订约定',exact:true}).click();await page.locator('dialog [name=content]').fill('本地正式约定第二版');await page.getByRole('button',{name:'保存约定新版本',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});await page.locator('#project-agreement').getByRole('button',{name:'版本记录',exact:true}).click();const drawer=await page.locator('dialog').boundingBox();assert.equal(drawer.x+drawer.width,1440);assert.equal(drawer.y,0);assert.equal(drawer.height,1000);assert.equal(await page.locator('dialog .body-copy').count(),0);await page.getByRole('button',{name:'查看 v1',exact:true}).click();assert.match(await page.locator('dialog').innerText(),/仅存本设备的未提交草稿/);await page.getByRole('button',{name:'关闭详情',exact:true}).last().click();
-  await page.locator('#project-milestones summary').click();await node.getByRole('button',{name:'版本记录',exact:true}).click();await page.getByRole('button',{name:'查看 v1',exact:true}).click();assert.match(await page.locator('dialog').innerText(),/原始说明/);await page.getByRole('button',{name:'关闭详情',exact:true}).last().click();
-  await page.locator('.section-details').filter({hasText:'项目过程与结束依据'}).locator('summary').first().click();await page.getByRole('button',{name:'查看项目准确记录 v1',exact:true}).first().click();await page.locator('dialog').waitFor();await page.getByRole('button',{name:'关闭详情',exact:true}).last().click();
-  await shot('i02c-records-1440-light');
-  await page.getByRole('button',{name:'结束项目',exact:true}).click();await page.locator('dialog [name=reason]').fill('本轮完成，节点事实独立');await page.getByRole('button',{name:'确认结束',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});await page.reload();await page.locator('#project-milestones summary').click();assert.equal(await page.getByRole('button',{name:'添加节点',exact:true}).count(),0);await node.getByRole('button',{name:'恢复未完成',exact:true}).click();await node.getByRole('button',{name:'标记完成',exact:true}).waitFor();assert.match(await node.innerText(),/待完成/);
-  await page.locator('#project-agreement summary').click();assert.match(await page.locator('#project-agreement').innerText(),/本地正式约定第二版/);assert.equal(await page.getByRole('button',{name:'修订约定',exact:true}).count(),0);
-  await shot('i02c-closed-1440-light');for(const width of [1024,390]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await shot(`i02c-closed-${width}-light`);}assert.equal(new URL(page.url()).pathname,new URL(url).pathname);
-});
-
-async function createProjectForI02C(f,name='项目错误恢复') {
-  const{page}=f,caseId=await f.createCase(name+' Case');await page.getByRole('button',{name:/^项目 \d+$/}).click();await page.getByRole('button',{name:'新建项目',exact:true}).first().click();await page.locator('dialog input[name=name]').fill(name);await page.getByRole('button',{name:'创建项目',exact:true}).click();await page.waitForURL(/\/projects\/[0-9a-f-]{36}$/);
-  const projectId=new URL(page.url()).pathname.split('/').at(-1);await page.locator('#project-milestones summary').click();await page.getByRole('button',{name:'添加节点',exact:true}).waitFor();return{caseId,projectId};
+async function planningFixture(t,options={}){
+ const f=await fixture(t,options),id=await f.createCase('Case节点与共同约定');await f.page.getByRole('button',{name:'约定与节点',exact:true}).click();await f.page.getByRole('button',{name:'添加节点',exact:true}).waitFor();
+ const view=async()=> (await(await f.page.request.get(f.host.origin+`/api/cases/${id}/planning`)).json());
+ const post=async(action,data)=>{const v=await view(),r=await f.page.request.post(f.host.origin+`/api/cases/${id}/${action}`,{headers:{Origin:f.host.origin,'X-Aurora-Request':'1'},data:{workspaceId:v.item.workspaceId,operationId:randomUUID(),expectedRevision:v.item.revision,expectedRound:v.item.round,...data}});assert(r.ok(),await r.text());return r.json();};
+ const node=async(name='人工节点')=>{await f.page.getByRole('button',{name:'添加节点',exact:true}).click();await f.page.locator('dialog [name=name]').fill(name);await f.page.getByRole('button',{name:'保存节点',exact:true}).click();await f.page.locator('dialog').waitFor({state:'detached'});return f.page.locator('.case-plan-nodes article').filter({hasText:name});};
+ return {...f,id,view,post,node};
 }
-test('browser I02C: Case exact summary warnings and parent partition failures preserve own Project',async t=>{
-  const f=await fixture(t),{page,host,shot}=f,{caseId,projectId}=await createProjectForI02C(f,'所属 Case 准确摘要');
-  const post=async(path,payload)=>{const response=await page.request.post(host.origin+path,{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:payload});assert.equal(response.status(),201);return response.json();};
-  let directory=await(await page.request.get(host.origin+'/api/management')).json();const w=directory.workspace.id;
-  const r=await post(`/api/cases/${caseId}/records`,{workspaceId:w,operationId:randomUUID(),expectedRevision:directory.cases[0].revision,action:'create',kind:'feedback',content:'采用原始事实，尚待观察',detail:'合成独立来源',factAt:'2026-12-05T10:00:00+08:00',selectSummary:true});
-  await post(`/api/cases/${caseId}/records`,{workspaceId:w,operationId:randomUUID(),expectedRevision:r.item.revision,action:'correct',recordId:r.records[0].id,expectedVersion:1,content:'第二版事实',detail:'合成独立来源',factAt:r.records[0].factAt,reason:'登记纠错'});
-  await page.reload();await page.locator('.project-parent-card').getByText('采用原始事实，尚待观察',{exact:true}).waitFor();const geometry=await page.locator('.project-parent-card').evaluate(n=>{const h=n.querySelector('.card-header').getBoundingClientRect(),b=n.querySelector('.card-body').getBoundingClientRect();return{headerBottom:h.bottom,bodyTop:b.top,bodyWidth:b.width,cardWidth:n.getBoundingClientRect().width};});assert.ok(geometry.bodyTop>=geometry.headerBottom-.5);assert.ok(geometry.bodyWidth>=geometry.cardWidth-3);assert.match(await page.locator('.project-parent-card').innerText(),/准确 v1/);assert.match(await page.locator('.project-parent-card').innerText(),/来源已有 v2/);await shot('i02c-parent-exact-1440-light');
-  await page.locator('.project-parent-card').getByRole('button',{name:'依据反馈 · 准确 v1',exact:true}).click();await page.locator('dialog .body-copy').filter({hasText:'采用原始事实'}).waitFor();assert.match(await page.locator('dialog').innerText(),/采用原始事实/);await page.getByRole('button',{name:'关闭详情',exact:true}).last().click();
-  await page.route(`**/api/cases/${caseId}/records`,route=>route.abort('failed'));await page.reload();await page.locator('.project-parent-card').getByText('所属 Case 暂不可读',{exact:true}).waitFor();await page.getByRole('heading',{name:'所属 Case 准确摘要',exact:true}).waitFor();await page.locator('#project-milestones summary').click();assert.equal(await page.getByRole('button',{name:'添加节点',exact:true}).count(),0);await shot('i02c-parent-failure-1440-light');
-  await page.unroute(`**/api/cases/${caseId}/records`);await page.getByRole('button',{name:'重试 Case',exact:true}).click();await page.getByRole('button',{name:'添加节点',exact:true}).waitFor();assert.equal(new URL(page.url()).pathname,`/projects/${projectId}`);
+test('browser XF02/03 (I02C): draft reopen, closed node facts and exact old source do not reopen Case or invent results',async t=>{
+ const {page,post,node}=await planningFixture(t);const n=await node();await page.getByRole('button',{name:'补充约定',exact:true}).click();await page.locator('dialog [name=content]').fill('保全的未提交约定');await page.getByRole('button',{name:'取消',exact:true}).click();await page.reload();await page.getByRole('button',{name:'补充约定',exact:true}).click();assert.equal(await page.locator('dialog [name=content]').inputValue(),'保全的未提交约定');await page.getByRole('button',{name:'保存约定新版本',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});
+ await post('close',{expectedRound:undefined,outcome:'completed',reason:'结束本轮，保留节点'});await page.reload();assert.equal(await page.getByRole('button',{name:'添加节点',exact:true}).count(),0);await n.getByRole('button',{name:'记录节点完成',exact:true}).click();await page.getByRole('button',{name:'保存节点事实',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});await n.getByText('已人工确认完成',{exact:false}).waitFor();await page.getByRole('button',{name:'重新推进 Case',exact:true}).waitFor();await n.locator('summary').click();await n.getByRole('button',{name:'节点版本与依据',exact:true}).click();await page.getByRole('button',{name:'查看 v1',exact:true}).click();assert.match(await page.locator('dialog').innerText(),/待核对/);await page.getByRole('button',{name:'关闭详情',exact:true}).click();await page.getByRole('button',{name:'成果汇总',exact:true}).click();assert.match(await page.locator('main').innerText(),/准确成果暂不可得/);
 });
-test('browser I02C: unknown original operation persists across navigation and queries before replay',async t=>{
-  const f=await fixture(t),{page,host,shot}=f,{projectId}=await createProjectForI02C(f);
-  let commits=0,operationId;await page.route(`**/api/projects/${projectId}/records`,async route=>{if(route.request().method()!=='POST')return route.continue();operationId=route.request().postDataJSON().operationId;commits++;await route.fetch();await route.abort('failed');});
-  await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('结果待核节点');await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.getByRole('button',{name:'核对原操作',exact:true}).waitFor();await shot('i02c-unknown-1440-light');await page.getByRole('button',{name:'稍后核对',exact:true}).click();await page.goto(host.origin+'/cases');await page.getByRole('button',{name:'核对项目记录 · 结果待核节点',exact:true}).click();await page.getByRole('button',{name:'核对原操作',exact:true}).waitFor();await page.unroute(`**/api/projects/${projectId}/records`);await page.getByRole('button',{name:'核对原操作',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});assert.equal(commits,1);const data=await(await page.request.get(`${host.origin}/api/projects/${projectId}/records`)).json();assert.equal(data.milestones.length,1);const receipt=await(await page.request.get(`${host.origin}/api/operations/${operationId}`)).json();assert.equal(receipt.item.record.id,data.milestones[0].id);
+test('browser XF07 (I02C): a planning read failure is unknown rather than empty and does not disable other Case partitions',async t=>{
+ const {page,id}=await planningFixture(t);await page.route(`**/api/cases/${id}/planning`,route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:{code:'STORAGE_UNAVAILABLE'}})}));await page.reload();await page.getByText('Case约定与节点暂不可读，原记录和其他区保留。',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'添加节点',exact:true}).count(),0);await page.getByRole('button',{name:'任务 0',exact:true}).click();await page.getByRole('heading',{name:'本 Case 任务',exact:true}).waitFor();await page.unroute(`**/api/cases/${id}/planning`);await page.getByRole('button',{name:'约定与节点',exact:true}).click();await page.getByRole('button',{name:'重试Case记录',exact:true}).click();await page.getByRole('button',{name:'添加节点',exact:true}).waitFor();
 });
-test('browser I02C: conflict keeps both versions until explicit rebase; closed stale forms stay blocked',async t=>{
-  const f=await fixture(t),{page,host}=f,{caseId,projectId}=await createProjectForI02C(f);
-  await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('首版');await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});
-  const node=page.locator('.project-node').filter({hasText:'首版'});await node.getByRole('button',{name:'编辑计划',exact:true}).click();await page.locator('dialog [name=note]').fill('我的未保存说明');let v=await(await page.request.get(`${host.origin}/api/projects/${projectId}/records`)).json();
-  const post=async(path,payload)=>page.request.post(host.origin+path,{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:payload});await post(`/api/projects/${projectId}/records`,{workspaceId:v.item.workspaceId,operationId:randomUUID(),expectedRevision:v.item.revision,expectedRound:1,action:'edit_node',recordId:v.milestones[0].id,expectedVersion:1,name:'外部窗口改名',note:'另一份已保存说明'});
-  await page.getByRole('button',{name:'保存节点新版本',exact:true}).click();await page.getByRole('button',{name:'读取当前基准与差异',exact:true}).click();await page.locator('.record-conflict').getByText('另一份已保存说明',{exact:true}).waitFor();assert.equal(await page.locator('dialog [name=note]').inputValue(),'我的未保存说明');await page.getByRole('button',{name:'已核对，继续使用我的稿件',exact:true}).click();await page.getByRole('button',{name:'保存节点新版本',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});
-  await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('关闭前草稿');const d=await(await page.request.get(host.origin+'/api/management')).json();await post(`/api/cases/${caseId}/close`,{workspaceId:d.workspace.id,operationId:randomUUID(),expectedRevision:d.cases[0].revision,reason:'其他窗口结束 Case',outcome:'completed'});await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.getByRole('button',{name:'读取当前基准与差异',exact:true}).waitFor();assert.equal(await page.locator('dialog [name=name]').inputValue(),'关闭前草稿');v=await(await page.request.get(`${host.origin}/api/projects/${projectId}/records`)).json();assert.equal(v.milestones.length,1);
+test('browser XF07 (I02C): lost ACK survives navigation and queries the exact operation before any replay',async t=>{
+ const {page,id,host,view}=await planningFixture(t);let posts=0,operation;await page.route(`**/api/cases/${id}/planning`,async route=>{if(route.request().method()!=='POST')return route.continue();posts++;operation=route.request().postDataJSON().operationId;await route.fetch();await route.abort('failed');});await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('原请求节点');await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.getByRole('button',{name:'核对原操作',exact:true}).waitFor();await page.getByRole('button',{name:'稍后核对',exact:true}).click();await page.unroute(`**/api/cases/${id}/planning`);await page.goto(host.origin+'/tasks');await page.getByRole('button',{name:'核对Case记录 · 原请求节点',exact:true}).click();await page.getByRole('button',{name:'核对原操作',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});assert.equal(posts,1);assert.equal((await view()).milestones.length,1);assert.equal((await(await page.request.get(host.origin+`/api/operations/${operation}`)).json()).state,'committed');
 });
-
-test('browser I02C: two stale windows preserve distinct UNKNOWN operations through close/reopen rounds',async t=>{
-  const f=await fixture(t),{page,context,host}=f,{projectId}=await createProjectForI02C(f),other=await context.newPage();other.setDefaultTimeout(6000);await other.goto(page.url());await other.locator('#project-milestones summary').click();
-  for(const [p,name] of [[page,'窗口 A 原稿'],[other,'窗口 B 原稿']]){await p.getByRole('button',{name:'添加节点',exact:true}).click();await p.locator('dialog [name=name]').fill(name);await p.route(`**/api/projects/${projectId}/records`,async route=>{if(route.request().method()!=='POST')return route.continue();await route.fetch();await route.abort('failed');});}
-  for(const p of [page,other]){await p.getByRole('button',{name:'保存节点',exact:true}).click();await p.getByRole('button',{name:'核对原操作',exact:true}).waitFor();await p.getByRole('button',{name:'稍后核对',exact:true}).click();await p.unroute(`**/api/projects/${projectId}/records`);}
-  assert.equal(await page.locator('[aria-label="待核项目记录"] li').count(),2);
-  let v=await(await page.request.get(`${host.origin}/api/projects/${projectId}/records`)).json();const post=async(action,payload)=>page.request.post(`${host.origin}/api/projects/${projectId}/${action}`,{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{workspaceId:v.item.workspaceId,operationId:randomUUID(),expectedRevision:v.item.revision,...payload}});
-  await post('close',{reason:'轮次验证结束',outcome:'completed'});v=await(await page.request.get(`${host.origin}/api/projects/${projectId}/records`)).json();await post('reopen',{reason:'第二轮'});await page.reload();
-  await page.getByRole('button',{name:'核对项目记录 · 窗口 B 原稿',exact:true}).click();await page.getByRole('button',{name:'核对原操作',exact:true}).click();await page.locator('dialog [role=alert]').waitFor();assert.equal(await page.locator('dialog [name=name]').inputValue(),'窗口 B 原稿');await page.getByRole('button',{name:'取消',exact:true}).click();assert.equal(await page.locator('[aria-label="待核项目记录"] li').count(),1);
-  await page.getByRole('button',{name:'核对项目记录 · 窗口 A 原稿',exact:true}).click();await page.getByRole('button',{name:'核对原操作',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});v=await(await page.request.get(`${host.origin}/api/projects/${projectId}/records`)).json();assert.equal(v.item.round,2);assert.equal(v.milestones.length,1);assert.equal(v.milestones[0].name,'窗口 A 原稿');assert.equal(await page.locator('[aria-label="待核项目记录"] li').count(),0);await other.close();
+test('browser XF07 (I02C): CAS keeps both versions until explicit rebase and a subsequently closed Case blocks new work',async t=>{
+ const {page,id,view,post,node}=await planningFixture(t),n=await node('首版');await n.locator('summary').click();await n.getByRole('button',{name:'编辑计划',exact:true}).click();await page.locator('dialog [name=note]').fill('我的未保存说明');let v=await view();await post('planning',{action:'edit_node',recordId:v.milestones[0].id,expectedVersion:1,name:'其他人的名称',note:'其他人的说明',dueDate:null});await page.getByRole('button',{name:'保存节点新版本',exact:true}).click();await page.getByRole('button',{name:'读取当前基准与差异',exact:true}).click();await page.getByText('其他人的说明',{exact:false}).first().waitFor();assert.equal(await page.locator('dialog [name=note]').inputValue(),'我的未保存说明');await page.getByRole('button',{name:'已核对，继续使用我的稿件',exact:true}).click();await page.getByRole('button',{name:'保存节点新版本',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});v=await view();assert.equal(v.milestones[0].name,'其他人的名称');assert.equal(v.milestones[0].content,'我的未保存说明');await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('关闭前草稿');await post('close',{expectedRound:undefined,outcome:'completed',reason:'另一窗口结束'});await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.locator('dialog [role=alert]').waitFor();assert.equal(await page.locator('dialog [name=name]').inputValue(),'关闭前草稿');assert.equal((await view()).milestones.length,1);
 });
-test('browser I02C: storage failure blocks writes; long Project text, dark narrow and keyboard stay usable',async t=>{
-  const f=await fixture(t),{page,shot}=f;const{projectId}=await createProjectForI02C(f,'长文与设备失败');
-  await page.evaluate(()=>{const original=Storage.prototype.setItem;window.projectRestoreStorage=()=>{Storage.prototype.setItem=original;};Storage.prototype.setItem=function(k,v){if(k.startsWith('aurora.project-'))throw new Error('synthetic Project storage unavailable');return original.call(this,k,v);};});
-  let posts=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith(`/projects/${projectId}/records`))posts++;});await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('长文节点');await page.locator('dialog [name=note]').fill('准确边界与说明 '.repeat(300));await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.locator('dialog [role=alert]').waitFor();assert.equal(posts,0);assert.match(await page.locator('dialog [name=note]').inputValue(),/准确边界/);await page.evaluate(()=>window.projectRestoreStorage());await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});assert.equal(posts,1);
-  await page.locator('#project-agreement summary').click();await page.getByRole('button',{name:'设置约定',exact:true}).click();await page.locator('dialog [name=content]').fill('长约定与准确内容 '.repeat(500));await page.getByRole('button',{name:'保存约定新版本',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});await page.getByRole('button',{name:'外观',exact:true}).click();await page.locator('select[name=theme]').selectOption('dark');await page.getByRole('button',{name:'应用外观',exact:true}).click();await shot('i02c-long-1440-dark');
-  await page.setViewportSize({width:390,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.getByRole('button',{name:'修订约定',exact:true}).click();await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.closest('dialog')!==null),true);await shot('i02c-form-390-dark');await page.keyboard.press('Escape');await page.locator('dialog').waitFor({state:'hidden'});await shot('i02c-long-390-dark');
+test('browser XF07 (I02C): two stale windows retain separate UNKNOWN operations across Case close/reopen rounds',async t=>{
+ const {page,context,host,id,view,post}=await planningFixture(t),other=await context.newPage();other.setDefaultTimeout(6000);await other.goto(page.url());for(const [p,name]of [[page,'窗口 A 原稿'],[other,'窗口 B 原稿']]){await p.getByRole('button',{name:'添加节点',exact:true}).click();await p.locator('dialog [name=name]').fill(name);await p.route(`**/api/cases/${id}/planning`,async route=>{if(route.request().method()!=='POST')return route.continue();await route.fetch();await route.abort('failed');});}for(const p of [page,other]){await p.getByRole('button',{name:'保存节点',exact:true}).click();await p.getByRole('button',{name:'核对原操作',exact:true}).waitFor();await p.getByRole('button',{name:'稍后核对',exact:true}).click();await p.unroute(`**/api/cases/${id}/planning`);}assert.equal(await page.locator('[aria-label="待核Case记录"] li').count(),2);await post('close',{expectedRound:undefined,outcome:'completed',reason:'轮次结束'});await post('reopen',{expectedRound:undefined,reason:'新一轮'});await page.reload();await page.getByRole('button',{name:'核对Case记录 · 窗口 B 原稿',exact:true}).click();await page.getByRole('button',{name:'核对原操作',exact:true}).click();await page.locator('dialog [role=alert]').waitFor();assert.equal(await page.locator('dialog [name=name]').inputValue(),'窗口 B 原稿');assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('aurora.case-plan-draft.')).map(k=>JSON.parse(localStorage.getItem(k))).find(d=>d.fields.name==='窗口 B 原稿').pending),null);await page.getByRole('button',{name:'取消',exact:true}).click();assert.equal(await page.locator('[aria-label="待核Case记录"] li').count(),1);await page.getByRole('button',{name:'核对Case记录 · 窗口 A 原稿',exact:true}).click();await page.getByRole('button',{name:'核对原操作',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});assert.equal((await view()).item.round,2);assert.equal((await view()).milestones.length,1);await other.close();
 });
-
-test('browser I02C: committed node receipt updates the card before a delayed full read and blocks stale writes',async t=>{
-  const f=await fixture(t),{page}=f,{projectId}=await createProjectForI02C(f);await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('提交即显示节点');await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});
-  const node=page.locator('.project-node').filter({hasText:'提交即显示节点'});await node.getByRole('button',{name:'标记完成',exact:true}).waitFor();
-  let hold=false,release;const gate=new Promise(resolve=>{release=resolve;});t.after(()=>release());await page.route(`**/api/projects/${projectId}/records`,async route=>{if(route.request().method()==='POST'){const response=await route.fetch();hold=true;await route.fulfill({response});return;}if(hold)await gate;try{await route.continue();}catch(error){if(!/already handled|Target.*closed/iu.test(error.message))throw error;}});
-  await node.getByRole('button',{name:'标记完成',exact:true}).click();await node.getByRole('button',{name:'恢复未完成',exact:true}).waitFor();
-  assert.match(await node.innerText(),/已完成/);assert.equal(await node.getByRole('button',{name:'恢复未完成',exact:true}).isDisabled(),true);assert.equal(await page.getByRole('button',{name:'结束项目',exact:true}).isDisabled(),true);await page.getByRole('status').filter({hasText:'正在核对完整项目记录，已保存的准确记录继续显示；更新前暂停新的写入。'}).waitFor();hold=false;release();await page.waitForFunction(()=>{const b=[...document.querySelectorAll('.project-node button')].find(b=>b.textContent==='恢复未完成');return b&&!b.disabled;});
+test('browser XF07/08 (I02C): failed storage blocks POST; long plain Case text, dark narrow and keyboard remain usable',async t=>{
+ const {page,node,shot}=await planningFixture(t);await page.evaluate(()=>{const original=Storage.prototype.setItem;window.restorePlanStorage=()=>{Storage.prototype.setItem=original;};Storage.prototype.setItem=function(k,v){if(k.startsWith('aurora.case-plan-'))throw Error('synthetic device failure');return original.call(this,k,v);};});let posts=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/planning'))posts++;});await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('长文节点');await page.locator('dialog [name=note]').fill('准确边界 '.repeat(350));await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.locator('dialog [role=alert]').waitFor();assert.equal(posts,0);await page.evaluate(()=>window.restorePlanStorage());await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});assert.equal(posts,1);await page.getByRole('button',{name:'补充约定',exact:true}).click();await page.locator('dialog [name=content]').fill('长约定与准确内容 '.repeat(500));await page.getByRole('button',{name:'保存约定新版本',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});await page.getByRole('button',{name:'外观',exact:true}).click();await page.locator('[name=theme]').selectOption('dark');await page.getByRole('button',{name:'应用外观',exact:true}).click();await shot('xf-long-1440-dark');await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.getByRole('button',{name:'修订约定',exact:true}).click();await page.keyboard.press('Tab');assert.ok(await page.evaluate(()=>!!document.activeElement.closest('dialog')));await shot('xf-form-390-dark');await page.keyboard.press('Escape');await page.locator('dialog').waitFor({state:'detached'});await shot('xf-long-390-dark');
 });
-
-test('browser I02C: ordinary complete and restore are one-click facts with optional separate notes',async t=>{
-  const f=await fixture(t),{page,host}=f,{projectId}=await createProjectForI02C(f);await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('一键事实节点');await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});const node=page.locator('.project-node').filter({hasText:'一键事实节点'});
-  await node.getByRole('button',{name:'标记完成',exact:true}).click();assert.equal(await page.locator('dialog[open]').count(),0);await node.getByRole('button',{name:'恢复未完成',exact:true}).waitFor();assert.match(await node.innerText(),/已完成/);await node.getByRole('button',{name:'恢复未完成',exact:true}).click();await node.getByRole('button',{name:'标记完成',exact:true}).waitFor();const v=await(await page.request.get(`${host.origin}/api/projects/${projectId}/records`)).json();assert.equal(v.milestones[0].version,3);assert.equal(v.milestones[0].state,'pending');await node.getByRole('button',{name:'完成并补充说明',exact:true}).click();await page.locator('dialog [name=reason]').fill('确认范围的补充记录');await page.getByRole('button',{name:'确认记录',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});const noted=await(await page.request.get(`${host.origin}/api/projects/${projectId}/records`)).json();assert.equal(noted.milestones[0].reason,'确认范围的补充记录');
+test('browser XF07 (I02C): committed node receipt renders before a delayed full view and blocks stale writes',async t=>{
+ const {page,id,node}=await planningFixture(t),n=await node();let hold=false,release;const gate=new Promise(r=>release=r);t.after(()=>release());await page.route(`**/api/cases/${id}/planning`,async route=>{if(route.request().method()==='POST'){const response=await route.fetch();hold=true;await route.fulfill({response});return;}if(hold)await gate;try{await route.continue();}catch(e){if(!/already handled|Target.*closed/iu.test(e.message))throw e;}});await n.getByRole('button',{name:'记录节点完成',exact:true}).click();await page.getByRole('button',{name:'保存节点事实',exact:true}).click();await n.getByRole('button',{name:'恢复待核对',exact:true}).waitFor();assert.match(await n.innerText(),/已人工确认完成/);assert.equal(await n.getByRole('button',{name:'恢复待核对',exact:true}).isDisabled(),true);assert.equal(await page.getByRole('button',{name:'结束 Case',exact:true}).isDisabled(),true);hold=false;release();await page.waitForFunction(()=>{const b=[...document.querySelectorAll('.case-plan-nodes button')].find(b=>b.textContent==='恢复待核对');return b&&!b.disabled;});
 });
-
-test('browser I02C: closure warning uses current node facts when the outer detail read is delayed',async t=>{
-  const f=await fixture(t),{page,host}=f,{projectId}=await createProjectForI02C(f);await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('结束预览节点');await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});await page.reload();await page.locator('#project-milestones summary').click();const node=page.locator('.project-node').filter({hasText:'结束预览节点'});await node.getByRole('button',{name:'标记完成',exact:true}).waitFor();
-  let release;const gate=new Promise(resolve=>{release=resolve;});t.after(()=>release());await page.route(`**/api/projects/${projectId}`,async route=>{await gate;try{await route.continue();}catch(e){if(!/already handled|Target.*closed/iu.test(e.message))throw e;}});
-  await node.getByRole('button',{name:'标记完成',exact:true}).click();await node.getByRole('button',{name:'恢复未完成',exact:true}).waitFor();await page.getByRole('button',{name:'结束项目',exact:true}).click();const current=await(await page.request.get(`${host.origin}/api/projects/${projectId}/records`)).json();assert.equal(current.milestones.filter(r=>r.state==='pending').length,0);assert.match(await page.locator('dialog').innerText(),/0 个未完成节点/);await page.getByRole('button',{name:'取消',exact:true}).click();release();await page.unrouteAll({behavior:'wait'});
+test('browser XF02 (I02C): completing and reverting node facts use the confirmed modal and do not change Task state',async t=>{
+ const {page,id,view,node}=await planningFixture(t),n=await node();let posts=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/planning'))posts++;});await n.getByRole('button',{name:'记录节点完成',exact:true}).click();assert.equal(posts,0);await page.getByRole('button',{name:'取消',exact:true}).click();assert.equal((await view()).milestones[0].state,'pending');for(const action of ['记录节点完成','恢复待核对']){await n.getByRole('button',{name:action,exact:true}).click();await page.getByRole('button',{name:'保存节点事实',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});}assert.equal((await view()).milestones[0].state,'pending');assert.equal(posts,2);
+});
+test('browser XF02 (I02C): closure warning uses current Case node facts while outer detail read is delayed',async t=>{
+ const {page,id,node,view}=await planningFixture(t),n=await node();let release;const gate=new Promise(r=>release=r);t.after(()=>release());await page.route(`**/api/cases/${id}`,async route=>{await gate;try{await route.continue();}catch(e){if(!/already handled|Target.*closed/iu.test(e.message))throw e;}});await n.getByRole('button',{name:'记录节点完成',exact:true}).click();await page.getByRole('button',{name:'保存节点事实',exact:true}).click();await n.getByRole('button',{name:'恢复待核对',exact:true}).waitFor();await page.getByRole('button',{name:'结束 Case',exact:true}).click();assert.equal((await view()).milestones[0].state,'done');assert.match(await page.locator('dialog').innerText(),/0 个未完成Case节点/);release();
 });
 
 test('BV02/03: real Brief editor explicitly saves Markdown, leaves immutable v1 and restores after reload',async t=>{
@@ -994,8 +834,8 @@ test('BV03/04/07 browser: temporary input is refs-only draft until explicit save
 });
 
 test('BV06/08 browser: exact ref forbidden and temporary failures keep identity, draft, position and saved version',async t=>{
- const {page,host,task,w,caseId,project,post}=await seedI03(await fixture(t));const agreement=(await post(`/api/projects/${project.id}/records`,{expectedRevision:1,expectedRound:1,action:'save_agreement',expectedVersion:0,content:'权限恢复后准确原约定'})).record;
- await post(`/api/tasks/${task.id}/brief/draft`,{expectedDraftRevision:0,baseVersion:1,baseTaskRevision:1,body:'# 保留正文',references:[{kind:'agreement',workspaceId:w,caseId,projectId:project.id,recordId:agreement.id,version:1}],reason:'',providedBy:''});await post(`/api/tasks/${task.id}/brief/save`,{expectedRevision:1,expectedVersion:1,draftRevision:1});await page.goto(host.origin+`/tasks/${task.id}`);await page.getByRole('button',{name:'编辑正文',exact:true}).click();const editor=page.getByRole('textbox',{name:'Markdown 说明书全文'});await editor.fill('# 查看资料期间的未保存稿');const pattern=`**/api/projects/${project.id}/records/${agreement.id}`;await page.route(pattern,route=>route.fulfill({status:403,contentType:'application/json',body:JSON.stringify({contract:'aurora.error/1',error:{code:'FORBIDDEN'}})}));await page.getByRole('button',{name:'查看准确版',exact:true}).click();await page.getByText('没有读取此准确来源的权限，原定位保留。',{exact:true}).waitFor();await page.getByRole('button',{name:'关闭并继续原工作',exact:true}).click();assert.equal(await editor.inputValue(),'# 查看资料期间的未保存稿');await page.unroute(pattern);await page.getByRole('button',{name:'查看准确版',exact:true}).click();await page.locator('.brief-markdown').getByText('权限恢复后准确原约定',{exact:true}).waitFor();await page.getByRole('button',{name:'关闭并继续原工作',exact:true}).click();assert.equal((await(await page.request.get(host.origin+`/api/tasks/${task.id}/brief`)).json()).current.version,2);
+ const {page,host,task,w,caseId,project,post}=await seedI03(await fixture(t));const agreement=(await post(`/api/cases/${caseId}/planning`,{expectedRevision:1,expectedRound:1,action:'save_agreement',expectedVersion:0,content:'权限恢复后准确原约定'})).record;
+ await post(`/api/tasks/${task.id}/brief/draft`,{expectedDraftRevision:0,baseVersion:1,baseTaskRevision:1,body:'# 保留正文',references:[{kind:'case_agreement',workspaceId:w,caseId,recordId:agreement.id,version:1}],reason:'',providedBy:''});await post(`/api/tasks/${task.id}/brief/save`,{expectedRevision:1,expectedVersion:1,draftRevision:1});await page.goto(host.origin+`/tasks/${task.id}`);await page.getByRole('button',{name:'编辑正文',exact:true}).click();const editor=page.getByRole('textbox',{name:'Markdown 说明书全文'});await editor.fill('# 查看资料期间的未保存稿');const pattern=`**/api/cases/${caseId}/planning/${agreement.id}`;await page.route(pattern,route=>route.fulfill({status:403,contentType:'application/json',body:JSON.stringify({contract:'aurora.error/1',error:{code:'FORBIDDEN'}})}));await page.getByRole('button',{name:'查看准确版',exact:true}).click();await page.getByText('没有读取此准确来源的权限，原定位保留。',{exact:true}).waitFor();await page.getByRole('button',{name:'关闭并继续原工作',exact:true}).click();assert.equal(await editor.inputValue(),'# 查看资料期间的未保存稿');await page.unroute(pattern);await page.getByRole('button',{name:'查看准确版',exact:true}).click();await page.locator('.brief-markdown').getByText('权限恢复后准确原约定',{exact:true}).waitFor();await page.getByRole('button',{name:'关闭并继续原工作',exact:true}).click();assert.equal((await(await page.request.get(host.origin+`/api/tasks/${task.id}/brief`)).json()).current.version,2);
 });
 
 test('BF01: comparison uses real saved-version selects with previous/current defaults and older-page choices',async t=>{
@@ -1118,11 +958,11 @@ test('browser I04H: semantic judgement and unsaved text are explicit, draft reop
 });
 
 test('browser I04H: existing Case/Project edit forms show source-change guidance without a new approval flow',async t=>{
- const {page,createCase,shot}=await fixture(t,{colorScheme:'light'});await createCase('交接来源变化核对');await page.getByRole('button',{name:'编辑事项',exact:true}).click();await page.getByText('本地属性修订不会追改说明书、交接材料或任务日期。背景、范围或预期变化后，请核对本事项的在途任务，再决定是否修订并明确交接新版要求。',{exact:true}).waitFor();await shot('h13-case-source-change-guidance',{fullPage:false});await page.keyboard.press('Escape');await page.getByRole('button',{name:/^项目 /}).click();await page.getByRole('button',{name:'新建项目',exact:true}).first().click();await page.locator('dialog [name=name]').fill('共同交付的准确来源');await page.getByRole('button',{name:'创建项目',exact:true}).click();await page.waitForURL(/\/projects\/[0-9a-f-]{36}$/);await page.getByRole('button',{name:'编辑项目',exact:true}).click();await shot('h14-project-source-change-guidance',{fullPage:false});await page.keyboard.press('Escape');
+ const {page,createCase,shot}=await fixture(t,{colorScheme:'light'});await createCase('交接来源变化核对');await page.getByRole('button',{name:'编辑事项',exact:true}).click();await page.getByText('本地属性修订不会追改说明书、交接材料或任务日期。背景、范围或预期变化后，请核对本事项的在途任务，再决定是否修订并明确交接新版要求。',{exact:true}).waitFor();await shot('h13-case-source-change-guidance',{fullPage:false});await page.keyboard.press('Escape');
 });
 
 test('browser I04H review R3: accepted-before-start is one accurate state in list, kanban and detail',async t=>{
- const f=await handoffFixture(t),{page,host,id,shot}=f;await prepareHandoff(f);await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await page.getByRole('button',{name:'关闭详情',exact:true}).click();for(const k of ['sent','accepted'])await manualFact(f,k);await page.goto(host.origin+'/tasks');await page.locator(`tr[data-task-id="${id}"]`).waitFor();assert.equal(await page.locator(`tr[data-task-id="${id}"] .task-status`).innerText(),'已承接待开始');await shot('h17-accepted-state-list',{fullPage:false});await page.getByRole('button',{name:'任务看板',exact:true}).click();assert.equal(await page.locator(`[data-task-id="${id}"] .task-status`).innerText(),'已承接待开始');await page.locator(`[data-task-id="${id}"] .root-title`).click();await page.locator('.collaboration-panel .handoff-card').waitFor();assert.equal(await page.locator('.detail-labels .task-status').innerText(),'已承接待开始');
+ const f=await handoffFixture(t),{page,host,id,shot}=f;await prepareHandoff(f);await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await page.getByRole('button',{name:'关闭详情',exact:true}).click();for(const k of ['sent','accepted'])await manualFact(f,k);await page.goto(host.origin+'/tasks');await page.locator(`tr[data-task-id="${id}"]`).waitFor();assert.equal(await page.locator(`tr[data-task-id="${id}"] .task-status`).innerText(),'已承接待开始');await shot('h17-accepted-state-list',{fullPage:false});await page.getByRole('button',{name:'任务看板',exact:true}).click();await page.locator('.task-kanban-card').first().waitFor();assert.equal(await page.locator(`[data-task-id="${id}"] .task-status`).innerText(),'已承接待开始');await page.locator(`[data-task-id="${id}"] .root-title`).click();await page.locator('.collaboration-panel .handoff-card').waitFor();assert.equal(await page.locator('.detail-labels .task-status').innerText(),'已承接待开始');
 });
 
 test('browser I04H review R4: invalid optional time never becomes corrupt pending storage, and both unfinished and valid time drafts reopen intact',async t=>{
@@ -1235,4 +1075,63 @@ test('browser TASK-ALIGN: independent Brief edits, actual file/manual handoff an
  await page.getByRole('button',{name:'编辑正文',exact:true}).click();await page.getByRole('textbox',{name:'Markdown 说明书全文'}).fill('# 独立要求\n交付原始证据和结论。验收核对原件与适用范围。');await page.getByRole('button',{name:'保存新版本',exact:true}).click();await page.getByTestId('brief-saved-body').getByRole('heading',{name:'独立要求',exact:true}).waitFor();await page.getByRole('button',{name:'外发与进展',exact:true}).click();await prepareHandoff(f,{file:true});await f.shot('task-align-manual-confirmation-1440',{fullPage:false});
  await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();const download=page.waitForEvent('download');await page.getByRole('link',{name:'下载准确原件',exact:true}).click();assert.deepEqual(readFileSync(await(await download).path()),Buffer.from([0,255,13,10,1,2]));await page.getByRole('button',{name:'关闭详情',exact:true}).click();
  await manualFact(f,'sent');const before=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json();assert.equal(before.item.caseId,null);assert.equal(before.handoffs[0].caseId,null);assert.equal(before.handoffs[0].briefVersion,2);await page.reload();await page.locator('.collaboration-panel .handoff-card').waitFor();assert.equal(await page.getByRole('button',{name:'关联 Case',exact:true}).count(),0);const after=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json();assert.deepEqual(after.handoffs,before.handoffs);assert.deepEqual(after.facts,before.facts);await f.shot('task-align-manual-sent-1440');
+});
+
+test('browser XF02/03: real Case planning saves, fact modal, exact old version, cancellation and narrow layout',async t=>{
+ const {page,createCase,shot}=await fixture(t,{colorScheme:'light'});await createCase('提升新客 30 日复购');await page.getByRole('button',{name:'约定与节点',exact:true}).click();
+ await page.getByRole('button',{name:'补充约定',exact:true}).click();await page.locator('dialog [name=content]').fill('目标：新客30日复购达到22%。\n共同边界：仅使用已获授权数据，保留原件。\n验收口径：对照实验结果与准确证据。');await page.locator('dialog [name=reason]').fill('首次明确共同约定');await shot('xf-agreement-modal');await page.getByRole('button',{name:'保存约定新版本',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});
+ await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('确认首轮实验方案');await page.locator('dialog [name=dueDate]').fill('2026-12-18');await page.locator('dialog [name=note]').fill('由负责人核对实验范围、样本与证据，不按Task完成比例计算。');await shot('xf-node-modal');await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});await page.reload();await page.getByRole('button',{name:'确认首轮实验方案',exact:true}).waitFor();await shot('xf-case-planning');
+ await page.getByRole('button',{name:'记录节点完成',exact:true}).click();await page.locator('dialog [name=reason]').fill('已核对首轮方案与实际证据；这是节点事实，不是交付验收。');await shot('xf-node-fact-modal');await page.getByRole('button',{name:'保存节点事实',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});await page.reload();assert.match(await page.locator('.case-plan-nodes').innerText(),/已人工确认完成/);
+ await page.getByRole('button',{name:'修订约定',exact:true}).click();await page.locator('dialog [name=content]').fill('新的共同约定，旧准确版仍保留。');await page.locator('dialog [name=reason]').fill('明确修订边界');await page.getByRole('button',{name:'保存约定新版本',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});await page.getByRole('button',{name:'全部准确版本',exact:true}).click();await page.getByRole('button',{name:'查看 v1',exact:true}).click();assert.match(await page.locator('dialog').innerText(),/新客30日复购达到22%/);assert.doesNotMatch(await page.locator('dialog .body-copy').first().innerText(),/新的共同约定/);await shot('xf-exact-agreement-v1');await page.getByRole('button',{name:'关闭详情',exact:true}).click();
+ await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('取消不会创建节点');await page.getByRole('button',{name:'取消',exact:true}).click();assert.equal(await page.getByRole('button',{name:'取消不会创建节点',exact:true}).count(),0);
+ await page.getByRole('button',{name:'成果汇总',exact:true}).click();assert.match(await page.locator('main').innerText(),/准确成果暂不可得/);assert.equal(await page.getByRole('button',{name:'新建项目',exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:/项目 \d/}).count(),0);
+ await page.getByRole('button',{name:'约定与节点',exact:true}).click();await page.setViewportSize({width:390,height:844});await shot('xf-case-planning-narrow');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+});
+
+
+test('browser XF01/04/05: migrated duplicate sources and exact legacy Project/Brief/manual remain read-only and scoped',async t=>{
+ const {page,host,shot}=await fixture(t,{colorScheme:'light'},dir=>installLegacyV10(dir));const f=legacyV10;
+ await page.goto(host.origin+`/cases/${f.caseId}?tab=planning`);await page.getByText('多个不同来源保留各自准确版本，未替你选择当前Case约定。',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'补充约定',exact:true}).count(),1);assert.equal(await page.getByRole('button',{name:'阅读准确来源版',exact:true}).count(),2);await shot('xf-migrated-case-sources');
+ await page.goto(host.origin+`/projects/${f.projectId}`);await page.getByText('Project模块已退役 · 历史只读',{exact:true}).waitFor();for(const name of ['编辑项目','结束项目','恢复项目','新建任务','组织已有任务','修订约定'])assert.equal(await page.getByRole('button',{name,exact:true}).count(),0);await page.getByRole('button',{name:'读取原约定准确版',exact:true}).click();assert.match(await page.locator('dialog').innerText(),/v2/);await page.getByRole('button',{name:'关闭详情',exact:true}).click();await shot('xf-historical-project');
+ await page.goto(host.origin+`/tasks/${f.taskId}`);await page.getByRole('heading',{name:f.tables.tasks.find(t=>t.id===f.taskId).name,exact:true}).waitFor();await page.getByText('原Project历史来源',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'整理项目归属',exact:true}).count(),0);const detail=await(await page.request.get(host.origin+`/api/tasks/${f.taskId}`)).json();assert.equal(detail.item.projectId,f.projectId);const brief=await(await page.request.get(host.origin+`/api/tasks/${f.taskId}/brief`)).json();assert.equal(brief.current.references[0].kind,'agreement');assert.equal(brief.current.references[0].version,1);const handoff=await(await page.request.get(host.origin+`/api/tasks/${f.taskId}/collaboration/handoffs/${f.handoffId}`)).json();assert.deepEqual(handoff.handoff.snapshot,JSON.parse(f.tables.handoffs.find(h=>h.id===f.handoffId).snapshot_json));assert.equal(handoff.handoff.snapshot.brief.references[0].version,1);
+});
+
+
+test('browser XF04: Case agreement to Task Brief, actual file and manual keeps the originally selected exact version after reopening',async t=>{
+ const f=await planningFixture(t,{colorScheme:'light'}),{page,post,id:caseId,host,shot}=f;const a=await post('planning',{action:'save_agreement',expectedVersion:0,content:'第一版Case准确边界：仅授权资料，保留证据。'});await page.reload();await page.getByRole('button',{name:'新建任务',exact:true}).click();await page.locator('dialog [name=name]').fill('按Case共同约定调查');await page.locator('dialog [name=initialBriefBody]').fill('# 工作要求\n交付原始证据及改进建议。\n## 验收\n核对准确证据与适用范围。');await page.locator('dialog details summary').click();await page.waitForFunction(()=>[...document.querySelectorAll('.brief-choice')].some(row=>row.textContent.includes('Case共同约定')&&row.querySelector('input')?.checked));await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/\/tasks\/[0-9a-f-]{36}$/);const id=new URL(page.url()).pathname.split('/').at(-1);await post('planning',{action:'save_agreement',expectedVersion:1,content:'第二版Case共同约定，不替换外发准确版。'});await page.reload();await page.getByRole('button',{name:'外发与进展',exact:true}).click();await prepareHandoff({...f,id},{file:true});await page.locator('[name=handoffReference]').check();if(await page.locator('[name=requirementsConfirmed]').count())await page.locator('[name=requirementsConfirmed]').check();await shot('xf-case-brief-manual-confirmation',{fullPage:false});await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await shot('xf-case-brief-manual-exact-v1',{fullPage:false});await page.getByRole('button',{name:'关闭详情',exact:true}).click();await manualFact({...f,id},'sent');await page.reload();const v=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration`)).json();const exact=await(await page.request.get(host.origin+`/api/tasks/${id}/collaboration/handoffs/${v.handoffs[0].id}`)).json();assert.equal(exact.handoff.snapshot.references[0].reference.kind,'case_agreement');assert.equal(exact.handoff.snapshot.references[0].record.content,a.record.content);assert.equal(exact.handoff.snapshot.contents.length,1);assert.equal(v.handoffs[0].state.send,'sent');
+});
+
+test('browser XF05/07: retired Project pending request is GET-only and retains raw original input when no receipt exists',async t=>{
+ const {page,host}=await fixture(t,{},dir=>installLegacyV10(dir));const f=legacyV10,w=f.workspaceId,p=f.projectId,operationId=randomUUID(),key=`aurora.project-pending.${w}.${p}.${operationId}`,draft={version:1,workspaceId:w,projectId:p,action:'save_agreement',recordId:f.agreementId,recordVersion:2,revision:5,round:1,fields:{name:'',dueDate:'',note:'',content:'原始待核Project输入',reason:''},sourceKey:`aurora.project-draft.${w}.${p}.save_agreement.${f.agreementId}.v2.round1`,pending:{workspaceId:w,operationId,expectedRevision:5,expectedRound:1,action:'save_agreement',expectedVersion:2,content:'原始待核Project输入'}};
+ await page.goto(host.origin+'/cases');await page.evaluate(({key,draft})=>localStorage.setItem(key,JSON.stringify(draft)),{key,draft});await page.reload();let posts=0;page.on('request',r=>{if(r.method()==='POST')posts++;});await page.getByRole('button',{name:'核对项目记录 · 共用约定',exact:true}).click();await page.getByText('Project模块已退役，原请求与输入保留。这里只读取原操作结果，不继续编辑或发送新请求。',{exact:true}).waitFor();assert.equal(await page.locator('dialog textarea').count(),0);await page.getByRole('button',{name:'核对原操作结果',exact:true}).click();await page.locator('dialog [role=alert]').waitFor();assert.equal(posts,0);assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),JSON.stringify(draft));
+});
+test('browser XF07: unreadable ordinary Case draft is preserved and blocks an untracked overwrite or POST',async t=>{
+ const {page}=await planningFixture(t);await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('原草稿');await page.getByRole('button',{name:'取消',exact:true}).click();const key=await page.evaluate(()=>Object.keys(localStorage).find(k=>k.startsWith('aurora.case-plan-draft.')));await page.evaluate(key=>localStorage.setItem(key,'{unreadable-original'),key);let posts=0;page.on('request',r=>{if(r.method()==='POST')posts++;});await page.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('当前输入仍可复制');await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.locator('dialog [role=alert]').waitFor();assert.equal(posts,0);assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),'{unreadable-original');
+});
+test('browser XF05 review: root Project recovery preserves original pending and ordinary bytes, including unknown fields and formatting',async t=>{
+ const {page,host}=await fixture(t,{},dir=>installLegacyV10(dir));const f=legacyV10,w=f.workspaceId,id=f.projectId,operationId=randomUUID(),key=`aurora.draft.${w}.project.edit.${id}.pending`,sourceKey=`aurora.draft.${w}.project.edit.${id}.round.1:1`,fields={name:'保留原Project输入',background:'',expectedOutcome:'',scope:'原范围\r\n',expectedDelivery:'原交付',owner:'原负责人',dueDate:'2026-12-30',priority:'normal',reason:'',outcome:'completed'},draft={initial:fields,values:fields,revision:5,pending:{path:`/api/projects/${id}/update`,payload:{workspaceId:w,operationId,expectedRevision:5,name:fields.name}},context:'1:1',draftKey:sourceKey,untouchedExtra:{keep:'原始未知字段'}};
+ const raw=JSON.stringify(draft,null,2)+'\n';await page.goto(host.origin+'/cases');await page.evaluate(({key,sourceKey,raw})=>{localStorage.setItem(key,raw);localStorage.setItem(sourceKey,raw);},{key,sourceKey,raw});await page.reload();await page.getByRole('button',{name:/核对编辑项目原结果/}).click();await page.getByRole('heading',{name:'原Project操作 · 历史核对',exact:true}).waitFor();assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),raw);let posts=0;page.on('request',r=>{if(r.method()==='POST')posts++;});await page.getByRole('button',{name:'核对原操作结果',exact:true}).click();await page.locator('dialog [role=alert]').waitFor();assert.equal(posts,0);assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),raw);assert.equal(await page.evaluate(key=>localStorage.getItem(key),sourceKey),raw);
+});
+test('browser XF05 review: retired Task organization recovery preserves original pending bytes and never POSTs',async t=>{
+ const {page,host}=await fixture(t,{},dir=>installLegacyV10(dir));const f=legacyV10,w=f.workspaceId,id=f.taskId;await page.goto(host.origin+'/tasks');const root=(await(await page.request.get(host.origin+`/api/tasks/${id}`)).json()).item,operationId=randomUUID(),key=`aurora.task.pending.${w}.${operationId}`,values={name:root.name,owner:root.owner?.name??'',caseId:root.caseId,projectId:root.projectId,summary:root.summary,purpose:root.purpose,priority:root.priority,dueDate:root.dueDate??'',reason:''},original={path:`/api/tasks/${id}/organize`,payload:{workspaceId:w,operationId,expectedRevision:root.revision,projectId:null},mode:'organize',root,draft:{values,initial:values,revision:root.revision,ownerEdited:false,agreement:null,useAgreement:false,referenceEdited:false,decision:null,useDecision:false,followupOf:null},ordinaryKey:`aurora.task.draft.${w}.organize.${id}`,untouchedExtra:'原样保全'},raw=JSON.stringify(original,null,2)+'\n';await page.evaluate(({key,raw})=>localStorage.setItem(key,raw),{key,raw});await page.reload();let posts=0;page.on('request',r=>{if(r.method()==='POST')posts++;});await page.getByRole('button',{name:/核对任务原结果/}).click();await page.getByRole('heading',{name:'原Project整理请求 · 历史核对',exact:true}).waitFor();assert.equal(await page.locator('dialog select').count(),0);await page.getByRole('button',{name:'核对原保存结果',exact:true}).click();await page.locator('dialog [role=alert]').waitFor();assert.equal(posts,0);assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),raw);
+});
+test('browser XF07 review: old Case save ACK cannot delete a newer ordinary draft from another window',async t=>{
+ const {page,context,id,view}=await planningFixture(t),other=await context.newPage();other.setDefaultTimeout(6000);await other.goto(page.url());for(const p of [page,other])await p.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('A正式节点');let release,entered;const gate=new Promise(r=>release=r),started=new Promise(r=>entered=r);t.after(()=>release());await page.route(`**/api/cases/${id}/planning`,async route=>{if(route.request().method()!=='POST')return route.continue();const response=await route.fetch();entered();await gate;try{await route.fulfill({response});}catch{}});await page.getByRole('button',{name:'保存节点',exact:true}).click();await started;await other.locator('dialog [name=name]').fill('B较新未提交稿');await other.getByRole('button',{name:'取消',exact:true}).click();const key=await other.evaluate(()=>Object.keys(localStorage).find(k=>k.startsWith('aurora.case-plan-draft.')));const raw=await other.evaluate(k=>localStorage.getItem(k),key);assert.match(raw,/B较新未提交稿/);release();await page.locator('dialog').waitFor({state:'detached'});assert.equal(await other.evaluate(k=>localStorage.getItem(k),key),raw);await other.reload();await other.getByRole('button',{name:'添加节点',exact:true}).click();assert.equal(await other.locator('dialog [name=name]').inputValue(),'B较新未提交稿');assert.equal((await view()).milestones.length,1);await other.close();
+});
+test('browser XF07 review: recovering original UNKNOWN cannot overwrite a newer ordinary Case draft on mount or receipt',async t=>{
+ const {page,context,id,host}=await planningFixture(t),other=await context.newPage();other.setDefaultTimeout(6000);await other.goto(page.url());for(const p of [page,other])await p.getByRole('button',{name:'添加节点',exact:true}).click();await page.locator('dialog [name=name]').fill('A原待核稿');await page.route(`**/api/cases/${id}/planning`,async route=>{if(route.request().method()!=='POST')return route.continue();await route.fetch();await route.abort('failed');});await page.getByRole('button',{name:'保存节点',exact:true}).click();await page.getByRole('button',{name:'核对原操作',exact:true}).waitFor();await page.getByRole('button',{name:'稍后核对',exact:true}).click();await page.unroute(`**/api/cases/${id}/planning`);await other.locator('dialog [name=name]').fill('B后写保留稿');await other.getByRole('button',{name:'取消',exact:true}).click();const key=await other.evaluate(()=>Object.keys(localStorage).find(k=>k.startsWith('aurora.case-plan-draft.'))),raw=await other.evaluate(k=>localStorage.getItem(k),key);await page.goto(host.origin+'/tasks');await page.getByRole('button',{name:'核对Case记录 · A原待核稿',exact:true}).click();await page.getByRole('button',{name:'核对原操作',exact:true}).waitFor();assert.equal(await other.evaluate(k=>localStorage.getItem(k),key),raw);await page.getByRole('button',{name:'核对原操作',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});assert.equal(await other.evaluate(k=>localStorage.getItem(k),key),raw);await other.close();
+});
+test('browser XF08 review: the 1024 Case planning region stacks agreement/history above nodes like confirmed04',async t=>{
+ const {page,shot}=await planningFixture(t,{viewport:{width:1024,height:900},colorScheme:'light'});const main=await page.locator('.case-planning-grid>div').boundingBox(),aside=await page.locator('.case-planning-grid>aside').boundingBox();assert.ok(Math.abs(aside.x-main.x)<1&&aside.y>=main.y+main.height-1,'confirmed04 stacks the planning region at <=1100px');await shot('xf-planning-1024-light');
+});
+
+
+test('browser XF05 review: a committed old Project receipt cannot delete a newer ordinary Project draft',async t=>{
+ for(const kind of ['record','root'])await t.test(kind,async sub=>{
+  const f=legacyV10,{page,host}=await fixture(sub,{},dir=>{installLegacyV10(dir);const db=new DatabaseSync(join(dir,'aurora.sqlite'));try{const ts=db.prepare("SELECT name,sql FROM sqlite_schema WHERE type='trigger' AND tbl_name='root_operations'").all();for(const x of ts)db.exec(`DROP TRIGGER "${x.name}"`);db.prepare('UPDATE root_operations SET actor_id=? WHERE id IN (?,?)').run(`local:${userInfo().uid}`,f.inputs.agreement.operationId,f.inputs.project.operationId);for(const x of ts)db.exec(x.sql);}finally{db.close();}});await page.goto(host.origin+'/cases');
+  let key,sourceKey,draft,newer;
+  if(kind==='record'){const op=f.inputs.agreement.operationId;key=`aurora.project-pending.${f.workspaceId}.${f.projectId}.${op}`;sourceKey=`aurora.project-draft.${f.workspaceId}.${f.projectId}.save_agreement.${f.agreementId}.v1.round1`;draft={version:1,workspaceId:f.workspaceId,projectId:f.projectId,action:'save_agreement',recordId:f.agreementId,recordVersion:1,revision:3,round:1,fields:{name:'',dueDate:'',note:'',content:f.inputs.agreement.content,reason:''},sourceKey,pending:{workspaceId:f.workspaceId,operationId:op,expectedRevision:3,expectedRound:1,action:'save_agreement',expectedVersion:1,content:f.inputs.agreement.content}};newer={...draft,pending:null,fields:{...draft.fields,content:'B后写Project约定草稿'},opaqueOriginal:'保留原文'};}
+  else{const fields={name:f.inputs.project.name,background:'',expectedOutcome:'',scope:'',expectedDelivery:'',owner:'',dueDate:'',priority:'normal',reason:'',outcome:'completed'};key=`aurora.draft.${f.workspaceId}.project.create.${f.caseId}.pending`;sourceKey=`aurora.draft.${f.workspaceId}.project.create.${f.caseId}.round.0:1`;draft={initial:fields,values:fields,revision:0,pending:{path:'/api/projects',payload:f.inputs.project},context:'0:1',draftKey:sourceKey};newer={...draft,pending:null,values:{...fields,name:'B后写Project新建草稿'},opaqueOriginal:'保留原文'};}
+  const raw=JSON.stringify(newer,null,2)+'\n';await page.evaluate(({key,sourceKey,draft,raw})=>{localStorage.setItem(key,JSON.stringify(draft));localStorage.setItem(sourceKey,raw);},{key,sourceKey,draft,raw});await page.reload();await page.getByRole('button',{name:kind==='record'?'核对项目记录 · 共用约定':/核对新建项目原结果/,...(kind==='record'?{exact:true}:{})}).click();assert.equal(await page.evaluate(k=>localStorage.getItem(k),sourceKey),raw);let posts=0;page.on('request',r=>{if(r.method()==='POST')posts++;});await page.getByRole('button',{name:'核对原操作结果',exact:true}).click();await page.locator('dialog').waitFor({state:'detached'});assert.equal(posts,0);assert.equal(await page.evaluate(k=>localStorage.getItem(k),sourceKey),raw);
+ });
 });

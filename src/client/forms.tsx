@@ -54,10 +54,10 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
   // A stable pending slot survives round changes; ordinary drafts stay in their exact round.
   const pendingKey = `${baseKey}.pending`;
   const [initial] = useState(() => {
-    const fallback = { initial: defaults(request, directory), values: defaults(request, directory), revision: item?.revision ?? 0, pending: null as Pending | null, context, sourceKey: draftKey };
+    const fallback = { initial: defaults(request, directory), values: defaults(request, directory), revision: item?.revision ?? 0, pending: null as Pending | null, context,sourceKey:draftKey,rawSource:null as string|null};
     try {
       for (const storageKey of [pendingKey, draftKey, baseKey]) {
-        const draft: unknown = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+        const rawSource=localStorage.getItem(storageKey);const draft:unknown=JSON.parse(rawSource??'null');
         if (!draft || typeof draft !== 'object') continue;
         const value = draft as Record<string, unknown>;
         if (!fieldRecord(value.values) || !fieldRecord(value.initial) || !Number.isSafeInteger(value.revision)) continue;
@@ -65,7 +65,7 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
         if (pending && (!/^\/api\/(cases|projects)(?:\/[0-9a-f-]{36}\/(update|close|reopen))?$/u.test(pending.path)
           || !pending.payload || pending.payload.workspaceId !== directory.workspace.id || typeof pending.payload.operationId !== 'string')) continue;
         if (!pending && (storageKey !== draftKey || value.context !== context)) continue;
-        return { initial: value.initial, values: { ...value.values, outcome: pending ? value.values.outcome : 'completed' }, revision: Number(value.revision), pending,
+        return {rawSource,initial: value.initial, values: { ...value.values, outcome: pending ? value.values.outcome : 'completed' }, revision: Number(value.revision), pending,
           context: typeof value.context === 'string' ? value.context : 'unbound', sourceKey: typeof value.draftKey === 'string' && value.draftKey.startsWith(baseKey) ? value.draftKey : storageKey };
       }
       return fallback;
@@ -93,7 +93,7 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
       if (saved?.pending?.payload.operationId === operation.payload.operationId) localStorage.removeItem(pendingKey);
     } catch { /* A retained exact operation remains safe to check again. */ }
   }
-  useEffect(() => { persist(); }, [values, revision]);
+  useEffect(()=>{if(kind==='case')persist();},[values,revision]);
   function change(field: keyof Fields, value: string) { setValues(previous => ({ ...previous, [field]: value })); }
   const editable = kind === 'case' ? ['name', 'background', 'expectedOutcome', 'owner', 'priority'] as const : ['name', 'scope', 'expectedDelivery', 'owner', 'dueDate'] as const;
   const changed = editable.filter(field => values[field] !== initial.initial[field]);
@@ -117,21 +117,22 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
       ...(mode === 'create' && kind === 'project' ? { caseId: request.parent!.id } : {}), ...(mode === 'create' ? {} : { expectedRevision: revision }),
     } };
   }
-  async function submit(event: FormEvent) {
-    event.preventDefault(); if (busy || (priorRound && !unknown)) return;
+  async function submit(event?:FormEvent) {
+    event?.preventDefault(); if(busy||(kind==='case'&&priorRound&&!unknown))return;
     const operation = unknown && pending ? pending : payload();
-    if (!persist(operation)) return;
+    if(kind==='project'&&!pending)return;
+    if(kind==='case'&&!persist(operation))return;
     setPending(operation); setBusy(true); setFailure(null);
     try {
-      const result = unknown ? await api.resolve(operation.path, operation.payload) : await api.write(operation.path, operation.payload);
+      const result=kind==='project'||unknown?await api.resolve(operation.path,operation.payload):await api.write(operation.path,operation.payload);
       if (result.item.workspaceId !== directory.workspace.id || result.item.kind !== kind || (item && result.item.id !== item.id)) throw new ManagementClientError('OUTCOME_UNKNOWN');
       clearPending(operation);
-      try { localStorage.removeItem(initial.sourceKey); } catch { /* The retained original operation remains idempotent. */ }
+      try{if(kind==='case'||initial.sourceKey===baseKey&&localStorage.getItem(baseKey)===initial.rawSource)localStorage.removeItem(initial.sourceKey);}catch{/* Retired ordinary drafts and any newer original remain untouched. */}
       onSaved(result.item, priorRound ? '已核对此前轮次的原结果，未重提当前轮次。' : undefined);
     } catch (error) {
       const problem = error instanceof ManagementClientError ? error : new ManagementClientError('OUTCOME_UNKNOWN');
-      setFailure(problem); setUnknown(problem.code === 'OUTCOME_UNKNOWN');
-      if (problem.code !== 'OUTCOME_UNKNOWN') { clearPending(operation); setPending(null); persist(null); }
+      setFailure(problem); setUnknown(kind==='project'||problem.code==='OUTCOME_UNKNOWN');
+      if(kind==='case'&&problem.code!=='OUTCOME_UNKNOWN') { clearPending(operation); setPending(null); persist(null); }
     } finally { setBusy(false); }
   }
   const current = failure?.current;
@@ -143,6 +144,7 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
   const field = (name: keyof Fields, label: string, area = false, required = false) => <label className="field" key={name}><span>{label}</span>{area
     ? <textarea name={name} value={values[name]} onChange={event => change(name, event.target.value)} required={required} maxLength={name === 'reason' ? 5000 : 20000}/>
     : <input name={name} value={values[name]} onChange={event => change(name, event.target.value)} type={name === 'dueDate' ? 'date' : 'text'} required={required} maxLength={200} placeholder={name === 'name' && mode === 'create' ? '先用一句话说明值得推进的事' : name === 'owner' ? '可留空，稍后指定' : undefined}/>}</label>;
+  if(kind==='project')return <Dialog title="原Project操作 · 历史核对" onClose={onClose}><div className="dialog-body"><p>Project模块已退役。原输入保留；仅核对原请求结果，不创建或改写Project。</p><dl className="task-exact-meta">{(['name','scope','expectedDelivery','owner','dueDate','reason'] as const).map(k=><div key={k}><dt>{{name:'原输入名称',scope:'原输入范围',expectedDelivery:'原输入预期交付',owner:'原输入负责人',dueDate:'原输入日期',reason:'原输入说明'}[k]}</dt><dd className="body-copy">{values[k]||'原输入为空'}</dd></div>)}</dl>{failure&&<p role="alert">{errorText[failure.code]??failure.code}</p>}{pending&&<button className="btn secondary" disabled={busy} onClick={()=>{void submit();}}>核对原操作结果</button>}</div></Dialog>;
   return <Dialog title={title} description={mode === 'create' ? kind === 'case' ? '先把事项记下来，其余信息可以逐步补充。' : '为需要共同协调的一组工作明确交付边界。仅项目名称必填。'
     : mode === 'close' ? `记录第 ${item!.round} 轮的业务结束判断。任务完成数不代替业务结果。`
       : mode === 'reopen' ? `保留原结束依据，重开后进入第 ${item!.round + 1} 轮。` : undefined}
@@ -166,7 +168,7 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
             </div></details>}
           </>}
         </fieldset>
-        {mode === 'close' && <div className="callout">仍有 {request.detail?.taskSummary.unfinished ?? '暂不可得'} 项未完成任务{kind === 'case' ? `、${request.detail?.projects.filter(project => project.status !== 'closed').length ?? '暂不可得'} 个未完成项目` : ''}{kind === 'project' ? `、${request.detail?.milestoneSummary?.unfinished ?? '暂不可得'} 个未完成节点` : ''}。可以说明理由后结束；不会取消外部执行或改变其他对象状态。待处理数量暂不可得。</div>}
+        {mode==='close'&&<div className="callout">仍有 {request.detail?.taskSummary.unfinished??'暂不可得'} 项未完成任务、{request.detail?.milestoneSummary?.unfinished??'暂不可得'} 个未完成Case节点。可以说明理由后结束；不会取消外部执行，也不把节点完成计为交付或验收。</div>}
         {mode === 'reopen' && <p className="form-hint">不会重开原任务、项目、目标或知识引用，也不会改写原结束判断。</p>}
         {mode !== 'close' && mode !== 'reopen' && <p className="form-hint">项目、目标和模型不构成创建门槛；操作者与业务负责人分别记录。</p>}
         {mode !== 'close' && mode !== 'reopen' && duplicateName && <p className="form-hint" role="status">{kind === 'case' ? '已有同名事项，请核对是否重复；不同事项仍可使用相同名称。' : '已有同名项目，请核对是否重复；不同交付仍可同名。'}</p>}

@@ -8,7 +8,7 @@
 
 **严重验收事故警示。** 旧 OptraCall 在 2026-11-28 的 Issue #149／PR #151 工程结案后，实际 UI 与冻结 Demo 严重不一致。测试、非作者复核和 CI 总 PASS 不能替代真实 UI 一致性证据。保留旧结论及更正，经过见[历史原文](reference/optracall/docs/engineering-workflow-history.md#严重验收事故)。
 
-当前UI沿已确认04和Case／GSA增量，见[UI基准](docs/ui-baseline.md)。工单30已由PR31/main86259f4及最终回执7520514499交付。用户现明确授权TASK-ALIGN（工单32），按[NA01–07](openspec/changes/case-gsa-alignment/next-slice.md)实现独立Task→Brief／文件→manual、可核首次主Case关联；当前候选／交付与UI门禁以工单32为准。CASE-TRANSFER／完整MAIL／G/S／SELF／I04D及两台Mac不在本包。
+当前UI沿已确认04和Case／GSA增量，见[UI基准](docs/ui-baseline.md)。工单30已交付；TASK-ALIGN已由PR33/main42aeb8e及工单32回执7522502306交付。用户明确继续CASE-TRANSFER（工单34），按[XF01–08](openspec/changes/case-transfer/spec.md)承接Case节点／共同约定、准确ref／reader与Project活跃退役，保原版本／operation／文件与责任事实；本候选及UI门禁以工单34为准。完整MAIL／G/S／SELF／I04D及两台Mac不在本包。
 
 有冻结 UI 的工作，编码前须由实施者用真实浏览器阅读并操作基准、记录 DOM/CSS 骨架与生产映射；交付时由非作者独立复核实际产品。**适用的真实产品截图须在开 PR 前（含 draft）展示并取得用户对明确候选的确认**。这是工程交付门禁，普通读取、正常管理操作和既有授权内的修复不增加逐步确认。详见[UI 开发要求](docs/engineering-workflow.md#冻结-ui-阅读与开发要求)和[PR 前截图门禁](docs/engineering-workflow.md#冻结基准逐项复核与-pr-前截图确认)。
 

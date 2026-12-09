@@ -1,0 +1,13 @@
+✔ browser XF07/08 (I02C): failed storage blocks POST; long plain Case text, dark narrow and keyboard remain usable (7507.686038ms)
+✔ browser XF02/03: real Case planning saves, fact modal, exact old version, cancellation and narrow layout (15955.949908ms)
+✔ browser XF01/04/05: migrated duplicate sources and exact legacy Project/Brief/manual remain read-only and scoped (2435.857884ms)
+✔ browser XF04: Case agreement to Task Brief, actual file and manual keeps the originally selected exact version after reopening (4366.448593ms)
+✔ browser XF08 review: the 1024 Case planning region stacks agreement/history above nodes like confirmed04 (5446.809064ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36402.507623

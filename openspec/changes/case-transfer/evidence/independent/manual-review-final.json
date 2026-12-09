@@ -1,0 +1,182 @@
+{
+  "host": "http://127.0.0.1:42017",
+  "browser": "156.0.8078.79",
+  "build": {
+    "commit": "42aeb8e8c8c7054e7dcc3bd3e9ccff6679383e9f",
+    "dirty": true,
+    "hostSha256": "9b900891379fa85e23d0cc0ef0b0acd801ac4df117e403b2f0420c53a2483eca",
+    "client": {
+      "app.js": "019ffcf8df74f04f57ee7bf9f01eec6f3ef6590ee88816e0d82d85a9306b44f6",
+      "app.css": "186e9ba239b47ad9abfafc7292b5a928a5d62a4f3c9a8911e82a4b9834b75b81",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "screenshots": [
+    {
+      "name": "baseline-planning-1440-light",
+      "url": "http://127.0.0.1:4320/OptraCall-Aurora-%E4%BE%A7%E6%A0%8F%E4%B8%8E%E6%98%9F%E5%9B%BE%E5%85%A8%E5%B1%8F-%E5%80%99%E9%80%8904.html#case/c01",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "baseline-node-modal-1440-light",
+      "url": "http://127.0.0.1:4320/OptraCall-Aurora-%E4%BE%A7%E6%A0%8F%E4%B8%8E%E6%98%9F%E5%9B%BE%E5%85%A8%E5%B1%8F-%E5%80%99%E9%80%8904.html#case/c01",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "baseline-agreement-modal-1440-light",
+      "url": "http://127.0.0.1:4320/OptraCall-Aurora-%E4%BE%A7%E6%A0%8F%E4%B8%8E%E6%98%9F%E5%9B%BE%E5%85%A8%E5%B1%8F-%E5%80%99%E9%80%8904.html#case/c01",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "baseline-fact-modal-1440-light",
+      "url": "http://127.0.0.1:4320/OptraCall-Aurora-%E4%BE%A7%E6%A0%8F%E4%B8%8E%E6%98%9F%E5%9B%BE%E5%85%A8%E5%B1%8F-%E5%80%99%E9%80%8904.html#case/c01",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "baseline-planning-1024-light",
+      "url": "http://127.0.0.1:4320/OptraCall-Aurora-%E4%BE%A7%E6%A0%8F%E4%B8%8E%E6%98%9F%E5%9B%BE%E5%85%A8%E5%B1%8F-%E5%80%99%E9%80%8904.html#case/c01",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "theme": "light"
+    },
+    {
+      "name": "baseline-planning-390-light",
+      "url": "http://127.0.0.1:4320/OptraCall-Aurora-%E4%BE%A7%E6%A0%8F%E4%B8%8E%E6%98%9F%E5%9B%BE%E5%85%A8%E5%B1%8F-%E5%80%99%E9%80%8904.html#case/c01",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light"
+    },
+    {
+      "name": "product-agreement-modal-1440-light",
+      "url": "http://127.0.0.1:42017/cases/4de7e742-34f1-494f-9493-6fd99fbf82b5",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "product-node-modal-1440-light",
+      "url": "http://127.0.0.1:42017/cases/4de7e742-34f1-494f-9493-6fd99fbf82b5",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "product-planning-1440-light",
+      "url": "http://127.0.0.1:42017/cases/4de7e742-34f1-494f-9493-6fd99fbf82b5",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "product-fact-modal-1440-light",
+      "url": "http://127.0.0.1:42017/cases/4de7e742-34f1-494f-9493-6fd99fbf82b5",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "product-exact-v1",
+      "url": "http://127.0.0.1:42017/cases/4de7e742-34f1-494f-9493-6fd99fbf82b5",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "product-planning-1024-light",
+      "url": "http://127.0.0.1:42017/cases/4de7e742-34f1-494f-9493-6fd99fbf82b5",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "theme": "light"
+    },
+    {
+      "name": "product-planning-390-light",
+      "url": "http://127.0.0.1:42017/cases/4de7e742-34f1-494f-9493-6fd99fbf82b5",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light"
+    },
+    {
+      "name": "product-planning-1440-dark",
+      "url": "http://127.0.0.1:42017/cases/4de7e742-34f1-494f-9493-6fd99fbf82b5",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark"
+    },
+    {
+      "name": "product-root-project-pending-fixed",
+      "url": "http://127.0.0.1:42017/cases",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark"
+    }
+  ],
+  "observations": [
+    {
+      "narrowOverflow": false
+    }
+  ],
+  "baseline": {
+    "html": "<div class=\"ct-case-grid\"><div><section class=\"card\"><div class=\"card-header\"><h2 class=\"card-title\">共同约定 <span class=\"gsa-subtle\">v1</span></h2><button type=\"button\" class=\"btn btn-secondary btn-small\" data-action=\"ct-shared-edit\" data-id=\"c01\">修订约定</button></div><div class=\"ct-rich\">涉及客户反馈的材料应先脱敏；区分原始观察、解释与建议。<br>共同约定的更新不追改已有说明书、交接或采用要求。</div><div class=\"ct-note\">已有 Task 的准确约定参考保持原版本；新版本不代表重新交接或对方已采用。</div></section><div class=\"gsa-section-title\"><h2>约定历史</h2></div><section class=\"card\"><button class=\"ct-history-row\" data-action=\"ct-shared-read\" data-id=\"c01\" data-version=\"1\">v1 · 2026-12-09 <svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 5 7 7-7 7\"></path></svg></button></section></div><aside><div class=\"gsa-section-title\"><h2>关键节点</h2><button type=\"button\" class=\"btn btn-secondary btn-small\" data-action=\"ct-node-new\" data-id=\"c01\">添加节点</button></div><section class=\"card\"><div class=\"ct-node\"><strong>完成首轮新客问题梳理</strong><p>12 月 12 日 · 待核对</p><p>节点由人工核对，不按任务比例自动完成。</p><button class=\"btn btn-quiet btn-small\" data-action=\"ct-node-toggle\" data-id=\"c01\" data-node=\"cn-01\">记录节点完成</button></div></section><p class=\"gsa-subtle\" style=\"margin-top:12px\">节点与共同约定承接原组织能力，本候选仅使用合成样例。</p></aside></div>",
+    "grid": "824px 282px",
+    "gap": "22px",
+    "width": 1128
+  },
+  "caseId": "4de7e742-34f1-494f-9493-6fd99fbf82b5",
+  "productGrid": {
+    "html": "<div class=\"case-planning-grid\"><div class=\"stack\"><section class=\"card \"><header class=\"card-header\"><h2>共同约定 <small>v1</small></h2><button class=\"btn secondary small\">修订约定</button></header><div class=\"card-body\"><p class=\"body-copy\">共同范围：独立复核合成任务。\n资料口径：读取准确版本，保留原件。\n交付和验收：各自核对，未实现时保持未知。</p></div><p class=\"case-plan-boundary\">已有Task的准确约定参考保持原版本；新版不代表重新交接或对方已采用。</p></section><section class=\"stack\"><h2>约定历史</h2><div class=\"card case-plan-history\"><button>全部准确版本</button><button>v1 · 2026/12/09 GMT+8 08:52</button></div></section></div><aside class=\"stack\"><div class=\"section-heading\"><h2>关键节点</h2><button class=\"btn secondary small\">添加节点</button></div><div class=\"card case-plan-nodes\"><article data-record-id=\"8d04f12e-2d1b-41b5-8122-250c470c23c4\"><button class=\"record-copy\">核对准确来源</button><p class=\"small muted\">2026-12-20 · 待核对</p><p class=\"body-copy small\">人工确认范围与实际证据。</p><div class=\"record-actions\"><button class=\"text-link small\">记录节点完成</button><details><summary>更多节点操作</summary><button class=\"text-link small\">编辑计划</button><button class=\"text-link small\">取消节点</button><button class=\"text-link small\">节点版本与依据</button></details></div></article></div></aside></div>",
+    "grid": "826px 282px",
+    "gap": "24px",
+    "width": 1132
+  },
+  "rootProjectExtra": {
+    "posts": 0,
+    "afterResolve": "{\n  \"initial\": {\n    \"name\": \"原根Project草稿\",\n    \"background\": \"\",\n    \"expectedOutcome\": \"\",\n    \"scope\": \"未提交范围\",\n    \"expectedDelivery\": \"\",\n    \"owner\": \"原负责人\",\n    \"dueDate\": \"\",\n    \"priority\": \"normal\",\n    \"reason\": \"\",\n    \"outcome\": \"completed\"\n  },\n  \"values\": {\n    \"name\": \"原根Project草稿\",\n    \"background\": \"\",\n    \"expectedOutcome\": \"\",\n    \"scope\": \"未提交范围\",\n    \"expectedDelivery\": \"\",\n    \"owner\": \"原负责人\",\n    \"dueDate\": \"\",\n    \"priority\": \"normal\",\n    \"reason\": \"\",\n    \"outcome\": \"completed\"\n  },\n  \"revision\": 5,\n  \"pending\": {\n    \"path\": \"/api/projects/6e1da243-7b22-4aa0-870a-5dcd281a6443/update\",\n    \"payload\": {\n      \"workspaceId\": \"f664f569-ee78-4b1c-9983-a321f44e93e7\",\n      \"operationId\": \"110615d3-d466-4f8b-b984-d78e54ba5ae7\",\n      \"expectedRevision\": 5,\n      \"name\": \"原根Project草稿\"\n    }\n  },\n  \"context\": \"1:1\",\n  \"draftKey\": \"aurora.draft.f664f569-ee78-4b1c-9983-a321f44e93e7.project.edit.6e1da243-7b22-4aa0-870a-5dcd281a6443.round.1:1\",\n  \"opaqueOriginal\": \"preserve original\"\n}\n",
+    "unchanged": true
+  },
+  "rootProjectPending": {
+    "key": "aurora.draft.f664f569-ee78-4b1c-9983-a321f44e93e7.project.edit.6e1da243-7b22-4aa0-870a-5dcd281a6443.pending",
+    "raw": "{\n  \"initial\": {\n    \"name\": \"原根Project草稿\",\n    \"background\": \"\",\n    \"expectedOutcome\": \"\",\n    \"scope\": \"未提交范围\",\n    \"expectedDelivery\": \"\",\n    \"owner\": \"原负责人\",\n    \"dueDate\": \"\",\n    \"priority\": \"normal\",\n    \"reason\": \"\",\n    \"outcome\": \"completed\"\n  },\n  \"values\": {\n    \"name\": \"原根Project草稿\",\n    \"background\": \"\",\n    \"expectedOutcome\": \"\",\n    \"scope\": \"未提交范围\",\n    \"expectedDelivery\": \"\",\n    \"owner\": \"原负责人\",\n    \"dueDate\": \"\",\n    \"priority\": \"normal\",\n    \"reason\": \"\",\n    \"outcome\": \"completed\"\n  },\n  \"revision\": 5,\n  \"pending\": {\n    \"path\": \"/api/projects/6e1da243-7b22-4aa0-870a-5dcd281a6443/update\",\n    \"payload\": {\n      \"workspaceId\": \"f664f569-ee78-4b1c-9983-a321f44e93e7\",\n      \"operationId\": \"110615d3-d466-4f8b-b984-d78e54ba5ae7\",\n      \"expectedRevision\": 5,\n      \"name\": \"原根Project草稿\"\n    }\n  },\n  \"context\": \"1:1\",\n  \"draftKey\": \"aurora.draft.f664f569-ee78-4b1c-9983-a321f44e93e7.project.edit.6e1da243-7b22-4aa0-870a-5dcd281a6443.round.1:1\",\n  \"opaqueOriginal\": \"preserve original\"\n}\n",
+    "afterOpen": "{\n  \"initial\": {\n    \"name\": \"原根Project草稿\",\n    \"background\": \"\",\n    \"expectedOutcome\": \"\",\n    \"scope\": \"未提交范围\",\n    \"expectedDelivery\": \"\",\n    \"owner\": \"原负责人\",\n    \"dueDate\": \"\",\n    \"priority\": \"normal\",\n    \"reason\": \"\",\n    \"outcome\": \"completed\"\n  },\n  \"values\": {\n    \"name\": \"原根Project草稿\",\n    \"background\": \"\",\n    \"expectedOutcome\": \"\",\n    \"scope\": \"未提交范围\",\n    \"expectedDelivery\": \"\",\n    \"owner\": \"原负责人\",\n    \"dueDate\": \"\",\n    \"priority\": \"normal\",\n    \"reason\": \"\",\n    \"outcome\": \"completed\"\n  },\n  \"revision\": 5,\n  \"pending\": {\n    \"path\": \"/api/projects/6e1da243-7b22-4aa0-870a-5dcd281a6443/update\",\n    \"payload\": {\n      \"workspaceId\": \"f664f569-ee78-4b1c-9983-a321f44e93e7\",\n      \"operationId\": \"110615d3-d466-4f8b-b984-d78e54ba5ae7\",\n      \"expectedRevision\": 5,\n      \"name\": \"原根Project草稿\"\n    }\n  },\n  \"context\": \"1:1\",\n  \"draftKey\": \"aurora.draft.f664f569-ee78-4b1c-9983-a321f44e93e7.project.edit.6e1da243-7b22-4aa0-870a-5dcd281a6443.round.1:1\",\n  \"opaqueOriginal\": \"preserve original\"\n}\n",
+    "changedOnOpen": false,
+    "opaqueLost": false
+  },
+  "errors": []
+}

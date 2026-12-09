@@ -1,0 +1,22 @@
+✔ browser: lost response after real commit preserves pending operation across reload and resolves without duplicate writes (5634.647487ms)
+✔ browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds (3594.963746ms)
+✔ browser: UNKNOWN quick status remains reachable after ordinary in-app navigation (2453.731353ms)
+✔ browser XF07 (I02C): lost ACK survives navigation and queries the exact operation before any replay (2341.821026ms)
+✔ browser XF07: unreadable ordinary Case draft is preserved and blocks an untracked overwrite or POST (1795.337465ms)
+✔ browser XF05 review: root Project recovery preserves original pending and ordinary bytes, including unknown fields and formatting (2349.065014ms)
+✔ browser XF05 review: retired Task organization recovery preserves original pending bytes and never POSTs (1880.8095ms)
+✔ browser XF07 review: old Case save ACK cannot delete a newer ordinary draft from another window (3856.960296ms)
+✔ browser XF07 review: recovering original UNKNOWN cannot overwrite a newer ordinary Case draft on mount or receipt (7254.908236ms)
+✔ browser XF08 review: the 1024 Case planning region stacks agreement/history above nodes like confirmed04 (5435.43299ms)
+▶ browser XF05 review: a committed old Project receipt cannot delete a newer ordinary Project draft
+  ✔ record (2166.551853ms)
+  ✔ root (2352.167068ms)
+✔ browser XF05 review: a committed old Project receipt cannot delete a newer ordinary Project draft (4520.41962ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42231.536342

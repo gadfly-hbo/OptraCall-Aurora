@@ -1,3 +1,5 @@
+import {migrateCaseTransfer} from './case-transfer-migration.ts';
+import {backupBeforeCaseTransfer} from './case-transfer-backup.ts';
 import {COLLABORATION_SCHEMA} from './collaboration-schema.ts';
 import {createContentCommands} from './content-commands.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
@@ -95,7 +97,7 @@ function readWorkspace(database: DatabaseSync): WorkspaceInfo {
 
 function validateDatabase(database: DatabaseSync): { version: number; workspace: WorkspaceInfo } {
   const version = Number(database.prepare('PRAGMA user_version').get()?.user_version);
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
   if (database.prepare('PRAGMA application_id').get()?.application_id !== APPLICATION_ID) {
     throw new StorageInitializationError('Existing database is not an Aurora storage database.');
   }
@@ -148,6 +150,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
         // Recheck under the write lock; another Host may already have upgraded.
         const version = existing ? validateDatabase(database).version : 0;
         if (version < SCHEMA_VERSION) {
+          if(version>0)backupBeforeCaseTransfer(databasePath,dataDir,version);
           if (version === 0) {
             database.exec(WORKSPACE_SCHEMA);
             database.prepare('INSERT INTO workspaces (singleton, id, name, created_at) VALUES (1, ?, ?, ?)')
@@ -161,10 +164,12 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
           if (version < 7) database.exec(BRIEF_SCHEMA);
           if (version < 8) database.exec(CONTENT_SCHEMA);
           if (version < 9) database.exec(COLLABORATION_SCHEMA);
-          if (!hasExpectedSchema(database, 9) || database.prepare('PRAGMA foreign_key_check').all().length) {
-            throw new StorageInitializationError('Incompatible Aurora database before Task migration.');
+          if(version<10){
+            if (!hasExpectedSchema(database, 9) || database.prepare('PRAGMA foreign_key_check').all().length) throw new StorageInitializationError('Incompatible Aurora database before Task migration.');
+            migrateTaskAlignmentSchema(database);
           }
-          migrateTaskAlignmentSchema(database);
+          if(!hasExpectedSchema(database,10))throw new StorageInitializationError('Incompatible Aurora database before Case transfer.');
+          migrateCaseTransfer(database);
           database.exec(`PRAGMA application_id = ${APPLICATION_ID}`);
           database.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
         }

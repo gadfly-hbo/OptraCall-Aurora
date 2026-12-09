@@ -1,3 +1,4 @@
+import {historicalProject} from '../fixtures/historical-project.ts';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -20,13 +21,13 @@ function setup(t: { after(fn: () => void): void }) {
 }
 function code(expected: string) { return (error: unknown) => error instanceof RootCommandError && error.code === expected; }
 
-test('roots have independent identity/numbering and Case-direct or optional-Project tasks without model/session', t => {
-  const { commands: c, workspaceId: w, input } = setup(t);
+test('roots have independent identity/numbering and Case-direct tasks and immutable historical Project identity without model/session', t => {
+  const { commands: c, dataDir, workspaceId: w, input } = setup(t);
   const parent = c.createCase(input());
   const duplicate = c.createCase(input());
-  const project = c.createProject({ ...input(), caseId: parent.id });
+  const project=historicalProject(dataDir,parent.workspaceId,parent.id,actor);
   const direct = c.createTask({ ...input(), caseId: parent.id });
-  const grouped = c.createTask({ ...input(), caseId: parent.id, projectId: project.id });
+  const grouped=c.createTask({...input(),caseId:parent.id});assert.throws(()=>c.createTask({...input(),caseId:parent.id,projectId:project.id}),code('PROJECT_RETIRED'));
   assert.notEqual(parent.id, duplicate.id);
   assert.deepEqual([parent.code, duplicate.code, project.code, direct.code, grouped.code], ['C-000001', 'C-000002', 'P-000001', 'T-000001', 'T-000002']);
   for (const root of [parent, duplicate, project, direct, grouped]) {
@@ -34,33 +35,24 @@ test('roots have independent identity/numbering and Case-direct or optional-Proj
     assert.deepEqual(root.creator, actor); assert.deepEqual(root.owner, actor);
     assert.equal(root.workspaceId, w);
   }
-  assert.equal(direct.projectId, null); assert.equal(grouped.projectId, project.id);
+  assert.equal(direct.projectId,null);assert.equal(grouped.projectId,null);
   assert.equal(direct.status, 'draft'); assert.equal(parent.status, 'active');
-  assert.equal(c.events(w, parent.id).length, 6);
+  assert.equal(c.events(w,parent.id).length,5);
 });
 
-test('owner precedence preserves explicit null and distinguishes manual name from identity', t => {
-  const { commands: c, input } = setup(t);
-  const parentOwner = { kind: 'person' as const, name: '合成负责人A' };
-  const projectOwner = { kind: 'person' as const, name: '合成负责人B' };
-  const parent = c.createCase({ ...input(), owner: parentOwner });
-  const project = c.createProject({ ...input(), caseId: parent.id, owner: projectOwner });
-  assert.deepEqual(c.createTask({ ...input(), caseId: parent.id }).owner, parentOwner);
-  assert.deepEqual(c.createTask({ ...input(), caseId: parent.id, projectId: project.id }).owner, projectOwner);
-  assert.equal(c.createTask({ ...input(), caseId: parent.id, projectId: project.id, owner: null }).owner, null);
-  const unassigned = c.createProject({ ...input(), caseId: parent.id, owner: null });
-  assert.equal(unassigned.owner, null);
-  assert.deepEqual(c.createTask({ ...input(), caseId: parent.id, projectId: unassigned.id }).owner, parentOwner);
-  const unassignedCase = c.createCase({ ...input(), owner: null });
-  assert.deepEqual(c.createProject({ ...input(), caseId: unassignedCase.id }).owner, actor);
+test('XF05: owner defaults use actual Case/Host, preserve explicit null and never inherit a retired Project',t=>{
+ const {commands:c,dataDir,input}=setup(t),parentOwner={kind:'person' as const,name:'Case负责人'},parent=c.createCase({...input(),owner:parentOwner}),project=historicalProject(dataDir,parent.workspaceId,parent.id,actor,{owner:{kind:'person',name:'历史Project负责人'}});
+ assert.deepEqual(c.createTask({...input(),caseId:parent.id}).owner,parentOwner);assert.equal(c.createTask({...input(),caseId:parent.id,owner:null}).owner,null);
+ const empty=c.createCase({...input(),owner:null});assert.deepEqual(c.createTask({...input(),caseId:empty.id}).owner,actor);assert.deepEqual(c.createTask({...input()}).owner,actor);
+ assert.throws(()=>c.createTask({...input(),caseId:parent.id,projectId:project.id}),code('PROJECT_RETIRED'));
 });
 
 test('wrong workspace, missing Case, foreign Project and hidden identity fields are rejected without changing input', t => {
-  const { commands: c, workspaceId: w, input } = setup(t);
+  const { commands: c, dataDir, workspaceId: w, input } = setup(t);
   const a = c.createCase(input()), b = c.createCase(input());
-  const p = c.createProject({ ...input(), caseId: a.id });
+  const p=historicalProject(dataDir,a.workspaceId,a.id,actor);
   const request = Object.freeze({ ...input(), caseId: b.id, projectId: p.id });
-  assert.throws(() => c.createTask(request), code('INVALID_INPUT'));
+  assert.throws(() => c.createTask(request),code('PROJECT_RETIRED'));
   assert.throws(() => c.createTask({ ...input(), caseId: a.id, workspaceId: randomUUID() }), code('FORBIDDEN'));
   assert.throws(() => c.createTask({ ...input(), caseId: randomUUID() }), code('NOT_FOUND'));
   assert.throws(() => c.createTask({ ...input(), caseId: a.id, actor } as CreateTaskInput), code('INVALID_INPUT'));
@@ -72,7 +64,7 @@ test('wrong workspace, missing Case, foreign Project and hidden identity fields 
 });
 
 test('strict creation rejects impossible dates, invalid owner/priority/status/model but accepts complete leap date', t => {
-  const { commands: c, input } = setup(t);
+  const { commands: c, dataDir, input } = setup(t);
   const a = c.createCase(input());
   for (const value of ['2026-02-29', '2026-04-31', '12-05', '2026-12-05T00:00Z', '']) {
     assert.throws(() => c.createTask({ ...input(), caseId: a.id, dueDate: value }), code('INVALID_INPUT'));
@@ -109,13 +101,13 @@ test('roots, events and idempotent creation results survive close/reopen without
   const { commands: c, store, dataDir, workspaceId: w, input } = setup(t);
   const create = input();
   const a = c.createCase(create);
-  const p = c.createProject({ ...input(), caseId: a.id, dueDate: '2026-12-20' });
-  const task = c.createTask({ ...input(), caseId: a.id, projectId: p.id, summary: 'summary' });
+  const p=historicalProject(dataDir,a.workspaceId,a.id,actor,{dueDate:'2026-12-20'});
+  const task = c.createTask({ ...input(), caseId: a.id, summary: 'summary' });
   const renamed = c.rename('task', { ...input('revised'), id: task.id, expectedRevision: 1 });
   c.rename('case', { ...input('case revised'), id: a.id, expectedRevision: 1 });
   const events = c.events(w, a.id);
   const taskEvent = events.find(event => event.subjectId === task.id && event.action === 'renamed');
-  assert.equal(taskEvent?.projectId, p.id); assert.equal(taskEvent?.caseId, a.id);
+  assert.equal(taskEvent?.projectId,null); assert.equal(taskEvent?.caseId, a.id);
   store.close();
   const reopen = openWorkspaceStore(dataDir);
   t.after(() => reopen.close());
@@ -129,7 +121,7 @@ test('roots, events and idempotent creation results survive close/reopen without
 test('database constraints enforce same workspace/Case and immutable root identity independently of commands', t => {
   const { commands: c, dataDir, input } = setup(t);
   const a = c.createCase(input()), b = c.createCase(input());
-  const p = c.createProject({ ...input(), caseId: a.id });
+  const p=historicalProject(dataDir,a.workspaceId,a.id,actor);
   const task = c.createTask({ ...input(), caseId: b.id });
   const db = new DatabaseSync(join(dataDir, 'aurora.sqlite'));
   t.after(() => db.close()); db.exec('PRAGMA foreign_keys=ON');
@@ -150,15 +142,15 @@ test('database constraints enforce same workspace/Case and immutable root identi
 test('parent qualification is checked inside creation while closed-parent name correction stays possible', t => {
   const { commands: c, dataDir, input } = setup(t);
   const a = c.createCase(input());
-  const p = c.createProject({ ...input(), caseId: a.id });
+  const p=historicalProject(dataDir,a.workspaceId,a.id,actor);
   const db = new DatabaseSync(join(dataDir, 'aurora.sqlite')); t.after(() => db.close());
   db.prepare("UPDATE projects SET status='closed' WHERE id=?").run(p.id);
-  assert.throws(() => c.createTask({ ...input(), caseId: a.id, projectId: p.id }), code('PARENT_CLOSED'));
+  assert.throws(() => c.createTask({ ...input(), caseId: a.id, projectId: p.id }), code('PROJECT_RETIRED'));
   db.prepare("UPDATE cases SET status='closed' WHERE id=?").run(a.id);
-  assert.throws(() => c.createProject({ ...input(), caseId: a.id }), code('PARENT_CLOSED'));
+  assert.throws(() => c.createProject({ ...input(), caseId: a.id }), code('PROJECT_RETIRED'));
   assert.throws(() => c.createTask({ ...input(), caseId: a.id }), code('PARENT_CLOSED'));
-  assert.throws(() => c.rename('project', { ...input('name correction'), id: p.id, expectedRevision: 1 }), code('INVALID_INPUT'));
-  assert.equal(c.rename('project', { ...input('name correction'), id: p.id, expectedRevision: 1, reason: '合成名称纠错' }).revision, 2);
+  assert.throws(() => c.rename('project',{...input('name correction'),id:p.id,expectedRevision:1}),code('PROJECT_RETIRED'));
+  assert.throws(()=>c.rename('project',{...input('name correction'),id:p.id,expectedRevision:1,reason:'合成名称纠错'}),code('PROJECT_RETIRED'));assert.equal(c.get('project',a.workspaceId,p.id).revision,1);
 });
 
 test('event write failure rolls back root, number and receipt together', t => {

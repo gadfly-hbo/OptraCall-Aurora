@@ -1,3 +1,5 @@
+import {installLegacyV10,legacyV10} from '../fixtures/legacy-v10.ts';
+import {historicalProject} from '../fixtures/historical-project.ts';
 import assert from 'node:assert/strict';
 import {test,after} from 'node:test';
 import type {TestContext} from 'node:test';
@@ -55,12 +57,12 @@ test('NA01/03 schema10: nullable Task birth and immutable occurrence-time record
  for(const table of ['root_events','task_events','brief_events','collaboration_events','task_origins','brief_documents','brief_drafts'])assert.deepEqual(rows(db)[table],before[table],table);
  assert.throws(()=>db.prepare('UPDATE tasks SET case_id=? WHERE id=?').run(b.id,task),/immutable/);assert.throws(()=>db.prepare('UPDATE tasks SET case_id=NULL WHERE id=?').run(task),/immutable/);
  assert.throws(()=>db.prepare('UPDATE brief_documents SET case_id=? WHERE task_id=?').run(a.id,task),/immutable/);assert.throws(()=>db.prepare('UPDATE root_events SET case_id=? WHERE task_id=?').run(a.id,task),/immutable/);
- assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);assert.equal(hasExpectedSchema(db,10),true);
+ assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);assert.equal(hasExpectedSchema(db,11),true);
 });
 
 test('NA04/05 schema10: stable Task FKs reject null-bypass, orphan, cross-workspace and forged root kinds',t=>{
- const dir=directory(),store=openWorkspaceStore(dir);t.after(()=>store.close());const w=store.workspace.id,c=store.forActor(actor),a=c.createCase({workspaceId:w,operationId:randomUUID(),name:'父Case'}),b=c.createCase({workspaceId:w,operationId:randomUUID(),name:'另Case'}),p=c.createProject({workspaceId:w,operationId:randomUUID(),name:'原Project',caseId:a.id}),db=new DatabaseSync(join(dir,'aurora.sqlite'));t.after(()=>db.close());db.exec('PRAGMA foreign_keys=ON');
- assert.equal(db.prepare('PRAGMA user_version').get()!.user_version,10);const task=insertTask(db,w),op=operation(db,w);
+ const dir=directory(),store=openWorkspaceStore(dir);t.after(()=>store.close());const w=store.workspace.id,c=store.forActor(actor),a=c.createCase({workspaceId:w,operationId:randomUUID(),name:'父Case'}),b=c.createCase({workspaceId:w,operationId:randomUUID(),name:'另Case'}),p=historicalProject(dir,w,a.id,actor),db=new DatabaseSync(join(dir,'aurora.sqlite'));t.after(()=>db.close());db.exec('PRAGMA foreign_keys=ON');
+ assert.equal(db.prepare('PRAGMA user_version').get()!.user_version,11);const task=insertTask(db,w),op=operation(db,w);
  assert.throws(()=>insertTask(db,w,null,p.id),/CHECK/);assert.throws(()=>insertTask(db,w,b.id,p.id),/FOREIGN KEY/);
  assert.throws(()=>event(db,'task_events',w,randomUUID(),op),/FOREIGN KEY/);assert.throws(()=>event(db,'brief_events',randomUUID(),task,op),/FOREIGN KEY/);assert.throws(()=>event(db,'root_events',w,task,op,null,randomUUID()),/CHECK|FOREIGN KEY/);
  assert.throws(()=>db.prepare('INSERT INTO task_origins VALUES(?,?,?,?)').run(w,task,null,randomUUID()),/FOREIGN KEY/);
@@ -72,25 +74,19 @@ test('NA04/05 schema10: stable Task FKs reject null-bypass, orphan, cross-worksp
 });
 
 async function populatedLegacy(t:TestContext){
- const dir=directory();for(const name of ['contents','staging','native','derived'])mkdirSync(join(dir,name));const {db,w}=legacy(dir),contents=createContentCommands(db,w,actor,dir),c=createRootCommands(db,w,actor,contents),base=()=>({workspaceId:w,operationId:randomUUID(),name:'合成原对象'}),a=c.createCase(base()),p=c.createProject({...base(),caseId:a.id});
- const agreement=c.projectRecords.write({workspaceId:w,operationId:randomUUID(),projectId:p.id,expectedRevision:p.revision,expectedRound:1,action:'save_agreement',expectedVersion:0,content:'不可替换的原约定\r\n'}).record;
- const references=[{kind:'agreement' as const,workspaceId:w,caseId:a.id,projectId:p.id,recordId:agreement.id,version:1}];
- const task=c.createTask({...base(),caseId:a.id,projectId:p.id,initialBrief:{body:'交付原始结果\r\n验收原件证据\r\n',references,providedBy:'原提供者'}}),b=c.briefs.view(w,task.id),draft=c.briefs.saveDraft({workspaceId:w,operationId:randomUUID(),id:task.id,expectedDraftRevision:0,baseVersion:1,baseTaskRevision:1,body:b.current!.body+'未提交稿',references,reason:'',providedBy:'原提供者'});
- const bytes=Buffer.from('原文件\r\n\0'),file=await contents.save({workspaceId:w,operationId:randomUUID(),name:'原件.bin',sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),mediaType:'application/octet-stream',representation:{kind:'original_bytes'}},bytes),v=c.collaboration.view(w,task.id);
- const handoff=(await c.collaboration.prepare({workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,expectedBriefVersion:1,kind:'initial',predecessorId:null,recipient:'原人工对象',visibility:'restricted',publicSummary:'',referenceKeys:b.current!.references.map(handoffReferenceKey),contentIds:[file.content.id],requirementsConfirmed:true,note:'原快照'})).handoff!;
- const prepared=c.collaboration.view(w,task.id);await c.collaboration.fact({workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:prepared.item.revision,expectedCollaborationRevision:prepared.revision,handoffId:handoff.id,kind:'sent',evidence:'合成人工发送事实',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
- const sent=c.collaboration.view(w,task.id);c.collaboration.request({workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:sent.item.revision,expectedCollaborationRevision:sent.revision,handoffId:handoff.id,kind:'clarification',message:'原准确问题',waitingFor:'external',sent:true});
+ const dir=directory();installLegacyV10(dir,9);const db=new DatabaseSync(join(dir,'aurora.sqlite')),w=legacyV10.workspaceId,c=createRootCommands(db,w,legacyV10.actor),task=c.get('task',w,legacyV10.taskId),draft=c.briefs.view(w,task.id),handoff=c.collaboration.handoff(w,task.id,legacyV10.handoffId).handoff;
+ const fileRow=legacyV10.tables.root_operations.find((r:{id:string})=>r.id===legacyV10.tables.stored_contents[0].operation_id),file=JSON.parse(fileRow.result_json),bytes=Buffer.from(legacyV10.files[0].base64,'base64');
  t.after(()=>{if(db.isOpen)db.close();});return {dir,db,w,task,draft,handoff,file,bytes};
 }
 
 test('NA05 schema9→10: every original row, exact Project ref, draft, handoff, receipt and payload survives',async t=>{
- const f=await populatedLegacy(t),before=rows(f.db);assert.equal(hasExpectedSchema(f.db,9),true);f.db.close();const store=openWorkspaceStore(f.dir);t.after(()=>store.close());const db=new DatabaseSync(join(f.dir,'aurora.sqlite'));t.after(()=>{if(db.isOpen)db.close();});assert.equal(db.prepare('PRAGMA user_version').get()!.user_version,10);assert.deepEqual(rows(db),before);assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
- const r=store.forActor(actor);assert.deepEqual(r.collaboration.handoff(f.w,f.task.id,f.handoff.id).handoff,f.handoff);assert.deepEqual(r.briefs.view(f.w,f.task.id).draft,f.draft.draft);assert.deepEqual(Buffer.from((await store.contentsForActor(actor).read(f.w,f.file.content.id)).bytes),f.bytes);assert.deepEqual(r.operationResult(f.w,f.file.operationId),f.file);
+ const f=await populatedLegacy(t),before=rows(f.db);assert.equal(hasExpectedSchema(f.db,9),true);f.db.close();const store=openWorkspaceStore(f.dir);t.after(()=>store.close());const db=new DatabaseSync(join(f.dir,'aurora.sqlite'));t.after(()=>{if(db.isOpen)db.close();});assert.equal(db.prepare('PRAGMA user_version').get()!.user_version,11);for(const [name,values]of Object.entries(before))assert.deepEqual(rows(db)[name],values,name);assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+ const r=store.forActor(legacyV10.actor);assert.deepEqual(r.collaboration.handoff(f.w,f.task.id,f.handoff.id).handoff,f.handoff);assert.deepEqual(r.briefs.view(f.w,f.task.id).draft,f.draft.draft);assert.deepEqual(Buffer.from((await store.contentsForActor(legacyV10.actor).read(f.w,f.file.content.id)).bytes),f.bytes);assert.deepEqual(r.operationResult(f.w,f.file.operationId),f.file);
  db.close();store.close();const bytes=readFileSync(join(f.dir,'aurora.sqlite'));openWorkspaceStore(f.dir).close();assert.deepEqual(readFileSync(join(f.dir,'aurora.sqlite')),bytes);
 });
 
 test('NA05 schema1–9 signatures remain exact; known upgrades preserve workspace and old rows',t=>{
- for(let version=1;version<=9;version++){const dir=directory(),{db,w}=legacy(dir,version),before=rows(db);assert.equal(hasExpectedSchema(db,version),true);db.close();const store=openWorkspaceStore(dir);assert.equal(store.workspace.id,w);store.close();const check=new DatabaseSync(join(dir,'aurora.sqlite'));try{assert.equal(check.prepare('PRAGMA user_version').get()!.user_version,10);for(const [name,values] of Object.entries(before))assert.deepEqual(rows(check)[name],values);assert.equal(hasExpectedSchema(check,10),true);}finally{check.close();}}
+ for(let version=1;version<=9;version++){const dir=directory(),{db,w}=legacy(dir,version),before=rows(db);assert.equal(hasExpectedSchema(db,version),true);db.close();const store=openWorkspaceStore(dir);assert.equal(store.workspace.id,w);store.close();const check=new DatabaseSync(join(dir,'aurora.sqlite'));try{assert.equal(check.prepare('PRAGMA user_version').get()!.user_version,11);for(const [name,values] of Object.entries(before))assert.deepEqual(rows(check)[name],values);assert.equal(hasExpectedSchema(check,11),true);}finally{check.close();}}
 });
 
 test('NA05/06 schema10 rebuild interruption rolls back original schema, rows and file bytes',async t=>{

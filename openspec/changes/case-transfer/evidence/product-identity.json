@@ -1,0 +1,33 @@
+{
+  "productCommit": "7e8c3574d3c57672886d6d35dbdfed66b3e86541",
+  "fullCandidateManifestSha256": "f7917d6335b976fc9f5d5eb5baaeb7a0fbfe540f1046d7a2d5d2662fa39b359a",
+  "frozen04Sha256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+  "build": {
+    "commit": "7e8c3574d3c57672886d6d35dbdfed66b3e86541",
+    "dirty": true,
+    "hostSha256": "959e103069772246c10d7445c65748df633c9ac267c8e9ddd238933876532cd9",
+    "client": {
+      "app.js": "019ffcf8df74f04f57ee7bf9f01eec6f3ef6590ee88816e0d82d85a9306b44f6",
+      "app.css": "186e9ba239b47ad9abfafc7292b5a928a5d62a4f3c9a8911e82a4b9834b75b81",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "dirtyReason": "Only pre-existing untracked attachments/; all tracked source clean and all 71 candidate blobs matched manifest. No attached input was read by the product build.",
+  "data": "Synthetic only; screenshots from real production bundle/HTTP/SQLite. Historical variant is separately labelled in per-shot metadata.",
+  "userScreenshotApproval": "pending",
+  "pr": "not_created",
+  "macAdoption": "not_performed",
+  "gitEvidence": "code branch pushed; main remains42a; no PR before user screenshot approval",
+  "branchCI": {
+    "runId": 48199777214,
+    "conclusion": "success",
+    "nodeMatrix": [
+      "25.9.0",
+      "26.14.0"
+    ],
+    "core": 187,
+    "browserNode26": 88,
+    "prRun": "not_created",
+    "mainRun": "not_yet"
+  }
+}
