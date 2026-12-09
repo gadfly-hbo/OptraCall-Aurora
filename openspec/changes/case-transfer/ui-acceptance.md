@@ -1,6 +1,6 @@
 # CASE-TRANSFER 产品候选截图验收
 
-**状态：待用户确认；尚未创建PR（含draft）。** 受验产品提交 `7e8c3574d3c57672886d6d35dbdfed66b3e86541`，完整71文件摘要`f7917d6335b976fc9f5d5eb5baaeb7a0fbfe540f1046d7a2d5d2662fa39b359a`。本页与固定证据属于交付元数据，不改变上述运行时代码、构建配置、依赖或冻结输入。
+**状态：用户已在本chat明确确认7e8c357；见[确认回执](ui-approval.md)。PR/head/main CI仍按实际交付阶段分别核验。** 受验产品提交 `7e8c3574d3c57672886d6d35dbdfed66b3e86541`，完整71文件摘要`f7917d6335b976fc9f5d5eb5baaeb7a0fbfe540f1046d7a2d5d2662fa39b359a`。本页与固定证据属于交付元数据，不改变上述运行时代码、构建配置、依赖或冻结输入。
 
 依据[工程规范的PR前截图门禁](../../../docs/engineering-workflow.md#冻结基准逐项复核与-pr-前截图确认)：“适用的真实产品截图须在开 PR 前……展示并取得用户对明确候选的确认”。已确认04不能代替本次生产候选验收。确认后才按既有授权开PR、核实际PR head/main CI并完成交付；两台Mac仍仅由用户自行采用。
 
@@ -30,7 +30,7 @@
 
 [完整非作者报告与逐项矩阵](evidence/independent/review.md)最终通过，无遗留可操作问题。R1–R4原始失败／探针保留；187项核心与完整85项浏览器独立通过，随后最终R4影响映射及13项恢复链独立通过。作者最终187项/check/build/smoke、完整85项及R4新增/受影响9项通过；该提交真实分支push CI已完成：Node25.9.0与26.14.0均通过check及高危audit；Node26实际完整浏览器88/88 PASS、0skip，见[CI原始状态与日志计数摘录](evidence/ci-7e8c357.json)。这是分支push，不冒作PR或main CI。
 
-[完整产品身份](evidence/product-identity.json)；[原始历史归档](evidence/raw-history.tar.gz)及[逐文件hash索引](evidence/raw-history-index.json)含原始FAIL，不修改旧记录。真实存量与Mac采用未验证，用户UI确认／PR／合并／main CI待各自实际完成后记录。
+[完整产品身份](evidence/product-identity.json)；[原始历史归档](evidence/raw-history.tar.gz)及[逐文件hash索引](evidence/raw-history-index.json)含原始FAIL，不修改旧记录。真实存量与Mac采用未验证；用户UI确认已记录，PR／合并／main CI以工单34实际回执为准。
 
 
 [交付元数据核定](evidence/independent/metadata-handoff-review.md)与[实际CI状态补充核定](evidence/independent/metadata-ci-addendum.md)均由同一非作者独立只读核定通过；[固定证据SHA256清单](evidence/SHA256SUMS)不含自身。这里的通过不产生用户确认或PR/main交付。
