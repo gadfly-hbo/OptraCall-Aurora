@@ -109,6 +109,22 @@ test('browser MAIL ML04: lost Brief save ACK resolves its original committed ope
  assert.equal(saves,1);const history=await page.request.get(host.origin+`/api/tasks/${id}/brief/versions`).then(r=>r.json());assert.deepEqual(history.versions.map(x=>x.version),[(before.versions[0]?.version??0)+1,...before.versions.map(x=>x.version)]);
 });
 
+test('browser MAIL ML04: original save recovery waits for the current Task read after reopening',async t=>{
+ const {page,host}=await fixture(t);
+ await page.goto(host.origin+'/mail');await page.getByRole('button',{name:'撰写任务',exact:true}).first().click();await page.locator('dialog [name=name]').fill('重开后等待任务核实');await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/task=/);
+ const id=new URL(page.url()).searchParams.get('task'),before=await page.request.get(host.origin+`/api/tasks/${id}/brief/versions`).then(r=>r.json());
+ await page.getByRole('button',{name:'编辑说明书',exact:true}).click();await page.locator('[name=briefBody]').fill('# 仍按原操作核对\n\n读取就绪后保留完整正文。');
+ let saves=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith(`/api/tasks/${id}/brief/save`))saves++;});
+ await page.route(`**/api/tasks/${id}/brief/save`,async route=>{await route.fetch();await route.abort('failed');},{times:1});
+ await page.getByRole('button',{name:'保存新版本',exact:true}).click();await page.getByRole('button',{name:'核对说明书原结果',exact:true}).waitFor();
+ let release;const held=new Promise(resolve=>release=resolve);t.after(()=>release());
+ await page.route(`**/api/tasks/${id}`,async route=>{await held;await route.continue();});
+ await page.reload();const recover=page.getByRole('button',{name:'核对说明书原结果',exact:true});await recover.waitFor();
+ assert.equal(await recover.isDisabled(),true,'pending Brief must not offer an action while the current Task read is still unresolved');
+ release();await recover.click();await page.locator('.brief-document').getByText('仍按原操作核对',{exact:true}).waitFor();
+ assert.equal(saves,1);const history=await page.request.get(host.origin+`/api/tasks/${id}/brief/versions`).then(r=>r.json());assert.deepEqual(history.versions.map(x=>x.version),[(before.versions[0]?.version??0)+1,...before.versions.map(x=>x.version)]);
+});
+
 test('browser MAIL ML01/05: typing a search preserves input focus and one history position',async t=>{
  const {page,host}=await fixture(t);const m=await page.request.get(host.origin+'/api/management').then(r=>r.json());await page.request.post(host.origin+'/api/tasks',{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{workspaceId:m.workspace.id,operationId:crypto.randomUUID(),name:'alpha 信箱查询'}});
  await page.goto(host.origin+'/mail?folder=drafts');await page.locator('.mail-thread-item').filter({hasText:'alpha 信箱查询'}).waitFor();const historyBefore=await page.evaluate(()=>history.length);
