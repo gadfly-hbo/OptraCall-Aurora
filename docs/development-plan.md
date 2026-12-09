@@ -1,6 +1,6 @@
 # 前端＋后端整套开发计划
 
-**CASE-TRANSFER当前执行覆盖：** 用户已明确继续[工单34切片](../openspec/changes/case-transfer/spec.md)。TASK-ALIGN已由PR33/main42aeb8e交付（工单32最终回执7522502306）；本包承接Case节点／共同约定及Project活跃退役，准确历史与存量保全，交付与截图门禁以工单34为准。完整MAIL、G/S、自办完成、I04D及两Mac不在本包。下列旧阶段文字按历史身份保留。
+**MAIL当前执行覆盖：** CASE-TRANSFER已由PR35/main `dac83492675b88c4ca828d0b7b4f2dba7d0ebbf1`及工单34最终回执7537618892交付；用户明确继续[MAIL工单36](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36)，按[ML01–09](../openspec/changes/mail/spec.md)接新信箱与现有Task/Brief/manual、Case总览及设备偏好。完整G/S/SELF/STAR/I04D/A及两Mac不在本包；真实产品截图和交付以工单36为准。下列原阶段文字保历史身份。
 
 开发前准备基线 v0.1 · 2026-12-05。本文编排已确认方案，不把后续实施标作完成。完整原件见[参考索引](reference-index.md)。
 

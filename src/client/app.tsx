@@ -4,7 +4,9 @@ import {CollaborationPendingRecovery} from './collaboration-recovery.tsx';
 import {BriefPendingRecovery} from './brief-recovery.tsx';
 import {BriefVersionReader} from './brief.tsx';
 import { ProjectPendingRecovery, useProjectRecordUI } from './project-records.tsx';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import {MailView,MailFolders,useMailbox,mailPath,mailQuery} from './mail.tsx';
+import {devicePreferences,saveDevicePreferences,validProductLocation} from './device-preferences.ts';
 import { createRoot } from 'react-dom/client';
 import type { CaseRoot, ProjectRoot, RootEvent, TaskRoot } from '../shared/root-contracts.ts';
 import type { TaskDirectory } from '../shared/task-contracts.ts';
@@ -19,12 +21,13 @@ import { ActiveDecisions, CaseRecordSections, RecordPendingRecovery, RecordReadS
 import { Dialog, Empty, Icon, Panel, Person, Status, errorText, formatTime, readPreference, savePreference } from './ui.tsx';
 import './app.css';
 import './tasks.css';
+import './mail.css';
 
 const api = createManagementClient();
 type RootItem = CaseRoot | ProjectRoot;
-type Navigate = (path: string) => void;
+type Navigate = (path: string, options?:{replace?:boolean;focus?:boolean}) => void;
 type View = { query: string; filter: string; scope: string; sort: string; view: 'list' | 'cards' };
-const defaultView: View = { query: '', filter: 'unfinished', scope: 'all', sort: 'recent', view: 'list' };
+const defaultView: View = { query: '', filter: 'unfinished', scope: 'all', sort: 'recent', view: 'cards' };
 const viewValid = (value: unknown): value is View => !!value && typeof value === 'object'
   && ['query', 'filter', 'scope', 'sort', 'view'].every(key => typeof (value as Record<string, unknown>)[key] === 'string')
   && ['list', 'cards'].includes((value as View).view) && ['all', 'unfinished', 'active', 'observing', 'closed'].includes((value as View).filter)
@@ -37,9 +40,9 @@ const taskQuery = (item:RootItem,status='all') => '/tasks?'+new URLSearchParams(
 const unavailable = '此功能尚未开放';
 
 function useRoute() {
-  const [path, setPath] = useState(location.pathname + location.search);
+  const [path, setPath] = useState(() => { if(location.pathname==='/'){history.replaceState(null,'','/mail');return '/mail';}return location.pathname + location.search;});
   useEffect(() => { const changed = () => setPath(location.pathname + location.search); window.addEventListener('popstate', changed); return () => window.removeEventListener('popstate', changed); }, []);
-  const navigate: Navigate = target => { if (target !== path) history.pushState(null, '', target); setPath(target); window.scrollTo(0, 0); requestAnimationFrame(() => document.getElementById('main-content')?.focus({ preventScroll: true })); };
+  const navigate: Navigate = (target,options={}) => { if (target !== path) history[options.replace?'replaceState':'pushState'](null, '', target); setPath(target); if(options.focus!==false){window.scrollTo(0,0);requestAnimationFrame(()=>{const main=document.getElementById('main-content');main?.scrollTo(0,0);main?.focus({preventScroll:true});});} };
   return [path, navigate] as const;
 }
 function ErrorNotice({ error, retry }: { error: ManagementClientError; retry(): void }) {
@@ -77,7 +80,7 @@ function Directory({ data, type, navigate, create, pinned }: { data: ManagementD
         : b.updatedAt.localeCompare(a.updatedAt) || b.id.localeCompare(a.id));
   function parent(item: ProjectRoot) { return data.cases.find(c => c.id === item.caseId); }
   return <>
-    <header className="page-heading"><div><p className="eyebrow">业务事项</p><h1>Decision Case</h1><p>围绕业务问题持续推进，按需要组织项目与任务。</p></div>{type === 'cases' ? <button className="btn primary" onClick={create}><Icon name="plus"/>新建 Case</button> : <button className="btn secondary" onClick={() => navigate('/cases')}>进入 Case 新建项目<Icon name="arrow"/></button>}</header>
+    <header className="page-heading"><div><p className="eyebrow">业务事项</p><h1>围绕目标，持续推进</h1><p>先建立 Case，目标和策略可逐步补充。</p></div>{type === 'cases' ? <button className="btn primary" onClick={create}><Icon name="plus"/>新建 Case</button> : <button className="btn secondary" onClick={() => navigate('/cases')}>进入 Case 新建项目<Icon name="arrow"/></button>}</header>
     <nav className="tabs index-tabs" aria-label="业务事项目录"><button className="active" aria-current="page" onClick={()=>navigate('/cases')}>Case <span>{data.cases.length}</span></button></nav>
     <div className="directory-toolbar"><label className="search-field"><Icon name="search"/><input type="search" aria-label={type === 'cases' ? '搜索 Case' : '搜索项目'} placeholder="名称、编号、摘要或负责人…" value={view.query} onChange={event => update({ query: event.target.value })}/></label><div className="view-switch" aria-label="排列方式"><button className={`icon-btn ${view.view === 'list' ? 'active' : ''}`} aria-label="列表视图" aria-pressed={view.view === 'list'} onClick={() => update({ view: 'list' })}><Icon name="list"/></button><button className={`icon-btn ${view.view === 'cards' ? 'active' : ''}`} aria-label="卡片视图" aria-pressed={view.view === 'cards'} onClick={() => update({ view: 'cards' })}><Icon name="grid"/></button></div><label className="sort-label">排序<select aria-label="排序" value={view.sort} onChange={event => update({ sort: event.target.value })}><option value="recent">最近业务变化</option><option value="name">名称</option>{type === 'cases' ? <option value="priority">业务优先级</option> : <option value="due">期望日期</option>}</select></label></div>
     <div className="directory-filters"><div className="scope-switch">{[['all', '全部'], ['mine', '我负责'], ...(type === 'cases' ? [['pinned', '我关注']] : [])].map(([value, label]) => <button key={value} className={view.scope === value ? 'active' : ''} onClick={() => update({ scope: value! })}>{label}</button>)}</div><div className="state-filters">{[['all', '全部状态'], ['unfinished', '全部未结束'], ...(type === 'cases' ? [['active', '推进中'], ['observing', '待观察']] : []), ['closed', '已结束']].map(([value, label]) => <button key={value} className={view.filter === value ? 'active' : ''} onClick={() => update({ filter: value! })}>{label}</button>)}</div></div>
@@ -172,12 +175,18 @@ function HistoricalProject({detail,control:c,navigate}:{detail:ManagementDetail;
 }
 
 function App() {
+  const enteredRoot=useRef(location.pathname==='/');
   const [path, navigate] = useRoute();
   const [directory, setDirectory] = useState<ManagementDirectory | null>(null);
   const [directoryError, setDirectoryError] = useState<ManagementClientError | null>(null);
   const [detail, setDetail] = useState<{ path: string; value: ManagementDetail } | null>(null);
   const [detailError, setDetailError] = useState<ManagementClientError | null>(null);
   const [refresh, setRefresh] = useState(0);
+  const mailbox=useMailbox(refresh);
+  const safeMailbox=directory&&mailbox.data&&directory.workspace.id!==mailbox.data.workspace.id?{...mailbox,data:null,failed:true}:mailbox;
+  const [collapsed,setCollapsed]=useState(()=>devicePreferences().collapsed);
+  const locationRestored=useRef(false);
+  const mailRoute=path.startsWith('/mail');
   const [form, setForm] = useState<FormRequest | null>(null);
   const [taskForm,setTaskForm]=useState<TaskFormRequest|null>(null);
   const [taskReceipts,setTaskReceipts]=useState<Record<string,TaskRoot>>({});
@@ -187,7 +196,7 @@ function App() {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [quickPending, setQuickPending] = useState<{ path: string; payload: { operationId: string } & Record<string, unknown> } | null>(null);
-  const [theme, setTheme] = useState(() => readPreference('aurora.theme', 'light', (value): value is string => ['light', 'dark', 'system'].includes(String(value))));
+  const [theme, setTheme] = useState(()=>devicePreferences().theme);
   const [themeDraft, setThemeDraft] = useState(theme);
   const [pinned, setPinned] = useState<string[]>([]);
   const acknowledged = notice === '已保存到本地。' || notice === '推进状态已保存。' || notice === '任务已保存到本地。';
@@ -196,7 +205,7 @@ function App() {
     const timer = setTimeout(() => setNotice(''), 3500); return () => clearTimeout(timer);
   }, [notice, acknowledged]);
   useEffect(() => {
-    const media = matchMedia('(max-width: 760px)');
+    const media = matchMedia('(max-width: 960px)');
     const resize = () => { if (!media.matches) setMenu(false); };
     media.addEventListener('change', resize); return () => media.removeEventListener('change', resize);
   }, []);
@@ -246,6 +255,7 @@ function App() {
     const pending = readPreference(`aurora.pending.status.${directory.workspace.id}`, null, (value): value is { path: string; payload: { operationId: string } & Record<string, unknown> } | null => value === null || (!!value && typeof value === 'object' && /^\/api\/cases\/[0-9a-f-]{36}\/status$/u.test(String((value as { path?: unknown }).path)) && !!(value as { payload?: unknown }).payload));
     setQuickPending(pending); if (pending) setNotice(errorText.OUTCOME_UNKNOWN!);
   }, [directory?.workspace.id]);
+  useEffect(()=>{const keys=(event:KeyboardEvent)=>{if(document.querySelector('dialog[open]'))return;if((event.metaKey||event.ctrlKey)&&!event.altKey&&event.key.toLowerCase()==='n'&&directory){event.preventDefault();setTaskForm({mode:'create'});}else if(event.key==='/'&&mailRoute&&!(event.target instanceof HTMLInputElement||event.target instanceof HTMLTextAreaElement||event.target instanceof HTMLElement&&event.target.isContentEditable)){event.preventDefault();document.querySelector<HTMLInputElement>('[aria-label="搜索信箱任务"]')?.focus();}};document.addEventListener('keydown',keys);return()=>document.removeEventListener('keydown',keys);},[directory?.workspace.id,mailRoute]);
   const current = detail && detail.path === path.split('?')[0] ? detail.value : null;
   const pendingSaves = directory ? readPendingSaves(directory.workspace.id) : { pending: [], unavailable: false };
   const pendingLabel = (saved: PendingSave) => `核对${({ create: '新建', edit: '编辑', correct: '名称纠错', close: '结束', reopen: saved.kind === 'case' ? '重新推进' : '恢复' })[saved.mode]}${saved.kind === 'case' ? ' Case 原结果' : '项目原结果'}`;
@@ -264,7 +274,7 @@ function App() {
     } catch (error) { setNotice(errorText[error instanceof ManagementClientError ? error.code : 'NETWORK_ERROR'] ?? '待核对象暂不可读，原操作仍已保留。'); }
     finally { setBusy(false); }
   }
-  const nav: Navigate = target => { setMenu(false); setNotice(''); navigate(target); };
+  const nav: Navigate = (target,options) => { setMenu(false); setNotice(''); navigate(target,options); };
   async function setStatus(value: 'active' | 'observing', resolve = false) {
     if (!directory || (!current && !quickPending) || busy) return;
     const operation = resolve && quickPending ? quickPending : { path: `/api/cases/${current!.item.id}/status`, payload: { workspaceId: directory.workspace.id, operationId: crypto.randomUUID(), expectedRevision: current!.item.revision, status: value } };
@@ -283,17 +293,24 @@ function App() {
   }
   function togglePin() { if (!directory || !current) return; const next = pinned.includes(current.item.id) ? pinned.filter(id => id !== current.item.id) : [...pinned, current.item.id]; setPinned(next); if (!savePreference(`aurora.pins.${directory.workspace.id}`, next)) setNotice('本次关注偏好未保存。'); }
   const taskRoute=/^\/tasks(?:[/?]|$)/u.test(path);
+  useEffect(()=>{if(!directory)return;const key=`aurora.location.${directory.workspace.id}`;if(!locationRestored.current){locationRestored.current=true;if(enteredRoot.current){const old=readPreference(key,'',(v):v is string=>typeof v==='string'&&validProductLocation(v));if(old){navigate(old);return;}}}if(!savePreference(key,path))setNotice('浏览位置偏好未保存，当前任务和草稿不变。');},[path,directory?.workspace.id]);
+  useEffect(()=>{if(mailbox.data)setTaskMetadata({contract:'aurora.tasks/1',workspace:mailbox.data.workspace,actor:mailbox.data.actor,tasks:mailbox.data.threads.map(t=>t.task)});},[mailbox.data]);
   const taskFallback:ManagementDirectory|null=taskMetadata?{contract:'aurora.management/1',workspace:taskMetadata.workspace,actor:taskMetadata.actor,
     cases:[...new Map(taskMetadata.tasks.flatMap(t=>t.parent.state==='ready'?[[t.parent.item.id,t.parent.item] as const]:[])).values()],
     projects:[...new Map(taskMetadata.tasks.flatMap(t=>t.project?.state==='ready'?[[t.project.item.id,t.project.item] as const]:[])).values()],taskCounts:{}}:null;
   const taskFormDirectory=directory??taskFallback;
   const goBack = () => nav(taskRoute?'/tasks':current?.item.kind === 'project' && current.parent ? `/cases/${current.parent.id}` : '/cases');
-  return <><a className="skip-link" href="#main-content">跳到主要内容</a><div className="app-shell">
+  return <><a className="skip-link" href="#main-content">跳到主要内容</a><div className={`app-shell mail-app ${collapsed?'sidebar-collapsed':''}`}>
     {menu && <button className="sidebar-scrim" aria-label="关闭导航背景" onClick={() => setMenu(false)}/>}
-    <aside className={`sidebar ${menu ? 'is-open' : ''}`} aria-label="主要导航"><div className="brand"><span className="brand-mark"><span/><i/></span><div><strong>OptraCall-Aurora</strong><span>持续做出更好的决策</span></div><button className="icon-btn sidebar-close" aria-label="关闭导航" onClick={() => setMenu(false)}><Icon name="close"/></button></div>
-      <div className="workspace-switcher"><span className="workspace-avatar">{directory?.workspace.name.slice(0, 1) ?? 'A'}</span><span><strong>{directory?.workspace.name ?? '本地工作空间'}</strong><small>本地工作空间</small></span></div><p className="nav-heading">工作空间</p><nav className="primary-nav">{[['home', '工作台'], ['case', 'Case'], ['task', '任务'], ['target', '战略与目标'], ['book', '知识资产']].map(([icon, label]) => <button className={`nav-item ${icon === (taskRoute?'task':'case') ? 'active' : ''}`} key={icon} disabled={icon !== 'case'&&icon !== 'task'} title={icon !== 'case'&&icon !== 'task' ? unavailable : undefined} aria-current={icon === (taskRoute?'task':'case') ? 'page' : undefined} onClick={() => nav(icon==='task'?'/tasks':'/cases')}><Icon name={icon!} size={18}/><span>{label}</span></button>)}</nav><div className="sidebar-rule"/><p className="nav-heading">我的关注 {pinned.length || ''}</p><div className="pin-list">{directory?.cases.filter(item => pinned.includes(item.id)).map(item => <button key={item.id} onClick={() => nav(routeFor(item))}><i/>{item.name}</button>)}{!pinned.length && <p className="faint small">关注后可以从这里继续推进</p>}</div><div className="sidebar-spacer"/><div className="sidebar-note"><strong><i className={directoryError ? 'offline' : ''}/>{directoryError ? '本地连接待恢复' : '本地存储'}</strong><span>让每一次推进都有迹可循</span></div><footer className="sidebar-footer"><button className="nav-item" disabled title={unavailable}><Icon name="settings"/>设置</button><button className="icon-btn" disabled aria-label="帮助中心" title={unavailable}><Icon name="help"/></button></footer></aside>
-    <div className="workspace-main"><header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu" aria-label="打开导航" aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon name="menu" size={20}/></button><span>{taskRoute?'任务':current?.item.kind === 'project' ? '原Project历史' : 'Case'}</span></div><div className="topbar-right"><button className="global-search" disabled title={unavailable}><Icon name="search"/><span>搜索工作空间</span><kbd>⌘ K</kbd></button><button className="icon-btn" aria-label="外观" onClick={() => { setThemeDraft(theme); setThemeDialog(true); }}><Icon name={theme === 'dark' ? 'sun' : 'moon'}/></button><button className="icon-btn" disabled title={unavailable} aria-label="查看待处理事项"><Icon name="bell"/></button><span className="user-avatar" title={directory?.actor.name}>{directory?.actor.name.slice(-1) ?? '我'}</span></div></header>
-      <main className="content" id="main-content" tabIndex={-1}><div className="context-bar"><button className="text-link small" onClick={goBack}><Icon name="back" size={13}/>返回上个位置</button><div className="context-actions">{current?.item.kind === 'case' && <button className="btn secondary small" onClick={togglePin} aria-pressed={pinned.includes(current.item.id)}>{pinned.includes(current.item.id) ? '已关注' : '关注此 Case'}</button>}<button className="text-link small" disabled title={unavailable}><Icon name="help" size={13}/>页面帮助</button></div></div>
+    <aside className={`sidebar ${menu ? 'is-open' : ''}`} aria-label="主要导航"><div className="brand"><span className="brand-mark"><span/><i/></span><div><strong>OptraCall <em>Aurora</em></strong><span>持续做出更好的决策</span></div><button className="icon-btn sidebar-close" aria-label="关闭导航" onClick={() => setMenu(false)}><Icon name="close"/></button></div>
+      <div className="workspace-switcher"><span className="workspace-avatar">{directory?.workspace.name.slice(0,1)??'A'}</span><span><strong>{directory?.workspace.name??'本地工作空间'}</strong><small>本地工作空间</small></span></div>
+      <button className="btn primary mail-compose" aria-label="撰写任务" onClick={()=>setTaskForm({mode:'create'})} disabled={!taskFormDirectory}><Icon name="edit"/><span>撰写任务</span><kbd>⌘N</kbd></button>
+      <p className="nav-heading">任务信箱</p><MailFolders path={path} data={safeMailbox.data} failed={safeMailbox.failed} navigate={nav}/>
+      <div className="sidebar-rule"/><p className="nav-heading">业务中枢</p><nav className="primary-nav">{[['sparkle','决策星图'],['target','目标管理'],['book','知识资产']].map(([icon,label])=><button className="nav-item" key={icon} aria-label={label} disabled title="此模块按后续工作包接线"><Icon name={icon!}/><span>{label}</span></button>)}</nav>
+      {!!pinned.length&&<><p className="nav-heading">我的关注</p><div className="pin-list">{directory?.cases.filter(item=>pinned.includes(item.id)).map(item=><button key={item.id} title={item.name} onClick={()=>nav(routeFor(item))}><i/><span>{item.name}</span></button>)}</div></>}
+      <div className="sidebar-spacer"/><div className="sidebar-note"><strong><i className={directoryError?'offline':''}/>{directoryError?'本地连接待恢复':'本地存储'}</strong><span>真实任务与准确记录</span></div><footer className="sidebar-footer"><button className="nav-item" disabled title={unavailable}><Icon name="settings"/><span>设置</span></button><button className="icon-btn" disabled aria-label="帮助中心" title={unavailable}><Icon name="help"/></button></footer></aside>
+    <div className="workspace-main"><header className="topbar"><div className="topbar-left"><button className="icon-btn mobile-menu" aria-label="打开导航" aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon name="menu" size={20}/></button><button className="icon-btn desktop-collapse" aria-label={collapsed?'展开左侧栏':'收起左侧栏'} aria-expanded={!collapsed} onClick={()=>{const next=!collapsed;setCollapsed(next);if(!saveDevicePreferences({collapsed:next}))setNotice('侧栏偏好未保存，本次仍可使用。');}}><Icon name="menu"/></button><span>{mailRoute?'任务信箱':taskRoute?'任务':current?.item.kind === 'project' ? '原Project历史' : 'Case'}</span></div><div className="topbar-right"><select className="work-view-select" aria-label="工作视图" value={mailRoute?'mail':taskRoute?'tasks':'cases'} onChange={e=>nav(e.target.value==='mail'?'/mail':e.target.value==='tasks'?'/tasks':'/cases')}><option value="mail">信箱视图</option><option value="tasks">任务中心</option><option value="cases">Case 总览</option></select><button className="global-search" disabled title={unavailable}><Icon name="search"/><span>搜索工作空间</span><kbd>⌘ K</kbd></button><div className="language-switch" aria-label="界面语言"><span>中</span><button disabled title="英文界面暂未开放">EN</button></div><button className="icon-btn" aria-label="外观" onClick={() => { setThemeDraft(theme); setThemeDialog(true); }}><Icon name={theme === 'dark' ? 'sun' : 'moon'}/></button><button className="icon-btn" disabled title={unavailable} aria-label="查看待处理事项"><Icon name="bell"/></button><span className="user-avatar" title={directory?.actor.name}>{directory?.actor.name.slice(-1) ?? '我'}</span></div></header>
+      <main className={`content ${mailRoute?'mail-content':''}`} id="main-content" tabIndex={-1}><div className={`context-bar ${mailRoute?'mail-context':''}`}><button className="text-link small" onClick={goBack}><Icon name="back" size={13}/>返回上个位置</button><div className="context-actions">{current?.item.kind === 'case' && <button className="btn secondary small" onClick={togglePin} aria-pressed={pinned.includes(current.item.id)}>{pinned.includes(current.item.id) ? '已关注' : '关注此 Case'}</button>}<button className="text-link small" disabled title={unavailable}><Icon name="help" size={13}/>页面帮助</button></div></div>
         {notice && <div className={acknowledged ? 'notice-toast' : `callout ${quickPending ? 'warning' : ''}`} role="status">{notice}</div>}
         {directoryError && <ErrorNotice error={directoryError} retry={() => setRefresh(n => n + 1)}/>}
         {quickPending && <section className="callout warning" role="status"><p>推进状态的保存结果尚待核对。页面导航不会取消原请求。</p><button className="btn secondary small" disabled={busy} onClick={() => { void setStatus('active', true); }}>核对原推进状态结果</button></section>}
@@ -303,21 +320,22 @@ function App() {
         {taskFormDirectory&&<TaskPendingRecovery workspaceId={taskFormDirectory.workspace.id} onRecover={id=>{const saved=readTaskPending(taskFormDirectory.workspace.id).items.find(p=>p.payload.operationId===id);if(saved)setTaskForm({mode:saved.mode,pendingId:id});}}/>}
         {taskFormDirectory&&<BriefPendingRecovery workspaceId={taskFormDirectory.workspace.id} actorId={taskFormDirectory.actor.id} onRecover={(id,op)=>nav(`/tasks/${id}?briefRecovery=${op}`)}/>}
         {taskFormDirectory&&<CollaborationPendingRecovery workspaceId={taskFormDirectory.workspace.id} actorId={taskFormDirectory.actor.id} onRecover={(id,op)=>nav(`/tasks/${id}?handoffRecovery=${op}`)}/>}
+        {mailRoute&&<MailView path={path} box={safeMailbox} management={directory} navigate={nav} form={setTaskForm} createCase={()=>setForm({kind:'case',mode:'create'})} onChanged={()=>setRefresh(n=>n+1)}/>}
         {taskRoute&&<TaskRoute path={path} refresh={refresh} receipts={taskReceipts} management={taskFormDirectory} navigate={nav} form={setTaskForm} onMetadata={setTaskMetadata}/>}
-        {!taskRoute && !directory && !directoryError && <p role="status" className="loading">正在读取本地工作空间…</p>}
-        {directory && !taskRoute && !route && <Directory key={type} data={directory} type={type} navigate={nav} pinned={pinned} create={() => setForm({ kind: 'case', mode: 'create' })}/>}
+        {!taskRoute && !mailRoute && !directory && !directoryError && <p role="status" className="loading">正在读取本地工作空间…</p>}
+        {directory && !taskRoute && !mailRoute && !route && <Directory key={type} data={directory} type={type} navigate={nav} pinned={pinned} create={() => setForm({ kind: 'case', mode: 'create' })}/>}
         {directory && route && <>{detailError && <ErrorNotice error={detailError} retry={() => setRefresh(n => n + 1)}/>}{current ? <DetailPage key={current.item.id} detail={current} navigate={nav} form={setForm} pinned={pinned.includes(current.item.id)} togglePin={togglePin} status={value => { void setStatus(value); }} busy={busy || !!quickPending} actorName={directory.actor.name} taskForm={setTaskForm} refresh={refresh} recoveryKey={path.split('?')[1] ?? ''} recordsChanged={() => setRefresh(n => n + 1)}/> : !detailError && <p role="status" className="loading">正在读取详情…</p>}</>}
       </main>
     </div><button className="ai-fab" disabled title={unavailable}><Icon name="sparkle"/>AI 助手</button>
   </div>
     {form && directory && <ManagementForm request={form} directory={directory} onClose={() => setForm(null)} onSaved={(item, message) => { setForm(null); setRefresh(n => n + 1); nav(routeFor(item)); setNotice(message ?? '已保存到本地。'); }}/>
     }
-    {taskForm&&taskFormDirectory&&<TaskForm key={`${taskForm.mode}:${taskForm.task?.item.id??taskForm.caseId??'new'}:${taskForm.pendingId??taskForm.reference?.recordId??''}`} request={taskForm} onChooseTask={chosen=>setTaskForm(previous=>previous?{...previous,task:chosen}:null)} directory={taskFormDirectory} onClose={()=>setTaskForm(null)} refreshDirectory={()=>setRefresh(n=>n+1)} onSaved={item=>{setTaskReceipts(old=>old[item.id]&&old[item.id]!.revision>=item.revision?old:{...old,[item.id]:item});setTaskForm(null);setRefresh(n=>n+1);nav(`/tasks/${item.id}`);setNotice('任务已保存到本地。');}}/>}
-    {themeDialog && <Dialog title="外观" description="保存在当前设备，不改变业务记录。" onClose={() => setThemeDialog(false)}><form onSubmit={event => { event.preventDefault(); const saved = savePreference('aurora.theme', themeDraft); setTheme(themeDraft); setThemeDialog(false); if (!saved) setNotice('外观已应用，但设备偏好暂未保存。'); }}><div className="dialog-body"><label className="field"><span>主题偏好</span><select name="theme" value={themeDraft} onChange={event => setThemeDraft(event.target.value)}><option value="light">浅色</option><option value="dark">深色</option><option value="system">跟随系统</option></select></label></div><footer className="dialog-footer"><button className="btn secondary" type="button" onClick={() => setThemeDialog(false)}>取消</button><button className="btn primary" type="submit">应用外观</button></footer></form></Dialog>}
+    {taskForm&&taskFormDirectory&&<TaskForm key={`${taskForm.mode}:${taskForm.task?.item.id??taskForm.caseId??'new'}:${taskForm.pendingId??taskForm.reference?.recordId??''}`} request={taskForm} onChooseTask={chosen=>setTaskForm(previous=>previous?{...previous,task:chosen}:null)} directory={taskFormDirectory} onClose={()=>setTaskForm(null)} refreshDirectory={()=>setRefresh(n=>n+1)} onSaved={item=>{setTaskReceipts(old=>old[item.id]&&old[item.id]!.revision>=item.revision?old:{...old,[item.id]:item});setTaskForm(null);setRefresh(n=>n+1);nav(mailRoute?mailPath({...mailQuery(path),folder:'drafts',selected:item.id}):`/tasks/${item.id}`);setNotice('任务已保存到本地。');}}/>}
+    {themeDialog && <Dialog title="外观" description="保存在当前设备，不改变业务记录。" onClose={() => setThemeDialog(false)}><form onSubmit={event => { event.preventDefault(); const saved = saveDevicePreferences({theme:themeDraft}); setTheme(themeDraft); setThemeDialog(false); if (!saved) setNotice('外观已应用，但设备偏好暂未保存。'); }}><div className="dialog-body"><label className="field"><span>主题偏好</span><select name="theme" value={themeDraft} onChange={event => setThemeDraft(event.target.value as typeof themeDraft)}><option value="light">浅色</option><option value="dark">深色</option><option value="system">跟随系统</option></select></label></div><footer className="dialog-footer"><button className="btn secondary" type="button" onClick={() => setThemeDialog(false)}>取消</button><button className="btn primary" type="submit">应用外观</button></footer></form></Dialog>}
   </>;
 }
 
-const initialTheme = readPreference('aurora.theme', 'light', (value): value is string => ['light', 'dark', 'system'].includes(String(value)));
+const initialTheme = devicePreferences().theme;
 document.documentElement.dataset.theme = initialTheme === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' : initialTheme;
 const container = document.getElementById('app');
 if (container) createRoot(container).render(<App/>);

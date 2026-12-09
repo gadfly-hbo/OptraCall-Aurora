@@ -7,7 +7,7 @@ const healthy = async url => url.endsWith('/api/health')
   ? Response.json({ contract: 'aurora.health/1', service: 'optracall-aurora-local', status: 'ok', runtime: { commit } })
   : new Response('<html>actual product</html>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 test('Mac UI: fixed loopback product URL rejects arbitrary ports and command text', () => {
-  assert.equal(productUrl(4387), 'http://127.0.0.1:4387/cases');
+  assert.equal(productUrl(4387), 'http://127.0.0.1:4387/mail');
   for (const port of [0, -1, 65536, 1.5, '4387', '4387;open elsewhere', '4387@external.invalid']) assert.throws(() => productUrl(port));
 });
 test('Mac UI: exact healthy product uses system open directly once with bounded timeout', async () => {
@@ -15,7 +15,7 @@ test('Mac UI: exact healthy product uses system open directly once with bounded 
   const result = await openProductPage(item, { platform: 'darwin', fetcher: async (url, options) => {
     requests.push(url); assert.equal(options.redirect, 'error'); assert.ok(options.signal instanceof AbortSignal); return healthy(url);
   }, execute: async (...args) => { opens.push(args); } });
-  assert.deepEqual(requests, ['http://127.0.0.1:4387/api/health', 'http://127.0.0.1:4387/cases']);
+  assert.deepEqual(requests, ['http://127.0.0.1:4387/api/health', 'http://127.0.0.1:4387/mail']);
   assert.equal(result.state, 'requested'); assert.equal(result.url, productUrl(4387));
   assert.equal(opens.length, 1); assert.equal(opens[0][0], '/usr/bin/open'); assert.deepEqual(opens[0][1], [result.url]);
   assert.equal(opens[0][2].timeout, 5000); assert.equal(opens[0][2].shell, undefined);

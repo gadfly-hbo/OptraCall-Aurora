@@ -3,6 +3,10 @@ import type { ReactNode } from 'react';
 import type { CaseRoot, ProjectRoot } from '../shared/root-contracts.ts';
 
 const paths: Record<string, ReactNode> = {
+  inbox:<><path d="M3 4h18v16H3zM3 13h5l2 3h4l2-3h5"/></>,
+  mail:<><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></>,
+  archive:<><path d="M3 3h18v5H3zM5 8v13h14V8M10 12h4"/></>,
+  refresh:<><path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 2M4 17l2 2a8 8 0 0 0 13-3"/></>,
   case: <><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 11h16M8 15h3m-3 3h6"/></>,
   flag: <path d="M5 22V3m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/>,
   file: <><path d="M14 2H5v20h14V7zM14 2v5h5M8 12h8M8 16h8"/></>,

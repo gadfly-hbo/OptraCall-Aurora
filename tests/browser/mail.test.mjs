@@ -1,0 +1,108 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync,existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {chromium} from 'playwright';
+import {mailHost} from './mail-host.mjs';
+
+async function fixture(t,options={}){
+ const dir=mkdtempSync(join(tmpdir(),'aurora-mail-browser-')),host=await mailHost(dir);
+ const browser=await chromium.launch({...(existsSync('/usr/bin/chromium')?{executablePath:'/usr/bin/chromium'}:{}),headless:true});
+ const context=await browser.newContext({viewport:{width:1440,height:1000},timezoneId:'Asia/Shanghai',colorScheme:'dark',...options}),page=await context.newPage();page.setDefaultTimeout(5000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ t.after(async()=>{await browser.close();await host.close();rmSync(dir,{recursive:true,force:true});assert.deepEqual(errors,[]);});
+ return {page,host,context};
+}
+test('browser MAIL ML01–06: default inbox, real independent Task create, exact Brief save and selection survives reload',async t=>{
+ const {page,host}=await fixture(t);await page.goto(host.origin+'/');
+ await page.getByRole('heading',{name:'收件箱',exact:true}).waitFor();assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+ await page.getByRole('button',{name:'撰写任务',exact:true}).first().click();
+ assert.equal(await page.locator('dialog [name=caseId]').inputValue(),'');await page.locator('dialog [name=name]').fill('信箱真实独立任务');await page.getByRole('button',{name:'创建任务',exact:true}).click();
+ await page.waitForURL(/\/mail\?.*task=/);await page.locator('.mail-envelope h2').getByText('信箱真实独立任务',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'编辑说明书',exact:true}).click();await page.locator('[name=briefBody]').fill('# 真正保存的说明书\n\n保留完整正文与准确版本。');await page.getByRole('button',{name:'保存新版本',exact:true}).click();
+ await page.locator('.brief-document').getByText('真正保存的说明书',{exact:true}).waitFor();
+ const url=page.url(),id=new URL(url).searchParams.get('task');const v=await page.request.get(host.origin+`/api/tasks/${id}/brief`).then(r=>r.json());assert.equal(v.current.body,'# 真正保存的说明书\n\n保留完整正文与准确版本。');
+ await page.reload();await page.locator('.mail-envelope h2').getByText('信箱真实独立任务',{exact:true}).waitFor();await page.locator('.brief-document').getByText('真正保存的说明书',{exact:true}).waitFor();
+ assert.equal(page.url(),url);assert.equal((await page.request.get(host.origin+'/api/tasks').then(r=>r.json())).tasks.length,1);
+});
+
+test('browser MAIL ML04: Case-agreement Brief draft preserves exact selection and text on immediate reload before autosave',async t=>{
+ const {page,host}=await fixture(t);const mg=await page.request.get(host.origin+'/api/management').then(r=>r.json());
+ const post=async(path,input)=>{const r=await page.request.post(host.origin+path,{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{workspaceId:mg.workspace.id,operationId:crypto.randomUUID(),...input}});assert(r.ok(),await r.text());return r.json();};
+ const ca=(await post('/api/cases',{name:'保稿Case'})).item;
+ const agreement=await post(`/api/cases/${ca.id}/planning`,{expectedRevision:ca.revision,expectedRound:ca.round,action:'save_agreement',expectedVersion:0,content:'准确Case共同约定'});
+ const reference={kind:'case_agreement',workspaceId:mg.workspace.id,caseId:ca.id,recordId:agreement.record.id,version:1};
+ const task=(await post('/api/tasks',{name:'有准确Case约定的信箱任务',caseId:ca.id,references:[reference],initialBrief:{body:'原来已保存的正文',references:[reference],providedBy:''}})).item;
+ await page.goto(host.origin+`/mail?folder=drafts&task=${task.id}`);await page.getByRole('button',{name:'编辑说明书',exact:true}).click();
+ await page.locator('[name=briefBody]').fill('尚未自动保存到Host的新稿');await page.reload();
+ const resume=page.getByRole('button',{name:'继续编辑稿',exact:true});if(await resume.isVisible())await resume.click();else await page.getByRole('button',{name:'编辑说明书',exact:true}).click();
+ assert.equal(await page.locator('[name=briefBody]').inputValue(),'尚未自动保存到Host的新稿');
+ const saved=await page.request.get(host.origin+`/api/tasks/${task.id}/brief`).then(r=>r.json());assert.equal(saved.current.references[0].version,1);assert.equal(saved.current.references[0].kind,'case_agreement');
+});
+
+test('browser MAIL ML05/06: sidebar and theme preferences merge, narrow reader returns to same filtered list, deep links win',async t=>{
+ const {page,host}=await fixture(t);await page.goto(host.origin+'/mail');await page.getByRole('heading',{name:'收件箱',exact:true}).waitFor();
+ await page.getByRole('button',{name:'收起左侧栏',exact:true}).click();await page.getByRole('button',{name:'外观',exact:true}).click();await page.locator('[name=theme]').selectOption('dark');await page.getByRole('button',{name:'应用外观',exact:true}).click();
+ assert.deepEqual(await page.evaluate(()=>{const x=JSON.parse(localStorage.getItem('aurora.device'));return {theme:x.theme,collapsed:x.collapsed};}),{theme:'dark',collapsed:true});
+ await page.reload();assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');assert.equal(await page.locator('.app-shell').evaluate(e=>e.classList.contains('sidebar-collapsed')),true);
+ await page.getByRole('button',{name:'撰写任务',exact:true}).first().click();await page.locator('dialog [name=name]').fill('窄屏信箱任务');await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/task=/);
+ const selected=page.url();await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.querySelector('.sidebar').getBoundingClientRect().right<=.1);
+ assert.equal(await page.locator('.mail-list-pane').isVisible(),false);await page.getByRole('button',{name:'返回列表',exact:true}).click();assert.equal(await page.locator('.mail-list-pane').isVisible(),true);assert.equal(new URL(page.url()).searchParams.get('folder'),'drafts');
+ await page.getByRole('button',{name:/窄屏信箱任务/}).click();await page.locator('.mail-envelope h2').getByText('窄屏信箱任务',{exact:true}).waitFor();assert.equal(page.url(),selected);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);const geometry=await page.locator('.mail-reader-content').evaluate(e=>({height:e.clientHeight,bottom:e.getBoundingClientRect().bottom}));assert(geometry.height>100&&geometry.bottom<=844.1);
+ await page.goto(host.origin+'/cases');await page.getByRole('heading',{name:'围绕目标，持续推进',exact:true}).waitFor();assert.equal(new URL(page.url()).pathname,'/cases');
+ await page.goto(host.origin+'/');await page.waitForURL(/\/cases$/);assert.equal(await page.getByRole('heading',{name:'围绕目标，持续推进',exact:true}).count(),1);
+});
+
+test('browser MAIL ML04/07: failed metadata and Brief reads preserve selection, original text and pause new writes',async t=>{
+ const {page,host}=await fixture(t);await page.goto(host.origin+'/mail');await page.getByRole('button',{name:'撰写任务',exact:true}).first().click();await page.locator('dialog [name=name]').fill('保留原定位');await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/task=/);await page.locator('.mail-envelope').waitFor();
+ const selected=page.url();await page.route('**/api/mail',r=>r.abort('failed'));await page.getByRole('button',{name:'刷新信箱元数据',exact:true}).click();await page.getByRole('alert').filter({hasText:'信箱读取暂时失败'}).waitFor();assert.equal(page.url(),selected);assert.equal(await page.locator('.mail-envelope h2').textContent(),'保留原定位');assert.equal(await page.getByRole('button',{name:'编辑说明书',exact:true}).isDisabled(),true);
+ await page.unroute('**/api/mail');await page.getByRole('button',{name:'重试信箱读取',exact:true}).click();await page.getByRole('button',{name:'编辑说明书',exact:true}).click();await page.locator('[name=briefBody]').fill('读取故障前的普通稿');
+ await page.route('**/api/tasks/*/brief',r=>r.abort('failed'));await page.reload();await page.getByRole('alert').filter({hasText:'说明书读取暂时失败'}).waitFor();assert.equal(page.url(),selected);assert.equal(await page.getByRole('button',{name:'编辑说明书',exact:true}).isDisabled(),true);
+ await page.unroute('**/api/tasks/*/brief');await page.getByRole('button',{name:'重试说明书读取',exact:true}).click();await page.getByRole('button',{name:'继续编辑稿',exact:true}).click();assert.equal(await page.locator('[name=briefBody]').inputValue(),'读取故障前的普通稿');
+});
+
+test('browser MAIL ML03/04: real manual preparation, send and saved v2 keep the exact v1 handoff readable in the inbox',async t=>{
+ const {page,host}=await fixture(t);await page.goto(host.origin+'/mail');await page.getByRole('button',{name:'撰写任务',exact:true}).first().click();await page.locator('dialog [name=name]').fill('信箱手工交接');await page.locator('dialog details summary').click();await page.locator('[name=initialBriefBody]').fill('# 交接准确v1\n\n交付原始结果；验收核对证据。');await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/task=/);const id=new URL(page.url()).searchParams.get('task');
+ await page.getByRole('button',{name:'外发与往来',exact:true}).click();await page.getByRole('button',{name:'外发任务',exact:true}).click();await page.locator('[name=handoffRecipient]').fill('合成外部研究伙伴');await page.getByText(/准确正文、.*项资料与.*个文件已核对/).waitFor();await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await page.getByRole('button',{name:'关闭详情',exact:true}).click();
+ await page.getByRole('button',{name:'登记手工交接与进展',exact:true}).first().click();await page.locator('[name=manualFactKind]').selectOption('sent');await page.locator('[name=manualFactEvidence]').fill('合成人工核验，已经提供准确原材料，不是渠道ACK。');await page.locator('[name=materialsProvided]').check();await page.getByRole('button',{name:'记录这一事实',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});
+ await page.getByRole('button',{name:'编辑说明书',exact:true}).click();await page.locator('[name=briefBody]').fill('# 保存版v2\n\n这不是已发出的v1，也不代表对方采用新版。');await page.getByRole('button',{name:'保存新版本',exact:true}).click();await page.locator('.mail-version-line').getByText('当前保存 v2',{exact:true}).waitFor();
+ await page.locator('.mail-version-line').getByRole('button',{name:'交接 1 · v1',exact:true}).click();await page.locator('dialog .brief-markdown').getByText('交接准确v1',{exact:true}).waitFor();assert.equal(await page.locator('dialog').getByText('保存版v2',{exact:true}).count(),0);await page.getByRole('button',{name:'关闭详情',exact:true}).click();
+ await page.reload();await page.locator('.mail-version-line').getByText('当前保存 v2',{exact:true}).waitFor();const v=await page.request.get(host.origin+`/api/tasks/${id}/collaboration`).then(r=>r.json());assert.equal(v.handoffs.length,1);assert.equal(v.handoffs[0].briefVersion,1);assert.equal(v.handoffs[0].state.send,'sent');assert.equal(v.facts.filter(f=>f.kind==='sent').length,1);
+});
+
+test('browser MAIL ML05: actual 1440/1024/961/960/768/767/390 panels, focus and preference-failure notice stay usable',async t=>{
+ const {page,host}=await fixture(t);await page.goto(host.origin+'/mail');await page.getByRole('button',{name:'撰写任务',exact:true}).first().click();await page.locator('dialog [name=name]').fill('响应式字段和动作可达');await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/task=/);
+ for(const width of [1440,1024,961,960,768,767,390]){
+  await page.setViewportSize({width,height:900});if(width<=960)await page.waitForFunction(()=>document.querySelector('.sidebar').getBoundingClientRect().right<=.1);
+  assert.equal(await page.locator('.mail-list-pane').isVisible(),width>767,`list at ${width}`);assert.equal(await page.locator('.mail-reading-pane').isVisible(),true);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`no horizontal crop at ${width}`);
+  const rect=await page.locator('.mail-reader-content').evaluate(e=>e.getBoundingClientRect().toJSON());assert(rect.width>200&&rect.bottom<=900.1,`reader inside viewport at ${width}`);
+  if(width<=960){await page.getByRole('button',{name:'打开导航',exact:true}).click();await page.getByRole('button',{name:'关闭导航',exact:true}).waitFor();await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('.workspace-main').inert);assert.equal(await page.getByRole('button',{name:'打开导航',exact:true}).evaluate(e=>e===document.activeElement),true);}
+ }
+ await page.setViewportSize({width:1440,height:1000});await page.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='aurora.device')throw Error('synthetic preference failure');return original.call(this,k,v);};});
+ await page.getByRole('button',{name:'收起左侧栏',exact:true}).click();await page.getByRole('status').filter({hasText:'侧栏偏好未保存'}).waitFor();assert.equal(await page.locator('.app-shell').evaluate(e=>e.classList.contains('sidebar-collapsed')),true);
+});
+
+test('browser MAIL ML04: refreshing new incoming metadata cannot replace the reader or its in-progress draft',async t=>{
+ const {page,host}=await fixture(t);const m=await page.request.get(host.origin+'/api/management').then(r=>r.json());
+ const create=async name=>{const r=await page.request.post(host.origin+'/api/tasks',{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{workspaceId:m.workspace.id,operationId:crypto.randomUUID(),name}});assert(r.ok(),await r.text());return r.json();};
+ await create('正在阅读的原任务');await page.goto(host.origin+'/mail?folder=drafts');await page.locator('.mail-envelope h2').getByText('正在阅读的原任务',{exact:true}).waitFor();await page.getByRole('button',{name:'编辑说明书',exact:true}).click();await page.locator('[name=briefBody]').fill('当前正在编辑的新稿');
+ await create('另一窗口刚创建的新任务');await page.getByRole('button',{name:'刷新信箱元数据',exact:true}).click();await page.locator('.mail-thread-item').filter({hasText:'另一窗口刚创建的新任务'}).waitFor();
+ assert.equal(await page.locator('.mail-envelope h2').innerText(),'正在阅读的原任务');assert.equal(await page.locator('[name=briefBody]').inputValue(),'当前正在编辑的新稿');
+});
+
+test('browser MAIL ML04: lost Brief save ACK resolves its original committed operation after reload without another save',async t=>{
+ const {page,host}=await fixture(t);await page.goto(host.origin+'/mail');await page.getByRole('button',{name:'撰写任务',exact:true}).first().click();await page.locator('dialog [name=name]').fill('信箱原键恢复');await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/task=/);const id=new URL(page.url()).searchParams.get('task');
+ const before=await page.request.get(host.origin+`/api/tasks/${id}/brief/versions`).then(r=>r.json());await page.getByRole('button',{name:'编辑说明书',exact:true}).click();await page.locator('[name=briefBody]').fill('# 保全的完整原文\n\n丢失响应也不重复造版。');
+ let saves=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith(`/api/tasks/${id}/brief/save`))saves++;});
+ await page.route(`**/api/tasks/${id}/brief/save`,async r=>{await r.fetch();await r.abort('failed');},{times:1});await page.getByRole('button',{name:'保存新版本',exact:true}).click();await page.getByRole('button',{name:'核对说明书原结果',exact:true}).waitFor();await page.reload();await page.getByRole('button',{name:'核对说明书原结果',exact:true}).click();await page.locator('.brief-document').getByText('保全的完整原文',{exact:true}).waitFor();
+ assert.equal(saves,1);const history=await page.request.get(host.origin+`/api/tasks/${id}/brief/versions`).then(r=>r.json());assert.deepEqual(history.versions.map(x=>x.version),[(before.versions[0]?.version??0)+1,...before.versions.map(x=>x.version)]);
+});
+
+test('browser MAIL ML01/05: typing a search preserves input focus and one history position',async t=>{
+ const {page,host}=await fixture(t);const m=await page.request.get(host.origin+'/api/management').then(r=>r.json());await page.request.post(host.origin+'/api/tasks',{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{workspaceId:m.workspace.id,operationId:crypto.randomUUID(),name:'alpha 信箱查询'}});
+ await page.goto(host.origin+'/mail?folder=drafts');await page.locator('.mail-thread-item').filter({hasText:'alpha 信箱查询'}).waitFor();const historyBefore=await page.evaluate(()=>history.length);
+ const search=page.getByRole('textbox',{name:'搜索信箱任务',exact:true});await search.click();await search.pressSequentially('alpha');assert.equal(await search.inputValue(),'alpha');assert.equal(await search.evaluate(e=>e===document.activeElement),true);assert.equal(await page.evaluate(()=>history.length),historyBefore);assert.equal(new URL(page.url()).searchParams.get('q'),'alpha');assert.equal(await page.locator('.mail-thread-item').count(),1);
+});

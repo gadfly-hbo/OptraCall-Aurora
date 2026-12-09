@@ -63,7 +63,7 @@ try {
   assert.equal(health.integrations.semantica.state, 'not_connected');
   const workspace = await fetch(first.origin + '/api/workspace').then((r) => r.json());
   assert.equal(workspace.contract, 'aurora.workspace/1');
-  const product = await fetch(first.origin + '/cases');
+  const product = await fetch(first.origin + '/mail');
   assert.equal(product.status, 200);
   assert.match(product.headers.get('content-security-policy'), /frame-ancestors 'none'/);
   assert.match(await product.text(), /\/assets\/app\.js/);

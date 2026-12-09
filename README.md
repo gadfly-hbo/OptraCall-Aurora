@@ -1,5 +1,7 @@
 # OptraCall-Aurora
 
+**当前：** 用户已授权MAIL（[工单36](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36)）；CASE-TRANSFER由PR35/#34最终回执交付。MAIL按[ML01–09](openspec/changes/mail/spec.md)接新信箱与现有业务，候选尚待完整复核/截图确认及Git交付，两Mac不操作；下列旧阶段文字按历史阅读。
+
 **TASK-ALIGN当前执行覆盖：** 用户已明确继续[工单32切片](openspec/changes/task-align/spec.md)，前置工单30已实际交付（main86259f4，回执7520514499）。本包只实现独立Task整链／首次关联／最小UI，状态与实际CI／产品截图门禁以工单32最新回执为准；完整MAIL、G/S、自办完成、I04D及两Mac不在本包。下列第一步／原阶段文字按历史身份保留。
 
 **持续做出更好的决策**

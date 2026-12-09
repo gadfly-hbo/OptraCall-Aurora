@@ -57,7 +57,7 @@ test('Host composes trusted roots, persists them across restart and protects HTT
   const forbidden = await rawRequest(host.origin, '/api/tasks', {}, 'POST');
   assert.equal(forbidden.status, 403);
   assert.equal(JSON.parse(forbidden.body).error.code, 'INVALID_ORIGIN');
-  assert.equal((await rawRequest(host.origin, '/')).status, 404);
+  assert.equal((await rawRequest(host.origin, '/')).status, 200);
   await host.close();
   const reopened = await startLocalHost({ dataDir, port: 0 });
   t.after(() => reopened.close());
@@ -113,7 +113,7 @@ test('non-GET methods and unimplemented or file-like paths return sanitized JSON
     assert.equal(result.headers.allow, 'GET');
     assert.equal(JSON.parse(result.body).error.code, 'METHOD_NOT_ALLOWED');
   }
-  for (const path of ['/', '/api/tasks/not-a-task-id', '/aurora.sqlite', '/contents/private.md', '/../aurora.sqlite', '/%2e%2e/aurora.sqlite']) {
+  for (const path of ['/not-a-product-route', '/api/tasks/not-a-task-id', '/aurora.sqlite', '/contents/private.md', '/../aurora.sqlite', '/%2e%2e/aurora.sqlite']) {
     const result = await rawRequest(host.origin, path);
     assert.equal(result.status, 404);
     assert.match(result.headers['content-type'] ?? '', /^application\/json/);

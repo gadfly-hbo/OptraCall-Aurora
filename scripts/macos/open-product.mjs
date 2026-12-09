@@ -4,7 +4,7 @@ import { promisify } from 'node:util';
 const systemExecute = promisify(execFile);
 export function productUrl(port) {
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid product port.');
-  return `http://127.0.0.1:${port}/cases`;
+  return `http://127.0.0.1:${port}/mail`;
 }
 
 /** Browser handoff never changes Host lifetime or business data. */

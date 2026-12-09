@@ -1,18 +1,20 @@
 # macOS 手动启动器
 
+**MAIL候选入口更新（工单36）：** 仓库固定产品URL演进为`/mail`，以下使用说明随候选同步。两Mac原生安装与验收已由工单3完成，不重复安装；当前实际采用SHA/进程状态未知，本任务不访问或切换设备。MAIL的完整检查/实物确认/Git交付仍以工单36为准。
+
 仓库根三个文件可直接从 Finder 双击，也能从任意工作目录执行。无需预激活 Node；仅使用本仓库 `.local/toolchain` 的精确 Node。两台各自运行一次 `bash scripts/codex-setup.sh`，不复制安装产物。
 
 | 文件 | 行为 |
 | --- | --- |
-| `启动 OptraCall-Aurora.command` | 后台启动本机已构建版本，核真实 health/workspace/构建提交。重复启动报告实际 PID、提交、端口、workspace。不 pull、不安装、不构建；健康核验后请求默认浏览器打开实际端口的 `/cases`，并在回执给出 URL。 |
+| `启动 OptraCall-Aurora.command` | 后台启动本机已构建版本，核真实 health/workspace/构建提交。重复启动报告实际 PID、提交、端口、workspace。不 pull、不安装、不构建；健康核验后请求默认浏览器打开实际端口的 `/mail`，并在回执给出 URL。 |
 | `停止 OptraCall-Aurora.command` | 按当前数据目录的实例回执核仓库、PID、启动时间、完整命令及随机实例标识，再发 SIGTERM，等待正常退出。重复停止幂等；未知身份或超时保全，不强杀。 |
-| `更新并启动 OptraCall-Aurora.command` | 先核唯一 origin、干净 main、无未完成 Git 操作、远端完整 SHA、快进关系，以及该 SHA 最新 ci.yml/main/push run 与两个既定 Node 矩阵作业真实成功。之后才停本实例，仅快进已核目标、按锁 setup/check/build、启动并核运行版本、请求默认浏览器打开 `/cases`。 |
+| `更新并启动 OptraCall-Aurora.command` | 先核唯一 origin、干净 main、无未完成 Git 操作、远端完整 SHA、快进关系，以及该 SHA 最新 ci.yml/main/push run 与两个既定 Node 矩阵作业真实成功。之后才停本实例，仅快进已核目标、按锁 setup/check/build、启动并核运行版本、请求默认浏览器打开 `/mail`。 |
 
 更新需要已有 GitHub CLI `gh` 和有效认证、GitHub/Node/npm 网络访问。入口补充 macOS 常见已有 Homebrew 路径，不安装 gh、不读取或显示凭据。GitHub CLI 不可用、目标 CI 未通过、脏树、分叉、远端变化或认证失败时，原服务保持。网络请求有超时，不无限等待。后续工作流/矩阵如有获准变化须同步更新核验合同。
 
 更新通过预检之后若安装、构建或启动失败，会报告失败，保留新旧状态及数据，不宣称采用成功、不自动回退业务数据、不盲目重放。可先检查 HEAD、日志、CI 和配置，再明确重试。没有定时更新、自动部署或登录自启。云端合并不会触发两机切换。
 
-默认 `127.0.0.1:4319`；真实前端入口为 **http://127.0.0.1:4319/cases**（默认端口）；保留 `/api/health` 和 `/api/workspace`，根路径 `/` 仍404。I02-B 已随 PR14 合入main，Case/Project与决定/反馈/摘要可在本机服务使用，完整产品仍按后续切片。Pi/Semantica 的 not_connected、云/外部执行的 not_configured 是真实未接线状态，不是 Host 启动失败。health.runtime.commit 是构建时固化的完整 Git SHA；dist/build.json 同时绑定 Host 文件 SHA256，实例回执与 HTTP 身份共同核验。
+默认 `127.0.0.1:4319`；真实前端入口为 **http://127.0.0.1:4319/mail**（默认端口）；保留 `/api/health` 和 `/api/workspace`，MAIL候选根路径 `/` 进入任务信箱并可恢复合法上次位置。I02-B 已随 PR14 合入main，Case/Project与决定/反馈/摘要可在本机服务使用，完整产品仍按后续切片。Pi/Semantica 的 not_connected、云/外部执行的 not_configured 是真实未接线状态，不是 Host 启动失败。health.runtime.commit 是构建时固化的完整 Git SHA；dist/build.json 同时绑定 Host 文件 SHA256，实例回执与 HTTP 身份共同核验。
 
 ## 数据、配置与故障现场
 
@@ -38,6 +40,6 @@ setup 使用独立进程组，owner.json 记录 setupPID/setupProcessGroup；成
 
 新实例由最新 `instance.mjs` 在Host启动、版本与HTML入口核验后请求一次默认浏览器；因此即使第一次更新由旧launcher进程发起，新实例仍会打开前端。已有实例再次点启动时沿其真实回执端口重新打开页面，不另启Host；停止或更新预检失败不打开。
 
-macOS使用系统 `/usr/bin/open`，只接固定loopback `/cases` URL，有5秒调用超时。浏览器失败不停止健康服务、不回滚业务数据；回执或 `launcher/host.log` 输出手动URL与原因。系统接受打开请求不等于已证明用户浏览器加载成功。首次更新时旧launcher终端输出可能仍为旧格式，自动打开由新instance负责；若未弹出可按host.log中的实际地址手动访问。Linux检查不真正启动系统浏览器。
+macOS使用系统 `/usr/bin/open`，只接固定loopback `/mail` URL，有5秒调用超时。浏览器失败不停止健康服务、不回滚业务数据；回执或 `launcher/host.log` 输出手动URL与原因。系统接受打开请求不等于已证明用户浏览器加载成功。首次更新时旧launcher终端输出可能仍为旧格式，自动打开由新instance负责；若未弹出可按host.log中的实际地址手动访问。Linux检查不真正启动系统浏览器。
 
 本修复只在云端开发验证；实际Mac/Finder采用及反馈由用户手动完成。历史“不打开浏览器”是API骨架阶段行为，原Issue3/历史验收不改写。
