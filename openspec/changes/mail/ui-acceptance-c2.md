@@ -1,6 +1,6 @@
 # MAIL 当前真实产品候选 C2
 
-**待向用户实际展示并取得明确C2确认；尚未创建PR（含draft）。** 产品候选 `7ebccc0731ffe559f4ab428384bb97dd22323229`。完整83路径manifest sha256 `50a16ff5a935d8b6b4e8df004a684a629de6b38e53cea08f92a5b37e490dd1f3`；与C1产品的源码/测试差异只有共享Brief恢复资格、按钮disabled及因果回归3路径。其他新增交付内容属于OpenSpec元数据。
+**已向用户展示并取得明确C2确认；Git交付另按实际阶段记录。** 用户原文「确认」及观测时间/工单回执见[确认记录](ui-confirmation.md)。产品候选 `7ebccc0731ffe559f4ab428384bb97dd22323229`。完整83路径manifest sha256 `50a16ff5a935d8b6b4e8df004a684a629de6b38e53cea08f92a5b37e490dd1f3`；与C1产品的源码/测试差异只有共享Brief恢复资格、按钮disabled及因果回归3路径。其他新增交付内容属于OpenSpec元数据。
 
 原C1展示及待确认卡已由本候选替代，不能据原卡交付新C2。元数据7475ed4的真实CI失败、确定性RED与修复均保留；C2恢复按钮在真实Task明细读取完成前禁用，就绪后仍只核对原operation，不新发保存或重复造版。MAIL沿已确认04外壳、既有Task/Brief/manual与准确reader，不另建Mail根或SMTP。
 
@@ -32,4 +32,4 @@
 
 完整G/S、SELF、STAR、WH、知识/设置、I04D/A、AI/真实渠道等仍沿后续包，已确认04不等于这些能力已实现。原C1未知协作/真实ready待答反例按无影响映射承接，不伪造新采样。本包无schema/依赖/SDK/冻结输入/CI流程变更，两Mac未操作。
 
-须按[工程规范PR前门禁](../../../docs/engineering-workflow.md#冻结基准逐项复核与-pr-前截图确认)实际展示本明确C2及非作者矩阵并取得确认，之后才可创建PR。产品确认、实际PR head/main CI、合并回执、设备采用分别记录。
+本明确C2已按[工程规范PR前门禁](../../../docs/engineering-workflow.md#冻结基准逐项复核与-pr-前截图确认)展示真实产品及非作者矩阵并取得确认。产品确认、实际PR head/main CI、合并回执、设备采用继续分别记录，最终Git交付见工单36，不将确认提前记作main完成。
