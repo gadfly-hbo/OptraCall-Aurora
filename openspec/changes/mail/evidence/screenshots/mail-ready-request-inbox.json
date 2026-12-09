@@ -1,0 +1,88 @@
+{
+  "productCommit": "483824263b4cf1c4502b0e478e2d5be2cb681c30",
+  "source": "Independent C1 actual Chromium/production Host probe; synthetic only. Source/build/runtime verification and exact scope are in independent/review-c1.md and original indexed raw evidence. This probe does not claim a separate per-image health JSON.",
+  "originalPath": "c1-evidence/shots/ready-request-inbox.png",
+  "originalProbe": "ready-request-c1.json",
+  "sha256": "8e797b6a70b43d6d0abc2556156849fc8dd16261438f260c44da6a5cc65cc3d4",
+  "probe": {
+    "pass": true,
+    "status": "ready",
+    "waitingLocal": true,
+    "inbox": {
+      "rows": [
+        {
+          "task": {
+            "contract": "aurora.task-detail/1",
+            "item": {
+              "kind": "task",
+              "id": "a6d5bebb-718b-4539-a6ae-390998d236cf",
+              "workspaceId": "01f1d529-5441-4922-abae-18d940228389",
+              "code": "T-000001",
+              "name": "独立复核真实协作线程",
+              "creator": {
+                "kind": "local",
+                "id": "local:1000",
+                "name": "agent"
+              },
+              "owner": {
+                "kind": "local",
+                "id": "local:1000",
+                "name": "agent"
+              },
+              "revision": 9,
+              "createdAt": "2026-12-09T12:58:02.488Z",
+              "updatedAt": "2026-12-09T13:05:35.341Z",
+              "caseId": "0a256926-e748-4749-b555-433c101a3369",
+              "projectId": null,
+              "summary": "",
+              "purpose": "",
+              "dueDate": null,
+              "priority": "normal",
+              "status": "ready"
+            },
+            "parent": {
+              "state": "ready",
+              "item": {
+                "kind": "case",
+                "id": "0a256926-e748-4749-b555-433c101a3369",
+                "workspaceId": "01f1d529-5441-4922-abae-18d940228389",
+                "code": "C-000001",
+                "name": "独立复核合成Case",
+                "creator": {
+                  "kind": "local",
+                  "id": "local:1000",
+                  "name": "agent"
+                },
+                "owner": {
+                  "kind": "local",
+                  "id": "local:1000",
+                  "name": "agent"
+                },
+                "revision": 1,
+                "createdAt": "2026-12-09T12:58:02.476Z",
+                "updatedAt": "2026-12-09T12:58:02.476Z",
+                "background": "实际Case目录与任务计数核对",
+                "expectedOutcome": "",
+                "priority": "normal",
+                "status": "active",
+                "round": 1
+              }
+            },
+            "project": null,
+            "references": [],
+            "followupOf": null,
+            "externalHistory": "recorded",
+            "externalConnection": "not_connected",
+            "executor": null
+          },
+          "collaboration": "ready",
+          "recipient": "合成外部伙伴",
+          "blocked": true,
+          "waitingLocal": true
+        }
+      ],
+      "complete": true
+    },
+    "visible": "收件箱\n1 封任务\n信箱视图\n任务中心 · 表格/看板\nCase 总览\n全部 Case 与独立任务\n独立任务 · 未关联 Case\n独立复核合成Case\n＋ Case\n全部\n需我处理\n有交付\n合成外部伙伴\n12/9\n独立复核真实协作线程\n\n打开阅读任务说明书与准确往来\n\n独立复核合成Case\n待外发\n受阻\n待本地答复"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "productCommit": "483824263b4cf1c4502b0e478e2d5be2cb681c30",
+  "source": "Independent C1 actual Chromium/production Host probe; synthetic only. Source/build/runtime verification and exact scope are in independent/review-c1.md and original indexed raw evidence. This probe does not claim a separate per-image health JSON.",
+  "originalPath": "c1-evidence/shots/unknown-draft-inbox.png",
+  "originalProbe": "c1-evidence/unknown-draft-probe.json",
+  "sha256": "4eb7e9f0062545e6e2b8d3acdfd5621bf72dd11385ccbfc249aa72270d2e2513",
+  "probe": {
+    "task": "draft",
+    "history": "unknown",
+    "collaboration": "unknown",
+    "result": {
+      "rows": [],
+      "complete": false
+    },
+    "visibleText": "收件箱\n数量尚待核全\n信箱视图\n任务中心 · 表格/看板\nCase 总览\n全部 Case 与独立任务\n独立任务 · 未关联 Case\n合成旧v5Case\n＋ Case\n全部\n需我处理\n有交付\n\n部分协作元数据暂不可读；以下仅为已核实匹配项，未把未知算作零。\n\n协作信息尚未核全\n\n不能据此判断收件箱为空。重试读取查看全部任务"
+  }
+}

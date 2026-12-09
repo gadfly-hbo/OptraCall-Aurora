@@ -1,0 +1,369 @@
+{
+  "productCommit": "483824263b4cf1c4502b0e478e2d5be2cb681c30",
+  "event": "push",
+  "branch": "codex/mail-safe",
+  "run": {
+    "id": 48310528062,
+    "name": "Engineering checks",
+    "status": "completed",
+    "conclusion": "success",
+    "run_number": 105,
+    "jobs_url": "https://api.github.com/repos/gadfly-hbo/OptraCall-Aurora/actions/runs/48310528062/jobs",
+    "logs_url": "https://api.github.com/repos/gadfly-hbo/OptraCall-Aurora/actions/runs/48310528062/logs",
+    "workflow_id": 441808448
+  },
+  "jobs": [
+    {
+      "id": 148326156069,
+      "name": "check (Node 26.14.0)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48310528062,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run npm run check",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run npm audit --audit-level=high",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify existing runner Chrome",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Run npm run test:browser",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Post Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ]
+    },
+    {
+      "id": 148326156573,
+      "name": "check (Node 25.9.0)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48310528062,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run npm run check",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run npm audit --audit-level=high",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify existing runner Chrome",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7
+        },
+        {
+          "name": "Run npm run test:browser",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8
+        },
+        {
+          "name": "Post Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ]
+    }
+  ],
+  "node26": {
+    "jobId": 148326156069,
+    "counts": [
+      "2026-12-09T13:17:37.0629496Z ℹ tests 193",
+      "2026-12-09T13:17:37.0630001Z ℹ suites 0",
+      "2026-12-09T13:17:37.0630311Z ℹ pass 193",
+      "2026-12-09T13:17:37.0630582Z ℹ fail 0",
+      "2026-12-09T13:17:37.0630888Z ℹ cancelled 0",
+      "2026-12-09T13:17:37.0631205Z ℹ skipped 0",
+      "2026-12-09T13:17:37.0631496Z ℹ todo 0",
+      "2026-12-09T13:20:34.0220877Z ℹ tests 99",
+      "2026-12-09T13:20:34.0221261Z ℹ suites 0",
+      "2026-12-09T13:20:34.0221574Z ℹ pass 99",
+      "2026-12-09T13:20:34.0221934Z ℹ fail 0",
+      "2026-12-09T13:20:34.0222640Z ℹ cancelled 0",
+      "2026-12-09T13:20:34.0222940Z ℹ skipped 0",
+      "2026-12-09T13:20:34.0223198Z ℹ todo 0"
+    ]
+  },
+  "node25": {
+    "jobId": 148326156573,
+    "counts": [
+      "2026-12-09T13:17:40.9195576Z ℹ tests 193",
+      "2026-12-09T13:17:40.9196046Z ℹ suites 0",
+      "2026-12-09T13:17:40.9196439Z ℹ pass 193",
+      "2026-12-09T13:17:40.9196823Z ℹ fail 0",
+      "2026-12-09T13:17:40.9197696Z ℹ cancelled 0",
+      "2026-12-09T13:17:40.9198146Z ℹ skipped 0",
+      "2026-12-09T13:17:40.9198664Z ℹ todo 0"
+    ]
+  },
+  "previousFailure": {
+    "productCommit": "de7522a83480e06dd43bcaf3242b405ef786dd41",
+    "run": 48307327073,
+    "jobs": [
+      {
+        "id": 148315059416,
+        "name": "check (Node 26.14.0)",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_id": 48307327073,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run npm ci",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run npm run check",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 5
+          },
+          {
+            "name": "Run npm audit --audit-level=high",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 6
+          },
+          {
+            "name": "Verify existing runner Chrome",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 7
+          },
+          {
+            "name": "Run npm run test:browser",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      },
+      {
+        "id": 148315059706,
+        "name": "check (Node 25.9.0)",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_id": 48307327073,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run npm ci",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run npm run check",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 5
+          },
+          {
+            "name": "Run npm audit --audit-level=high",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 6
+          },
+          {
+            "name": "Verify existing runner Chrome",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 7
+          },
+          {
+            "name": "Run npm run test:browser",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      }
+    ],
+    "counts": [
+      "2026-12-09T13:00:47.8640919Z ℹ tests 193",
+      "2026-12-09T13:00:47.8641164Z ℹ suites 0",
+      "2026-12-09T13:00:47.8641389Z ℹ pass 191",
+      "2026-12-09T13:00:47.8641618Z ℹ fail 2",
+      "2026-12-09T13:00:47.8641839Z ℹ cancelled 0",
+      "2026-12-09T13:00:47.8642067Z ℹ skipped 0",
+      "2026-12-09T13:00:47.8642285Z ℹ todo 0"
+    ],
+    "reason": "Fresh checkout had no built UI; two old 200 expectations failed with 503. Original failure retained; C1 tests explicitly exercise cold unavailable and built available states."
+  },
+  "note": "Real branch push CI, not PR or main CI. Node25 browser step intentionally skipped by the unchanged workflow; Node26 actual full 99/99, 0skip."
+}

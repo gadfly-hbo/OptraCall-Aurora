@@ -17,3 +17,11 @@ UI/业务/独立复核/用户候选确认/Git/设备采用分层。当前未创�
 C1修复服务器测试严格区分无UI资产503/UI_UNAVAILABLE和已构建200/HTML，build后真实产品正例仍由smoke/浏览器验证，不更改check/CI顺序或守门。暗色级联补computed token真实RED→GREEN；未结束draft/ready真实待答复归收件，未知历史显式未核全，纯查询/实际stopped事实/精确v5合成DDL投影浏览器均补回归。MAIL普通阅读不再强调与保存版相同的稿，真实dirty/元数据修改/CAS/pending/编辑场景仍显示，不删除稿。
 
 独立验证Git环境曾造成原仓fixture提交，已完整保全并恢复同C0安全分支，见[事件](verification-environment-incident.md)。污染run全部INVALID；没有推送附件或操作Mac。C1的完整检查、独立最终结论和新实物仍待固定候选阶段，不预写PASS。
+
+## C1最终实现与截图候选
+
+产品C1 `483824263b4cf1c4502b0e478e2d5be2cb681c30`，完整38文件manifest `900992e31ace78bf114445993cecc72b5536d08884cc086be34975e95a51d99d`。作者临时独立Git/no GIT_*/Node26 PATH/无dist直接check193全部通过，之后生产bundle完整浏览器99/99、0skip。非作者C1冷check193、MAIL11/11、受影响旧6/6、21项自导探针/三主题/直接MAIL双窗口CAS及真实unknown/ready反例均通过，完整候选及逐项矩阵最终PASS；其余按C0完整97和精确不变映射承接，不冒称独立重跑C1全99。
+
+C1实际push CI run48310528062两矩阵均SUCCESS，Node26日志193核心+99浏览器全部PASS/0skip；Node25按既有workflow不运行浏览器。C0真实FAIL仍保留。详见[CI](evidence/ci-c1.json)、[独立最终报告](evidence/independent/review-c1.md)和[截图验收](ui-acceptance.md)。13组作者实物及2组独立补充图均亲看，运行身份/合成边界/原始465份证据和hash清单已固定。
+
+本次证据/进度追加不改产品源码、测试、构建/配置、依赖、冻结输入或原始证据，沿明确C1产品身份交付。当前待向用户展示明确C1并取得截图确认；尚未创建PR（含draft），后续PR/head/main CI/合并及工单结案另记，不预写完成。两Mac不操作。
