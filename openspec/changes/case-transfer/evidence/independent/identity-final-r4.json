@@ -1,0 +1,38 @@
+{
+  "manifest_sha256": "f7917d6335b976fc9f5d5eb5baaeb7a0fbfe540f1046d7a2d5d2662fa39b359a",
+  "changes": [
+    {
+      "path": "openspec/changes/case-transfer/result.md",
+      "old": "2ce09dd865f5ef79df9a73fbaee136b8a36207eaa42f3aa42e60f318be5208d9",
+      "new": "1bf20added399eb0c22514f6c3ffd56da92391274f8298332fb70fa204acc65a"
+    },
+    {
+      "path": "openspec/changes/case-transfer/tasks.md",
+      "old": "b252374f1389b4e69d415a286ef8faf6e48864428000fd1d6f12012173029f10",
+      "new": "a700b880504063d0cecf2a2134d1060b67cfc9506a7c70a737420e15a2dd9c9e"
+    },
+    {
+      "path": "openspec/changes/case-transfer/test-mapping.md",
+      "old": "73d89af26164779367f62a35f8daa5bd187537e75dd105c714889dc00911896f",
+      "new": "0ec06db213b67233e935856d3b61fb8f904abe6bdfd2105ae986d611fb3a88ee"
+    },
+    {
+      "path": "src/client/forms.tsx",
+      "old": "d626933876034fb71a5dc5f14d951a4703b475a6e8c92bfba52134645c2ddb0e",
+      "new": "f318ea95203a0555e8cdd61bc441f45418b7d53029dc1468bd13e685f165e823"
+    },
+    {
+      "path": "src/client/project-records.tsx",
+      "old": "eab884ce9bce4f6f1f7cb461a3a380ceaf92fea7619fb711e892a32bde484cba",
+      "new": "6b80a8b6059aa3f8f40cd12d1625e31b4ecf88f3998cb2ca41170532b9c90917"
+    },
+    {
+      "path": "tests/browser/case-project.test.mjs",
+      "old": "991c0248d62381cc021d82309f998afddcf2fec5244e3e20cc79aae0c427e4a0",
+      "new": "8251e2250e09ade3cf16e32801c94fc78192694554b8e93929651b785b082ace"
+    }
+  ],
+  "bad": [],
+  "base": "42aeb8e8c8c7054e7dcc3bd3e9ccff6679383e9f",
+  "branch": "codex/case-transfer"
+}

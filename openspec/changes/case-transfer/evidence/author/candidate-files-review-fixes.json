@@ -1,0 +1,291 @@
+{
+  "base": "42aeb8e8c8c7054e7dcc3bd3e9ccff6679383e9f",
+  "branch": "codex/case-transfer",
+  "excluded": "pre-existing attachments/",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "48ad1b3636cd9d2ae4294fb4b7d6116054b1621eaf545dd270a2a288c98c6f06"
+    },
+    {
+      "path": "docs/development-plan.md",
+      "sha256": "fb23bcf6e72147c8dc5f4e98d4e40f52ed21484f2ed344a8465091da5d727273"
+    },
+    {
+      "path": "docs/engineering-foundation.md",
+      "sha256": "8bdab719aa94f2eaf487671ffd85a29780aa1b70b1d40edb6f3ef9a27cf43432"
+    },
+    {
+      "path": "docs/reuse-baseline.md",
+      "sha256": "cb25ada80ddf33c39a8d58551702d03d04fc80560ab203b2fde65004937552b9"
+    },
+    {
+      "path": "docs/ui-baseline.md",
+      "sha256": "e5d4220232797dbad73e48e0c6e04a6e392c9912b238494883fd5851bbd2475e"
+    },
+    {
+      "path": "docs/v0.1.0-coverage.json",
+      "sha256": "5aaabb0e09b35b27f180722115c04b2a78340d282d913fc0356042bdebcb7150"
+    },
+    {
+      "path": "docs/v0.1.0-execution-plan.md",
+      "sha256": "495a9f2919fea39156f9e64be372f47af246d8936ff4c283c4e650de7afd9e68"
+    },
+    {
+      "path": "docs/v0.1.0-task-index.md",
+      "sha256": "ba52fd05871635baf2988ad4a5bdfa03d6e3b0d706bdaa6083c88db9afb52d45"
+    },
+    {
+      "path": "openspec/changes/case-transfer/browser-reading.md",
+      "sha256": "95f8260bcafc9ab5c98e7b154ee698d948f819e3d56254ecfe90b0c730c4d190"
+    },
+    {
+      "path": "openspec/changes/case-transfer/result.md",
+      "sha256": "2ce09dd865f5ef79df9a73fbaee136b8a36207eaa42f3aa42e60f318be5208d9"
+    },
+    {
+      "path": "openspec/changes/case-transfer/spec.md",
+      "sha256": "86e1e22a9941513f43f779e3a2cd73d0b29c3553b1bab653655fad974bf0e96f"
+    },
+    {
+      "path": "openspec/changes/case-transfer/tasks.md",
+      "sha256": "b252374f1389b4e69d415a286ef8faf6e48864428000fd1d6f12012173029f10"
+    },
+    {
+      "path": "openspec/changes/case-transfer/test-mapping.md",
+      "sha256": "73d89af26164779367f62a35f8daa5bd187537e75dd105c714889dc00911896f"
+    },
+    {
+      "path": "scripts/smoke.mjs",
+      "sha256": "9c39bd1c6384f0fe53f02d18914b9bb347d84baaf491c54bd6b1639b43fed774"
+    },
+    {
+      "path": "src/client/api.ts",
+      "sha256": "19ea9a4e5d796edef7939d04b77aaf5e64f2d27e0a7347900832938ff7c34b31"
+    },
+    {
+      "path": "src/client/app.tsx",
+      "sha256": "93a199ea25969eff90ec2e37bad27d84325dc8f59a32ee2d1c4739881065b26f"
+    },
+    {
+      "path": "src/client/brief-api.ts",
+      "sha256": "6179d82a52c9cfd8fd6fd760a4505ce6782590bfcb1d61e5b4fa90af2f5c1486"
+    },
+    {
+      "path": "src/client/brief-sources.tsx",
+      "sha256": "31efa0432e6668c9b473bd9e21717fa1438b12adf377cd0df19c4e45ab3ed823"
+    },
+    {
+      "path": "src/client/case-planning-api.ts",
+      "sha256": "8db5823e847546e5710f1cc784e65d4cd81913988216e4387fedf6131fb5953b"
+    },
+    {
+      "path": "src/client/case-planning.css",
+      "sha256": "d024fa66f01d6c377dca8433dd5587a24859e47647185412ad1636c1683258d1"
+    },
+    {
+      "path": "src/client/case-planning.tsx",
+      "sha256": "1e9f694d06c5e181d0d23d8862e076aa535277db01b5af04a1553bfd3b9a7b78"
+    },
+    {
+      "path": "src/client/collaboration-api.ts",
+      "sha256": "c5f22fa8486b50006ada6c5a001622ca4d6b0a5239fe1efd918f4047d67695a6"
+    },
+    {
+      "path": "src/client/forms.tsx",
+      "sha256": "d626933876034fb71a5dc5f14d951a4703b475a6e8c92bfba52134645c2ddb0e"
+    },
+    {
+      "path": "src/client/management-api.ts",
+      "sha256": "2840f8a68f627cf6090c5034d71cf8793ed577090d54a01cb79b2a1358b34e52"
+    },
+    {
+      "path": "src/client/project-records.tsx",
+      "sha256": "eab884ce9bce4f6f1f7cb461a3a380ceaf92fea7619fb711e892a32bde484cba"
+    },
+    {
+      "path": "src/client/reference-history.ts",
+      "sha256": "a8ba00eebf0eb94c024a81499b2e5b8c5ff7e648858578ba2acd28af87e9eca3"
+    },
+    {
+      "path": "src/client/task-api.ts",
+      "sha256": "f92b01145e43179b00f56b3442ed53a85d73e74aac2016907d769851ddd1b02d"
+    },
+    {
+      "path": "src/client/task-forms.tsx",
+      "sha256": "f696322ed496537248ad97196cdac488402debbb6c7b76295b8ba985668d8816"
+    },
+    {
+      "path": "src/client/task-validation.ts",
+      "sha256": "eb0e393629bc065cd8b45c6ca4701dc2cd4373b23597e0e9d074cd6f9e231d2f"
+    },
+    {
+      "path": "src/client/tasks.tsx",
+      "sha256": "aa6f06c87ed23b9aeb2b789a3608fbe14ad252c59347c426defafd89e41f73e4"
+    },
+    {
+      "path": "src/client/ui.tsx",
+      "sha256": "29bc0fd38c648cbbaedc4455c1872a54fe5b227bde366399ea60a15fc203aaec"
+    },
+    {
+      "path": "src/server/brief-commands.ts",
+      "sha256": "bd1693d81dd226d2f5250f7f5326fec4c99ba5d468a39b923a3575691ca9eadf"
+    },
+    {
+      "path": "src/server/case-planning-schema.ts",
+      "sha256": "783fd022308d319bbfa1e6a29f3a80d3abe03efe981327c9dfaf7f752e38c228"
+    },
+    {
+      "path": "src/server/case-planning.ts",
+      "sha256": "b3e2ca0ef8879f6ab70cb27ad37e4e0ce6277ece812a50475c0c3cc193748b20"
+    },
+    {
+      "path": "src/server/case-transfer-backup.ts",
+      "sha256": "fd0467fd6893fae906bb75b35958cb05cf5eafbb8a8d95f9fa51914c1ad7c58d"
+    },
+    {
+      "path": "src/server/case-transfer-migration.ts",
+      "sha256": "b108da4b85732e74b6efcbfe48e3698ddab6c28e16c5151698bc13a8dffa3473"
+    },
+    {
+      "path": "src/server/collaboration-commands.ts",
+      "sha256": "6a50b7d7274b99fc8275fc7aefa43f90dc55c1e6d6f63f915888b9e4a3418e17"
+    },
+    {
+      "path": "src/server/management-http.ts",
+      "sha256": "62ec74a19535e02944245de99477b1fc89eab339ba7210aad923344a1b6c1923"
+    },
+    {
+      "path": "src/server/project-records.ts",
+      "sha256": "7d3d7aa34bd46b80ba64d74e630b4a4e7914d4eaef2c80e9a6245f0dc7e85344"
+    },
+    {
+      "path": "src/server/root-commands.ts",
+      "sha256": "0f09fa8769749487c0bf9a72f984d50e3c478a091260d995ca1d17d860dedaf2"
+    },
+    {
+      "path": "src/server/root-schema.ts",
+      "sha256": "46535a50428045b131daf3e2e774efff6861ffb77a8ebf1c18cd71a51bb25667"
+    },
+    {
+      "path": "src/server/storage.ts",
+      "sha256": "f4a63045f13a18f471c89f40fdf27a857bad7dedf6fec15a557da8c31ce69f40"
+    },
+    {
+      "path": "src/server/task-management.ts",
+      "sha256": "4ce8d36c0226996821d1faf459780a18c54e1cc5a941baeac7a9bb53f914e320"
+    },
+    {
+      "path": "src/shared/brief-contracts.ts",
+      "sha256": "22380f701ceab69df675a2a2554b85bc48f3f0fed5886c531c66721b1accd270"
+    },
+    {
+      "path": "src/shared/case-planning-contracts.ts",
+      "sha256": "88f3f948ba56ef69e79461c7dfef4cc9dd2b0d20529cf4e7ec636b34c830d999"
+    },
+    {
+      "path": "src/shared/collaboration-contracts.ts",
+      "sha256": "67c68b75cdfbc6971d04c96b13839da52888595cdf8529e2698a904d681ce1f1"
+    },
+    {
+      "path": "src/shared/contracts.ts",
+      "sha256": "9895f3483ec3c1263624812a5b9ad18c0baf3606a331f56e42ea09f7ea1fb5bc"
+    },
+    {
+      "path": "src/shared/task-contracts.ts",
+      "sha256": "66ab0f818cbdaef0ad4a1c47c9a60d88f5f7dc9eff2145835e5327faf91b59d0"
+    },
+    {
+      "path": "tests/browser/case-project.test.mjs",
+      "sha256": "991c0248d62381cc021d82309f998afddcf2fec5244e3e20cc79aae0c427e4a0"
+    },
+    {
+      "path": "tests/client/api.test.ts",
+      "sha256": "e25317c35c8d07b6af77d5d8459c68421fc9f6a814eca3567bdf12eb45a57358"
+    },
+    {
+      "path": "tests/client/case-planning-api.test.ts",
+      "sha256": "e6814b4755d77de0bcc8d415269aa99dfab07da52c19e31d0ed34344fb72d23f"
+    },
+    {
+      "path": "tests/client/management-api.test.ts",
+      "sha256": "3bb8e6ed58bbfb38711d988e0d6bdc1c742f8e1cc45b34826f0aaa3b3be019b2"
+    },
+    {
+      "path": "tests/client/task-api.test.ts",
+      "sha256": "5981b584967afa4aa403d98c4ef1c2192f069ce4130c30f7eb7e9627a68ad320"
+    },
+    {
+      "path": "tests/fixtures/aurora-v10-case-transfer.json",
+      "sha256": "cede52508722f937dccd63d6e5e90b2039986b3b7d6b32a1a129f4b42c01b6b2"
+    },
+    {
+      "path": "tests/fixtures/historical-project.ts",
+      "sha256": "99a337817437f0faa52575935296e4cec6f5e74753abb7ff0e576bf0c8b07cce"
+    },
+    {
+      "path": "tests/fixtures/legacy-v10.ts",
+      "sha256": "95cec2f7ec749a933575f2d3885d8adaf6ec77a83f11b69d950a39f53b165ba0"
+    },
+    {
+      "path": "tests/server/brief-versions.test.ts",
+      "sha256": "8803356fed75032eed397971c51641c00ee037f506a4827eae97a6df78ba5870"
+    },
+    {
+      "path": "tests/server/case-project-migration.test.ts",
+      "sha256": "33d046e7d0f958fe99a1984966f7c1363c9490d4f84e8b361fc898fb6ab2229c"
+    },
+    {
+      "path": "tests/server/case-records-migration.test.ts",
+      "sha256": "3864665c5ecc3da44da49d4bb9f42b535681c2fd77ff17387087573d76fa7e3f"
+    },
+    {
+      "path": "tests/server/case-transfer.test.ts",
+      "sha256": "c228d2244321b8c2fe86c8239efdedafa06abdaa640c05d9c6db1a0680b41929"
+    },
+    {
+      "path": "tests/server/collaboration-store.test.ts",
+      "sha256": "26bc0ec1945bf617ab9f511ec20efa184d88a4d506770bd94fbb4b2ffb346c89"
+    },
+    {
+      "path": "tests/server/content-store.test.ts",
+      "sha256": "48db4b64ef6e5bfb2ac9f33743c001da1e2ff874fbdf7d53157f6817a356e822"
+    },
+    {
+      "path": "tests/server/local-host.test.ts",
+      "sha256": "13f00e5a9f2276a57afe334e06f247f714448135d3fe10a8fd932c97b7260779"
+    },
+    {
+      "path": "tests/server/management-http.test.ts",
+      "sha256": "cd6bbf529edb5fafd031ef3425199c08cb8853edc6dc4a516064401a53e8144c"
+    },
+    {
+      "path": "tests/server/project-records.test.ts",
+      "sha256": "0e03f55ff7b61cb259df626e362366ae48612e2c8c095776d6d98738c8653bb8"
+    },
+    {
+      "path": "tests/server/root-commands.test.ts",
+      "sha256": "bfe85a0ec31eac84bccb827516027a3245e974ac6fccd3ca5173219055455146"
+    },
+    {
+      "path": "tests/server/root-schema.test.ts",
+      "sha256": "e0eaa3991768f389daca4201feb7ba36b259ad6e6d3ea4249d70eb1e1d498e54"
+    },
+    {
+      "path": "tests/server/storage.test.ts",
+      "sha256": "40b27f3a305d7fd82e7362c2c1af6bde2d0d02990660f2d56b8fa630602f505e"
+    },
+    {
+      "path": "tests/server/task-align-migration.test.ts",
+      "sha256": "dbe7bc98e14c4fd64ff43b098568536fdfecfa7287fda20fed3ca00eb52145ce"
+    },
+    {
+      "path": "tests/server/task-align.test.ts",
+      "sha256": "2f46d06bc4a295d5ae1365ae19ae97f5411c77ab797db46d4382fff509720132"
+    },
+    {
+      "path": "tests/server/task-management.test.ts",
+      "sha256": "f3790edf967401f7829e3834aee8b2ac7aa53f09a8c6816cb70e8d1505fd8c32"
+    }
+  ]
+}
