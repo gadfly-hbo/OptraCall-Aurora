@@ -1,0 +1,18 @@
+✔ browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds (3979.62418ms)
+✔ browser: pending creation stays reachable from directory and after its parent closes (1644.116432ms)
+✔ browser XF05/07: retired Project pending request is GET-only and retains raw original input when no receipt exists (1736.048075ms)
+✔ browser XF05 review: root Project recovery preserves original pending and ordinary bytes, including unknown fields and formatting (1610.681377ms)
+✔ browser XF07 review: old Case save ACK cannot delete a newer ordinary draft from another window (2355.966807ms)
+✔ browser XF07 review: recovering original UNKNOWN cannot overwrite a newer ordinary Case draft on mount or receipt (6552.396411ms)
+▶ browser XF05 review: a committed old Project receipt cannot delete a newer ordinary Project draft
+  ✔ record (1612.152943ms)
+  ✔ root (1663.106616ms)
+✔ browser XF05 review: a committed old Project receipt cannot delete a newer ordinary Project draft (3276.583149ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21794.285809
