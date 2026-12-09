@@ -5,9 +5,16 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {mailHost} from './mail-host.mjs';
+import {DatabaseSync} from 'node:sqlite';
+import {openWorkspaceStore} from '../../src/server/storage.ts';
+import {WORKSPACE_SCHEMA,ROOT_SCHEMA,CASE_PROJECT_SCHEMA} from '../../src/server/root-schema.ts';
+import {CASE_RECORD_SCHEMA} from '../../src/server/case-record-schema.ts';
+import {PROJECT_RECORD_SCHEMA} from '../../src/server/project-record-schema.ts';
 
-async function fixture(t,options={}){
- const dir=mkdtempSync(join(tmpdir(),'aurora-mail-browser-')),host=await mailHost(dir);
+async function fixture(t,options={},prepareData){
+ const dir=mkdtempSync(join(tmpdir(),'aurora-mail-browser-'));
+ if(prepareData){try{await prepareData(dir);}catch(error){rmSync(dir,{recursive:true,force:true});throw error;}}
+ const host=await mailHost(dir);
  const browser=await chromium.launch({...(existsSync('/usr/bin/chromium')?{executablePath:'/usr/bin/chromium'}:{}),headless:true});
  const context=await browser.newContext({viewport:{width:1440,height:1000},timezoneId:'Asia/Shanghai',colorScheme:'dark',...options}),page=await context.newPage();page.setDefaultTimeout(5000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -22,6 +29,7 @@ test('browser MAIL ML01–06: default inbox, real independent Task create, exact
  await page.waitForURL(/\/mail\?.*task=/);await page.locator('.mail-envelope h2').getByText('信箱真实独立任务',{exact:true}).waitFor();
  await page.getByRole('button',{name:'编辑说明书',exact:true}).click();await page.locator('[name=briefBody]').fill('# 真正保存的说明书\n\n保留完整正文与准确版本。');await page.getByRole('button',{name:'保存新版本',exact:true}).click();
  await page.locator('.brief-document').getByText('真正保存的说明书',{exact:true}).waitFor();
+ await page.locator('.brief-draft-notice').waitFor({state:'hidden'});
  const url=page.url(),id=new URL(url).searchParams.get('task');const v=await page.request.get(host.origin+`/api/tasks/${id}/brief`).then(r=>r.json());assert.equal(v.current.body,'# 真正保存的说明书\n\n保留完整正文与准确版本。');
  await page.reload();await page.locator('.mail-envelope h2').getByText('信箱真实独立任务',{exact:true}).waitFor();await page.locator('.brief-document').getByText('真正保存的说明书',{exact:true}).waitFor();
  assert.equal(page.url(),url);assert.equal((await page.request.get(host.origin+'/api/tasks').then(r=>r.json())).tasks.length,1);
@@ -105,4 +113,22 @@ test('browser MAIL ML01/05: typing a search preserves input focus and one histor
  const {page,host}=await fixture(t);const m=await page.request.get(host.origin+'/api/management').then(r=>r.json());await page.request.post(host.origin+'/api/tasks',{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{workspaceId:m.workspace.id,operationId:crypto.randomUUID(),name:'alpha 信箱查询'}});
  await page.goto(host.origin+'/mail?folder=drafts');await page.locator('.mail-thread-item').filter({hasText:'alpha 信箱查询'}).waitFor();const historyBefore=await page.evaluate(()=>history.length);
  const search=page.getByRole('textbox',{name:'搜索信箱任务',exact:true});await search.click();await search.pressSequentially('alpha');assert.equal(await search.inputValue(),'alpha');assert.equal(await search.evaluate(e=>e===document.activeElement),true);assert.equal(await page.evaluate(()=>history.length),historyBefore);assert.equal(new URL(page.url()).searchParams.get('q'),'alpha');assert.equal(await page.locator('.mail-thread-item').count(),1);
+});
+
+test('browser MAIL ML05: selected dark mode applies the blue-grey production palette rather than inherited old purple tokens',async t=>{
+ const {page,host}=await fixture(t);await page.goto(host.origin+'/mail');await page.getByRole('button',{name:'外观',exact:true}).click();await page.locator('[name=theme]').selectOption('dark');await page.getByRole('button',{name:'应用外观',exact:true}).click();
+ const tokens=await page.locator('html').evaluate(e=>['--canvas','--surface','--line'].map(k=>getComputedStyle(e).getPropertyValue(k).trim()));assert.deepEqual(tokens,['#101722','#172131','#324157']);
+});
+
+test('browser MAIL ML01/07: exact-v5 synthetic draft with unknown collaboration cannot be presented as an empty verified inbox',async t=>{
+ let oldTask;
+ const {page,host}=await fixture(t,{},async dir=>{
+  const seedDir=mkdtempSync(join(tmpdir(),'aurora-mail-v5-seed-')),store=openWorkspaceStore(seedDir),w=store.workspace.id;
+  try{const c=store.forActor({kind:'local',id:'synthetic-old-mail-author',name:'旧合成记录人'}),a=c.createCase({workspaceId:w,operationId:crypto.randomUUID(),name:'旧合成Case'});oldTask=c.createTask({workspaceId:w,operationId:crypto.randomUUID(),caseId:a.id,name:'历史交接来源尚未核实'});
+   const source=new DatabaseSync(join(seedDir,'aurora.sqlite')),old=new DatabaseSync(join(dir,'aurora.sqlite'));
+   try{old.exec(WORKSPACE_SCHEMA+';'+ROOT_SCHEMA+CASE_PROJECT_SCHEMA+CASE_RECORD_SCHEMA+PROJECT_RECORD_SCHEMA);for(const {name} of old.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*'").all())for(const row of source.prepare(`SELECT * FROM ${name}`).all()){const columns=Object.keys(row);old.prepare(`INSERT INTO ${name} (${columns.join(',')}) VALUES (${columns.map(()=>'?').join(',')})`).run(...Object.values(row));}old.exec('PRAGMA application_id=1096110657;PRAGMA user_version=5');}finally{source.close();old.close();}
+  }finally{store.close();rmSync(seedDir,{recursive:true,force:true});}
+ });
+ await page.goto(host.origin+'/mail');await page.getByRole('heading',{name:'协作信息尚未核全',exact:true}).waitFor();assert.equal(await page.getByText('数量尚待核全',{exact:true}).count(),1);assert.equal(await page.getByRole('heading',{name:'当前信箱没有匹配任务',exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:'收件箱',exact:true}).locator('.mail-folder-count').innerText(),'待核');
+ await page.getByRole('button',{name:'查看全部任务',exact:true}).click();await page.locator('.mail-thread-item').filter({hasText:oldTask.name}).waitFor();const detail=await page.request.get(host.origin+`/api/tasks/${oldTask.id}`).then(r=>r.json());assert.equal(detail.externalHistory,'unknown');assert.equal(detail.item.revision,oldTask.revision);
 });

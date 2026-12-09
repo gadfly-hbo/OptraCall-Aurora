@@ -9,3 +9,5 @@
 真实因果RED保留：ml01-red.log为/api/mail真实404；ml-ui-red.log为旧首页缺信箱；case-agreement-draft-red.log为合法Case约定稿刷新后被旧校验阻断；selection-refresh-red.log为新线程刷新实际切换读者；search-focus-red.log为连续输入只能留下首字母。已修并有对应GREEN。mail-facts-first.log缺materialsProvided声明、mail-browser-fifth.log误假定新Task没有初版，均为合成夹具/断言假设错误，原样保留，不当产品RED。
 
 原日志/脚本/图在/workspace/artifacts/mail，最终固定证据另归档；表述按实际候选/运行身份，不将通过总数代替UI逐项矩阵或用户确认。
+
+独立C0完整193/97通过仍发现F1–F3，原报告/无dist 503/真实深色计算值/合法停止后ready仍待答复/未知v5稿探针均保留。C1永久回归：无构建资产的服务器单测须503且UI_UNAVAILABLE，已构建仍严格200/HTML，生产smoke/browser继续强制实际可用；不通过接受任意503或改CI顺序换绿。mail查询未知非零覆盖draft/ready，真实stopped事实后ready待答复仍入inbox；精确v5合成DDL投影不当作历史Host原生样本或用户存量。新增暗色实际计算值、干净保存稿非冗余呈现与真实未提交稿恢复检查。验证环境事件的污染日志单列INVALID，不沿用通过结论。

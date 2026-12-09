@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {randomUUID} from 'node:crypto';
-import {mkdtempSync,rmSync} from 'node:fs';
+import {existsSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {startLocalHost} from '../../src/server/local-host.ts';
@@ -30,7 +30,8 @@ test('ML01/06/07: real read-only mailbox shares saved Tasks, exact counts, no re
  assert.equal((await fetch(host.origin+'/api/mail',{method:'POST'})).status,405);
  await host.close();host=await startLocalHost({dataDir:dir,port:0});
  assert.deepEqual(await fetch(host.origin+'/api/mail').then(r=>r.json()),box);
- for(const path of ['/','/mail','/cases',`/tasks/${first.id}`]){const r=await fetch(host.origin+path);assert.equal(r.status,200,path);assert.match(r.headers.get('content-type')??'',/text\/html/);}
+ const built=existsSync(new URL('../../dist/client/index.html',import.meta.url));
+ for(const path of ['/','/mail','/cases',`/tasks/${first.id}`]){const r=await fetch(host.origin+path);assert.equal(r.status,built?200:503,path);if(built)assert.match(r.headers.get('content-type')??'',/text\/html/);else assert.equal((await r.json() as any).error.code,'UI_UNAVAILABLE');}
 });
 
 test('ML01/03: real manual send, blocking and local clarification project into the same inbox/sent Task once',async t=>{
@@ -45,4 +46,7 @@ test('ML01/03: real manual send, blocking and local clarification project into t
  const query={folder:'inbox' as const,caseId:'',query:'',needs:false};assert.equal(queryMail(box.threads,query).rows.length,1);assert.equal(queryMail(box.threads,{...query,folder:'sent'}).rows.length,1);
  assert.equal((await fetch(host.origin+'/api/mail?workspaceId=foreign')).status,400);
  const exact=c.collaboration.handoff(w,task.id,prepared.handoff!.id);assert.equal(exact.handoff.snapshot.brief.body,'准确说明书');assert.equal(exact.handoff.snapshot.brief.version,1);
+ const active=c.collaboration.view(w,task.id);
+ await c.collaboration.fact({workspaceId:w,id:task.id,operationId:randomUUID(),expectedRevision:active.item.revision,expectedCollaborationRevision:active.revision,handoffId:prepared.handoff!.id,kind:'stopped',evidence:'合成已核实外部停止事实',occurredAt:null,materialsProvided:true,rightsDisposition:'已停止并核清旧访问',priorStateBasis:''});
+ const ready:any=await fetch(host.origin+'/api/mail').then(r=>r.json());assert.equal(ready.threads[0].task.item.status,'ready');assert.equal(ready.threads[0].waitingLocal,true);assert.equal(queryMail(ready.threads,query).rows.length,1,'returning to ready cannot hide an unanswered real local clarification');
 });

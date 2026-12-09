@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { request } from 'node:http';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -57,7 +57,11 @@ test('Host composes trusted roots, persists them across restart and protects HTT
   const forbidden = await rawRequest(host.origin, '/api/tasks', {}, 'POST');
   assert.equal(forbidden.status, 403);
   assert.equal(JSON.parse(forbidden.body).error.code, 'INVALID_ORIGIN');
-  assert.equal((await rawRequest(host.origin, '/')).status, 200);
+  const page=await rawRequest(host.origin,'/');
+  const built=existsSync(new URL('../../dist/client/index.html',import.meta.url));
+  assert.equal(page.status,built?200:503);
+  if(built)assert.match(page.headers['content-type']??'',/^text\/html/);
+  else assert.equal(JSON.parse(page.body).error.code,'UI_UNAVAILABLE');
   await host.close();
   const reopened = await startLocalHost({ dataDir, port: 0 });
   t.after(() => reopened.close());

@@ -1,6 +1,6 @@
 # MAIL 结果（交付进行中）
 
-工单36；基线main dac83492675b88c4ca828d0b7b4f2dba7d0ebbf1，codex/mail，root在Cloud单写。原attachments保留；不操作Mac/正式业务库/模型/云/市场，官方SDK/依赖/锁/冻结输入不改。
+工单36；基线main dac83492675b88c4ca828d0b7b4f2dba7d0ebbf1，当前codex/mail-safe，root在Cloud单写。原attachments保留；不操作Mac/正式业务库/模型/云/市场，官方SDK/依赖/锁/冻结输入不改。
 
 已接同源只读/api/mail、Task去重查询/分类/筛选、04信箱外壳/Case总览入口、真实Task/Brief/manual/准确reader/原键恢复、主题与侧栏合并偏好、默认/mail和合法位置恢复，仓库command与smoke同源URL。无Mail业务根/新表/新写权，不改变schema11。G/S/SELF/STAR/完整WH与知识/I04D/A仍另包；有交付/验收及真实渠道准确未接线。
 
@@ -9,3 +9,11 @@ baseline Node26.14/check187/build/smoke PASS；现阶段核心193及定向真实
 只复用当前Aurora领域与UI原语、准确ref/reader、CAS/稿/operation及Markdown叶，不整搬旧App/Store/JSON或第二Runtime。CASE-TRANSFER已交付按#34最终回执同步；P05-4/CA11的准确交付依据消费者明确继续由I04D承接，不把拒伪依据等同接通真实交付。
 
 UI/业务/独立复核/用户候选确认/Git/设备采用分层。当前未创建PR，不把冻结04既有确认替代本次真实产品截图门禁。MAIL自身无业务数据迁移；回退保留schema11及新稿/事实，不恢复旧库覆盖数据。
+
+## C0及修复阶段
+
+完整C0 de7522a（36文件）安全隔离的作者/非作者均check193、完整浏览器97/97 PASS。独立结论仍FAIL：F1新服务器测试依赖预构建UI、F2新暗色被旧高优先级紫灰覆盖、F3 draft/ready排除导致合法stopped后ready待答复漏收件及旧Aurora未知历史被假报0。C0实际push CI run48307327073两矩阵失败（Node26日志191/193、2个503断言），保原失败，不以本地预构建绿代CI。
+
+C1修复服务器测试严格区分无UI资产503/UI_UNAVAILABLE和已构建200/HTML，build后真实产品正例仍由smoke/浏览器验证，不更改check/CI顺序或守门。暗色级联补computed token真实RED→GREEN；未结束draft/ready真实待答复归收件，未知历史显式未核全，纯查询/实际stopped事实/精确v5合成DDL投影浏览器均补回归。MAIL普通阅读不再强调与保存版相同的稿，真实dirty/元数据修改/CAS/pending/编辑场景仍显示，不删除稿。
+
+独立验证Git环境曾造成原仓fixture提交，已完整保全并恢复同C0安全分支，见[事件](verification-environment-incident.md)。污染run全部INVALID；没有推送附件或操作Mac。C1的完整检查、独立最终结论和新实物仍待固定候选阶段，不预写PASS。

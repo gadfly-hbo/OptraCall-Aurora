@@ -1,6 +1,6 @@
 # MAIL：任务信箱与真实业务接线
 
-Refs #36 / #10。用户明确继续MAIL；前置PR35/main `dac83492675b88c4ca828d0b7b4f2dba7d0ebbf1`及工单34最终回执7537618892已核。root在Cloud单写codex/mail；原attachments保留。沿已确认04、CA18/19/22、MU01–09、品牌增量，不改冻结输入。
+Refs #36 / #10。用户明确继续MAIL；前置PR35/main `dac83492675b88c4ca828d0b7b4f2dba7d0ebbf1`及工单34最终回执7537618892已核。root在Cloud单写codex/mail-safe（同一C0安全承接，见验证环境事件）；原attachments保留。沿已确认04、CA18/19/22、MU01–09、品牌增量，不改冻结输入。
 
 ## ML01–09
 
@@ -15,5 +15,7 @@ Refs #36 / #10。用户明确继续MAIL；前置PR35/main `dac83492675b88c4ca828
 9. ML09：适用check/真实浏览器/实际head与main CI、正式回执齐后关单；保原FAIL，用Refs避免合并自动关单。设备采用和完整0.1.0分记。
 
 ## 接缝与边界
+
+ML01的“未结束”包括draft/ready：有实际未答澄清/阻塞不能因恢复准备而从收件中消失；未知历史不虚构待办，但必须显示未核全，不呈已核实0/空信箱。已结束Task继续按归档边界。ML05生产暗色canvas/surface/line固定为`#101722/#172131/#324157`，真实级联和计算值须生效；并非只改data-theme。
 
 只读信箱投影从现有Root/Task/Collaboration权威读取，不引入新业务表或写权；旧原语复用现Aurora的BriefBody、CollaborationPanel、准确reader、表单和草稿机制。受影响默认URL是仓库代码变更，不连接两Mac。完整GCORE/CASE-S/SELF/STAR/I04D/A/WH/知识/设置另包；不安装/改变官方Pi1.4.0、Semantica0.7.0、依赖/锁/冻结输入，不调用真实模型/云/市场或用户正式业务库。

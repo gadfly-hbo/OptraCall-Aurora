@@ -19,8 +19,10 @@ test('ML01: overlapping inbox/sent classification counts Tasks once, and Case/se
  assert.equal(queryMail(rows,{...query,query:'研究伙伴',caseId:'other-case'}).rows.length,0);
 });
 test('ML01/07: unavailable or historically unknown collaboration does not become a complete zero inbox',()=>{
- for(const collaboration of ['unavailable','unknown'] as const){const rows=[thread('pending','running',{collaboration})];assert.deepEqual(queryMail(rows,{...query,folder:'inbox'}),{rows:[],complete:false});assert.equal(queryMail(rows,{...query,folder:'sent'}).complete,true);}
+ for(const collaboration of ['unavailable','unknown'] as const)for(const status of ['draft','ready','queued','running'] as const){const rows=[thread('pending',status,{collaboration})];assert.deepEqual(queryMail(rows,{...query,folder:'inbox'}),{rows:[],complete:false});assert.equal(queryMail(rows,{...query,folder:'sent'}).complete,true);}
  assert.equal(queryMail([thread('ended','done',{collaboration:'unknown'})],{...query,folder:'inbox'}).complete,true);
+ assert.equal(queryMail([thread('ready','ready',{blocked:true})],{...query,folder:'inbox'}).rows.length,1);
+ assert.equal(queryMail([thread('ended','done',{blocked:true})],{...query,needs:true}).rows.length,0);
 });
 test('ML05: preference controls merge latest fields, preserve unknown fields, and explicitly report failed writes',()=>{
  const original=Object.getOwnPropertyDescriptor(globalThis,'localStorage'),data=new Map<string,string>();
