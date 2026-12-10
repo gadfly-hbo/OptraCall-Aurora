@@ -1,0 +1,20 @@
+{
+  "build": {
+    "commit": "f53493acd4433400051f6bce529673588a6e635f",
+    "dirty": true,
+    "hostSha256": "3e8ff7c4b52b176d9f677fbb103115e28df1401c4ac1eb8594be69b29bbe1bea",
+    "client": {
+      "app.js": "86c593e3d9fbecdb0fe35e93ef6ad25350b960ada395ba3ab1d0778032477a6d",
+      "app.css": "694b73a683b19d65b261131b8e2fd30577ee8a63141ad605e747ae0ce9445d98",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "phase": "pre-fix exploratory full-browser build; not fixed product acceptance evidence",
+  "assets": {
+    "dist/client/index.js": "f42523131ed0e4b5043897c8404fe4a025082aa8abb75cdbfb752f77c090ef64",
+    "dist/client/index.js.map": "97cde62ff1c59910563c96964133565c8c2191ce7c60daf8c65ef057f38dc1d1",
+    "dist/client/app.js": "86c593e3d9fbecdb0fe35e93ef6ad25350b960ada395ba3ab1d0778032477a6d",
+    "dist/client/index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01",
+    "dist/client/app.css": "694b73a683b19d65b261131b8e2fd30577ee8a63141ad605e747ae0ce9445d98"
+  }
+}

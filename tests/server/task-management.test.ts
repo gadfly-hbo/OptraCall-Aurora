@@ -122,5 +122,5 @@ test('TC01/03: real v5 schema upgrade preserves every old row and does not inven
  source.close();old.exec('PRAGMA application_id=1096110657;PRAGMA user_version=5');old.close();
  const upgraded=openWorkspaceStore(oldDir);t.after(()=>upgraded.close());const u=upgraded.forActor(actor);assert.equal(upgraded.workspace.id,w);assert.deepEqual(u.get('task',w,task.id),task);assert.equal(u.tasks.detail(w,task.id).externalHistory,'unknown');
  assert.throws(()=>u.tasks.organize({workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:1,projectId:null}),code('PROJECT_RETIRED'));
- const verify=new DatabaseSync(join(oldDir,'aurora.sqlite'));t.after(()=>verify.close());assert.equal(verify.prepare('PRAGMA user_version').get()?.user_version,15);for(const table of tables)assert.deepEqual(JSON.parse(JSON.stringify(verify.prepare(`SELECT * FROM ${table}`).all())),before[table],table);
+ const verify=new DatabaseSync(join(oldDir,'aurora.sqlite'));t.after(()=>verify.close());assert.equal(verify.prepare('PRAGMA user_version').get()?.user_version,16);for(const table of tables)assert.deepEqual(JSON.parse(JSON.stringify(verify.prepare(`SELECT * FROM ${table}`).all())),before[table],table);
 });

@@ -1,3 +1,5 @@
+import {createAcceptanceCommands} from './acceptance.ts';
+import type {AcceptanceCommands,AcceptanceReceipt,GapCommunicationReceipt} from '../shared/acceptance-contracts.ts';
 import {deliveryTableExists} from './delivery-schema.ts';
 import {createDeliveryCommands} from './deliveries.ts';
 import type {DeliveryCommands,DeliveryReceipt} from '../shared/delivery-contracts.ts';
@@ -34,7 +36,7 @@ import type {
   EditRootInput, LifecycleInput, CloseRootInput, CaseStatusInput, RootClosure,
 } from '../shared/root-contracts.ts';
 
-export type RootStoredResult = DeliveryReceipt | SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
+export type RootStoredResult = AcceptanceReceipt | GapCommunicationReceipt | DeliveryReceipt | SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
 export type RootErrorCode = 'PROJECT_RETIRED' | 'INVALID_INPUT' | 'FORBIDDEN' | 'NOT_FOUND' | 'PARENT_CLOSED'
   | 'REVISION_CONFLICT' | 'OPERATION_CONFLICT' | 'STORAGE_UNKNOWN' | 'INVALID_STATE';
 export class RootCommandError extends Error {
@@ -138,6 +140,7 @@ function repository<K extends RootKind>(db: DatabaseSync, workspaceId: string, k
 }
 
 export interface RootCommands {
+  readonly acceptance:AcceptanceCommands;
   readonly deliveries:DeliveryCommands;
   decisionMap(workspaceId:string):DecisionMap;
   readonly selfCompletions:SelfCompletionCommands;
@@ -205,7 +208,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     rootKind(kind); scope(input.workspaceId);
     const extra = kind === 'case' ? ['background', 'expectedOutcome', 'priority']
       : kind === 'project' ? ['caseId', 'scope', 'expectedDelivery', 'dueDate']
-        : ['caseId', 'projectId', 'summary', 'purpose', 'dueDate', 'priority', 'references', 'followupOf', 'initialBrief','strategyId','expectedCaseRevision','expectedStrategyRevision'];
+        : ['caseId', 'projectId', 'summary', 'purpose', 'dueDate', 'priority', 'references', 'followupOf', 'initialBrief','strategyId','expectedCaseRevision','expectedStrategyRevision','reviewOf'];
     keys(input, [...commonKeys, ...extra]);
     const data = input as unknown as Record<string, unknown>;
     const name = text(data.name).trim();
@@ -218,7 +221,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
       : kind === 'project'
         ? { case_id: caseId, scope: text(data.scope ?? '', 20000, true), expected_delivery: text(data.expectedDelivery ?? '', 20000, true), due_date: date(data.dueDate), status: 'active' }
         : { case_id: caseId, project_id: projectId, summary: text(data.summary ?? '', 20000, true), purpose: text(data.purpose ?? '', 20000, true), due_date: date(data.dueDate), priority: priority(data.priority), status: 'draft' };
-    const context = kind === 'task' ? { ...(data.references === undefined ? {} : { references:data.references }), ...(data.followupOf === undefined ? {} : { followupOf:data.followupOf }), ...(data.initialBrief === undefined ? {} : { initialBrief:data.initialBrief }), ...Object.fromEntries(['strategyId','expectedCaseRevision','expectedStrategyRevision'].filter(k=>data[k]!==undefined).map(k=>[k,data[k]])) } : {};
+    const context = kind === 'task' ? { ...(data.references === undefined ? {} : { references:data.references }), ...(data.followupOf === undefined ? {} : { followupOf:data.followupOf }), ...(data.initialBrief === undefined ? {} : { initialBrief:data.initialBrief }), ...(data.reviewOf===undefined?{}:{reviewOf:data.reviewOf}), ...Object.fromEntries(['strategyId','expectedCaseRevision','expectedStrategyRevision'].filter(k=>data[k]!==undefined).map(k=>[k,data[k]])) } : {};
     return operation(input.operationId, { action: 'create', kind, name, owner: selectedOwner ?? null, inheritOwner: selectedOwner === undefined, ...details, ...context }, () => {
       if(kind==='project'||projectId)fail('PROJECT_RETIRED');
       const inherited = caseId ? parents(caseId, null) : actor;
@@ -232,7 +235,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
         revision: 1, created_at: time, updated_at: time, ...details,
       }) as RootByKind[K];
       let selectedStrategy:CaseStrategy|null=null;
-      if (result.kind === 'task') { taskManagement.created(result, input as CreateTaskInput); briefCommands.created(result,input.operationId,(input as CreateTaskInput).initialBrief); selectedStrategy=strategies.created(result,input as CreateTaskInput,input.operationId); }
+      if (result.kind === 'task') { taskManagement.created(result, input as CreateTaskInput); briefCommands.created(result,input.operationId,(input as CreateTaskInput).initialBrief); selectedStrategy=strategies.created(result,input as CreateTaskInput,input.operationId); acceptance.createdReview(result,input as CreateTaskInput); }
       appendEvent(result, input.operationId, null,selectedStrategy);
       return result;
     });
@@ -304,7 +307,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
   const selfCompletions=createSelfCompletionCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),tasks:()=>repos.task.list(),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString())});
   const strategies=createCaseStrategyCommands(db,{canSelfComplete:t=>!!db.prepare("SELECT 1 FROM sqlite_schema WHERE name='task_self_completions' AND type='table'").get()&&selfCompletions.view(workspaceId,t.id).canComplete,workspaceId,actor,scope,operation,fail,uuid,text,getCase:id=>repos.case.get(id),getTask:id=>repos.task.get(id),tasks:()=>repos.task.list(),cases:()=>repos.case.list(),goalVersion:(id,n)=>goals.version(workspaceId,id,n),caseGoal:id=>goals.caseView(workspaceId,id),caseBaseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changedCase:before=>changedRoot('case',before,{}) as RootByKind['case'],changedTask:before=>repos.task.update(before,{},new Date().toISOString())});
   const goals=createGoalCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,getCase:id=>repos.case.get(id),baseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changed:before=>changedRoot('case',before,{}) as RootByKind['case']});
-  const casePlanning=createCasePlanningCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,date,canonical,getCase:id=>repos.case.get(id),getTask:id=>repos.task.get(id),projects:()=>repos.project.list(),baseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changed:before=>changedRoot('case',before,{}) as RootByKind['case']});
+  const casePlanning=createCasePlanningCommands(db,{delivery:(taskId,id,n)=>deliveries.metadata(workspaceId,taskId,id,n),workspaceId,actor,scope,operation,fail,uuid,text,date,canonical,getCase:id=>repos.case.get(id),getTask:id=>repos.task.get(id),projects:()=>repos.project.list(),baseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changed:before=>changedRoot('case',before,{}) as RootByKind['case']});
   const sourceHistory=(ref:TaskReference):TaskSourceRecord[]=>{
     scope(ref.workspaceId);
     if(ref.kind==='decision')return caseRecords.history(workspaceId,ref.caseId,ref.recordId).versions;
@@ -324,9 +327,10 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),getProject:id=>repos.project.get(id),
     updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),...(contents?{contents}:{}),
   });
-  const deliveries=createDeliveryCommands(db,{tasks:()=>repos.task.list(),strategies,workspaceId,actor,scope,operation,fail,uuid,text,canonical,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),sourceHistory,briefs:briefCommands,collaboration,...(contents?{contents}:{})});
+  const deliveries=createDeliveryCommands(db,{validateResponse:(taskId,gapId,basis,replaces)=>acceptance.validateResponse(taskId,gapId,basis,replaces),receivedResponse:(taskId,gapId,deliveryId,version,op)=>acceptance.receivedResponse(taskId,gapId,deliveryId,version,op),tasks:()=>repos.task.list(),strategies,workspaceId,actor,scope,operation,fail,uuid,text,canonical,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),sourceHistory,briefs:briefCommands,collaboration,...(contents?{contents}:{})});
+  const acceptance=createAcceptanceCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,canonical,sourceHistory,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),deliveries,collaboration,briefs:briefCommands,...(contents?{contents}:{})});
   return {
-    deliveries,
+    acceptance,deliveries,
     decisionMap(space){scope(space);const own=!db.isTransaction;if(own)db.exec('BEGIN');try{const result=readDecisionMap({workspaceId,cases:()=>repos.case.list(),tasks:()=>repos.task.list(),goals:()=>goals.list(workspaceId),caseGoal:id=>goals.caseView(workspaceId,id),caseGSA:id=>strategies.view(workspaceId,id),accepted:id=>collaboration.accepted(workspaceId,id)});if(own)db.exec('COMMIT');return result;}catch(e){if(own&&db.isTransaction){try{db.exec('ROLLBACK');}catch{try{db.close();}catch{}fail('STORAGE_UNKNOWN');}}throw e;}},
     selfCompletions,strategies,goals,casePlanning,caseRecords, projectRecords, tasks:taskManagement,briefs:briefCommands,collaboration,
     newOperationId: () => randomUUID(),
@@ -430,7 +434,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     events(targetWorkspace, caseId, projectId) {
       scope(targetWorkspace);
       if (projectId) { if (repos.project.get(projectId).caseId !== caseId) fail('FORBIDDEN'); } else repos.case.get(caseId);
-      const hasDelivery=deliveryTableExists(db);
+      const hasAcceptance=!!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='acceptance_events'").get();const hasDelivery=deliveryTableExists(db);
       const hasSelf=!!db.prepare("SELECT 1 FROM sqlite_schema WHERE name='task_self_completions' AND type='table'").get();
       const hasStrategies=!!db.prepare("SELECT 1 FROM sqlite_schema WHERE name='case_strategy_versions' AND type='table'").get();
       const strategyEvents=hasStrategies?`UNION ALL SELECT operation_id,workspace_id,'case',case_id,case_id,NULL,NULL,case_revision,'updated',actor_id,actor_name,operation_id,
@@ -446,7 +450,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
         FROM project_record_events WHERE workspace_id=? AND case_id=?
         UNION ALL SELECT id,workspace_id,kind,subject_id,case_id,project_id,NULL AS task_id,revision,action,actor_id,actor_name,operation_id,changes_json,occurred_at,reason,record_id FROM case_plan_events WHERE workspace_id=? AND case_id=?
         UNION ALL SELECT *,NULL AS record_id FROM task_events WHERE workspace_id=? AND case_id=?
-        UNION ALL SELECT *,NULL AS record_id FROM brief_events WHERE workspace_id=? AND case_id=? ${collaborationTableExists(db)?'UNION ALL SELECT *,NULL AS record_id FROM collaboration_events WHERE workspace_id=? AND case_id=?':''} ${hasDelivery?'UNION ALL SELECT *,NULL AS record_id FROM delivery_events WHERE workspace_id=? AND case_id=?':''} ${strategyEvents} ${hasSelf?'UNION ALL SELECT *,NULL AS record_id FROM ('+SELF_COMPLETION_EVENTS+') WHERE workspace_id=? AND case_id=?':''} ORDER BY occurred_at DESC,id DESC`).all(workspaceId, caseId, workspaceId, caseId, workspaceId, caseId, workspaceId, caseId,workspaceId,caseId,workspaceId,caseId,workspaceId,caseId,...(collaborationTableExists(db)?[workspaceId,caseId]:[]),...(hasDelivery?[workspaceId,caseId]:[]),...(hasStrategies?[workspaceId,caseId,workspaceId,caseId]:[]),...(hasSelf?[workspaceId,caseId]:[])).map<RootEvent>(row => ({
+        UNION ALL SELECT *,NULL AS record_id FROM brief_events WHERE workspace_id=? AND case_id=? ${collaborationTableExists(db)?'UNION ALL SELECT *,NULL AS record_id FROM collaboration_events WHERE workspace_id=? AND case_id=?':''} ${hasDelivery?'UNION ALL SELECT *,NULL AS record_id FROM delivery_events WHERE workspace_id=? AND case_id=?':''} ${hasAcceptance?'UNION ALL SELECT *,NULL AS record_id FROM acceptance_events WHERE workspace_id=? AND case_id=?':''} ${strategyEvents} ${hasSelf?'UNION ALL SELECT *,NULL AS record_id FROM ('+SELF_COMPLETION_EVENTS+') WHERE workspace_id=? AND case_id=?':''} ORDER BY occurred_at DESC,id DESC`).all(workspaceId, caseId, workspaceId, caseId, workspaceId, caseId, workspaceId, caseId,workspaceId,caseId,workspaceId,caseId,workspaceId,caseId,...(collaborationTableExists(db)?[workspaceId,caseId]:[]),...(hasDelivery?[workspaceId,caseId]:[]),...(hasAcceptance?[workspaceId,caseId]:[]),...(hasStrategies?[workspaceId,caseId,workspaceId,caseId]:[]),...(hasSelf?[workspaceId,caseId]:[])).map<RootEvent>(row => ({
         id: String(row.id), workspaceId, kind: row.kind as RootKind, subjectId: String(row.subject_id),
         caseId: String(row.case_id), projectId: row.project_id as string | null, taskId: row.task_id as string | null,
         revision: Number(row.revision), action: row.action as RootEvent['action'],

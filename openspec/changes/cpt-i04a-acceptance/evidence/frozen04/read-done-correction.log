@@ -1,0 +1,14 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 7000ms exceeded.
+Call log:
+[2m  - waiting for locator('#ed-decision') to be detached[22m
+[2m    19 × locator resolved to visible <select name="decision" id="ed-decision">…</select>[22m
+
+    at /workspace/artifacts/i04a/read-done-correction.mjs:2:1249 {
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

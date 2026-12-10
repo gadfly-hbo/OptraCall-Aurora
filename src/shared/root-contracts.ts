@@ -32,7 +32,7 @@ export interface CreateRootInput {
 }
 export interface CreateCaseInput extends CreateRootInput { background?: string; expectedOutcome?: string; priority?: Priority }
 export interface CreateProjectInput extends CreateRootInput { caseId: string; scope?: string; expectedDelivery?: string; dueDate?: string | null }
-export interface CreateTaskInput extends CreateRootInput { strategyId?:string|null;expectedCaseRevision?:number;expectedStrategyRevision?:number|null; caseId?: string | null; projectId?: string | null; summary?: string; purpose?: string; dueDate?: string | null; priority?: Priority; references?:TaskReference[];followupOf?:string|null;initialBrief?:{body:string;references:BriefSelection[];providedBy:string} }
+export interface CreateTaskInput extends CreateRootInput { reviewOf?:{taskId:string;deliveryId:string;version:number;expectedRevision:number}; strategyId?:string|null;expectedCaseRevision?:number;expectedStrategyRevision?:number|null; caseId?: string | null; projectId?: string | null; summary?: string; purpose?: string; dueDate?: string | null; priority?: Priority; references?:TaskReference[];followupOf?:string|null;initialBrief?:{body:string;references:BriefSelection[];providedBy:string} }
 export interface RenameRootInput {
   workspaceId: string; operationId: string; id: string; expectedRevision: number; name: string; reason?: string;
 }
@@ -41,7 +41,7 @@ export interface RootEvent {
   caseId: string | null; projectId: string | null; taskId: string | null;
   revision: number; action: 'created' | 'renamed' | 'updated' | 'status_changed' | 'closed' | 'reopened'
     | 'decision_created' | 'decision_corrected' | 'decision_replaced' | 'decision_withdrawn'
-    | 'self_completed' | 'self_corrected' | 'delivery_received' | 'delivery_repaired'
+    | 'self_completed' | 'self_corrected' | 'delivery_received' | 'delivery_repaired' | 'delivery_reviewed' | 'review_corrected' | 'gap_communicated' | 'review_task_created'
     | 'milestone_created' | 'milestone_changed' | 'agreement_saved' | 'task_organized' | 'task_terminated' | 'task_restored'
     | 'collaboration_changed' | 'brief_saved' | 'feedback_created' | 'feedback_corrected' | 'feedback_inactivated' | 'summary_selected'; actor: LocalActor;
   operationId: string; occurredAt: string; changes: Record<string, { before: unknown; after: unknown }>;

@@ -1,0 +1,10 @@
+✔ AC09 light 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (2216.39283ms)
+✔ AC04 real historical gap response becomes independent when same delivery latest version has a newer Brief contract (3151.633362ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5874.850619

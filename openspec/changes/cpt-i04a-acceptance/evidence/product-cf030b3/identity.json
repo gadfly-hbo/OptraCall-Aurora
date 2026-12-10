@@ -1,0 +1,264 @@
+{
+  "source": "cf030b305b9359a4182e99d010202029309fab3d",
+  "build": {
+    "commit": "cf030b305b9359a4182e99d010202029309fab3d",
+    "dirty": true,
+    "hostSha256": "4b04714c0e98c84bd18fcccc530e9dfe1f6a3aa30f1a2e511f86f246b82c63e3",
+    "client": {
+      "app.js": "75c061a1094968fd04df339af3554097a3dc64339caedbeeec95c6c3bae18ad5",
+      "app.css": "8a3e8686906106f45b39db4638eaee0a646f37e19ddc27b39ac26cd2dc80d16b",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "cf030b305b9359a4182e99d010202029309fab3d"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 16
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "host": "http://127.0.0.1:37071",
+  "dataDir": "/tmp/aurora-acceptance-gallery-aVZpcf",
+  "workspaceId": "3747751c-6eec-447d-bbc9-b6ee9c9c60ae",
+  "caseId": "e3dc2a60-6e2c-480f-a934-b81b3fe32098",
+  "taskId": "21b65f38-5ff6-421b-9236-5d14384efb0e",
+  "partialTaskId": "a9d978ac-e817-4a0b-8374-86a5b2fcf238",
+  "when": "2026-12-10T17:24:30.412Z",
+  "browser": "156.0.8078.79",
+  "scope": "actual fixed bundled local product, genuine SQLite/bytes and synthetic manual facts; headless Chromium, no shared account/session/DOM/CSS injection, no external channels/SDK/Mac",
+  "errors": [],
+  "images": [
+    {
+      "name": "01-current-round-light1440.png",
+      "url": "http://127.0.0.1:37071/tasks/21b65f38-5ff6-421b-9236-5d14384efb0e?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "a47fb93212ff64439d020c4006b21832bf4d923a355e451741c1ea9002ea52bc",
+      "size": 163534
+    },
+    {
+      "name": "02-review-light1440.png",
+      "url": "http://127.0.0.1:37071/tasks/21b65f38-5ff6-421b-9236-5d14384efb0e?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "6f2564e519641f9c97a9bc6f23857d77d10db6896600743c719709fa417fc2ae",
+      "size": 211530
+    },
+    {
+      "name": "03-supplement-light1440.png",
+      "url": "http://127.0.0.1:37071/tasks/21b65f38-5ff6-421b-9236-5d14384efb0e?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "18dee7584314e59a8d38fa1cac80074bc41fac922dfc183f880b10d2efc5308b",
+      "size": 229476
+    },
+    {
+      "name": "04-manual-reply-light1440.png",
+      "url": "http://127.0.0.1:37071/tasks/21b65f38-5ff6-421b-9236-5d14384efb0e?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "56dd541e27448708106332a53173c406198a561c3ffa5d0ee3c916134d051297",
+      "size": 245005
+    },
+    {
+      "name": "05-response-import-light1440.png",
+      "url": "http://127.0.0.1:37071/tasks/21b65f38-5ff6-421b-9236-5d14384efb0e?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "10d313eecccf836d2d75aab281d79a94949bf66055a2e2a40668223f3bdb9aba",
+      "size": 231365
+    },
+    {
+      "name": "06-pass-and-complete-light1440.png",
+      "url": "http://127.0.0.1:37071/tasks/21b65f38-5ff6-421b-9236-5d14384efb0e?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "9b720d97d74f29737836903f65a940d45fc17460cc3e4c00f87aad4a9b93f74b",
+      "size": 226174
+    },
+    {
+      "name": "07-completed-light1440.png",
+      "url": "http://127.0.0.1:37071/tasks/21b65f38-5ff6-421b-9236-5d14384efb0e?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "107da370f18018fbdf11746e3845970398e22c0358bb58374d433ea4f33e7138",
+      "size": 153581
+    },
+    {
+      "name": "08-correction-reopen-light1440.png",
+      "url": "http://127.0.0.1:37071/tasks/21b65f38-5ff6-421b-9236-5d14384efb0e?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "2e74560a221c1e969d8e7d9a751d726ec544af61b910a89a69891896595dd7f5",
+      "size": 228796
+    },
+    {
+      "name": "08b-explicit-state-effect-light1440.png",
+      "url": "http://127.0.0.1:37071/tasks/21b65f38-5ff6-421b-9236-5d14384efb0e?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "22b5ea6ccecbc714bde6733e37575e953d9cd4cbd628f8bfd825745cad0fb687",
+      "size": 231766
+    },
+    {
+      "name": "09-corrected-facts-light1440.png",
+      "url": "http://127.0.0.1:37071/tasks/21b65f38-5ff6-421b-9236-5d14384efb0e?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "05ee759d44ebca1b3365972ae3e52e0142c73422cd1b23455b96ca73a5b4e264",
+      "size": 186315
+    },
+    {
+      "name": "10-professional-review-draft-light1440.png",
+      "url": "http://127.0.0.1:37071/tasks/21b65f38-5ff6-421b-9236-5d14384efb0e?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "dcfaa1929614fdcd7cdc44cddd494dc8173736531b56cf2649d951f66033c4ca",
+      "size": 256282
+    },
+    {
+      "name": "11-case-outcomes-light1440.png",
+      "url": "http://127.0.0.1:37071/cases/e3dc2a60-6e2c-480f-a934-b81b3fe32098",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "97024b46d4e84c35e767399a5d19204b92e1b6d57cdf8724fee2896162cf5493",
+      "size": 134120
+    },
+    {
+      "name": "12-node-delivery-basis-light1440.png",
+      "url": "http://127.0.0.1:37071/cases/e3dc2a60-6e2c-480f-a934-b81b3fe32098",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "e028605bd5fa5df7afe8cd3aded537ae2afef7a865283130ea71bd39a8b81207",
+      "size": 193198
+    },
+    {
+      "name": "13-mail-facts-light1440.png",
+      "url": "http://127.0.0.1:37071/mail?task=21b65f38-5ff6-421b-9236-5d14384efb0e",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "22714b31d4a55d74e1ecdd237cf450e019087edb95870ebe52153943925863d9",
+      "size": 203773
+    },
+    {
+      "name": "14-original-gap-reader-light1440.png",
+      "url": "http://127.0.0.1:37071/tasks/21b65f38-5ff6-421b-9236-5d14384efb0e?tab=delivery&delivery=e374718b-a77c-4dd2-a6a5-5b10a41e3d31&version=1",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "1b70307253c3569b83ee3fc7917114c8a9daf2b807be575e72ec598e57d1be4e",
+      "size": 206823
+    },
+    {
+      "name": "15-correction-dark390.png",
+      "url": "http://127.0.0.1:37071/tasks/21b65f38-5ff6-421b-9236-5d14384efb0e?tab=delivery",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "b33617fdd6685180365fe30e6d6e231d5b6ca604bb49ff26d5072ec297fda8d6",
+      "size": 54099
+    },
+    {
+      "name": "16-correction-system-dark1024.png",
+      "url": "http://127.0.0.1:37071/tasks/21b65f38-5ff6-421b-9236-5d14384efb0e?tab=delivery",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "sha256": "31524c327e5e952e1098a80a6f4ef5f79575b3e5fbb5cf1652f66be7b5ce2b7d",
+      "size": 107602
+    },
+    {
+      "name": "17-correction-light390.png",
+      "url": "http://127.0.0.1:37071/tasks/21b65f38-5ff6-421b-9236-5d14384efb0e?tab=delivery",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "5abe1c4a67918eaced33cc9d4d7de9d4ebed783d627787532e45fbc17045e072",
+      "size": 53239
+    },
+    {
+      "name": "18-unknown-preserved-light1440.png",
+      "url": "http://127.0.0.1:37071/tasks/21b65f38-5ff6-421b-9236-5d14384efb0e?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "d309ce36de0a012c0d95b54d8498e5afd8fda63550d3dad1fb664bb53f780faa",
+      "size": 224730
+    },
+    {
+      "name": "19-original-recovery-light1440.png",
+      "url": "http://127.0.0.1:37071/tasks/21b65f38-5ff6-421b-9236-5d14384efb0e?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "edc97d7ed1f7f1172b8801870c0be2d91a6819b75eb0fd244f5eb2bbd081ebdd",
+      "size": 147021
+    },
+    {
+      "name": "20-critical-excerpt-blocked-light1440.png",
+      "url": "http://127.0.0.1:37071/tasks/a9d978ac-e817-4a0b-8374-86a5b2fcf238?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "sha256": "2404000a4a31f7d906eec13c2f5c84d92255b2ece8efc9790d5d503f75196008",
+      "size": 228619
+    }
+  ],
+  "unknownOriginalPostCount": 1
+}

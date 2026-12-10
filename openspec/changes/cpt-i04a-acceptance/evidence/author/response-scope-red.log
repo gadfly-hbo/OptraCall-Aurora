@@ -1,0 +1,25 @@
+✖ AC04/13 historical gap response cannot supersede a newer contract or another submission; independent old response preserves current completion eligibility (223.328136ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 508.964824
+
+✖ failing tests:
+
+test at tests/server/acceptance-boundaries.test.ts:31:1
+✖ AC04/13 historical gap response cannot supersede a newer contract or another submission; independent old response preserves current completion eligibility (223.328136ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/acceptance-boundaries.test.ts:32:826)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { code: 'INVALID_STATE' },
+    operator: 'rejects',
+    diff: 'simple'
+  }

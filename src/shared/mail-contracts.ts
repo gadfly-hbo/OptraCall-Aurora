@@ -10,6 +10,7 @@ export interface MailThread {
  recipient:string|null;
  blocked:boolean;
  waitingLocal:boolean;
+ acceptance?:{state:'ready';reviewed:number;gaps:number}|{state:'unavailable';reviewed:null;gaps:null};
  deliveries?:{state:'ready';count:number}|{state:'unavailable';count:null};
 }
 export interface MailDirectory {

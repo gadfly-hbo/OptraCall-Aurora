@@ -10,6 +10,7 @@ export type TaskParent<T> = {state:'ready';item:T} | {state:'none'|'missing'|'un
 export type TaskSourceRecord=CaseRecord|ProjectRecord|CasePlanningRecord;
 export interface TaskSourceView {ref:TaskReference;state:'ready'|'missing'|'unavailable';record:TaskSourceRecord|null;latestVersion:number|null;currentState:string|null}
 export interface TaskDetail {
+ professionalReviewOf?:{taskId:string;deliveryId:string;version:number};
  contract:'aurora.task-detail/1';item:TaskRoot;
  parent:TaskParent<CaseRoot>;project:TaskParent<ProjectRoot>|null;
  references:TaskSourceView[];followupOf:string|null;

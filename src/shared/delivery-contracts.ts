@@ -16,7 +16,7 @@ export interface DeliveryReceiveInput {
  workspaceId:string;operationId:string;taskId:string;expectedRevision:number;expectedCollaborationRevision:number;
  title:string;kind:DeliveryKind;summary:string;done:string;notDone:string;evidence:string;limits:string;
  source:DeliverySource;basis:DeliveryBasisChoice;materials:DeliveryMaterialInput[];
- replaces:DeliveryIdentity|null;
+ replaces:DeliveryIdentity|null;respondsTo?:string;
 }
 export interface DeliveryBasis {
  kind:'handoff'|'local-assessment';handoffId:string|null;adoptionFactId:string|null;
@@ -35,7 +35,9 @@ export interface DeliveryVersion {
 export interface DeliveryMaterialState {
  material:DeliveryMaterial;content:StoredContent|null;state:'ready'|'missing'|'forbidden'|'unavailable'|'link';
 }
+export interface DeliveryResponseSource {gapId:string;deliveryId:string;version:number}
 export interface DeliveryDetail {
+ response?:DeliveryResponseSource|null|undefined;
  contract:'aurora.delivery/1';workspaceId:string;item:TaskRoot;delivery:DeliveryVersion;
  materials:DeliveryMaterialState[];integrity:'complete'|'partial'|'unavailable';
  completeOriginal:boolean;
@@ -43,7 +45,9 @@ export interface DeliveryDetail {
  body:{materialId:string;contentId:string;text:string}|null;
  relation:'current'|'historical'|'local-assessment';
 }
+export interface DeliveryReviewSummary {id:string;decision:'accepted'|'supplement'|'rejected';corrected:boolean;completeTask:boolean;stateEffect:'keep'|'reopen';actor:LocalActor;recordedAt:string;gapCount:number}
 export interface DeliverySummary {
+ review?:DeliveryReviewSummary|null|undefined;response?:DeliveryResponseSource|null|undefined;
  id:string;workspaceId:string;taskId:string;version:number;kind:DeliveryKind;title:string;summary:string;
  basisKind:DeliveryBasis['kind'];handoffId:string|null;briefVersion:number;source:DeliverySource;
  actor:LocalActor;recordedAt:string;materialCount:number;replaces:DeliveryIdentity|null;supersededBy:DeliveryIdentity|null;
@@ -51,7 +55,7 @@ export interface DeliverySummary {
 export interface DeliveryDirectory {contract:'aurora.deliveries/1';workspaceId:string;item:TaskRoot;deliveries:DeliverySummary[]}
 export interface DeliveryReceipt {
  contract:'aurora.delivery-mutation/1';workspaceId:string;operationId:string;taskId:string;item:TaskRoot;
- action:'receive'|'repair';delivery:DeliveryVersion;changed:boolean;repair:{materialId:string;contentId:string;reason:string}|null;
+ response?:{gapId:string}|null;action:'receive'|'repair';delivery:DeliveryVersion;changed:boolean;repair:{materialId:string;contentId:string;reason:string}|null;
 }
 export interface DeliveryRepairInput {
  workspaceId:string;operationId:string;taskId:string;expectedRevision:number;deliveryId:string;version:number;
@@ -59,6 +63,7 @@ export interface DeliveryRepairInput {
 }
 export interface CaseDeliveries {contract:'aurora.case-deliveries/1';workspaceId:string;caseId:string;unavailableReferences:{taskId:string;state:'missing'|'forbidden'|'unavailable'}[];items:{task:TaskRoot;relation:'primary'|'reference';state:'ready'|'unavailable';deliveries:DeliverySummary[]|null}[]}
 export interface DeliveryCommands {
+ metadata(workspaceId:string,taskId:string,deliveryId:string,version:number):DeliveryVersion;
  caseFacts(workspaceId:string,caseId:string):CaseDeliveries;
  list(workspaceId:string,taskId:string):DeliveryDirectory;
  detail(workspaceId:string,taskId:string,deliveryId:string,version:number,options?:{signal?:AbortSignal}):Promise<DeliveryDetail>;

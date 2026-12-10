@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "f53493acd4433400051f6bce529673588a6e635f",
+  "schema": 15,
+  "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+  "actor": {
+    "kind": "local",
+    "id": "synthetic:i04d-migration",
+    "name": "历史本地登记者"
+  },
+  "caseId": "7f81eeb1-3386-4b9c-9526-5b8d006a3e45",
+  "taskId": "8967aedf-a773-4429-a3cd-736f4465063a",
+  "handoffId": "05f0f06a-3194-40dc-8275-b89b0686c6b3",
+  "contentId": "c8c16b2d-2684-42ba-b70a-cb6892500c37",
+  "completionId": "10e56956-4805-468c-84fa-79cc7417e894",
+  "body": "schema14原始材料，不含真实业务数据。",
+  "sqlSha256": "d415f6dcab194b962ca27f61a2ca3831492f5ba6957118b3bc458d44db6828ee",
+  "generator": "actual Aurora f53493a schema15 API, entirely synthetic; no source SQL rewrite"
+}

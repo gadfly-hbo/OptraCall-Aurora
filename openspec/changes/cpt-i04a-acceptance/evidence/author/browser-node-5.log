@@ -1,0 +1,40 @@
+AC-NODE-FORM 添加关键节点
+
+节点由你判断；原文和变更记录继续保留，任务状态不自动改变。
+
+节点名称
+节点日期可选
+节点说明可选
+修改说明可选
+关联核对依据 · 可选
+已保存任务／交付基准
+保留原依据；未选择时不自动引用
+明确移除原依据
+原要求闭环任务 · 当前轮准确最终成果 · 交付v1
+原要求闭环任务 · 管理基准r7
+
+保留记录时的准确任务或交付基准。可选准确交付版；关联与节点完成均不表示交付通过或Task完成。
+
+取消
+保存节点
+✖ AC08/CA11 actual Case → Task → saved Brief → manual adopted round → imported original → acceptance and independent node delivery basis reopen in MAIL/Case (11222.908771ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12134.651296
+
+✖ failing tests:
+
+test at tests/browser/acceptance.test.mjs:24:1
+✖ AC08/CA11 actual Case → Task → saved Brief → manual adopted round → imported original → acceptance and independent node delivery basis reopen in MAIL/Case (11222.908771ms)
+  locator.selectOption: Timeout 8000ms exceeded.
+  Call log:
+  [2m  - waiting for getByLabel('已保存任务／交付基准', { exact: true })[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/acceptance.test.mjs:28:451) {
+    name: 'TimeoutError'
+  }

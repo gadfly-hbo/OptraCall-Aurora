@@ -51,3 +51,10 @@ Final delivery metadata adds only source-linked images/review/check outputs/task
 
 
 Author whole final actual bundled browser at8fe129/129 PASS, fail/cancel/skip0,355619.776ms; raw all-browser-8fe0836.log. Current code core225, types/boundaries/build/smoke/audit and full real head225/129 allPASS. Complete cold product/requirements mapping and actual frozen/product review PASS. Remaining gates only final metadata closure and finalhead/PR/main Git/CI/receipt.
+
+
+## 最终工程交付回填（I04A 元数据维护）
+
+I04D 工单46已closed/completed，PR47 squash main `f53493acd4433400051f6bce529673588a6e635f`，唯一parent为STAR `c84a67b49124183d7ec878f88dd2346f1bbf422e`。最终metadata/head `fee539be1a48d597db7bd3e23e9d3d0ff88b0e37`，真实PR checkout `db64d8a076db25c6abd93fcbed27d3f7f71a9ba1`，三者tree同 `87d360beb05586280a43036fddffa3d86fe868e6`。实际head48584398007（25job149286622195/26job149286621511）、PR48585465556（149290524735/149290525902）、main48586617219（149294754139/149294754667）六job成功，每个核心225/225、Node26浏览器129/129，失败/取消/跳过0；构建/smoke/audit0齐。解码原始日志追加evidence/delivery-final/ci，不归一化原日志空白。
+
+完整最终metadata冷复核PASS全文及SHA256 `5bcd464f7b65e6a6ca62e74161a21fea3cd104894e40ab4bb77f6ec48dd20e8f`已在工单46回执7591706516精确回读，现保全evidence/delivery-final/finalmetadata-review.md。最终结案回执[7592136674](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/46#issuecomment-7592136674)已精确回读；工单46 closed/completed已验证。产品8fe及以前FAIL、CI失败、取消和历史pending段均保留历史身份，不改写旧结论。以上仅D包交付，I04A另工单48，非完整0.1.0发布，未操作两Mac。

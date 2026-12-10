@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "owner": "root",
-  "phase": "fixed full product review/screenshots225core+129browser+realcodeCI PASS; original cold/CI FAIL and cancelled scopes retained; final metadata/head/PR/main gates separate",
+  "phase": "I04D fully delivered PR47/main f534; final head/PR/main six actual CI logs and cold report appended during I04A; old failures/history retained",
   "files": [
     {
       "path": "author/all-browser-1.log",
@@ -392,6 +392,46 @@
       "path": "author/typecheck-ui-5.log",
       "size": 158,
       "sha256": "98ac764ef375c260473acf31f9a0269cc0f559a6f90b99a2482818ea068d71cb"
+    },
+    {
+      "path": "delivery-final/ci/head-node25.log",
+      "size": 56442,
+      "sha256": "87a9c78961741379252a5e6af498041e969ca46f017ade16dda0ca95944acd51"
+    },
+    {
+      "path": "delivery-final/ci/head-node26.log",
+      "size": 77848,
+      "sha256": "127c081081e46d48aed453a7153bdb736a779ff1561419fdf55a1b025f7b8f29"
+    },
+    {
+      "path": "delivery-final/ci/main-node25.log",
+      "size": 55889,
+      "sha256": "50592b112040a1dfb2193e7f18443baa46c8f828b2269e86fd8f0dbb37de8e11"
+    },
+    {
+      "path": "delivery-final/ci/main-node26.log",
+      "size": 77572,
+      "sha256": "dd98f0bf1bc199f972fe503d354a79c101a31bc2a3327246ff3a8d0a64ff3596"
+    },
+    {
+      "path": "delivery-final/ci/pr-node25.log",
+      "size": 56982,
+      "sha256": "2ec14e6ad308a87c768bf8783588c838b25c16fb186b5f9159397b2f39674602"
+    },
+    {
+      "path": "delivery-final/ci/pr-node26.log",
+      "size": 78300,
+      "sha256": "6518318f47171eee2240b5b45e4277e63691a4d19853fe3c500cb132eda65008"
+    },
+    {
+      "path": "delivery-final/finalmetadata-review.md",
+      "size": 4257,
+      "sha256": "5bcd464f7b65e6a6ca62e74161a21fea3cd104894e40ab4bb77f6ec48dd20e8f"
+    },
+    {
+      "path": "delivery-final/prior-manifest.json",
+      "size": 39110,
+      "sha256": "387a13504eda1440e5fc86d407b9d639607dccb37e7ef5a622b9fcf13893c7f8"
     },
     {
       "path": "frozen/demo-delivery-reader-dom.json",
@@ -1153,6 +1193,5 @@
       "size": 2270,
       "sha256": "382089735612e4dc32c7d2dd94bed53b3b5c84e5987ff4159ad10908c57744f3"
     }
-  ],
-  "product_candidate": "8fe0836b36329c761df1b85f40873d271bb73a05"
+  ]
 }

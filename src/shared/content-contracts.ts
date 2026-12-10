@@ -20,3 +20,6 @@ export interface ContentCommands {
  read(workspaceId:string,id:string,options?:{signal?:AbortSignal}):Promise<{content:StoredContent;bytes:Uint8Array}>;
 }
 export const CONTENT_MAX_BYTES=25*1024*1024;
+
+/** Full coverage is per material; a different full file cannot fill a required excerpt. */
+export function representationIsFull(value:ContentRepresentation):boolean{return value.kind==='original_bytes'||value.kind==='text'&&value.coverage==='full';}

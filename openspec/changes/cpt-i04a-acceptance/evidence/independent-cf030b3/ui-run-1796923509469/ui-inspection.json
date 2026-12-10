@@ -1,0 +1,158 @@
+{
+  "screenshots": [
+    {
+      "name": "frozen04-review",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923509469/screenshots/frozen04-review.png",
+      "url": "http://127.0.0.1:44135/#task/t03",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:25:11.999Z"
+    },
+    {
+      "name": "frozen04-correction",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923509469/screenshots/frozen04-correction.png",
+      "url": "http://127.0.0.1:44135/#task/t03",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:25:12.542Z"
+    },
+    {
+      "name": "product-review-light-1440",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923509469/screenshots/product-review-light-1440.png",
+      "url": "http://127.0.0.1:34289/tasks/a0ebd4d0-c843-45cd-87c1-ac74b429e4e9?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:25:13.621Z"
+    },
+    {
+      "name": "product-accepted-complete",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923509469/screenshots/product-accepted-complete.png",
+      "url": "http://127.0.0.1:34289/tasks/a0ebd4d0-c843-45cd-87c1-ac74b429e4e9?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:25:13.979Z"
+    },
+    {
+      "name": "product-archive-after-complete",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923509469/screenshots/product-archive-after-complete.png",
+      "url": "http://127.0.0.1:34289/mail?folder=archive",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:25:14.141Z"
+    },
+    {
+      "name": "product-correction-light-1440",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923509469/screenshots/product-correction-light-1440.png",
+      "url": "http://127.0.0.1:34289/tasks/a0ebd4d0-c843-45cd-87c1-ac74b429e4e9?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:25:14.748Z"
+    },
+    {
+      "name": "product-manual-reply",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923509469/screenshots/product-manual-reply.png",
+      "url": "http://127.0.0.1:34289/tasks/a0ebd4d0-c843-45cd-87c1-ac74b429e4e9?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:25:15.146Z"
+    },
+    {
+      "name": "product-gap-response",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923509469/screenshots/product-gap-response.png",
+      "url": "http://127.0.0.1:34289/tasks/a0ebd4d0-c843-45cd-87c1-ac74b429e4e9?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:25:15.622Z"
+    },
+    {
+      "name": "product-professional-draft",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923509469/screenshots/product-professional-draft.png",
+      "url": "http://127.0.0.1:34289/tasks/a0ebd4d0-c843-45cd-87c1-ac74b429e4e9?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:25:15.742Z"
+    },
+    {
+      "name": "product-node-exact-basis",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923509469/screenshots/product-node-exact-basis.png",
+      "url": "http://127.0.0.1:34289/cases/16dee5c3-48af-40e3-9f6a-dd51a5329ad8",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:25:16.631Z"
+    },
+    {
+      "name": "product-review-dark-390",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923509469/screenshots/product-review-dark-390.png",
+      "url": "http://127.0.0.1:34289/tasks/a0ebd4d0-c843-45cd-87c1-ac74b429e4e9?tab=delivery",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "at": "2026-12-10T17:25:17.233Z"
+    },
+    {
+      "name": "product-review-system-1024",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923509469/screenshots/product-review-system-1024.png",
+      "url": "http://127.0.0.1:34289/tasks/a0ebd4d0-c843-45cd-87c1-ac74b429e4e9?tab=delivery",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:25:17.732Z"
+    },
+    {
+      "name": "product-host-reopened",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923509469/screenshots/product-host-reopened.png",
+      "url": "http://127.0.0.1:34325/tasks/a0ebd4d0-c843-45cd-87c1-ac74b429e4e9?tab=delivery&delivery=4abf0fd1-12d5-439a-add4-b5636b8ece0d&version=1",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:25:18.321Z"
+    }
+  ],
+  "checks": [
+    "Frozen04 import, per-delivery decision and correction opened and rendered",
+    "Real UI import → full bytes approval → Task done → append correction reopen → manual reply → exact same-contract response",
+    "Professional draft readonly, preserved on close, explicit standard Task create",
+    "CA11 Case node exact historical delivery v1 persists independently from replacement v2 and acceptance",
+    "Bundled Host reopen preserves exact gap, prior acceptance and immutable historical version"
+  ],
+  "pageErrors": [],
+  "actualMode": "isolated headless Chromium with real bundled candidate Host; synthetic data only",
+  "mailboxAfterComplete": {
+    "sidebar": "收件箱\n0\n草稿箱\n0\n已外发\n0\n全部任务\n1\n已归档\n1",
+    "server": [
+      {
+        "id": "a0ebd4d0-c843-45cd-87c1-ac74b429e4e9",
+        "status": "done",
+        "acceptance": {
+          "state": "ready",
+          "reviewed": 1,
+          "gaps": 0
+        }
+      }
+    ]
+  },
+  "mailboxArchiveAfterClientNavigation": "已归档\n1 封任务\n信箱视图\n任务中心 · 表格/看板\nCase 总览\n全部 Case 与独立任务\n独立任务 · 未关联 Case\n独立冷复核 Case\n＋ Case\n全部\n需我处理\n有交付\n外部接收对象待核对\n12/11\n独立冷复核准确任务\n\n打开阅读任务说明书与准确往来\n\n独立冷复核 Case\n已完成\n1 份已接收交付\n1 份有验收记录 · 0 条原要求缺口\n外发与往来\n编辑说明书\n完整任务页 ↗\nT-000001\n已完成\n普通优先级\n独立冷复核准确任务\n创建人\nagent\n收件方\n尚未指定 · 本地准备\n所属 Case\n独立冷复核 Case\n期望收回\n尚未设置\n编辑任务信息\n当前保存 v1\n准确已发出 尚未登记\n明确采用 尚未登记\n\n当前保存版\n\n任务说明书 v1\n\n本地保存版本，不代表已外发、发布或满足全部交接条件。\n\n编辑正文\n粘贴外部全文\n检查整稿\n\n保存人 agent\n12/11 01:25\n\n原要求：保存完整报告和依据，人工验收；不推断业务效果。\n\n当前保存版资料与准确版本历史\n外发与进展\n\n管理准确要求与协作事实，执行在外部完成\n\n外发任务\n本地管理\n已完成\n外部最后已知\n尚无已记录的外部交接\n没有可信渠道实时回执\n进展按需接收到本地\n\n手工事实按实际依据登记；当前未连接市场，此处不代表外部实时状态。\n\n最后本地登记 尚无准确记录\n核对本地记录\n当前保存版\n说明书 v1\n本地修订，不自动交接\n本次发布 / 交接版\n尚无准确版本\n完整正文与资料固定\n对方确认采用版\n尚无准确版本\n收到明确确认后才成立\n查看交接\n当前有效委托与待确认新版\n全部交接记录 · 0\n尚未准备外发\n\n先核对当前保存的正文、接收对象和本次选材；准备材料不会产生外发事实。\n\n交付与验收\n＋ 导入已有成果\n进展按需接收到本地\n\n外部渠道尚未连接；当前仅显示人工接收并保全的本地记录，不代表外部实时状态。\n\n接收最新进展\n交付来源\n当前有效委托\n全部交接记录\n本地核对 / 原交接待核对\n本次显示 0 份 · 本地已接收 1 份\n\n另有 1 份本地核对成果。查看这些成果\n\n此来源暂无已接收交付\n\n可接收外部提交，也可导入任意工具中已完成的成果；来源未知的部分明确保留。查看全部已接收交付\n\n外部交接待核对。外部渠道尚未连接；交付可人工导入并保全；验收与人工传达分别记录。"
+}

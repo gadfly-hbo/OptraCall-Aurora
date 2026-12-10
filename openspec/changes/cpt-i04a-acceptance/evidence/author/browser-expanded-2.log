@@ -1,0 +1,21 @@
+✔ AC09 real UI current local original → acceptance → completion → reopen original receipt after Host restart (3759.915874ms)
+✔ AC04/05 real UI original gap, separately recorded manual reply and exact response preserve original Brief/version/conclusion (3484.145487ms)
+✔ AC07 professional review opens scoped preserved draft without creating; explicit Task creation links source and actual SELF opinion is selected separately (3326.438483ms)
+✔ AC09 lost acceptance ACK preserves exact authorized request; reload resolves original without another POST and preserves other-window draft (4133.254216ms)
+✔ AC09 light 1440 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1897.07984ms)
+✔ AC09 light 1024 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1880.715249ms)
+✔ AC09 light 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1766.052108ms)
+✔ AC09 dark 1440 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1967.251394ms)
+✔ AC09 dark 1024 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1732.447262ms)
+✔ AC09 dark 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1775.487536ms)
+✔ AC09 system 1440 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (2145.238107ms)
+✔ AC09 system 1024 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1816.959132ms)
+✔ AC09 system 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1798.571711ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32126.896629
