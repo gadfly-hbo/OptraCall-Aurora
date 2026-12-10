@@ -1,0 +1,22 @@
+✖ browser XF04/05 (I03T): Case agreement prefill is removable and saves an exact source without Project organization (2315.171637ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3012.527074
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:110:1
+✖ browser XF04/05 (I03T): Case agreement prefill is removable and saves an exact source without Project organization (2315.171637ms)
+  locator.click: Error: strict mode violation: getByRole('button', { name: '新建任务', exact: true }) resolved to 2 elements:
+      1) <button class="btn primary">…</button> aka getByRole('button', { name: '新建任务' }).first()
+      2) <button class="btn secondary small">新建任务</button> aka getByRole('article').getByRole('button', { name: '新建任务' })
+  
+  Call log:
+  [2m  - waiting for getByRole('button', { name: '新建任务', exact: true })[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:112:199)

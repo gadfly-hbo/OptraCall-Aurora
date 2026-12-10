@@ -19,6 +19,14 @@
       "bytes": 566,
       "sha256": "11b3cf547c69c5a61169013905437c37dd73034b48dbeae5bc063381bbaa6372"
     },
+    "browser-locator-green.log": {
+      "bytes": 251,
+      "sha256": "5e997a47522c2780c338355d0ae1a559a8dee7d677cf65fd030288621d5abda2"
+    },
+    "browser-locator-red.log": {
+      "bytes": 1044,
+      "sha256": "09c796d461ff2d882fb59856839e54c282d4e6fa24aafd5d7bb94db3cc470bd1"
+    },
     "browser-second.log": {
       "bytes": 2110,
       "sha256": "77580ae558ed9464a6f971b070ba52d3ecdb9cefefc242a8e343efe6488ad113"
@@ -110,6 +118,22 @@
     "commands-third.log": {
       "bytes": 243,
       "sha256": "b4803219bdd7344bc46aeb9379ba40d20087ec36c8897d74354b4f8cf43f9a67"
+    },
+    "delivery-ci/head-node25.log": {
+      "bytes": 53368,
+      "sha256": "4241488f965732c5eeb4889cc5b146f3bd45d1cf2e93505af4e3c4dea16a5e73"
+    },
+    "delivery-ci/head-node26.log": {
+      "bytes": 71817,
+      "sha256": "c5e548ca39ee895752ac551822ff72455df82a90e5ee8e29d9ad7b23a0887422"
+    },
+    "delivery-ci/pr-node25.log": {
+      "bytes": 54053,
+      "sha256": "6b0e869cdf29c185dd396b9e06e19377022ebb4c97c251a9b7233144650ecdd1"
+    },
+    "delivery-ci/pr-node26-first-fail.log": {
+      "bytes": 74138,
+      "sha256": "1c8dea4befb8c98ed91704dfdc07a4182e20117cd15be306e20c5ed9ec963cb8"
     },
     "demo-after.txt": {
       "bytes": 2446,
@@ -238,6 +262,14 @@
     "independent/manifest.json": {
       "bytes": 7932,
       "sha256": "612bf17d4734da60ca8aa536cbe37bb67a588bcb6e1e0b07d8e37fec02d6de70"
+    },
+    "independent/metadata-byte-verification.json": {
+      "bytes": 25851,
+      "sha256": "9699aee81890da3969546e14b2a3188c51464f27ed90cd9111650292900e73ae"
+    },
+    "independent/metadata-review.md": {
+      "bytes": 4451,
+      "sha256": "d46186cf977db255d21900c56e11f930068109dd977e8e6a41902d9d497622d7"
     },
     "independent/paths.txt": {
       "bytes": 1698,
