@@ -1,0 +1,891 @@
+{
+  "base": "c84a67b49124183d7ec878f88dd2346f1bbf422e",
+  "head": "e22a253fd3c44b7fad603825e219b1f0e3856d0b",
+  "paths": 176,
+  "sourceUnchanged": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "44b9073a722b505bd08519d1f5e3161d1ee7efac9fc9dcdce71851a61d63257e",
+      "matchesFixed": true
+    },
+    {
+      "path": "docs/ui-baseline.md",
+      "sha256": "13391d42edc80ef2cb99851881023472fc1b85032c2b56364e108d6c2f670bdc",
+      "matchesFixed": true
+    },
+    {
+      "path": "docs/v0.1.0-coverage.json",
+      "sha256": "025029cd3289bfb598ab50f72125e516634eee279add320599573fbd03bdf913",
+      "matchesFixed": true
+    },
+    {
+      "path": "docs/v0.1.0-execution-plan.md",
+      "sha256": "6c29ada1711a27293fdaad19736e515c351c6d958ea2981ef6a3f8f90c5bed45",
+      "matchesFixed": true
+    },
+    {
+      "path": "docs/v0.1.0-task-index.md",
+      "sha256": "3a153d3aa2084132ba20b5a1a88d3c2d96a8e57cafa080779e2c71c53c876df0",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/browser-reading.md",
+      "sha256": "7218c6f0ba54f5897073fd4620239dec46a57d58b5a8aaf115f81292e78d64a4",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/all-browser-1.log",
+      "sha256": "34973540abdbf23b6b840c9e9466510132c730492b2f14383abe36190338f4f5",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/backend-2.log",
+      "sha256": "772a8908301e5658cb261d85bb88583b850300b253c9b52006c9512051675aac",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/backend-3.log",
+      "sha256": "53a562d9cb4ffc34def0b62fe8875de891079fbd7c46d0b2eff1b3959b22b328",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/backend-4.log",
+      "sha256": "50a871f28b1e1b0f34415133f5abd0b51fb7b28085ce29ccca5622af58618b6d",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/backend-5.log",
+      "sha256": "e56b29e7b6d9e2001f999e42bb341bfcefba342469bfb4328f4103e6d5cf5ee0",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/backend-6.log",
+      "sha256": "a7eb9a6a1a0aff1523f49b97cd408e168b9d5b9686ea80a59ce509c5e1f59c8d",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/backend-7.log",
+      "sha256": "4d11625faceadc38d4fbb817f123404dd653afdb9b95d963315ffdc5a5fd0cfc",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/boundaries-1.log",
+      "sha256": "1735e1ddab6a2dae4a37fd86d7f7916a054c7dad621e81b955c2e35722977bc0",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/browser-1.log",
+      "sha256": "f1c5c7d94487b0c23d4ab5a57eba2e00cfbb0b62fb2de853208b9342a3787a25",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/browser-2.log",
+      "sha256": "bf8e86c642c3f8436b9c04f898e9d2a54b06cbee3be246aef70c8b2e114600fa",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/build-1.log",
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/build-2.log",
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/build-3.log",
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/build-4.log",
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/core-1.log",
+      "sha256": "f3703a82a8a6431d6b041a02971a837d70cddcdb73c1d3a106fb12bdae11f0c5",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/core-final-1.log",
+      "sha256": "0bbb9ea60870e28832788b30a9bcfbfac282628260b87233ef1ebf9baf68b549",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/first-green-attempt.log",
+      "sha256": "6738423788b64567b229714bfa2e5cb3d25c75ce83eb4e548056d19de5e074bf",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/first-red.log",
+      "sha256": "b8ad1b7cb4cb8754bf8e9cdfc943526741518881bb796937ad54c42a707cc9d4",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/http-strict-1.log",
+      "sha256": "3a588a6fdd12340fd9d4fa0ea5c469fdcd747c3f1840dd05a1c0f199342279f4",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/http-strict-2.log",
+      "sha256": "e40829825832fa627688d1af75a2684954265100c8b2816ee134f8ae214eed77",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/mail-wait-repro.log",
+      "sha256": "75e2bbd612d734d5500ed7ef009068350aa8b769c510b517badc69431e23c66d",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/make-v14-fixture.log",
+      "sha256": "69c40a5aab9328fecf643eda5fa41dfdab0a5a9c571cdfc5aa0fba001b481c1d",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/read-delivery-tab-2.log",
+      "sha256": "c6d98b8f5076e7b5555ca13c137e9074ffa33a06c5ae0f1b1b38b0405eba35e1",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/read-delivery-tab.log",
+      "sha256": "7e42f3ba9c03c552886c11079d05f5b60f2c203e212b993fe329103993c15a90",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/read-delivery.log",
+      "sha256": "757c835d020463a9d9aae849ec015ddb859e01add47cd8e698d44ab07a4d0b68",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/read-demo.log",
+      "sha256": "662e307e07402a432f78abe7ab0774dac662a75f3e4cdf16b2ba101de1ceed23",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/read-import-form.log",
+      "sha256": "4fe973b753c319bd6759e03c6f72f0c5b494a17d0397ac472aa3bae2d740c317",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/read-partial-more.log",
+      "sha256": "2f6b4894add7c002ca91710ca9f7646e9f0b9ae5c7b3fdb2debcbcf4cd04fad7",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/read-partial-receipt-2.log",
+      "sha256": "5e398b631f5960baf9ab6336a89dbfbf2141fc6b4c6406caa1a28f26b09d5117",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/read-partial-receipt.log",
+      "sha256": "3e9738c1c38b164a01efde930c522bba63fef0cf22a5f8d4782214226d2b8719",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/read-task-delivery.log",
+      "sha256": "38f2de3346629e91054298dc877541e4547e72018a53e477f8c26210b1a29b25",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/read-unbound-2.log",
+      "sha256": "d7f9e7cf01a351949d1b4cea9e856a9117c23a86949d2c9dda170690bbea591f",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/read-unbound.log",
+      "sha256": "7f87105c834aa2506e838ac073696b37b8e57adc3deb73038cf608a6ae45ef16",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/reference-and-first.log",
+      "sha256": "62db5d4f96cdad9d2f162c84de0797c3833bb38e5cafe9d13d96d501713defad",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/reference-extraction.log",
+      "sha256": "7a20f5cac8dbabc4f087c46fc93a784ff8a760a52d08ce5511729c4888abf91d",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/smoke-1.log",
+      "sha256": "3f48ed77f1f7241e304635dadd0d9dee72d2c1e648471dd818e69a7c472e146a",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/typecheck-2.log",
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/typecheck-client-first.log",
+      "sha256": "ca0d7692025c9aa4726317b35d8bd04ab25d6843c0de3c81deb7221be7f8fc97",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/typecheck-client-strict.log",
+      "sha256": "dcd3643178ddd15f10228d12baa0e2ee730f7cd89eeddd469896154b9e068e16",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/typecheck-final-pre-review.log",
+      "sha256": "fe43090ff7c770341805bf56770e637d56e578e4502c9c30e7c9ece38c4497a0",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/typecheck-pre-review-2.log",
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/typecheck-ui-1.log",
+      "sha256": "adabd0ebebd0afad18b8accfa777764b770054ae3c578a835752a747de660cc9",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/typecheck-ui-2.log",
+      "sha256": "adabd0ebebd0afad18b8accfa777764b770054ae3c578a835752a747de660cc9",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/typecheck-ui-3.log",
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/typecheck-ui-4.log",
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/author/typecheck-ui-5.log",
+      "sha256": "98ac764ef375c260473acf31f9a0269cc0f559a6f90b99a2482818ea068d71cb",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/frozen/demo-delivery-reader-dom.json",
+      "sha256": "8b5467656b061f7173ac0677ec295da0f3a5ce9d274d0c651efc4892cfeba53a",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/frozen/demo-delivery-reader.png",
+      "sha256": "47e3798957f6b1ddd497eb39991e93c0318c4bf37cb14ff78cb0c40926efd328",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/frozen/demo-delivery-tab-dom.json",
+      "sha256": "4e1d3bd74e7c06b36ffc88a3cfc8d325c66139dbf5737a7bd16f1923f0701c8c",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/frozen/demo-delivery-tab.png",
+      "sha256": "82ca4a0b653d19f50864947ebf85a97f07d35ad68bcf2b6963cdba1b3f9f11ed",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/frozen/demo-entry-dom.json",
+      "sha256": "672ce06061512c7f053b1f76656442b1e509d0fc4945028843d6a375e3fd6e50",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/frozen/demo-entry.png",
+      "sha256": "a421a37027ef02ab6244c668d002939a386d357bec1c0f894ebc826c20aadf6c",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/frozen/demo-import-filled-dom.json",
+      "sha256": "3d58e9e2aaa7e2e65466e0256bd4564e9438d5f129d79ce265f3aed39a641347",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/frozen/demo-import-form-dom.json",
+      "sha256": "4e1d3bd74e7c06b36ffc88a3cfc8d325c66139dbf5737a7bd16f1923f0701c8c",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/frozen/demo-import-form.png",
+      "sha256": "9e9791b7157d0e948a33687773bffefaaa25f87c0dfd389ca4ac0dc8e0742251",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/frozen/demo-partial-narrow.png",
+      "sha256": "176aa4f834afc7cd828faadede671ac174e4ba95fd425c2fd7701dfa43724314",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/frozen/demo-partial-reader.png",
+      "sha256": "382844440373d3562fc4775ad67eac2d61e9cb36a1e95838e8e24b5915e7a2dd",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/frozen/demo-partial-receipt-dom.json",
+      "sha256": "7d68f4499685db7fbbe0713efb5de52c83e89aefa82700f031afcc75fb186b76",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/frozen/demo-partial-receipt-recheck.png",
+      "sha256": "fdbf1547c6fe2c682f1381858019be73eb2634d6ec6200c1b89666d4cdc1e3f0",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/frozen/demo-partial-receipt.png",
+      "sha256": "268d8941c71b98621ab197b44658c6fc55ac8642f4e87e63dec51f9b56564ea1",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/frozen/demo-task-page-dom.json",
+      "sha256": "35f3a6074de5ccd47199638b18f87af6c7572af1b8ebd901c57e83a2cad0f8fe",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/frozen/demo-task-page.png",
+      "sha256": "71dfbee1beacd09f2c2200fa49326916a273463079b6dad23ff59eaba9a4c614",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/frozen/demo-unbound.png",
+      "sha256": "74f6a6237ccf8040aea3d5941ce50cea7ef95b6fe7f7f6fcb8b0f7065c185113",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/manifest.json",
+      "sha256": "aa2dcd0de98b03b3c6a9fdb771b4c4840db3ffe4a1ad584c24da3ffd0c49c7d9",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-delivery-tab-2.log",
+      "sha256": "c6d98b8f5076e7b5555ca13c137e9074ffa33a06c5ae0f1b1b38b0405eba35e1",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-delivery-tab-2.mjs",
+      "sha256": "a1ea512f1df21c0d916e2a1d51db37dd7867bca5a697e8b2329281bca1c77112",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-delivery-tab.log",
+      "sha256": "7e42f3ba9c03c552886c11079d05f5b60f2c203e212b993fe329103993c15a90",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-delivery-tab.mjs",
+      "sha256": "69cdc4289d81cefce4c0fe5961b375bb6c876f4912229ea7b9832a4d5b785987",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-delivery.log",
+      "sha256": "757c835d020463a9d9aae849ec015ddb859e01add47cd8e698d44ab07a4d0b68",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-delivery.mjs",
+      "sha256": "3a8f6d8e5324aa46c1817cc9de6f1197c21945b0b88cf36990c8d90bece7f684",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-demo.log",
+      "sha256": "662e307e07402a432f78abe7ab0774dac662a75f3e4cdf16b2ba101de1ceed23",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-demo.mjs",
+      "sha256": "1f3a8539f3489ecdd2e390fc653fff384825fd3e280fd685021d416968352fa2",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-import-form.log",
+      "sha256": "4fe973b753c319bd6759e03c6f72f0c5b494a17d0397ac472aa3bae2d740c317",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-import-form.mjs",
+      "sha256": "17ea1b7dd69d17b550b0bf2eab4f7c4f5dd36f7f04c4ce9a1efe03f256e13723",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-partial-more.log",
+      "sha256": "2f6b4894add7c002ca91710ca9f7646e9f0b9ae5c7b3fdb2debcbcf4cd04fad7",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-partial-more.mjs",
+      "sha256": "8168b4885634d8911b7000243f9588d95f73c533c182312dfea16b389e57afb7",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-partial-receipt-2.log",
+      "sha256": "5e398b631f5960baf9ab6336a89dbfbf2141fc6b4c6406caa1a28f26b09d5117",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-partial-receipt-2.mjs",
+      "sha256": "23451b54de7f61748916c9c5b316cf08d7dcfae4d66d42d3c1378d2d6c1ce296",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-partial-receipt.log",
+      "sha256": "3e9738c1c38b164a01efde930c522bba63fef0cf22a5f8d4782214226d2b8719",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-partial-receipt.mjs",
+      "sha256": "9e284fc34ffcb2b0fcbe9f1de2e3977cf46556c18acc5e5ea9c1bb81be0de468",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-task-delivery.log",
+      "sha256": "38f2de3346629e91054298dc877541e4547e72018a53e477f8c26210b1a29b25",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-task-delivery.mjs",
+      "sha256": "47bc453368774b6b0b6041ad30e2d71cefeda57957a636d75508c11061da64f5",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-unbound-2.log",
+      "sha256": "d7f9e7cf01a351949d1b4cea9e856a9117c23a86949d2c9dda170690bbea591f",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-unbound-2.mjs",
+      "sha256": "f5b1b54e3ba64941534998371e3c8ed1a50e03c7bcacc0310e7296f976e2d4bf",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-unbound.log",
+      "sha256": "7f87105c834aa2506e838ac073696b37b8e57adc3deb73038cf608a6ae45ef16",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/evidence/reading/read-unbound.mjs",
+      "sha256": "382089735612e4dc32c7d2dd94bed53b3b5c84e5987ff4159ad10908c57744f3",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/result.md",
+      "sha256": "4ed053665b7a9987cdd7c712bb1ad4765011dca532dbbb45cfe56e15fa087be4",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/reuse.md",
+      "sha256": "17eaa110c3ffd3479cd59f7dfe267c6f518a76614b4cc07d6000a58277337fd0",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/spec.md",
+      "sha256": "8df822c342c848bba1cd9f502134a64417510c1fbdf6360537d3ebd1d830f6b0",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/cpt-i04d-deliveries/tasks.md",
+      "sha256": "1c3e2072381f9be04b4eec618f7a52858cc22a3018159957647a2670381cf7e2",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/delivery-ci/head-node25.log",
+      "sha256": "0911651d6747b3e66bad13e3f59341c611f0f80389746646a24e41a7d4f9d710",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/delivery-ci/head-node26.log",
+      "sha256": "ed6f5961a0029d5604b646b3d7409bfa7a37ae995f7dd58b95021af900d40d7b",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/delivery-ci/main-node25.log",
+      "sha256": "2053380eab94f1896569dd17202a85df2747b5ade4da07fc1f00455ca1d64ec9",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/delivery-ci/main-node26.log",
+      "sha256": "98473ab0171116b21101bf7a6bb2ed46191cf7639c7fd85d4eb9e9646b75b3a2",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/delivery-ci/pr-node25.log",
+      "sha256": "f1f378d6e6776b78860d4ecd0c356c8728b879d0fc4f30628727f7f06af7a5e3",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/delivery-ci/pr-node26.log",
+      "sha256": "afc2b7cffa5eacfbcae6ae78ecd425cf1e536408302f7db4b602fe963a141afe",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/independent-finalmetadata/checks.json",
+      "sha256": "0bda47e5a4c3571c55d6d36571086cb3341de0bc8027759add2c6f86293e9848",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/independent-finalmetadata/diff-check.json",
+      "sha256": "8a2a174a516fcaa5f0549b6d1928e8478e76016b9c336ab20252305400b92344",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/independent-finalmetadata/evidence-manifest.json",
+      "sha256": "b94f5e7bf50aa7738cf16c71c732cb2f0a554a8b25f6d57ed24a4a439093bafb",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/independent-finalmetadata/final-delta.json",
+      "sha256": "660daa0814870ac2618197aa15f8a65e73796150b4532fbeb1d7cabc5cb0e8fe",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/independent-finalmetadata/final-full-mapping.json",
+      "sha256": "870cdc244886a05cfda726bdc0fae56898b83c0c044a5419e9c7952e31b70b9a",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/independent-finalmetadata/history-ci-link-check.json",
+      "sha256": "25cbf9e0802b8bcf10035c949f24f9c3270a45d5cf3fbcca780e8f25dd9c80b2",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/independent-finalmetadata/manifest-check.json",
+      "sha256": "8cff2c756c732589b42feb2c3a8a358cefe9540ad6006d595a5613ccdaae1528",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/independent-finalmetadata/original-byte-check.json",
+      "sha256": "98045274dfa567b56fd9453c4616087f29a646e1ea9316a89f6a9498ca10fcd9",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/independent-finalmetadata/png-check.json",
+      "sha256": "6388dd945d4ba57d4540d6b819040eb37206c1ac79ffe751ee5d7d5e9fca0bf3",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/independent-finalmetadata/product-identity.json",
+      "sha256": "60a63319ca0b951fbda20021c1510770928e7185c8842e191c07a3ecd7c3c092",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/independent-finalmetadata/report.md",
+      "sha256": "e9319523861626924a82925fca9e7262980b3728bb5aaf07bb75d4a090546880",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/independent-finalmetadata/text-check.json",
+      "sha256": "11f34e3d1407b36f34cbdde55ef0b053dac5b3dadafee33e2a55e95439ad2371",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/evidence/manifest.json",
+      "sha256": "7aa11bb02b2af8550d6f7a86868bbfbaeaabf43ab5d216f05de14a2a577bef13",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/result.md",
+      "sha256": "284f7edaf0ad56af38cc2b1d4e93beb39058a243db0dcda6e8d8ab2832d1f4ed",
+      "matchesFixed": true
+    },
+    {
+      "path": "openspec/changes/star/tasks.md",
+      "sha256": "0616c5938500b2c115ffd71ec1d31f648aa412f20bfe3a0ca80718490b374637",
+      "matchesFixed": true
+    },
+    {
+      "path": "scripts/smoke.mjs",
+      "sha256": "b9d215203222e49743f461fd4d85d97485e1085b1b4d2315a58e8199d5191d11",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/client/api.ts",
+      "sha256": "66367118b5056e70c26a3b52be2afac294a8b4a8d78765ce4c8829551dc26941",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/client/app.tsx",
+      "sha256": "91346ed7a522d94df4aa0b7c8b2fe69415763a28fb113da5409ea7dc023b3cd5",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/client/case-planning-api.ts",
+      "sha256": "767ab3b13db4a2f6d8cc05de91b8c4ce30024d968bcfb483eff51e61c297798d",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/client/case-strategies.tsx",
+      "sha256": "58ba45d24338a62ed217e2645fbaf3f252f5323ce2cda62b701f9a3a5272700d",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/client/collaboration-api.ts",
+      "sha256": "f68a9a333c8c85baf60bcb2a5075852aba31d5b77eb2830d7e8e644d6a16592c",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/client/deliveries.css",
+      "sha256": "03a15f3feca03170e06837eb7e00f9795802f07d9f42c610f0ec83f4689d72e5",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/client/deliveries.tsx",
+      "sha256": "f1b3a30f8805979165ee621a633e1e9525af8d2220bdc6270f93bf3292e76a75",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/client/delivery-api.ts",
+      "sha256": "bb3f17cb4ae02f20b3656468cab114f772bc369a82e9b97fcf441cd0c8dbb43b",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/client/delivery-storage.ts",
+      "sha256": "b39216783992ba881d5b9f3550c9b3548b87c8ee1d44c5b539d4cb8ebda0b5b7",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/client/mail-api.ts",
+      "sha256": "7a35588240028a35a2c091cbf49cf1b5fc6753799f059be9eb2a1e0724ac86b1",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/client/mail.tsx",
+      "sha256": "748a61eca1dbdeee5d16c39c861409c3c0d2432d7e93cd601b345f5528a0ed2c",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/client/management-api.ts",
+      "sha256": "9907ec15442d3900eb9364145601f62de9bdf644d6bcaeee3548801e605f71f3",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/client/self-completion-storage.ts",
+      "sha256": "b1bb25651104f123d2896e9eabdb4f2829e9718662b396953f2f7dff2aaf2404",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/client/self-completions.tsx",
+      "sha256": "7164cf607382d32533014c8c65e707f87c4ee893d8b5297f84f657228f7fc00c",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/client/task-forms.tsx",
+      "sha256": "8b5e6e9d4b8e8656bec00f8fb1bf14848c6b797fc9ddbef85a72650bd4aa6963",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/client/tasks.tsx",
+      "sha256": "ced5f239fd16142d1b8de787352a5c7c878858cabd66d19d01455a441c1b2f65",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/server/accurate-references.ts",
+      "sha256": "cae1c04f462f12604a3d4f977ab9812f6706dfe4e68fbda3cc269d412df145ed",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/server/case-planning.ts",
+      "sha256": "9408b68123f0f3f772c5a64df13fe9f3d235d9af08f643d31dfbb2174cee3e94",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/server/collaboration-commands.ts",
+      "sha256": "be735de3a56e758b6de64469e796aa722318156e0d625b23855d7ce577e9c802",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/server/collaboration-http.ts",
+      "sha256": "24c593c71c8aad962fea66de2ae883e4033755c728dbb510ec4f9f3af28f66f3",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/server/deliveries.ts",
+      "sha256": "b9ebfe29d5dc8fa9ed96f15b02b76dc1fcc8bda67766e35fe8345b6728ecd208",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/server/delivery-http.ts",
+      "sha256": "fa8f5c46377e15b2e623fc123c239e0f64383f1eee1d5d577a33970d73d9e469",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/server/delivery-schema.ts",
+      "sha256": "67c8cc96c2ac96114177445d872827e2327e7c0b44f6654b42952178a53c9590",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/server/local-host.ts",
+      "sha256": "65f9886a3fa120719bc0672fecaadf407036621c26d0fdfbc404abdbc24bd368",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/server/mail.ts",
+      "sha256": "63064abc9d9ee588f65e94c6fcca4b2248119c7743643607c064eb193e0435f1",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/server/root-commands.ts",
+      "sha256": "55232f84495198b763e4b4a04fdf6f13c446834d89547eb164af288667826721",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/server/root-schema.ts",
+      "sha256": "c9956fdf9a69d40331a108cd7b0af0c004fbf773d3ad01c9df92ed21eebd16fe",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/server/storage.ts",
+      "sha256": "b0ee4f7f4f58422c741aa5e67546e414e19638cace80af74b0d527e6bf817c6d",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/server/task-management.ts",
+      "sha256": "93f5ff09aae74da25a5fc48ea7490376e5aaf8e2127de135b0e0a1a5b62d3c77",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/shared/case-planning-contracts.ts",
+      "sha256": "4fd42c92aca6e6eccffb3fd71ac02521bfa141845312c9b1b5ffa0b4ec2b8dc9",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/shared/contracts.ts",
+      "sha256": "4e558410bc80623623d230d5c1d543a2f9751caab2adfafed664ad2aceea7551",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/shared/delivery-contracts.ts",
+      "sha256": "7679053f3916c7e08b7b98eb4a7532c156dc114fb30378ce77fb5fec9e6ef1d0",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/shared/mail-contracts.ts",
+      "sha256": "46b90452e1752b7923bc3f034fbb32174752f478845dc9e5e6b75aef765881d0",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/shared/root-contracts.ts",
+      "sha256": "e39dbdb956ffbad3bb6fbbbd2e2c3c9de21b56d982f69ddedebd4b7927745641",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/browser/case-project.test.mjs",
+      "sha256": "c71f08d7246590668ba78eaa68fdf6dd29464336c43781a665fb87d56c2920dd",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/browser/deliveries.test.mjs",
+      "sha256": "e368f9ff9083a6ba236c3068df2c0e432c568de5a38370542a0191f89a3c21b9",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/browser/mail.test.mjs",
+      "sha256": "236d09200586f5bff8794327ed0fa33154a0707b391085ccde0060fe8c04f964",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/client/api.test.ts",
+      "sha256": "9b4962a5cf1eaf883a744f785223772d4c814027e3a00949b24aeffb7d101471",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/fixtures/aurora-v14/README.md",
+      "sha256": "2898f512855a2168eb5176e1b7fea97a3a85e4aeb572416866ae3659d251198d",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/fixtures/aurora-v14/contents/46e9e473-1d96-4641-a267-28a8a8f20fd9/payload",
+      "sha256": "fa324952b450669dbec2581b71aec49152c7f982695811119f11ece612ad734b",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/fixtures/aurora-v14/database.sql",
+      "sha256": "b55468925f2222d85420e807d634307c1028a97b0c3a501231b0403ba09dfb7b",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/fixtures/aurora-v14/fixture.json",
+      "sha256": "64ee5a3af4f967606a356ca433bf9488b5567755cfc900a6698a0f23cc7921b3",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/server/brief-versions.test.ts",
+      "sha256": "fbc40b15bac0db0ae29aa5f1bdeb0d6ccb7989960412b51d8692a6c8232d01a5",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/server/case-project-migration.test.ts",
+      "sha256": "4461098c872ea35bca851230d6cbe8d5318dba87a90ce461a1504164a7d3d283",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/server/case-records-migration.test.ts",
+      "sha256": "54496d584f41da8fa274f97caebef972b7cb154595fe0e34b52013bddd6e5e9f",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/server/case-strategies.test.ts",
+      "sha256": "679396d689b25c77402370178e78cbd9ef4ce3578308bb95dc90b396ab903332",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/server/case-transfer.test.ts",
+      "sha256": "9c2a7a529798bbb8cd16f7693aead2a06697dc93f17c99d3b7b4e9254ec8829f",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/server/collaboration-store.test.ts",
+      "sha256": "0b726197c3ff07d0567759770f305aaf1a2f257dca55f1abea1766e1fb305886",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/server/content-store.test.ts",
+      "sha256": "b9b48a74b236ccf2afeb11583e43d49137d32dfae194af35176aff768a155667",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/server/deliveries.test.ts",
+      "sha256": "f68536ab5b89be51501f4441c0ede5899aaf16c5f6f2d02e3daf89dea468c99b",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/server/delivery-http.test.ts",
+      "sha256": "5c01260a422effdae2b4ff776603a3afd6ad680b4e822334e6da7a9aba03e510",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/server/delivery-migration.test.ts",
+      "sha256": "078cbbe4c40eb34365ea5b5ae321b592668cfe6e7a1b41e47faf2a1b1e6db3cc",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/server/local-host.test.ts",
+      "sha256": "c8aaf8c5846640f1bd057d4d20e193cec26779032d219f07edb961db95da4184",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/server/root-schema.test.ts",
+      "sha256": "a68837d8bc752c57e38eebfa4ffbb2aafe2e3be885f25cc4698c9efc16ba4819",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/server/self-completions.test.ts",
+      "sha256": "3977203cfaa019b222dc5443a9c4966bb4bd26c33dea82e3abdd3bee502abd5e",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/server/storage.test.ts",
+      "sha256": "14070a76f67ec860da236bfd040dcc3cc7cd14db7fdbf1b5924084495ccc54d6",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/server/task-align-migration.test.ts",
+      "sha256": "ff3c7f9e41b25ff4b5529596f82d7e8c300f4fcdd27025d2dbee5f9f3b526b1e",
+      "matchesFixed": true
+    },
+    {
+      "path": "tests/server/task-management.test.ts",
+      "sha256": "4974ee434dfab1473ad8d36eec28c9738613133cf2282ebf4cefc447c29119b7",
+      "matchesFixed": true
+    }
+  ],
+  "diffCheck": "openspec/changes/cpt-i04d-deliveries/evidence/author/all-browser-1.log:145: trailing whitespace.\n+  \nopenspec/changes/cpt-i04d-deliveries/evidence/author/all-browser-1.log:188: trailing whitespace.\n+  \nopenspec/changes/cpt-i04d-deliveries/evidence/author/all-browser-1.log:203: trailing whitespace.\n+  \nopenspec/changes/cpt-i04d-deliveries/evidence/author/all-browser-1.log:246: trailing whitespace.\n+  \nopenspec/changes/cpt-i04d-deliveries/evidence/author/all-browser-1.log:261: trailing whitespace.\n+  \nopenspec/changes/cpt-i04d-deliveries/evidence/author/all-browser-1.log:263: trailing whitespace.\n+  \nopenspec/changes/cpt-i04d-deliveries/evidence/author/backend-2.log:43: trailing whitespace.\n+  \nopenspec/changes/cpt-i04d-deliveries/evidence/author/backend-2.log:96: trailing whitespace.\n+  \nopenspec/changes/cpt-i04d-deliveries/evidence/author/browser-1.log:21: trailing whitespace.\n+  \nopenspec/changes/cpt-i04d-deliveries/evidence/author/reference-and-first.log:39: trailing whitespace.\n+  \nopenspec/changes/cpt-i04d-deliveries/evidence/author/reference-and-first.log:41: trailing whitespace.\n+  \nopenspec/changes/cpt-i04d-deliveries/evidence/author/typecheck-2.log:4: new blank line at EOF.\nopenspec/changes/cpt-i04d-deliveries/evidence/author/typecheck-pre-review-2.log:4: new blank line at EOF.\nopenspec/changes/cpt-i04d-deliveries/evidence/author/typecheck-ui-3.log:4: new blank line at EOF.\nopenspec/changes/cpt-i04d-deliveries/evidence/author/typecheck-ui-4.log:4: new blank line at EOF.\nopenspec/changes/star/evidence/delivery-ci/head-node25.log:208: trailing whitespace.\n+2026-12-10T14:12:56.3866134Z \nopenspec/changes/star/evidence/delivery-ci/head-node25.log:211: trailing whitespace.\n+2026-12-10T14:12:56.3875237Z \nopenspec/changes/star/evidence/delivery-ci/head-node25.log:212: trailing whitespace.\n+2026-12-10T14:12:56.4106861Z \nopenspec/changes/star/evidence/delivery-ci/head-node25.log:214: trailing whitespace.\n+2026-12-10T14:12:56.4114139Z \nopenspec/changes/star/evidence/delivery-ci/head-node25.log:220: trailing whitespace.\n+2026-12-10T14:12:56.5118083Z \nopenspec/changes/star/evidence/delivery-ci/head-node25.log:223: trailing whitespace.\n+2026-12-10T14:12:56.5120260Z \nopenspec/changes/star/evidence/delivery-ci/head-node25.log:224: trailing whitespace.\n+2026-12-10T14:12:56.5805990Z \nopenspec/changes/star/evidence/delivery-ci/head-node25.log:227: trailing whitespace.\n+2026-12-10T14:12:56.5808050Z \nopenspec/changes/star/evidence/delivery-ci/head-node25.log:228: trailing whitespace.\n+2026-12-10T14:12:57.2525983Z \nopenspec/changes/star/evidence/delivery-ci/head-node25.log:231: trailing whitespace.\n+2026-12-10T14:12:57.2528775Z \nopenspec/changes/star/evidence/delivery-ci/head-node25.log:233: trailing whitespace.\n+2026-12-10T14:12:57.6306398Z \nopenspec/changes/star/evidence/delivery-ci/head-node25.log:236: trailing whitespace.\n+2026-12-10T14:12:57.6308648Z \nopenspec/changes/star/evidence/delivery-ci/head-node25.log:461: trailing whitespace.\n+2026-12-10T14:13:12.1368605Z \nopenspec/changes/star/evidence/delivery-ci/head-node25.log:464: trailing whitespace.\n+2026-12-10T14:13:12.1370424Z \nopenspec/changes/star/evidence/delivery-ci/head-node25.log:466: trailing whitespace.\n+2026-12-10T14:13:12.7659545Z \nopenspec/changes/star/evidence/delivery-ci/head-node25.log:469: trailing whitespace.\n+2026-12-10T14:13:12.7660787Z \nopenspec/changes/star/evidence/delivery-ci/head-node25.log:511: new blank line at EOF.\nopenspec/changes/star/evidence/delivery-ci/head-node26.log:193: trailing whitespace.\n+2026-12-10T14:12:48.3463586Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:196: trailing whitespace.\n+2026-12-10T14:12:48.3472500Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:197: trailing whitespace.\n+2026-12-10T14:12:48.3761343Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:199: trailing whitespace.\n+2026-12-10T14:12:48.3767372Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:205: trailing whitespace.\n+2026-12-10T14:12:48.4911882Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:208: trailing whitespace.\n+2026-12-10T14:12:48.4913147Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:209: trailing whitespace.\n+2026-12-10T14:12:48.5588417Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:212: trailing whitespace.\n+2026-12-10T14:12:48.5590113Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:213: trailing whitespace.\n+2026-12-10T14:12:49.1874904Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:216: trailing whitespace.\n+2026-12-10T14:12:49.1876439Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:218: trailing whitespace.\n+2026-12-10T14:12:49.5290727Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:221: trailing whitespace.\n+2026-12-10T14:12:49.5292595Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:446: trailing whitespace.\n+2026-12-10T14:13:04.5362533Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:449: trailing whitespace.\n+2026-12-10T14:13:04.5363604Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:451: trailing whitespace.\n+2026-12-10T14:13:04.7654162Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:454: trailing whitespace.\n+2026-12-10T14:13:04.7655252Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:466: trailing whitespace.\n+2026-12-10T14:13:07.3511424Z Google Chrome 158.0.8127.88 \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:474: trailing whitespace.\n+2026-12-10T14:13:07.5272706Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:477: trailing whitespace.\n+2026-12-10T14:13:07.5273377Z \nopenspec/changes/star/evidence/delivery-ci/head-node26.log:647: new blank line at EOF.\nopenspec/changes/star/evidence/delivery-ci/main-node25.log:208: trailing whitespace.\n+2026-12-10T14:22:32.5197003Z \nopenspec/changes/star/evidence/delivery-ci/main-node25.log:211: trailing whitespace.\n+2026-12-10T14:22:32.5203989Z \nopenspec/changes/star/evidence/delivery-ci/main-node25.log:212: trailing whitespace.\n+2026-12-10T14:22:32.5428759Z \nopenspec/changes/star/evidence/delivery-ci/main-node25.log:214: trailing whitespace.\n+2026-12-10T14:22:32.5435056Z \nopenspec/changes/star/evidence/delivery-ci/main-node25.log:220: trailing whitespace.\n+2026-12-10T14:22:32.6376703Z \nopenspec/changes/star/evidence/delivery-ci/main-node25.log:223: trailing whitespace.\n+2026-12-10T14:22:32.6378370Z \nopenspec/changes/star/evidence/delivery-ci/main-node25.log:224: trailing whitespace.\n+2026-12-10T14:22:32.7062367Z \nopenspec/changes/star/evidence/delivery-ci/main-node25.log:227: trailing whitespace.\n+2026-12-10T14:22:32.7063899Z \nopenspec/changes/star/evidence/delivery-ci/main-node25.log:228: trailing whitespace.\n+2026-12-10T14:22:33.3935899Z \nopenspec/changes/star/evidence/delivery-ci/main-node25.log:231: trailing whitespace.\n+2026-12-10T14:22:33.3938265Z \nopenspec/changes/star/evidence/delivery-ci/main-node25.log:233: trailing whitespace.\n+2026-12-10T14:22:33.7618361Z \nopenspec/changes/star/evidence/delivery-ci/main-node25.log:236: trailing whitespace.\n+2026-12-10T14:22:33.7622728Z \nopenspec/changes/star/evidence/delivery-ci/main-node25.log:461: trailing whitespace.\n+2026-12-10T14:22:48.9849947Z \nopenspec/changes/star/evidence/delivery-ci/main-node25.log:464: trailing whitespace.\n+2026-12-10T14:22:48.9851433Z \nopenspec/changes/star/evidence/delivery-ci/main-node25.log:466: trailing whitespace.\n+2026-12-10T14:22:49.6164608Z \nopenspec/changes/star/evidence/delivery-ci/main-node25.log:469: trailing whitespace.\n+2026-12-10T14:22:49.6166523Z \nopenspec/changes/star/evidence/delivery-ci/main-node25.log:511: new blank line at EOF.\nopenspec/changes/star/evidence/delivery-ci/main-node26.log:190: trailing whitespace.\n+2026-12-10T14:22:36.5897770Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:193: trailing whitespace.\n+2026-12-10T14:22:36.5906665Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:194: trailing whitespace.\n+2026-12-10T14:22:36.6188727Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:196: trailing whitespace.\n+2026-12-10T14:22:36.6194924Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:202: trailing whitespace.\n+2026-12-10T14:22:36.7297539Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:205: trailing whitespace.\n+2026-12-10T14:22:36.7298839Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:206: trailing whitespace.\n+2026-12-10T14:22:36.7924117Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:209: trailing whitespace.\n+2026-12-10T14:22:36.7925838Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:210: trailing whitespace.\n+2026-12-10T14:22:37.3896257Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:213: trailing whitespace.\n+2026-12-10T14:22:37.3898689Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:215: trailing whitespace.\n+2026-12-10T14:22:37.7302194Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:218: trailing whitespace.\n+2026-12-10T14:22:37.7303594Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:443: trailing whitespace.\n+2026-12-10T14:22:52.6741958Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:446: trailing whitespace.\n+2026-12-10T14:22:52.6744067Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:448: trailing whitespace.\n+2026-12-10T14:22:53.4651379Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:451: trailing whitespace.\n+2026-12-10T14:22:53.4652367Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:463: trailing whitespace.\n+2026-12-10T14:22:55.9277901Z Google Chrome 158.0.8127.88 \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:471: trailing whitespace.\n+2026-12-10T14:22:56.1103203Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:474: trailing whitespace.\n+2026-12-10T14:22:56.1104523Z \nopenspec/changes/star/evidence/delivery-ci/main-node26.log:644: new blank line at EOF.\nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:168: trailing whitespace.\n+2026-12-10T14:17:37.7717781Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:172: trailing whitespace.\n+2026-12-10T14:17:37.7719730Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:175: trailing whitespace.\n+2026-12-10T14:17:37.7720724Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:177: trailing whitespace.\n+2026-12-10T14:17:37.7721238Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:179: trailing whitespace.\n+2026-12-10T14:17:37.7721723Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:181: trailing whitespace.\n+2026-12-10T14:17:37.7722115Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:183: trailing whitespace.\n+2026-12-10T14:17:37.7723079Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:221: trailing whitespace.\n+2026-12-10T14:17:45.1416577Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:224: trailing whitespace.\n+2026-12-10T14:17:45.1425977Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:225: trailing whitespace.\n+2026-12-10T14:17:45.1761694Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:227: trailing whitespace.\n+2026-12-10T14:17:45.1772603Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:233: trailing whitespace.\n+2026-12-10T14:17:45.3294347Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:236: trailing whitespace.\n+2026-12-10T14:17:45.3296982Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:237: trailing whitespace.\n+2026-12-10T14:17:45.4537105Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:240: trailing whitespace.\n+2026-12-10T14:17:45.4538367Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:241: trailing whitespace.\n+2026-12-10T14:17:46.4842105Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:244: trailing whitespace.\n+2026-12-10T14:17:46.4844081Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:246: trailing whitespace.\n+2026-12-10T14:17:47.0234732Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:249: trailing whitespace.\n+2026-12-10T14:17:47.0236785Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:474: trailing whitespace.\n+2026-12-10T14:18:06.2850327Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:477: trailing whitespace.\n+2026-12-10T14:18:06.2852014Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:479: trailing whitespace.\n+2026-12-10T14:18:07.2827553Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:482: trailing whitespace.\n+2026-12-10T14:18:07.2828855Z \nopenspec/changes/star/evidence/delivery-ci/pr-node25.log:524: new blank line at EOF.\nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:167: trailing whitespace.\n+2026-12-10T14:17:39.3182580Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:171: trailing whitespace.\n+2026-12-10T14:17:39.3183937Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:174: trailing whitespace.\n+2026-12-10T14:17:39.3184916Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:176: trailing whitespace.\n+2026-12-10T14:17:39.3185197Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:178: trailing whitespace.\n+2026-12-10T14:17:39.3185464Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:180: trailing whitespace.\n+2026-12-10T14:17:39.3185682Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:182: trailing whitespace.\n+2026-12-10T14:17:39.3186238Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:217: trailing whitespace.\n+2026-12-10T14:17:45.4527177Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:220: trailing whitespace.\n+2026-12-10T14:17:45.4536417Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:221: trailing whitespace.\n+2026-12-10T14:17:45.4806964Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:223: trailing whitespace.\n+2026-12-10T14:17:45.4813671Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:229: trailing whitespace.\n+2026-12-10T14:17:45.5828198Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:232: trailing whitespace.\n+2026-12-10T14:17:45.5830131Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:233: trailing whitespace.\n+2026-12-10T14:17:45.6575099Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:236: trailing whitespace.\n+2026-12-10T14:17:45.6576564Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:237: trailing whitespace.\n+2026-12-10T14:17:46.3146256Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:240: trailing whitespace.\n+2026-12-10T14:17:46.3148532Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:242: trailing whitespace.\n+2026-12-10T14:17:46.6947228Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:245: trailing whitespace.\n+2026-12-10T14:17:46.6949619Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:470: trailing whitespace.\n+2026-12-10T14:18:00.6745778Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:473: trailing whitespace.\n+2026-12-10T14:18:00.6747415Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:475: trailing whitespace.\n+2026-12-10T14:18:01.1558718Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:478: trailing whitespace.\n+2026-12-10T14:18:01.1560674Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:490: trailing whitespace.\n+2026-12-10T14:18:06.7561544Z Google Chrome 158.0.8127.88 \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:498: trailing whitespace.\n+2026-12-10T14:18:07.1241257Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:501: trailing whitespace.\n+2026-12-10T14:18:07.1243318Z \nopenspec/changes/star/evidence/delivery-ci/pr-node26.log:671: new blank line at EOF.\n",
+  "forbiddenChanged": [],
+  "cpt-i04d-deliveriesManifestShape": "<class 'dict'>['schema', 'owner', 'phase', 'files']",
+  "starManifestShape": "<class 'dict'>['schema', 'product_candidate', 'owner', 'scope', 'files']"
+}

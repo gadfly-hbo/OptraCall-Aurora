@@ -1,12 +1,17 @@
 {
   "schema": 1,
   "owner": "root",
-  "phase": "pre-review; original FAIL preserved; exact product identity follows fixed commit",
+  "phase": "original and fixed-product evidence; full b257 cold FAIL and CI FAIL retained; final candidate pending",
   "files": [
     {
       "path": "author/all-browser-1.log",
       "size": 22061,
       "sha256": "34973540abdbf23b6b840c9e9466510132c730492b2f14383abe36190338f4f5"
+    },
+    {
+      "path": "author/all-browser-b2576fe.log",
+      "size": 7330,
+      "sha256": "914e063103753b3005fcd0c14b63ccf7342472877deed51a224f0349efdc4526"
     },
     {
       "path": "author/backend-2.log",
@@ -54,6 +59,11 @@
       "sha256": "bf8e86c642c3f8436b9c04f898e9d2a54b06cbee3be246aef70c8b2e114600fa"
     },
     {
+      "path": "author/browser-replacement-fix.log",
+      "size": 2523,
+      "sha256": "b26c62b052e7dfe46bf4a8c657e51887124d7f2cb28f7693145545cee354a87f"
+    },
+    {
       "path": "author/build-1.log",
       "size": 131,
       "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
@@ -74,6 +84,11 @@
       "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
     },
     {
+      "path": "author/ci-b257-node26.log",
+      "size": 78001,
+      "sha256": "b9abaf753398d1691cd9d37c313d5afbc5cc4fc01df0293b90a36aa4073d1726"
+    },
+    {
       "path": "author/core-1.log",
       "size": 26197,
       "sha256": "f3703a82a8a6431d6b041a02971a837d70cddcdb73c1d3a106fb12bdae11f0c5"
@@ -82,6 +97,11 @@
       "path": "author/core-final-1.log",
       "size": 6148,
       "sha256": "0bbb9ea60870e28832788b30a9bcfbfac282628260b87233ef1ebf9baf68b549"
+    },
+    {
+      "path": "author/core-replacement-fix.log",
+      "size": 26749,
+      "sha256": "d4086224cd8116f17a5d5d4d2bc1d805e5646bb9afcebcdf83d717aa7c86eab5"
     },
     {
       "path": "author/first-green-attempt.log",
@@ -94,6 +114,16 @@
       "sha256": "b8ad1b7cb4cb8754bf8e9cdfc943526741518881bb796937ad54c42a707cc9d4"
     },
     {
+      "path": "author/history-and-replacements-green-1.log",
+      "size": 1143,
+      "sha256": "9ba7bd04a1a50bcbcd826206c48800a70a0c108d49648a68eab59b79e7391a88"
+    },
+    {
+      "path": "author/history-client-red.log",
+      "size": 1082,
+      "sha256": "ceb348276308ec5dca09966ebee5a32ef0c68d2a35d8b7b25aa885fdcac0382c"
+    },
+    {
       "path": "author/http-strict-1.log",
       "size": 266,
       "sha256": "3a588a6fdd12340fd9d4fa0ea5c469fdcd747c3f1840dd05a1c0f199342279f4"
@@ -102,6 +132,16 @@
       "path": "author/http-strict-2.log",
       "size": 267,
       "sha256": "e40829825832fa627688d1af75a2684954265100c8b2816ee134f8ae214eed77"
+    },
+    {
+      "path": "author/mail-full-diagnostic.log",
+      "size": 2207,
+      "sha256": "ec41fdd097dc57de9187b12fde9bb47ba7294f1a3e7d8f93e1b94a2e415f7c69"
+    },
+    {
+      "path": "author/mail-read-diagnostic-1.log",
+      "size": 609,
+      "sha256": "c4599eecdf90d4c5124c40d253bc17d2372d07b580f1513a633ed0aebd835f1b"
     },
     {
       "path": "author/mail-wait-repro.log",
@@ -179,6 +219,21 @@
       "sha256": "7a20f5cac8dbabc4f087c46fc93a784ff8a760a52d08ce5511729c4888abf91d"
     },
     {
+      "path": "author/replacement-browser-green-2.log",
+      "size": 868,
+      "sha256": "1b9ae456b1de128ccc55940261c98b9c18c997f3f68461f54063492b58ff70d8"
+    },
+    {
+      "path": "author/replacement-browser-green-3.log",
+      "size": 289,
+      "sha256": "96eda74c6a957011f2e590c2c582002d7352a910e8f30052f1ed004abe15c3c3"
+    },
+    {
+      "path": "author/replacement-browser-red.log",
+      "size": 938,
+      "sha256": "6417b604bcc5a4962b5ec2808e90efec6e6521199aeca46f14997bd8fa591781"
+    },
+    {
       "path": "author/smoke-1.log",
       "size": 189,
       "sha256": "3f48ed77f1f7241e304635dadd0d9dee72d2c1e648471dd818e69a7c472e146a"
@@ -205,6 +260,11 @@
     },
     {
       "path": "author/typecheck-pre-review-2.log",
+      "size": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "path": "author/typecheck-replacements-2.log",
       "size": 52,
       "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
     },
@@ -317,6 +377,231 @@
       "path": "frozen/demo-unbound.png",
       "size": 349053,
       "sha256": "74f6a6237ccf8040aea3d5941ce50cea7ef95b6fe7f7f6fcb8b0f7065c185113"
+    },
+    {
+      "path": "independent-b257-fail/boundaries.log",
+      "size": 135,
+      "sha256": "1735e1ddab6a2dae4a37fd86d7f7916a054c7dad621e81b955c2e35722977bc0"
+    },
+    {
+      "path": "independent-b257-fail/browser-independent.log",
+      "size": 405,
+      "sha256": "3e8014e8fab722e4d59f69ffbc5b6daeb07d2b5da83d5c52ef2aaa75cca023e3"
+    },
+    {
+      "path": "independent-b257-fail/browser-independent.mjs",
+      "size": 7076,
+      "sha256": "2401f4c8256cf247d90af7526038eb36142466346efc88030c85b9596d0aa303"
+    },
+    {
+      "path": "independent-b257-fail/browser-results.json",
+      "size": 922,
+      "sha256": "fcc7df357d44a74d878dfa9d53c8647b299b88fcfb733e8b5d245c9bfb8ba7c7"
+    },
+    {
+      "path": "independent-b257-fail/build-2.log",
+      "size": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "independent-b257-fail/build-b257-clean.log",
+      "size": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "independent-b257-fail/build-b257.log",
+      "size": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "independent-b257-fail/build.log",
+      "size": 1087,
+      "sha256": "8f8d51b6d8dc4001f1b2b40600b53c7d431365f7b11da127072a0da4e2607584"
+    },
+    {
+      "path": "independent-b257-fail/core.log",
+      "size": 26765,
+      "sha256": "e91600d689234b2de129f8b3be575c6a68373d6848e9a1a287467125c5c7e6c5"
+    },
+    {
+      "path": "independent-b257-fail/evidence-manifest.json",
+      "size": 6736,
+      "sha256": "cf8240b959df82adf21769320e979833675ba7e50eca53d3980a9ca3b895be7b"
+    },
+    {
+      "path": "independent-b257-fail/frozen-delivery.png",
+      "size": 171880,
+      "sha256": "d98a137956836034c29980e4112dc9e41ca1bc42c2c3cefeb4a0aec5fa1d5d6f"
+    },
+    {
+      "path": "independent-b257-fail/frozen-entry.png",
+      "size": 247615,
+      "sha256": "b5e7f88489d6852616afb4646eab722bb9a29be30a97db69e00ad755a4b409b4"
+    },
+    {
+      "path": "independent-b257-fail/frozen-import.png",
+      "size": 196100,
+      "sha256": "4da4752f1eae4229f730379373cdf70e31e00b608b23d4b6c8b6e9ac815fa84b"
+    },
+    {
+      "path": "independent-b257-fail/history-repro.json",
+      "size": 10082,
+      "sha256": "d2c2e7337650c1898ec3d36b84df570838afde0c262e88c47757252d35040a29"
+    },
+    {
+      "path": "independent-b257-fail/history-repro.log",
+      "size": 43,
+      "sha256": "d031b917d50274fa9b6cb15caeb08267c4121637157ef82d76bd1be99d37ef40"
+    },
+    {
+      "path": "independent-b257-fail/history-repro.ts",
+      "size": 2317,
+      "sha256": "384d35486b5a0f0d264d8d7a4bca037d77a106384677cb59e23c3bec56d2ee09"
+    },
+    {
+      "path": "independent-b257-fail/mail-read-investigation.md",
+      "size": 2545,
+      "sha256": "a9fba28656acf5d417115d2c3380e1f3f59df8201f4d72816d5087fe4f83f2e6"
+    },
+    {
+      "path": "independent-b257-fail/manifest-check.json",
+      "size": 150,
+      "sha256": "8afb6e5476bf799354e659596e524d13b8f1ab5c2e02bfb97725f8995e255a6d"
+    },
+    {
+      "path": "independent-b257-fail/metadata-b257.json",
+      "size": 34818,
+      "sha256": "77e2839dc593f47026d0b61aa7d5d0f13a34a156cac92bff572be6c894fc3762"
+    },
+    {
+      "path": "independent-b257-fail/metadata-check.json",
+      "size": 51199,
+      "sha256": "8418f45a70336ced9482130e390514a91651409f4fd2b12c57bc879e9b43f689"
+    },
+    {
+      "path": "independent-b257-fail/metadata-check.py",
+      "size": 1225,
+      "sha256": "3ff9f25cdc20b0bd9a32c3d91427086278a1ca680a037663f7645ede494aa596"
+    },
+    {
+      "path": "independent-b257-fail/negative.log",
+      "size": 260,
+      "sha256": "effa1309e5c8bf7799be34cb07a73304aec66a8e803f218afcdb32c889076987"
+    },
+    {
+      "path": "independent-b257-fail/negative.ts",
+      "size": 2741,
+      "sha256": "7dcf8b96f2de5f15bcc8626422a474ec9adfc7704abde181ac055e3853dc3487"
+    },
+    {
+      "path": "independent-b257-fail/original-contracts.txt",
+      "size": 47496,
+      "sha256": "debdab1453baa4a08d8e51fbeef4e8360913a403fea270b9ac7d597dc7e58300"
+    },
+    {
+      "path": "independent-b257-fail/paths.txt",
+      "size": 9911,
+      "sha256": "e9e1e6d9baabfd7b136ebbb45a9a80c5af36272b00895b5db3132ba9dd3d5abd"
+    },
+    {
+      "path": "independent-b257-fail/product-import-1440.png",
+      "size": 170362,
+      "sha256": "19a5bd12c7a4313c83d1e5587a7f59395ce747b88386b069908789e7fb11c71b"
+    },
+    {
+      "path": "independent-b257-fail/product-original-complete.png",
+      "size": 189882,
+      "sha256": "9906fae339fd3ee58049cabbeef68af44954a7cd9d5f536737c1368528ecfb0c"
+    },
+    {
+      "path": "independent-b257-fail/product-original-failure.png",
+      "size": 140302,
+      "sha256": "2eb318ed18d66e87ba98de0ca0bc6f00cc40a716045af026d519b092e9202b59"
+    },
+    {
+      "path": "independent-b257-fail/product-original-partial-1440.png",
+      "size": 198788,
+      "sha256": "38f99b2b17c39b662b2fd8953790bd75b3c2bd8f85c1bbefb779cff17f24e5db"
+    },
+    {
+      "path": "independent-b257-fail/product-task-1024-dark.png",
+      "size": 121866,
+      "sha256": "1cab137d25543a88b57a674047455b454fb858590ed20f40ff0fc4e81c218570"
+    },
+    {
+      "path": "independent-b257-fail/product-task-1440-light.png",
+      "size": 135257,
+      "sha256": "848b7971243f22a09f443783526c3512622292cb7aaf5704468dbb7a893db0b2"
+    },
+    {
+      "path": "independent-b257-fail/product-task-390-system.png",
+      "size": 50577,
+      "sha256": "2740e561cbcb2ed5c870f844f3b102bf5d8475a76e0e890f3c9a1ac5547e40ec"
+    },
+    {
+      "path": "independent-b257-fail/read-frozen-delivery.log",
+      "size": 331,
+      "sha256": "64ede7574839802fe2c646a073faa334c99c99625f1ccb7b763de4624249d12d"
+    },
+    {
+      "path": "independent-b257-fail/read-frozen-http.log",
+      "size": 5633,
+      "sha256": "e95b2e6c2a3c838f4687ccc691207ca17d3ada1b507b84c8f2e2f42642aeb26d"
+    },
+    {
+      "path": "independent-b257-fail/read-frozen-success.log",
+      "size": 6583,
+      "sha256": "23bb906c3ae8d941ef0d7ae295c5df1f3fb903c34044fa7108b45bfc99bf4584"
+    },
+    {
+      "path": "independent-b257-fail/read-frozen.log",
+      "size": 699,
+      "sha256": "1d4da591e4c52314932cbbfb41633fc2b66b324e0c674e21c6a20619382a2e53"
+    },
+    {
+      "path": "independent-b257-fail/read-frozen.mjs",
+      "size": 1357,
+      "sha256": "d85d0267290e2bda40884c9933981e096dbf3ee51026f7d3b412228b75ebbee9"
+    },
+    {
+      "path": "independent-b257-fail/replacement-repro.json",
+      "size": 10082,
+      "sha256": "73bb9fb35d6003d5b2c77d5a1827af8c02e0839d890880f462cd04e039c07a1d"
+    },
+    {
+      "path": "independent-b257-fail/replacement-repro.ts",
+      "size": 1884,
+      "sha256": "c0df6000498d38a14ac3f05c3b3c6c9d03bd50fda0b1f19924a38d59ad396464"
+    },
+    {
+      "path": "independent-b257-fail/report.md",
+      "size": 13552,
+      "sha256": "d106470a75d06f732d2c2307a7adff27881603c05e4b83cc04e9225866a42ed7"
+    },
+    {
+      "path": "independent-b257-fail/smoke-2.log",
+      "size": 189,
+      "sha256": "3f48ed77f1f7241e304635dadd0d9dee72d2c1e648471dd818e69a7c472e146a"
+    },
+    {
+      "path": "independent-b257-fail/smoke-b257.log",
+      "size": 189,
+      "sha256": "3f48ed77f1f7241e304635dadd0d9dee72d2c1e648471dd818e69a7c472e146a"
+    },
+    {
+      "path": "independent-b257-fail/smoke.log",
+      "size": 1181,
+      "sha256": "663465f563ac6e14f5dcc6ad302af45b2333e36a7822d78a4dafd56be896c0ca"
+    },
+    {
+      "path": "independent-b257-fail/typecheck-b257.log",
+      "size": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "path": "independent-b257-fail/typecheck.log",
+      "size": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
     },
     {
       "path": "reading/read-delivery-tab-2.log",

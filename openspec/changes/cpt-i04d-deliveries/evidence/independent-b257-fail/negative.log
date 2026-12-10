@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "checks": [
+    "stage-no-state-transition",
+    "no-fake-external-fact",
+    "foreign-actor-no-bytes",
+    "foreign-operation-conflict",
+    "tampered-bytes-no-complete",
+    "Host-reopen-exact-receipt",
+    "Case-same-identity"
+  ]
+}

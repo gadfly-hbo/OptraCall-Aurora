@@ -1,0 +1,21 @@
+✖ D01/07 E10-4 replaced original stays explicitly marked and linked; partial latest never falls back to old complete bytes, Task process keeps exact version (10798.493249ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11752.915913
+
+✖ failing tests:
+
+test at tests/browser/deliveries.test.mjs:22:1
+✖ D01/07 E10-4 replaced original stays explicitly marked and linked; partial latest never falls back to old complete bytes, Task process keeps exact version (10798.493249ms)
+  locator.waitFor: Timeout 8000ms exceeded.
+  Call log:
+  [2m  - waiting for locator('.delivery-card').filter({ has: getByRole('heading', { name: '首购触达方案 · 原始成果', exact: true }) }).getByText(/已由 v2 更正 \/ 替换/) to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/deliveries.test.mjs:23:1189) {
+    name: 'TimeoutError'
+  }

@@ -39,13 +39,14 @@ export interface DeliveryDetail {
  contract:'aurora.delivery/1';workspaceId:string;item:TaskRoot;delivery:DeliveryVersion;
  materials:DeliveryMaterialState[];integrity:'complete'|'partial'|'unavailable';
  completeOriginal:boolean;
+ supersededBy:DeliveryIdentity|null;
  body:{materialId:string;contentId:string;text:string}|null;
  relation:'current'|'historical'|'local-assessment';
 }
 export interface DeliverySummary {
  id:string;workspaceId:string;taskId:string;version:number;kind:DeliveryKind;title:string;summary:string;
  basisKind:DeliveryBasis['kind'];handoffId:string|null;briefVersion:number;source:DeliverySource;
- actor:LocalActor;recordedAt:string;materialCount:number;replaces:DeliveryIdentity|null;
+ actor:LocalActor;recordedAt:string;materialCount:number;replaces:DeliveryIdentity|null;supersededBy:DeliveryIdentity|null;
 }
 export interface DeliveryDirectory {contract:'aurora.deliveries/1';workspaceId:string;item:TaskRoot;deliveries:DeliverySummary[]}
 export interface DeliveryReceipt {

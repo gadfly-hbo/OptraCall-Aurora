@@ -1,0 +1,21 @@
+✖ D01/07 E10-4 replaced original stays explicitly marked and linked; partial latest never falls back to old complete bytes, Task process keeps exact version (11532.609388ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12453.276555
+
+✖ failing tests:
+
+test at tests/browser/deliveries.test.mjs:22:1
+✖ D01/07 E10-4 replaced original stays explicitly marked and linked; partial latest never falls back to old complete bytes, Task process keeps exact version (11532.609388ms)
+  locator.waitFor: Timeout 8000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('dialog').getByText('第二版当前原件；明细仍待补齐。', { exact: true }) to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/deliveries.test.mjs:24:319) {
+    name: 'TimeoutError'
+  }

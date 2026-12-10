@@ -1,0 +1,24 @@
+
+> optracall-aurora@0.1.0 smoke
+> node scripts/smoke.mjs
+
+file:///workspace/artifacts/i04d/independent-e22a253/source/scripts/smoke.mjs:27
+    child.once('exit', () => { clearTimeout(timeout); reject(new Error(`Built host exited before ready: ${error.slice(0, 500)}`)); });
+                                                             ^
+
+Error: Built host exited before ready: node:internal/modules/cjs/loader:1607
+  throw err;
+  ^
+
+Error: Cannot find module '/workspace/artifacts/i04d/independent-e22a253/source/dist/server/main.mjs'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+    at Module._load (node:internal/modules/
+    at ChildProcess.<anonymous> (file:///workspace/artifacts/i04d/independent-e22a253/source/scripts/smoke.mjs:27:62)
+    at ChildProcess.wrapper (node:events:639:12)
+    at ChildProcess.emit (node:events:526:24)
+    at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+Node.js v26.14.0

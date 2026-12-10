@@ -1,0 +1,94 @@
+✔ browser I03T: explicit Case Task creation, real reload and property/lifecycle changes use one saved root (3398.573204ms)
+✔ browser XF05 (I03T): center metrics, same-query list/kanban and Case filters exclude active Project organization (2142.91015ms)
+✔ browser XF04/05 (I03T): Case agreement prefill is removable and saves an exact source without Project organization (2301.291394ms)
+✔ browser I03T: two UNKNOWN requests survive navigation and resolving either preserves a newer ordinary draft (13186.359471ms)
+✔ browser I03T: storage failure blocks POST and CAS rebase keeps only explicit local edits (2513.720987ms)
+✔ browser I03T: committed receipt renders immediately during held reads and an old receipt cannot replace newer content (2692.640567ms)
+✔ browser I03T: accurate decision prepares only a draft, changed sources preserve text and explicit owner clearing (2579.344689ms)
+✔ browser I03T: lightweight Case creation returns to intact Task draft; closed parent requires explicit correction (2704.779287ms)
+✔ browser I03T: narrow dark long text, keyboard, failed snapshots and full paged process preserve real Task content (3013.242682ms)
+✔ browser I03T: a real v5 Task stays external-history unknown after upgrade across every detail pane (1578.774875ms)
+✔ browser I03T: unapplied recovered edit rebases without demanding a closed-parent correction reason (2437.758331ms)
+✔ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (3228.808733ms)
+✔ browser I02B: unknown decision save stays recoverable across closed/round states and navigation (2666.879564ms)
+✔ browser I02B: unknown feedback save stays recoverable across closed/round states and navigation (2865.205544ms)
+✔ browser I02B: concurrent correction shows both texts, rebased draft survives reopen, and an explicit old summary stays exact (2874.624921ms)
+✔ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (2663.621199ms)
+✔ browser I02B: device storage failure preserves input and blocks an untrackable write until repaired (2025.017648ms)
+✔ browser I02B: a stale second window cannot erase another unknown original operation (3940.388366ms)
+✔ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (2731.966725ms)
+✔ browser: a pending status request is not mistaken for a committed selection before closing (1908.548115ms)
+✔ browser: Case save and Case planning layout, reload, close/reopen, responsive light/dark and keyboard focus (3291.789622ms)
+✔ browser: conflict keeps draft and applies only explicitly edited fields against reviewed current revision (5858.406923ms)
+✔ browser: lost response after real commit preserves pending operation across reload and resolves without duplicate writes (2115.337469ms)
+✔ browser: explicit/system/invalid appearance preferences persist independently of business changes (2029.933667ms)
+✔ browser: failed refresh keeps readable detail and offers an explicit retry; narrow navigation traps and returns focus (1884.156139ms)
+✔ browser: persisted long plain text wraps in detail and narrow directory without HTML execution (2299.556506ms)
+✔ browser XF05: Case directory retains priority and recent change without active Project navigation (1771.172424ms)
+✔ browser: duplicate Case/Project names warn without blocking distinct durable identities (1787.043164ms)
+✔ browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds (3642.327046ms)
+✔ browser: pending lifecycle and edit receipts stay reachable after refresh changes available actions (3392.119096ms)
+✔ browser: pending creation stays reachable from directory and after its parent closes (1742.711146ms)
+✔ browser: UNKNOWN quick status remains reachable after ordinary in-app navigation (1602.597294ms)
+✔ browser XF02/03 (I02C): draft reopen, closed node facts and exact old source do not reopen Case or invent results (3032.900664ms)
+✔ browser XF07 (I02C): a planning read failure is unknown rather than empty and does not disable other Case partitions (1804.563419ms)
+✔ browser XF07 (I02C): lost ACK survives navigation and queries the exact operation before any replay (2316.28005ms)
+✔ browser XF07 (I02C): CAS keeps both versions until explicit rebase and a subsequently closed Case blocks new work (2716.115368ms)
+✔ browser XF07 (I02C): two stale windows retain separate UNKNOWN operations across Case close/reopen rounds (12998.034546ms)
+✔ browser XF07/08 (I02C): failed storage blocks POST; long plain Case text, dark narrow and keyboard remain usable (2505.812196ms)
+✔ browser XF07 (I02C): committed node receipt renders before a delayed full view and blocks stale writes (2003.792338ms)
+✔ browser XF02 (I02C): completing and reverting node facts use the confirmed modal and do not change Task state (2281.678615ms)
+✔ browser XF02 (I02C): closure warning uses current Case node facts while outer detail read is delayed (2031.65266ms)
+✔ BV02/03: real Brief editor explicitly saves Markdown, leaves immutable v1 and restores after reload (1519.737645ms)
+✔ BV04/05 browser: lost save ACK survives reload and resolves the original operation without a second version (2436.089344ms)
+✔ BV05 browser: two windows preserve both drafts on CAS conflict; explicit rebase keeps readable copies (14535.292287ms)
+✔ BV04/08 browser: whole-text import is a draft; exact history compare and restore create only a subsequent version (3774.985384ms)
+
+Interrupted while running:
+
+⚠ tests/browser/case-project.test.mjs (tests/browser/case-project.test.mjs:1:1)
+✖ tests/browser/case-project.test.mjs (149832.839495ms)
+✖ tests/browser/case-strategies.test.mjs
+✖ tests/browser/decision-map.test.mjs
+✖ tests/browser/deliveries.test.mjs
+✖ tests/browser/gcore.test.mjs
+✖ tests/browser/mail.test.mjs
+✖ tests/browser/self-completions.test.mjs
+ℹ tests 52
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 7
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149843.265222
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:1:1
+✖ tests/browser/case-project.test.mjs (149832.839495ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/case-strategies.test.mjs:1:1
+✖ tests/browser/case-strategies.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/decision-map.test.mjs:1:1
+✖ tests/browser/decision-map.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/deliveries.test.mjs:1:1
+✖ tests/browser/deliveries.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/gcore.test.mjs:1:1
+✖ tests/browser/gcore.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/mail.test.mjs:1:1
+✖ tests/browser/mail.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/self-completions.test.mjs:1:1
+✖ tests/browser/self-completions.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'

@@ -1,0 +1,340 @@
+{
+  "list": [
+    {
+      "id": "a34ebb9f-05f7-46cf-bf7b-40e7aaca2d68",
+      "workspaceId": "69852602-6c44-4ecb-a891-41c343194621",
+      "taskId": "9e38e5d9-ea7d-42cc-9b0a-7dc5da429a90",
+      "version": 2,
+      "kind": "stage",
+      "title": "同一成果",
+      "summary": "",
+      "basisKind": "local-assessment",
+      "handoffId": null,
+      "briefVersion": 1,
+      "source": {
+        "author": null,
+        "occurredAt": null
+      },
+      "actor": {
+        "kind": "local",
+        "id": "cold:replace",
+        "name": "独立登记者"
+      },
+      "recordedAt": "2026-12-10T15:27:46.883Z",
+      "materialCount": 1,
+      "replaces": {
+        "deliveryId": "a34ebb9f-05f7-46cf-bf7b-40e7aaca2d68",
+        "version": 1
+      }
+    },
+    {
+      "id": "a34ebb9f-05f7-46cf-bf7b-40e7aaca2d68",
+      "workspaceId": "69852602-6c44-4ecb-a891-41c343194621",
+      "taskId": "9e38e5d9-ea7d-42cc-9b0a-7dc5da429a90",
+      "version": 1,
+      "kind": "stage",
+      "title": "同一成果",
+      "summary": "",
+      "basisKind": "local-assessment",
+      "handoffId": null,
+      "briefVersion": 1,
+      "source": {
+        "author": null,
+        "occurredAt": null
+      },
+      "actor": {
+        "kind": "local",
+        "id": "cold:replace",
+        "name": "独立登记者"
+      },
+      "recordedAt": "2026-12-10T15:27:46.874Z",
+      "materialCount": 1,
+      "replaces": null
+    }
+  ],
+  "firstDetail": {
+    "contract": "aurora.delivery/1",
+    "workspaceId": "69852602-6c44-4ecb-a891-41c343194621",
+    "item": {
+      "kind": "task",
+      "id": "9e38e5d9-ea7d-42cc-9b0a-7dc5da429a90",
+      "workspaceId": "69852602-6c44-4ecb-a891-41c343194621",
+      "code": "T-000001",
+      "name": "原成果更正标记复现",
+      "creator": {
+        "kind": "local",
+        "id": "cold:replace",
+        "name": "独立登记者"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "cold:replace",
+        "name": "独立登记者"
+      },
+      "revision": 3,
+      "createdAt": "2026-12-10T15:27:46.837Z",
+      "updatedAt": "2026-12-10T15:27:46.883Z",
+      "caseId": null,
+      "projectId": null,
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "draft"
+    },
+    "delivery": {
+      "id": "a34ebb9f-05f7-46cf-bf7b-40e7aaca2d68",
+      "workspaceId": "69852602-6c44-4ecb-a891-41c343194621",
+      "taskId": "9e38e5d9-ea7d-42cc-9b0a-7dc5da429a90",
+      "caseId": null,
+      "projectId": null,
+      "version": 1,
+      "taskRevision": 2,
+      "kind": "stage",
+      "title": "同一成果",
+      "summary": "",
+      "done": "",
+      "notDone": "",
+      "evidence": "",
+      "limits": "",
+      "source": {
+        "author": null,
+        "occurredAt": null
+      },
+      "basis": {
+        "kind": "local-assessment",
+        "handoffId": null,
+        "adoptionFactId": null,
+        "brief": {
+          "id": "73c28878-f848-4d3b-ab90-29de134145b6",
+          "workspaceId": "69852602-6c44-4ecb-a891-41c343194621",
+          "taskId": "9e38e5d9-ea7d-42cc-9b0a-7dc5da429a90",
+          "caseId": null,
+          "version": 1,
+          "body": "保存原件；后续更正必须保留原提交并明确关系。",
+          "references": [],
+          "reason": "",
+          "providedBy": "",
+          "savedAt": "2026-12-10T15:27:46.837Z",
+          "actor": {
+            "kind": "local",
+            "id": "cold:replace",
+            "name": "独立登记者"
+          }
+        },
+        "references": [],
+        "contents": []
+      },
+      "replaces": null,
+      "actor": {
+        "kind": "local",
+        "id": "cold:replace",
+        "name": "独立登记者"
+      },
+      "recordedAt": "2026-12-10T15:27:46.874Z",
+      "operationId": "540e851c-3872-481c-8520-2a95a38d8172",
+      "materials": [
+        {
+          "id": "1633f6e6-6330-4e88-80ae-d35042da4149",
+          "kind": "body",
+          "name": "成果.md",
+          "required": true,
+          "url": null,
+          "originalContentId": "33876466-263b-4955-91a9-d7e600ef39a7",
+          "expected": {
+            "sha256": "142b45a8e1637f9946106c058b9c5f84ddf2c2644bdd0d275c079f3bd60d3892",
+            "sizeBytes": 12
+          }
+        }
+      ]
+    },
+    "materials": [
+      {
+        "material": {
+          "id": "1633f6e6-6330-4e88-80ae-d35042da4149",
+          "kind": "body",
+          "name": "成果.md",
+          "required": true,
+          "url": null,
+          "originalContentId": "33876466-263b-4955-91a9-d7e600ef39a7",
+          "expected": {
+            "sha256": "142b45a8e1637f9946106c058b9c5f84ddf2c2644bdd0d275c079f3bd60d3892",
+            "sizeBytes": 12
+          }
+        },
+        "content": {
+          "id": "33876466-263b-4955-91a9-d7e600ef39a7",
+          "workspaceId": "69852602-6c44-4ecb-a891-41c343194621",
+          "operationId": "e86de197-27be-4688-ae07-7128ffbf7998",
+          "name": "成果.md",
+          "sizeBytes": 12,
+          "sha256": "142b45a8e1637f9946106c058b9c5f84ddf2c2644bdd0d275c079f3bd60d3892",
+          "mediaType": "text/markdown",
+          "representation": {
+            "kind": "text",
+            "coverage": "full"
+          },
+          "actor": {
+            "kind": "local",
+            "id": "cold:replace",
+            "name": "独立登记者"
+          },
+          "savedAt": "2026-12-10T15:27:46.862Z"
+        },
+        "state": "ready"
+      }
+    ],
+    "body": {
+      "materialId": "1633f6e6-6330-4e88-80ae-d35042da4149",
+      "contentId": "33876466-263b-4955-91a9-d7e600ef39a7",
+      "text": "准确原件"
+    },
+    "integrity": "complete",
+    "completeOriginal": true,
+    "relation": "local-assessment"
+  },
+  "secondDetail": {
+    "contract": "aurora.delivery/1",
+    "workspaceId": "69852602-6c44-4ecb-a891-41c343194621",
+    "item": {
+      "kind": "task",
+      "id": "9e38e5d9-ea7d-42cc-9b0a-7dc5da429a90",
+      "workspaceId": "69852602-6c44-4ecb-a891-41c343194621",
+      "code": "T-000001",
+      "name": "原成果更正标记复现",
+      "creator": {
+        "kind": "local",
+        "id": "cold:replace",
+        "name": "独立登记者"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "cold:replace",
+        "name": "独立登记者"
+      },
+      "revision": 3,
+      "createdAt": "2026-12-10T15:27:46.837Z",
+      "updatedAt": "2026-12-10T15:27:46.883Z",
+      "caseId": null,
+      "projectId": null,
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "draft"
+    },
+    "delivery": {
+      "id": "a34ebb9f-05f7-46cf-bf7b-40e7aaca2d68",
+      "workspaceId": "69852602-6c44-4ecb-a891-41c343194621",
+      "taskId": "9e38e5d9-ea7d-42cc-9b0a-7dc5da429a90",
+      "caseId": null,
+      "projectId": null,
+      "version": 2,
+      "taskRevision": 3,
+      "kind": "stage",
+      "title": "同一成果",
+      "summary": "",
+      "done": "",
+      "notDone": "",
+      "evidence": "",
+      "limits": "",
+      "source": {
+        "author": null,
+        "occurredAt": null
+      },
+      "basis": {
+        "kind": "local-assessment",
+        "handoffId": null,
+        "adoptionFactId": null,
+        "brief": {
+          "id": "73c28878-f848-4d3b-ab90-29de134145b6",
+          "workspaceId": "69852602-6c44-4ecb-a891-41c343194621",
+          "taskId": "9e38e5d9-ea7d-42cc-9b0a-7dc5da429a90",
+          "caseId": null,
+          "version": 1,
+          "body": "保存原件；后续更正必须保留原提交并明确关系。",
+          "references": [],
+          "reason": "",
+          "providedBy": "",
+          "savedAt": "2026-12-10T15:27:46.837Z",
+          "actor": {
+            "kind": "local",
+            "id": "cold:replace",
+            "name": "独立登记者"
+          }
+        },
+        "references": [],
+        "contents": []
+      },
+      "replaces": {
+        "deliveryId": "a34ebb9f-05f7-46cf-bf7b-40e7aaca2d68",
+        "version": 1
+      },
+      "actor": {
+        "kind": "local",
+        "id": "cold:replace",
+        "name": "独立登记者"
+      },
+      "recordedAt": "2026-12-10T15:27:46.883Z",
+      "operationId": "6de4ab7f-39a3-4286-b827-339b802575e0",
+      "materials": [
+        {
+          "id": "d9844f09-4359-455c-9700-36a54f9fd407",
+          "kind": "body",
+          "name": "成果.md",
+          "required": true,
+          "url": null,
+          "originalContentId": "33876466-263b-4955-91a9-d7e600ef39a7",
+          "expected": {
+            "sha256": "142b45a8e1637f9946106c058b9c5f84ddf2c2644bdd0d275c079f3bd60d3892",
+            "sizeBytes": 12
+          }
+        }
+      ]
+    },
+    "materials": [
+      {
+        "material": {
+          "id": "d9844f09-4359-455c-9700-36a54f9fd407",
+          "kind": "body",
+          "name": "成果.md",
+          "required": true,
+          "url": null,
+          "originalContentId": "33876466-263b-4955-91a9-d7e600ef39a7",
+          "expected": {
+            "sha256": "142b45a8e1637f9946106c058b9c5f84ddf2c2644bdd0d275c079f3bd60d3892",
+            "sizeBytes": 12
+          }
+        },
+        "content": {
+          "id": "33876466-263b-4955-91a9-d7e600ef39a7",
+          "workspaceId": "69852602-6c44-4ecb-a891-41c343194621",
+          "operationId": "e86de197-27be-4688-ae07-7128ffbf7998",
+          "name": "成果.md",
+          "sizeBytes": 12,
+          "sha256": "142b45a8e1637f9946106c058b9c5f84ddf2c2644bdd0d275c079f3bd60d3892",
+          "mediaType": "text/markdown",
+          "representation": {
+            "kind": "text",
+            "coverage": "full"
+          },
+          "actor": {
+            "kind": "local",
+            "id": "cold:replace",
+            "name": "独立登记者"
+          },
+          "savedAt": "2026-12-10T15:27:46.862Z"
+        },
+        "state": "ready"
+      }
+    ],
+    "body": {
+      "materialId": "d9844f09-4359-455c-9700-36a54f9fd407",
+      "contentId": "33876466-263b-4955-91a9-d7e600ef39a7",
+      "text": "准确原件"
+    },
+    "integrity": "complete",
+    "completeOriginal": true,
+    "relation": "local-assessment"
+  }
+}

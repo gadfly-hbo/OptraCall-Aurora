@@ -1,0 +1,30 @@
+✔ browser XF02/03 (I02C): draft reopen, closed node facts and exact old source do not reopen Case or invent results (4217.801201ms)
+✔ browser XF02/03: real Case planning saves, fact modal, exact old version, cancellation and narrow layout (3815.932506ms)
+✔ D01–04/07 real UI imports partial original, repairs exact missing item, reads same Case projection and survives Host restart (3305.855576ms)
+✔ D08 real lost ACK survives navigation and resolves original once without duplicate upload or delivery (1905.943537ms)
+✔ D08 conflict preserves local text until explicit rebase; unsubmitted draft closes and reopens without delivery (2178.664088ms)
+✔ D09 real 390px dark UI and keyboard retain readable import/reader without horizontal overflow; device denial cannot POST (2202.468232ms)
+✖ D01/07 E10-4 replaced original stays explicitly marked and linked; partial latest never falls back to old complete bytes, Task process keeps exact version (2386.589237ms)
+✔ browser MAIL ML04: original save recovery waits for the current Task read after reopening (1994.95927ms)
+✔ browser MAIL ML04 D08: refreshed Task revision immediately revokes old ready state while its own new detail read is unresolved (1829.703546ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25527.426654
+
+✖ failing tests:
+
+test at tests/browser/deliveries.test.mjs:22:1
+✖ D01/07 E10-4 replaced original stays explicitly marked and linked; partial latest never falls back to old complete bytes, Task process keeps exact version (2386.589237ms)
+  locator.click: Error: strict mode violation: getByRole('link', { name: '阅读更正后的 v2', exact: true }) resolved to 2 elements:
+      1) <a class="text-link" href="/tasks/a92f42e1-c79a-4cbc-8ab1-7a34e68aca1d?tab=delivery&delivery=12d74939-9dfe-44e7-8188-596dee4519b8&version=2">阅读更正后的 v2</a> aka getByRole('article').filter({ hasText: '最终验收交付 · v1本地核对依据 · Brief v1' }).getByRole('link')
+      2) <a class="text-link" href="/tasks/a92f42e1-c79a-4cbc-8ab1-7a34e68aca1d?tab=delivery&delivery=12d74939-9dfe-44e7-8188-596dee4519b8&version=2">阅读更正后的 v2</a> aka getByLabel('首购触达方案 · 原始成果').getByRole('link', { name: '阅读更正后的 v2' })
+  
+  Call log:
+  [2m  - waiting for getByRole('link', { name: '阅读更正后的 v2', exact: true })[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/deliveries.test.mjs:23:1483)
