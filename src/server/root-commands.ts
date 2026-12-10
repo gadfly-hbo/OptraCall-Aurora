@@ -1,3 +1,6 @@
+import {createSelfCompletionCommands} from './self-completions.ts';
+import {SELF_COMPLETION_EVENTS} from './self-completion-schema.ts';
+import type {SelfCompletionCommands,SelfCompletionReceipt} from '../shared/self-completion-contracts.ts';
 import {createCaseStrategyCommands} from './case-strategies.ts';
 import type {CaseStrategy,CaseStrategyCommands,StrategyReceipt,TaskStrategyReceipt,CaseReferenceReceipt} from '../shared/case-strategy-contracts.ts';
 import {createGoalCommands} from './goals.ts';
@@ -26,7 +29,7 @@ import type {
   EditRootInput, LifecycleInput, CloseRootInput, CaseStatusInput, RootClosure,
 } from '../shared/root-contracts.ts';
 
-export type RootStoredResult = StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
+export type RootStoredResult = SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
 export type RootErrorCode = 'PROJECT_RETIRED' | 'INVALID_INPUT' | 'FORBIDDEN' | 'NOT_FOUND' | 'PARENT_CLOSED'
   | 'REVISION_CONFLICT' | 'OPERATION_CONFLICT' | 'STORAGE_UNKNOWN' | 'INVALID_STATE';
 export class RootCommandError extends Error {
@@ -130,6 +133,7 @@ function repository<K extends RootKind>(db: DatabaseSync, workspaceId: string, k
 }
 
 export interface RootCommands {
+  readonly selfCompletions:SelfCompletionCommands;
   readonly strategies:CaseStrategyCommands;
   readonly goals:GoalCommands;
   readonly casePlanning:CasePlanningCommands;
@@ -290,7 +294,8 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     changed: before => changedRoot('project', before, {}) as RootByKind['project'],
     assertNewWork: before => { if (before.status === 'closed') fail('PARENT_CLOSED'); parents(before.caseId, null); },
   });
-  const strategies=createCaseStrategyCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,getCase:id=>repos.case.get(id),getTask:id=>repos.task.get(id),tasks:()=>repos.task.list(),cases:()=>repos.case.list(),goalVersion:(id,n)=>goals.version(workspaceId,id,n),caseGoal:id=>goals.caseView(workspaceId,id),caseBaseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changedCase:before=>changedRoot('case',before,{}) as RootByKind['case'],changedTask:before=>repos.task.update(before,{},new Date().toISOString())});
+  const selfCompletions=createSelfCompletionCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),tasks:()=>repos.task.list(),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString())});
+  const strategies=createCaseStrategyCommands(db,{canSelfComplete:t=>!!db.prepare("SELECT 1 FROM sqlite_schema WHERE name='task_self_completions' AND type='table'").get()&&selfCompletions.view(workspaceId,t.id).canComplete,workspaceId,actor,scope,operation,fail,uuid,text,getCase:id=>repos.case.get(id),getTask:id=>repos.task.get(id),tasks:()=>repos.task.list(),cases:()=>repos.case.list(),goalVersion:(id,n)=>goals.version(workspaceId,id,n),caseGoal:id=>goals.caseView(workspaceId,id),caseBaseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changedCase:before=>changedRoot('case',before,{}) as RootByKind['case'],changedTask:before=>repos.task.update(before,{},new Date().toISOString())});
   const goals=createGoalCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,getCase:id=>repos.case.get(id),baseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changed:before=>changedRoot('case',before,{}) as RootByKind['case']});
   const casePlanning=createCasePlanningCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,date,canonical,getCase:id=>repos.case.get(id),getTask:id=>repos.task.get(id),projects:()=>repos.project.list(),baseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changed:before=>changedRoot('case',before,{}) as RootByKind['case']});
   const sourceHistory=(ref:TaskReference):TaskSourceRecord[]=>{
@@ -313,7 +318,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),...(contents?{contents}:{}),
   });
   return {
-    strategies,goals,casePlanning,caseRecords, projectRecords, tasks:taskManagement,briefs:briefCommands,collaboration,
+    selfCompletions,strategies,goals,casePlanning,caseRecords, projectRecords, tasks:taskManagement,briefs:briefCommands,collaboration,
     newOperationId: () => randomUUID(),
     operationResult(targetWorkspace, operationId) {
       scope(targetWorkspace);
@@ -415,6 +420,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     events(targetWorkspace, caseId, projectId) {
       scope(targetWorkspace);
       if (projectId) { if (repos.project.get(projectId).caseId !== caseId) fail('FORBIDDEN'); } else repos.case.get(caseId);
+      const hasSelf=!!db.prepare("SELECT 1 FROM sqlite_schema WHERE name='task_self_completions' AND type='table'").get();
       const hasStrategies=!!db.prepare("SELECT 1 FROM sqlite_schema WHERE name='case_strategy_versions' AND type='table'").get();
       const strategyEvents=hasStrategies?`UNION ALL SELECT operation_id,workspace_id,'case',case_id,case_id,NULL,NULL,case_revision,'updated',actor_id,actor_name,operation_id,
         json_object('strategy',json_object('before',CASE WHEN version=1 THEN NULL ELSE json_object('caseId',case_id,'strategyId',strategy_id,'version',version-1) END,'after',json_object('caseId',case_id,'strategyId',strategy_id,'version',version))),recorded_at,reason,strategy_id FROM case_strategy_versions WHERE workspace_id=? AND case_id=?
@@ -429,7 +435,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
         FROM project_record_events WHERE workspace_id=? AND case_id=?
         UNION ALL SELECT id,workspace_id,kind,subject_id,case_id,project_id,NULL AS task_id,revision,action,actor_id,actor_name,operation_id,changes_json,occurred_at,reason,record_id FROM case_plan_events WHERE workspace_id=? AND case_id=?
         UNION ALL SELECT *,NULL AS record_id FROM task_events WHERE workspace_id=? AND case_id=?
-        UNION ALL SELECT *,NULL AS record_id FROM brief_events WHERE workspace_id=? AND case_id=? ${collaborationTableExists(db)?'UNION ALL SELECT *,NULL AS record_id FROM collaboration_events WHERE workspace_id=? AND case_id=?':''} ${strategyEvents} ORDER BY occurred_at DESC,id DESC`).all(workspaceId, caseId, workspaceId, caseId, workspaceId, caseId, workspaceId, caseId,workspaceId,caseId,workspaceId,caseId,workspaceId,caseId,...(collaborationTableExists(db)?[workspaceId,caseId]:[]),...(hasStrategies?[workspaceId,caseId,workspaceId,caseId]:[])).map<RootEvent>(row => ({
+        UNION ALL SELECT *,NULL AS record_id FROM brief_events WHERE workspace_id=? AND case_id=? ${collaborationTableExists(db)?'UNION ALL SELECT *,NULL AS record_id FROM collaboration_events WHERE workspace_id=? AND case_id=?':''} ${strategyEvents} ${hasSelf?'UNION ALL SELECT *,NULL AS record_id FROM ('+SELF_COMPLETION_EVENTS+') WHERE workspace_id=? AND case_id=?':''} ORDER BY occurred_at DESC,id DESC`).all(workspaceId, caseId, workspaceId, caseId, workspaceId, caseId, workspaceId, caseId,workspaceId,caseId,workspaceId,caseId,workspaceId,caseId,...(collaborationTableExists(db)?[workspaceId,caseId]:[]),...(hasStrategies?[workspaceId,caseId,workspaceId,caseId]:[]),...(hasSelf?[workspaceId,caseId]:[])).map<RootEvent>(row => ({
         id: String(row.id), workspaceId, kind: row.kind as RootKind, subjectId: String(row.subject_id),
         caseId: String(row.case_id), projectId: row.project_id as string | null, taskId: row.task_id as string | null,
         revision: Number(row.revision), action: row.action as RootEvent['action'],

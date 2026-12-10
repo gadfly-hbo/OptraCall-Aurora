@@ -527,15 +527,16 @@
     {
       "id": "CASE-S",
       "title": "Case内轻策略、同Case选择及只读Task参考",
-      "status": "pending",
+      "status": "delivered",
       "depends_on": [
         "GCORE",
         "CASE-TRANSFER"
       ],
       "acceptance": "S稳定子ID／Case owner／revision／内容版，Task可选同Case S，其他Case只读Task引用增撤，Case／Goal同源去重与准确旧版，closed矩阵及权限／失败／重开；不恢复独立战略。",
       "evidence": [
-        "openspec/changes/case-s/spec.md",
-        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40"
+        "openspec/changes/case-s/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/41",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808"
       ]
     },
     {
@@ -547,7 +548,10 @@
         "MAIL"
       ],
       "acceptance": "CA09／14／15专用command资格、事实／actor／time／done与operation原子记录，纠错回原准备态；完整痕迹／未知拒绝，不生成外部交付／验收／G达成或绕closed。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/self/spec.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42"
+      ]
     },
     {
       "id": "STAR",
@@ -2329,11 +2333,18 @@
           "I03T",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -2363,11 +2374,16 @@
           "I02A",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -2397,11 +2413,16 @@
           "I02A",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -2431,11 +2452,16 @@
           "I02A",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -2465,11 +2491,16 @@
           "I02A",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -2499,11 +2530,16 @@
           "I02A",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -2653,11 +2689,16 @@
           "I02A",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -2687,11 +2728,16 @@
           "I02A",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02-case-project/result.md"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -2814,11 +2860,19 @@
           "I04H",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941",
+          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -2855,11 +2909,19 @@
           "I04H",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941",
+          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -2896,11 +2958,19 @@
           "I04H",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941",
+          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -3173,11 +3243,18 @@
           "I03T",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -3211,11 +3288,18 @@
           "I03T",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -3283,11 +3367,17 @@
           "I02B",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02b-case-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11#issuecomment-7440633530"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -3320,11 +3410,17 @@
           "I03T",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -3394,11 +3490,17 @@
           "I02B",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02b-case-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11#issuecomment-7440633530"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -3429,11 +3531,17 @@
           "I02B",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02b-case-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11#issuecomment-7440633530"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -3464,11 +3572,17 @@
           "I02B",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02b-case-records/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11#issuecomment-7440633530"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -3967,11 +4081,19 @@
           "I03T",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/cpt-i02b-case-records/result.md",
+          "openspec/changes/cpt-i03-task-management/acceptance-map.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
       }
     },
     {
@@ -23851,10 +23973,10 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
-          "openspec/changes/mail/ui-acceptance-c2.md"
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808"
         ]
       },
       {
@@ -23876,8 +23998,11 @@
         "packages": [
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808"
+        ]
       },
       {
         "id": "CA05",
@@ -23901,8 +24026,11 @@
           "TASK-ALIGN",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/case-s/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808"
+        ]
       },
       {
         "id": "CA07",

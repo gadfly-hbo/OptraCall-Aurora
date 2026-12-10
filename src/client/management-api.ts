@@ -53,7 +53,7 @@ function detail(value: unknown): value is ManagementDetail {
     && value.events.every(event => record(event) && id(event.id) && event.workspaceId === workspaceId && id(event.caseId)
       && str(event.kind) && ['case', 'project', 'task'].includes(event.kind) && id(event.subjectId) && integer(event.revision)
       && ['created', 'renamed', 'updated', 'status_changed', 'closed', 'reopened', 'decision_created', 'decision_corrected', 'decision_replaced', 'decision_withdrawn',
-        'feedback_created', 'feedback_corrected', 'feedback_inactivated', 'summary_selected', 'milestone_created', 'milestone_changed', 'agreement_saved', 'brief_saved','collaboration_changed','task_organized','task_terminated','task_restored'].includes(String(event.action))
+        'feedback_created', 'feedback_corrected', 'feedback_inactivated', 'summary_selected', 'milestone_created', 'milestone_changed', 'agreement_saved', 'brief_saved','collaboration_changed','task_organized','task_terminated','task_restored','self_completed','self_corrected'].includes(String(event.action))
       && record(event.changes) && Object.values(event.changes).every(change => record(change) && Object.hasOwn(change, 'before') && Object.hasOwn(change, 'after'))
       && str(event.occurredAt) && Number.isFinite(Date.parse(event.occurredAt)) && record(event.actor) && event.actor.kind === 'local' && owner(event.actor) && event.caseId === caseId)
     && value.closures.every(closure => record(closure) && id(closure.id) && closure.workspaceId === workspaceId && integer(closure.round)

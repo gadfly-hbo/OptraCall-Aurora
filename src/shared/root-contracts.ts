@@ -41,6 +41,7 @@ export interface RootEvent {
   caseId: string | null; projectId: string | null; taskId: string | null;
   revision: number; action: 'created' | 'renamed' | 'updated' | 'status_changed' | 'closed' | 'reopened'
     | 'decision_created' | 'decision_corrected' | 'decision_replaced' | 'decision_withdrawn'
+    | 'self_completed' | 'self_corrected'
     | 'milestone_created' | 'milestone_changed' | 'agreement_saved' | 'task_organized' | 'task_terminated' | 'task_restored'
     | 'collaboration_changed' | 'brief_saved' | 'feedback_created' | 'feedback_corrected' | 'feedback_inactivated' | 'summary_selected'; actor: LocalActor;
   operationId: string; occurredAt: string; changes: Record<string, { before: unknown; after: unknown }>;

@@ -1,6 +1,6 @@
 # OptraCall-Aurora 工程入口
 
-**2026-12-10 当前授权：** MAIL 已由 PR37/main `e3b8972c8b7f18fe6265f32a5ac5e805615f513d`及[工单36最终回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290)交付。用户明确要求顺序完成 GCORE → CASE-S → SELF／STAR → I04D → I04A，每包复核、Git／PR／实际CI／合并后继续，完成阶段1和2后停住，中途不暂停要求用户确认。该明确决定仅覆盖本轮六包的逐候选用户确认，仍须实施前真实浏览器操作04、真实产品截图和完整候选非作者复核，不伪称用户已验收产品。GCORE 已由 PR39/main `4725e91163aea87f1fcb40ca6d1743cd68791445`及[工单38最终回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/38#issuecomment-7583274827)交付；当前 CASE-S 工单40；两台Mac不操作。以下旧阶段文字保历史身份。
+**2026-12-10 当前授权：** MAIL 已由 PR37/main `e3b8972c8b7f18fe6265f32a5ac5e805615f513d`及[工单36最终回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290)交付。用户明确要求顺序完成 GCORE → CASE-S → SELF／STAR → I04D → I04A，每包复核、Git／PR／实际CI／合并后继续，完成阶段1和2后停住，中途不暂停要求用户确认。该明确决定仅覆盖本轮六包的逐候选用户确认，仍须实施前真实浏览器操作04、真实产品截图和完整候选非作者复核，不伪称用户已验收产品。GCORE 已由 PR39/main `4725e91163aea87f1fcb40ca6d1743cd68791445`及[工单38最终回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/38#issuecomment-7583274827)交付；CASE-S 已由 PR41/main `d8eed1d30d8772d6a97582ad4cf6f6fb1f4aeb28`及[工单40最终回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808)交付；当前 SELF 工单42；两台Mac不操作。以下旧阶段文字保历史身份。
 
 
 开始任务、修改规范或准备交付时，先读[工程规范](docs/engineering-workflow.md)。它是本项目开发流程的唯一详细来源；本入口仅维护必读条件、关键警示和同源指针。执行以当前明确用户决定和有效任务授权为准。
