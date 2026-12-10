@@ -1,0 +1,51 @@
+✔ H03/04: preparation, copy, send, receipt, acceptance and start are distinct immutable manual facts (180.544793ms)
+✔ H02/03: selected exact refs export only selected records and preserve the original CRLF/bytes/actor (95.096205ms)
+✔ H02/08: missing files/unknown selected refs and semantic gaps fail before formal handoff without rewriting old content (62.840651ms)
+✔ H05/08: concurrent identical operations have one original result; distinct operations cannot both use the same baseline (59.018975ms)
+✔ H02/08: changes while exact bytes are read preserve the input and reject a stale preparation (61.927056ms)
+✔ H05: new saved Brief and sent proposal do not replace adopted requirements until explicit adoption (80.453415ms)
+✔ H05/06: stop request never fakes stop; a replacement becomes effective only after the prior engagement and rights are settled (79.184464ms)
+✔ H06: multiple clarification requests, matching replies and local termination leave external facts independent (74.615303ms)
+✔ H07: real external traces protect organization despite status; closed parents allow original facts but reject new work (60.925687ms)
+✔ H08: event failure rolls back handoff/head/task/receipt together and keeps already stored original bytes (73.267799ms)
+✔ H08: actual COMMIT with lost acknowledgement shares quarantine and restart finds the one immutable original handoff (64.369084ms)
+✔ H09: collaboration uses one source eventId and preserves occurrence-time Case/Project context (42.542704ms)
+✔ H04/09: local copy/export never advances the external last-known time or suppresses later real facts (59.925918ms)
+✔ H02/08: real content IO happens outside SQL transactions and cancellation cannot commit a late preparation (54.412209ms)
+✔ H01/08: actor/space and operation namespaces cannot be forged through a handoff (54.539961ms)
+✔ H03/05: never-sent material can be replaced without fabricating an external stop; first requirements remain linked (51.417241ms)
+✔ H04: received is a separate manual stage, not a way to bypass unprovided material or create a duplicate first round (45.163963ms)
+✖ H01/08: exact schema8 rows, operation receipts and original file bytes survive additive schema9 and a warm reopen (298.459889ms)
+✔ H05/08: adopted requirements remain superseded after their successor stops; an undated old fact cannot reactivate the old contract (106.406332ms)
+✔ H08: a local copy note cannot qualify unknown legacy external history for first manual sending (262.714098ms)
+✔ H04/06: request replies preserve their actual recorder and known occurrence separately from original requester and local receive time (49.654117ms)
+✔ H07 review R1: auxiliary manual facts never qualify a first dispatch through a closed parent (212.796551ms)
+✔ H07 review R2: an already adopted updated contract may record its original start after the parent closes (97.065322ms)
+✔ D01–03 independent Task receives real original bytes against frozen local basis; replay and Host reopen preserve exact record without fake handoff (144.525642ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 23
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2878.216252
+
+✖ failing tests:
+
+test at tests/server/collaboration-store.test.ts:129:1
+✖ H01/08: exact schema8 rows, operation receipts and original file bytes survive additive schema9 and a warm reopen (298.459889ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  15 !== 14
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/collaboration-store.test.ts:135:422)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 15,
+    expected: 14,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

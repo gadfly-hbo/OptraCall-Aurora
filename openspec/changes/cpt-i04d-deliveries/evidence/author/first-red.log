@@ -1,0 +1,18 @@
+✖ D01–03 independent Task receives real original bytes against frozen local basis; replay and Host reopen preserve exact record without fake handoff (144.145616ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 439.745346
+
+✖ failing tests:
+
+test at tests/server/deliveries.test.ts:10:1
+✖ D01–03 independent Task receives real original bytes against frozen local basis; replay and Host reopen preserve exact record without fake handoff (144.145616ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'receive')
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/deliveries.test.ts:18:88)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)

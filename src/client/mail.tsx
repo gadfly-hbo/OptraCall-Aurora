@@ -1,3 +1,4 @@
+import {DeliveryPanel} from './deliveries.tsx';
 import {useEffect,useRef,useState} from 'react';
 import type {MailDirectory,MailFolder,MailQuery,MailThread} from '../shared/mail-contracts.ts';
 import {mailFolders,queryMail} from '../shared/mail-contracts.ts';
@@ -70,15 +71,15 @@ export function MailView({path,box,management,navigate,form,createCase,onChanged
 }
 function ThreadRow({thread:t,active,onClick}:{thread:MailThread;active:boolean;onClick():void}){
  const item=t.task.item;
- return <button className={`mail-thread-item ${active?'is-selected':''}`} aria-pressed={active} data-task-id={item.id} onClick={onClick}><div className="mail-thread-top"><strong>{t.recipient??(t.task.externalHistory==='never'?'草稿 · 未指定收件方':'外部接收对象待核对')}</strong><time dateTime={item.updatedAt}>{new Date(item.updatedAt).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'})}</time></div><h2>{item.name}</h2><p>{item.summary||'打开阅读任务说明书与准确往来'}</p><footer><span>{t.task.parent.state==='none'?'独立任务':t.task.parent.state==='ready'?t.task.parent.item.name:'原Case暂不可读'}</span><TaskStatus item={item} accepted={!!t.task.executor}/>{t.blocked&&<span className="badge">受阻</span>}{t.waitingLocal&&<span className="badge">待本地答复</span>}</footer></button>;
+ return <button className={`mail-thread-item ${active?'is-selected':''}`} aria-pressed={active} data-task-id={item.id} onClick={onClick}><div className="mail-thread-top"><strong>{t.recipient??(t.task.externalHistory==='never'?'草稿 · 未指定收件方':'外部接收对象待核对')}</strong><time dateTime={item.updatedAt}>{new Date(item.updatedAt).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'})}</time></div><h2>{item.name}</h2><p>{item.summary||'打开阅读任务说明书与准确往来'}</p><footer><span>{t.task.parent.state==='none'?'独立任务':t.task.parent.state==='ready'?t.task.parent.item.name:'原Case暂不可读'}</span><TaskStatus item={item} accepted={!!t.task.executor}/>{t.deliveries&&<span className="small muted">{t.deliveries.state==='ready'?`${t.deliveries.count} 份已接收交付`:'交付数量暂不可得'}</span>}{t.blocked&&<span className="badge">受阻</span>}{t.waitingLocal&&<span className="badge">待本地答复</span>}</footer></button>;
 }
 function MailTaskReader({initial,stale,navigate,form,onSaved,back}:{initial:TaskDetail;stale:boolean;navigate(path:string):void;form(r:TaskFormRequest):void;onSaved():void;back():void}){
- const [detail,setDetail]=useState(initial),[known,setKnown]=useState(false),[failed,setFailed]=useState(false),[epoch,setEpoch]=useState(0);
+ const [detail,setDetail]=useState(initial),[verified,setVerified]=useState<string|null>(null),[failed,setFailed]=useState(false),[epoch,setEpoch]=useState(0);
  const [readBrief,setReadBrief]=useState<number|null>(null),[readHandoff,setReadHandoff]=useState<string|null>(null);
- const item=detail.item;
- useEffect(()=>{const abort=new AbortController();void api.detail(item.workspaceId,item.id,abort.signal).then(v=>{setDetail(v);setKnown(true);setFailed(false);}).catch(e=>{if(e.code!=='ABORTED')setFailed(true);});return()=>abort.abort();},[item.id,item.workspaceId,initial.item.revision,epoch]);
+ const item=detail.item,readKey=`${item.workspaceId}:${item.id}:${initial.item.revision}:${epoch}`;
+ useEffect(()=>{const abort=new AbortController();void api.detail(item.workspaceId,item.id,abort.signal).then(v=>{if(abort.signal.aborted)return;if(v.item.revision<initial.item.revision)throw Error('Stale Task read');setDetail(old=>old.item.revision>v.item.revision?old:v);setVerified(readKey);setFailed(false);}).catch(()=>{if(!abort.signal.aborted)setFailed(true);});return()=>abort.abort();},[readKey]);
  const saved=(next:TaskRoot)=>{setDetail(old=>({...old,item:next}));setEpoch(n=>n+1);onSaved();};
- const readonly=stale||failed||!known;
+ const readonly=stale||failed||verified!==readKey;
  const b=useBrief(detail,readonly,saved),c=useCollaboration(item,readonly,saved);
  const closed=detail.parent.state==='ready'&&detail.parent.item.status==='closed';
  const recipient=c.view?.handoffs.find(h=>h.id===c.view?.currentHandoffId)??c.view?.handoffs.find(h=>h.id===c.view?.adoptedHandoffId)??c.view?.handoffs.at(-1);
@@ -90,7 +91,7 @@ function MailTaskReader({initial,stale,navigate,form,onSaved,back}:{initial:Task
    {c.view&&<div className="mail-version-line"><span>当前保存 {b.view?.current?`v${b.view.current.version}`:'尚未建立'}</span><span>准确已发出 {c.view.handoffs.filter(h=>h.state.send==='sent').length?c.view.handoffs.filter(h=>h.state.send==='sent').map(h=><button key={h.id} className="text-link" onClick={()=>setReadHandoff(h.id)}>交接 {h.sequence} · v{h.briefVersion}</button>):'尚未登记'}</span><span>明确采用 {c.view.adoptedHandoffId?`v${c.view.handoffs.find(h=>h.id===c.view?.adoptedHandoffId)?.briefVersion??'待核对'}`:'尚未登记'}</span></div>}
    <div className="mail-document"><BriefBody b={b} projectId={item.projectId} quietSavedDraft/><details className="card mail-versions"><summary>当前保存版资料与准确版本历史</summary><BriefSidebar b={b} collaboration={c.view} collaborationFailed={c.failed} onReadHandoff={setReadHandoff}/></details></div>
    <section id="mail-correspondence" className="mail-correspondence" aria-label="在途回执与协作往来"><CollaborationPanel c={c} b={b} canNew={canNew} onReadBrief={setReadBrief} onEditBrief={()=>{b.edit();requestAnimationFrame(()=>document.querySelector('.mail-document')?.scrollIntoView({block:'start'}));}}/></section>
-   <p className="mail-truth-note">{externalSummary(c.view,detail.externalHistory==='never')}。外部渠道尚未连接；交付接收与验收尚未开放。</p>
+   <DeliveryPanel task={item} collaboration={c.view} blocked={readonly||c.failed} saved={saved} refresh={()=>setEpoch(n=>n+1)}/><p className="mail-truth-note">{externalSummary(c.view,detail.externalHistory==='never')}。外部渠道尚未连接；交付可人工导入并保全；正式验收另行记录。</p>
   </div>
   {readBrief!==null&&<BriefVersionReader workspaceId={item.workspaceId} id={item.id} number={readBrief} onClose={()=>setReadBrief(null)}/>}{readHandoff&&c.view&&<HandoffReader c={c} id={readHandoff} onClose={()=>setReadHandoff(null)}/>}
  </>;

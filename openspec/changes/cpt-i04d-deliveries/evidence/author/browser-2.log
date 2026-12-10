@@ -1,0 +1,12 @@
+✔ D01–04/07 real UI imports partial original, repairs exact missing item, reads same Case projection and survives Host restart (3348.73712ms)
+✔ D08 real lost ACK survives navigation and resolves original once without duplicate upload or delivery (1629.527171ms)
+✔ D08 conflict preserves local text until explicit rebase; unsubmitted draft closes and reopens without delivery (1798.263332ms)
+✔ D09 real 390px dark UI and keyboard retain readable import/reader without horizontal overflow; device denial cannot POST (1694.221135ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9159.465262

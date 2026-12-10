@@ -1,0 +1,22 @@
+✔ browser MAIL ML01–06: default inbox, real independent Task create, exact Brief save and selection survives reload (2330.101678ms)
+✔ browser MAIL ML04: Case-agreement Brief draft preserves exact selection and text on immediate reload before autosave (1358.202036ms)
+✔ browser MAIL ML05/06: sidebar and theme preferences merge, narrow reader returns to same filtered list, deep links win (2210.505579ms)
+✔ browser MAIL ML04/07: failed metadata and Brief reads preserve selection, original text and pause new writes (1981.775323ms)
+✔ browser MAIL ML03/04: real manual preparation, send and saved v2 keep the exact v1 handoff readable in the inbox (2908.046105ms)
+✔ browser MAIL ML05: actual 1440/1024/961/960/768/767/390 panels, focus and preference-failure notice stay usable (2095.207724ms)
+✔ browser MAIL ML04: refreshing new incoming metadata cannot replace the reader or its in-progress draft (1304.451891ms)
+✔ browser MAIL ML04: lost Brief save ACK resolves its original committed operation after reload without another save (1848.372097ms)
+ML04-read-gate {"heldHits":1,"timeOrigin":1796916844688.3,"oldDocument":1796916843845.7,"url":"http://127.0.0.1:32857/mail?folder=drafts&task=2b8fe8dd-a359-445c-bb6b-d3c441cec0a5","dom":{"disabled":true,"mail":false,"task":false,"html":"<button class=\"btn secondary small\" disabled=\"\">核对说明书原结果</button>"},"toolbar":[{"disabled":true,"html":"<button class=\"btn secondary small\" disabled=\"\">编辑说明书</button>"}]}
+✔ browser MAIL ML04: original save recovery waits for the current Task read after reopening (1774.438691ms)
+✔ browser MAIL ML04 D08: refreshed Task revision immediately revokes old ready state while its own new detail read is unresolved (1707.453484ms)
+✔ browser MAIL ML01/05: typing a search preserves input focus and one history position (1239.112421ms)
+✔ browser MAIL ML05: selected dark mode applies the blue-grey production palette rather than inherited old purple tokens (1234.671549ms)
+✔ browser MAIL ML01/07: exact-v5 synthetic draft with unknown collaboration cannot be presented as an empty verified inbox (1436.91169ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24079.137293

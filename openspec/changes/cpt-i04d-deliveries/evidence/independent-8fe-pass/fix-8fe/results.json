@@ -1,0 +1,26 @@
+{
+  "candidate": "8fe0836b36329c761df1b85f40873d271bb73a05",
+  "build": {
+    "commit": "8fe0836b36329c761df1b85f40873d271bb73a05",
+    "dirty": false,
+    "hostSha256": "b524ed41df7cfdf3692bd102868e67cd30f34e918d7128116a6df77ff5e215e3",
+    "client": {
+      "app.js": "871a6c7d2fdae471a5b4ffdeb374d114182e92c6363a1b9ade6f71434b035cdd",
+      "app.css": "b5c64ee5e64f3179fbf08344a6651816fda25ff82bebfa771bc47325c9080e22",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "checks": [
+    "immutable-original-operation-unchanged",
+    "dynamic-forward-projection-separate",
+    "old-deeplink-marked-original-bytes",
+    "exact-forward-link-partial-no-old-fallback",
+    "backlink-exact-v1",
+    "Escape-clears-deeplink",
+    "Task-process-current-event-exact-v2",
+    "Case-history-exact-v2",
+    "Case-projection-exact-v2",
+    "failed-v2-no-old-fallback-no-download"
+  ],
+  "errors": []
+}

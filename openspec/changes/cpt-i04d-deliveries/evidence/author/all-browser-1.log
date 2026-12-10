@@ -1,0 +1,273 @@
+✔ browser I03T: explicit Case Task creation, real reload and property/lifecycle changes use one saved root (3197.617644ms)
+✔ browser XF05 (I03T): center metrics, same-query list/kanban and Case filters exclude active Project organization (1851.227426ms)
+✔ browser XF04/05 (I03T): Case agreement prefill is removable and saves an exact source without Project organization (2222.961814ms)
+✔ browser I03T: two UNKNOWN requests survive navigation and resolving either preserves a newer ordinary draft (13037.082531ms)
+✔ browser I03T: storage failure blocks POST and CAS rebase keeps only explicit local edits (2015.295752ms)
+✔ browser I03T: committed receipt renders immediately during held reads and an old receipt cannot replace newer content (2424.773782ms)
+✔ browser I03T: accurate decision prepares only a draft, changed sources preserve text and explicit owner clearing (2651.289345ms)
+✔ browser I03T: lightweight Case creation returns to intact Task draft; closed parent requires explicit correction (2724.453926ms)
+✔ browser I03T: narrow dark long text, keyboard, failed snapshots and full paged process preserve real Task content (2669.173863ms)
+✔ browser I03T: a real v5 Task stays external-history unknown after upgrade across every detail pane (1273.372885ms)
+✔ browser I03T: unapplied recovered edit rebases without demanding a closed-parent correction reason (2267.762862ms)
+✔ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (2915.067638ms)
+✔ browser I02B: unknown decision save stays recoverable across closed/round states and navigation (2211.383314ms)
+✔ browser I02B: unknown feedback save stays recoverable across closed/round states and navigation (2703.699043ms)
+✔ browser I02B: concurrent correction shows both texts, rebased draft survives reopen, and an explicit old summary stays exact (3440.36218ms)
+✔ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (2719.200243ms)
+✔ browser I02B: device storage failure preserves input and blocks an untrackable write until repaired (1870.131371ms)
+✔ browser I02B: a stale second window cannot erase another unknown original operation (3429.268827ms)
+✔ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (2773.038926ms)
+✔ browser: a pending status request is not mistaken for a committed selection before closing (1725.10931ms)
+✔ browser: Case save and Case planning layout, reload, close/reopen, responsive light/dark and keyboard focus (2775.893538ms)
+✔ browser: conflict keeps draft and applies only explicitly edited fields against reviewed current revision (5488.94208ms)
+✔ browser: lost response after real commit preserves pending operation across reload and resolves without duplicate writes (1661.901657ms)
+✔ browser: explicit/system/invalid appearance preferences persist independently of business changes (1790.484568ms)
+✔ browser: failed refresh keeps readable detail and offers an explicit retry; narrow navigation traps and returns focus (1573.05292ms)
+✔ browser: persisted long plain text wraps in detail and narrow directory without HTML execution (2182.812468ms)
+✔ browser XF05: Case directory retains priority and recent change without active Project navigation (1510.447311ms)
+✔ browser: duplicate Case/Project names warn without blocking distinct durable identities (1599.364244ms)
+✔ browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds (3331.995945ms)
+✔ browser: pending lifecycle and edit receipts stay reachable after refresh changes available actions (2995.159833ms)
+✔ browser: pending creation stays reachable from directory and after its parent closes (1512.53148ms)
+✔ browser: UNKNOWN quick status remains reachable after ordinary in-app navigation (1500.232897ms)
+✖ browser XF02/03 (I02C): draft reopen, closed node facts and exact old source do not reopen Case or invent results (2953.34629ms)
+✔ browser XF07 (I02C): a planning read failure is unknown rather than empty and does not disable other Case partitions (1674.506603ms)
+✔ browser XF07 (I02C): lost ACK survives navigation and queries the exact operation before any replay (1993.147309ms)
+✔ browser XF07 (I02C): CAS keeps both versions until explicit rebase and a subsequently closed Case blocks new work (2242.426082ms)
+✔ browser XF07 (I02C): two stale windows retain separate UNKNOWN operations across Case close/reopen rounds (12618.2741ms)
+✔ browser XF07/08 (I02C): failed storage blocks POST; long plain Case text, dark narrow and keyboard remain usable (2272.664671ms)
+✔ browser XF07 (I02C): committed node receipt renders before a delayed full view and blocks stale writes (1850.221107ms)
+✔ browser XF02 (I02C): completing and reverting node facts use the confirmed modal and do not change Task state (2672.711206ms)
+✔ browser XF02 (I02C): closure warning uses current Case node facts while outer detail read is delayed (2018.939795ms)
+✔ BV02/03: real Brief editor explicitly saves Markdown, leaves immutable v1 and restores after reload (1356.989939ms)
+✔ BV04/05 browser: lost save ACK survives reload and resolves the original operation without a second version (1827.57983ms)
+✔ BV05 browser: two windows preserve both drafts on CAS conflict; explicit rebase keeps readable copies (14090.808726ms)
+✔ BV04/08 browser: whole-text import is a draft; exact history compare and restore create only a subsequent version (2613.484046ms)
+✔ BV05 browser: pending Brief save remains reachable after navigation and reads original receipt before any replay (2081.271343ms)
+✔ BV03/04/07 browser: temporary input is refs-only draft until explicit save, no-op keeps exact version and raw Markdown stays safe (2012.168449ms)
+✔ BV06/08 browser: exact ref forbidden and temporary failures keep identity, draft, position and saved version (1946.736126ms)
+✔ BF01: comparison uses real saved-version selects with previous/current defaults and older-page choices (2134.209527ms)
+✔ BF02: a newer baseline arriving during explicit review is shown for another comparison, never silently adopted (2697.358111ms)
+✔ BF03: explicitly discarding a schema6 Task first draft clears its temporary refs and metadata while preserving the backup (2528.354781ms)
+▶ BF04: import and old-version restore keep their opening baseline and preserve a rejected candidate when another save arrives
+  ✔ import (1866.594938ms)
+  ✔ restore (1995.444823ms)
+✔ BF04: import and old-version restore keep their opening baseline and preserve a rejected candidate when another save arrives (3863.287804ms)
+✔ BF05: an older read cannot roll the same-Task private draft backwards after a newer autosave ACK (3415.352829ms)
+▶ BF06: leaving Task revokes pending import, restore and discard adoption before the same editor is reopened
+  ✔ import (2677.471357ms)
+  ✔ restore (2408.327573ms)
+  ✔ restore-read (2240.880611ms)
+  ✔ discard (2356.148842ms)
+✔ BF06: leaving Task revokes pending import, restore and discard adoption before the same editor is reopened (9684.296919ms)
+✔ BF07: a draft ACK after leaving Task keeps the exact pending receipt and cannot start a new formal save (2071.022004ms)
+✔ BF08: leaving during explicit baseline review cannot rebase or back up over the reopened local draft (3055.775563ms)
+✔ browser I04H: real confirmation, original file, manual stages, reopen and exact screenshot matrix (4170.677523ms)
+✔ browser I04H: saved v2, proposed exact requirements, explicit adoption and independent stop/clarification requests (6615.384762ms)
+✔ browser I04H: lost preparation ACK survives navigation/reopen and resolves the exact original without duplicate POST (2723.45471ms)
+✔ browser I04H: missing actual bytes block preparation, ordinary draft survives cancel, and late preflight cannot reopen or send (3223.310605ms)
+✔ browser I04H: original file lost ACK is globally recoverable after reopen and is not silently attached or sent (2676.953108ms)
+✔ browser I04H: semantic judgement and unsaved text are explicit, draft reopen restores neither authorization nor automatic handoff (3093.445007ms)
+✔ browser I04H: existing Case/Project edit forms show source-change guidance without a new approval flow (1371.395987ms)
+✔ browser I04H review R3: accepted-before-start is one accurate state in list, kanban and detail (3001.588577ms)
+✔ browser I04H review R4: invalid optional time never becomes corrupt pending storage, and both unfinished and valid time drafts reopen intact (3678.356117ms)
+✔ browser I04H review R5: answered and cancelled requests no longer claim to await handling (3688.064559ms)
+✔ browser TASK-ALIGN: independent Task, Brief and first Case association keep saved identity/origin after reload (2893.904773ms)
+✔ browser TASK-ALIGN: lost independent create ACK resolves original operation once without inventing a Case (1402.794027ms)
+✔ browser TASK-ALIGN: independent Brief edits, actual file/manual handoff and historical exact reader stay usable (2780.547427ms)
+✖ browser XF02/03: real Case planning saves, fact modal, exact old version, cancellation and narrow layout (3560.313967ms)
+✔ browser XF01/04/05: migrated duplicate sources and exact legacy Project/Brief/manual remain read-only and scoped (2006.191232ms)
+✔ browser XF04: Case agreement to Task Brief, actual file and manual keeps the originally selected exact version after reopening (3688.351127ms)
+✔ browser XF05/07: retired Project pending request is GET-only and retains raw original input when no receipt exists (1699.856068ms)
+✔ browser XF07: unreadable ordinary Case draft is preserved and blocks an untracked overwrite or POST (1752.681932ms)
+✔ browser XF05 review: root Project recovery preserves original pending and ordinary bytes, including unknown fields and formatting (1770.825475ms)
+✔ browser XF05 review: retired Task organization recovery preserves original pending bytes and never POSTs (1691.993252ms)
+✔ browser XF07 review: old Case save ACK cannot delete a newer ordinary draft from another window (2487.87812ms)
+✔ browser XF07 review: recovering original UNKNOWN cannot overwrite a newer ordinary Case draft on mount or receipt (6456.537014ms)
+✔ browser XF08 review: the 1024 Case planning region stacks agreement/history above nodes like confirmed04 (1366.515297ms)
+▶ browser XF05 review: a committed old Project receipt cannot delete a newer ordinary Project draft
+  ✔ record (1591.937445ms)
+  ✔ root (1532.207226ms)
+✔ browser XF05 review: a committed old Project receipt cannot delete a newer ordinary Project draft (3125.232332ms)
+✔ CASE-S CS01–06: actual strategy→Task→immutable edit/history→readonly reference→reload (3132.80127ms)
+✔ CASE-S CS06: a real concurrent strategy edit keeps original draft and explicitly rebases only after current read (1559.997078ms)
+✔ CASE-S CS06: lost strategy save ACK remains reachable after navigation and creates no duplicate version (1434.087231ms)
+✔ CASE-S CS06: denied draft storage prevents POST and closing cannot silently discard unpreserved text (1313.272468ms)
+✔ CASE-S CS02/03: Task detail assigns another same-Case strategy without changing Brief (1440.006536ms)
+✔ CASE-S CS05: exact strategy history links open the original version and other Case tabs remain reachable (1211.357786ms)
+✔ CASE-S CS02/03: independent Task first associates to Case with optional same-Case S and retains original requirements (1312.895259ms)
+✔ CASE-S CS05: strategy reader version address follows Back/Forward and Esc returns to the original control (1226.174874ms)
+✔ STAR actual readonly graph/list/filter/old-version original/independent/navigation and reload (2078.471353ms)
+✔ STAR native fullscreen keeps selection/filter across theme and Escape restores view; denied request has explicit focus mode (1639.817355ms)
+✔ STAR narrow equivalent list opens accessible drawer and failed or forbidden refresh removes cached names (1295.434724ms)
+✔ STAR pending native fullscreen cancellation and route leave revoke late results, and foreign fullscreen is never exited (1587.463264ms)
+✔ STAR cancelled old promise never exits a later feature owning the same document root (1304.288375ms)
+✔ STAR own first native grant arriving only after cancellation or route leave is cleaned without reentering graph (1330.390947ms)
+✔ STAR long labels remain separate in actual1440 and1024 title rectangles (1126.054145ms)
+✔ D01–04/07 real UI imports partial original, repairs exact missing item, reads same Case projection and survives Host restart (3039.645671ms)
+✔ D08 real lost ACK survives navigation and resolves original once without duplicate upload or delivery (1627.656621ms)
+✔ D08 conflict preserves local text until explicit rebase; unsubmitted draft closes and reopens without delivery (1736.554744ms)
+✔ D09 real 390px dark UI and keyboard retain readable import/reader without horizontal overflow; device denial cannot POST (1728.175872ms)
+✔ GCORE browser: actual save/reopen, exact old definition and Case relation, responsive screenshot (2263.17726ms)
+✔ GCORE browser: device draft, lost save ACK original operation and no duplicate definition (1643.90026ms)
+✔ GCORE browser: Case relation lost ACK survives changed revision and exact old Goal deep-link (3127.205417ms)
+✔ GCORE browser: two lost create ACKs keep separate original operations across windows (6704.304607ms)
+✔ GCORE browser: Back and Forward preserve Goal identity and exact version in the address (1384.868319ms)
+✔ browser MAIL ML01–06: default inbox, real independent Task create, exact Brief save and selection survives reload (1681.07282ms)
+✔ browser MAIL ML04: Case-agreement Brief draft preserves exact selection and text on immediate reload before autosave (1397.392599ms)
+✔ browser MAIL ML05/06: sidebar and theme preferences merge, narrow reader returns to same filtered list, deep links win (2073.390184ms)
+✔ browser MAIL ML04/07: failed metadata and Brief reads preserve selection, original text and pause new writes (1675.331067ms)
+✔ browser MAIL ML03/04: real manual preparation, send and saved v2 keep the exact v1 handoff readable in the inbox (3013.449579ms)
+✔ browser MAIL ML05: actual 1440/1024/961/960/768/767/390 panels, focus and preference-failure notice stay usable (2038.033876ms)
+✔ browser MAIL ML04: refreshing new incoming metadata cannot replace the reader or its in-progress draft (1215.89574ms)
+✔ browser MAIL ML04: lost Brief save ACK resolves its original committed operation after reload without another save (1689.711871ms)
+✖ browser MAIL ML04: original save recovery waits for the current Task read after reopening (1512.603433ms)
+✔ browser MAIL ML01/05: typing a search preserves input focus and one history position (1170.738017ms)
+✔ browser MAIL ML05: selected dark mode applies the blue-grey production palette rather than inherited old purple tokens (1056.859651ms)
+✔ browser MAIL ML01/07: exact-v5 synthetic draft with unknown collaboration cannot be presented as an empty verified inbox (1243.231214ms)
+✔ SELF SF01–05 actual Case action→completion→original fact→correction→reload preserves Task/Brief and separate external outcome (2019.737192ms)
+✔ SELF SF05 original lost ACK survives navigation and resolves one fact; ordinary draft closes/reopens without completing (1572.915737ms)
+✔ SELF SF05 concurrent property edit keeps original completion text until explicit rebase; denied storage cannot POST or silently close (2440.805373ms)
+ℹ tests 127
+ℹ suites 0
+ℹ pass 124
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 320379.32498
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:748:1
+✖ browser XF02/03 (I02C): draft reopen, closed node facts and exact old source do not reopen Case or invent results (2953.34629ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /准确成果暂不可得/. Input:
+  
+  '返回上个位置\n' +
+    '关注此 Case\n' +
+    '页面帮助\n' +
+    'Decision Case\n' +
+    'C-000001\n' +
+    '已结束\n' +
+    '高\n' +
+    'C-000001\n' +
+    '第 1 轮推进\n' +
+    'Case节点与共同约定\n' +
+    '林\n' +
+    '林悦\n' +
+    '最近变化 12/10 23:10\n' +
+    '名称纠错\n' +
+    'Case助手\n' +
+    '新建任务\n' +
+    '已结束 · 完成\n' +
+    '\n' +
+    '结束本轮，保留节点 既有工作和历史继续保留。\n' +
+    '\n' +
+    '重新推进 Case\n' +
+    '主目标 可选\n' +
+    '\n' +
+    '未关联正式目标，也可以持续推进此 Case。\n' +
+    '\n' +
+    '不关联主目标\n' +
+    '保存主目标关联\n' +
+    '核对当前关联并重新选择\n' +
+    'GSA与任务\n' +
+    '决策与反馈\n' +
+    '约定与节点\n' +
+    '成果汇总\n' +
+    '历史\n' +
+    '成果汇总\n' +
+    '\n' +
+    '按原 Task 的准确提交聚合；额外 Case 参考只读。Task 完成、节点完成及 Case 结束不替代交付或验收。\n' +
+    '\n' +
+    '正在读取原 Task 成果…\n' +
+    '\n' +
+    '本地自办完成事实\n' +
+    '\n' +
+    '正在读取原 Task 事实…'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:750:857)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '返回上个位置\n关注此 Case\n页面帮助\nDecision Case\nC-000001\n已结束\n高\nC-000001\n第 1 轮推进\nCase节点与共同约定\n林\n林悦\n最近变化 12/10 23:10\n名称纠错\nCase助手\n新建任务\n已结束 · 完成\n\n结束本轮，保留节点 既有工作和历史继续保留。\n\n重新推进 Case\n主目标 可选\n\n未关联正式目标，也可以持续推进此 Case。\n\n不关联主目标\n保存主目标关联\n核对当前关联并重新选择\nGSA与任务\n决策与反馈\n约定与节点\n成果汇总\n历史\n成果汇总\n\n按原 Task 的准确提交聚合；额外 Case 参考只读。Task 完成、节点完成及 Case 结束不替代交付或验收。\n\n正在读取原 Task 成果…\n\n本地自办完成事实\n\n正在读取原 Task 事实…',
+    expected: /准确成果暂不可得/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/browser/case-project.test.mjs:1080:1
+✖ browser XF02/03: real Case planning saves, fact modal, exact old version, cancellation and narrow layout (3560.313967ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /准确成果暂不可得/. Input:
+  
+  '返回上个位置\n' +
+    '关注此 Case\n' +
+    '页面帮助\n' +
+    'Decision Case\n' +
+    'C-000001\n' +
+    '推进中\n' +
+    '高\n' +
+    'C-000001\n' +
+    '第 1 轮推进\n' +
+    '提升新客 30 日复购\n' +
+    '林\n' +
+    '林悦\n' +
+    '最近变化 12/10 23:12\n' +
+    '编辑事项\n' +
+    'Case助手\n' +
+    '新建任务\n' +
+    '推进状态\n' +
+    '推进中\n' +
+    '待观察\n' +
+    '调整状态不强制填写反馈\n' +
+    '主目标 可选\n' +
+    '\n' +
+    '未关联正式目标，也可以持续推进此 Case。\n' +
+    '\n' +
+    '不关联主目标\n' +
+    '保存主目标关联\n' +
+    '核对当前关联并重新选择\n' +
+    'GSA与任务\n' +
+    '决策与反馈\n' +
+    '约定与节点\n' +
+    '成果汇总\n' +
+    '历史\n' +
+    '结束 Case\n' +
+    '成果汇总\n' +
+    '\n' +
+    '按原 Task 的准确提交聚合；额外 Case 参考只读。Task 完成、节点完成及 Case 结束不替代交付或验收。\n' +
+    '\n' +
+    '尚无可列出的交付记录；各分区不可读状态单独保留。\n' +
+    '\n' +
+    '本地自办完成事实\n' +
+    '\n' +
+    '暂无自办完成记录；外部交付另行接收和验收。'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:1087:73)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '返回上个位置\n关注此 Case\n页面帮助\nDecision Case\nC-000001\n推进中\n高\nC-000001\n第 1 轮推进\n提升新客 30 日复购\n林\n林悦\n最近变化 12/10 23:12\n编辑事项\nCase助手\n新建任务\n推进状态\n推进中\n待观察\n调整状态不强制填写反馈\n主目标 可选\n\n未关联正式目标，也可以持续推进此 Case。\n\n不关联主目标\n保存主目标关联\n核对当前关联并重新选择\nGSA与任务\n决策与反馈\n约定与节点\n成果汇总\n历史\n结束 Case\n成果汇总\n\n按原 Task 的准确提交聚合；额外 Case 参考只读。Task 完成、节点完成及 Case 结束不替代交付或验收。\n\n尚无可列出的交付记录；各分区不可读状态单独保留。\n\n本地自办完成事实\n\n暂无自办完成记录；外部交付另行接收和验收。',
+    expected: /准确成果暂不可得/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/browser/mail.test.mjs:112:1
+✖ browser MAIL ML04: original save recovery waits for the current Task read after reopening (1512.603433ms)
+  AssertionError [ERR_ASSERTION]: pending Brief must not offer an action while the current Task read is still unresolved
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/mail.test.mjs:123:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

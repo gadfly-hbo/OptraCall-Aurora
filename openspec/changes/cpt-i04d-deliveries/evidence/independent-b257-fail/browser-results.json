@@ -1,0 +1,26 @@
+{
+  "candidate": "b2576fe4dac7a3892bcb3556ab0960c3cfc39e7d",
+  "build": {
+    "commit": "b2576fe4dac7a3892bcb3556ab0960c3cfc39e7d",
+    "dirty": true,
+    "hostSha256": "2b385ee16255317962c0cb10d123df43a4870f03a66e56d03742ffc8c43dba2f",
+    "client": {
+      "app.js": "100e0b6c40bbfe3b66066ccca134880d18f751d20eabe8171289379081dde8e5",
+      "app.css": "b5c64ee5e64f3179fbf08344a6651816fda25ff82bebfa771bc47325c9080e22",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "results": [
+    "multiwindow-independent-draft-preserved",
+    "partial-no-complete",
+    "accurate-local-basis",
+    "unknown-author-not-owner",
+    "same-item-repair-real-file",
+    "Case-original-identity-deeplink",
+    "1440-light-layout-focus-escape",
+    "1024-dark-layout-focus-escape",
+    "390-system-layout-focus-escape",
+    "failed-original-no-fallback-no-download"
+  ],
+  "errors": []
+}

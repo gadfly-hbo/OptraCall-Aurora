@@ -1,0 +1,1 @@
+{"checks":["immutable-original-operation-unchanged","dynamic-forward-projection-separate","old-deeplink-marked-original-bytes","exact-forward-link-partial-no-old-fallback","backlink-exact-v1","Escape-clears-deeplink","Task-process-current-event-exact-v2","Case-history-exact-v2","Case-projection-exact-v2","failed-v2-no-old-fallback-no-download"],"errors":[]}

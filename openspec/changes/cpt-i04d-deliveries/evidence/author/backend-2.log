@@ -1,0 +1,122 @@
+✔ H03/04: preparation, copy, send, receipt, acceptance and start are distinct immutable manual facts (166.921233ms)
+✔ H02/03: selected exact refs export only selected records and preserve the original CRLF/bytes/actor (165.312912ms)
+✔ H02/08: missing files/unknown selected refs and semantic gaps fail before formal handoff without rewriting old content (66.781951ms)
+✔ H05/08: concurrent identical operations have one original result; distinct operations cannot both use the same baseline (57.861343ms)
+✔ H02/08: changes while exact bytes are read preserve the input and reject a stale preparation (65.754229ms)
+✔ H05: new saved Brief and sent proposal do not replace adopted requirements until explicit adoption (87.435822ms)
+✔ H05/06: stop request never fakes stop; a replacement becomes effective only after the prior engagement and rights are settled (76.769541ms)
+✔ H06: multiple clarification requests, matching replies and local termination leave external facts independent (68.797832ms)
+✔ H07: real external traces protect organization despite status; closed parents allow original facts but reject new work (63.483877ms)
+✔ H08: event failure rolls back handoff/head/task/receipt together and keeps already stored original bytes (72.914256ms)
+✔ H08: actual COMMIT with lost acknowledgement shares quarantine and restart finds the one immutable original handoff (56.978745ms)
+✔ H09: collaboration uses one source eventId and preserves occurrence-time Case/Project context (43.000361ms)
+✔ H04/09: local copy/export never advances the external last-known time or suppresses later real facts (58.004476ms)
+✔ H02/08: real content IO happens outside SQL transactions and cancellation cannot commit a late preparation (56.909363ms)
+✔ H01/08: actor/space and operation namespaces cannot be forged through a handoff (71.34762ms)
+✔ H03/05: never-sent material can be replaced without fabricating an external stop; first requirements remain linked (50.748581ms)
+✔ H04: received is a separate manual stage, not a way to bypass unprovided material or create a duplicate first round (43.591525ms)
+✔ H01/08: exact schema8 rows, operation receipts and original file bytes survive additive schema9 and a warm reopen (333.797886ms)
+✔ H05/08: adopted requirements remain superseded after their successor stops; an undated old fact cannot reactivate the old contract (78.177872ms)
+✔ H08: a local copy note cannot qualify unknown legacy external history for first manual sending (234.299656ms)
+✔ H04/06: request replies preserve their actual recorder and known occurrence separately from original requester and local receive time (50.982471ms)
+✔ H07 review R1: auxiliary manual facts never qualify a first dispatch through a closed parent (156.06465ms)
+✔ H07 review R2: an already adopted updated contract may record its original start after the parent closes (90.262055ms)
+✔ D01–03 independent Task receives real original bytes against frozen local basis; replay and Host reopen preserve exact record without fake handoff (206.800718ms)
+✖ D04/07 stage partial receipt blocks local-only shortcuts; repair appends same identity and history projects one original event (107.202981ms)
+✖ D01/05/06 no invented adoption, exact old handoff and closed parent survive newer requirements without Task state regression (77.820025ms)
+✔ D08 async read race and SQL insert failure cannot leave half delivery; lost COMMIT ACK resolves original once after restart (89.331394ms)
+✔ D10 real populated schema14 upgrade preserves every old row, SQL definition, original file, reliable receipt and exact backup (150.436615ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 26
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3612.494349
+
+✖ failing tests:
+
+test at tests/server/deliveries.test.ts:32:1
+✖ D04/07 stage partial receipt blocks local-only shortcuts; repair appends same identity and history projects one original event (107.202981ms)
+  AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+  
+  ... Skipped lines
+  {
+    action: 'repair',
+    changed: true,
+    contract: 'aurora.delivery-mutation/1',
+    delivery: {
+      actor: {
+        id: 'synthetic:i04d',
+        kind: 'local',
+        name: '实际本地登记者'
+      },
+      basis: {
+        adoptionFactId: null,
+        brief: {
+          actor: {
+            id: 'synthetic:i04d',
+            kind: 'local',
+            name: '实际本地登记者'
+          },
+          body: '原要求：保存可核对原件，业务效果另行确认。',
+          caseId: '9555065f-fd75-493b-a0c8-8e23d1366ac7',
+          id: 'b44976dd-6acc-48d1-b52d-b40f44cb87d4',
+          providedBy: '',
+          reason: '',
+          references: [],
+          savedAt: '2026-12-10T14:56:52.170Z',
+          taskId: '32ed6a31-df71-4d6a-8f1e-a945e7c56435',
+          version: 1,
+          workspaceId: 'ece58434-a58c-4ae3-9a31-1931cda1767d'
+        },
+        contents: [],
+        handoffId: null,
+        kind: 'local-assessment',
+        references: []
+      },
+      caseId: '9555065f-fd75-493b-a0c8-8e23d1366ac7',
+      done: '',
+      evidence: '',
+      id: '8f4db332-74f8-46b5-87d4-949919bf957e',
+      kind: 'stage',
+      limits: '',
+      materials: [
+        {
+          expected: {
+            sha256: '002fb9b02e5a856039a76b712ddf42c871c679f308443cba305b7bfb289f7134',
+            sizeBytes: 18
+          },
+          id: 'abe08981-10ba-42d5-8b26-6e9d25f6f75e',
+          kind: 'body',
+          name: '原件.md',
+          originalContentId: '65ee8497-007c-4f1e-8c00-99dfb04992d5',
+  ...}
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/deliveries.test.ts:37:215)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { contract: 'aurora.delivery-mutation/1', workspaceId: 'ece58434-a58c-4ae3-9a31-1931cda1767d', operationId: '3d9bdcf3-3b25-4f41-8abd-9ac30d390b61', taskId: '32ed6a31-df71-4d6a-8f1e-a945e7c56435', item: { kind: 'task', id: '32ed6a31-df71-4d6a-8f1e-a945e7c56435', workspaceId: 'ece58434-a58c-4ae3-9a31-1931cda1767d', code: 'T-000001', name: '准确交付任务', creator: [Object], owner: [Object], revision: 3, createdAt: '2026-12-10T14:56:52.170Z', updatedAt: '2026-12-10T14:56:52.216Z', caseId: '9555065f-fd75-493b-a0c8-8e23d1366ac7', projectId: null, summary: '', purpose: '', dueDate: null, priority: 'normal', status: 'draft' }, action: 'repair', delivery: { id: '8f4db332-74f8-46b5-87d4-949919bf957e', workspaceId: 'ece58434-a58c-4ae3-9a31-1931cda1767d', taskId: '32ed6a31-df71-4d6a-8f1e-a945e7c56435', caseId: '9555065f-fd75-493b-a0c8-8e23d1366ac7', projectId: null, version: 1, taskRevision: 2, kind: 'stage', title: '阶段成果', summary: '', done: '', notDone: '', evidence: '', limits: '', source: [Object], basis: [Object], replaces: null, actor: [Object], recordedAt: '2026-12-10T14:56:52.190Z', operationId: 'b3b54b9b-9a00-4d1e-b4ea-a16da0f2f589', materials: [Array] }, changed: true },
+    expected: { contract: 'aurora.delivery-mutation/1', workspaceId: 'ece58434-a58c-4ae3-9a31-1931cda1767d', operationId: '3d9bdcf3-3b25-4f41-8abd-9ac30d390b61', taskId: '32ed6a31-df71-4d6a-8f1e-a945e7c56435', item: { kind: 'task', id: '32ed6a31-df71-4d6a-8f1e-a945e7c56435', workspaceId: 'ece58434-a58c-4ae3-9a31-1931cda1767d', code: 'T-000001', name: '准确交付任务', creator: [Object], owner: [Object], revision: 3, createdAt: '2026-12-10T14:56:52.170Z', updatedAt: '2026-12-10T14:56:52.216Z', caseId: '9555065f-fd75-493b-a0c8-8e23d1366ac7', projectId: null, summary: '', purpose: '', dueDate: null, priority: 'normal', status: 'draft' }, action: 'repair', delivery: { id: '8f4db332-74f8-46b5-87d4-949919bf957e', workspaceId: 'ece58434-a58c-4ae3-9a31-1931cda1767d', taskId: '32ed6a31-df71-4d6a-8f1e-a945e7c56435', caseId: '9555065f-fd75-493b-a0c8-8e23d1366ac7', projectId: null, version: 1, taskRevision: 2, kind: 'stage', title: '阶段成果', summary: '', done: '', notDone: '', evidence: '', limits: '', source: [Object], basis: [Object], replaces: null, actor: [Object], recordedAt: '2026-12-10T14:56:52.190Z', operationId: 'b3b54b9b-9a00-4d1e-b4ea-a16da0f2f589', materials: [Array] }, changed: true },
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/deliveries.test.ts:41:1
+✖ D01/05/06 no invented adoption, exact old handoff and closed parent survive newer requirements without Task state regression (77.820025ms)
+  Error: HANDOFF_CONFLICT
+      at error (file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:44:62)
+      at file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:138:346
+      at file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:98:17
+      at file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:27:16
+      at runTransaction (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:32:45)
+      at runOperation (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:19:63)
+      at Object.operation (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:181:12)
+      at change (file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:95:12)
+      at Object.prepare (file:///workspace/OptraCall-Aurora/src/server/collaboration-commands.ts:130:10)
+      at async prepare (file:///workspace/OptraCall-Aurora/tests/server/deliveries.test.ts:42:166) {
+    code: 'HANDOFF_CONFLICT'
+  }

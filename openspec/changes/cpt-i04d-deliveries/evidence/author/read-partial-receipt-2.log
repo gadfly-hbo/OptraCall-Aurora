@@ -1,0 +1,105 @@
+返回上个位置
+页面帮助
+任务中心
+TASK-035
+TASK-035
+待验收
+普通
+计划
+设计首购后 7 日触达方案
+
+说明书 v2 · 原任务记录持续保留
+
+编辑基本信息
+任务过程
+任务助手
+查看待验收交付
+A · 协作任务 · 提升新客 30 日复购 / 小范围验证持续触达方案
+任务说明书
+外发与进展
+交付与验收
+2 份
+交付与验收
+
+查看原成果、保全材料，再留下针对这份交付的结论
+
+导入已有成果
+进展按需接收到本地
+
+暂无已发现的待接收记录；此处不代表外部实时状态。
+
+上次成功接收 尚无准确记录
+接收最新进展
+交付来源
+当前有效委托
+全部交接记录
+本地核对 / 原交接待核对
+当前有效 · 说明书 v2 · 外部运营 Agent
+本次显示 0 份 · 本地已接收 2 份
+另有 2 份本地核对或原交接待核对成果。
+查看这些成果
+此来源暂无已接收交付
+
+可以接收外部提交，也可以导入任意工具中已完成的成果；来源未知的部分明确保留。
+
+查看全部已接收交付
+
+验收这份交付与完成任务分别确认；Case 结果、项目结束和知识发布继续独立管理。
+
+协作流程演示
+模拟外部反馈与连接情况
+整理已接收材料为知识
+
+明确选择可读材料后准备知识稿；验收或Task完成不会自动入库。
+
+选择准确材料
+任务过程
+
+创建、资料、归属和协作共用原任务记录
+
+查看完整过程
+导入既有外部成果并核对本地材料
+林悦 · 12/10 22:23
+已接收并保全交付 v1，等待验收
+林悦 · 12/03 10:20
+交付 v1 已接收并保全，等待验收
+原操作者未知 · 原记录未提供准确时间 · 原时间：今天 10:18
+任务管理信息
+编辑
+负责人
+林悦
+外部执行者
+外部运营 Agent
+管理优先级
+普通
+期望日期
+2026/12/05
+已逾期 · 不改变状态
+用途
+计划
+创建人
+原记录未提供
+创建时间
+原记录未提供准确时间
+主 Case
+提升新客 30 日复购
+推进中
+
+负责人管理本地计划，执行者由交接记录确定；属性修订不会追改外发约定。
+
+本任务待处理
+查看提醒
+3
+条需我处理
+0
+条未接收进展
+2
+份已接收待验收交付
+
+来源与待处理中心一致；已读、稍后和隐藏不改任务状态。
+
+状态与处理边界
+
+状态由明确动作或已接收事实更新；查看、筛选与属性编辑不改变外部执行状态。
+fields [{"tag":"SELECT","name":"","id":"","type":"select-one","label":"交付来源筛选","value":"current","options":[{"value":"current","text":"当前有效委托"},{"value":"all","text":"全部交接记录"},{"value":"unbound","text":"本地核对 / 原交接待核对"},{"value":"dispatch-seed-t03","text":"当前有效 · 说明书 v2 · 外部运营 Agent"}]}]
+[{"name":"","label":"关闭导航","action":"close-menu"},{"name":"澄澄川零售本地工作空间","label":"工作空间：澄川零售","action":"workspace-info"},{"name":"撰写任务⌘N","label":"撰写任务⌘N","action":"new-task"},{"name":"收件箱3","label":"收件箱3","action":"mail-folder"},{"name":"草稿箱4","label":"草稿箱4","action":"mail-folder"},{"name":"已外发2","label":"已外发2","action":"mail-folder"},{"name":"全部任务9","label":"全部任务9","action":"mail-folder"},{"name":"已归档1","label":"已归档1","action":"mail-folder"},{"name":"决策星图","label":"决策星图","go":"starmap"},{"name":"目标管理","label":"目标管理","go":"management"},{"name":"知识资产","label":"知识资产","go":"knowledge"},{"name":"设置","label":"设置","go":"settings"},{"name":"","label":"帮助中心","action":"demo-help"},{"name":"","label":"收起左侧栏","action":"lc-sidebar"},{"name":"","label":"打开导航","action":"toggle-menu"},{"name":"搜索任务、Case、知识…/","label":"搜索工作空间","action":"open-search"},{"name":"中EN","label":"切换界面语言为英文","action":"toggle-lang"},{"name":"","label":"外观：浅色","action":"toggle-theme"},{"name":"","label":"查看待处理事项","action":"notifications"},{"name":"悦","label":"林悦的工作空间","action":"workspace-info"},{"name":"返回上个位置","label":null,"action":"nav-back"},{"name":"页面帮助","label":"查看任务详情页面帮助","action":"help-current-page"},{"name":"任务中心","label":null,"go":"tasks"},{"name":"编辑基本信息","label":null,"action":"t-edit"},{"name":"任务过程","label":null,"action":"t-history"},{"name":"任务助手","label":null,"action":"task-assistant"},{"name":"查看待验收交付","label":null,"action":"task-detail-tab"},{"name":"任务说明书","label":null,"action":"task-detail-tab"},{"name":"外发与进展","label":null,"action":"task-detail-tab"},{"name":"交付与验收2 份","label":null,"action":"task-detail-tab"},{"name":"导入已有成果","label":null,"action":"e-import-delivery"},{"name":"接收最新进展","label":null,"action":"e-receive"},{"name":"查看这些成果","label":null,"action":"e-view-unbound"},{"name":"查看全部已接收交付","label":null,"action":"e-view-all"},{"name":"演示连接与失败情形","label":null,"action":"e-simulation"},{"name":"模拟承接","label":null,"action":"e-sim-claim"},{"name":"模拟开始","label":null,"action":"e-sim-start"},{"name":"模拟拒绝","label":null,"action":"e-sim-decline"},{"name":"模拟超时 / 过期","label":null,"action":"e-sim-expire"},{"name":"模拟提交交付","label":null,"action":"e-sim-submit"},{"name":"模拟澄清 / 阻塞反馈","label":null,"action":"e-sim-message"},{"name":"选择准确材料","label":null,"action":"k-curate"},{"name":"查看完整过程","label":null,"action":"t-history"},{"name":"导入既有外部成果并核对本地材料林悦 · 12/10 22:23","label":null,"action":"t-event"},{"name":"已接收并保全交付 v1，等待验收林悦 · 12/03 10:20","label":null,"action":"t-event"},{"name":"交付 v1 已接收并保全，等待验收原操作者未知 · 原记录未提供准确时间 · 原时间：今天 10:18","label":null,"action":"t-event"},{"name":"编辑","label":null,"action":"t-edit"},{"name":"提升新客 30 日复购","label":null,"go":"case/c01"},{"name":"查看提醒","label":null,"action":"t-needs"},{"name":"AI 助手","label":null,"action":"open-assistant"}]

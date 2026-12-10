@@ -1,0 +1,1354 @@
+[
+  {
+    "path": "author/all-browser-0b50603.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/browser-fifth.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/browser-final-focus.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/browser-final-layout.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/browser-final-local.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/browser-first.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/browser-fourth.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/browser-review-exact-scroll.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/browser-review-fix.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/browser-review-fix2.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/browser-second.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/browser-sixth.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/browser-third.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/check.sh",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/ci0b-node25-success.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/ci0b-node26-success.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/ci58-node25-fail.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/ci58-node26-fail.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/clean-core-0b50603.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/full-check.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/long-label-red-58.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "author/red.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "frozen/demo-escape.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "frozen/demo-fullscreen.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "frozen/demo-interactions.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "frozen/demo-list-1440.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "frozen/demo-selected-1440.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "frozen/demo-star-1440.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "frozen/demo-star-dom.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "frozen/preparation.md",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "frozen/read-demo.mjs",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "frozen/read-first.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "frozen/read-interactions-second.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "frozen/read-interactions.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "frozen/read-interactions.mjs",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/archive-check.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/boundaries.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/browser-seven.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/build.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/candidate-manifest.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/clone.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/core-buildless.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/core-built.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/evidence-manifest.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/failure-identity.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/frozen04-1440.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/host-stderr.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/identity-audit.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/png-check.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/product-1024-dark.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/product-1440-light.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/product-390-dark.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/product-390-inspector.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/product-native-fullscreen.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/push-ci-raw-readback.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/report-0b.md",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/smoke.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/types.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/ui-extra-results.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/ui-extra.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/ui-extra.mjs",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/ui-measure-results.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/ui-measure.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/ui-measure.mjs",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/ui-pointer-results.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/ui-pointer.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-0b50603/ui-pointer.mjs",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/archive-check.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/boundaries.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/browser-six.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/build.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/candidate-manifest.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/clone.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/core-targeted.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/dialog-consumers.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/evidence-manifest.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/frozen04-1440.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/host-stderr.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/map-ui.diff",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/product-1024-dark.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/product-1440-light.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/product-390-dark.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/product-390-inspector.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/product-native-fullscreen.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/report-58.md",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/smoke.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/types.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/ui-extra-results.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/ui-extra.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/ui-extra.mjs",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/ui-measure-results.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/ui-measure.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/ui-measure.mjs",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/ui-results.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/ui-review.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-58d41ad/ui-review.mjs",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/boundaries.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/browser-existing.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/build.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/candidate-manifest.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/clone.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/core.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/coverage-check.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/coverage-diff.txt",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/evidence-manifest.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/expectations.md",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/frozen04-1440.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/github-readback.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/host-stderr.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/product-1024-dark.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/product-1440-light.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/product-390-dark.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/product-390-inspector.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/product-native-fullscreen.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/report-a8.md",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/smoke.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/types.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/ui-extra-results.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/ui-extra.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/ui-extra.mjs",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/ui-file-policy-fail.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/ui-http-review.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/ui-http-review2.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/ui-http-review3.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/ui-locator-fail.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/ui-resize-drawer-script-fail.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/ui-results.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/ui-review.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "independent-a8/ui-review.mjs",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-0b50603/capture-0b50603.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-0b50603/capture-final-candidate.mjs",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-0b50603/product-case-list-1440.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-0b50603/product-case-neighborhood.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-0b50603/product-dark-drawer-390.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-0b50603/product-dark-list-390.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-0b50603/product-dom.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-0b50603/product-global-1440.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-0b50603/product-long-labels-1440.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-0b50603/product-long-labels-runtime.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-0b50603/product-native-fullscreen.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-0b50603/product-runtime.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-0b50603/product-system-1024.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-58d41ad/capture-58d41ad.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-58d41ad/capture.mjs",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-58d41ad/product-case-list-1440.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-58d41ad/product-case-neighborhood.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-58d41ad/product-dark-drawer-390.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-58d41ad/product-dark-list-390.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-58d41ad/product-dom.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-58d41ad/product-global-1440.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-58d41ad/product-native-fullscreen.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-58d41ad/product-runtime.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-58d41ad/product-system-1024.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-a8f4dcf/capture-final.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-a8f4dcf/capture.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-a8f4dcf/capture.mjs",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-a8f4dcf/first-capture/capture.log",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-a8f4dcf/first-capture/product-case-list-1440.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-a8f4dcf/first-capture/product-global-1440.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-a8f4dcf/first-capture/product-native-fullscreen.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-a8f4dcf/product-case-list-1440.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-a8f4dcf/product-case-neighborhood.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-a8f4dcf/product-dark-drawer-390.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-a8f4dcf/product-dark-list-390.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-a8f4dcf/product-dom.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-a8f4dcf/product-global-1440.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-a8f4dcf/product-native-fullscreen.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-a8f4dcf/product-runtime.json",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  },
+  {
+    "path": "product-a8f4dcf/product-system-1024.png",
+    "validPath": true,
+    "sizeMatch": true,
+    "hashMatch": true,
+    "tracked": true,
+    "regular": true
+  }
+]

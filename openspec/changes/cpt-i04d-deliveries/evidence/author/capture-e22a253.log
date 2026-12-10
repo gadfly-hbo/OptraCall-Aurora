@@ -1,0 +1,14 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Error: strict mode violation: getByRole('heading', { name: '设计首购后 7 日触达方案', exact: true }) resolved to 2 elements:
+    1) <h2>设计首购后 7 日触达方案</h2> aka getByRole('button', { name: '外部接收对象待核对 12/10 设计首购后 7' })
+    2) <h2>设计首购后 7 日触达方案</h2> aka getByLabel('任务阅读区').getByRole('heading', { name: '设计首购后 7 日触达方案' })
+
+Call log:
+[2m  - waiting for getByRole('heading', { name: '设计首购后 7 日触达方案', exact: true }) to be visible[22m
+
+    at /workspace/artifacts/i04d/capture-product.mjs:8:395
+
+Node.js v26.14.0

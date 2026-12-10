@@ -1,0 +1,13 @@
+✔ D01–03 independent Task receives real original bytes against frozen local basis; replay and Host reopen preserve exact record without fake handoff (230.840829ms)
+✔ D04/07 stage partial receipt blocks local-only shortcuts; repair appends same identity and history projects one original event (177.854834ms)
+✔ D01/05/06 no invented adoption, exact old handoff and closed parent survive newer requirements without Task state regression (148.233198ms)
+✔ D08 async read race and SQL insert failure cannot leave half delivery; lost COMMIT ACK resolves original once after restart (118.374862ms)
+✔ D10 real populated schema14 upgrade preserves every old row, SQL definition, original file, reliable receipt and exact backup (165.856076ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1467.07489

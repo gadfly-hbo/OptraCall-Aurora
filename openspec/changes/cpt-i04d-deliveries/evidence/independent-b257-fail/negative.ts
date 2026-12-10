@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {randomUUID,createHash} from 'node:crypto';
+import {mkdtempSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {openWorkspaceStore} from './source/src/server/storage.ts';
+const dir=mkdtempSync('/workspace/artifacts/i04d/independent-e22a253/negative-data-');let s=openWorkspaceStore(dir);const w=s.workspace.id,a={kind:'local' as const,id:'cold:a',name:'冷复核实际人'},b={kind:'local' as const,id:'cold:b',name:'其他实际人'},r=s.forActor(a),c=r.createCase({workspaceId:w,operationId:randomUUID(),name:'冷复核父级'}),t=r.createTask({workspaceId:w,operationId:randomUUID(),name:'冷复核原件',caseId:c.id,initialBrief:{body:'批准原要求，不自动执行或验收',references:[],providedBy:''}});
+const bytes=Buffer.from('独立原件\n'),u=await s.contentsForActor(a).save({workspaceId:w,operationId:randomUUID(),name:'冷原件.md',sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),mediaType:'text/markdown',representation:{kind:'text',coverage:'full'}},bytes);
+const i={workspaceId:w,operationId:randomUUID(),taskId:t.id,expectedRevision:t.revision,expectedCollaborationRevision:0,title:'冻结准确提交',kind:'stage' as const,summary:'',done:'',notDone:'',evidence:'',limits:'',source:{author:null,occurredAt:null},basis:{kind:'local-assessment' as const,briefVersion:1},materials:[{kind:'body' as const,contentId:u.content.id,required:true}],replaces:null};
+const d=await r.deliveries.receive(i);assert.equal(d.item.status,t.status);assert.equal(r.collaboration.view(w,t.id).facts.length,0);
+const foreign=await s.forActor(b).deliveries.detail(w,t.id,d.delivery.id,1);assert.equal(foreign.body,null);assert.equal(foreign.materials[0].state,'forbidden');assert.equal(foreign.completeOriginal,false);
+await assert.rejects(s.forActor(b).deliveries.receive(i),{code:'OPERATION_CONFLICT'});
+writeFileSync(join(dir,'contents',u.content.id,'payload'),Buffer.alloc(bytes.length,120));const damaged=await r.deliveries.detail(w,t.id,d.delivery.id,1);assert.equal(damaged.body,null);assert.equal(damaged.integrity,'unavailable');assert.equal(damaged.completeOriginal,false);
+s.close();s=openWorkspaceStore(dir);const after=s.forActor(a);assert.deepEqual(after.operationResult(w,i.operationId),d);assert.equal((await after.deliveries.detail(w,t.id,d.delivery.id,1)).completeOriginal,false);assert.equal(after.deliveries.caseFacts(w,c.id).items[0].deliveries?.length,1);s.close();console.log(JSON.stringify({result:'PASS',checks:['stage-no-state-transition','no-fake-external-fact','foreign-actor-no-bytes','foreign-operation-conflict','tampered-bytes-no-complete','Host-reopen-exact-receipt','Case-same-identity']},null,2));

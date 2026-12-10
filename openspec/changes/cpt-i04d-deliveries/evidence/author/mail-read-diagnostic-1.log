@@ -1,0 +1,10 @@
+ML04-read-gate {"heldHits":1,"url":"http://127.0.0.1:38315/mail?folder=drafts&task=9f55f3c3-d2cf-448e-b66f-16967950d00c","dom":{"disabled":true,"mail":false,"task":false,"html":"<button class=\"btn secondary small\" disabled=\"\">核对说明书原结果</button>"},"toolbar":[{"disabled":true,"html":"<button class=\"btn secondary small\" disabled=\"\">编辑说明书</button>"}]}
+✔ browser MAIL ML04: original save recovery waits for the current Task read after reopening (2710.865806ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3224.300045

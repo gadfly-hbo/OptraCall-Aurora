@@ -10,6 +10,7 @@ export interface MailThread {
  recipient:string|null;
  blocked:boolean;
  waitingLocal:boolean;
+ deliveries?:{state:'ready';count:number}|{state:'unavailable';count:null};
 }
 export interface MailDirectory {
  contract:'aurora.mail/1';workspace:WorkspaceInfo;actor:LocalActor;threads:MailThread[];

@@ -1,0 +1,25 @@
+✖ D03/08 HTTP strict origin/JSON/path scopes, exact real byte reader and workspace-bound UNKNOWN client cannot settle on another Host (241.580018ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 613.060431
+
+✖ failing tests:
+
+test at tests/server/delivery-http.test.ts:3:1
+✖ D03/08 HTTP strict origin/JSON/path scopes, exact real byte reader and workspace-bound UNKNOWN client cannot settle on another Host (241.580018ms)
+  Error [ManagementClientError]: INVALID_RESPONSE
+      at request (file:///workspace/OptraCall-Aurora/src/client/management-api.ts:175:33)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/delivery-http.test.ts:10:16)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    knownUnapplied: undefined,
+    code: 'INVALID_RESPONSE',
+    status: 200,
+    current: undefined
+  }

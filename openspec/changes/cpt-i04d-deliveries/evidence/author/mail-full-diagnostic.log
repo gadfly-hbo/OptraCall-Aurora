@@ -1,0 +1,22 @@
+✔ browser MAIL ML01–06: default inbox, real independent Task create, exact Brief save and selection survives reload (2432.240849ms)
+✔ browser MAIL ML04: Case-agreement Brief draft preserves exact selection and text on immediate reload before autosave (1480.224044ms)
+✔ browser MAIL ML05/06: sidebar and theme preferences merge, narrow reader returns to same filtered list, deep links win (2314.019007ms)
+✔ browser MAIL ML04/07: failed metadata and Brief reads preserve selection, original text and pause new writes (1850.091032ms)
+✔ browser MAIL ML03/04: real manual preparation, send and saved v2 keep the exact v1 handoff readable in the inbox (3073.287867ms)
+✔ browser MAIL ML05: actual 1440/1024/961/960/768/767/390 panels, focus and preference-failure notice stay usable (2173.226839ms)
+✔ browser MAIL ML04: refreshing new incoming metadata cannot replace the reader or its in-progress draft (1262.736202ms)
+✔ browser MAIL ML04: lost Brief save ACK resolves its original committed operation after reload without another save (1880.331152ms)
+ML04-read-gate {"heldHits":1,"url":"http://127.0.0.1:38645/mail?folder=drafts&task=8a8278a3-ac99-4948-a721-a6838f6f1553","dom":{"disabled":true,"mail":false,"task":false,"html":"<button class=\"btn secondary small\" disabled=\"\">核对说明书原结果</button>"},"toolbar":[{"disabled":true,"html":"<button class=\"btn secondary small\" disabled=\"\">编辑说明书</button>"}]}
+✔ browser MAIL ML04: original save recovery waits for the current Task read after reopening (1802.309592ms)
+✔ browser MAIL ML04 D08: refreshed Task revision immediately revokes old ready state while its own new detail read is unresolved (1662.253744ms)
+✔ browser MAIL ML01/05: typing a search preserves input focus and one history position (1266.87154ms)
+✔ browser MAIL ML05: selected dark mode applies the blue-grey production palette rather than inherited old purple tokens (1387.446838ms)
+✔ browser MAIL ML01/07: exact-v5 synthetic draft with unknown collaboration cannot be presented as an empty verified inbox (1432.851126ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24796.565777

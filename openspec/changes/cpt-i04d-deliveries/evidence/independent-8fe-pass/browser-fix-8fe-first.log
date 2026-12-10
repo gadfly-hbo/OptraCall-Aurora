@@ -1,0 +1,17 @@
+CASE_BUTTONS [
+  '返回上个位置',           '关注此 Case',
+  '页面帮助',               'Decision Case',
+  '编辑事项',               'Case助手',
+  '新建任务',               '推进中',
+  '待观察',                 '保存主目标关联',
+  '核对当前关联并重新选择', 'GSA与任务',
+  '决策与反馈',             '约定与节点',
+  '成果汇总',               '历史',
+  '结束 Case',              '＋ 添加策略',
+  '新建任务',               '准确更正复核Task',
+  '引用已有任务',           '编辑',
+  '查看任务中心',           '1项任务',
+  '1项待验收任务',          '0关键节点',
+  '0项任务已完成',          '记录反馈'
+]
+{"checks":["immutable-original-operation-unchanged","dynamic-forward-projection-separate","old-deeplink-marked-original-bytes","exact-forward-link-partial-no-old-fallback","backlink-exact-v1","Escape-clears-deeplink","Task-process-current-event-exact-v2","Case-projection-exact-v2","failed-v2-no-old-fallback-no-download"],"errors":[]}

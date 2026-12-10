@@ -1,3 +1,6 @@
+import {deliveryTableExists} from './delivery-schema.ts';
+import {createDeliveryCommands} from './deliveries.ts';
+import type {DeliveryCommands,DeliveryReceipt} from '../shared/delivery-contracts.ts';
 import {readDecisionMap} from './decision-map.ts';
 import type {DecisionMap} from '../shared/decision-map-contracts.ts';
 import {createSelfCompletionCommands} from './self-completions.ts';
@@ -31,7 +34,7 @@ import type {
   EditRootInput, LifecycleInput, CloseRootInput, CaseStatusInput, RootClosure,
 } from '../shared/root-contracts.ts';
 
-export type RootStoredResult = SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
+export type RootStoredResult = DeliveryReceipt | SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
 export type RootErrorCode = 'PROJECT_RETIRED' | 'INVALID_INPUT' | 'FORBIDDEN' | 'NOT_FOUND' | 'PARENT_CLOSED'
   | 'REVISION_CONFLICT' | 'OPERATION_CONFLICT' | 'STORAGE_UNKNOWN' | 'INVALID_STATE';
 export class RootCommandError extends Error {
@@ -135,6 +138,7 @@ function repository<K extends RootKind>(db: DatabaseSync, workspaceId: string, k
 }
 
 export interface RootCommands {
+  readonly deliveries:DeliveryCommands;
   decisionMap(workspaceId:string):DecisionMap;
   readonly selfCompletions:SelfCompletionCommands;
   readonly strategies:CaseStrategyCommands;
@@ -320,7 +324,9 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),getProject:id=>repos.project.get(id),
     updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),...(contents?{contents}:{}),
   });
+  const deliveries=createDeliveryCommands(db,{tasks:()=>repos.task.list(),strategies,workspaceId,actor,scope,operation,fail,uuid,text,canonical,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),sourceHistory,briefs:briefCommands,collaboration,...(contents?{contents}:{})});
   return {
+    deliveries,
     decisionMap(space){scope(space);const own=!db.isTransaction;if(own)db.exec('BEGIN');try{const result=readDecisionMap({workspaceId,cases:()=>repos.case.list(),tasks:()=>repos.task.list(),goals:()=>goals.list(workspaceId),caseGoal:id=>goals.caseView(workspaceId,id),caseGSA:id=>strategies.view(workspaceId,id),accepted:id=>collaboration.accepted(workspaceId,id)});if(own)db.exec('COMMIT');return result;}catch(e){if(own&&db.isTransaction){try{db.exec('ROLLBACK');}catch{try{db.close();}catch{}fail('STORAGE_UNKNOWN');}}throw e;}},
     selfCompletions,strategies,goals,casePlanning,caseRecords, projectRecords, tasks:taskManagement,briefs:briefCommands,collaboration,
     newOperationId: () => randomUUID(),
@@ -424,6 +430,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     events(targetWorkspace, caseId, projectId) {
       scope(targetWorkspace);
       if (projectId) { if (repos.project.get(projectId).caseId !== caseId) fail('FORBIDDEN'); } else repos.case.get(caseId);
+      const hasDelivery=deliveryTableExists(db);
       const hasSelf=!!db.prepare("SELECT 1 FROM sqlite_schema WHERE name='task_self_completions' AND type='table'").get();
       const hasStrategies=!!db.prepare("SELECT 1 FROM sqlite_schema WHERE name='case_strategy_versions' AND type='table'").get();
       const strategyEvents=hasStrategies?`UNION ALL SELECT operation_id,workspace_id,'case',case_id,case_id,NULL,NULL,case_revision,'updated',actor_id,actor_name,operation_id,
@@ -439,7 +446,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
         FROM project_record_events WHERE workspace_id=? AND case_id=?
         UNION ALL SELECT id,workspace_id,kind,subject_id,case_id,project_id,NULL AS task_id,revision,action,actor_id,actor_name,operation_id,changes_json,occurred_at,reason,record_id FROM case_plan_events WHERE workspace_id=? AND case_id=?
         UNION ALL SELECT *,NULL AS record_id FROM task_events WHERE workspace_id=? AND case_id=?
-        UNION ALL SELECT *,NULL AS record_id FROM brief_events WHERE workspace_id=? AND case_id=? ${collaborationTableExists(db)?'UNION ALL SELECT *,NULL AS record_id FROM collaboration_events WHERE workspace_id=? AND case_id=?':''} ${strategyEvents} ${hasSelf?'UNION ALL SELECT *,NULL AS record_id FROM ('+SELF_COMPLETION_EVENTS+') WHERE workspace_id=? AND case_id=?':''} ORDER BY occurred_at DESC,id DESC`).all(workspaceId, caseId, workspaceId, caseId, workspaceId, caseId, workspaceId, caseId,workspaceId,caseId,workspaceId,caseId,workspaceId,caseId,...(collaborationTableExists(db)?[workspaceId,caseId]:[]),...(hasStrategies?[workspaceId,caseId,workspaceId,caseId]:[]),...(hasSelf?[workspaceId,caseId]:[])).map<RootEvent>(row => ({
+        UNION ALL SELECT *,NULL AS record_id FROM brief_events WHERE workspace_id=? AND case_id=? ${collaborationTableExists(db)?'UNION ALL SELECT *,NULL AS record_id FROM collaboration_events WHERE workspace_id=? AND case_id=?':''} ${hasDelivery?'UNION ALL SELECT *,NULL AS record_id FROM delivery_events WHERE workspace_id=? AND case_id=?':''} ${strategyEvents} ${hasSelf?'UNION ALL SELECT *,NULL AS record_id FROM ('+SELF_COMPLETION_EVENTS+') WHERE workspace_id=? AND case_id=?':''} ORDER BY occurred_at DESC,id DESC`).all(workspaceId, caseId, workspaceId, caseId, workspaceId, caseId, workspaceId, caseId,workspaceId,caseId,workspaceId,caseId,workspaceId,caseId,...(collaborationTableExists(db)?[workspaceId,caseId]:[]),...(hasDelivery?[workspaceId,caseId]:[]),...(hasStrategies?[workspaceId,caseId,workspaceId,caseId]:[]),...(hasSelf?[workspaceId,caseId]:[])).map<RootEvent>(row => ({
         id: String(row.id), workspaceId, kind: row.kind as RootKind, subjectId: String(row.subject_id),
         caseId: String(row.case_id), projectId: row.project_id as string | null, taskId: row.task_id as string | null,
         revision: Number(row.revision), action: row.action as RootEvent['action'],

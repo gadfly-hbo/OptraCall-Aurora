@@ -1,0 +1,28 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.fill: Timeout 7000ms exceeded.
+Call log:
+[2m  - waiting for locator('#ed-missingFiles')[22m
+[2m    - locator resolved to <textarea rows="2" name="missingFiles" id="ed-missingFiles"></textarea>[22m
+[2m    - fill("补充明细.csv")[22m
+[2m  - attempting fill action[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not visible[22m
+[2m    - retrying fill action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not visible[22m
+[2m    - retrying fill action[22m
+[2m      - waiting 100ms[22m
+[2m    14 × waiting for element to be visible, enabled and editable[22m
+[2m       - element is not visible[22m
+[2m     - retrying fill action[22m
+[2m       - waiting 500ms[22m
+
+    at /workspace/artifacts/i04d/read-partial-receipt.mjs:2:830 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0

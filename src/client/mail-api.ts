@@ -10,6 +10,7 @@ export async function readMail(signal:AbortSignal):Promise<MailDirectory> {
    ||v.actor?.kind!=='local'||typeof v.actor.id!=='string'||typeof v.actor.name!=='string'||!Array.isArray(v.threads)
    ||v.threads.some((t:MailDirectory['threads'][number])=>!t||!taskDetail(t.task,v.workspace.id)
     ||!['ready','unknown','unavailable'].includes(t.collaboration)||typeof t.blocked!=='boolean'||typeof t.waitingLocal!=='boolean'
+    ||t.deliveries!==undefined&&!(t.deliveries.state==='unavailable'&&t.deliveries.count===null||t.deliveries.state==='ready'&&Number.isSafeInteger(t.deliveries.count)&&t.deliveries.count>=0)
     ||t.recipient!==null&&typeof t.recipient!=='string'))throw new ManagementClientError('INVALID_RESPONSE');
   return v as MailDirectory;
  }catch(error){if(signal.aborted)throw new ManagementClientError('ABORTED');throw error instanceof ManagementClientError?error:new ManagementClientError('NETWORK_ERROR');}

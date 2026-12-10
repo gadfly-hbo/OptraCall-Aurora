@@ -29,7 +29,8 @@ export function settleSelf(entry:SelfEntry,unapplied=false){
 /** Device UNKNOWN requests are not business authority, but cannot authorize another quick completion. */
 export function otherTaskWrites(w:string,id:string,ownOperation?:string):boolean {
  for(let n=0;n<localStorage.length;n++){const key=localStorage.key(n);if(!key)continue;
-  if(key.startsWith(selfPrefix(w))){const e:unknown=JSON.parse(localStorage.getItem(key)??'null');if(!selfEntry(e,w))return true;if(e.input.taskId===id&&e.input.operationId!==ownOperation)return true;}
+  if(key.startsWith(`aurora.delivery.pending.${w}.`)){const e:unknown=JSON.parse(localStorage.getItem(key)??'null');if(!v.record(e)||!v.record(e.input))return true;if(e.input.taskId===id&&e.input.operationId!==ownOperation)return true;}
+  else if(key.startsWith(selfPrefix(w))){const e:unknown=JSON.parse(localStorage.getItem(key)??'null');if(!selfEntry(e,w))return true;if(e.input.taskId===id&&e.input.operationId!==ownOperation)return true;}
   else if((key.startsWith(`aurora.brief.${w}.${id}.`)||key.startsWith(`aurora.collaboration.${w}.${id}.`))&&key.endsWith('.pending')){if(JSON.parse(localStorage.getItem(key)??'null')!==null)return true;}
   else if(key.startsWith(`aurora.task.pending.${w}.`)){const x:unknown=JSON.parse(localStorage.getItem(key)??'null');if(!v.record(x)||!v.record(x.payload))return true;if(v.record(x.root)&&x.root.id===id||x.payload.id===id||x.payload.taskId===id||typeof x.path==='string'&&x.path.startsWith(`/api/tasks/${id}/`))return true;}
   else if(key.startsWith(`aurora.case-s.pending.${w}.`)){const x:unknown=JSON.parse(localStorage.getItem(key)??'null');if(!v.record(x)||!v.str(x.path))return true;if(x.path===`/api/tasks/${id}/strategy`)return true;}

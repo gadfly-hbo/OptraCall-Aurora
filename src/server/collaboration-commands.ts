@@ -1,3 +1,5 @@
+import {deliveryTableExists} from './delivery-schema.ts';
+import {resolveAccurateReferences} from './accurate-references.ts';
 import type {TaskReference,TaskSourceRecord} from '../shared/task-contracts.ts';
 import {randomUUID} from 'node:crypto';
 import type {DatabaseSync,SQLOutputValue,SQLInputValue} from 'node:sqlite';
@@ -31,6 +33,8 @@ const commonKeys=['workspaceId','operationId','id','expectedRevision','expectedC
 export function collaborationTableExists(db:DatabaseSync):boolean{return !!db.prepare("SELECT 1 FROM sqlite_schema WHERE name='handoffs' AND type='table'").get();}
 /** Actual collaboration history replaces status-only guesses; preparation/copy is not an external fact. */
 export function hasCollaborationTrace(db:DatabaseSync,w:string,id:string):boolean {
+ if(deliveryTableExists(db)&&db.prepare('SELECT 1 FROM delivery_versions WHERE workspace_id=? AND task_id=? LIMIT 1').get(w,id))return true;
+ if(!deliveryTableExists(db)&&Number(db.prepare('PRAGMA user_version').get()?.user_version)>=15)throw Error('Delivery history unavailable');
  if(!collaborationTableExists(db))return false;
  return !!db.prepare("SELECT 1 FROM collaboration_facts WHERE workspace_id=? AND task_id=? AND kind NOT IN ('copied','exported','local_terminated') LIMIT 1").get(w,id)
   ||!!db.prepare("SELECT 1 FROM collaboration_requests WHERE workspace_id=? AND task_id=? LIMIT 1").get(w,id);
@@ -106,16 +110,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
   for(const list of [value.referenceKeys,value.contentIds])if(!Array.isArray(list)||list.length>64||list.some(x=>typeof x!=='string')||new Set(list).size!==list.length)p.fail('INVALID_INPUT');
   for(const id of value.contentIds)p.uuid(id);if(value.visibility==='public'&&!value.publicSummary.trim())p.fail('INVALID_INPUT');if(value.visibility==='restricted'&&value.publicSummary)p.fail('INVALID_INPUT');return structuredClone(value);
  }
- function resolveReferences(t:TaskRoot,refs:BriefReference[],selected:string[]){
-  return selected.map(key=>{const reference=refs.find(r=>handoffReferenceKey(r)===key);if(!reference)error('INVALID_REFERENCE');
-   if(reference.workspaceId!==w||reference.kind!=='input'&&reference.caseId!==t.caseId)p.fail('FORBIDDEN');
-   if(reference.kind==='input')return {key,reference,record:null};if(!t.caseId)p.fail('FORBIDDEN');
-   try{
-    const h=p.sourceHistory(reference);
-    const record=h.find(r=>r.version===reference.version&&r.kind===(reference.kind==='case_agreement'?'agreement':reference.kind));if(!record)error('INVALID_REFERENCE');return {key,reference,record};
-   }catch(e){if(e&&typeof e==='object'&&'code'in e&&e.code==='FORBIDDEN')throw e;error('INVALID_REFERENCE');}
-  });
- }
+ function resolveReferences(t:TaskRoot,refs:BriefReference[],selected:string[]){return resolveAccurateReferences(t,refs,selected,{workspaceId:w,sourceHistory:p.sourceHistory,forbidden:()=>p.fail('FORBIDDEN'),invalid:()=>error('INVALID_REFERENCE')});}
  async function checkedContents(ids:string[],signal?:AbortSignal){
   if(ids.length&&!p.contents)error('MATERIAL_UNAVAILABLE');const selected=[];
   for(const id of ids){checkContentSignal(signal);try{const found=await p.contents!.read(w,id,signal?{signal}:{});selected.push(found.content);}catch(e){if(e&&typeof e==='object'&&'code'in e&&['ABORTED','FORBIDDEN','STORAGE_UNKNOWN'].includes(String(e.code)))throw e;error('MATERIAL_UNAVAILABLE');}}

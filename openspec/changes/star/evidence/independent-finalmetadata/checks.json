@@ -1,0 +1,33 @@
+{
+  "final": "fcdfc1f469fb83fdbfedc8efe7d954bf852b36d6",
+  "parent": "0b5060316118e88779c933db96f600ecc655f4dd",
+  "tree": "3955cb63bfe8452964c8e2c9e4d386f25cc7adab",
+  "head": "fcdfc1f469fb83fdbfedc8efe7d954bf852b36d6",
+  "status": "?? attachments/",
+  "changedCount": 53,
+  "scopeOnly": true,
+  "protectedIdentical": {
+    "src": true,
+    "tests": true,
+    "scripts": true,
+    ".github": true,
+    "reference": true,
+    "docs": true,
+    "AGENTS.md": true,
+    "package.json": true,
+    "package-lock.json": true,
+    "openspec/changes/star/spec.md": true,
+    "openspec/changes/star/browser-reading.md": true
+  },
+  "manifestProductCandidate": "0b5060316118e88779c933db96f600ecc655f4dd",
+  "manifestCount": 169,
+  "manifestUnique": true,
+  "all169Checks": true,
+  "manifestEqualsFiles": true,
+  "manifestMissing": [],
+  "manifestExtra": [],
+  "allOriginalEvidenceSame": true,
+  "originalCount": 94,
+  "totalStaticBytes": 10848242,
+  "disallowedPaths": []
+}

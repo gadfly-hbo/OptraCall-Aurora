@@ -1,0 +1,103 @@
+{
+  "proof": {
+    "ci0b-node25-success.log": {
+      "sameOriginal": true,
+      "containsComplete0b": true,
+      "core216": true,
+      "browser123": false,
+      "audit0": true,
+      "failureZero": [
+        "fail 0"
+      ],
+      "skipped": [
+        "skipped 0"
+      ]
+    },
+    "ci0b-node26-success.log": {
+      "sameOriginal": true,
+      "containsComplete0b": true,
+      "core216": true,
+      "browser123": true,
+      "audit0": true,
+      "failureZero": [
+        "fail 0",
+        "fail 0"
+      ],
+      "skipped": [
+        "skipped 0",
+        "skipped 0"
+      ]
+    },
+    "ci58-node25-fail.log": {
+      "containsComplete58": true,
+      "pass215": true,
+      "fail1": true,
+      "503actual": true
+    },
+    "ci58-node26-fail.log": {
+      "containsComplete58": true,
+      "pass215": true,
+      "fail1": true,
+      "503actual": true
+    },
+    "independent-a8/report-a8.md": {
+      "retainsFAIL": true,
+      "sha256": "f9f1d523ef00f936b8fa942527c41dac28214efe78c2f79e880778c44a9c960d"
+    },
+    "independent-58d41ad/report-58.md": {
+      "retainsFAIL": true,
+      "sha256": "faec78768782d8c82eeb04ad3c2c57ebf7ba21d58020abe94af548fa2ace2064"
+    },
+    "author/long-label-red-58.log": {
+      "retainsFAIL": true,
+      "sha256": "d31b7dabb977db82ebbe2b09fffefef7bf6350a354f940513d88b4c40f1afdc9"
+    }
+  },
+  "links": [
+    {
+      "document": "gallery.md",
+      "target": "evidence/product-0b50603/product-runtime.json",
+      "exists": true
+    },
+    {
+      "document": "gallery.md",
+      "target": "evidence/product-0b50603/product-long-labels-1440.png",
+      "exists": true
+    },
+    {
+      "document": "gallery.md",
+      "target": "evidence/product-0b50603/product-native-fullscreen.png",
+      "exists": true
+    },
+    {
+      "document": "gallery.md",
+      "target": "evidence/product-0b50603/product-dark-drawer-390.png",
+      "exists": true
+    },
+    {
+      "document": "gallery.md",
+      "target": "evidence/product-58d41ad/product-runtime.json",
+      "exists": true
+    },
+    {
+      "document": "gallery.md",
+      "target": "evidence/product-58d41ad/product-global-1440.png",
+      "exists": true
+    },
+    {
+      "document": "gallery.md",
+      "target": "evidence/product-58d41ad/product-native-fullscreen.png",
+      "exists": true
+    },
+    {
+      "document": "gallery.md",
+      "target": "evidence/product-58d41ad/product-dark-drawer-390.png",
+      "exists": true
+    },
+    {
+      "document": "result.md",
+      "target": "evidence/independent-0b50603/report-0b.md",
+      "exists": true
+    }
+  ]
+}
