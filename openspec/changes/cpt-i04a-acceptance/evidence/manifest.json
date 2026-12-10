@@ -1,8 +1,18 @@
 {
   "schema": 1,
   "owner": "root",
-  "phase": "full implementation review candidate; historical failures kept; whole final checks still running and product candidate gallery/final Git CI gates pending",
+  "phase": "147-path original cold review found P1/P2; reproduced and fixed with permanent RED/GREEN; final repaired candidate verification/gallery/CI pending; all old failures retained",
   "files": [
+    {
+      "path": "author/all-browser-1-build.json",
+      "size": 1055,
+      "sha256": "b53642984d5469714a6b084c5eb87310863a7202597b79f771e2691856677594"
+    },
+    {
+      "path": "author/all-browser-1.log",
+      "size": 19827,
+      "sha256": "e5f22ed360c339c52839962b8dfaa0d1a7bdfc7ea76c864712acc96d2b168617"
+    },
     {
       "path": "author/browser-expanded-1.log",
       "size": 8873,
@@ -54,6 +64,11 @@
       "sha256": "ffcf7cb4e6518719a7e91738041d3103b03bdcec6597049eae7d1d2c1a10ba57"
     },
     {
+      "path": "author/core-7168136.log",
+      "size": 28828,
+      "sha256": "2a64c513405d468821fc4141cdc58649ba34b08c0ce0837aebe9a631406249ff"
+    },
+    {
       "path": "author/core-first.log",
       "size": 32993,
       "sha256": "210e698467b6bd441b1f287e9d0ecdd04c732e1a67ce714be0de167baa080b8e"
@@ -67,6 +82,16 @@
       "path": "author/critical-2.log",
       "size": 1954,
       "sha256": "0eb0842932a3c000a30287f879746ec59835e89c31afa8a0f20d9fd63ae9ffe4"
+    },
+    {
+      "path": "author/critical-representation-green.log",
+      "size": 3149,
+      "sha256": "4bd566f2714438d6ca974fd2e309249ca8a3fbe5e9f641379d3fe5cd16a8901e"
+    },
+    {
+      "path": "author/critical-representation-red.log",
+      "size": 1031,
+      "sha256": "2c26eaa8eb1c53e85ca80827c2c8febc892ad4595d8468e49d90c90d9594fdfb"
     },
     {
       "path": "author/first-green.log",
@@ -84,6 +109,16 @@
       "sha256": "6bc2d4d382b6622b2a6039aaaf3d2e67fd3dc562f0092c23680983e61e76b1bb"
     },
     {
+      "path": "author/full-check-2.log",
+      "size": 29621,
+      "sha256": "3d282e4d124f31b515d64f3971b0232b1c1b43574881b5e5c101f2b4fff73e91"
+    },
+    {
+      "path": "author/i04h-isolated-1.log",
+      "size": 263,
+      "sha256": "72f7643fcaf9a93c55c87b75f2837a058d90cb0fb3eeb43e45ca79fa0736ba14"
+    },
+    {
       "path": "author/make-v15-fixture.ts",
       "size": 5101,
       "sha256": "71437804646f32f820b7b47336010893c65d48254e6ad98defc8247b2be3f157"
@@ -97,6 +132,26 @@
       "path": "author/node-red.log",
       "size": 1171,
       "sha256": "8ce43a5276c2f6ce67c4056c63c81137ec57c7ad70a080cf7c53d2883903e495"
+    },
+    {
+      "path": "author/recovery-envelope-2.log",
+      "size": 414,
+      "sha256": "6bf60c7a628b99dc6fd0cccb8c49c4cae560c40ed22a82bf6036599b65d73605"
+    },
+    {
+      "path": "author/response-scope-green.log",
+      "size": 3311,
+      "sha256": "4bbe43011491e20784cfa7fa3ee07ac3b4ef4fff2953117a5fa23e96e5699a72"
+    },
+    {
+      "path": "author/response-scope-red.log",
+      "size": 1046,
+      "sha256": "5df5dfa3cca6463daeb80a60de644b644700c4528a0dfede420809f893d4a7db"
+    },
+    {
+      "path": "author/response-source-1.log",
+      "size": 3313,
+      "sha256": "e39f4c4bb58618e0d20b9b4371cc40ac54ca163e92c9e895b7d5e94d1b360a51"
     },
     {
       "path": "frozen04/demo-acceptance-entry-dom.json",
@@ -312,6 +367,36 @@
       "path": "frozen04/read-supplement.mjs",
       "size": 2475,
       "sha256": "16cb419e5794e6c04ccdd3e0217ade9c76ae0b5d97ed3c2a8d549030b7991405"
+    },
+    {
+      "path": "independent-7168136-findings/candidate-71681369-paths.json",
+      "size": 31799,
+      "sha256": "5890953c126be45c7145106ca9ce0b91f5f4658b020b16efaff2cd77da5a9e65"
+    },
+    {
+      "path": "independent-7168136-findings/core.log",
+      "size": 28638,
+      "sha256": "bbb4554088c3f7819aa6be5dcd81f93d201ca5758392af4e949afd1382405875"
+    },
+    {
+      "path": "independent-7168136-findings/critical-representation.ts",
+      "size": 2352,
+      "sha256": "df05b3e7255da98f1f896cffee090cc6bfc9a9a52685f88e9a01f334144f2ac5"
+    },
+    {
+      "path": "independent-7168136-findings/interim-review.md",
+      "size": 5079,
+      "sha256": "a291d6e6fd618b19db8f24c74c907bc7b310cee5f268be8afb3a03c063f04f10"
+    },
+    {
+      "path": "independent-7168136-findings/issue48-readback.json",
+      "size": 5919,
+      "sha256": "f46fe56e0024d6bebd86f39a5640fffe19c98d6b53e41acf9ec3a20c0148d058"
+    },
+    {
+      "path": "independent-7168136-findings/response-scope.ts",
+      "size": 2702,
+      "sha256": "cf33427f527126ece86d83316627db3c1912e4a65798899628dd3a39b8482864"
     }
   ]
 }

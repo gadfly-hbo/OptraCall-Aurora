@@ -34,6 +34,6 @@ export interface AcceptanceCommands {
  communicate(input:GapCommunicationInput):GapCommunicationReceipt;
  prepareReview(workspaceId:string,source:ReviewSource):ProfessionalReviewDraft;
  createdReview(task:TaskRoot,input:CreateTaskInput):void;
- validateResponse(taskId:string,gapId:string,basis:DeliveryBasis):void;
+ validateResponse(taskId:string,gapId:string,basis:DeliveryBasis,replaces:DeliveryIdentity|null):void;
  receivedResponse(taskId:string,gapId:string,deliveryId:string,version:number,operationId:string):void;
 }

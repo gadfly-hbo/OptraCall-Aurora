@@ -1,0 +1,30 @@
+✔ AC02 missing bytes blocks pass; negative original-scope gaps survive and old conclusions remain immutable (159.956298ms)
+✔ AC03/06 pass-only never completes; explicit complete then correction keep versus owned reopen, closed parent and replay (163.586505ms)
+✔ AC03 stage, superseded, old local saved version and ended Tasks cannot be completed by per-delivery approval (93.109432ms)
+✔ AC04/05 original gap → separate manual facts → same-basis response; new requirements and cross-Task links reject atomically (84.343977ms)
+✔ AC07 review draft is readonly; existing Task create links exact source; only actual linked opinion may support acceptance (87.855698ms)
+✔ AC02/10 actual payload loss blocks accepted; CAS, cancelled IO and insert rollback leave no partial conclusion (70.948839ms)
+✔ AC03 current adopted handoff completes; unbound local does not impersonate external basis, manual transmission is a separate fact (100.736698ms)
+✔ CA11 exact Case node delivery basis preserves original v1 after replacement; node completion does not accept Task, close Case or achieve Goal (72.38976ms)
+✔ AC10 acceptance IO stays outside SQL; concurrent Task CAS rejects, and lost real COMMIT ACK quarantines until original receipt is reopened (77.655648ms)
+✔ AC02/03 every required material must be full: optional complete auxiliary file cannot launder a critical excerpt or summary into acceptance (164.736162ms)
+✔ AC04/13 historical gap response cannot supersede a newer contract or another submission; independent old response preserves current completion eligibility (86.435363ms)
+✔ AC01/02/08/10 real HTTP/client binds path, actor, original operation and exact immutable conclusion; UNKNOWN cannot settle on wrong Host (249.554919ms)
+✔ AC10 real populated schema15 upgrade preserves every old row, SQL definition, original file, reliable receipt and exact backup (178.114275ms)
+✔ AC10 schema15→16 interrupted additive DDL rolls back original database bytes and can upgrade safely afterwards (126.000494ms)
+✔ AC01–03 actual local bytes → exact acceptance → durable completion and same-operation replay after reopen (178.836725ms)
+✔ D01–03 independent Task receives real original bytes against frozen local basis; replay and Host reopen preserve exact record without fake handoff (155.19798ms)
+✔ D04/07 stage partial receipt blocks local-only shortcuts; repair appends same identity and history projects one original event (161.297581ms)
+✔ D01/05/06 no invented adoption, exact old handoff and closed parent survive newer requirements without Task state regression (146.908214ms)
+✔ D08 async read race and SQL insert failure cannot leave half delivery; lost COMMIT ACK resolves original once after restart (104.054154ms)
+✔ D06/08 real byte IO holds no SQL transaction; concurrent revision, cancellation, foreign content and cross-Task replacement cannot write (73.596423ms)
+✔ D05 old local assessment final and ended Tasks never regress current state or invent acceptance/effect (86.409823ms)
+✔ D03/08 HTTP strict origin/JSON/path scopes, exact real byte reader and workspace-bound UNKNOWN client cannot settle on another Host (242.165384ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4174.849546

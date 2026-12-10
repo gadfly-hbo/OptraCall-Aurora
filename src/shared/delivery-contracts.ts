@@ -35,7 +35,9 @@ export interface DeliveryVersion {
 export interface DeliveryMaterialState {
  material:DeliveryMaterial;content:StoredContent|null;state:'ready'|'missing'|'forbidden'|'unavailable'|'link';
 }
+export interface DeliveryResponseSource {gapId:string;deliveryId:string;version:number}
 export interface DeliveryDetail {
+ response?:DeliveryResponseSource|null|undefined;
  contract:'aurora.delivery/1';workspaceId:string;item:TaskRoot;delivery:DeliveryVersion;
  materials:DeliveryMaterialState[];integrity:'complete'|'partial'|'unavailable';
  completeOriginal:boolean;
@@ -45,7 +47,7 @@ export interface DeliveryDetail {
 }
 export interface DeliveryReviewSummary {id:string;decision:'accepted'|'supplement'|'rejected';corrected:boolean;completeTask:boolean;stateEffect:'keep'|'reopen';actor:LocalActor;recordedAt:string;gapCount:number}
 export interface DeliverySummary {
- review?:DeliveryReviewSummary|null|undefined;
+ review?:DeliveryReviewSummary|null|undefined;response?:DeliveryResponseSource|null|undefined;
  id:string;workspaceId:string;taskId:string;version:number;kind:DeliveryKind;title:string;summary:string;
  basisKind:DeliveryBasis['kind'];handoffId:string|null;briefVersion:number;source:DeliverySource;
  actor:LocalActor;recordedAt:string;materialCount:number;replaces:DeliveryIdentity|null;supersededBy:DeliveryIdentity|null;
@@ -53,7 +55,7 @@ export interface DeliverySummary {
 export interface DeliveryDirectory {contract:'aurora.deliveries/1';workspaceId:string;item:TaskRoot;deliveries:DeliverySummary[]}
 export interface DeliveryReceipt {
  contract:'aurora.delivery-mutation/1';workspaceId:string;operationId:string;taskId:string;item:TaskRoot;
- action:'receive'|'repair';delivery:DeliveryVersion;changed:boolean;repair:{materialId:string;contentId:string;reason:string}|null;
+ response?:{gapId:string}|null;action:'receive'|'repair';delivery:DeliveryVersion;changed:boolean;repair:{materialId:string;contentId:string;reason:string}|null;
 }
 export interface DeliveryRepairInput {
  workspaceId:string;operationId:string;taskId:string;expectedRevision:number;deliveryId:string;version:number;
