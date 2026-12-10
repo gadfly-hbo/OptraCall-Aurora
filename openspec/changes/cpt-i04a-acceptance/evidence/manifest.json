@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "owner": "root",
-  "phase": "bd7 business fixes pass core240; previous20 real PNGs retained; author visual narrow header RED fixed locally, new fixed gallery/full cold/actual CI still pending",
+  "phase": "final product scope and header corrections fixed; async historical-directory basis display RED fixed directly from frozen gap; final gallery/full cold/actual CI pending",
   "files": [
     {
       "path": "author/all-browser-1-build.json",
@@ -12,6 +12,11 @@
       "path": "author/all-browser-1.log",
       "size": 19827,
       "sha256": "e5f22ed360c339c52839962b8dfaa0d1a7bdfc7ea76c864712acc96d2b168617"
+    },
+    {
+      "path": "author/browser-85a9c0b.log",
+      "size": 4740,
+      "sha256": "bad2179119fa0a13444e04b314b08bc4f2133ec5f07d36a6127ef3403912c9c2"
     },
     {
       "path": "author/browser-bd7da51.log",
@@ -67,6 +72,11 @@
       "path": "author/browser-node-6.log",
       "size": 882,
       "sha256": "ffcf7cb4e6518719a7e91738041d3103b03bdcec6597049eae7d1d2c1a10ba57"
+    },
+    {
+      "path": "author/build-85a9c0b.log",
+      "size": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
     },
     {
       "path": "author/build-bd7da51.log",

@@ -1,0 +1,93 @@
+✔ AC09 real UI current local original → acceptance → completion → reopen original receipt after Host restart (3481.731851ms)
+✔ AC04/05 real UI original gap, separately recorded manual reply and exact response preserve original Brief/version/conclusion (2475.598791ms)
+✔ AC07 professional review opens scoped preserved draft without creating; explicit Task creation links source and actual SELF opinion is selected separately (2623.07193ms)
+✔ AC09 lost acceptance ACK preserves exact authorized request; reload resolves original without another POST and preserves other-window draft (3812.184555ms)
+✔ AC09 light 1440 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1882.094571ms)
+✔ AC09 light 1024 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1757.741801ms)
+✔ AC09 light 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1750.284533ms)
+✔ AC09 dark 1440 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (2082.572344ms)
+✔ AC09 dark 1024 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1914.779506ms)
+✔ AC09 dark 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1721.648692ms)
+✔ AC09 system 1440 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1926.656261ms)
+✔ AC09 system 1024 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1830.830729ms)
+✔ AC09 system 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1740.273652ms)
+✔ AC09 device denial keeps unsaved review visible and prevents any new acceptance POST (1814.522622ms)
+AC-NODE-FORM 添加关键节点
+
+节点由你判断；原文和变更记录继续保留，任务状态不自动改变。
+
+节点名称
+节点日期可选
+节点说明可选
+修改说明可选
+关联核对依据 · 可选
+已保存任务／交付基准
+保留原依据；未选择时不自动引用
+明确移除原依据
+原要求闭环任务 · 当前轮准确最终成果 · 交付v1
+原要求闭环任务 · 管理基准r7
+
+保留记录时的准确任务或交付基准。可选准确交付版；关联与节点完成均不表示交付通过或Task完成。
+
+取消
+保存节点
+AC11-final-observation [
+  '当前轮准确最终成果\n' +
+    '\n' +
+    '准确提交 v1\n' +
+    '\n' +
+    '最终验收交付 · v1\n' +
+    '外部作者 未知 · 外部时间 未知\n' +
+    '本地接收人 agent · 12/11 01:09\n' +
+    '\n' +
+    '当前有效交接依据 · 说明书 v1\n' +
+    '阅读冻结要求与准确资料\n' +
+    '\n' +
+    '已声明材料当前均可读 · 完整材料当前可核对\n' +
+    '\n' +
+    '成果正文.md · 必需\n' +
+    '\n' +
+    '完整正文 · 真实字节已核对\n' +
+    '\n' +
+    '完整原件：按原要求交付，未虚构外部业务效果。\n' +
+    '\n' +
+    '下载本地原件\n' +
+    '准确材料信息\n' +
+    '完成范围、证据与限制\n' +
+    '通过本份\n' +
+    '\n' +
+    '实际确认 agent · 12/11 01:09\n' +
+    '本次通过并完成 Task\n' +
+    '\n' +
+    '验收此交付与完成任务分别确认；Case 结果和目标实绩独立管理。本份验收、更正与补充在交付卡内记录。'
+] []
+✔ AC08/CA11 actual Case → Task → saved Brief → manual adopted round → imported original → acceptance and independent node delivery basis reopen in MAIL/Case (2897.552119ms)
+✔ AC02 real critical excerpt plus a complete auxiliary file stays readable but cannot pass or complete (1892.319279ms)
+✖ AC04 real historical gap response becomes independent when same delivery latest version has a newer Brief contract (2396.268508ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38549.878448
+
+✖ failing tests:
+
+test at tests/browser/acceptance.test.mjs:33:1
+✖ AC04 real historical gap response becomes independent when same delivery latest version has a newer Brief contract (2396.268508ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '' !== 'local:1'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/acceptance.test.mjs:34:2006)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'local:1',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

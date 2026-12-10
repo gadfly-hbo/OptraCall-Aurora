@@ -32,3 +32,6 @@
 bd7da5108caa7ba7d9c919ec1224fb09dc7a732f：作者完整核心240/240、types/boundaries/build/smoke/audit0/coverage PASS；独立两原P1/P2反例均被准确拒绝，独立正向旧回应回链且当前v2仍可完成，独立受限线程完整核心240/240 PASS（此前并发线程配额异常235/232/3 FAIL原日志留存，不算业务PASS）。作者17新增浏览器16PASS/1FAIL（AC11首次导入后等待弹窗关闭），原完整144的旧I04H场景未改源码/测试隔离1PASS；AC11加仅DOM/alert诊断后单场景1PASS。两处未根因定性，继续最终完整独立浏览器/真实CI，不删旧FAIL或称确定偶发。
 
 20张bd7真实固定构建PNG/identity采齐，实际SQLite/真实UTF8/合成manual三事实、补充/人工回复/准确补交/完成/纠错恢复/审阅稿/Case节点和MAIL/UNKNOWN原请求/关键节选阻断均操作；0pageerror、390无横溢出。作者亲自对04看图检出新A弹窗受旧.delivery-card header广义wrap影响，390关闭控件掉行；新增真实geometry RED，局部A header nowrap/min-width0/close不缩，字段重复margin收敛沿04间距，产品技术Host字样改身份自动记录。需新固定来源/新原图/非作者复核后再PR。旧bd7图库保留上一候选身份。
+
+
+85a9c0b新17浏览器16/17：原AC11与窄屏headergeometry均通过；旧gap回应测试在history异步选项尚未返回时发现disabled依据select暂显空串。真实f.basis仍原合同且服务守门有效，但界面不应等可选历史目录才显示已知准确缺口依据；现直接渲染原gap已冻结basis选项并去重，校验普通补交稿基准不一致保原记录。保原85 FAIL，不改原断言或只延时等绿；重核固定构建后交完整冷浏览器。
