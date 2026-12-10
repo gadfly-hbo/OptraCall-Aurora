@@ -42,3 +42,17 @@ bd7da5108caa7ba7d9c919ec1224fb09dc7a732f：作者完整核心240/240、types/bou
 fdfd作者21原图/资产/health已采，2条390及原gap针对回归通过；独立fdfd全146/146及真实source branch CI48601434994双Node240/240、Node26 146/146全部PASS（原85 run48601129756因分支更新cancelled，非最终PASS）。这些绿记录不消除作者实物发现和独立第三处P2：Task详情验收/完成后TaskRoute只刷新自身，App信箱快照未刷新，侧栏仍旧计数且SPA进入归档显示空；独立UI/API/截图和新增永久浏览器在旧fdfd构建实跑RED一致。
 
 最小修正为TaskRoute保存成功通知App既有mailbox.retry只读元数据刷新，沿实际Host同源Task/交付/验收查询，不人工推算计数或外部状态，不新增业务写入。刷新失败沿现unknown/“—”保留业务结论。新单项覆盖完成→侧栏→SPA归档及更正后的metadata失败；需固定候选GREEN/受影响图/独立增量闭合及最终真实head/PR/mainCI。
+
+
+## cf030b3 最终产品来源与合并前实证
+
+固定源码cf030b305b9359a4182e99d010202029309fab3d，tracked清洁，原附件ZIP未跟踪保全。作者新增18浏览器18PASS；21张当前候选真实产品原图/identity/复现脚本已保全product-cf030b3，0pageerror、原未知请求POST1次。root亲看全部21状态并在PR前本chat展示明确cf的07完成/归档及15窄屏更正原图；visual-review逐条映射冻结04与批准合同，未要求用户暂停确认，也未虚称本候选已获用户产品验收。
+
+实际源码push CI48603545505双Node成功：26 job149356101853及25 job149356102409各240/240核心、build/smoke/audit0；26另147/147浏览器，tests fail/cancel/skip0，25浏览器步骤按既有workflow不适用。完整原日志随包author保全，不用较早146或已cancel的85 run替代当前候选。独立cf原UI/实际原件/Host重开13张自采图与第三P2永久AC08（含503未知）已复验成功；独立完整147与最终metadata报告仍在执行。最终head/PR/mainCI、合并与结案本段尚未发生，保持待执行，最终以工单48实际回执为准。
+
+后续实证：cf独立完整browser-cf030b3.log结束147/147 PASS、0fail/cancel/skip、389231ms；包含所有受影响Dialog/TaskRoute/MAIL及既有I04H真实消费者。原fdfd146及此前超时/资源FAIL仍保历史，不倒推其根因。完整最终冷报告与metadata闭合接续在同单；本源码候选尚未合并，本段不把source CI冒充最终PR/main CI。
+
+
+完整[cf冷非作者报告与逐项矩阵](evidence/independent-cf030b3/final-review-cf030b3.md)已归档：完整282路径/38runtime/24tests/206evidence/14metadata核查，三处P1/P2全部关闭、无剩余可行动代码问题。cf清洁独立build四资产与作者图库hash精确一致；最终独立自采13图/DOM/health/schema16/重开runtime同cf，原件及手工事实真实，0pageerror。此前因错误定位与线程配额的失败原记录保留。职责/精选复用/普通人操作目的边界独立PASS。
+
+当前新增仅证据/结果/复用/实物映射与清单，不改变cf运行代码、测试、构建、配置、依赖或冻结输入；产品验证和21图沿用同源映射，最终完整metadata delta复核后开PR。此为合并前固定快照，AC10工程Git部分及本包delivered尚待真实最终head/PR/mainCI、merge和工单48回执，不提前记交付。工程交付后的真实日志/台账由同包静态收尾保全，不重新开启功能开发。

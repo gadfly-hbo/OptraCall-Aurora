@@ -1,0 +1,20 @@
+file:///workspace/artifacts/i04a/cold-b0ffe5c/source/src/server/root-commands.ts:50
+function fail(code               , current                 )        { throw new RootCommandError(code, current); }
+                                                                            ^
+
+RootCommandError: Aurora root command: INVALID_STATE
+    at Object.fail (file:///workspace/artifacts/i04a/cold-b0ffe5c/source/src/server/root-commands.ts:50:77)
+    at Object.validateResponse (file:///workspace/artifacts/i04a/cold-b0ffe5c/source/src/server/acceptance.ts:93:668)
+    at Object.validateResponse (file:///workspace/artifacts/i04a/cold-b0ffe5c/source/src/server/root-commands.ts:330:106)
+    at file:///workspace/artifacts/i04a/cold-b0ffe5c/source/src/server/deliveries.ts:97:93
+    at file:///workspace/artifacts/i04a/cold-b0ffe5c/source/src/server/reliable-operations.ts:27:16
+    at runTransaction (file:///workspace/artifacts/i04a/cold-b0ffe5c/source/src/server/reliable-operations.ts:32:45)
+    at runOperation (file:///workspace/artifacts/i04a/cold-b0ffe5c/source/src/server/reliable-operations.ts:19:63)
+    at Object.operation (file:///workspace/artifacts/i04a/cold-b0ffe5c/source/src/server/root-commands.ts:184:12)
+    at Object.receive (file:///workspace/artifacts/i04a/cold-b0ffe5c/source/src/server/deliveries.ts:96:13)
+    at async file:///workspace/artifacts/i04a/cold-b0ffe5c/response-scope.ts:9:78 {
+  code: 'INVALID_STATE',
+  current: undefined
+}
+
+Node.js v26.14.0

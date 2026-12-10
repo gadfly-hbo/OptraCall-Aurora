@@ -1,0 +1,14 @@
+{"completeOriginal":false,"canAccept":false,"canComplete":false,"materials":[{"name":"报告节选.md","required":true,"representation":{"kind":"text","coverage":"excerpt"}},{"name":"辅助资料.md","required":false,"representation":{"kind":"text","coverage":"full"}}]}
+file:///workspace/artifacts/i04a/cold-b0ffe5c/source/src/server/root-commands.ts:50
+function fail(code               , current                 )        { throw new RootCommandError(code, current); }
+                                                                            ^
+
+RootCommandError: Aurora root command: INVALID_STATE
+    at Object.fail (file:///workspace/artifacts/i04a/cold-b0ffe5c/source/src/server/root-commands.ts:50:77)
+    at Object.write (file:///workspace/artifacts/i04a/cold-b0ffe5c/source/src/server/acceptance.ts:65:141)
+    at async file:///workspace/artifacts/i04a/cold-b0ffe5c/critical-representation.ts:8:9 {
+  code: 'INVALID_STATE',
+  current: undefined
+}
+
+Node.js v26.14.0

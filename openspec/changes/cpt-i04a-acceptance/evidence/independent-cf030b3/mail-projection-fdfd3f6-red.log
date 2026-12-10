@@ -1,0 +1,18 @@
+✖ AC08 Task acceptance refreshes actual Mail metadata without navigation; failed refresh shows unknown count and preserves the saved conclusion (10477.529511ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11101.454991
+
+✖ failing tests:
+
+test at ../../../../OptraCall-Aurora/tests/browser/acceptance.test.mjs:36:1
+✖ AC08 Task acceptance refreshes actual Mail metadata without navigation; failed refresh shows unknown count and preserves the saved conclusion (10477.529511ms)
+  page.waitForFunction: Timeout 8000ms exceeded.
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/acceptance.test.mjs:37:559) {
+    name: 'TimeoutError'
+  }

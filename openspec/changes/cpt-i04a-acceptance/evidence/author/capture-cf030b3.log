@@ -1,0 +1,22 @@
+CAPTURE 01-current-round-light1440
+CAPTURE 02-review-light1440
+CAPTURE 03-supplement-light1440
+CAPTURE 04-manual-reply-light1440
+CAPTURE 05-response-import-light1440
+CAPTURE 06-pass-and-complete-light1440
+CAPTURE 07-completed-light1440
+CAPTURE 08-correction-reopen-light1440
+CAPTURE 08b-explicit-state-effect-light1440
+CAPTURE 09-corrected-facts-light1440
+CAPTURE 10-professional-review-draft-light1440
+CAPTURE 11-case-outcomes-light1440
+CAPTURE 12-node-delivery-basis-light1440
+CAPTURE 13-mail-facts-light1440
+CAPTURE 14-original-gap-reader-light1440
+CAPTURE 15-correction-dark390
+CAPTURE 16-correction-system-dark1024
+CAPTURE 17-correction-light390
+CAPTURE 18-unknown-preserved-light1440
+CAPTURE 19-original-recovery-light1440
+CAPTURE 20-critical-excerpt-blocked-light1440
+{"output":"/workspace/artifacts/i04a/product-cf030b3","source":"cf030b305b9359a4182e99d010202029309fab3d","images":21,"errors":[]}
