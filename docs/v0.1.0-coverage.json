@@ -513,12 +513,16 @@
     {
       "id": "GCORE",
       "title": "独立目标及准确定义版最小持久关系",
-      "status": "pending",
+      "status": "delivered",
       "depends_on": [
         "TASK-ALIGN"
       ],
       "acceptance": "G独立建立、稳定ID／不可变准确定义版与reader、Case可选主G及关系历史／CAS，Case不复制目标；无知识或Task业务前置，完整观察判断仍由G收口。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/gcore/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/39",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/38#issuecomment-7583274827"
+      ]
     },
     {
       "id": "CASE-S",
@@ -529,7 +533,10 @@
         "CASE-TRANSFER"
       ],
       "acceptance": "S稳定子ID／Case owner／revision／内容版，Task可选同Case S，其他Case只读Task引用增撤，Case／Goal同源去重与准确旧版，closed矩阵及权限／失败／重开；不恢复独立战略。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/case-s/spec.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40"
+      ]
     },
     {
       "id": "SELF",
@@ -23902,7 +23909,8 @@
         "line": 25,
         "requirement": "Task 至多一个可选主 S，S 必须属于 Task 主 Case；无 Case 时 S 必为空。组织关系指向稳定 S ID，改变组织亦核CA09资格及CAS；某版策略正文作为要求须另经明确选材、冻结内容版。修改策略／关联不自动改 Brief、材料、交接或目标关系。失配输入前后端均拒绝，无部分写；未提交选择变化保稿并明确处理失配。",
         "packages": [
-          "CASE-S"
+          "CASE-S",
+          "REFS"
         ],
         "status": "pending",
         "evidence": []

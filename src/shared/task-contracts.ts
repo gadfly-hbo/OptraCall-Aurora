@@ -23,7 +23,7 @@ export interface TaskUpdateInput {workspaceId:string;operationId:string;id:strin
 export interface TaskLifecycleInput {workspaceId:string;operationId:string;id:string;expectedRevision:number;reason:string}
 export interface TaskOrganizeInput {workspaceId:string;operationId:string;id:string;expectedRevision:number;projectId:string|null}
 export interface TaskHistoryPage {contract:'aurora.task-history/1';item:TaskRoot;events:RootEvent[];next:string|null}
-export interface TaskCaseInput {workspaceId:string;operationId:string;id:string;expectedRevision:number;caseId:string;expectedCaseRevision:number}
+export interface TaskCaseInput {strategyId?:string|null;expectedStrategyRevision?:number|null;workspaceId:string;operationId:string;id:string;expectedRevision:number;caseId:string;expectedCaseRevision:number}
 export interface TaskManagementCommands {
  associate(input:TaskCaseInput):TaskRoot;
  detail(workspaceId:string,id:string):TaskDetail;
