@@ -1,0 +1,149 @@
+{
+  "run": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923205658",
+  "screenshots": [
+    {
+      "name": "frozen04-review",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923205658/screenshots/frozen04-review.png",
+      "url": "http://127.0.0.1:44997/#task/t03",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:20:08.500Z"
+    },
+    {
+      "name": "frozen04-correction",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923205658/screenshots/frozen04-correction.png",
+      "url": "http://127.0.0.1:44997/#task/t03",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:20:08.956Z"
+    },
+    {
+      "name": "product-review-light-1440",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923205658/screenshots/product-review-light-1440.png",
+      "url": "http://127.0.0.1:41801/tasks/4fee1550-3896-4b09-97bc-89b4f0ecaf23?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:20:10.073Z"
+    },
+    {
+      "name": "product-accepted-complete",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923205658/screenshots/product-accepted-complete.png",
+      "url": "http://127.0.0.1:41801/tasks/4fee1550-3896-4b09-97bc-89b4f0ecaf23?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:20:10.610Z"
+    },
+    {
+      "name": "product-archive-after-complete",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923205658/screenshots/product-archive-after-complete.png",
+      "url": "http://127.0.0.1:41801/mail?folder=archive",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:20:10.752Z"
+    },
+    {
+      "name": "product-correction-light-1440",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923205658/screenshots/product-correction-light-1440.png",
+      "url": "http://127.0.0.1:41801/tasks/4fee1550-3896-4b09-97bc-89b4f0ecaf23?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:20:11.320Z"
+    },
+    {
+      "name": "product-manual-reply",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923205658/screenshots/product-manual-reply.png",
+      "url": "http://127.0.0.1:41801/tasks/4fee1550-3896-4b09-97bc-89b4f0ecaf23?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:20:11.729Z"
+    },
+    {
+      "name": "product-gap-response",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923205658/screenshots/product-gap-response.png",
+      "url": "http://127.0.0.1:41801/tasks/4fee1550-3896-4b09-97bc-89b4f0ecaf23?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:20:12.205Z"
+    },
+    {
+      "name": "product-professional-draft",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923205658/screenshots/product-professional-draft.png",
+      "url": "http://127.0.0.1:41801/tasks/4fee1550-3896-4b09-97bc-89b4f0ecaf23?tab=delivery",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:20:12.445Z"
+    },
+    {
+      "name": "product-node-exact-basis",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923205658/screenshots/product-node-exact-basis.png",
+      "url": "http://127.0.0.1:41801/cases/b7959488-fa03-4da1-a512-6b652c37a833",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:20:13.569Z"
+    },
+    {
+      "name": "product-review-dark-390",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923205658/screenshots/product-review-dark-390.png",
+      "url": "http://127.0.0.1:41801/tasks/4fee1550-3896-4b09-97bc-89b4f0ecaf23?tab=delivery",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "at": "2026-12-10T17:20:14.184Z"
+    },
+    {
+      "name": "product-review-system-1024",
+      "path": "/workspace/artifacts/i04a/cold-b0ffe5c/ui-run-1796923205658/screenshots/product-review-system-1024.png",
+      "url": "http://127.0.0.1:41801/tasks/4fee1550-3896-4b09-97bc-89b4f0ecaf23?tab=delivery",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "at": "2026-12-10T17:20:14.636Z"
+    }
+  ],
+  "checks": [
+    "Frozen04 import, per-delivery decision and correction opened and rendered",
+    "Real UI import → full bytes approval → Task done → append correction reopen → manual reply → exact same-contract response",
+    "Professional draft readonly, preserved on close, explicit standard Task create",
+    "CA11 Case node exact historical delivery v1 persists independently from replacement v2 and acceptance"
+  ],
+  "pageErrors": [],
+  "actualMode": "isolated headless Chromium with real bundled candidate Host; synthetic data only",
+  "mailboxAfterComplete": {
+    "sidebar": "收件箱\n0\n草稿箱\n1\n已外发\n0\n全部任务\n1\n已归档\n0",
+    "server": [
+      {
+        "id": "4fee1550-3896-4b09-97bc-89b4f0ecaf23",
+        "status": "done",
+        "acceptance": {
+          "state": "ready",
+          "reviewed": 1,
+          "gaps": 0
+        }
+      }
+    ]
+  },
+  "mailboxArchiveAfterClientNavigation": "已归档\n0 封任务\n信箱视图\n任务中心 · 表格/看板\nCase 总览\n全部 Case 与独立任务\n独立任务 · 未关联 Case\n独立冷复核 Case\n＋ Case\n全部\n需我处理\n有交付\n当前信箱没有匹配任务\n\n可切换分类或撰写任务。独立任务无需先建立 Case。撰写任务\n\n从任务信箱继续工作\n\n选择任务即可阅读说明书与准确往来，或直接撰写新任务。",
+  "failure": "locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog').getByText('要求补充', { exact: true }).first() to be visible\u001b[22m\n\n    at /workspace/artifacts/i04a/cold-b0ffe5c/inspect-ui.mjs:22:228"
+}

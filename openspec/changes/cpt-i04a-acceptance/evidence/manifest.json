@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "owner": "root",
-  "phase": "final product scope and header corrections fixed; async historical-directory basis display RED fixed directly from frozen gap; final gallery/full cold/actual CI pending",
+  "phase": "fdfd full146/real sourceCI pass retained; independent third P2 Mail projection with permanent oldbuild RED; minimal readonly refresh fix awaiting fixed GREEN/final full review and CI",
   "files": [
     {
       "path": "author/all-browser-1-build.json",
@@ -84,6 +84,11 @@
       "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
     },
     {
+      "path": "author/build-fdfd3f6.log",
+      "size": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
       "path": "author/ca11-diagnostic-1.log",
       "size": 1897,
       "sha256": "1b794f0ce59361a61b2a6e0e7504eb1cbdfeb56734650d3eb56009472ef3c4b2"
@@ -92,6 +97,21 @@
       "path": "author/capture-bd7da51.log",
       "size": 862,
       "sha256": "e3b507af4567e3f622350fe9dca5e4a6ea0196ba6453fb20f24894879d8b9bfa"
+    },
+    {
+      "path": "author/capture-fdfd3f6.log",
+      "size": 906,
+      "sha256": "737ff5bc16c9fee03b5362b5c5d3896cec95492ff865ac58776feb95fcf4b597"
+    },
+    {
+      "path": "author/ci-source-fdfd3f6-node25.log",
+      "size": 58770,
+      "sha256": "9964774ad2e70a1ffe04fbfe6cf6f433d11e4674834fc008dd350db76db608b7"
+    },
+    {
+      "path": "author/ci-source-fdfd3f6-node26.log",
+      "size": 84970,
+      "sha256": "edc340ca78ee5008d6469cf81b3b906f6dd5df0653fe2a9cf7bf4d10523c89fa"
     },
     {
       "path": "author/core-7168136.log",
@@ -192,6 +212,11 @@
       "path": "author/response-source-1.log",
       "size": 3313,
       "sha256": "e39f4c4bb58618e0d20b9b4371cc40ac54ca163e92c9e895b7d5e94d1b360a51"
+    },
+    {
+      "path": "author/targeted-fdfd3f6.log",
+      "size": 378,
+      "sha256": "23b93f6a5881f5c19b60545e544e174e254557689619d223d86ec2d9609c29c9"
     },
     {
       "path": "frozen04/demo-acceptance-entry-dom.json",
@@ -439,6 +464,301 @@
       "sha256": "cf33427f527126ece86d83316627db3c1912e4a65798899628dd3a39b8482864"
     },
     {
+      "path": "independent-fdfd3f6/boundaries-bd7da510.log",
+      "size": 135,
+      "sha256": "1735e1ddab6a2dae4a37fd86d7f7916a054c7dad621e81b955c2e35722977bc0"
+    },
+    {
+      "path": "independent-fdfd3f6/boundaries-fdfd3f6.log",
+      "size": 135,
+      "sha256": "1735e1ddab6a2dae4a37fd86d7f7916a054c7dad621e81b955c2e35722977bc0"
+    },
+    {
+      "path": "independent-fdfd3f6/browser-fdfd3f6.log",
+      "size": 20505,
+      "sha256": "131462dbe689372b0cbc941dcc1ae955acc36af681962b13f3391c0634eabf63"
+    },
+    {
+      "path": "independent-fdfd3f6/build-bd7da510-clean.log",
+      "size": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "independent-fdfd3f6/build-bd7da510.log",
+      "size": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "independent-fdfd3f6/build-fdfd3f6.log",
+      "size": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "independent-fdfd3f6/candidate-71681369-paths.json",
+      "size": 31799,
+      "sha256": "5890953c126be45c7145106ca9ce0b91f5f4658b020b16efaff2cd77da5a9e65"
+    },
+    {
+      "path": "independent-fdfd3f6/candidate-bd7da510-paths.json",
+      "size": 31742,
+      "sha256": "bbf14108f717e7e7d029b84b535d7dedaf8a3a873f3f41370a9e14226ab2071f"
+    },
+    {
+      "path": "independent-fdfd3f6/candidate-fdfd3f6-paths.json",
+      "size": 43641,
+      "sha256": "baa71c4e5e09027986aef64f7d1986016d36076d00d44cceed69d25cfcce36d1"
+    },
+    {
+      "path": "independent-fdfd3f6/core-bd7da510-resource-controlled.log",
+      "size": 28921,
+      "sha256": "e95e45c6a4d4162a469326d821ffac04e49c1192b03a4ea9ca3ebe5792bb7090"
+    },
+    {
+      "path": "independent-fdfd3f6/core-bd7da510.log",
+      "size": 81643,
+      "sha256": "06ee77d573967e83cbe7f5bf9bee7523793aec7d2922137d636d6890d7abf3ef"
+    },
+    {
+      "path": "independent-fdfd3f6/core.log",
+      "size": 28638,
+      "sha256": "bbb4554088c3f7819aa6be5dcd81f93d201ca5758392af4e949afd1382405875"
+    },
+    {
+      "path": "independent-fdfd3f6/critical-representation-bd7da510.log",
+      "size": 975,
+      "sha256": "e7b46da2feb749ce1948f76d3ca1a12a73907cc93c96b1973cd3648c9488927c"
+    },
+    {
+      "path": "independent-fdfd3f6/critical-representation.ts",
+      "size": 2352,
+      "sha256": "df05b3e7255da98f1f896cffee090cc6bfc9a9a52685f88e9a01f334144f2ac5"
+    },
+    {
+      "path": "independent-fdfd3f6/fix.diff",
+      "size": 59028,
+      "sha256": "549d0016c84e16a4d0e3ff178a40b40b47fa369e0cf05af2437f88846e250bc4"
+    },
+    {
+      "path": "independent-fdfd3f6/inspect-ui-first.log",
+      "size": 349,
+      "sha256": "6bafc18c5a40261f8f758f7047b9e019c631c49b64a6e19c2409ebb47029293c"
+    },
+    {
+      "path": "independent-fdfd3f6/inspect-ui.mjs",
+      "size": 12059,
+      "sha256": "97b20165d3ae7c1295c62698350d4a478a1b297e22979e5cc55f4f88e8ed5c7e"
+    },
+    {
+      "path": "independent-fdfd3f6/interim-review.md",
+      "size": 5079,
+      "sha256": "a291d6e6fd618b19db8f24c74c907bc7b310cee5f268be8afb3a03c063f04f10"
+    },
+    {
+      "path": "independent-fdfd3f6/issue48-readback.json",
+      "size": 5919,
+      "sha256": "f46fe56e0024d6bebd86f39a5640fffe19c98d6b53e41acf9ec3a20c0148d058"
+    },
+    {
+      "path": "independent-fdfd3f6/mail-projection-fdfd3f6-red.log",
+      "size": 724,
+      "sha256": "9b9ba5f995aa7e34d132043860bcf1cc5309a62aa28d0a9ed84b7f3d54574523"
+    },
+    {
+      "path": "independent-fdfd3f6/response-recheck-bd7da510.log",
+      "size": 239,
+      "sha256": "2e5753306b29bd0d0026a50ceaf12bed1ff4d1cfa4ea112ffc2047cab1bd1093"
+    },
+    {
+      "path": "independent-fdfd3f6/response-recheck.ts",
+      "size": 3125,
+      "sha256": "cfa264c58ad98bf9dd02f67d85e0ca381136f7fea94bd9fd4c4c780d7736c4e8"
+    },
+    {
+      "path": "independent-fdfd3f6/response-scope-bd7da510.log",
+      "size": 1474,
+      "sha256": "29fd921ee04a65b177556519ac05425fddacf5dac9412f2f8a1e348652b29c3a"
+    },
+    {
+      "path": "independent-fdfd3f6/response-scope.ts",
+      "size": 2702,
+      "sha256": "cf33427f527126ece86d83316627db3c1912e4a65798899628dd3a39b8482864"
+    },
+    {
+      "path": "independent-fdfd3f6/review-fdfd3f6.md",
+      "size": 5917,
+      "sha256": "34087357b2c786287e572125564115c463e7759a65fe2e8f74b4f72641de6c1d"
+    },
+    {
+      "path": "independent-fdfd3f6/smoke-bd7da510.log",
+      "size": 274,
+      "sha256": "070a52afc1c31ae8d05b05366469b2b4467fa7e2d80d35c2829845062d896b2c"
+    },
+    {
+      "path": "independent-fdfd3f6/smoke-fdfd3f6.log",
+      "size": 189,
+      "sha256": "3f48ed77f1f7241e304635dadd0d9dee72d2c1e648471dd818e69a7c472e146a"
+    },
+    {
+      "path": "independent-fdfd3f6/typecheck-bd7da510.log",
+      "size": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "path": "independent-fdfd3f6/typecheck-fdfd3f6.log",
+      "size": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-inspection-latest.json",
+      "size": 6169,
+      "sha256": "b7a13599207437cb610a44e854d6ce3b1ad4ffc74505131713691bf48a0f03bd"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/frozen04-correction.json",
+      "size": 5039,
+      "sha256": "7d87e7a1a616f424838d361b2e9a4efb8dbdcce8b28567962569ac4dc4ca9873"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/frozen04-correction.png",
+      "size": 203262,
+      "sha256": "4fc98026d1760a8ffa0d59994e84b649097be10ede69c393cfb8c936c68a736d"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/frozen04-review.json",
+      "size": 4949,
+      "sha256": "2ae4be2dd3a09e76800da7a2d7997f4f4b9389ffe6991306c4481351c300285a"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/frozen04-review.png",
+      "size": 211755,
+      "sha256": "9b6c98d2774fb4fe8d7a5b2f3762d9b91a046d6104645abdfe92be0fb678610a"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-accepted-complete.json",
+      "size": 2995,
+      "sha256": "8e1ef7d34668324bc787687f08d74eaceab072d8ec93e153689e056b47c97e3d"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-accepted-complete.png",
+      "size": 160495,
+      "sha256": "c92c5619c0c1e207ce217a5e8c9c9c901bd0b2d6eea1dd124f603f99b2d789f4"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-archive-after-complete.json",
+      "size": 923,
+      "sha256": "ce0dcc1967f5ad94d78cdbe141fcb135ef537390e4f8c4fc5258237dd6e80ff3"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-archive-after-complete.png",
+      "size": 85090,
+      "sha256": "ffe72d8c4837d28745a36a391f18a13b22878e346981b72f27c1db1a5be07fb1"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-correction-light-1440.json",
+      "size": 7502,
+      "sha256": "44a4dab1bef941fc82c740bf119a91dd9e6b0b3ce873039e9b6d9fddc84a0c2e"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-correction-light-1440.png",
+      "size": 227359,
+      "sha256": "b7a3dd4cb5e290ba93940dd946383caa34c67cf240b42b3d1de037e690df56ac"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-gap-response.json",
+      "size": 3885,
+      "sha256": "f591b4444b0c28d36225f69ad1c67c1a8cfa4dd47fd7d1d05689ef3ad9133e98"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-gap-response.png",
+      "size": 191414,
+      "sha256": "ddbd9ccc1188ed4db344238fa79bbd36bab73c0cbce66ae923f84caade00d031"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-manual-reply.json",
+      "size": 6721,
+      "sha256": "546e9881340e78957e7062e64439d01297c15acdd86f9e4a387bf516dfb6081e"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-manual-reply.png",
+      "size": 236427,
+      "sha256": "c46d4100fd9acdc9fe675844659985ec4c6cd1479be6d72c5f4c1e1b5a209926"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-node-exact-basis.json",
+      "size": 4741,
+      "sha256": "eccb74040336e5146642918c3b009bb5d0ea273e397416f647f2ce4b1df23a5d"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-node-exact-basis.png",
+      "size": 192341,
+      "sha256": "9b006531ca21d717d3668f78c14f6a55cb6ef9adc939ec94fe9790f464c5d5ce"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-professional-draft.json",
+      "size": 9123,
+      "sha256": "c6f627e24ecaef128de4fe9a8b0063dcc17d84ac640a3bf9e837bf6e389cea17"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-professional-draft.png",
+      "size": 261171,
+      "sha256": "f6b5be326982a6f8b7958f5a8b5947f67ee53a8e59af103fed867e75965e5eae"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-review-dark-390.json",
+      "size": 7795,
+      "sha256": "c6c5c2304d4b4691480b9179bd22ad5d557e9f09b1c00bfe3fa67eb10010580c"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-review-dark-390.png",
+      "size": 56677,
+      "sha256": "49a244a3e608e705e2f25b99439594d71ff7b2b21cc848a9038eb51449aacf6f"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-review-light-1440.json",
+      "size": 5956,
+      "sha256": "9f8197bd1afcbc8f77fb5c94e088650511a9ac008a50829a7fbe18509c99e5a2"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-review-light-1440.png",
+      "size": 220680,
+      "sha256": "778acf1eb24d55f35963f6b345804e0746b139280fa16d035df7faae54000c17"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-review-system-1024.json",
+      "size": 7817,
+      "sha256": "e1a8116c81682f3b77eb46d79cd44aee7c511a9e2e097f6e19f44eb267b7fa60"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/screenshots/product-review-system-1024.png",
+      "size": 129366,
+      "sha256": "392a19cff38351e000d12ded94cfbd0e3e40b4b48dd7b7690e9d064a25a23c8b"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/ui-inspection.json",
+      "size": 6097,
+      "sha256": "efd411f22e2dc49c207ecc968422070c001daefbef892e2e55f7c04e5c23c431"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/ui-workspace/aurora.sqlite",
+      "size": 991232,
+      "sha256": "fc221546662cc4c74c5b459d08288d1d457a8a56963b44299546263b74dc7c98"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/ui-workspace/contents/7592cf27-fd9b-4fd4-a9f5-37d1dc3280c9/payload",
+      "size": 55,
+      "sha256": "8db5baf1b7eadc5abd2972b9090c63d1f7a0891729bea6eaeeb12993167aa7f4"
+    },
+    {
+      "path": "independent-fdfd3f6/ui-run-1796923205658/ui-workspace/contents/79411d9d-93d0-4911-8ea2-3e25707c1c16/payload",
+      "size": 33,
+      "sha256": "c282611a90f3eac2ec841e0b5f9ddd0627fd181e75c2743a7cb470e19f7fc9cb"
+    },
+    {
+      "path": "independent-fdfd3f6/ui.diff",
+      "size": 50299,
+      "sha256": "7ccc6d7b7d6f9a2734598b005b03163467f125cf18d3e163bfd5141fde128bf5"
+    },
+    {
       "path": "product-bd7da51/01-current-round-light1440.png",
       "size": 163654,
       "sha256": "5ad57ef8d8e084a456919664e4729c2697951061569e4d5c9184e08573f748d0"
@@ -547,6 +867,121 @@
       "path": "product-bd7da51/identity.json",
       "size": 8546,
       "sha256": "062ce1bc2aee22e116dd6643ef8d6969d77fa07e56a7828ed89845988ee94cf8"
+    },
+    {
+      "path": "product-fdfd3f6/01-current-round-light1440.png",
+      "size": 163281,
+      "sha256": "43bb9cc9574ba742a3e65dec239d26d68fedd041077c2e95f4a8cdedfa0df6b7"
+    },
+    {
+      "path": "product-fdfd3f6/02-review-light1440.png",
+      "size": 211511,
+      "sha256": "d23bdac285e45556d2c648d48504429c7386d9933e08ae5cc35310ce4ce37a15"
+    },
+    {
+      "path": "product-fdfd3f6/03-supplement-light1440.png",
+      "size": 229452,
+      "sha256": "b48cfeeb5d608041b2f7c37a0ca2bd0b0eb33b0bdf2721f05dd520e4d1c31c45"
+    },
+    {
+      "path": "product-fdfd3f6/04-manual-reply-light1440.png",
+      "size": 244997,
+      "sha256": "ea2667e2591b26cf6062158066efb57227d74c9d53c5e2283025edec7782f83d"
+    },
+    {
+      "path": "product-fdfd3f6/05-response-import-light1440.png",
+      "size": 231377,
+      "sha256": "866124b3ff51f7c5d550a32dcd2eeab51886a1cf3545220aa4c72c8d29db7d62"
+    },
+    {
+      "path": "product-fdfd3f6/06-pass-and-complete-light1440.png",
+      "size": 226156,
+      "sha256": "7c0d19eb26d297f22d54dd09e8bc9f244a2ba0fb219ac12978f41ae7819bd67b"
+    },
+    {
+      "path": "product-fdfd3f6/07-completed-light1440.png",
+      "size": 153378,
+      "sha256": "5e287580567c835a81e787b71844e43e2ce099fae06aea397050926f51810b23"
+    },
+    {
+      "path": "product-fdfd3f6/08-correction-reopen-light1440.png",
+      "size": 228806,
+      "sha256": "89ff42aee147462de5eeb005c58d9b579c0fa0d0cfdc77dd74d98f6ca17d7c10"
+    },
+    {
+      "path": "product-fdfd3f6/08b-explicit-state-effect-light1440.png",
+      "size": 231755,
+      "sha256": "1dc22d05f6992e5af88c28672f573c1e48c1bc698805c7ffa2ee8a2b5200d01a"
+    },
+    {
+      "path": "product-fdfd3f6/09-corrected-facts-light1440.png",
+      "size": 186094,
+      "sha256": "1dac8ead58c5ccbe0be86cf79f812338a0dba8d88fa8cb53885f8ee6d5f6cdcf"
+    },
+    {
+      "path": "product-fdfd3f6/10-professional-review-draft-light1440.png",
+      "size": 256494,
+      "sha256": "a21b01ee6b81293bc0ffbec72a6176da8bde15fecd5693df1f25c8157fa42668"
+    },
+    {
+      "path": "product-fdfd3f6/11-case-outcomes-light1440.png",
+      "size": 134146,
+      "sha256": "e6e016d6b76a0f776b69abd1c7afaa58255384491fce69c638c34aaaa7174eb2"
+    },
+    {
+      "path": "product-fdfd3f6/12-node-delivery-basis-light1440.png",
+      "size": 193224,
+      "sha256": "5b77acc3f71b33e2f7c15ac61a28d4627fe1699b70e229332afa4da209c8502a"
+    },
+    {
+      "path": "product-fdfd3f6/13-mail-facts-light1440.png",
+      "size": 203748,
+      "sha256": "3678d31ff141681a5ae946c38fa669175712ec721dece25216acb9d9a2874acd"
+    },
+    {
+      "path": "product-fdfd3f6/14-original-gap-reader-light1440.png",
+      "size": 206742,
+      "sha256": "242633c446425e0c3113e6f9e4442b800e84f6c56c6daa02c32f622e3c7c8549"
+    },
+    {
+      "path": "product-fdfd3f6/15-correction-dark390.png",
+      "size": 54099,
+      "sha256": "b33617fdd6685180365fe30e6d6e231d5b6ca604bb49ff26d5072ec297fda8d6"
+    },
+    {
+      "path": "product-fdfd3f6/16-correction-system-dark1024.png",
+      "size": 107605,
+      "sha256": "69425fae942d7205b08b83e47b1b43dde8a8a62829e69561736a6f925a2d97d8"
+    },
+    {
+      "path": "product-fdfd3f6/17-correction-light390.png",
+      "size": 53239,
+      "sha256": "5abe1c4a67918eaced33cc9d4d7de9d4ebed783d627787532e45fbc17045e072"
+    },
+    {
+      "path": "product-fdfd3f6/18-unknown-preserved-light1440.png",
+      "size": 224710,
+      "sha256": "f6b6b3954adfc5019f4fd61e70cac1d1c2d430aae1ed89700fce306ff86d2de1"
+    },
+    {
+      "path": "product-fdfd3f6/19-original-recovery-light1440.png",
+      "size": 147018,
+      "sha256": "f0b7fbe318c39d3094bdb9b566f77798363f324fea51bb76a67cf209aa8ecdf5"
+    },
+    {
+      "path": "product-fdfd3f6/20-critical-excerpt-blocked-light1440.png",
+      "size": 228568,
+      "sha256": "4d999a51848e8ea5715695e44f63c8d4dc5885135d1c6a48c4bbf85453a90799"
+    },
+    {
+      "path": "product-fdfd3f6/capture-product.mjs",
+      "size": 14566,
+      "sha256": "2edaf947742e0c49bc34508cbf9bb3079a968101ed7cf4084ebbf35e5ad39692"
+    },
+    {
+      "path": "product-fdfd3f6/identity.json",
+      "size": 8891,
+      "sha256": "f0998febad39b6f48a5010a167ccee221a1c35e1d1f908e476a0b2a0c7d28272"
     }
   ]
 }

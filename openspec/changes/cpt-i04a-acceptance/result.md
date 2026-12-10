@@ -35,3 +35,10 @@ bd7da5108caa7ba7d9c919ec1224fb09dc7a732f：作者完整核心240/240、types/bou
 
 
 85a9c0b新17浏览器16/17：原AC11与窄屏headergeometry均通过；旧gap回应测试在history异步选项尚未返回时发现disabled依据select暂显空串。真实f.basis仍原合同且服务守门有效，但界面不应等可选历史目录才显示已知准确缺口依据；现直接渲染原gap已冻结basis选项并去重，校验普通补交稿基准不一致保原记录。保原85 FAIL，不改原断言或只延时等绿；重核固定构建后交完整冷浏览器。
+
+
+## AC08信箱同步追加实证
+
+fdfd作者21原图/资产/health已采，2条390及原gap针对回归通过；独立fdfd全146/146及真实source branch CI48601434994双Node240/240、Node26 146/146全部PASS（原85 run48601129756因分支更新cancelled，非最终PASS）。这些绿记录不消除作者实物发现和独立第三处P2：Task详情验收/完成后TaskRoute只刷新自身，App信箱快照未刷新，侧栏仍旧计数且SPA进入归档显示空；独立UI/API/截图和新增永久浏览器在旧fdfd构建实跑RED一致。
+
+最小修正为TaskRoute保存成功通知App既有mailbox.retry只读元数据刷新，沿实际Host同源Task/交付/验收查询，不人工推算计数或外部状态，不新增业务写入。刷新失败沿现unknown/“—”保留业务结论。新单项覆盖完成→侧栏→SPA归档及更正后的metadata失败；需固定候选GREEN/受影响图/独立增量闭合及最终真实head/PR/mainCI。
