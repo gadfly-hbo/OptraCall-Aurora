@@ -1,0 +1,11 @@
+✔ SELF SF01–05 actual Case action→completion→original fact→correction→reload preserves Task/Brief and separate external outcome (2792.760598ms)
+✔ SELF SF05 original lost ACK survives navigation and resolves one fact; ordinary draft closes/reopens without completing (1656.835619ms)
+✔ SELF SF05 concurrent property edit keeps original completion text until explicit rebase; denied storage cannot POST or silently close (1847.532588ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6874.398391

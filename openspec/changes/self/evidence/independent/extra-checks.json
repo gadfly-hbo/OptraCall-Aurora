@@ -1,0 +1,8 @@
+[
+  "real Brief UI save yields ready; complete/correct/reload restores exact ready and immutable original Brief",
+  "real CAS rejects, preserves text, and explicit rebase keeps newer metadata",
+  "actual other built workspace not_found envelope cannot erase or replay original SELF operation",
+  "failed original GET is UNKNOWN; later exact original receipt recovers once",
+  "qualification read error keeps ordinary Task metadata/history usable and forbids quick completion until retry",
+  "quota prevents POST and Escape loss while preserving typed text"
+]

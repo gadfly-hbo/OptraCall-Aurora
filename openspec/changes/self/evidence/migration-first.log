@@ -1,0 +1,41 @@
+✔ CS01/02/04 stable Case strategy versions and Task organization/references survive reopen without rewriting originals (185.727043ms)
+✔ CS02/03 Task creation/first association/organization reject mismatched, stale, inactive and trace-bearing selections atomically (76.630879ms)
+✔ CS03/04 immutable handoff blocks organization; closed Case allows explained reference withdrawal only (102.166476ms)
+✔ CS07 explicit populated v12 upgrade preserves Goal exact definitions, all old rows/schema and original receipts (503.244488ms)
+✔ CS05 Goal GSA reads an exact version and deduplicates Task identities across Case references without writing facts (71.748301ms)
+✔ SF01–03 local completion and explicit correction are atomic, preserve originals and replay exact operations (147.98733ms)
+✔ SF01/03 closed Case permits original self facts, correction restoration and all stale/foreign inputs remain guarded (79.249026ms)
+✔ SF01/02 any prepared handoff, actual collaboration trace, unknown birth or terminated state denies quick completion atomically (98.728928ms)
+✔ SF02/05 SQL failure rolls back Task/fact/receipt, COMMIT acknowledgement loss remains UNKNOWN and restart finds original once (104.409204ms)
+✖ SF06 populated explicit v13 upgrades additively, preserving all old rows/SQL/Goal/S/Task refs/receipts and a verifiable backup (502.759185ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1239.809753
+
+✖ failing tests:
+
+test at tests/server/self-completions.test.ts:58:1
+✖ SF06 populated explicit v13 upgrades additively, preserving all old rows/SQL/Goal/S/Task refs/receipts and a verifiable backup (502.759185ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(backup)
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/self-completions.test.ts:65:79)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

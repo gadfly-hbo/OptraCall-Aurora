@@ -1,0 +1,24 @@
+✔ CASE-S CS01–06: actual strategy→Task→immutable edit/history→readonly reference→reload (3729.291854ms)
+✔ CASE-S CS06: a real concurrent strategy edit keeps original draft and explicitly rebases only after current read (1683.872658ms)
+✔ CASE-S CS06: lost strategy save ACK remains reachable after navigation and creates no duplicate version (1615.559486ms)
+✔ CASE-S CS06: denied draft storage prevents POST and closing cannot silently discard unpreserved text (1380.360339ms)
+✔ CASE-S CS02/03: Task detail assigns another same-Case strategy without changing Brief (1544.568752ms)
+✔ CASE-S CS05: exact strategy history links open the original version and other Case tabs remain reachable (1392.786104ms)
+✔ CASE-S CS02/03: independent Task first associates to Case with optional same-Case S and retains original requirements (1870.859145ms)
+✔ CASE-S CS05: strategy reader version address follows Back/Forward and Esc returns to the original control (1406.607947ms)
+✔ GCORE browser: actual save/reopen, exact old definition and Case relation, responsive screenshot (2328.188485ms)
+✔ GCORE browser: device draft, lost save ACK original operation and no duplicate definition (1824.338948ms)
+✔ GCORE browser: Case relation lost ACK survives changed revision and exact old Goal deep-link (2336.731002ms)
+✔ GCORE browser: two lost create ACKs keep separate original operations across windows (7073.807973ms)
+✔ GCORE browser: Back and Forward preserve Goal identity and exact version in the address (1458.448619ms)
+✔ SELF SF01–05 actual Case action→completion→original fact→correction→reload preserves Task/Brief and separate external outcome (2231.218374ms)
+✔ SELF SF05 original lost ACK survives navigation and resolves one fact; ordinary draft closes/reopens without completing (1761.668585ms)
+✔ SELF SF05 concurrent property edit keeps original completion text until explicit rebase; denied storage cannot POST or silently close (1767.136757ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36940.966995

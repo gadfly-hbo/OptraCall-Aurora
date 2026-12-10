@@ -1,0 +1,44 @@
+{
+  "candidate": "dd6a3707ea902004bc369173d7d5f8d1aedd5ef2",
+  "checks": [
+    "real Brief UI save yields ready; complete/correct/reload restores exact ready and immutable original Brief",
+    "real CAS rejects, preserves text, and explicit rebase keeps newer metadata",
+    "actual other built workspace not_found envelope cannot erase or replay original SELF operation",
+    "failed original GET is UNKNOWN; later exact original receipt recovers once",
+    "qualification read error keeps ordinary Task metadata/history usable and forbids quick completion until retry",
+    "quota prevents POST and Escape loss while preserving typed text"
+  ],
+  "assets": {
+    "app.js": "c72c42ea9194e1e4386e6abc24f610a6485235007cd52a79824a8a410d6052f5",
+    "app.css": "d0d3e2ec461781f436c8452eb4ea5c765dededd89b1ba3f0826fdf8b1fa0da44"
+  },
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "dd6a3707ea902004bc369173d7d5f8d1aedd5ef2"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 14
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "errors": []
+}

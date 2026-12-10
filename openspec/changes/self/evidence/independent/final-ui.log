@@ -1,0 +1,5 @@
+PASS final bundle closed Case permits original Task completion without reopening Case
+PASS final Case outcomes use original Task fact; source collapsed by default, exact identity readable on demand
+PASS final exact original reader keeps immutable fact/id; closed parent forbids correction restoration
+PASS reopened parent allows append-only correction; original fact reader still reads old exact record at dark390
+PASS readonly reference Case never copies original Task self fact into another outcome ledger

@@ -1,0 +1,206 @@
+{
+  "reviewedCandidate": "e63459cc484c059d6c7469a169eda3dedd22f9ca",
+  "reviewer": "Codex /root/self_review nonauthor",
+  "files": [
+    {
+      "name": "candidate.diff",
+      "sha256": "20f7a670c93b28f519a0f41f021149e2d8c8385250f9900922c3312387f1df0d",
+      "size": 331167
+    },
+    {
+      "name": "clean-build.log",
+      "sha256": "fa6d5579d9bdc2257b4de8b678bb6c5ccacbf2f0a6e2dce38220cbe09277133d",
+      "size": 73
+    },
+    {
+      "name": "coverage-changed-rows.json",
+      "sha256": "021d94b8881b5a0e9b4c97801a7e06cf8836e67eea4d5e1e9be2aa3482b386e6",
+      "size": 20855
+    },
+    {
+      "name": "coverage.diff",
+      "sha256": "d0514a9d9e528ffbd114a7ffdc90fd9d2c670a8a778f7c8dbf849826ef84664d",
+      "size": 23190
+    },
+    {
+      "name": "demo-form-1024.png",
+      "sha256": "8bab135496e97fb69390dca214da9318601543eece9431e8ad8c959159d040f4",
+      "size": 150100
+    },
+    {
+      "name": "demo-form-1440.png",
+      "sha256": "7db0cf2d6dedf5592006331fedc1f7253e7acfcea5ecd35279e8c93771ec98d2",
+      "size": 194870
+    },
+    {
+      "name": "demo-form-390.png",
+      "sha256": "7c39f727133a8ded54abf270139523ead6e6ae0d74f890d2e9774ea9a069705d",
+      "size": 66396
+    },
+    {
+      "name": "demo-structure.json",
+      "sha256": "74912dd76d36d6b628cb6be6d773079a522fabbcea9565c783f20fc996886f63",
+      "size": 1873
+    },
+    {
+      "name": "extra-checks.json",
+      "sha256": "39ca2a1c620718e00368e958f5d6fcf143bee9d228f346767758c85ce5d9761b",
+      "size": 558
+    },
+    {
+      "name": "extra-evidence.json",
+      "sha256": "4c40b981ff82d9959f9f2b94053dff025a752cb4e055529f912d051871a3839d",
+      "size": 1473
+    },
+    {
+      "name": "extra-review-second.log",
+      "sha256": "3a737e618433565ad4fb0d4959b34ea148502c5789f706d2bbb02e875413cfef",
+      "size": 556
+    },
+    {
+      "name": "extra-review.log",
+      "sha256": "6a4def3e92e294af630fad7236f1d51bf57cfda4fe62fc52f38ae8829ca01103",
+      "size": 758
+    },
+    {
+      "name": "extra-review.mjs",
+      "sha256": "d489ad6724c99ce3b7614b3a18a13acdae81c820494f37d01ab52fec59aa2abc",
+      "size": 8640
+    },
+    {
+      "name": "final-build.log",
+      "sha256": "fa6d5579d9bdc2257b4de8b678bb6c5ccacbf2f0a6e2dce38220cbe09277133d",
+      "size": 73
+    },
+    {
+      "name": "final-case-facts-source-1440.png",
+      "sha256": "e598b0fe59dc3e5d0206d603d641ab464f0060f7f90755db3a28d89806cfbf6c",
+      "size": 133079
+    },
+    {
+      "name": "final-delta-tests.log",
+      "sha256": "ac8508e2119bbdc560bdf3ca9d7f33e45fbe1f62b9a031f25784e17fa74ee07d",
+      "size": 1271
+    },
+    {
+      "name": "final-manifest.json",
+      "sha256": "2136474e991667fefcdee75ecd6ab6f5097ae45bdfd9692f89b2b7f3359250c7",
+      "size": 7932
+    },
+    {
+      "name": "final-old-fact-source-dark-390.png",
+      "sha256": "a26079ca2f07977dfc358bfc4ea1b846ce475bacd8f58ae692f61ec4bffb4784",
+      "size": 86248
+    },
+    {
+      "name": "final-original-source-1440.png",
+      "sha256": "302cfb100b09baf7a2d2dadcc380f85003db9067b28bcb883d373517301fcf45",
+      "size": 195914
+    },
+    {
+      "name": "final-ui-checks.json",
+      "sha256": "4fab232d8eb4deba7b681ecdd1c6cb80bfab99305256827a945bd05125aabd01",
+      "size": 510
+    },
+    {
+      "name": "final-ui-evidence.json",
+      "sha256": "2ca37bb22e62e980d2aa2206707ddb46910ca67677344dced8db31a2108cd5fc",
+      "size": 1919
+    },
+    {
+      "name": "final-ui.log",
+      "sha256": "b2038cc82b81a9c2e53fcd2c08d3fa0db7d8a09930e0e9769794c96e6a249fb0",
+      "size": 508
+    },
+    {
+      "name": "final-ui.mjs",
+      "sha256": "c5497acbc301f6810d94807ab878ec220ffee93e089bb4d6b9ac032730a0aecc",
+      "size": 6865
+    },
+    {
+      "name": "full-tests.log",
+      "sha256": "648f53dab91505ea09acc88a08d9381383686282968312d83312b711fcb743f1",
+      "size": 24788
+    },
+    {
+      "name": "manifest.json",
+      "sha256": "612bf17d4734da60ca8aa536cbe37bb67a588bcb6e1e0b07d8e37fec02d6de70",
+      "size": 7932
+    },
+    {
+      "name": "paths.txt",
+      "sha256": "81354cacaee0da0eda688be8be92d6946736d68f1a250ed2f95e5866623b3659",
+      "size": 1698
+    },
+    {
+      "name": "product-cas-rebase.png",
+      "sha256": "7d60cac965d4fec8a9405cd8578fd1d3ffa0c57c2dc918c90f342d4384fda240",
+      "size": 176447
+    },
+    {
+      "name": "product-correction-dark-390.png",
+      "sha256": "64e5f4954e4c0a7dd365d72c9e18191a1a1c5d2c2c0eacd98c4595d111728b14",
+      "size": 75405
+    },
+    {
+      "name": "product-form-dark-390.png",
+      "sha256": "e98a647f38680940216f9f95983642253aeb0ee9675b14342e7f275865d61ba9",
+      "size": 76285
+    },
+    {
+      "name": "product-form-light-1440.png",
+      "sha256": "1b6241bbfc75ec6a7dd46c3537bfbe95d910152e946336b2b8255da992088fbe",
+      "size": 207054
+    },
+    {
+      "name": "product-form-system-1024.png",
+      "sha256": "c7e4ca7d92d51b199f1ce5875a3875f3596f96e77ad8b30a8cb1bac244f5578d",
+      "size": 161516
+    },
+    {
+      "name": "product-original.png",
+      "sha256": "1f45f81403b0a7646ed9cef3b757fe9206dfe774dde222b96c55d3d674489813",
+      "size": 198122
+    },
+    {
+      "name": "product-outcomes.png",
+      "sha256": "72ee4724b4d894199a91a3cf5eb9a7b5183ea6cf26d9e80b2ed1812fc186f975",
+      "size": 118082
+    },
+    {
+      "name": "product-quota-preserved.png",
+      "sha256": "32d11e165affc3eb08f17e7c75e678492f2ec3a69d49f53d593b1bf70e0cb811",
+      "size": 165420
+    },
+    {
+      "name": "quality-build.log",
+      "sha256": "953756ddbc6506b834643c30eb54de390da64c943b0df78a35f0feeff64ae750",
+      "size": 476
+    },
+    {
+      "name": "review.md",
+      "sha256": "571245e8af67e46fac76f807878585a2a799028e65375fbf866324453065e395",
+      "size": 18163
+    },
+    {
+      "name": "task-index.diff",
+      "sha256": "295a794bfd342f0460bdc1d4f052ba58a78f8871f2cde3299909421b5e30cc1e",
+      "size": 87830
+    },
+    {
+      "name": "ui-evidence.json",
+      "sha256": "7b3a5f23f44c0fc547a9160ad58a018110f57d24ce91e7b3b4727da8fac5665d",
+      "size": 3974
+    },
+    {
+      "name": "ui-review.log",
+      "sha256": "4075a3dc57a2dbd6e81b8b95b012f52886a808f19d7e44aeed5b63794d84739f",
+      "size": 286
+    },
+    {
+      "name": "ui-review.mjs",
+      "sha256": "834b11c031f06200844a662984497dd5f34780ab751a22594d1229a2631b01b0",
+      "size": 9894
+    }
+  ]
+}

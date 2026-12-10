@@ -1,0 +1,105 @@
+{
+  "candidate": "e63459cc484c059d6c7469a169eda3dedd22f9ca",
+  "at": "2026-12-10T12:40:59.800Z",
+  "node": "v26.14.0",
+  "host": "actual bundled Host and original React; isolated synthetic SQLite14; no model/Mac",
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "e63459cc484c059d6c7469a169eda3dedd22f9ca"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 14
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "assets": {
+    "dist/server/main.mjs": "e379365bcc87166d1f7c062186b89e500479cf9d0ef2044f0507a4134540bfcc",
+    "dist/client/app.js": "ec288646cb805ffe610b3bb6eb83756527a60410b43c8fe151754fdb8ae54df1",
+    "dist/client/app.css": "d0d3e2ec461781f436c8452eb4ea5c765dededd89b1ba3f0826fdf8b1fa0da44"
+  },
+  "shots": [
+    {
+      "name": "self-form-light-1440",
+      "url": "/cases/a9ca5545-5acd-4939-b477-68177a5cf7fe",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "case-self-completed-light-1440",
+      "url": "/cases/a9ca5545-5acd-4939-b477-68177a5cf7fe",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "case-local-facts-light-1440",
+      "url": "/cases/a9ca5545-5acd-4939-b477-68177a5cf7fe",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "self-original-reader-light-1440",
+      "url": "/tasks/af702024-0f27-4934-a6ea-7d91ff1f4da1?completion=e0d4a75b-ec46-4eee-adec-407e31f20baa",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "self-correction-dark-390",
+      "url": "/tasks/af702024-0f27-4934-a6ea-7d91ff1f4da1",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "theme": "dark"
+    },
+    {
+      "name": "self-corrected-dark-390",
+      "url": "/tasks/af702024-0f27-4934-a6ea-7d91ff1f4da1",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "theme": "dark"
+    },
+    {
+      "name": "self-form-system-1024",
+      "url": "/tasks/af702024-0f27-4934-a6ea-7d91ff1f4da1",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "theme": "light"
+    }
+  ],
+  "errors": []
+}

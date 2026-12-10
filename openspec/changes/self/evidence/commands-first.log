@@ -1,0 +1,26 @@
+✖ SF01–03 local completion and explicit correction are atomic, preserve originals and replay exact operations (122.795583ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 401.03104
+
+✖ failing tests:
+
+test at tests/server/self-completions.test.ts:7:1
+✖ SF01–03 local completion and explicit correction are atomic, preserve originals and replay exact operations (122.795583ms)
+  Error: no such table: task_self_completions
+      at history (file:///workspace/OptraCall-Aurora/src/server/self-completions.ts:15:63)
+      at Object.view (file:///workspace/OptraCall-Aurora/src/server/self-completions.ts:26:53)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/self-completions.test.ts:10:33)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    code: 'ERR_SQLITE_ERROR',
+    errcode: 1,
+    errstr: 'SQL logic error'
+  }

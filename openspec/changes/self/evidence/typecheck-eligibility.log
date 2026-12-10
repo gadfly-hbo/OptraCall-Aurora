@@ -1,0 +1,6 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+src/client/case-strategies.tsx(51,379): error TS2304: Cannot find name 'data'.
+src/client/case-strategies.tsx(51,395): error TS7006: Parameter 'row' implicitly has an 'any' type.
