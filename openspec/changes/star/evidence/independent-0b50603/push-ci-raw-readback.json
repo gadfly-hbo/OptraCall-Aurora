@@ -1,0 +1,38 @@
+{
+  "25": {
+    "source": "/workspace/artifacts/star/ci0b-node25-success.log",
+    "sha256": "6aac4cd208e1329ae4b48dd82f72dd39995dde47e15735d9ea93ac5eee2dc8aa",
+    "rows": [
+      "2026-12-10T13:59:28.0069206Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0b5060316118e88779c933db96f600ecc655f4dd:refs/remotes/origin/codex/star",
+      "2026-12-10T13:59:43.3564062Z  * [new ref]         0b5060316118e88779c933db96f600ecc655f4dd -> origin/codex/star",
+      "2026-12-10T13:59:43.3649561Z 0b5060316118e88779c933db96f600ecc655f4dd",
+      "2026-12-10T13:59:44.8961140Z 0b5060316118e88779c933db96f600ecc655f4dd",
+      "2026-12-10T13:59:51.8872576Z found 0 vulnerabilities",
+      "2026-12-10T13:59:53.0308977Z Source layer and current SDK-import boundaries passed.",
+      "2026-12-10T14:00:08.7760778Z \u2139 tests 216",
+      "2026-12-10T14:00:08.7761072Z \u2139 pass 216",
+      "2026-12-10T14:00:09.5765689Z Built local host, typed client module and Case/Project React product UI.",
+      "2026-12-10T14:00:09.9493806Z Built CLI, exact UI asset hashes/CSP, Case planning/Task exact-reference HTTP persistence, SIGTERM and workspace reopening passed.",
+      "2026-12-10T14:00:10.2679581Z found 0 vulnerabilities"
+    ]
+  },
+  "26": {
+    "source": "/workspace/artifacts/star/ci0b-node26-success.log",
+    "sha256": "8fc53ad4a5962e592f884f94e324e5c18767c65dd1ef51eefde6f761851ff054",
+    "rows": [
+      "2026-12-10T13:59:28.5065697Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0b5060316118e88779c933db96f600ecc655f4dd:refs/remotes/origin/codex/star",
+      "2026-12-10T13:59:45.0214923Z  * [new ref]         0b5060316118e88779c933db96f600ecc655f4dd -> origin/codex/star",
+      "2026-12-10T13:59:45.0293018Z 0b5060316118e88779c933db96f600ecc655f4dd",
+      "2026-12-10T13:59:47.4124214Z 0b5060316118e88779c933db96f600ecc655f4dd",
+      "2026-12-10T13:59:54.4299646Z found 0 vulnerabilities",
+      "2026-12-10T13:59:55.8999754Z Source layer and current SDK-import boundaries passed.",
+      "2026-12-10T14:00:14.4569998Z \u2139 tests 216",
+      "2026-12-10T14:00:14.4570720Z \u2139 pass 216",
+      "2026-12-10T14:00:15.0655510Z Built local host, typed client module and Case/Project React product UI.",
+      "2026-12-10T14:00:15.7754600Z Built CLI, exact UI asset hashes/CSP, Case planning/Task exact-reference HTTP persistence, SIGTERM and workspace reopening passed.",
+      "2026-12-10T14:00:16.1919035Z found 0 vulnerabilities",
+      "2026-12-10T14:04:05.8165647Z \u2139 tests 123",
+      "2026-12-10T14:04:05.8166967Z \u2139 pass 123"
+    ]
+  }
+}

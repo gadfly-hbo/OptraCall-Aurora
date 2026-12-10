@@ -1,0 +1,172 @@
+[
+  {
+    "path": "evidence/product-58d41ad/product-global-1440.png",
+    "valid": true,
+    "chunks": 64
+  },
+  {
+    "path": "evidence/product-58d41ad/product-case-neighborhood.png",
+    "valid": true,
+    "chunks": 62
+  },
+  {
+    "path": "evidence/product-58d41ad/product-system-1024.png",
+    "valid": true,
+    "chunks": 43
+  },
+  {
+    "path": "evidence/product-58d41ad/product-dark-list-390.png",
+    "valid": true,
+    "chunks": 25
+  },
+  {
+    "path": "evidence/product-58d41ad/product-native-fullscreen.png",
+    "valid": true,
+    "chunks": 58
+  },
+  {
+    "path": "evidence/product-58d41ad/product-dark-drawer-390.png",
+    "valid": true,
+    "chunks": 13
+  },
+  {
+    "path": "evidence/product-58d41ad/product-case-list-1440.png",
+    "valid": true,
+    "chunks": 66
+  },
+  {
+    "path": "evidence/independent-a8/product-1024-dark.png",
+    "valid": true,
+    "chunks": 52
+  },
+  {
+    "path": "evidence/independent-a8/frozen04-1440.png",
+    "valid": true,
+    "chunks": 82
+  },
+  {
+    "path": "evidence/independent-a8/product-390-dark.png",
+    "valid": true,
+    "chunks": 26
+  },
+  {
+    "path": "evidence/independent-a8/product-1440-light.png",
+    "valid": true,
+    "chunks": 66
+  },
+  {
+    "path": "evidence/independent-a8/product-native-fullscreen.png",
+    "valid": true,
+    "chunks": 77
+  },
+  {
+    "path": "evidence/independent-a8/product-390-inspector.png",
+    "valid": true,
+    "chunks": 15
+  },
+  {
+    "path": "evidence/frozen/demo-selected-1440.png",
+    "valid": true,
+    "chunks": 81
+  },
+  {
+    "path": "evidence/frozen/demo-star-1440.png",
+    "valid": true,
+    "chunks": 79
+  },
+  {
+    "path": "evidence/frozen/demo-list-1440.png",
+    "valid": true,
+    "chunks": 81
+  },
+  {
+    "path": "evidence/frozen/demo-escape.png",
+    "valid": true,
+    "chunks": 81
+  },
+  {
+    "path": "evidence/frozen/demo-fullscreen.png",
+    "valid": true,
+    "chunks": 79
+  },
+  {
+    "path": "evidence/product-a8f4dcf/product-global-1440.png",
+    "valid": true,
+    "chunks": 64
+  },
+  {
+    "path": "evidence/product-a8f4dcf/product-case-neighborhood.png",
+    "valid": true,
+    "chunks": 62
+  },
+  {
+    "path": "evidence/product-a8f4dcf/product-system-1024.png",
+    "valid": true,
+    "chunks": 43
+  },
+  {
+    "path": "evidence/product-a8f4dcf/product-dark-list-390.png",
+    "valid": true,
+    "chunks": 25
+  },
+  {
+    "path": "evidence/product-a8f4dcf/product-native-fullscreen.png",
+    "valid": true,
+    "chunks": 59
+  },
+  {
+    "path": "evidence/product-a8f4dcf/product-dark-drawer-390.png",
+    "valid": true,
+    "chunks": 13
+  },
+  {
+    "path": "evidence/product-a8f4dcf/product-case-list-1440.png",
+    "valid": true,
+    "chunks": 66
+  },
+  {
+    "path": "evidence/independent-58d41ad/product-1024-dark.png",
+    "valid": true,
+    "chunks": 51
+  },
+  {
+    "path": "evidence/independent-58d41ad/frozen04-1440.png",
+    "valid": true,
+    "chunks": 82
+  },
+  {
+    "path": "evidence/independent-58d41ad/product-390-dark.png",
+    "valid": true,
+    "chunks": 26
+  },
+  {
+    "path": "evidence/independent-58d41ad/product-1440-light.png",
+    "valid": true,
+    "chunks": 65
+  },
+  {
+    "path": "evidence/independent-58d41ad/product-native-fullscreen.png",
+    "valid": true,
+    "chunks": 76
+  },
+  {
+    "path": "evidence/independent-58d41ad/product-390-inspector.png",
+    "valid": true,
+    "chunks": 15
+  },
+  {
+    "path": "evidence/product-a8f4dcf/first-capture/product-global-1440.png",
+    "valid": true,
+    "chunks": 64
+  },
+  {
+    "path": "evidence/product-a8f4dcf/first-capture/product-native-fullscreen.png",
+    "valid": true,
+    "chunks": 59
+  },
+  {
+    "path": "evidence/product-a8f4dcf/first-capture/product-case-list-1440.png",
+    "valid": true,
+    "chunks": 66
+  }
+]

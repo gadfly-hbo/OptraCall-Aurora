@@ -1,0 +1,74 @@
+{
+  "notes": [
+    {
+      "label": "frozen04 DOM",
+      "result": {
+        "tag": "DIV",
+        "body": "862px 264px",
+        "stage": 560
+      }
+    },
+    {
+      "label": "frozen04 operated",
+      "result": "node, inspector, list, native fullscreen, Esc"
+    },
+    {
+      "label": "runtime",
+      "result": {
+        "candidate": "0b5060316118e88779c933db96f600ecc655f4dd",
+        "origin": "http://127.0.0.1:45895",
+        "health": "{\"contract\":\"aurora.health/1\",\"service\":\"optracall-aurora-local\",\"status\":\"ok\",\"runtime\":{\"commit\":\"0b5060316118e88779c933db96f600ecc655f4dd\"},\"storage\":{\"state\":\"ready\",\"schemaVersion\":14},\"integrations\":{\"pi\":{\"targetVersion\":\"1.4.0\",\"state\":\"not_connected\"},\"semantica\":{\"targetVersion\":\"0.7.0\",\"state\":\"not_connected\"},\"cloudKnowledge\":{\"state\":\"not_configured\"},\"externalExecution\":{\"state\":\"not_configured\"}}}",
+        "data": "synthetic only; isolated bundled production Host/assets"
+      }
+    },
+    {
+      "label": "artifact identities",
+      "result": {
+        "runtimeCommit": "0b5060316118e88779c933db96f600ecc655f4dd",
+        "hostSha256": "53ebcff614b4e1607480ae64d1fa59922969a96cc162643eb17911dc5e53b481",
+        "httpJS": "5c3ac9f1410cf88bcbca09fd95b83a4cb344aa5120777817f643d507d76845ce",
+        "httpCSS": "f82c85a63f3fe1427aece71db9ea668743a4c25adb683282865c7c8b2b71c24e"
+      }
+    },
+    {
+      "label": "label overlaps1440",
+      "result": []
+    },
+    {
+      "label": "product DOM",
+      "result": {
+        "body": "862px 264px",
+        "stage": 560
+      }
+    },
+    {
+      "label": "Case neighborhood",
+      "result": 4
+    },
+    {
+      "label": "exact oldG original",
+      "result": "v1 name and URL matched"
+    },
+    {
+      "label": "native fullscreen/Esc/focus",
+      "result": true
+    },
+    {
+      "label": "label overlaps1024",
+      "result": []
+    },
+    {
+      "label": "390 internal bounds",
+      "result": {
+        "document": 390,
+        "innerWidth": 390,
+        "overflowing": []
+      }
+    },
+    {
+      "label": "foreign root fullscreen survives old callback",
+      "result": true
+    }
+  ],
+  "errors": []
+}
