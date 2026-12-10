@@ -1,0 +1,25 @@
+✖ AC09 light 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (2070.108291ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2710.049585
+
+✖ failing tests:
+
+test at tests/browser/acceptance.test.mjs:18:81
+✖ AC09 light 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (2070.108291ms)
+  AssertionError [ERR_ASSERTION]: 窄屏关闭按钮仍与标题同行
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/acceptance.test.mjs:19:948)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

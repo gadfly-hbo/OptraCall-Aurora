@@ -1,0 +1,38 @@
+✔ AC09 real UI current local original → acceptance → completion → reopen original receipt after Host restart (4531.57647ms)
+✔ AC04/05 real UI original gap, separately recorded manual reply and exact response preserve original Brief/version/conclusion (3117.900767ms)
+✔ AC07 professional review opens scoped preserved draft without creating; explicit Task creation links source and actual SELF opinion is selected separately (3683.258151ms)
+✔ AC09 lost acceptance ACK preserves exact authorized request; reload resolves original without another POST and preserves other-window draft (4528.381706ms)
+✔ AC09 light 1440 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (2644.079193ms)
+✔ AC09 light 1024 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (2496.871346ms)
+✔ AC09 light 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (3030.265899ms)
+✔ AC09 dark 1440 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (2582.527477ms)
+✔ AC09 dark 1024 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (2489.371567ms)
+✔ AC09 dark 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (2320.553549ms)
+✔ AC09 system 1440 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (2805.830282ms)
+✔ AC09 system 1024 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (2679.869008ms)
+✔ AC09 system 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (2403.638162ms)
+✔ AC09 device denial keeps unsaved review visible and prevents any new acceptance POST (2343.083041ms)
+✖ AC08/CA11 actual Case → Task → saved Brief → manual adopted round → imported original → acceptance and independent node delivery basis reopen in MAIL/Case (10526.85978ms)
+✔ AC02 real critical excerpt plus a complete auxiliary file stays readable but cannot pass or complete (2336.915641ms)
+✔ AC04 real historical gap response becomes independent when same delivery latest version has a newer Brief contract (2997.010761ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58072.270842
+
+✖ failing tests:
+
+test at tests/browser/acceptance.test.mjs:24:1
+✖ AC08/CA11 actual Case → Task → saved Brief → manual adopted round → imported original → acceptance and independent node delivery basis reopen in MAIL/Case (10526.85978ms)
+  locator.waitFor: Timeout 8000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('dialog') to be hidden[22m
+  [2m    20 × locator resolved to visible <dialog open="" aria-labelledby="_r_0_" class="dialog dialog-wide  delivery-dialog">…</dialog>[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/acceptance.test.mjs:27:456) {
+    name: 'TimeoutError'
+  }

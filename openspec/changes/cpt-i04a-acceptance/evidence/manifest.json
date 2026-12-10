@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "owner": "root",
-  "phase": "147-path original cold review found P1/P2; reproduced and fixed with permanent RED/GREEN; final repaired candidate verification/gallery/CI pending; all old failures retained",
+  "phase": "bd7 business fixes pass core240; previous20 real PNGs retained; author visual narrow header RED fixed locally, new fixed gallery/full cold/actual CI still pending",
   "files": [
     {
       "path": "author/all-browser-1-build.json",
@@ -12,6 +12,11 @@
       "path": "author/all-browser-1.log",
       "size": 19827,
       "sha256": "e5f22ed360c339c52839962b8dfaa0d1a7bdfc7ea76c864712acc96d2b168617"
+    },
+    {
+      "path": "author/browser-bd7da51.log",
+      "size": 3088,
+      "sha256": "5af29bf170b4d3970e3150ee453a57502e04b9bd54b0e52be1f82c32a6b446f7"
     },
     {
       "path": "author/browser-expanded-1.log",
@@ -64,6 +69,21 @@
       "sha256": "ffcf7cb4e6518719a7e91738041d3103b03bdcec6597049eae7d1d2c1a10ba57"
     },
     {
+      "path": "author/build-bd7da51.log",
+      "size": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "author/ca11-diagnostic-1.log",
+      "size": 1897,
+      "sha256": "1b794f0ce59361a61b2a6e0e7504eb1cbdfeb56734650d3eb56009472ef3c4b2"
+    },
+    {
+      "path": "author/capture-bd7da51.log",
+      "size": 862,
+      "sha256": "e3b507af4567e3f622350fe9dca5e4a6ea0196ba6453fb20f24894879d8b9bfa"
+    },
+    {
       "path": "author/core-7168136.log",
       "size": 28828,
       "sha256": "2a64c513405d468821fc4141cdc58649ba34b08c0ce0837aebe9a631406249ff"
@@ -104,6 +124,11 @@
       "sha256": "7ab27ed6f6882e1231d6a6a89856dd59febf37174a74daaafb76de9c7d5eef19"
     },
     {
+      "path": "author/full-bd7da51.log",
+      "size": 30166,
+      "sha256": "74e89000a6beb0e3401d396c7d749a4eddb8376c75f7f668e3c7c895177b22e3"
+    },
+    {
       "path": "author/full-check-1.log",
       "size": 29411,
       "sha256": "6bc2d4d382b6622b2a6039aaaf3d2e67fd3dc562f0092c23680983e61e76b1bb"
@@ -122,6 +147,11 @@
       "path": "author/make-v15-fixture.ts",
       "size": 5101,
       "sha256": "71437804646f32f820b7b47336010893c65d48254e6ad98defc8247b2be3f157"
+    },
+    {
+      "path": "author/narrow-header-red.log",
+      "size": 911,
+      "sha256": "7900c97debe3b3cd0f28dfcff74998149f7538fdb2e1a158879a1b725ba80cdd"
     },
     {
       "path": "author/node-green.log",
@@ -397,6 +427,116 @@
       "path": "independent-7168136-findings/response-scope.ts",
       "size": 2702,
       "sha256": "cf33427f527126ece86d83316627db3c1912e4a65798899628dd3a39b8482864"
+    },
+    {
+      "path": "product-bd7da51/01-current-round-light1440.png",
+      "size": 163654,
+      "sha256": "5ad57ef8d8e084a456919664e4729c2697951061569e4d5c9184e08573f748d0"
+    },
+    {
+      "path": "product-bd7da51/02-review-light1440.png",
+      "size": 210655,
+      "sha256": "adaf6f925e8b736f9a6b22f1307fa8736e30c192b6dd2bd991323d22d94e7d39"
+    },
+    {
+      "path": "product-bd7da51/03-supplement-light1440.png",
+      "size": 223565,
+      "sha256": "b5c90d51b7e9659048388edd4998272779e11506234a9c44979b9e02ac577f97"
+    },
+    {
+      "path": "product-bd7da51/04-manual-reply-light1440.png",
+      "size": 239994,
+      "sha256": "10b7482e82fcc115183bf3d48e9e23fda26e635877ee4b387f9a4a25243910da"
+    },
+    {
+      "path": "product-bd7da51/05-response-import-light1440.png",
+      "size": 233008,
+      "sha256": "a0dd44365c5e6b51178e4b9728181969d94c8f4a1785bd6400a427a72d874f56"
+    },
+    {
+      "path": "product-bd7da51/06-pass-and-complete-light1440.png",
+      "size": 223465,
+      "sha256": "701bcfbf574febd065d8fa63bf648e78b7f40eb889f14cbdf3bddb72c5380a2d"
+    },
+    {
+      "path": "product-bd7da51/07-completed-light1440.png",
+      "size": 154351,
+      "sha256": "4ee9788555d73dad2edf24806adecce03131f816eeb00a7026451aa740f608ea"
+    },
+    {
+      "path": "product-bd7da51/08-correction-reopen-light1440.png",
+      "size": 222369,
+      "sha256": "d07307076117c344295a212a1d669f2a8320357a5a9d9623119f32d2697b7b20"
+    },
+    {
+      "path": "product-bd7da51/09-corrected-facts-light1440.png",
+      "size": 186914,
+      "sha256": "737c5a485e0d20476a78bc8700acd5d87ebd9d8e0fc941d712f3b7cf3f59362c"
+    },
+    {
+      "path": "product-bd7da51/10-professional-review-draft-light1440.png",
+      "size": 256474,
+      "sha256": "5ad420f4fad2e08b8bb5a31b995e35016f63d241b4b5f04d15751143d58aa3bc"
+    },
+    {
+      "path": "product-bd7da51/11-case-outcomes-light1440.png",
+      "size": 134247,
+      "sha256": "2df73aebf94ff497467c86f663dbe6377ed2cabb0a8398882d077927aeadeaee"
+    },
+    {
+      "path": "product-bd7da51/12-node-delivery-basis-light1440.png",
+      "size": 193219,
+      "sha256": "94f03952a20c322ad35fece88a7d158960e35e6ec5ae8ae20eb85d4f247d2053"
+    },
+    {
+      "path": "product-bd7da51/13-mail-facts-light1440.png",
+      "size": 204450,
+      "sha256": "877294edbc9cc0f29c35884f60a249530bc0eaaa5099d95c64654ddf63d56fb5"
+    },
+    {
+      "path": "product-bd7da51/14-original-gap-reader-light1440.png",
+      "size": 206929,
+      "sha256": "b706126064cd536548ef5677bcab1686daad1d7aa772c9b25ef15d6f3debbbf4"
+    },
+    {
+      "path": "product-bd7da51/15-correction-dark390.png",
+      "size": 51706,
+      "sha256": "5899ac8d57874d4a86eba93500ae32061655dcfe29f200c30f83a9e793497def"
+    },
+    {
+      "path": "product-bd7da51/16-correction-system-dark1024.png",
+      "size": 107303,
+      "sha256": "3da191ea7c967a7759f430d4e79fa6870903e3eba3f486c4b7b2dd963c7f6811"
+    },
+    {
+      "path": "product-bd7da51/17-correction-light390.png",
+      "size": 50948,
+      "sha256": "81a9f0681bd82a2a60184903e29e21508412a775dce020d28ac9e52f38584de1"
+    },
+    {
+      "path": "product-bd7da51/18-unknown-preserved-light1440.png",
+      "size": 222996,
+      "sha256": "5b5b50087ee958315263b8b6efe0c2ceaf63a3809f1dff2ed8d532ef33535756"
+    },
+    {
+      "path": "product-bd7da51/19-original-recovery-light1440.png",
+      "size": 147125,
+      "sha256": "506b24bcb2ccf03baa5a925a38a1e17c347aca3aa5c5eee870d8dbeb8eabcf4c"
+    },
+    {
+      "path": "product-bd7da51/20-critical-excerpt-blocked-light1440.png",
+      "size": 228259,
+      "sha256": "53587157936b2033fde7308a627b90b67be42843dbe015873ddacb7db5eae424"
+    },
+    {
+      "path": "product-bd7da51/capture-product.mjs",
+      "size": 14422,
+      "sha256": "efa661d0a554ebc3e8f6442a8747da819e9b85024edee463b6dcfa839bc1acea"
+    },
+    {
+      "path": "product-bd7da51/identity.json",
+      "size": 8546,
+      "sha256": "062ce1bc2aee22e116dd6643ef8d6969d77fa07e56a7828ed89845988ee94cf8"
     }
   ]
 }

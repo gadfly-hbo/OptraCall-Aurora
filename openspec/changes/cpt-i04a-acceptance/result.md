@@ -25,3 +25,10 @@
 两处均先加真实SQLite/bytes永久RED，后修复：共享representationIsFull逐required材料核完整/original，辅助文件不能代关键节选，D reader/client与A context/write同资格；原材料仍可查看/补充。原gap回应核准确原要求且替换必须原delivery及同合同准确目标；最新已换合同则独立接收并保gap/原件准确回链，不替换当前成果，原稿关系变化须显式核对。收到补交receipt和reader/metadata均保准确回应关联。相关22个真实服务/HTTP回归通过，新增两条浏览器反例待固定构建执行；原反例及RED不删。完整冷复核新候选、图库及最终CI仍待。
 
 作者首次完整浏览器144=143PASS/1FAIL（432.6s），原FAIL为旧I04H上传后handoffContent等待超时，尚未开始移除payload。原构建/资产身份和FAIL日志保全；未改该业务路径或原测试，单独同场景随后1/1 PASS（4.86s）。只证明隔离当次，不定性偶发/不冒称根因已定位；最终固定构建完整回归/独立复核继续核。当前716核心238/238通过；上一全检查237/238的唯一旧CasePlanning模拟回执缺真实w/op字段已补，原客户端和真实HTTP2/2通过。smoke版本同步后尚待当前完整构建验证。
+
+
+## bd7固定实测与实物复核
+
+bd7da5108caa7ba7d9c919ec1224fb09dc7a732f：作者完整核心240/240、types/boundaries/build/smoke/audit0/coverage PASS；独立两原P1/P2反例均被准确拒绝，独立正向旧回应回链且当前v2仍可完成，独立受限线程完整核心240/240 PASS（此前并发线程配额异常235/232/3 FAIL原日志留存，不算业务PASS）。作者17新增浏览器16PASS/1FAIL（AC11首次导入后等待弹窗关闭），原完整144的旧I04H场景未改源码/测试隔离1PASS；AC11加仅DOM/alert诊断后单场景1PASS。两处未根因定性，继续最终完整独立浏览器/真实CI，不删旧FAIL或称确定偶发。
+
+20张bd7真实固定构建PNG/identity采齐，实际SQLite/真实UTF8/合成manual三事实、补充/人工回复/准确补交/完成/纠错恢复/审阅稿/Case节点和MAIL/UNKNOWN原请求/关键节选阻断均操作；0pageerror、390无横溢出。作者亲自对04看图检出新A弹窗受旧.delivery-card header广义wrap影响，390关闭控件掉行；新增真实geometry RED，局部A header nowrap/min-width0/close不缩，字段重复margin收敛沿04间距，产品技术Host字样改身份自动记录。需新固定来源/新原图/非作者复核后再PR。旧bd7图库保留上一候选身份。
