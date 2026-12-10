@@ -1,0 +1,32 @@
+✔ GCORE browser: actual save/reopen, exact old definition and Case relation, responsive screenshot (3003.199186ms)
+✔ GCORE browser: device draft, lost save ACK original operation and no duplicate definition (1748.121634ms)
+✔ GCORE browser: Case relation lost ACK survives changed revision and exact old Goal deep-link (1850.419315ms)
+✖ GCORE browser: two lost create ACKs keep separate original operations across windows (2592.591176ms)
+✔ GCORE browser: Back and Forward preserve Goal identity and exact version in the address (1463.311988ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11278.748718
+
+✖ failing tests:
+
+test at tests/browser/gcore.test.mjs:9:1
+✖ GCORE browser: two lost create ACKs keep separate original operations across windows (2592.591176ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/gcore.test.mjs:9:842)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
