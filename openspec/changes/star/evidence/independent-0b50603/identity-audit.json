@@ -1,0 +1,26 @@
+{
+  "cwd": "/workspace/artifacts/star/independent/0b50603/checkout",
+  "gitEnvironmentNames": [
+    "GIT_PAGER"
+  ],
+  "head": "0b5060316118e88779c933db96f600ecc655f4dd",
+  "parentTree": "58d41ada57ae6da7dc22d3373ee9339e7ae22395 78f9e9d819670a662768c5648fbe2ac8da2cedea",
+  "status": "?? node_modules",
+  "manifestCandidate": "0b5060316118e88779c933db96f600ecc655f4dd",
+  "all151SourceHashesMatch": true,
+  "build": {
+    "commit": "0b5060316118e88779c933db96f600ecc655f4dd",
+    "dirty": true,
+    "hostSha256": "53ebcff614b4e1607480ae64d1fa59922969a96cc162643eb17911dc5e53b481",
+    "client": {
+      "app.js": "5c3ac9f1410cf88bcbca09fd95b83a4cb344aa5120777817f643d507d76845ce",
+      "app.css": "f82c85a63f3fe1427aece71db9ea668743a4c25adb683282865c7c8b2b71c24e",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "hostProductHashMatches": true,
+  "buildGitCommands": [
+    "execFileSync git rev-parse HEAD",
+    "execFileSync git status --porcelain --untracked-files=all"
+  ]
+}

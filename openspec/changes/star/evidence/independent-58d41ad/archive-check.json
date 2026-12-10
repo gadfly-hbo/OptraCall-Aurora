@@ -1,0 +1,134 @@
+[
+  {
+    "path": "ui-review.mjs",
+    "same": true
+  },
+  {
+    "path": "product-1024-dark.png",
+    "same": true
+  },
+  {
+    "path": "host-stderr.log",
+    "same": true
+  },
+  {
+    "path": "browser-existing.log",
+    "same": true
+  },
+  {
+    "path": "frozen04-1440.png",
+    "same": true
+  },
+  {
+    "path": "ui-http-review3.log",
+    "same": true
+  },
+  {
+    "path": "ui-review.log",
+    "same": true
+  },
+  {
+    "path": "types.log",
+    "same": true
+  },
+  {
+    "path": "ui-extra.log",
+    "same": true
+  },
+  {
+    "path": "ui-locator-fail.json",
+    "same": true
+  },
+  {
+    "path": "candidate-manifest.json",
+    "same": true
+  },
+  {
+    "path": "github-readback.json",
+    "same": true
+  },
+  {
+    "path": "clone.log",
+    "same": true
+  },
+  {
+    "path": "product-390-dark.png",
+    "same": true
+  },
+  {
+    "path": "ui-http-review.log",
+    "same": true
+  },
+  {
+    "path": "ui-extra.mjs",
+    "same": true
+  },
+  {
+    "path": "coverage-diff.txt",
+    "same": true
+  },
+  {
+    "path": "ui-http-review2.log",
+    "same": true
+  },
+  {
+    "path": "report-a8.md",
+    "same": true
+  },
+  {
+    "path": "boundaries.log",
+    "same": true
+  },
+  {
+    "path": "ui-results.json",
+    "same": true
+  },
+  {
+    "path": "ui-extra-results.json",
+    "same": true
+  },
+  {
+    "path": "core.log",
+    "same": true
+  },
+  {
+    "path": "product-1440-light.png",
+    "same": true
+  },
+  {
+    "path": "evidence-manifest.json",
+    "same": true
+  },
+  {
+    "path": "smoke.log",
+    "same": true
+  },
+  {
+    "path": "ui-resize-drawer-script-fail.json",
+    "same": true
+  },
+  {
+    "path": "product-native-fullscreen.png",
+    "same": true
+  },
+  {
+    "path": "ui-file-policy-fail.json",
+    "same": true
+  },
+  {
+    "path": "build.log",
+    "same": true
+  },
+  {
+    "path": "coverage-check.json",
+    "same": true
+  },
+  {
+    "path": "expectations.md",
+    "same": true
+  },
+  {
+    "path": "product-390-inspector.png",
+    "same": true
+  }
+]

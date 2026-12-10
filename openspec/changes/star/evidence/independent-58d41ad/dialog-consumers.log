@@ -1,0 +1,14 @@
+✔ CASE-S CS05: strategy reader version address follows Back/Forward and Esc returns to the original control (1759.971903ms)
+✔ GCORE browser: Case relation lost ACK survives changed revision and exact old Goal deep-link (2219.468047ms)
+✔ browser MAIL ML05/06: sidebar and theme preferences merge, narrow reader returns to same filtered list, deep links win (2350.023457ms)
+✔ browser MAIL ML05: actual 1440/1024/961/960/768/767/390 panels, focus and preference-failure notice stay usable (2110.207135ms)
+✔ browser MAIL ML05: selected dark mode applies the blue-grey production palette rather than inherited old purple tokens (1309.056578ms)
+✔ SELF SF01–05 actual Case action→completion→original fact→correction→reload preserves Task/Brief and separate external outcome (2243.582111ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13984.913429

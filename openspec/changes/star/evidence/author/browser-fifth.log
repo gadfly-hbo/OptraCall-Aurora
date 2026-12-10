@@ -1,0 +1,25 @@
+✖ STAR actual readonly graph/list/filter/old-version original/independent/navigation and reload (1755.337079ms)
+✔ STAR native fullscreen keeps selection/filter across theme and Escape restores view; denied request has explicit focus mode (1948.415035ms)
+✔ STAR narrow equivalent list opens accessible drawer and failed or forbidden refresh removes cached names (1227.241194ms)
+✔ STAR pending native fullscreen cancellation and route leave revoke late results, and foreign fullscreen is never exited (1532.101966ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6975.390448
+
+✖ failing tests:
+
+test at tests/browser/decision-map.test.mjs:4:1
+✖ STAR actual readonly graph/list/filter/old-version original/independent/navigation and reload (1755.337079ms)
+  locator.click: Error: strict mode violation: getByRole('button', { name: '清除筛选', exact: true }) resolved to 2 elements:
+      1) <button class="sg-back-global">清除筛选</button> aka getByRole('button', { name: '清除筛选' }).first()
+      2) <button class="btn secondary small">清除筛选</button> aka getByRole('button', { name: '清除筛选' }).nth(1)
+  
+  Call log:
+  [2m  - waiting for getByRole('button', { name: '清除筛选', exact: true })[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/decision-map.test.mjs:4:1085)

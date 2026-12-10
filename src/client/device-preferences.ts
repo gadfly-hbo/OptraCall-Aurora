@@ -19,5 +19,5 @@ export function saveDevicePreferences(patch:{theme?:Theme;collapsed?:boolean}):b
 export function validProductLocation(path:string):boolean {
  if(path.length>2500)return false;
  const base=path.split('?')[0];
- return ['/mail','/cases','/tasks','/goals'].includes(base!)||/^\/(cases|tasks|projects)\/[0-9a-f-]{36}$/u.test(base!);
+ return ['/mail','/cases','/tasks','/goals','/starmap'].includes(base!)||/^\/(cases|tasks|projects)\/[0-9a-f-]{36}$/u.test(base!);
 }

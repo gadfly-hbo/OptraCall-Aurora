@@ -1,0 +1,31 @@
+✔ STAR actual readonly graph/list/filter/old-version original/independent/navigation and reload (2386.696906ms)
+✖ STAR native fullscreen keeps selection/filter across theme and Escape restores view; denied request has explicit focus mode (1791.949806ms)
+✔ STAR narrow equivalent list opens accessible drawer and failed or forbidden refresh removes cached names (1234.783807ms)
+✔ STAR pending native fullscreen cancellation and route leave revoke late results, and foreign fullscreen is never exited (1747.985202ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8289.367205
+
+✖ failing tests:
+
+test at tests/browser/decision-map.test.mjs:5:1
+✖ STAR native fullscreen keeps selection/filter across theme and Escape restores view; denied request has explicit focus mode (1791.949806ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/decision-map.test.mjs:5:1037)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

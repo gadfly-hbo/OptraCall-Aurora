@@ -1,0 +1,162 @@
+[
+  {
+    "id": "T02-1",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T03-2",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T03-4",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T05-1",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T05-2",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T05-3",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T06-1",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T06-2",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T06-3",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T06-4",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T06-5",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T07-1",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T07-2",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T07-3",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T07-4",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T08-1",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T08-2",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T08-3",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T08-4",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  },
+  {
+    "id": "T08-5",
+    "status": "partial",
+    "release": true,
+    "evidence": [
+      "openspec/changes/self/result.md"
+    ]
+  }
+]

@@ -1,0 +1,13 @@
+✔ STAR actual readonly graph/list/filter/old-version original/independent/navigation and reload (2225.13912ms)
+✔ STAR native fullscreen keeps selection/filter across theme and Escape restores view; denied request has explicit focus mode (1731.272175ms)
+✔ STAR narrow equivalent list opens accessible drawer and failed or forbidden refresh removes cached names (1539.710904ms)
+✔ STAR pending native fullscreen cancellation and route leave revoke late results, and foreign fullscreen is never exited (1523.895904ms)
+✔ STAR cancelled old promise never exits a later feature owning the same document root (1343.870346ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8871.259687

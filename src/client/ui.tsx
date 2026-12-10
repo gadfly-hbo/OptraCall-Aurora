@@ -61,7 +61,7 @@ export function Dialog({ title, description, children, onClose, busy = false, wi
     returnFocus.current = document.activeElement;
     dialog.current?.showModal();
     dialog.current?.querySelector<HTMLElement>('input,select,textarea')?.focus();
-    return () => { if (returnFocus.current instanceof HTMLElement && returnFocus.current.isConnected) returnFocus.current.focus({ preventScroll: true }); };
+    return () => { if ((returnFocus.current instanceof HTMLElement || returnFocus.current instanceof SVGElement) && returnFocus.current.isConnected && 'focus' in returnFocus.current && typeof returnFocus.current.focus === 'function') returnFocus.current.focus({ preventScroll: true }); else document.getElementById('main-content')?.focus({preventScroll:true}); };
   }, []);
   return <dialog ref={dialog} className={`dialog ${wide ? 'dialog-wide' : ''} ${drawer ? 'detail-drawer' : ''} ${className}`} aria-labelledby={titleId}
     onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>

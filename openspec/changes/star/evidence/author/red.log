@@ -1,0 +1,20 @@
+✖ ST01 readonly map includes independent roots, exact historical Goal versions, Case-owned S and primary versus reference edges without writes (149.34405ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 417.633223
+
+✖ failing tests:
+
+test at tests/server/decision-map.test.ts:3:1
+✖ ST01 readonly map includes independent roots, exact historical Goal versions, Case-owned S and primary versus reference edges without writes (149.34405ms)
+  TypeError [Error]: r.decisionMap is not a function
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/decision-map.test.ts:7:334)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)

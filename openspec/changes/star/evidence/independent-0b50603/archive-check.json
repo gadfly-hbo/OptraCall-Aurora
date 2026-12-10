@@ -1,0 +1,250 @@
+[
+  {
+    "path": "independent-a8/ui-review.mjs",
+    "same": true
+  },
+  {
+    "path": "independent-a8/product-1024-dark.png",
+    "same": true
+  },
+  {
+    "path": "independent-a8/host-stderr.log",
+    "same": true
+  },
+  {
+    "path": "independent-a8/browser-existing.log",
+    "same": true
+  },
+  {
+    "path": "independent-a8/frozen04-1440.png",
+    "same": true
+  },
+  {
+    "path": "independent-a8/ui-http-review3.log",
+    "same": true
+  },
+  {
+    "path": "independent-a8/ui-review.log",
+    "same": true
+  },
+  {
+    "path": "independent-a8/types.log",
+    "same": true
+  },
+  {
+    "path": "independent-a8/ui-extra.log",
+    "same": true
+  },
+  {
+    "path": "independent-a8/ui-locator-fail.json",
+    "same": true
+  },
+  {
+    "path": "independent-a8/candidate-manifest.json",
+    "same": true
+  },
+  {
+    "path": "independent-a8/github-readback.json",
+    "same": true
+  },
+  {
+    "path": "independent-a8/clone.log",
+    "same": true
+  },
+  {
+    "path": "independent-a8/product-390-dark.png",
+    "same": true
+  },
+  {
+    "path": "independent-a8/ui-http-review.log",
+    "same": true
+  },
+  {
+    "path": "independent-a8/ui-extra.mjs",
+    "same": true
+  },
+  {
+    "path": "independent-a8/coverage-diff.txt",
+    "same": true
+  },
+  {
+    "path": "independent-a8/ui-http-review2.log",
+    "same": true
+  },
+  {
+    "path": "independent-a8/report-a8.md",
+    "same": true
+  },
+  {
+    "path": "independent-a8/boundaries.log",
+    "same": true
+  },
+  {
+    "path": "independent-a8/ui-results.json",
+    "same": true
+  },
+  {
+    "path": "independent-a8/ui-extra-results.json",
+    "same": true
+  },
+  {
+    "path": "independent-a8/core.log",
+    "same": true
+  },
+  {
+    "path": "independent-a8/product-1440-light.png",
+    "same": true
+  },
+  {
+    "path": "independent-a8/evidence-manifest.json",
+    "same": true
+  },
+  {
+    "path": "independent-a8/smoke.log",
+    "same": true
+  },
+  {
+    "path": "independent-a8/ui-resize-drawer-script-fail.json",
+    "same": true
+  },
+  {
+    "path": "independent-a8/product-native-fullscreen.png",
+    "same": true
+  },
+  {
+    "path": "independent-a8/ui-file-policy-fail.json",
+    "same": true
+  },
+  {
+    "path": "independent-a8/build.log",
+    "same": true
+  },
+  {
+    "path": "independent-a8/coverage-check.json",
+    "same": true
+  },
+  {
+    "path": "independent-a8/expectations.md",
+    "same": true
+  },
+  {
+    "path": "independent-a8/product-390-inspector.png",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/ui-review.mjs",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/product-1024-dark.png",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/archive-check.json",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/host-stderr.log",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/frozen04-1440.png",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/dialog-consumers.log",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/browser-six.log",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/ui-review.log",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/types.log",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/ui-extra.log",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/candidate-manifest.json",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/clone.log",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/product-390-dark.png",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/ui-extra.mjs",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/core-targeted.log",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/ui-measure.log",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/boundaries.log",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/report-58.md",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/ui-results.json",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/ui-extra-results.json",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/product-1440-light.png",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/evidence-manifest.json",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/smoke.log",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/product-native-fullscreen.png",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/ui-measure.mjs",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/build.log",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/map-ui.diff",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/product-390-inspector.png",
+    "same": true
+  },
+  {
+    "path": "independent-58d41ad/ui-measure-results.json",
+    "same": true
+  }
+]

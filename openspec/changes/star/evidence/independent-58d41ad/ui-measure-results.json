@@ -1,0 +1,68 @@
+{
+  "notes": [
+    {
+      "label": "frozen04 DOM",
+      "result": {
+        "tag": "DIV",
+        "body": "862px 264px",
+        "stage": 560
+      }
+    },
+    {
+      "label": "frozen04 operated",
+      "result": "node, inspector, list, native fullscreen, Esc"
+    },
+    {
+      "label": "runtime",
+      "result": {
+        "candidate": "58d41ada57ae6da7dc22d3373ee9339e7ae22395",
+        "origin": "http://127.0.0.1:40341",
+        "health": "{\"contract\":\"aurora.health/1\",\"service\":\"optracall-aurora-local\",\"status\":\"ok\",\"runtime\":{\"commit\":\"58d41ada57ae6da7dc22d3373ee9339e7ae22395\"},\"storage\":{\"state\":\"ready\",\"schemaVersion\":14},\"integrations\":{\"pi\":{\"targetVersion\":\"1.4.0\",\"state\":\"not_connected\"},\"semantica\":{\"targetVersion\":\"0.7.0\",\"state\":\"not_connected\"},\"cloudKnowledge\":{\"state\":\"not_configured\"},\"externalExecution\":{\"state\":\"not_configured\"}}}",
+        "data": "synthetic only; isolated bundled production Host/assets"
+      }
+    },
+    {
+      "label": "label overlaps",
+      "result": [
+        {
+          "a": "提升首次体验并保存准确旧版…",
+          "b": "简化新客指引并逐项复核明确…",
+          "width": 10.552734375,
+          "height": 11.47613525390625
+        }
+      ]
+    },
+    {
+      "label": "product DOM",
+      "result": {
+        "body": "862px 264px",
+        "stage": 560
+      }
+    },
+    {
+      "label": "Case neighborhood",
+      "result": 4
+    },
+    {
+      "label": "exact oldG original",
+      "result": "v1 name and URL matched"
+    },
+    {
+      "label": "native fullscreen/Esc/focus",
+      "result": true
+    },
+    {
+      "label": "390 internal bounds",
+      "result": {
+        "document": 390,
+        "innerWidth": 390,
+        "overflowing": []
+      }
+    },
+    {
+      "label": "foreign root fullscreen survives old callback",
+      "result": true
+    }
+  ],
+  "errors": []
+}

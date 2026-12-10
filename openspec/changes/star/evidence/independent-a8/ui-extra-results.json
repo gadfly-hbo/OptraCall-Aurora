@@ -1,0 +1,56 @@
+{
+  "notes": [
+    {
+      "label": "no preference+systemdark defaults light",
+      "result": "light"
+    },
+    {
+      "label": "explicit system follows dark",
+      "result": "dark"
+    },
+    {
+      "label": "system reopen",
+      "result": "dark"
+    },
+    {
+      "label": "keyboard zoom",
+      "result": "120%"
+    },
+    {
+      "label": "keyboard pan",
+      "result": "translate(-30 0) translate(520 360) scale(1.2) translate(-520 -360)"
+    },
+    {
+      "label": "keyboard list selects",
+      "result": "改善客户体验的长期决策与行动评估"
+    },
+    {
+      "label": "rejection fallback + Escape",
+      "result": true
+    },
+    {
+      "label": "SVG keyboard close returns origin",
+      "result": false
+    },
+    {
+      "label": "focus after SVG close",
+      "result": {
+        "tag": "BODY",
+        "cls": null
+      }
+    },
+    {
+      "label": "forbidden clears cache",
+      "result": true
+    },
+    {
+      "label": "retry recovers",
+      "result": 7
+    },
+    {
+      "label": "all authoritative tables byte equal",
+      "result": true
+    }
+  ],
+  "errors": []
+}

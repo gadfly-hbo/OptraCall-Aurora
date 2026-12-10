@@ -1,0 +1,23 @@
+{
+  "ci58-node25-fail.log": {
+    "candidate58": true,
+    "215pass": true,
+    "fail1": true,
+    "label10.55": false,
+    "503actual": true
+  },
+  "ci58-node26-fail.log": {
+    "candidate58": true,
+    "215pass": true,
+    "fail1": true,
+    "label10.55": false,
+    "503actual": true
+  },
+  "long-label-red-58.log": {
+    "candidate58": false,
+    "215pass": false,
+    "fail1": true,
+    "label10.55": true,
+    "503actual": false
+  }
+}

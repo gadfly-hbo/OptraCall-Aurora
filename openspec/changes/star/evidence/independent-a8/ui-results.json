@@ -1,0 +1,57 @@
+{
+  "notes": [
+    {
+      "label": "frozen04 DOM",
+      "result": {
+        "tag": "DIV",
+        "body": "862px 264px",
+        "stage": 560
+      }
+    },
+    {
+      "label": "frozen04 operated",
+      "result": "node, inspector, list, native fullscreen, Esc"
+    },
+    {
+      "label": "runtime",
+      "result": {
+        "candidate": "a8f4dcf1c1f4d90c9ad861b9f39da11ea18763b8",
+        "origin": "http://127.0.0.1:33167",
+        "health": "{\"contract\":\"aurora.health/1\",\"service\":\"optracall-aurora-local\",\"status\":\"ok\",\"runtime\":{\"commit\":\"a8f4dcf1c1f4d90c9ad861b9f39da11ea18763b8\"},\"storage\":{\"state\":\"ready\",\"schemaVersion\":14},\"integrations\":{\"pi\":{\"targetVersion\":\"1.4.0\",\"state\":\"not_connected\"},\"semantica\":{\"targetVersion\":\"0.7.0\",\"state\":\"not_connected\"},\"cloudKnowledge\":{\"state\":\"not_configured\"},\"externalExecution\":{\"state\":\"not_configured\"}}}",
+        "data": "synthetic only; isolated bundled production Host/assets"
+      }
+    },
+    {
+      "label": "product DOM",
+      "result": {
+        "body": "862px 264px",
+        "stage": 560
+      }
+    },
+    {
+      "label": "Case neighborhood",
+      "result": 4
+    },
+    {
+      "label": "exact oldG original",
+      "result": "v1 name and URL matched"
+    },
+    {
+      "label": "native fullscreen/Esc/focus",
+      "result": true
+    },
+    {
+      "label": "390 internal bounds",
+      "result": {
+        "document": 390,
+        "innerWidth": 390,
+        "overflowing": []
+      }
+    },
+    {
+      "label": "foreign root fullscreen survives old callback",
+      "result": false
+    }
+  ],
+  "errors": []
+}

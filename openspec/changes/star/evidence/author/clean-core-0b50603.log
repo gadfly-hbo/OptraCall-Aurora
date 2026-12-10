@@ -1,0 +1,13 @@
+✔ STAR transport rejects cross-workspace, duplicate/dangling/forged edges and invalid exact-version destinations (2.875128ms)
+✔ STAR visible list and edges share filters; name/code/id search includes only explicit neighbors, independent roots remain selectable (1.165121ms)
+✔ ST01 readonly map includes independent roots, exact historical Goal versions, Case-owned S and primary versus reference edges without writes (182.746824ms)
+✔ ST01–02 read failures sanitize inaccessible objects, no dangling relationships or guessed empty totals (52.033416ms)
+✔ ST02 actual GET-only Host-bound map, safe deep-link, source changes and reopen (121.898882ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 878.45689

@@ -1,0 +1,37 @@
+{
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "58d41ada57ae6da7dc22d3373ee9339e7ae22395"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 14
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "asset": {
+    "/assets/app.js": "8f77465b938ea675089cbdbf294cd20f755240e96a51c908616542d70275902d",
+    "/assets/app.css": "f82c85a63f3fe1427aece71db9ea668743a4c25adb683282865c7c8b2b71c24e"
+  },
+  "origin": "http://127.0.0.1:36807",
+  "synthetic": true,
+  "time": "2026-12-10T13:50:35.993Z"
+}

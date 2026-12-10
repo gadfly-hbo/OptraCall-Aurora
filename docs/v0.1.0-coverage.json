@@ -542,15 +542,16 @@
     {
       "id": "SELF",
       "title": "自办Task完成及留痕纠错",
-      "status": "pending",
+      "status": "delivered",
       "depends_on": [
         "TASK-ALIGN",
         "MAIL"
       ],
       "acceptance": "CA09／14／15专用command资格、事实／actor／time／done与operation原子记录，纠错回原准备态；完整痕迹／未知拒绝，不生成外部交付／验收／G达成或绕closed。",
       "evidence": [
-        "openspec/changes/self/spec.md",
-        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42"
+        "openspec/changes/self/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/43",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42#issuecomment-7587137391"
       ]
     },
     {
@@ -562,7 +563,10 @@
         "CASE-S"
       ],
       "acceptance": "CA21／22：显式可读Case／准确G版／Case-S／Task、实／虚关系、孤立对象／全局邻域／过滤／等价列表／原对象定位；全屏回退／迟到清理／焦点，布局不写业务，不依赖Pi／Semantica。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/star/spec.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/44"
+      ]
     },
     {
       "id": "KBASE",
@@ -5743,11 +5747,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -5940,11 +5947,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -6020,11 +6030,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -6334,11 +6347,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -6371,11 +6387,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -6408,11 +6427,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -6450,11 +6472,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -6492,11 +6517,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -6534,11 +6562,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -6578,11 +6609,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -6622,11 +6656,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -6703,11 +6740,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -6740,11 +6780,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -6779,11 +6822,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -6816,11 +6862,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -6855,11 +6904,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -6894,11 +6946,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -6933,11 +6988,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -6972,11 +7030,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -7011,11 +7072,14 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/self/result.md"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
       }
     },
     {
@@ -24124,8 +24188,12 @@
         "packages": [
           "SELF"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/self/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/43",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42#issuecomment-7587137391"
+        ]
       },
       {
         "id": "CA15",
