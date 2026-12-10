@@ -1,0 +1,145 @@
+{
+  "candidate": "58d41ada57ae6da7dc22d3373ee9339e7ae22395",
+  "files": [
+    {
+      "path": "ui-review.mjs",
+      "bytes": 9712,
+      "sha256": "67e9975ba6ed1f889820a8869011c81d860edf7210817fe274c2f1c4aa6ab2c6"
+    },
+    {
+      "path": "product-1024-dark.png",
+      "bytes": 196055,
+      "sha256": "e591c552b0b9f3ad71d898ba32ee86ea680fcf88ac7599b18eb9103606cb9a7f"
+    },
+    {
+      "path": "archive-check.json",
+      "bytes": 1962,
+      "sha256": "94fe14c8725faf59b71c7c299a864ab7aabe995190f437fe6ab8506e69b133b6"
+    },
+    {
+      "path": "host-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "frozen04-1440.png",
+      "bytes": 322549,
+      "sha256": "da1c7112a2f10848cb3e218151bfbcbef69abde09dd496b11e130706ad1b70ff"
+    },
+    {
+      "path": "dialog-consumers.log",
+      "bytes": 922,
+      "sha256": "db6520bdf8d03fd89a0bc85eef301f7815161e61a70cb9fdfe4b6913d1606718"
+    },
+    {
+      "path": "browser-six.log",
+      "bytes": 877,
+      "sha256": "815284d4b5ca850a0986b3b86b9663f404e3827afacd7e349bfc82c2dc8ed961"
+    },
+    {
+      "path": "ui-review.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "types.log",
+      "bytes": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "path": "ui-extra.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "candidate-manifest.json",
+      "bytes": 23509,
+      "sha256": "189baf34721e3908dd1d07a146e5adc4fb3aec42b2aa952e756183f8edad2b38"
+    },
+    {
+      "path": "clone.log",
+      "bytes": 2924,
+      "sha256": "c59cb957ea1da1725d886bd083fb59e196b3539734666e6a11663bf22622a8bf"
+    },
+    {
+      "path": "product-390-dark.png",
+      "bytes": 92001,
+      "sha256": "1d8b129c7e618886a0d56c830a7a9c62bc6e515c4e3cf46eadfad42808bf1a62"
+    },
+    {
+      "path": "ui-extra.mjs",
+      "bytes": 7393,
+      "sha256": "456b159dafbb42b8b3ab715bfb52fc9535ae507485dd0bcb06505bb02d6e7707"
+    },
+    {
+      "path": "core-targeted.log",
+      "bytes": 774,
+      "sha256": "36e722414327477fda08468f1ef6bdb384422d28eb88b375e384283a5cbc7480"
+    },
+    {
+      "path": "ui-measure.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "boundaries.log",
+      "bytes": 135,
+      "sha256": "1735e1ddab6a2dae4a37fd86d7f7916a054c7dad621e81b955c2e35722977bc0"
+    },
+    {
+      "path": "report-58.md",
+      "bytes": 6784,
+      "sha256": "faec78768782d8c82eeb04ad3c2c57ebf7ba21d58020abe94af548fa2ace2064"
+    },
+    {
+      "path": "ui-results.json",
+      "bytes": 1651,
+      "sha256": "253d65795aa2a0112b431caa142a7b70a8e0eb81bcf976b3415757b87587a47b"
+    },
+    {
+      "path": "ui-extra-results.json",
+      "bytes": 1123,
+      "sha256": "45eaa9d8b6e273183081482e616124c3a8061d1548554e74687953ec227ab6fa"
+    },
+    {
+      "path": "product-1440-light.png",
+      "bytes": 253706,
+      "sha256": "a86c5ecebdbedc2e716a2dd1c3d5401dbbd8acac4a6767f701cd0613f4001f59"
+    },
+    {
+      "path": "smoke.log",
+      "bytes": 189,
+      "sha256": "3f48ed77f1f7241e304635dadd0d9dee72d2c1e648471dd818e69a7c472e146a"
+    },
+    {
+      "path": "product-native-fullscreen.png",
+      "bytes": 299019,
+      "sha256": "02bae75ab31e9ee4936f2d3edc071e50f926829a862e02c0d398531ac1e6fa2f"
+    },
+    {
+      "path": "ui-measure.mjs",
+      "bytes": 10240,
+      "sha256": "481c0e916a89a910fca78f1c627267817bb706664e6155b084961e400a6332c9"
+    },
+    {
+      "path": "build.log",
+      "bytes": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "map-ui.diff",
+      "bytes": 27417,
+      "sha256": "ffa769df28038dc882a1048f40af3b42b8a0fc1eb1d399695e3372ee2a177c5a"
+    },
+    {
+      "path": "product-390-inspector.png",
+      "bytes": 47132,
+      "sha256": "48e3d07bb8be59b0847fe8bf066b4f9674e6128da4050c9e1907c2250f582f93"
+    },
+    {
+      "path": "ui-measure-results.json",
+      "bytes": 1936,
+      "sha256": "8f0edf717f4a3d2628696d4df248a785f1048d44225674119aa8a3a702986aa2"
+    }
+  ]
+}

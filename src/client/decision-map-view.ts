@@ -8,6 +8,7 @@ export function visibleDecisionMap(map:DecisionMap,f:DecisionFilter){
  const nodes=map.nodes.filter(n=>allowed.has(n.key)&&f.kinds.includes(n.kind)&&(f.independent||n.kind!=='task'||!n.independent));const keys=new Set(nodes.map(n=>n.key));
  return {nodes,edges:map.edges.filter(e=>keys.has(e.from)&&keys.has(e.to))};
 }
+export const decisionTitle=(title:string)=>{const chars=[...title];return chars.length>14?chars.slice(0,13).join('')+'…':title;};
 export type Point={x:number;y:number};
 /** Adapted from frozen04's bounded, static categorical layout. Coordinates are view state only. */
 export function decisionLayout(map:Pick<DecisionMap,'nodes'|'edges'>):Map<string,Point>{
@@ -21,6 +22,19 @@ export function decisionLayout(map:Pick<DecisionMap,'nodes'|'edges'>):Map<string
  if(ordered.length<=400)for(let pass=0;pass<60;pass++){
   for(let i=0;i<ordered.length;i++)for(let j=i+1;j<ordered.length;j++){const a=out.get(ordered[i]!.key)!,b=out.get(ordered[j]!.key)!,dx=b.x-a.x,dy=b.y-a.y;if(Math.abs(dx)<185&&Math.abs(dy)<85){const d=Math.hypot(dx,dy)||1,nx=dx/d||(i%2?1:-1),ny=dy/d||.3,force=(1-Math.max(Math.abs(dx)/185,Math.abs(dy)/85))*24,wa=ordered[i]!.kind==='case'?.3:1,wb=ordered[j]!.kind==='case'?.3:1;a.x-=nx*force*wa;a.y-=ny*force*wa;b.x+=nx*force*wb;b.y+=ny*force*wb;}}
   for(const n of ordered){const p=out.get(n.key)!,a=anchors.get(n.key)!;p.x+=(a.x-p.x)*.004;p.y+=(a.y-p.y)*.004;if(ordered.length<=30){p.x=Math.max(85,Math.min(940,p.x));p.y=Math.max(65,Math.min(610,p.y));}}
+ }
+ // A finite spring threshold does not guarantee final text separation. Place the
+ // actual displayed title/code bounds deterministically after that soft layout.
+ type Rect={left:number;right:number;top:number;bottom:number};const occupied:Rect[][]=[];
+ function boxes(n:typeof ordered[number],p:Point):Rect[]{const r={case:24,goal:17,strategy:14,task:10}[n.kind],width=[...decisionTitle(n.title)].length*(n.kind==='case'?16:14)+8,codeWidth=(n.code+(n.version?` · v${n.version}`:'')).length*10+8;return [{left:p.x-r-6,right:p.x+r+6,top:p.y-r-6,bottom:p.y+r+6},{left:p.x-width/2,right:p.x+width/2,top:p.y+r+9,bottom:p.y+r+33},{left:p.x-codeWidth/2,right:p.x+codeWidth/2,top:p.y+r+34,bottom:p.y+r+50}];}
+ const overlaps=(a:Rect,b:Rect)=>a.left<b.right+4&&a.right>b.left-4&&a.top<b.bottom+4&&a.bottom>b.top-4;
+ for(const [index,n] of ordered.entries()){const origin=out.get(n.key)!;const free=(p:Point)=>!occupied.some(other=>boxes(n,p).some(a=>other.some(b=>overlaps(a,b))));let candidate={...origin},found=free(candidate);
+  if(!found&&ordered.length<=150)for(let ring=1;ring<=24&&!found;ring++){const d=ring*32;for(const [dx,dy] of [[0,-d],[0,d],[-d,0],[d,0],[-d,-d],[d,-d],[-d,d],[d,d]]){const p={x:origin.x+dx!,y:origin.y+dy!};if(p.x<125||p.x>915||p.y<45||p.y>610)continue;if(free(p)){candidate=p;found=true;break;}}}
+  // Dense graphs extend the same readable world; Fit/pan and the equivalent list
+  // keep all nodes reachable rather than squeezing labels into the viewport.
+  if(!found)for(let cell=0;cell<=index+ordered.length*2;cell++){const p={x:140+cell%4*260,y:90+Math.floor(cell/4)*140};if(free(p)){candidate=p;found=true;break;}}
+  if(!found){const bottom=occupied.reduce((m,group)=>group.reduce((n,r)=>Math.max(n,r.bottom),m),0);candidate={x:520,y:bottom+90};}
+  out.set(n.key,candidate);occupied.push(boxes(n,candidate));
  }
  return out;
 }
