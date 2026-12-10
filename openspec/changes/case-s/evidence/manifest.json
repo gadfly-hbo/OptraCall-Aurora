@@ -441,6 +441,10 @@
     "storage-second.log": {
       "bytes": 1768,
       "sha256": "9d4d0a807f6a24797d4c9588686401c18583fc8951e609159fb2e8b9947f1c9e"
+    },
+    "independent/final/SHA256SUMS": {
+      "bytes": 4876,
+      "sha256": "04802be690fdc0d6c1af6132010c823d13829cbc8e47f82c0070160b8f127b45"
     }
   }
 }
