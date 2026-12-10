@@ -1,5 +1,8 @@
 # OptraCall-Aurora 工程入口
 
+**2026-12-10 当前授权：** MAIL 已由 PR37/main `e3b8972c8b7f18fe6265f32a5ac5e805615f513d`及[工单36最终回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290)交付。用户明确要求顺序完成 GCORE → CASE-S → SELF／STAR → I04D → I04A，每包复核、Git／PR／实际CI／合并后继续，完成阶段1和2后停住，中途不暂停要求用户确认。该明确决定仅覆盖本轮六包的逐候选用户确认，仍须实施前真实浏览器操作04、真实产品截图和完整候选非作者复核，不伪称用户已验收产品。当前 GCORE 工单38；两台Mac不操作。以下旧阶段文字保历史身份。
+
+
 开始任务、修改规范或准备交付时，先读[工程规范](docs/engineering-workflow.md)。它是本项目开发流程的唯一详细来源；本入口仅维护必读条件、关键警示和同源指针。执行以当前明确用户决定和有效任务授权为准。
 
 **用户已确认 v0.1，并明确授权工程骨架初始化与推送。** 先读[本轮工程Spec](openspec/changes/engineering-skeleton/spec.md)、[工程底座](docs/engineering-foundation.md)及当前任务结果；原批准快照见[确认记录](docs/preparation-acceptance.md)。唯一远端仍为 `https://github.com/gadfly-hbo/OptraCall-Aurora.git`。当前常规工程使用正式工单、任务分支、非作者复核、适用PR及CI；原空仓文档例外不延伸。云环境与设备采用按各自实际阶段记录，不能从骨架检查推导业务/UI/设备完成。

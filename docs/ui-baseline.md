@@ -1,5 +1,8 @@
 # 当前 UI 基准与正式增量
 
+**2026-12-10 当前授权：** MAIL 已由 PR37/main `e3b8972c8b7f18fe6265f32a5ac5e805615f513d`及[工单36最终回执](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290)交付。用户明确要求顺序完成 GCORE → CASE-S → SELF／STAR → I04D → I04A，每包复核、Git／PR／实际CI／合并后继续，完成阶段1和2后停住，中途不暂停要求用户确认。该明确决定仅覆盖本轮六包的逐候选用户确认，仍须实施前真实浏览器操作04、真实产品截图和完整候选非作者复核，不伪称用户已验收产品。当前 GCORE 工单38；两台Mac不操作。以下旧阶段文字保历史身份。
+
+
 2026-12-08 · [工单30](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/30)承接[设计确认29](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/29)和原冻结工单27。
 
 **当前基准是已确认候选04（LC-04-c1）及CA正式增量。工单30、TASK-ALIGN（PR33）和CASE-TRANSFER（PR35/#34最终回执7537618892）已按各自范围交付。当前用户明确继续MAIL（工单36），接信箱/Case总览/Brief/manual及设备偏好；完整G/S/SELF/STAR/I04D另包，两Mac不自动采用。**

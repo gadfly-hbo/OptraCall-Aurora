@@ -1,3 +1,4 @@
+import type {GoalWrite,GoalLinkInput} from '../shared/goal-contracts.ts';
 import type {CasePlanningInput} from '../shared/case-planning-contracts.ts';
 import {readMailbox} from './mail.ts';
 import type { BriefDraftInput,BriefSaveInput } from '../shared/brief-contracts.ts';
@@ -44,6 +45,8 @@ export async function handleManagementRequest(request: IncomingMessage, response
   const pathname = request.url?.split('?', 1)[0] ?? '';
   const match = /^\/api\/(cases|projects)(?:\/([0-9a-f-]{36})(?:\/(update|status|close|reopen))?)?$/u.exec(pathname);
   const planningMatch=/^\/api\/cases\/([0-9a-f-]{36})\/planning(?:\/([0-9a-f-]{36}))?$/u.exec(pathname);
+  const goalMatch=/^\/api\/goals(?:\/([0-9a-f-]{36})(?:\/versions\/([1-9][0-9]*))?)?$/u.exec(pathname);
+  const caseGoalMatch=/^\/api\/cases\/([0-9a-f-]{36})\/goal$/u.exec(pathname);
   const operationMatch = /^\/api\/operations\/([0-9a-f-]{36})$/u.exec(pathname);
   const recordMatch = /^\/api\/cases\/([0-9a-f-]{36})\/records(?:\/([0-9a-f-]{36}))?$/u.exec(pathname);
   const projectRecordMatch = /^\/api\/projects\/([0-9a-f-]{36})\/records(?:\/([0-9a-f-]{36}))?$/u.exec(pathname);
@@ -51,9 +54,11 @@ export async function handleManagementRequest(request: IncomingMessage, response
   const briefUsageMatch=/^\/api\/projects\/([0-9a-f-]{36})\/brief-uses$/u.exec(pathname);
   const briefMatch=/^\/api\/tasks\/([0-9a-f-]{36})\/brief(?:\/(draft|save|versions)(?:\/([1-9][0-9]*))?)?$/u.exec(pathname);
   const taskMatch = /^\/api\/tasks(?:\/([0-9a-f-]{36})(?:\/(update|organize|associate|terminate|restore|history))?)?$/u.exec(pathname);
-  if (!caseUsageMatch && !planningMatch && !match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management' && pathname !== '/api/mail') return false;
+  if (!goalMatch && !caseGoalMatch && !caseUsageMatch && !planningMatch && !match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management' && pathname !== '/api/mail') return false;
   const { commands: c, workspace, actor } = context;
   try {
+    if(goalMatch){const id=goalMatch[1],version=goalMatch[2];if(request.method==='GET')json(response,200,!id?c.goals.list(workspace.id):version?c.goals.version(workspace.id,id,Number(version)):c.goals.history(workspace.id,id));else if(request.method==='POST'&&!id)json(response,200,c.goals.write(await body(request) as unknown as GoalWrite));else throw new RequestError(405,'METHOD_NOT_ALLOWED');return true;}
+    if(caseGoalMatch){const caseId=caseGoalMatch[1]!;if(request.method==='GET')json(response,200,c.goals.caseView(workspace.id,caseId));else if(request.method==='POST'){const payload=await body(request);if(Object.hasOwn(payload,'caseId'))throw new RequestError(400,'INVALID_INPUT');json(response,200,c.goals.link({...payload,caseId} as unknown as GoalLinkInput));}else throw new RequestError(405,'METHOD_NOT_ALLOWED');return true;}
     if(pathname==='/api/mail'){
       if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');
       if(new URLSearchParams(request.url?.split('?')[1]).size)throw new RequestError(400,'INVALID_INPUT');

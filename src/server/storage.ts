@@ -1,3 +1,4 @@
+import {GOAL_SCHEMA} from './goal-schema.ts';
 import {migrateCaseTransfer} from './case-transfer-migration.ts';
 import {backupBeforeCaseTransfer} from './case-transfer-backup.ts';
 import {COLLABORATION_SCHEMA} from './collaboration-schema.ts';
@@ -97,7 +98,7 @@ function readWorkspace(database: DatabaseSync): WorkspaceInfo {
 
 function validateDatabase(database: DatabaseSync): { version: number; workspace: WorkspaceInfo } {
   const version = Number(database.prepare('PRAGMA user_version').get()?.user_version);
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
   if (database.prepare('PRAGMA application_id').get()?.application_id !== APPLICATION_ID) {
     throw new StorageInitializationError('Existing database is not an Aurora storage database.');
   }
@@ -168,8 +169,11 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
             if (!hasExpectedSchema(database, 9) || database.prepare('PRAGMA foreign_key_check').all().length) throw new StorageInitializationError('Incompatible Aurora database before Task migration.');
             migrateTaskAlignmentSchema(database);
           }
+          if(version<11){
           if(!hasExpectedSchema(database,10))throw new StorageInitializationError('Incompatible Aurora database before Case transfer.');
           migrateCaseTransfer(database);
+          }
+          if(version<12)database.exec(GOAL_SCHEMA);
           database.exec(`PRAGMA application_id = ${APPLICATION_ID}`);
           database.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
         }
