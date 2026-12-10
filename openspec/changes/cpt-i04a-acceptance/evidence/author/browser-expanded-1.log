@@ -1,0 +1,187 @@
+✔ AC09 real UI current local original → acceptance → completion → reopen original receipt after Host restart (3334.430731ms)
+✔ AC04/05 real UI original gap, separately recorded manual reply and exact response preserve original Brief/version/conclusion (2499.74765ms)
+✖ AC07 professional review opens scoped preserved draft without creating; explicit Task creation links source and actual SELF opinion is selected separately (1918.785976ms)
+✔ AC09 lost acceptance ACK preserves exact authorized request; reload resolves original without another POST and preserves other-window draft (2827.838203ms)
+✖ AC09 light 1440 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1703.942564ms)
+✖ AC09 light 1024 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1782.984242ms)
+✖ AC09 light 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1598.784849ms)
+✖ AC09 dark 1440 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1766.455498ms)
+✖ AC09 dark 1024 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1676.714661ms)
+✖ AC09 dark 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1537.424847ms)
+✖ AC09 system 1440 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (2024.927348ms)
+✖ AC09 system 1024 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1753.496616ms)
+✖ AC09 system 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1624.395617ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 3
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26619.589454
+
+✖ failing tests:
+
+test at tests/browser/acceptance.test.mjs:12:1
+✖ AC07 professional review opens scoped preserved draft without creating; explicit Task creation links source and actual SELF opinion is selected separately (1918.785976ms)
+  locator.click: Error: strict mode violation: getByRole('button', { name: '创建任务', exact: true }) resolved to 2 elements:
+      1) <button class="text-link">创建任务</button> aka locator('#main-content').getByRole('button', { name: '创建任务' })
+      2) <button type="submit" class="btn primary">创建任务</button> aka getByLabel('准备专业审阅任务').getByRole('button', { name: '创建任务' })
+  
+  Call log:
+  [2m  - waiting for getByRole('button', { name: '创建任务', exact: true })[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/acceptance.test.mjs:13:1044)
+
+test at tests/browser/acceptance.test.mjs:18:81
+✖ AC09 light 1440 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1703.942564ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/acceptance.test.mjs:19:888)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/browser/acceptance.test.mjs:18:81
+✖ AC09 light 1024 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1782.984242ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/acceptance.test.mjs:19:888)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/browser/acceptance.test.mjs:18:81
+✖ AC09 light 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1598.784849ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/acceptance.test.mjs:19:888)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/browser/acceptance.test.mjs:18:81
+✖ AC09 dark 1440 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1766.455498ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/acceptance.test.mjs:19:888)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/browser/acceptance.test.mjs:18:81
+✖ AC09 dark 1024 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1676.714661ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/acceptance.test.mjs:19:888)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/browser/acceptance.test.mjs:18:81
+✖ AC09 dark 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1537.424847ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/acceptance.test.mjs:19:888)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/browser/acceptance.test.mjs:18:81
+✖ AC09 system 1440 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (2024.927348ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/acceptance.test.mjs:19:888)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/browser/acceptance.test.mjs:18:81
+✖ AC09 system 1024 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1753.496616ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/acceptance.test.mjs:19:888)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/browser/acceptance.test.mjs:18:81
+✖ AC09 system 390 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (1624.395617ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/acceptance.test.mjs:19:888)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

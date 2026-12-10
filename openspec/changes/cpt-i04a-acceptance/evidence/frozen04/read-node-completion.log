@@ -1,0 +1,107 @@
+BODY 跳到主要内容
+OptraCall
+Aurora
+持续做出更好的决策
+澄
+澄川零售
+本地工作空间
+撰写任务
+⌘N
+
+任务信箱
+
+收件箱
+3
+草稿箱
+4
+已外发
+2
+全部任务
+9
+已归档
+1
+
+业务中枢
+
+决策星图
+目标管理
+知识资产
+本地已保存
+离线演示 · 示例数据
+设置
+澄川零售
+/
+Case
+设计预览 · 04
+搜索任务、Case、知识…
+/
+中
+EN
+悦
+返回上个位置
+已关注
+页面帮助
+Decision Case
+CASE-024
+推进中
+提升新客 30 日复购
+
+Case 统领目标、策略与任务 · 负责人 林悦
+
+编辑 Case
+新建任务
+G · 主目标
+准确 v3
+新客 30 日复购率
+
+g01 · 改善首购后的真实使用体验，按同一口径持续观察30日复购。
+
+判断标准
+
+30日复购率达到22%，按成熟观察窗核对。
+
+到目标管理阅读
+选择／更新目标引用
+GSA与任务
+决策与反馈
+约定与节点
+成果汇总
+历史
+共同约定
+v1
+修订约定
+涉及客户反馈的材料应先脱敏；区分原始观察、解释与建议。
+共同约定的更新不追改已有说明书、交接或采用要求。
+已有 Task 的准确约定参考保持原版本；新版本不代表重新交接或对方已采用。
+约定历史
+v1 · 2026-12-10
+关键节点
+添加节点
+完成首轮新客问题梳理
+
+12 月 12 日 · 待核对
+
+节点由人工核对，不按任务比例自动完成。
+
+记录节点完成
+
+节点与共同约定承接原组织能力，本候选仅使用合成样例。
+
+AI 助手
+记录节点完成
+核对说明 / 事实
+取消
+保存节点事实
+FORM [
+  { name: 'id', id: '', value: 'c01', options: null },
+  { name: 'node', id: '', value: 'cn-01', options: null },
+  { name: 'status', id: '', value: 'done', options: null },
+  { name: 'note', id: 'ct-note', value: '', options: null }
+]
+[
+  '<button data-action="ct-case-tab" data-id="ct-notes" class="active">约定与节点</button>',
+  '<button type="button" class="btn btn-secondary btn-small" data-action="ct-shared-edit" data-id="c01">修订约定</button>',
+  '<button type="button" class="btn btn-secondary btn-small" data-action="ct-node-new" data-id="c01">添加节点</button>',
+  '<button class="btn btn-quiet btn-small" data-action="ct-node-toggle" data-id="c01" data-node="cn-01">记录节点完成</button>',
+  '<button type="submit" class="btn btn-primary">保存节点事实</button>'
+]

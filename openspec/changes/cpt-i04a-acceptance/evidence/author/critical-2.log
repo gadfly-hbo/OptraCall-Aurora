@@ -1,0 +1,21 @@
+✔ AC02 missing bytes blocks pass; negative original-scope gaps survive and old conclusions remain immutable (134.222816ms)
+✔ AC03/06 pass-only never completes; explicit complete then correction keep versus owned reopen, closed parent and replay (103.524623ms)
+✔ AC03 stage, superseded, old local saved version and ended Tasks cannot be completed by per-delivery approval (91.735663ms)
+✔ AC04/05 original gap → separate manual facts → same-basis response; new requirements and cross-Task links reject atomically (84.435741ms)
+✔ AC07 review draft is readonly; existing Task create links exact source; only actual linked opinion may support acceptance (92.411295ms)
+✔ AC02/10 actual payload loss blocks accepted; CAS, cancelled IO and insert rollback leave no partial conclusion (67.287091ms)
+✔ AC03 current adopted handoff completes; unbound local does not impersonate external basis, manual transmission is a separate fact (95.376758ms)
+✔ CA11 exact Case node delivery basis preserves original v1 after replacement; node completion does not accept Task, close Case or achieve Goal (67.831893ms)
+✔ AC10 acceptance IO stays outside SQL; concurrent Task CAS rejects, and lost real COMMIT ACK quarantines until original receipt is reopened (76.499236ms)
+✔ AC01/02/08/10 real HTTP/client binds path, actor, original operation and exact immutable conclusion; UNKNOWN cannot settle on wrong Host (220.409823ms)
+✔ AC10 real populated schema15 upgrade preserves every old row, SQL definition, original file, reliable receipt and exact backup (152.654323ms)
+✔ AC10 schema15→16 interrupted additive DDL rolls back original database bytes and can upgrade safely afterwards (114.156653ms)
+✔ AC01–03 actual local bytes → exact acceptance → durable completion and same-operation replay after reopen (156.727487ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2291.838762

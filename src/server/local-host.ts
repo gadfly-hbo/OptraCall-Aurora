@@ -1,3 +1,4 @@
+import {handleAcceptanceRequest} from './acceptance-http.ts';
 import {handleDeliveryRequest} from './delivery-http.ts';
 import {handleCollaborationRequest} from './collaboration-http.ts';
 import {handleContentRequest} from './content-http.ts';
@@ -87,6 +88,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
         return;
       }
       if(await handleContentRequest(request,response,{contents,workspace:store.workspace}))return;
+      if(await handleAcceptanceRequest(request,response,management,store.workspace.id))return;
       if(await handleDeliveryRequest(request,response,management,store.workspace.id))return;
       if(await handleCollaborationRequest(request,response,{collaboration:management.collaboration,workspace:store.workspace}))return;
       if (await handleManagementRequest(request, response, { commands: management, workspace: store.workspace, actor })) return;

@@ -16,7 +16,7 @@ export interface DeliveryReceiveInput {
  workspaceId:string;operationId:string;taskId:string;expectedRevision:number;expectedCollaborationRevision:number;
  title:string;kind:DeliveryKind;summary:string;done:string;notDone:string;evidence:string;limits:string;
  source:DeliverySource;basis:DeliveryBasisChoice;materials:DeliveryMaterialInput[];
- replaces:DeliveryIdentity|null;
+ replaces:DeliveryIdentity|null;respondsTo?:string;
 }
 export interface DeliveryBasis {
  kind:'handoff'|'local-assessment';handoffId:string|null;adoptionFactId:string|null;
@@ -43,7 +43,9 @@ export interface DeliveryDetail {
  body:{materialId:string;contentId:string;text:string}|null;
  relation:'current'|'historical'|'local-assessment';
 }
+export interface DeliveryReviewSummary {id:string;decision:'accepted'|'supplement'|'rejected';corrected:boolean;completeTask:boolean;stateEffect:'keep'|'reopen';actor:LocalActor;recordedAt:string;gapCount:number}
 export interface DeliverySummary {
+ review?:DeliveryReviewSummary|null|undefined;
  id:string;workspaceId:string;taskId:string;version:number;kind:DeliveryKind;title:string;summary:string;
  basisKind:DeliveryBasis['kind'];handoffId:string|null;briefVersion:number;source:DeliverySource;
  actor:LocalActor;recordedAt:string;materialCount:number;replaces:DeliveryIdentity|null;supersededBy:DeliveryIdentity|null;
@@ -59,6 +61,7 @@ export interface DeliveryRepairInput {
 }
 export interface CaseDeliveries {contract:'aurora.case-deliveries/1';workspaceId:string;caseId:string;unavailableReferences:{taskId:string;state:'missing'|'forbidden'|'unavailable'}[];items:{task:TaskRoot;relation:'primary'|'reference';state:'ready'|'unavailable';deliveries:DeliverySummary[]|null}[]}
 export interface DeliveryCommands {
+ metadata(workspaceId:string,taskId:string,deliveryId:string,version:number):DeliveryVersion;
  caseFacts(workspaceId:string,caseId:string):CaseDeliveries;
  list(workspaceId:string,taskId:string):DeliveryDirectory;
  detail(workspaceId:string,taskId:string,deliveryId:string,version:number,options?:{signal?:AbortSignal}):Promise<DeliveryDetail>;

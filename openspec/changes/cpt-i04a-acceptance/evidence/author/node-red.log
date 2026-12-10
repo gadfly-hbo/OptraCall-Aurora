@@ -1,0 +1,24 @@
+✖ CA11 exact Case node delivery basis preserves original v1 after replacement; node completion does not accept Task, close Case or achieve Goal (165.548551ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 436.098022
+
+✖ failing tests:
+
+test at tests/server/acceptance-boundaries.test.ts:19:1
+✖ CA11 exact Case node delivery basis preserves original v1 after replacement; node completion does not accept Task, close Case or achieve Goal (165.548551ms)
+  Error [RootCommandError]: Aurora root command: INVALID_INPUT
+      at Object.fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:50:77)
+      at keys (file:///workspace/OptraCall-Aurora/src/server/case-planning.ts:10:173)
+      at Object.write (file:///workspace/OptraCall-Aurora/src/server/case-planning.ts:19:4)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/acceptance-boundaries.test.ts:20:325)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    code: 'INVALID_INPUT',
+    current: undefined
+  }

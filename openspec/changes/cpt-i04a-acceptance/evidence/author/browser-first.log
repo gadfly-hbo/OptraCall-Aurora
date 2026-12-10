@@ -1,0 +1,21 @@
+✖ AC09 real UI current local original → acceptance → completion → reopen original receipt after Host restart (11774.916693ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12663.143916
+
+✖ failing tests:
+
+test at tests/browser/acceptance.test.mjs:6:1
+✖ AC09 real UI current local original → acceptance → completion → reopen original receipt after Host restart (11774.916693ms)
+  locator.waitFor: Timeout 8000ms exceeded.
+  Call log:
+  [2m  - waiting for getByText('明确恢复原要求；外部未自动重启', { exact: true }) to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/acceptance.test.mjs:7:1523) {
+    name: 'TimeoutError'
+  }

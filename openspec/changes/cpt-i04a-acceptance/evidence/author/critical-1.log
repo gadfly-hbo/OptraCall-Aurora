@@ -1,0 +1,30 @@
+✔ AC02 missing bytes blocks pass; negative original-scope gaps survive and old conclusions remain immutable (150.686062ms)
+✔ AC03/06 pass-only never completes; explicit complete then correction keep versus owned reopen, closed parent and replay (110.759259ms)
+✔ AC03 stage, superseded, old local saved version and ended Tasks cannot be completed by per-delivery approval (107.66371ms)
+✔ AC04/05 original gap → separate manual facts → same-basis response; new requirements and cross-Task links reject atomically (106.410705ms)
+✔ AC07 review draft is readonly; existing Task create links exact source; only actual linked opinion may support acceptance (86.486095ms)
+✔ AC02/10 actual payload loss blocks accepted; CAS, cancelled IO and insert rollback leave no partial conclusion (82.318865ms)
+✔ AC03 current adopted handoff completes; unbound local does not impersonate external basis, manual transmission is a separate fact (128.492264ms)
+✔ CA11 exact Case node delivery basis preserves original v1 after replacement; node completion does not accept Task, close Case or achieve Goal (77.634452ms)
+✔ AC10 acceptance IO stays outside SQL; concurrent Task CAS rejects, and lost real COMMIT ACK quarantines until original receipt is reopened (93.162378ms)
+✔ AC01/02/08/10 real HTTP/client binds path, actor, original operation and exact immutable conclusion; UNKNOWN cannot settle on wrong Host (236.664964ms)
+✔ AC10 real populated schema15 upgrade preserves every old row, SQL definition, original file, reliable receipt and exact backup (212.24303ms)
+✔ AC10 schema15→16 interrupted additive DDL rolls back original database bytes and can upgrade safely afterwards (145.847095ms)
+✔ AC01–03 actual local bytes → exact acceptance → durable completion and same-operation replay after reopen (155.320655ms)
+✔ XF02/03: Case owns stable nodes and exact agreement versions across reopening (113.550152ms)
+✔ XF05: active Project creation is retired without creating a counter, root or receipt (36.032512ms)
+✔ XF01/03/04/05: populated v10 preserves every original row, duplicate origins and exact receipts; fixed backup restores (381.840808ms)
+✔ XF04: Case agreement exact identity persists in new Task, Brief and manual without following current (53.531106ms)
+✔ XF02: explicit Task basis freezes same-Case revision; facts, no-op, closure and immutable schema resist forgery (71.316314ms)
+✔ XF01: migration interruption and unavailable fixed backup leave all original rows, receipts and file bytes intact (559.312004ms)
+✔ XF05: all retired Project write channels reject without changing original rows; original exact reader stays usable (343.915222ms)
+✔ XF01: populated historical schema2–10 rows retain typed values, opaque JSON and exact IDs through the current migration (1946.876274ms)
+✔ XF01: lost migration COMMIT acknowledgement exposes no Host capability; explicit reopen verifies the one committed upgrade (297.027748ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6489.297595
