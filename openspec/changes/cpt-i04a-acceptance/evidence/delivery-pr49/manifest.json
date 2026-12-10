@@ -1,0 +1,70 @@
+{
+  "sourceMain": "8a9a0fda38dec46ce28773376825e99595b5de30",
+  "files": [
+    {
+      "path": "candidate-f11e5d9-paths.json",
+      "size": 96511,
+      "sha256": "68d2726346dc845797dd518489b6283a4004caef56f2d1f576a40b9ab0940796"
+    },
+    {
+      "path": "ci-final-head-node25.log",
+      "size": 59183,
+      "sha256": "caf2e1f4eb7cd0eb4500e8799cc5ee1492949f54f5a59edf179eba684695decd"
+    },
+    {
+      "path": "ci-final-head-node26.log",
+      "size": 85553,
+      "sha256": "fd58a436222673eff85f045f1bc2a669f49e96eeba709d041341d9a176048feb"
+    },
+    {
+      "path": "ci-final-main-node25.log",
+      "size": 57711,
+      "sha256": "bd13273bf83340d5713ca5245dcdc857ef4d269aee9f7839bd31082e89812e0f"
+    },
+    {
+      "path": "ci-final-main-node26.log",
+      "size": 86244,
+      "sha256": "ff579cac5e7656647296388fb6cd7a434a230342aebe1a66a270ab8d9a592b72"
+    },
+    {
+      "path": "ci-final-pr-node25.log",
+      "size": 59071,
+      "sha256": "6b32fa77c2beb45cd2ad68f813e9dce99ddc8d993b485536093e330efb04c12b"
+    },
+    {
+      "path": "ci-final-pr-node26.log",
+      "size": 87116,
+      "sha256": "69de0dfcf973709cad37da6e32376474ccdfe39ced324d0faed927dccff3c106"
+    },
+    {
+      "path": "closure-ledger-prereview.md",
+      "size": 5646,
+      "sha256": "3e3b57bb4e9e67b6a96f26734b2df2f393ce399613450fea5c9db301588f6da6"
+    },
+    {
+      "path": "closure-ledger.py",
+      "size": 3181,
+      "sha256": "e5ce25f345886a297b62c2720f34dd544f2a9dd2cb7ba7fcc4d7c3c033ce5a5a"
+    },
+    {
+      "path": "delivery-facts.json",
+      "size": 702,
+      "sha256": "58f42fedc04d77da06837a0cbcda04cf81889b07d09c5b96c877ff831dab79f2"
+    },
+    {
+      "path": "f11-head-ci-readback.json",
+      "size": 3028,
+      "sha256": "db027203f6fcd483eba684e1c0a6b2a3bd2e48f66e694c411ae75585ef70ed39"
+    },
+    {
+      "path": "finalmetadata-review-f11e5d9.md",
+      "size": 5751,
+      "sha256": "342384533b8ce3fe2bdeb3cda6b9521ed8b6a7fe0713b64d25c0ab9cd4a28c26"
+    },
+    {
+      "path": "receipt-7595185180.md",
+      "size": 2188,
+      "sha256": "ebb10d878b861d2611fc53acf1b06923455158dd34c20815d2e7929f99c31fd1"
+    }
+  ]
+}
