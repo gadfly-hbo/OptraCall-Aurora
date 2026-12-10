@@ -1,0 +1,122 @@
+{
+  "candidate": "a8f4dcf1c1f4d90c9ad861b9f39da11ea18763b8",
+  "base": "489e30bdef1bab15539a5a6da80374ef3c7e18b0",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "491c44fd8614ffc99ec7bc1771a1c88ca60892992c7244d0bcb0935d08c6a47c"
+    },
+    {
+      "path": "docs/development-plan.md",
+      "sha256": "2e17cd9b4d88719217c3cc08f8d1b7f05a0936ea2d159831551bfc4b5c85b04f"
+    },
+    {
+      "path": "docs/ui-baseline.md",
+      "sha256": "76db0eb8abb0832bf1e7f882d2977ef301bfc0ac86e8fb61c2a5b4b555bc6ad6"
+    },
+    {
+      "path": "docs/v0.1.0-coverage.json",
+      "sha256": "ea5d6346fcf832977541e36ca0c7d0980e6645239c46c989ef43cfd3698c31ad"
+    },
+    {
+      "path": "docs/v0.1.0-execution-plan.md",
+      "sha256": "d4cb3eec5da2b9f36e2184df80bdc608f23ad6bab30c191f16b9405aa84018fd"
+    },
+    {
+      "path": "docs/v0.1.0-task-index.md",
+      "sha256": "d169f717f2f7bf2e745876444c77398a2904dc5c85f954d2ae16df5f3aab51ab"
+    },
+    {
+      "path": "openspec/changes/self/result.md",
+      "sha256": "069780ec0f3b3488a8d5c9e801f8b02169d6a259fd73598face2edc78f35adb4"
+    },
+    {
+      "path": "openspec/changes/self/tasks.md",
+      "sha256": "e3cf748ec48a6158a7fd126a2bdae591eaea8fb9a14926ac99dfe6703c4d0f8b"
+    },
+    {
+      "path": "openspec/changes/star/browser-reading.md",
+      "sha256": "ea265718ef8c4364f5d54df1725eddcf670abc0fd757e2940e8815198bddc9fe"
+    },
+    {
+      "path": "openspec/changes/star/result.md",
+      "sha256": "d02c666cab9e8c7eb70c242bde210de9b014e16a10eaed6c230aeb99547288a4"
+    },
+    {
+      "path": "openspec/changes/star/spec.md",
+      "sha256": "3d1ad530eee5e701ddfb8c203fe76e045cfea6e0cd581ddd0aafa5fb499eeb98"
+    },
+    {
+      "path": "openspec/changes/star/tasks.md",
+      "sha256": "4c4847799b436d3a0821897d3022daec6c465fd124ae18ba5e3dd9b5517f1214"
+    },
+    {
+      "path": "src/client/app.tsx",
+      "sha256": "cbd3d9c7f039991059707c63f67119d97e9b465acfb14ab3bce158617a664217"
+    },
+    {
+      "path": "src/client/decision-fullscreen.ts",
+      "sha256": "1e4b32126093589db789f4a34ea56cec787bf49f0434301ee7ddfb6447e2de75"
+    },
+    {
+      "path": "src/client/decision-map-api.ts",
+      "sha256": "d3c9289cc749a55e43d05a72caa3a577f05f0e937f6471ed415531f23b731543"
+    },
+    {
+      "path": "src/client/decision-map-view.ts",
+      "sha256": "63b90470681f0bbababdeafcb921461d1832980c5c1acd35423afe8ed667c4d4"
+    },
+    {
+      "path": "src/client/decision-map.css",
+      "sha256": "93c1901df259e4089ac74071c408e23c1338845aedee12721580db5ecd416150"
+    },
+    {
+      "path": "src/client/decision-map.tsx",
+      "sha256": "f4b0c7251340b1a8d7936f2b64e27fd13a163e67029591e1446d3554b248e514"
+    },
+    {
+      "path": "src/client/device-preferences.ts",
+      "sha256": "122498e5d236540d405c0a5ff1edf70a491bde5c1fd16f14b422449cd09e00cb"
+    },
+    {
+      "path": "src/server/collaboration-commands.ts",
+      "sha256": "fa317ff4a56b95cba27cd8a9daa71917a45dd2e21cf27ac7ce9e99a66e168118"
+    },
+    {
+      "path": "src/server/decision-map.ts",
+      "sha256": "c8a96fe1ce588ce06e7379b972d0036d6f9426303ee11b380b62e53c466a71e3"
+    },
+    {
+      "path": "src/server/management-http.ts",
+      "sha256": "cfeffb414bfe7ff108362b076e9eb1f6d02fbedcb0dd0ba3ee0feac8b360830a"
+    },
+    {
+      "path": "src/server/root-commands.ts",
+      "sha256": "4c85da104f9b9db0b2fe8a6cff522af9cf7a05cf41fa8c4f4181f991aacd1c63"
+    },
+    {
+      "path": "src/server/ui-assets.ts",
+      "sha256": "629c9eac8f8d7f45bd0936bec28de7b3926f6be5b8de3e0719ecd3768883c3e9"
+    },
+    {
+      "path": "src/shared/collaboration-contracts.ts",
+      "sha256": "05f4d34ae697127beaa6e4251704a31fb775242eb7fdf4c55086c75164daf4e5"
+    },
+    {
+      "path": "src/shared/decision-map-contracts.ts",
+      "sha256": "bc2c72a6be78b3d86dad33b09c378e73a7e7ad2360e618c9523e36e9eeab5082"
+    },
+    {
+      "path": "tests/browser/decision-map.test.mjs",
+      "sha256": "e4520068513db2044ef8761bc3276a2ee2573d275827a4ba21e0de3b3c1ad949"
+    },
+    {
+      "path": "tests/client/decision-map.test.ts",
+      "sha256": "f2a82cc6815976eeabc5fa9e081504a9cbc85b829735a25e79a4726e55d98fb9"
+    },
+    {
+      "path": "tests/server/decision-map.test.ts",
+      "sha256": "db469048e6a34c1348d415c278099bc100a3e8ba9777e2dd12125f9b750d517f"
+    }
+  ]
+}

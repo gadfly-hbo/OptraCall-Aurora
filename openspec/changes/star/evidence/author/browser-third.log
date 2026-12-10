@@ -1,0 +1,43 @@
+✖ STAR actual readonly graph/list/filter/old-version original/independent/navigation and reload (9010.83545ms)
+✖ STAR native fullscreen keeps selection/filter across theme and Escape restores view; denied request has explicit focus mode (8647.744562ms)
+✖ STAR narrow equivalent list opens accessible drawer and failed or forbidden refresh removes cached names (8269.523167ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26780.924348
+
+✖ failing tests:
+
+test at tests/browser/decision-map.test.mjs:4:1
+✖ STAR actual readonly graph/list/filter/old-version original/independent/navigation and reload (9010.83545ms)
+  locator.waitFor: Timeout 7000ms exceeded.
+  Call log:
+  [2m  - waiting for locator('.sg-inspector').getByText('Case 锁定的历史定义', { exact: true }) to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/decision-map.test.mjs:4:1201) {
+    name: 'TimeoutError'
+  }
+
+test at tests/browser/decision-map.test.mjs:5:1
+✖ STAR native fullscreen keeps selection/filter across theme and Escape restores view; denied request has explicit focus mode (8647.744562ms)
+  locator.waitFor: Timeout 7000ms exceeded.
+  Call log:
+  [2m  - waiting for locator('.sg-inspector').getByRole('heading', { name: '访谈并整理新客反馈', exact: true }) to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/decision-map.test.mjs:5:1020) {
+    name: 'TimeoutError'
+  }
+
+test at tests/browser/decision-map.test.mjs:6:1
+✖ STAR narrow equivalent list opens accessible drawer and failed or forbidden refresh removes cached names (8269.523167ms)
+  locator.waitFor: Timeout 7000ms exceeded.
+  Call log:
+  [2m  - waiting for getByText('暂时无法读取星图，已清除旧内容，请重试。', { exact: true }) to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/decision-map.test.mjs:6:847) {
+    name: 'TimeoutError'
+  }

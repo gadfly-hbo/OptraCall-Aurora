@@ -1,0 +1,35 @@
+{
+  "notes": [
+    {
+      "label": "frozen04 DOM",
+      "result": {
+        "tag": "DIV",
+        "body": "862px 264px",
+        "stage": 560
+      }
+    },
+    {
+      "label": "frozen04 operated",
+      "result": "node, inspector, list, native fullscreen, Esc"
+    },
+    {
+      "label": "runtime",
+      "result": {
+        "candidate": "a8f4dcf1c1f4d90c9ad861b9f39da11ea18763b8",
+        "origin": "http://127.0.0.1:42281",
+        "health": "{\"contract\":\"aurora.error/1\",\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"This endpoint is not available.\"}}",
+        "data": "synthetic only; isolated bundled production Host/assets"
+      }
+    },
+    {
+      "label": "product DOM",
+      "result": {
+        "body": "862px 264px",
+        "stage": 560
+      }
+    }
+  ],
+  "errors": [],
+  "failure": "Error: locator.selectOption: Error: strict mode violation: getByLabel('星图范围') resolved to 2 elements:\n    1) <select aria-label=\"星图范围\">…</select> aka getByLabel('星图范围', { exact: true })\n    2) <button class=\"icon-btn\" aria-label=\"适配当前星图范围\">…</button> aka getByRole('button', { name: '适配当前星图范围' })\n\nCall log:\n\u001b[2m  - waiting for getByLabel('星图范围')\u001b[22m\n",
+  "stack": "locator.selectOption: Error: strict mode violation: getByLabel('星图范围') resolved to 2 elements:\n    1) <select aria-label=\"星图范围\">…</select> aka getByLabel('星图范围', { exact: true })\n    2) <button class=\"icon-btn\" aria-label=\"适配当前星图范围\">…</button> aka getByRole('button', { name: '适配当前星图范围' })\n\nCall log:\n\u001b[2m  - waiting for getByLabel('星图范围')\u001b[22m\n\n    at /workspace/artifacts/star/independent/ui-review.mjs:18:32"
+}

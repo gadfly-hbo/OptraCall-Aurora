@@ -1,0 +1,6 @@
+{
+  "notes": [],
+  "errors": [],
+  "failure": "Error: page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/artifacts/star/independent/checkout/reference/ui/case-gsa-04/candidate/OptraCall-Aurora-%E4%BE%A7%E6%A0%8F%E4%B8%8E%E6%98%9F%E5%9B%BE%E5%85%A8%E5%B1%8F-%E5%80%99%E9%80%8904.html\nCall log:\n\u001b[2m  - navigating to \"file:///workspace/artifacts/star/independent/checkout/reference/ui/case-gsa-04/candidate/OptraCall-Aurora-%E4%BE%A7%E6%A0%8F%E4%B8%8E%E6%98%9F%E5%9B%BE%E5%85%A8%E5%B1%8F-%E5%80%99%E9%80%8904.html\", waiting until \"load\"\u001b[22m\n",
+  "stack": "page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/artifacts/star/independent/checkout/reference/ui/case-gsa-04/candidate/OptraCall-Aurora-%E4%BE%A7%E6%A0%8F%E4%B8%8E%E6%98%9F%E5%9B%BE%E5%85%A8%E5%B1%8F-%E5%80%99%E9%80%8904.html\nCall log:\n\u001b[2m  - navigating to \"file:///workspace/artifacts/star/independent/checkout/reference/ui/case-gsa-04/candidate/OptraCall-Aurora-%E4%BE%A7%E6%A0%8F%E4%B8%8E%E6%98%9F%E5%9B%BE%E5%85%A8%E5%B1%8F-%E5%80%99%E9%80%8904.html\", waiting until \"load\"\u001b[22m\n\n    at /workspace/artifacts/star/independent/ui-review.mjs:8:13"
+}

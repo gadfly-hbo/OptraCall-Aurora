@@ -1,0 +1,221 @@
+{
+  "issue44": {
+    "issue": {
+      "id": 6920865497,
+      "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/44",
+      "title": "STAR：只读决策星图与全屏／Esc",
+      "issue_number": 44,
+      "body": "Refs #10、#42。按用户明确六包连续开发/完整复核/截图展示/Git/PR/实际CI/合并指令，不等中途用户确认；完成STAR后继续I04D→I04A再停住，不操作两Mac。\n\n当前仅规格/冻结浏览器/接缝只读准备；前置SELF已PR43合并main489e30bdef1bab15539a5a6da80374ef3c7e18b0（原测试locatorFAIL保留、修正后head/PR两Node211/Node26browser116实际成功），main实际CI48552291996进行中。待成功、工单42最终回执/closed completed后，从实际最新main领取生产实施。已查Open单仅前置SELF提及STAR，无同范围STAR实施单。root Cloud拟codex/star唯一作者，原attachments保留。\n\n依已确认04/CA21–22/SG01–16/LC01–07：ST01 GET-only同空间权威read snapshot，Case、准确G定义版、Case内S、独立Task（含无G/S Case/独立目标任务）；当前独立G版与被Case锁定旧G版分清。只画显式主关系solid、额外只读Task引用dash，双端可读、去重，不猜语义/因果/重要性/目标达成，不泄不可读标题/ID/数量，missing/forbidden/unavailable分态。metadata-only，不批量Brief/文件/正文、不调模型或Semantica。\nST02 typed node/edge/版本/workspace/合法原对象路径校验；全局/Case邻域、名称编号搜索、种类/独立Task/名称过滤、选点/可见邻居/等价列表共一可见集与计数。原Case/Task及准确G/S定位，不跳latest，不恢复Project/战略根。GET与布局交互不写根/事件/可靠操作/业务关系。\nST03 沿真实04 toolbar/filters/560pxSVG舞台/264px inspector/列表在图下/蓝色光晕类型节点/实虚连线，支持pointer平移/临时拖点、滚轮/键盘缩放和重置，类型不表示优先级/达成。空库/无匹配/部分/陈旧/失败/重试如实表达，不能丢独立对象。\nST04 用户触发原生graph fullscreen/Esc/按钮退出；拒绝明确回退页面专注，保筛选/选择/相机/临时位置，不持久化fullscreen。generation/离页/取消处理迟到grant/reject，只退出自己持有的元素，绝不退他方全屏；正确焦点和键盘。保原MAIL默认、显式深链优先、桌面侧栏收起/窄屏抽屉/三主题。\nST05 真HTTP/SQLite/原对象关系与刷新/重开/错误/旧准确G/S/去重/禁写反例；实际产品1440/1024/390/主题/键盘/原生及fallback/cancel/leave/foreign-owner完整验证，原业务/Brief/bytes/operations前后不变。\nST06 固定完整冷非作者/逐条矩阵与职责复用、真实截图PR前展示（本轮不等待确认）、完整适用check/真实head/PR/mainCI/merge/receipt后才结案，再I04D/A。无schema迁移需求，保持schema14；不改SDK/依赖/锁/CI守门/冻结输入。\n\nRoot已亲自真实Chromium操作冻结04 sidebar→Case点选inspector→对象列表→native fullscreen→Esc→Case scope，亲看global/selected/fullscreen原图；JSON记录native真→Esc假，DOM/CSS骨架和生产映射/workspace/artifacts/star。第一次动态list selector错误保留，修正后实际全路径完成，未改Demo原字节。复用当前Root/Goal/Case-S权威、导航/theme/Dialog和浏览器公开Fullscreen；仅小型SVG展示原语，不整搬旧App/Store/JSON、不装图SDK或Runtime，不向Mac取旧源码。\n\n允许相关src/tests/STAR OpenSpec/活动docs与覆盖/SELF最终状态回填。模型/知识核心/完整G48/云市场/真实发布不在本包，官方Pi1.4.0/Semantica0.7.0准确not_connected保持。验证用隔离合成workspace，Cloud自有后代subreaper/单浏览器，不动PID1或降低断言。",
+      "state": "open",
+      "user": {
+        "login": "gadfly-hbo",
+        "name": "gadfly-hbo",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+        "id": 252105819
+      },
+      "assignees": null,
+      "labels": null,
+      "milestone": null,
+      "state_reason": null,
+      "comments": 2,
+      "created_at": "2026-12-10T13:05:38Z",
+      "updated_at": "2026-12-10T13:39:51Z",
+      "closed_at": null,
+      "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/44",
+      "display_title": "STAR：只读决策星图与全屏／Esc"
+    },
+    "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/44",
+    "title": "STAR：只读决策星图与全屏／Esc",
+    "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/44",
+    "display_title": "STAR：只读决策星图与全屏／Esc"
+  },
+  "issue42": {
+    "issue": {
+      "id": 6919648250,
+      "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42",
+      "title": "SELF：自办 Task 完成事实与留痕纠错",
+      "issue_number": 42,
+      "body": "Refs #10、#40。用户明确顺序完成GCORE→CASE-S→SELF→STAR→I04D→I04A，每包复核/截图展示/Git/PR/真实CI/合并后继续，六包中不等中途确认，完成阶段1/2后停住；不操作两Mac。\n\n本单先允许规格/冻结浏览器/现有接缝只读准备；CASE-S已由PR41合并main d8eed1d30d8772d6a97582ad4cf6f6fb1f4aeb28，main实际CI48541317966进行中，待其成功和工单40最终回执/结案后，从实际最新main领取生产实施。查重仅既有历史提及，无SELF同范围Open单。root Cloud唯一作者，拟codex/self，无其他源码写入者，原attachments保留。\n\n依CA09/13/14/15/17和已确认04，SF01–06：专用Task自办完成command，明确完成说明，Host事务核Task CAS、已知birth、draft/ready、全部handoff/执行者/事实/请求/交付/未明痕迹；不要求人工证明从未外发。独立Task无假父，原Case可读，closed允许原自办工作事实收尾。完成说明/原准备状态/稳定完成ID/actor/time/事件/原operation与done原子保存。纠错指向当前原完成记录、非空原因、追加原事实关系，准确恢复原draft/ready，closed准备准入保持，不自动重开或重启外部。原key+输入重放/UNKNOWN查原键，失败无部分写。不生成外部交付/验收通过/停止、Case结束或Goal达成。\n\n真实纵向接线：Case-S/no-S行动及原Task详情→共享modal说明→真实保存/重开→完成事实/历史/显式纠错；Case成果将本地自办事实单列、原Task同源，其他Case只读引用不复制成果。跨窗稿/CAS明确rebase/原operation独立恢复/失ACK/存储与读取失败保持；取消不完成，未知不换key自动重放。\n\n根已亲自真实Chromium操作冻结04：信箱→Case c01→完成ct-self-01→完成自办行动modal，输入事实并提交记录完成事实；亲看原图和DOM/CSS，证据/workspace/artifacts/self，未改冻结输入。生产沿现有Dialog/主题/布局与Task/Case/Brief/可靠operation/SQLite primitives；不整搬旧App/Store/JSON，不向Mac取源码。\n\n允许相关src/tests、新SELF OpenSpec、活动docs/coverage/health-smoke及CASE-S最终状态回填；additive13→新版本迁移验证备份、全旧行/SQL/准确refs/原receipts保全。旧task_events actionCHECK不为新动作重建旧表，可由新增不可变事实源投影同源history。原依赖/锁/SDK/CI/冻结保持，后续STAR/I04D/A另包。独立完整候选/适用真实截图展示/完整check与实际finalhead/PR/mainCI后结案。\n\nCloud旧孤儿资源问题保事实，后续本地命令仅用自有后代subreaper/单浏览器避免积累；不改PID1/系统策略、不降低产品断言，实际完整CI仍需验证。",
+      "state": "closed",
+      "user": {
+        "login": "gadfly-hbo",
+        "name": "gadfly-hbo",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+        "id": 252105819
+      },
+      "assignees": null,
+      "labels": null,
+      "milestone": null,
+      "state_reason": "completed",
+      "comments": 5,
+      "created_at": "2026-12-10T12:02:32Z",
+      "updated_at": "2026-12-10T13:12:04Z",
+      "closed_at": "2026-12-10T13:12:04Z",
+      "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42",
+      "display_title": "SELF：自办 Task 完成事实与留痕纠错"
+    },
+    "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42",
+    "title": "SELF：自办 Task 完成事实与留痕纠错",
+    "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42",
+    "display_title": "SELF：自办 Task 完成事实与留痕纠错"
+  },
+  "pr43": {
+    "pull_request": {
+      "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/43",
+      "number": 43,
+      "state": "closed",
+      "merged": true,
+      "mergeable": false,
+      "draft": false,
+      "body": "无外部痕迹的 Task 现在可明确记录自办完成事实；说明、操作者、时间、原准备状态和 done 在同一可靠操作中保存。纠错追加原事实关系并恢复原 draft／ready，外部交付、验收、Case 结束和目标实绩继续分开。\n\nRefs #42、#10。\n\n产品候选e63459cc484c059d6c7469a169eda3dedd22f9ca，最终Git候选67ae221765eb4eab21c5dfb455a0aabf33b5139d。完整产品非作者及metadata复核PASS；最新test-only完整差异非作者复核亦PASS，原断言逐字保留；合并仍等当前准确候选实际CI。真实截图已在chat PR前展示，按用户六包连续授权不等待中途确认，不虚标用户产品验收。\n\n[逐条复核与实际UI](openspec/changes/self/evidence/independent/review.md) · [产品截图](openspec/changes/self/screenshots.md) · [结果与原FAIL](openspec/changes/self/result.md)。独立全211/type/boundaries/build/smoke及最终UI delta8检查；真实保存/Host重启/原事实/ready恢复/CAS/丢ACK/跨窗口/quota/closed和真实另一个workspace not_found反例已验证。原head dbec实际两Node211及Node26browser116通过。第一次PR browser115/116因Case页头与异步no-S组的同名按钮令旧test严格locator匹配2个而失败；已确定复现，并等待组挂载、限定页头CTA，保持原业务断言全部不变。新的head／PR完整CI与合并后mainCI仍逐核，不用旧PASS覆盖新提交。\n\nSchema13→14加不可变本地事实源，旧行/SQL/准确refs/receipts和验证备份保持；原操作读取新增workspace/operation身份，旧消费者接受加字段，原stored requests不改。没有SDK/依赖/CI/冻结变化，不操作两台Mac。合并结案后继续STAR→I04D→I04A，完成后停住。",
+      "title": "feat(self): record local Task completion and append-only correction",
+      "base": "main",
+      "base_sha": "d8eed1d30d8772d6a97582ad4cf6f6fb1f4aeb28",
+      "head": "codex/self",
+      "head_sha": "67ae221765eb4eab21c5dfb455a0aabf33b5139d",
+      "head_repo_id": 1484314252,
+      "head_repo_full_name": "gadfly-hbo/OptraCall-Aurora",
+      "merge_commit_sha": "489e30bdef1bab15539a5a6da80374ef3c7e18b0",
+      "user": {
+        "login": "gadfly-hbo",
+        "name": "gadfly-hbo",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+        "id": 252105819
+      },
+      "requested_reviewers": null,
+      "requested_team_reviewers": null,
+      "comments": [],
+      "created_at": "2026-12-10T12:48:24Z",
+      "updated_at": "2026-12-10T13:04:37Z",
+      "closed_at": "2026-12-10T13:04:37Z",
+      "merged_at": "2026-12-10T13:04:37Z",
+      "commits": 4,
+      "changed_files": 166,
+      "additions": 11235,
+      "deletions": 170,
+      "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/43",
+      "display_title": "feat(self): record local Task completion and append-only correction"
+    },
+    "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/43",
+    "title": "feat(self): record local Task completion and append-only correction",
+    "comments": null,
+    "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/43",
+    "display_title": "feat(self): record local Task completion and append-only correction"
+  },
+  "comments42": {
+    "comments": [
+      {
+        "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42#issuecomment-7585420661",
+        "body": "领取生产实施 · Codex root / 当前Cloud唯一作者 · codex/self · 基线main d8eed1d30d8772d6a97582ad4cf6f6fb1f4aeb28。前置CASE-S PR41/main实际CI48541317966两Node203/Node26browser113成功，工单40最终回执7585404808已回读、closed completed已复核。当前origin/main与本地一致、仅原attachments未跟踪，原SHA不变。读过工程规范/当前入口/有效CA和04/品牌/复用索引；root在编码前亲自浏览器操作冻结04自办完成并亲看截图/DOM，准备证据/workspace/artifacts/self。按SF01–06形成新OpenSpec再TDD；所有源码由root单写，完整候选另请冷上下文非作者。无中途确认，不操作Mac。",
+        "user": {
+          "login": "gadfly-hbo",
+          "name": "gadfly-hbo",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+          "id": 252105819
+        },
+        "id": 7585420661,
+        "pull_request_review_id": null,
+        "in_reply_to_id": null,
+        "created_at": "2026-12-10T12:07:50Z",
+        "updated_at": "2026-12-10T12:07:50Z",
+        "review": null,
+        "side": null,
+        "line": null,
+        "start_line": null,
+        "path": null
+      },
+      {
+        "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42#issuecomment-7586536399",
+        "body": "完整产品候选e63459cc484c059d6c7469a169eda3dedd22f9ca由冷上下文非作者self_review完成54路径/逐条SF及CA矩阵复核PASS，无产品阻断/inline finding。独立dd6a全211/types/boundaries/build/smoke + e634两路径delta8 targeted及final-ui五项实物复核PASS；原ready经真实Brief UI/command保存→自办完成→纠错准确回ready，原Brief保持；另实际built HostB not_found不能移除HostA待核原请求，无重放。多窗/CAS/quota/晚响应/closed/独立任务/其他Case只读不复制成果均有原日志。作者最新e634 SELF3/3实际built browser通过。\n\n根已亲看并PR前在chat展示明确e634准确原记录及390dark留痕纠错。六包按当前用户明确决定不等中途确认，不称用户已验收。7张最终图runtime完整e634/schema14、实际HTTP资产hash；旧dd6a原图及原FAIL保留。\n\n最终Git候选dbec61f083611ac6a4c8267345d1580c1f0a5461：仅SELF105路径metadata=101条manifest evidence+manifest+result/tasks/screenshots，5,003,582bytes原件逐bytes/sha全部相同，独立40项静态manifest全部复制含.diff/.txt；30PNG逐CRC/zlib/Pillow解码成功，UTF8及链接可读，无clone/DB/modules/附件。src/tests/spec/build/config/frozen输入无diff，非rawdiffcheck0；rawlog/diff空白保真。最终metadata独立复核PASS，可沿用e634产品验证和截图到dbec，不伪装运行SHA。metadata报告SHA256 d46186cf977db255d21900c56e11f930068109dd977e8e6a41902d9d497622d7，关键结论在本评论持久化。可读归档：https://github.com/gadfly-hbo/OptraCall-Aurora/tree/dbec61f083611ac6a4c8267345d1580c1f0a5461/openspec/changes/self 。实际final-head/PR/mainCI随后逐核，暂不结案，不操作Mac。",
+        "user": {
+          "login": "gadfly-hbo",
+          "name": "gadfly-hbo",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+          "id": 252105819
+        },
+        "id": 7586536399,
+        "pull_request_review_id": null,
+        "in_reply_to_id": null,
+        "created_at": "2026-12-10T12:48:18Z",
+        "updated_at": "2026-12-10T12:48:18Z",
+        "review": null,
+        "side": null,
+        "line": null,
+        "start_line": null,
+        "path": null
+      },
+      {
+        "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42#issuecomment-7586755426",
+        "body": "实际PR CI如实保留FAIL：原head dbec61f分支CI48548935127（两Node211/Node26browser116）成功；PR43 run48549429266 core211两Node成功，browser115/116失败在旧I03T Case agreement全局“新建任务”locator strict匹配2个（页头/异步no-S组），未执行产品点击。未合并或盲目重跑。\n\n在相同实际生产构建中加入等待no-S组CTA，确定复现同一RED；将操作限定到原本Case页头.detail-heading后GREEN1/1，原约定准确预填/去选/ID/新版不升级/原正文及无活跃Project断言全部保留，没有first()/skip/松绑。原CI日志和RED/GREEN已随仓。新候选67ae221765eb4eab21c5dfb455a0aabf33b5139d仅test+证据/result，产品e634源码/构建/Spec/输入无变，图和原产品验证沿用；非作者对11路径闭合复核进行中，新head/PR完整实际CI再次核验，仍不结案、不操作Mac。",
+        "user": {
+          "login": "gadfly-hbo",
+          "name": "gadfly-hbo",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+          "id": 252105819
+        },
+        "id": 7586755426,
+        "pull_request_review_id": null,
+        "in_reply_to_id": null,
+        "created_at": "2026-12-10T12:56:51Z",
+        "updated_at": "2026-12-10T12:56:51Z",
+        "review": null,
+        "side": null,
+        "line": null,
+        "start_line": null,
+        "path": null
+      },
+      {
+        "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42#issuecomment-7586801536",
+        "body": "最新67ae221765eb4eab21c5dfb455a0aabf33b5139d完整11路径非作者闭合复核PASS，无finding。self_review独立实际bundled受影响Case agreement测试1/1 PASS（0fail/cancel/skip），clean e634 dist的host/app/css原字节再次核验；静态程序把新增loaded-group等待、注释、header scope逆替回原locator后，与原整个test文件完全一致，所有业务断言与旧等待都保留。原PR strict2 FAIL和本地确定RED亲读且保留。109manifest全部bytes/sha/原件相同，原101未变、新8齐全，30PNG有效，无source/build/spec/input改变。可沿用e634实物图和产品验证到67ae；不是用旧CI冒充新CI。修正复核报告SHA256 e1a94078bf556be090590e9e49b590208460cb9a61afcb551486ef841a7b3d48，关键结论在此持久化。新准确head CI48550884037/PR CI48550894213仍逐核，mainCI合并后另核。",
+        "user": {
+          "login": "gadfly-hbo",
+          "name": "gadfly-hbo",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+          "id": 252105819
+        },
+        "id": 7586801536,
+        "pull_request_review_id": null,
+        "in_reply_to_id": null,
+        "created_at": "2026-12-10T12:58:41Z",
+        "updated_at": "2026-12-10T12:58:41Z",
+        "review": null,
+        "side": null,
+        "line": null,
+        "start_line": null,
+        "path": null
+      },
+      {
+        "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42#issuecomment-7587137391",
+        "body": "SELF 工程最终回执（非设备采用／非用户产品验收）\n\nSF01–06完成：专用Task自办完成命令及Host完整资格/CAS；说明、原draft/ready、操作者/时间、不可变事实/同源事件与done原子提交；纠错追加原事实关系、准确恢复原准备态，closed原工作可完成但恢复准备不绕父级。原Task/Brief/选材/历史/交接保持，不造外部交付/验收/停止、Case结束或Goal达成。Case S/no-S与原Task真实入口、准确原记录URI/reader及Case单列本地事实；只读参考Case不复制成果。多窗口/每原operation/UNKNOWN/失ACK/配额/CAS/晚响应及另一个真实workspace not_found守门已实际验证。\n\nPR43已squash合并。产品e63459cc484c059d6c7469a169eda3dedd22f9ca；最终head67ae221765eb4eab21c5dfb455a0aabf33b5139d；PR实际检出f1d033f090c7648bb99d5f5ec0d0712970231fe2；main489e30bdef1bab15539a5a6da80374ef3c7e18b0，唯一parent d8eed1d30d8772d6a97582ad4cf6f6fb1f4aeb28。head／PR／main同tree6aef201f34abea722cc27e1436f0e914751742b6已回读，本地main安全快进。\n\n实际CI：最终head48550884037（Node25job149167259189、Node26job149167258590）；PR48550894213（149167293760、149167293331）；main push48552291996（149172208071、149172208838）。三组均success，逐原始日志核完整checkout SHA、两Node各211/211 core、Node26 browser116/116，fail/skip0，build/smoke/审计成功且0漏洞。Node25浏览器依原workflow不运行，未虚标。六份原日志/workspace/artifacts/self/delivery-ci，实际mainCI：https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/48552291996 。\n\n原PR CI48549429266 browser115/116的strict2同名CTA locator FAIL保留，确定RED复现后限定页头入口；原全部业务断言及旧等待逐字保留，独立真实受影响1/1成功，随后新head/PR/main完整真实CI均过，未盲重跑/掩盖失败。修正及最终metadata报告关键结论/摘要已持久化本单7586755426、7586801536。原dbec head成功亦按原身份保留。\n\n冷上下文self_review完整55路径（原54产品+新增旧test修正）及SF/CA矩阵、职责/复用PASS；独立211完整check、e634delta8和真实04/产品/三视口三主题/键盘/ready准确恢复/closed收尾/原件和错误恢复等完成，最终修正单独闭合。109份静态证据逐bytes/SHA一致、30PNG可解码，原FAIL/日志/矩阵随仓可访问：https://github.com/gadfly-hbo/OptraCall-Aurora/tree/489e30bdef1bab15539a5a6da80374ef3c7e18b0/openspec/changes/self 。七张真实最终图runtime e634/schema14及HTTP assets证明，原记录与dark390纠错已在chat PR前展示。用户明确六包连续推进免逐候选确认；不将其写成用户产品验收。\n\nSchema13→14加不可变事实源，原旧行/SQL/Goal-S-Task准确refs/operation receipts及验证13备份保留；独立显式populated13升级证明不替换原workspace。回退须保新版DB和验证备份，不用旧快照覆盖新工作。未改SDK/依赖/锁/冻结/CI，未操作Mac；原附件hash39459f0da61480dfef1fe2dc49cdcb49021b36b564836655cd9e8f468166d11d保持。当前Cloud自有子进程reaper避免旧PID1资源累积，未改系统策略或弱化断言。\n\n本单工程结案后立即按已授权STAR#44→I04D→I04A，全部完成后停住；完整0.1知识/SDK/云市场等不冒称完成。",
+        "user": {
+          "login": "gadfly-hbo",
+          "name": "gadfly-hbo",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/u/252105819?v=4",
+          "id": 252105819
+        },
+        "id": 7587137391,
+        "pull_request_review_id": null,
+        "in_reply_to_id": null,
+        "created_at": "2026-12-10T13:11:36Z",
+        "updated_at": "2026-12-10T13:11:36Z",
+        "review": null,
+        "side": null,
+        "line": null,
+        "start_line": null,
+        "path": null
+      }
+    ],
+    "url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42",
+    "title": "gadfly-hbo/OptraCall-Aurora Issue #42 comments",
+    "display_url": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42",
+    "display_title": "gadfly-hbo/OptraCall-Aurora Issue #42 comments"
+  }
+}

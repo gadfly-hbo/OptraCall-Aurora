@@ -1,0 +1,403 @@
+diff --git a/docs/v0.1.0-coverage.json b/docs/v0.1.0-coverage.json
+index e9f2082..18004f8 100644
+--- a/docs/v0.1.0-coverage.json
++++ b/docs/v0.1.0-coverage.json
+@@ -544,3 +544,3 @@
+       "title": "自办Task完成及留痕纠错",
+-      "status": "pending",
++      "status": "delivered",
+       "depends_on": [
+@@ -551,4 +551,5 @@
+       "evidence": [
+-        "openspec/changes/self/spec.md",
+-        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42"
++        "openspec/changes/self/result.md",
++        "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/43",
++        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42#issuecomment-7587137391"
+       ]
+@@ -564,3 +565,6 @@
+       "acceptance": "CA21／22：显式可读Case／准确G版／Case-S／Task、实／虚关系、孤立对象／全局邻域／过滤／等价列表／原对象定位；全屏回退／迟到清理／焦点，布局不写业务，不依赖Pi／Semantica。",
+-      "evidence": []
++      "evidence": [
++        "openspec/changes/star/spec.md",
++        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/44"
++      ]
+     },
+@@ -5745,7 +5749,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -5942,7 +5949,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -6022,7 +6032,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -6336,7 +6349,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -6373,7 +6389,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -6410,7 +6429,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -6452,7 +6474,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -6494,7 +6519,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -6536,7 +6564,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -6580,7 +6611,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -6624,7 +6658,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -6705,7 +6742,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -6742,7 +6782,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -6781,7 +6824,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -6818,7 +6864,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -6857,7 +6906,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -6896,7 +6948,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -6935,7 +6990,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -6974,7 +7032,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -7013,7 +7074,10 @@
+           "SELF",
+-          "MAIL"
++          "MAIL",
++          "RELEASE"
+         ],
+-        "status": "pending",
+-        "evidence": [],
+-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
++        "status": "partial",
++        "evidence": [
++          "openspec/changes/self/result.md"
++        ],
++        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+       }
+@@ -24126,4 +24190,8 @@
+         ],
+-        "status": "pending",
+-        "evidence": []
++        "status": "delivered",
++        "evidence": [
++          "openspec/changes/self/result.md",
++          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/43",
++          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42#issuecomment-7587137391"
++        ]
+       },
+diff --git a/docs/v0.1.0-task-index.md b/docs/v0.1.0-task-index.md
+index e11ea49..7ba1664 100644
+--- a/docs/v0.1.0-task-index.md
++++ b/docs/v0.1.0-task-index.md
+@@ -50,4 +50,4 @@
+ | <a id="CASE-S"></a>**CASE-S** Case内轻策略、同Case选择及只读Task参考 | 已交付 [证据1](../openspec/changes/case-s/result.md)；[证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/41)；[证据3](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808) | GCORE, CASE-TRANSFER | S稳定子ID／Case owner／revision／内容版，Task可选同Case S，其他Case只读Task引用增撤，Case／Goal同源去重与准确旧版，closed矩阵及权限／失败／重开；不恢复独立战略。 |
+-| <a id="SELF"></a>**SELF** 自办Task完成及留痕纠错 | 待实施/验收 [证据1](../openspec/changes/self/spec.md)；[证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42) | TASK-ALIGN, MAIL | CA09／14／15专用command资格、事实／actor／time／done与operation原子记录，纠错回原准备态；完整痕迹／未知拒绝，不生成外部交付／验收／G达成或绕closed。 |
+-| <a id="STAR"></a>**STAR** 只读决策星图与全屏／Esc | 待实施/验收  | MAIL, CASE-S | CA21／22：显式可读Case／准确G版／Case-S／Task、实／虚关系、孤立对象／全局邻域／过滤／等价列表／原对象定位；全屏回退／迟到清理／焦点，布局不写业务，不依赖Pi／Semantica。 |
++| <a id="SELF"></a>**SELF** 自办Task完成及留痕纠错 | 已交付 [证据1](../openspec/changes/self/result.md)；[证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/43)；[证据3](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/42#issuecomment-7587137391) | TASK-ALIGN, MAIL | CA09／14／15专用command资格、事实／actor／time／done与operation原子记录，纠错回原准备态；完整痕迹／未知拒绝，不生成外部交付／验收／G达成或绕closed。 |
++| <a id="STAR"></a>**STAR** 只读决策星图与全屏／Esc | 待实施/验收 [证据1](../openspec/changes/star/spec.md)；[证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/44) | MAIL, CASE-S | CA21／22：显式可读Case／准确G版／Case-S／Task、实／虚关系、孤立对象／全局邻域／过滤／等价列表／原对象定位；全屏回退／迟到清理／焦点，布局不写业务，不依赖Pi／Semantica。 |
+ | <a id="KBASE"></a>**KBASE** 无Task前置的本地知识资产基础 | 待实施/验收  | I06F, SPEC-ALIGN | 本地知识身份／确认版／原件／准确reader及权利治理可独立使用，沿KC48不可变指纹，不依赖I04D／Case／Task／模型；KLOCAL完整交付消费者和跨域收口另跟踪。 |
+@@ -71,3 +71,3 @@
+ | [CA13](../openspec/changes/case-gsa-alignment/spec.md#L31) | Case成果聚合原Task已本地接收的准确交付；正文保全、交付自身验收、Task状态和Case结束依据分别展示。参考关系不复制成果或验收；未接收／缺正文／缺件／无权／暂败分态，不显示假0或最新替代。自办完成说明单列为本地事实，完整外部交付／验收由I04D／A继续实施。 | [I04D](#I04D)、[I04A](#I04A)、[G](#G) | 待实施/验收 |
+-| [CA14](../openspec/changes/case-gsa-alignment/spec.md#L32) | 自办完成用专用command，限明确自办、draft／ready、完整资格可核且无CA09外部痕迹／未明请求的Task；提交完成说明／事实，与actor／时间、状态done、不可变完成记录、事件和原operation原子写入。取消／失败不完成，重复幂等、UNKNOWN查原操作。纠错追加原因及原事实关系，显式恢复原draft／ready准备态，不复活外部操作；新需求另建后续Task。无通用status PATCH，不生成交付、验收通过、外部停止、Case结束或G达成事实。 | [SELF](#SELF) | 待实施/验收 |
++| [CA14](../openspec/changes/case-gsa-alignment/spec.md#L32) | 自办完成用专用command，限明确自办、draft／ready、完整资格可核且无CA09外部痕迹／未明请求的Task；提交完成说明／事实，与actor／时间、状态done、不可变完成记录、事件和原operation原子写入。取消／失败不完成，重复幂等、UNKNOWN查原操作。纠错追加原因及原事实关系，显式恢复原draft／ready准备态，不复活外部操作；新需求另建后续Task。无通用status PATCH，不生成交付、验收通过、外部停止、Case结束或G达成事实。 | [SELF](#SELF) | 已交付 |
+ | [CA15](../openspec/changes/case-gsa-alignment/spec.md#L33) | closed Case 禁止新Task／首次关联、新S／新计划、改主G／新组织／扩要求和首次外发；允许原工作事实、既有节点进展、留痕纠错与原要求收尾。原自办Task完成可作为收尾，纠错恢复仍受closed准入，不借恢复新增工作。Task／Goal／Case各自结束与恢复，不自动联动；空父与缺失／无权／暂败分别处理，父资格未知不开展依赖该父的新工作。 | [TASK-ALIGN](#TASK-ALIGN)、[CASE-TRANSFER](#CASE-TRANSFER)、[CASE-S](#CASE-S)、[SELF](#SELF)、[I04A](#I04A) | 待实施/验收 |
+@@ -232,3 +232,3 @@
+ | [T01-4](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L22) | 首次无任务、查询无匹配、无需我处理、局部失败分别解释并提供对应恢复；已结束父级的遗留 Task 仍可进入。 | [I03T](#I03T)、[I04A](#I04A)、[WH](#WH) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I04A](#I04A)、[WH](#WH)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T02-1](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L23) | 保留两视图，任务市场是同一 Task 的外部协作视图，不做交易、匹配或定价。 | [I03T](#I03T) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
++| [T02-1](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L23) | 保留两视图，任务市场是同一 Task 的外部协作视图，不做交易、匹配或定价。 | [I03T](#I03T) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
+ | [T02-2](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L24) | 市场包含 ready 与有外部交接历史的任务，结束后历史仍可读；旧 executor/status 仅为线索，缺正式交接记录则标待核对，不补造交接。 | [I03T](#I03T)、[MARKET](#MARKET) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[MARKET](#MARKET)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+@@ -237,5 +237,5 @@
+ | [T03-1](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L27) | 八状态为 draft/ready/queued/running/review/changes/done/terminated；running明确外部执行中。首次默认未结束，collaborating仅聚合，逾期/阻塞/澄清为标记，不新增主状态。 | [I03T](#I03T)、[I04H](#I04H)、[I04A](#I04A) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I04H](#I04H)、[I04A](#I04A)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T03-2](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L28) | 未提交表单草稿不等于 Task；已保存 draft 是正式任务。ready只表示基本准备，不宣称已满足 B/E 的全部外发条件。 | [I03T](#I03T)、[I03B](#I03B) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160)；[已有证据3](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)；[已有证据4](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941)；[已有证据5](../openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I03B](#I03B)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
++| [T03-2](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L28) | 未提交表单草稿不等于 Task；已保存 draft 是正式任务。ready只表示基本准备，不宣称已满足 B/E 的全部外发条件。 | [I03T](#I03T)、[I03B](#I03B) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160)；[已有证据3](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)；[已有证据4](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941)；[已有证据5](../openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[I03B](#I03B)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
+ | [T03-3](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L29) | 状态由明确业务动作或已本地接收的事实驱动；阅读、筛选、属性编辑与聊天不得直接改外部执行态。 | [I03T](#I03T)、[I04H](#I04H)、[I04A](#I04A) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I04H](#I04H)、[I04A](#I04A)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T03-4](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L30) | 从未外部交接的任务可带理由终止，留痕且不永久删除；本期无回收站或永久删除。 | [I03T](#I03T)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
++| [T03-4](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L30) | 从未外部交接的任务可带理由终止，留痕且不永久删除；本期无回收站或永久删除。 | [I03T](#I03T)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
+ | [T03-5](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L31) | 已交接任务的本地管理终止决定、停止请求、外部停止确认分别记录；具体停止、撤回、暂停、重派留 E，不为在途任务提供直接标记“外部已停止”。 | [I03T](#I03T)、[I04H](#I04H)、[I04A](#I04A) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I04H](#I04H)、[I04A](#I04A)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+@@ -247,20 +247,20 @@
+ | [T04-4](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L37) | 默认按最近业务变化，可按期望日期、管理优先级、名称排序；缺日期排后。浏览与偏好变化不成为业务活动或最近变化。 | [I03T](#I03T)、[WH](#WH) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[WH](#WH)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T05-1](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L38) | 首次列表，可切看板；两者使用同一查询结果并记忆选择。 | [I03T](#I03T) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T05-2](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L39) | 名称/编号/真实状态、管理优先级、负责人、来源、期望日期、待处理形成清楚层次；owner与executor分别显示，不把操作者当执行者。 | [I03T](#I03T) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T05-3](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L40) | 看板可合并准备/结束栏目，但卡片显示真实状态；未知旧状态放待核对，不丢任务。不通过拖拽改变状态。 | [I03T](#I03T) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T06-1](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L41) | 名称与明确来源为正式保存最小必填；其他字段渐进展开，允许轻量记录，说明书正文细节留 B。 | [I03T](#I03T)、[I03B](#I03B) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160)；[已有证据3](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)；[已有证据4](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941)；[已有证据5](../openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I03B](#I03B)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T06-2](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L42) | owner按Project→Case→当前操作者预填，可改；用户明确清空则待指定，不重新补回默认。创建人和准确创建时间另存。 | [I03T](#I03T)、[I03B](#I03B) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160)；[已有证据3](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)；[已有证据4](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941)；[已有证据5](../openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I03B](#I03B)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T06-3](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L43) | 可选完整年份日期，不自动套用Project日期；逾期仅提示，不改任务状态或外部交接约定。 | [I03T](#I03T)、[I03B](#I03B) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160)；[已有证据3](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)；[已有证据4](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941)；[已有证据5](../openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I03B](#I03B)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T06-4](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L44) | 唯一Task ID、自动编号；同Case同名提示不阻止，防重复保存。多次交接继续使用同一Task主体ID。 | [I03T](#I03T)、[I03B](#I03B)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160)；[已有证据3](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)；[已有证据4](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941)；[已有证据5](../openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I03B](#I03B)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T06-5](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L45) | 恢复文本、资料与准确refs；来源、默认值或默认版本变化不覆盖已输入内容，明确提示核对决定/约定依据；外发确认与提交动作不恢复。 | [I03T](#I03T)、[I03B](#I03B)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160)；[已有证据3](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)；[已有证据4](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941)；[已有证据5](../openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I03B](#I03B)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
++| [T05-1](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L38) | 首次列表，可切看板；两者使用同一查询结果并记忆选择。 | [I03T](#I03T) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
++| [T05-2](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L39) | 名称/编号/真实状态、管理优先级、负责人、来源、期望日期、待处理形成清楚层次；owner与executor分别显示，不把操作者当执行者。 | [I03T](#I03T) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
++| [T05-3](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L40) | 看板可合并准备/结束栏目，但卡片显示真实状态；未知旧状态放待核对，不丢任务。不通过拖拽改变状态。 | [I03T](#I03T) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
++| [T06-1](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L41) | 名称与明确来源为正式保存最小必填；其他字段渐进展开，允许轻量记录，说明书正文细节留 B。 | [I03T](#I03T)、[I03B](#I03B) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160)；[已有证据3](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)；[已有证据4](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941)；[已有证据5](../openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[I03B](#I03B)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
++| [T06-2](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L42) | owner按Project→Case→当前操作者预填，可改；用户明确清空则待指定，不重新补回默认。创建人和准确创建时间另存。 | [I03T](#I03T)、[I03B](#I03B) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160)；[已有证据3](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)；[已有证据4](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941)；[已有证据5](../openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[I03B](#I03B)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
++| [T06-3](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L43) | 可选完整年份日期，不自动套用Project日期；逾期仅提示，不改任务状态或外部交接约定。 | [I03T](#I03T)、[I03B](#I03B) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160)；[已有证据3](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)；[已有证据4](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941)；[已有证据5](../openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[I03B](#I03B)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
++| [T06-4](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L44) | 唯一Task ID、自动编号；同Case同名提示不阻止，防重复保存。多次交接继续使用同一Task主体ID。 | [I03T](#I03T)、[I03B](#I03B)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160)；[已有证据3](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)；[已有证据4](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941)；[已有证据5](../openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[I03B](#I03B)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
++| [T06-5](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L45) | 恢复文本、资料与准确refs；来源、默认值或默认版本变化不覆盖已输入内容，明确提示核对决定/约定依据；外发确认与提交动作不恢复。 | [I03T](#I03T)、[I03B](#I03B)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160)；[已有证据3](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)；[已有证据4](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941)；[已有证据5](../openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[I03B](#I03B)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
+ | [T06-6](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L46) | 从旧Task准备新Task的未提交草稿并关联旧Task；可选择参考旧要求，不复制旧交接、交付、验收或完成状态。 | [I03T](#I03T)、[I03B](#I03B)、[I04A](#I04A) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160)；[已有证据3](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)；[已有证据4](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941)；[已有证据5](../openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I03B](#I03B)、[I04A](#I04A)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T07-1](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L47) | 中心仅使用明确Case筛选或用户选择，不取首Case fallback；来源变化只更新尚未编辑的预填，保留用户文本，并明确核对decision/agreement准确引用。 | [I03T](#I03T) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T07-2](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L48) | 正式Task有一个主Case；无Case可先留未提交草稿，选择或轻建Case后保存，不自动建“杂项Case”。 | [I03T](#I03T) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T07-3](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L49) | 正式保存后主Case固定；Task侧复用P同一组织入口，仅限从未交接、同Case项目加入/移出/改挂，保ID/历史/引用。跨Case、多归属和执行中迁移后议。 | [I03T](#I03T)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T07-4](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L50) | missing、暂不可读、归属异常保留原关系；有projectId但Project缺失不能显示为直属。Task自身可读则保留其内容，依赖父级的写入先校验所需父状态。 | [I03T](#I03T) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T08-1](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L51) | 轻编辑名称、负责人、期望日期、管理优先级及可选用途；状态经业务动作改变，不在属性下拉任意改。 | [I03T](#I03T)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T08-2](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L52) | high/normal/low，默认normal；仅管理排序，不改变外部约定或承诺。 | [I03T](#I03T)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T08-3](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L53) | 执行者来自交接记录，与本地负责人/操作者分别记录；属性编辑不能改派，改派留 E。 | [I03T](#I03T)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T08-4](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L54) | 属性变更保旧值/新值/操作者/准确时间；本地计划变更不追改交接，对外变更经B/E明确处理；结束后的登记纠错留痕保原记录。 | [I03T](#I03T)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
+-| [T08-5](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L55) | 用途是可选轻标签，不引出复杂任务类型、固定工作流或另一套runtime。 | [I03T](#I03T)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |
++| [T07-1](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L47) | 中心仅使用明确Case筛选或用户选择，不取首Case fallback；来源变化只更新尚未编辑的预填，保留用户文本，并明确核对decision/agreement准确引用。 | [I03T](#I03T) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
++| [T07-2](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L48) | 正式Task有一个主Case；无Case可先留未提交草稿，选择或轻建Case后保存，不自动建“杂项Case”。 | [I03T](#I03T) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
++| [T07-3](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L49) | 正式保存后主Case固定；Task侧复用P同一组织入口，仅限从未交接、同Case项目加入/移出/改挂，保ID/历史/引用。跨Case、多归属和执行中迁移后议。 | [I03T](#I03T)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
++| [T07-4](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L50) | missing、暂不可读、归属异常保留原关系；有projectId但Project缺失不能显示为直属。Task自身可读则保留其内容，依赖父级的写入先校验所需父状态。 | [I03T](#I03T) 已交付 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
++| [T08-1](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L51) | 轻编辑名称、负责人、期望日期、管理优先级及可选用途；状态经业务动作改变，不在属性下拉任意改。 | [I03T](#I03T)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
++| [T08-2](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L52) | high/normal/low，默认normal；仅管理排序，不改变外部约定或承诺。 | [I03T](#I03T)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
++| [T08-3](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L53) | 执行者来自交接记录，与本地负责人/操作者分别记录；属性编辑不能改派，改派留 E。 | [I03T](#I03T)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
++| [T08-4](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L54) | 属性变更保旧值/新值/操作者/准确时间；本地计划变更不追改交接，对外变更经B/E明确处理；结束后的登记纠错留痕保原记录。 | [I03T](#I03T)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
++| [T08-5](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L55) | 用途是可选轻标签，不引出复杂任务类型、固定工作流或另一套runtime。 | [I03T](#I03T)、[I04H](#I04H) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。 [I03T](#I03T)、[I04H](#I04H)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)、[RELEASE](#RELEASE)；部分已交付，仍需收口 [当前证据1](../openspec/changes/self/result.md) |
+ | [T09-1](../reference/optracall/openspec/changes/management-hub-task-t-v6/spec.md#L56) | 保留任务说明书/外发与进展/交付与验收，首次brief后记忆；基本属性编辑易达。 | [I03T](#I03T)、[I03B](#I03B)、[I04H](#I04H)、[I04D](#I04D)、[PIA](#PIA) 部分已交付，仍需收口 [已有证据1](../openspec/changes/cpt-i03-task-management/acceptance-map.md)；[已有证据2](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160)；[已有证据3](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22)；[已有证据4](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941)；[已有证据5](../openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md) | 覆盖；[CA05](../openspec/changes/case-gsa-alignment/spec.md#L23)、[CA06](../openspec/changes/case-gsa-alignment/spec.md#L24)、[CA07](../openspec/changes/case-gsa-alignment/spec.md#L25)、[CA08](../openspec/changes/case-gsa-alignment/spec.md#L26)、[CA09](../openspec/changes/case-gsa-alignment/spec.md#L27)、[CA14](../openspec/changes/case-gsa-alignment/spec.md#L32)、[CA15](../openspec/changes/case-gsa-alignment/spec.md#L33)、[CA16](../openspec/changes/case-gsa-alignment/spec.md#L34)；Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 [I03T](#I03T)、[I03B](#I03B)、[I04H](#I04H)、[I04D](#I04D)、[PIA](#PIA)、[TASK-ALIGN](#TASK-ALIGN)、[CASE-S](#CASE-S)、[SELF](#SELF)、[MAIL](#MAIL)；待实施/验收  |

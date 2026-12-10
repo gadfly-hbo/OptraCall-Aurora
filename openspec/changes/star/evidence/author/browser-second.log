@@ -1,0 +1,43 @@
+✖ STAR actual readonly graph/list/filter/old-version original/independent/navigation and reload (8275.222945ms)
+✖ STAR native fullscreen keeps selection/filter across theme and Escape restores view; denied request has explicit focus mode (7850.622411ms)
+✖ STAR narrow equivalent list opens accessible drawer and failed or forbidden refresh removes cached names (7821.338112ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24874.22469
+
+✖ failing tests:
+
+test at tests/browser/decision-map.test.mjs:4:1
+✖ STAR actual readonly graph/list/filter/old-version original/independent/navigation and reload (8275.222945ms)
+  locator.waitFor: Timeout 7000ms exceeded.
+  Call log:
+  [2m  - waiting for locator('.sg-node').first() to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/decision-map.test.mjs:4:330) {
+    name: 'TimeoutError'
+  }
+
+test at tests/browser/decision-map.test.mjs:5:1
+✖ STAR native fullscreen keeps selection/filter across theme and Escape restores view; denied request has explicit focus mode (7850.622411ms)
+  locator.click: Timeout 7000ms exceeded.
+  Call log:
+  [2m  - waiting for locator('[data-node="task:2e0f61dc-0f3f-4380-bdb6-adda7f468e6f"]')[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/decision-map.test.mjs:5:274) {
+    name: 'TimeoutError'
+  }
+
+test at tests/browser/decision-map.test.mjs:6:1
+✖ STAR narrow equivalent list opens accessible drawer and failed or forbidden refresh removes cached names (7821.338112ms)
+  locator.waitFor: Timeout 7000ms exceeded.
+  Call log:
+  [2m  - waiting for locator('.sg-object-list>button').first() to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/decision-map.test.mjs:6:307) {
+    name: 'TimeoutError'
+  }

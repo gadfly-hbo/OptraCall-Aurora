@@ -1,0 +1,13 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/artifacts/star/independent/checkout/reference/ui/case-gsa-04/candidate/OptraCall-Aurora-%E4%BE%A7%E6%A0%8F%E4%B8%8E%E6%98%9F%E5%9B%BE%E5%85%A8%E5%B1%8F-%E5%80%99%E9%80%8904.html
+Call log:
+[2m  - navigating to "file:///workspace/artifacts/star/independent/checkout/reference/ui/case-gsa-04/candidate/OptraCall-Aurora-%E4%BE%A7%E6%A0%8F%E4%B8%8E%E6%98%9F%E5%9B%BE%E5%85%A8%E5%B1%8F-%E5%80%99%E9%80%8904.html", waiting until "load"[22m
+
+    at /workspace/artifacts/star/independent/ui-review.mjs:8:13 {
+  name: 'Error'
+}
+
+Node.js v26.14.0
