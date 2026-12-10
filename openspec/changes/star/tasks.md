@@ -1,0 +1,7 @@
+# STAR tasks
+
+- [x] Base/Issue44/claim and actual04 browser/node/list/nativefull/Esc reading.
+- [x] ST01–02 readonly typed projection/permissions/exact versions/endpoint/client; deterministic RED→GREEN.
+- [x] ST03–04 real SVG/list/original navigation/pan/zoom/filter/fullscreen and errors/keyboard.
+- [ ] ST05–06 actual product/source preservation/appropriate checks/screenshots/cold complete nonauthor.
+- [ ] Actual finalhead/PR/mainCI/merge/finalreceipt then I04D→I04A and stop.

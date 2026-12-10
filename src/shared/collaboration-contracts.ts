@@ -68,6 +68,7 @@ export interface CollaborationReceipt {
  action:'prepare'|'fact'|'request'|'request-update';handoff:Handoff|null;recordId:string;changed:boolean;
 }
 export interface CollaborationCommands {
+ accepted(workspaceId:string,id:string):boolean|null;
  view(workspaceId:string,taskId:string):CollaborationView;
  handoff(workspaceId:string,taskId:string,handoffId:string):HandoffView;
  preview(input:PrepareHandoffInput,options?:{signal?:AbortSignal}):Promise<CollaborationPreflight>;

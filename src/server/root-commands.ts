@@ -1,3 +1,5 @@
+import {readDecisionMap} from './decision-map.ts';
+import type {DecisionMap} from '../shared/decision-map-contracts.ts';
 import {createSelfCompletionCommands} from './self-completions.ts';
 import {SELF_COMPLETION_EVENTS} from './self-completion-schema.ts';
 import type {SelfCompletionCommands,SelfCompletionReceipt} from '../shared/self-completion-contracts.ts';
@@ -133,6 +135,7 @@ function repository<K extends RootKind>(db: DatabaseSync, workspaceId: string, k
 }
 
 export interface RootCommands {
+  decisionMap(workspaceId:string):DecisionMap;
   readonly selfCompletions:SelfCompletionCommands;
   readonly strategies:CaseStrategyCommands;
   readonly goals:GoalCommands;
@@ -318,6 +321,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),...(contents?{contents}:{}),
   });
   return {
+    decisionMap(space){scope(space);const own=!db.isTransaction;if(own)db.exec('BEGIN');try{const result=readDecisionMap({workspaceId,cases:()=>repos.case.list(),tasks:()=>repos.task.list(),goals:()=>goals.list(workspaceId),caseGoal:id=>goals.caseView(workspaceId,id),caseGSA:id=>strategies.view(workspaceId,id),accepted:id=>collaboration.accepted(workspaceId,id)});if(own)db.exec('COMMIT');return result;}catch(e){if(own&&db.isTransaction){try{db.exec('ROLLBACK');}catch{try{db.close();}catch{}fail('STORAGE_UNKNOWN');}}throw e;}},
     selfCompletions,strategies,goals,casePlanning,caseRecords, projectRecords, tasks:taskManagement,briefs:briefCommands,collaboration,
     newOperationId: () => randomUUID(),
     operationResult(targetWorkspace, operationId) {
