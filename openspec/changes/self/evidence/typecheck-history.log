@@ -1,0 +1,5 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+src/client/tasks.tsx(80,1051): error TS2552: Cannot find name 'navigate'. Did you mean 'navigator'?

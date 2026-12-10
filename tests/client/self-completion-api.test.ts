@@ -1,0 +1,29 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';
+import {createSelfCompletionClient,selfReceipt,selfView} from '../../src/client/self-completion-api.ts';
+import {selfDraftKey,holdSelf,settleSelf,readSelfEntries,otherTaskWrites} from '../../src/client/self-completion-storage.ts';
+import type {SelfEntry} from '../../src/client/self-completion-storage.ts';
+import type {TaskRoot} from '../../src/shared/root-contracts.ts';
+const w=randomUUID(),id=randomUUID(),operationId=randomUUID(),actor={kind:'local' as const,id:'synthetic:client',name:'本地操作者'},at='2026-12-10T12:00:00.000Z';
+const task:TaskRoot={kind:'task',id,workspaceId:w,caseId:null,projectId:null,code:'T-000001',name:'真实Task',creator:actor,owner:actor,revision:2,createdAt:at,updatedAt:at,summary:'',purpose:'',dueDate:null,priority:'normal',status:'done'};
+const input={workspaceId:w,operationId,taskId:id,expectedRevision:1,action:'complete' as const,note:'原完成事实'};
+const record={id:randomUUID(),workspaceId:w,taskId:id,caseId:null,projectId:null,taskRevision:2,action:'complete' as const,originalStatus:'draft' as const,note:input.note,reason:null,correctsId:null,actor,recordedAt:at,operationId};
+const receipt={contract:'aurora.self-completion-mutation/1' as const,workspaceId:w,operationId,item:task,record};
+test('SF02/05 client binds exact Task/operation/fact and queries original before unchanged retry; failed original read never becomes absence',async()=>{
+ assert(selfReceipt(receipt,input));for(const bad of [{...receipt,item:{...task,id:randomUUID()}},{...receipt,operationId:randomUUID()},{...receipt,record:{...record,recordedAt:undefined}},{...receipt,record:{...record,note:'另一份事实'}},{...receipt,record:{...record,taskRevision:99}}])assert.equal(selfReceipt(bad,input),false);
+ const view={contract:'aurora.self-completion/1',item:task,current:{...record,actor:{name:actor.name,id:actor.id,kind:'local'}},history:[record],canComplete:false,canCorrect:true,qualification:'known_local'};assert(selfView(view,w,id));assert(!selfView({...view,current:{...record,id:randomUUID()}},w,id));
+ const calls:{path:string;method:string;body:unknown}[]=[];const api=createSelfCompletionClient((async(path,init)=>{calls.push({path:String(path),method:init?.method??'GET',body:init?.body?JSON.parse(String(init.body)):null});return Response.json(init?.method==='POST'?receipt:{contract:'aurora.operation/1',workspaceId:w,operationId,state:'not_found',item:null});}) as typeof fetch);
+ assert.deepEqual(await api.resolve(input),receipt);assert.equal(calls[0]!.path,`/api/operations/${operationId}`);assert.equal(calls[0]!.method,'GET');assert.deepEqual(calls[1]!.body,(({taskId,...body})=>body)(input));
+ let posts=0;const failed=createSelfCompletionClient((async(_path,init)=>{if(init?.method==='POST')posts++;return Response.json({error:{code:'STORAGE_UNKNOWN'}},{status:503});}) as typeof fetch);await assert.rejects(failed.resolve(input));assert.equal(posts,0);
+ const foreign=createSelfCompletionClient((async(_path,init)=>{if(init?.method==='POST')posts++;return Response.json({contract:'aurora.operation/1',workspaceId:randomUUID(),operationId,state:'not_found',item:null});}) as typeof fetch);await assert.rejects(foreign.resolve(input));assert.equal(posts,0);
+ const committed=createSelfCompletionClient((async(_path,init)=>{if(init?.method==='POST')posts++;return Response.json({contract:'aurora.operation/1',workspaceId:w,operationId,state:'committed',item:receipt});}) as typeof fetch);assert.deepEqual(await committed.resolve(input),receipt);assert.equal(posts,0);
+});
+test('SF05 device recovery settles one operation without deleting another-window draft/request, and known pending/invalid indexes block quick writes',()=>{
+ const values=new Map<string,string>(),previousStorage=Object.getOwnPropertyDescriptor(globalThis,'localStorage'),previousWindow=Object.getOwnPropertyDescriptor(globalThis,'window');
+ const storage={get length(){return values.size;},key(n:number){return [...values.keys()][n]??null;},getItem(k:string){return values.get(k)??null;},setItem(k:string,v:string){values.set(k,String(v));},removeItem(k:string){values.delete(k);}};
+ Object.defineProperty(globalThis,'localStorage',{value:storage,configurable:true});Object.defineProperty(globalThis,'window',{value:new EventTarget(),configurable:true});
+ try{const key=selfDraftKey(w,id,'complete'),old:SelfEntry={input,draftKey:key,title:'原窗口'},next:SelfEntry={input:{...input,operationId:randomUUID(),expectedRevision:2,note:'另一窗口新稿'},draftKey:key,title:'另一窗口'};holdSelf(old);holdSelf(next);const raw=JSON.stringify({text:next.input.action==='complete'?next.input.note:'',baseRevision:2,pending:next});storage.setItem(key,raw);assert(otherTaskWrites(w,id,input.operationId));settleSelf(old);assert.deepEqual(readSelfEntries(w),[next]);assert.equal(storage.getItem(key),raw);
+  storage.setItem(`aurora.brief.${w}.${id}.actor.editor.pending`,JSON.stringify({input:{operationId:randomUUID()}}));assert(otherTaskWrites(w,id,next.input.operationId));storage.removeItem(`aurora.brief.${w}.${id}.actor.editor.pending`);assert(!otherTaskWrites(w,id,next.input.operationId));
+  settleSelf(next,true);assert.equal(readSelfEntries(w).length,0);assert.equal(readSelfEntries(w,true)[0]!.input.operationId,next.input.operationId);assert.equal(JSON.parse(storage.getItem(key)!).text,'另一窗口新稿');
+  storage.setItem(`aurora.self.pending.${w}.${randomUUID()}`,'broken original');assert.throws(()=>readSelfEntries(w));assert.throws(()=>otherTaskWrites(w,id));
+ }finally{if(previousStorage)Object.defineProperty(globalThis,'localStorage',previousStorage);else delete (globalThis as Record<string,unknown>).localStorage;if(previousWindow)Object.defineProperty(globalThis,'window',previousWindow);else delete (globalThis as Record<string,unknown>).window;}
+});

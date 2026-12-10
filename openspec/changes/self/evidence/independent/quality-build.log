@@ -1,0 +1,11 @@
+COMMAND ['node', 'node_modules/typescript/bin/tsc', '--noEmit']
+EXIT 0
+COMMAND ['node', 'scripts/check-boundaries.mjs']
+Source layer and current SDK-import boundaries passed.
+EXIT 0
+COMMAND ['node', 'scripts/build.mjs']
+Built local host, typed client module and Case/Project React product UI.
+EXIT 0
+COMMAND ['node', 'scripts/smoke.mjs']
+Built CLI, exact UI asset hashes/CSP, Case planning/Task exact-reference HTTP persistence, SIGTERM and workspace reopening passed.
+EXIT 0

@@ -1,0 +1,6 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+src/client/self-completion-api.ts(17,210): error TS18046: 'x.current' is of type 'unknown'.
+src/client/self-completion-api.ts(36,90): error TS2339: Property 'mayHaveApplied' does not exist on type 'ManagementClientError'.

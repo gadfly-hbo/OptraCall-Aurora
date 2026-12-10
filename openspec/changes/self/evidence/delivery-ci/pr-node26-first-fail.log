@@ -1,0 +1,669 @@
+﻿2026-12-10T12:48:32.9455325Z Current runner version: '2.338.2'
+2026-12-10T12:48:32.9481064Z ##[group]Runner Image Provisioner
+2026-12-10T12:48:32.9482016Z Hosted Compute Agent
+2026-12-10T12:48:32.9482549Z Version: 20261111.635
+2026-12-10T12:48:32.9483191Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T12:48:32.9483848Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T12:48:32.9484478Z Worker ID: {ba1031d7-92bb-4f38-8af2-a9b92b26952e}
+2026-12-10T12:48:32.9485146Z Region: westus3
+2026-12-10T12:48:32.9485640Z Cloud: Azure
+2026-12-10T12:48:32.9486133Z ##[endgroup]
+2026-12-10T12:48:32.9487825Z ##[group]Operating System
+2026-12-10T12:48:32.9488843Z Ubuntu
+2026-12-10T12:48:32.9489373Z 24.04.5
+2026-12-10T12:48:32.9489847Z LTS
+2026-12-10T12:48:32.9490361Z ##[endgroup]
+2026-12-10T12:48:32.9490873Z ##[group]Runner Image
+2026-12-10T12:48:32.9491442Z Image: ubuntu-24.04
+2026-12-10T12:48:32.9491975Z Version: 20261129.29.1
+2026-12-10T12:48:32.9493158Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-10T12:48:32.9494541Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-10T12:48:32.9495431Z ##[endgroup]
+2026-12-10T12:48:32.9496482Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T12:48:32.9499025Z Contents: read
+2026-12-10T12:48:32.9499645Z Metadata: read
+2026-12-10T12:48:32.9500184Z ##[endgroup]
+2026-12-10T12:48:32.9502379Z Secret source: Actions
+2026-12-10T12:48:32.9503321Z Cache mode: write
+2026-12-10T12:48:32.9503946Z Prepare workflow directory
+2026-12-10T12:48:32.9891788Z Prepare all required actions
+2026-12-10T12:48:32.9964735Z Getting action download info
+2026-12-10T12:48:33.3783791Z Download action repository 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)
+2026-12-10T12:48:33.4780824Z Download action repository 'actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38' (SHA:249970729cb0ef3589644e2896645e5dc5ba9c38)
+2026-12-10T12:48:33.6729981Z Complete job name: check (Node 26.14.0)
+2026-12-10T12:48:33.7830376Z ##[group]Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+2026-12-10T12:48:33.7831353Z with:
+2026-12-10T12:48:33.7831794Z   repository: gadfly-hbo/OptraCall-Aurora
+2026-12-10T12:48:33.7835671Z   token: ***
+2026-12-10T12:48:33.7836058Z   ssh-strict: true
+2026-12-10T12:48:33.7836447Z   ssh-user: git
+2026-12-10T12:48:33.7836857Z   persist-credentials: true
+2026-12-10T12:48:33.7837298Z   clean: true
+2026-12-10T12:48:33.7837706Z   sparse-checkout-cone-mode: true
+2026-12-10T12:48:33.7838452Z   fetch-depth: 1
+2026-12-10T12:48:33.7838851Z   fetch-tags: false
+2026-12-10T12:48:33.7839251Z   show-progress: true
+2026-12-10T12:48:33.7839651Z   lfs: false
+2026-12-10T12:48:33.7840021Z   submodules: false
+2026-12-10T12:48:33.7840426Z   set-safe-directory: true
+2026-12-10T12:48:33.7840882Z   allow-unsafe-pr-checkout: false
+2026-12-10T12:48:33.7841631Z ##[endgroup]
+2026-12-10T12:48:34.3262174Z Syncing repository: gadfly-hbo/OptraCall-Aurora
+2026-12-10T12:48:34.3265106Z ##[group]Getting Git version info
+2026-12-10T12:48:34.3265968Z Working directory is '/home/runner/work/OptraCall-Aurora/OptraCall-Aurora'
+2026-12-10T12:48:34.3267167Z [command]/usr/bin/git version
+2026-12-10T12:48:34.3383760Z git version 2.56.1
+2026-12-10T12:48:34.3407280Z ##[endgroup]
+2026-12-10T12:48:34.3426050Z Temporarily overriding HOME='/home/runner/work/_temp/930622d8-5319-4a7c-85bb-b29aa4dfeb37' before making global git config changes
+2026-12-10T12:48:34.3428603Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T12:48:34.3433592Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/OptraCall-Aurora/OptraCall-Aurora
+2026-12-10T12:48:34.3542168Z Deleting the contents of '/home/runner/work/OptraCall-Aurora/OptraCall-Aurora'
+2026-12-10T12:48:34.3548253Z ##[group]Determining repository object format
+2026-12-10T12:48:34.3549973Z ##[endgroup]
+2026-12-10T12:48:34.3551205Z ##[group]Initializing the repository
+2026-12-10T12:48:34.3554716Z [command]/usr/bin/git init /home/runner/work/OptraCall-Aurora/OptraCall-Aurora
+2026-12-10T12:48:34.3703200Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-10T12:48:34.3705366Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-10T12:48:34.3707223Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-10T12:48:34.3708896Z hint: call:
+2026-12-10T12:48:34.3709767Z hint:
+2026-12-10T12:48:34.3710789Z hint: 	git config --global init.defaultBranch <name>
+2026-12-10T12:48:34.3712201Z hint:
+2026-12-10T12:48:34.3713505Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-10T12:48:34.3715319Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-10T12:48:34.3716870Z hint:
+2026-12-10T12:48:34.3717774Z hint: 	git branch -m <name>
+2026-12-10T12:48:34.3718929Z hint:
+2026-12-10T12:48:34.3720245Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-10T12:48:34.3723413Z Initialized empty Git repository in /home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git/
+2026-12-10T12:48:34.3729361Z [command]/usr/bin/git remote add origin https://github.com/gadfly-hbo/OptraCall-Aurora
+2026-12-10T12:48:34.3808482Z ##[endgroup]
+2026-12-10T12:48:34.3811589Z ##[group]Disabling automatic garbage collection
+2026-12-10T12:48:34.3813302Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-10T12:48:34.3850481Z ##[endgroup]
+2026-12-10T12:48:34.3852445Z ##[group]Setting up auth
+2026-12-10T12:48:34.3853725Z Removing SSH command configuration
+2026-12-10T12:48:34.3860988Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T12:48:34.3928022Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T12:48:34.4403787Z Removing HTTP extra header
+2026-12-10T12:48:34.4412672Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T12:48:34.4452733Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T12:48:34.4662382Z Removing includeIf entries pointing to credentials config files
+2026-12-10T12:48:34.4670635Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T12:48:34.4712758Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T12:48:34.4930589Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-66edbf18-7afd-4d46-b5d2-24fe6118e698.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-10T12:48:34.4974637Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git.path /home/runner/work/_temp/git-credentials-66edbf18-7afd-4d46-b5d2-24fe6118e698.config
+2026-12-10T12:48:34.5020482Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-66edbf18-7afd-4d46-b5d2-24fe6118e698.config
+2026-12-10T12:48:34.5056848Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-66edbf18-7afd-4d46-b5d2-24fe6118e698.config
+2026-12-10T12:48:34.5091736Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-66edbf18-7afd-4d46-b5d2-24fe6118e698.config
+2026-12-10T12:48:34.5122746Z ##[endgroup]
+2026-12-10T12:48:34.5123478Z ##[group]Fetching the repository
+2026-12-10T12:48:34.5131670Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9e7bf32026e6f2f52d6c6eba77c0860961687e31:refs/remotes/pull/43/merge
+2026-12-10T12:48:50.7631901Z From https://github.com/gadfly-hbo/OptraCall-Aurora
+2026-12-10T12:48:50.7635369Z  * [new ref]         9e7bf32026e6f2f52d6c6eba77c0860961687e31 -> pull/43/merge
+2026-12-10T12:48:50.7641808Z ##[endgroup]
+2026-12-10T12:48:50.7643591Z ##[group]Determining the checkout info
+2026-12-10T12:48:50.7645355Z ##[endgroup]
+2026-12-10T12:48:50.7646341Z [command]/usr/bin/git sparse-checkout disable
+2026-12-10T12:48:50.7704003Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-10T12:48:50.7740062Z ##[group]Checking out the ref
+2026-12-10T12:48:50.7742605Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/43/merge
+2026-12-10T12:48:51.8054823Z Updating files:  48% (3339/6936)
+2026-12-10T12:48:51.8289710Z Updating files:  49% (3399/6936)
+2026-12-10T12:48:51.8473056Z Updating files:  50% (3468/6936)
+2026-12-10T12:48:51.8794966Z Updating files:  51% (3538/6936)
+2026-12-10T12:48:51.8980493Z Updating files:  52% (3607/6936)
+2026-12-10T12:48:51.9180760Z Updating files:  53% (3677/6936)
+2026-12-10T12:48:51.9353375Z Updating files:  54% (3746/6936)
+2026-12-10T12:48:51.9609964Z Updating files:  55% (3815/6936)
+2026-12-10T12:48:51.9921759Z Updating files:  56% (3885/6936)
+2026-12-10T12:48:52.0030739Z Updating files:  57% (3954/6936)
+2026-12-10T12:48:52.0239193Z Updating files:  58% (4023/6936)
+2026-12-10T12:48:52.0513590Z Updating files:  59% (4093/6936)
+2026-12-10T12:48:52.0818674Z Updating files:  60% (4162/6936)
+2026-12-10T12:48:52.1095997Z Updating files:  61% (4231/6936)
+2026-12-10T12:48:52.1277489Z Updating files:  62% (4301/6936)
+2026-12-10T12:48:52.1557729Z Updating files:  63% (4370/6936)
+2026-12-10T12:48:52.1775539Z Updating files:  64% (4440/6936)
+2026-12-10T12:48:52.1991292Z Updating files:  65% (4509/6936)
+2026-12-10T12:48:52.2061854Z Updating files:  66% (4578/6936)
+2026-12-10T12:48:52.2191777Z Updating files:  67% (4648/6936)
+2026-12-10T12:48:52.2255464Z Updating files:  68% (4717/6936)
+2026-12-10T12:48:52.2360186Z Updating files:  69% (4786/6936)
+2026-12-10T12:48:52.2624281Z Updating files:  70% (4856/6936)
+2026-12-10T12:48:52.2718348Z Updating files:  71% (4925/6936)
+2026-12-10T12:48:52.2858254Z Updating files:  72% (4994/6936)
+2026-12-10T12:48:52.3395051Z Updating files:  73% (5064/6936)
+2026-12-10T12:48:52.3531876Z Updating files:  74% (5133/6936)
+2026-12-10T12:48:52.3652177Z Updating files:  75% (5202/6936)
+2026-12-10T12:48:52.3791996Z Updating files:  76% (5272/6936)
+2026-12-10T12:48:52.3991380Z Updating files:  77% (5341/6936)
+2026-12-10T12:48:52.4718486Z Updating files:  78% (5411/6936)
+2026-12-10T12:48:52.4870902Z Updating files:  79% (5480/6936)
+2026-12-10T12:48:52.4973964Z Updating files:  80% (5549/6936)
+2026-12-10T12:48:52.5043813Z Updating files:  81% (5619/6936)
+2026-12-10T12:48:52.5092131Z Updating files:  82% (5688/6936)
+2026-12-10T12:48:52.5173813Z Updating files:  83% (5757/6936)
+2026-12-10T12:48:52.5210390Z Updating files:  84% (5827/6936)
+2026-12-10T12:48:52.5255017Z Updating files:  85% (5896/6936)
+2026-12-10T12:48:52.5306734Z Updating files:  86% (5965/6936)
+2026-12-10T12:48:52.5359816Z Updating files:  87% (6035/6936)
+2026-12-10T12:48:52.5602091Z Updating files:  88% (6104/6936)
+2026-12-10T12:48:52.5711036Z Updating files:  89% (6174/6936)
+2026-12-10T12:48:52.5746391Z Updating files:  90% (6243/6936)
+2026-12-10T12:48:52.5796488Z Updating files:  91% (6312/6936)
+2026-12-10T12:48:52.5887668Z Updating files:  92% (6382/6936)
+2026-12-10T12:48:52.6234061Z Updating files:  93% (6451/6936)
+2026-12-10T12:48:52.6446586Z Updating files:  94% (6520/6936)
+2026-12-10T12:48:52.6522648Z Updating files:  95% (6590/6936)
+2026-12-10T12:48:52.6627279Z Updating files:  96% (6659/6936)
+2026-12-10T12:48:52.6676644Z Updating files:  97% (6728/6936)
+2026-12-10T12:48:52.6712337Z Updating files:  98% (6798/6936)
+2026-12-10T12:48:52.6746263Z Updating files:  99% (6867/6936)
+2026-12-10T12:48:52.6746866Z Updating files: 100% (6936/6936)
+2026-12-10T12:48:52.6747512Z Updating files: 100% (6936/6936), done.
+2026-12-10T12:48:52.6878311Z Note: switching to 'refs/remotes/pull/43/merge'.
+2026-12-10T12:48:52.6878962Z 
+2026-12-10T12:48:52.6879310Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-10T12:48:52.6880495Z changes and commit them, and you can discard any commits you make in this
+2026-12-10T12:48:52.6881257Z state without impacting any branches by switching back to a branch.
+2026-12-10T12:48:52.6881695Z 
+2026-12-10T12:48:52.6881985Z If you want to create a new branch to retain commits you create, you may
+2026-12-10T12:48:52.6882680Z do so (now or later) by using -c with the switch command. Example:
+2026-12-10T12:48:52.6883079Z 
+2026-12-10T12:48:52.6883238Z   git switch -c <new-branch-name>
+2026-12-10T12:48:52.6883501Z 
+2026-12-10T12:48:52.6883661Z Or undo this operation with:
+2026-12-10T12:48:52.6883905Z 
+2026-12-10T12:48:52.6884045Z   git switch -
+2026-12-10T12:48:52.6884233Z 
+2026-12-10T12:48:52.6884596Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-10T12:48:52.6885138Z 
+2026-12-10T12:48:52.6885727Z HEAD is now at 9e7bf32 Merge dbec61f083611ac6a4c8267345d1580c1f0a5461 into d8eed1d30d8772d6a97582ad4cf6f6fb1f4aeb28
+2026-12-10T12:48:52.6957401Z ##[endgroup]
+2026-12-10T12:48:52.7004531Z [command]/usr/bin/git log -1 --format=%H
+2026-12-10T12:48:52.7035924Z 9e7bf32026e6f2f52d6c6eba77c0860961687e31
+2026-12-10T12:48:52.7336966Z ##[group]Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+2026-12-10T12:48:52.7337339Z with:
+2026-12-10T12:48:52.7337554Z   node-version: 26.14.0
+2026-12-10T12:48:52.7337816Z   cache: npm
+2026-12-10T12:48:52.7338127Z   check-latest: false
+2026-12-10T12:48:52.7340878Z   token: ***
+2026-12-10T12:48:52.7341108Z   package-manager-cache: true
+2026-12-10T12:48:52.7341350Z ##[endgroup]
+2026-12-10T12:48:52.8804487Z Attempting to download 26.14.0...
+2026-12-10T12:48:54.0051014Z Acquiring 26.14.0 - x64 from https://github.com/actions/node-versions/releases/download/26.14.0-46561881984/node-26.14.0-linux-x64.tar.gz
+2026-12-10T12:48:54.6432392Z Extracting ...
+2026-12-10T12:48:54.6564244Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/518adf74-6b82-4f76-8ac2-c3d443abfa0f -f /home/runner/work/_temp/5f94f67f-0d58-4080-84ce-1e1d74fb965e
+2026-12-10T12:48:55.9898184Z Adding to the cache ...
+2026-12-10T12:48:57.4190114Z ##[group]Environment details
+2026-12-10T12:48:57.6448368Z node: v26.14.0
+2026-12-10T12:48:57.6448632Z npm: 11.21.3
+2026-12-10T12:48:57.6448829Z yarn: 1.22.22
+2026-12-10T12:48:57.6449512Z ##[endgroup]
+2026-12-10T12:48:57.6467700Z [command]/opt/hostedtoolcache/node/26.14.0/x64/bin/npm config get cache
+2026-12-10T12:48:57.7463396Z /home/runner/.npm
+2026-12-10T12:48:57.9687450Z Cache hit for: node-cache-Linux-x64-npm-e999cac9955f3c5fdb3c8b9dab8d62b866dc5538af7ee5073b2dc253dc6bf4b9
+2026-12-10T12:48:58.9685653Z Received 20189625 of 20189625 (100.0%), 25.1 MBs/sec
+2026-12-10T12:48:58.9686234Z Cache Size: ~19 MB (20189625 B)
+2026-12-10T12:48:58.9712815Z [command]/usr/bin/tar -xf /home/runner/work/_temp/2907a4a6-f15f-42e6-9f5e-9eed5b5a252f/cache.tzst -P -C /home/runner/work/OptraCall-Aurora/OptraCall-Aurora --use-compress-program unzstd
+2026-12-10T12:48:58.9990944Z Cache restored successfully
+2026-12-10T12:48:59.0002892Z Cache restored from key: node-cache-Linux-x64-npm-e999cac9955f3c5fdb3c8b9dab8d62b866dc5538af7ee5073b2dc253dc6bf4b9
+2026-12-10T12:48:59.0178822Z ##[group]Run npm ci
+2026-12-10T12:48:59.0179189Z [36;1mnpm ci[0m
+2026-12-10T12:48:59.0212593Z shell: /usr/bin/bash -e {0}
+2026-12-10T12:48:59.0212893Z ##[endgroup]
+2026-12-10T12:49:00.0756111Z 
+2026-12-10T12:49:00.0765154Z > optracall-aurora@0.1.0 preinstall
+2026-12-10T12:49:00.0766336Z > node scripts/check-node.mjs
+2026-12-10T12:49:00.0766960Z 
+2026-12-10T12:49:00.1117590Z 
+2026-12-10T12:49:00.1118977Z added 20 packages, and audited 21 packages in 1s
+2026-12-10T12:49:00.1128494Z 
+2026-12-10T12:49:00.1129140Z found 0 vulnerabilities
+2026-12-10T12:49:00.1436929Z ##[group]Run npm run check
+2026-12-10T12:49:00.1437437Z [36;1mnpm run check[0m
+2026-12-10T12:49:00.1466293Z shell: /usr/bin/bash -e {0}
+2026-12-10T12:49:00.1466580Z ##[endgroup]
+2026-12-10T12:49:00.2516511Z 
+2026-12-10T12:49:00.2517356Z > optracall-aurora@0.1.0 check
+2026-12-10T12:49:00.2518563Z > npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke
+2026-12-10T12:49:00.2519131Z 
+2026-12-10T12:49:00.3748684Z 
+2026-12-10T12:49:00.3749641Z > optracall-aurora@0.1.0 typecheck
+2026-12-10T12:49:00.3750294Z > tsc --noEmit
+2026-12-10T12:49:00.3750624Z 
+2026-12-10T12:49:01.6498693Z 
+2026-12-10T12:49:01.6500197Z > optracall-aurora@0.1.0 check:boundaries
+2026-12-10T12:49:01.6500887Z > node scripts/check-boundaries.mjs
+2026-12-10T12:49:01.6501212Z 
+2026-12-10T12:49:02.1291319Z Source layer and current SDK-import boundaries passed.
+2026-12-10T12:49:02.2504572Z 
+2026-12-10T12:49:02.2505696Z > optracall-aurora@0.1.0 test
+2026-12-10T12:49:02.2507050Z > node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs
+2026-12-10T12:49:02.2507799Z 
+2026-12-10T12:49:02.5731137Z ✔ uses read-only same-origin routes and preserves explicit integration states (76.116639ms)
+2026-12-10T12:49:02.5794930Z ✔ rejects incompatible health contracts and misleading integration readiness (16.178629ms)
+2026-12-10T12:49:02.5862898Z ✔ rejects invalid workspace identity and metadata instead of inventing defaults (4.303164ms)
+2026-12-10T12:49:02.5905001Z ✔ reports HTTP failure safely without echoing a response body or retrying (0.545393ms)
+2026-12-10T12:49:02.5970233Z ✔ distinguishes invalid JSON from transport failure without leaking errors (1.72117ms)
+2026-12-10T12:49:02.6002598Z ✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.45716ms)
+2026-12-10T12:49:02.6069847Z ✔ an already cancelled request performs no network work (2.953704ms)
+2026-12-10T12:49:02.6113209Z ✔ an explicit service URL is used without copying credentials or query data (0.853564ms)
+2026-12-10T12:49:03.0004049Z ✔ BV05/07 client: actual Brief envelopes reject foreign roots, nested sources, duplicate refs and a different private actor (262.344386ms)
+2026-12-10T12:49:03.0160544Z ✔ BV04 client: unknown save reads the exact receipt before retry; unavailable and malformed receipts never become absence (96.098419ms)
+2026-12-10T12:49:03.0770571Z ✔ XF02/04/07 client: actual Case planning views/history/receipts reject foreign scopes, forged origins and frozen Task bases (236.215831ms)
+2026-12-10T12:49:03.0800446Z ✔ I02B client: nested records/summary references and accurate history cannot cross their requested workspace/Case (50.560696ms)
+2026-12-10T12:49:03.0855270Z ✔ I02B client: lost acknowledgement resolves the original immutable receipt without posting or switching to latest (1.535299ms)
+2026-12-10T12:49:03.0872770Z ✔ I02B client: only an atomically rejected original retry is known unapplied; inaccessible results stay unknown (2.006305ms)
+2026-12-10T12:49:03.4831031Z ✔ CS03/06 real Strategy receipts reject cross-target, mismatched references and incomplete assignment provenance (199.857675ms)
+2026-12-10T12:49:03.4833371Z ✔ CS06 original operation unavailability never becomes absence or a new write (67.112602ms)
+2026-12-10T12:49:03.7580402Z ✔ H01/08 client: real prepare/fact/request receipts and original UNKNOWN recovery preserve identities and payload (323.340165ms)
+2026-12-10T12:49:03.7583014Z ✔ H09 client: actual view validates linked versions, handoff states, scoped facts and immutable request identities (115.38328ms)
+2026-12-10T12:49:03.7610548Z ✔ H03/08 file client: a missing/unreadable original is not success or a new upload; completed exact receipt needs no bytes replay (1.980401ms)
+2026-12-10T12:49:03.7764900Z ✔ the explicit React boundary provides transport without markup or network side effects (7.53011ms)
+2026-12-10T12:49:03.7780787Z ✔ separate React boundaries preserve separately supplied clients (2.819662ms)
+2026-12-10T12:49:03.7835638Z ✔ a consumer outside an explicit boundary cannot silently create a global client (1.108112ms)
+2026-12-10T12:49:04.2603380Z ✔ the typed client reads the real local service and preserves workspace identity after restart (525.578278ms)
+2026-12-10T12:49:04.2950525Z ✔ ML01: overlapping inbox/sent classification counts Tasks once, and Case/search drill-down share the same rows (31.49191ms)
+2026-12-10T12:49:04.3010242Z ✔ ML01/07: unavailable or historically unknown collaboration does not become a complete zero inbox (0.747704ms)
+2026-12-10T12:49:04.3100632Z ✔ ML05: preference controls merge latest fields, preserve unknown fields, and explicitly report failed writes (0.629093ms)
+2026-12-10T12:49:04.3130365Z ✔ ML06: stored positions cannot navigate to external, script, filesystem or unknown application routes (2.423855ms)
+2026-12-10T12:49:04.3160505Z ✔ management client rejects misleading event actor, parent/Case assignment and invalid metadata before rendering (68.141386ms)
+2026-12-10T12:49:04.3192900Z ✔ management client marks a lost write response UNKNOWN and checks the original operation without automatic duplicate writes (2.161739ms)
+2026-12-10T12:49:04.3214263Z ✔ management client never turns an arbitrary server error field into its public error code/message (0.909718ms)
+2026-12-10T12:49:04.3230125Z ✔ PC03 client: Project versions/history/receipts enforce workspace, Project, Case, record and kind identity (5.406738ms)
+2026-12-10T12:49:04.3260289Z ✔ PC03 client: unknown original queries before unchanged retry; unavailable original never becomes absence (0.852727ms)
+2026-12-10T12:49:04.3266352Z ✔ SF02/05 client binds exact Task/operation/fact and queries original before unchanged retry; failed original read never becomes absence (109.920736ms)
+2026-12-10T12:49:04.3312016Z ✔ SF05 device recovery settles one operation without deleting another-window draft/request, and known pending/invalid indexes block quick writes (10.229803ms)
+2026-12-10T12:49:04.6728626Z ✔ TC05/07 client: actual Task envelopes validate parent, scope, exact source versions and immutable identities (279.762935ms)
+2026-12-10T12:49:04.6820521Z ✔ TC07 client: UNKNOWN queries the exact operation; inaccessible is not absence and safe retry never changes input (70.013453ms)
+2026-12-10T12:49:04.7065816Z ✔ client cannot reach host storage or Node resources, including dynamic imports (31.01599ms)
+2026-12-10T12:49:04.7074259Z ✔ shared contracts stay browser-safe; only future approved Pi adapter can import Runtime (10.454528ms)
+2026-12-10T12:49:04.7121101Z ✔ relative same-layer and shared imports pass; computed imports fail closed (20.315464ms)
+2026-12-10T12:49:04.7150432Z ✔ server cannot bypass source boundaries through absolute paths or module URLs (8.872294ms)
+2026-12-10T12:49:04.7180226Z ✔ I03B: only the reviewed Markdown leaf can import Marked/CJK; arbitrary clients and subpaths remain closed (17.411609ms)
+2026-12-10T12:49:04.7204414Z ✔ BV06 FE06: real React renderer retains CJK Markdown structure and unique anchors without HTML, unsafe links or image loads (316.888588ms)
+2026-12-10T12:49:04.7228040Z ✔ only exact main push CI and both successful matrix jobs authorize adoption (1.670027ms)
+2026-12-10T12:49:04.7260935Z ✔ PID is insufficient: process command, token and start time must match (0.272264ms)
+2026-12-10T12:49:04.7262421Z ✔ setup success proves its owned process group has exited (25.240192ms)
+2026-12-10T12:49:13.4565046Z ✔ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (6675.911751ms)
+2026-12-10T12:49:13.8583309Z ✔ first update from the actual old launcher opens through the new worker without a second click (2549.589638ms)
+2026-12-10T12:49:13.8707122Z ✔ Mac UI: fixed loopback product URL rejects arbitrary ports and command text (1.365859ms)
+2026-12-10T12:49:13.8708938Z ✔ Mac UI: exact healthy product uses system open directly once with bounded timeout (48.871196ms)
+2026-12-10T12:49:13.8709803Z ✔ Mac UI: wrong version, failed health, missing HTML and unreadable endpoint never open (1.876163ms)
+2026-12-10T12:49:13.8710933Z ✔ Mac UI: native error or timeout retains manual URL without throwing Host failure (4.152765ms)
+2026-12-10T12:49:13.8711910Z ✔ Mac UI: Linux checks return a manual address and never invoke a native browser (0.637232ms)
+2026-12-10T12:49:13.8713164Z ✔ BV03/04/05: private CAS drafts, no-op metadata, refs-only versions and immutable originals (235.480069ms)
+2026-12-10T12:49:13.8714731Z ✔ BV05/09: Task and saved-version baselines guard stale drafts; ended parents require explicit correction (97.605117ms)
+2026-12-10T12:49:13.8716556Z ✔ BV07: source versions and metadata are exact; forged scope, unknown versions, HTML URLs and duplicate refs rejected (84.078801ms)
+2026-12-10T12:49:13.8720532Z ✔ BV04: atomic rollback and lost COMMIT ACK preserve exact operation and freeze all write capabilities (129.815454ms)
+2026-12-10T12:49:13.8722261Z ✔ BV02/07: initial full Markdown and selections form v1 atomically with the new Task (71.757553ms)
+2026-12-10T12:49:13.8724012Z ✔ BV02/03/04: real HTTP incomplete v1, private draft, immutable explicit save and restart receipt (346.335141ms)
+2026-12-10T12:49:13.8725758Z ✔ BV02: exact schema6 upgrade retains every row and receipt; legacy Task has no invented Brief (424.292847ms)
+2026-12-10T12:49:13.8727690Z ✔ XF04 (BV10 HTTP): usage is computed from exact saved manifests, unknown Case version is not empty usage (129.928623ms)
+2026-12-10T12:49:13.8730054Z ✔ BV07/08: a previously verified missing source is retained exactly; a new unverified reference cannot be introduced (98.417299ms)
+2026-12-10T12:49:13.8732161Z ✔ BV08: version pagination is complete, strictly descending and read-only; every exact older version remains available (344.909806ms)
+2026-12-10T12:49:13.8734033Z ✔ BV09: Brief saves preserve all external or ended states; controlled root-state fixtures do not invent external facts (193.11132ms)
+2026-12-10T12:49:13.8735849Z ✔ BV04 HTTP capacity: 200k CJK characters persist exactly; oversized JSON and malformed Unicode preserve the private draft (124.663734ms)
+2026-12-10T12:49:13.8737634Z ✔ I02: recognized I01 schema2 upgrades without rewriting roots, old events or receipts (211.122544ms)
+2026-12-10T12:49:13.8739733Z ✔ I02B: real HTTP persists exact summary/history, protects input and resolves the original operation after restart (318.696352ms)
+2026-12-10T12:49:13.8741489Z ✔ I02B: recognized v3 upgrades additively without rewriting existing roots, CP events, receipts or workspace (360.662442ms)
+2026-12-10T12:49:13.8743101Z ✔ I02B: independent decisions persist and replay returns the exact original record receipt (172.868601ms)
+2026-12-10T12:49:13.8744593Z ✔ I02B: correction, replacement and withdrawal preserve exact originals and unrelated decisions (108.815134ms)
+2026-12-10T12:49:13.8746378Z ✔ I02B: summary locks an exact feedback version and never follows corrections or inactivation (92.422315ms)
+2026-12-10T12:49:13.8748504Z ✔ I02B: closed Case permits facts/corrections while stale forms and new business decisions are blocked (80.031925ms)
+2026-12-10T12:49:13.8750459Z ✔ I02B: no-op, real connection CAS, scope and factual-time validation share the same authority (98.807157ms)
+2026-12-10T12:49:13.8752284Z ✔ I02B: event failure rolls back record, summary, root revision, number and operation as one unit (68.958833ms)
+2026-12-10T12:49:13.8754329Z ✔ I02B: lost COMMIT acknowledgement quarantines record reads/writes and restart finds original compound result (75.464237ms)
+2026-12-10T12:49:13.8756405Z ✔ I02B: database independently protects exact versions, record kinds and feedback-only summary references (55.216139ms)
+2026-12-10T12:49:13.8758426Z ✔ I02B: invalid Unicode is rejected before SQLite can silently replace original text; valid Unicode round-trips exactly (50.363097ms)
+2026-12-10T12:49:13.8760365Z ✔ CS01/02/04 stable Case strategy versions and Task organization/references survive reopen without rewriting originals (174.314664ms)
+2026-12-10T12:49:13.8762955Z ✔ CS02/03 Task creation/first association/organization reject mismatched, stale, inactive and trace-bearing selections atomically (91.775327ms)
+2026-12-10T12:49:13.8764896Z ✔ CS03/04 immutable handoff blocks organization; closed Case allows explained reference withdrawal only (80.934867ms)
+2026-12-10T12:49:13.8766776Z ✔ CS07 explicit populated v12 upgrade preserves Goal exact definitions, all old rows/schema and original receipts (416.418324ms)
+2026-12-10T12:49:13.8768719Z ✔ CS05 Goal GSA reads an exact version and deduplicates Task identities across Case references without writing facts (83.295979ms)
+2026-12-10T12:49:13.8770434Z ✔ XF02/03: Case owns stable nodes and exact agreement versions across reopening (155.224318ms)
+2026-12-10T12:49:13.8771821Z ✔ XF05: active Project creation is retired without creating a counter, root or receipt (51.830234ms)
+2026-12-10T12:49:13.8773399Z ✔ XF01/03/04/05: populated v10 preserves every original row, duplicate origins and exact receipts; fixed backup restores (546.29332ms)
+2026-12-10T12:49:13.8774761Z ✔ XF04: Case agreement exact identity persists in new Task, Brief and manual without following current (59.787857ms)
+2026-12-10T12:49:13.8776155Z ✔ XF02: explicit Task basis freezes same-Case revision; facts, no-op, closure and immutable schema resist forgery (90.57002ms)
+2026-12-10T12:49:13.8778019Z ✔ XF01: migration interruption and unavailable fixed backup leave all original rows, receipts and file bytes intact (520.393965ms)
+2026-12-10T12:49:13.8779829Z ✔ XF05: all retired Project write channels reject without changing original rows; original exact reader stays usable (279.820856ms)
+2026-12-10T12:49:13.8781667Z ✔ XF01: populated historical schema2–10 rows retain typed values, opaque JSON and exact IDs through the current migration (1752.812484ms)
+2026-12-10T12:49:13.8783420Z ✔ XF01: lost migration COMMIT acknowledgement exposes no Host capability; explicit reopen verifies the one committed upgrade (258.194984ms)
+2026-12-10T12:49:13.8785476Z ✔ H01/02/03: real saved Brief and original file prepare an immutable manual handoff and reopen exactly (252.078878ms)
+2026-12-10T12:49:13.8793594Z ✔ H08 HTTP: malformed UTF-8/BOM/duplicate escaped fields, foreign origin and oversized commands never prepare or mutate (72.889547ms)
+2026-12-10T12:49:13.8795783Z ✔ H03/04: preparation, copy, send, receipt, acceptance and start are distinct immutable manual facts (143.554808ms)
+2026-12-10T12:49:13.8797668Z ✔ H02/03: selected exact refs export only selected records and preserve the original CRLF/bytes/actor (99.69777ms)
+2026-12-10T12:49:13.8800023Z ✔ H02/08: missing files/unknown selected refs and semantic gaps fail before formal handoff without rewriting old content (68.667951ms)
+2026-12-10T12:49:13.8802163Z ✔ H05/08: concurrent identical operations have one original result; distinct operations cannot both use the same baseline (79.571728ms)
+2026-12-10T12:49:13.8804260Z ✔ H02/08: changes while exact bytes are read preserve the input and reject a stale preparation (124.525884ms)
+2026-12-10T12:49:13.8805795Z ✔ H05: new saved Brief and sent proposal do not replace adopted requirements until explicit adoption (102.76942ms)
+2026-12-10T12:49:13.8807518Z ✔ H05/06: stop request never fakes stop; a replacement becomes effective only after the prior engagement and rights are settled (91.101717ms)
+2026-12-10T12:49:13.8809658Z ✔ H06: multiple clarification requests, matching replies and local termination leave external facts independent (108.187068ms)
+2026-12-10T12:49:13.8811500Z ✔ H07: real external traces protect organization despite status; closed parents allow original facts but reject new work (62.432604ms)
+2026-12-10T12:49:13.8813130Z ✔ H08: event failure rolls back handoff/head/task/receipt together and keeps already stored original bytes (92.603944ms)
+2026-12-10T12:49:13.8814913Z ✔ H08: actual COMMIT with lost acknowledgement shares quarantine and restart finds the one immutable original handoff (60.483278ms)
+2026-12-10T12:49:13.8816694Z ✔ H09: collaboration uses one source eventId and preserves occurrence-time Case/Project context (54.473687ms)
+2026-12-10T12:49:13.8818862Z ✔ H04/09: local copy/export never advances the external last-known time or suppresses later real facts (65.498536ms)
+2026-12-10T12:49:13.8820864Z ✔ H02/08: real content IO happens outside SQL transactions and cancellation cannot commit a late preparation (62.528803ms)
+2026-12-10T12:49:13.8824032Z ✔ H01/08: actor/space and operation namespaces cannot be forged through a handoff (57.591127ms)
+2026-12-10T12:49:13.8825752Z ✔ H03/05: never-sent material can be replaced without fabricating an external stop; first requirements remain linked (52.143918ms)
+2026-12-10T12:49:13.8827524Z ✔ H04: received is a separate manual stage, not a way to bypass unprovided material or create a duplicate first round (63.670456ms)
+2026-12-10T12:49:13.8829563Z ✔ H01/08: exact schema8 rows, operation receipts and original file bytes survive additive schema9 and a warm reopen (265.587466ms)
+2026-12-10T12:49:13.8831612Z ✔ H05/08: adopted requirements remain superseded after their successor stops; an undated old fact cannot reactivate the old contract (85.143652ms)
+2026-12-10T12:49:13.8833235Z ✔ H08: a local copy note cannot qualify unknown legacy external history for first manual sending (244.617534ms)
+2026-12-10T12:49:13.8835062Z ✔ H04/06: request replies preserve their actual recorder and known occurrence separately from original requester and local receive time (59.115451ms)
+2026-12-10T12:49:13.8836852Z ✔ H07 review R1: auxiliary manual facts never qualify a first dispatch through a closed parent (212.645989ms)
+2026-12-10T12:49:13.8838867Z ✔ H07 review R2: an already adopted updated contract may record its original start after the parent closes (94.627034ms)
+2026-12-10T12:49:13.8840508Z ✔ defaults are independent Aurora user data paths on Linux and macOS (2.417331ms)
+2026-12-10T12:49:13.8844239Z ✔ invalid data paths, ports and bind hosts are rejected (1.282814ms)
+2026-12-10T12:49:13.8846012Z ✔ F01/02/05: real content bytes, metadata and exact receipt survive Host restart without changing existing roots (221.607742ms)
+2026-12-10T12:49:13.8848199Z ✔ F05: same-origin, strict metadata, real length/hash, unsafe names and download execution boundaries (151.497094ms)
+2026-12-10T12:49:13.8849733Z ✔ F05: duplicate metadata headers and chunked overflow cannot create a completed content object (217.247281ms)
+2026-12-10T12:49:13.8851221Z ✔ F03/06: real upload committed with a lost HTTP response is read after restart without a second object (82.624475ms)
+2026-12-10T12:49:13.8852932Z ✔ F05/07 KC03: ambiguous JSON members and UTF8 BOM are rejected without reserving content or changing the original receipt (80.824563ms)
+2026-12-10T12:49:13.8964104Z ✔ F01/03/04: immutable independent identity, original receipt, actor/space and cross-domain reservation (191.451532ms)
+2026-12-10T12:49:13.8970080Z ✔ F02/03: SQL failure leaves reliable bytes and frozen input, restart resumes original ID with no partial metadata (117.930873ms)
+2026-12-10T12:49:13.8972624Z ✔ F02/06: cancellation before start, partial stream and after atomic publication never fabricate a completed receipt (73.850695ms)
+2026-12-10T12:49:13.8974521Z ✔ F02/03: concurrent identical attempts publish one stable immutable target and share the exact first receipt (88.348964ms)
+2026-12-10T12:49:13.8976325Z ✔ F04: corruption, missing bytes and hardlinks preserve metadata and original historical receipt (82.416731ms)
+2026-12-10T12:49:13.8978351Z ✔ F04: static ancestor links and fd-open parent replacement return no outside bytes (64.005431ms)
+2026-12-10T12:49:13.8980012Z ✔ F02/07: real capacity, original bytes versus full/excerpt/summary and invalid text never get rewritten (539.335865ms)
+2026-12-10T12:49:13.8981909Z ✔ F03/06: lost content COMMIT acknowledgement quarantines the shared connection and restart reads the one original receipt (119.065815ms)
+2026-12-10T12:49:13.8983936Z ✔ F01: real schema7 upgrade preserves every old table row and exact receipt, with no seeded content (281.011827ms)
+2026-12-10T12:49:13.8985362Z ✔ F03: original root operation UUID validation cannot be weakened by extracting the shared primitive (41.956812ms)
+2026-12-10T12:49:13.8987175Z ✔ F02: controlled file fsync failure keeps pending intent and original bytes without registering metadata (46.96135ms)
+2026-12-10T12:49:13.9621316Z ✔ F03/06: lost intent COMMIT acknowledgement is shared UNKNOWN, restart preserves the exact pending target (76.545269ms)
+2026-12-10T12:49:14.0284208Z ✔ F03: input mutation while reading a stream cannot change the reserved descriptor or target (65.942871ms)
+2026-12-10T12:49:14.1338542Z ✔ F04/06: cancelling a real fd read returns no partial bytes and keeps the exact immutable receipt (89.01516ms)
+2026-12-10T12:49:14.1398936Z ✔ F05/07: non-string text coverage is rejected before reserving an intent or writing bytes (70.626189ms)
+2026-12-10T12:49:14.1789491Z ✔ GC01–04 independent exact definitions, CAS, relation history, original replay and reopen (166.858732ms)
+2026-12-10T12:49:14.1791758Z ✔ GC03 rejection is atomic, no-op preserves versions and closed Case rejects new association (61.373111ms)
+2026-12-10T12:49:14.1793634Z ✔ GC06 explicit populated v11 upgrade preserves every original row and receipt; Goal tables start empty (257.148317ms)
+2026-12-10T12:49:14.5360457Z ✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (193.746421ms)
+2026-12-10T12:49:14.6373194Z ✔ Host composes trusted roots, persists them across restart and protects HTTP Task writes (130.043774ms)
+2026-12-10T12:49:14.6892101Z ✔ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (67.080909ms)
+2026-12-10T12:49:14.7660062Z ✔ Host and Origin are restricted to the actual loopback host and port (73.926841ms)
+2026-12-10T12:49:14.8332384Z ✔ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (71.450081ms)
+2026-12-10T12:49:14.9110184Z ✔ close is idempotent, releases the listener and preserves workspace identity for restart (68.641353ms)
+2026-12-10T12:49:15.0569857Z ✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (76.603245ms)
+2026-12-10T12:49:15.0630290Z ✔ failed listener startup releases storage for the next isolated attempt (128.345126ms)
+2026-12-10T12:49:15.0829985Z ✔ ML01/06/07: real read-only mailbox shares saved Tasks, exact counts, no reads-as-writes and restart (404.700804ms)
+2026-12-10T12:49:15.0831779Z ✔ ML01/03: real manual send, blocking and local clarification project into the same inbox/sent Task once (142.925682ms)
+2026-12-10T12:49:15.5869902Z ✔ importing CLI is inert and invalid configuration reports a safe fixed error (696.079542ms)
+2026-12-10T12:49:15.5912306Z ✔ CLI emits JSON listening receipt and exits cleanly after SIGTERM (567.17402ms)
+2026-12-10T12:49:15.6680497Z ✔ I02 HTTP: real C/P creation, explicit owner and idempotent original receipt persist across Host reopen (322.919575ms)
+2026-12-10T12:49:15.6699233Z ✔ I02 HTTP: revision conflicts preserve input/current basis; no-op does not add event (89.357982ms)
+2026-12-10T12:49:15.7828916Z ✔ XF05 (I02 HTTP): Case close/reopen retains rounds without changing Tasks or admitting retired Project writes (109.06312ms)
+2026-12-10T12:49:15.8680810Z ✔ I02 HTTP: write guards reject forged scope/actor, absent or hostile Origin, wrong media/header and malformed/oversize JSON (82.54632ms)
+2026-12-10T12:49:15.9382059Z ✔ I02 HTTP: business event failure rolls back closure, state, revision and operation; original operation can then be retried (91.56654ms)
+2026-12-10T12:49:16.0032216Z ✔ PC03/06 HTTP: Project records use URL scope, immutable exact history, same events and survive Host restart (97.586367ms)
+2026-12-10T12:49:16.0227628Z ✔ XF02/03 (PC01/03): stable node versions, exact replay, no-op and reopening preserve originals (220.574998ms)
+2026-12-10T12:49:16.0230509Z ✔ XF02/03 (PC02/04/05): agreements immutable, closed work guarded, legacy node facts allowed and closure exact (96.384201ms)
+2026-12-10T12:49:16.0232711Z ✔ XF02/03 (PC03/04): scope, strict input, dates, CAS and old-round forms rejected without partial writes (61.090806ms)
+2026-12-10T12:49:16.0235053Z ✔ XF02/03 (PC03): event failure rolls back versions/root/identity/operation; database guards immutable records (92.235543ms)
+2026-12-10T12:49:16.0250268Z ✔ XF02/03 (PC03): lost COMMIT acknowledgement quarantines all capabilities and original result is found after restart (78.571053ms)
+2026-12-10T12:49:16.6714873Z ✔ roots have independent identity/numbering and Case-direct tasks and immutable historical Project identity without model/session (127.293313ms)
+2026-12-10T12:49:16.6717131Z ✔ XF05: owner defaults use actual Case/Host, preserve explicit null and never inherit a retired Project (66.892669ms)
+2026-12-10T12:49:16.6723631Z ✔ wrong workspace, missing Case, foreign Project and hidden identity fields are rejected without changing input (112.159395ms)
+2026-12-10T12:49:16.6724668Z ✔ strict creation rejects impossible dates, invalid owner/priority/status/model but accepts complete leap date (83.237213ms)
+2026-12-10T12:49:16.6725626Z ✔ two connections use revision CAS, no-op keeps revision/history, replay returns original exact result (87.150374ms)
+2026-12-10T12:49:16.6726528Z ✔ roots, events and idempotent creation results survive close/reopen without following latest (94.557862ms)
+2026-12-10T12:49:16.6727453Z ✔ database constraints enforce same workspace/Case and immutable root identity independently of commands (67.089239ms)
+2026-12-10T12:49:16.6729237Z ✔ parent qualification is checked inside creation while closed-parent name correction stays possible (53.717202ms)
+2026-12-10T12:49:16.6730489Z ✔ event write failure rolls back root, number and receipt together (59.452947ms)
+2026-12-10T12:49:16.6731932Z ✔ lost COMMIT acknowledgement quarantines all capabilities; reopen resolves original operation without replay (45.711545ms)
+2026-12-10T12:49:21.5448269Z ✔ I01: new workspace has independent empty roots and current schema (150.232167ms)
+2026-12-10T12:49:21.5451157Z ✔ I01: known skeleton v1 upgrades without replacing workspace or metadata (85.19534ms)
+2026-12-10T12:49:21.5452330Z ✔ I01: unexpected trigger in v1 is rejected before any schema upgrade (11.759986ms)
+2026-12-10T12:49:21.5453757Z ✔ I01: write-lock failure during upgrade preserves v1 bytes; a later explicit open can upgrade (5055.001008ms)
+2026-12-10T12:49:21.5455591Z ✔ I01: failed writable reopen preserves the real initialization error instead of double-close masking it (34.323148ms)
+2026-12-10T12:49:21.5554044Z ✔ SF01/02/06 actual Host binds path/Origin/workspace, rejects generic status and preserves original fact/receipt across restart (230.593864ms)
+2026-12-10T12:49:21.5555207Z ✔ SF01–03 local completion and explicit correction are atomic, preserve originals and replay exact operations (180.747974ms)
+2026-12-10T12:49:21.5556518Z ✔ SF01/03 closed Case permits original self facts, correction restoration and all stale/foreign inputs remain guarded (49.525722ms)
+2026-12-10T12:49:21.5557605Z ✔ SF01/02 any prepared handoff, actual collaboration trace, unknown birth or terminated state denies quick completion atomically (58.673769ms)
+2026-12-10T12:49:21.5561063Z ✔ SF02/05 SQL failure rolls back Task/fact/receipt, COMMIT acknowledgement loss remains UNKNOWN and restart finds original once (55.604464ms)
+2026-12-10T12:49:21.5562211Z ✔ SF06 populated explicit v13 upgrades additively, preserving all old rows/SQL/Goal/S/Task refs/receipts and a verifiable backup (284.757978ms)
+2026-12-10T12:49:21.5563274Z ✔ bootstrap persists one workspace and no business seed across reopen (143.914247ms)
+2026-12-10T12:49:21.5564349Z ✔ unsupported schema is rejected without modifying the existing database (37.10648ms)
+2026-12-10T12:49:21.5565320Z ✔ corrupt and foreign databases are rejected in place (4.387593ms)
+2026-12-10T12:49:21.5566385Z ✔ invalid directory and symlink paths preserve their original targets (1.032546ms)
+2026-12-10T12:49:21.5567058Z ✔ normal close is idempotent and does not read sibling legacy data (32.23248ms)
+2026-12-10T12:49:21.5567715Z ✔ invalid workspace metadata and missing singleton are not silently rebuilt (78.183339ms)
+2026-12-10T12:49:21.5569009Z ✔ reserved file directories and database symbolic links cannot redirect writes (1.221545ms)
+2026-12-10T12:49:21.5569774Z ✔ a foreign hot rollback journal is rejected without recovery or any byte changes (258.865126ms)
+2026-12-10T12:49:21.5570648Z ✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (113.580806ms)
+2026-12-10T12:49:21.5571427Z ✔ a symbolic-link ancestor is rejected before creating any target directories or files (1.078806ms)
+2026-12-10T12:49:21.5572296Z ✔ NA01/03 schema10: nullable Task birth and immutable occurrence-time records survive first Case binding (194.659156ms)
+2026-12-10T12:49:21.5573198Z ✔ NA04/05 schema10: stable Task FKs reject null-bypass, orphan, cross-workspace and forged root kinds (48.583496ms)
+2026-12-10T12:49:21.5574214Z ✔ NA05 schema9→10: every original row, exact Project ref, draft, handoff, receipt and payload survives (378.578001ms)
+2026-12-10T12:49:21.5575236Z ✔ NA05 schema1–9 signatures remain exact; known upgrades preserve workspace and old rows (1381.088103ms)
+2026-12-10T12:49:21.5576067Z ✔ NA05/06 schema10 rebuild interruption rolls back original schema, rows and file bytes (219.536499ms)
+2026-12-10T12:49:21.5576874Z ✔ NA05 schema9 malicious executable schema and broken references are rejected read-only (208.699061ms)
+2026-12-10T12:49:21.5577699Z ✔ NA01/02: empty workspace independent Task and exact manual requirements survive reopening (137.758966ms)
+2026-12-10T12:49:21.5671402Z ✔ NA03/04: first Case association preserves origin, requires both revisions and rejects traces/cross-Case (58.763217ms)
+2026-12-10T12:49:21.5673074Z ✔ NA04/06: closed, foreign, unknown provenance and failed association event cannot change identity or leave receipts (61.302421ms)
+2026-12-10T12:49:21.5674621Z ✔ TC02: existing Task rename seam requires explicit correction reason after parent closes (102.124942ms)
+2026-12-10T12:49:21.5675918Z ✔ TC01/07: real HTTP Task create, properties and original receipt survive Host restart (128.436954ms)
+2026-12-10T12:49:21.5677307Z ✔ TC02/06: typed properties, explicit owner clearing, no-op/replay and complete Task history (142.093789ms)
+2026-12-10T12:49:21.5678827Z ✔ XF05 (TC03/04): organization retires without side effects; Task lifecycle follows actual Case (52.34159ms)
+2026-12-10T12:49:21.5680421Z ✔ TC04: follow-up is a distinct draft linked only to a completed same-Case root, without copying external facts (54.782835ms)
+2026-12-10T12:49:21.5682219Z ✔ TC05: exact decisions and agreements persist unchanged across newer sources and organization; no forged refs (55.959639ms)
+2026-12-10T12:49:21.5684143Z ✔ TC02/03: event failure rolls back root and receipt; lost commit ACK is quarantined and original result recovered (62.941437ms)
+2026-12-10T12:49:21.5685980Z ✔ TC01/03: real v5 schema upgrade preserves every old row and does not invent never-handed provenance (168.323077ms)
+2026-12-10T12:49:21.5686918Z ℹ tests 211
+2026-12-10T12:49:21.5687317Z ℹ suites 0
+2026-12-10T12:49:21.5687683Z ℹ pass 211
+2026-12-10T12:49:21.5688231Z ℹ fail 0
+2026-12-10T12:49:21.5688620Z ℹ cancelled 0
+2026-12-10T12:49:21.5689024Z ℹ skipped 0
+2026-12-10T12:49:21.5689378Z ℹ todo 0
+2026-12-10T12:49:21.5689764Z ℹ duration_ms 19265.491653
+2026-12-10T12:49:21.6647030Z 
+2026-12-10T12:49:21.6647472Z > optracall-aurora@0.1.0 build
+2026-12-10T12:49:21.6648009Z > node scripts/build.mjs
+2026-12-10T12:49:21.6648247Z 
+2026-12-10T12:49:22.6024455Z Built local host, typed client module and Case/Project React product UI.
+2026-12-10T12:49:22.7168943Z 
+2026-12-10T12:49:22.7169533Z > optracall-aurora@0.1.0 smoke
+2026-12-10T12:49:22.7170008Z > node scripts/smoke.mjs
+2026-12-10T12:49:22.7170170Z 
+2026-12-10T12:49:23.1473551Z Built CLI, exact UI asset hashes/CSP, Case planning/Task exact-reference HTTP persistence, SIGTERM and workspace reopening passed.
+2026-12-10T12:49:23.1683090Z ##[group]Run npm audit --audit-level=high
+2026-12-10T12:49:23.1683446Z [36;1mnpm audit --audit-level=high[0m
+2026-12-10T12:49:23.1710027Z shell: /usr/bin/bash -e {0}
+2026-12-10T12:49:23.1710307Z ##[endgroup]
+2026-12-10T12:49:23.5694131Z found 0 vulnerabilities
+2026-12-10T12:49:23.5838889Z ##[group]Run test -x /usr/bin/google-chrome
+2026-12-10T12:49:23.5839242Z [36;1mtest -x /usr/bin/google-chrome[0m
+2026-12-10T12:49:23.5839781Z [36;1m/usr/bin/google-chrome --version[0m
+2026-12-10T12:49:23.5866137Z shell: /usr/bin/bash -e {0}
+2026-12-10T12:49:23.5866411Z ##[endgroup]
+2026-12-10T12:49:24.7182398Z Google Chrome 158.0.8127.88 
+2026-12-10T12:49:24.7754517Z ##[group]Run npm run test:browser
+2026-12-10T12:49:24.7754844Z [36;1mnpm run test:browser[0m
+2026-12-10T12:49:24.7782828Z shell: /usr/bin/bash -e {0}
+2026-12-10T12:49:24.7783097Z env:
+2026-12-10T12:49:24.7783355Z   AURORA_BROWSER_EXECUTABLE: /usr/bin/google-chrome
+2026-12-10T12:49:24.7783670Z   AURORA_BROWSER_BUNDLED: 1
+2026-12-10T12:49:24.7783896Z ##[endgroup]
+2026-12-10T12:49:24.8852987Z 
+2026-12-10T12:49:24.8853700Z > optracall-aurora@0.1.0 test:browser
+2026-12-10T12:49:24.8854327Z > node --test tests/browser/*.test.mjs
+2026-12-10T12:49:24.8854724Z 
+2026-12-10T12:49:37.3661328Z ✔ browser I03T: explicit Case Task creation, real reload and property/lifecycle changes use one saved root (11610.823529ms)
+2026-12-10T12:49:39.2349992Z ✔ browser XF05 (I03T): center metrics, same-query list/kanban and Case filters exclude active Project organization (1868.282608ms)
+2026-12-10T12:49:40.9926561Z ✖ browser XF04/05 (I03T): Case agreement prefill is removable and saves an exact source without Project organization (1739.488381ms)
+2026-12-10T12:49:57.7375929Z ✔ browser I03T: two UNKNOWN requests survive navigation and resolving either preserves a newer ordinary draft (16745.38538ms)
+2026-12-10T12:50:02.2950387Z ✔ browser I03T: storage failure blocks POST and CAS rebase keeps only explicit local edits (4568.120285ms)
+2026-12-10T12:50:07.0806085Z ✔ browser I03T: committed receipt renders immediately during held reads and an old receipt cannot replace newer content (4787.381773ms)
+2026-12-10T12:50:11.9208967Z ✔ browser I03T: accurate decision prepares only a draft, changed sources preserve text and explicit owner clearing (4837.914628ms)
+2026-12-10T12:50:15.4638410Z ✔ browser I03T: lightweight Case creation returns to intact Task draft; closed parent requires explicit correction (3549.727375ms)
+2026-12-10T12:50:19.0178857Z ✔ browser I03T: narrow dark long text, keyboard, failed snapshots and full paged process preserve real Task content (3398.426862ms)
+2026-12-10T12:50:20.3848734Z ✔ browser I03T: a real v5 Task stays external-history unknown after upgrade across every detail pane (1518.711712ms)
+2026-12-10T12:50:23.6570602Z ✔ browser I03T: unapplied recovered edit rebases without demanding a closed-parent correction reason (3275.532537ms)
+2026-12-10T12:50:27.7940270Z ✔ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (4136.454385ms)
+2026-12-10T12:50:31.0727346Z ✔ browser I02B: unknown decision save stays recoverable across closed/round states and navigation (3280.687014ms)
+2026-12-10T12:50:33.5561572Z ✔ browser I02B: unknown feedback save stays recoverable across closed/round states and navigation (2483.056506ms)
+2026-12-10T12:50:36.3698795Z ✔ browser I02B: concurrent correction shows both texts, rebased draft survives reopen, and an explicit old summary stays exact (2813.719003ms)
+2026-12-10T12:50:38.6301672Z ✔ browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission (2259.990019ms)
+2026-12-10T12:50:40.2319048Z ✔ browser I02B: device storage failure preserves input and blocks an untrackable write until repaired (1601.810097ms)
+2026-12-10T12:50:43.5002113Z ✔ browser I02B: a stale second window cannot erase another unknown original operation (3268.143743ms)
+2026-12-10T12:50:46.0740119Z ✔ browser I02B: replacement/withdrawal trace exact originals and long plain records remain safe in narrow windows (2573.856169ms)
+2026-12-10T12:50:47.6401154Z ✔ browser: a pending status request is not mistaken for a committed selection before closing (1566.041322ms)
+2026-12-10T12:50:50.1587776Z ✔ browser: Case save and Case planning layout, reload, close/reopen, responsive light/dark and keyboard focus (2518.546615ms)
+2026-12-10T12:50:53.1747691Z ✔ browser: conflict keeps draft and applies only explicitly edited fields against reviewed current revision (3016.044763ms)
+2026-12-10T12:50:55.0259474Z ✔ browser: lost response after real commit preserves pending operation across reload and resolves without duplicate writes (1850.918938ms)
+2026-12-10T12:50:56.6682759Z ✔ browser: explicit/system/invalid appearance preferences persist independently of business changes (1642.323895ms)
+2026-12-10T12:50:58.1496089Z ✔ browser: failed refresh keeps readable detail and offers an explicit retry; narrow navigation traps and returns focus (1481.283351ms)
+2026-12-10T12:51:00.0836775Z ✔ browser: persisted long plain text wraps in detail and narrow directory without HTML execution (1934.091134ms)
+2026-12-10T12:51:01.4832429Z ✔ browser XF05: Case directory retains priority and recent change without active Project navigation (1399.378826ms)
+2026-12-10T12:51:03.0331211Z ✔ browser: duplicate Case/Project names warn without blocking distinct durable identities (1549.831461ms)
+2026-12-10T12:51:06.3406158Z ✔ browser: round-bound drafts isolate old input while UNKNOWN keeps its exact original operation across rounds (3307.209856ms)
+2026-12-10T12:51:09.3114860Z ✔ browser: pending lifecycle and edit receipts stay reachable after refresh changes available actions (2971.079243ms)
+2026-12-10T12:51:10.7388050Z ✔ browser: pending creation stays reachable from directory and after its parent closes (1426.089162ms)
+2026-12-10T12:51:12.0525856Z ✔ browser: UNKNOWN quick status remains reachable after ordinary in-app navigation (1314.761642ms)
+2026-12-10T12:51:14.8255924Z ✔ browser XF02/03 (I02C): draft reopen, closed node facts and exact old source do not reopen Case or invent results (2772.984039ms)
+2026-12-10T12:51:16.3635374Z ✔ browser XF07 (I02C): a planning read failure is unknown rather than empty and does not disable other Case partitions (1538.124393ms)
+2026-12-10T12:51:18.3051267Z ✔ browser XF07 (I02C): lost ACK survives navigation and queries the exact operation before any replay (1941.0799ms)
+2026-12-10T12:51:20.6809075Z ✔ browser XF07 (I02C): CAS keeps both versions until explicit rebase and a subsequently closed Case blocks new work (2375.918517ms)
+2026-12-10T12:51:31.2535207Z ✔ browser XF07 (I02C): two stale windows retain separate UNKNOWN operations across Case close/reopen rounds (10572.467562ms)
+2026-12-10T12:51:33.4373427Z ✔ browser XF07/08 (I02C): failed storage blocks POST; long plain Case text, dark narrow and keyboard remain usable (2183.906329ms)
+2026-12-10T12:51:35.1834636Z ✔ browser XF07 (I02C): committed node receipt renders before a delayed full view and blocks stale writes (1746.11722ms)
+2026-12-10T12:51:37.1234633Z ✔ browser XF02 (I02C): completing and reverting node facts use the confirmed modal and do not change Task state (1939.77968ms)
+2026-12-10T12:51:38.9101576Z ✔ browser XF02 (I02C): closure warning uses current Case node facts while outer detail read is delayed (1786.770842ms)
+2026-12-10T12:51:40.0980084Z ✔ BV02/03: real Brief editor explicitly saves Markdown, leaves immutable v1 and restores after reload (1187.804209ms)
+2026-12-10T12:51:41.8063018Z ✔ BV04/05 browser: lost save ACK survives reload and resolves the original operation without a second version (1708.01974ms)
+2026-12-10T12:51:54.6320823Z ✔ BV05 browser: two windows preserve both drafts on CAS conflict; explicit rebase keeps readable copies (12825.469663ms)
+2026-12-10T12:51:56.9761067Z ✔ BV04/08 browser: whole-text import is a draft; exact history compare and restore create only a subsequent version (2344.507599ms)
+2026-12-10T12:51:58.6624968Z ✔ BV05 browser: pending Brief save remains reachable after navigation and reads original receipt before any replay (1686.23562ms)
+2026-12-10T12:52:00.5021570Z ✔ BV03/04/07 browser: temporary input is refs-only draft until explicit save, no-op keeps exact version and raw Markdown stays safe (1839.328744ms)
+2026-12-10T12:52:02.3475450Z ✔ BV06/08 browser: exact ref forbidden and temporary failures keep identity, draft, position and saved version (1845.576906ms)
+2026-12-10T12:52:04.3538780Z ✔ BF01: comparison uses real saved-version selects with previous/current defaults and older-page choices (2005.827079ms)
+2026-12-10T12:52:06.8669497Z ✔ BF02: a newer baseline arriving during explicit review is shown for another comparison, never silently adopted (2397.340709ms)
+2026-12-10T12:52:09.0005355Z ✔ BF03: explicitly discarding a schema6 Task first draft clears its temporary refs and metadata while preserving the backup (2249.447854ms)
+2026-12-10T12:52:10.9783773Z ▶ BF04: import and old-version restore keep their opening baseline and preserve a rejected candidate when another save arrives
+2026-12-10T12:52:10.9784794Z   ✔ import (1977.606658ms)
+2026-12-10T12:52:12.9172319Z   ✔ restore (1938.33684ms)
+2026-12-10T12:52:12.9175238Z ✔ BF04: import and old-version restore keep their opening baseline and preserve a rejected candidate when another save arrives (3916.759878ms)
+2026-12-10T12:52:16.1360846Z ✔ BF05: an older read cannot roll the same-Task private draft backwards after a newer autosave ACK (3218.073538ms)
+2026-12-10T12:52:18.3075470Z ▶ BF06: leaving Task revokes pending import, restore and discard adoption before the same editor is reopened
+2026-12-10T12:52:18.3076052Z   ✔ import (2171.856825ms)
+2026-12-10T12:52:20.4404952Z   ✔ restore (2132.591944ms)
+2026-12-10T12:52:22.4399634Z   ✔ restore-read (1999.463567ms)
+2026-12-10T12:52:24.5715167Z   ✔ discard (2131.143013ms)
+2026-12-10T12:52:24.5716871Z ✔ BF06: leaving Task revokes pending import, restore and discard adoption before the same editor is reopened (8436.040088ms)
+2026-12-10T12:52:26.3685279Z ✔ BF07: a draft ACK after leaving Task keeps the exact pending receipt and cannot start a new formal save (1797.00651ms)
+2026-12-10T12:52:29.1640662Z ✔ BF08: leaving during explicit baseline review cannot rebase or back up over the reopened local draft (2795.233797ms)
+2026-12-10T12:52:33.5239342Z ✔ browser I04H: real confirmation, original file, manual stages, reopen and exact screenshot matrix (4359.642315ms)
+2026-12-10T12:52:40.1879752Z ✔ browser I04H: saved v2, proposed exact requirements, explicit adoption and independent stop/clarification requests (6662.571414ms)
+2026-12-10T12:52:43.0892935Z ✔ browser I04H: lost preparation ACK survives navigation/reopen and resolves the exact original without duplicate POST (2902.154032ms)
+2026-12-10T12:52:46.4860003Z ✔ browser I04H: missing actual bytes block preparation, ordinary draft survives cancel, and late preflight cannot reopen or send (3395.499732ms)
+2026-12-10T12:52:49.1114056Z ✔ browser I04H: original file lost ACK is globally recoverable after reopen and is not silently attached or sent (2626.675358ms)
+2026-12-10T12:52:52.2739241Z ✔ browser I04H: semantic judgement and unsaved text are explicit, draft reopen restores neither authorization nor automatic handoff (3162.885839ms)
+2026-12-10T12:52:53.5880239Z ✔ browser I04H: existing Case/Project edit forms show source-change guidance without a new approval flow (1313.963643ms)
+2026-12-10T12:52:56.5766797Z ✔ browser I04H review R3: accepted-before-start is one accurate state in list, kanban and detail (2988.612078ms)
+2026-12-10T12:52:59.8271978Z ✔ browser I04H review R4: invalid optional time never becomes corrupt pending storage, and both unfinished and valid time drafts reopen intact (3250.430231ms)
+2026-12-10T12:53:03.4054256Z ✔ browser I04H review R5: answered and cancelled requests no longer claim to await handling (3577.980312ms)
+2026-12-10T12:53:06.1715303Z ✔ browser TASK-ALIGN: independent Task, Brief and first Case association keep saved identity/origin after reload (2766.26394ms)
+2026-12-10T12:53:07.4671177Z ✔ browser TASK-ALIGN: lost independent create ACK resolves original operation once without inventing a Case (1295.178463ms)
+2026-12-10T12:53:10.2037748Z ✔ browser TASK-ALIGN: independent Brief edits, actual file/manual handoff and historical exact reader stay usable (2736.81414ms)
+2026-12-10T12:53:13.4501008Z ✔ browser XF02/03: real Case planning saves, fact modal, exact old version, cancellation and narrow layout (3125.324954ms)
+2026-12-10T12:53:14.7785445Z ✔ browser XF01/04/05: migrated duplicate sources and exact legacy Project/Brief/manual remain read-only and scoped (1449.480861ms)
+2026-12-10T12:53:18.3429527Z ✔ browser XF04: Case agreement to Task Brief, actual file and manual keeps the originally selected exact version after reopening (3446.266586ms)
+2026-12-10T12:53:19.5562783Z ✔ browser XF05/07: retired Project pending request is GET-only and retains raw original input when no receipt exists (1331.265408ms)
+2026-12-10T12:53:21.2780673Z ✔ browser XF07: unreadable ordinary Case draft is preserved and blocks an untracked overwrite or POST (1606.773499ms)
+2026-12-10T12:53:22.5878866Z ✔ browser XF05 review: root Project recovery preserves original pending and ordinary bytes, including unknown fields and formatting (1308.736577ms)
+2026-12-10T12:53:23.7643981Z ✔ browser XF05 review: retired Task organization recovery preserves original pending bytes and never POSTs (1292.327311ms)
+2026-12-10T12:53:25.8214921Z ✔ browser XF07 review: old Case save ACK cannot delete a newer ordinary draft from another window (2057.165291ms)
+2026-12-10T12:53:29.9863997Z ✔ browser XF07 review: recovering original UNKNOWN cannot overwrite a newer ordinary Case draft on mount or receipt (4164.84363ms)
+2026-12-10T12:53:31.3291778Z ✔ browser XF08 review: the 1024 Case planning region stacks agreement/history above nodes like confirmed04 (1217.584725ms)
+2026-12-10T12:53:32.6252287Z ▶ browser XF05 review: a committed old Project receipt cannot delete a newer ordinary Project draft
+2026-12-10T12:53:32.6253670Z   ✔ record (1301.176488ms)
+2026-12-10T12:53:33.7653531Z   ✔ root (1262.995951ms)
+2026-12-10T12:53:33.7655190Z ✔ browser XF05 review: a committed old Project receipt cannot delete a newer ordinary Project draft (2564.934699ms)
+2026-12-10T12:53:33.7879029Z ✔ CASE-S CS01–06: actual strategy→Task→immutable edit/history→readonly reference→reload (20181.335187ms)
+2026-12-10T12:53:33.7880874Z ✔ CASE-S CS06: a real concurrent strategy edit keeps original draft and explicitly rebases only after current read (2662.925281ms)
+2026-12-10T12:53:33.7882547Z ✔ CASE-S CS06: lost strategy save ACK remains reachable after navigation and creates no duplicate version (2413.178814ms)
+2026-12-10T12:53:33.7884195Z ✔ CASE-S CS06: denied draft storage prevents POST and closing cannot silently discard unpreserved text (1393.474408ms)
+2026-12-10T12:53:33.7885663Z ✔ CASE-S CS02/03: Task detail assigns another same-Case strategy without changing Brief (1667.478325ms)
+2026-12-10T12:53:33.7887162Z ✔ CASE-S CS05: exact strategy history links open the original version and other Case tabs remain reachable (1476.049822ms)
+2026-12-10T12:53:33.7888981Z ✔ CASE-S CS02/03: independent Task first associates to Case with optional same-Case S and retains original requirements (2233.539959ms)
+2026-12-10T12:53:33.7890542Z ✔ CASE-S CS05: strategy reader version address follows Back/Forward and Esc returns to the original control (2225.630696ms)
+2026-12-10T12:53:33.7892387Z ✔ GCORE browser: actual save/reopen, exact old definition and Case relation, responsive screenshot (18505.529606ms)
+2026-12-10T12:53:33.7894197Z ✔ GCORE browser: device draft, lost save ACK original operation and no duplicate definition (2443.569244ms)
+2026-12-10T12:53:33.7895767Z ✔ GCORE browser: Case relation lost ACK survives changed revision and exact old Goal deep-link (3512.200397ms)
+2026-12-10T12:53:33.7897046Z ✔ GCORE browser: two lost create ACKs keep separate original operations across windows (5433.160813ms)
+2026-12-10T12:53:33.7898857Z ✔ GCORE browser: Back and Forward preserve Goal identity and exact version in the address (2255.369286ms)
+2026-12-10T12:53:33.7900481Z ✔ browser MAIL ML01–06: default inbox, real independent Task create, exact Brief save and selection survives reload (3201.684061ms)
+2026-12-10T12:53:33.7904099Z ✔ browser MAIL ML04: Case-agreement Brief draft preserves exact selection and text on immediate reload before autosave (3200.354844ms)
+2026-12-10T12:53:33.7905513Z ✔ browser MAIL ML05/06: sidebar and theme preferences merge, narrow reader returns to same filtered list, deep links win (4590.606235ms)
+2026-12-10T12:53:33.7907838Z ✔ browser MAIL ML04/07: failed metadata and Brief reads preserve selection, original text and pause new writes (3298.978812ms)
+2026-12-10T12:53:33.7909732Z ✔ browser MAIL ML03/04: real manual preparation, send and saved v2 keep the exact v1 handoff readable in the inbox (4013.887035ms)
+2026-12-10T12:53:33.7910730Z ✔ browser MAIL ML05: actual 1440/1024/961/960/768/767/390 panels, focus and preference-failure notice stay usable (2695.471504ms)
+2026-12-10T12:53:33.7911707Z ✔ browser MAIL ML04: refreshing new incoming metadata cannot replace the reader or its in-progress draft (1682.326081ms)
+2026-12-10T12:53:33.7912742Z ✔ browser MAIL ML04: lost Brief save ACK resolves its original committed operation after reload without another save (2354.126342ms)
+2026-12-10T12:53:33.7913833Z ✔ browser MAIL ML04: original save recovery waits for the current Task read after reopening (2377.517089ms)
+2026-12-10T12:53:33.7914755Z ✔ browser MAIL ML01/05: typing a search preserves input focus and one history position (1508.007893ms)
+2026-12-10T12:53:33.7915799Z ✔ browser MAIL ML05: selected dark mode applies the blue-grey production palette rather than inherited old purple tokens (1629.419857ms)
+2026-12-10T12:53:33.7917029Z ✔ browser MAIL ML01/07: exact-v5 synthetic draft with unknown collaboration cannot be presented as an empty verified inbox (1563.74532ms)
+2026-12-10T12:53:33.7919418Z ✔ SELF SF01–05 actual Case action→completion→original fact→correction→reload preserves Task/Brief and separate external outcome (4327.891349ms)
+2026-12-10T12:53:33.7920627Z ✔ SELF SF05 original lost ACK survives navigation and resolves one fact; ordinary draft closes/reopens without completing (3419.48062ms)
+2026-12-10T12:53:33.7921883Z ✔ SELF SF05 concurrent property edit keeps original completion text until explicit rebase; denied storage cannot POST or silently close (3493.560152ms)
+2026-12-10T12:53:33.7922604Z ℹ tests 116
+2026-12-10T12:53:33.7922902Z ℹ suites 0
+2026-12-10T12:53:33.7923157Z ℹ pass 115
+2026-12-10T12:53:33.7923406Z ℹ fail 1
+2026-12-10T12:53:33.7923682Z ℹ cancelled 0
+2026-12-10T12:53:33.7923941Z ℹ skipped 0
+2026-12-10T12:53:33.7924191Z ℹ todo 0
+2026-12-10T12:53:33.7924514Z ℹ duration_ms 248867.897964
+2026-12-10T12:53:33.7924698Z 
+2026-12-10T12:53:33.7924828Z ✖ failing tests:
+2026-12-10T12:53:33.7924984Z 
+2026-12-10T12:53:33.7925237Z test at tests/browser/case-project.test.mjs:110:1
+2026-12-10T12:53:33.7926515Z ✖ browser XF04/05 (I03T): Case agreement prefill is removable and saves an exact source without Project organization (1739.488381ms)
+2026-12-10T12:53:33.7928290Z   locator.click: Error: strict mode violation: getByRole('button', { name: '新建任务', exact: true }) resolved to 2 elements:
+2026-12-10T12:53:33.7929173Z       1) <button class="btn primary">…</button> aka getByRole('button', { name: '新建任务' }).first()
+2026-12-10T12:53:33.7929952Z       2) <button class="btn secondary small">新建任务</button> aka getByRole('article').getByRole('button', { name: '新建任务' })
+2026-12-10T12:53:33.7930443Z   
+2026-12-10T12:53:33.7930637Z   Call log:
+2026-12-10T12:53:33.7931013Z     - waiting for getByRole('button', { name: '新建任务', exact: true })
+2026-12-10T12:53:33.7931356Z   
+2026-12-10T12:53:33.7931918Z       at TestContext.<anonymous> (/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/tests/browser/case-project.test.mjs:112:106)
+2026-12-10T12:53:33.8017378Z ##[error]Process completed with exit code 1.
+2026-12-10T12:53:33.8160074Z Post job cleanup.
+2026-12-10T12:53:33.9110778Z [command]/usr/bin/git version
+2026-12-10T12:53:33.9154708Z git version 2.56.1
+2026-12-10T12:53:33.9196560Z Temporarily overriding HOME='/home/runner/work/_temp/bcbd95f2-07cb-46b4-85b5-82b0bafac9be' before making global git config changes
+2026-12-10T12:53:33.9198284Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T12:53:33.9203313Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/OptraCall-Aurora/OptraCall-Aurora
+2026-12-10T12:53:33.9240938Z Removing SSH command configuration
+2026-12-10T12:53:33.9249383Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T12:53:33.9287997Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T12:53:33.9551213Z Removing HTTP extra header
+2026-12-10T12:53:33.9559763Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T12:53:33.9601496Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T12:53:33.9882144Z Removing includeIf entries pointing to credentials config files
+2026-12-10T12:53:33.9890679Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T12:53:33.9921518Z includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git.path
+2026-12-10T12:53:33.9923061Z includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git/worktrees/*.path
+2026-12-10T12:53:33.9924183Z includeif.gitdir:/github/workspace/.git.path
+2026-12-10T12:53:33.9925467Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T12:53:33.9934943Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git.path
+2026-12-10T12:53:33.9963612Z /home/runner/work/_temp/git-credentials-66edbf18-7afd-4d46-b5d2-24fe6118e698.config
+2026-12-10T12:53:33.9979368Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git.path /home/runner/work/_temp/git-credentials-66edbf18-7afd-4d46-b5d2-24fe6118e698.config
+2026-12-10T12:53:34.0027741Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git/worktrees/*.path
+2026-12-10T12:53:34.0064004Z /home/runner/work/_temp/git-credentials-66edbf18-7afd-4d46-b5d2-24fe6118e698.config
+2026-12-10T12:53:34.0087440Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/OptraCall-Aurora/OptraCall-Aurora/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-66edbf18-7afd-4d46-b5d2-24fe6118e698.config
+2026-12-10T12:53:34.0132058Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-10T12:53:34.0170684Z /github/runner_temp/git-credentials-66edbf18-7afd-4d46-b5d2-24fe6118e698.config
+2026-12-10T12:53:34.0182758Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-66edbf18-7afd-4d46-b5d2-24fe6118e698.config
+2026-12-10T12:53:34.0231720Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T12:53:34.0261334Z /github/runner_temp/git-credentials-66edbf18-7afd-4d46-b5d2-24fe6118e698.config
+2026-12-10T12:53:34.0271843Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-66edbf18-7afd-4d46-b5d2-24fe6118e698.config
+2026-12-10T12:53:34.0339045Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T12:53:34.0548796Z Removing credentials config '/home/runner/work/_temp/git-credentials-66edbf18-7afd-4d46-b5d2-24fe6118e698.config'
+2026-12-10T12:53:34.0698859Z Cleaning up orphan processes

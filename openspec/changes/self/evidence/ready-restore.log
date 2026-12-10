@@ -1,0 +1,13 @@
+✔ SF01–03 local completion and explicit correction are atomic, preserve originals and replay exact operations (175.147703ms)
+✔ SF01/03 closed Case permits original self facts, correction restoration and all stale/foreign inputs remain guarded (69.009218ms)
+✔ SF01/02 any prepared handoff, actual collaboration trace, unknown birth or terminated state denies quick completion atomically (82.946397ms)
+✔ SF02/05 SQL failure rolls back Task/fact/receipt, COMMIT acknowledgement loss remains UNKNOWN and restart finds original once (67.426765ms)
+✔ SF06 populated explicit v13 upgrades additively, preserving all old rows/SQL/Goal/S/Task refs/receipts and a verifiable backup (395.984483ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1074.457634

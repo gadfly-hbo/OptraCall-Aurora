@@ -3,3 +3,5 @@
 .case-main-goal .case-goal-name,.case-main-goal .case-goal-purpose,.case-main-goal .case-goal-criterion{width:100%;margin:0}.case-main-goal .case-goal-name{font-size:24px}.case-main-goal .case-goal-criterion{padding:14px 16px;border:1px solid var(--line);border-radius:7px;background:var(--subtle);font-size:12px}.case-main-goal .case-goal-criterion strong{margin-right:12px}.case-gsa-layout>aside .work-stats{grid-template-columns:1fr 1fr;gap:15px;padding:20px 8px}.case-gsa-layout>aside .card-body.purpose{display:block}.case-gsa-layout>aside .purpose>div+div{margin-top:20px}
 
 .case-main-goal select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:34px;max-width:100%}.goal-related-case+.goal-related-case{border-top:1px solid var(--line);margin-top:24px;padding-top:12px}
+
+.strategy-task-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.self-fact{border-left:2px solid var(--border);padding-left:12px}.self-fact .body-copy{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}

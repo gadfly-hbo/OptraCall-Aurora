@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import {chromium} from './checkout/node_modules/playwright/index.mjs';
+import {mailHost} from './checkout/tests/browser/mail-host.mjs';
+import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const out='/workspace/artifacts/self/independent', evidence={candidate:'dd6a3707ea902004bc369173d7d5f8d1aedd5ef2',at:new Date().toISOString(),checks:[],shots:[]};
+const host=await mailHost(out+'/ui-data'), browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true});
+const ctx=await browser.newContext({viewport:{width:1440,height:1000},timezoneId:'Asia/Shanghai'}),page=await ctx.newPage(); page.setDefaultTimeout(7000);const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+const log=(s)=>{evidence.checks.push(s);console.log('PASS '+s);};
+async function shot(name){await page.screenshot({path:out+'/'+name+'.png'});evidence.shots.push({name,url:page.url(),viewport:page.viewportSize(),theme:await page.locator('html').getAttribute('data-theme')});}
+try {
+ await page.goto('http://127.0.0.1:8769/reference/ui/case-gsa-04/candidate/'+encodeURIComponent('OptraCall-Aurora-侧栏与星图全屏-候选04.html'));
+ await page.locator('[data-go="case/c01"]').first().click();await page.locator('[data-action=ct-complete]').first().click();await page.locator('.modal').waitFor();
+ writeFileSync(out+'/demo-structure.json',JSON.stringify(await page.locator('.modal').evaluate(el=>({html:el.outerHTML,width:getComputedStyle(el).width,fields:[...el.querySelectorAll('textarea,input,button')].map(e=>({tag:e.tagName,name:e.getAttribute('name'),text:e.textContent}))})),null,2));
+ for(const [width,height] of [[1440,1000],[1024,1000],[390,900]]){await page.setViewportSize({width,height});await shot('demo-form-'+width);}
+ await page.locator('.modal [name=note]').fill('独立复核：已整理反馈，效果待验证。');await page.getByRole('button',{name:'记录完成事实',exact:true}).click();await page.locator('.modal').waitFor({state:'hidden'});log('real frozen04 Case/local completion modal and submit');
+ await page.setViewportSize({width:1440,height:1000});
+ const mg=await page.request.get(host.origin+'/api/management').then(r=>r.json()),w=mg.workspace.id;
+ const post=async(path,input)=>{const r=await page.request.post(host.origin+path,{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{workspaceId:w,operationId:crypto.randomUUID(),...input}});assert(r.ok(),await r.text());return r.json();};
+ const get=path=>page.request.get(host.origin+path).then(r=>r.json());
+ const c=(await post('/api/cases',{name:'独立复核 Case',background:'本地自办事实与业务效果分别核对'})).item;
+ const s=await post('/api/cases/'+c.id+'/strategies',{expectedCaseRevision:1,action:'create',name:'核对真实反馈',body:'先记录事实，再判断结果'});
+ const t=(await post('/api/tasks',{name:'独立核对自办行动',caseId:c.id,strategyId:s.strategy.id,expectedCaseRevision:s.item.revision,expectedStrategyRevision:1})).item;
+ const noS=(await post('/api/tasks',{name:'未指定策略自办行动',caseId:c.id})).item;
+ await page.goto(host.origin+'/cases/'+c.id);await page.getByRole('button',{name:noS.name,exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'完成',exact:true}).count(),2);
+ await page.locator('.strategy-task-row').filter({has:page.getByRole('button',{name:t.name,exact:true})}).getByRole('button',{name:'完成',exact:true}).click();
+ await page.getByLabel('完成说明 / 事实',{exact:true}).fill('独立复核完成事实；没有外部验收。');
+ for(const [width,height,theme] of [[1440,1000,'light'],[1024,1000,'system'],[390,900,'dark']]){
+  await page.getByRole('button',{name:'关闭并保留草稿',exact:true}).click();await page.setViewportSize({width,height});await page.getByRole('button',{name:'外观',exact:true}).click();await page.locator('dialog select[name=theme]').selectOption(theme);await page.getByRole('button',{name:'应用外观',exact:true}).click();if(theme==='system')await page.emulateMedia({colorScheme:'dark'});
+  await page.locator('.strategy-task-row').filter({has:page.getByRole('button',{name:t.name,exact:true})}).getByRole('button',{name:'完成',exact:true}).click();
+  assert.equal(await page.getByLabel('完成说明 / 事实',{exact:true}).inputValue(),'独立复核完成事实；没有外部验收。');
+  assert.equal(await page.locator('html').getAttribute('data-theme'),theme==='system'?'dark':theme);
+  await page.getByLabel('完成说明 / 事实',{exact:true}).focus();await page.keyboard.press('Tab');assert(await page.getByRole('dialog').evaluate(el=>el.contains(document.activeElement)));await page.keyboard.press('Shift+Tab');
+  const rect=await page.getByRole('dialog').boundingBox();assert(rect.x>=0&&rect.x+rect.width<=width+1);assert(await page.getByRole('button',{name:'记录完成事实',exact:true}).isEnabled());await shot('product-form-'+theme+'-'+width);
+ }
+ await page.getByRole('button',{name:'记录完成事实',exact:true}).click();await page.getByRole('dialog').waitFor({state:'hidden'});const completed=await get('/api/tasks/'+t.id+'/self-completions');assert.equal(completed.item.status,'done');assert.equal(completed.history.length,1);assert.equal((await get('/api/cases/'+c.id)).item.status,'active');
+ await page.setViewportSize({width:1440,height:1000});await page.getByRole('button',{name:'成果汇总',exact:true}).click();await page.getByRole('button',{name:t.name+' · 原完成事实',exact:true}).waitFor();assert(await page.getByText('交付接收与验收尚未开放，准确成果暂不可得。',{exact:true}).isVisible());await shot('product-outcomes');
+ await page.getByRole('button',{name:t.name+' · 原完成事实',exact:true}).click();await page.getByRole('dialog').getByText(completed.current.note,{exact:true}).waitFor();assert.equal(new URL(page.url()).searchParams.get('completion'),completed.current.id);await shot('product-original');await page.getByRole('dialog').getByRole('button',{name:'关闭',exact:true}).click();
+ await page.setViewportSize({width:390,height:900});await page.getByRole('button',{name:'更正自办完成并恢复准备',exact:true}).click();await page.getByLabel('更正原因',{exact:true}).fill('记录过早，留存原事实并恢复准备。');await shot('product-correction-dark-390');await page.getByRole('button',{name:'保存留痕更正',exact:true}).click();await page.getByRole('dialog').waitFor({state:'hidden'});await page.reload();await page.getByRole('button',{name:'完成自办行动',exact:true}).waitFor();const corrected=await get('/api/tasks/'+t.id+'/self-completions');assert.equal(corrected.item.status,'draft');assert.equal(corrected.history[1].note,completed.current.note);assert.equal(corrected.history[0].correctsId,completed.current.id);log('real S/noS entries, three sizes/themes, keyboard, completion/exact reader/correction/reload');
+ await page.goto(host.origin+'/tasks/'+noS.id);await page.getByRole('button',{name:'完成自办行动',exact:true}).click();await page.getByLabel('完成说明 / 事实',{exact:true}).fill('窗口 A 原稿');
+ const other=await ctx.newPage();other.setDefaultTimeout(7000);await other.goto(host.origin+'/tasks/'+noS.id);await other.getByRole('button',{name:'完成自办行动',exact:true}).click();await other.getByLabel('完成说明 / 事实',{exact:true}).fill('窗口 B 原稿');assert.equal(await page.getByLabel('完成说明 / 事实',{exact:true}).inputValue(),'窗口 A 原稿');await other.getByText(/保留的其他草稿/).click();await other.getByText('窗口 A 原稿',{exact:true}).waitFor();await page.getByRole('button',{name:'关闭并保留草稿',exact:true}).click();await other.close();await page.getByRole('button',{name:'完成自办行动',exact:true}).click();assert.equal(await page.getByLabel('完成说明 / 事实',{exact:true}).inputValue(),'窗口 B 原稿');log('two real windows preserve both independent drafts');await page.getByRole('button',{name:'关闭并保留草稿',exact:true}).click();
+ const late=(await post('/api/tasks',{name:'迟到结果原操作'})).item;await page.goto(host.origin+'/tasks/'+late.id);await page.getByRole('button',{name:'完成自办行动',exact:true}).click();await page.getByLabel('完成说明 / 事实',{exact:true}).fill('原完成事实不因切页重放');let release,started;const held=new Promise(r=>release=r),sent=new Promise(r=>started=r);let posts=0;
+ await page.route('**/api/tasks/'+late.id+'/self-completions',async route=>{if(route.request().method()==='POST'){posts++;const response=await route.fetch();started();await held;await route.fulfill({response});}else await route.continue();});await page.getByRole('button',{name:'记录完成事实',exact:true}).click();await sent;await page.getByLabel('工作视图',{exact:true}).selectOption('mail');release();await page.getByRole('region',{name:'自办完成待核操作'}).waitFor();await page.getByRole('button',{name:/核对自办原结果/}).click();await page.getByRole('region',{name:'自办完成待核操作'}).waitFor({state:'hidden'});assert.equal(posts,1);assert.equal((await get('/api/tasks/'+late.id+'/self-completions')).history.length,1);log('late committed response after real navigation remains recoverable once');
+ evidence.health=await get('/api/health');assert.equal(evidence.health.runtime.commit,evidence.candidate);evidence.build=JSON.parse(readFileSync('./dist/build.json'));evidence.httpAssets={};for(const p of ['/app.js','/app.css']){const res=await page.request.get(host.origin+p);if(res.ok())evidence.httpAssets[p]=createHash('sha256').update(await res.body()).digest('hex');}assert.deepEqual(errors,[]);evidence.errors=errors;
+}finally{writeFileSync(out+'/ui-evidence.json',JSON.stringify(evidence,null,2));await browser.close();await host.close();}

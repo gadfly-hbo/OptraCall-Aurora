@@ -1,3 +1,4 @@
+import {SELF_COMPLETION_EVENTS} from './self-completion-schema.ts';
 import type {CaseStrategy} from '../shared/case-strategy-contracts.ts';
 import {hasCollaborationTrace,collaborationTableExists} from './collaboration-commands.ts';
 import { randomUUID } from 'node:crypto';
@@ -86,7 +87,8 @@ export function createTaskManagement(db:DatabaseSync,p:Port):TaskManagementComma
    return p.operation(input.operationId,{action:'task-organize',input},()=>p.fail('PROJECT_RETIRED'));},
   terminate:input=>lifecycle(input,'terminate'),restore:input=>lifecycle(input,'restore'),
   history(workspace,id,cursor){p.scope(workspace);const item=p.getTask(p.uuid(id));if(cursor)p.uuid(cursor);
-   const rows=db.prepare(`SELECT *,NULL AS reason FROM root_events WHERE workspace_id=? AND task_id=? UNION ALL SELECT * FROM task_events WHERE workspace_id=? AND task_id=? UNION ALL SELECT * FROM brief_events WHERE workspace_id=? AND task_id=? ${collaborationTableExists(db)?'UNION ALL SELECT * FROM collaboration_events WHERE workspace_id=? AND task_id=?':''} ORDER BY revision DESC,id DESC`).all(w,item.id,w,item.id,w,item.id,...(collaborationTableExists(db)?[w,item.id]:[]));
+   const hasSelf=!!db.prepare("SELECT 1 FROM sqlite_schema WHERE name='task_self_completions' AND type='table'").get();
+   const rows=db.prepare(`SELECT *,NULL AS reason FROM root_events WHERE workspace_id=? AND task_id=? UNION ALL SELECT * FROM task_events WHERE workspace_id=? AND task_id=? UNION ALL SELECT * FROM brief_events WHERE workspace_id=? AND task_id=? ${collaborationTableExists(db)?'UNION ALL SELECT * FROM collaboration_events WHERE workspace_id=? AND task_id=?':''} ${hasSelf?'UNION ALL '+SELF_COMPLETION_EVENTS+' WHERE workspace_id=? AND task_id=?':''} ORDER BY revision DESC,id DESC`).all(w,item.id,w,item.id,w,item.id,...(collaborationTableExists(db)?[w,item.id]:[]),...(hasSelf?[w,item.id]:[]));
    const start=cursor?rows.findIndex(r=>r.id===cursor)+1:0;if(cursor&&start===0)p.fail('NOT_FOUND');const selected=rows.slice(start,start+50);
    const events=selected.map<RootEvent>(r=>({id:String(r.id),workspaceId:w,kind:'task',subjectId:item.id,caseId:r.case_id as string|null,projectId:r.project_id as string|null,taskId:item.id,revision:Number(r.revision),action:r.action as RootEvent['action'],actor:{kind:'local',id:String(r.actor_id),name:String(r.actor_name)},operationId:String(r.operation_id),occurredAt:String(r.occurred_at),changes:JSON.parse(String(r.changes_json)),...(r.reason===null?{}:{reason:String(r.reason)})}));
    return {contract:'aurora.task-history/1',item,events,next:start+selected.length<rows.length?events.at(-1)!.id:null};

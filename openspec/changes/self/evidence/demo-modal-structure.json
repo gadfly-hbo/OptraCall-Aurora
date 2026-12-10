@@ -1,0 +1,35 @@
+{
+  "html": "<section class=\"modal \" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"modal-title\"><header class=\"modal-header\"><div><h2 class=\"modal-title\" id=\"modal-title\">完成自办行动</h2><p class=\"modal-description\">整理本周新客反馈</p></div><button class=\"icon-btn\" type=\"button\" data-action=\"close-modal\" aria-label=\"关闭对话框\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 6 12 12M6 18 18 6\"></path></svg></button></header><form data-form=\"ct-complete\" data-draft-key=\"case/c01|ct-complete|id=ct-self-01|1||记录完成事实|完成自办行动\" data-initial-values=\"{&quot;note&quot;:&quot;&quot;}\"><div class=\"modal-body\"><div class=\"form-error\" role=\"alert\"></div><input type=\"hidden\" name=\"id\" value=\"ct-self-01\" style=\"\"><div class=\"field\"><label for=\"ct-note\">完成说明 / 事实</label><textarea id=\"ct-note\" name=\"note\" rows=\"3\" required=\"\" style=\"\"></textarea></div><p class=\"form-hint\">只记录本地自办完成，不生成外部交付、验收或目标达成事实。</p></div><footer class=\"modal-footer\"><button type=\"button\" class=\"btn btn-secondary\" data-action=\"close-modal\">取消</button><button type=\"submit\" class=\"btn btn-primary\">记录完成事实</button></footer></form></section>",
+  "style": {
+    "width": "560px",
+    "padding": "0px",
+    "background": "rgb(255, 255, 255)"
+  },
+  "fields": [
+    {
+      "tag": "BUTTON",
+      "name": null,
+      "text": ""
+    },
+    {
+      "tag": "INPUT",
+      "name": "id",
+      "text": ""
+    },
+    {
+      "tag": "TEXTAREA",
+      "name": "note",
+      "text": ""
+    },
+    {
+      "tag": "BUTTON",
+      "name": null,
+      "text": "取消"
+    },
+    {
+      "tag": "BUTTON",
+      "name": null,
+      "text": "记录完成事实"
+    }
+  ]
+}
