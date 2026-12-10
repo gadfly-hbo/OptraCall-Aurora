@@ -1,0 +1,3 @@
+PASS explicit populated v12→13: every old row/schema, exact Goal refs/receipts, verified v12 backup
+MALFORMED_TASK_RELATION_ACCEPTED false
+WRONG_REFERENCE_RECEIPT_ACCEPTED false

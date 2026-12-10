@@ -1,0 +1,38 @@
+✔ CS01/02/04 stable Case strategy versions and Task organization/references survive reopen without rewriting originals (330.635853ms)
+✔ CS02/03 Task creation/first association/organization reject mismatched, stale, inactive and trace-bearing selections atomically (409.693236ms)
+✔ CS03/04 immutable handoff blocks organization; closed Case allows explained reference withdrawal only (239.233801ms)
+✔ GC01–04 independent exact definitions, CAS, relation history, original replay and reopen (156.041895ms)
+✔ GC03 rejection is atomic, no-op preserves versions and closed Case rejects new association (61.203174ms)
+✖ GC06 explicit populated v11 upgrade preserves every original row and receipt; Goal tables start empty (428.126242ms)
+✔ bootstrap persists one workspace and no business seed across reopen (142.426007ms)
+✔ unsupported schema is rejected without modifying the existing database (47.875389ms)
+✔ corrupt and foreign databases are rejected in place (8.8854ms)
+✔ invalid directory and symlink paths preserve their original targets (1.389604ms)
+✔ normal close is idempotent and does not read sibling legacy data (48.082786ms)
+✔ invalid workspace metadata and missing singleton are not silently rebuilt (98.235769ms)
+✔ reserved file directories and database symbolic links cannot redirect writes (1.774196ms)
+✔ a foreign hot rollback journal is rejected without recovery or any byte changes (691.370412ms)
+✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (108.047511ms)
+✔ a symbolic-link ancestor is rejected before creating any target directories or files (0.863585ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 15
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1467.360626
+
+✖ failing tests:
+
+test at tests/server/gcore.test.ts:11:1
+✖ GC06 explicit populated v11 upgrade preserves every original row and receipt; Goal tables start empty (428.126242ms)
+  Error: Case transfer needs the existing locked transaction
+      at migrateCaseTransfer (file:///workspace/OptraCall-Aurora/src/server/case-transfer-migration.ts:13:29)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/gcore.test.ts:12:138)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)

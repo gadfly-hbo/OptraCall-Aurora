@@ -1,0 +1,28 @@
+{
+  "contract": "aurora.health/1",
+  "service": "optracall-aurora-local",
+  "status": "ok",
+  "runtime": {
+    "commit": "85fc6dfac8dd31130db0cff42810bd43b160a2bb"
+  },
+  "storage": {
+    "state": "ready",
+    "schemaVersion": 13
+  },
+  "integrations": {
+    "pi": {
+      "targetVersion": "1.4.0",
+      "state": "not_connected"
+    },
+    "semantica": {
+      "targetVersion": "0.7.0",
+      "state": "not_connected"
+    },
+    "cloudKnowledge": {
+      "state": "not_configured"
+    },
+    "externalExecution": {
+      "state": "not_configured"
+    }
+  }
+}

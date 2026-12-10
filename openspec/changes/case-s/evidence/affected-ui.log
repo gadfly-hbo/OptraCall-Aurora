@@ -1,0 +1,11 @@
+✔ browser I02B: real decisions/feedback summary remain exact across correction, history and reload (3599.369789ms)
+✔ browser XF07 (I02C): a planning read failure is unknown rather than empty and does not disable other Case partitions (1610.171606ms)
+✔ browser I04H: real confirmation, original file, manual stages, reopen and exact screenshot matrix (4309.411134ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10036.48491

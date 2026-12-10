@@ -1,0 +1,20 @@
+✖ CS01/02/04 stable Case strategy versions and Task organization/references survive reopen without rewriting originals (133.242547ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 431.64846
+
+✖ failing tests:
+
+test at tests/server/case-strategies.test.ts:3:1
+✖ CS01/02/04 stable Case strategy versions and Task organization/references survive reopen without rewriting originals (133.242547ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'write')
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/case-strategies.test.ts:3:649)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)

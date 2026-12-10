@@ -1,0 +1,227 @@
+[
+  {
+    "text": "",
+    "go": null,
+    "action": "close-menu"
+  },
+  {
+    "text": "澄\n澄川零售\n本地工作空间",
+    "go": null,
+    "action": "workspace-info"
+  },
+  {
+    "text": "撰写任务\n⌘N",
+    "go": null,
+    "action": "new-task"
+  },
+  {
+    "text": "收件箱\n3",
+    "go": null,
+    "action": "mail-folder"
+  },
+  {
+    "text": "草稿箱\n4",
+    "go": null,
+    "action": "mail-folder"
+  },
+  {
+    "text": "已外发\n2",
+    "go": null,
+    "action": "mail-folder"
+  },
+  {
+    "text": "全部任务\n9",
+    "go": null,
+    "action": "mail-folder"
+  },
+  {
+    "text": "已归档\n1",
+    "go": null,
+    "action": "mail-folder"
+  },
+  {
+    "text": "决策星图",
+    "go": "starmap",
+    "action": null
+  },
+  {
+    "text": "目标管理",
+    "go": "management",
+    "action": null
+  },
+  {
+    "text": "知识资产",
+    "go": "knowledge",
+    "action": null
+  },
+  {
+    "text": "设置",
+    "go": "settings",
+    "action": null
+  },
+  {
+    "text": "",
+    "go": null,
+    "action": "demo-help"
+  },
+  {
+    "text": "",
+    "go": null,
+    "action": "lc-sidebar"
+  },
+  {
+    "text": "",
+    "go": null,
+    "action": "toggle-menu"
+  },
+  {
+    "text": "搜索任务、Case、知识…\n/",
+    "go": null,
+    "action": "open-search"
+  },
+  {
+    "text": "中\nEN",
+    "go": null,
+    "action": "toggle-lang"
+  },
+  {
+    "text": "",
+    "go": null,
+    "action": "toggle-theme"
+  },
+  {
+    "text": "",
+    "go": null,
+    "action": "notifications"
+  },
+  {
+    "text": "悦",
+    "go": null,
+    "action": "workspace-info"
+  },
+  {
+    "text": "返回上个位置",
+    "go": null,
+    "action": "nav-back"
+  },
+  {
+    "text": "页面帮助",
+    "go": null,
+    "action": "help-current-page"
+  },
+  {
+    "text": "新建目标",
+    "go": null,
+    "action": "ct-goal-new"
+  },
+  {
+    "text": "G · 当前 v3\n新客 30 日复购率\n1 个关联 Case · 2026 Q4",
+    "go": null,
+    "action": "ct-goal-select"
+  },
+  {
+    "text": "G · 当前 v2\n重点门店服务满意度\n1 个关联 Case · 2026 Q4",
+    "go": null,
+    "action": "ct-goal-select"
+  },
+  {
+    "text": "修订为新版本",
+    "go": null,
+    "action": "ct-goal-edit"
+  },
+  {
+    "text": "记录本版实绩",
+    "go": null,
+    "action": "ct-goal-observe"
+  },
+  {
+    "text": "阅读 v3",
+    "go": null,
+    "action": "ct-goal-select"
+  },
+  {
+    "text": "关联已有 Case",
+    "go": null,
+    "action": "ct-goal-link-case"
+  },
+  {
+    "text": "新建关联 Case",
+    "go": null,
+    "action": "ct-new-case"
+  },
+  {
+    "text": "提升新客 30 日复购",
+    "go": "case/c01",
+    "action": null
+  },
+  {
+    "text": "添加本 Case 策略",
+    "go": null,
+    "action": "ct-add-strategy"
+  },
+  {
+    "text": "进入 Case",
+    "go": "case/c01",
+    "action": null
+  },
+  {
+    "text": "编辑策略",
+    "go": null,
+    "action": "ct-edit-strategy"
+  },
+  {
+    "text": "新建任务",
+    "go": null,
+    "action": "ct-new-task"
+  },
+  {
+    "text": "整理本周新客反馈",
+    "go": "task/ct-self-01",
+    "action": null
+  },
+  {
+    "text": "完成",
+    "go": null,
+    "action": "ct-complete"
+  },
+  {
+    "text": "分析新客流失的主要原因",
+    "go": "task/t01",
+    "action": null
+  },
+  {
+    "text": "完成新客访谈并整理需求",
+    "go": "task/t02",
+    "action": null
+  },
+  {
+    "text": "编辑策略",
+    "go": null,
+    "action": "ct-edit-strategy"
+  },
+  {
+    "text": "新建任务",
+    "go": null,
+    "action": "ct-new-task"
+  },
+  {
+    "text": "设计首购后 7 日触达方案",
+    "go": "task/t03",
+    "action": null
+  },
+  {
+    "text": "实现首购后提醒与触达组件",
+    "go": "task/t04",
+    "action": null
+  },
+  {
+    "text": "新建任务",
+    "go": null,
+    "action": "ct-new-task"
+  },
+  {
+    "text": "AI 助手",
+    "go": null,
+    "action": "open-assistant"
+  }
+]

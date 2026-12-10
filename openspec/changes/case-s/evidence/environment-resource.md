@@ -1,0 +1,5 @@
+# Cloud process resource observation
+
+2026-12-10 observed /proc19168 processes:19087 zombies,19086 adopted by PID1 (`tail -f /dev/null`), pids.current19567. New shell fork/Node uv_thread_create/Chromium startup failed; no product permission/SQLite failure inferred. No PID1/system policy or unrelated processes changed. Independent local bundle suite stopped with98 tests/97pass/0fail/1cancel; actual immutable candidate remoteCI48537800766 separately completed203 core on bothNode and113 browser onNode26. Do not relabel local cancellation as PASS.
+
+Only this review's own hung validation process tree was stopped by its owner. Later commands use an isolated PR_SET_CHILD_SUBREAPER runner to reap only their own adopted descendants; synthetic owned-orphan probe exits0. First runner probe used unavailable /proc/PID/task/PID/children and failed; fixed to read PPid from /proc/stat. No product source/tests/CI/dependencies/permissions changed for this environment issue. Local future browser verification uses single concurrency. Read-state/immutable SQL follow-up independently passed after resource release.

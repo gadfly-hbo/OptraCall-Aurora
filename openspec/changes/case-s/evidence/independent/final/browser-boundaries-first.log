@@ -1,0 +1,15 @@
+PASS missing exact Strategy version never falls back; narrow tabs keyboard focus scrolls control visible; concurrent draft requires explicit rebase
+PASS GSA failed GET disables writes and explicit retry restores; storage denial prevents POST and silent Esc discard, retry preserves draft
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 7000ms exceeded.
+Call log:
+[2m  - waiting for locator('.strategy-group').filter({ has: getByRole('heading', { name: '边界策略', exact: true }) }).getByRole('button', { name: '阅读正文 v3 与历史', exact: true })[22m
+
+    at /workspace/artifacts/case-s/independent/final/browser-boundaries.mjs:3:684 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0
