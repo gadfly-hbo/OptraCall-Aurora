@@ -1,0 +1,308 @@
+{
+  "finalBuild": {
+    "commit": "94a20140ebf47af7d07a212d966d819d80595525",
+    "dirty": true,
+    "hostSha256": "9213b6c81f123073643dc4d20bc45e30df7993ba268b8738dcbcecf725e2b029",
+    "client": {
+      "app.js": "913e02bff7bcce20c5a8cf9ec0fc81210aac85e066e18c951d77f7aca7c6d04e",
+      "app.css": "dc1bc1fee743bdc785f37776b050f68e76e9bb302896e8407181f9bff7e9e12f",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "screenshots": [
+    {
+      "path": "shots-050f864/case-read-failed.png",
+      "sha256": "edaf4e373548250e666970e6b605fd85b685519887c6889f74b6626b185fadc2",
+      "bytes": 149870,
+      "timeUTC": "2026-12-10T10:19:34.779801+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/goal-editor-light.png",
+      "sha256": "cac1f81e56ea86018faecfc7576ce8a10498715ba339a05d7ad7a0bd0f782587",
+      "bytes": 142247,
+      "timeUTC": "2026-12-10T10:19:27.116190+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/goals-dark-1024.png",
+      "sha256": "5b71fa9eef72da3f6dbe9c16f764fd51017d5348a1c078fb6723f4c4ef3c66e6",
+      "bytes": 117825,
+      "timeUTC": "2026-12-10T10:19:37.867647+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/goals-dark-1440.png",
+      "sha256": "e5fc1c064d49d3cc975e4f282a5cb6e9040b558dbf222b30334f9c009e923404",
+      "bytes": 122514,
+      "timeUTC": "2026-12-10T10:19:37.347674+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/goals-dark-390.png",
+      "sha256": "5ea6bb5136410c4ddfc05b9d26d033ae085ada1e411129c151593c42607903ca",
+      "bytes": 68586,
+      "timeUTC": "2026-12-10T10:19:38.537727+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/goals-light-1024.png",
+      "sha256": "ef24c042a8c152d1366246e4d26d317bb287d8d0a61840baba12e4610cfd1da1",
+      "bytes": 116282,
+      "timeUTC": "2026-12-10T10:19:36.031739+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/goals-light-1440.png",
+      "sha256": "2bcb0d36511d6cabff6d6dbb9d3275b2d52b5c85b6f6ec49a2ae7e66141a7702",
+      "bytes": 121273,
+      "timeUTC": "2026-12-10T10:19:35.235779+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/goals-light-390.png",
+      "sha256": "895f8ce628163b558f9bba81f140bbc52a45ef1db9c19c8c3cc2506e93d21b2d",
+      "bytes": 66568,
+      "timeUTC": "2026-12-10T10:19:36.715705+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/goals-system-1024.png",
+      "sha256": "12daa2f76e7b532e8838cf1ef5bf039f1a45c4a04464727ec59cc542efa88a43",
+      "bytes": 117852,
+      "timeUTC": "2026-12-10T10:19:40.143527+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/goals-system-1440.png",
+      "sha256": "c9671a32d3523977210bd8975490cbe148a1aa96594fb7f878c519bda3c117d5",
+      "bytes": 122546,
+      "timeUTC": "2026-12-10T10:19:39.507561+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/goals-system-390.png",
+      "sha256": "8bebb2268426351abb3f2774b6ffb0d08351ee188cab826f74fd4aa887d523f7",
+      "bytes": 68600,
+      "timeUTC": "2026-12-10T10:19:40.655500+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/history-address.png",
+      "sha256": "cd2557772104aaf396f7274209bc45178414a94e3c81d68612c82df9a90714c1",
+      "bytes": 123946,
+      "timeUTC": "2026-12-10T10:19:25.988237+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/modal-dark-1024.png",
+      "sha256": "509590acb13b0a4fe7deedc7fd56250e2050fb7288fb23295bcc7e432abdc56d",
+      "bytes": 122302,
+      "timeUTC": "2026-12-10T10:19:38.167631+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/modal-dark-1440.png",
+      "sha256": "2aa07ce7cf7df2b1a9520961e3c19c479684d2078631fc8e86bdfbe50d86e44c",
+      "bytes": 145317,
+      "timeUTC": "2026-12-10T10:19:37.611660+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/modal-dark-390.png",
+      "sha256": "227935f0a55be0d8ccc2b299c52faa86e58d497282d3089af1a68f3a651cabdb",
+      "bytes": 60257,
+      "timeUTC": "2026-12-10T10:19:38.783599+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/modal-light-1024.png",
+      "sha256": "850dd3927ccc292947116a4097f038ff440850950ad0d53279f15d77d73b0543",
+      "bytes": 118259,
+      "timeUTC": "2026-12-10T10:19:36.347723+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/modal-light-1440.png",
+      "sha256": "70f8d6c84ac1190b910011fed0f3afb7e62281dd0cb72bc0f744462e32e16e9e",
+      "bytes": 144496,
+      "timeUTC": "2026-12-10T10:19:35.551763+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/modal-light-390.png",
+      "sha256": "0f53dfd95d788710b9b096abd95f135da6d84b636a779dd6286b1829efc25d57",
+      "bytes": 59573,
+      "timeUTC": "2026-12-10T10:19:36.863698+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/modal-system-1024.png",
+      "sha256": "e97f0d6dbecbd05eb0ca3dc674cf207e61ee294f082efe625038143ae76fe333",
+      "bytes": 122309,
+      "timeUTC": "2026-12-10T10:19:40.311518+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/modal-system-1440.png",
+      "sha256": "7146873482f7b4cb54b170be1e4a9cda97ae5d3133550840842bb08eb8a88bdd",
+      "bytes": 145332,
+      "timeUTC": "2026-12-10T10:19:39.847543+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-050f864/modal-system-390.png",
+      "sha256": "4c02017d9e5c164afbcb291c5f76ecf09f199dc3388a782a0d9b830a2f7c2264",
+      "bytes": 60257,
+      "timeUTC": "2026-12-10T10:19:40.775494+00:00",
+      "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    {
+      "path": "shots-94a2014/case-read-failed.png",
+      "sha256": "a177a7b001609f5fbc0ccbc0a7259cc2ede5f6fde81baec53242faa123bd4329",
+      "bytes": 149904,
+      "timeUTC": "2026-12-10T10:22:24.036851+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/goal-editor-light.png",
+      "sha256": "73b7fc7e5da7a2d08204ce8c41ab28e6f1f19842ff9363c1d166690f0a189727",
+      "bytes": 141412,
+      "timeUTC": "2026-12-10T10:22:17.881072+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/goals-dark-1024.png",
+      "sha256": "a7d8e6f8277c8af784f58d0e72c75486c4c51f7016565137f3c904ebd5730da1",
+      "bytes": 116435,
+      "timeUTC": "2026-12-10T10:22:27.168740+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/goals-dark-1440.png",
+      "sha256": "1f1993e07846d9ffdaeb68f7b51826c1911cf0b4e449c759b6e758be73ebff9f",
+      "bytes": 121038,
+      "timeUTC": "2026-12-10T10:22:26.508763+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/goals-dark-390.png",
+      "sha256": "2adbdf9a7fa621b6e81246f8a2437ebe3abdbdccda9d043183ef0d67e2c7eb84",
+      "bytes": 68658,
+      "timeUTC": "2026-12-10T10:22:28.200703+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/goals-light-1024.png",
+      "sha256": "07bbf2e5582b7beaab23fe1c99487f3e5194f090b105449db41c1acae42082f6",
+      "bytes": 115023,
+      "timeUTC": "2026-12-10T10:22:25.176811+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/goals-light-1440.png",
+      "sha256": "dfbb4aa5c9e4968b27b014edec6f9b23bcd9750c5f20e8c1c6aa7543745aa4c5",
+      "bytes": 119955,
+      "timeUTC": "2026-12-10T10:22:24.441810+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/goals-light-390.png",
+      "sha256": "20d7dc42806c0d9a08f5432f1032e3781e16bef9a9283c5cfc03158c15c045c8",
+      "bytes": 66620,
+      "timeUTC": "2026-12-10T10:22:25.948783+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/goals-system-1024.png",
+      "sha256": "f16abf435e9c6ef35c9ce12ab0b6f2b857058332b867d0559fcd7f88a87e7735",
+      "bytes": 116461,
+      "timeUTC": "2026-12-10T10:22:29.432659+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/goals-system-1440.png",
+      "sha256": "6412791bd1e2e8b7e7709a10e5fbd99a319b11b0ebab7fdda4cb2e2a5eb1d133",
+      "bytes": 121069,
+      "timeUTC": "2026-12-10T10:22:28.792682+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/goals-system-390.png",
+      "sha256": "d74701d3ddd28786fdf488b47e88f667676ef24642f34fbfc5975782e66b312b",
+      "bytes": 68673,
+      "timeUTC": "2026-12-10T10:22:30.016640+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/history-address.png",
+      "sha256": "20fa1dd3e7f7f84d8df25771f03294d10abdb30c1b1d43275d583af607288a21",
+      "bytes": 122643,
+      "timeUTC": "2026-12-10T10:22:15.305162+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/modal-dark-1024.png",
+      "sha256": "5271ff11a8feb710659bfada0f56242f42be52edfc70916283eadca4d477554a",
+      "bytes": 121674,
+      "timeUTC": "2026-12-10T10:22:27.756719+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/modal-dark-1440.png",
+      "sha256": "eddd8406c6364e32581f5e360c736a84a80a3dc8b423a743181cc728b7948e52",
+      "bytes": 144450,
+      "timeUTC": "2026-12-10T10:22:26.840752+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/modal-dark-390.png",
+      "sha256": "227935f0a55be0d8ccc2b299c52faa86e58d497282d3089af1a68f3a651cabdb",
+      "bytes": 60257,
+      "timeUTC": "2026-12-10T10:22:28.360697+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/modal-light-1024.png",
+      "sha256": "da5d7acc26f14d5f3c40240ad0f4f41ff24ad954526366e8561f5650e6093e35",
+      "bytes": 117661,
+      "timeUTC": "2026-12-10T10:22:25.448801+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/modal-light-1440.png",
+      "sha256": "9cf644fd59ed5c395fa7aa26f47cafc2fa3ce0ef07dc9368ceed960d56e0dfb5",
+      "bytes": 143510,
+      "timeUTC": "2026-12-10T10:22:24.760950+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/modal-light-390.png",
+      "sha256": "0f53dfd95d788710b9b096abd95f135da6d84b636a779dd6286b1829efc25d57",
+      "bytes": 59573,
+      "timeUTC": "2026-12-10T10:22:26.072779+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/modal-system-1024.png",
+      "sha256": "85a87a7f603a003e244f48f8775ab1b93883967483945f7dbd19bf98f764d16d",
+      "bytes": 121681,
+      "timeUTC": "2026-12-10T10:22:29.640652+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/modal-system-1440.png",
+      "sha256": "f9ee7683857c87c4e1786db75fc4d1f4f0dcefdc501b09c2a67e7e149925531e",
+      "bytes": 144465,
+      "timeUTC": "2026-12-10T10:22:29.096671+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    },
+    {
+      "path": "shots-94a2014/modal-system-390.png",
+      "sha256": "4c02017d9e5c164afbcb291c5f76ecf09f199dc3388a782a0d9b830a2f7c2264",
+      "bytes": 60257,
+      "timeUTC": "2026-12-10T10:22:30.128636+00:00",
+      "candidate": "94a20140ebf47af7d07a212d966d819d80595525"
+    }
+  ]
+}

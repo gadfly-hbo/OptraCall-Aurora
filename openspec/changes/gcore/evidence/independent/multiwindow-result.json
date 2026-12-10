@@ -1,0 +1,30 @@
+{
+  "beforeOtherEdit": {
+    "aurora.goal-draft.90a4a74e-791f-4217-8828-6dba8da0efc1.new": "{\"fields\":{\"name\":\"窗口甲的已提交未明Goal\",\"purpose\":\"\",\"criterion\":\"甲标准\",\"scope\":\"\",\"period\":\"\"},\"baseVersion\":0,\"pending\":{\"workspaceId\":\"90a4a74e-791f-4217-8828-6dba8da0efc1\",\"operationId\":\"6c85863c-5cde-4577-89be-229484c3a2b5\",\"action\":\"create\",\"name\":\"窗口甲的已提交未明Goal\",\"purpose\":\"\",\"criterion\":\"甲标准\",\"scope\":\"\",\"period\":\"\"}}"
+  },
+  "afterOtherEdit": {
+    "aurora.goal-draft.90a4a74e-791f-4217-8828-6dba8da0efc1.new": "{\"fields\":{\"name\":\"窗口乙尚未提交稿\",\"purpose\":\"\",\"criterion\":\"乙标准\",\"scope\":\"\",\"period\":\"\"},\"baseVersion\":0,\"pending\":null}"
+  },
+  "operationId": "6c85863c-5cde-4577-89be-229484c3a2b5",
+  "originalOperationCommitted": true,
+  "afterReload": {
+    "recoverButtonCount": 0,
+    "name": "窗口乙尚未提交稿",
+    "operationStillInStorage": true
+  },
+  "globalRecovery": {
+    "remainingOperationStored": false,
+    "goalsCount": 1,
+    "draft": {
+      "fields": {
+        "name": "窗口乙尚未提交稿",
+        "purpose": "",
+        "criterion": "乙标准",
+        "scope": "",
+        "period": ""
+      },
+      "baseVersion": 0,
+      "pending": null
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3",
+  "origin": "http://127.0.0.1:39765",
+  "errors": [],
+  "initialNoSeeds": {
+    "pass": true
+  },
+  "scopeActorCriterionGuards": {
+    "pass": true,
+    "foreign": 403,
+    "actor": 400,
+    "blank": 400
+  },
+  "receiptIdentity": {
+    "pass": true
+  },
+  "invalidExactAtomic": {
+    "pass": true
+  },
+  "exactRelationDoesNotUpgrade": {
+    "pass": true
+  },
+  "caseCAS": {
+    "pass": true
+  },
+  "closedGuard": {
+    "pass": true,
+    "status": 409,
+    "body": {
+      "contract": "aurora.error/1",
+      "error": {
+        "code": "PARENT_CLOSED",
+        "message": "The management request could not be completed."
+      }
+    }
+  }
+}

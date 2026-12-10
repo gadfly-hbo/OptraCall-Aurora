@@ -1,0 +1,11 @@
+{
+  "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3",
+  "origin": "http://127.0.0.1:39939",
+  "errors": [],
+  "conflictDialog": "修订目标\n\n目标可以独立存在，Case、期间和负责人都可以后补。\n\n明确保存后形成不可变定义版。未保存内容保留为当前设备草稿。\n\n保存基准已有变化，请核对当前记录与本次原稿，未自动覆盖。\n\n目标名称\n目标目的\n判断标准\n期间与口径范围（可后补）\n关闭并保留草稿\n确认保存定义",
+  "rebaseBeforeReload": 0,
+  "rebaseAfterReopen": 0,
+  "explicitReloadRebase": {
+    "pass": true
+  }
+}

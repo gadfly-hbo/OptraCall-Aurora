@@ -1,0 +1,10 @@
+{
+  "beforeOtherEdit": {
+    "aurora.goal-draft.3abe03b2-5a67-44e3-b13d-392b85cd16ef.new": "{\"fields\":{\"name\":\"窗口甲的已提交未明Goal\",\"purpose\":\"\",\"criterion\":\"甲标准\",\"scope\":\"\",\"period\":\"\"},\"baseVersion\":0,\"pending\":{\"workspaceId\":\"3abe03b2-5a67-44e3-b13d-392b85cd16ef\",\"operationId\":\"5d3680cf-874a-4695-8c51-5a6c4ea36a1c\",\"action\":\"create\",\"name\":\"窗口甲的已提交未明Goal\",\"purpose\":\"\",\"criterion\":\"甲标准\",\"scope\":\"\",\"period\":\"\"}}"
+  },
+  "afterOtherEdit": {
+    "aurora.goal-draft.3abe03b2-5a67-44e3-b13d-392b85cd16ef.new": "{\"fields\":{\"name\":\"窗口乙尚未提交稿\",\"purpose\":\"\",\"criterion\":\"乙标准\",\"scope\":\"\",\"period\":\"\"},\"baseVersion\":0,\"pending\":null}"
+  },
+  "operationId": "5d3680cf-874a-4695-8c51-5a6c4ea36a1c",
+  "originalOperationCommitted": true
+}

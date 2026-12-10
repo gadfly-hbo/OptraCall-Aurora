@@ -1,0 +1,200 @@
+{
+  "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3",
+  "origin": "http://127.0.0.1:38111",
+  "errors": [],
+  "historyAddress": {
+    "pass": true,
+    "url": "http://127.0.0.1:38111/goals?goal=0b4e657b-f8d8-49cc-b9b2-c9ecadff1d3c&version=1",
+    "heading": "准确目标甲"
+  },
+  "historyForward": {
+    "pass": true
+  },
+  "exactOld": {
+    "pass": true
+  },
+  "missingNoFallback": {
+    "pass": true
+  },
+  "caseExact": {
+    "pass": true
+  },
+  "escapeFocus": {
+    "pass": true
+  },
+  "draftReopen": {
+    "pass": true
+  },
+  "multiDraftCopies": {
+    "pass": true
+  },
+  "multiCaseCopies": {
+    "pass": true
+  },
+  "unreadableNotAbsent": {
+    "pass": true
+  },
+  "layout-light-1440": {
+    "pass": true
+  },
+  "modal-light-1440": {
+    "pass": true,
+    "rect": {
+      "x": 350,
+      "y": 129.875,
+      "width": 740,
+      "height": 740.234375
+    }
+  },
+  "focus-light-1440": {
+    "pass": true
+  },
+  "layout-light-1024": {
+    "pass": true
+  },
+  "modal-light-1024": {
+    "pass": true,
+    "rect": {
+      "x": 142,
+      "y": 129.875,
+      "width": 740,
+      "height": 740.234375
+    }
+  },
+  "focus-light-1024": {
+    "pass": true
+  },
+  "layout-light-390": {
+    "pass": true
+  },
+  "modal-light-390": {
+    "pass": true,
+    "rect": {
+      "x": 16,
+      "y": 119.65625,
+      "width": 358,
+      "height": 760.671875
+    }
+  },
+  "focus-light-390": {
+    "pass": true
+  },
+  "layout-dark-1440": {
+    "pass": true
+  },
+  "modal-dark-1440": {
+    "pass": true,
+    "rect": {
+      "x": 350,
+      "y": 129.875,
+      "width": 740,
+      "height": 740.234375
+    }
+  },
+  "focus-dark-1440": {
+    "pass": true
+  },
+  "layout-dark-1024": {
+    "pass": true
+  },
+  "modal-dark-1024": {
+    "pass": true,
+    "rect": {
+      "x": 142,
+      "y": 129.875,
+      "width": 740,
+      "height": 740.234375
+    }
+  },
+  "focus-dark-1024": {
+    "pass": true
+  },
+  "layout-dark-390": {
+    "pass": true
+  },
+  "modal-dark-390": {
+    "pass": true,
+    "rect": {
+      "x": 16,
+      "y": 119.65625,
+      "width": 358,
+      "height": 760.671875
+    }
+  },
+  "focus-dark-390": {
+    "pass": true
+  },
+  "layout-system-1440": {
+    "pass": true
+  },
+  "modal-system-1440": {
+    "pass": true,
+    "rect": {
+      "x": 350,
+      "y": 129.875,
+      "width": 740,
+      "height": 740.234375
+    }
+  },
+  "focus-system-1440": {
+    "pass": true
+  },
+  "layout-system-1024": {
+    "pass": true
+  },
+  "modal-system-1024": {
+    "pass": true,
+    "rect": {
+      "x": 142,
+      "y": 129.875,
+      "width": 740,
+      "height": 740.234375
+    }
+  },
+  "focus-system-1024": {
+    "pass": true
+  },
+  "layout-system-390": {
+    "pass": true
+  },
+  "modal-system-390": {
+    "pass": true,
+    "rect": {
+      "x": 16,
+      "y": 119.65625,
+      "width": 358,
+      "height": 760.671875
+    }
+  },
+  "focus-system-390": {
+    "pass": true
+  },
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 12
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  }
+}
