@@ -1,0 +1,33 @@
+PASS real UI strategy device draft close/reopen/save; default light despite dark system
+PASS readonly reference and strategy revision preserve original Task, responsibility and Brief
+PASS exact original Strategy body, URI Back/Forward and Esc focus return
+PASS 1440 light, 1024 dark, 390 explicit system; real Case/reader screenshots, no root overflow
+PASS Goal exact version aggregate uses direct tasks and separate references; newer version has no inherited Case
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.fill: Timeout 7000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('策略名称', { exact: true })[22m
+[2m    - locator resolved to <textarea disabled required="" maxlength="200" aria-label="策略名称">并发失回执策略0</textarea>[22m
+[2m    - fill("并发失回执策略1")[22m
+[2m  - attempting fill action[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not enabled[22m
+[2m    - retrying fill action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not enabled[22m
+[2m    - retrying fill action[22m
+[2m      - waiting 100ms[22m
+[2m    13 × waiting for element to be visible, enabled and editable[22m
+[2m       - element is not enabled[22m
+[2m     - retrying fill action[22m
+[2m       - waiting 500ms[22m
+
+    at /workspace/artifacts/case-s/independent/final/browser-independent.mjs:10:288 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0

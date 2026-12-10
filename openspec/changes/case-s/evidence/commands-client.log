@@ -1,0 +1,14 @@
+✔ CS03/06 real Strategy receipts reject cross-target, mismatched references and incomplete assignment provenance (120.843393ms)
+✔ CS06 original operation unavailability never becomes absence or a new write (29.740862ms)
+✔ CS01/02/04 stable Case strategy versions and Task organization/references survive reopen without rewriting originals (128.837579ms)
+✔ CS02/03 Task creation/first association/organization reject mismatched, stale, inactive and trace-bearing selections atomically (63.497648ms)
+✔ CS03/04 immutable handoff blocks organization; closed Case allows explained reference withdrawal only (65.61346ms)
+✔ CS07 explicit populated v12 upgrade preserves Goal exact definitions, all old rows/schema and original receipts (316.669362ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 802.301286

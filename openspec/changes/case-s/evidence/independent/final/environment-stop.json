@@ -1,0 +1,115 @@
+{
+  "recordedAt": "2026-12-10T11:50:45Z",
+  "processes": 19166,
+  "zombies": 19096,
+  "pid1": {
+    "pid": 1,
+    "ppid": 0,
+    "pgrp": 1,
+    "state": "S",
+    "cmd": "tail -f /dev/null "
+  },
+  "pidsCurrent": "19465",
+  "pidsMax": "max",
+  "action": "Terminate only independent final full-suite root904588 and supplemental Host926670/Chromium926682 plus their owned live descendants/groups; preserve PID1 and all unrelated processes. Parent authorized environment stop; suite incomplete not PASS.",
+  "ownedLive": [
+    {
+      "pid": 904588,
+      "ppid": 599,
+      "pgrp": 904588,
+      "state": "S",
+      "cmd": "/bin/bash -lc PATH=/workspace/OptraCall-Aurora/.local/toolchain/node-v26.14.0-linux-x64/bin:$PATH AURORA_BROWSER_BUNDLED=1 npm run test:browser > /workspace/artifacts/case-s/independent/final/browser-suite.log 2>&1 "
+    },
+    {
+      "pid": 904591,
+      "ppid": 904588,
+      "pgrp": 904588,
+      "state": "S",
+      "cmd": "npm run test:browser                                                                               "
+    },
+    {
+      "pid": 904602,
+      "ppid": 904591,
+      "pgrp": 904588,
+      "state": "S",
+      "cmd": "sh -c node --test tests/browser/*.test.mjs "
+    },
+    {
+      "pid": 904603,
+      "ppid": 904602,
+      "pgrp": 904588,
+      "state": "S",
+      "cmd": "node --test tests/browser/case-project.test.mjs tests/browser/case-strategies.test.mjs tests/browser/gcore.test.mjs tests/browser/mail.test.mjs "
+    },
+    {
+      "pid": 904609,
+      "ppid": 904603,
+      "pgrp": 904588,
+      "state": "S",
+      "cmd": "/workspace/OptraCall-Aurora/.local/toolchain/node-v26.14.0-linux-x64/bin/node --test-concurrency=0 --experimental-addon-modules --test-coverage-functions=0 --inspect-publish-uid=stderr,http --inspect-port=127.0.0.1:9229 --stack-trace-limit=10 --report-signal=SIGUSR2 --test-coverage-lines=0 --use-largepages=off --secure-heap-min=2 --max-http-header-size=16384 --test-isolation=process --heap-prof-interval=524288 --cpu-prof-interval=1000 --trace-event-file-pattern=node_trace.${rotation}.log --test-coverage-branches=0 --network-family-autoselection-attempt-timeout=500 --tls-cipher-list=TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES256-GCM-SHA384:DHE-RSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-SHA256:DHE-RSA-AES128-SHA256:ECDHE-RSA-AES256-SHA384:DHE-RSA-AES256-SHA384:ECDHE-RSA-AES256-SHA256:DHE-RSA-AES256-SHA256:HIGH:!aNULL:!eNULL:!EXPORT:!DES:!RC4:!MD5:!PSK:!SRP:!CAMELLIA --test-timeout=0 --node-snapshot --secure-heap=0 --watch-kill-signal=SIGTERM --heapsnapshot-near-heap-limit=0 --v8-pool-size=4 tests/browser/case-project.test.mjs "
+    },
+    {
+      "pid": 927467,
+      "ppid": 904609,
+      "pgrp": 904588,
+      "state": "S",
+      "cmd": "/workspace/OptraCall-Aurora/.local/toolchain/node-v26.14.0-linux-x64/bin/node dist/server/main.mjs "
+    },
+    {
+      "pid": 927475,
+      "ppid": 904609,
+      "pgrp": 927475,
+      "state": "S",
+      "cmd": "/usr/lib/chromium/chromium --show-component-extension-options --enable-gpu-rasterization --no-default-browser-check --disable-pings --media-router=0 --enable-remote-extensions --load-extension= --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-aSpl7i --remote-debugging-pipe --no-startup-window "
+    },
+    {
+      "pid": 927496,
+      "ppid": 927475,
+      "pgrp": 927475,
+      "state": "S",
+      "cmd": "/usr/lib/chromium/chromium --type=zygote --no-zygote-sandbox --no-sandbox --headless --crashpad-handler-pid=0 --enable-crash-reporter=,built on Debian GNU/Linux 13 (trixie) --noerrdialogs --user-data-dir=/tmp/playwright_chromiumdev_profile-aSpl7i --change-stack-guard-on-fork=enable --no-first-run --ozone-platform=headless --ozone-override-screen-size=800,600 --use-angle=swiftshader-webgl "
+    },
+    {
+      "pid": 927497,
+      "ppid": 927475,
+      "pgrp": 927475,
+      "state": "S",
+      "cmd": "/usr/lib/chromium/chromium --type=zygote --no-sandbox --headless --crashpad-handler-pid=0 --enable-crash-reporter=,built on Debian GNU/Linux 13 (trixie) --noerrdialogs --user-data-dir=/tmp/playwright_chromiumdev_profile-aSpl7i --change-stack-guard-on-fork=enable --no-first-run --ozone-platform=headless --ozone-override-screen-size=800,600 --use-angle=swiftshader-webgl "
+    },
+    {
+      "pid": 927527,
+      "ppid": 927496,
+      "pgrp": 927475,
+      "state": "S",
+      "cmd": "/usr/lib/chromium/chromium --type=gpu-process --gpu-recent-crash-count=0 --no-sandbox --disable-dev-shm-usage --disable-breakpad --enable-gpu-rasterization --headless --ozone-platform=headless --use-angle=swiftshader-webgl --crashpad-handler-pid=0 --enable-crash-reporter=,built on Debian GNU/Linux 13 (trixie) --noerrdialogs --user-data-dir=/tmp/playwright_chromiumdev_profile-aSpl7i --change-stack-guard-on-fork=enable --gpu-preferences=YAAAAAAAAAAgAAAEAAAAAAAAAAAAAGAASAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAMAAAAAQAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAA== --shared-files --field-trial-handle=3,i,7823246072442647504,13902386242966932702,262144 --enable-features=CDPScreenshotNewSurface --disable-features=AcceptCHFrame,AutoDeElevate,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,OptimizationHints,PaintHolding,RenderDocument,ThirdPartyStoragePartitioning,Translate --variations-seed-version --pseudonymization-salt-handle=7,i,15673398184967703730,18146292481884821634,4 --trace-process-track-uuid=3190708988185955192 "
+    },
+    {
+      "pid": 927530,
+      "ppid": 927475,
+      "pgrp": 927475,
+      "state": "S",
+      "cmd": "/usr/lib/chromium/chromium --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --no-sandbox --disable-dev-shm-usage --use-angle=swiftshader-webgl --mute-audio --crashpad-handler-pid=0 --enable-crash-reporter=,built on Debian GNU/Linux 13 (trixie) --noerrdialogs --user-data-dir=/tmp/playwright_chromiumdev_profile-aSpl7i --change-stack-guard-on-fork=enable --shared-files=v8_context_snapshot_data:100 --field-trial-handle=3,i,7823246072442647504,13902386242966932702,262144 --enable-features=CDPScreenshotNewSurface --disable-features=AcceptCHFrame,AutoDeElevate,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,OptimizationHints,PaintHolding,RenderDocument,ThirdPartyStoragePartitioning,Translate --variations-seed-version --pseudonymization-salt-handle=7,i,15673398184967703730,18146292481884821634,4 --trace-process-track-uuid=3190708989122997041 "
+    },
+    {
+      "pid": 927533,
+      "ppid": 927497,
+      "pgrp": 927475,
+      "state": "S",
+      "cmd": "/usr/lib/chromium/chromium --type=utility --utility-sub-type=storage.mojom.StorageService --lang=en-US --service-sandbox-type=utility --no-sandbox --disable-dev-shm-usage --use-angle=swiftshader-webgl --mute-audio --crashpad-handler-pid=0 --enable-crash-reporter=,built on Debian GNU/Linux 13 (trixie) --noerrdialogs --user-data-dir=/tmp/playwright_chromiumdev_profile-aSpl7i --change-stack-guard-on-fork=enable --shared-files=v8_context_snapshot_data:100 --field-trial-handle=3,i,7823246072442647504,13902386242966932702,262144 --enable-features=CDPScreenshotNewSurface --disable-features=AcceptCHFrame,AutoDeElevate,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,OptimizationHints,PaintHolding,RenderDocument,ThirdPartyStoragePartitioning,Translate --variations-seed-version --pseudonymization-salt-handle=7,i,15673398184967703730,18146292481884821634,4 --trace-process-track-uuid=3190708990060038890 "
+    },
+    {
+      "pid": 927571,
+      "ppid": 927497,
+      "pgrp": 927475,
+      "state": "S",
+      "cmd": "/usr/lib/chromium/chromium --type=renderer --top-chrome-webui --crashpad-handler-pid=0 --enable-crash-reporter=,built on Debian GNU/Linux 13 (trixie) --noerrdialogs --user-data-dir=/tmp/playwright_chromiumdev_profile-aSpl7i --disable-print-preview --change-stack-guard-on-fork=enable --no-sandbox --disable-dev-shm-usage --disable-back-forward-cache --disable-background-timer-throttling --disable-breakpad --enable-automation --force-color-profile=srgb --remote-debugging-pipe --allow-pre-commit-input --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --ozone-platform=headless --disable-gpu-compositing --lang=en-US --num-raster-threads=2 --enable-main-frame-before-activation --renderer-client-id=5 --launch-time-ticks=389211192818 --shared-files=v8_context_snapshot_data:100 --field-trial-handle=3,i,7823246072442647504,13902386242966932702,262144 --enable-features=CDPScreenshotNewSurface --disable-features=AcceptCHFrame,AutoDeElevate,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,OptimizationHints,PaintHolding,RenderDocument,ThirdPartyStoragePartitioning,Translate --variations-seed-version --pseudonymization-salt-handle=7,i,15673398184967703730,18146292481884821634,4 --trace-process-track-uuid=3190708990997080739 "
+    },
+    {
+      "pid": 927673,
+      "ppid": 927497,
+      "pgrp": 927475,
+      "state": "S",
+      "cmd": "/usr/lib/chromium/chromium --type=renderer --crashpad-handler-pid=0 --enable-crash-reporter=,built on Debian GNU/Linux 13 (trixie) --noerrdialogs --user-data-dir=/tmp/playwright_chromiumdev_profile-aSpl7i --disable-print-preview --change-stack-guard-on-fork=enable --no-sandbox --disable-dev-shm-usage --disable-back-forward-cache --disable-background-timer-throttling --disable-breakpad --enable-automation --force-color-profile=srgb --remote-debugging-pipe --allow-pre-commit-input --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --ozone-platform=headless --disable-gpu-compositing --lang=en-US --num-raster-threads=2 --enable-main-frame-before-activation --renderer-client-id=10 --launch-time-ticks=389213279277 --shared-files=v8_context_snapshot_data:100 --field-trial-handle=3,i,7823246072442647504,13902386242966932702,262144 --enable-features=CDPScreenshotNewSurface --disable-features=AcceptCHFrame,AutoDeElevate,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,OptimizationHints,PaintHolding,RenderDocument,ThirdPartyStoragePartitioning,Translate --variations-seed-version --pseudonymization-salt-handle=7,i,15673398184967703730,18146292481884821634,4 --trace-process-track-uuid=3190708995682289984 "
+    }
+  ]
+}

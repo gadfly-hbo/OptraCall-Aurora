@@ -1,3 +1,4 @@
+import type {CaseStrategy} from '../shared/case-strategy-contracts.ts';
 import {hasCollaborationTrace,collaborationTableExists} from './collaboration-commands.ts';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync,SQLInputValue } from 'node:sqlite';
@@ -8,6 +9,7 @@ import type { ProjectRecordCommands,ProjectRecordReceipt } from '../shared/proje
 import type { RootErrorCode } from './root-commands.ts';
 
 interface Port {
+ strategyCreated(t:TaskRoot,input:{strategyId?:string|null;expectedCaseRevision?:number;expectedStrategyRevision?:number|null},op:string):CaseStrategy|null;
  sourceHistory(ref:TaskReference):TaskSourceRecord[];
  workspaceId:string;actor:LocalActor;scope(workspace:unknown):void;getTask(id:string):TaskRoot;getCase(id:string):CaseRoot;getProject(id:string):ProjectRoot;
  updateTask(before:TaskRoot,fields:Record<string,SQLInputValue>):TaskRoot;
@@ -71,13 +73,13 @@ export function createTaskManagement(db:DatabaseSync,p:Port):TaskManagementComma
     if(!Object.keys(updates).length)return before;qualifyCorrection(before,reason);const after=p.updateTask(before,updates);event(before,after,input.operationId,'updated',changes,reason);return after;});
   },
   associate(input){
-   keys(input,['workspaceId','operationId','id','expectedRevision','caseId','expectedCaseRevision']);p.scope(input.workspaceId);p.uuid(input.caseId);
+   keys(input,['workspaceId','operationId','id','expectedRevision','caseId','expectedCaseRevision','strategyId','expectedStrategyRevision']);p.scope(input.workspaceId);p.uuid(input.caseId);
    if(!Number.isSafeInteger(input.expectedCaseRevision)||input.expectedCaseRevision<1)p.fail('INVALID_INPUT');
    return p.operation(input.operationId,{action:'task-associate',input},()=>{
     const before=baseline(input);
     if(before.caseId!==null||!never(before)||!['draft','ready'].includes(before.status)||collaborationTableExists(db)&&db.prepare('SELECT 1 FROM handoffs WHERE workspace_id=? AND task_id=?').get(w,before.id))p.fail('INVALID_STATE');
     const c=p.getCase(input.caseId);if(c.revision!==input.expectedCaseRevision)p.fail('REVISION_CONFLICT');if(c.status==='closed')p.fail('PARENT_CLOSED');
-    const after=p.updateTask(before,{case_id:c.id});event(before,after,input.operationId,'task_organized',{caseId:{before:null,after:c.id}},undefined,c.id);return after;
+    const after=p.updateTask(before,{case_id:c.id});const selectedStrategy=p.strategyCreated(after,input,input.operationId);event(before,after,input.operationId,'task_organized',{caseId:{before:null,after:c.id},...(selectedStrategy?{strategy:{before:null,after:{caseId:c.id,strategyId:selectedStrategy.id,version:selectedStrategy.revision}}}:{})},undefined,c.id);return after;
    });
   },
   organize(input){keys(input,['workspaceId','operationId','id','expectedRevision','projectId']);p.scope(input.workspaceId);if(input.projectId!==null)p.uuid(input.projectId);

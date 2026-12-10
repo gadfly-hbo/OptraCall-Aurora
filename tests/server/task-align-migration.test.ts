@@ -57,12 +57,12 @@ test('NA01/03 schema10: nullable Task birth and immutable occurrence-time record
  for(const table of ['root_events','task_events','brief_events','collaboration_events','task_origins','brief_documents','brief_drafts'])assert.deepEqual(rows(db)[table],before[table],table);
  assert.throws(()=>db.prepare('UPDATE tasks SET case_id=? WHERE id=?').run(b.id,task),/immutable/);assert.throws(()=>db.prepare('UPDATE tasks SET case_id=NULL WHERE id=?').run(task),/immutable/);
  assert.throws(()=>db.prepare('UPDATE brief_documents SET case_id=? WHERE task_id=?').run(a.id,task),/immutable/);assert.throws(()=>db.prepare('UPDATE root_events SET case_id=? WHERE task_id=?').run(a.id,task),/immutable/);
- assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);assert.equal(hasExpectedSchema(db,12),true);
+ assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);assert.equal(hasExpectedSchema(db,13),true);
 });
 
 test('NA04/05 schema10: stable Task FKs reject null-bypass, orphan, cross-workspace and forged root kinds',t=>{
  const dir=directory(),store=openWorkspaceStore(dir);t.after(()=>store.close());const w=store.workspace.id,c=store.forActor(actor),a=c.createCase({workspaceId:w,operationId:randomUUID(),name:'父Case'}),b=c.createCase({workspaceId:w,operationId:randomUUID(),name:'另Case'}),p=historicalProject(dir,w,a.id,actor),db=new DatabaseSync(join(dir,'aurora.sqlite'));t.after(()=>db.close());db.exec('PRAGMA foreign_keys=ON');
- assert.equal(db.prepare('PRAGMA user_version').get()!.user_version,12);const task=insertTask(db,w),op=operation(db,w);
+ assert.equal(db.prepare('PRAGMA user_version').get()!.user_version,13);const task=insertTask(db,w),op=operation(db,w);
  assert.throws(()=>insertTask(db,w,null,p.id),/CHECK/);assert.throws(()=>insertTask(db,w,b.id,p.id),/FOREIGN KEY/);
  assert.throws(()=>event(db,'task_events',w,randomUUID(),op),/FOREIGN KEY/);assert.throws(()=>event(db,'brief_events',randomUUID(),task,op),/FOREIGN KEY/);assert.throws(()=>event(db,'root_events',w,task,op,null,randomUUID()),/CHECK|FOREIGN KEY/);
  assert.throws(()=>db.prepare('INSERT INTO task_origins VALUES(?,?,?,?)').run(w,task,null,randomUUID()),/FOREIGN KEY/);
@@ -80,13 +80,13 @@ async function populatedLegacy(t:TestContext){
 }
 
 test('NA05 schema9→10: every original row, exact Project ref, draft, handoff, receipt and payload survives',async t=>{
- const f=await populatedLegacy(t),before=rows(f.db);assert.equal(hasExpectedSchema(f.db,9),true);f.db.close();const store=openWorkspaceStore(f.dir);t.after(()=>store.close());const db=new DatabaseSync(join(f.dir,'aurora.sqlite'));t.after(()=>{if(db.isOpen)db.close();});assert.equal(db.prepare('PRAGMA user_version').get()!.user_version,12);for(const [name,values]of Object.entries(before))assert.deepEqual(rows(db)[name],values,name);assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+ const f=await populatedLegacy(t),before=rows(f.db);assert.equal(hasExpectedSchema(f.db,9),true);f.db.close();const store=openWorkspaceStore(f.dir);t.after(()=>store.close());const db=new DatabaseSync(join(f.dir,'aurora.sqlite'));t.after(()=>{if(db.isOpen)db.close();});assert.equal(db.prepare('PRAGMA user_version').get()!.user_version,13);for(const [name,values]of Object.entries(before))assert.deepEqual(rows(db)[name],values,name);assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
  const r=store.forActor(legacyV10.actor);assert.deepEqual(r.collaboration.handoff(f.w,f.task.id,f.handoff.id).handoff,f.handoff);assert.deepEqual(r.briefs.view(f.w,f.task.id).draft,f.draft.draft);assert.deepEqual(Buffer.from((await store.contentsForActor(legacyV10.actor).read(f.w,f.file.content.id)).bytes),f.bytes);assert.deepEqual(r.operationResult(f.w,f.file.operationId),f.file);
  db.close();store.close();const bytes=readFileSync(join(f.dir,'aurora.sqlite'));openWorkspaceStore(f.dir).close();assert.deepEqual(readFileSync(join(f.dir,'aurora.sqlite')),bytes);
 });
 
 test('NA05 schema1–9 signatures remain exact; known upgrades preserve workspace and old rows',t=>{
- for(let version=1;version<=9;version++){const dir=directory(),{db,w}=legacy(dir,version),before=rows(db);assert.equal(hasExpectedSchema(db,version),true);db.close();const store=openWorkspaceStore(dir);assert.equal(store.workspace.id,w);store.close();const check=new DatabaseSync(join(dir,'aurora.sqlite'));try{assert.equal(check.prepare('PRAGMA user_version').get()!.user_version,12);for(const [name,values] of Object.entries(before))assert.deepEqual(rows(check)[name],values);assert.equal(hasExpectedSchema(check,12),true);}finally{check.close();}}
+ for(let version=1;version<=9;version++){const dir=directory(),{db,w}=legacy(dir,version),before=rows(db);assert.equal(hasExpectedSchema(db,version),true);db.close();const store=openWorkspaceStore(dir);assert.equal(store.workspace.id,w);store.close();const check=new DatabaseSync(join(dir,'aurora.sqlite'));try{assert.equal(check.prepare('PRAGMA user_version').get()!.user_version,13);for(const [name,values] of Object.entries(before))assert.deepEqual(rows(check)[name],values);assert.equal(hasExpectedSchema(check,13),true);}finally{check.close();}}
 });
 
 test('NA05/06 schema10 rebuild interruption rolls back original schema, rows and file bytes',async t=>{

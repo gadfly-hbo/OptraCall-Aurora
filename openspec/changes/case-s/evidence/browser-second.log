@@ -1,0 +1,12 @@
+✔ CASE-S CS01–06: actual strategy→Task→immutable edit/history→readonly reference→reload (3178.495392ms)
+✔ CASE-S CS06: a real concurrent strategy edit keeps original draft and explicitly rebases only after current read (1357.39626ms)
+✔ CASE-S CS06: lost strategy save ACK remains reachable after navigation and creates no duplicate version (1375.207728ms)
+✔ CASE-S CS06: denied draft storage prevents POST and closing cannot silently discard unpreserved text (1217.099437ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7626.148506

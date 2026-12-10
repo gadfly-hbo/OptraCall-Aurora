@@ -1,3 +1,4 @@
+import {CASE_STRATEGY_SCHEMA} from './case-strategy-schema.ts';
 import {GOAL_SCHEMA} from './goal-schema.ts';
 import {CASE_PLANNING_SCHEMA} from './case-planning-schema.ts';
 import {COLLABORATION_SCHEMA} from './collaboration-schema.ts';
@@ -9,7 +10,7 @@ import { CASE_RECORD_SCHEMA } from './case-record-schema.ts';
 import { TASK_SCHEMA } from './task-schema.ts';
 import {migrateTaskAlignmentSchema} from './task-alignment-schema.ts';
 
-export const SCHEMA_VERSION = 12;
+export const SCHEMA_VERSION = 13;
 export const WORKSPACE_SCHEMA = `CREATE TABLE workspaces (
   singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
   id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),
@@ -179,6 +180,7 @@ export function hasExpectedSchema(db: DatabaseSync, version: number): boolean {
       }
       if(version>=11)reference.exec(CASE_PLANNING_SCHEMA);
       if(version>=12)reference.exec(GOAL_SCHEMA);
+      if(version>=13)reference.exec(CASE_STRATEGY_SCHEMA);
       expected.set(version, signature(reference));
     } finally { reference.close(); }
   }

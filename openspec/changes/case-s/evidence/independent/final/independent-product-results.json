@@ -1,0 +1,43 @@
+{
+  "candidate": "85fc6dfac8dd31130db0cff42810bd43b160a2bb",
+  "origin": "http://127.0.0.1:40595",
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "85fc6dfac8dd31130db0cff42810bd43b160a2bb"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 13
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "workspace": "e443a08f-6e8f-4ed4-b147-f8e6adaaa30c",
+  "caseId": "bec472ee-9194-49c3-bda3-969b28b13e63",
+  "results": [
+    "real UI strategy device draft close/reopen/save; default light despite dark system",
+    "readonly reference and strategy revision preserve original Task, responsibility and Brief",
+    "exact original Strategy body, URI Back/Forward and Esc focus return",
+    "1440 light, 1024 dark, 390 explicit system; real Case/reader screenshots, no root overflow",
+    "Goal exact version aggregate uses direct tasks and separate references; newer version has no inherited Case",
+    "two original operations survive navigation: committed ACK recovered once, stale request proven unapplied with draft retained"
+  ],
+  "errors": []
+}

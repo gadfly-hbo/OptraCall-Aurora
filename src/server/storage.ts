@@ -1,3 +1,4 @@
+import {CASE_STRATEGY_SCHEMA} from './case-strategy-schema.ts';
 import {GOAL_SCHEMA} from './goal-schema.ts';
 import {migrateCaseTransfer} from './case-transfer-migration.ts';
 import {backupBeforeCaseTransfer} from './case-transfer-backup.ts';
@@ -98,7 +99,7 @@ function readWorkspace(database: DatabaseSync): WorkspaceInfo {
 
 function validateDatabase(database: DatabaseSync): { version: number; workspace: WorkspaceInfo } {
   const version = Number(database.prepare('PRAGMA user_version').get()?.user_version);
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
   if (database.prepare('PRAGMA application_id').get()?.application_id !== APPLICATION_ID) {
     throw new StorageInitializationError('Existing database is not an Aurora storage database.');
   }
@@ -174,6 +175,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
           migrateCaseTransfer(database);
           }
           if(version<12)database.exec(GOAL_SCHEMA);
+          if(version<13)database.exec(CASE_STRATEGY_SCHEMA);
           database.exec(`PRAGMA application_id = ${APPLICATION_ID}`);
           database.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
         }

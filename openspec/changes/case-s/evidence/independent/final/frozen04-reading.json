@@ -1,0 +1,124 @@
+{
+  "url": "http://127.0.0.1:45493/#case/c01",
+  "text": "跳到主要内容\nOptraCall\nAurora\n持续做出更好的决策\n澄\n澄川零售\n本地工作空间\n撰写任务\n⌘N\n\n任务信箱\n\n收件箱\n3\n草稿箱\n4\n已外发\n2\n全部任务\n9\n已归档\n1\n\n业务中枢\n\n决策星图\n目标管理\n知识资产\n本地已保存\n离线演示 · 示例数据\n设置\n澄川零售\n/\nCase\n设计预览 · 04\n搜索任务、Case、知识…\n/\n中\nEN\n悦\n返回上个位置\n已关注\n页面帮助\nDecision Case\nCASE-024\n推进中\n提升新客 30 日复购\n\nCase 统领目标、策略与任务 · 负责人 林悦\n\n编辑 Case\n新建任务\nG · 主目标\n准确 v3\n新客 30 日复购率\n\ng01 · 改善首购后的真实使用体验，按同一口径持续观察30日复购。\n\n判断标准\n\n30日复购率达到22%，按成熟观察窗核对。\n\n到目标管理阅读\n选择／更新目标引用\nGSA与任务\n决策与反馈\n约定与节点\n成果汇总\n历史\n策略与行动\n\n每条行动就是一张 Task，直接属于本 Case。\n\n＋ 添加策略\nS1\n先解决首购后的使用疑问\n\n理解新客的真实问题，再决定触达方式与优惠投入。\n\n编辑策略\n新建任务\n整理本周新客反馈\n\nA · TASK-046 · 林悦 · 自办行动\n\n待完善\n完成\n分析新客流失的主要原因\n\nA · TASK-038 · 林悦 · 协作任务\n\n待外发\n完成新客访谈并整理需求\n\nA · TASK-037 · 林悦 · 协作任务\n\n外部执行中\nS2\n小范围验证持续触达方案\n\n先做可观察的试点，再判断是否扩大覆盖。\n\n编辑策略\n新建任务\n设计首购后 7 日触达方案\n\nA · TASK-035 · 林悦 · 协作任务\n\n待验收\n实现首购后提醒与触达组件\n\nA · TASK-034 · 林悦 · 协作任务\n\n待承接\nA\n未指定策略的任务\n\n可以先推进行动，再补充它服务的策略。\n\n新建任务\n还没有任务，可逐步补充。\n引用其它任务\n\n只读引用，不改变主归属，不计入本 Case 直属完成数。\n\n引用已有任务\n尚未引用其它任务。\n\n背景与预期\n\n为什么推进这件事\n\n首购客户增长稳定，但第二次购买不足。持续查明原因、调整触达体验，并观察真实复购结果。\n\n希望看到的变化\n\n找到可验证的留存改进方向，并使新客 30 日复购率达到 22%。\n\n编辑 Case\n本 Case 工作\n\n直属 5 项 · 已完成 0 项\n\n引用 0 项，另行标识\n\n任务完成是工作事实，目标结果继续按真实观察核对。\n\nAI 助手\n添加策略\n策略名称\n实现路径与选择理由（可选）\n\n策略属于「提升新客 30 日复购」，任务可选策略，不要求先填齐。\n\n取消\n保存策略",
+  "labels": [
+    "策略名称",
+    "实现路径与选择理由（可选）"
+  ],
+  "gsa": [
+    {
+      "class": "gsa-subhead",
+      "tag": "NAV",
+      "display": "flex",
+      "grid": "none"
+    },
+    {
+      "class": "gsa-state-pill",
+      "tag": "SPAN",
+      "display": "inline-block",
+      "grid": "none"
+    },
+    {
+      "class": "gsa-goal-head",
+      "tag": "DIV",
+      "display": "block",
+      "grid": "none"
+    },
+    {
+      "class": "gsa-state-pill",
+      "tag": "SPAN",
+      "display": "block",
+      "grid": "none"
+    },
+    {
+      "class": "gsa-state-pill",
+      "tag": "SPAN",
+      "display": "block",
+      "grid": "none"
+    },
+    {
+      "class": "gsa-goal-title",
+      "tag": "H2",
+      "display": "block",
+      "grid": "none"
+    },
+    {
+      "class": "gsa-subtle",
+      "tag": "P",
+      "display": "block",
+      "grid": "none"
+    },
+    {
+      "class": "gsa-label",
+      "tag": "SPAN",
+      "display": "block",
+      "grid": "none"
+    },
+    {
+      "class": "gsa-tabs ct-case-tabs",
+      "tag": "DIV",
+      "display": "flex",
+      "grid": "none"
+    },
+    {
+      "class": "gsa-section-title",
+      "tag": "DIV",
+      "display": "flex",
+      "grid": "none"
+    },
+    {
+      "class": "gsa-strategy-head",
+      "tag": "HEADER",
+      "display": "flex",
+      "grid": "none"
+    },
+    {
+      "class": "gsa-strategy-mark",
+      "tag": "SPAN",
+      "display": "grid",
+      "grid": "30px"
+    },
+    {
+      "class": "gsa-strategy-head",
+      "tag": "HEADER",
+      "display": "flex",
+      "grid": "none"
+    },
+    {
+      "class": "gsa-strategy-mark",
+      "tag": "SPAN",
+      "display": "grid",
+      "grid": "30px"
+    },
+    {
+      "class": "gsa-strategy-head",
+      "tag": "HEADER",
+      "display": "flex",
+      "grid": "none"
+    },
+    {
+      "class": "gsa-strategy-mark",
+      "tag": "SPAN",
+      "display": "grid",
+      "grid": "30px"
+    },
+    {
+      "class": "gsa-section-title",
+      "tag": "DIV",
+      "display": "flex",
+      "grid": "none"
+    },
+    {
+      "class": "gsa-label",
+      "tag": "P",
+      "display": "block",
+      "grid": "none"
+    },
+    {
+      "class": "gsa-subtle",
+      "tag": "P",
+      "display": "block",
+      "grid": "none"
+    }
+  ]
+}

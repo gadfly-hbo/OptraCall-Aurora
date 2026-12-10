@@ -1,0 +1,15 @@
+PASS real UI strategy device draft close/reopen/save; default light despite dark system
+PASS readonly reference and strategy revision preserve original Task, responsibility and Brief
+PASS exact original Strategy body, URI Back/Forward and Esc focus return
+PASS 1440 light, 1024 dark, 390 explicit system; real Case/reader screenshots, no root overflow
+PASS Goal exact version aggregate uses direct tasks and separate references; newer version has no inherited Case
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 7000ms exceeded.
+    at /workspace/artifacts/case-s/independent/final/browser-independent.mjs:10:1115 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0

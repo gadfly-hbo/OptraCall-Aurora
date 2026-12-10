@@ -1,0 +1,24 @@
+✔ CS01/02/04 stable Case strategy versions and Task organization/references survive reopen without rewriting originals (298.733876ms)
+✔ CS02/03 Task creation/first association/organization reject mismatched, stale, inactive and trace-bearing selections atomically (121.172165ms)
+✔ CS03/04 immutable handoff blocks organization; closed Case allows explained reference withdrawal only (105.738675ms)
+✔ GC01–04 independent exact definitions, CAS, relation history, original replay and reopen (113.787738ms)
+✔ GC03 rejection is atomic, no-op preserves versions and closed Case rejects new association (45.870665ms)
+✔ GC06 explicit populated v11 upgrade preserves every original row and receipt; Goal tables start empty (388.664527ms)
+✔ bootstrap persists one workspace and no business seed across reopen (194.634168ms)
+✔ unsupported schema is rejected without modifying the existing database (75.772441ms)
+✔ corrupt and foreign databases are rejected in place (12.137191ms)
+✔ invalid directory and symlink paths preserve their original targets (2.154566ms)
+✔ normal close is idempotent and does not read sibling legacy data (65.177531ms)
+✔ invalid workspace metadata and missing singleton are not silently rebuilt (117.29312ms)
+✔ reserved file directories and database symbolic links cannot redirect writes (1.741347ms)
+✔ a foreign hot rollback journal is rejected without recovery or any byte changes (441.47105ms)
+✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (101.219721ms)
+✔ a symbolic-link ancestor is rejected before creating any target directories or files (0.834817ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2114.020391

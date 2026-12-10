@@ -1,0 +1,21 @@
+✖ CASE-S CS06: a real concurrent strategy edit keeps original draft and explicitly rebases only after current read (8833.24207ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9799.608385
+
+✖ failing tests:
+
+test at tests/browser/case-strategies.test.mjs:5:1
+✖ CASE-S CS06: a real concurrent strategy edit keeps original draft and explicitly rebases only after current read (8833.24207ms)
+  locator.waitFor: Timeout 7000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: '已核对当前记录，保留本稿继续', exact: true }) to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/case-strategies.test.mjs:5:922) {
+    name: 'TimeoutError'
+  }

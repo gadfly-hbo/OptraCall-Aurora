@@ -1,0 +1,16 @@
+
+  #  node[927694]: std::unique_ptr<uv_thread_t> node::WorkerThreadsTaskRunner::DelayedTaskScheduler::Start() at ../src/node_platform.cc:109
+  #  Assertion failed: (0) == (uv_thread_create(t.get(), start_thread, this))
+
+----- Native stack trace -----
+
+ 1: 0x5639e1266385  [node]
+ 2: 0x5639e12662cf node::Assert(node::AssertionInfo const&) [node]
+ 3: 0x5639e14cf8ae node::WorkerThreadsTaskRunner::WorkerThreadsTaskRunner(int, node::PlatformDebugLogLevel) [node]
+ 4: 0x5639e14d0e46 node::NodePlatform::NodePlatform(int, v8::TracingController*, v8::PageAllocator*) [node]
+ 5: 0x5639e13bb54e node::V8Platform::Initialize(int) [node]
+ 6: 0x5639e13b8ac6  [node]
+ 7: 0x5639e13b9be8 node::Start(int, char**) [node]
+ 8: 0x7efd53824ca8  [/lib/x86_64-linux-gnu/libc.so.6]
+ 9: 0x7efd53824d65 __libc_start_main [/lib/x86_64-linux-gnu/libc.so.6]
+10: 0x5639e12d823e _start [node]

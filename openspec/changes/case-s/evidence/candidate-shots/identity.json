@@ -1,0 +1,105 @@
+{
+  "candidate": "85fc6dfac8dd31130db0cff42810bd43b160a2bb",
+  "at": "2026-12-10T11:44:23.789Z",
+  "node": "v26.14.0",
+  "host": "actual bundled Host + original React product, isolated synthetic SQLite; no model/Mac",
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "85fc6dfac8dd31130db0cff42810bd43b160a2bb"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 13
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "assets": {
+    "dist/server/main.mjs": "2589cbf05625ea4f0f325bcd71fc2ac7e4ffd278e634f271cb02e6bae078788d",
+    "dist/client/app.js": "c74837b979449567387401249a749ab24ac78683ed0036b588d91751cfead1e6",
+    "dist/client/app.css": "ab352a4abef9302bc51b1b59fec88e93d9b54a6946fa984a2f2422b97cac6e28"
+  },
+  "shots": [
+    {
+      "name": "case-gsa-light-1440",
+      "url": "/cases/f542c191-05ad-4953-91cc-b76ceb0e05a7",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "case-strategy-tasks-light-1440",
+      "url": "/cases/f542c191-05ad-4953-91cc-b76ceb0e05a7",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "case-no-s-reference-light-1440",
+      "url": "/cases/f542c191-05ad-4953-91cc-b76ceb0e05a7",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "strategy-reader-light-1440",
+      "url": "/cases/f542c191-05ad-4953-91cc-b76ceb0e05a7?strategyId=4dd83528-e697-4a92-8eee-d03479703acf&strategyVersion=1",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "goal-gsa-light-1440",
+      "url": "/goals?goal=91d59d23-2ba2-4ab2-8b7a-aef6cd5f5479&version=1",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light"
+    },
+    {
+      "name": "case-gsa-dark-390",
+      "url": "/cases/f542c191-05ad-4953-91cc-b76ceb0e05a7",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "theme": "dark"
+    },
+    {
+      "name": "strategy-form-dark-390",
+      "url": "/cases/f542c191-05ad-4953-91cc-b76ceb0e05a7",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "theme": "dark"
+    }
+  ],
+  "errors": []
+}

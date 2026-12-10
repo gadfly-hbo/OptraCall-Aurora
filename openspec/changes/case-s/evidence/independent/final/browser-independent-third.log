@@ -1,0 +1,23 @@
+PASS real UI strategy device draft close/reopen/save; default light despite dark system
+PASS readonly reference and strategy revision preserve original Task, responsibility and Brief
+PASS exact original Strategy body, URI Back/Forward and Esc focus return
+PASS 1440 light, 1024 dark, 390 explicit system; real Case/reader screenshots, no root overflow
+PASS Goal exact version aggregate uses direct tasks and separate references; newer version has no inherited Case
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+0 !== 2
+
+    at file:///workspace/artifacts/case-s/independent/final/browser-independent.mjs:10:734 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 2,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.14.0

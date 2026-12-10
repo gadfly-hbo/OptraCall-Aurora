@@ -1,0 +1,53 @@
+{
+  "candidate": "85fc6dfac8dd31130db0cff42810bd43b160a2bb",
+  "origin": "http://127.0.0.1:33505",
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "85fc6dfac8dd31130db0cff42810bd43b160a2bb"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 13
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "assets": {
+    "app.js": {
+      "sha256": "c74837b979449567387401249a749ab24ac78683ed0036b588d91751cfead1e6",
+      "status": 200,
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+      "contentType": "text/javascript; charset=utf-8"
+    },
+    "app.css": {
+      "sha256": "ab352a4abef9302bc51b1b59fec88e93d9b54a6946fa984a2f2422b97cac6e28",
+      "status": 200,
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+      "contentType": "text/css; charset=utf-8"
+    },
+    "index.html": {
+      "sha256": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01",
+      "status": 200,
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+      "contentType": "text/html; charset=utf-8"
+    }
+  },
+  "recordedAt": "2026-12-10T11:46:37.194Z"
+}
