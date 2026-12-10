@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "owner": "root",
-  "phase": "original and fixed-product evidence; full b257 cold FAIL and CI FAIL retained; final candidate pending",
+  "phase": "fixed full product review/screenshots225core+129browser+realcodeCI PASS; original cold/CI FAIL and cancelled scopes retained; final metadata/head/PR/main gates separate",
   "files": [
     {
       "path": "author/all-browser-1.log",
@@ -9,9 +9,24 @@
       "sha256": "34973540abdbf23b6b840c9e9466510132c730492b2f14383abe36190338f4f5"
     },
     {
+      "path": "author/all-browser-8fe0836.log",
+      "size": 16594,
+      "sha256": "cc4d07b82759dccb60fa5b9c9ca5d81957a778fce8416b88185eb6c55ba79866"
+    },
+    {
       "path": "author/all-browser-b2576fe.log",
       "size": 7330,
       "sha256": "914e063103753b3005fcd0c14b63ccf7342472877deed51a224f0349efdc4526"
+    },
+    {
+      "path": "author/audit-b2576fe.log",
+      "size": 24,
+      "sha256": "6d8c5c8f3d7684adb070417bd608d01ae90aa3dc26a65af03ffda4955f38d9a3"
+    },
+    {
+      "path": "author/audit-full-b2576fe.log",
+      "size": 24,
+      "sha256": "6d8c5c8f3d7684adb070417bd608d01ae90aa3dc26a65af03ffda4955f38d9a3"
     },
     {
       "path": "author/backend-2.log",
@@ -59,6 +74,11 @@
       "sha256": "bf8e86c642c3f8436b9c04f898e9d2a54b06cbee3be246aef70c8b2e114600fa"
     },
     {
+      "path": "author/browser-final-targeted.log",
+      "size": 4383,
+      "sha256": "4cac747bb3e56cb9c12591b193fe89078594a2cccfe887a0a5b207bcca309d21"
+    },
+    {
       "path": "author/browser-replacement-fix.log",
       "size": 2523,
       "sha256": "b26c62b052e7dfe46bf4a8c657e51887124d7f2cb28f7693145545cee354a87f"
@@ -84,6 +104,61 @@
       "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
     },
     {
+      "path": "author/build-8fe0836.log",
+      "size": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "author/build-b2576fe.log",
+      "size": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "author/build-e22a253.log",
+      "size": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "author/build-replacement-fix-2.log",
+      "size": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "author/build-replacement-fix.log",
+      "size": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "author/capture-8fe0836.log",
+      "size": 515,
+      "sha256": "ea6b2fdfa5ce0b3ae3c76525af3bd89ead3c4e5394c84d724fdba2d782e407dc"
+    },
+    {
+      "path": "author/capture-b2576fe.log",
+      "size": 515,
+      "sha256": "51102a1f5f13a82d44ade9951b582ca4b4c1d7b4c2630bde0a84abb10cb60bff"
+    },
+    {
+      "path": "author/capture-e22a253-2.log",
+      "size": 515,
+      "sha256": "979e76e79b0cd69b6119d537df5d6bcaf738303e735731fed185079476402069"
+    },
+    {
+      "path": "author/capture-e22a253.log",
+      "size": 724,
+      "sha256": "3df1c3c823c257e64ae82b01c917beb028040db397da9021be44fe7339e19f6b"
+    },
+    {
+      "path": "author/ci-8fe-node25.log",
+      "size": 56048,
+      "sha256": "19ee734495248783b0a27deb65a1b566384b17d306eb77a207ecc7837f0bf02f"
+    },
+    {
+      "path": "author/ci-8fe-node26.log",
+      "size": 77601,
+      "sha256": "e79fd2556f65970b2eac01a304136e597f2d75eae7ed6d132b72f96651749642"
+    },
+    {
       "path": "author/ci-b257-node26.log",
       "size": 78001,
       "sha256": "b9abaf753398d1691cd9d37c313d5afbc5cc4fc01df0293b90a36aa4073d1726"
@@ -95,8 +170,8 @@
     },
     {
       "path": "author/core-final-1.log",
-      "size": 6148,
-      "sha256": "0bbb9ea60870e28832788b30a9bcfbfac282628260b87233ef1ebf9baf68b549"
+      "size": 26749,
+      "sha256": "cb21470cd1ba4b66f7d24bcd1933e936c19dae063dd4711cf54ccbf3ed4e69b4"
     },
     {
       "path": "author/core-replacement-fix.log",
@@ -137,6 +212,11 @@
       "path": "author/mail-full-diagnostic.log",
       "size": 2207,
       "sha256": "ec41fdd097dc57de9187b12fde9bb47ba7294f1a3e7d8f93e1b94a2e415f7c69"
+    },
+    {
+      "path": "author/mail-full-qualified.log",
+      "size": 2266,
+      "sha256": "3811b2b20d55a58b7aa48ed80c265d566c8e0780763f8a98c4a4271932c913a5"
     },
     {
       "path": "author/mail-read-diagnostic-1.log",
@@ -239,7 +319,17 @@
       "sha256": "3f48ed77f1f7241e304635dadd0d9dee72d2c1e648471dd818e69a7c472e146a"
     },
     {
+      "path": "author/smoke-b2576fe.log",
+      "size": 189,
+      "sha256": "3f48ed77f1f7241e304635dadd0d9dee72d2c1e648471dd818e69a7c472e146a"
+    },
+    {
       "path": "author/typecheck-2.log",
+      "size": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "path": "author/typecheck-b2576fe.log",
       "size": 52,
       "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
     },
@@ -265,6 +355,16 @@
     },
     {
       "path": "author/typecheck-replacements-2.log",
+      "size": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "path": "author/typecheck-replacements.log",
+      "size": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "path": "author/typecheck-review.log",
       "size": 52,
       "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
     },
@@ -377,6 +477,81 @@
       "path": "frozen/demo-unbound.png",
       "size": 349053,
       "sha256": "74f6a6237ccf8040aea3d5941ce50cea7ef95b6fe7f7f6fcb8b0f7065c185113"
+    },
+    {
+      "path": "independent-8fe-pass/browser-fix-8fe-first.log",
+      "size": 1050,
+      "sha256": "173f1cf0b1d805f89c2275e08aca9524723cd463cc677a54d292d6fe91e4ca1d"
+    },
+    {
+      "path": "independent-8fe-pass/browser-fix-8fe.log",
+      "size": 360,
+      "sha256": "210dc8f79283c69528279b1a5985d3fc1497cdac7542502eed67241e74fe5503"
+    },
+    {
+      "path": "independent-8fe-pass/browser-fix-8fe.mjs",
+      "size": 7069,
+      "sha256": "6b4378853f3108efc2762fd0d32b1d3f81b64d26a11f005ca827dc3b22e8ddd2"
+    },
+    {
+      "path": "independent-8fe-pass/build-8fe.log",
+      "size": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "independent-8fe-pass/core-fix-8fe.log",
+      "size": 1422,
+      "sha256": "abd3baa0fcc74cc879ae23f072264620df03c03f9759d375e980dd4a96b34961"
+    },
+    {
+      "path": "independent-8fe-pass/fix-8fe/original-v1.png",
+      "size": 181501,
+      "sha256": "77fee4b6d94f8472325b3cb22a39e928c8fc8bf1d6762376f61ccec3beda0dd6"
+    },
+    {
+      "path": "independent-8fe-pass/fix-8fe/partial-v2.png",
+      "size": 178542,
+      "sha256": "2c222382084ff9da6874d8bc6b6c3f4579fd738722ca9aeb81fb850bf4c0cfd5"
+    },
+    {
+      "path": "independent-8fe-pass/fix-8fe/replacement-list.png",
+      "size": 145464,
+      "sha256": "7026e1a9112f4f9eb24a1418cd4f0efd64d2dcdccbffb8d4e1498cd89b0c6d64"
+    },
+    {
+      "path": "independent-8fe-pass/fix-8fe/results.json",
+      "size": 940,
+      "sha256": "de73988abb8fe1f8386af445c840ca294cd6c52cda766dfb2f9ca5760495826f"
+    },
+    {
+      "path": "independent-8fe-pass/fix-8fe/v2-failure-no-fallback.png",
+      "size": 129090,
+      "sha256": "dd5225b2cb2a8d69b2024121b30d58d0df91fc39450452e15f0a49cb437cc71b"
+    },
+    {
+      "path": "independent-8fe-pass/manifest-8fe.json",
+      "size": 2237,
+      "sha256": "97e41379be16ced096cdea357398897dd0d9583f445bebc336e177e3b6699cd7"
+    },
+    {
+      "path": "independent-8fe-pass/metadata-8fe.json",
+      "size": 48171,
+      "sha256": "9715c29d04b1edfcfddd772d4130f917f588838447f38c13418a19e4cab13c79"
+    },
+    {
+      "path": "independent-8fe-pass/recheck-8fe.md",
+      "size": 6952,
+      "sha256": "1e9f475e2abd0959d6ef8761c95c5826cf5bf3ae1692c363444b64e48a113493"
+    },
+    {
+      "path": "independent-8fe-pass/smoke-8fe.log",
+      "size": 189,
+      "sha256": "3f48ed77f1f7241e304635dadd0d9dee72d2c1e648471dd818e69a7c472e146a"
+    },
+    {
+      "path": "independent-8fe-pass/typecheck-8fe.log",
+      "size": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
     },
     {
       "path": "independent-b257-fail/boundaries.log",
@@ -604,6 +779,271 @@
       "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
     },
     {
+      "path": "product-8fe0836/01-import-light1440.png",
+      "size": 202278,
+      "sha256": "ef54d2e9c3bd762160d900ed38e5749e6ffa30a650efda72dbd702247c83af42"
+    },
+    {
+      "path": "product-8fe0836/02-task-received-light1440.png",
+      "size": 148437,
+      "sha256": "3b3e62f276a1981281f9bd3d6699e487444ce5914ea36a7516c5a105edf470f1"
+    },
+    {
+      "path": "product-8fe0836/02b-task-delivery-card-light1440.png",
+      "size": 163964,
+      "sha256": "7dce71551b46ce03290011cdc07e882f47ef2819d64e0437e87d0ee009004415"
+    },
+    {
+      "path": "product-8fe0836/03-original-partial-light1440.png",
+      "size": 226416,
+      "sha256": "f5d2f885c47e15ea6eb87f85adef8e2d097361b805e44562d8acd735c1e4bd28"
+    },
+    {
+      "path": "product-8fe0836/03b-original-missing-light1440.png",
+      "size": 222099,
+      "sha256": "2146a3e461c21f5c88bc25188700cf98ddb24db5e1de6a0f2273e330ebfc5bfb"
+    },
+    {
+      "path": "product-8fe0836/04-repair-light1440.png",
+      "size": 214138,
+      "sha256": "428bb5c7a3424eb49f0584a75e75819612a7000594a559823b7a56bc40a67629"
+    },
+    {
+      "path": "product-8fe0836/05-case-outcomes-light1440.png",
+      "size": 124151,
+      "sha256": "1d1b7f2fa033dc81c4fb607ca4185951d3ef73213e47372699b2891cd555af7d"
+    },
+    {
+      "path": "product-8fe0836/06-mail-light1440.png",
+      "size": 163604,
+      "sha256": "62eefdf31c61b8566d50163b4838676d848aa08179be020c112b5a0bdc8313c9"
+    },
+    {
+      "path": "product-8fe0836/07-task-light1024.png",
+      "size": 124656,
+      "sha256": "fe5d6de6f1e76589583f44433cc0b95eaefef55cbd6dccfeeff034b102e08e2c"
+    },
+    {
+      "path": "product-8fe0836/08-task-dark390.png",
+      "size": 53633,
+      "sha256": "ea646a316f17d329daf7beab4db7d7251085f8cf1c667608a92e13279505ed31"
+    },
+    {
+      "path": "product-8fe0836/08b-task-delivery-card-dark390.png",
+      "size": 58303,
+      "sha256": "784f7765862131be1956dcc5893711d632cccc62bca8b080c1eccb4a80f097e7"
+    },
+    {
+      "path": "product-8fe0836/09-original-dark390.png",
+      "size": 61511,
+      "sha256": "02b9cdf002aa8fc10ddcd05a4750e4b5d2cead2b12e0f53c82e07a5ed31b1b55"
+    },
+    {
+      "path": "product-8fe0836/10-task-system-dark1024.png",
+      "size": 125935,
+      "sha256": "465f531685af8d8cf125403f11c334bbb278315f41fb032c5951ecc17831e91d"
+    },
+    {
+      "path": "product-8fe0836/11-replacement-list-light1440.png",
+      "size": 171217,
+      "sha256": "87cf2b1788621575affb95ceb6063d3d5dafe7fb70a527dffa2c7d3440d6194a"
+    },
+    {
+      "path": "product-8fe0836/12-replaced-original-light1440.png",
+      "size": 205590,
+      "sha256": "71ff28517f9ca39da53072ac32f3f50a57a032d47d1623bb250c3604dcf5ceaf"
+    },
+    {
+      "path": "product-8fe0836/13-latest-partial-light1440.png",
+      "size": 199219,
+      "sha256": "599c6991e0ec73bfccdc3c48cc1d350492ceab43442fe400d5a2cdd9952dab7a"
+    },
+    {
+      "path": "product-8fe0836/14-process-exact-delivery-light1440.png",
+      "size": 169030,
+      "sha256": "5804f8653e9c7ebabc54960d1bcbcd8e20188a60b2e9325b4a30832ecb542a30"
+    },
+    {
+      "path": "product-8fe0836/15-process-original-reader-light1440.png",
+      "size": 198349,
+      "sha256": "21ff99c92280e7228df8528cacad4638a3c1d930a40840305675fb66a3a6e323"
+    },
+    {
+      "path": "product-8fe0836/identity.json",
+      "size": 1625,
+      "sha256": "18e8dfb7541f48e209a71adacbe139eabeca6f6bd4bc710153598e1f50048bd9"
+    },
+    {
+      "path": "product-b2576fe/01-import-light1440.png",
+      "size": 202312,
+      "sha256": "2c06c1efcc3dc4637b63cbb8698e12040b6ad59b2f5cd413ee1d83734ad75b28"
+    },
+    {
+      "path": "product-b2576fe/02-task-received-light1440.png",
+      "size": 148276,
+      "sha256": "39ee8a5ccfadc58b66ffbf09ab7dfaf3c0a8b2674dd0bc0c8ce944e22ea6d75e"
+    },
+    {
+      "path": "product-b2576fe/02b-task-delivery-card-light1440.png",
+      "size": 163978,
+      "sha256": "3b3c469983cbeaca9591b152bfa1f0d5f71b91a1d5a2fed503f3f975c2e96011"
+    },
+    {
+      "path": "product-b2576fe/03-original-partial-light1440.png",
+      "size": 226505,
+      "sha256": "829d1f7373b3b9b5c636b9d36e9ee902f91a94ae4d6cfb6d7526aa292122ed0b"
+    },
+    {
+      "path": "product-b2576fe/03b-original-missing-light1440.png",
+      "size": 222089,
+      "sha256": "6faf329d9a4a7c1c6b0d9e1216c2a90e6feccafc8587c309acaa0de0964db3a0"
+    },
+    {
+      "path": "product-b2576fe/04-repair-light1440.png",
+      "size": 214071,
+      "sha256": "a252a81584b53feb4fca363a6614d0fdb7d61d31e4a5a8285d960f50008b5b15"
+    },
+    {
+      "path": "product-b2576fe/05-case-outcomes-light1440.png",
+      "size": 124156,
+      "sha256": "b526df8b5c5261a0a94071edbacaea5042cd2fa05f30afe36659951359bf8336"
+    },
+    {
+      "path": "product-b2576fe/06-mail-light1440.png",
+      "size": 163682,
+      "sha256": "fb5df05b1d98eddd046e8465799d37db9dcad4c342c25f7b882ffd4e31c240d9"
+    },
+    {
+      "path": "product-b2576fe/07-task-light1024.png",
+      "size": 124489,
+      "sha256": "9ed5ec2aa1f0fff2e6acc3c91aaf431772420c4a27e75c4f8d6bb6ea90cacfe7"
+    },
+    {
+      "path": "product-b2576fe/08-task-dark390.png",
+      "size": 53593,
+      "sha256": "1e10fbdc6a9b5e1e2c995b9204579aea7cd6d5d184c4c3987c044282fad2183f"
+    },
+    {
+      "path": "product-b2576fe/08b-task-delivery-card-dark390.png",
+      "size": 60686,
+      "sha256": "9854eab961a4ae92623c91f491cef647b5a2b50f168b465cdb83578566e82bae"
+    },
+    {
+      "path": "product-b2576fe/09-original-dark390.png",
+      "size": 61573,
+      "sha256": "16bc03c29c3b163e4094b03337030efef9c2a45052b04ef40a4b6db4a75b203d"
+    },
+    {
+      "path": "product-b2576fe/10-task-system-dark1024.png",
+      "size": 125881,
+      "sha256": "dc2aca43d28769e805f9f375df964bf8f2a385f3b0ea1e3e6de54ed7dbede698"
+    },
+    {
+      "path": "product-b2576fe/identity.json",
+      "size": 1625,
+      "sha256": "fa4039a1a9463ab74ef14e6c20a8dd243cf0f20772a1c9f79ef210b734d42735"
+    },
+    {
+      "path": "product-e22a253/01-import-light1440.png",
+      "size": 175584,
+      "sha256": "48e064036a2629aff1ee02aac4dec81cad65713edba42eb01d86c29f5418859d"
+    },
+    {
+      "path": "product-e22a253/02-task-received-light1440.png",
+      "size": 156585,
+      "sha256": "a0ae8f38b3493df9806190f21b1ba36c85ed5c154d8493b9fe844e771e37a8bb"
+    },
+    {
+      "path": "product-e22a253/03-original-partial-light1440.png",
+      "size": 192124,
+      "sha256": "1134ba0f8b93c04e8658300ee6660ffc1a65f6337c016b2857fa68c996fc264c"
+    },
+    {
+      "path": "product-e22a253/04-repair-light1440.png",
+      "size": 199898,
+      "sha256": "2f4c1de161f34cb8d1d2cca6a76d011b89568619d659ca1c29dc6067c10139c4"
+    },
+    {
+      "path": "product-e22a253/05-case-outcomes-light1440.png",
+      "size": 124111,
+      "sha256": "791ac594441dbda421895ed2f24ed1690b573370119cd3fc80a6b000707d4cb8"
+    },
+    {
+      "path": "product-e22a253/06-mail-light1440.png",
+      "size": 163640,
+      "sha256": "03dcd300f490404336bf816e385fc787b5dd34749d840c8cfedab8d93ad2a5c6"
+    },
+    {
+      "path": "product-e22a253/07-task-light1024.png",
+      "size": 130061,
+      "sha256": "07cc4e1b232c465b876104c07a805caa7efc7b8e37c1b1f967a3b0dbb6beb54c"
+    },
+    {
+      "path": "product-e22a253/08-task-dark390.png",
+      "size": 53705,
+      "sha256": "2466b96204fe80caa04c53603cd9a59460159d6b6f65620e09c42e0be47afd2e"
+    },
+    {
+      "path": "product-e22a253/09-original-dark390.png",
+      "size": 61576,
+      "sha256": "6fce817df664d39c7fbff03fc5cb3c564a812681fba4ff88e6d40e8b525fd7da"
+    },
+    {
+      "path": "product-e22a253/10-task-system-dark1024.png",
+      "size": 131969,
+      "sha256": "4fa97b17c0e3c6fc5113c13f8c568c88ec31636015ffbc20a333d314093d9804"
+    },
+    {
+      "path": "product-e22a253/identity.json",
+      "size": 1625,
+      "sha256": "914a1c69b3678aadbb97fea13caaec2a18fa8f6322d8683ad1f500d641fe79c9"
+    },
+    {
+      "path": "product-e22a253-attempt1/01-import-light1440.png",
+      "size": 175602,
+      "sha256": "bd40f7fe79c36330140eee345357e452cac264f89ad873783b1779450c325297"
+    },
+    {
+      "path": "product-e22a253-attempt1/02-task-received-light1440.png",
+      "size": 156939,
+      "sha256": "4af6cb8bf18632f9d0f2d52dcfaef47db057ce1565603cbe7e33765f07bbd781"
+    },
+    {
+      "path": "product-e22a253-attempt1/03-original-partial-light1440.png",
+      "size": 192146,
+      "sha256": "ac3dde39c7e03296b0bb034bcb7a606426e1dcf47b1e02ce706d3ffac62e003c"
+    },
+    {
+      "path": "product-e22a253-attempt1/04-repair-light1440.png",
+      "size": 199884,
+      "sha256": "af6b446d2a011d723a1f4357e46c4c255d35ef1266f300cc8d5cabd7312c110e"
+    },
+    {
+      "path": "product-e22a253-attempt1/05-case-outcomes-light1440.png",
+      "size": 124109,
+      "sha256": "a12e91c190e272c761c41b30f0cb0f1ef31deb4950e6bb9fa5c494900573a4bf"
+    },
+    {
+      "path": "reading/capture-product-8fe0836.mjs",
+      "size": 10445,
+      "sha256": "284b9a464ae388c5b17a2cc1101362e073c056ea5620e66aba28c396c23da164"
+    },
+    {
+      "path": "reading/capture-product-b2576fe.mjs",
+      "size": 7613,
+      "sha256": "1971186da43b38269dedf71e3eccd625e17c389d2072cece292b752702cafb39"
+    },
+    {
+      "path": "reading/capture-product-first.mjs",
+      "size": 6985,
+      "sha256": "1fc54e46367c35eb3d4bb48e434bbd137f2749d550e762f621beb609ead86d16"
+    },
+    {
+      "path": "reading/capture-product.mjs",
+      "size": 7028,
+      "sha256": "5840511179be599e5a689fbb2cbe4813d05966158a9c7e042b43c4d3f79095d4"
+    },
+    {
       "path": "reading/read-delivery-tab-2.log",
       "size": 4593,
       "sha256": "c6d98b8f5076e7b5555ca13c137e9074ffa33a06c5ae0f1b1b38b0405eba35e1"
@@ -713,5 +1153,6 @@
       "size": 2270,
       "sha256": "382089735612e4dc32c7d2dd94bed53b3b5c84e5987ff4159ad10908c57744f3"
     }
-  ]
+  ],
+  "product_candidate": "8fe0836b36329c761df1b85f40873d271bb73a05"
 }

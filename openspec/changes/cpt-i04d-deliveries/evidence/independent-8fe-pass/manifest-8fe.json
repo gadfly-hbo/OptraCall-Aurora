@@ -1,0 +1,75 @@
+{
+  "candidate": "8fe0836b36329c761df1b85f40873d271bb73a05",
+  "files": [
+    {
+      "path": "browser-fix-8fe-first.log",
+      "size": 1050,
+      "sha256": "173f1cf0b1d805f89c2275e08aca9524723cd463cc677a54d292d6fe91e4ca1d"
+    },
+    {
+      "path": "browser-fix-8fe.log",
+      "size": 360,
+      "sha256": "210dc8f79283c69528279b1a5985d3fc1497cdac7542502eed67241e74fe5503"
+    },
+    {
+      "path": "browser-fix-8fe.mjs",
+      "size": 7069,
+      "sha256": "6b4378853f3108efc2762fd0d32b1d3f81b64d26a11f005ca827dc3b22e8ddd2"
+    },
+    {
+      "path": "build-8fe.log",
+      "size": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "core-fix-8fe.log",
+      "size": 1422,
+      "sha256": "abd3baa0fcc74cc879ae23f072264620df03c03f9759d375e980dd4a96b34961"
+    },
+    {
+      "path": "fix-8fe/original-v1.png",
+      "size": 181501,
+      "sha256": "77fee4b6d94f8472325b3cb22a39e928c8fc8bf1d6762376f61ccec3beda0dd6"
+    },
+    {
+      "path": "fix-8fe/partial-v2.png",
+      "size": 178542,
+      "sha256": "2c222382084ff9da6874d8bc6b6c3f4579fd738722ca9aeb81fb850bf4c0cfd5"
+    },
+    {
+      "path": "fix-8fe/replacement-list.png",
+      "size": 145464,
+      "sha256": "7026e1a9112f4f9eb24a1418cd4f0efd64d2dcdccbffb8d4e1498cd89b0c6d64"
+    },
+    {
+      "path": "fix-8fe/results.json",
+      "size": 940,
+      "sha256": "de73988abb8fe1f8386af445c840ca294cd6c52cda766dfb2f9ca5760495826f"
+    },
+    {
+      "path": "fix-8fe/v2-failure-no-fallback.png",
+      "size": 129090,
+      "sha256": "dd5225b2cb2a8d69b2024121b30d58d0df91fc39450452e15f0a49cb437cc71b"
+    },
+    {
+      "path": "metadata-8fe.json",
+      "size": 48171,
+      "sha256": "9715c29d04b1edfcfddd772d4130f917f588838447f38c13418a19e4cab13c79"
+    },
+    {
+      "path": "recheck-8fe.md",
+      "size": 6952,
+      "sha256": "1e9f475e2abd0959d6ef8761c95c5826cf5bf3ae1692c363444b64e48a113493"
+    },
+    {
+      "path": "smoke-8fe.log",
+      "size": 189,
+      "sha256": "3f48ed77f1f7241e304635dadd0d9dee72d2c1e648471dd818e69a7c472e146a"
+    },
+    {
+      "path": "typecheck-8fe.log",
+      "size": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    }
+  ]
+}

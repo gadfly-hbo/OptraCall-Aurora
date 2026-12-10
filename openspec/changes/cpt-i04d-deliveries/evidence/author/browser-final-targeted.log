@@ -1,0 +1,86 @@
+✖ browser XF02/03 (I02C): draft reopen, closed node facts and exact old source do not reopen Case or invent results (3861.782623ms)
+✔ browser XF02/03: real Case planning saves, fact modal, exact old version, cancellation and narrow layout (3920.706519ms)
+✔ D01–04/07 real UI imports partial original, repairs exact missing item, reads same Case projection and survives Host restart (3767.542594ms)
+✔ D08 real lost ACK survives navigation and resolves original once without duplicate upload or delivery (2162.429395ms)
+✔ D08 conflict preserves local text until explicit rebase; unsubmitted draft closes and reopens without delivery (2222.099885ms)
+✔ D09 real 390px dark UI and keyboard retain readable import/reader without horizontal overflow; device denial cannot POST (2038.179817ms)
+✔ browser MAIL ML04: original save recovery waits for the current Task read after reopening (2582.310741ms)
+✖ browser MAIL ML04 D08: refreshed Task revision immediately revokes old ready state while its own new detail read is unresolved (7327.367986ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 6
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29791.926456
+
+✖ failing tests:
+
+test at tests/browser/case-project.test.mjs:748:1
+✖ browser XF02/03 (I02C): draft reopen, closed node facts and exact old source do not reopen Case or invent results (3861.782623ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /尚无可列出的交付记录/. Input:
+  
+  '返回上个位置\n' +
+    '关注此 Case\n' +
+    '页面帮助\n' +
+    'Decision Case\n' +
+    'C-000001\n' +
+    '已结束\n' +
+    '高\n' +
+    'C-000001\n' +
+    '第 1 轮推进\n' +
+    'Case节点与共同约定\n' +
+    '林\n' +
+    '林悦\n' +
+    '最近变化 12/10 23:19\n' +
+    '名称纠错\n' +
+    'Case助手\n' +
+    '新建任务\n' +
+    '已结束 · 完成\n' +
+    '\n' +
+    '结束本轮，保留节点 既有工作和历史继续保留。\n' +
+    '\n' +
+    '重新推进 Case\n' +
+    '主目标 可选\n' +
+    '\n' +
+    '未关联正式目标，也可以持续推进此 Case。\n' +
+    '\n' +
+    '不关联主目标\n' +
+    '保存主目标关联\n' +
+    '核对当前关联并重新选择\n' +
+    'GSA与任务\n' +
+    '决策与反馈\n' +
+    '约定与节点\n' +
+    '成果汇总\n' +
+    '历史\n' +
+    '成果汇总\n' +
+    '\n' +
+    '按原 Task 的准确提交聚合；额外 Case 参考只读。Task 完成、节点完成及 Case 结束不替代交付或验收。\n' +
+    '\n' +
+    '正在读取原 Task 成果…\n' +
+    '\n' +
+    '本地自办完成事实\n' +
+    '\n' +
+    '正在读取原 Task 事实…'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/case-project.test.mjs:750:857)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '返回上个位置\n关注此 Case\n页面帮助\nDecision Case\nC-000001\n已结束\n高\nC-000001\n第 1 轮推进\nCase节点与共同约定\n林\n林悦\n最近变化 12/10 23:19\n名称纠错\nCase助手\n新建任务\n已结束 · 完成\n\n结束本轮，保留节点 既有工作和历史继续保留。\n\n重新推进 Case\n主目标 可选\n\n未关联正式目标，也可以持续推进此 Case。\n\n不关联主目标\n保存主目标关联\n核对当前关联并重新选择\nGSA与任务\n决策与反馈\n约定与节点\n成果汇总\n历史\n成果汇总\n\n按原 Task 的准确提交聚合；额外 Case 参考只读。Task 完成、节点完成及 Case 结束不替代交付或验收。\n\n正在读取原 Task 成果…\n\n本地自办完成事实\n\n正在读取原 Task 事实…',
+    expected: /尚无可列出的交付记录/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/browser/mail.test.mjs:127:1
+✖ browser MAIL ML04 D08: refreshed Task revision immediately revokes old ready state while its own new detail read is unresolved (7327.367986ms)
+  locator.click: Timeout 5000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: '刷新信箱', exact: true })[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/mail.test.mjs:129:644) {
+    name: 'TimeoutError'
+  }
