@@ -498,14 +498,16 @@
     {
       "id": "MAIL",
       "title": "新版信箱外壳与核心真实读写",
-      "status": "pending",
+      "status": "delivered",
       "depends_on": [
         "CASE-TRANSFER"
       ],
       "acceptance": "CA18／19／22：同源Task信箱／Case总览／Brief／准确往来／恢复，默认入口与command URL，主题／设备偏好／折叠／窄屏；生产真数据／重开／错误，UI04实物对照与PR前产品截图确认，不等全WH／I04A。",
       "evidence": [
         "openspec/changes/mail/spec.md",
-        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36"
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/37",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290"
       ]
     },
     {
@@ -5329,11 +5331,15 @@
         ],
         "packages": [
           "CASE-TRANSFER",
-          "MAIL"
+          "MAIL",
+          "I04D"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "空态／失读／错误与局部恢复治理转Case／Task；历史Project定位只读，未知不为0。"
+        "status": "partial",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
+        "note": "空态／失读／错误与局部恢复治理转Case／Task；历史Project定位只读，未知不为0。 真实准确交付成果消费者仍由I04D接通；现有Case承接与MAIL入口不代交付接收。"
       }
     },
     {
@@ -5364,11 +5370,15 @@
         ],
         "packages": [
           "CASE-TRANSFER",
-          "MAIL"
+          "MAIL",
+          "I04D"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "空态／失读／错误与局部恢复治理转Case／Task；历史Project定位只读，未知不为0。"
+        "status": "partial",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
+        "note": "空态／失读／错误与局部恢复治理转Case／Task；历史Project定位只读，未知不为0。 真实准确交付成果消费者仍由I04D接通；现有Case承接与MAIL入口不代交付接收。"
       }
     },
     {
@@ -5399,11 +5409,15 @@
         ],
         "packages": [
           "CASE-TRANSFER",
-          "MAIL"
+          "MAIL",
+          "I04D"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "空态／失读／错误与局部恢复治理转Case／Task；历史Project定位只读，未知不为0。"
+        "status": "partial",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
+        "note": "空态／失读／错误与局部恢复治理转Case／Task；历史Project定位只读，未知不为0。 真实准确交付成果消费者仍由I04D接通；现有Case承接与MAIL入口不代交付接收。"
       }
     },
     {
@@ -7232,8 +7246,11 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -7266,8 +7283,11 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -7302,8 +7322,11 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -7336,8 +7359,11 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -7370,8 +7396,11 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -7952,8 +7981,11 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -7988,8 +8020,11 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8024,8 +8059,11 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8060,8 +8098,11 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8096,8 +8137,11 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8689,8 +8733,11 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -8722,8 +8769,11 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -8821,8 +8871,11 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -9163,8 +9216,11 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -9458,8 +9514,11 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -23781,10 +23840,15 @@
         "requirement": "Case 仅名称必填，保持独立根、稳定ID／编号／revision、责任、三状态、决定／反馈／摘要及逐轮结束历史；G、S 可空或后补，轻提醒可忽略，不暗建目标／策略或阻塞 Task。",
         "packages": [
           "CASE-TRANSFER",
-          "MAIL"
+          "MAIL",
+          "GCORE",
+          "CASE-S"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "partial",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ]
       },
       {
         "id": "CA03",
@@ -23816,8 +23880,11 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ]
       },
       {
         "id": "CA06",
@@ -23970,8 +24037,11 @@
         "packages": [
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "delivered",
+        "evidence": [
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/36#issuecomment-7554482290",
+          "openspec/changes/mail/ui-acceptance-c2.md"
+        ]
       },
       {
         "id": "CA19",

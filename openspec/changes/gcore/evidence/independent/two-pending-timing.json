@@ -1,0 +1,14 @@
+{
+  "candidate": "050f864ff9b5a9ce18f5a2f337d3c1dd248486e3",
+  "origin": "http://127.0.0.1:34219",
+  "errors": [],
+  "initialRenderTiming": {
+    "pass": true,
+    "immediate": 0,
+    "indexed": 2,
+    "afterReady": 2
+  },
+  "bothOriginalOperations": {
+    "pass": true
+  }
+}

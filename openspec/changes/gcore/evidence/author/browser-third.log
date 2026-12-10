@@ -1,0 +1,22 @@
+✖ GCORE browser: actual save/reopen, exact old definition and Case relation, responsive screenshot (7442.78291ms)
+✔ GCORE browser: device draft, lost save ACK original operation and no duplicate definition (1567.09504ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9543.949975
+
+✖ failing tests:
+
+test at tests/browser/gcore.test.mjs:4:1
+✖ GCORE browser: actual save/reopen, exact old definition and Case relation, responsive screenshot (7442.78291ms)
+  locator.waitFor: Timeout 5000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: /CASE-.*关联目标的Case/ }) to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/gcore.test.mjs:4:1457) {
+    name: 'TimeoutError'
+  }

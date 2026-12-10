@@ -1,0 +1,183 @@
+跳到主要内容
+OptraCall Aurora
+持续做出更好的决策
+A
+Aurora
+本地工作空间
+撰写任务
+⌘N
+
+任务信箱
+
+收件箱
+0
+草稿箱
+0
+已外发
+0
+全部任务
+0
+已归档
+0
+
+业务中枢
+
+决策星图
+目标管理
+知识资产
+本地存储
+真实任务与准确记录
+设置
+目标管理
+信箱视图
+任务中心
+Case 总览
+搜索工作空间
+⌘ K
+中
+EN
+t
+返回上个位置
+页面帮助
+
+GOALS · 持续做出更好的决策
+
+目标管理
+
+管理同一份目标，沿 Case 查看行动。目标定义与任务完成分别留据。
+
+新建目标
+G · 当前 v2
+新的目标准确定义
+GOAL-001 · 期间待补充
+G · 准确定义 v2 · GOAL-001
+新的目标准确定义
+
+目的可以逐步补充。
+
+期间 待补充 · 登记者 agent
+准确定义 v2 · 当前定义
+准确定义 v1 · 历史定义
+修订为新版本
+准确判断标准与口径
+
+按确认样本判断服务满意度达到要求
+
+口径／范围：待补充
+
+定义来源：本人本地确认 · v2 · 12/10 17:56；任务完成不推导目标达成。
+
+相关 Case · 准确关联版
+C-000001 · 关联目标的Case →
+
+目标实绩、达成判断和完整目标历史将在后续目标管理工作包接通。
+
+AI 助手
+✖ GCORE browser: actual save/reopen, exact old definition and Case relation, responsive screenshot (8695.904933ms)
+跳到主要内容
+OptraCall Aurora
+持续做出更好的决策
+A
+Aurora
+本地工作空间
+撰写任务
+⌘N
+
+任务信箱
+
+收件箱
+0
+草稿箱
+0
+已外发
+0
+全部任务
+0
+已归档
+0
+
+业务中枢
+
+决策星图
+目标管理
+知识资产
+本地存储
+真实任务与准确记录
+设置
+目标管理
+信箱视图
+任务中心
+Case 总览
+搜索工作空间
+⌘ K
+中
+EN
+t
+返回上个位置
+页面帮助
+
+GOALS · 持续做出更好的决策
+
+目标管理
+
+管理同一份目标，沿 Case 查看行动。目标定义与任务完成分别留据。
+
+新建目标
+G · 当前 v1
+失回执目标
+GOAL-001 · 期间待补充
+G · 准确定义 v1 · GOAL-001
+失回执目标
+
+目的可以逐步补充。
+
+期间 待补充 · 登记者 agent
+准确定义 v1 · 当前定义
+修订为新版本
+准确判断标准与口径
+
+准确标准
+
+口径／范围：待补充
+
+定义来源：本人本地确认 · v1 · 12/10 17:56；任务完成不推导目标达成。
+
+相关 Case · 准确关联版
+
+本准确定义版尚无关联 Case。可以从 Case 概览关联。
+
+目标实绩、达成判断和完整目标历史将在后续目标管理工作包接通。
+
+新建目标
+
+明确保存后形成不可变定义版。未保存内容保留为当前设备草稿。
+
+目标名称
+目标目的
+判断标准
+口径与范围
+目标期间
+关闭并保留草稿
+核对原保存结果
+AI 助手
+✔ GCORE browser: device draft, lost save ACK original operation and no duplicate definition (1785.303722ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11094.51713
+
+✖ failing tests:
+
+test at tests/browser/gcore.test.mjs:4:1
+✖ GCORE browser: actual save/reopen, exact old definition and Case relation, responsive screenshot (8695.904933ms)
+  locator.waitFor: Timeout 5000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: /CASE-.*关联目标的Case/ }) to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/gcore.test.mjs:4:1457) {
+    name: 'TimeoutError'
+  }

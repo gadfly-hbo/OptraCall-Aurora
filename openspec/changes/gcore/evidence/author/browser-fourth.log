@@ -1,0 +1,10 @@
+✔ GCORE browser: actual save/reopen, exact old definition and Case relation, responsive screenshot (3902.144288ms)
+✔ GCORE browser: device draft, lost save ACK original operation and no duplicate definition (3006.723298ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7405.482733

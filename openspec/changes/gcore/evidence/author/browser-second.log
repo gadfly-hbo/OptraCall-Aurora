@@ -1,0 +1,32 @@
+✖ GCORE browser: actual save/reopen, exact old definition and Case relation, responsive screenshot (7392.176385ms)
+✖ GCORE browser: device draft, lost save ACK original operation and no duplicate definition (6374.161939ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14665.543873
+
+✖ failing tests:
+
+test at tests/browser/gcore.test.mjs:4:1
+✖ GCORE browser: actual save/reopen, exact old definition and Case relation, responsive screenshot (7392.176385ms)
+  locator.fill: Timeout 5000ms exceeded.
+  Call log:
+  [2m  - waiting for getByLabel('目标名称', { exact: true })[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/gcore.test.mjs:4:406) {
+    name: 'TimeoutError'
+  }
+
+test at tests/browser/gcore.test.mjs:5:1
+✖ GCORE browser: device draft, lost save ACK original operation and no duplicate definition (6374.161939ms)
+  locator.inputValue: Timeout 5000ms exceeded.
+  Call log:
+  [2m  - waiting for getByLabel('目标名称', { exact: true })[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/gcore.test.mjs:5:498) {
+    name: 'TimeoutError'
+  }

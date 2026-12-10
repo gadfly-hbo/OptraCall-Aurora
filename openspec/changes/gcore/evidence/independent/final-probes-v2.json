@@ -1,0 +1,89 @@
+{
+  "candidate": "80c514b272513a72a63e90a8f48c90123a60896b",
+  "origin": "http://127.0.0.1:36959",
+  "errors": [],
+  "historyAddress": {
+    "pass": false,
+    "url": "http://127.0.0.1:36959/goals?goal=b25efe64-a7dd-4bfe-b101-82089751c1d7&version=1",
+    "heading": "准确目标乙"
+  },
+  "exactOld": {
+    "pass": true
+  },
+  "missingNoFallback": {
+    "pass": true
+  },
+  "caseExact": {
+    "pass": true
+  },
+  "escapeFocus": {
+    "pass": true
+  },
+  "draftReopen": {
+    "pass": true
+  },
+  "multiDraftCopies": {
+    "pass": true
+  },
+  "multiCaseCopies": {
+    "pass": true
+  },
+  "unreadableNotAbsent": {
+    "pass": true
+  },
+  "layout-light-1440": {
+    "pass": true
+  },
+  "layout-light-1024": {
+    "pass": true
+  },
+  "layout-light-390": {
+    "pass": true
+  },
+  "layout-dark-1440": {
+    "pass": true
+  },
+  "layout-dark-1024": {
+    "pass": true
+  },
+  "layout-dark-390": {
+    "pass": true
+  },
+  "layout-system-1440": {
+    "pass": true
+  },
+  "layout-system-1024": {
+    "pass": true
+  },
+  "layout-system-390": {
+    "pass": true
+  },
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "80c514b272513a72a63e90a8f48c90123a60896b"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 12
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+✔ GCORE browser: actual save/reopen, exact old definition and Case relation, responsive screenshot (5782.312807ms)
+✔ GCORE browser: device draft, lost save ACK original operation and no duplicate definition (1807.363165ms)
+✔ GCORE browser: Case relation lost ACK survives changed revision and exact old Goal deep-link (3001.259924ms)
+✔ GCORE browser: two lost create ACKs keep separate original operations across windows (7054.675382ms)
+✔ GCORE browser: Back and Forward preserve Goal identity and exact version in the address (1735.404144ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20197.657207

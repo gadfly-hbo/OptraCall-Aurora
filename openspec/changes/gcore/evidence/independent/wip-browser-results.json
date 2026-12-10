@@ -1,0 +1,69 @@
+{
+  "baseline": {
+    "title": "目标管理",
+    "choices": 2,
+    "layout": {
+      "display": "grid",
+      "columns": "248px 858px"
+    },
+    "sourceShown": true,
+    "editor": "目标名称\n清晰定义\n可判断的标准\n期间、负责人、口径与来源（可后补）\n\n这里按文字保存准确定义与判断标准；本候选不连接模型作专业测算。保存不会创建 Case、策略或行动。\n\n取消\n保存目标"
+  },
+  "exactNavigation": {
+    "url": "http://127.0.0.1:45407/goals",
+    "heading": "第一个目标",
+    "expectedId": "c0f9d311-8df5-41b2-9d15-6fd326a2ed17",
+    "expectedVersion": 1,
+    "firstGoal": "08d6ebef-ed09-44c6-90f9-219864c2947a"
+  },
+  "caseDraft": {
+    "afterReload": "c0f9d311-8df5-41b2-9d15-6fd326a2ed17:1",
+    "expectedUnsavedChoice": "08d6ebef-ed09-44c6-90f9-219864c2947a:1"
+  },
+  "editorEscape": {
+    "dialogStillVisible": true,
+    "active": "<textarea required=\"\" maxlength=\"200\">键盘与草稿检查</textarea>"
+  },
+  "viewport1440": {
+    "rootWidth": 1440,
+    "viewport": 1440,
+    "content": {
+      "x": 240,
+      "y": 48,
+      "width": 1200,
+      "height": 852,
+      "top": 48,
+      "right": 1440,
+      "bottom": 900,
+      "left": 240
+    }
+  },
+  "viewport1024": {
+    "rootWidth": 1024,
+    "viewport": 1024,
+    "content": {
+      "x": 224,
+      "y": 48,
+      "width": 800,
+      "height": 852,
+      "top": 48,
+      "right": 1024,
+      "bottom": 900,
+      "left": 224
+    }
+  },
+  "viewport390": {
+    "rootWidth": 390,
+    "viewport": 390,
+    "content": {
+      "x": 0,
+      "y": 48,
+      "width": 390,
+      "height": 852,
+      "top": 48,
+      "right": 390,
+      "bottom": 900,
+      "left": 0
+    }
+  }
+}

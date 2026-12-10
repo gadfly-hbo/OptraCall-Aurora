@@ -1,0 +1,7 @@
+{
+  "migration11": "PASS: Case, independent Task and original receipts preserved",
+  "requiredCriterion": "PASS: name and criterion produce formal v1; empty optional fields accepted",
+  "noopUnlink": "PASS",
+  "closed": "PASS",
+  "scope": "No models, external calls or Macs; isolated synthetic data and artifact-only scripts"
+}

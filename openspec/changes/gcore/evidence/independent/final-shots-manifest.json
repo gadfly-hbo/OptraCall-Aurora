@@ -1,0 +1,119 @@
+{
+  "build": {
+    "commit": "80c514b272513a72a63e90a8f48c90123a60896b",
+    "dirty": true,
+    "hostSha256": "4d21fec82276439ecd6710f2072a00cfeecba3b9e5de17c595ea09a8c4b48b99",
+    "client": {
+      "app.js": "9f7908b3fd5c2f609dd3ed661b688a437269654f4f7bc88385efb209a5579282",
+      "app.css": "4bffe073dade8c6eb256df8abe772e815b9a9f6aa5d2a6ce3a814e6e9fb12eab",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "screenshots": [
+    {
+      "path": "/workspace/artifacts/gcore/independent/final-shots/history-address.png",
+      "bytes": 124162,
+      "sha256": "a6810cbfdca04904f68a2cdf91fff139fe6f0eb4903f36bc57626264093ba079",
+      "captured_at": "2026-12-10T10:12:47.988888+00:00",
+      "candidate": "80c514b272513a72a63e90a8f48c90123a60896b"
+    },
+    {
+      "path": "/workspace/artifacts/gcore/independent/final-shots/probe-failure.png",
+      "bytes": 83104,
+      "sha256": "1eb4a2bbee76c0f8d074d7bb1a97272aee2056cf658434829cf4ed077e9c994e",
+      "captured_at": "2026-12-10T10:13:18.276525+00:00",
+      "candidate": "80c514b272513a72a63e90a8f48c90123a60896b"
+    },
+    {
+      "path": "/workspace/artifacts/gcore/independent/final-shots-v2/case-read-failed.png",
+      "bytes": 149873,
+      "sha256": "5d768eb6448ea4c5a13ada43dad6e18117dcb1c79f060d51b7399fa16bb42c3a",
+      "captured_at": "2026-12-10T10:14:01.463385+00:00",
+      "candidate": "80c514b272513a72a63e90a8f48c90123a60896b"
+    },
+    {
+      "path": "/workspace/artifacts/gcore/independent/final-shots-v2/goal-editor-light.png",
+      "bytes": 131793,
+      "sha256": "6d7f4256c13b3cb4e584cd1ed4d2092f3e8be71fd5bfa0d029916256f79460d9",
+      "captured_at": "2026-12-10T10:13:56.111490+00:00",
+      "candidate": "80c514b272513a72a63e90a8f48c90123a60896b"
+    },
+    {
+      "path": "/workspace/artifacts/gcore/independent/final-shots-v2/goals-dark-1024.png",
+      "bytes": 117163,
+      "sha256": "44ad4721ac33759cd297e6accbeee241ee51f5a7edd0808fbbe9e8b811ffa4be",
+      "captured_at": "2026-12-10T10:14:02.939355+00:00",
+      "candidate": "80c514b272513a72a63e90a8f48c90123a60896b"
+    },
+    {
+      "path": "/workspace/artifacts/gcore/independent/final-shots-v2/goals-dark-1440.png",
+      "bytes": 122501,
+      "sha256": "7aa93e0a07e6351deebf2031f0a02d6c198fbe7a808d759ef3d29e6ce08b4ac4",
+      "captured_at": "2026-12-10T10:14:02.819357+00:00",
+      "candidate": "80c514b272513a72a63e90a8f48c90123a60896b"
+    },
+    {
+      "path": "/workspace/artifacts/gcore/independent/final-shots-v2/goals-dark-390.png",
+      "bytes": 67922,
+      "sha256": "2880be82541f33b85d1c056a6b5a2227930d9ef89edd1a46519de6103cc78819",
+      "captured_at": "2026-12-10T10:14:03.163350+00:00",
+      "candidate": "80c514b272513a72a63e90a8f48c90123a60896b"
+    },
+    {
+      "path": "/workspace/artifacts/gcore/independent/final-shots-v2/goals-light-1024.png",
+      "bytes": 115717,
+      "sha256": "d5ec43e2d55a92a6bb8b038db84f4c5ccc8acf7a574293ef223ddd0fb1b43ecd",
+      "captured_at": "2026-12-10T10:14:01.947375+00:00",
+      "candidate": "80c514b272513a72a63e90a8f48c90123a60896b"
+    },
+    {
+      "path": "/workspace/artifacts/gcore/independent/final-shots-v2/goals-light-1440.png",
+      "bytes": 121271,
+      "sha256": "14a4dece27b744e9eb7b45b65eab164c87910f295a05d13e00292cb496539aaa",
+      "captured_at": "2026-12-10T10:14:01.871377+00:00",
+      "candidate": "80c514b272513a72a63e90a8f48c90123a60896b"
+    },
+    {
+      "path": "/workspace/artifacts/gcore/independent/final-shots-v2/goals-light-390.png",
+      "bytes": 65963,
+      "sha256": "44fb2a40490fc270a8b156784183d2e30033dcf885149591ffefe446ae6a80e9",
+      "captured_at": "2026-12-10T10:14:02.291368+00:00",
+      "candidate": "80c514b272513a72a63e90a8f48c90123a60896b"
+    },
+    {
+      "path": "/workspace/artifacts/gcore/independent/final-shots-v2/goals-system-1024.png",
+      "bytes": 117192,
+      "sha256": "47b02f3dc0f76dad7c3afe74e5ed11a8bc9e25f0f815e97358f973dd7cb28978",
+      "captured_at": "2026-12-10T10:14:03.647340+00:00",
+      "candidate": "80c514b272513a72a63e90a8f48c90123a60896b"
+    },
+    {
+      "path": "/workspace/artifacts/gcore/independent/final-shots-v2/goals-system-1440.png",
+      "bytes": 122532,
+      "sha256": "ee2368f435d4a855d3b95a639a6b8d9c53d854da6c2a76667b185031d49d2927",
+      "captured_at": "2026-12-10T10:14:03.559342+00:00",
+      "candidate": "80c514b272513a72a63e90a8f48c90123a60896b"
+    },
+    {
+      "path": "/workspace/artifacts/gcore/independent/final-shots-v2/goals-system-390.png",
+      "bytes": 67936,
+      "sha256": "89780fc1e401e72f412198dfde69889a19d65b7dba326da31ab5d90e177c152f",
+      "captured_at": "2026-12-10T10:14:03.871336+00:00",
+      "candidate": "80c514b272513a72a63e90a8f48c90123a60896b"
+    },
+    {
+      "path": "/workspace/artifacts/gcore/independent/final-shots-v2/history-address.png",
+      "bytes": 124202,
+      "sha256": "bd1d253891ae56b24822511d606db014324663a3775dd5ba89cc1a392044299d",
+      "captured_at": "2026-12-10T10:13:55.035511+00:00",
+      "candidate": "80c514b272513a72a63e90a8f48c90123a60896b"
+    },
+    {
+      "path": "/workspace/artifacts/gcore/independent/final-recovery-shots/known-unapplied.png",
+      "bytes": 95488,
+      "sha256": "65fbad613ad7027e3e172020e71b115cc06ee50281154819792d185a2570667f",
+      "captured_at": "2026-12-10T10:15:36.253513+00:00",
+      "candidate": "80c514b272513a72a63e90a8f48c90123a60896b"
+    }
+  ]
+}

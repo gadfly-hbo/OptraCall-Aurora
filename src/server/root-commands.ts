@@ -1,3 +1,5 @@
+import {createGoalCommands} from './goals.ts';
+import type {GoalCommands,GoalReceipt,GoalLinkReceipt} from '../shared/goal-contracts.ts';
 import type {TaskReference,TaskSourceRecord} from '../shared/task-contracts.ts';
 import {createCasePlanningCommands} from './case-planning.ts';
 import type {CasePlanningCommands,CasePlanningReceipt} from '../shared/case-planning-contracts.ts';
@@ -22,7 +24,7 @@ import type {
   EditRootInput, LifecycleInput, CloseRootInput, CaseStatusInput, RootClosure,
 } from '../shared/root-contracts.ts';
 
-export type RootStoredResult = CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
+export type RootStoredResult = GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
 export type RootErrorCode = 'PROJECT_RETIRED' | 'INVALID_INPUT' | 'FORBIDDEN' | 'NOT_FOUND' | 'PARENT_CLOSED'
   | 'REVISION_CONFLICT' | 'OPERATION_CONFLICT' | 'STORAGE_UNKNOWN' | 'INVALID_STATE';
 export class RootCommandError extends Error {
@@ -126,6 +128,7 @@ function repository<K extends RootKind>(db: DatabaseSync, workspaceId: string, k
 }
 
 export interface RootCommands {
+  readonly goals:GoalCommands;
   readonly casePlanning:CasePlanningCommands;
   readonly caseRecords: CaseRecordCommands;
   readonly projectRecords: ProjectRecordCommands;
@@ -283,6 +286,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     changed: before => changedRoot('project', before, {}) as RootByKind['project'],
     assertNewWork: before => { if (before.status === 'closed') fail('PARENT_CLOSED'); parents(before.caseId, null); },
   });
+  const goals=createGoalCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,getCase:id=>repos.case.get(id),baseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changed:before=>changedRoot('case',before,{}) as RootByKind['case']});
   const casePlanning=createCasePlanningCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,date,canonical,getCase:id=>repos.case.get(id),getTask:id=>repos.task.get(id),projects:()=>repos.project.list(),baseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changed:before=>changedRoot('case',before,{}) as RootByKind['case']});
   const sourceHistory=(ref:TaskReference):TaskSourceRecord[]=>{
     scope(ref.workspaceId);
@@ -304,7 +308,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),...(contents?{contents}:{}),
   });
   return {
-    casePlanning,caseRecords, projectRecords, tasks:taskManagement,briefs:briefCommands,collaboration,
+    goals,casePlanning,caseRecords, projectRecords, tasks:taskManagement,briefs:briefCommands,collaboration,
     newOperationId: () => randomUUID(),
     operationResult(targetWorkspace, operationId) {
       scope(targetWorkspace);

@@ -1,0 +1,39 @@
+✔ GCORE browser: actual save/reopen, exact old definition and Case relation, responsive screenshot (2990.169076ms)
+✔ GCORE browser: device draft, lost save ACK original operation and no duplicate definition (2057.441063ms)
+✔ GCORE browser: Case relation lost ACK survives changed revision and exact old Goal deep-link (2316.269652ms)
+✖ GCORE browser: two lost create ACKs keep separate original operations across windows (33272.545685ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41273.38947
+
+✖ failing tests:
+
+test at tests/browser/gcore.test.mjs:9:1
+✖ GCORE browser: two lost create ACKs keep separate original operations across windows (33272.545685ms)
+  locator.fill: Timeout 30000ms exceeded.
+  Call log:
+  [2m  - waiting for getByLabel('目标名称', { exact: true })[22m
+  [2m    - locator resolved to <textarea disabled required="" maxlength="200" aria-label="目标名称">窗口1目标</textarea>[22m
+  [2m    - fill("窗口2目标")[22m
+  [2m  - attempting fill action[22m
+  [2m    2 × waiting for element to be visible, enabled and editable[22m
+  [2m      - element is not enabled[22m
+  [2m    - retrying fill action[22m
+  [2m    - waiting 20ms[22m
+  [2m    2 × waiting for element to be visible, enabled and editable[22m
+  [2m      - element is not enabled[22m
+  [2m    - retrying fill action[22m
+  [2m      - waiting 100ms[22m
+  [2m    59 × waiting for element to be visible, enabled and editable[22m
+  [2m       - element is not enabled[22m
+  [2m     - retrying fill action[22m
+  [2m       - waiting 500ms[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/gcore.test.mjs:9:349) {
+    name: 'TimeoutError'
+  }

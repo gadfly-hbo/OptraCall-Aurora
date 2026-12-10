@@ -1,0 +1,720 @@
+{
+  "product": "94a20140ebf47af7d07a212d966d819d80595525",
+  "files": [
+    {
+      "path": "author/browser-94a2014.log",
+      "bytes": 670,
+      "sha256": "eaa3a191dd3b693369320fa9e2b3152dd01f5c15c4b995a553e70efac92dea29"
+    },
+    {
+      "path": "author/browser-c1-fixturefix.log",
+      "bytes": 670,
+      "sha256": "f1da248f664457f7da1c1b3d3abc3dcecf8d1cd52cdbe3a59d32151f1ece34ea"
+    },
+    {
+      "path": "author/browser-c1.log",
+      "bytes": 1318,
+      "sha256": "1ec9a9c4fd54064806f6163ea9840b8dbfddd4b1924b79cf911775ea39033e47"
+    },
+    {
+      "path": "author/browser-diagnostic.log",
+      "bytes": 3419,
+      "sha256": "c97b60fe5d7d33a91832ca3159ed346e46b4c2018f961402e5cca1fb88d5a4ae"
+    },
+    {
+      "path": "author/browser-diagnostic2.log",
+      "bytes": 3401,
+      "sha256": "7c57a9969338b8c18a23f9e0b3eead63ac84a636e6254c90dc131d3d8c8e53b0"
+    },
+    {
+      "path": "author/browser-final-targeted.log",
+      "bytes": 1209,
+      "sha256": "40c17cca90b6435360dfabb20d6b2011002f9f59f137faa1ceeb8116f37016f3"
+    },
+    {
+      "path": "author/browser-first.log",
+      "bytes": 1193,
+      "sha256": "fd69301748015829fdeb5d2d55448d3d791be53c4086a65087be99f363260fea"
+    },
+    {
+      "path": "author/browser-fourth.log",
+      "bytes": 343,
+      "sha256": "2dd4b5a63b7219adbf0372663b167af9f6695d3e9b880978c9a1c6ed0c45a060"
+    },
+    {
+      "path": "author/browser-full.log",
+      "bytes": 12870,
+      "sha256": "7c0a32be36eeef36e85e87446219848cdcc537be47648b94ae23994be61c0bc1"
+    },
+    {
+      "path": "author/browser-recovery-index.log",
+      "bytes": 456,
+      "sha256": "0f99de8f7cc7aff5559217f6c313dc52f22a97174bddc0e27478a231985e0f1a"
+    },
+    {
+      "path": "author/browser-second.log",
+      "bytes": 1193,
+      "sha256": "6419df6e475d12d744b6a188c93c0161be0326af98b521c05d9b8248fc47820b"
+    },
+    {
+      "path": "author/browser-third.log",
+      "bytes": 809,
+      "sha256": "4aedb664a2813ebc8b4dd57654bd7d8c3757dd67afb7a6a637dabb1de47a66cd"
+    },
+    {
+      "path": "author/browser-two-ops.log",
+      "bytes": 1767,
+      "sha256": "bbf653bcb4efeeb334ac3a800096fba79ad898e2d20a157397fd037c4c45f87c"
+    },
+    {
+      "path": "author/check-80c514b.log",
+      "bytes": 23517,
+      "sha256": "a38da1a806ed7b3521faeb2084470d8e476923b13249d17c7c0549b5c90cc462"
+    },
+    {
+      "path": "author/check-candidate.log",
+      "bytes": 23410,
+      "sha256": "4d96869b18cec5f5fa3d1b9a10a1df3009c59b9f82c42f6da96454d53f2fdb42"
+    },
+    {
+      "path": "author/check-final-pre-review.log",
+      "bytes": 23387,
+      "sha256": "d26570bc76a463cea7ae2c56ad7623c59c6c044f31976e12e07fc8a2560d585b"
+    },
+    {
+      "path": "author/check-first.log",
+      "bytes": 28686,
+      "sha256": "2d792ee4be7b851c15da5cf2b924b75dd22d9ce1ed119543c3b3c70c20fb674d"
+    },
+    {
+      "path": "author/check-second.log",
+      "bytes": 27369,
+      "sha256": "49e8edbb09f456c48e538c32e48f121df1116589b3e22998bbd82c170efe652b"
+    },
+    {
+      "path": "author/check-third.log",
+      "bytes": 23304,
+      "sha256": "e41ef17b149e69fb67942b5f2a953076ec154137a40bf504a46726b853c77e38"
+    },
+    {
+      "path": "author/ci-24047eb-149073119595.log",
+      "bytes": 67981,
+      "sha256": "e16023d5ece1e91f57d7c13a5c65c3cd62f3d200a89b043d501d1ca989addc74"
+    },
+    {
+      "path": "author/ci-24047eb-149073119972.log",
+      "bytes": 50730,
+      "sha256": "57e69790663c184533d86216d73581efbf1c5cd0d81bf6e581a67b2e311e50a7"
+    },
+    {
+      "path": "author/ci-c0-node26.log",
+      "bytes": 69813,
+      "sha256": "7e73bae06e2fd146c57a87284c481df2a83eab1a573dd7fae1dcd88238ef746f"
+    },
+    {
+      "path": "author/demo-goal-form.png",
+      "bytes": 170385,
+      "sha256": "ac7d313b79f67109327c2202d469cb56664b762cc38fa64b26408bf95af76d25"
+    },
+    {
+      "path": "author/demo-goals.png",
+      "bytes": 177162,
+      "sha256": "d8073dc3f7887bb0cc985d9d4e48b48bdf27b8aee5c38e179dac92e078972421"
+    },
+    {
+      "path": "author/last-GCORE_browser:_.png",
+      "bytes": 115848,
+      "sha256": "5cd07b1cbc6e06b4cc31fa3a7035a34fd1b7ccf644ba151931a9353a2ea01015"
+    },
+    {
+      "path": "author/product-form-identity.json",
+      "bytes": 665,
+      "sha256": "75b79f953216fec2ca281a0ee139e66de607dd606710d26b76ba2b2bdada5604"
+    },
+    {
+      "path": "author/product-goal-form-1440.png",
+      "bytes": 121442,
+      "sha256": "723e17cb02bfa0f5e66d5c228e12cbe97d49b0aa5193979d5f1be077026e6b87"
+    },
+    {
+      "path": "author/product-goals-1024.png",
+      "bytes": 114522,
+      "sha256": "f912e74da0d609f58c70e4077e5d2d20ecb1c6eb305bae6149a599e04968dfaf"
+    },
+    {
+      "path": "author/product-goals-1440.png",
+      "bytes": 120057,
+      "sha256": "e9ec47133624c197e399866be30f6655c9d46b5fb41ca757d4247589f87ef680"
+    },
+    {
+      "path": "author/product-goals-390.png",
+      "bytes": 67374,
+      "sha256": "50ec7288111ece0888a266d21ac517158ef0a6a046fe5a62843c75f1f1158da5"
+    },
+    {
+      "path": "author/red.log",
+      "bytes": 842,
+      "sha256": "7ecdd41f28d9de7b82499830cd8e9d21f0154a50a74761778049b2efe9cc008d"
+    },
+    {
+      "path": "independent/checks-050f864.log",
+      "bytes": 1529,
+      "sha256": "4ad72ae14d9cbd005c5ad8ecda0bcf4d2df46bf10391c0aa0af02e18bd98f617"
+    },
+    {
+      "path": "independent/evidence-manifest-final.json",
+      "bytes": 18291,
+      "sha256": "dc7240d106fc28495222cf3b24a3568a0ce97b92670b1b202143f080ec4b3080"
+    },
+    {
+      "path": "independent/expected-initial.md",
+      "bytes": 2518,
+      "sha256": "51d6f4b9c674ba9c48ed8c4815e10988414238f8e9acd4f9c3a5957d547721ef"
+    },
+    {
+      "path": "independent/final-browser.exit",
+      "bytes": 1,
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "path": "independent/final-browser.log",
+      "bytes": 13652,
+      "sha256": "740907774969b27feb5c62da6475d8c31fa3c3d74ef2a99d81ff985f3797f9f2"
+    },
+    {
+      "path": "independent/final-check.exit",
+      "bytes": 1,
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "independent/final-check.log",
+      "bytes": 23490,
+      "sha256": "191d8e8f6e9a6262118aa5f8026c59a8d6f15a5a007be04fba5974710e770ad3"
+    },
+    {
+      "path": "independent/final-conflict.json",
+      "bytes": 632,
+      "sha256": "9455789a3f5ce7a4177539581f445d5e87ffa27f29bdc103a0d133323307ef4c"
+    },
+    {
+      "path": "independent/final-conflict.mjs",
+      "bytes": 3681,
+      "sha256": "a9fa1e0516dbdea2df305c378f3d2313f101feb7a31e5a40b9f016102d530a61"
+    },
+    {
+      "path": "independent/final-http.json",
+      "bytes": 700,
+      "sha256": "05502173224d2d53561c83aa30461cad0de79de2ffc9277bda44b2370f7c898a"
+    },
+    {
+      "path": "independent/final-http.mjs",
+      "bytes": 4735,
+      "sha256": "0d0b464a7bdb4e56059f927fdfddfeac067cafdc62344d92e896f0659d70b16b"
+    },
+    {
+      "path": "independent/final-manifest.json",
+      "bytes": 4396,
+      "sha256": "cd983c4b1011c2e526100d3675891506dafbeeb0b8d3cad69db144c1c65416d7"
+    },
+    {
+      "path": "independent/final-probes-v2.json",
+      "bytes": 1682,
+      "sha256": "0387b9c417e97f9aa65db60f31cd4c422e115d026b5c11fc8e4d2cf664bce391"
+    },
+    {
+      "path": "independent/final-probes-v2.mjs",
+      "bytes": 7568,
+      "sha256": "9a6e44989e2b2c24919442a34110118ec7b0475854f7fa9e5d106bf1504e2e0d"
+    },
+    {
+      "path": "independent/final-probes.json",
+      "bytes": 545,
+      "sha256": "8c1d24b6b3ed68ad0974173c9d5e47721fdf68291887718e99f9bc6f2a8874c9"
+    },
+    {
+      "path": "independent/final-probes.mjs",
+      "bytes": 6986,
+      "sha256": "f8e04ebba38e2866aface7519fc9255cf66ce4d506ec0fe802f8ecfc5883f7ad"
+    },
+    {
+      "path": "independent/final-recovery-shots/known-unapplied.png",
+      "bytes": 95488,
+      "sha256": "65fbad613ad7027e3e172020e71b115cc06ee50281154819792d185a2570667f"
+    },
+    {
+      "path": "independent/final-recovery.json",
+      "bytes": 1632,
+      "sha256": "550798571ef2bd59eec56874e1ed997ad9db2194ce7163683ff2f621b22dfcf9"
+    },
+    {
+      "path": "independent/final-recovery.mjs",
+      "bytes": 7102,
+      "sha256": "e7376154d54db3e637fcd4e4025850cef28be0f368fedce2d8b6b6355cb75f8c"
+    },
+    {
+      "path": "independent/final-shots/history-address.png",
+      "bytes": 124162,
+      "sha256": "a6810cbfdca04904f68a2cdf91fff139fe6f0eb4903f36bc57626264093ba079"
+    },
+    {
+      "path": "independent/final-shots/probe-failure.png",
+      "bytes": 83104,
+      "sha256": "1eb4a2bbee76c0f8d074d7bb1a97272aee2056cf658434829cf4ed077e9c994e"
+    },
+    {
+      "path": "independent/final-shots-manifest.json",
+      "bytes": 5436,
+      "sha256": "e68e64191a7c231037430e29cc8bb5bbc7bf3749b27dc4659d144b38aceb1295"
+    },
+    {
+      "path": "independent/final-shots-v2/case-read-failed.png",
+      "bytes": 149873,
+      "sha256": "5d768eb6448ea4c5a13ada43dad6e18117dcb1c79f060d51b7399fa16bb42c3a"
+    },
+    {
+      "path": "independent/final-shots-v2/goal-editor-light.png",
+      "bytes": 131793,
+      "sha256": "6d7f4256c13b3cb4e584cd1ed4d2092f3e8be71fd5bfa0d029916256f79460d9"
+    },
+    {
+      "path": "independent/final-shots-v2/goals-dark-1024.png",
+      "bytes": 117163,
+      "sha256": "44ad4721ac33759cd297e6accbeee241ee51f5a7edd0808fbbe9e8b811ffa4be"
+    },
+    {
+      "path": "independent/final-shots-v2/goals-dark-1440.png",
+      "bytes": 122501,
+      "sha256": "7aa93e0a07e6351deebf2031f0a02d6c198fbe7a808d759ef3d29e6ce08b4ac4"
+    },
+    {
+      "path": "independent/final-shots-v2/goals-dark-390.png",
+      "bytes": 67922,
+      "sha256": "2880be82541f33b85d1c056a6b5a2227930d9ef89edd1a46519de6103cc78819"
+    },
+    {
+      "path": "independent/final-shots-v2/goals-light-1024.png",
+      "bytes": 115717,
+      "sha256": "d5ec43e2d55a92a6bb8b038db84f4c5ccc8acf7a574293ef223ddd0fb1b43ecd"
+    },
+    {
+      "path": "independent/final-shots-v2/goals-light-1440.png",
+      "bytes": 121271,
+      "sha256": "14a4dece27b744e9eb7b45b65eab164c87910f295a05d13e00292cb496539aaa"
+    },
+    {
+      "path": "independent/final-shots-v2/goals-light-390.png",
+      "bytes": 65963,
+      "sha256": "44fb2a40490fc270a8b156784183d2e30033dcf885149591ffefe446ae6a80e9"
+    },
+    {
+      "path": "independent/final-shots-v2/goals-system-1024.png",
+      "bytes": 117192,
+      "sha256": "47b02f3dc0f76dad7c3afe74e5ed11a8bc9e25f0f815e97358f973dd7cb28978"
+    },
+    {
+      "path": "independent/final-shots-v2/goals-system-1440.png",
+      "bytes": 122532,
+      "sha256": "ee2368f435d4a855d3b95a639a6b8d9c53d854da6c2a76667b185031d49d2927"
+    },
+    {
+      "path": "independent/final-shots-v2/goals-system-390.png",
+      "bytes": 67936,
+      "sha256": "89780fc1e401e72f412198dfde69889a19d65b7dba326da31ab5d90e177c152f"
+    },
+    {
+      "path": "independent/final-shots-v2/history-address.png",
+      "bytes": 124202,
+      "sha256": "bd1d253891ae56b24822511d606db014324663a3775dd5ba89cc1a392044299d"
+    },
+    {
+      "path": "independent/frozen04-goals-1440.png",
+      "bytes": 325245,
+      "sha256": "cedb4910b0102b37db856a7050eff63366ccccc07138f17b362ded3fe803ded0"
+    },
+    {
+      "path": "independent/frozen04-new-goal-1440.png",
+      "bytes": 320403,
+      "sha256": "f4b462143953def003fb05172d4c122da862f96a940620d63497f721be6363d7"
+    },
+    {
+      "path": "independent/mail-coverage-review.md",
+      "bytes": 5006,
+      "sha256": "8c457634a13ffedf12596b8444dd13e2d6864ae07be42bc8312f83c2ae47d75f"
+    },
+    {
+      "path": "independent/manifest-050f864.json",
+      "bytes": 4342,
+      "sha256": "771d87beb06d71a52f3d5c622970c964df8cf414615fa64f970ca093e535ba9f"
+    },
+    {
+      "path": "independent/manifest-final-94a2014.json",
+      "bytes": 4342,
+      "sha256": "7111e1aca8dba35b4ad7db05400a0d117b0c41e0c4202ada0da566c6b3da1c95"
+    },
+    {
+      "path": "independent/manifest-final.json",
+      "bytes": 4405,
+      "sha256": "eb39e7295aeaa9898ceb784e58e2c63dc9ba2e631c56963769c972b30027e5cb"
+    },
+    {
+      "path": "independent/multiwindow-after.mjs",
+      "bytes": 4087,
+      "sha256": "7628dcafad9a21f2c0cc5e94a0c33fed95c54ae5ed9893e3d0b1ab896c87794c"
+    },
+    {
+      "path": "independent/multiwindow-before-result.json",
+      "bytes": 877,
+      "sha256": "156a64f1f3235ed565ddf0941fe6627de70e661e4204b0996bdc2c2ce86a59fe"
+    },
+    {
+      "path": "independent/multiwindow-before.mjs",
+      "bytes": 3421,
+      "sha256": "85cde79f9b60f88d33d6266323ff165fc494ffdcd6b0bc7b57419ccef26a8c8a"
+    },
+    {
+      "path": "independent/multiwindow-initial.png",
+      "bytes": 68681,
+      "sha256": "cacfc02fa40b17caa8e97f0bc1ae6a26b455001c8c27ad70f29292873aead224"
+    },
+    {
+      "path": "independent/multiwindow-original-operation-lost.png",
+      "bytes": 150662,
+      "sha256": "2f0d820f1546542ad790c3c54046db7694434a36cec62aef7fad4d63d05deb27"
+    },
+    {
+      "path": "independent/multiwindow-result.json",
+      "bytes": 1330,
+      "sha256": "e18441e32a2ab9c3943c09439cc60eb7af26a28936d04b3e94fb10d45111bd91"
+    },
+    {
+      "path": "independent/multiwindow-review.md",
+      "bytes": 4090,
+      "sha256": "90931c243d737e0bd3a2bd0f39286c2f4a12afafb0689d581a31ab546ce77b4a"
+    },
+    {
+      "path": "independent/multiwindow.mjs",
+      "bytes": 3432,
+      "sha256": "853a3ee78fb71637f656842e4c9fcf2ddd9ef3d7d30b7a365938f6f33ab722e0"
+    },
+    {
+      "path": "independent/probes-050f864.json",
+      "bytes": 3486,
+      "sha256": "3e466db0b5530082ce2212391e415270b257fec61e825c69e14d00470ca7c830"
+    },
+    {
+      "path": "independent/probes-050f864.mjs",
+      "bytes": 8569,
+      "sha256": "205ed89c3b37f29fe1fba72af5d2046fac02f95a52388b0b7b251fc1fe208de1"
+    },
+    {
+      "path": "independent/probes-94a2014.json",
+      "bytes": 3486,
+      "sha256": "aceb0e8070405054946824722dd2ea5e34d8ba3cc32c75c39d0651494a6a0685"
+    },
+    {
+      "path": "independent/probes-94a2014.mjs",
+      "bytes": 8569,
+      "sha256": "2404a48d83124f6939c4cafcfe5c3e2aa44bd3a45124bbb81b29af461d815173"
+    },
+    {
+      "path": "independent/review-final.md",
+      "bytes": 9427,
+      "sha256": "656e25aada4ca42e1c1199ae35c17abec186556e93f4c5bf8b8935d6006197d0"
+    },
+    {
+      "path": "independent/review-initial.md",
+      "bytes": 6102,
+      "sha256": "0e3cbb4f1502c7d39867aad7198aae256ce723644c0f01a4b14996668c87efbf"
+    },
+    {
+      "path": "independent/run-final.py",
+      "bytes": 781,
+      "sha256": "eea1a4479b32ede249acf1a66af8eee4a55c049873da6bab4a3bfd90acd4a8f1"
+    },
+    {
+      "path": "independent/server-probe.json",
+      "bytes": 327,
+      "sha256": "e06095ce685d90868da7688bdb58bcf76218c0fbae889e6e622fa047e3226340"
+    },
+    {
+      "path": "independent/server-probe.mjs",
+      "bytes": 2817,
+      "sha256": "b8ce7e6d9c9df4b8e660998a0cc05f4b6d5b42f4b1538a8809c4f04a20a13dbd"
+    },
+    {
+      "path": "independent/shots-050f864/case-read-failed.png",
+      "bytes": 149870,
+      "sha256": "edaf4e373548250e666970e6b605fd85b685519887c6889f74b6626b185fadc2"
+    },
+    {
+      "path": "independent/shots-050f864/goal-editor-light.png",
+      "bytes": 142247,
+      "sha256": "cac1f81e56ea86018faecfc7576ce8a10498715ba339a05d7ad7a0bd0f782587"
+    },
+    {
+      "path": "independent/shots-050f864/goals-dark-1024.png",
+      "bytes": 117825,
+      "sha256": "5b71fa9eef72da3f6dbe9c16f764fd51017d5348a1c078fb6723f4c4ef3c66e6"
+    },
+    {
+      "path": "independent/shots-050f864/goals-dark-1440.png",
+      "bytes": 122514,
+      "sha256": "e5fc1c064d49d3cc975e4f282a5cb6e9040b558dbf222b30334f9c009e923404"
+    },
+    {
+      "path": "independent/shots-050f864/goals-dark-390.png",
+      "bytes": 68586,
+      "sha256": "5ea6bb5136410c4ddfc05b9d26d033ae085ada1e411129c151593c42607903ca"
+    },
+    {
+      "path": "independent/shots-050f864/goals-light-1024.png",
+      "bytes": 116282,
+      "sha256": "ef24c042a8c152d1366246e4d26d317bb287d8d0a61840baba12e4610cfd1da1"
+    },
+    {
+      "path": "independent/shots-050f864/goals-light-1440.png",
+      "bytes": 121273,
+      "sha256": "2bcb0d36511d6cabff6d6dbb9d3275b2d52b5c85b6f6ec49a2ae7e66141a7702"
+    },
+    {
+      "path": "independent/shots-050f864/goals-light-390.png",
+      "bytes": 66568,
+      "sha256": "895f8ce628163b558f9bba81f140bbc52a45ef1db9c19c8c3cc2506e93d21b2d"
+    },
+    {
+      "path": "independent/shots-050f864/goals-system-1024.png",
+      "bytes": 117852,
+      "sha256": "12daa2f76e7b532e8838cf1ef5bf039f1a45c4a04464727ec59cc542efa88a43"
+    },
+    {
+      "path": "independent/shots-050f864/goals-system-1440.png",
+      "bytes": 122546,
+      "sha256": "c9671a32d3523977210bd8975490cbe148a1aa96594fb7f878c519bda3c117d5"
+    },
+    {
+      "path": "independent/shots-050f864/goals-system-390.png",
+      "bytes": 68600,
+      "sha256": "8bebb2268426351abb3f2774b6ffb0d08351ee188cab826f74fd4aa887d523f7"
+    },
+    {
+      "path": "independent/shots-050f864/history-address.png",
+      "bytes": 123946,
+      "sha256": "cd2557772104aaf396f7274209bc45178414a94e3c81d68612c82df9a90714c1"
+    },
+    {
+      "path": "independent/shots-050f864/modal-dark-1024.png",
+      "bytes": 122302,
+      "sha256": "509590acb13b0a4fe7deedc7fd56250e2050fb7288fb23295bcc7e432abdc56d"
+    },
+    {
+      "path": "independent/shots-050f864/modal-dark-1440.png",
+      "bytes": 145317,
+      "sha256": "2aa07ce7cf7df2b1a9520961e3c19c479684d2078631fc8e86bdfbe50d86e44c"
+    },
+    {
+      "path": "independent/shots-050f864/modal-dark-390.png",
+      "bytes": 60257,
+      "sha256": "227935f0a55be0d8ccc2b299c52faa86e58d497282d3089af1a68f3a651cabdb"
+    },
+    {
+      "path": "independent/shots-050f864/modal-light-1024.png",
+      "bytes": 118259,
+      "sha256": "850dd3927ccc292947116a4097f038ff440850950ad0d53279f15d77d73b0543"
+    },
+    {
+      "path": "independent/shots-050f864/modal-light-1440.png",
+      "bytes": 144496,
+      "sha256": "70f8d6c84ac1190b910011fed0f3afb7e62281dd0cb72bc0f744462e32e16e9e"
+    },
+    {
+      "path": "independent/shots-050f864/modal-light-390.png",
+      "bytes": 59573,
+      "sha256": "0f53dfd95d788710b9b096abd95f135da6d84b636a779dd6286b1829efc25d57"
+    },
+    {
+      "path": "independent/shots-050f864/modal-system-1024.png",
+      "bytes": 122309,
+      "sha256": "e97f0d6dbecbd05eb0ca3dc674cf207e61ee294f082efe625038143ae76fe333"
+    },
+    {
+      "path": "independent/shots-050f864/modal-system-1440.png",
+      "bytes": 145332,
+      "sha256": "7146873482f7b4cb54b170be1e4a9cda97ae5d3133550840842bb08eb8a88bdd"
+    },
+    {
+      "path": "independent/shots-050f864/modal-system-390.png",
+      "bytes": 60257,
+      "sha256": "4c02017d9e5c164afbcb291c5f76ecf09f199dc3388a782a0d9b830a2f7c2264"
+    },
+    {
+      "path": "independent/shots-94a2014/case-read-failed.png",
+      "bytes": 149904,
+      "sha256": "a177a7b001609f5fbc0ccbc0a7259cc2ede5f6fde81baec53242faa123bd4329"
+    },
+    {
+      "path": "independent/shots-94a2014/goal-editor-light.png",
+      "bytes": 141412,
+      "sha256": "73b7fc7e5da7a2d08204ce8c41ab28e6f1f19842ff9363c1d166690f0a189727"
+    },
+    {
+      "path": "independent/shots-94a2014/goals-dark-1024.png",
+      "bytes": 116435,
+      "sha256": "a7d8e6f8277c8af784f58d0e72c75486c4c51f7016565137f3c904ebd5730da1"
+    },
+    {
+      "path": "independent/shots-94a2014/goals-dark-1440.png",
+      "bytes": 121038,
+      "sha256": "1f1993e07846d9ffdaeb68f7b51826c1911cf0b4e449c759b6e758be73ebff9f"
+    },
+    {
+      "path": "independent/shots-94a2014/goals-dark-390.png",
+      "bytes": 68658,
+      "sha256": "2adbdf9a7fa621b6e81246f8a2437ebe3abdbdccda9d043183ef0d67e2c7eb84"
+    },
+    {
+      "path": "independent/shots-94a2014/goals-light-1024.png",
+      "bytes": 115023,
+      "sha256": "07bbf2e5582b7beaab23fe1c99487f3e5194f090b105449db41c1acae42082f6"
+    },
+    {
+      "path": "independent/shots-94a2014/goals-light-1440.png",
+      "bytes": 119955,
+      "sha256": "dfbb4aa5c9e4968b27b014edec6f9b23bcd9750c5f20e8c1c6aa7543745aa4c5"
+    },
+    {
+      "path": "independent/shots-94a2014/goals-light-390.png",
+      "bytes": 66620,
+      "sha256": "20d7dc42806c0d9a08f5432f1032e3781e16bef9a9283c5cfc03158c15c045c8"
+    },
+    {
+      "path": "independent/shots-94a2014/goals-system-1024.png",
+      "bytes": 116461,
+      "sha256": "f16abf435e9c6ef35c9ce12ab0b6f2b857058332b867d0559fcd7f88a87e7735"
+    },
+    {
+      "path": "independent/shots-94a2014/goals-system-1440.png",
+      "bytes": 121069,
+      "sha256": "6412791bd1e2e8b7e7709a10e5fbd99a319b11b0ebab7fdda4cb2e2a5eb1d133"
+    },
+    {
+      "path": "independent/shots-94a2014/goals-system-390.png",
+      "bytes": 68673,
+      "sha256": "d74701d3ddd28786fdf488b47e88f667676ef24642f34fbfc5975782e66b312b"
+    },
+    {
+      "path": "independent/shots-94a2014/history-address.png",
+      "bytes": 122643,
+      "sha256": "20fa1dd3e7f7f84d8df25771f03294d10abdb30c1b1d43275d583af607288a21"
+    },
+    {
+      "path": "independent/shots-94a2014/modal-dark-1024.png",
+      "bytes": 121674,
+      "sha256": "5271ff11a8feb710659bfada0f56242f42be52edfc70916283eadca4d477554a"
+    },
+    {
+      "path": "independent/shots-94a2014/modal-dark-1440.png",
+      "bytes": 144450,
+      "sha256": "eddd8406c6364e32581f5e360c736a84a80a3dc8b423a743181cc728b7948e52"
+    },
+    {
+      "path": "independent/shots-94a2014/modal-dark-390.png",
+      "bytes": 60257,
+      "sha256": "227935f0a55be0d8ccc2b299c52faa86e58d497282d3089af1a68f3a651cabdb"
+    },
+    {
+      "path": "independent/shots-94a2014/modal-light-1024.png",
+      "bytes": 117661,
+      "sha256": "da5d7acc26f14d5f3c40240ad0f4f41ff24ad954526366e8561f5650e6093e35"
+    },
+    {
+      "path": "independent/shots-94a2014/modal-light-1440.png",
+      "bytes": 143510,
+      "sha256": "9cf644fd59ed5c395fa7aa26f47cafc2fa3ce0ef07dc9368ceed960d56e0dfb5"
+    },
+    {
+      "path": "independent/shots-94a2014/modal-light-390.png",
+      "bytes": 59573,
+      "sha256": "0f53dfd95d788710b9b096abd95f135da6d84b636a779dd6286b1829efc25d57"
+    },
+    {
+      "path": "independent/shots-94a2014/modal-system-1024.png",
+      "bytes": 121681,
+      "sha256": "85a87a7f603a003e244f48f8775ab1b93883967483945f7dbd19bf98f764d16d"
+    },
+    {
+      "path": "independent/shots-94a2014/modal-system-1440.png",
+      "bytes": 144465,
+      "sha256": "f9ee7683857c87c4e1786db75fc4d1f4f0dcefdc501b09c2a67e7e149925531e"
+    },
+    {
+      "path": "independent/shots-94a2014/modal-system-390.png",
+      "bytes": 60257,
+      "sha256": "4c02017d9e5c164afbcb291c5f76ecf09f199dc3388a782a0d9b830a2f7c2264"
+    },
+    {
+      "path": "independent/shots-manifest-final.json",
+      "bytes": 12519,
+      "sha256": "61377587ad2b071d16a77c97905cbb6c99971e8aa204a55e1c6dbb495a5e84d4"
+    },
+    {
+      "path": "independent/targeted-final.exit",
+      "bytes": 1,
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "independent/targeted-final.log",
+      "bytes": 669,
+      "sha256": "545cb7933498e7ac677feb0f1f87e09ef9db9b630edaef8d4734bbdade48829c"
+    },
+    {
+      "path": "independent/two-pending-timing.json",
+      "bytes": 275,
+      "sha256": "09c7049ef70881a7320273fc326d2d29746cf07fb25c3c8b02884b9121206772"
+    },
+    {
+      "path": "independent/two-pending-timing.mjs",
+      "bytes": 3442,
+      "sha256": "057569b763eb63d218dbc9e9bcb841f82a0ee71766b2233d0ab2e12464c64048"
+    },
+    {
+      "path": "independent/wip-browser-results.json",
+      "bytes": 1720,
+      "sha256": "846a8913b8a4f8d9aae2cb476cf395b8859ed7627fc1498d8a8e3db2399835b6"
+    },
+    {
+      "path": "independent/wip-browser.mjs",
+      "bytes": 5886,
+      "sha256": "5b9c7fd3fbfab71775f35cf3abc9c39a54f7542ab38c66ccd79b86ed55013cfc"
+    },
+    {
+      "path": "independent/wip-case-goal-v1.png",
+      "bytes": 146125,
+      "sha256": "a4c8d21fc6a593f169b79cba89aa93651fbb76f30bb2272b3ed0d8600e7f3475"
+    },
+    {
+      "path": "independent/wip-goals-1024.png",
+      "bytes": 113965,
+      "sha256": "1edc6b4bc0af4ac7dac20fc2c8061a71b684f92137a7c928575543e2ff0629fb"
+    },
+    {
+      "path": "independent/wip-goals-1440.png",
+      "bytes": 119570,
+      "sha256": "dd5cb091d4c73e9e378fb7cb629b12966a9721b15ec018e3fa5c45f997c69582"
+    },
+    {
+      "path": "independent/wip-goals-390.png",
+      "bytes": 48863,
+      "sha256": "2041e5effc4f3dfda9070fdabef95855938088db4e2be12cf4ee4dd7ee75b8aa"
+    },
+    {
+      "path": "independent/wip-manifest.json",
+      "bytes": 15881,
+      "sha256": "63b220f309f443f53ff8044c1f795ccb70f6d93ae66a107b3821629ff35b74d1"
+    },
+    {
+      "path": "independent/wip-wrong-exact-navigation.png",
+      "bytes": 120542,
+      "sha256": "d9c842d31f127e3da11751d0b4c77f42de4760cef77dd4beca62024ff534a6b2"
+    }
+  ]
+}

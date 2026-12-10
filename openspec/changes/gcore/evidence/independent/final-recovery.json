@@ -1,0 +1,59 @@
+{
+  "candidate": "80c514b272513a72a63e90a8f48c90123a60896b",
+  "origin": "http://127.0.0.1:42069",
+  "errors": [],
+  "indexedOriginalRecovery": {
+    "pass": true,
+    "posts": 1,
+    "gets": 1,
+    "count": 1,
+    "op": "f3954069-e6be-422b-9f68-2deb2c3268e6"
+  },
+  "otherDraftPreserved": {
+    "pass": true
+  },
+  "knownUnapplied": {
+    "pass": true,
+    "state": {
+      "pending": null,
+      "unapplied": "{\"path\":\"/api/goals\",\"payload\":{\"workspaceId\":\"914e224a-c15c-4b29-90b9-1d2cfbe48e62\",\"operationId\":\"da194f47-0ccd-48c9-afcb-95f49b6e773d\",\"action\":\"revise\",\"goalId\":\"0d1b018a-f0d5-4421-a35f-c7e0da9fb2b8\",\"expectedRevision\":1,\"name\":\"确定未应用的原请求稿\",\"purpose\":\"\",\"criterion\":\"甲标准\",\"scope\":\"\",\"period\":\"\"}}"
+    },
+    "versions": [
+      2,
+      1
+    ]
+  },
+  "caseNewerChoicePreserved": {
+    "pass": true,
+    "choice": "66693f01-52c9-4b6a-9adb-557773301e0a:1",
+    "expected": "66693f01-52c9-4b6a-9adb-557773301e0a:1"
+  },
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "80c514b272513a72a63e90a8f48c90123a60896b"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 12
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  }
+}
