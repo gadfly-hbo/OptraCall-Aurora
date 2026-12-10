@@ -188,11 +188,14 @@
       "depends_on": [
         "I04D"
       ],
-      "status": "pending",
+      "status": "delivered",
       "acceptance": "通过/补充/不接受、仅本份/通过并完成、关键 bytes 和准确依据守门；补交关系、外部审阅 Task、验收追加更正与原完成事实；父级 closed 原要求收尾规则；真实 manual 全链重开验收。",
       "evidence": [
         "openspec/changes/cpt-i04a-acceptance/spec.md",
-        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48"
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48",
+        "openspec/changes/cpt-i04a-acceptance/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
       ]
     },
     {
@@ -1187,9 +1190,13 @@
           "CLOUDK",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -1218,9 +1225,13 @@
           "CLOUDK",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -1249,9 +1260,13 @@
           "CLOUDK",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -1280,9 +1295,13 @@
           "CLOUDK",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -1311,9 +1330,13 @@
           "CLOUDK",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -3147,9 +3170,13 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -3182,11 +3209,16 @@
           "I04A",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "WH"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 状态/负责人/关键词筛选已交付，Case任务按外部执行者轻筛尚未证明完整；WH承接剩余消费，不以显示执行者字段当筛选已实现。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -3221,9 +3253,13 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -3671,9 +3707,13 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -3709,11 +3749,16 @@
           "I04A",
           "CASE-TRANSFER",
           "CASE-S",
-          "MAIL"
+          "MAIL",
+          "WH"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 未完Task/节点警告与带理由结束已交付，Case待处理当前仍明确暂不可得；完整待处理提醒消费由WH接续。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -3751,9 +3796,13 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -3791,9 +3840,13 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -3831,9 +3884,13 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -3874,9 +3931,13 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -3917,9 +3978,13 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -3960,9 +4025,13 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -4843,14 +4912,17 @@
           "I04D",
           "I04A"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/35",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/34#issuecomment-7537618892",
           "openspec/changes/cpt-i04d-deliveries/result.md",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/46#issuecomment-7592136674"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/46#issuecomment-7592136674",
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
         ],
-        "note": "节点移至Case，稳定ID／人工状态／准确依据与原历史继续；旧Project上下文保真。Case准确Task revision依据已交付；准确交付依据消费者待I04D，不以拒绝伪依据冒称真实交付已接通。 I04D已交付准确交付服务；节点准确交付依据消费者由I04A收口，未把服务可用当节点关联已实现。"
+        "note": "节点移至Case，稳定ID／人工状态／准确依据与原历史继续；旧Project上下文保真。Case准确Task revision依据已交付；准确交付依据消费者待I04D，不以拒绝伪依据冒称真实交付已接通。 I04D已交付准确交付服务；节点准确交付依据消费者由I04A收口，未把服务可用当节点关联已实现。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -4876,9 +4948,13 @@
           "I04D",
           "I04A"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "成果按Case／原Task准确交付聚合，接收／保全／验收分别成立，不建第二验收。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "成果按Case／原Task准确交付聚合，接收／保全／验收分别成立，不建第二验收。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -4904,9 +4980,13 @@
           "I04D",
           "I04A"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "成果按Case／原Task准确交付聚合，接收／保全／验收分别成立，不建第二验收。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "成果按Case／原Task准确交付聚合，接收／保全／验收分别成立，不建第二验收。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -4932,9 +5012,13 @@
           "I04D",
           "I04A"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "成果按Case／原Task准确交付聚合，接收／保全／验收分别成立，不建第二验收。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "成果按Case／原Task准确交付聚合，接收／保全／验收分别成立，不建第二验收。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -4960,9 +5044,13 @@
           "I04D",
           "I04A"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "成果按Case／原Task准确交付聚合，接收／保全／验收分别成立，不建第二验收。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "成果按Case／原Task准确交付聚合，接收／保全／验收分别成立，不建第二验收。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -5608,9 +5696,13 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -5649,9 +5741,13 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -5690,9 +5786,13 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -5731,9 +5831,13 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -5926,9 +6030,13 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -6012,9 +6120,13 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -6095,9 +6207,13 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -6134,9 +6250,13 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -6175,9 +6295,13 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -6722,11 +6846,16 @@
           "TASK-ALIGN",
           "CASE-S",
           "SELF",
-          "MAIL"
+          "MAIL",
+          "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 已能准备关联旧Task的独立后续草稿且不复制交接/验收/完成；通用后续Task显式选择准确旧Brief要求尚未实现，由REFS接准确引用消费者。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -7286,9 +7415,13 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -7332,9 +7465,13 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -7378,9 +7515,13 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -7424,9 +7565,13 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -10514,9 +10659,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -10546,9 +10695,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -10578,9 +10731,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -10610,9 +10767,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -10642,9 +10803,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -10674,9 +10839,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -10706,9 +10875,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -10738,9 +10911,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -10770,9 +10947,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -10802,9 +10983,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -10834,9 +11019,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -10866,9 +11055,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -10898,9 +11091,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -10930,9 +11127,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -10966,9 +11167,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -11002,9 +11207,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -11038,9 +11247,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -11074,9 +11287,13 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -19075,9 +19292,13 @@
           "TASK-ALIGN",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -19147,9 +19368,13 @@
           "TASK-ALIGN",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -19333,9 +19558,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -19377,9 +19606,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -19624,9 +19857,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -19751,9 +19988,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -21880,9 +22121,13 @@
         "packages": [
           "I04A"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 I04A及既有包真实manual/Case关系/准确原件/验收纠错已由PR49与实际head/PR/mainCI交付；按当前覆盖含退役边界核定，不恢复Project或旧专业执行链。"
       }
     },
     {
@@ -22126,13 +22371,16 @@
           "I04A",
           "KC4"
         ],
-        "status": "pending",
+        "status": "partial",
         "evidence": [
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941",
-          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md"
+          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md",
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
         ],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
     },
     {
@@ -24201,14 +24449,17 @@
           "I04D",
           "I04A"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/35",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/34#issuecomment-7537618892",
           "openspec/changes/cpt-i04d-deliveries/result.md",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/46#issuecomment-7592136674"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/46#issuecomment-7592136674",
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
         ],
-        "note": " I04D已交付准确交付服务；节点准确交付依据消费者由I04A收口，未把服务可用当节点关联已实现。"
+        "note": " I04D已交付准确交付服务；节点准确交付依据消费者由I04A收口，未把服务可用当节点关联已实现。 PR49已落实最后准确交付版节点/验收与closed原要求收尾消费者，实际CI/独立复核与历史保全齐。"
       },
       {
         "id": "CA12",
@@ -24235,8 +24486,13 @@
           "I04A",
           "G"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": " 本地manual已交付；G及剩余跨域消费者仍独立核定，不以本包代全域验证。"
       },
       {
         "id": "CA14",
@@ -24263,8 +24519,13 @@
           "SELF",
           "I04A"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": " PR49已落实最后准确交付版节点/验收与closed原要求收尾消费者，实际CI/独立复核与历史保全齐。"
       },
       {
         "id": "CA16",
@@ -24276,8 +24537,13 @@
           "I04A",
           "MARKET"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cpt-i04a-acceptance/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+        ],
+        "note": " 本地manual已交付；MARKET真实渠道接线仍独立，不以合成manual事实代外部服务。"
       },
       {
         "id": "CA17",
