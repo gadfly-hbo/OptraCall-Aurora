@@ -1,0 +1,386 @@
+[
+  {
+    "path": "product-0b50603/product-global-1440.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "product-0b50603/product-long-labels-1440.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "product-0b50603/product-case-neighborhood.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "product-0b50603/product-system-1024.png",
+    "valid": true,
+    "dimensions": [
+      1024,
+      900
+    ]
+  },
+  {
+    "path": "product-0b50603/product-dark-list-390.png",
+    "valid": true,
+    "dimensions": [
+      390,
+      844
+    ]
+  },
+  {
+    "path": "product-0b50603/product-native-fullscreen.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "product-0b50603/product-dark-drawer-390.png",
+    "valid": true,
+    "dimensions": [
+      390,
+      844
+    ]
+  },
+  {
+    "path": "product-0b50603/product-case-list-1440.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "product-58d41ad/product-global-1440.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "product-58d41ad/product-case-neighborhood.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "product-58d41ad/product-system-1024.png",
+    "valid": true,
+    "dimensions": [
+      1024,
+      900
+    ]
+  },
+  {
+    "path": "product-58d41ad/product-dark-list-390.png",
+    "valid": true,
+    "dimensions": [
+      390,
+      844
+    ]
+  },
+  {
+    "path": "product-58d41ad/product-native-fullscreen.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "product-58d41ad/product-dark-drawer-390.png",
+    "valid": true,
+    "dimensions": [
+      390,
+      844
+    ]
+  },
+  {
+    "path": "product-58d41ad/product-case-list-1440.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "independent-0b50603/product-1024-dark.png",
+    "valid": true,
+    "dimensions": [
+      1024,
+      900
+    ]
+  },
+  {
+    "path": "independent-0b50603/frozen04-1440.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1090
+    ]
+  },
+  {
+    "path": "independent-0b50603/product-390-dark.png",
+    "valid": true,
+    "dimensions": [
+      390,
+      844
+    ]
+  },
+  {
+    "path": "independent-0b50603/product-1440-light.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "independent-0b50603/product-native-fullscreen.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "independent-0b50603/product-390-inspector.png",
+    "valid": true,
+    "dimensions": [
+      390,
+      844
+    ]
+  },
+  {
+    "path": "independent-a8/product-1024-dark.png",
+    "valid": true,
+    "dimensions": [
+      1024,
+      900
+    ]
+  },
+  {
+    "path": "independent-a8/frozen04-1440.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1090
+    ]
+  },
+  {
+    "path": "independent-a8/product-390-dark.png",
+    "valid": true,
+    "dimensions": [
+      390,
+      844
+    ]
+  },
+  {
+    "path": "independent-a8/product-1440-light.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "independent-a8/product-native-fullscreen.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "independent-a8/product-390-inspector.png",
+    "valid": true,
+    "dimensions": [
+      390,
+      844
+    ]
+  },
+  {
+    "path": "frozen/demo-selected-1440.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "frozen/demo-star-1440.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "frozen/demo-list-1440.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "frozen/demo-escape.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "frozen/demo-fullscreen.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "product-a8f4dcf/product-global-1440.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "product-a8f4dcf/product-case-neighborhood.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "product-a8f4dcf/product-system-1024.png",
+    "valid": true,
+    "dimensions": [
+      1024,
+      900
+    ]
+  },
+  {
+    "path": "product-a8f4dcf/product-dark-list-390.png",
+    "valid": true,
+    "dimensions": [
+      390,
+      844
+    ]
+  },
+  {
+    "path": "product-a8f4dcf/product-native-fullscreen.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "product-a8f4dcf/product-dark-drawer-390.png",
+    "valid": true,
+    "dimensions": [
+      390,
+      844
+    ]
+  },
+  {
+    "path": "product-a8f4dcf/product-case-list-1440.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "independent-58d41ad/product-1024-dark.png",
+    "valid": true,
+    "dimensions": [
+      1024,
+      900
+    ]
+  },
+  {
+    "path": "independent-58d41ad/frozen04-1440.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1090
+    ]
+  },
+  {
+    "path": "independent-58d41ad/product-390-dark.png",
+    "valid": true,
+    "dimensions": [
+      390,
+      844
+    ]
+  },
+  {
+    "path": "independent-58d41ad/product-1440-light.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "independent-58d41ad/product-native-fullscreen.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "independent-58d41ad/product-390-inspector.png",
+    "valid": true,
+    "dimensions": [
+      390,
+      844
+    ]
+  },
+  {
+    "path": "product-a8f4dcf/first-capture/product-global-1440.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "product-a8f4dcf/first-capture/product-native-fullscreen.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "path": "product-a8f4dcf/first-capture/product-case-list-1440.png",
+    "valid": true,
+    "dimensions": [
+      1440,
+      1000
+    ]
+  }
+]

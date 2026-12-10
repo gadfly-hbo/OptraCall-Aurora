@@ -1,0 +1,5 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+src/client/delivery-api.ts(16,783): error TS18046: 'x.delivery' is of type 'unknown'.

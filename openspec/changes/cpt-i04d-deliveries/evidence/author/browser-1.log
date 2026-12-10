@@ -1,0 +1,24 @@
+✖ D01–04/07 real UI imports partial original, repairs exact missing item, reads same Case projection and survives Host restart (10836.086525ms)
+✔ D08 real lost ACK survives navigation and resolves original once without duplicate upload or delivery (1500.99072ms)
+✔ D08 conflict preserves local text until explicit rebase; unsubmitted draft closes and reopens without delivery (1770.00439ms)
+✔ D09 real 390px dark UI and keyboard retain readable import/reader without horizontal overflow; device denial cannot POST (1659.434101ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16351.482055
+
+✖ failing tests:
+
+test at tests/browser/deliveries.test.mjs:6:1
+✖ D01–04/07 real UI imports partial original, repairs exact missing item, reads same Case projection and survives Host restart (10836.086525ms)
+  locator.click: Timeout 8000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('dialog').getByRole('button', { name: '关闭', exact: true })[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/deliveries.test.mjs:9:254) {
+    name: 'TimeoutError'
+  }

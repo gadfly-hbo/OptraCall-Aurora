@@ -1,0 +1,161 @@
+返回上个位置
+页面帮助
+任务中心
+TASK-035
+TASK-035
+待验收
+普通
+计划
+设计首购后 7 日触达方案
+
+说明书 v2 · 原任务记录持续保留
+
+编辑基本信息
+任务过程
+任务助手
+查看待验收交付
+A · 协作任务 · 提升新客 30 日复购 / 小范围验证持续触达方案
+本地管理状态
+待验收
+最近业务变化 12/03 10:20
+外部最后已知
+原本地交接记录，外部状态待核对
+
+仅表示已保存、已接收或明确人工登记的事实；不代表实时状态。
+
+legacy · 原记录未提供准确时间
+任务说明书
+外发与进展
+交付与验收
+1 份
+原准确交接版本待核对
+
+原本地交接记录引用 v2，对方采用和执行事实待核对。
+
+查看已知交接 v2
+
+当前保存版
+
+任务说明书
+v2
+
+本地保存版本，不代表已外发、已发布或已满足全部交接条件。
+
+编辑正文
+粘贴外部全文
+检查整稿
+保存人 旧记录未提供
+原记录未提供准确时间
+正文目录
+4 节
+背景与目的
+
+根据已确认的客户使用疑问，设计有节奏的首购后服务触达。
+
+交付物
+
+7 日触达方案、消息内容草案、试点观察指标与退出条件。
+
+范围与约束
+
+本次仅提供方案，不发送消息；优惠内容需另行确认。
+
+验收标准
+
+每个触点明确目的、对象、内容和时机；指标采用已确认口径；试点与退出条件可核对。
+
+任务过程
+
+创建、资料、归属和协作共用原任务记录
+
+查看完整过程
+已接收并保全交付 v1，等待验收
+林悦 · 12/03 10:20
+交付 v1 已接收并保全，等待验收
+原操作者未知 · 原记录未提供准确时间 · 原时间：今天 10:18
+说明书更新为 v2
+原操作者未知 · 原记录未提供准确时间 · 原时间：12月02日
+参考资料
+
+此保存版冻结的准确来源
+
+可选
+知识 · 知识 a01 · 该版名称未记录
+v2
+
+准确版本可读 · 本地可读 / 云端已发布该版
+
+有新版，当前选材不自动升级。
+
+查看准确版到知识资产
+知识 · 品牌与客户运营背景
+v2
+
+准确版本可读 · 本地可读 / 云端已发布该版
+
+查看准确版到知识资产
+明确输入
+
+未添加临时输入。
+
+普通链接不会被获取、解析、上传或自动转为可信知识。
+
+资料、项目约定和正文分别表达。绑定不自动发布、授权或改变外部执行要求。
+
+保存版本
+1
+
+当前与历史均保留原正文及准确引用
+
+比较
+v2
+当前保存
+
+未填写修改说明
+
+旧保存人未知 · 原记录未提供准确时间
+
+交接 1
+交付 v1
+准确阅读
+回填到编辑稿
+已显示全部已知版本
+完整版本记录
+任务管理信息
+编辑
+负责人
+林悦
+外部执行者
+外部运营 Agent
+管理优先级
+普通
+期望日期
+2026/12/05
+已逾期 · 不改变状态
+用途
+计划
+创建人
+原记录未提供
+创建时间
+原记录未提供准确时间
+主 Case
+提升新客 30 日复购
+推进中
+
+负责人管理本地计划，执行者由交接记录确定；属性修订不会追改外发约定。
+
+本任务待处理
+查看提醒
+2
+条需我处理
+0
+条未接收进展
+1
+份已接收待验收交付
+
+来源与待处理中心一致；已读、稍后和隐藏不改任务状态。
+
+状态与处理边界
+
+状态由明确动作或已接收事实更新；查看、筛选与属性编辑不改变外部执行状态。
+[{"name":"返回上个位置","label":null,"action":"nav-back"},{"name":"页面帮助","label":"查看任务详情页面帮助","action":"help-current-page"},{"name":"任务中心","label":null,"go":"tasks"},{"name":"编辑基本信息","label":null,"action":"t-edit"},{"name":"任务过程","label":null,"action":"t-history"},{"name":"任务助手","label":null,"action":"task-assistant"},{"name":"查看待验收交付","label":null,"action":"task-detail-tab"},{"name":"任务说明书","label":null,"action":"task-detail-tab"},{"name":"外发与进展","label":null,"action":"task-detail-tab"},{"name":"交付与验收1 份","label":null,"action":"task-detail-tab"},{"name":"查看已知交接 v2","label":null,"action":"b-version"},{"name":"编辑正文","label":null,"action":"b-edit"},{"name":"粘贴外部全文","label":null,"action":"b-import"},{"name":"检查整稿","label":null,"action":"b-assistant"},{"name":"背景与目的","label":null,"action":"b-ui-outline"},{"name":"交付物","label":null,"action":"b-ui-outline"},{"name":"范围与约束","label":null,"action":"b-ui-outline"},{"name":"验收标准","label":null,"action":"b-ui-outline"},{"name":"查看完整过程","label":null,"action":"t-history"},{"name":"已接收并保全交付 v1，等待验收林悦 · 12/03 10:20","label":null,"action":"t-event"},{"name":"交付 v1 已接收并保全，等待验收原操作者未知 · 原记录未提供准确时间 · 原时间：今天 10:18","label":null,"action":"t-event"},{"name":"说明书更新为 v2原操作者未知 · 原记录未提供准确时间 · 原时间：12月02日","label":null,"action":"t-event"},{"name":"查看准确版","label":null,"action":"b-ref-open"},{"name":"到知识资产","label":null,"action":"b-ref-knowledge"},{"name":"查看准确版","label":null,"action":"b-ref-open"},{"name":"到知识资产","label":null,"action":"b-ref-knowledge"},{"name":"比较","label":null,"action":"b-compare"},{"name":"v2","label":null,"action":"b-version"},{"name":"准确阅读","label":null,"action":"b-version"},{"name":"回填到编辑稿","label":null,"action":"b-restore"},{"name":"完整版本记录","label":null,"action":"b-history"},{"name":"编辑","label":null,"action":"t-edit"},{"name":"提升新客 30 日复购","label":null,"go":"case/c01"},{"name":"查看提醒","label":null,"action":"t-needs"}]

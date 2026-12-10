@@ -1,0 +1,25 @@
+✔ D01–03 independent Task receives real original bytes against frozen local basis; replay and Host reopen preserve exact record without fake handoff (184.152037ms)
+✔ D04/07 stage partial receipt blocks local-only shortcuts; repair appends same identity and history projects one original event (125.9563ms)
+✔ D01/05/06 no invented adoption, exact old handoff and closed parent survive newer requirements without Task state regression (134.588829ms)
+✔ D08 async read race and SQL insert failure cannot leave half delivery; lost COMMIT ACK resolves original once after restart (104.613681ms)
+✔ D06/08 real byte IO holds no SQL transaction; concurrent revision, cancellation, foreign content and cross-Task replacement cannot write (79.456857ms)
+✖ D05 old local assessment final and ended Tasks never regress current state or invent acceptance/effect (82.139698ms)
+✔ D03/08 HTTP strict origin/JSON/path scopes, exact real byte reader and workspace-bound UNKNOWN client cannot settle on another Host (356.046584ms)
+✔ D10 real populated schema14 upgrade preserves every old row, SQL definition, original file, reliable receipt and exact backup (210.280743ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2133.514472
+
+✖ failing tests:
+
+test at tests/server/deliveries.test.ts:62:1
+✖ D05 old local assessment final and ended Tasks never regress current state or invent acceptance/effect (82.139698ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'revision')
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/deliveries.test.ts:64:594)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)

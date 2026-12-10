@@ -174,7 +174,10 @@
       ],
       "status": "pending",
       "acceptance": "进展／阶段／提交验收分开；不可变delivery/version、准确handoff／采用或local-assessment、真实文件保全／缺件／部分成功、补收／去重／乱序／旧轮迟到；Case成果只聚合原Task同源准确交付。沿TASK-ALIGN／CASE-TRANSFER新关系，无Case路径同权利，不恢复活跃Project。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/cpt-i04d-deliveries/spec.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/46"
+      ]
     },
     {
       "id": "I04A",
@@ -557,15 +560,16 @@
     {
       "id": "STAR",
       "title": "只读决策星图与全屏／Esc",
-      "status": "pending",
+      "status": "delivered",
       "depends_on": [
         "MAIL",
         "CASE-S"
       ],
       "acceptance": "CA21／22：显式可读Case／准确G版／Case-S／Task、实／虚关系、孤立对象／全局邻域／过滤／等价列表／原对象定位；全屏回退／迟到清理／焦点，布局不写业务，不依赖Pi／Semantica。",
       "evidence": [
-        "openspec/changes/star/spec.md",
-        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/44"
+        "openspec/changes/star/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/45",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/44#issuecomment-7589353702"
       ]
     },
     {
@@ -24278,8 +24282,11 @@
         "packages": [
           "STAR"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/star/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/44#issuecomment-7589353702"
+        ]
       },
       {
         "id": "CA22",
@@ -24290,8 +24297,11 @@
           "STAR",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/star/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/44#issuecomment-7589353702"
+        ]
       },
       {
         "id": "CA23",

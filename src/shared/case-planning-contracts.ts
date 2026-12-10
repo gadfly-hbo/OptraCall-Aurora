@@ -13,6 +13,6 @@ export interface CasePlanningInput {
  note?:string;content?:string;reason?:string;taskBasis?:{taskId:string;revision:number}|null;
 }
 export interface CasePlanningReceipt {contract:'aurora.case-planning-mutation/1';workspaceId:string;caseId:string;operationId:string;item:CaseRoot;record:CasePlanningRecord}
-export interface CasePlanningView {contract:'aurora.case-planning/1';item:CaseRoot;milestones:CasePlanningRecord[];agreement:CasePlanningRecord|null;agreementSources:CasePlanningRecord[];legacyProjects:ProjectRoot[];outcomes:{state:'not_implemented'}}
+export interface CasePlanningView {contract:'aurora.case-planning/1';item:CaseRoot;milestones:CasePlanningRecord[];agreement:CasePlanningRecord|null;agreementSources:CasePlanningRecord[];legacyProjects:ProjectRoot[];outcomes:{state:'not_implemented'}|{state:'available';path:string}}
 export interface CasePlanningHistory {contract:'aurora.case-planning-history/1';item:CaseRoot;versions:CasePlanningRecord[]}
 export interface CasePlanningCommands {view(workspaceId:string,caseId:string):CasePlanningView;history(workspaceId:string,caseId:string,recordId:string):CasePlanningHistory;write(input:CasePlanningInput):CasePlanningReceipt}

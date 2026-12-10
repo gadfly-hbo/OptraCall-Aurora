@@ -10,7 +10,7 @@ import type {SelfDraft,SelfEntry} from './self-completion-storage.ts';
 const api=createSelfCompletionClient();
 const rejected=(e:unknown)=>e instanceof ManagementClientError&&(e.knownUnapplied||['INVALID_INPUT','NOT_FOUND','FORBIDDEN','PARENT_CLOSED','REVISION_CONFLICT','INVALID_STATE','OPERATION_CONFLICT'].includes(e.code));
 const explain=(e:unknown)=>e instanceof ManagementClientError?errorText[e.code]??'暂不能安全保存，请保留原稿后核对。':'当前读取或设备存储暂不可用，原稿与原请求保留。';
-const events=['storage','aurora:self-pending','aurora-brief-pending','aurora-collaboration-pending','aurora-task-pending','aurora:case-s-pending'];
+const events=['aurora:delivery-pending','storage','aurora:self-pending','aurora-brief-pending','aurora-collaboration-pending','aurora-task-pending','aurora:case-s-pending'];
 function useDeviceChanges(){const [tick,setTick]=useState(0);useEffect(()=>{const changed=()=>setTick(n=>n+1);for(const e of events)window.addEventListener(e,changed);return()=>{for(const e of events)window.removeEventListener(e,changed);};},[]);return tick;}
 function useSelf(task:TaskRoot){const [view,setView]=useState<SelfCompletionView|null>(null),[failed,setFailed]=useState(false),[tick,setTick]=useState(0);const current=useRef<SelfCompletionView|null>(null);
  useEffect(()=>{const abort=new AbortController();setFailed(false);void api.view(task.workspaceId,task.id,abort.signal).then(next=>{if(abort.signal.aborted)return;if(next.item.revision<task.revision)throw new Error('Stale completion read');if(!current.current||next.item.revision>=current.current.item.revision){current.current=next;setView(next);}}).catch(()=>{if(!abort.signal.aborted)setFailed(true);});return()=>abort.abort();},[task.workspaceId,task.id,task.revision,tick]);

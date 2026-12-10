@@ -1,0 +1,21 @@
+# I04D 当前结果
+
+2026-12-10：已从实际最新main c84a67b49124183d7ec878f88dd2346f1bbf422e建立任务分支，Node26.14.0，无需setup；原attachments和工作数据保留。前置STAR的最终head/PR/main双Node216/Node26browser123真实CI及工单44最终回执7589353702已核并closed/completed。工单46领取7589392479已原文回读。
+
+本次先固定D01–D10、实际冻结UI阅读与复用边界。当前尚未实现delivery command/schema/UI，不宣称产品或验收闭环完成。首个存储/保存/重开切片随后按TDD推进；I04D交付后继续I04A，完成用户阶段1和2后停住，两Mac不操作。
+
+
+## First vertical and current implementation
+
+D01–03 first deterministic test RED: validTask/Brief/content fixture reached missing deliveries.receive, no import/setup failure; first GREEN actual original bytes/save/replay/Host reopen. Additive schema15 normalizes stable delivery, immutable versions/material declarations, append material receipts and same source event; existing schema14 SQL/rows/content/manual/SELF/receipts all preserved plus verifiable backup. Injected DDL-after-write interruption rolls back original schema14 database bytes, then safely upgrades. One existing reliable operation authority and original workspace/operation recovery; real IO outside final short SQL transaction, commit-ACK loss quarantines and restart resolves exact original once. No new Runtime or business JSON ledger.
+
+I04H exact source resolver extracted equivalently and23 existing store regressions pass. Original incorrectly named test command could not find collaboration.test.ts; corrected to collaboration-store.test.ts, no fictitious product RED. D02–08 receive/repair/version/current-vs-old-round/closed/noCase, no fake adoption/acceptance/effect, actual delivery trace blocks local-only shortcuts; actual byte IO race/abort/foreign content/crossTask/immutable SQL checks pass. Original stage test used object reference equality on parsed persisted receipt and old-round fixture proposed unchanged requirements; fixed test identity/deep equality and genuinely saved a newer Brief before update, originals retained. Ended-task fixture initially assumed terminate wrapper.item; corrected actual TaskRoot return.
+
+Task/MAIL delivery tab/card/import + frozen basis/original drawer, unbound/all/exact source filter, Case primary/reference accurate projection, metadata-only MAIL count, optional upload/body/scope/source/links/missing/replacement, per-window draft copies/immutable pending operation recovery implemented. Partial original bytes are readable while missing parts remain explicit; repair appends same item and verifies fingerprint/representation. External author/time unknown remain unknown, local actor/time Host-derived. New browser4/4 pass true import→partial→repair→sameCase original→actual Host restart; lostACK/navigation original once; conflict/explicit rebase; dark390 keyboard and storage-denial noPOST. First browser script used shared modal close name rather than actual drawer “关闭详情”; unchanged business path passes corrected locator.
+
+Author initial whole core221/221 pass (types/boundaries/build/smoke/full final still separately pending). Whole existing browser currently running; one old Case planning assertion expected unavailable placeholder, now checks actual empty delivery service plus no fabricated outcome; no input/status/guard assertion removed. Original FAIL preserved. Added HTTP identity/strictJSON/origin/path/noquery/bytes/restart and wrongHost-not_found client guard passes, plus inaccurate DTO basis/material/completeness checks. Final counts will be reported on fixed candidate.
+
+Current phase not yet complete cold review/screenshots/final head/PR/main CI; no I04D delivery or full manual acceptance asserted. I04A follows only after I04D final receipt. No Mac or SDK/real channel/knowledge/release work.
+
+
+Whole existing-browser first run127:124PASS/3FAIL, no cancel/skip. Two failures expected retired unavailable-outcomes placeholders now replaced by actual empty endpoint checks with original no-fabrication conditions. One MAIL pending-recovery readiness assertion failed; isolated original scene subsequently passed, so original failure retained rather than called conclusively flaky. Readiness was previously a permanent known boolean: now qualified by exact Task/workspace/initial revision/read epoch, with abort and revision checks; new deterministic refresh-with-held-detail regression added. This keeps original pending input and revokes old ready state immediately on a new read. Full final rebuild/browser/cold review still pending.

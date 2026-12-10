@@ -1,0 +1,17 @@
+{
+  "sourceCommit": "c84a67b49124183d7ec878f88dd2346f1bbf422e",
+  "schema": 14,
+  "workspaceId": "a09ea007-bd1b-49e4-b2e7-60cd9972c93e",
+  "actor": {
+    "kind": "local",
+    "id": "synthetic:i04d-migration",
+    "name": "历史本地登记者"
+  },
+  "caseId": "5b03872e-2c24-4154-b28b-05fcbb6f7010",
+  "taskId": "c3d222ba-953d-4733-8a57-7fb82cc25c4c",
+  "handoffId": "51671f98-0b8b-4749-8337-bcd3a1b1e0cd",
+  "contentId": "46e9e473-1d96-4641-a267-28a8a8f20fd9",
+  "completionId": "7bbf80af-05bc-4d45-b117-64ab2479b2e5",
+  "body": "schema14原始材料，不含真实业务数据。",
+  "sqlSha256": "b55468925f2222d85420e807d634307c1028a97b0c3a501231b0403ba09dfb7b"
+}

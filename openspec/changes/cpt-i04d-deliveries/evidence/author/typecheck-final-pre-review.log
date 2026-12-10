@@ -1,0 +1,9 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+tests/server/delivery-http.test.ts(5,1100): error TS2532: Object is possibly 'undefined'.
+tests/server/delivery-http.test.ts(5,1141): error TS2532: Object is possibly 'undefined'.
+tests/server/delivery-http.test.ts(5,1360): error TS2322: Type '{ kind: "decision"; }' is not assignable to type 'BriefReference'.
+  Type '{ kind: "decision"; }' is not assignable to type '{ workspaceId: string; caseId: string; recordId: string; version: number; } & { kind: "decision"; } & { role: "basis" | "constraint"; coverage: "full"; metadata: { label: string; recordedAt: string; recordedBy: string; }; }'.
+    Type '{ kind: "decision"; }' is missing the following properties from type '{ workspaceId: string; caseId: string; recordId: string; version: number; }': workspaceId, caseId, recordId, version

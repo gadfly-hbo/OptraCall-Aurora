@@ -1,3 +1,4 @@
+import {deliveryTableExists} from './delivery-schema.ts';
 import {randomUUID} from 'node:crypto';import type {DatabaseSync} from 'node:sqlite';
 import type {CaseRoot,LocalActor,ProjectRoot,TaskRoot} from '../shared/root-contracts.ts';
 import type {CasePlanningCommands,CasePlanningRecord,CasePlanningInput,CaseTaskBasis,CasePlanningReceipt} from '../shared/case-planning-contracts.ts';
@@ -12,7 +13,7 @@ export function createCasePlanningCommands(db:DatabaseSync,p:Port):CasePlanningC
  function head(caseId:string){return db.prepare('SELECT record_id FROM case_plan_agreements WHERE workspace_id=? AND case_id=?').get(w,caseId)?.record_id as string|undefined;}
  function ref(r:CasePlanningRecord){return {workspaceId:w,caseId:r.caseId,recordId:r.id,kind:r.kind,version:r.version};}
  return {
-  view(workspace,caseId){p.scope(workspace);const item=p.getCase(p.uuid(caseId)),all=latest(item.id),current=head(item.id);return {contract:'aurora.case-planning/1',item,milestones:all.filter(r=>r.kind==='milestone'),agreement:all.find(r=>r.id===current)??null,agreementSources:all.filter(r=>r.kind==='agreement'&&r.id!==current),legacyProjects:p.projects().filter(r=>r.caseId===item.id),outcomes:{state:'not_implemented'}};},
+  view(workspace,caseId){p.scope(workspace);const item=p.getCase(p.uuid(caseId)),all=latest(item.id),current=head(item.id);return {contract:'aurora.case-planning/1',item,milestones:all.filter(r=>r.kind==='milestone'),agreement:all.find(r=>r.id===current)??null,agreementSources:all.filter(r=>r.kind==='agreement'&&r.id!==current),legacyProjects:p.projects().filter(r=>r.caseId===item.id),outcomes:deliveryTableExists(db)?{state:'available',path:`/api/cases/${item.id}/deliveries`}:{state:'not_implemented'}};},
   history(workspace,caseId,id){p.scope(workspace);const item=p.getCase(p.uuid(caseId)),all=versions(item.id,p.uuid(id)).sort((a,b)=>b.version-a.version);if(!all.length)p.fail('NOT_FOUND');return {contract:'aurora.case-planning-history/1',item,versions:all};},
   write(input){
    keys(input,['workspaceId','caseId','operationId','expectedRevision','expectedRound','action','recordId','expectedVersion','name','dueDate','note','content','reason','taskBasis']);p.scope(input.workspaceId);p.uuid(input.caseId);p.uuid(input.operationId);integer(input.expectedRevision);integer(input.expectedRound);

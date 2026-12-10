@@ -1,0 +1,9 @@
+# I04D 精选复用
+
+直接复用当前Aurora单SQLite/可靠root_operations与COMMIT未知隔离、Task/Brief/不可变handoff/来源reader、I06F content-commands/content-files真实bytes/安全IO/原意图恢复，及Dialog/Markdown/设备稿/按原operation恢复叶。沿I04H的异步IO预校验后短事务CAS重核，不建立第二文件服务、正式操作账本或Runtime。
+
+旧BE10的已核固定源及实际采用见../cpt-i06-shared-content/reuse.md和其原件：project-data-context-io.ts，gadfly-hbo/OptraCall418a8f8a2d6c627cd1984a4e87924b1349228bb2，blob4d959e84df422366df76cfc7010bcfec1788e74f，SHA25666ee0ffac45d6c3a9671217080af34707bf3b54ff6284e575443f840b7f95554。当前安全读/有界IO/fsync已在Aurora加强并新验收，继续复用，不还原旧020/060或project路径。
+
+BE04归档source.json与11828bytes原件已可读核SHA256cf77e7fc56edd460edd43c5acd4abd1e64120da40a1c1153bf75041b5f19c959（同固定旧commit，blob8f5939d7d417c8ff9d85173a84dce95e00d41918）。旧JSON handoffs/operations/deliveries不是新合同，不迁；freeze/unknown原则已由现Aurora更强实现承接。没有假定云端能读Mac旧源码，也未为凑迁移复制旧App/业务Store。
+
+UI从已确认04实读结构重组最小纵向组件，不搬Demo模拟数据/Store；正式迁入和验证以本包实际结果记录，不把旧PASS、文件可读或设计同意当新消费者完成。

@@ -1,0 +1,378 @@
+[
+  {
+    "path": "independent-a8/ui-review.mjs",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/product-1024-dark.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/host-stderr.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/browser-existing.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/frozen04-1440.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/ui-http-review3.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/ui-review.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/types.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/ui-extra.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/ui-locator-fail.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/candidate-manifest.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/github-readback.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/clone.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/product-390-dark.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/ui-http-review.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/ui-extra.mjs",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/coverage-diff.txt",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/ui-http-review2.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/report-a8.md",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/boundaries.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/ui-results.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/ui-extra-results.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/core.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/product-1440-light.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/evidence-manifest.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/smoke.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/ui-resize-drawer-script-fail.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/product-native-fullscreen.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/ui-file-policy-fail.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/build.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/coverage-check.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/expectations.md",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-a8/product-390-inspector.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/ui-review.mjs",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/product-1024-dark.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/archive-check.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/host-stderr.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/frozen04-1440.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/dialog-consumers.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/browser-six.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/ui-review.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/types.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/ui-extra.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/candidate-manifest.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/clone.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/product-390-dark.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/ui-extra.mjs",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/core-targeted.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/ui-measure.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/boundaries.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/report-58.md",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/ui-results.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/ui-extra-results.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/product-1440-light.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/evidence-manifest.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/smoke.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/product-native-fullscreen.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/ui-measure.mjs",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/build.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/map-ui.diff",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/product-390-inspector.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-58d41ad/ui-measure-results.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/product-1024-dark.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/archive-check.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/host-stderr.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/ui-pointer.mjs",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/frozen04-1440.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/core-buildless.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/browser-seven.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/ui-pointer-results.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/identity-audit.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/types.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/ui-extra.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/candidate-manifest.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/clone.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/product-390-dark.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/ui-extra.mjs",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/report-0b.md",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/ui-measure.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/ui-pointer.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/push-ci-raw-readback.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/boundaries.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/ui-extra-results.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/product-1440-light.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/core-built.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/evidence-manifest.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/smoke.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/product-native-fullscreen.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/ui-measure.mjs",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/build.log",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/product-390-inspector.png",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/failure-identity.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/png-check.json",
+    "sameOriginal": true
+  },
+  {
+    "path": "independent-0b50603/ui-measure-results.json",
+    "sameOriginal": true
+  }
+]

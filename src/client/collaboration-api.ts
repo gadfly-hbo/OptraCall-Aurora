@@ -50,3 +50,5 @@ export function createCollaborationClient(fetchRequest:typeof fetch=globalThis.f
   },
  };
 }
+
+export {snapshot as handoffSnapshot};

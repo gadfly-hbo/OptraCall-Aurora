@@ -1,0 +1,5 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+tests/server/deliveries.test.ts(64,477): error TS2339: Property 'item' does not exist on type 'TaskRoot'.

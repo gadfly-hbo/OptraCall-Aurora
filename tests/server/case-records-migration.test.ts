@@ -35,7 +35,7 @@ test('I02B: recognized v3 upgrades additively without rewriting existing roots, 
   const before = Object.fromEntries(tables.map(table => [table, db.prepare(`SELECT * FROM ${table}`).all()])); db.close();
   const store = openWorkspaceStore(dir); t.after(() => store.close());
   const after = new DatabaseSync(path, { readOnly: true }); t.after(() => after.close());
-  assert.equal(after.prepare('PRAGMA user_version').get()?.user_version, 14);
+  assert.equal(after.prepare('PRAGMA user_version').get()?.user_version, 15);
   for (const table of tables) assert.deepEqual(after.prepare(`SELECT * FROM ${table}`).all(), before[table]);
   assert.equal(store.workspace.id, w); assert.equal(store.forActor(actor).caseRecords.view(w, a.id).records.length, 0);
 });

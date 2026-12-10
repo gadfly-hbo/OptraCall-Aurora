@@ -1,3 +1,4 @@
+import {otherTaskWrites} from './self-completion-storage.ts';
 import {createCaseStrategyClient} from './case-strategy-api.ts';
 import type {CaseStrategyView} from '../shared/case-strategy-contracts.ts';
 import {createCasePlanningClient} from './case-planning-api.ts';
@@ -111,7 +112,7 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onC
   if(['create','associate'].includes(mode)&&values.strategyId&&selectedStrategy&&strategyView){base.strategyId=selectedStrategy.id;base.expectedCaseRevision=strategyView.item.revision;base.expectedStrategyRevision=selectedStrategy.revision;}
   return {path,payload:base,mode,root,draft:snapshot(),ordinaryKey};
  }
- async function submit(event?:FormEvent){event?.preventDefault();if(started.current)return;if(!pending&&['create','associate'].includes(mode)&&strategyInvalid){setFailure('INVALID_REFERENCE');return;}const operation=pending??payload();
+ async function submit(event?:FormEvent){event?.preventDefault();if(started.current)return;if(!pending&&root&&['associate','terminate','restore'].includes(mode)){try{if(otherTaskWrites(w,root.id)){setFailure('OUTCOME_UNKNOWN');return;}}catch{setFailure('LOCAL_DATA_INVALID');return;}}if(!pending&&['create','associate'].includes(mode)&&strategyInvalid){setFailure('INVALID_REFERENCE');return;}const operation=pending??payload();
   if(!pending&&(!savePreference(operation.ordinaryKey,snapshot())||!savePreference(pendingPrefix(w)+operation.payload.operationId,operation))){setStorageFailed(true);return;}
   started.current=true;setSaving(true);setFailure(null);
   try{const result=pending?await api.resolve(operation.path,operation.payload):await api.write(operation.path,operation.payload);clearOperation(operation);try{const saved=JSON.parse(localStorage.getItem(operation.ordinaryKey)??'null');if(operation.draft.editorId&&saved?.editorId===operation.draft.editorId)localStorage.removeItem(operation.ordinaryKey);}catch{}setPending(null);onSaved(result.item);}

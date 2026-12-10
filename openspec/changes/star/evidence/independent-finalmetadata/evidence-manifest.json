@@ -1,0 +1,61 @@
+{
+  "finalCandidate": "fcdfc1f469fb83fdbfedc8efe7d954bf852b36d6",
+  "productCandidate": "0b5060316118e88779c933db96f600ecc655f4dd",
+  "files": [
+    {
+      "path": "report.md",
+      "size": 5801,
+      "sha256": "e9319523861626924a82925fca9e7262980b3728bb5aaf07bb75d4a090546880"
+    },
+    {
+      "path": "final-delta.json",
+      "size": 10132,
+      "sha256": "660daa0814870ac2618197aa15f8a65e73796150b4532fbeb1d7cabc5cb0e8fe"
+    },
+    {
+      "path": "diff-check.json",
+      "size": 99,
+      "sha256": "8a2a174a516fcaa5f0549b6d1928e8478e76016b9c336ab20252305400b92344"
+    },
+    {
+      "path": "manifest-check.json",
+      "size": 28662,
+      "sha256": "8cff2c756c732589b42feb2c3a8a358cefe9540ad6006d595a5613ccdaae1528"
+    },
+    {
+      "path": "final-full-mapping.json",
+      "size": 39449,
+      "sha256": "870cdc244886a05cfda726bdc0fae56898b83c0c044a5419e9c7952e31b70b9a"
+    },
+    {
+      "path": "history-ci-link-check.json",
+      "size": 2577,
+      "sha256": "25cbf9e0802b8bcf10035c949f24f9c3270a45d5cf3fbcca780e8f25dd9c80b2"
+    },
+    {
+      "path": "checks.json",
+      "size": 963,
+      "sha256": "0bda47e5a4c3571c55d6d36571086cb3341de0bc8027759add2c6f86293e9848"
+    },
+    {
+      "path": "text-check.json",
+      "size": 10495,
+      "sha256": "11f34e3d1407b36f34cbdde55ef0b053dac5b3dadafee33e2a55e95439ad2371"
+    },
+    {
+      "path": "original-byte-check.json",
+      "size": 8014,
+      "sha256": "98045274dfa567b56fd9453c4616087f29a646e1ea9316a89f6a9498ca10fcd9"
+    },
+    {
+      "path": "product-identity.json",
+      "size": 3375,
+      "sha256": "60a63319ca0b951fbda20021c1510770928e7185c8842e191c07a3ecd7c3c092"
+    },
+    {
+      "path": "png-check.json",
+      "size": 6389,
+      "sha256": "6388dd945d4ba57d4540d6b819040eb37206c1ac79ffe751ee5d7d5e9fca0bf3"
+    }
+  ]
+}

@@ -5,10 +5,10 @@ import {RootCommandError} from './root-commands.ts';
 import {ContentError} from './content-errors.ts';
 import {CollaborationError} from './collaboration-errors.ts';
 import {parseStrictJson} from './json-input.ts';
-class RequestError extends Error {readonly code:string;readonly status:number;constructor(status:number,code:string){super(code);this.status=status;this.code=code;}}
-const json=(r:ServerResponse,status:number,value:unknown)=>{r.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});r.end(JSON.stringify(value));};
+export class RequestError extends Error {readonly code:string;readonly status:number;constructor(status:number,code:string){super(code);this.status=status;this.code=code;}}
+export const json=(r:ServerResponse,status:number,value:unknown)=>{r.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});r.end(JSON.stringify(value));};
 function count(r:IncomingMessage,key:string){let n=0;for(let i=0;i<r.rawHeaders.length;i+=2)if(r.rawHeaders[i]?.toLowerCase()===key)n++;return n;}
-async function body(r:IncomingMessage):Promise<Record<string,unknown>> {
+export async function body(r:IncomingMessage):Promise<Record<string,unknown>> {
  if(r.headers.origin!==`http://${r.headers.host}`||count(r,'x-aurora-request')!==1||r.headers['x-aurora-request']!=='1'||r.headers['sec-fetch-site']!==undefined&&r.headers['sec-fetch-site']!=='same-origin')throw new RequestError(403,'INVALID_ORIGIN');
  if(count(r,'content-type')!==1||!/^application\/json(?:;\s*charset=utf-8)?$/iu.test(r.headers['content-type']??''))throw new RequestError(415,'INVALID_MEDIA_TYPE');
  const chunks:Buffer[]=[];let size=0;for await(const chunk of r.iterator({destroyOnReturn:false})){size+=(chunk as Buffer).length;if(size>128*1024)throw new RequestError(413,'BODY_TOO_LARGE');chunks.push(chunk as Buffer);}
