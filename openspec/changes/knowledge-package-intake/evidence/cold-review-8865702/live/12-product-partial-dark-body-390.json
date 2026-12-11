@@ -1,0 +1,39 @@
+{
+  "url": "http://127.0.0.1:41101/knowledge",
+  "title": "Case · OptraCall-Aurora",
+  "text": "跳到主要内容\nOptraCall Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n撰写任务\n⌘N\n\n任务信箱\n\n收件箱\n0\n草稿箱\n0\n已外发\n0\n全部任务\n0\n已归档\n0\n\n业务中枢\n\n决策星图\n目标管理\n知识资产\n本地存储\n真实任务与准确记录\n设置\n信箱视图\n任务中心\nCase 总览\n目标管理\n决策星图\n知识资产\n中\nEN\nt\n返回上个位置\n页面帮助\nKNOWLEDGE & CONTEXT\n知识资产\n\n保存已确认的业务上下文，让协作者按准确版本理解背景、口径与适用条件。\n\n云端读取\n接收知识\n本地保存完整知识，云端仅提供选定范围\n\n普通接收与准确阅读可离线使用；当前云端知识服务与语义引擎尚未接入。\n\n规范包与已接收材料\n\n先核对原件与准确版本，材料保存、知识确认和语义启用分别记录。\n\n接收规范包\n材料接收记录 · 1 次\n接收规范知识包\n\n选择本地 ZIP、同结构目录或已实际接收的准确文件；先核对材料，保存不会自动确认知识。\n\n本地 ZIP\n运输包最多50 MiB\n同结构本地目录\n根部包含manifest.json\n已有交付中的准确包文件\n\n沿原材料版本、接收回执与当前资格读取，不取最新或同名替代。\n\n选择已接收包文件\n\n当前选择：missing-body-dependency.zip\n\n规范包预检完成\n部分材料受阻\n\nmissing-body-dependency · 外部包 v1 · 1 份清单载荷通过真实字节核对\n\n来源与许可仍为外部声明，尚未核真；预检不会建立正式知识或启用语义。\n\n合成边界：missing-body-dependency\n规范正文受阻\n\n10 字符 · 外部声明完整正文 · 语义未提供\n\n正文：缺少指定准确版本的依赖，不会自动改用其他版本。\n查看实际正文片段\nExample\n来源、依赖与准确外部身份\n本次保存范围 · 已选2项\n取消\n保存所选材料\n包含正文\n语义查询\n搜索\n筛选与排序\n已确认的知识\n\n当前空间可读 0 份 · 此次筛选 0 项 · 本页 0 项\n\n刷新知识目录\n还没有本地确认知识\n\n可以直接接收已有的确认正文，无需先创建 Case 或任务。\n\n接收第一份知识\n\n引用锁定准确版本；接收新版不会自动替换已有工作材料。",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "dialogs": [
+    {
+      "tag": "DIALOG",
+      "class": "dialog dialog-wide  knowledge-form knowledge-package-form",
+      "rect": {
+        "x": 12,
+        "y": 15,
+        "width": 366,
+        "height": 814,
+        "top": 15,
+        "right": 378,
+        "bottom": 829,
+        "left": 12
+      },
+      "overflow": "hidden",
+      "background": "rgb(23, 33, 49)"
+    }
+  ],
+  "focus": {
+    "tag": "SUMMARY",
+    "text": "查看实际正文片段"
+  },
+  "headings": [
+    "知识资产",
+    "接收规范知识包",
+    "规范包预检完成",
+    "Example",
+    "已确认的知识",
+    "还没有本地确认知识"
+  ]
+}

@@ -1,0 +1,7 @@
+[
+  {
+    "pid": 1420620,
+    "cwd": "/workspace/OptraCall-Aurora",
+    "cmd": "/bin/bash -c python3 - <<'PY'\nfrom pathlib import Path\nimport json,hashlib,subprocess,os\nroot=Path('/workspace/OptraCall-Aurora');out=Path('/workspace/artifacts/kc3-cold-review-8865702');clone=out/'checkout';git=lambda *a:subprocess.check_output(['gi"
+  }
+]
