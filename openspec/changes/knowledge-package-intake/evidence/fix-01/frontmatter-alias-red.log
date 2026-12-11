@@ -1,0 +1,31 @@
+✖ KC3-02 every explicitly present Frontmatter identity header is checked without alias precedence or null hiding (24.506113ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 501.683776
+
+✖ failing tests:
+
+test at tests/server/knowledge-package-reader.test.ts:72:1
+✖ KC3-02 every explicitly present Frontmatter identity header is checked without alias precedence or null hiding (24.506113ms)
+  AssertionError [ERR_ASSERTION]: knowledge_delivery: {item_version: 1}
+  knowledge-delivery: {item_version: 999}
+  + actual - expected
+  
+  + 'available'
+  - 'blocked'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-package-reader.test.ts:93:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'available',
+    expected: 'blocked',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

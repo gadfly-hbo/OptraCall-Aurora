@@ -1,0 +1,100 @@
+✖ AC07 professional review opens scoped preserved draft without creating; explicit Task creation links source and actual SELF opinion is selected separately (10372.947821ms)
+✖ KM02 actual concurrent revision requires explicit new baseline while another window draft remains untouched (60126.448983ms)
+✖ KM02/07 unsubmitted own management draft can be discarded without deleting a foreign original or another own draft (60121.96744ms)
+✖ KC3-10 actual product ZIP preflight saves only materials, reloads original operation and downloads exact bytes independently from ordinary knowledge (7871.213241ms)
+✖ KC3-09/10 lost actual save ACK reloads original frozen request, resolves one receipt and never posts a second save (1615.285209ms)
+✖ KC3-09/10 denied local request storage dispatches zero saves, retains selection and retries the same attempted input after storage recovery (7446.372547ms)
+✖ KC3-01/10 real folder picker uses the same contract and saves only exact declared directory material (7350.661979ms)
+✔ KC3-03/10 invalid transport stays in the dialog, preserves ordinary knowledge and never fabricates material success (1432.43543ms)
+✖ KC3-10 light/dark/system narrow dialogs and readers keep footer reachable, keyboard focus, Escape and exact identity (9968.606286ms)
+✔ KC3-09/10 cancelling a held save keeps frozen original; same file resumes same operation instead of erasing or minting another key (2006.976566ms)
+✔ KC3-01/07/10 actual selected E ZIP uses current accurate received material and leaves original Task acceptance untouched (2174.100923ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 3
+ℹ fail 6
+ℹ cancelled 2
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 173248.936412
+
+✖ failing tests:
+
+test at tests/browser/acceptance.test.mjs:12:1
+✖ AC07 professional review opens scoped preserved draft without creating; explicit Task creation links source and actual SELF opinion is selected separately (10372.947821ms)
+  locator.waitFor: Timeout 8000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('dialog') to be hidden[22m
+  [2m    21 × locator resolved to visible <dialog open="" aria-labelledby="_r_0_" class="dialog dialog-wide  delivery-dialog">…</dialog>[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/acceptance.test.mjs:13:186) {
+    name: 'TimeoutError'
+  }
+
+test at tests/browser/knowledge-management.test.mjs:19:1
+✖ KM02 actual concurrent revision requires explicit new baseline while another window draft remains untouched (60126.448983ms)
+  'test timed out after 60000ms'
+
+test at tests/browser/knowledge-management.test.mjs:32:1
+✖ KM02/07 unsubmitted own management draft can be discarded without deleting a foreign original or another own draft (60121.96744ms)
+  'test timed out after 60000ms'
+
+test at tests/browser/knowledge-package.test.mjs:5:1
+✖ KC3-10 actual product ZIP preflight saves only materials, reloads original operation and downloads exact bytes independently from ordinary knowledge (7871.213241ms)
+  page.waitForURL: Timeout 6000ms exceeded.
+  =========================== logs ===========================
+  waiting for navigation until "load"
+  ============================================================
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-package.test.mjs:7:494) {
+    name: 'TimeoutError'
+  }
+
+test at tests/browser/knowledge-package.test.mjs:9:1
+✖ KC3-09/10 lost actual save ACK reloads original frozen request, resolves one receipt and never posts a second save (1615.285209ms)
+  route.fetch: socket hang up
+  Call log:
+  [2m  - → POST http://127.0.0.1:33455/api/knowledge-packages/materials[22m
+  [2m    - user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36[22m
+  [2m    - accept: */*[22m
+  [2m    - accept-encoding: gzip,deflate,br[22m
+  [2m    - content-type: multipart/form-data; boundary=----WebKitFormBoundaryqZQRA8yXWPAd52tv[22m
+  [2m    - origin: http://127.0.0.1:33455[22m
+  [2m    - x-aurora-request: 1[22m
+  [2m    - sec-ch-ua: "Not:A-Brand";v="8", "Chromium";v="156"[22m
+  [2m    - sec-ch-ua-mobile: ?0[22m
+  [2m    - sec-ch-ua-platform: "Linux"[22m
+  [2m    - content-length: 1886[22m
+  
+      at page.route.times (/workspace/OptraCall-Aurora/tests/browser/knowledge-package.test.mjs:10:265) {
+    name: 'Error'
+  }
+
+test at tests/browser/knowledge-package.test.mjs:12:1
+✖ KC3-09/10 denied local request storage dispatches zero saves, retains selection and retries the same attempted input after storage recovery (7446.372547ms)
+  page.waitForURL: Timeout 6000ms exceeded.
+  =========================== logs ===========================
+  waiting for navigation until "commit"
+  ============================================================
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-package.test.mjs:13:775) {
+    name: 'TimeoutError'
+  }
+
+test at tests/browser/knowledge-package.test.mjs:15:1
+✖ KC3-01/10 real folder picker uses the same contract and saves only exact declared directory material (7350.661979ms)
+  page.waitForURL: Timeout 6000ms exceeded.
+  =========================== logs ===========================
+  waiting for navigation until "commit"
+  ============================================================
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-package.test.mjs:16:376) {
+    name: 'TimeoutError'
+  }
+
+test at tests/browser/knowledge-package.test.mjs:21:1
+✖ KC3-10 light/dark/system narrow dialogs and readers keep footer reachable, keyboard focus, Escape and exact identity (9968.606286ms)
+  page.waitForURL: Timeout 6000ms exceeded.
+  =========================== logs ===========================
+  waiting for navigation until "load"
+  ============================================================
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-package.test.mjs:23:103) {
+    name: 'TimeoutError'
+  }

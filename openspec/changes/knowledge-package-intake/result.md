@@ -31,3 +31,15 @@
 截图实际保存10项材料→刷新原operation→下载运输原包15338bytes/SHA一致；随后仅自有合成workspace删原件，真实错误保原receipt且没有错误JSON假下载。正式知识前后均0，knowledge/semantics均not_requested；当前未连接语义/云的准确提示保持。原始DB不发布。初次展示错误地写了不存在的图片目录，已即时更正并实际展示正确PNG，不将断链计为截图展示。
 
 后续静态证据提交只补本记录/原图/摘要/任务与矩阵，不改运行源、构建、配置、输入或验收要求；保留产品39ff760与最终完整HEAD映射，最终真实CI仍须覆盖完整HEAD。完整冷非作者、实际head/PR/mainCI与合并回执尚待，KC3仍在研。
+
+## 首轮完整非作者与同单修复
+
+固定4d200a334a4b5e8366019b88857cc04995373384的完整非作者原报告REQUEST_CHANGES，report SHA256 6df05ac31bc353a7b34a8a04359e66facd84b8b75dd18ea34b20f9af884c0bbb；已由[7621597473](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64#issuecomment-7621597473)全文精确回读，原报告/逐项矩阵与失败日志见evidence/cold-review-4d200a3（仅合成运行DB不发布，保原索引/摘要）。P2双Frontmatter头只核首个，漏另一处显式冲突/非法类型；独立9个真实ZIP已证实。UI后半/旧AC07与两个KM跨窗口超时未明不记PASS；本人/复核者未并发Chrome序列，未清理PID1或其他进程。
+
+作者接收同单修复：永久14向量回归先在原生产reader真实RED（available对blocked失败），再最小改为逐个检查实际存在的两种受支持头，null/scalar/array不被遮住，相同合法值和普通业务id/version_label不受影响，原bytes保全。相关32通过；完整当前核心358/358、type/bounds/build/smoke通过。新浏览器闭包/新固定产品与截图、独立复验/新真实head PR mainCI及合并回执仍待，旧REQUEST_CHANGES不删除或改写。
+
+原4d200a3 head run48786885782成功（Node25 job149989453138、Node26 job149989452542），各357核心/Node26正常配置181browser最终0fail/cancel/skip/type/bounds/build/smoke/audit0；旧候选结果保事实，不代修复后新候选CI。
+
+命令通道阻塞已原样记录于工单7621941536并精确回读，随后自行恢复，挂起停止请求/日志读取/外部JSON写入都已实际返回；session47387退出1，定向11路径汇总3pass/6fail/2cancel，原日志保留evidence/fix-01，不改PASS、不据资源错误给所有旧超时定因。此前请求用户恢复连接已在聊天明确撤去需要：无需用户处理。未重启/重建环境或清理PID1。
+
+修复通过官方API保存同任务分支000f9102f714c34c65e476294395d8da813e8c00后，实际本地git hash-object两文件分别3cd5859fa7b3c2491e7548d789b69e20f7232caf与abdcda50aba089d7721cc33c13ee9c427e76ce9b，与远端原blob完全一致。本地已有WIP先完整提交再正常合入该远端父分支，不reset/clean/覆盖或重写历史。非作者仅两file静态复查PASS，仍非完整最终PASS；新Node25实际358全通过，Node26浏览器在跑。旧请求及新回归/截图/最终独立与Git交付继续，不因环境阻塞停在本包或放宽门禁。

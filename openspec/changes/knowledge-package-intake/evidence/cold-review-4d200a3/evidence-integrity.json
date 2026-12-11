@@ -1,0 +1,960 @@
+{
+  "openspec/changes/knowledge-package-intake/evidence/author": [
+    {
+      "file": "boundaries-candidate.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "boundaries-first.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "boundaries-preview-final.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "browser-full-first.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "browser-new8-preview-final.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "browser-thread-cap.mjs",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "build-preview-final.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "chromium-bounded.sh",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "client-download-validation.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "client-targeted-green.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "client-validation-green.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "client-validation-red.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "client-validation-second-green.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "client-validation-typecheck.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "core-first.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "core-four-targeted.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "core-full-second.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "core-preview-final.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "declaration-reason-actual-red.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "declaration-reason-green.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "dependency-closure-original-green.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "historical-qualification-green.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "historical-qualification-red.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "http-expanded-green.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "http-green-attempt.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "http-red.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "http-typecheck.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "launcher-diagnostic.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "local-filename-green.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "local-filename-red.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "make-v19-second.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "make-v19.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "materials-green-attempt.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "materials-migration-second.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "materials-red.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "materials-typecheck.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "migration-content-attempt.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "migration-content-second.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "migration-red.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "multipart-exact50-first.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "multipart-install.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "multipart-types-install.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "payload-count-red.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "preview-unicode-green.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "preview-unicode-red.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "production-reading-build-second.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "production-reading-build.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "reader-corrected-red.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "reader-expanded-attempt.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "reader-expanded-second.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "reader-final-author.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "reader-first-green-attempt.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "reader-first-red.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "reader-material-expanded.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "reader-typecheck-second.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "reader-typecheck.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "row-reason-red.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "runtime-install.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "sdk-installed-provenance.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "smoke-candidate.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "smoke-preview-final.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "typecheck-candidate.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "types-author-final.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "types-fourth.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "types-full-first.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "types-full-second.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "types-install.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "types-preview-final.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "types-third.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-01-07-10-actual-selected-E-ZIP-uses-current-accurate-received-material-and-leaves-original-Task-.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-01-07-10-actual-selected-E-ZIP-uses-current-accurate-received-material-and-leaves-original-Task-.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-01-07-10-actual-selected-E-ZIP-uses-current-accurate-received-material-and-leaves-original-Task-.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-03-10-invalid-transport-stays-in-the-dialog--preserves-ordinary-knowledge-and-never-fabricates-m.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-03-10-invalid-transport-stays-in-the-dialog--preserves-ordinary-knowledge-and-never-fabricates-m.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-03-10-invalid-transport-stays-in-the-dialog--preserves-ordinary-knowledge-and-never-fabricates-m.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-09-10-cancelling-a-held-save-keeps-frozen-original--same-file-resumes-same-operation-instead-of-.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-09-10-cancelling-a-held-save-keeps-frozen-original--same-file-resumes-same-operation-instead-of-.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-09-10-cancelling-a-held-save-keeps-frozen-original--same-file-resumes-same-operation-instead-of-.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-09-10-lost-actual-save-ACK-reloads-original-frozen-request--resolves-one-receipt-and-never-posts.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-09-10-lost-actual-save-ACK-reloads-original-frozen-request--resolves-one-receipt-and-never-posts.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-09-10-lost-actual-save-ACK-reloads-original-frozen-request--resolves-one-receipt-and-never-posts.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-10-light-dark-system-narrow-dialogs-and-readers-keep-footer-reachable--keyboard-focus--Escape-an.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-10-light-dark-system-narrow-dialogs-and-readers-keep-footer-reachable--keyboard-focus--Escape-an.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser/KC3-10-light-dark-system-narrow-dialogs-and-readers-keep-footer-reachable--keyboard-focus--Escape-an.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-bounded-browser.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-01-07-10-actual-selected-E-ZIP-uses-current-accurate-received-material-and-leaves-original-Task-.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-01-07-10-actual-selected-E-ZIP-uses-current-accurate-received-material-and-leaves-original-Task-.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-01-07-10-actual-selected-E-ZIP-uses-current-accurate-received-material-and-leaves-original-Task-.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-03-10-invalid-transport-stays-in-the-dialog--preserves-ordinary-knowledge-and-never-fabricates-m.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-03-10-invalid-transport-stays-in-the-dialog--preserves-ordinary-knowledge-and-never-fabricates-m.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-03-10-invalid-transport-stays-in-the-dialog--preserves-ordinary-knowledge-and-never-fabricates-m.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-09-10-cancelling-a-held-save-keeps-frozen-original--same-file-resumes-same-operation-instead-of-.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-09-10-cancelling-a-held-save-keeps-frozen-original--same-file-resumes-same-operation-instead-of-.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-09-10-cancelling-a-held-save-keeps-frozen-original--same-file-resumes-same-operation-instead-of-.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-09-10-lost-actual-save-ACK-reloads-original-frozen-request--resolves-one-receipt-and-never-posts.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-09-10-lost-actual-save-ACK-reloads-original-frozen-request--resolves-one-receipt-and-never-posts.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-09-10-lost-actual-save-ACK-reloads-original-frozen-request--resolves-one-receipt-and-never-posts.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-10-light-dark-system-narrow-dialogs-and-readers-keep-footer-reachable--keyboard-focus--Escape-an.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-10-light-dark-system-narrow-dialogs-and-readers-keep-footer-reachable--keyboard-focus--Escape-an.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug/KC3-10-light-dark-system-narrow-dialogs-and-readers-keep-footer-reachable--keyboard-focus--Escape-an.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-browser-debug.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-diagnostics/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-diagnostics/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-diagnostics/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-diagnostics/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-diagnostics/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-diagnostics/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-eight-build.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-eight-first.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-eight-original-followup.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-eight-sync-final.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-expanded-build.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-expanded-first.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-final-author-build.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-first-build.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-first-green-attempt.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-first-red.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-network-debug-build.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-second-build.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-second-green-attempt.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-sync-correction-first.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-sync-diagnostic/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-sync-diagnostic/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-sync-diagnostic/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-sync-diagnostic/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-sync-diagnostic/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-sync-diagnostic/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-third-build.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-third-green-attempt.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-two-diagnostic.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-two-diagnostic2.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-two-diagnostic3.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-two-diagnostics2/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-two-diagnostics2/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-two-diagnostics2/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-two-diagnostics2/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-two-diagnostics2/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-two-diagnostics2/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-two-diagnostics3/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-two-diagnostics3/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-two-diagnostics3/KC3-01-10-real-folder-picker-uses-the-same-contract-and-saves-only-exact-declared-directory-material.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-two-diagnostics3/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.html",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-two-diagnostics3/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-two-diagnostics3/KC3-09-10-denied-local-request-storage-dispatches-zero-saves--retains-selection-and-retries-the-same.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-typecheck.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "ui-types-final-initial.log",
+      "exists": true,
+      "match": true
+    }
+  ],
+  "openspec/changes/knowledge-package-intake/evidence/ui-before-coding": [
+    {
+      "file": "current-exact-reader-1440.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "current-product-reading.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "current-receive-1440.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "current-receive-390.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "current-receive-dark-1440.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "frozen-initial.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "frozen-knowledge-1440.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "frozen-knowledge.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "frozen-mock-received-1440.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "frozen-receive-1440.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "frozen-receive-390.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "frozen-receive.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "frozen-source-expanded-1440.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "frozen-source-flow.json",
+      "exists": true,
+      "match": true
+    }
+  ],
+  "openspec/changes/knowledge-package-intake/evidence/product-39ff760": [
+    {
+      "file": "01-directory-light-1440.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "02-preflight-light-1440.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "03-saved-materials-light-1440.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "04-blocked-body-dark-390.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "05-missing-original-light-1440.png",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "build-39ff760.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "capture-39ff760-visible.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "capture-candidate.mjs",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "capture.json",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "verified-transport.zip",
+      "exists": true,
+      "match": true
+    }
+  ],
+  "openspec/changes/knowledge-delivery-fixtures/evidence/final-delivery": [
+    {
+      "file": "final-closure.txt",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "head-39de7b9-node25.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "head-39de7b9-node26.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "main-f85df3c-node25.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "main-f85df3c-node26.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "pr63-node25.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "pr63-node26.log",
+      "exists": true,
+      "match": true
+    },
+    {
+      "file": "static-review-39de7b9.md",
+      "exists": true,
+      "match": true
+    }
+  ]
+}

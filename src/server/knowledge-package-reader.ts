@@ -26,8 +26,8 @@ function frontmatter(text:string,item:ExternalKnowledgeRef):PackageProblemCode|n
   visit(doc,{Node(_key,node,path){if(++nodes>2000||path.length>32||isAlias(node)||node.tag&&!['tag:yaml.org,2002:map','tag:yaml.org,2002:seq','tag:yaml.org,2002:str','tag:yaml.org,2002:int','tag:yaml.org,2002:bool','tag:yaml.org,2002:null','tag:yaml.org,2002:float'].includes(node.tag))invalid=true;if(invalid)return visit.BREAK;}});
   if(invalid||doc.errors.length||doc.warnings.length||doc.contents&&!isMap(doc.contents))return 'FRONTMATTER_INVALID';
   const data=doc.toJS({maxAliasCount:0}) as Record<string,unknown>|null;if(!data)return null;
-  const kc=data.knowledge_delivery??data['knowledge-delivery'];
-  const candidates:Record<string,unknown>[]=[data];if(kc!==undefined){if(kc===null||typeof kc!=='object'||Array.isArray(kc))return 'FRONTMATTER_INVALID';candidates.push(kc as Record<string,unknown>);}
+  const candidates:Record<string,unknown>[]=[data];
+  for(const key of ['knowledge_delivery','knowledge-delivery']){if(!Object.hasOwn(data,key))continue;const kc=data[key];if(kc===null||typeof kc!=='object'||Array.isArray(kc))return 'FRONTMATTER_INVALID';candidates.push(kc as Record<string,unknown>);}
   for(const d of candidates){for(const k of ['namespace','item_id','item_version'] as const){const value=d[k];if(value!==undefined&&(k==='namespace'?typeof value!=='string'||value.toLowerCase()!==item[k].toLowerCase():value!==item[k]))return 'FRONTMATTER_CONFLICT';}}
   return null;
  }catch{return 'FRONTMATTER_INVALID';}

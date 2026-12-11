@@ -1,0 +1,7 @@
+[
+  {
+    "pid": 1413354,
+    "cwd": "/workspace/OptraCall-Aurora",
+    "command": "/bin/bash -c python3 - <<'PY'\nimport os,pathlib,json,hashlib,re,subprocess\nout=pathlib.Path('/workspace/artifacts/kc3-cold-review-4d200a3');repo=out/'checkout'\nprocesses=[]\nfor p in pathlib.Path('/proc').iterdir():\n if not p.name.isdigit():continue\n try:\n  cwd=os.readlink(p/'cwd');cmd=(p/'cmdline').read_bytes().replace(b'\\0',b' ').decode(errors='replace')\n  if str(out) in cwd or str(out) in cmd:processes.append({'pid':int(p.name),'cwd':cwd,'command':cmd})\n except (OSError,PermissionError):pass\n(out/'owned-process-inspection.json').write_text(json.dumps(processes,indent=2));print('OWNED PROCESS MATCHES',json.dumps(processes,indent=2))\nfor name in ['head-4d200a3-node25.log','head-4d200a3-node26.log']:\n p=pathlib.Path('/workspace/artifacts/kc3-preparation')/name;raw=p.read_bytes();(out/name).write_bytes(raw);text=raw.decode(errors='replace');print(name,hashlib.sha256(raw).hexdigest());print('\\n'.join(l for l in text.splitlines() if re.search('tests [0-9]+$|pass [0-9]+$|fail [0-9]+$|cancelled [0-9]+$|skipped [0-9]+$|4d200a334a4b5e8366019b88857cc04995373384',l)))\nprint('ENV',subprocess.check_output(['uname','-a']).decode().strip());print('NODE',subprocess.check_output(['/workspace/OptraCall-Aurora/.local/toolchain/node-v26.14.0-linux-x64/bin/node','--version']).decode().strip());print('ZOMBIES',sum(1 for p in pathlib.Path('/proc').iterdir() if p.name.isdigit() and (lambda p: (p/'stat').read_text().split(') ')[-1].startswith('Z'))(p)))\nPY "
+  }
+]

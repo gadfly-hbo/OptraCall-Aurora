@@ -69,3 +69,30 @@ test('KC3-02/10 valid astral Unicode at the body preview boundary never becomes 
  const manifest=JSON.parse(readFileSync(join(base,'normal-minimal/manifest.json'),'utf8')),text='x'.repeat(1998)+'😀😀',bytes=Buffer.from(text);manifest.files[0].sha256=sha(bytes);manifest.files[0].size_bytes=bytes.length;manifest.items[0].snapshot.body.sha256=sha(bytes);delete manifest.items[0].declared_fingerprint;
  const out=await readKnowledgePackage({kind:'zip',bytes:fixtureZip(new Map([['manifest.json',Buffer.from(JSON.stringify(manifest))],['content/example.md',bytes]]))});assert.equal(out.inspection.items[0]!.bodyPreview,text);assert.doesNotThrow(()=>canonicalJson(out.inspection));assert.equal(/(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])/u.test(out.inspection.items[0]!.bodyPreview!),false);assert.deepEqual(out.payloads.get('content/example.md'),bytes);
 });
+test('KC3-02 every explicitly present Frontmatter identity header is checked without alias precedence or null hiding',async()=>{
+ const cases:[string,'available'|'blocked',string|null][]=[
+  ['knowledge_delivery: {item_version: 1}\nknowledge-delivery: {item_version: 999}','blocked','FRONTMATTER_CONFLICT'],
+  ['knowledge_delivery: {}\nknowledge-delivery: {item_id: wrong}','blocked','FRONTMATTER_CONFLICT'],
+  ['knowledge_delivery: {item_id: wrong}\nknowledge-delivery: {}','blocked','FRONTMATTER_CONFLICT'],
+  ['knowledge_delivery: {}\nknowledge-delivery: scalar','blocked','FRONTMATTER_INVALID'],
+  ['knowledge_delivery: {}\nknowledge-delivery: []','blocked','FRONTMATTER_INVALID'],
+  ['knowledge_delivery: {}\nknowledge-delivery: null','blocked','FRONTMATTER_INVALID'],
+  ['knowledge_delivery: null\nknowledge-delivery: {}','blocked','FRONTMATTER_INVALID'],
+  ['knowledge_delivery: null','blocked','FRONTMATTER_INVALID'],
+  ['knowledge-delivery: {item_version: 999}','blocked','FRONTMATTER_CONFLICT'],
+  ['knowledge_delivery: {item_version: 1}','available',null],
+  ['knowledge-delivery: {item_version: 1}','available',null],
+  ['knowledge_delivery: {item_version: 1}\nknowledge-delivery: {item_version: 1}','available',null],
+  ['knowledge_delivery: {}\nknowledge-delivery: {}','available',null],
+  ['id: arbitrary-business-id\nversion_label: 999','available',null],
+ ];
+ for(const [header,expected,code]of cases){
+  const manifest=JSON.parse(readFileSync(join(base,'normal-minimal/manifest.json'),'utf8')),bytes=Buffer.from('---\n'+header+'\n---\n正文');
+  manifest.files[0].sha256=sha(bytes);manifest.files[0].size_bytes=bytes.length;manifest.items[0].snapshot.body.sha256=sha(bytes);delete manifest.items[0].declared_fingerprint;
+  const out=await readKnowledgePackage({kind:'zip',bytes:fixtureZip(new Map([['manifest.json',Buffer.from(JSON.stringify(manifest))],['content/example.md',bytes]]))});
+  assert.equal(out.inspection.items[0]!.body,expected,header);
+  if(code)assert(out.inspection.items[0]!.problems.some(p=>p.code===code),header);
+  else assert.equal(out.inspection.items[0]!.problems.length,0,header);
+  assert.deepEqual(out.payloads.get('content/example.md'),bytes);
+ }
+});

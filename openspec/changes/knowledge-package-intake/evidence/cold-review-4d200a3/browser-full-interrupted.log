@@ -1,0 +1,101 @@
+✔ AC09 real UI current local original → acceptance → completion → reopen original receipt after Host restart (4228.75639ms)
+✔ AC04/05 real UI original gap, separately recorded manual reply and exact response preserve original Brief/version/conclusion (2447.804742ms)
+✖ AC07 professional review opens scoped preserved draft without creating; explicit Task creation links source and actual SELF opinion is selected separately (9509.073298ms)
+✖ AC09 lost acceptance ACK preserves exact authorized request; reload resolves original without another POST and preserves other-window draft (9588.474275ms)
+✔ AC09 light 1440 real review dialog keeps footer, keyboard focus, scope and draft without horizontal overflow (2213.732185ms)
+
+Interrupted while running:
+
+⚠ tests/browser/acceptance.test.mjs (tests/browser/acceptance.test.mjs:1:1)
+✖ tests/browser/acceptance.test.mjs (30796.035432ms)
+✖ tests/browser/case-project.test.mjs
+✖ tests/browser/case-strategies.test.mjs
+✖ tests/browser/decision-map.test.mjs
+✖ tests/browser/deliveries.test.mjs
+✖ tests/browser/gcore.test.mjs
+✖ tests/browser/knowledge-management.test.mjs
+✖ tests/browser/knowledge-package.test.mjs
+✖ tests/browser/knowledge-sources.test.mjs
+✖ tests/browser/knowledge.test.mjs
+✖ tests/browser/mail.test.mjs
+✖ tests/browser/self-completions.test.mjs
+ℹ tests 17
+ℹ suites 0
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 12
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30803.035414
+
+✖ failing tests:
+
+test at tests/browser/acceptance.test.mjs:12:1
+✖ AC07 professional review opens scoped preserved draft without creating; explicit Task creation links source and actual SELF opinion is selected separately (9509.073298ms)
+  locator.waitFor: Timeout 8000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('dialog') to be hidden[22m
+  [2m    21 × locator resolved to visible <dialog open="" aria-labelledby="_r_0_" class="dialog dialog-wide  delivery-dialog">…</dialog>[22m
+  
+      at TestContext.<anonymous> (/workspace/artifacts/kc3-cold-review-4d200a3/checkout/tests/browser/acceptance.test.mjs:13:186) {
+    name: 'TimeoutError'
+  }
+
+test at tests/browser/acceptance.test.mjs:15:1
+✖ AC09 lost acceptance ACK preserves exact authorized request; reload resolves original without another POST and preserves other-window draft (9588.474275ms)
+  locator.waitFor: Timeout 8000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('dialog') to be hidden[22m
+  [2m    21 × locator resolved to visible <dialog open="" aria-labelledby="_r_0_" class="dialog dialog-wide  delivery-dialog">…</dialog>[22m
+  
+      at TestContext.<anonymous> (/workspace/artifacts/kc3-cold-review-4d200a3/checkout/tests/browser/acceptance.test.mjs:16:186) {
+    name: 'TimeoutError'
+  }
+
+test at tests/browser/acceptance.test.mjs:1:1
+✖ tests/browser/acceptance.test.mjs (30796.035432ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/case-project.test.mjs:1:1
+✖ tests/browser/case-project.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/case-strategies.test.mjs:1:1
+✖ tests/browser/case-strategies.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/decision-map.test.mjs:1:1
+✖ tests/browser/decision-map.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/deliveries.test.mjs:1:1
+✖ tests/browser/deliveries.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/gcore.test.mjs:1:1
+✖ tests/browser/gcore.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/knowledge-management.test.mjs:1:1
+✖ tests/browser/knowledge-management.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/knowledge-package.test.mjs:1:1
+✖ tests/browser/knowledge-package.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/knowledge-sources.test.mjs:1:1
+✖ tests/browser/knowledge-sources.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/knowledge.test.mjs:1:1
+✖ tests/browser/knowledge.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/mail.test.mjs:1:1
+✖ tests/browser/mail.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/self-completions.test.mjs:1:1
+✖ tests/browser/self-completions.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'

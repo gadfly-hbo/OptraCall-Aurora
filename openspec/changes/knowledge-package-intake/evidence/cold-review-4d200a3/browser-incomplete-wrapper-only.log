@@ -1,0 +1,74 @@
+
+Interrupted while running:
+
+⚠ tests/browser/acceptance.test.mjs (tests/browser/acceptance.test.mjs:1:1)
+✖ tests/browser/acceptance.test.mjs (109596.992733ms)
+✖ tests/browser/case-project.test.mjs
+✖ tests/browser/case-strategies.test.mjs
+✖ tests/browser/decision-map.test.mjs
+✖ tests/browser/deliveries.test.mjs
+✖ tests/browser/gcore.test.mjs
+✖ tests/browser/knowledge-management.test.mjs
+✖ tests/browser/knowledge-package.test.mjs
+✖ tests/browser/knowledge-sources.test.mjs
+✖ tests/browser/knowledge.test.mjs
+✖ tests/browser/mail.test.mjs
+✖ tests/browser/self-completions.test.mjs
+ℹ tests 12
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 12
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 109608.484696
+
+✖ failing tests:
+
+test at tests/browser/acceptance.test.mjs:1:1
+✖ tests/browser/acceptance.test.mjs (109596.992733ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/case-project.test.mjs:1:1
+✖ tests/browser/case-project.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/case-strategies.test.mjs:1:1
+✖ tests/browser/case-strategies.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/decision-map.test.mjs:1:1
+✖ tests/browser/decision-map.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/deliveries.test.mjs:1:1
+✖ tests/browser/deliveries.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/gcore.test.mjs:1:1
+✖ tests/browser/gcore.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/knowledge-management.test.mjs:1:1
+✖ tests/browser/knowledge-management.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/knowledge-package.test.mjs:1:1
+✖ tests/browser/knowledge-package.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/knowledge-sources.test.mjs:1:1
+✖ tests/browser/knowledge-sources.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/knowledge.test.mjs:1:1
+✖ tests/browser/knowledge.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/mail.test.mjs:1:1
+✖ tests/browser/mail.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/self-completions.test.mjs:1:1
+✖ tests/browser/self-completions.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'

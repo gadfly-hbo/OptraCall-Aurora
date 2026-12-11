@@ -1,0 +1,109 @@
+✔ KM01/03/04/06 real management notes, archive/retire, exact comparison and Markdown export survive page reopen (4442.414484ms)
+✔ KM02 real lost management ACK reopens global recovery on original key without duplicate notes (2080.708797ms)
+✔ KM02 browser storage failure preserves explanation with zero POST and explicit retry (2057.544573ms)
+✔ KM03/04/09 historical search exact hit, preferences failure and narrow comparison retain selections and accessible keyboard focus (2415.055126ms)
+✖ KM02 actual concurrent revision requires explicit new baseline while another window draft remains untouched (60175.075712ms)
+✔ KM04/09 three themes and1440/1024/390 management/compare dialogs keep footer, nested focus and exact two-version failure selection (14315.972988ms)
+✔ KM02 late committed management response after navigation cannot reopen an editor or replace the current page; original recovery remains once (2032.550764ms)
+✖ KM02/07 unsubmitted own management draft can be discarded without deleting a foreign original or another own draft (60153.249524ms)
+✔ KC3-10 actual product ZIP preflight saves only materials, reloads original operation and downloads exact bytes independently from ordinary knowledge (2891.919732ms)
+✖ KC3-09/10 lost actual save ACK reloads original frozen request, resolves one receipt and never posts a second save (60008.574423ms)
+✖ KC3-09/10 denied local request storage dispatches zero saves, retains selection and retries the same attempted input after storage recovery (742.323879ms)
+✖ KC3-01/10 real folder picker uses the same contract and saves only exact declared directory material (5650.738747ms)
+
+Interrupted while running:
+
+⚠ tests/browser/knowledge-package.test.mjs (tests/browser/knowledge-package.test.mjs:1:1)
+✖ tests/browser/knowledge-package.test.mjs (75045.103062ms)
+✖ tests/browser/knowledge-sources.test.mjs
+✖ tests/browser/knowledge.test.mjs
+ℹ tests 15
+ℹ suites 0
+ℹ pass 7
+ℹ fail 2
+ℹ cancelled 6
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 223488.331004
+
+✖ failing tests:
+
+test at tests/browser/knowledge-management.test.mjs:19:1
+✖ KM02 actual concurrent revision requires explicit new baseline while another window draft remains untouched (60175.075712ms)
+  'test timed out after 60000ms'
+
+test at tests/browser/knowledge-management.test.mjs:32:1
+✖ KM02/07 unsubmitted own management draft can be discarded without deleting a foreign original or another own draft (60153.249524ms)
+  'test timed out after 60000ms'
+
+test at tests/browser/knowledge-package.test.mjs:9:1
+✖ KC3-09/10 lost actual save ACK reloads original frozen request, resolves one receipt and never posts a second save (60008.574423ms)
+  'test timed out after 60000ms'
+
+test at tests/browser/knowledge-package.test.mjs:12:1
+✖ KC3-09/10 denied local request storage dispatches zero saves, retains selection and retries the same attempted input after storage recovery (742.323879ms)
+  browserType.launch: Target page, context or browser has been closed
+  Browser logs:
+  
+  <launching> /workspace/artifacts/kc3-preparation/chromium-bounded.sh --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --user-data-dir=/tmp/playwright_chromiumdev_profile-Havs5L --remote-debugging-pipe --no-startup-window
+  <launched> pid=1413079
+  [pid=1413079][err] [1413079:1413079:1211/210558.142651:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1413079][err] [1211/210558.147503:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)
+  [pid=1413079][err] [1211/210558.147603:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)
+  Call log:
+  [2m  - <launching> /workspace/artifacts/kc3-preparation/chromium-bounded.sh --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --user-data-dir=/tmp/playwright_chromiumdev_profile-Havs5L --remote-debugging-pipe --no-startup-window[22m
+  [2m  - <launched> pid=1413079[22m
+  [2m  - [pid=1413079][err] [1413079:1413079:1211/210558.142651:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1413079][err] [1211/210558.147503:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)[22m
+  [2m  - [pid=1413079][err] [1211/210558.147603:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)[22m
+  [2m  - [pid=1413079] <gracefully close start>[22m
+  [2m  - [pid=1413079] <kill>[22m
+  [2m  - [pid=1413079] <will force kill>[22m
+  [2m  - [pid=1413079] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+  [2m  - [pid=1413079] starting temporary directories cleanup[22m
+  [2m  - [pid=1413079] finished temporary directories cleanup[22m
+  [2m  - [pid=1413079] <gracefully close end>[22m
+  
+      at chromium.launch (/workspace/artifacts/kc3-preparation/browser-thread-cap.mjs:7:27)
+      at fixture (/workspace/artifacts/kc3-cold-review-4d200a3/checkout/tests/browser/knowledge-package.test.mjs:2:139)
+      at async TestContext.<anonymous> (/workspace/artifacts/kc3-cold-review-4d200a3/checkout/tests/browser/knowledge-package.test.mjs:13:20)
+
+test at tests/browser/knowledge-package.test.mjs:15:1
+✖ KC3-01/10 real folder picker uses the same contract and saves only exact declared directory material (5650.738747ms)
+  browserType.launch: Target page, context or browser has been closed
+  Browser logs:
+  
+  <launching> /workspace/artifacts/kc3-preparation/chromium-bounded.sh --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --user-data-dir=/tmp/playwright_chromiumdev_profile-EQFbaq --remote-debugging-pipe --no-startup-window
+  <launched> pid=1413109
+  [pid=1413109][err] [1211/210558.802885:FATAL:third_party/crashpad/crashpad/util/thread/thread_posix.cc:29] Check failed: . pthread_create: Resource temporarily unavailable (11)
+  [pid=1413109][err] [1211/210558.805030:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)
+  [pid=1413109][err] [1211/210558.805114:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)
+  Call log:
+  [2m  - <launching> /workspace/artifacts/kc3-preparation/chromium-bounded.sh --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --user-data-dir=/tmp/playwright_chromiumdev_profile-EQFbaq --remote-debugging-pipe --no-startup-window[22m
+  [2m  - <launched> pid=1413109[22m
+  [2m  - [pid=1413109][err] [1211/210558.802885:FATAL:third_party/crashpad/crashpad/util/thread/thread_posix.cc:29] Check failed: . pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1413109][err] [1211/210558.805030:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)[22m
+  [2m  - [pid=1413109][err] [1211/210558.805114:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)[22m
+  [2m  - [pid=1413109] <gracefully close start>[22m
+  [2m  - [pid=1413109] <kill>[22m
+  [2m  - [pid=1413109] <will force kill>[22m
+  [2m  - [pid=1413109] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+  [2m  - [pid=1413109] starting temporary directories cleanup[22m
+  [2m  - [pid=1413109] finished temporary directories cleanup[22m
+  [2m  - [pid=1413109] <gracefully close end>[22m
+  
+      at chromium.launch (/workspace/artifacts/kc3-preparation/browser-thread-cap.mjs:7:27)
+      at fixture (/workspace/artifacts/kc3-cold-review-4d200a3/checkout/tests/browser/knowledge-package.test.mjs:2:139)
+      at async TestContext.<anonymous> (/workspace/artifacts/kc3-cold-review-4d200a3/checkout/tests/browser/knowledge-package.test.mjs:16:20)
+
+test at tests/browser/knowledge-package.test.mjs:1:1
+✖ tests/browser/knowledge-package.test.mjs (75045.103062ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/knowledge-sources.test.mjs:1:1
+✖ tests/browser/knowledge-sources.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/browser/knowledge.test.mjs:1:1
+✖ tests/browser/knowledge.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'

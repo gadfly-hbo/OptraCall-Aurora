@@ -1,0 +1,1 @@
+原56份冷复核证据清单以original-sha256.json原字节保留。仅合成运行数据库live-data/aurora.sqlite不公开归档，其原摘要保留；当前归档55份原证据、原索引及本说明，sha256.json仅索引实际公开文件。不把REQUEST_CHANGES或未完成浏览器改PASS。
