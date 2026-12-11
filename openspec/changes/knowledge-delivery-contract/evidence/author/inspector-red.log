@@ -1,0 +1,32 @@
+✔ KC1-01/09 fixed executable2020 schema accepts the approved minimal10-byte independent knowledge declaration, without inferred local facts (154.622958ms)
+✔ KC1-01/03/07 executable fixed schema rejects unknown core versions/fields and forged local success/actor rather than coercing them (71.361096ms)
+✖ KC1-02/06/07 actual contract inspector computes approved declaration identity without claiming payload, source, local knowledge or semantic success (4.452812ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 493.494932
+
+✖ failing tests:
+
+test at tests/server/knowledge-delivery-contract.test.ts:13:1
+✖ KC1-02/06/07 actual contract inspector computes approved declaration identity without claiming payload, source, local knowledge or semantic success (4.452812ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'unsupported'
+  - 'valid'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-delivery-contract.test.ts:14:235)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unsupported',
+    expected: 'valid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

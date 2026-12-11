@@ -1,0 +1,19 @@
+# 结果
+
+目前仅规格/领取及来源准备，未实现或交付KC1。工单60/KC1-01–12/范围与领取7615316194已全文精确读回，root/Cloud单作者、分支codex/kc1-contracts、基线8427732de6516b76da7c1faf16bc323751bc3775；前单M最终7615289248已精确读回后closed/completed，actual main48748153489双297核心/Node26全173通过。原PR首轮MAIL取消1、UNKNOWN原因/独立13项及限一次同SHA重验、旧FAIL保持。
+
+当前Node26.14.0与现成底座完整，未setup/重装、不动Mac；仅准备官方Ajv8.20.0 metadata，版本/MIT/repository/tarball/dist SHA512已从npm只读核，不提前说已安装、锁或采用。当前JSON/JCS/边界/规范原文与8份readset已核，schema/validator/机器包/真实语义均尚未完成。
+
+## 实施进展（覆盖上文当时准备状态）
+
+已实现固定 manifest/semantics Schema、准确兼容表、完整语义字段/谓词字典、错误说明与 browser-safe 声明/预检/未来回执 DTO。server-only 叶通过官方 Ajv2020 与 full 标准日期格式编译产品固定 Schema；复用当前 strict JSON/JCS，执行声明路径/身份冲突、清单引用、准确指纹、来源标识/页码、时间和声明依赖范围检查。返回 payload/dependencies not_checked、来源 unverified、知识/语义 not_requested；无生产接线、文件载荷读取、正式写入、模型、网络或语义引擎执行。外部声明不能填本地 actor/workspace/accepted/ready；未来回执类型并不制造真实回执。
+
+官方 Ajv **8.20.0**、ajv-formats **3.0.1** 已实际精确安装并锁定。MIT/官方源仓/registry 元信息、实际 npm pack tarball SHA-512 与 registry/lock 完全一致；闭包仅新增 ajv、ajv-formats、fast-deep-equal、fast-uri、json-schema-traverse、require-from-string，原 lock 全部既有非根 package 对象逐一完全不变。require-from-string 仅随官方可信 Schema 编译器闭包，不向引擎提交外部 Schema，不改官方包。原有边界已禁止 client/shared 任意库和 Node 导入，本包未扩大边界白名单。
+
+固定合同测试当前 **14/14 PASS**；包含直接执行公开 Schema、原批准 10 bytes/hash、独立复算 manifest JCS/item 指纹、同版异文/包装路径分离、严格 JSON/Unicode/容量、未知核心/扩展不执行、正常与部分无效条目保留、准确依赖和未解析状态、日期精度/时区/超9位小数、语义循环/候选/推断/外部引用/不执行 IR、最大2000文件/条目，以及发布字典与 Schema/兼容/错误码的一致性。尚待本候选完整核心/浏览器/build/smoke/audit、非作者与真实GitCI；14项不代表全量或KC2/3/4完成。
+
+原始失败保留：schema-red 的固定 Schema 缺失 ENOENT；schema-first 为 Ajv strictRequired 指出条件分支 required 未显式声明 properties，已在工程生成时补局部 properties（不改变字段选择）；inspector-red 为实际未实现桩返回 unsupported；typecheck-formats 中官方 CJS 默认导出被 TS 识别为 namespace（TS2349），改使用官方公开 .default，不改第三方。后续定向与 typecheck 通过，不将这些原始失败改写为准备 PASS。
+
+当前作者完整核心 **311/311**（原297＋KC1合同14），0fail/cancel/skip；typecheck/导入边界/build/smoke/audit0均实际通过，命令/原日志与 SHA256 清单见 evidence/author。为避免本环境继承的高进程数，核心使用同一Node26.14.0、--test-concurrency=1串行，保持全部原测试/断言/时限；自有subreaper仅回收本命令后代，不清理其他进程。完整173浏览器正在当前built执行。
+
+完整核心之后补入同一合同测试的100001节点反例；生产实现未变，定向合同14项再次通过（contract-node-limit.log）。完整核心311所运行输入不包含这一新增断言，不将追加测试冒称已在之前全量执行；最终head/PR/mainCI会运行完整固定输入。

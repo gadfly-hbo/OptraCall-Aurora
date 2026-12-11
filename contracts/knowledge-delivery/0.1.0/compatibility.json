@@ -1,0 +1,21 @@
+{
+  "manifest": [
+    {
+      "contract_id": "knowledge-delivery",
+      "contract_version": "0.1.0",
+      "schema_id": "urn:knowledge-delivery:manifest:0.1",
+      "file": "manifest.schema.json"
+    }
+  ],
+  "semantics": [
+    {
+      "schema_id": "urn:knowledge-semantics:0.1",
+      "schema_version": "0.1.0",
+      "file": "semantics.schema.json"
+    }
+  ],
+  "unknown_core": "unsupported_preserve_material",
+  "unknown_semantics": "unsupported_preserve_bytes",
+  "automatic_minor_acceptance": false,
+  "schema_fetch": "never"
+}

@@ -1,0 +1,8 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+src/server/knowledge-delivery-validation.ts(16,1): error TS2349: This expression is not callable.
+  Type 'typeof import("/workspace/OptraCall-Aurora/node_modules/ajv-formats/dist/index")' has no call signatures.
+tests/server/knowledge-delivery-contract.test.ts(2,18): error TS2349: This expression is not callable.
+  Type 'typeof import("/workspace/OptraCall-Aurora/node_modules/ajv-formats/dist/index")' has no call signatures.

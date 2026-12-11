@@ -272,9 +272,12 @@
         "I06F",
         "SPEC-ALIGN"
       ],
-      "status": "pending",
+      "status": "partial",
       "acceptance": "knowledge-delivery/0.1.0、JSON Schema 2020-12、固定兼容表、语义声明/谓词和错误 DTO；严格字段/安全整数/JCS、已批准容量及 bytes 规则，未知核心/扩展分明。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/knowledge-delivery-contract/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/60"
+      ]
     },
     {
       "id": "KC2",

@@ -1,0 +1,35 @@
+{
+  "base": "8427732de6516b76da7c1faf16bc323751bc3775",
+  "existing_non_root_package_changes": [],
+  "new_packages": [
+    "node_modules/ajv",
+    "node_modules/ajv-formats",
+    "node_modules/fast-deep-equal",
+    "node_modules/fast-uri",
+    "node_modules/json-schema-traverse",
+    "node_modules/require-from-string"
+  ],
+  "official_packages": [
+    {
+      "package": "ajv",
+      "version": "8.20.0",
+      "license": "MIT",
+      "source": "ajv-validator/ajv",
+      "tarball": "https://registry.npmjs.org/ajv/-/ajv-8.20.0.tgz",
+      "integrity": "sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==",
+      "actual_tarball_sha512_matches_lock_and_npm_pack": true
+    },
+    {
+      "package": "ajv-formats",
+      "version": "3.0.1",
+      "license": "MIT",
+      "source": {
+        "type": "git",
+        "url": "git+https://github.com/ajv-validator/ajv-formats.git"
+      },
+      "tarball": "https://registry.npmjs.org/ajv-formats/-/ajv-formats-3.0.1.tgz",
+      "integrity": "sha512-8iUql50EUR+uUcdRQ3HDqa6EVyo3docL8g5WJ3FNcWmu62IbkGUue/pEyLBW8VGKKucTPgqeks4fIU1DA4yowQ==",
+      "actual_tarball_sha512_matches_lock_and_npm_pack": true
+    }
+  ]
+}

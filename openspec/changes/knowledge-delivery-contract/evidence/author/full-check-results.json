@@ -1,0 +1,32 @@
+[
+  {
+    "name": "typecheck",
+    "exit": 0,
+    "seconds": 2.56
+  },
+  {
+    "name": "boundaries",
+    "exit": 0,
+    "seconds": 1.02
+  },
+  {
+    "name": "core",
+    "exit": 0,
+    "seconds": 103.72
+  },
+  {
+    "name": "build",
+    "exit": 0,
+    "seconds": 0.52
+  },
+  {
+    "name": "smoke",
+    "exit": 0,
+    "seconds": 0.79
+  },
+  {
+    "name": "audit",
+    "exit": 0,
+    "seconds": 0.57
+  }
+]

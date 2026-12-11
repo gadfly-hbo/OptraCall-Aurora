@@ -1,0 +1,10 @@
+{
+  "src/shared/canonical-json.ts": "deb3b67d3b8e0bb7f716e15e5ee473e9ba12d186b45dd02f2c628b8c0853914c",
+  "src/shared/json-input.ts": "4e13c38caee9c2c7a1fe8cc496b7bf2ad782af109b32af60261dbc37ec7477f2",
+  "src/shared/knowledge-contracts.ts": "9dc838aad2eb5c9b0c5c2e1c390bb03f91abc81b3377a26f481434ffde987098",
+  "reference/optracall/openspec/changes/management-hub-knowledge-contract/spec.md": "277d338bd8f248cea58836b2a8c214ba591767eeff680aff050089f179819c03",
+  "reference/optracall/openspec/changes/management-hub-knowledge-contract/tasks.md": "50b023a7dad406495b92ecabd8b57a03954f26c192dbb53ffb452b478d5786b7",
+  "docs/reuse-baseline.md": "6cf4608c44909dafd6a493866bc2c98c1da4549077bbed42b45f7adc4b25802c",
+  "docs/reference-index.md": "866e6dd1e18664eda2da9c6b61ca94e909f8056b30de32dfd31f290cec65d5eb",
+  "docs/engineering-workflow.md": "d4ee757003bd9d0f84fb3a831b49c2c5591e29e2084285ddc9ca8322ac06e8f9"
+}
