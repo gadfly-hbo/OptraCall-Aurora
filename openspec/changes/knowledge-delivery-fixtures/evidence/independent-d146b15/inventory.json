@@ -1,0 +1,434 @@
+{
+  "AGENTS.md": {
+    "bytes": 12360,
+    "sha256": "3fd7a8ffbc3bab4fc1b653197136d7d1889b928174e7057699de6a381509a3b8"
+  },
+  "docs/development-plan.md": {
+    "bytes": 17081,
+    "sha256": "4d6d729fac5d4defbb776560b2845c4470c0ea7519e8b91aa8f88e37925b080e"
+  },
+  "docs/v0.1.0-coverage.json": {
+    "bytes": 880834,
+    "sha256": "c24d641e8f73198fed4b1f800c9bace6f9d50ff97350344113e3b43f339d09db"
+  },
+  "docs/v0.1.0-execution-plan.md": {
+    "bytes": 22172,
+    "sha256": "fc06b1a3a9faac40569bf2f36c30cb268c029ee8e84b6cd265312d67148fcef1"
+  },
+  "docs/v0.1.0-task-index.md": {
+    "bytes": 782310,
+    "sha256": "20c257265d9169dd8b41a3a9f3b620ba264450d061b26bca9512fd65d620d3b8"
+  },
+  "openspec/changes/knowledge-delivery-contract/evidence/final-delivery/head-65518a8-node25.log": {
+    "bytes": 71112,
+    "sha256": "d79006f7baf1bc83b9a3cb31eb9c6a6f05f30b93623e991a8ae57c7900ed59ba"
+  },
+  "openspec/changes/knowledge-delivery-contract/evidence/final-delivery/head-65518a8-node26.log": {
+    "bytes": 103629,
+    "sha256": "ab716b1c6badff195441b19b444a992b57cab96d29ad1e298a7e3809d086eb18"
+  },
+  "openspec/changes/knowledge-delivery-contract/evidence/final-delivery/main-b7d5027-node25.log": {
+    "bytes": 71036,
+    "sha256": "8479bc99e461eb388a73f260b33ffe986e682cb4956ff9f2d6e95264cab98dd7"
+  },
+  "openspec/changes/knowledge-delivery-contract/evidence/final-delivery/main-b7d5027-node26.log": {
+    "bytes": 103091,
+    "sha256": "119f0bf1ad2c8a75a4f61bc105571cd241ae8cd52e5f18dfbc4e9b75ba5046a8"
+  },
+  "openspec/changes/knowledge-delivery-contract/evidence/final-delivery/manifest.json": {
+    "bytes": 667,
+    "sha256": "bcb87b3ad6292f2e2570550e85260a575c53cbdeb31100c51ca7ccaf10ccc792"
+  },
+  "openspec/changes/knowledge-delivery-contract/evidence/final-delivery/pr61-node25.log": {
+    "bytes": 71876,
+    "sha256": "39d193cafe05de73254d59161d5aa02397639c807fc6ae1989b62aab1e6c680d"
+  },
+  "openspec/changes/knowledge-delivery-contract/evidence/final-delivery/pr61-node26.log": {
+    "bytes": 103734,
+    "sha256": "48769b371b781010ebd34c0cc3a98431dc63a8448c4a39752c2fc9a2c1f94c06"
+  },
+  "openspec/changes/knowledge-delivery-contract/evidence/final-delivery/static-review-65518a8.md": {
+    "bytes": 5964,
+    "sha256": "7ad6dfd8cfa8c4050b635edd630e1fc1d4dfafe6828fc8b38684e9f21216d29c"
+  },
+  "openspec/changes/knowledge-delivery-contract/result.md": {
+    "bytes": 9656,
+    "sha256": "afd40add825d6dd03ddc49775e1a90f840a3f1d7d0b509deb851332612914fa5"
+  },
+  "openspec/changes/knowledge-delivery-contract/reuse.md": {
+    "bytes": 2016,
+    "sha256": "612e01aa9b53042d15274df60f768408dcc696a9937881d6d61b9ffeac485d67"
+  },
+  "openspec/changes/knowledge-delivery-contract/tasks.md": {
+    "bytes": 1171,
+    "sha256": "bccb8739b85738d5a2fd33a0f79ef7c0b4e813855890f8f736f490c9339eac43"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/.gitattributes": {
+    "bytes": 88,
+    "sha256": "bf99a3cc28678a012def77f2416ef69a4ea271ec7ee93820625f09994e823a7d"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/coverage-initial-failure.txt": {
+    "bytes": 462,
+    "sha256": "3082b1daef93abd70dff292fcbd5daa8a22d6d76dae7be9178dac1a1fb9f2743"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/cross-implementation.json": {
+    "bytes": 1729,
+    "sha256": "4b6e49abd88df238676af2aca87108c6496cd8cf5daab02ace814ce828bd0f35"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/cross-implementation.py": {
+    "bytes": 2432,
+    "sha256": "474b48fda15230c067c1f3f7f86270198e291abeb684dbe09ce332ba28284a51"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/fixtures-complete-first.log": {
+    "bytes": 1764,
+    "sha256": "f11306fc9c735fe5121cbdf5423fa75e2389f3161a0ff66d407dc9d14ff8b027"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/fixtures-first-green.log": {
+    "bytes": 389,
+    "sha256": "78405269b220b19ad71a790ddb1a1693af5542cea3d8087d4b42011381c9c78e"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/fixtures-red.log": {
+    "bytes": 2757,
+    "sha256": "238a6ec5ba4a6a57b93b80fa662c07626df3e64642726b8cb10718375d1b3cc9"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/full-audit.log": {
+    "bytes": 24,
+    "sha256": "6d8c5c8f3d7684adb070417bd608d01ae90aa3dc26a65af03ffda4955f38d9a3"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/full-boundaries.log": {
+    "bytes": 135,
+    "sha256": "1735e1ddab6a2dae4a37fd86d7f7916a054c7dad621e81b955c2e35722977bc0"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/full-build.log": {
+    "bytes": 131,
+    "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/full-check-results.json": {
+    "bytes": 402,
+    "sha256": "4617caad68a810ef71f83191d6e73e070950539b87e24f10bd5d6c32805ac9cd"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/full-core.log": {
+    "bytes": 40994,
+    "sha256": "3952e6ee47ab1e3910dd2a714fbc2bf016000d5e14837d652163702ed2d1ec19"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/full-smoke.log": {
+    "bytes": 189,
+    "sha256": "3f48ed77f1f7241e304635dadd0d9dee72d2c1e648471dd818e69a7c472e146a"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/full-typecheck.log": {
+    "bytes": 52,
+    "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/generate-first.log": {
+    "bytes": 88,
+    "sha256": "1643bf6d7c175df8061cfb40901b7b3723be01630ca50f4e3fd694453a784a41"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/manifest.json": {
+    "bytes": 1764,
+    "sha256": "e42011713e179e919657cfaeec5dc86613aa88b87dbf67d00e7f8034ab4a2a4f"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/readset.json": {
+    "bytes": 797,
+    "sha256": "1bad1b9230608bacf8233eeee3ba915f6778ef4abd987583aab6f2de36e2f12d"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/run-check.py": {
+    "bytes": 1017,
+    "sha256": "c615d49f0648f6b1bd6aa917606e963710299c7de166f9223788793404e59035"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/scope-draft.md": {
+    "bytes": 2981,
+    "sha256": "5e9467c623629edbc855a0e99ad49e9f384d394097e06d2e73eabe30d9c5d860"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/typecheck-complete.log": {
+    "bytes": 52,
+    "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/author/typecheck-first.log": {
+    "bytes": 52,
+    "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/ac7-node25.log": {
+    "bytes": 73686,
+    "sha256": "9288c1afa58744969057e6a05573211c9d03b968e6076a5aa35440d2c2778b47"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/ac7-node26-fail.log": {
+    "bytes": 105437,
+    "sha256": "17f32ba95dd8b765e0eaf88be7d8b8fc0e6f484c485d185b7bd3dbc0aa029ef0"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/cross-implementation-after-freeze.json": {
+    "bytes": 1729,
+    "sha256": "4b6e49abd88df238676af2aca87108c6496cd8cf5daab02ace814ce828bd0f35"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/frozen-request-green.log": {
+    "bytes": 2094,
+    "sha256": "a109e3f91a1dbdbe8dfb5f5c1fb61a5430d5a36a4f4c32798c07acb0a8c88c86"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/frozen-request-red.log": {
+    "bytes": 3024,
+    "sha256": "b1472708a48f382eb569734d38f2dff134228c52b0d575d141dc8fbb4fd7821c"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-audit.log": {
+    "bytes": 24,
+    "sha256": "6d8c5c8f3d7684adb070417bd608d01ae90aa3dc26a65af03ffda4955f38d9a3"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-boundaries.log": {
+    "bytes": 135,
+    "sha256": "1735e1ddab6a2dae4a37fd86d7f7916a054c7dad621e81b955c2e35722977bc0"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-build.log": {
+    "bytes": 131,
+    "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-check-results.json": {
+    "bytes": 402,
+    "sha256": "670ca2c1d9561548be04d5c5991babc86f7fa9c56d7cc9f944920da747785c84"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-core.log": {
+    "bytes": 41315,
+    "sha256": "0d197795d45d98ee2f37f9c55b5d259808130020ec1ca5d94f8f7259e95ba759"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-smoke.log": {
+    "bytes": 189,
+    "sha256": "3f48ed77f1f7241e304635dadd0d9dee72d2c1e648471dd818e69a7c472e146a"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-typecheck.log": {
+    "bytes": 52,
+    "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/mail-original-complete.log": {
+    "bytes": 2265,
+    "sha256": "ffa1dd48940adf4406217146c486ff060cd38b5fdf3aec88172b631e957dcd73"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/mail-original-diagnostic.log": {
+    "bytes": 14659,
+    "sha256": "dcf97ca74492eeaa94230c07522f4ab09df3942a3e5d4c3640e16916f760be6f"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/mail-runtime-build.json": {
+    "bytes": 390,
+    "sha256": "8b1f600ea7430d2051f9dab971b2cf97fd976a1b0f7f6cca66e1db7af4b77a13"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/manifest.json": {
+    "bytes": 2007,
+    "sha256": "f5b607b346ecd3946834bea5a33b9d2b216b21aa5c8949673950c4b249fc05d2"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/review-lead.txt": {
+    "bytes": 498,
+    "sha256": "b69ac312fc9ad17f6ed10b8836a8ff4c94f93b0d65bfb76fbedf41fc1966b3c7"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/run-check.py": {
+    "bytes": 1014,
+    "sha256": "06f267dfa3b661bedb8553a699e912e15d1a83c24a5808885621d59c9fce186e"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/typecheck-frozen-request-fixed.log": {
+    "bytes": 52,
+    "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/typecheck-frozen-request.log": {
+    "bytes": 1043,
+    "sha256": "01ca94c41abbcdb6dc214b88b62642c39552e2510c3f44bad94f9598e6f0508b"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/verify-frozen-requests.json": {
+    "bytes": 689,
+    "sha256": "c9e3f6c353dd62ba1a9a9526273e12441575b39471998126313a4860f49f18b5"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/verify-frozen-requests.py": {
+    "bytes": 2198,
+    "sha256": "8a918380d806fa7d423dcd1d94abf4bfb8e38ece3146655dd00c90f6e7ea4c92"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/result.md": {
+    "bytes": 5948,
+    "sha256": "08b1dbc3e24f05d2bd1d9065ecf95c5e9f8509f2e497755dcb3bb4ff93d9dc5a"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/reuse.md": {
+    "bytes": 709,
+    "sha256": "b2621fbdd2622a262ee0ca581b2f5d63fc04c70bc87529cd81dc593864acdc6f"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/spec.md": {
+    "bytes": 2233,
+    "sha256": "f9a280581026ca16295c0c413afea2f1733a30a7155c22cf0557aaa36942f1a4"
+  },
+  "openspec/changes/knowledge-delivery-fixtures/tasks.md": {
+    "bytes": 844,
+    "sha256": "713e180c304fef9760015249f49782a5bc13e644d6eaf7eaa3c133404c3d1f71"
+  },
+  "scripts/generate-knowledge-delivery-fixtures.mjs": {
+    "bytes": 955,
+    "sha256": "89be0c9dedde4003a2685bb42883c2dc73e6ccf86545f4846dfee34847aff80d"
+  },
+  "tests/fixtures/knowledge-delivery-packages-builder.ts": {
+    "bytes": 19428,
+    "sha256": "7c989ceab5433b1cfee30fcd3cdb4fcdc8e2653924783e7f5fb8320efa743a13"
+  },
+  "tests/fixtures/knowledge-delivery-packages/.gitattributes": {
+    "bytes": 111,
+    "sha256": "5ba23ed7247d63bec0a2e34bf459b20f4f1cb3163fc4c236f4e799d1c04cb8f9"
+  },
+  "tests/fixtures/knowledge-delivery-packages/README.md": {
+    "bytes": 3854,
+    "sha256": "d63bbdc4eb2d76bd4c51d1eaa7afbedcfbfc0d7c099784ef066b704bd2dfef93"
+  },
+  "tests/fixtures/knowledge-delivery-packages/archives/legal-semantic-cycle.zip": {
+    "bytes": 2616,
+    "sha256": "dbc0a73887379e0e03808ba3943aa1f1e1baebd23976a28a33c137e7b98ae392"
+  },
+  "tests/fixtures/knowledge-delivery-packages/archives/link-only.zip": {
+    "bytes": 1448,
+    "sha256": "d106a13866e6e52484bc1a67394a344064d35651d7270d01beec242d792b4572"
+  },
+  "tests/fixtures/knowledge-delivery-packages/archives/missing-body-dependency.zip": {
+    "bytes": 1848,
+    "sha256": "6f8faeac7a1adfd42ce0cceadf7e340e7ab14271d583169801355ca918af141b"
+  },
+  "tests/fixtures/knowledge-delivery-packages/archives/missing-semantics-dependency.zip": {
+    "bytes": 3168,
+    "sha256": "e0d8a5944fba667f32dd9d550cf0f1d8459ee37e3825ffbeddb83e635e810dc4"
+  },
+  "tests/fixtures/knowledge-delivery-packages/archives/normal-minimal.zip": {
+    "bytes": 1118,
+    "sha256": "2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a"
+  },
+  "tests/fixtures/knowledge-delivery-packages/archives/normal-three-repacked.zip": {
+    "bytes": 15383,
+    "sha256": "e57c9143a91f59e0d5a54f16ea58e0693afb6cd4c4e8a77a2ea3b9f28f2957ba"
+  },
+  "tests/fixtures/knowledge-delivery-packages/archives/normal-three.zip": {
+    "bytes": 15338,
+    "sha256": "70290e2e1e692b56471379bae97d867caa32c4997224bc7d695262440ebae615"
+  },
+  "tests/fixtures/knowledge-delivery-packages/archives/partial-items.zip": {
+    "bytes": 1862,
+    "sha256": "e8cd1515846fc2c50319db03255e54e613eb926140e91b4f96940d9534f6d63a"
+  },
+  "tests/fixtures/knowledge-delivery-packages/archives/same-version-different.zip": {
+    "bytes": 1177,
+    "sha256": "90ebfbb4a962f37143944e2abf1d4c476769eeaa94f5f5850915d37754ab4779"
+  },
+  "tests/fixtures/knowledge-delivery-packages/archives/unsupported-semantics.zip": {
+    "bytes": 2155,
+    "sha256": "6eace70d1adf7ad1211fda0a40bd29a841cd302471107e7945f9842211486e59"
+  },
+  "tests/fixtures/knowledge-delivery-packages/expected.json": {
+    "bytes": 14535,
+    "sha256": "29940f59f8bfe012715f4e2c127e0f1da7afeb9bd9f2dd14a8cce390ec84c648"
+  },
+  "tests/fixtures/knowledge-delivery-packages/legal-semantic-cycle/content/example.md": {
+    "bytes": 10,
+    "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d"
+  },
+  "tests/fixtures/knowledge-delivery-packages/legal-semantic-cycle/manifest.json": {
+    "bytes": 1571,
+    "sha256": "38ae60becf801214004ec18b87e769e1455085f44b8983c268736ab3ead0680e"
+  },
+  "tests/fixtures/knowledge-delivery-packages/legal-semantic-cycle/semantics/cycle.json": {
+    "bytes": 683,
+    "sha256": "9da1d98357751ffe3a54c8190f47e5ba0cef96b68f03bc3efb6c921f18caf924"
+  },
+  "tests/fixtures/knowledge-delivery-packages/link-only/evidence/link.json": {
+    "bytes": 137,
+    "sha256": "8e8d40118c3b0771c3f0ef2a6f0fb0d5c93fb639547a7fc0c9caa60ea94b710f"
+  },
+  "tests/fixtures/knowledge-delivery-packages/link-only/manifest.json": {
+    "bytes": 1075,
+    "sha256": "c0436f0333d5fdf0766b248d55de44ba6287b9bbf4b9fd6fef9df49b835e084c"
+  },
+  "tests/fixtures/knowledge-delivery-packages/missing-body-dependency/content/example.md": {
+    "bytes": 10,
+    "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d"
+  },
+  "tests/fixtures/knowledge-delivery-packages/missing-body-dependency/manifest.json": {
+    "bytes": 1602,
+    "sha256": "a265a1ff71a7c2b4a16c4b33a3a25ef216da7bc648901a3bf3603ca763317f25"
+  },
+  "tests/fixtures/knowledge-delivery-packages/missing-semantics-dependency/content/example.md": {
+    "bytes": 10,
+    "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d"
+  },
+  "tests/fixtures/knowledge-delivery-packages/missing-semantics-dependency/manifest.json": {
+    "bytes": 2068,
+    "sha256": "60368139b165a6d6ccf0900def14acaed43df7821b4ac5750495342589047b26"
+  },
+  "tests/fixtures/knowledge-delivery-packages/missing-semantics-dependency/semantics/dependency.json": {
+    "bytes": 728,
+    "sha256": "34d05bae279ec29e1756307f4dc30404c732288e727d8dc2ac26a9b23cc966b2"
+  },
+  "tests/fixtures/knowledge-delivery-packages/normal-minimal/content/example.md": {
+    "bytes": 10,
+    "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d"
+  },
+  "tests/fixtures/knowledge-delivery-packages/normal-minimal/manifest.json": {
+    "bytes": 872,
+    "sha256": "82ea220d637ce8379d65d753118a7578507e264e972d4a76ee5eb72b2a9bdbd7"
+  },
+  "tests/fixtures/knowledge-delivery-packages/normal-three/content/synthetic-definition.md": {
+    "bytes": 153,
+    "sha256": "972bdb458e3351c9ba53f550528f4c313eeb2121c0e4f6eef7dcd99fb526f890"
+  },
+  "tests/fixtures/knowledge-delivery-packages/normal-three/content/synthetic-field-mapping.md": {
+    "bytes": 147,
+    "sha256": "4a9631a91a28b7277ef402a71863b41189671d606785b121055dd97faf098a25"
+  },
+  "tests/fixtures/knowledge-delivery-packages/normal-three/content/synthetic-rule.md": {
+    "bytes": 129,
+    "sha256": "ac2a9dedfc85d94eb10bdadd26765cb936f5d9c1f2e0dab4c689e3c498b378d6"
+  },
+  "tests/fixtures/knowledge-delivery-packages/normal-three/evidence/synthetic-record.json": {
+    "bytes": 122,
+    "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba"
+  },
+  "tests/fixtures/knowledge-delivery-packages/normal-three/manifest.json": {
+    "bytes": 10043,
+    "sha256": "9a0f61ce90fb1f12212d97c5a83142f762026d77b3cce7b153b7d65d491739da"
+  },
+  "tests/fixtures/knowledge-delivery-packages/normal-three/semantics/synthetic-definition.json": {
+    "bytes": 724,
+    "sha256": "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace"
+  },
+  "tests/fixtures/knowledge-delivery-packages/normal-three/semantics/synthetic-field-mapping.json": {
+    "bytes": 1374,
+    "sha256": "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74"
+  },
+  "tests/fixtures/knowledge-delivery-packages/normal-three/semantics/synthetic-rule.json": {
+    "bytes": 1252,
+    "sha256": "c86e8df2063a1e019dad9c555fe2393b4c9a70446a4cb793b26decc529a68112"
+  },
+  "tests/fixtures/knowledge-delivery-packages/normal-three/verification/read-only.txt": {
+    "bytes": 166,
+    "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0"
+  },
+  "tests/fixtures/knowledge-delivery-packages/partial-items/content/example.md": {
+    "bytes": 10,
+    "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d"
+  },
+  "tests/fixtures/knowledge-delivery-packages/partial-items/manifest.json": {
+    "bytes": 1616,
+    "sha256": "324dd99282642e60a8b234cc020dfe8f7d19cb070b884b0eca00db8637fea95c"
+  },
+  "tests/fixtures/knowledge-delivery-packages/receiver-scenarios.json": {
+    "bytes": 16135,
+    "sha256": "94a94bd7fb908b007752f07c5ae056f4f12003924e2293124df0807016b80257"
+  },
+  "tests/fixtures/knowledge-delivery-packages/same-version-different/content/example.md": {
+    "bytes": 69,
+    "sha256": "e31cd92712b9b3fcc78a52abb68966dd1b42a1342164c9a705f0e40932ba4806"
+  },
+  "tests/fixtures/knowledge-delivery-packages/same-version-different/manifest.json": {
+    "bytes": 872,
+    "sha256": "a27ab91168c2418d8e1d962622e3bacb0296455525e61b2c6e5b4ecd109eddaf"
+  },
+  "tests/fixtures/knowledge-delivery-packages/unsupported-semantics/content/example.md": {
+    "bytes": 10,
+    "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d"
+  },
+  "tests/fixtures/knowledge-delivery-packages/unsupported-semantics/manifest.json": {
+    "bytes": 1581,
+    "sha256": "92c98ba23b79a093db8719a1d63e49f141dcfcd82092564a99626eb9910babc8"
+  },
+  "tests/fixtures/knowledge-delivery-packages/unsupported-semantics/semantics/unsupported.json": {
+    "bytes": 200,
+    "sha256": "4ccb58ab99defffabe5059aacedf03cd0b3e9eaf3a44584df848a68cfc776cf7"
+  },
+  "tests/server/knowledge-delivery-packages.test.ts": {
+    "bytes": 16346,
+    "sha256": "7f690bbac5951262b9d2c1aed316480acb290315a069be2d5bca9c41ee0e39f7"
+  }
+}

@@ -27,3 +27,13 @@ receiver-scenarios在包外，明确synthetic/executed=false；只给KC4并发�
 纯计算复用当前knowledgeFingerprint及BE02 requestDigest（fixture.knowledge.receive动作，未注册生产command），不是KC27内容hash或既有回执。数据仍synthetic/executed=false，种子计划/接收/原操作查询尚未执行，由KC4真实消费者续验。Python另一实现实际复算local/external/package/transport/request摘要与精确引用，13永久包级测试通过。初次TS2375指出draft sources refs与confirmed snapshots类型差异，改为从已知空draft中显式省略未提供sources再组成合成正式快照，原typecheck失败保留；新typecheck通过，不改业务实现。
 
 修正完整作者check现为 **326/326核心**、0fail/cancel/skip，type/bounds/build/smoke/audit0全部通过，原命令/输出见evidence/frozen-request-repair。原324/11仅对应ac7当时输入，不能当修正候选验证；所有9规范目录/10ZIP bytes未变，仅包外receiver数据及相关helper/test/README更新。仍待新完整候选冷非作者/实际head/PR/mainCI/合并结案，不能称本包或整阶段已交付。
+
+## d146完整复核与实际head
+
+完整候选 **d146b1567b25005d2afdb2ef12af964e9b363c5b** 冷非作者独立核108路径、KC2-01–12/适用KC48/职责/RU01及无可见UI影响 **PASS**，无actionable。[完整报告](evidence/independent-d146b15/report.md) SHA256 **8fa73ec685104db616ed2c11b6fca0bf99ee9962b3eefc04c8d143a2af85d6d6**，全文发布[7618024111](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/62#issuecomment-7618024111)并精确回读，25份原证据/脚本与报告原字节归档。
+
+非作者本人实际独立标准zipfile/受限JCS/BE02跨实现576断言、原13包测试、原MAIL13、type/bounds/coverage通过；真实write:false入口图main65/index5/app93，fixture/KC1/Ajv生产不可达，核定无可见UI影响，不因目录名自行免图。其原MAIL目标1.845秒/全13为24.07秒，实际heldHits1/new document/disabled true/单保存及准确历史，dist如实ac7 dirty、产品源/配置/原测试与d146等价，不冒称dist已d146；这些是其自跑，作者或CI结果另列。
+
+实际d146 head run **48765710518** 双SUCCESS：Node25 job **149916772086**、Node26 job **149916771691**，各 **326核心**，Node26全 **173浏览器**、0fail/cancel/skip，type/bounds/build/smoke/audit0；Node25按CI不运行浏览器，MAIL原例CI实际2525.866541ms。两decoded原日志逐字保全；非作者也独立获取远端原log与此字节完全匹配，不以workflow元数据绿代实际执行。原ac7取消及UNKNOWN不改，不将新字段修正说成修复旧取消根因。
+
+末次仅本包结果/任务与复核/实际CI证据归档，产品/测试/生成输入/依赖/配置不再变；仍待末静态非作者沿用核定、最终head/PR/main实际CI、squash/精确回读结案后继续KC3。本包不称完整KC48或整阶段完成。

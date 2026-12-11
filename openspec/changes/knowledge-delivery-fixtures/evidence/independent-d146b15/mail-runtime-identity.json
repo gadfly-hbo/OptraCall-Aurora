@@ -1,0 +1,51 @@
+{
+  "build": {
+    "commit": "ac7b0ada70969d6fb90ab91f320e387770050866",
+    "dirty": true,
+    "hostSha256": "45a1f5f5548670ea55f1d6fb4bc4eaf83f8ac1dd519830e6e1f9436e30c26588",
+    "client": {
+      "app.js": "8033ab226e198369311d102c4fe5f4c99258d0a857ede8d56470c967bc81741d",
+      "app.css": "8ec93144fa54aa81be90c4f3c1867eb5e17f406561f9dccb9b2b93e07603ad8f",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "actualHashes": {
+    "dist/server/main.mjs": "45a1f5f5548670ea55f1d6fb4bc4eaf83f8ac1dd519830e6e1f9436e30c26588",
+    "dist/client/app.js": "8033ab226e198369311d102c4fe5f4c99258d0a857ede8d56470c967bc81741d",
+    "dist/client/app.css": "8ec93144fa54aa81be90c4f3c1867eb5e17f406561f9dccb9b2b93e07603ad8f",
+    "dist/client/index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01",
+    "tests/browser/mail.test.mjs": "e2f0739b78be6cf39ab4ec56d495a2c47f811abe1e8feda964e1a6f3d7bc88fa",
+    "tests/browser/mail-host.mjs": "15ed4eb80b77b97565d705c227fad4b0e357d24b7e067fde5ca0e6504356a6b0"
+  },
+  "productionEquivalentAc7ToD146": true,
+  "delta": [
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/ac7-node25.log",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/ac7-node26-fail.log",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/cross-implementation-after-freeze.json",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/frozen-request-green.log",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/frozen-request-red.log",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-audit.log",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-boundaries.log",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-build.log",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-check-results.json",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-core.log",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-smoke.log",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-typecheck.log",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/mail-original-complete.log",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/mail-original-diagnostic.log",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/mail-runtime-build.json",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/manifest.json",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/review-lead.txt",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/run-check.py",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/typecheck-frozen-request-fixed.log",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/typecheck-frozen-request.log",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/verify-frozen-requests.json",
+    "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/verify-frozen-requests.py",
+    "openspec/changes/knowledge-delivery-fixtures/result.md",
+    "openspec/changes/knowledge-delivery-fixtures/tasks.md",
+    "tests/fixtures/knowledge-delivery-packages-builder.ts",
+    "tests/fixtures/knowledge-delivery-packages/README.md",
+    "tests/fixtures/knowledge-delivery-packages/receiver-scenarios.json",
+    "tests/server/knowledge-delivery-packages.test.ts"
+  ]
+}

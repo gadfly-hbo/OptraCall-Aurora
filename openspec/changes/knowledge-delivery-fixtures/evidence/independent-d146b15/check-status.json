@@ -1,0 +1,36 @@
+[
+  {
+    "name": "typecheck",
+    "command": [
+      "python3",
+      "/workspace/artifacts/aurora-subreaper.py",
+      "env",
+      "GOMAXPROCS=2",
+      "UV_THREADPOOL_SIZE=1",
+      "NODE_OPTIONS=--v8-pool-size=1",
+      "bash",
+      "scripts/run-with-node.sh",
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "boundaries",
+    "command": [
+      "python3",
+      "/workspace/artifacts/aurora-subreaper.py",
+      "env",
+      "GOMAXPROCS=2",
+      "UV_THREADPOOL_SIZE=1",
+      "NODE_OPTIONS=--v8-pool-size=1",
+      "bash",
+      "scripts/run-with-node.sh",
+      "npm",
+      "run",
+      "check:boundaries"
+    ],
+    "exit": 0
+  }
+]

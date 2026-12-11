@@ -1,0 +1,15 @@
+{
+  "node": 25,
+  "bytes": 73991,
+  "sha256": "1e034d7d23d1a67e03dbbacf16d30f4218e4a057935a702e64f93358bd921e04",
+  "remoteDecodedEqualsRootArchive": true,
+  "checkout": "d146b1567b25005d2afdb2ef12af964e9b363c5b",
+  "counts": [
+    "ℹ tests 326",
+    "ℹ pass 326",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0"
+  ],
+  "mail": []
+}

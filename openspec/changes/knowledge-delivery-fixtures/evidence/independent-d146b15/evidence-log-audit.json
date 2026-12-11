@@ -1,0 +1,371 @@
+{
+  "logs": [
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/final-delivery/head-65518a8-node25.log",
+      "sha256": "d79006f7baf1bc83b9a3cb31eb9c6a6f05f30b93623e991a8ae57c7900ed59ba",
+      "bytes": 71112,
+      "counts": [
+        "ℹ tests 313",
+        "ℹ pass 313",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/final-delivery/head-65518a8-node26.log",
+      "sha256": "ab716b1c6badff195441b19b444a992b57cab96d29ad1e298a7e3809d086eb18",
+      "bytes": 103629,
+      "counts": [
+        "ℹ tests 313",
+        "ℹ pass 313",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ tests 173",
+        "ℹ pass 173",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/final-delivery/main-b7d5027-node25.log",
+      "sha256": "8479bc99e461eb388a73f260b33ffe986e682cb4956ff9f2d6e95264cab98dd7",
+      "bytes": 71036,
+      "counts": [
+        "ℹ tests 313",
+        "ℹ pass 313",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/final-delivery/main-b7d5027-node26.log",
+      "sha256": "119f0bf1ad2c8a75a4f61bc105571cd241ae8cd52e5f18dfbc4e9b75ba5046a8",
+      "bytes": 103091,
+      "counts": [
+        "ℹ tests 313",
+        "ℹ pass 313",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ tests 173",
+        "ℹ pass 173",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/final-delivery/pr61-node25.log",
+      "sha256": "39d193cafe05de73254d59161d5aa02397639c807fc6ae1989b62aab1e6c680d",
+      "bytes": 71876,
+      "counts": [
+        "ℹ tests 313",
+        "ℹ pass 313",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/final-delivery/pr61-node26.log",
+      "sha256": "48769b371b781010ebd34c0cc3a98431dc63a8448c4a39752c2fc9a2c1f94c06",
+      "bytes": 103734,
+      "counts": [
+        "ℹ tests 313",
+        "ℹ pass 313",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ tests 173",
+        "ℹ pass 173",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/author/fixtures-complete-first.log",
+      "sha256": "f11306fc9c735fe5121cbdf5423fa75e2389f3161a0ff66d407dc9d14ff8b027",
+      "bytes": 1764,
+      "counts": [
+        "ℹ tests 11",
+        "ℹ pass 11",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/author/fixtures-first-green.log",
+      "sha256": "78405269b220b19ad71a790ddb1a1693af5542cea3d8087d4b42011381c9c78e",
+      "bytes": 389,
+      "counts": [
+        "ℹ tests 2",
+        "ℹ pass 2",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/author/fixtures-red.log",
+      "sha256": "238a6ec5ba4a6a57b93b80fa662c07626df3e64642726b8cb10718375d1b3cc9",
+      "bytes": 2757,
+      "counts": [
+        "ℹ tests 2",
+        "ℹ pass 0",
+        "ℹ fail 2",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ],
+      "failureLines": [
+        "✖ KC2-01/02/03 approved minimum ships actual10-byte body and valid fixed declaration without synthetic receipt facts (1.239481ms)",
+        "✖ KC2-01 three synthetic definitions/rules/field mappings remain distinct exact declarations, not real operational conclusions (0.342457ms)",
+        "✖ failing tests:",
+        "✖ KC2-01/02/03 approved minimum ships actual10-byte body and valid fixed declaration without synthetic receipt facts (1.239481ms)",
+        "✖ KC2-01 three synthetic definitions/rules/field mappings remain distinct exact declarations, not real operational conclusions (0.342457ms)"
+      ]
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/author/full-audit.log",
+      "sha256": "6d8c5c8f3d7684adb070417bd608d01ae90aa3dc26a65af03ffda4955f38d9a3",
+      "bytes": 24,
+      "counts": [],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/author/full-boundaries.log",
+      "sha256": "1735e1ddab6a2dae4a37fd86d7f7916a054c7dad621e81b955c2e35722977bc0",
+      "bytes": 135,
+      "counts": [],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/author/full-build.log",
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb",
+      "bytes": 131,
+      "counts": [],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/author/full-core.log",
+      "sha256": "3952e6ee47ab1e3910dd2a714fbc2bf016000d5e14837d652163702ed2d1ec19",
+      "bytes": 40994,
+      "counts": [
+        "ℹ tests 324",
+        "ℹ pass 324",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/author/full-smoke.log",
+      "sha256": "3f48ed77f1f7241e304635dadd0d9dee72d2c1e648471dd818e69a7c472e146a",
+      "bytes": 189,
+      "counts": [],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/author/full-typecheck.log",
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+      "bytes": 52,
+      "counts": [],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/author/generate-first.log",
+      "sha256": "1643bf6d7c175df8061cfb40901b7b3723be01630ca50f4e3fd694453a784a41",
+      "bytes": 88,
+      "counts": [],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/author/typecheck-complete.log",
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+      "bytes": 52,
+      "counts": [],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/author/typecheck-first.log",
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+      "bytes": 52,
+      "counts": [],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/ac7-node25.log",
+      "sha256": "9288c1afa58744969057e6a05573211c9d03b968e6076a5aa35440d2c2778b47",
+      "bytes": 73686,
+      "counts": [
+        "ℹ tests 324",
+        "ℹ pass 324",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/ac7-node26-fail.log",
+      "sha256": "17f32ba95dd8b765e0eaf88be7d8b8fc0e6f484c485d185b7bd3dbc0aa029ef0",
+      "bytes": 105437,
+      "counts": [
+        "ℹ tests 324",
+        "ℹ pass 324",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ tests 173",
+        "ℹ pass 172",
+        "ℹ fail 0",
+        "ℹ cancelled 1",
+        "ℹ skipped 0"
+      ],
+      "failureLines": [
+        "2026-12-11T10:28:17.1819828Z ✖ browser MAIL ML04: original save recovery waits for the current Task read after reopening (15059.92512ms)",
+        "2026-12-11T10:28:17.1828723Z ✖ failing tests:",
+        "2026-12-11T10:28:17.1829828Z ✖ browser MAIL ML04: original save recovery waits for the current Task read after reopening (15059.92512ms)",
+        "2026-12-11T10:28:17.1830426Z   'test timed out after 15000ms'"
+      ]
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/frozen-request-green.log",
+      "sha256": "a109e3f91a1dbdbe8dfb5f5c1fb61a5430d5a36a4f4c32798c07acb0a8c88c86",
+      "bytes": 2094,
+      "counts": [
+        "ℹ tests 13",
+        "ℹ pass 13",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/frozen-request-red.log",
+      "sha256": "b1472708a48f382eb569734d38f2dff134228c52b0d575d141dc8fbb4fd7821c",
+      "bytes": 3024,
+      "counts": [
+        "ℹ tests 12",
+        "ℹ pass 11",
+        "ℹ fail 1",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ],
+      "failureLines": [
+        "✖ KC2-09 exact frozen receiver fixtures bind workspace, package, selections, local versions, scopes, bytes and original operation to a reproducible request digest (1.818656ms)",
+        "✖ failing tests:",
+        "✖ KC2-09 exact frozen receiver fixtures bind workspace, package, selections, local versions, scopes, bytes and original operation to a reproducible request digest (1.818656ms)",
+        "  AssertionError [ERR_ASSERTION]: workspace must be frozen, not implied",
+        "    code: 'ERR_ASSERTION',"
+      ]
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-audit.log",
+      "sha256": "6d8c5c8f3d7684adb070417bd608d01ae90aa3dc26a65af03ffda4955f38d9a3",
+      "bytes": 24,
+      "counts": [],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-boundaries.log",
+      "sha256": "1735e1ddab6a2dae4a37fd86d7f7916a054c7dad621e81b955c2e35722977bc0",
+      "bytes": 135,
+      "counts": [],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-build.log",
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb",
+      "bytes": 131,
+      "counts": [],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-core.log",
+      "sha256": "0d197795d45d98ee2f37f9c55b5d259808130020ec1ca5d94f8f7259e95ba759",
+      "bytes": 41315,
+      "counts": [
+        "ℹ tests 326",
+        "ℹ pass 326",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-smoke.log",
+      "sha256": "3f48ed77f1f7241e304635dadd0d9dee72d2c1e648471dd818e69a7c472e146a",
+      "bytes": 189,
+      "counts": [],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/full-typecheck.log",
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+      "bytes": 52,
+      "counts": [],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/mail-original-complete.log",
+      "sha256": "ffa1dd48940adf4406217146c486ff060cd38b5fdf3aec88172b631e957dcd73",
+      "bytes": 2265,
+      "counts": [
+        "ℹ tests 13",
+        "ℹ pass 13",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/mail-original-diagnostic.log",
+      "sha256": "dcf97ca74492eeaa94230c07522f4ab09df3942a3e5d4c3640e16916f760be6f",
+      "bytes": 14659,
+      "counts": [
+        "ℹ tests 1",
+        "ℹ pass 1",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0"
+      ],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/typecheck-frozen-request-fixed.log",
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+      "bytes": 52,
+      "counts": [],
+      "failureLines": []
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-fixtures/evidence/frozen-request-repair/typecheck-frozen-request.log",
+      "sha256": "01ca94c41abbcdb6dc214b88b62642c39552e2510c3f44bad94f9598e6f0508b",
+      "bytes": 1043,
+      "counts": [],
+      "failureLines": [
+        "tests/fixtures/knowledge-delivery-packages-builder.ts(57,8): error TS2375: Type '{ category: KnowledgeCategory; summary: string; owner: string | null; tags: string[]; scope: string; conditions: string; validFrom: string | null; validUntil: string | null; source: string; externalConfirmation: { by: string | null; at: string | null; }; ... 4 more ...; originals: never[]; }' is not assignable to type 'KnowledgeSnapshot' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties."
+      ]
+    }
+  ],
+  "ru01HistoricalBytesMeaningUnchanged": true,
+  "ru01CurrentScope": "KC1 reuse selection/actual current primitives, not historical function migration"
+}
