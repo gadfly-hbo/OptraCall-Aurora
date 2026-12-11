@@ -1,0 +1,23 @@
+KC3 工程最终回执（本包交付，接续KC4）
+
+目标KC3-01–12已按本包范围完成：ZIP/同结构目录/实际已接收准确E离线合同、官方受限读包/真实bytes/CRC/SHA/Frontmatter与有界准确依赖、来源/范围/权利分维、统一I06材料保存/原操作/取消与UNKNOWN/准确重开下载、schema19→20保旧数据/原件/回执及真实UI。材料保存不产生正式知识/语义ready，KC4正式知识接收仍待；不称全KC48、阶段3/4或0.1.0完成。
+
+已授权 squash [PR65](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/65)；实际main **79bde68165b2656c696cc832f26040fab271c849**，云端本地main已安全快进同SHA，唯一origin未改，只有原attachments未跟踪、未纳入提交。产品源fef9c7b2505614b096552cdd935a64e6d72ad157→完整受核88657020845b4f565a15814e5e8452e83813d8a0→末静态最终head **689b4d6105c8c48ca61507bc45b99c50d575f057**；PR实际checkout **e8d25be1e8fc560d031bcd304a2478d33e820db0**。最终head/PR checkout/main三者实际Git tree均 **0cd63744de5c2b5fd6ce3b1f2042c5ec4c16742d**，不是用tree替代真实逐轮CI。
+
+三轮真实检查均completed/success，逐job原始日志核实际checkout：
+- head [48795530321](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/48795530321)：Node25 job150019550985 / Node26 job150019551316。
+- PR [48796618509](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/48796618509)：Node25 job150023340596 / Node26 job150023340994。
+- main push [48797618323](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/48797618323)：Node25 job150026880971 / Node26 job150026881507。
+每轮各358核心，Node26原正常CI配置全181浏览器，最终0fail/cancel/skip，type/bounds/build/smoke/audit0。Node25按原CI不运行浏览器，不将job有条件跳过混称测试跳过。六份完整raw已保存/workspace/artifacts/kc3-final-delivery，下一包会最小归档到本包evidence/final-delivery；不只留临时路径，以上原始GitHub jobs当前可访问。
+
+完整非作者[7622485086](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64#issuecomment-7622485086)/[原报告](https://github.com/gadfly-hbo/OptraCall-Aurora/blob/79bde68165b2656c696cc832f26040fab271c849/openspec/changes/knowledge-package-intake/evidence/cold-review-8865702/report.md) PASS，report SHA256 **f02e3b738ff51856c6527701779ed9e7b3bbb9f72331b52d7a2c8565daf59d39**，79公开证据索引 **27e480aa36757c51b753be41d5226fe557309778fbdb6731a42baf913b4d10a3**。独立32相关核心、9真ZIP、11原浏览器、13真实冻结/产品状态全部完成并亲看图、KC3-01–12及职责复用矩阵齐备。末静态[7622532154](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64#issuecomment-7622532154) PASS，报告SHA256 **069b13f068f53588bbb8cd463afc81336a1b3f7a4310775b58e2a1d2c761bdd9**；核84静态差异/79原证据逐字一致，未改要求或产品/构建/配置/输入，可沿用实物及完整复核。末静态报告全文及SHA已在该可访问回执，下一包连同六CI raw最小归档。
+
+root编码前实读并操作冻结04；产品fef六原图全部亲看，在本chat实际展示冲突阻断/保存记录，前39ff适用预检/保存/缺原件图也已展示；PR前另实际展示非作者12项矩阵和已知限制。只有连续阶段3/4免逐候选等待，不称用户单包已验收。本地single-process等公开限线程只证应用行为/画面，proxy/@font-face local警告、进程隔离/代理/字体非认证限制明确保留；正常远端三轮181另证。没有patch vendor/SDK、替换fetch、放宽原断言或超时。
+
+首轮4d完整非作者REQUEST_CHANGES原文7621597473及P2双Frontmatter头优先级反例保留；永久14向量先实际RED，再最小修正逐个检查所有显式头、非法类型/null不被遮住，独立9ZIP及真实UI复验关闭P2。原352四FAIL、旧CLI/CJS构建/fixture工程错误、导航/连接拒绝/旧AC07/KM超时、作者定向11的3pass/6fail/2cancel、正常多进程当次pthread EAGAIN及中断都保原记录；补测PASS不倒改原事实，不追溯给所有UNKNOWN定同因。
+
+命令通道阻塞后自行恢复，所有自建session最终均已退出。曾用官方GitHub API保全两文件到000f并核本地blob相同，正常merge保全WIP；未reset/clean/覆写历史。合并后CLI读取遇认证提示：已由连接核权限/公开可见性，使用仅本次公开只读Git覆盖旧认证头成功fetch并安全快进，未改全局凭据或origin；写入/合并仍用已连接GitHub工具，不向用户索要新权限或秘密。
+
+数据/回退：只新增真实材料/意图和schema20，原件/旧正式记录保全。迁移前19备份与新20事实分别保留；不承诺旧代码能读20，不以恢复旧库覆盖新材料。Git交付不等于设备/用户采用；两Mac/上游三仓/AO/真实模型/Pi1.4.0/Semantica0.7.0/云/市场/发布均未操作或提前接线。
+
+按连续授权接续KC4正式知识接收，再按G/REFS/WH/OLOCAL、KLOCAL余项及SEM/KC5/PI0/PIA依赖持续推进，直到阶段3和4全部完成后停住。本包Issue仅在本回执全文精确回读后关闭completed。

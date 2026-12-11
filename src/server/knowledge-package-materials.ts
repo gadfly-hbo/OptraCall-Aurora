@@ -1,3 +1,6 @@
+import {projectKnowledgeDelivery} from '../shared/knowledge-reception-projection.ts';
+import {parsePackageKnowledgeDraft} from '../shared/knowledge-package-input.ts';
+import type {PackageKnowledgeDraftInput,PackageKnowledgeDraft} from '../shared/knowledge-package-contracts.ts';
 import type {DatabaseSync} from 'node:sqlite';
 import type {LocalActor} from '../shared/root-contracts.ts';
 import type {ContentCommands,StoreContentInput,StoredContent} from '../shared/content-contracts.ts';
@@ -16,6 +19,7 @@ import {requestDigest,runOperation,runTransaction,storageAvailable} from './reli
 import type {SQLOutputValue} from 'node:sqlite';
 export type PackageMaterialBytes={kind:'zip';bytes:Uint8Array}|{kind:'directory';files:{path:string;bytes:Uint8Array}[]}|null;
 export interface PackageMaterialCommands {
+ draft(input:PackageKnowledgeDraftInput,bytes:PackageMaterialBytes,signal?:AbortSignal):Promise<PackageKnowledgeDraft>;
  inspect(input:PackagePreflightInput,bytes:PackageMaterialBytes,signal?:AbortSignal):Promise<PackagePreflight>;
  save(input:PackageMaterialInput,bytes:PackageMaterialBytes,signal?:AbortSignal):Promise<PackageMaterialReceipt>;
  resume(workspaceId:string,operationId:string,signal?:AbortSignal):Promise<PackageMaterialReceipt>;
@@ -74,6 +78,7 @@ export function createPackageMaterialCommands(db:DatabaseSync,workspaceId:string
   return runOperation(db,workspaceId,actor,input.operationId,request(input),()=>({contract:'aurora.knowledge-package-material-receipt/1',receiptId:String(r.receipt_id),workspaceId,operationId:input.operationId,requestDigest:String(r.request_digest),intent:'save_materials',origin:plan.origin,inspection:plan.inspection,materials:result,actor:{kind:'local',id:String(r.actor_id),name:String(r.actor_name)},recordedAt:new Date().toISOString(),knowledge:'not_requested',semantics:'not_requested'} as PackageMaterialReceipt),fail);
  }
  return {
+  async draft(value,bytes,signal){const input=parse(()=>parsePackageKnowledgeDraft(value)),prepared=await prepare({workspaceId:input.workspaceId,source:input.source},bytes,signal),row=prepared.read.inspection.declaration?.items[input.index],item=row?.item;if(!item||!row.fingerprint)fail('INVALID_STATE');const payload=[...prepared.read.payloads.values()].find(b=>sha(b)===item!.snapshot.body.sha256);if(!payload)fail('INVALID_STATE');let body:string;try{body=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(payload);}catch{return fail('INVALID_STATE');}return {contract:'aurora.knowledge-package-draft/1',workspaceId,index:input.index,inspectionDigest:prepared.preflight.inspectionDigest,external:{namespace:item!.namespace,item_id:item!.item_id,item_version:item!.item_version,fingerprint:row!.fingerprint!},bodySha256:item!.snapshot.body.sha256,snapshot:projectKnowledgeDelivery(item!,body),formalKnowledge:'not_requested',semantics:'not_requested'};},
   async inspect(value,bytes,signal){return (await prepare(value,bytes,signal)).preflight;},
   async save(value,bytes,signal){
    const input=parse(()=>parsePackageMaterialInput(value));scope(input.workspaceId);checkPackageSignal(signal);const digest=requestDigest(workspaceId,actor,request(input)),prior=row(workspaceId,input.operationId);if(prior&&prior.request_digest!==digest)fail('OPERATION_CONFLICT');

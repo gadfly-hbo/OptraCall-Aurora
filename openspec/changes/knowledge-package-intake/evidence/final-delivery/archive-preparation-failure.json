@@ -1,0 +1,6 @@
+{
+  "sourceBytes": 4460,
+  "copiedBytes": 4461,
+  "incorrectCopySha256": "4b2f53d67544febdff4850cc810706025c3ef40e229226feb9bb34be0ad96151",
+  "cause": "String tool capture copied with an extra trailing newline; exact original report never changed. Preparation assertion failed before manifest generation."
+}

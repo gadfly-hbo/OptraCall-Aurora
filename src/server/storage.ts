@@ -1,3 +1,6 @@
+import {createKnowledgeReception} from './knowledge-reception.ts';
+import type {KnowledgeReceptionCommands} from './knowledge-reception.ts';
+import {KNOWLEDGE_RECEPTION_SCHEMA} from './knowledge-reception-schema.ts';
 import {KNOWLEDGE_MANAGEMENT_SCHEMA} from './knowledge-management-schema.ts';
 import {migrateKnowledgePackageSchema} from './knowledge-package-schema.ts';
 import {KNOWLEDGE_SCHEMA} from './knowledge-schema.ts';
@@ -38,6 +41,7 @@ export interface WorkspaceStore {
   forActor(actor: LocalActor): RootCommands;
   contentsForActor(actor:LocalActor):ContentCommands;
   packagesForActor(actor:LocalActor):PackageMaterialCommands;
+  receptionsForActor(actor:LocalActor):KnowledgeReceptionCommands;
   close(): void;
 }
 
@@ -109,7 +113,7 @@ function readWorkspace(database: DatabaseSync): WorkspaceInfo {
 
 function validateDatabase(database: DatabaseSync): { version: number; workspace: WorkspaceInfo } {
   const version = Number(database.prepare('PRAGMA user_version').get()?.user_version);
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
   if (database.prepare('PRAGMA application_id').get()?.application_id !== APPLICATION_ID) {
     throw new StorageInitializationError('Existing database is not an Aurora storage database.');
   }
@@ -193,6 +197,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
           if(version<18)database.exec(KNOWLEDGE_SOURCE_SCHEMA);
           if(version<19)database.exec(KNOWLEDGE_MANAGEMENT_SCHEMA);
           if(version<20)migrateKnowledgePackageSchema(database);
+          if(version<21)database.exec(KNOWLEDGE_RECEPTION_SCHEMA);
           database.exec(`PRAGMA application_id = ${APPLICATION_ID}`);
           database.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
         }
@@ -216,6 +221,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
         if (closed) throw new StorageInitializationError('Aurora storage is closed.');
         return createRootCommands(openedDatabase, workspace.id, actor,createContentCommands(openedDatabase,workspace.id,actor,dataDir));
       },
+      receptionsForActor(actor){if(closed)throw new StorageInitializationError('Workspace store is closed.');const contents=createContentCommands(openedDatabase,workspace.id,actor,dataDir),root=createRootCommands(openedDatabase,workspace.id,actor,contents),materials=createPackageMaterialCommands(openedDatabase,workspace.id,actor,contents,root.knowledge.sources);return createKnowledgeReception(openedDatabase,workspace.id,actor,materials,root.knowledge);},
       packagesForActor(actor){if(closed)throw new StorageInitializationError('Workspace store is closed.');const contents=createContentCommands(openedDatabase,workspace.id,actor,dataDir),root=createRootCommands(openedDatabase,workspace.id,actor,contents);return createPackageMaterialCommands(openedDatabase,workspace.id,actor,contents,root.knowledge.sources);},
       contentsForActor(actor){
         if(closed)throw new StorageInitializationError('Aurora storage is closed.');

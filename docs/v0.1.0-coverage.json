@@ -300,11 +300,12 @@
         "KC2",
         "I06F"
       ],
-      "status": "partial",
+      "status": "delivered",
       "acceptance": "ZIP/同结构目录/E 准确包统一离线合同，受限解析、声明/路径/完整性/身份隔离/有界依赖和原件保全；不执行包内容、不联网补材料。",
       "evidence": [
         "openspec/changes/knowledge-package-intake/result.md",
-        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64"
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/65",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64#issuecomment-7623028366"
       ]
     },
     {
@@ -314,9 +315,12 @@
         "KC3",
         "KBASE"
       ],
-      "status": "pending",
+      "status": "partial",
       "acceptance": "材料/知识两意图、准确预览/差异、一次所选批量确认、每知识整体事务/独立项部分成功、生产身份/同版冲突、外部→本地准确映射、三维实际回执。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/knowledge-package-reception/spec.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/66"
+      ]
     },
     {
       "id": "SEM",
@@ -20550,9 +20554,12 @@
           "KC1",
           "KC3"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-package-intake/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64#issuecomment-7623028366"
+        ],
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 KC3已由PR65/main79及最终7623028366按本责任交付；不扩张到KC4/语义/整阶段。"
       }
     },
     {
@@ -20573,9 +20580,12 @@
           "KC1",
           "KC3"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-package-intake/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64#issuecomment-7623028366"
+        ],
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 KC3已由PR65/main79及最终7623028366按本责任交付；不扩张到KC4/语义/整阶段。"
       }
     },
     {
@@ -20596,9 +20606,12 @@
           "KC1",
           "KC3"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-package-intake/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64#issuecomment-7623028366"
+        ],
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 KC3已由PR65/main79及最终7623028366按本责任交付；不扩张到KC4/语义/整阶段。"
       }
     },
     {
@@ -20619,9 +20632,12 @@
           "KC1",
           "KC3"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-package-intake/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64#issuecomment-7623028366"
+        ],
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 KC3已由PR65/main79及最终7623028366按本责任交付；不扩张到KC4/语义/整阶段。"
       }
     },
     {
@@ -20642,9 +20658,12 @@
           "KC1",
           "KC3"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-package-intake/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64#issuecomment-7623028366"
+        ],
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 KC3已由PR65/main79及最终7623028366按本责任交付；不扩张到KC4/语义/整阶段。"
       }
     },
     {
@@ -20665,9 +20684,12 @@
           "KC1",
           "KC3"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-package-intake/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64#issuecomment-7623028366"
+        ],
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 KC3已由PR65/main79及最终7623028366按本责任交付；不扩张到KC4/语义/整阶段。"
       }
     },
     {
@@ -20688,9 +20710,12 @@
           "KC1",
           "KC3"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-package-intake/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64#issuecomment-7623028366"
+        ],
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 KC3已由PR65/main79及最终7623028366按本责任交付；不扩张到KC4/语义/整阶段。"
       }
     },
     {
@@ -20711,9 +20736,12 @@
           "KC1",
           "KC3"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-package-intake/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64#issuecomment-7623028366"
+        ],
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 KC3已由PR65/main79及最终7623028366按本责任交付；不扩张到KC4/语义/整阶段。"
       }
     },
     {
@@ -22617,9 +22645,12 @@
         "packages": [
           "KC3"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-package-intake/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64#issuecomment-7623028366"
+        ],
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 KC3已由PR65/main79及最终7623028366按本责任交付；不扩张到KC4/语义/整阶段。"
       }
     },
     {

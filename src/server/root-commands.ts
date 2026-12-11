@@ -1,3 +1,8 @@
+import type {KnowledgeReceptionReceipt} from '../shared/knowledge-delivery-contracts.ts';
+import type {KnowledgeReceptionItemReceipt} from '../shared/knowledge-reception-contracts.ts';
+import type {PackageMaterialReceipt} from '../shared/knowledge-package-contracts.ts';
+import {createPackageMaterialCommands} from './knowledge-package-materials.ts';
+import {createPackageSourceReader} from './knowledge-package-source.ts';
 import {createKnowledgeManagement} from './knowledge-management.ts';
 import type {KnowledgeManagementReceipt} from '../shared/knowledge-management-contracts.ts';
 import {createKnowledgeCommands} from './knowledge.ts';
@@ -41,7 +46,7 @@ import type {
   EditRootInput, LifecycleInput, CloseRootInput, CaseStatusInput, RootClosure,
 } from '../shared/root-contracts.ts';
 
-export type RootStoredResult = KnowledgeManagementReceipt | KnowledgeReceipt | AcceptanceReceipt | GapCommunicationReceipt | DeliveryReceipt | SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
+export type RootStoredResult = KnowledgeReceptionReceipt | KnowledgeReceptionItemReceipt | PackageMaterialReceipt | KnowledgeManagementReceipt | KnowledgeReceipt | AcceptanceReceipt | GapCommunicationReceipt | DeliveryReceipt | SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
 export type RootErrorCode = 'PROJECT_RETIRED' | 'INVALID_INPUT' | 'FORBIDDEN' | 'NOT_FOUND' | 'PARENT_CLOSED'
   | 'REVISION_CONFLICT' | 'OPERATION_CONFLICT' | 'STORAGE_UNKNOWN' | 'INVALID_STATE';
 export class RootCommandError extends Error {
@@ -334,7 +339,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),...(contents?{contents}:{}),
   });
   const deliveries=createDeliveryCommands(db,{validateResponse:(taskId,gapId,basis,replaces)=>acceptance.validateResponse(taskId,gapId,basis,replaces),receivedResponse:(taskId,gapId,deliveryId,version,op)=>acceptance.receivedResponse(taskId,gapId,deliveryId,version,op),tasks:()=>repos.task.list(),strategies,workspaceId,actor,scope,operation,fail,uuid,text,canonical,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),sourceHistory,briefs:briefCommands,collaboration,...(contents?{contents}:{})});
-  const knowledge:KnowledgeCommands=createKnowledgeCommands(db,{workspaceId,actor,scope,operation,fail,uuid,management:createKnowledgeManagement(db,{workspaceId,actor,scope,operation,fail,uuid,get:(space,id)=>knowledge.get(space,id),version:(space,id,n)=>knowledge.version(space,id,n)}),...(contents?{contents}:{}),sources:createKnowledgeSources(db,{workspaceId,actor,scope,fail,deliveries,knowledge:(id,n)=>knowledge.version(workspaceId,id,n)})});
+  const knowledge:KnowledgeCommands=createKnowledgeCommands(db,{workspaceId,actor,scope,operation,fail,uuid,management:createKnowledgeManagement(db,{workspaceId,actor,scope,operation,fail,uuid,get:(space,id)=>knowledge.get(space,id),version:(space,id,n)=>knowledge.version(space,id,n)}),...(contents?{contents}:{}),sources:createKnowledgeSources(db,{workspaceId,actor,scope,fail,deliveries,...(contents?{packages:createPackageSourceReader(db,workspaceId,actor.id,()=>createPackageMaterialCommands(db,workspaceId,actor,contents,knowledge.sources),contents)}:{}),knowledge:(id,n)=>knowledge.version(workspaceId,id,n)})});
   const acceptance=createAcceptanceCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,canonical,sourceHistory,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),deliveries,collaboration,briefs:briefCommands,...(contents?{contents}:{})});
   return {
     knowledge,acceptance,deliveries,

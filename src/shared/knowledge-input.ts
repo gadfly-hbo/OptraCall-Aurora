@@ -41,7 +41,7 @@ export function parseKnowledgeQuery(value:Partial<KnowledgeQuery>={}):KnowledgeQ
 }
 export function parseKnowledgeSourceRef(value:unknown):KnowledgeSourceRef{
  if(!knowledgeObject(value))return bad();
- if(value.kind==='knowledge'){
+ if(value.kind==='knowledge'||value.kind==='package'){
   keys(value,['kind','workspaceId','id','version','fingerprint']);
   if(!knowledgeId(value.workspaceId)||!knowledgeId(value.id)||!knowledgeInteger(value.version,1)||typeof value.fingerprint!=='string'||!/^[a-f0-9]{64}$/u.test(value.fingerprint))bad();
  }else if(value.kind==='delivery'){

@@ -1,3 +1,4 @@
+import type {KnowledgeSourceRef} from './knowledge-source-contracts.ts';
 import type {LocalActor} from './root-contracts.ts';
 import type {StoredContent} from './content-contracts.ts';
 
@@ -42,10 +43,10 @@ export type KnowledgeReceptionOutcome=
  | {state:'accepted'|'unchanged';local:KnowledgeReceptionLocalRef}
  | {state:'blocked'|'conflict'|'failed'|'unknown';local:null};
 export interface KnowledgeReceptionSourceMapping {
- external:ExternalKnowledgeRef&{fingerprint:string};local:KnowledgeReceptionLocalRef;
+ external:ExternalKnowledgeRef&{fingerprint:string};local:KnowledgeReceptionLocalRef;relation:'original'|'adapted'|'derived';originId:string;sourceReference:Extract<KnowledgeSourceRef,{kind:'package'}>;
 }
 export interface KnowledgeReceptionItemResult {
- external:ExternalKnowledgeRef&{fingerprint:string};knowledge:KnowledgeReceptionOutcome;
+ index:number;external:(ExternalKnowledgeRef&{fingerprint:string})|null;knowledge:KnowledgeReceptionOutcome;
  semantics:{state:KnowledgeSemanticResult;reason:string|null};
  reason:string|null;actualScope:string[];nextStep:string|null;
  materials:StoredContent[];sourceMapping:KnowledgeReceptionSourceMapping|null;

@@ -74,7 +74,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   const store = openWorkspaceStore(dataDir);
   const management = store.forActor(actor);
   const contents=store.contentsForActor(actor);
-  const packages=store.packagesForActor(actor),handlePackages=createKnowledgePackageHttp(packages,store.workspace.id);
+  const packages=store.packagesForActor(actor),handlePackages=createKnowledgePackageHttp(packages,store.workspace.id,store.receptionsForActor(actor));
   const allowedHosts = new Set<string>();
   const server = createServer(async (request, response) => {
     request.on('error', () => { /* A cancelled read owns no business operation to retry. */ });

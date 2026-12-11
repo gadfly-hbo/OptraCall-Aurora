@@ -7,7 +7,7 @@ import type {KnowledgeSources,KnowledgeSourceRef,KnowledgeSourceSnapshot,Knowled
 import {parseKnowledgeSourceRef,parseKnowledgeSourceQuery,KnowledgeInputError} from '../shared/knowledge-input.ts';
 import {canonicalJson} from '../shared/canonical-json.ts';
 import type {RootErrorCode} from './root-commands.ts';
-interface Port {workspaceId:string;actor:LocalActor;scope(w:unknown):void;fail(code:RootErrorCode):never;deliveries:DeliveryCommands;knowledge(id:string,n:number):KnowledgeDetail}
+interface Port {workspaceId:string;actor:LocalActor;scope(w:unknown):void;fail(code:RootErrorCode):never;deliveries:DeliveryCommands;knowledge(id:string,n:number):KnowledgeDetail;packages?:{read(ref:Extract<KnowledgeSourceRef,{kind:'package'}>,signal?:AbortSignal):Promise<{snapshot:KnowledgeSourceSnapshot;body:string|null}>;verify(ref:Extract<KnowledgeSourceRef,{kind:'package'}>,snapshot:KnowledgeSourceSnapshot):void}}
 const hash=(text:string)=>createHash('sha256').update(text,'utf8').digest('hex');
 export function createKnowledgeSources(db:DatabaseSync,p:Port):KnowledgeSources{
  const w=p.workspaceId;
@@ -29,7 +29,7 @@ export function createKnowledgeSources(db:DatabaseSync,p:Port):KnowledgeSources{
   directory(space,value){p.scope(space);return read(()=>{const q=parse(()=>parseKnowledgeSourceQuery(value)),like='%'+q.q.replace(/[\\%_]/gu,'\\$&')+'%';
    let from:string,fields:string,order:string,args:SQLInputValue[],match:string;
    if(q.kind==='knowledge'){
-    from=' FROM knowledge_versions v WHERE v.workspace_id=?';args=[w];fields="v.knowledge_id id,v.version,v.fingerprint,json_extract(v.metadata_json,'$.name') name";order='v.recorded_at DESC,v.knowledge_id,v.version DESC';match=" AND (json_extract(v.metadata_json,'$.name') LIKE ? ESCAPE '\\' OR json_extract(v.metadata_json,'$.summary') LIKE ? ESCAPE '\\')";
+    from=' FROM knowledge_versions v WHERE v.workspace_id=?';args=[w];fields="v.knowledge_id id,v.version,v.fingerprint,CAST(json_extract(v.metadata_json,'$.name') AS BLOB) name";order='v.recorded_at DESC,v.knowledge_id,v.version DESC';match=" AND (json_extract(v.metadata_json,'$.name') LIKE ? ESCAPE '\\' OR json_extract(v.metadata_json,'$.summary') LIKE ? ESCAPE '\\')";
    }else{
     // The same current actor restriction as I06F; exact qualification is still
     // performed by DeliveryCommands before any selected body is returned.
@@ -42,11 +42,12 @@ export function createKnowledgeSources(db:DatabaseSync,p:Port):KnowledgeSources{
    }
    const totalReadable=Number(db.prepare('SELECT count(*) n'+from).get(...args)!.n),where=q.q?from+match:from,filtered=q.q?[...args,like,like]:args,matched=Number(db.prepare('SELECT count(*) n'+where).get(...filtered)!.n);
    const rows=db.prepare('SELECT '+fields+where+' ORDER BY '+order+' LIMIT ? OFFSET ?').all(...filtered,q.limit,q.offset);
-   const items:KnowledgeSourceCandidate[]=rows.map(row=>{const reference:KnowledgeSourceRef=q.kind==='knowledge'?{kind:'knowledge',workspaceId:w,id:String(row.id),version:Number(row.version),fingerprint:String(row.fingerprint)}:{kind:'delivery',workspaceId:w,taskId:String(row.task_id),deliveryId:String(row.delivery_id),version:Number(row.version),materialId:String(row.material_id),contentId:String(row.content_id),receiptId:row.receipt_id===null?null:String(row.receipt_id)};return {reference,name:String(row.name),label:`${q.kind==='knowledge'?'知识':'已接收材料'} · ${String(row.name)} · v${Number(row.version)}`};});
+   const items:KnowledgeSourceCandidate[]=rows.map(row=>{const reference:KnowledgeSourceRef=q.kind==='knowledge'?{kind:'knowledge',workspaceId:w,id:String(row.id),version:Number(row.version),fingerprint:String(row.fingerprint)}:{kind:'delivery',workspaceId:w,taskId:String(row.task_id),deliveryId:String(row.delivery_id),version:Number(row.version),materialId:String(row.material_id),contentId:String(row.content_id),receiptId:row.receipt_id===null?null:String(row.receipt_id)};return {reference,name:row.name instanceof Uint8Array?Buffer.from(row.name).toString('utf8'):String(row.name),label:`${q.kind==='knowledge'?'知识':'已接收材料'} · ${row.name instanceof Uint8Array?Buffer.from(row.name).toString('utf8'):String(row.name)} · v${Number(row.version)}`};});
    return {contract:'aurora.knowledge-sources/1',workspaceId:w,query:q,totalReadable,matched,items,nextOffset:q.offset+items.length<matched?q.offset+items.length:null};});
   },
   async read(space,value,signal){const ref=reference(space,value);signal?.throwIfAborted();let result:Omit<KnowledgeSourcePreview,'contract'|'workspaceId'>;
    if(ref.kind==='knowledge')result=knowledge(ref);
+   else if(ref.kind==='package'){if(!p.packages)return p.fail('INVALID_STATE');result=await p.packages.read(ref,signal);}
    else{
     const {selection,bytes}=await p.deliveries.readSelectedMaterial(w,ref.taskId,ref.deliveryId,ref.version,ref.materialId,signal);let body:string|null=null;
     if(selection.content.representation.kind==='text'||/\.(md|txt)$/iu.test(selection.content.name)||['text/plain','text/markdown'].includes(selection.content.mediaType)){
@@ -56,6 +57,6 @@ export function createKnowledgeSources(db:DatabaseSync,p:Port):KnowledgeSources{
    }
    signal?.throwIfAborted();p.scope(w);try{canonicalJson(result.snapshot);}catch{p.fail('INVALID_STATE');}return {contract:'aurora.knowledge-source/1',workspaceId:w,...result};
   },
-  verify(space,snapshot){const ref=reference(space,snapshot.reference),current=ref.kind==='knowledge'?knowledge(ref).snapshot:delivery(ref,p.deliveries.selectedMaterial(w,ref.taskId,ref.deliveryId,ref.version,ref.materialId),snapshot.textSha256);if(canonicalJson(current)!==canonicalJson(snapshot))p.fail('REVISION_CONFLICT');},
+  verify(space,snapshot){const ref=reference(space,snapshot.reference);if(ref.kind==='package'){if(!p.packages)return p.fail('INVALID_STATE');p.packages.verify(ref,snapshot);return;}const current=ref.kind==='knowledge'?knowledge(ref).snapshot:delivery(ref,p.deliveries.selectedMaterial(w,ref.taskId,ref.deliveryId,ref.version,ref.materialId),snapshot.textSha256);if(canonicalJson(current)!==canonicalJson(snapshot))p.fail('REVISION_CONFLICT');},
  };
 }

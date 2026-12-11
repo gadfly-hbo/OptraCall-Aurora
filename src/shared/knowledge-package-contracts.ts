@@ -1,3 +1,4 @@
+import type {KnowledgeDraftSnapshot} from './knowledge-contracts.ts';
 import type {KnowledgeDeliveryInspection,KnowledgeSemanticInspection,ExternalKnowledgeRef,KnowledgeContractIssueCode} from './knowledge-delivery-contracts.ts';
 import type {StoredContent,StoreContentInput} from './content-contracts.ts';
 import type {KnowledgeSourceRef,KnowledgeSourceSnapshot} from './knowledge-source-contracts.ts';
@@ -25,3 +26,6 @@ export interface PackageMaterialReceipt {contract:'aurora.knowledge-package-mate
 export interface PackageMaterialOperation {contract:'aurora.knowledge-package-operation/1';workspaceId:string;operationId:string;status:'pending'|'completed';sourceQualification:'not_applicable'|'current'|'changed'|'unavailable';input:PackageMaterialInput;inspection:KnowledgePackageInspection;materials:PackageMaterialEntry[];receipt:PackageMaterialReceipt|null;startedAt:string}
 export interface PackageMaterialDirectory {contract:'aurora.knowledge-package-materials/1';workspaceId:string;offset:number;total:number;items:{operationId:string;name:string;status:'pending'|'completed';recordedAt:string}[];nextOffset:number|null}
 export interface PackageMaterialPlan {inspection:KnowledgePackageInspection;origin:PackageMaterialOrigin;entries:{path:string;role:PackageMaterialEntry['role'];input:StoreContentInput|null;reason:string|null;existing:StoredContent|null}[]}
+
+export interface PackageKnowledgeDraftInput extends PackagePreflightInput {index:number}
+export interface PackageKnowledgeDraft {contract:'aurora.knowledge-package-draft/1';workspaceId:string;index:number;inspectionDigest:string;external:ExternalKnowledgeRef&{fingerprint:string};bodySha256:string;snapshot:KnowledgeDraftSnapshot;formalKnowledge:'not_requested';semantics:'not_requested'}

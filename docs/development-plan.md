@@ -1,5 +1,8 @@
 # 前端＋后端整套开发计划
 
+**当前实施：** KC3已由[PR65](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/65)/main `79bde68165b2656c696cc832f26040fab271c849`及[工单64最终7623028366](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64#issuecomment-7623028366)结案；最终head/PR/main各358核心、Node26正常全181浏览器通过，原P2/REQUEST_CHANGES/FAIL/UNKNOWN及本地浏览器模式限制保留。现按连续第3/4步授权实施[KC4工单66](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/66)，正式知识接收/准确映射/逐项回执尚在研，不等待逐包确认。KLOCAL仍partial，G/REFS/WH/OLOCAL及SEM/KC5/PI0/PIA沿原责任继续，不称整阶段或0.1完成，不操作两Mac。以下旧文字保历史身份。
+
+
 **当前实施：** KC2已由[PR63](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/63)/main `f85df3ce5dd588680d8bb13c321f0e17be39b027`及[工单62最终7618464403](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/62#issuecomment-7618464403)结案，实际最终head/PR/main各326核心、Node26全173浏览器通过；原ac7取消1/UNKNOWN及冻结请求RED保留。现按连续第3/4步授权实施[KC3工单64](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64)，安全读包与材料保存纵向切片尚在研，未正式知识接收/语义启用；不等待逐包确认。KLOCAL仍partial，KC4、G/REFS/WH/OLOCAL及SEM/KC5/PI0/PIA按原责任继续，不称整阶段或0.1完成，不操作两Mac。以下旧文字保历史身份。
 
 
