@@ -1,0 +1,36 @@
+{
+  "base": "8427732de6516b76da7c1faf16bc323751bc3775",
+  "head": "c707741bc627b496f892806ac7fc455a5d8c9be3",
+  "candidateFiles": 93,
+  "priorIndependentArchiveByteEqual": 15,
+  "authorIndexedEvidenceHashMatch": 39,
+  "packageAndLockUnchangedSincePrior": true,
+  "protectedUnchanged": [
+    "src/client",
+    "scripts",
+    ".github",
+    "reference",
+    "docs/engineering-workflow.md",
+    "docs/ui-baseline.md",
+    "docs/brand-visual-delta.md"
+  ],
+  "ownRuns": [
+    {
+      "name": "independent-probes",
+      "exit": 0,
+      "seconds": 0.841
+    },
+    {
+      "name": "permanent16",
+      "exit": 0,
+      "seconds": 1.428
+    },
+    {
+      "name": "entry-graphs",
+      "exit": 0,
+      "seconds": 0.413
+    }
+  ],
+  "independent63": 63,
+  "mediaUrlChecks": 64
+}

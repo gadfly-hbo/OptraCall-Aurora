@@ -1,0 +1,390 @@
+{
+  "node": "v26.14.0",
+  "passed": 64,
+  "networkCalls": 0,
+  "results": [
+    {
+      "kind": "media",
+      "value": "plain",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "application/",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "application/json\r\nX-Fake: yes",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "application/\u0000",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "text /plain",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain; broken",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain; x=\"unterminated",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain; x=",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain; x=\"a\u0000b\"",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain; x=\"ab\"",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain; x=\"a\nb\"",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain; x=\"a\\\rb\"",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain\n",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain\r",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain ",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "/plain",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "text/",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "text//plain",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "media",
+      "value": "application/json",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "media",
+      "value": "Text/Plain",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "media",
+      "value": "application/vnd.vendor+json",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain; charset=utf-8",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain;charset=\"UTF-8\"",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain; note=\"a;b\"",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain; title=\"quote\\\" and slash\\\\\"",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain; empty=\"\"",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain; x=\"a\tb\"",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain\t;\tcharset=utf-8\t",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "media",
+      "value": "application/vnd.vendor+json; title*=utf-8''%E4%B8%AD",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "media",
+      "value": "text/plain; one=1; two=\"é\"",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "url",
+      "value": "https://\u0000",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "url",
+      "value": "https://[invalid-host",
+      "expected": "rejected",
+      "actual": "blocked"
+    },
+    {
+      "kind": "url",
+      "value": "https://#fragment",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "url",
+      "value": "https:///path",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "url",
+      "value": "https://:443/path",
+      "expected": "rejected",
+      "actual": "blocked"
+    },
+    {
+      "kind": "url",
+      "value": "https://user@:443/path",
+      "expected": "rejected",
+      "actual": "blocked"
+    },
+    {
+      "kind": "url",
+      "value": "https://source.invalid:65536/path",
+      "expected": "rejected",
+      "actual": "blocked"
+    },
+    {
+      "kind": "url",
+      "value": "https://source.invalid:-1/path",
+      "expected": "rejected",
+      "actual": "blocked"
+    },
+    {
+      "kind": "url",
+      "value": "https://source.invalid:abc/path",
+      "expected": "rejected",
+      "actual": "blocked"
+    },
+    {
+      "kind": "url",
+      "value": "https://999.999.999.999/",
+      "expected": "rejected",
+      "actual": "blocked"
+    },
+    {
+      "kind": "url",
+      "value": "https://[::1",
+      "expected": "rejected",
+      "actual": "blocked"
+    },
+    {
+      "kind": "url",
+      "value": "https://[::1]:65536/",
+      "expected": "rejected",
+      "actual": "blocked"
+    },
+    {
+      "kind": "url",
+      "value": "https://a\\b/",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "url",
+      "value": "https://a/\n",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "url",
+      "value": "https://a/\r",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "url",
+      "value": "https://a/\u0000",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "url",
+      "value": "https://a/",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "url",
+      "value": "https://a /b",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "url",
+      "value": "https://",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "url",
+      "value": "http://?x",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "url",
+      "value": "javascript://host/path",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "url",
+      "value": "ftp://host/path",
+      "expected": "rejected",
+      "actual": "invalid"
+    },
+    {
+      "kind": "url",
+      "value": "HTTP://Source.Invalid/Exact?x=1#Part",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "url",
+      "value": "https://例子.测试/定义?版本=1#位置",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "url",
+      "value": "https://[2001:db8::1]:443/a%20b",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "url",
+      "value": "https://[::1]:65535/",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "url",
+      "value": "https://host.invalid:0/",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "url",
+      "value": "https://source.invalid:8443/a?x=1#section",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "url",
+      "value": "https://host.invalid/a%2Fb?q=a%20b#s",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "url",
+      "value": "https://host.invalid",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "url",
+      "value": "http://host.invalid/a",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "url",
+      "value": "https://host.invalid:443/a",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "url",
+      "value": "https://例子.测试/路径?字=中",
+      "expected": "valid",
+      "actual": "valid"
+    },
+    {
+      "kind": "essence",
+      "expected": "raw manifest retained, unchanged item fingerprint",
+      "actual": "valid"
+    }
+  ]
+}

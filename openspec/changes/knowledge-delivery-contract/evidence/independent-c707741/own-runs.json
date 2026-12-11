@@ -1,0 +1,17 @@
+[
+  {
+    "name": "independent-probes",
+    "exit": 0,
+    "seconds": 0.841
+  },
+  {
+    "name": "permanent16",
+    "exit": 0,
+    "seconds": 1.428
+  },
+  {
+    "name": "entry-graphs",
+    "exit": 0,
+    "seconds": 0.413
+  }
+]

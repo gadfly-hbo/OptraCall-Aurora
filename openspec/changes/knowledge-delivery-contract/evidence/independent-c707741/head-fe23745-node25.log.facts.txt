@@ -1,0 +1,15 @@
+2026-12-11T09:32:29.6810493Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +fe2374570b950b8cb8a1d7ac846219f5db76c220:refs/remotes/origin/codex/kc1-contracts
+2026-12-11T09:32:37.8093318Z  * [new ref]         fe2374570b950b8cb8a1d7ac846219f5db76c220 -> origin/codex/kc1-contracts
+2026-12-11T09:32:37.8163533Z fe2374570b950b8cb8a1d7ac846219f5db76c220
+2026-12-11T09:32:40.0103087Z fe2374570b950b8cb8a1d7ac846219f5db76c220
+2026-12-11T09:32:47.1934785Z ✔ an already cancelled request performs no network work (0.206275ms)
+2026-12-11T09:32:49.3283771Z ✔ relative same-layer and shared imports pass; computed imports fail closed (17.847462ms)
+2026-12-11T09:32:49.3284690Z ✔ server cannot bypass source boundaries through absolute paths or module URLs (21.286347ms)
+2026-12-11T09:32:56.7603436Z ✔ AC02/10 actual payload loss blocks accepted; CAS, cancelled IO and insert rollback leave no partial conclusion (118.42412ms)
+2026-12-11T09:32:56.7676439Z ✔ H02/08: missing files/unknown selected refs and semantic gaps fail before formal handoff without rewriting old content (55.902074ms)
+2026-12-11T09:32:56.7688375Z ✔ H04: received is a separate manual stage, not a way to bypass unprovided material or create a duplicate first round (46.261505ms)
+2026-12-11T09:33:02.1523214Z ✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (1049.931463ms)
+2026-12-11T09:33:07.5088710Z ℹ tests 311
+2026-12-11T09:33:07.5089328Z ℹ pass 311
+2026-12-11T09:33:07.5089601Z ℹ fail 0
+2026-12-11T09:33:07.5090079Z ℹ cancelled 0

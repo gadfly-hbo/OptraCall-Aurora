@@ -1,0 +1,8 @@
+✔ AC02 real critical excerpt plus a complete auxiliary file stays readable but cannot pass or complete (1869.638429ms)
+✔ browser I04H review R5: answered and cancelled requests no longer claim to await handling (4057.897009ms)
+✔ STAR cancelled old promise never exits a later feature owning the same document root (1575.786949ms)
+✔ KS02/07 late cancelled reads and denied draft storage cannot overwrite existing text or dispatch confirmation (3442.141998ms)
+ℹ tests 173
+ℹ pass 173
+ℹ fail 0
+ℹ cancelled 0

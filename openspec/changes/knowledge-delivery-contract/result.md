@@ -27,3 +27,13 @@
 永久两项测试先实际RED（14pass/2fail），随后修正：固定Schema按token/quoted参数语法校验媒体类型，Node标准MIMEType仅用于校验和essence比较，保合法参数/大小写原文；URL先排非法控制字符/空authority，再由标准URL解析HTTP(S)主机/端口，保持国际化URL原文、不联网或改写为编码形式。格式库标准ASCII URI与合法国际化URL不同，实际探针保format-probe.mjs，不因直接启用ASCII uri格式误拒中文来源。新增INVALID_URL错误与字典同源，尚未产生任何生产接线/文件/正式写入。定向16/16通过，类型和新固定候选/非作者/真实CI待核；旧feCI不能冒充修正后CI。
 
 修正后 typecheck 和导入边界实际通过；完整生产入口未变，原173浏览器与不接线影响分析保明确输入身份，不能把原fe的311/173 CI冒称新候选。新固定head将执行全部313核心与173浏览器。
+
+## c707完整复核闭环
+
+修正完整候选 **c707741bc627b496f892806ac7fc455a5d8c9be3**，冷非作者93路径、原两P2受影响闭包及12项/适用KC48/职责矩阵最终 **PASS**，无剩余actionable。独立实际重跑63组、永久16项及自建64组MIME/URL回归，均0失败；原7反例、合法参数/转义/大小写/中文/IPv6/端口/非法控制字符/原值/指纹不变与fetch0均有自己脚本/原输出。三个生产入口write:false构建图65/7/93仍无KC1/Ajv可达，无可见UI影响核定沿事实成立，不制造截图或额外确认等待。
+
+[新完整报告](evidence/independent-c707741/report.md) SHA256 **b035280c7add375353baab36962f7f875e2a271efa5d45dd0e62cb15325129d9**，全文发布[7616536458](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/60#issuecomment-7616536458)并精确回读，报告/脚本/原输出原字节归档，旧REQUEST_CHANGES/未发布初稿/RED不覆盖。新候选head/最终静态/PR/main实际CI与合并仍按实际阶段核，不借独立PASS先称工程完成。
+
+实际修正c707 head run **48757001595** 双SUCCESS：Node25 job **149886912389**、Node26 job **149886911783**，原日志含完整checkout c707，各 **313核心**、Node26全 **173浏览器**，0fail/cancel/skip，type/bounds/build/smoke/audit0；Node25浏览器按CI不运行。两个新增格式反例实际在固定CI内运行通过。原decoded logs逐字读回一致后原字节归档，不把工作流元数据绿替代实际计数。
+
+本轮最后仅静态结果/任务、独立报告及日志归档，产品/测试/Schema/依赖/配置/原输入不再变；仍待末静态非作者核定沿用、最终head/PR/main实际CI、squash合并和最终精确回读结案。按用户连续授权完成后继续KC2，不停止在本包，不提前称KC48/第3/第4步完成。

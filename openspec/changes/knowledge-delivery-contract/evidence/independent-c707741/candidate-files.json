@@ -1,0 +1,472 @@
+{
+  "base": "8427732de6516b76da7c1faf16bc323751bc3775",
+  "head": "c707741bc627b496f892806ac7fc455a5d8c9be3",
+  "count": 93,
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 11582,
+      "sha256": "1aa879d519e2385fe05c62c2be146018fe7730bfa3122a197b79fed6508b74d6"
+    },
+    {
+      "path": "contracts/knowledge-delivery/0.1.0/README.md",
+      "bytes": 4512,
+      "sha256": "f0b70d65ce0872b0eceecbfe2fc39ea37d2d77bc728648f20bb44afba92a833d"
+    },
+    {
+      "path": "contracts/knowledge-delivery/0.1.0/compatibility.json",
+      "bytes": 534,
+      "sha256": "2b7f8c74035ca537569ac0779c1fa4aebfa36adeeb4a7a5602ccc372e023e524"
+    },
+    {
+      "path": "contracts/knowledge-delivery/0.1.0/errors.json",
+      "bytes": 3739,
+      "sha256": "1bbb7222a49b6f24062a7595b06b5be48abe3608f6ecf2b800a787cbacc5e9ca"
+    },
+    {
+      "path": "contracts/knowledge-delivery/0.1.0/manifest.schema.json",
+      "bytes": 18707,
+      "sha256": "b5c3ceac8cc390f45fa9820fdd5ed65f979df6dc94ca67416dbbb26e29d09e6c"
+    },
+    {
+      "path": "contracts/knowledge-delivery/0.1.0/semantic-dictionary.json",
+      "bytes": 10045,
+      "sha256": "6270285ea01355ce886e2444b3a75befe9dd39cbed60b285985f8561b870dd1a"
+    },
+    {
+      "path": "contracts/knowledge-delivery/0.1.0/semantics.schema.json",
+      "bytes": 13567,
+      "sha256": "e71237c933b7d613915494bf6706b20719c3c5a93dc6714d3c48f2fdda67494f"
+    },
+    {
+      "path": "docs/development-plan.md",
+      "bytes": 16303,
+      "sha256": "ab012af596226dddbb671da1d3460c5549996f8d643355eb65b8bc948ab521dd"
+    },
+    {
+      "path": "docs/v0.1.0-coverage.json",
+      "bytes": 880184,
+      "sha256": "81d7f0e74ed7b8092e6f1a210aa8dacf0ee3fa3c51b9b1831c73747b414ae3bd"
+    },
+    {
+      "path": "docs/v0.1.0-execution-plan.md",
+      "bytes": 21394,
+      "sha256": "8a187163b8a822b6329210d2686aecefd82dcd35b130e4f8fce6b808276d93a1"
+    },
+    {
+      "path": "docs/v0.1.0-task-index.md",
+      "bytes": 781667,
+      "sha256": "a2be2b20c95399675d1dd57a8dd52ddb7d87cd67c2fb7a69ca62dd65f91e53db"
+    },
+    {
+      "path": "openspec/changes/klocal-management/evidence/final-delivery/head-a8c1452-node25.log",
+      "bytes": 69328,
+      "sha256": "49836f77452f1c1da56d997d886b943daf28754df8ad132e3c8d86a45a979d40"
+    },
+    {
+      "path": "openspec/changes/klocal-management/evidence/final-delivery/head-a8c1452-node26.log",
+      "bytes": 100750,
+      "sha256": "c5d1f055621083273f09b13367c7d056b45d9660bac0975df41fc1b8128f0612"
+    },
+    {
+      "path": "openspec/changes/klocal-management/evidence/final-delivery/main8427732-node25.log",
+      "bytes": 68429,
+      "sha256": "4df1f1cbfab5f359a519ab52fbb2cc7f4fb1ee3c3f12d6c0b1c486670ed9b8b5"
+    },
+    {
+      "path": "openspec/changes/klocal-management/evidence/final-delivery/main8427732-node26.log",
+      "bytes": 100368,
+      "sha256": "84f2f9dce61460508cef50a5942c9d200c7e7ab2c4770b901909f28b43d2a838"
+    },
+    {
+      "path": "openspec/changes/klocal-management/evidence/final-delivery/pr59-mail-cancel-review.md",
+      "bytes": 4238,
+      "sha256": "ffdae30542f21d36ae59f6d782c6c7dc8e3da5aa97d307a73533fa285fa4c0d2"
+    },
+    {
+      "path": "openspec/changes/klocal-management/evidence/final-delivery/pr59-node25-final.log",
+      "bytes": 68617,
+      "sha256": "52c9542fe32efba0055275116f18bad7ea85051d02c74c8a5ca62c0e2ccb03fe"
+    },
+    {
+      "path": "openspec/changes/klocal-management/evidence/final-delivery/pr59-node25.log",
+      "bytes": 68617,
+      "sha256": "52c9542fe32efba0055275116f18bad7ea85051d02c74c8a5ca62c0e2ccb03fe"
+    },
+    {
+      "path": "openspec/changes/klocal-management/evidence/final-delivery/pr59-node26-attempt1-fail.log",
+      "bytes": 100401,
+      "sha256": "eedfe87113906bb80efb97e2cdcf432c7ad639b827185878b613f378e43e547b"
+    },
+    {
+      "path": "openspec/changes/klocal-management/evidence/final-delivery/pr59-node26-attempt2.log",
+      "bytes": 101219,
+      "sha256": "2311183c4a6d65098e910bff2227a571bd74ad7478cde94f1084ba34094effc2"
+    },
+    {
+      "path": "openspec/changes/klocal-management/evidence/final-delivery/static-review-a8c1452.md",
+      "bytes": 5313,
+      "sha256": "460b7457933400a994647d642a285182d1b61098ffee44ffc979e57862fd0fa2"
+    },
+    {
+      "path": "openspec/changes/klocal-management/result.md",
+      "bytes": 12258,
+      "sha256": "04d52fbf33896a0b219970abc33fea7f6559cb1aba31d493276700af476ceb5e"
+    },
+    {
+      "path": "openspec/changes/klocal-management/tasks.md",
+      "bytes": 1060,
+      "sha256": "0bc690fc109f5ed54865603f3423ddbebd7302e3ab1a1e129790a5a81de7a7d8"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/.gitattributes",
+      "bytes": 117,
+      "sha256": "52d16f6f6165ca37dcdc5b55a7bcaf3990697fbd92c75ecfe55b9badd2d9769c"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/ajv-formats-metadata.json",
+      "bytes": 356,
+      "sha256": "a8ac3441a2acacaacb32f00ca35110f758d0627c1f52c513f1fe8262c4229691"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/ajv-metadata.json",
+      "bytes": 214,
+      "sha256": "ef01cd05a6c822fb0ba5d9dc7f50a52151a1bb49148e25973b4e13043e8a18e9"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/ajv-source.json",
+      "bytes": 281,
+      "sha256": "6c01abda01fcd462200793bcba8d468aae037a50fa2826c453715a534ccdb6d7"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/boundaries-media-url.log",
+      "bytes": 135,
+      "sha256": "1735e1ddab6a2dae4a37fd86d7f7916a054c7dad621e81b955c2e35722977bc0"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/contract-complete.log",
+      "bytes": 2438,
+      "sha256": "524c1a89e32ff29e3787b1ea99998bf1b005edbf03be4dd2ab9c5a2d75cc0250"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/contract-node-limit.log",
+      "bytes": 2727,
+      "sha256": "40af62f643f58cae088eed6c13b72a2f8cb80ecbb4c571ed9a91132fe1caa744"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/contract-tests-first.log",
+      "bytes": 2272,
+      "sha256": "2f45f244cc4293e2f9fd2744256e487d317f120a97b54f6a55087720b6b6ae5a"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/dependency-provenance.json",
+      "bytes": 1206,
+      "sha256": "c0c9dc75b58b606d844e3809cbb2b0ebc7e9c6a7dc3551b93d7f9850b0f66bcc"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/format-probe.mjs",
+      "bytes": 825,
+      "sha256": "7b8f7816d7a661a837efdbac3a73722552b1bdc0dffbe0bd3532b2ac73f10bba"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/full-audit.log",
+      "bytes": 24,
+      "sha256": "6d8c5c8f3d7684adb070417bd608d01ae90aa3dc26a65af03ffda4955f38d9a3"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/full-boundaries.log",
+      "bytes": 135,
+      "sha256": "1735e1ddab6a2dae4a37fd86d7f7916a054c7dad621e81b955c2e35722977bc0"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/full-browser.log",
+      "bytes": 24333,
+      "sha256": "fdbaea44cf1d6bc673ddc0d9409ab149bf0a6ff417aed32bb1b4d9ba0d36489e"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/full-build.log",
+      "bytes": 131,
+      "sha256": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/full-check-results.json",
+      "bytes": 403,
+      "sha256": "60d7d1ff201187255a555ecfcaa04cdbbdd7f351b7b27f4cd5718b897dae3c2b"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/full-core.log",
+      "bytes": 39084,
+      "sha256": "706da17de0a0fa5d03f6f4fa641eb9f48315571dbcd9c8f1dda30ef398454447"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/full-smoke.log",
+      "bytes": 189,
+      "sha256": "3f48ed77f1f7241e304635dadd0d9dee72d2c1e648471dd818e69a7c472e146a"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/full-typecheck.log",
+      "bytes": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/head-fe23745-node25.log",
+      "bytes": 70782,
+      "sha256": "81cfa44cba99e2489f62195c1d093f9e5aa38f339392871f0de08d3925af089d"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/head-fe23745-node26.log",
+      "bytes": 102755,
+      "sha256": "9282e6de7540f40539faf2f06fe3e348af0bb842396c1e101cba191253cfda1f"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/inspector-first.log",
+      "bytes": 588,
+      "sha256": "d8bb0bf06d977d79c611ce93a04bbe1f7809525c0f555d1a245516ade4f03749"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/inspector-formats.log",
+      "bytes": 588,
+      "sha256": "510e76e75203e04e1ad22194fc37a07df8f751d92d8d620119fb48e2134ebd0e"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/inspector-red.log",
+      "bytes": 1396,
+      "sha256": "87733e740408bfc0c969e21e9267d2391838dce15817b2723f5b3f9f5b87ea3b"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/install-ajv-formats.log",
+      "bytes": 26,
+      "sha256": "3aaebaa2eaaa64a2dd9626fbefcb7b50a36bff8ea1df9d8273a572d6dd2f1943"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/install-ajv.log",
+      "bytes": 24,
+      "sha256": "b56ce165f3a0569fb322251c8418c162942d9f7829706abdb3f21d5f365d5393"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/manifest.json",
+      "bytes": 3641,
+      "sha256": "9f00ac87d759bedbfeb40e13cfd75b9946054e0915323ee91509f2f1bf1d1d4d"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/media-url-final-green.log",
+      "bytes": 2718,
+      "sha256": "2e96a20b6ca057251f77703b5fb2536309d6a90664ed0b3bf0b81dec957f96c5"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/media-url-green.log",
+      "bytes": 2722,
+      "sha256": "6c36818b32d301b9b8a7df489337766968eea2d1db6b020638e687b55a234b8b"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/media-url-red.log",
+      "bytes": 4645,
+      "sha256": "b0895e09ad33c070c20fe7d2fbe2e95c54c5b3d2a93529e569d37834ede63e7a"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/run-check.py",
+      "bytes": 1017,
+      "sha256": "9550109a09da6184daaa1672ab26c0ce036bbd4302142e20344d47875d10e0f5"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/runtime-build.json",
+      "bytes": 390,
+      "sha256": "6a605064d655b338c8d13db111e7aeb3a5c8a64f26110bc4fa51b5efcc61e2da"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/schema-first.log",
+      "bytes": 3199,
+      "sha256": "9d1279eafbf0eb3c30dd4cca9496c4b94495e85df6cc73d4de948cce806540a6"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/schema-red.log",
+      "bytes": 2459,
+      "sha256": "0775876420fdf8686bd4828eaf7da304e2d041b7b7ee81aa9312fe2e32446cb5"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/schema-second.log",
+      "bytes": 421,
+      "sha256": "0f230159569567dd3e50def528e133fb0ebf5ca7d18336d0aa28966c7123e653"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/source-readset.json",
+      "bytes": 910,
+      "sha256": "7140c9b3937d48e50f3b16ddd9014f143060396e0658df0e224b2cebdde4aa39"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/typecheck-first.log",
+      "bytes": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/typecheck-formats-second.log",
+      "bytes": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/typecheck-formats.log",
+      "bytes": 481,
+      "sha256": "2ed17b1a517f15160617e6000b5c9b959fa5ca53ba220ef38e7a186abccede56"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/typecheck-media-url.log",
+      "bytes": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/typecheck-registry.log",
+      "bytes": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/author/typecheck-tests.log",
+      "bytes": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/independent-fe23745/archive-manifest.json",
+      "bytes": 1430,
+      "sha256": "87c7d6fe196760a642347827c1652563d9ed35b6f257427cfbfc10d9b5664d74"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/independent-fe23745/candidate-files.json",
+      "bytes": 13558,
+      "sha256": "8a389f93e2c632a9ae2b836b5a306f48d6289547bd33595e2e3612edfd109304"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/independent-fe23745/entry-graphs.json",
+      "bytes": 7210,
+      "sha256": "d15883345e5cefbce7d17c436eaa8326d4bf94e833838086a23f0ff88cbc33cb"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/independent-fe23745/entry-graphs.log",
+      "bytes": 213,
+      "sha256": "e0fa151a7d7e4ace7c570f16173c224a702ff198cfacb1aa00e9072f1d993e7e"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/independent-fe23745/entry-graphs.mjs",
+      "bytes": 1217,
+      "sha256": "873354a4e43bd21ffcbadd456f2b6f8f2a7882b047679b0a2ff29c0f068a99c2"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/independent-fe23745/full.diff",
+      "bytes": 901615,
+      "sha256": "4d2ddcb2cd2ff48db7c1bf6fb8c6b9d1d945ff3c263bde0de302cc29ec58d21b"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/independent-fe23745/independent-probes.log",
+      "bytes": 6026,
+      "sha256": "9dd9be8759de41618eac491bb5f571e91ccbf4933d22b35b4bccd9a839e67d8f"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/independent-fe23745/independent-probes.mjs",
+      "bytes": 10641,
+      "sha256": "bfe5fa7d549462bc6e45be31fd8fbaf081a9cf1ff226d42db0025b2c4130167e"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/independent-fe23745/media-url-counterexamples.json",
+      "bytes": 1144,
+      "sha256": "6b86e437ebacd7f7c867107be2792efc40e0479707a8e4250525de456d7aa055"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/independent-fe23745/media-url-counterexamples.log",
+      "bytes": 1006,
+      "sha256": "fb0693ae7db452992581f16a53cf78bccfc55f6b30a89d8941c431cff76fd45a"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/independent-fe23745/media-url-counterexamples.mjs",
+      "bytes": 1346,
+      "sha256": "b9335820be11038a1ecdfd3b1c8704ffd350c3deb7a976f864660a33ce810b62"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/independent-fe23745/prior-m-ci-extract.json",
+      "bytes": 6840,
+      "sha256": "d6411f98cf4a5d5310360a13bcd91275b76d62e4e8608e93e71453525a612665"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/independent-fe23745/probe-results.json",
+      "bytes": 3133,
+      "sha256": "9c666e1f1d59a704ae39faaa899048c2c51e9313b7713a21373f028344bb2f9e"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/independent-fe23745/report-unpublished-first-draft.md",
+      "bytes": 17497,
+      "sha256": "8baaeed9c4abe1d43e1bd484ee3d5ffe077a05ecb9714c9e7b19bebccace75be"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/independent-fe23745/report.md",
+      "bytes": 19985,
+      "sha256": "520fb2ffc1c224d25cafdb57abd11fa1383fb1b00aabc9adf45119d6e00624c8"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/evidence/independent-fe23745/static-verification.json",
+      "bytes": 1192,
+      "sha256": "93965fd73228e152172cc51d0b194387c88234fe42aa954d17b4f12566296afb"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/result.md",
+      "bytes": 6161,
+      "sha256": "86d2f1cd4b5c161b20516750a6768d0ab2ff748f7d55575f4e8a92bd1502e07c"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/reuse.md",
+      "bytes": 1379,
+      "sha256": "b02c104bd81efcef655cd912db675642eff06c99ffb53bdccbe2fde41455e9cd"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/spec.md",
+      "bytes": 3407,
+      "sha256": "dedfdad8b1b92aa11814642b94de68d661fa23c9f6f8766845b10004abc8627f"
+    },
+    {
+      "path": "openspec/changes/knowledge-delivery-contract/tasks.md",
+      "bytes": 928,
+      "sha256": "dd964098d540e1622b7b4df741aa08e7205315d2b8e99134c9cd5c149945ce00"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 36804,
+      "sha256": "54b7b4ab45550018da3714ae59971e7e1a94142c85873b781e229341341d2072"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1329,
+      "sha256": "d3a6155efe6e79edb4a60aafaf760eee79707d44cb5e9fbad5bf58fa40157fb3"
+    },
+    {
+      "path": "src/server/knowledge-delivery-validation.ts",
+      "bytes": 15254,
+      "sha256": "3cab9b64a154458e7c52ce1e763e00e1aa37bd6d58384241500735fd581613be"
+    },
+    {
+      "path": "src/shared/knowledge-delivery-contracts.ts",
+      "bytes": 8228,
+      "sha256": "9235e725cada8c67e7547f219aa375bf1fd05ed40f1fa681ef82834b1179e20a"
+    },
+    {
+      "path": "tests/fixtures/knowledge-delivery-contract/README.md",
+      "bytes": 530,
+      "sha256": "3df80822bea709bbc5a0a77ddb3d13c5b2ba728344b54ae80d1b46f664b8f389"
+    },
+    {
+      "path": "tests/fixtures/knowledge-delivery-contract/content/example.md",
+      "bytes": 10,
+      "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d"
+    },
+    {
+      "path": "tests/fixtures/knowledge-delivery-contract/expected.json",
+      "bytes": 271,
+      "sha256": "dd9333c2cbd85e5c52415d33a09207a75ee76cdbed09713afe254908a79f9087"
+    },
+    {
+      "path": "tests/fixtures/knowledge-delivery-contract/manifest.json",
+      "bytes": 872,
+      "sha256": "82ea220d637ce8379d65d753118a7578507e264e972d4a76ee5eb72b2a9bdbd7"
+    },
+    {
+      "path": "tests/server/knowledge-delivery-contract.test.ts",
+      "bytes": 20144,
+      "sha256": "29c03fe027b1f497379f3f9a3abfd9b0439196845694f98bdb5df2c09182ede6"
+    }
+  ]
+}
