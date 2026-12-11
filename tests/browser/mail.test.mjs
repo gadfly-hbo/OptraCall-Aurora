@@ -109,7 +109,7 @@ test('browser MAIL ML04: lost Brief save ACK resolves its original committed ope
  assert.equal(saves,1);const history=await page.request.get(host.origin+`/api/tasks/${id}/brief/versions`).then(r=>r.json());assert.deepEqual(history.versions.map(x=>x.version),[(before.versions[0]?.version??0)+1,...before.versions.map(x=>x.version)]);
 });
 
-test('browser MAIL ML04: original save recovery waits for the current Task read after reopening',async t=>{
+test('browser MAIL ML04: original save recovery waits for the current Task read after reopening',{timeout:15000},async t=>{
  const {page,host}=await fixture(t);
  await page.goto(host.origin+'/mail');await page.getByRole('button',{name:'撰写任务',exact:true}).first().click();await page.locator('dialog [name=name]').fill('重开后等待任务核实');await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/task=/);
  const id=new URL(page.url()).searchParams.get('task'),before=await page.request.get(host.origin+`/api/tasks/${id}/brief/versions`).then(r=>r.json());
@@ -117,9 +117,10 @@ test('browser MAIL ML04: original save recovery waits for the current Task read 
  let saves=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith(`/api/tasks/${id}/brief/save`))saves++;});
  await page.route(`**/api/tasks/${id}/brief/save`,async route=>{await route.fetch();await route.abort('failed');},{times:1});
  await page.getByRole('button',{name:'保存新版本',exact:true}).click();await page.getByRole('button',{name:'核对说明书原结果',exact:true}).waitFor();
- let heldHits=0;let release;const held=new Promise(resolve=>release=resolve);t.after(()=>release());
- await page.route(`**/api/tasks/${id}`,async route=>{heldHits++;await held;await route.continue();});
- const oldDocument=await page.evaluate(()=>performance.timeOrigin),currentRead=page.waitForRequest(r=>r.method()==='GET'&&r.url()===host.origin+`/api/tasks/${id}`);await page.reload();await currentRead;assert.notEqual(await page.evaluate(()=>performance.timeOrigin),oldDocument,'gate check must run in the new document');assert(heldHits>0,'current Task read must actually be held');const recover=page.getByRole('button',{name:'核对说明书原结果',exact:true});await recover.waitFor();
+ let heldHits=0;let release,observed;const held=new Promise(resolve=>release=resolve),currentRead=new Promise(resolve=>observed=resolve);t.after(()=>release());
+ await page.route(`**/api/tasks/${id}`,async route=>{heldHits++;observed();await held;await route.continue();});
+ // A request event precedes its asynchronous route callback; wait for the actual hold.
+ const oldDocument=await page.evaluate(()=>performance.timeOrigin);await page.reload();await currentRead;assert.notEqual(await page.evaluate(()=>performance.timeOrigin),oldDocument,'gate check must run in the new document');assert(heldHits>0,'current Task read must actually be held');const recover=page.getByRole('button',{name:'核对说明书原结果',exact:true});await recover.waitFor();
  console.log('ML04-read-gate',JSON.stringify({heldHits,timeOrigin:await page.evaluate(()=>performance.timeOrigin),oldDocument,url:page.url(),dom:await recover.evaluate(e=>({disabled:e.disabled,mail:!!e.closest('[aria-label="任务阅读区"]'),task:!!e.closest('.task-main-column'),html:e.outerHTML})),toolbar:await page.getByRole('button',{name:'编辑说明书',exact:true}).evaluateAll(es=>es.map(e=>({disabled:e.disabled,html:e.outerHTML})))}));assert.equal(await recover.isDisabled(),true,'pending Brief must not offer an action while the current Task read is still unresolved');
  release();await recover.click();await page.locator('.brief-document').getByText('仍按原操作核对',{exact:true}).waitFor();
  assert.equal(saves,1);const history=await page.request.get(host.origin+`/api/tasks/${id}/brief/versions`).then(r=>r.json());assert.deepEqual(history.versions.map(x=>x.version),[(before.versions[0]?.version??0)+1,...before.versions.map(x=>x.version)]);
