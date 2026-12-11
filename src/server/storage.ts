@@ -1,4 +1,5 @@
 import {KNOWLEDGE_MANAGEMENT_SCHEMA} from './knowledge-management-schema.ts';
+import {migrateKnowledgePackageSchema} from './knowledge-package-schema.ts';
 import {KNOWLEDGE_SCHEMA} from './knowledge-schema.ts';
 import {KNOWLEDGE_SOURCE_SCHEMA} from './knowledge-source-schema.ts';
 import {ACCEPTANCE_SCHEMA} from './acceptance-schema.ts';
@@ -11,6 +12,8 @@ import {backupBeforeCaseTransfer} from './case-transfer-backup.ts';
 import {COLLABORATION_SCHEMA} from './collaboration-schema.ts';
 import {createContentCommands} from './content-commands.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
+import {createPackageMaterialCommands} from './knowledge-package-materials.ts';
+import type {PackageMaterialCommands} from './knowledge-package-materials.ts';
 import {CONTENT_SCHEMA} from './content-schema.ts';
 import { BRIEF_SCHEMA } from './brief-schema.ts';
 import { randomUUID } from 'node:crypto';
@@ -34,6 +37,7 @@ export interface WorkspaceStore {
   /** Trusted Host composition only; never populated from HTTP request fields. */
   forActor(actor: LocalActor): RootCommands;
   contentsForActor(actor:LocalActor):ContentCommands;
+  packagesForActor(actor:LocalActor):PackageMaterialCommands;
   close(): void;
 }
 
@@ -105,7 +109,7 @@ function readWorkspace(database: DatabaseSync): WorkspaceInfo {
 
 function validateDatabase(database: DatabaseSync): { version: number; workspace: WorkspaceInfo } {
   const version = Number(database.prepare('PRAGMA user_version').get()?.user_version);
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
   if (database.prepare('PRAGMA application_id').get()?.application_id !== APPLICATION_ID) {
     throw new StorageInitializationError('Existing database is not an Aurora storage database.');
   }
@@ -188,6 +192,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
           if(version<17)database.exec(KNOWLEDGE_SCHEMA);
           if(version<18)database.exec(KNOWLEDGE_SOURCE_SCHEMA);
           if(version<19)database.exec(KNOWLEDGE_MANAGEMENT_SCHEMA);
+          if(version<20)migrateKnowledgePackageSchema(database);
           database.exec(`PRAGMA application_id = ${APPLICATION_ID}`);
           database.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
         }
@@ -211,6 +216,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
         if (closed) throw new StorageInitializationError('Aurora storage is closed.');
         return createRootCommands(openedDatabase, workspace.id, actor,createContentCommands(openedDatabase,workspace.id,actor,dataDir));
       },
+      packagesForActor(actor){if(closed)throw new StorageInitializationError('Workspace store is closed.');const contents=createContentCommands(openedDatabase,workspace.id,actor,dataDir),root=createRootCommands(openedDatabase,workspace.id,actor,contents);return createPackageMaterialCommands(openedDatabase,workspace.id,actor,contents,root.knowledge.sources);},
       contentsForActor(actor){
         if(closed)throw new StorageInitializationError('Aurora storage is closed.');
         return createContentCommands(openedDatabase,workspace.id,actor,dataDir);

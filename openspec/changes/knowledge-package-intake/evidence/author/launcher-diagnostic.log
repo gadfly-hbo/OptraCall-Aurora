@@ -1,0 +1,49 @@
+✖ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (2965.011193ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3090.784058
+
+✖ failing tests:
+
+test at tests/engineering/macos-launcher.test.mjs:17:1
+✖ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (2965.011193ms)
+  AssertionError [ERR_ASSERTION]: {"event":"failed","action":"start","message":"Host failed to start. Inspect /tmp/aurora-launcher-L5GHU5/data/launcher/host.log; data and receipts preserved."}
+  node:fs:785
+    return binding.open(
+                   ^
+  
+  Error: ENOENT: no such file or directory, open '/tmp/aurora-launcher-L5GHU5/repo with spaces/contracts/knowledge-delivery/0.1.0/manifest.schema.json'
+      at Object.openSync (node:fs:785:18)
+      at readFileSync (node:fs:631:35)
+      at schema (file:///tmp/aurora-launcher-L5GHU5/repo%20with%20spaces/dist/server/main.mjs:13830:33)
+      at file:///tmp/aurora-launcher-L5GHU5/repo%20with%20spaces/dist/server/main.mjs:13837:22
+      at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+      at ModuleJobSync.run (node:internal/modules/esm/module_job:687:25)
+      at node:internal/modules/esm/loader:698:42 {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/tmp/aurora-launcher-L5GHU5/repo with spaces/contracts/knowledge-delivery/0.1.0/manifest.schema.json'
+  }
+  
+  Node.js v26.14.0
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/engineering/macos-launcher.test.mjs:47:35)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

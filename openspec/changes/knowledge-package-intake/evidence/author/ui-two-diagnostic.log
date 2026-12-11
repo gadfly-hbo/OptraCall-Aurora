@@ -1,0 +1,22 @@
+✔ KC3-09/10 denied local request storage dispatches zero saves, retains selection and retries the same attempted input after storage recovery (2618.387213ms)
+✖ KC3-01/10 real folder picker uses the same contract and saves only exact declared directory material (7835.06075ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11490.302399
+
+✖ failing tests:
+
+test at tests/browser/knowledge-package.test.mjs:15:1
+✖ KC3-01/10 real folder picker uses the same contract and saves only exact declared directory material (7835.06075ms)
+  page.waitForURL: Timeout 6000ms exceeded.
+  =========================== logs ===========================
+  waiting for navigation until "load"
+  ============================================================
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-package.test.mjs:16:429) {
+    name: 'TimeoutError'
+  }

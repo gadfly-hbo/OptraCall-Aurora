@@ -1,0 +1,428 @@
+{
+  "url": "http://127.0.0.1:8769/OptraCall-Aurora-%E4%BE%A7%E6%A0%8F%E4%B8%8E%E6%98%9F%E5%9B%BE%E5%85%A8%E5%B1%8F-%E5%80%99%E9%80%8904.html#home",
+  "at": "2026-12-11T11:03:26.358Z",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "errors": [],
+  "state": {
+    "title": "收件箱 · OptraCall",
+    "text": "跳到主要内容\nOptraCall\nAurora\n持续做出更好的决策\n澄\n澄川零售\n本地工作空间\n撰写任务\n⌘N\n\n任务信箱\n\n收件箱\n3\n草稿箱\n4\n已外发\n2\n全部任务\n9\n已归档\n1\n\n业务中枢\n\n决策星图\n目标管理\n知识资产\n本地已保存\n离线演示 · 示例数据\n设置\n澄川零售\n/\n收件箱\n设计预览 · 04\n搜索任务、Case、知识…\n/\n中\nEN\n悦\n收件箱\n3 封任务\n信箱视图\n任务中心 · 表格/看板\nCase 总览\n收取\n全部 Case (3)\n提升新客 30 日复购 (2)\n推进华东门店体验升级 (0)\n验证会员权益新方案 (1)\n梳理企业业务口径 (0)\nCase\n全部\n需我处理\n有交付\n外部运营 Agent\n↙ 收回\n12/5\n设计首购后 7 日触达方案\n提交 3 个服务触点、配套文案和试点观察计划。退款与取消客户排除规则已注明。\n提升新客 30 日复购\n待验收\n交付 v1\n人工协作者\n↙ 收回\n12/4\n核对会员权益试点反馈\n整理 12 条反馈、3 项待确认问题，业务效果仍待观察。\n验证会员权益新方案\n待验收\n交付 v1\n用户研究伙伴\n↗ 在途\n12/6\n完成新客访谈并整理需求\n用户研究伙伴已承接，正在整理访谈\n提升新客 30 日复购\n外部执行中\n1 份资料\n验收收回\n退回补充\n不予通过\nAI 助手\n完整任务页 ↗\nTASK-035\n待验收\n普通优先级\n设计首购后 7 日触达方案\n发件人\n林\n林悦\n收件方\n外部运营 Agent\n· 定向市场\n所属 Case\n提升新客 30 日复购\n期望收回\n2026-12-05 ·\n说明书 v2\n林\n林悦 → 外部运营 Agent\n发出 · 任务说明书 v2 · 交接于 已登记\n已发出说明书\n展开正文\n7 日触达方案、消息内容草案、试点观察指标与退出条件。\n点击展开完整说明书 v2 · 2 份参考资料\n在途回执与协作往来\n外部最后已知：原本地交接记录，外部状态待核对\n检查回执\n已接收并保全交付 v1，等待验收\n12/03 10:20\n交付 v1 已接收并保全，等待验收\n今天 10:18\n说明书更新为 v2\n12月02日\n演示模拟对方回信：\n承接\n开始\n提交交付\n请求澄清\n外\n外部运营 Agent → 林悦\n收回 · 交付 v1 · 今天 10:18\n原件已保全\n待验收收回\n首购后 7 日触达方案.md\n最终交付 · 依据说明书 v2\n\n提交 3 个服务触点、配套文案和试点观察计划。退款与取消客户排除规则已注明。\n\n第 1 日：确认产品使用与服务入口。\n第 3 日：解答高频使用问题，收集未解决需求。\n第 7 日：邀请反馈，按意愿提供后续内容。\n\n试点观察：服务问题解决率、退订率与 30 日复购率。\n退出条件：退订率明显上升或出现不符合授权的触达。\n\n尚未执行任何客户触达；真实业务效果待试点观察。\n阅读完整原件与验收依据\n外部交付已收回，请确认是否验收\n验收通过后，交付原件与结论将归档保全，并计入所属 Case 进展。\n验收通过并收回\n要求补充说明\n不予通过\nAI 助手",
+    "controls": [
+      {
+        "tag": "A",
+        "text": "跳到主要内容",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "关闭导航",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "澄澄川零售本地工作空间",
+        "aria": "工作空间：澄川零售",
+        "title": "工作空间：澄川零售",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "撰写任务⌘N",
+        "aria": "撰写任务⌘N",
+        "title": "撰写任务⌘N",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "收件箱3",
+        "aria": "收件箱3",
+        "title": "收件箱3",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "草稿箱4",
+        "aria": "草稿箱4",
+        "title": "草稿箱4",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "已外发2",
+        "aria": "已外发2",
+        "title": "已外发2",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "全部任务9",
+        "aria": "全部任务9",
+        "title": "全部任务9",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "已归档1",
+        "aria": "已归档1",
+        "title": "已归档1",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "决策星图",
+        "aria": "决策星图",
+        "title": "决策星图",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "目标管理",
+        "aria": "目标管理",
+        "title": "目标管理",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "知识资产",
+        "aria": "知识资产",
+        "title": "知识资产",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "设置",
+        "aria": "设置",
+        "title": "设置",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "帮助中心",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "收起左侧栏",
+        "title": "收起左侧栏",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "打开导航",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "搜索任务、Case、知识…/",
+        "aria": "搜索工作空间",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "中EN",
+        "aria": "切换界面语言为英文",
+        "title": "Switch to English",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "外观：浅色",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "查看待处理事项",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "悦",
+        "aria": "林悦的工作空间",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "SELECT",
+        "text": "信箱视图\n                任务中心 · 表格/看板\n                Case 总览",
+        "aria": "切换视图",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "收取",
+        "aria": null,
+        "title": "同步远端回执与待处理提醒",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "INPUT",
+        "text": "",
+        "aria": null,
+        "title": null,
+        "placeholder": "搜索任务、执行者、Case 或交付…",
+        "onclick": null
+      },
+      {
+        "tag": "SELECT",
+        "text": "全部 Case (3)\n              提升新客 30 日复购 (2)推进华东门店体验升级 (0)验证会员权益新方案 (1)梳理企业业务口径 (0)",
+        "aria": "按 Case 筛选",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Case",
+        "aria": null,
+        "title": "新建 Case",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "全部",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "需我处理",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "有交付",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "外部运营 Agent\n          \n            ↙ 收回\n            12/5\n          \n        \n        设计首购后 7 日触达方案\n        提交 3 个服务触点、配套文案和试点观察计划。退款与取消客户排除规则已注明。\n        \n          提升新客 30 日复购\n          待验收\n          交付 v1",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "人工协作者\n          \n            ↙ 收回\n            12/4\n          \n        \n        核对会员权益试点反馈\n        整理 12 条反馈、3 项待确认问题，业务效果仍待观察。\n        \n          验证会员权益新方案\n          待验收\n          交付 v1",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "用户研究伙伴\n          \n            ↗ 在途\n            12/6\n          \n        \n        完成新客访谈并整理需求\n        用户研究伙伴已承接，正在整理访谈\n        \n          提升新客 30 日复购\n          外部执行中\n          1 份资料",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "返回列表",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "验收收回",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "退回补充",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "不予通过",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "AI 助手",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "完整任务页 ↗",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "提升新客 30 日复购",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "展开正文",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "7 日触达方案、消息内容草案、试点观察指标与退出条件。\n          点击展开完整说明书 v2 · 2 份参考资料",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "检查回执",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "承接",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "开始",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "提交交付",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "请求澄清",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "阅读完整原件与验收依据",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "验收通过并收回",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "要求补充说明",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "不予通过",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "AI 助手",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      }
+    ],
+    "theme": "light",
+    "bodyStyle": {
+      "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "background": "rgb(250, 251, 253)"
+    }
+  }
+}

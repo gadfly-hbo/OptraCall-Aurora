@@ -1,0 +1,12 @@
+src/server/knowledge-package-reader.ts(58,9): error TS2322: Type '(KnowledgeDeliveryDependency | { namespace: string; item_id: string; item_version: number; expected_fingerprint?: string; required_for: "verification"; strength: "required"; scope: string | undefined; })[]' is not assignable to type 'KnowledgeDeliveryDependency[]'.
+  Type 'KnowledgeDeliveryDependency | { namespace: string; item_id: string; item_version: number; expected_fingerprint?: string; required_for: "verification"; strength: "required"; scope: string | undefined; }' is not assignable to type 'KnowledgeDeliveryDependency' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Type '{ namespace: string; item_id: string; item_version: number; expected_fingerprint?: string; required_for: 'verification'; strength: 'required'; scope: string | undefined; }' is not assignable to type 'KnowledgeDeliveryDependency' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Types of property 'scope' are incompatible.
+        Type 'string | undefined' is not assignable to type 'string'.
+          Type 'undefined' is not assignable to type 'string'.
+src/server/knowledge-package-transport.ts(23,49): error TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.
+  Type 'null' is not assignable to type 'string'.
+src/server/knowledge-package-transport.ts(24,15): error TS18047: 'key' is possibly 'null'.
+src/server/knowledge-package-transport.ts(26,12): error TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.
+  Type 'null' is not assignable to type 'string'.
+tests/server/knowledge-package-reader.test.ts(20,152): error TS2532: Object is possibly 'undefined'.

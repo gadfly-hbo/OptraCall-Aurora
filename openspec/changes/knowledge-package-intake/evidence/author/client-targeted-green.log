@@ -1,0 +1,11 @@
+✔ KC3-05/09 client rejects forged material scope/digest and malformed declaration rather than showing accurate saved originals (55.171723ms)
+✔ KC3-09 frozen original requests reject changed selection, preserve foreign windows/newer bytes and retain malformed recovery records (3.906749ms)
+✔ KC3-09 local failures preserve a complete original when write occurred before error, and corrupt ordinary selections are not overwritten (0.733255ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 558.694403

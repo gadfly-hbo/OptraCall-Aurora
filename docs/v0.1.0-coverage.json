@@ -285,11 +285,12 @@
       "depends_on": [
         "KC1"
       ],
-      "status": "partial",
+      "status": "delivered",
       "acceptance": "定义/规则/字段映射三条正常样例及同版异文/未知语义/依赖/链接/并发/部分成功/UNKNOWN 反例，包和条目指纹可复算；合成只证明机制。",
       "evidence": [
         "openspec/changes/knowledge-delivery-fixtures/result.md",
-        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/62"
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/62",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/62#issuecomment-7618464403"
       ]
     },
     {
@@ -299,9 +300,12 @@
         "KC2",
         "I06F"
       ],
-      "status": "pending",
+      "status": "partial",
       "acceptance": "ZIP/同结构目录/E 准确包统一离线合同，受限解析、声明/路径/完整性/身份隔离/有界依赖和原件保全；不执行包内容、不联网补材料。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/knowledge-package-intake/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64"
+      ]
     },
     {
       "id": "KC4",

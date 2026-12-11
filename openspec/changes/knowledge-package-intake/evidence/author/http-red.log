@@ -1,0 +1,48 @@
+✖ KC3-01/08/09 actual Host preflight→save→read/reopen returns immutable original bytes, no knowledge write and unchanged ordinary upload boundary (212.000436ms)
+✖ KC3-03/07 actual malformed, cross-space and cross-origin requests return errors without material intents or formal knowledge (64.86464ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 972.599876
+
+✖ failing tests:
+
+test at tests/server/knowledge-package-http.test.ts:6:1
+✖ KC3-01/08/09 actual Host preflight→save→read/reopen returns immutable original bytes, no knowledge write and unchanged ordinary upload boundary (212.000436ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  405 !== 200
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-package-http.test.ts:8:141)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 405,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/knowledge-package-http.test.ts:14:1
+✖ KC3-03/07 actual malformed, cross-space and cross-origin requests return errors without material intents or formal knowledge (64.86464ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  405 !== 403
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-package-http.test.ts:17:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 405,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

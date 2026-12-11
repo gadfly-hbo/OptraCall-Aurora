@@ -1,0 +1,26 @@
+✔ KC3-08/09 actual inspect creates no content, operation or knowledge; material save produces one real scope and original operation survives reopen (334.824927ms)
+✔ KC3-08 transport exception allows actual 50MiB only through Host package purpose, ordinary save still rejects and exact original read recovers (1709.90667ms)
+✔ KC3-09 cancel preserves original package operation and already saved scope; resume restores durable child intents without creating replacement keys (200.592939ms)
+✔ KC3-05/07/09 link-only body remains blocked even when all actually declared materials save; producer identity never merges unknown origins (123.635466ms)
+✔ KC3-08/09 selected declared missing payload remains an explicit blocked row while original ZIP and manifest are durably saved (73.528425ms)
+✔ KC3-09 actual final COMMIT acknowledgement loss quarantines the store, reopening resolves exactly one original material receipt (218.486226ms)
+✔ KC3-01 actual same-structure directory runs the same contract, saves selected exact originals and retains undeclared directory files outside saved scope (76.698442ms)
+✔ KC3-01/07 actual E selected ZIP keeps exact receipt/source, no Task business effect, and later binding changes block old-source consumption (137.456816ms)
+✔ KC3-01/02/05 actual normal directory and ZIP bodies preserve raw bytes and identical declared fingerprints without pretending trust/knowledge (31.009318ms)
+✔ KC3-06 missing exact body/semantic dependencies remain separate; legal cycles do not recurse into invented content (5.074001ms)
+✔ KC3-03 actual corrupted stored payload rejects CRC; declared byte hash is not merely trusted (1.310548ms)
+✔ KC3-02/05 actual UTF8, raw CRLF/BOM and explicit Frontmatter identity conflicts keep manifest authority (21.929999ms)
+✔ KC3-03 transport rejects traversal, symlink attributes, duplicate normalized names, encryption, redundant-header corruption and truncated ZIP (4.541083ms)
+✔ KC3-02/03 transport repacking changes transport digest but preserves content; undeclared files stay opaque and are not staged payloads (23.343932ms)
+✔ KC3-02/06 all actual KC2 examples retain independently valid entries, link-only and unsupported semantic distinctions (4.300686ms)
+✔ KC3-03/04 directory paths, links and portable normalized collisions are rejected without filesystem writes (0.506934ms)
+✔ KC3-04 cancelled reads reject before reading input and never produce success (0.408345ms)
+✔ KC3-04 actual stream limits cover 25MiB payload, 4MiB manifest, 50MiB ZIP, file count and aggregate expansion independently (1061.435357ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4833.665438

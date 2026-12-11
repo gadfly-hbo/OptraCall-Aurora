@@ -1,0 +1,5 @@
+
+> optracall-aurora@0.1.0 build
+> node scripts/build.mjs
+
+sh: 1: Cannot fork

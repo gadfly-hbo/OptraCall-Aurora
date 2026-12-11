@@ -1,0 +1,22 @@
+✔ KC3-01/02/05 actual normal directory and ZIP bodies preserve raw bytes and identical declared fingerprints without pretending trust/knowledge (36.765365ms)
+✔ KC3-06 missing exact body/semantic dependencies remain separate; legal cycles do not recurse into invented content (17.960334ms)
+✔ KC3-03 actual corrupted stored payload rejects CRC; declared byte hash is not merely trusted (1.62355ms)
+✔ KC3-02/05 actual UTF8, raw CRLF/BOM and explicit Frontmatter identity conflicts keep manifest authority (36.208805ms)
+✔ KC3-03 transport rejects traversal, symlink attributes, duplicate normalized names, encryption, redundant-header corruption and truncated ZIP (3.428042ms)
+✔ KC3-02/03 transport repacking changes transport digest but preserves content; undeclared files stay opaque and are not staged payloads (14.326158ms)
+✔ KC3-02/06 all actual KC2 examples retain independently valid entries, link-only and unsupported semantic distinctions (4.252441ms)
+✔ KC3-03/04 directory paths, links and portable normalized collisions are rejected without filesystem writes (0.511256ms)
+✔ KC3-04 cancelled reads reject before reading input and never produce success (0.408133ms)
+✔ KC3-04 actual stream limits cover 25MiB payload, 4MiB manifest, 50MiB ZIP, file count and aggregate expansion independently (1621.413203ms)
+✔ KC3-02/10 malformed selected declaration or wrong self fingerprint retains its exact rejection reason even with independently readable body bytes (4.734753ms)
+✔ KC3-06 actual exact required dependency cycles stay legal, missing tail blocks the bounded body closure and wrong expected fingerprint never picks a different target (28.331158ms)
+✔ KC3-02/03 malformed UTF8 in a redundant local filename cannot hide behind an identical replacement-character central name (0.580944ms)
+✔ KC3-02/10 valid astral Unicode at the body preview boundary never becomes a lone surrogate or breaks the receiver inspection fingerprint (1.913813ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2259.581539

@@ -1,0 +1,30 @@
+✔ F01/03/04: immutable independent identity, original receipt, actor/space and cross-domain reservation (202.295826ms)
+✔ F02/03: SQL failure leaves reliable bytes and frozen input, restart resumes original ID with no partial metadata (88.382755ms)
+✔ F02/06: cancellation before start, partial stream and after atomic publication never fabricate a completed receipt (74.67283ms)
+✔ F02/03: concurrent identical attempts publish one stable immutable target and share the exact first receipt (76.765117ms)
+✔ F04: corruption, missing bytes and hardlinks preserve metadata and original historical receipt (60.918523ms)
+✔ F04: static ancestor links and fd-open parent replacement return no outside bytes (67.702991ms)
+✔ F02/07: real capacity, original bytes versus full/excerpt/summary and invalid text never get rewritten (1238.633595ms)
+✔ F03/06: lost content COMMIT acknowledgement quarantines the shared connection and restart reads the one original receipt (105.663293ms)
+✔ F01: real schema7 upgrade preserves every old table row and exact receipt, with no seeded content (261.8748ms)
+✔ F03: original root operation UUID validation cannot be weakened by extracting the shared primitive (46.322766ms)
+✔ F02: controlled file fsync failure keeps pending intent and original bytes without registering metadata (56.553813ms)
+✔ F03/06: lost intent COMMIT acknowledgement is shared UNKNOWN, restart preserves the exact pending target (72.59192ms)
+✔ F03: input mutation while reading a stream cannot change the reserved descriptor or target (110.916884ms)
+✔ F04/06: cancelling a real fd read returns no partial bytes and keeps the exact immutable receipt (66.215552ms)
+✔ F05/07: non-string text coverage is rejected before reserving an intent or writing bytes (50.962796ms)
+✔ KC3-08/09 actual inspect creates no content, operation or knowledge; material save produces one real scope and original operation survives reopen (433.382153ms)
+✔ KC3-08 transport exception allows actual 50MiB only through Host package purpose, ordinary save still rejects and exact original read recovers (1597.063442ms)
+✔ KC3-09 cancel preserves original package operation and already saved scope; resume restores durable child intents without creating replacement keys (215.992769ms)
+✔ KC3-05/07/09 link-only body remains blocked even when all actually declared materials save; producer identity never merges unknown origins (123.48715ms)
+✔ KC3-08/09 selected declared missing payload remains an explicit blocked row while original ZIP and manifest are durably saved (75.004665ms)
+✔ KC3-08 actual populated schema19 migrates to20 retaining all66 tables/rows, old receipts/files and unchanged unrelated executable DDL (190.315116ms)
+✔ KC3-08 interruption after content replacement DDL rolls back exact original19 bytes and reopens safely (155.545379ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6903.666133

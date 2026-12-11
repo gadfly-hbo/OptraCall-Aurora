@@ -1,0 +1,21 @@
+✖ KC3-10 actual product ZIP preflight saves only materials, reloads original operation and downloads exact bytes independently from ordinary knowledge (7365.908453ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8425.117672
+
+✖ failing tests:
+
+test at tests/browser/knowledge-package.test.mjs:2:1
+✖ KC3-10 actual product ZIP preflight saves only materials, reloads original operation and downloads exact bytes independently from ordinary knowledge (7365.908453ms)
+  locator.click: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: '接收规范包', exact: true })[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-package.test.mjs:4:101) {
+    name: 'TimeoutError'
+  }

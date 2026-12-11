@@ -1,0 +1,13 @@
+✔ KC3-01/02/05 actual normal directory and ZIP bodies preserve raw bytes and identical declared fingerprints without pretending trust/knowledge (33.54552ms)
+✔ KC3-06 missing exact body/semantic dependencies remain separate; legal cycles do not recurse into invented content (5.980552ms)
+✔ KC3-03 actual corrupted stored payload rejects CRC; declared byte hash is not merely trusted (1.875628ms)
+✔ KC3-03/04 directory paths, links and portable normalized collisions are rejected without filesystem writes (0.838901ms)
+✔ KC3-04 cancelled reads reject before reading input and never produce success (0.497844ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 542.335576

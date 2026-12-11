@@ -17,7 +17,7 @@ async function freePort() {
 test('real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port', async t => {
   const root=realpathSync(mkdtempSync(join(tmpdir(),'aurora-launcher-')));
   const repo=join(root,'repo with spaces'); mkdirSync(repo);
-  for (const path of ['scripts','src','package.json','.gitignore','启动 OptraCall-Aurora.command','停止 OptraCall-Aurora.command','更新并启动 OptraCall-Aurora.command']) cpSync(join(source,path),join(repo,path),{recursive:true});
+  for (const path of ['scripts','src','contracts','package.json','.gitignore','启动 OptraCall-Aurora.command','停止 OptraCall-Aurora.command','更新并启动 OptraCall-Aurora.command']) cpSync(join(source,path),join(repo,path),{recursive:true});
   writeFileSync(join(repo,'.node-version'),`${process.versions.node}\n`);
   symlinkSync(join(source,'node_modules'),join(repo,'node_modules'),'dir');
   const bin=join(repo,'.local/toolchain',`node-v${process.versions.node}-${process.platform === 'darwin'?'darwin':'linux'}-${process.arch}`,'bin'); mkdirSync(bin,{recursive:true});
@@ -44,7 +44,7 @@ return original(file,args,options,callback);};syncBuiltinESMExports();`);
     }
     rmSync(root,{recursive:true,force:true});
   });
-  const first=entry('启动'); assert.equal(first.status,0,first.stdout+first.stderr);
+  const first=entry('启动'); assert.equal(first.status,0,first.stdout+first.stderr+(existsSync(join(data,'launcher/host.log'))?readFileSync(join(data,'launcher/host.log'),'utf8'):''));
   const instance=receipt(); assert.equal(instance.repo,repo); assert.equal(instance.port,port);
   initialInstance=instance;
   const workspace=JSON.parse(first.stdout.trim()).workspace;
@@ -148,7 +148,7 @@ test('first update from the actual old launcher opens through the new worker wit
   const root=realpathSync(mkdtempSync(join(tmpdir(),'aurora-first-ui-'))),repo=join(root,'repo with spaces'),publisher=join(root,'publisher'),remote=join(root,'remote.git');
   mkdirSync(repo);
   for(const [file,hash] of [['macos-api-launcher.mjs.txt','6b726e2618712d59746b7e536f068578e9241b167bc324eeba1bad73ecf15afe'],['macos-api-instance.mjs.txt','e35948a37a609666c46217abe4ccb73738d6c5daeb1123e06effc8cdb2049d11']]) assert.equal(createHash('sha256').update(readFileSync(join(source,'tests/fixtures',file))).digest('hex'),hash);
-  for(const path of ['scripts','src','package.json','.gitignore','启动 OptraCall-Aurora.command','停止 OptraCall-Aurora.command','更新并启动 OptraCall-Aurora.command']) cpSync(join(source,path),join(repo,path),{recursive:true});
+  for(const path of ['scripts','src','contracts','package.json','.gitignore','启动 OptraCall-Aurora.command','停止 OptraCall-Aurora.command','更新并启动 OptraCall-Aurora.command']) cpSync(join(source,path),join(repo,path),{recursive:true});
   cpSync(join(source,'tests/fixtures/macos-api-launcher.mjs.txt'),join(repo,'scripts/macos/launcher.mjs'));
   cpSync(join(source,'tests/fixtures/macos-api-instance.mjs.txt'),join(repo,'scripts/macos/instance.mjs'));
   rmSync(join(repo,'scripts/macos/open-product.mjs'));
@@ -165,7 +165,7 @@ test('first update from the actual old launcher opens through the new worker wit
   t.after(()=>{entry('停止');rmSync(root,{recursive:true,force:true});});
   for(const args of [['init','-b','main'],['add','.'],['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','old API launcher']]) assert.equal(run('git',args,{cwd:repo}).status,0);
   assert.equal(run(process.execPath,['scripts/build.mjs'],{cwd:repo}).status,0);
-  const first=entry('启动');assert.equal(first.status,0,first.stdout+first.stderr);const workspace=JSON.parse(first.stdout.trim()).workspace;
+  const first=entry('启动');assert.equal(first.status,0,first.stdout+first.stderr+(existsSync(join(data,'launcher/host.log'))?readFileSync(join(data,'launcher/host.log'),'utf8'):''));const workspace=JSON.parse(first.stdout.trim()).workspace;
   assert.equal(readFileSync(join(data,'launcher/host.log'),'utf8').includes('"event":"product_page"'),false);
   const realGit=run('which',['git']).stdout.trim();
   assert.equal(run(realGit,['clone','--bare',repo,remote]).status,0);assert.equal(run(realGit,['clone',remote,publisher]).status,0);

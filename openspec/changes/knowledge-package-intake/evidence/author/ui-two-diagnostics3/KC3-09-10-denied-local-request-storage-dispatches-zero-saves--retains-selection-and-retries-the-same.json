@@ -1,0 +1,111 @@
+{
+  "url": "http://127.0.0.1:43677/knowledge?package=728a5595-b51c-4072-873d-7192d960d1a3",
+  "errors": [],
+  "responses": [
+    {
+      "url": "http://127.0.0.1:43677/api/knowledge-packages?offset=0",
+      "status": 200,
+      "at": 1796991105638,
+      "method": "GET",
+      "body": "{\"contract\":\"aurora.knowledge-package-materials/1\",\"workspaceId\":\"e0532c03-c3ad-4aa9-b5b0-157c1549ca89\",\"offset\":0,\"total\":0,\"items\":[],\"nextOffset\":null}"
+    },
+    {
+      "url": "http://127.0.0.1:43677/api/knowledge-packages/preflight",
+      "status": 200,
+      "at": 1796991105788,
+      "method": "POST",
+      "body": "{\"contract\":\"aurora.knowledge-package-preflight/1\",\"workspaceId\":\"e0532c03-c3ad-4aa9-b5b0-157c1549ca89\",\"inspection\":{\"contract\":\"aurora.knowledge-package-inspection/1\",\"transport\":\"zip\",\"structure\":\"valid\",\"transportSha256\":\"2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a\",\"manifestSha256\":\"82ea220d637ce8379d65d753118a7578507e264e972d4a76ee5eb72b2a9bdbd7\",\"declaration\":{\"contract\":\"aurora.knowledge-delivery-inspection/1\",\"structure\":\"valid\",\"header\":{\"contract_id\":\"knowledge-delivery\",\"contract_version\":\"0.1.0\",\"schema_id\":\"urn:knowledge-delivery:manifest:0.1\",\"producer_id\":\"urn:uuid:11111111-1111-4111-8111-111111111111\",\"package_id\":\"reference-example\",\"package_version\":1,\"files\":[{\"path\":\"content/example.md\",\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"size_bytes\":10,\"media_type\":\"text/markdown\"}]},\"manifestDigest\":\"69dec2386f2db5cef450046615b332364cdebc618d90bfed8e3aefc1146381be\",\"items\":[{\"index\":0,\"state\":\"valid\",\"item\":{\"namespace\":\"urn:uuid:11111111-1111-4111-8111-111111111111\",\"item_id\":\"example-definition\",\"item_version\":1,\"snapshot\":{\"name\":\"示例定义\",\"body\":{\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"media_type\":\"text/markdown\",\"coverage\":\"full\"}}},\"fingerprint\":\"1319652d552f3196f86ca1ba5e87e2a81e07f5c84a89a319aa124a3a85a2c9e0\",\"category\":{\"state\":\"not_provided\",\"value\":null},\"semantics\":[],\"issues\":[]}],\"issues\":[],\"checks\":{\"payload\":\"not_checked\",\"dependencies\":\"not_checked\",\"source\":\"unverified\",\"knowledge\":\"not_requested\",\"semantics\":\"not_requested\"}},\"files\":[{\"path\":\"content/example.md\",\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"sizeBytes\":10,\"mediaType\":\"text/markdown\",\"state\":\"verified\"}],\"undeclaredFiles\":[],\"items\":[{\"index\":0,\"body\":\"available\",\"bodyPreview\":\"# Example\\n\",\"bodyCharacters\":10,\"dependencies\":[],\"semantics\":[],\"sources\":[],\"problems\":[]}],\"problems\":[],\"checks\":{\"payload\":\"checked\",\"dependencies\":\"checked\",\"source\":\"unverified\",\"knowledge\":\"not_requested\",\"semantics\":\"not_requested\"}},\"inspectionDigest\":\"c211028e1f23616bfa84524ca98ae3f7a227788db3520dba0289f05f7ea64668\"}"
+    },
+    {
+      "url": "http://127.0.0.1:43677/api/knowledge-packages/materials",
+      "status": 201,
+      "at": 1796991106204,
+      "method": "POST",
+      "body": "{\"contract\":\"aurora.knowledge-package-material-receipt/1\",\"receiptId\":\"76e0b40a-4cbd-4e64-b60d-16241e02c7a5\",\"workspaceId\":\"e0532c03-c3ad-4aa9-b5b0-157c1549ca89\",\"operationId\":\"728a5595-b51c-4072-873d-7192d960d1a3\",\"requestDigest\":\"eae6fd3441aff57fe4361d43ea179559cbcccceda8ff1543db85a725831d187b\",\"intent\":\"save_materials\",\"origin\":{\"id\":\"e9a1536d-4e4a-4ebc-b681-caa33dfe029e\",\"trust\":\"unverified\",\"source\":{\"kind\":\"zip\",\"name\":\"normal-minimal.zip\",\"sizeBytes\":1118,\"sha256\":\"2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a\"},\"delivery\":null},\"inspection\":{\"contract\":\"aurora.knowledge-package-inspection/1\",\"transport\":\"zip\",\"structure\":\"valid\",\"transportSha256\":\"2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a\",\"manifestSha256\":\"82ea220d637ce8379d65d753118a7578507e264e972d4a76ee5eb72b2a9bdbd7\",\"declaration\":{\"contract\":\"aurora.knowledge-delivery-inspection/1\",\"structure\":\"valid\",\"header\":{\"contract_id\":\"knowledge-delivery\",\"contract_version\":\"0.1.0\",\"schema_id\":\"urn:knowledge-delivery:manifest:0.1\",\"producer_id\":\"urn:uuid:11111111-1111-4111-8111-111111111111\",\"package_id\":\"reference-example\",\"package_version\":1,\"files\":[{\"path\":\"content/example.md\",\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"size_bytes\":10,\"media_type\":\"text/markdown\"}]},\"manifestDigest\":\"69dec2386f2db5cef450046615b332364cdebc618d90bfed8e3aefc1146381be\",\"items\":[{\"index\":0,\"state\":\"valid\",\"item\":{\"namespace\":\"urn:uuid:11111111-1111-4111-8111-111111111111\",\"item_id\":\"example-definition\",\"item_version\":1,\"snapshot\":{\"name\":\"示例定义\",\"body\":{\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"media_type\":\"text/markdown\",\"coverage\":\"full\"}}},\"fingerprint\":\"1319652d552f3196f86ca1ba5e87e2a81e07f5c84a89a319aa124a3a85a2c9e0\",\"category\":{\"state\":\"not_provided\",\"value\":null},\"semantics\":[],\"issues\":[]}],\"issues\":[],\"checks\":{\"payload\":\"not_checked\",\"dependencies\":\"not_checked\",\"source\":\"unverified\",\"knowledge\":\"not_requested\",\"semantics\":\"not_requested\"}},\"files\":[{\"path\":\"content/example.md\",\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"sizeBytes\":10,\"mediaType\":\"text/markdown\",\"state\":\"verified\"}],\"undeclaredFiles\":[],\"items\":[{\"index\":0,\"body\":\"available\",\"bodyPreview\":\"# Example\\n\",\"bodyCharacters\":10,\"dependencies\":[],\"semantics\":[],\"sources\":[],\"problems\":[]}],\"problems\":[],\"checks\":{\"payload\":\"checked\",\"dependencies\":\"checked\",\"source\":\"unverified\",\"knowledge\":\"not_requested\",\"semantics\":\"not_requested\"}},\"materials\":[{\"path\":\"normal-minimal.zip\",\"role\":\"transport\",\"state\":\"saved\",\"reason\":null,\"content\":{\"purpose\":\"knowledge_package_transport\",\"id\":\"4e6cbe6f-6fb2-4f18-9ab1-e46e656d8c4c\",\"workspaceId\":\"e0532c03-c3ad-4aa9-b5b0-157c1549ca89\",\"operationId\":\"7201376d-429f-4cfb-89c9-6914c0d6856f\",\"name\":\"normal-minimal.zip\",\"sizeBytes\":1118,\"sha256\":\"2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a\",\"mediaType\":\"application/zip\",\"representation\":{\"kind\":\"original_bytes\"},\"actor\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"savedAt\":\"2026-12-11T12:11:46.163Z\"},\"operationId\":\"7201376d-429f-4cfb-89c9-6914c0d6856f\"},{\"path\":\"manifest.json\",\"role\":\"manifest\",\"state\":\"saved\",\"reason\":null,\"content\":{\"id\":\"93e03083-4d63-4353-a2f6-50dc853b0811\",\"workspaceId\":\"e0532c03-c3ad-4aa9-b5b0-157c1549ca89\",\"operationId\":\"cc32a048-8d45-4be5-9759-025a629ccee9\",\"name\":\"manifest.json\",\"sizeBytes\":872,\"sha256\":\"82ea220d637ce8379d65d753118a7578507e264e972d4a76ee5eb72b2a9bdbd7\",\"mediaType\":\"application/json\",\"representation\":{\"kind\":\"original_bytes\"},\"actor\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"savedAt\":\"2026-12-11T12:11:46.182Z\"},\"operationId\":\"cc32a048-8d45-4be5-9759-025a629ccee9\"},{\"path\":\"content/example.md\",\"role\":\"payload\",\"state\":\"saved\",\"reason\":null,\"content\":{\"id\":\"9bc173bc-892a-4a60-8ef8-cc6988cd6611\",\"workspaceId\":\"e0532c03-c3ad-4aa9-b5b0-157c1549ca89\",\"operationId\":\"82f26f04-9b6c-4cb0-94fd-d935bb6e2eda\",\"name\":\"example.md\",\"sizeBytes\":10,\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"mediaType\":\"text/markdown\",\"representation\":{\"kind\":\"original_bytes\"},\"actor\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"savedAt\":\"2026-12-11T12:11:46.195Z\"},\"operationId\":\"82f26f04-9b6c-4cb0-94fd-d935bb6e2eda\"}],\"actor\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"recordedAt\":\"2026-12-11T12:11:46.199Z\",\"knowledge\":\"not_requested\",\"semantics\":\"not_requested\"}"
+    },
+    {
+      "url": "http://127.0.0.1:43677/api/knowledge-packages/operations/728a5595-b51c-4072-873d-7192d960d1a3",
+      "status": 200,
+      "at": 1796991106257,
+      "method": "GET",
+      "body": "{\"contract\":\"aurora.knowledge-package-operation/1\",\"workspaceId\":\"e0532c03-c3ad-4aa9-b5b0-157c1549ca89\",\"operationId\":\"728a5595-b51c-4072-873d-7192d960d1a3\",\"status\":\"completed\",\"sourceQualification\":\"not_applicable\",\"input\":{\"workspaceId\":\"e0532c03-c3ad-4aa9-b5b0-157c1549ca89\",\"source\":{\"kind\":\"zip\",\"name\":\"normal-minimal.zip\",\"sizeBytes\":1118,\"sha256\":\"2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a\"},\"operationId\":\"728a5595-b51c-4072-873d-7192d960d1a3\",\"intent\":\"save_materials\",\"inspectionDigest\":\"c211028e1f23616bfa84524ca98ae3f7a227788db3520dba0289f05f7ea64668\",\"selectedPaths\":[\"manifest.json\",\"content/example.md\"]},\"inspection\":{\"contract\":\"aurora.knowledge-package-inspection/1\",\"transport\":\"zip\",\"structure\":\"valid\",\"transportSha256\":\"2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a\",\"manifestSha256\":\"82ea220d637ce8379d65d753118a7578507e264e972d4a76ee5eb72b2a9bdbd7\",\"declaration\":{\"contract\":\"aurora.knowledge-delivery-inspection/1\",\"structure\":\"valid\",\"header\":{\"contract_id\":\"knowledge-delivery\",\"contract_version\":\"0.1.0\",\"schema_id\":\"urn:knowledge-delivery:manifest:0.1\",\"producer_id\":\"urn:uuid:11111111-1111-4111-8111-111111111111\",\"package_id\":\"reference-example\",\"package_version\":1,\"files\":[{\"path\":\"content/example.md\",\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"size_bytes\":10,\"media_type\":\"text/markdown\"}]},\"manifestDigest\":\"69dec2386f2db5cef450046615b332364cdebc618d90bfed8e3aefc1146381be\",\"items\":[{\"index\":0,\"state\":\"valid\",\"item\":{\"namespace\":\"urn:uuid:11111111-1111-4111-8111-111111111111\",\"item_id\":\"example-definition\",\"item_version\":1,\"snapshot\":{\"name\":\"示例定义\",\"body\":{\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"media_type\":\"text/markdown\",\"coverage\":\"full\"}}},\"fingerprint\":\"1319652d552f3196f86ca1ba5e87e2a81e07f5c84a89a319aa124a3a85a2c9e0\",\"category\":{\"state\":\"not_provided\",\"value\":null},\"semantics\":[],\"issues\":[]}],\"issues\":[],\"checks\":{\"payload\":\"not_checked\",\"dependencies\":\"not_checked\",\"source\":\"unverified\",\"knowledge\":\"not_requested\",\"semantics\":\"not_requested\"}},\"files\":[{\"path\":\"content/example.md\",\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"sizeBytes\":10,\"mediaType\":\"text/markdown\",\"state\":\"verified\"}],\"undeclaredFiles\":[],\"items\":[{\"index\":0,\"body\":\"available\",\"bodyPreview\":\"# Example\\n\",\"bodyCharacters\":10,\"dependencies\":[],\"semantics\":[],\"sources\":[],\"problems\":[]}],\"problems\":[],\"checks\":{\"payload\":\"checked\",\"dependencies\":\"checked\",\"source\":\"unverified\",\"knowledge\":\"not_requested\",\"semantics\":\"not_requested\"}},\"materials\":[{\"path\":\"normal-minimal.zip\",\"role\":\"transport\",\"state\":\"saved\",\"reason\":null,\"content\":{\"purpose\":\"knowledge_package_transport\",\"id\":\"4e6cbe6f-6fb2-4f18-9ab1-e46e656d8c4c\",\"workspaceId\":\"e0532c03-c3ad-4aa9-b5b0-157c1549ca89\",\"operationId\":\"7201376d-429f-4cfb-89c9-6914c0d6856f\",\"name\":\"normal-minimal.zip\",\"sizeBytes\":1118,\"sha256\":\"2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a\",\"mediaType\":\"application/zip\",\"representation\":{\"kind\":\"original_bytes\"},\"actor\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"savedAt\":\"2026-12-11T12:11:46.163Z\"},\"operationId\":\"7201376d-429f-4cfb-89c9-6914c0d6856f\"},{\"path\":\"manifest.json\",\"role\":\"manifest\",\"state\":\"saved\",\"reason\":null,\"content\":{\"id\":\"93e03083-4d63-4353-a2f6-50dc853b0811\",\"workspaceId\":\"e0532c03-c3ad-4aa9-b5b0-157c1549ca89\",\"operationId\":\"cc32a048-8d45-4be5-9759-025a629ccee9\",\"name\":\"manifest.json\",\"sizeBytes\":872,\"sha256\":\"82ea220d637ce8379d65d753118a7578507e264e972d4a76ee5eb72b2a9bdbd7\",\"mediaType\":\"application/json\",\"representation\":{\"kind\":\"original_bytes\"},\"actor\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"savedAt\":\"2026-12-11T12:11:46.182Z\"},\"operationId\":\"cc32a048-8d45-4be5-9759-025a629ccee9\"},{\"path\":\"content/example.md\",\"role\":\"payload\",\"state\":\"saved\",\"reason\":null,\"content\":{\"id\":\"9bc173bc-892a-4a60-8ef8-cc6988cd6611\",\"workspaceId\":\"e0532c03-c3ad-4aa9-b5b0-157c1549ca89\",\"operationId\":\"82f26f04-9b6c-4cb0-94fd-d935bb6e2eda\",\"name\":\"example.md\",\"sizeBytes\":10,\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"mediaType\":\"text/markdown\",\"representation\":{\"kind\":\"original_bytes\"},\"actor\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"savedAt\":\"2026-12-11T12:11:46.195Z\"},\"operationId\":\"82f26f04-9b6c-4cb0-94fd-d935bb6e2eda\"}],\"receipt\":{\"contract\":\"aurora.knowledge-package-material-receipt/1\",\"receiptId\":\"76e0b40a-4cbd-4e64-b60d-16241e02c7a5\",\"workspaceId\":\"e0532c03-c3ad-4aa9-b5b0-157c1549ca89\",\"operationId\":\"728a5595-b51c-4072-873d-7192d960d1a3\",\"requestDigest\":\"eae6fd3441aff57fe4361d43ea179559cbcccceda8ff1543db85a725831d187b\",\"intent\":\"save_materials\",\"origin\":{\"id\":\"e9a1536d-4e4a-4ebc-b681-caa33dfe029e\",\"trust\":\"unverified\",\"source\":{\"kind\":\"zip\",\"name\":\"normal-minimal.zip\",\"sizeBytes\":1118,\"sha256\":\"2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a\"},\"delivery\":null},\"inspection\":{\"contract\":\"aurora.knowledge-package-inspection/1\",\"transport\":\"zip\",\"structure\":\"valid\",\"transportSha256\":\"2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a\",\"manifestSha256\":\"82ea220d637ce8379d65d753118a7578507e264e972d4a76ee5eb72b2a9bdbd7\",\"declaration\":{\"contract\":\"aurora.knowledge-delivery-inspection/1\",\"structure\":\"valid\",\"header\":{\"contract_id\":\"knowledge-delivery\",\"contract_version\":\"0.1.0\",\"schema_id\":\"urn:knowledge-delivery:manifest:0.1\",\"producer_id\":\"urn:uuid:11111111-1111-4111-8111-111111111111\",\"package_id\":\"reference-example\",\"package_version\":1,\"files\":[{\"path\":\"content/example.md\",\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"size_bytes\":10,\"media_type\":\"text/markdown\"}]},\"manifestDigest\":\"69dec2386f2db5cef450046615b332364cdebc618d90bfed8e3aefc1146381be\",\"items\":[{\"index\":0,\"state\":\"valid\",\"item\":{\"namespace\":\"urn:uuid:11111111-1111-4111-8111-111111111111\",\"item_id\":\"example-definition\",\"item_version\":1,\"snapshot\":{\"name\":\"示例定义\",\"body\":{\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"media_type\":\"text/markdown\",\"coverage\":\"full\"}}},\"fingerprint\":\"1319652d552f3196f86ca1ba5e87e2a81e07f5c84a89a319aa124a3a85a2c9e0\",\"category\":{\"state\":\"not_provided\",\"value\":null},\"semantics\":[],\"issues\":[]}],\"issues\":[],\"checks\":{\"payload\":\"not_checked\",\"dependencies\":\"not_checked\",\"source\":\"unverified\",\"knowledge\":\"not_requested\",\"semantics\":\"not_requested\"}},\"files\":[{\"path\":\"content/example.md\",\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"sizeBytes\":10,\"mediaType\":\"text/markdown\",\"state\":\"verified\"}],\"undeclaredFiles\":[],\"items\":[{\"index\":0,\"body\":\"available\",\"bodyPreview\":\"# Example\\n\",\"bodyCharacters\":10,\"dependencies\":[],\"semantics\":[],\"sources\":[],\"problems\":[]}],\"problems\":[],\"checks\":{\"payload\":\"checked\",\"dependencies\":\"checked\",\"source\":\"unverified\",\"knowledge\":\"not_requested\",\"semantics\":\"not_requested\"}},\"materials\":[{\"path\":\"normal-minimal.zip\",\"role\":\"transport\",\"state\":\"saved\",\"reason\":null,\"content\":{\"purpose\":\"knowledge_package_transport\",\"id\":\"4e6cbe6f-6fb2-4f18-9ab1-e46e656d8c4c\",\"workspaceId\":\"e0532c03-c3ad-4aa9-b5b0-157c1549ca89\",\"operationId\":\"7201376d-429f-4cfb-89c9-6914c0d6856f\",\"name\":\"normal-minimal.zip\",\"sizeBytes\":1118,\"sha256\":\"2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a\",\"mediaType\":\"application/zip\",\"representation\":{\"kind\":\"original_bytes\"},\"actor\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"savedAt\":\"2026-12-11T12:11:46.163Z\"},\"operationId\":\"7201376d-429f-4cfb-89c9-6914c0d6856f\"},{\"path\":\"manifest.json\",\"role\":\"manifest\",\"state\":\"saved\",\"reason\":null,\"content\":{\"id\":\"93e03083-4d63-4353-a2f6-50dc853b0811\",\"workspaceId\":\"e0532c03-c3ad-4aa9-b5b0-157c1549ca89\",\"operationId\":\"cc32a048-8d45-4be5-9759-025a629ccee9\",\"name\":\"manifest.json\",\"sizeBytes\":872,\"sha256\":\"82ea220d637ce8379d65d753118a7578507e264e972d4a76ee5eb72b2a9bdbd7\",\"mediaType\":\"application/json\",\"representation\":{\"kind\":\"original_bytes\"},\"actor\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"savedAt\":\"2026-12-11T12:11:46.182Z\"},\"operationId\":\"cc32a048-8d45-4be5-9759-025a629ccee9\"},{\"path\":\"content/example.md\",\"role\":\"payload\",\"state\":\"saved\",\"reason\":null,\"content\":{\"id\":\"9bc173bc-892a-4a60-8ef8-cc6988cd6611\",\"workspaceId\":\"e0532c03-c3ad-4aa9-b5b0-157c1549ca89\",\"operationId\":\"82f26f04-9b6c-4cb0-94fd-d935bb6e2eda\",\"name\":\"example.md\",\"sizeBytes\":10,\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"mediaType\":\"text/markdown\",\"representation\":{\"kind\":\"original_bytes\"},\"actor\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"savedAt\":\"2026-12-11T12:11:46.195Z\"},\"operationId\":\"82f26f04-9b6c-4cb0-94fd-d935bb6e2eda\"}],\"actor\":{\"kind\":\"local\",\"id\":\"local:1000\",\"name\":\"agent\"},\"recordedAt\":\"2026-12-11T12:11:46.199Z\",\"knowledge\":\"not_requested\",\"semantics\":\"not_requested\"},\"startedAt\":\"2026-12-11T12:11:46.144Z\"}"
+    },
+    {
+      "url": "http://127.0.0.1:43677/api/knowledge-packages?offset=0",
+      "status": 200,
+      "at": 1796991106260,
+      "method": "GET",
+      "body": "{\"contract\":\"aurora.knowledge-package-materials/1\",\"workspaceId\":\"e0532c03-c3ad-4aa9-b5b0-157c1549ca89\",\"offset\":0,\"total\":1,\"items\":[{\"operationId\":\"728a5595-b51c-4072-873d-7192d960d1a3\",\"name\":\"normal-minimal.zip\",\"status\":\"completed\",\"recordedAt\":\"2026-12-11T12:11:46.144Z\"}],\"nextOffset\":null}"
+    }
+  ],
+  "host": {
+    "stdout": "{\"event\":\"listening\",\"origin\":\"http://127.0.0.1:43677\"}\n",
+    "stderr": "",
+    "exitCode": null
+  },
+  "nativeHealth": {
+    "status": 200
+  },
+  "pageInfo": {
+    "readyState": "complete",
+    "events": [
+      {
+        "at": 353.80000001192093,
+        "url": "/api/mail",
+        "method": "GET",
+        "responseAt": 389.10000002384186,
+        "status": 200
+      },
+      {
+        "at": 357.5,
+        "url": "/api/management",
+        "method": "GET",
+        "responseAt": 389.60000002384186,
+        "status": 200
+      },
+      {
+        "at": 424.7000000476837,
+        "url": "/api/knowledge-packages?offset=0",
+        "method": "GET",
+        "responseAt": 455.10000002384186,
+        "status": 200
+      },
+      {
+        "at": 427.7000000476837,
+        "url": "/api/knowledge?q=&category=&tag=&owner=&body=0&offset=0&limit=50&archive=active&sort=recent",
+        "method": "GET",
+        "responseAt": 456.4000000357628,
+        "status": 200
+      },
+      {
+        "at": 570.7000000476837,
+        "url": "/api/knowledge-packages/preflight",
+        "method": "POST",
+        "responseAt": 605.4000000357628,
+        "status": 200
+      },
+      {
+        "at": 955.8000000119209,
+        "url": "/api/knowledge-packages/materials",
+        "method": "POST",
+        "responseAt": 1024,
+        "status": 201
+      },
+      {
+        "at": 1045,
+        "url": "/api/knowledge-packages/operations/728a5595-b51c-4072-873d-7192d960d1a3",
+        "method": "GET",
+        "responseAt": 1054.6000000238419,
+        "status": 200
+      },
+      {
+        "at": 1046,
+        "url": "/api/knowledge-packages?offset=0",
+        "method": "GET",
+        "responseAt": 1058.5,
+        "status": 200
+      }
+    ],
+    "at": 1086.1000000238419
+  }
+}

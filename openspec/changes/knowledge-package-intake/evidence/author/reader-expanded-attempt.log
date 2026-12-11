@@ -1,0 +1,32 @@
+✔ KC3-01/02/05 actual normal directory and ZIP bodies preserve raw bytes and identical declared fingerprints without pretending trust/knowledge (31.057751ms)
+✔ KC3-06 missing exact body/semantic dependencies remain separate; legal cycles do not recurse into invented content (4.900651ms)
+✔ KC3-03 actual corrupted stored payload rejects CRC; declared byte hash is not merely trusted (1.590235ms)
+✔ KC3-02/05 actual UTF8, raw CRLF/BOM and explicit Frontmatter identity conflicts keep manifest authority (29.096426ms)
+✖ KC3-03 transport rejects traversal, symlink attributes, duplicate normalized names, encryption, redundant-header corruption and truncated ZIP (3.954974ms)
+✔ KC3-02/03 transport repacking changes transport digest but preserves content; undeclared files stay opaque and are not staged payloads (22.67818ms)
+✔ KC3-02/06 all actual KC2 examples retain independently valid entries, link-only and unsupported semantic distinctions (4.565224ms)
+✔ KC3-03/04 directory paths, links and portable normalized collisions are rejected without filesystem writes (0.608589ms)
+✔ KC3-04 cancelled reads reject before reading input and never produce success (0.457159ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 603.772735
+
+✖ failing tests:
+
+test at tests/server/knowledge-package-reader.test.ts:28:1
+✖ KC3-03 transport rejects traversal, symlink attributes, duplicate normalized names, encryption, redundant-header corruption and truncated ZIP (3.954974ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (PackageReaderError).
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-package-reader.test.ts:29:101)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }

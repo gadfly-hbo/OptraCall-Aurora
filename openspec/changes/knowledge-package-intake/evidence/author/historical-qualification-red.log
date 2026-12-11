@@ -1,0 +1,26 @@
+✖ KC3-01/07 actual E selected ZIP keeps exact receipt/source, no Task business effect, and later binding changes block old-source consumption (295.567173ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1007.039577
+
+✖ failing tests:
+
+test at tests/server/knowledge-package-materials.test.ts:34:1
+✖ KC3-01/07 actual E selected ZIP keeps exact receipt/source, no Task business effect, and later binding changes block old-source consumption (295.567173ms)
+  Error [RootCommandError]: Aurora root command: REVISION_CONFLICT
+      at Object.fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:55:77)
+      at delivery (file:///workspace/OptraCall-Aurora/src/server/knowledge-sources.ts:18:92)
+      at Object.verify (file:///workspace/OptraCall-Aurora/src/server/knowledge-sources.ts:59:127)
+      at qualification (file:///workspace/OptraCall-Aurora/src/server/knowledge-package-materials.ts:55:102)
+      at Object.operation (file:///workspace/OptraCall-Aurora/src/server/knowledge-package-materials.ts:62:134)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-package-materials.test.ts:37:349)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    code: 'REVISION_CONFLICT',
+    current: undefined
+  }

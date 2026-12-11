@@ -1,0 +1,91 @@
+✖ KC3-01/02/05 actual normal directory and ZIP bodies preserve raw bytes and identical declared fingerprints without pretending trust/knowledge (3.375494ms)
+✖ KC3-06 missing exact body/semantic dependencies remain separate; legal cycles do not recurse into invented content (0.282025ms)
+✖ KC3-03 actual corrupted stored payload rejects CRC; declared byte hash is not merely trusted (1.286917ms)
+✔ KC3-03/04 directory paths, links and portable normalized collisions are rejected without filesystem writes (0.332261ms)
+✖ KC3-04 cancelled reads reject before reading input and never produce success (0.329148ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 181.561579
+
+✖ failing tests:
+
+test at tests/server/knowledge-package-reader.test.ts:11:1
+✖ KC3-01/02/05 actual normal directory and ZIP bodies preserve raw bytes and identical declared fingerprints without pretending trust/knowledge (3.375494ms)
+  Error: INVALID_ARCHIVE
+      at readKnowledgePackage (file:///workspace/OptraCall-Aurora/src/server/knowledge-package-reader.ts:7:141)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-package-reader.test.ts:12:66)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    code: 'INVALID_ARCHIVE'
+  }
+
+test at tests/server/knowledge-package-reader.test.ts:14:1
+✖ KC3-06 missing exact body/semantic dependencies remain separate; legal cycles do not recurse into invented content (0.282025ms)
+  Error: INVALID_ARCHIVE
+      at readKnowledgePackage (file:///workspace/OptraCall-Aurora/src/server/knowledge-package-reader.ts:7:141)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-package-reader.test.ts:15:20)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    code: 'INVALID_ARCHIVE'
+  }
+
+test at tests/server/knowledge-package-reader.test.ts:19:1
+✖ KC3-03 actual corrupted stored payload rejects CRC; declared byte hash is not merely trusted (1.286917ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: INVALID_ARCHIVE
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-package-reader.test.ts:21:2)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: INVALID_ARCHIVE
+        at readKnowledgePackage (file:///workspace/OptraCall-Aurora/src/server/knowledge-package-reader.ts:7:141)
+        at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-package-reader.test.ts:21:23)
+        at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+        at Test.run (node:internal/test_runner/test:1447:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+        at Test.postRun (node:internal/test_runner/test:1587:19)
+        at Test.run (node:internal/test_runner/test:1512:12)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7),
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/server/knowledge-package-reader.test.ts:26:1
+✖ KC3-04 cancelled reads reject before reading input and never produce success (0.329148ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: INVALID_ARCHIVE
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-package-reader.test.ts:27:42)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: INVALID_ARCHIVE
+        at readKnowledgePackage (file:///workspace/OptraCall-Aurora/src/server/knowledge-package-reader.ts:7:141)
+        at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-package-reader.test.ts:27:63)
+        at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+        at Test.run (node:internal/test_runner/test:1447:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+        at Test.postRun (node:internal/test_runner/test:1587:19)
+        at Test.run (node:internal/test_runner/test:1512:12)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7),
+    operator: 'rejects',
+    diff: 'simple'
+  }

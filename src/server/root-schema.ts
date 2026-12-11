@@ -1,4 +1,5 @@
 import {KNOWLEDGE_MANAGEMENT_SCHEMA} from './knowledge-management-schema.ts';
+import {migrateKnowledgePackageSchema} from './knowledge-package-schema.ts';
 import {KNOWLEDGE_SCHEMA} from './knowledge-schema.ts';
 import {KNOWLEDGE_SOURCE_SCHEMA} from './knowledge-source-schema.ts';
 import {ACCEPTANCE_SCHEMA} from './acceptance-schema.ts';
@@ -16,7 +17,7 @@ import { CASE_RECORD_SCHEMA } from './case-record-schema.ts';
 import { TASK_SCHEMA } from './task-schema.ts';
 import {migrateTaskAlignmentSchema} from './task-alignment-schema.ts';
 
-export const SCHEMA_VERSION = 19;
+export const SCHEMA_VERSION = 20;
 export const WORKSPACE_SCHEMA = `CREATE TABLE workspaces (
   singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
   id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),
@@ -193,6 +194,7 @@ export function hasExpectedSchema(db: DatabaseSync, version: number): boolean {
       if(version>=17)reference.exec(KNOWLEDGE_SCHEMA);
       if(version>=18)reference.exec(KNOWLEDGE_SOURCE_SCHEMA);
       if(version>=19)reference.exec(KNOWLEDGE_MANAGEMENT_SCHEMA);
+      if(version>=20)migrateKnowledgePackageSchema(reference);
       expected.set(version, signature(reference));
     } finally { reference.close(); }
   }

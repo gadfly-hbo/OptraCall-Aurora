@@ -1,0 +1,41 @@
+{
+  "url": "http://127.0.0.1:43963/knowledge",
+  "errors": [],
+  "responses": [
+    {
+      "url": "http://127.0.0.1:43963/api/knowledge-packages?offset=0",
+      "status": 200,
+      "at": 1796991625403,
+      "method": "GET",
+      "body": "{\"contract\":\"aurora.knowledge-package-materials/1\",\"workspaceId\":\"cd34ca9b-d079-4131-a532-6b3007367f44\",\"offset\":0,\"total\":0,\"items\":[],\"nextOffset\":null}"
+    },
+    {
+      "url": "http://127.0.0.1:43963/api/knowledge-packages/preflight",
+      "status": 200,
+      "at": 1796991625537,
+      "method": "POST",
+      "body": "{\"contract\":\"aurora.knowledge-package-preflight/1\",\"workspaceId\":\"cd34ca9b-d079-4131-a532-6b3007367f44\",\"inspection\":{\"contract\":\"aurora.knowledge-package-inspection/1\",\"transport\":\"directory\",\"structure\":\"valid\",\"transportSha256\":null,\"manifestSha256\":\"82ea220d637ce8379d65d753118a7578507e264e972d4a76ee5eb72b2a9bdbd7\",\"declaration\":{\"contract\":\"aurora.knowledge-delivery-inspection/1\",\"structure\":\"valid\",\"header\":{\"contract_id\":\"knowledge-delivery\",\"contract_version\":\"0.1.0\",\"schema_id\":\"urn:knowledge-delivery:manifest:0.1\",\"producer_id\":\"urn:uuid:11111111-1111-4111-8111-111111111111\",\"package_id\":\"reference-example\",\"package_version\":1,\"files\":[{\"path\":\"content/example.md\",\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"size_bytes\":10,\"media_type\":\"text/markdown\"}]},\"manifestDigest\":\"69dec2386f2db5cef450046615b332364cdebc618d90bfed8e3aefc1146381be\",\"items\":[{\"index\":0,\"state\":\"valid\",\"item\":{\"namespace\":\"urn:uuid:11111111-1111-4111-8111-111111111111\",\"item_id\":\"example-definition\",\"item_version\":1,\"snapshot\":{\"name\":\"示例定义\",\"body\":{\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"media_type\":\"text/markdown\",\"coverage\":\"full\"}}},\"fingerprint\":\"1319652d552f3196f86ca1ba5e87e2a81e07f5c84a89a319aa124a3a85a2c9e0\",\"category\":{\"state\":\"not_provided\",\"value\":null},\"semantics\":[],\"issues\":[]}],\"issues\":[],\"checks\":{\"payload\":\"not_checked\",\"dependencies\":\"not_checked\",\"source\":\"unverified\",\"knowledge\":\"not_requested\",\"semantics\":\"not_requested\"}},\"files\":[{\"path\":\"content/example.md\",\"sha256\":\"8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d\",\"sizeBytes\":10,\"mediaType\":\"text/markdown\",\"state\":\"verified\"}],\"undeclaredFiles\":[],\"items\":[{\"index\":0,\"body\":\"available\",\"bodyPreview\":\"# Example\\n\",\"bodyCharacters\":10,\"dependencies\":[],\"semantics\":[],\"sources\":[],\"problems\":[]}],\"problems\":[],\"checks\":{\"payload\":\"checked\",\"dependencies\":\"checked\",\"source\":\"unverified\",\"knowledge\":\"not_requested\",\"semantics\":\"not_requested\"}},\"inspectionDigest\":\"46a7b903ca94b554cb63e07e34697a114154f113d9c548327ac233356de5478e\"}"
+    },
+    {
+      "url": "http://127.0.0.1:43963/api/knowledge-packages/materials",
+      "method": "POST",
+      "status": 0,
+      "at": 1796991625726,
+      "error": {
+        "errorText": "net::ERR_CONNECTION_REFUSED"
+      }
+    }
+  ],
+  "host": {
+    "stdout": "{\"event\":\"listening\",\"origin\":\"http://127.0.0.1:43963\"}\n",
+    "stderr": "",
+    "exitCode": null
+  },
+  "nativeHealth": {
+    "error": "TypeError: fetch failed"
+  },
+  "pageInfo": {
+    "readyState": "complete",
+    "at": 6542.899999976158
+  }
+}

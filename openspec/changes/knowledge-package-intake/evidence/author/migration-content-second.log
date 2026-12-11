@@ -1,0 +1,48 @@
+✔ F01/03/04: immutable independent identity, original receipt, actor/space and cross-domain reservation (208.146094ms)
+✔ F02/03: SQL failure leaves reliable bytes and frozen input, restart resumes original ID with no partial metadata (101.138163ms)
+✔ F02/06: cancellation before start, partial stream and after atomic publication never fabricate a completed receipt (66.145213ms)
+✔ F02/03: concurrent identical attempts publish one stable immutable target and share the exact first receipt (67.832364ms)
+✔ F04: corruption, missing bytes and hardlinks preserve metadata and original historical receipt (60.662318ms)
+✔ F04: static ancestor links and fd-open parent replacement return no outside bytes (65.225481ms)
+✔ F02/07: real capacity, original bytes versus full/excerpt/summary and invalid text never get rewritten (977.535085ms)
+✔ F03/06: lost content COMMIT acknowledgement quarantines the shared connection and restart reads the one original receipt (86.833285ms)
+✖ F01: real schema7 upgrade preserves every old table row and exact receipt, with no seeded content (300.262959ms)
+✔ F03: original root operation UUID validation cannot be weakened by extracting the shared primitive (44.726756ms)
+✔ F02: controlled file fsync failure keeps pending intent and original bytes without registering metadata (61.687449ms)
+✔ F03/06: lost intent COMMIT acknowledgement is shared UNKNOWN, restart preserves the exact pending target (72.053427ms)
+✔ F03: input mutation while reading a stream cannot change the reserved descriptor or target (66.80443ms)
+✔ F04/06: cancelling a real fd read returns no partial bytes and keeps the exact immutable receipt (57.770405ms)
+✔ F05/07: non-string text coverage is rejected before reserving an intent or writing bytes (42.088683ms)
+✔ KC3-08 actual populated schema19 migrates to20 retaining all66 tables/rows, old receipts/files and unchanged unrelated executable DDL (206.851075ms)
+✔ KC3-08 interruption after content replacement DDL rolls back exact original19 bytes and reopens safely (183.137016ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3182.773988
+
+✖ failing tests:
+
+test at tests/server/content-store.test.ts:70:1
+✖ F01: real schema7 upgrade preserves every old table row and exact receipt, with no seeded content (300.262959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  20 !== 19
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/content-store.test.ts:72:183)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 20,
+    expected: 19,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,4 +1,5 @@
 import {handleKnowledgeManagementRequest} from './knowledge-management-http.ts';
+import {createKnowledgePackageHttp} from './knowledge-package-http.ts';
 import {handleAcceptanceRequest} from './acceptance-http.ts';
 import {handleKnowledgeSourceRequest} from './knowledge-source-http.ts';
 import {handleDeliveryRequest} from './delivery-http.ts';
@@ -73,6 +74,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   const store = openWorkspaceStore(dataDir);
   const management = store.forActor(actor);
   const contents=store.contentsForActor(actor);
+  const packages=store.packagesForActor(actor),handlePackages=createKnowledgePackageHttp(packages,store.workspace.id);
   const allowedHosts = new Set<string>();
   const server = createServer(async (request, response) => {
     request.on('error', () => { /* A cancelled read owns no business operation to retry. */ });
@@ -90,6 +92,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
         return;
       }
       if(await handleContentRequest(request,response,{contents,workspace:store.workspace}))return;
+      if(await handlePackages(request,response))return;
       if(await handleAcceptanceRequest(request,response,management,store.workspace.id))return;
       if(await handleDeliveryRequest(request,response,management,store.workspace.id))return;
       if(await handleKnowledgeSourceRequest(request,response,management,store.workspace.id))return;

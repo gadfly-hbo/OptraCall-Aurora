@@ -15,6 +15,9 @@ await build({
   platform: 'node',
   target: 'node25',
   format: 'esm',
+  // These official CommonJS stream parsers require Node built-ins. Native
+  // resolution preserves their locked originals and their public lifecycle.
+  external: ['busboy', 'yauzl', 'yaml'],
   sourcemap: true,
   define: { __AURORA_BUILD_COMMIT__: JSON.stringify(commit) },
 });

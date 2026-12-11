@@ -1,0 +1,572 @@
+{
+  "at": "2026-12-11T11:04:11.973Z",
+  "url": "http://127.0.0.1:8769/OptraCall-Aurora-%E4%BE%A7%E6%A0%8F%E4%B8%8E%E6%98%9F%E5%9B%BE%E5%85%A8%E5%B1%8F-%E5%80%99%E9%80%8904.html#knowledge",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "state": {
+    "title": "知识资产 · OptraCall",
+    "text": "跳到主要内容\nOptraCall\nAurora\n持续做出更好的决策\n澄\n澄川零售\n本地工作空间\n撰写任务\n⌘N\n\n任务信箱\n\n收件箱\n3\n草稿箱\n4\n已外发\n2\n全部任务\n9\n已归档\n1\n\n业务中枢\n\n决策星图\n目标管理\n知识资产\n本地已保存\n离线演示 · 示例数据\n设置\n澄川零售\n/\n知识资产\n设计预览 · 04\n搜索任务、Case、知识…\n/\n中\nEN\n悦\n返回上个位置\n页面帮助\n\nKNOWLEDGE & CONTEXT\n\n知识资产\n\n保存已确认的业务上下文，让协作者按准确版本理解背景、口径与适用条件。\n\n云端读取演示\n接收知识\n本地保存完整知识，云端仅提供选定范围\n\n普通接收与阅读可离线使用；发布、授权与语义查询均为本地交互演示。\n\n演示连接在线\n查看提供与同步记录\n搜索知识\n关键词\n包含正文\n语义演示\n搜索\n筛选与排序\n已确认的知识\n\n当前空间可读 5份 · 此次显示 5项\n\n本地知识目录\n知识与适用背景\n本地确认\n云端提供\n负责人\n操作\n客户分层与复购口径\n\n统一新客、复购客户与统计期间的定义。\n\n指标口径\nv3\n已确认\n云版保留，授权待核对\nv2 · 查看范围\n语义索引就绪（演示）\n陈可\n发布\n管理\n品牌与客户运营背景\n\n品牌定位、客户范围、当前运营重点与业务约束。\n\n业务背景\nv2\n已确认\n云端已提供\nv2 · 查看范围\n语义索引就绪（演示）\n林悦\n发布\n管理\n会员权益适用规则\n\n会员层级、权益期间、例外与确认责任。\n\n业务规则\nv1\n已确认\n仅本地\n尚未对外提供\n周宁\n发布\n管理\n2027 年增长与客户经营战略\n\n已确认的战略方向、关键选择与适用范围。\n\n战略方案\nv2\n已确认\n云版保留，授权待核对\nv2 · 查看范围\n语义索引就绪（演示）\n林悦\n发布\n管理\n新客触达实验复盘\n\n保留原场景、观察结果、反例与适用限制。\n\n历史经验\nv1\n已确认\n仅本地\n尚未对外提供\n陈可\n发布\n管理\n\n引用锁定准确版本；接收新版不会自动替换已有工作材料。\n\n演示状态\nAI 助手",
+    "headings": [
+      "知识资产",
+      "已确认的知识"
+    ],
+    "controls": [
+      {
+        "tag": "A",
+        "text": "跳到主要内容",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "关闭导航",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "澄澄川零售本地工作空间",
+        "aria": "工作空间：澄川零售",
+        "title": "工作空间：澄川零售",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "撰写任务⌘N",
+        "aria": "撰写任务⌘N",
+        "title": "撰写任务⌘N",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "收件箱3",
+        "aria": "收件箱3",
+        "title": "收件箱3",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "草稿箱4",
+        "aria": "草稿箱4",
+        "title": "草稿箱4",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "已外发2",
+        "aria": "已外发2",
+        "title": "已外发2",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "全部任务9",
+        "aria": "全部任务9",
+        "title": "全部任务9",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "已归档1",
+        "aria": "已归档1",
+        "title": "已归档1",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "决策星图",
+        "aria": "决策星图",
+        "title": "决策星图",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "目标管理",
+        "aria": "目标管理",
+        "title": "目标管理",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "知识资产",
+        "aria": "知识资产",
+        "title": "知识资产",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "设置",
+        "aria": "设置",
+        "title": "设置",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "帮助中心",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "收起左侧栏",
+        "title": "收起左侧栏",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "打开导航",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "搜索任务、Case、知识…/",
+        "aria": "搜索工作空间",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "中EN",
+        "aria": "切换界面语言为英文",
+        "title": "Switch to English",
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "外观：浅色",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "查看待处理事项",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "悦",
+        "aria": "林悦的工作空间",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "返回上个位置",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "页面帮助",
+        "aria": "查看知识资产页面帮助",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "云端读取演示",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "接收知识",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "查看提供与同步记录",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "INPUT",
+        "text": "",
+        "aria": null,
+        "title": null,
+        "placeholder": "查名称、口径或业务背景",
+        "onclick": null
+      },
+      {
+        "tag": "SELECT",
+        "text": "关键词包含正文语义演示",
+        "aria": "搜索方式",
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "搜索",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "SELECT",
+        "text": "全部分类未分类业务背景指标口径业务规则战略方案历史经验数据说明方法知识",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "SELECT",
+        "text": "全部负责人待指定陈可林悦周宁",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "INPUT",
+        "text": "",
+        "aria": null,
+        "title": null,
+        "placeholder": "如品牌、地区、门店",
+        "onclick": null
+      },
+      {
+        "tag": "SELECT",
+        "text": "全部状态仅本地已提供部分提供全部待处理待发意图处理中失败结果待核对",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "SELECT",
+        "text": "未归档已归档含归档",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "SELECT",
+        "text": "最近业务变化名称",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "INPUT",
+        "text": "",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "应用筛选",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "清空筛选",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "客户分层与复购口径",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "v3",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "v2 · 查看范围",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "发布",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "管理",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "品牌与客户运营背景",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "v2",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "v2 · 查看范围",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "发布",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "管理",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "会员权益适用规则",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "v1",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "发布",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "管理",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "2027 年增长与客户经营战略",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "v2",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "v2 · 查看范围",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "发布",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "管理",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "新客触达实验复盘",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "v1",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "发布",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "管理",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "演示状态",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "AI 助手",
+        "aria": null,
+        "title": null,
+        "placeholder": null,
+        "onclick": null
+      }
+    ],
+    "landmarks": [
+      {
+        "tag": "ASIDE",
+        "class": "sidebar ",
+        "role": null,
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 240,
+          "height": 1000
+        },
+        "overflow": "auto"
+      },
+      {
+        "tag": "MAIN",
+        "class": "content ",
+        "role": null,
+        "rect": {
+          "x": 240,
+          "y": 48,
+          "width": 1200,
+          "height": 1225.03125
+        },
+        "overflow": "visible"
+      },
+      {
+        "tag": "SECTION",
+        "class": "kk-banner",
+        "role": null,
+        "rect": {
+          "x": 276,
+          "y": 256.03125,
+          "width": 1128,
+          "height": 101
+        },
+        "overflow": "visible"
+      },
+      {
+        "tag": "SECTION",
+        "class": "card kk-directory",
+        "role": null,
+        "rect": {
+          "x": 276,
+          "y": 483.625,
+          "width": 1128,
+          "height": 688.40625
+        },
+        "overflow": "hidden"
+      }
+    ]
+  }
+}
