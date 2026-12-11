@@ -35,6 +35,9 @@ export interface DeliveryVersion {
 export interface DeliveryMaterialState {
  material:DeliveryMaterial;content:StoredContent|null;state:'ready'|'missing'|'forbidden'|'unavailable'|'link';
 }
+export interface DeliveryMaterialReceipt {id:string;contentId:string;actor:LocalActor;recordedAt:string;operationId:string}
+/** Qualification for one explicit material; it never reads its siblings. */
+export interface DeliverySelectedMaterial {delivery:DeliveryVersion;material:DeliveryMaterial;content:StoredContent;receipt:DeliveryMaterialReceipt|null}
 export interface DeliveryResponseSource {gapId:string;deliveryId:string;version:number}
 export interface DeliveryDetail {
  response?:DeliveryResponseSource|null|undefined;
@@ -63,6 +66,8 @@ export interface DeliveryRepairInput {
 }
 export interface CaseDeliveries {contract:'aurora.case-deliveries/1';workspaceId:string;caseId:string;unavailableReferences:{taskId:string;state:'missing'|'forbidden'|'unavailable'}[];items:{task:TaskRoot;relation:'primary'|'reference';state:'ready'|'unavailable';deliveries:DeliverySummary[]|null}[]}
 export interface DeliveryCommands {
+ selectedMaterial(workspaceId:string,taskId:string,deliveryId:string,version:number,materialId:string):DeliverySelectedMaterial;
+ readSelectedMaterial(workspaceId:string,taskId:string,deliveryId:string,version:number,materialId:string,signal?:AbortSignal):Promise<{selection:DeliverySelectedMaterial;bytes:Uint8Array}>;
  metadata(workspaceId:string,taskId:string,deliveryId:string,version:number):DeliveryVersion;
  caseFacts(workspaceId:string,caseId:string):CaseDeliveries;
  list(workspaceId:string,taskId:string):DeliveryDirectory;

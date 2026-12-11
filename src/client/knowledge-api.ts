@@ -1,5 +1,6 @@
 import {createManagementClient,ManagementClientError,managementValidation as v} from './management-api.ts';
 import {storedContent} from './content-api.ts';
+import {knowledgeSourceSnapshot} from './knowledge-source-api.ts';
 import {canonicalJson} from '../shared/canonical-json.ts';
 import {knowledgeDraft,emptyKnowledgeSnapshot} from '../shared/knowledge-contracts.ts';
 import {parseKnowledgeWrite,parseKnowledgeSnapshot,parseKnowledgeQuery,parseKnowledgeName} from '../shared/knowledge-input.ts';
@@ -10,7 +11,7 @@ export function knowledgeAsset(x:unknown,w:string,id?:string):x is KnowledgeAsse
 export function knowledgeVersion(x:unknown,w:string,id:string,n?:number):x is KnowledgeVersion{
  try{
   if(!v.record(x)||x.id!==id||x.workspaceId!==w||!v.integer(x.version)||x.version<1||(n!==undefined&&x.version!==n)||!v.integer(x.baseVersion)||x.baseVersion>=x.version||!hash(x.fingerprint)||!hash(x.snapshotHash)||!v.str(x.reason)||!actor(x.actor)||!v.instant(x.recordedAt)||!v.id(x.operationId)||!v.record(x.snapshot)||!Array.isArray(x.snapshot.originals)||!x.snapshot.originals.every(c=>storedContent(c,w)))return false;
-  const typed=x as unknown as KnowledgeVersion;parseKnowledgeSnapshot(knowledgeDraft(typed.snapshot));return true;
+  const typed=x as unknown as KnowledgeVersion;if(typed.snapshot.sources!==undefined&&(!Array.isArray(typed.snapshot.sources)||typed.snapshot.sources.length===0||typed.snapshot.sources.length>64||!typed.snapshot.sources.every(s=>knowledgeSourceSnapshot(s,w))))return false;parseKnowledgeSnapshot(knowledgeDraft(typed.snapshot));return true;
  }catch{return false;}
 }
 async function digest(text:string){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');}

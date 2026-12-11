@@ -1,0 +1,2 @@
+# Saved originals retain exact bytes, including CRLF; never normalize as source text.
+contents/**/payload binary

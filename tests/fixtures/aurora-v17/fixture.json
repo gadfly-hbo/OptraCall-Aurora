@@ -1,0 +1,350 @@
+{
+  "sourceCommit": "ad985758004c0263d5dca1e50ea4418888a0158f",
+  "schema": 17,
+  "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+  "actor": {
+    "kind": "local",
+    "id": "synthetic:kbase-schema16",
+    "name": "合成本地接收人"
+  },
+  "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+  "contentId": "6e35d37c-0179-4976-a522-dfcbd86e5e34",
+  "body": "schema16原件，仅合成数据。",
+  "input": {
+    "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+    "operationId": "e5b73d6a-a334-4640-bdca-322e9bb7f44e",
+    "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+    "deliveryId": "a9545867-315a-4f98-bbd2-14e5e2362436",
+    "version": 1,
+    "expectedRevision": 2,
+    "expectedCollaborationRevision": 0,
+    "decision": "accepted",
+    "note": "合成准确结论",
+    "completeTask": true,
+    "previousReviewId": null,
+    "correctionReason": null,
+    "stateEffect": "keep",
+    "supplementAndSend": false,
+    "opinions": []
+  },
+  "receipt": {
+    "contract": "aurora.acceptance-mutation/1",
+    "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+    "operationId": "e5b73d6a-a334-4640-bdca-322e9bb7f44e",
+    "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+    "item": {
+      "kind": "task",
+      "id": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "code": "T-000003",
+      "name": "schema16不可改写的验收历史",
+      "creator": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "revision": 3,
+      "createdAt": "2026-12-11T03:12:33.650Z",
+      "updatedAt": "2026-12-11T03:12:33.706Z",
+      "caseId": null,
+      "projectId": null,
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "done"
+    },
+    "record": {
+      "id": "30dc3576-3431-443f-b94f-ce3b7b83541a",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+      "deliveryId": "a9545867-315a-4f98-bbd2-14e5e2362436",
+      "version": 1,
+      "taskRevision": 3,
+      "decision": "accepted",
+      "note": "合成准确结论",
+      "completeTask": true,
+      "correctsId": null,
+      "correctionReason": null,
+      "stateEffect": "keep",
+      "beforeStatus": "review",
+      "afterStatus": "done",
+      "basis": {
+        "kind": "local-assessment",
+        "handoffId": null,
+        "adoptionFactId": null,
+        "brief": {
+          "id": "b2268704-1996-4dc3-a221-b516d6ebada2",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+          "caseId": null,
+          "version": 1,
+          "body": "原要求：保全schema16原件与准确结论。",
+          "references": [],
+          "reason": "",
+          "providedBy": "",
+          "savedAt": "2026-12-11T03:12:33.650Z",
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          }
+        },
+        "references": [],
+        "contents": []
+      },
+      "verifiedMaterials": [
+        {
+          "id": "68a73057-af8c-4933-89d9-470acf77aee8",
+          "contentId": "6e35d37c-0179-4976-a522-dfcbd86e5e34",
+          "state": "ready"
+        }
+      ],
+      "actor": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "recordedAt": "2026-12-11T03:12:33.706Z",
+      "operationId": "e5b73d6a-a334-4640-bdca-322e9bb7f44e",
+      "opinions": []
+    },
+    "gap": null,
+    "communication": null
+  },
+  "generator": "/workspace/artifacts/klocal-preparation/make-v17-fixture.mjs (actual ad98575 schema17 services before source18 changes; only synthetic records)",
+  "sqlSha256": "3b4821f94f40d980d9b991cb35cd752143d46d5e316d261d5e59e4309e191ceb",
+  "sourceSchema": 17,
+  "applicationId": 1096110657,
+  "knowledgeInput": {
+    "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+    "operationId": "a3161e4d-b028-4ddb-8fac-47ff51a21421",
+    "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+    "expectedRevision": 0,
+    "expectedVersion": 0,
+    "baseVersion": 0,
+    "snapshot": {
+      "name": "schema17准确知识（合成）",
+      "body": "# 原确认v1\n\n仅合成迁移与来源验证。",
+      "category": "未分类",
+      "summary": "",
+      "owner": null,
+      "tags": [],
+      "scope": "",
+      "conditions": "",
+      "validFrom": null,
+      "validUntil": null,
+      "source": "",
+      "externalConfirmation": {
+        "by": null,
+        "at": null
+      },
+      "semantics": {
+        "concepts": "",
+        "aliases": "",
+        "entities": "",
+        "mappings": "",
+        "relations": "",
+        "note": "",
+        "rawJson": null
+      },
+      "originals": [
+        "5b380c0e-070a-4c4f-ad02-b753706adcbf"
+      ]
+    },
+    "reason": ""
+  },
+  "knowledgeReceipts": [
+    {
+      "contract": "aurora.knowledge-receipt/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "a3161e4d-b028-4ddb-8fac-47ff51a21421",
+      "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+      "action": "confirm",
+      "expectedRevision": 0,
+      "expectedVersion": 0,
+      "baseVersion": 0,
+      "changed": true,
+      "item": {
+        "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "revision": 1,
+        "currentVersion": 1,
+        "createdAt": "2026-12-11T05:33:38.990Z",
+        "updatedAt": "2026-12-11T05:33:38.990Z"
+      },
+      "version": {
+        "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "version": 1,
+        "baseVersion": 0,
+        "snapshot": {
+          "name": "schema17准确知识（合成）",
+          "category": "未分类",
+          "summary": "",
+          "owner": null,
+          "tags": [],
+          "scope": "",
+          "conditions": "",
+          "validFrom": null,
+          "validUntil": null,
+          "source": "",
+          "externalConfirmation": {
+            "by": null,
+            "at": null
+          },
+          "semantics": {
+            "concepts": "",
+            "aliases": "",
+            "entities": "",
+            "mappings": "",
+            "relations": "",
+            "note": "",
+            "rawJson": null
+          },
+          "originals": [
+            {
+              "id": "5b380c0e-070a-4c4f-ad02-b753706adcbf",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "b6d55f75-e082-43f9-bdb3-603f6014278c",
+              "name": "合成来源.md",
+              "sizeBytes": 36,
+              "sha256": "7a56b085456e5684cf8e53ca3d32f9e6bf8cbd8e53fdb0ae8b04db4957219a0e",
+              "mediaType": "text/markdown",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T05:33:38.983Z"
+            }
+          ],
+          "body": "# 原确认v1\n\n仅合成迁移与来源验证。"
+        },
+        "snapshotHash": "4716ba2b08eb6f5f775d9d677496b1500fdb28bbca492282af25a6039a26b7fa",
+        "fingerprint": "4c6f82536e592b242c370c0a6d134bf899ac675d0bd5d5f06a0e92e5f5faa90a",
+        "reason": "",
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-11T05:33:38.990Z",
+        "operationId": "a3161e4d-b028-4ddb-8fac-47ff51a21421"
+      }
+    },
+    {
+      "contract": "aurora.knowledge-receipt/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "9d5d5810-f93e-4d8f-a8f4-b02ccf54e469",
+      "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+      "action": "confirm",
+      "expectedRevision": 1,
+      "expectedVersion": 1,
+      "baseVersion": 1,
+      "changed": true,
+      "item": {
+        "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "revision": 2,
+        "currentVersion": 2,
+        "createdAt": "2026-12-11T05:33:38.990Z",
+        "updatedAt": "2026-12-11T05:33:38.996Z"
+      },
+      "version": {
+        "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "version": 2,
+        "baseVersion": 1,
+        "snapshot": {
+          "name": "schema17准确知识（合成）",
+          "category": "未分类",
+          "summary": "",
+          "owner": null,
+          "tags": [],
+          "scope": "",
+          "conditions": "",
+          "validFrom": null,
+          "validUntil": null,
+          "source": "",
+          "externalConfirmation": {
+            "by": null,
+            "at": null
+          },
+          "semantics": {
+            "concepts": "",
+            "aliases": "",
+            "entities": "",
+            "mappings": "",
+            "relations": "",
+            "note": "",
+            "rawJson": null
+          },
+          "originals": [
+            {
+              "id": "5b380c0e-070a-4c4f-ad02-b753706adcbf",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "b6d55f75-e082-43f9-bdb3-603f6014278c",
+              "name": "合成来源.md",
+              "sizeBytes": 36,
+              "sha256": "7a56b085456e5684cf8e53ca3d32f9e6bf8cbd8e53fdb0ae8b04db4957219a0e",
+              "mediaType": "text/markdown",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T05:33:38.983Z"
+            }
+          ],
+          "body": "# 当前确认v2\n\n原v1保持。"
+        },
+        "snapshotHash": "ede042e72c99fa7d5e7dea2582dd3d53d490fd883d75880ca278f7af2110fc11",
+        "fingerprint": "00ebc61636f38b66f1052cacf44dcf4f31b30a111a1605a3db07a1fd22df2444",
+        "reason": "合成修订",
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-11T05:33:38.996Z",
+        "operationId": "9d5d5810-f93e-4d8f-a8f4-b02ccf54e469"
+      }
+    }
+  ],
+  "knowledgeContent": {
+    "id": "5b380c0e-070a-4c4f-ad02-b753706adcbf",
+    "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+    "operationId": "b6d55f75-e082-43f9-bdb3-603f6014278c",
+    "name": "合成来源.md",
+    "sizeBytes": 36,
+    "sha256": "7a56b085456e5684cf8e53ca3d32f9e6bf8cbd8e53fdb0ae8b04db4957219a0e",
+    "mediaType": "text/markdown",
+    "representation": {
+      "kind": "original_bytes"
+    },
+    "actor": {
+      "kind": "local",
+      "id": "synthetic:kbase-schema16",
+      "name": "合成本地接收人"
+    },
+    "savedAt": "2026-12-11T05:33:38.983Z"
+  },
+  "priorFixture": {
+    "schema": 16,
+    "sourceCommit": "05df1e526407056e1619203a2a04f69fa3953de3",
+    "sqlSha256": "972e47e2adaf900300bc6fc30803411e47e98d42221090115dc7edc9fc3703b5",
+    "generator": "actual Aurora schema16 public domain services over synthetic schema15 fixture; no DDL or existing row rewrite"
+  }
+}

@@ -1,10 +1,11 @@
 import type {KnowledgeDraftSnapshot,KnowledgeWriteInput,KnowledgeReceipt} from '../shared/knowledge-contracts.ts';
-import {parseKnowledgeSnapshot,parseKnowledgeWrite,knowledgeId,knowledgeInteger,knowledgeObject} from '../shared/knowledge-input.ts';
+import {parseKnowledgeSnapshot,parseKnowledgeWrite,parseKnowledgeSourceRef,knowledgeId,knowledgeInteger,knowledgeObject} from '../shared/knowledge-input.ts';
 import {canonicalJson} from '../shared/canonical-json.ts';
 import type {StoreContentInput,StoredContent} from '../shared/content-contracts.ts';
 import {storedContent} from './content-api.ts';
+import type {KnowledgeSourceRef} from '../shared/knowledge-source-contracts.ts';
 export interface KnowledgeFileDraft {input:StoreContentInput;content:StoredContent|null}
-export interface KnowledgeDraftState {workspaceId:string;id:string;expectedRevision:number;expectedVersion:number;baseVersion:number;snapshot:KnowledgeDraftSnapshot;reason:string;files:KnowledgeFileDraft[];pendingOperation:string|null}
+export interface KnowledgeDraftState {workspaceId:string;id:string;expectedRevision:number;expectedVersion:number;baseVersion:number;snapshot:KnowledgeDraftSnapshot;reason:string;files:KnowledgeFileDraft[];pendingOperation:string|null;sourceNames?:{reference:KnowledgeSourceRef;name:string}[]}
 export interface KnowledgePending {input:KnowledgeWriteInput;draftKey:string;draftRaw:string}
 export const knowledgePendingPrefix=(w:string)=>`aurora.knowledge.pending.${w}.`;
 export const knowledgeDraftPrefix=(w:string)=>`aurora.knowledge.draft.${w}.`;
@@ -22,6 +23,8 @@ export function validKnowledgeDraft(x:unknown,w:string):x is KnowledgeDraftState
   const snapshot=x.snapshot;
   if(['validFrom','validUntil'].some(k=>snapshot[k]!==null&&(typeof snapshot[k]!=='string'||!/^\d{4}-\d{2}-\d{2}$/u.test(snapshot[k] as string))))return false;
   parseKnowledgeSnapshot({...x.snapshot,name:x.snapshot.name.trim()?x.snapshot.name:'draft',body:x.snapshot.body.trim()?x.snapshot.body:'draft',validFrom:null,validUntil:null,semantics:{...x.snapshot.semantics,rawJson:null}});
+  const sourceRefs=snapshot.sources;
+  if(x.sourceNames!==undefined&&(!Array.isArray(x.sourceNames)||x.sourceNames.length>64||!x.sourceNames.every(row=>knowledgeObject(row)&&typeof row.name==='string'&&row.name.length<=255&&parseKnowledgeSourceRef(row.reference).workspaceId===w&&Array.isArray(sourceRefs)&&sourceRefs.some(ref=>canonicalJson(ref)===canonicalJson(row.reference)))))return false;
   if(x.expectedVersion===0?(x.expectedRevision!==0||x.baseVersion!==0):(x.expectedRevision<1||x.baseVersion<1||x.baseVersion>x.expectedVersion))return false;
   return x.files.every(f=>{if(!knowledgeObject(f)||!knowledgeObject(f.input)||f.input.workspaceId!==w||!knowledgeId(f.input.operationId)||typeof f.input.name!=='string'||!knowledgeInteger(f.input.sizeBytes)||f.input.sizeBytes>25*1024*1024||typeof f.input.sha256!=='string'||!/^[a-f0-9]{64}$/u.test(f.input.sha256)||typeof f.input.mediaType!=='string'||!knowledgeObject(f.input.representation))return false;return f.content===null||storedContent(f.content,w)&&f.content.operationId===f.input.operationId&&f.content.sha256===f.input.sha256&&f.content.sizeBytes===f.input.sizeBytes&&f.content.name===f.input.name;});
  }catch{return false;}
