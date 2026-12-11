@@ -1,0 +1,19 @@
+✔ KM02/08 actual client resolves a lost management ACK from original receipt and rejects forged receipt and history identities (211.033432ms)
+✔ KM04/06 comparison and Markdown retain exact CRLF, missing values and source metadata without original bytes (2.201373ms)
+✔ KM03 device preferences preserve unreadable raw input and failed writes until explicit local clear (1.43381ms)
+✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (122.788757ms)
+✔ Host composes trusted roots, persists them across restart and protects HTTP Task writes (84.581155ms)
+✔ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (45.783682ms)
+✔ Host and Origin are restricted to the actual loopback host and port (55.621663ms)
+✔ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (49.733613ms)
+✔ close is idempotent, releases the listener and preserves workspace identity for restart (51.742137ms)
+✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (54.939533ms)
+✔ failed listener startup releases storage for the next isolated attempt (81.869267ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1460.812161

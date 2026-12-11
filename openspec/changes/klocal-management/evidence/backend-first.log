@@ -1,0 +1,11 @@
+✔ KM01/02/08 actual knowledge management HTTP appends notes without content versions and reopens the original receipt (225.935048ms)
+✔ KM07 actual populated schema18 preserves all65 old tables/DDL/files/knowledge fingerprints and original operation receipts during additive19 (222.271878ms)
+✔ KM07 interrupted management event DDL restores exact original18 bytes and knowledge (156.034202ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1172.280837

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/OptraCall-Aurora/scripts/check-v010-coverage.py", line 345, in <module>
+    main()
+  File "/workspace/OptraCall-Aurora/scripts/check-v010-coverage.py", line 338, in main
+    require(INDEX.read_text(encoding="utf-8") == text, "task index stale; run with --write")
+  File "/workspace/OptraCall-Aurora/scripts/check-v010-coverage.py", line 68, in require
+    raise ValueError(message)
+ValueError: task index stale; run with --write

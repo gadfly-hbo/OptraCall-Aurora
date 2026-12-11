@@ -1,0 +1,6 @@
+*.log binary
+*.html.gz binary
+exported.md binary
+final-copied.md binary
+frozen-export.txt binary
+test-diff.txt binary

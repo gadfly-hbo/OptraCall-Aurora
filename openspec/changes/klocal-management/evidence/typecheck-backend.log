@@ -1,0 +1,8 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+tests/server/knowledge-management.test.ts(26,295): error TS2345: Argument of type '{ id: `${string}-${string}-${string}-${string}-${string}`; operationId: `${string}-${string}-${string}-${string}-${string}`; expectedRevision: number; expectedVersion: number; baseVersion: number; action: "archive" | "note" | "restore" | "retire" | "unarchive"; text: string; workspaceId: `${string}-${string}-${strin...' is not assignable to parameter of type 'KnowledgeManagementInput'.
+  Type '{ workspaceId: string; id: `${string}-${string}-${string}-${string}-${string}`; operationId: `${string}-${string}-${string}-${string}-${string}`; expectedRevision: number; expectedVersion: number; baseVersion: number; text: string; actor?: never; recordedAt?: never; action: string; }' is not assignable to type 'KnowledgeManagementInput'.
+    Types of property 'action' are incompatible.
+      Type 'string' is not assignable to type '"archive" | "note" | "restore" | "retire" | "unarchive"'.

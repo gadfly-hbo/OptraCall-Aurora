@@ -1,6 +1,7 @@
 import type {LocalActor} from './root-contracts.ts';
 import type {StoredContent} from './content-contracts.ts';
 import type {KnowledgeSourceRef,KnowledgeSourceSnapshot,KnowledgeSources} from './knowledge-source-contracts.ts';
+import type {KnowledgeManagementCommands,KnowledgeManagementState} from './knowledge-management-contracts.ts';
 
 export const KNOWLEDGE_CATEGORIES=['未分类','业务背景','指标口径','业务规则','战略方案','历史经验','数据说明','方法知识'] as const;
 export const KNOWLEDGE_EDITOR_CHARACTERS=200000;
@@ -17,20 +18,24 @@ export interface KnowledgeAsset {id:string;workspaceId:string;revision:number;cu
 export interface KnowledgeVersion {id:string;workspaceId:string;version:number;baseVersion:number;snapshot:KnowledgeSnapshot;fingerprint:string;snapshotHash:string;reason:string;actor:LocalActor;recordedAt:string;operationId:string}
 export interface KnowledgeWriteInput {workspaceId:string;operationId:string;id:string;expectedRevision:number;expectedVersion:number;baseVersion:number;snapshot:KnowledgeDraftSnapshot;reason:string}
 export interface KnowledgeReceipt {contract:'aurora.knowledge-receipt/1';workspaceId:string;operationId:string;id:string;action:'confirm';expectedRevision:number;expectedVersion:number;baseVersion:number;changed:boolean;item:KnowledgeAsset;version:KnowledgeVersion}
-export interface KnowledgeQuery {q:string;category:string;tag:string;owner:string;body:boolean;offset:number;limit:number}
-export interface KnowledgeListItem extends KnowledgeAsset {name:string;category:KnowledgeCategory;summary:string;owner:string|null;tags:string[]}
+export interface KnowledgeQuery {q:string;category:string;tag:string;owner:string;body:boolean;offset:number;limit:number;archive:'active'|'archived'|'all';sort:'recent'|'name'}
+export interface KnowledgeListItem extends KnowledgeAsset {name:string;category:KnowledgeCategory;summary:string;owner:string|null;tags:string[];management:KnowledgeManagementState}
 export interface KnowledgeDirectory {contract:'aurora.knowledge-directory/1';workspaceId:string;query:KnowledgeQuery;totalReadable:number;matched:number;items:KnowledgeListItem[];nextOffset:number|null}
+export interface KnowledgeSearchHit {id:string;version:number;name:string;category:KnowledgeCategory;summary:string;owner:string|null;tags:string[];fingerprint:string;management:KnowledgeManagementState;snippet:{text:string;start:number;end:number;unit:'unicode-code-points'}|null}
+export interface KnowledgeSearch {contract:'aurora.knowledge-search/1';workspaceId:string;query:KnowledgeQuery;totalReadable:number;matchedAssets:number;matchedVersions:number;items:KnowledgeSearchHit[];nextOffset:number|null}
 export interface KnowledgeDetail {contract:'aurora.knowledge-version/1';item:KnowledgeAsset;version:KnowledgeVersion}
 export type KnowledgeVersionSummary=Omit<KnowledgeVersion,'snapshot'> & {name:string};
 export interface KnowledgeHistory {contract:'aurora.knowledge-history/1';item:KnowledgeAsset;versions:KnowledgeVersionSummary[];next:number|null}
 export interface KnowledgeNameCheck {contract:'aurora.knowledge-name-check/1';workspaceId:string;name:string;excludeId:string;matched:number}
 export interface KnowledgeCommands {
+ readonly management:KnowledgeManagementCommands;
  readonly sources:KnowledgeSources;
  nameMatches(workspaceId:string,name:string,excludeId:string):KnowledgeNameCheck;
  confirm(input:KnowledgeWriteInput,signal?:AbortSignal):Promise<KnowledgeReceipt>;
  get(workspaceId:string,id:string):KnowledgeAsset;
  version(workspaceId:string,id:string,version:number):KnowledgeDetail;
  directory(workspaceId:string,query?:Partial<KnowledgeQuery>):KnowledgeDirectory;
+ search(workspaceId:string,query?:Partial<KnowledgeQuery>):KnowledgeSearch;
  history(workspaceId:string,id:string,before?:number):KnowledgeHistory;
  original(workspaceId:string,id:string,version:number,contentId:string,signal?:AbortSignal):Promise<{content:StoredContent;bytes:Uint8Array}>;
 }

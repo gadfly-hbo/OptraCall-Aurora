@@ -1,0 +1,13 @@
+✔ KM03 archived filtering, current state, stable pagination and name sort share one actual knowledge directory (152.143907ms)
+✔ KM01/02/08 actual knowledge management HTTP appends notes without content versions and reopens the original receipt (234.049293ms)
+✔ KM03 exact historical keyword search returns the actual old title/version and bounded original snippet, without borrowing latest (62.893835ms)
+✔ KM07 actual populated schema18 preserves all65 old tables/DDL/files/knowledge fingerprints and original operation receipts during additive19 (243.622513ms)
+✔ KM07 interrupted management event DDL restores exact original18 bytes and knowledge (155.717076ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1730.571861

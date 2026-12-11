@@ -13,7 +13,7 @@ import {canonicalJson} from '../shared/canonical-json.ts';
 import {KNOWLEDGE_CATEGORIES,KNOWLEDGE_EDITOR_CHARACTERS,knowledgeDraft} from '../shared/knowledge-contracts.ts';
 import type {KnowledgeReceipt,KnowledgeDetail,KnowledgeDraftSnapshot,KnowledgeWriteInput} from '../shared/knowledge-contracts.ts';
 import type {StoredContent} from '../shared/content-contracts.ts';
-import {saveKnowledgeDraft,readKnowledgeDraft,holdKnowledge,settleKnowledge,readKnowledgePending} from './knowledge-storage.ts';
+import {saveKnowledgeDraft,readKnowledgeDraft,holdKnowledge,settleKnowledge,knowledgeConfirmationRequest,readAllKnowledgeRequests} from './knowledge-storage.ts';
 import type {KnowledgeDraftState,KnowledgePending} from './knowledge-storage.ts';
 const api=createKnowledgeClient(),contents=createContentClient();
 const known=(e:unknown)=>e instanceof ManagementClientError&&['INVALID_INPUT','FORBIDDEN','NOT_FOUND','INVALID_STATE','REVISION_CONFLICT','OPERATION_CONFLICT'].includes(e.code);
@@ -35,10 +35,10 @@ export function KnowledgeForm({initial,draftKey,verified,onClose,onSaved}:{initi
  async function submit(resolve=false){
   if(busy||!verified)return;let entry:KnowledgePending|undefined,attempted:KnowledgeWriteInput|undefined,dispatched=false;
   try{
-   if(resolve){entry=readKnowledgePending(state.workspaceId).find(x=>x.input.operationId===state.pendingOperation);if(!entry)throw Error('Original request unavailable');}
+   if(resolve){entry=knowledgeConfirmationRequest(state.workspaceId,state.pendingOperation!)??undefined;if(!entry)throw Error('Original request unavailable');}
    else {
     if(pending||storageFailed||state.expectedVersion&&(!baseline||basisFailed))return;
-    if(readKnowledgePending(state.workspaceId).some(x=>x.input.id===state.id)){setMessage('这份知识已有确认原结果待核对。当前稿保持，请先关闭本稿并核对原结果，未生成新请求。');return;}
+    if(readAllKnowledgeRequests(state.workspaceId).some(x=>x.input.id===state.id)){setMessage('这份知识已有操作原结果待核对。当前稿保持，请先关闭本稿并核对原结果，未生成新请求。');return;}
     if(state.files.some(f=>!f.content)){setMessage('所选原件还有保存结果待核对，请先核对相应原件，未提交知识确认。');return;}
     if(state.snapshot.validFrom&&state.snapshot.validUntil&&state.snapshot.validFrom>state.snapshot.validUntil){setMessage('适用开始不能晚于结束；原稿仍保留，尚未提交确认。');return;}
     const input=parseKnowledgeWrite({workspaceId:state.workspaceId,operationId:crypto.randomUUID(),id:state.id,expectedRevision:state.expectedRevision,expectedVersion:state.expectedVersion,baseVersion:state.baseVersion,snapshot:state.snapshot,reason:state.reason});
@@ -48,7 +48,7 @@ export function KnowledgeForm({initial,draftKey,verified,onClose,onSaved}:{initi
    setBusy(true);setMessage('');dispatched=true;const result=resolve?await api.resolve(entry.input,abort.current.signal):await api.write(entry.input,abort.current.signal);await accepted(entry,result);
   }catch(e){
    if(!alive.current)return;
-   if(!entry&&attempted){try{entry=readKnowledgePending(state.workspaceId).find(x=>x.input.operationId===attempted!.operationId);if(entry){const held=JSON.parse(entry.draftRaw) as KnowledgeDraftState;ref.current=held;setState(held);}}catch{/* Preserve unreadable storage without dispatch. */}}
+   if(!entry&&attempted){try{entry=knowledgeConfirmationRequest(state.workspaceId,attempted!.operationId)??undefined;if(entry){const held=JSON.parse(entry.draftRaw) as KnowledgeDraftState;ref.current=held;setState(held);}}catch{/* Preserve unreadable storage without dispatch. */}}
    if(entry&&((resolve&&e instanceof ManagementClientError&&e.knownUnapplied)||!resolve&&known(e))){
     try{settleKnowledge(entry,null);const kept=readKnowledgeDraft(draftKey,state.workspaceId);if(kept){ref.current=kept;setState(kept);}}catch{setStorageFailed(true);}
     setMessage(e instanceof ManagementClientError&&e.code==='REVISION_CONFLICT'?'本地版本或来源已变化，完整原稿和原基准均已保留。请先核对准确来源与当前版。':'本次知识确认未生效，完整稿仍保留。请核对名称、正文、所选来源、原件与当前访问资格。');

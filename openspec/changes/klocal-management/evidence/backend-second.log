@@ -1,0 +1,23 @@
+✔ KM03 archived filtering, current state, stable pagination and name sort share one actual knowledge directory (148.554229ms)
+✔ KM01/02/08 actual knowledge management HTTP appends notes without content versions and reopens the original receipt (255.443735ms)
+✖ KM03 exact historical keyword search returns the actual old title/version and bounded original snippet, without borrowing latest (49.485063ms)
+✔ KM07 actual populated schema18 preserves all65 old tables/DDL/files/knowledge fingerprints and original operation receipts during additive19 (230.663832ms)
+✔ KM07 interrupted management event DDL restores exact original18 bytes and knowledge (159.557324ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1610.738416
+
+✖ failing tests:
+
+test at tests/server/knowledge-management-http.test.ts:11:1
+✖ KM03 exact historical keyword search returns the actual old title/version and bounded original snippet, without borrowing latest (49.485063ms)
+  TypeError [Error]: r.ok is not a function
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-management-http.test.ts:13:329)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)

@@ -1,0 +1,16 @@
+✔ KM03 archived filtering, current state, stable pagination and name sort share one actual knowledge directory (166.238023ms)
+✔ KM01/02 notes and independent archive/retire/restore states keep every original version; nonempty no-state-change explanations are never discarded (300.002396ms)
+✔ KM02/08 same root CAS covers content and management; exact original replay precedes newer state and rejects same-key changed request (66.241455ms)
+✔ KM07/08 event SQL failure rolls back root revision and operation; immutable and parent constraints protect the sole history (78.329502ms)
+✔ KM02/08 COMMIT acknowledgement loss quarantines all resources and restart resolves original management once (84.982663ms)
+✔ KM05 actual accepted source links expose exact historical consumer versions and never upgrade them or claim other domains were checked (66.690765ms)
+✔ KM08 invalid scope, forged actor/time/unknown fields, blank required notes, malformed Unicode and aborted new requests leave no management facts (54.877234ms)
+✔ KM08 schema refuses null retirement reason and Unicode notes retain embedded NUL without truncating bytes (52.004478ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1482.739041

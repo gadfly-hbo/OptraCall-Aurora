@@ -1,0 +1,19 @@
+✖ KM03 exact historical keyword search returns the actual old title/version and bounded original snippet, without borrowing latest (208.337614ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 620.066907
+
+✖ failing tests:
+
+test at tests/server/knowledge-management-http.test.ts:11:1
+✖ KM03 exact historical keyword search returns the actual old title/version and bounded original snippet, without borrowing latest (208.337614ms)
+  TypeError [Error]: r.ok is not a function
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-management-http.test.ts:13:329)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)

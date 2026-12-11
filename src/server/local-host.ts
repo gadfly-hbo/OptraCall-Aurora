@@ -1,3 +1,4 @@
+import {handleKnowledgeManagementRequest} from './knowledge-management-http.ts';
 import {handleAcceptanceRequest} from './acceptance-http.ts';
 import {handleKnowledgeSourceRequest} from './knowledge-source-http.ts';
 import {handleDeliveryRequest} from './delivery-http.ts';
@@ -93,6 +94,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
       if(await handleDeliveryRequest(request,response,management,store.workspace.id))return;
       if(await handleKnowledgeSourceRequest(request,response,management,store.workspace.id))return;
       if(await handleCollaborationRequest(request,response,{collaboration:management.collaboration,workspace:store.workspace}))return;
+      if(await handleKnowledgeManagementRequest(request,response,management,store.workspace.id))return;
       if (await handleManagementRequest(request, response, { commands: management, workspace: store.workspace, actor })) return;
       if (request.method !== 'GET') {
         response.setHeader('Allow', 'GET');

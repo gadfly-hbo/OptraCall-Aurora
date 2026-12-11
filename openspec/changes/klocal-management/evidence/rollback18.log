@@ -1,0 +1,2 @@
+Actual old39633 schema18 service rejects new19 without downgrade PASS
+Isolated verified pre-upgrade backup opened by actual old18 service: exact source/body/receipt PASS

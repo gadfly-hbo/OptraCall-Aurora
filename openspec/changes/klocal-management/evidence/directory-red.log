@@ -1,0 +1,28 @@
+✖ KM03 archived filtering, current state, stable pagination and name sort share one actual knowledge directory (155.595631ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 470.995567
+
+✖ failing tests:
+
+test at tests/server/knowledge-management-directory.test.ts:2:1
+✖ KM03 archived filtering, current state, stable pagination and name sort share one actual knowledge directory (155.595631ms)
+  AssertionError [ERR_ASSERTION]: default directory must exclude archived knowledge, without reducing readable total
+  
+  3 !== 2
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-management-directory.test.ts:6:86)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

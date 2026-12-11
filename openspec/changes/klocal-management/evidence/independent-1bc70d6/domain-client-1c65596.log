@@ -1,0 +1,28 @@
+✔ KM02/08 actual client resolves a lost management ACK from original receipt and rejects forged receipt and history identities (293.340871ms)
+✔ KM02 one existing knowledge operation namespace preserves exact management intent and any newer-window ordinary bytes (2.95854ms)
+✔ KM02 per-original lookup and recovery list retain malformed unrelated pending bytes while allowing a checked good original to settle (0.474462ms)
+✔ KM02 storage denial never returns a dispatchable unpreserved intent; partial hold preserves the original for global recovery (0.283429ms)
+✔ KM08 stored draft paths and frozen input bind the exact workspace, object, action and baseline; malformed raw text stays untouched (0.189657ms)
+✔ KM04/06 comparison and Markdown retain exact CRLF, missing values and source metadata without original bytes (1.733589ms)
+✔ KM03 device preferences preserve unreadable raw input and failed writes until explicit local clear (1.09587ms)
+✔ KM03 archived filtering, current state, stable pagination and name sort share one actual knowledge directory (134.334125ms)
+✔ KM01/02/08 actual knowledge management HTTP appends notes without content versions and reopens the original receipt (238.644427ms)
+✔ KM03 exact historical keyword search returns the actual old title/version and bounded original snippet, without borrowing latest (58.124634ms)
+✔ KM08 strict HTTP methods, duplicate queries/members and forged actors create no management records (70.920909ms)
+✔ KM07 actual populated schema18 preserves all65 old tables/DDL/files/knowledge fingerprints and original operation receipts during additive19 (219.829391ms)
+✔ KM07 interrupted management event DDL restores exact original18 bytes and knowledge (178.130353ms)
+✔ KM01/02 notes and independent archive/retire/restore states keep every original version; nonempty no-state-change explanations are never discarded (299.170785ms)
+✔ KM02/08 same root CAS covers content and management; exact original replay precedes newer state and rejects same-key changed request (79.931025ms)
+✔ KM07/08 event SQL failure rolls back root revision and operation; immutable and parent constraints protect the sole history (79.023626ms)
+✔ KM02/08 COMMIT acknowledgement loss quarantines all resources and restart resolves original management once (78.955269ms)
+✔ KM05 actual accepted source links expose exact historical consumer versions and never upgrade them or claim other domains were checked (77.059054ms)
+✔ KM08 invalid scope, forged actor/time/unknown fields, blank required notes, malformed Unicode and aborted new requests leave no management facts (53.601813ms)
+✔ KM08 schema refuses null retirement reason and Unicode notes retain embedded NUL without truncating bytes (67.668108ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3637.748632

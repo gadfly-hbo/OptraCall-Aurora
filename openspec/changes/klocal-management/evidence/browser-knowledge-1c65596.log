@@ -1,0 +1,33 @@
+✔ KM01/03/04/06 real management notes, archive/retire, exact comparison and Markdown export survive page reopen (4680.488708ms)
+✔ KM02 real lost management ACK reopens global recovery on original key without duplicate notes (2084.405307ms)
+✔ KM02 browser storage failure preserves explanation with zero POST and explicit retry (1992.032748ms)
+✔ KM03/04/09 historical search exact hit, preferences failure and narrow comparison retain selections and accessible keyboard focus (2326.551433ms)
+✔ KM02 actual concurrent revision requires explicit new baseline while another window draft remains untouched (3827.754042ms)
+✔ KM04/09 three themes and1440/1024/390 management/compare dialogs keep footer, nested focus and exact two-version failure selection (17752.540155ms)
+✔ KM02 late committed management response after navigation cannot reopen an editor or replace the current page; original recovery remains once (2011.903853ms)
+✔ KS01/02/03/06 real knowledge source picker preserves v1, draft/reload/preview return and creates an independent confirmation (4017.85443ms)
+✔ KS03/04/05/07 actual received material → original and source proof; lost ACK recovers once and later source loss keeps accepted body (3314.970497ms)
+✔ KS02/07 late cancelled reads and denied draft storage cannot overwrite existing text or dispatch confirmation (3400.903437ms)
+✔ KS07 changed delivery binding keeps the whole draft until explicit reselection; no latest fallback or nonexistent knowledge baseline read (3252.112299ms)
+✔ KS08 source modal/reader matches740/366/650 and traps keyboard independently in three themes at1440/1024/390 (20103.11039ms)
+✔ KB07/08 real knowledge receive→v1→Host-page reopen→v2→exact old reader uses immutable versions without any Task (2429.200242ms)
+✔ KB08 ordinary incomplete draft closes/reopens/reloads; denied browser storage keeps text and dispatches zero confirmations (1806.643878ms)
+✔ KB05/08 lost actual commit ACK survives reload and preserves another window draft while resolving the original once (2434.027858ms)
+✔ KB04/08 concurrent knowledge revision keeps full draft until explicit new baseline and does not replace history (2054.876684ms)
+✔ KB03/07 actual MD original reads into the draft, downloads verified bytes and later loss preserves independently confirmed body (2051.577818ms)
+✔ KB07/08 actual 1440/1024/390 knowledge layout, form focus, themes and readonly errors remain usable without false zero/latest (3686.202403ms)
+✔ KB03/08 original upload ACK loss keeps the same file intent; reload recovers bytes and MD body before independent knowledge confirmation (2178.933211ms)
+✔ KB05/07 exact missing/forbidden reads never fall back; safe Markdown and dark/narrow readers preserve accurate identity (3134.120593ms)
+✔ KB08 unfinished optional declarations and dates close/reopen unchanged; cancelling a held file upload preserves its original intent without confirming knowledge (2621.996577ms)
+✔ KB05/08 partial browser marker failure dispatches zero writes and exposes one original request rather than minting another key (2020.121587ms)
+✔ KB04/08 note-only no-op preserves the unsaved explanation as a draft instead of losing it or creating an empty version (2022.085807ms)
+✔ KB02 duplicate warning is nonblocking, identity stays separate and category keyword uses the same actual directory query (2178.014513ms)
+✔ KB05/08 note-only no-op lost ACK survives reload and global recovery without erasing the explanation draft (2248.881636ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101326.932087
