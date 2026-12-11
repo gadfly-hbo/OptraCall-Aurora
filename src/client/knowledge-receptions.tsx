@@ -121,13 +121,13 @@ source:actual.source},actual.files,abort.current.signal);
 if(pre.inspectionDigest!==(draft?.material??restored!.input.material).inspectionDigest)throw Error('Original inspection differs');
 if(alive.current)setFiles(actual.files);
 }catch{
-if(alive.current)setMessage('所选文件与本稿原准确包不一致或当前不能核对；未改选择、未派发接收。');
+if(alive.current)setMessage('所选文件与本稿原准确包不一致或当前不能核对；原选择与原操作保持，本次未续办。');
 }finally{
 working.current=false;
 if(alive.current)setBusy(false);
 }
 }
- const locked=busy||!!attempted.current;
+ const locked=busy||!!attempted.current,originalFrozen=!!pending||dispatched.current;
 function change(index:number,patch:Partial<KnowledgeReceptionSelection>){
 if(!locked)setSelections(rows=>rows.map(s=>s.index===index?{...s,
 ...patch}:s));
@@ -215,7 +215,7 @@ dispatched.current=true;
 r=await api.receive(input,files,abort.current.signal);
 }accepted(held,r.operationId);
 }catch(e){
-if(alive.current)setMessage(e instanceof KnowledgeInputError&&!held?'所选本地字段尚不完整或格式不正确，尚未派发接收；原草稿保持，可修正后提交。':held?'原接收结果尚待核对。成功项与冻结请求保持；先核对原结果，不重复新建。':'本机原请求未能可靠保存，未派发正式接收；原选择保持，请恢复存储后重试。');
+if(alive.current)setMessage(dispatched.current?'原接收结果尚待核对。成功项与冻结请求保持；先核对原结果，不重复新建。':e instanceof KnowledgeInputError&&!held?'所选本地字段尚不完整或格式不正确，尚未派发接收；原草稿保持，可修正后提交。':held?'原接收结果尚待核对。成功项与冻结请求保持；先核对原结果，不重复新建。':'本机原请求未能可靠保存，未派发正式接收；原选择保持，请恢复存储后重试。');
 }finally{
 working.current=false;
 if(alive.current)setBusy(false);
@@ -235,13 +235,13 @@ if(chosen.length)void reselect(chosen,(draft?.material??restored!.input.material
 }}/></label>}<label>这份包的来路<select aria-label="规范包来路" disabled={locked} value={origin??''} onChange={e=>setOrigin(e.target.value||null)}><option value="">独立来路（默认，不按名称或声明合并）</option>{sources?.items.filter(i=>i.status==='completed').map(i=><option key={i.operationId} value={i.operationId}>明确归属同一来路：{i.name} · {formatTime(i.recordedAt)}</option>)}</select></label><p className="muted small">同一来路由本次明确关联记录；包内作者、命名空间和摘要均不授信。</p>
  {selections.map(s=>{
 const item=draft?.inspection.declaration?.items[s.index]?.item,preview=draft?.inspection.items[s.index],candidateBase=bases[s.index],base=candidateBase&&s.baseline&&candidateBase.version.id===s.id&&candidateBase.version.version===s.baseline.version&&candidateBase.version.fingerprint===s.baseline.fingerprint?candidateBase:undefined,basisState=basisStates[s.index]?.key===basisKey(s)?basisStates[s.index]?.state:'loading';
-return <section className="package-item" key={s.index}><label className="package-selection"><input type="checkbox" checked={selected.includes(s.index)} disabled={locked} onChange={e=>setSelected(rows=>e.target.checked?[...rows,s.index]:rows.filter(n=>n!==s.index))}/><strong>{item?.snapshot.name??`原选第${s.index+1}项（身份待核对）`}</strong></label><p>{preview?.body==='available'?'实际正文已核对':'此项正文或声明受阻；不会从选择中悄悄移除。'}</p><label>接收动作<select aria-label={`第${s.index+1}项接收动作`} value={s.action} disabled={locked} onChange={e=>{
+return <section className="package-item" key={s.index}><label className="package-selection"><input type="checkbox" checked={selected.includes(s.index)} disabled={locked} onChange={e=>setSelected(rows=>e.target.checked?[...rows,s.index]:rows.filter(n=>n!==s.index))}/><strong>{item?.snapshot.name??`原选第${s.index+1}项${s.external?'（原结果待核对）':'（身份待核对）'}`}</strong></label><p>{!preview?'原包正文与声明尚待核对；实际接收结果以原回执为准。':preview.body==='available'?'实际正文已核对':'此项正文或声明受阻；不会从选择中悄悄移除。'}</p><label>接收动作<select aria-label={`第${s.index+1}项接收动作`} value={s.action} disabled={locked} onChange={e=>{
 const action=e.target.value as KnowledgeReceptionSelection['action'];
 change(s.index,{action,
 id:crypto.randomUUID(),
 baseline:null,
 relation:action==='derive'?'derived':s.snapshot?'adapted':'original'});
-}}><option value="new">建立新本地知识</option><option value="revise">修订已有准确本地版</option><option value="derive">明确另建派生知识</option></select></label>{s.action==='revise'&&<><button type="button" className="btn secondary small" disabled={locked} onClick={()=>setPicker(s.index)}>选择待修订的准确知识版</button>{s.baseline&&<p className="muted small">原所选基准：{s.id} · v{s.baseline.version} · revision {s.baseline.revision} · {s.baseline.fingerprint}</p>}{s.baseline&&basisState==='loading'&&<p role="status">正在读取原准确修订基准…</p>}{s.baseline&&basisState==='failed'&&<p role="alert" className="callout warning"><span>原准确修订基准暂不可核对；原选择保持，未派发接收。</span><button className="text-link" onClick={()=>setBasisRetry(n=>n+1)}>重试读取准确基准</button></p>}{s.baseline&&basisState==='changed'&&<p role="alert" className="callout warning">原准确修订基准已发生变化；保留所选旧版比较，请明确重新选择当前基准。</p>}{base&&<p>本地基准：{base.version.snapshot.name} · v{base.version.version} · revision {s.baseline?.revision}。原版保持，本次明确确认才追加。</p>}</>}
+}}><option value="new">建立新本地知识</option><option value="revise">修订已有准确本地版</option><option value="derive">明确另建派生知识</option></select></label>{s.action==='revise'&&<><button type="button" className="btn secondary small" disabled={locked} onClick={()=>setPicker(s.index)}>选择待修订的准确知识版</button>{s.baseline&&<p className="muted small">原所选基准：{s.id} · v{s.baseline.version} · revision {s.baseline.revision} · {s.baseline.fingerprint}</p>}{s.baseline&&basisState==='loading'&&<p role="status">正在读取原准确修订基准…</p>}{s.baseline&&basisState==='failed'&&<p role="alert" className="callout warning"><span>{originalFrozen?'原准确修订基准暂不可核对；原请求与可能已提交的结果保持，请先核对原接收结果。':'原准确修订基准暂不可核对；原选择保持，未派发接收。'}</span><button className="text-link" onClick={()=>setBasisRetry(n=>n+1)}>重试读取准确基准</button></p>}{s.baseline&&basisState==='changed'&&<p role="alert" className="callout warning">{originalFrozen?'原准确修订基准已有后续变化；原请求保持，请先核对原接收结果，不换版或重发。':'原准确修订基准已发生变化；保留所选旧版比较，请明确重新选择当前基准。'}</p>}{base&&<p>本地基准：{base.version.snapshot.name} · v{base.version.version} · revision {s.baseline?.revision}。{originalFrozen?'原版保持；本次实际保存结果请核对原回执。':'原版保持，本次明确确认才追加。'}</p>}</>}
  {s.action==='derive'?<button type="button" className="btn secondary small" disabled={locked} onClick={()=>void prepareAdaptation(s.index,'derived')}>编辑派生内容</button>:<label>接收关系<select aria-label={`第${s.index+1}项接收关系`} disabled={locked} value={s.relation} onChange={e=>{
 if(e.target.value==='adapted')void prepareAdaptation(s.index,'adapted');
 else change(s.index,{relation:'original',

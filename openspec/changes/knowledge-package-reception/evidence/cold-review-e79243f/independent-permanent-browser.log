@@ -1,0 +1,1028 @@
+✖ KR01/09/11 one explicit real receive confirms exact knowledge, reloads receipt and reads exact local body plus original source (954.063416ms)
+✖ KR07/11 actual lost receive ACK preserves original pending; reload queries one receipt and never posts a new knowledge receive (961.96921ms)
+✖ KR11 pre-confirmation draft survives Escape/reload and exact original re-selection, while narrow keyboard dialogs stay inside viewport (784.38598ms)
+✖ KR11 denied editor storage dispatches zero receives and retries original selections after explicit storage recovery (837.582777ms)
+✖ KR07 unknown receive must query original before retry; unavailable original never dispatches another POST (911.074324ms)
+✖ KR11 another window explicitly copies an independent reception draft without taking original editor or new root ID (718.254623ms)
+✖ KR04/11 actual revision selects an exact local basis, shows old/incoming bodies and saves local v2 without changing old v1 (797.081399ms)
+✖ KR11 light dark system reception forms preserve 740/366 skeleton, exact body preview and keyboard at three viewports (799.761495ms)
+✖ KR04/11 explicit adaptation prepares full original without writes, persists editable local text and keeps original bytes after confirm (694.926698ms)
+✖ KR01 unknown core can retain exact original material then explicitly use ordinary name/body intake without claiming normative import (528.078236ms)
+✖ KR07/11 cancelled late receive response never closes or overwrites a newer editable reception draft (467.276412ms)
+✖ KR04/11 restored revision reloads exact original basis and comparison; unavailable or changed basis preserves draft and blocks new dispatch (578.51925ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 0
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94052.184865
+
+✖ failing tests:
+
+test at tests/browser/knowledge-reception.test.mjs:4:1
+✖ KR01/09/11 one explicit real receive confirms exact knowledge, reloads receipt and reads exact local body plus original source (954.063416ms)
+  browserType.launch: Target page, context or browser has been closed
+  Browser logs:
+  
+  [pid=1438035][err] [1438035:1438074:1212/004519.394364:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438074:1212/004519.394372:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438069:1212/004519.394881:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438069:1212/004519.394913:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438069:1212/004519.394927:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438069:1212/004519.394937:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438069:1212/004519.394965:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438069:1212/004519.394985:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438069:1212/004519.395023:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.395019:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438069:1212/004519.395037:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.395055:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.395124:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.395161:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438066:1212/004519.395174:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.395193:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438066:1212/004519.395200:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.395326:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.395340:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.395351:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438069:1212/004519.395399:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438069:1212/004519.395414:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.395455:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.395467:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.395726:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.395788:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.395800:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.395832:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.395856:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.395978:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.396151:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.396163:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.396276:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.396305:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.396409:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.396435:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.397283:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.397598:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.397700:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.397414:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.397750:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.397799:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.397833:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.397961:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.398068:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.398117:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.398211:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.398233:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.398361:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.398380:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.398430:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.398441:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.398612:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.398628:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.398622:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.398650:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.398754:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.398769:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.398782:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.398796:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.398824:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.398854:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.398865:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.398986:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.399088:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.399098:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.399106:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.399110:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.399154:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.399165:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.399287:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.399299:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399336:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399354:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399378:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399407:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399418:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399530:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399549:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399560:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399588:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399598:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399722:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399777:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399788:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399818:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399837:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399945:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399956:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.399964:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400021:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400034:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400156:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400168:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400177:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400204:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400221:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400367:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400379:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400388:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400445:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400498:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400611:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400622:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400661:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400688:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400699:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.400816:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.401296:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.401366:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.401381:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.401513:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.401531:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.401543:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.401551:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.401556:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.401589:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.401591:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.401603:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.401607:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.401730:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.401787:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.401807:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.402284:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.402304:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.402313:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438077:1212/004519.402341:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.404033:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.404076:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.404623:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.404679:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.404680:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.404710:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.404762:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438059:1212/004519.404776:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.405134:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.405168:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.405739:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.405911:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.405925:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.405944:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.405956:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.406025:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.406038:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.406074:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.406085:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.406097:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.406107:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.406118:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438035][err] [1438035:1438035:1212/004519.406129:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  Call log:
+  [2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-XGgJV4 --remote-debugging-pipe --no-startup-window[22m
+  [2m  - <launched> pid=1438035[22m
+  [2m  - [pid=1438035][err] [1438035:1438065:1212/004519.276369:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438035][err] [1438035:1438065:1212/004519.298381:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438035][err] [1438035:1438065:1212/004519.299851:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438035][err] [1438035:1438065:1212/004519.299906:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438035][err] [1438035:1438065:1212/004519.299929:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438035][err] [1438035:1438065:1212/004519.300040:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438035][err] [1438035:1438065:1212/004519.300363:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.311188:ERROR:chrome/browser/net/system_network_context_manager.cc:1002] Cannot use V8 Proxy resolver in single process mode.[22m
+  [2m  - [pid=1438035][err] [1438035:1438065:1212/004519.382192:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.382717:ERROR:chrome/browser/net/system_network_context_manager.cc:1002] Cannot use V8 Proxy resolver in single process mode.[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.385256:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.385412:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.385529:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438060:1212/004519.385666:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438060:1212/004519.385819:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.385912:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.385933:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.385975:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.385987:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.386053:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.386083:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.386089:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.386101:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.386181:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.386215:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.386264:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.386277:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.386287:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.386365:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.386377:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.386497:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.386509:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.386548:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.386577:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.387174:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.387213:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.387656:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.387671:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438086:1212/004519.388643:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438086:1212/004519.389085:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438060:1212/004519.389352:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438060:1212/004519.389374:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438060:1212/004519.389419:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438060:1212/004519.389431:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438060:1212/004519.390717:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.391108:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438074:1212/004519.393075:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438060:1212/004519.393362:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438060:1212/004519.393391:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438060:1212/004519.393427:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438060:1212/004519.393461:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438060:1212/004519.393577:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438060:1212/004519.393588:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438060:1212/004519.393597:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438060:1212/004519.393634:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438060:1212/004519.393646:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.393756:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.393799:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.393928:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.393942:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.393966:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.393977:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.394023:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.394036:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.394056:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.394067:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.394195:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.394209:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438074:1212/004519.394291:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438074:1212/004519.394318:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438074:1212/004519.394345:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438074:1212/004519.394355:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438074:1212/004519.394364:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438074:1212/004519.394372:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438069:1212/004519.394881:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438069:1212/004519.394913:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438069:1212/004519.394927:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438069:1212/004519.394937:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438069:1212/004519.394965:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438069:1212/004519.394985:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438069:1212/004519.395023:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.395019:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438069:1212/004519.395037:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.395055:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.395124:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.395161:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438066:1212/004519.395174:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.395193:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438066:1212/004519.395200:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.395326:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.395340:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.395351:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438069:1212/004519.395399:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438069:1212/004519.395414:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.395455:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.395467:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.395726:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.395788:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.395800:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.395832:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.395856:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.395978:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.396151:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.396163:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.396276:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.396305:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.396409:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.396435:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.397283:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.397598:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.397700:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.397414:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.397750:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.397799:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.397833:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.397961:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.398068:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.398117:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.398211:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.398233:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.398361:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.398380:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.398430:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.398441:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.398612:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.398628:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.398622:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.398650:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.398754:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.398769:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.398782:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.398796:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.398824:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.398854:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.398865:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.398986:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.399088:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.399098:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.399106:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.399110:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.399154:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.399165:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.399287:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.399299:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399336:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399354:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399378:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399407:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399418:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399530:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399549:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399560:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399588:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399598:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399722:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399777:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399788:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399818:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399837:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399945:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399956:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.399964:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400021:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400034:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400156:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400168:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400177:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400204:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400221:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400367:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400379:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400388:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400445:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400498:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400611:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400622:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400661:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400688:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400699:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.400816:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.401296:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.401366:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.401381:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.401513:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.401531:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.401543:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.401551:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.401556:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.401589:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.401591:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.401603:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.401607:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.401730:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.401787:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.401807:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.402284:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.402304:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.402313:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.402341:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.404033:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.404076:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.404623:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.404679:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.404680:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.404710:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.404762:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.404776:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.405134:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.405168:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.405739:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.405911:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.405925:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.405944:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.405956:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.406025:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.406038:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.406074:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.406085:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.406097:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.406107:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.406118:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.406129:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035] <gracefully close start>[22m
+  [2m  - [pid=1438035] <kill>[22m
+  [2m  - [pid=1438035] <will force kill>[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.406910:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.406935:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.406952:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.406962:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.406975:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.406987:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.407169:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.407185:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.407232:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.407243:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.407388:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.407403:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.407421:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.407431:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.407895:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.407918:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.407950:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:[22m
+  [2m  - [pid=1438035][err] [1438035:1438035:1212/004519.408048:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.408185:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438065:1212/004519.408284:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.408288:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.408342:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.408513:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438065:1212/004519.408604:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.408871:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.409047:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.409089:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.409101:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.409101:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.409187:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.409290:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.409614:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.409694:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.409707:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.409741:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.409905:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.409902:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.410120:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.411368:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.411394:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.411445:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438059:1212/004519.411458:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.411827:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.411874:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.412185:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.412227:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.413055:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.413076:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.413087:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.413097:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.413119:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.413130:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.413140:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035][err] [1438035:1438077:1212/004519.413151:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438035] <process did exit: exitCode=null, signal=SIGKILL>[22m
+  [2m  - [pid=1438035] starting temporary directories cleanup[22m
+  [2m  - [pid=1438035] finished temporary directories cleanup[22m
+  [2m  - [pid=1438035] <gracefully close end>[22m
+  
+      at chromium.launch (/workspace/artifacts/kc3-preparation/browser-low-thread-diagnostic.mjs:6:27)
+      at fixture (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:2:141)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:4:179)
+
+test at tests/browser/knowledge-reception.test.mjs:5:1
+✖ KR07/11 actual lost receive ACK preserves original pending; reload queries one receipt and never posts a new knowledge receive (961.96921ms)
+  browserType.launch: Target page, context or browser has been closed
+  Browser logs:
+  
+  <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-BtxcLJ --remote-debugging-pipe --no-startup-window
+  <launched> pid=1438357
+  [pid=1438357][err] [1438357:1438390:1212/004520.324129:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438357][err] [1438357:1438390:1212/004520.324178:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1438357][err] [1438357:1438390:1212/004520.336432:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438357][err] [1438357:1438390:1212/004520.337774:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438357][err] [1438357:1438390:1212/004520.337902:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438357][err] [1438357:1438390:1212/004520.337918:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1438357][err] [1438357:1438390:1212/004520.337961:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1438357][err] [1438357:1438357:1212/004520.347912:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438357][err] [1212/004520.403912:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)
+  [pid=1438357][err] [1212/004520.404030:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)
+  Call log:
+  [2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-BtxcLJ --remote-debugging-pipe --no-startup-window[22m
+  [2m  - <launched> pid=1438357[22m
+  [2m  - [pid=1438357][err] [1438357:1438390:1212/004520.324129:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438357][err] [1438357:1438390:1212/004520.324178:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438357][err] [1438357:1438390:1212/004520.336432:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438357][err] [1438357:1438390:1212/004520.337774:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438357][err] [1438357:1438390:1212/004520.337902:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438357][err] [1438357:1438390:1212/004520.337918:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438357][err] [1438357:1438390:1212/004520.337961:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438357][err] [1438357:1438357:1212/004520.347912:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438357][err] [1212/004520.403912:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438357][err] [1212/004520.404030:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438357] <gracefully close start>[22m
+  [2m  - [pid=1438357] <kill>[22m
+  [2m  - [pid=1438357] <will force kill>[22m
+  [2m  - [pid=1438357] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+  [2m  - [pid=1438357] starting temporary directories cleanup[22m
+  [2m  - [pid=1438357] finished temporary directories cleanup[22m
+  [2m  - [pid=1438357] <gracefully close end>[22m
+  
+      at chromium.launch (/workspace/artifacts/kc3-preparation/browser-low-thread-diagnostic.mjs:6:27)
+      at fixture (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:2:141)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:5:179)
+
+test at tests/browser/knowledge-reception.test.mjs:6:1
+✖ KR11 pre-confirmation draft survives Escape/reload and exact original re-selection, while narrow keyboard dialogs stay inside viewport (784.38598ms)
+  browserType.launch: Target page, context or browser has been closed
+  Browser logs:
+  
+  <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-wWRGEw --remote-debugging-pipe --no-startup-window
+  <launched> pid=1438422
+  [pid=1438422][err] [1438422:1438450:1212/004521.162489:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438422][err] [1438422:1438450:1212/004521.162564:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1438422][err] [1438422:1438450:1212/004521.182552:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438422][err] [1438422:1438450:1212/004521.182660:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438422][err] [1438422:1438450:1212/004521.183800:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438422][err] [1438422:1438450:1212/004521.183840:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1438422][err] [1438422:1438450:1212/004521.184142:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1438422][err] [1438422:1438422:1212/004521.193548:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438422][err] [1438422:1438463:1212/004521.193768:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438422][err] [1212/004521.204814:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)
+  [pid=1438422][err] [1212/004521.204958:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)
+  Call log:
+  [2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-wWRGEw --remote-debugging-pipe --no-startup-window[22m
+  [2m  - <launched> pid=1438422[22m
+  [2m  - [pid=1438422][err] [1438422:1438450:1212/004521.162489:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438422][err] [1438422:1438450:1212/004521.162564:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438422][err] [1438422:1438450:1212/004521.182552:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438422][err] [1438422:1438450:1212/004521.182660:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438422][err] [1438422:1438450:1212/004521.183800:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438422][err] [1438422:1438450:1212/004521.183840:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438422][err] [1438422:1438450:1212/004521.184142:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438422][err] [1438422:1438422:1212/004521.193548:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438422][err] [1438422:1438463:1212/004521.193768:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438422][err] [1212/004521.204814:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438422][err] [1212/004521.204958:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438422] <gracefully close start>[22m
+  [2m  - [pid=1438422] <kill>[22m
+  [2m  - [pid=1438422] <will force kill>[22m
+  [2m  - [pid=1438422] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+  [2m  - [pid=1438422] starting temporary directories cleanup[22m
+  [2m  - [pid=1438422] finished temporary directories cleanup[22m
+  [2m  - [pid=1438422] <gracefully close end>[22m
+  
+      at chromium.launch (/workspace/artifacts/kc3-preparation/browser-low-thread-diagnostic.mjs:6:27)
+      at fixture (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:2:141)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:6:187)
+
+test at tests/browser/knowledge-reception.test.mjs:7:1
+✖ KR11 denied editor storage dispatches zero receives and retries original selections after explicit storage recovery (837.582777ms)
+  browserType.launch: Target page, context or browser has been closed
+  Browser logs:
+  
+  <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-9xLCSp --remote-debugging-pipe --no-startup-window
+  <launched> pid=1438472
+  [pid=1438472][err] [1438472:1438501:1212/004521.990552:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438472][err] [1438472:1438501:1212/004521.992275:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1438472][err] [1438472:1438501:1212/004522.008017:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438472][err] [1438472:1438501:1212/004522.008048:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438472][err] [1438472:1438501:1212/004522.008063:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438472][err] [1438472:1438501:1212/004522.008079:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1438472][err] [1438472:1438501:1212/004522.008582:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1438472][err] [1438472:1438472:1212/004522.011331:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438472][err] [1212/004522.027434:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)
+  [pid=1438472][err] [1212/004522.027570:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)
+  Call log:
+  [2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-9xLCSp --remote-debugging-pipe --no-startup-window[22m
+  [2m  - <launched> pid=1438472[22m
+  [2m  - [pid=1438472][err] [1438472:1438501:1212/004521.990552:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438472][err] [1438472:1438501:1212/004521.992275:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438472][err] [1438472:1438501:1212/004522.008017:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438472][err] [1438472:1438501:1212/004522.008048:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438472][err] [1438472:1438501:1212/004522.008063:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438472][err] [1438472:1438501:1212/004522.008079:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438472][err] [1438472:1438501:1212/004522.008582:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438472][err] [1438472:1438472:1212/004522.011331:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438472][err] [1212/004522.027434:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438472][err] [1212/004522.027570:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438472] <gracefully close start>[22m
+  [2m  - [pid=1438472] <kill>[22m
+  [2m  - [pid=1438472] <will force kill>[22m
+  [2m  - [pid=1438472] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+  [2m  - [pid=1438472] starting temporary directories cleanup[22m
+  [2m  - [pid=1438472] finished temporary directories cleanup[22m
+  [2m  - [pid=1438472] <gracefully close end>[22m
+  
+      at chromium.launch (/workspace/artifacts/kc3-preparation/browser-low-thread-diagnostic.mjs:6:27)
+      at fixture (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:2:141)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:7:168)
+
+test at tests/browser/knowledge-reception.test.mjs:8:1
+✖ KR07 unknown receive must query original before retry; unavailable original never dispatches another POST (911.074324ms)
+  browserType.launch: Target page, context or browser has been closed
+  Browser logs:
+  
+  <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-9ZJkxK --remote-debugging-pipe --no-startup-window
+  <launched> pid=1438516
+  [pid=1438516][err] [1438516:1438546:1212/004522.912276:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438516][err] [1438516:1438546:1212/004522.912683:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1438516][err] [1438516:1438542:1212/004522.933389:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438541:1212/004522.933392:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438542:1212/004522.933494:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438542:1212/004522.933521:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438542:1212/004522.933535:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438542:1212/004522.933648:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438542:1212/004522.933669:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438542:1212/004522.933707:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438542:1212/004522.933726:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438540:1212/004522.933667:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438542:1212/004522.933743:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438542:1212/004522.933761:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438542:1212/004522.933966:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438542:1212/004522.934000:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438542:1212/004522.934529:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438542:1212/004522.934549:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438542:1212/004522.934566:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438542:1212/004522.934578:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438541:1212/004522.935013:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438541:1212/004522.935035:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438540:1212/004522.935284:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438540:1212/004522.935310:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438540:1212/004522.935332:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438546:1212/004522.935889:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438516][err] [1438516:1438546:1212/004522.935957:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438516][err] [1438516:1438546:1212/004522.935986:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438516][err] [1438516:1438546:1212/004522.935997:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1438516][err] [1438516:1438546:1212/004522.936008:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1438516][err] [1438516:1438516:1212/004522.936027:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438541:1212/004522.936107:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438541:1212/004522.936123:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438541:1212/004522.936141:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438541:1212/004522.936165:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438516:1212/004522.936487:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438516:1212/004522.936746:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438542:1212/004522.936917:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1438516:1438542:1212/004522.937004:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438516][err] [1212/004522.953802:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)
+  [pid=1438516][err] [1212/004522.954055:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)
+  Call log:
+  [2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-9ZJkxK --remote-debugging-pipe --no-startup-window[22m
+  [2m  - <launched> pid=1438516[22m
+  [2m  - [pid=1438516][err] [1438516:1438546:1212/004522.912276:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438516][err] [1438516:1438546:1212/004522.912683:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.933389:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438541:1212/004522.933392:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.933494:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.933521:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.933535:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.933648:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.933669:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.933707:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.933726:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438540:1212/004522.933667:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.933743:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.933761:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.933966:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.934000:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.934529:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.934549:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.934566:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.934578:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438541:1212/004522.935013:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438541:1212/004522.935035:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438540:1212/004522.935284:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438540:1212/004522.935310:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438540:1212/004522.935332:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438546:1212/004522.935889:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438516][err] [1438516:1438546:1212/004522.935957:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438516][err] [1438516:1438546:1212/004522.935986:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438516][err] [1438516:1438546:1212/004522.935997:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438516][err] [1438516:1438546:1212/004522.936008:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438516][err] [1438516:1438516:1212/004522.936027:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438541:1212/004522.936107:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438541:1212/004522.936123:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438541:1212/004522.936141:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438541:1212/004522.936165:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438516:1212/004522.936487:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438516:1212/004522.936746:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.936917:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1438516:1438542:1212/004522.937004:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438516][err] [1212/004522.953802:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438516][err] [1212/004522.954055:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438516] <gracefully close start>[22m
+  [2m  - [pid=1438516] <kill>[22m
+  [2m  - [pid=1438516] <will force kill>[22m
+  [2m  - [pid=1438516] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+  [2m  - [pid=1438516] starting temporary directories cleanup[22m
+  [2m  - [pid=1438516] finished temporary directories cleanup[22m
+  [2m  - [pid=1438516] <gracefully close end>[22m
+  
+      at chromium.launch (/workspace/artifacts/kc3-preparation/browser-low-thread-diagnostic.mjs:6:27)
+      at fixture (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:2:141)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:8:158)
+
+test at tests/browser/knowledge-reception.test.mjs:9:1
+✖ KR11 another window explicitly copies an independent reception draft without taking original editor or new root ID (718.254623ms)
+  browserType.launch: Target page, context or browser has been closed
+  Browser logs:
+  
+  <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-VexFcW --remote-debugging-pipe --no-startup-window
+  <launched> pid=1438587
+  [pid=1438587][err] [1438587:1438611:1212/004523.659639:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438587][err] [1438587:1438616:1212/004523.660283:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438587][err] [1438587:1438616:1212/004523.660330:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1438587][err] [1438587:1438587:1212/004523.660502:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438587][err] [1438587:1438587:1212/004523.660580:FATAL:content/browser/scheduler/browser_task_executor.cc:319] Failed to start BrowserThread:IO
+  [pid=1438587][err] [1212/004523.675661:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)
+  [pid=1438587][err] [1212/004523.675824:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)
+  Call log:
+  [2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-VexFcW --remote-debugging-pipe --no-startup-window[22m
+  [2m  - <launched> pid=1438587[22m
+  [2m  - [pid=1438587][err] [1438587:1438611:1212/004523.659639:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438587][err] [1438587:1438616:1212/004523.660283:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438587][err] [1438587:1438616:1212/004523.660330:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438587][err] [1438587:1438587:1212/004523.660502:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438587][err] [1438587:1438587:1212/004523.660580:FATAL:content/browser/scheduler/browser_task_executor.cc:319] Failed to start BrowserThread:IO[22m
+  [2m  - [pid=1438587][err] [1212/004523.675661:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438587][err] [1212/004523.675824:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438587] <gracefully close start>[22m
+  [2m  - [pid=1438587] <kill>[22m
+  [2m  - [pid=1438587] <will force kill>[22m
+  [2m  - [pid=1438587] <process did exit: exitCode=null, signal=SIGABRT>[22m
+  [2m  - [pid=1438587] starting temporary directories cleanup[22m
+  [2m  - [pid=1438587] finished temporary directories cleanup[22m
+  [2m  - [pid=1438587] <gracefully close end>[22m
+  
+      at chromium.launch (/workspace/artifacts/kc3-preparation/browser-low-thread-diagnostic.mjs:6:27)
+      at fixture (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:2:141)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:9:175)
+
+test at tests/browser/knowledge-reception.test.mjs:10:1
+✖ KR04/11 actual revision selects an exact local basis, shows old/incoming bodies and saves local v2 without changing old v1 (797.081399ms)
+  browserType.launch: Target page, context or browser has been closed
+  Browser logs:
+  
+  <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-4ogOVo --remote-debugging-pipe --no-startup-window
+  <launched> pid=1438624
+  [pid=1438624][err] [1438624:1438624:1212/004524.461647:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438624][err] [1438624:1438624:1212/004524.461709:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438624][err] [1438624:1438624:1212/004524.461764:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438624][err] [1438624:1438648:1212/004524.461710:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438624][err] [1438624:1438624:1212/004524.461792:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438624][err] [1438624:1438624:1212/004524.462273:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438624][err] [1438624:1438624:1212/004524.462311:FATAL:content/browser/scheduler/browser_task_executor.cc:319] Failed to start BrowserThread:IO
+  [pid=1438624][err] [1212/004524.473373:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)
+  [pid=1438624][err] [1212/004524.473476:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)
+  Call log:
+  [2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-4ogOVo --remote-debugging-pipe --no-startup-window[22m
+  [2m  - <launched> pid=1438624[22m
+  [2m  - [pid=1438624][err] [1438624:1438624:1212/004524.461647:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438624][err] [1438624:1438624:1212/004524.461709:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438624][err] [1438624:1438624:1212/004524.461764:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438624][err] [1438624:1438648:1212/004524.461710:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438624][err] [1438624:1438624:1212/004524.461792:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438624][err] [1438624:1438624:1212/004524.462273:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438624][err] [1438624:1438624:1212/004524.462311:FATAL:content/browser/scheduler/browser_task_executor.cc:319] Failed to start BrowserThread:IO[22m
+  [2m  - [pid=1438624][err] [1212/004524.473373:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438624][err] [1212/004524.473476:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438624] <gracefully close start>[22m
+  [2m  - [pid=1438624] <kill>[22m
+  [2m  - [pid=1438624] <will force kill>[22m
+  [2m  - [pid=1438624] <process did exit: exitCode=null, signal=SIGABRT>[22m
+  [2m  - [pid=1438624] starting temporary directories cleanup[22m
+  [2m  - [pid=1438624] finished temporary directories cleanup[22m
+  [2m  - [pid=1438624] <gracefully close end>[22m
+  
+      at chromium.launch (/workspace/artifacts/kc3-preparation/browser-low-thread-diagnostic.mjs:6:27)
+      at fixture (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:2:141)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:10:175)
+
+test at tests/browser/knowledge-reception.test.mjs:11:1
+✖ KR11 light dark system reception forms preserve 740/366 skeleton, exact body preview and keyboard at three viewports (799.761495ms)
+  browserType.launch: Target page, context or browser has been closed
+  Browser logs:
+  
+  <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-SQ56be --remote-debugging-pipe --no-startup-window
+  <launched> pid=1438661
+  [pid=1438661][err] [1438661:1438661:1212/004525.269311:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438661][err] [1212/004525.277883:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)
+  [pid=1438661][err] [1212/004525.278055:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)
+  Call log:
+  [2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-SQ56be --remote-debugging-pipe --no-startup-window[22m
+  [2m  - <launched> pid=1438661[22m
+  [2m  - [pid=1438661][err] [1438661:1438661:1212/004525.269311:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438661][err] [1212/004525.277883:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438661][err] [1212/004525.278055:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438661] <gracefully close start>[22m
+  [2m  - [pid=1438661] <kill>[22m
+  [2m  - [pid=1438661] <will force kill>[22m
+  [2m  - [pid=1438661] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+  [2m  - [pid=1438661] starting temporary directories cleanup[22m
+  [2m  - [pid=1438661] finished temporary directories cleanup[22m
+  [2m  - [pid=1438661] <gracefully close end>[22m
+  
+      at chromium.launch (/workspace/artifacts/kc3-preparation/browser-low-thread-diagnostic.mjs:6:27)
+      at fixture (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:2:141)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:11:169)
+
+test at tests/browser/knowledge-reception.test.mjs:12:1
+✖ KR04/11 explicit adaptation prepares full original without writes, persists editable local text and keeps original bytes after confirm (694.926698ms)
+  browserType.launch: Target page, context or browser has been closed
+  Browser logs:
+  
+  <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-KSwp0U --remote-debugging-pipe --no-startup-window
+  <launched> pid=1438689
+  [pid=1438689][err] [1438689:1438689:1212/004525.961217:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438689][err] [1438689:1438714:1212/004525.961252:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438689][err] [1438689:1438689:1212/004525.961431:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438689][err] [1438689:1438689:1212/004525.961444:FATAL:content/browser/scheduler/browser_task_executor.cc:319] Failed to start BrowserThread:IO
+  [pid=1438689][err] [1438689:1438714:1212/004525.961444:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438689][err] [1438689:1438714:1212/004525.961497:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438689][err] [1212/004525.970118:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)
+  [pid=1438689][err] [1212/004525.970222:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)
+  Call log:
+  [2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-KSwp0U --remote-debugging-pipe --no-startup-window[22m
+  [2m  - <launched> pid=1438689[22m
+  [2m  - [pid=1438689][err] [1438689:1438689:1212/004525.961217:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438689][err] [1438689:1438714:1212/004525.961252:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438689][err] [1438689:1438689:1212/004525.961431:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438689][err] [1438689:1438689:1212/004525.961444:FATAL:content/browser/scheduler/browser_task_executor.cc:319] Failed to start BrowserThread:IO[22m
+  [2m  - [pid=1438689][err] [1438689:1438714:1212/004525.961444:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438689][err] [1438689:1438714:1212/004525.961497:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438689][err] [1212/004525.970118:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438689][err] [1212/004525.970222:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438689] <gracefully close start>[22m
+  [2m  - [pid=1438689] <kill>[22m
+  [2m  - [pid=1438689] <will force kill>[22m
+  [2m  - [pid=1438689] <process did exit: exitCode=null, signal=SIGABRT>[22m
+  [2m  - [pid=1438689] starting temporary directories cleanup[22m
+  [2m  - [pid=1438689] finished temporary directories cleanup[22m
+  [2m  - [pid=1438689] <gracefully close end>[22m
+  
+      at chromium.launch (/workspace/artifacts/kc3-preparation/browser-low-thread-diagnostic.mjs:6:27)
+      at fixture (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:2:141)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:12:187)
+
+test at tests/browser/knowledge-reception.test.mjs:14:1
+✖ KR01 unknown core can retain exact original material then explicitly use ordinary name/body intake without claiming normative import (528.078236ms)
+  browserType.launch: Target page, context or browser has been closed
+  Browser logs:
+  
+  <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-i00IYQ --remote-debugging-pipe --no-startup-window
+  <launched> pid=1438727
+  [pid=1438727][err] [1438727:1438755:1212/004526.471447:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438727][err] [1438727:1438755:1212/004526.471506:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1438727][err] [1438727:1438727:1212/004526.480551:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438727:1212/004526.480590:ERROR:chrome/browser/shutdown_signal_handlers_posix.cc:193] Failed to create shutdown detector task.
+  [pid=1438727][err] [1438727:1438755:1212/004526.483780:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438727][err] [1438727:1438755:1212/004526.483942:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438727][err] [1438727:1438751:1212/004526.483814:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438755:1212/004526.484089:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1438727][err] [1438727:1438755:1212/004526.484112:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1438727][err] [1438727:1438755:1212/004526.484145:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1438727][err] [1438727:1438752:1212/004526.484135:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484167:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484192:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484228:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484239:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484250:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484262:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484272:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438756:1212/004526.484106:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484280:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484297:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484306:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484318:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484327:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484338:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484348:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484492:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484503:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484518:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438752:1212/004526.484535:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484591:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438751:1212/004526.484671:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438752:1212/004526.485312:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438752:1212/004526.485349:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438752:1212/004526.485389:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438727:1212/004526.485482:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438727:1212/004526.485781:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438727:1212/004526.485947:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1438727:1438756:1212/004526.486614:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438727][err] [1212/004526.494340:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)
+  [pid=1438727][err] [1212/004526.494554:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)
+  Call log:
+  [2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-i00IYQ --remote-debugging-pipe --no-startup-window[22m
+  [2m  - <launched> pid=1438727[22m
+  [2m  - [pid=1438727][err] [1438727:1438755:1212/004526.471447:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438727][err] [1438727:1438755:1212/004526.471506:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438727][err] [1438727:1438727:1212/004526.480551:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438727:1212/004526.480590:ERROR:chrome/browser/shutdown_signal_handlers_posix.cc:193] Failed to create shutdown detector task.[22m
+  [2m  - [pid=1438727][err] [1438727:1438755:1212/004526.483780:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438727][err] [1438727:1438755:1212/004526.483942:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.483814:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438755:1212/004526.484089:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1438727][err] [1438727:1438755:1212/004526.484112:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438727][err] [1438727:1438755:1212/004526.484145:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1438727][err] [1438727:1438752:1212/004526.484135:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484167:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484192:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484228:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484239:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484250:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484262:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484272:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438756:1212/004526.484106:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484280:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484297:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484306:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484318:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484327:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484338:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484348:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484492:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484503:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484518:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438752:1212/004526.484535:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484591:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438751:1212/004526.484671:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438752:1212/004526.485312:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438752:1212/004526.485349:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438752:1212/004526.485389:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438727:1212/004526.485482:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438727:1212/004526.485781:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438727:1212/004526.485947:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1438727:1438756:1212/004526.486614:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438727][err] [1212/004526.494340:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438727][err] [1212/004526.494554:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438727] <gracefully close start>[22m
+  [2m  - [pid=1438727] <kill>[22m
+  [2m  - [pid=1438727] <will force kill>[22m
+  [2m  - [pid=1438727] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+  [2m  - [pid=1438727] starting temporary directories cleanup[22m
+  [2m  - [pid=1438727] finished temporary directories cleanup[22m
+  [2m  - [pid=1438727] <gracefully close end>[22m
+  
+      at chromium.launch (/workspace/artifacts/kc3-preparation/browser-low-thread-diagnostic.mjs:6:27)
+      at fixture (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:2:141)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:14:185)
+
+test at tests/browser/knowledge-reception.test.mjs:15:1
+✖ KR07/11 cancelled late receive response never closes or overwrites a newer editable reception draft (467.276412ms)
+  browserType.launch: Target page, context or browser has been closed
+  Browser logs:
+  
+  <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-jk4QH6 --remote-debugging-pipe --no-startup-window
+  <launched> pid=1438796
+  [pid=1438796][err] [1438796:1438796:1212/004526.958263:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438796][err] [1438796:1438796:1212/004526.958402:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438796][err] [1438796:1438796:1212/004526.958592:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438796][err] [1438796:1438796:1212/004526.958614:FATAL:content/browser/scheduler/browser_task_executor.cc:319] Failed to start BrowserThread:IO
+  [pid=1438796][err] [1212/004526.965948:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)
+  [pid=1438796][err] [1212/004526.966081:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)
+  Call log:
+  [2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-jk4QH6 --remote-debugging-pipe --no-startup-window[22m
+  [2m  - <launched> pid=1438796[22m
+  [2m  - [pid=1438796][err] [1438796:1438796:1212/004526.958263:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438796][err] [1438796:1438796:1212/004526.958402:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438796][err] [1438796:1438796:1212/004526.958592:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438796][err] [1438796:1438796:1212/004526.958614:FATAL:content/browser/scheduler/browser_task_executor.cc:319] Failed to start BrowserThread:IO[22m
+  [2m  - [pid=1438796][err] [1212/004526.965948:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438796][err] [1212/004526.966081:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438796] <gracefully close start>[22m
+  [2m  - [pid=1438796] <kill>[22m
+  [2m  - [pid=1438796] <will force kill>[22m
+  [2m  - [pid=1438796] <process did exit: exitCode=null, signal=SIGABRT>[22m
+  [2m  - [pid=1438796] starting temporary directories cleanup[22m
+  [2m  - [pid=1438796] finished temporary directories cleanup[22m
+  [2m  - [pid=1438796] <gracefully close end>[22m
+  
+      at chromium.launch (/workspace/artifacts/kc3-preparation/browser-low-thread-diagnostic.mjs:6:27)
+      at fixture (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:2:141)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:15:152)
+
+test at tests/browser/knowledge-reception.test.mjs:17:1
+✖ KR04/11 restored revision reloads exact original basis and comparison; unavailable or changed basis preserves draft and blocks new dispatch (578.51925ms)
+  browserType.launch: Target page, context or browser has been closed
+  Browser logs:
+  
+  <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-bwhGFI --remote-debugging-pipe --no-startup-window
+  <launched> pid=1438833
+  [pid=1438833][err] [1438833:1438833:1212/004527.536511:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438833][err] [1438833:1438833:1212/004527.536613:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438833][err] [1438833:1438833:1212/004527.536631:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438833][err] [1438833:1438833:1212/004527.536670:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438833][err] [1438833:1438857:1212/004527.536793:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438833][err] [1438833:1438857:1212/004527.536911:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438833][err] [1438833:1438857:1212/004527.536924:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438833][err] [1438833:1438833:1212/004527.536950:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438833][err] [1438833:1438857:1212/004527.536964:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438833][err] [1438833:1438833:1212/004527.536974:FATAL:content/browser/scheduler/browser_task_executor.cc:319] Failed to start BrowserThread:IO
+  [pid=1438833][err] [1438833:1438857:1212/004527.537010:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  [pid=1438833][err] [1212/004527.543703:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)
+  [pid=1438833][err] [1212/004527.543856:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)
+  Call log:
+  [2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-bwhGFI --remote-debugging-pipe --no-startup-window[22m
+  [2m  - <launched> pid=1438833[22m
+  [2m  - [pid=1438833][err] [1438833:1438833:1212/004527.536511:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438833][err] [1438833:1438833:1212/004527.536613:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438833][err] [1438833:1438833:1212/004527.536631:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438833][err] [1438833:1438833:1212/004527.536670:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438833][err] [1438833:1438857:1212/004527.536793:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438833][err] [1438833:1438857:1212/004527.536911:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438833][err] [1438833:1438857:1212/004527.536924:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438833][err] [1438833:1438833:1212/004527.536950:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438833][err] [1438833:1438857:1212/004527.536964:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438833][err] [1438833:1438833:1212/004527.536974:FATAL:content/browser/scheduler/browser_task_executor.cc:319] Failed to start BrowserThread:IO[22m
+  [2m  - [pid=1438833][err] [1438833:1438857:1212/004527.537010:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1438833][err] [1212/004527.543703:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438833][err] [1212/004527.543856:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)[22m
+  [2m  - [pid=1438833] <gracefully close start>[22m
+  [2m  - [pid=1438833] <kill>[22m
+  [2m  - [pid=1438833] <will force kill>[22m
+  [2m  - [pid=1438833] <process did exit: exitCode=null, signal=SIGABRT>[22m
+  [2m  - [pid=1438833] starting temporary directories cleanup[22m
+  [2m  - [pid=1438833] finished temporary directories cleanup[22m
+  [2m  - [pid=1438833] <gracefully close end>[22m
+  
+      at chromium.launch (/workspace/artifacts/kc3-preparation/browser-low-thread-diagnostic.mjs:6:27)
+      at fixture (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:2:141)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:18:20)

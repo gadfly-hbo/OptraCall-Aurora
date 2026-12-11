@@ -1,0 +1,11 @@
+{
+  "AGENTS.md": "10e015ea28589963b6c4653a56b713b2d1bad869e58d657358db6727afd09c4c",
+  "docs/engineering-workflow.md": "d4ee757003bd9d0f84fb3a831b49c2c5591e29e2084285ddc9ca8322ac06e8f9",
+  "docs/ui-baseline.md": "9ea4352a4d4851bc8a4d13caa65aa106f5679b4017712206c9d30b856552bf9b",
+  "docs/brand-visual-delta.md": "55f68ab54f34105b83f4b1826a18d4960e40416da82040a6a98a93e20af39000",
+  "reference/ui/case-gsa-04/candidate/OptraCall-Aurora-\u4fa7\u680f\u4e0e\u661f\u56fe\u5168\u5c4f-\u5019\u900904.html": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+  "contracts/knowledge-delivery/0.1.0/manifest.schema.json": "b5c3ceac8cc390f45fa9820fdd5ed65f979df6dc94ca67416dbbb26e29d09e6c",
+  "package.json": "74149449b318dd4728f8d14f7e4301bee20c639906d7248e5806b38cf535e6e8",
+  "package-lock.json": "63dafc6ea1884aa7799298dfc3aecdc373a8f5057785d1ea87ba7a1b0e1e90f7",
+  ".github/workflows/ci.yml": "316be62f151410984322b8434cb36af4cba94f89c4e4d8f4f1b0e29ca3367606"
+}

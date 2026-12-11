@@ -1,0 +1,32 @@
+✔ KR01/09/11 one explicit real receive confirms exact knowledge, reloads receipt and reads exact local body plus original source (3872.835659ms)
+✔ KR07/11 actual lost receive ACK preserves original pending; reload queries one receipt and never posts a new knowledge receive (2965.851935ms)
+✔ KR11 pre-confirmation draft survives Escape/reload and exact original re-selection, while narrow keyboard dialogs stay inside viewport (3358.340316ms)
+✔ KR11 denied editor storage dispatches zero receives and retries original selections after explicit storage recovery (2331.804309ms)
+✔ KR07 unknown receive must query original before retry; unavailable original never dispatches another POST (2345.572594ms)
+✔ KR11 another window explicitly copies an independent reception draft without taking original editor or new root ID (3007.020626ms)
+✔ KR04/11 actual revision selects an exact local basis, shows old/incoming bodies and saves local v2 without changing old v1 (3610.514299ms)
+✔ KR11 light dark system reception forms preserve 740/366 skeleton, exact body preview and keyboard at three viewports (6202.579221ms)
+✔ KR04/11 explicit adaptation prepares full original without writes, persists editable local text and keeps original bytes after confirm (3430.543832ms)
+✔ KR01 unknown core can retain exact original material then explicitly use ordinary name/body intake without claiming normative import (2670.620149ms)
+✔ KR07/11 cancelled late receive response never closes or overwrites a newer editable reception draft (3014.508024ms)
+✖ KR04/11 restored revision reloads exact original basis and comparison; unavailable or changed basis preserves draft and blocks new dispatch (10440.464918ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48422.706004
+
+✖ failing tests:
+
+test at tests/browser/knowledge-reception.test.mjs:17:1
+✖ KR04/11 restored revision reloads exact original basis and comparison; unavailable or changed basis preserves draft and blocks new dispatch (10440.464918ms)
+  locator.waitFor: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for getByText('原准确修订基准暂不可核对；原选择保持，未派发接收。', { exact: true }) to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:22:275) {
+    name: 'TimeoutError'
+  }

@@ -1,0 +1,9 @@
+✔ KR04/11 restored revision reloads exact original basis and comparison; unavailable or changed basis preserves draft and blocks new dispatch (6152.052978ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6907.107554

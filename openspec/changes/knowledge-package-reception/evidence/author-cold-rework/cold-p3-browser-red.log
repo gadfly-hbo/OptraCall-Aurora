@@ -1,0 +1,21 @@
+✖ KR04/11 restored revision reloads exact original basis and comparison; unavailable or changed basis preserves draft and blocks new dispatch (11241.40117ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12491.039919
+
+✖ failing tests:
+
+test at tests/browser/knowledge-reception.test.mjs:17:1
+✖ KR04/11 restored revision reloads exact original basis and comparison; unavailable or changed basis preserves draft and blocks new dispatch (11241.40117ms)
+  locator.waitFor: Timeout 6000ms exceeded.
+  Call log:
+  [2m  - waiting for getByText(/本地基准：/) to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:21:47) {
+    name: 'TimeoutError'
+  }

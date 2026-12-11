@@ -37,3 +37,17 @@ root唯一作者，基线79任务分支；未提交/开PR/合并KC4，尚无KC4 
 F2早期查询与正式同事务SQLite末防线均纳入实际材料回执的明确origin.id/同producer/package/version/JCS身份；仍默认独立不授信、不凭名称/hash合并，不因冲突更改生产者版号，双方实际材料保持。F3按原id/version/fingerprint/revision恢复只读基准及完整比较；暂败保原稿、可重读且阻止新派发；当前revision/version变化仍读旧准确版并提示、要求新的明确当前基准，不偷偷切latest。已冻结/已派发原操作继续按原结果核对，不以后来基准失败掩盖已提交事实。
 
 返工当前22项知识接收核心通过（含独立早查失效时SQL末防线回滚、长字段准确客户端/适配/比较/导出/越界拒绝、材料双方保全与独立来路），准确恢复/暂败重试/变更阻止浏览器新用例通过。首轮11旧浏览器通过，新恢复用例在故障提示定位时因内联button文字被并入完整文本超时；提示改为独立span，补跑新用例通过，原日志保身份而不把它冒新的业务缺陷。最终完整双Node/全浏览器、固定候选非作者复验/实物展示及实际head/PR/mainCI仍待；KC4尚未交付，不称阶段3/4完成。
+
+## e792完整返工复验：原三P2关闭，新F4/F5及夹具F6保留后返工
+
+e79243f684d34ccf33843db661691295a2aa9ee4实际本地两Node各388/type/bounds/build/smoke/audit0，实际head CI48827424437（Node25 job150132364182 / Node26 job150132364756）两Node各388核心、Node26正常193浏览器均0fail/cancel/skip。raw及精确checkout/bytes/SHA存evidence/head-ci-e79243f；正常CI不减弱。原6129三P2与返工状态已[工单66评论7627502868](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/66#issuecomment-7627502868)全文精确回读。
+
+完整188文件非作者e792报告REQUEST_CHANGES，SHA256 8545f13612d4a76788c7d773454f1ce04113359d77c294e7ae3659c0ee28bc0b；原88份非运行DB证据逐字归档evidence/cold-review-e79243f。原F1/F2/F3按原范围独立关闭：双Node各30、25投影包（原18长度/Unicode向量全accepted保原）、自编HTTP/消费者、真实F2材料先存同源冲突、F3重开1/1/1比较/503/真实并发v2保持旧v1比较，3冻结+27产品图均非作者亲看。但四个Object继承名称unknown分类仍failed（F4/P2），已acceptedv2失ACK后原pending基准GET503却称未派发/无inspection冒受阻（F5/P2）；普通正常CI全绿不关闭反例。补选/存储失败/changed泛化提示为同根因静态意见，当时未冒已跑。
+
+该轮本地永久浏览器首轮0/12 launch线程失败、第二轮1pass/11fail（导航/socket原因UNKNOWN及后续launch/newPage线程错误），原日志保持；单浏览器诊断/正常CI分别报告，未倒改全PASS。夹具在launch后才注册cleanup，首轮12/第二轮6个自有Host按实际PPID安全收尾（F6/P3），不杀其他进程。大量继承zombie及上层资源限制未修改；一次exec EAGAIN重试成功，非产品RED。隔离公开Node --import脚本只对自身fs.stat一次预初始化UV_THREADPOOL_SIZE=1工作线程，与公开Chromium低线程参数配合，未改产品/vendor/fetch/断言/超时；所测布局/应用行为有效，不证明进程隔离/代理/字体引擎。正常CI仍原配置。
+
+本次由root集中返工F4/F5/F6：分类映射仅查Object.hasOwn的明确七代码，其余合法值本地未分类、原声明保原；原冻结请求的基准暂败/变更、补选失败和本机原请求读取失败保持待核事实，不称未派发，不强迫换版/重发；无inspection只标待核，不造受阻或成功。真正未派发新稿保准确未派发提示与阻断，原pending GET恢复不被基准失败阻断。fixture在第一个初始化await前注册部分初始化清理，保原启动异常与断言。
+
+永久因果RED：f4-category-red实际constructor valid包knowledge failed≠accepted；f5-pending-red实际已acceptedv2丢ACK后误报未派发，错误数量1≠0。修复后本包31核心、真实built浏览器13均pass/0fail/cancel/skip；后者实际覆盖原pending的基准503、补选错包、本机getItem失败、真实已提交后续版变化提示、原GET找回且总POST1/保持原v1FP及currentVersion2，不把静态意见冒验证。F4永久用例实跑七known+七unknown（含constructor/__proto__/toString/hasOwnProperty/valueOf/__defineGetter__），草稿/正式版/原分类均核。F6受控不存在Chromium路径的单项故意exit1保原launch错误并在1.2秒正常收尾Host/退出，属夹具失败路径证据，不冒产品RED或绿跑。上述原日志及作者此前RED/定位工程错误按原字节存evidence/author-cold-rework。
+
+新完整固定候选的最终全检查/冷非作者复验/适用实物展示及真实head/PR/mainCI/合并仍待，KC4尚未交付；源schema、冻结04与KC2 executed=false原件不改，SDK/两Mac/三仓/AO/模型/云/市场未操作。沿阶段3/4连续授权，工程出口后继续。

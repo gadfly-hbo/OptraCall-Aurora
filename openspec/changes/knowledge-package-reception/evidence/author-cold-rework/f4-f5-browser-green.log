@@ -1,0 +1,21 @@
+✔ KR01/09/11 one explicit real receive confirms exact knowledge, reloads receipt and reads exact local body plus original source (3993.750011ms)
+✔ KR07/11 actual lost receive ACK preserves original pending; reload queries one receipt and never posts a new knowledge receive (2653.982447ms)
+✔ KR11 pre-confirmation draft survives Escape/reload and exact original re-selection, while narrow keyboard dialogs stay inside viewport (3720.454287ms)
+✔ KR11 denied editor storage dispatches zero receives and retries original selections after explicit storage recovery (2242.400118ms)
+✔ KR07 unknown receive must query original before retry; unavailable original never dispatches another POST (2195.075705ms)
+✔ KR11 another window explicitly copies an independent reception draft without taking original editor or new root ID (2817.809606ms)
+✔ KR04/11 actual revision selects an exact local basis, shows old/incoming bodies and saves local v2 without changing old v1 (3616.105919ms)
+✔ KR11 light dark system reception forms preserve 740/366 skeleton, exact body preview and keyboard at three viewports (6000.834528ms)
+✔ KR04/11 explicit adaptation prepares full original without writes, persists editable local text and keeps original bytes after confirm (3587.790309ms)
+✔ KR01 unknown core can retain exact original material then explicitly use ordinary name/body intake without claiming normative import (2470.95056ms)
+✔ KR07/11 cancelled late receive response never closes or overwrites a newer editable reception draft (3114.560157ms)
+✔ KR04/11 restored revision reloads exact original basis and comparison; unavailable or changed basis preserves draft and blocks new dispatch (5406.608655ms)
+✔ KR07/09 an accepted revision with lost ACK remains unknown during baseline, file and storage failures and resolves its original receipt without replay (4649.129273ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47334.311443

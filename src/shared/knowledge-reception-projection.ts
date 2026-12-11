@@ -14,7 +14,7 @@ const x=item.snapshot,s=emptyKnowledgeSnapshot();
 return {...s,
 name:x.name,
 body,
-category:category[x.category??'']??'未分类',
+category:Object.hasOwn(category,x.category??'')?category[x.category??'']!:'未分类',
 summary:x.summary??'',
 tags:[...new Set((x.tags??[]).map(t=>t.trim()))],
 scope:x.applicability?.scope??'',

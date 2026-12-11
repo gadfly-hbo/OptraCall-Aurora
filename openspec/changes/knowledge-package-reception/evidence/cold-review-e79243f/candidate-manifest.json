@@ -1,0 +1,1413 @@
+{
+  "base": "79bde68165b2656c696cc832f26040fab271c849",
+  "head": "e79243f684d34ccf33843db661691295a2aa9ee4",
+  "fullFiles": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "10e015ea28589963b6c4653a56b713b2d1bad869e58d657358db6727afd09c4c",
+      "bytes": 13865
+    },
+    {
+      "path": "docs/development-plan.md",
+      "sha256": "ab7c04bacefa1861960b6f894388a95017cc850b21cfe7c97b0ce7775bb6b441",
+      "bytes": 18586
+    },
+    {
+      "path": "docs/v0.1.0-coverage.json",
+      "sha256": "be4d50385c121e004f9befdad5686fc9ed934cceebe26244e2570498478df58a",
+      "bytes": 883680
+    },
+    {
+      "path": "docs/v0.1.0-execution-plan.md",
+      "sha256": "dfa77b06620014ee14c80cba5e0b4dc6b6d5ce6dd2cf0e4c95e935d5658c7419",
+      "bytes": 23677
+    },
+    {
+      "path": "docs/v0.1.0-task-index.md",
+      "sha256": "2d03578393b8854fdcdd36947f5c7ad8ca29310afafaab0e404a8f1c258ba1cd",
+      "bytes": 785093
+    },
+    {
+      "path": "openspec/changes/knowledge-package-intake/evidence/final-delivery/archive-preparation-failure.json",
+      "sha256": "122081f7a115d690caddc15f3b6e50ccce689ef7e48b8f17d52dceec400f653f",
+      "bytes": 309
+    },
+    {
+      "path": "openspec/changes/knowledge-package-intake/evidence/final-delivery/final-closure.txt",
+      "sha256": "c46e2a9e54b85fc60f067576fa0e048eea896a0371a4608b2bf828c9a6cfd6a0",
+      "bytes": 5190
+    },
+    {
+      "path": "openspec/changes/knowledge-package-intake/evidence/final-delivery/head-689b4d6-node25.log",
+      "sha256": "c5e3dd27ff1ca8af5febedb85aec69d3051c79176fdbe85869f990953e80c6ae",
+      "bytes": 80057
+    },
+    {
+      "path": "openspec/changes/knowledge-package-intake/evidence/final-delivery/head-689b4d6-node26.log",
+      "sha256": "06b645d67cb72ffa897f129462ddd7642c97a4a3a01b41f82edf320495bdbe65",
+      "bytes": 113224
+    },
+    {
+      "path": "openspec/changes/knowledge-package-intake/evidence/final-delivery/main-79bde68-node25.log",
+      "sha256": "a0d24cb9c2a6334383e596926d37a7f2a6232739243bf321ad4dd61e05f2a407",
+      "bytes": 79096
+    },
+    {
+      "path": "openspec/changes/knowledge-package-intake/evidence/final-delivery/main-79bde68-node26.log",
+      "sha256": "30829fc2b8afb5439830c9e73d3d6fe5dd4b66c8bc419a041b5fadc437d4fbda",
+      "bytes": 111889
+    },
+    {
+      "path": "openspec/changes/knowledge-package-intake/evidence/final-delivery/pr65-node25.log",
+      "sha256": "544d852475959f8192f49869e489f34af5fb5cc160a3a847c807f542d995891b",
+      "bytes": 80032
+    },
+    {
+      "path": "openspec/changes/knowledge-package-intake/evidence/final-delivery/pr65-node26.log",
+      "sha256": "8a472e2bd3a952f6d362da1b5fcd7b15ce8ab3376becffa609df5d2f801c6bd9",
+      "bytes": 113337
+    },
+    {
+      "path": "openspec/changes/knowledge-package-intake/evidence/final-delivery/sha256.json",
+      "sha256": "e0fcae1afc409b5f4d702c0dd73789391f1b0d7311757a89d215397f9ab8a9f1",
+      "bytes": 864
+    },
+    {
+      "path": "openspec/changes/knowledge-package-intake/evidence/final-delivery/static-review-689b4d6.md",
+      "sha256": "069b13f068f53588bbb8cd463afc81336a1b3f7a4310775b58e2a1d2c761bdd9",
+      "bytes": 4460
+    },
+    {
+      "path": "openspec/changes/knowledge-package-intake/result.md",
+      "sha256": "eace208c50ad16d9b93f7a47620cfc6b27f1781de6d20c5de6559a38cfddf5f6",
+      "bytes": 14949
+    },
+    {
+      "path": "openspec/changes/knowledge-package-intake/tasks.md",
+      "sha256": "ca649a31b48fa792a3a4ed7ddf3feefc16e2054ea879ceb09660fd541f0709bc",
+      "bytes": 1516
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/control.json",
+      "sha256": "23407c2b4912336e3a94dc71f373208887de4f9b43cd4459ddeb1fdec9600529",
+      "bytes": 9248
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/diff-numstat.txt",
+      "sha256": "f46cced3df86e33169176b21ccb278b1271efd1225484fdb7191752896f098ee",
+      "bytes": 5815
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/evidence-index.json",
+      "sha256": "8d4e880cc27cf03a5011da5afdadc081941908bd48453a72d2b9e48912b13d2c",
+      "bytes": 13620
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/frozen-browser-retry.log",
+      "sha256": "2cc4f086a5e5281e3cd99f7294b6482eaf995991a2c0b33f8dd2187e5579f29d",
+      "bytes": 115
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/frozen-browser.log",
+      "sha256": "895c47308620d6557d999c0b2fabbdb8c0836a2420eb0b1fdac0187f8e82c9d7",
+      "bytes": 311
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/frozen-browser.mjs",
+      "sha256": "fcd638a4cfa08c270bcbd097498298a86c48348b2007ae512a8d0bd8bc21e352",
+      "bytes": 2652
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/frozen-reading.json",
+      "sha256": "5e55d675216edfb2313e6d2bb6f99281782c181e93be567ffd547d16b84984be",
+      "bytes": 14902
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/frozen-receive-1024.png",
+      "sha256": "ad6e24c4e5651adb01f166a9ab72f5faa4dcf6747c300a76b8fb930b17ee8c62",
+      "bytes": 152200
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/frozen-receive-1440.png",
+      "sha256": "e4690a0619f2f3c058dc7fb8b41423756abcf534d6721df59a89adb0776a9c79",
+      "bytes": 185163
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/frozen-receive-390.png",
+      "sha256": "c51f1a32c74a6e712ee80dbabafe4434f8e2718605fe30dbf049791366ba22e5",
+      "bytes": 56650
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/http-consumer-probe.mjs",
+      "sha256": "57ed93e32bfcd9b1ab43ac7dc97b3f602f87b978560c46c43e1a112b56c4242d",
+      "bytes": 4846
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/http-consumer-results.json",
+      "sha256": "617cda0e7a0a47b29b523f857322f41e724c35da320a5c85fd1f7e8b3b3f45de",
+      "bytes": 6896
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/http-consumer.log",
+      "sha256": "e9606e796f7bc6a4984b130fc53edfb91b5cb7b64123f1346dec596ddb847d66",
+      "bytes": 143
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/http-control.zip",
+      "sha256": "c437398c0e25bfdfc0fc9766b822ca8ff069cd37d94f5b730b76cb15c896892c",
+      "bytes": 1243
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/independent-full-core-node26.log",
+      "sha256": "e313499bbef694a63bb5e5babdf15b5fdf62750f43b3cbb525a43b6ac34a4a77",
+      "bytes": 50059
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/independent-permanent-browser.log",
+      "sha256": "516944c76939ca4a0e0b0f328e9510fdb54ff7072ed7275dacf63116d99730a8",
+      "bytes": 1671
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/independent-permanent-node25.log",
+      "sha256": "7407d3b67202c8345ab2cb7f68d62d1bb50e6ed197ff63563c157caf2a43012f",
+      "bytes": 4086
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/independent-permanent-node26.log",
+      "sha256": "2b22c5ec88f5f86eb168d3bf4f455538982dcf77feecb48a48d150892671f622",
+      "bytes": 4084
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/long-confirmation.json",
+      "sha256": "ec6bda2bab32807cb619a31d31db9e8c843476bd8330019967449cdff0dee450",
+      "bytes": 9439
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR01-09-11-one-explicit-real-receive-confirms-exact-knowledge--reloads-receipt-and-reads-exact-local-body-plus-original-source.png",
+      "sha256": "5120bc5f230378bf1c91462af30cad04dcf9d0c73946a65ad134fa85575e6ac7",
+      "bytes": 180579
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR01-unknown-core-can-retain-exact-original-material-then-explicitly-use-ordinary-name-body-intake-without-claiming-normative-import.png",
+      "sha256": "40c5f1e2597e081a40aefa333dfc5fc1d57339fac6b2f8c0d98142cb0306f82f",
+      "bytes": 196912
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR04-11-actual-revision-selects-an-exact-local-basis--shows-old-incoming-bodies-and-saves-local-v2-without-changing-old-v1.png",
+      "sha256": "2a3ecf410bf960a8e3c31415cbbea6b9bbe855dac2ca0cb13f12dc4b7d0a4fe1",
+      "bytes": 157564
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR04-11-explicit-adaptation-prepares-full-original-without-writes--persists-editable-local-text-and-keeps-original-bytes-after-confirm.png",
+      "sha256": "145fd78ef53c94491742a66315bbc126dae2d08a7e05bde66f6bac8c871fd713",
+      "bytes": 181788
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR07-11-actual-lost-receive-ACK-preserves-original-pending--reload-queries-one-receipt-and-never-posts-a-new-knowledge-receive.png",
+      "sha256": "9f287fecc809001e72d4d856b6ac2411c4ced24d04d48dc0f84ffeaab9dd7b47",
+      "bytes": 163545
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR07-11-cancelled-late-receive-response-never-closes-or-overwrites-a-newer-editable-reception-draft.png",
+      "sha256": "e43142b6ee6a2b8a618917272ac0a2ba90a245dff023f09d6de2b24dc5c62302",
+      "bytes": 207515
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR07-unknown-receive-must-query-original-before-retry--unavailable-original-never-dispatches-another-POST.png",
+      "sha256": "db38b1c6acffbe7d5b86a5ca5b35383b8ef0a2f66c1a906b33f2f586d3c4acbb",
+      "bytes": 207194
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR11-another-window-explicitly-copies-an-independent-reception-draft-without-taking-original-editor-or-new-root-ID.png",
+      "sha256": "207f06855a35a59c5490e391d148d4934adcf15fd668ef88ecf726eb640cf662",
+      "bytes": 200994
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR11-denied-editor-storage-dispatches-zero-receives-and-retries-original-selections-after-explicit-storage-recovery.png",
+      "sha256": "eee6bf9a8eb2a9bcc0280aefd2dbb7f0037d994d7b3bd17767e914d0d9564143",
+      "bytes": 157591
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR11-light-dark-system-reception-forms-preserve-740-366-skeleton--exact-body-preview-and-keyboard-at-three-viewports.png",
+      "sha256": "5fd8955e2535b7b3933eb2dfdf8d2baf86c1cf1d25da3d59fb73739da9991e4c",
+      "bytes": 65915
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR11-pre-confirmation-draft-survives-Escape-reload-and-exact-original-re-selection--while-narrow-keyboard-dialogs-stay-inside-viewport.png",
+      "sha256": "481fa6f049b3456aa2a2fcf1a75e87b36dbcba98c807d207dbfc817d6688e50d",
+      "bytes": 51351
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/theme-dark-390.png",
+      "sha256": "ff461621c5254a1e36d6ca1ea564df278b64cfacd97502d449ca64da7af86c25",
+      "bytes": 59504
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/theme-light-390.png",
+      "sha256": "47a0eafb5bb071da322d2bc42f4e290894703efa189111232dcff4c2fa801fab",
+      "bytes": 58420
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/theme-system-390.png",
+      "sha256": "97daab7bb8870d2af39f86d2022a762815d1a7734434b632af825533aff64d06",
+      "bytes": 58111
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/probe-results.json",
+      "sha256": "991a7750facd4b2f1555d5b945fb6245f46cdd263fb172643d8e65b78016f2bc",
+      "bytes": 25262
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/probe.log",
+      "sha256": "68a861ac66ba47166fad9f2376626f727c60cd7b7ef4f3eb5dcf3326c9050584",
+      "bytes": 555
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/probe.mjs",
+      "sha256": "f121cac9e2213e4b12a973277b27f11a71f108ff5890757a9bca5dae88fc88d7",
+      "bytes": 4238
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-accepted-receipt-1440.png",
+      "sha256": "4b1afd8411e03d626509bcfc89e5e38c7f1dbca8ed8dfe889e827c00fa420353",
+      "bytes": 159672
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-browser.log",
+      "sha256": "ecc76f87f9a475d9aa3925e2dd3a043dea1f9474a020cfa3de2e3ed06a229c99",
+      "bytes": 12331
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-browser.mjs",
+      "sha256": "b6f78eb248843bca0e5ffa8634dab7ae40298294fd70287807f4d8db1676b8ab",
+      "bytes": 7537
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-exact-reader-1440.png",
+      "sha256": "b55690f85f5c14a45df412c843e8b2e0beb5a1204a53fcf69ff4ecf62d7e1ddc",
+      "bytes": 206576
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-exact-source-390.png",
+      "sha256": "c9d82cc92c2baf6e2b0ae7175fecc634aa012ac9d3d808ae07e57aaf3a192eff",
+      "bytes": 53327
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-ordinary-1440.png",
+      "sha256": "562bc4ead706b6334526f8c257bae5b5ea013652d5fd89549f28273e721ba466",
+      "bytes": 175062
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-partial-receipt.png",
+      "sha256": "1d48555bc135e08d66c977b7e68dc327679e7941ca3a133246351ac207f790cf",
+      "bytes": 184668
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reading.json",
+      "sha256": "b6ab96d12fa207a1e8c1e84e4974c7e012e24a0a007cb4edb3d85ad307f52b21",
+      "bytes": 58535
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-dark-1024.png",
+      "sha256": "df79d7b5938ab915154fb425ea2b259c83e620bc260cbfe57f7d0683f1017eb2",
+      "bytes": 159873
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-dark-1440.png",
+      "sha256": "78b9eea3efcbaae62f19e80be352a6c15aa60d60008241a910e3f47a44d1b056",
+      "bytes": 202481
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-dark-390.png",
+      "sha256": "31fa56422e29b95a7407307201e9a916bec20b648f013ace71a1e3b0b4adca08",
+      "bytes": 66348
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-light-1024.png",
+      "sha256": "205b43e2325a7c9d727984dbc79fe50a1396a68cf78350bfc0b5af1e5fb5e9e3",
+      "bytes": 155063
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-light-1440.png",
+      "sha256": "ef549e5caef900fd46663f087d56fac42e2df0f03bf931d25e020ecdd65dcedb",
+      "bytes": 193616
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-light-390.png",
+      "sha256": "e0092167db243e83d8731fb03c95c2c9c4b3e8de3f66d28e7dc1c3e157cf0f50",
+      "bytes": 64390
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-system-1024.png",
+      "sha256": "205b43e2325a7c9d727984dbc79fe50a1396a68cf78350bfc0b5af1e5fb5e9e3",
+      "bytes": 155063
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-system-1440.png",
+      "sha256": "9f719fefd276af66c57d2471c070cfef416bd0d5914ccffebba309d1d68aeedb",
+      "bytes": 198814
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-system-390.png",
+      "sha256": "e0092167db243e83d8731fb03c95c2c9c4b3e8de3f66d28e7dc1c3e157cf0f50",
+      "bytes": 64390
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-revise-before-refresh.png",
+      "sha256": "9793408abc3762b2748ce1f59ae0df4b4d9212fd0a176d19fd80d6262b7e8beb",
+      "bytes": 205429
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-revise-restored.png",
+      "sha256": "5a45b0ecb8bc7414e71047b07faf6ab01f688b8060ab32d1d5ab1cb702b7e9b0",
+      "bytes": 202726
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-valid-long-metadata-before-confirm.png",
+      "sha256": "4c733aff1bd8e6167e3157e2b9612c0c4147a764b0d856d43a2d3e7a7a1c96cf",
+      "bytes": 204329
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-valid-long-metadata-failed.png",
+      "sha256": "4f8f181ea0994e4ce078df6581bcef976f9a2ca5760a9e763762440272d6e120",
+      "bytes": 165239
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/projection-matrix-retry.log",
+      "sha256": "e7f4ed87c1ea9680df4bc42914dc90e3cdffc0cff65193ab7e1404dc515ecf67",
+      "bytes": 2503
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/projection-matrix.json",
+      "sha256": "5d168be4ad733a1e7a7fb1c3c96ffad3b6e580d7adf13c1dc41d23dd4f301a3d",
+      "bytes": 3651
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/projection-matrix.log",
+      "sha256": "dd08693402d5694e3d3a7041a8501a8d63939be137fa3924689a7673c3d98f2f",
+      "bytes": 3414
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/projection-matrix.mjs",
+      "sha256": "0514d19d46e5c3b1015efb6a7807bec84f905b79d2e6ea17467c84a1739c3c01",
+      "bytes": 4434
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/report.md",
+      "sha256": "0c8eda9437a79f05deb557d31d78c344fb21ba5481bd8e93fc17c3933845948f",
+      "bytes": 21826
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/reviewed-candidate-manifest.json",
+      "sha256": "fde049c53135f1b37ac284dd496707081a212d33fb6b16c68702417e8b989fea",
+      "bytes": 20201
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/revision-restore-exact-draft.log",
+      "sha256": "6bc664b570da1d2e055aeca5787eac03bd23134653d4f36b74082d0fc73cfb86",
+      "bytes": 466
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/revision-restore-final.log",
+      "sha256": "a2a26490aa4286d65efab194e58e30617fcbdcfc938766ecdec1f3559fa94ae5",
+      "bytes": 87
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/revision-restore-fresh.log",
+      "sha256": "e4c05e46521759375b6663cee4144cccb8d322e8c8294c79be7b7f00f00a5ab4",
+      "bytes": 327
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/revision-restore-probe.mjs",
+      "sha256": "06759db32a08853ec2457ce194b471e8b3da78c0f18679b8c4f54ea2a718819d",
+      "bytes": 4003
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/revision-restore-retry.log",
+      "sha256": "ac425da5ec38fe9a7dd417d9ec7d9e5bfa08c1f04c250db0db615a429026e67c",
+      "bytes": 327
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/revision-restore.log",
+      "sha256": "dee6ae294314858866bcf238b2d3a26d83fe4bf97c1cf8db20c2fc5bbda28a5f",
+      "bytes": 701
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/revision-restored-confirmable-no-baseline.png",
+      "sha256": "8bba6a9d88bbc967a3a0c40ec764db889f8619ab474d22e384234e3df739e63e",
+      "bytes": 208560
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/revision-restored-observed.json",
+      "sha256": "4d93eaec8814d880f8354f1a3e379a7eb6b79f7ffcedc2389fbb26578ad87c06",
+      "bytes": 6357
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/supplementary-name.json",
+      "sha256": "b0f20cbdf17df56ff92666c3a4dbf7254b6b5f9966b7aa3744d1d273e3a467a2",
+      "bytes": 8523
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/supplementary-tag.json",
+      "sha256": "63140ed17c060daf8338a8fd700febb7c185585b1e03d013923972fac031616a",
+      "bytes": 8387
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/ui-long-confirmer.zip",
+      "sha256": "51f5af2d4cea33c4381c2b584255e234ac18420eb829b2d1d691ee79c5ed5b4e",
+      "bytes": 1558
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/head-ci-6129fdc/actual-head-ci.json",
+      "sha256": "a0bd700612544e09965afef8cef1e38cf29db26c92df3ebf0326c668e1564e10",
+      "bytes": 638
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/head-ci-6129fdc/head-node25-raw.log",
+      "sha256": "3fb14cfe8055cc851b66a760b286a93707ed6942bc86b8604d550f398f323f00",
+      "bytes": 83595
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/head-ci-6129fdc/head-node26-raw.log",
+      "sha256": "168baf268b6de2b022e78898969bae03f0eb4b6860a3bb4e52fd390ef3c516fd",
+      "bytes": 119224
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/head-ci-6129fdc/sha256.json",
+      "sha256": "8ee76d0c69512d05dff302fde5385175edda7658572688f0ae609842bf42eadd",
+      "bytes": 437
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/ui-reading/01-frozen-knowledge.png",
+      "sha256": "ca8bf73cfe36f0151e28c10ecc794cbdf5f2916de2325e666bfecee4471b01bf",
+      "bytes": 169256
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/ui-reading/02-frozen-receive.png",
+      "sha256": "e4690a0619f2f3c058dc7fb8b41423756abcf534d6721df59a89adb0776a9c79",
+      "bytes": 185163
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/ui-reading/03-main79-light-receive.png",
+      "sha256": "a454b4319721cfab77ba0debf42ddd7fd4d56a0d17dcaa101f90b8d6af124266",
+      "bytes": 168179
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/ui-reading/04-main79-package-preview.png",
+      "sha256": "c5a78416d7fd11f8aea36e192bbc1797ca8283329fffafaf010c205ac190ab66",
+      "bytes": 218359
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/evidence/ui-reading/reading.json",
+      "sha256": "2f336deccbfa04eeeaa476ee9688571fe0b5ac0981ef44c677969f6553a39655",
+      "bytes": 7325
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/result.md",
+      "sha256": "83e1aaa4cfcf11facae2e62aaca81435f083c70c2b71bcada24e9c39c831aa87",
+      "bytes": 9190
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/reuse.md",
+      "sha256": "869be106fd68b0cb71de7f2bbdff71a6b2418a3d176c88cfd861ff2ffe04fe61",
+      "bytes": 1560
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/spec.md",
+      "sha256": "bc3e55234f5aa7bd91fb7e3f3e99fb145a934cd2e78a82f4269f22c456e2aca1",
+      "bytes": 8364
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/tasks.md",
+      "sha256": "83601bf0c40f1fb8e20bc4fd41c883a05c7151c8065ed877b40c1bc24925259c",
+      "bytes": 913
+    },
+    {
+      "path": "openspec/changes/knowledge-package-reception/ui-reading.md",
+      "sha256": "3688d8a93909ca2a52250821022ddcd22a1d2db6601f2ef2107abbabb7ce6a01",
+      "bytes": 1648
+    },
+    {
+      "path": "scripts/smoke.mjs",
+      "sha256": "314cf4d2fe81540c26cdcc6c9b44e593aa1ab91788b3fa9164c1df69bb5d564b",
+      "bytes": 6107
+    },
+    {
+      "path": "src/client/api.ts",
+      "sha256": "f75081dddf0b33fa3d3b14a73cb7ad5e4d57512f2c7c2e9c68016d855d837c16",
+      "bytes": 4835
+    },
+    {
+      "path": "src/client/knowledge-form.tsx",
+      "sha256": "c27590e3f87704017c5818c95c88ceb052cfaccf4772befc9a1a95d130efd1c1",
+      "bytes": 25278
+    },
+    {
+      "path": "src/client/knowledge-management-api.ts",
+      "sha256": "e5216cc167153ba04c6cbb378e72e9687bec1077c9efaf6519a71c3f2bea7cc1",
+      "bytes": 6271
+    },
+    {
+      "path": "src/client/knowledge-package-api.ts",
+      "sha256": "e30d76d6862fb14bcfe18edaac278c3835e9a3026773a3c55e6f1391c7b1dc8e",
+      "bytes": 15248
+    },
+    {
+      "path": "src/client/knowledge-package-declaration.tsx",
+      "sha256": "5396cf1413acf4326203e3b058d92e1c3ebdc222cc56a399535f8d6067465e28",
+      "bytes": 2377
+    },
+    {
+      "path": "src/client/knowledge-packages.css",
+      "sha256": "14e446c5d9093dcf79a3b3c66ca0435dd12daca15d30f7e8cb1fd8a2e95d4353",
+      "bytes": 3311
+    },
+    {
+      "path": "src/client/knowledge-packages.tsx",
+      "sha256": "ac313ba2c2b25c6e8332557c39310eaf01b820ce10065bc48ff6ea575fde841a",
+      "bytes": 25807
+    },
+    {
+      "path": "src/client/knowledge-reader.tsx",
+      "sha256": "adcce407eefa6e35bbcf8ba50faf9822c1c7130bd33a4a8f575dae6c4a7989e5",
+      "bytes": 18621
+    },
+    {
+      "path": "src/client/knowledge-reception-api.ts",
+      "sha256": "9d3d72c08eebb1aa4f312e9008c4913bbafbdeeb610dfcc9369a90bf297fc105",
+      "bytes": 8982
+    },
+    {
+      "path": "src/client/knowledge-reception-metadata.tsx",
+      "sha256": "d5b03afd92295c97bff44f03036c0acc66c4fd64b7ca716d6f5ca0da0bc837ca",
+      "bytes": 1864
+    },
+    {
+      "path": "src/client/knowledge-reception-storage.ts",
+      "sha256": "3e13655de0f95334a691670882c9967f5d81bc10051dea57c171b7932300d5c3",
+      "bytes": 5698
+    },
+    {
+      "path": "src/client/knowledge-receptions.tsx",
+      "sha256": "d6dd1752c8cec2600b4a9cb8cc6d5b62257642f2bf379161064fbbf96a9a60cf",
+      "bytes": 29662
+    },
+    {
+      "path": "src/client/knowledge-source-api.ts",
+      "sha256": "4d3684240a6d5101455ead4f1790e88088acabd00f9a73ed05f72b54c8aedcb2",
+      "bytes": 6679
+    },
+    {
+      "path": "src/client/knowledge-sources.tsx",
+      "sha256": "02dfbbeb6e45f64bc013dcb7ce4d3140bb0735d3cfc46de459727e5d8d431cf1",
+      "bytes": 14500
+    },
+    {
+      "path": "src/client/knowledge-storage.ts",
+      "sha256": "a5ba1092b47fe327d75c68d4666c590ed3ca8713e0a13233f4304b03897ec401",
+      "bytes": 16841
+    },
+    {
+      "path": "src/client/knowledge.tsx",
+      "sha256": "f330c738479568077ed32b2381637ca4a69dbcc094f5f2cb0ed6a05b5bfc26cf",
+      "bytes": 19666
+    },
+    {
+      "path": "src/server/knowledge-package-http.ts",
+      "sha256": "c08b681017b977b7f374cbc5f9e4eaa15f9df62542409f0269c7e457224e5e26",
+      "bytes": 12466
+    },
+    {
+      "path": "src/server/knowledge-package-materials.ts",
+      "sha256": "9bb2411534ae4d7c9f41ca99d12301c7e07e45bdbb3228881747c4ef5bacffd9",
+      "bytes": 15699
+    },
+    {
+      "path": "src/server/knowledge-package-source.ts",
+      "sha256": "3255be0dbb000a14a4790338ca5ede8f28f151203d148e5c38467600e29915ea",
+      "bytes": 2875
+    },
+    {
+      "path": "src/server/knowledge-query.ts",
+      "sha256": "3d3070263c1dfe2702e46cf8176a99e7f52be401394658b729820ae041b7fd8a",
+      "bytes": 5083
+    },
+    {
+      "path": "src/server/knowledge-reception-dependencies.ts",
+      "sha256": "046624307cfee0bc195573878202fcb4007508fa3d401c7fac581cd16c9af60a",
+      "bytes": 5270
+    },
+    {
+      "path": "src/server/knowledge-reception-schema.ts",
+      "sha256": "533883c74a2dd19fe430b8465873c1a7ebfb3cc5ade00d3670b9445e7d575256",
+      "bytes": 20124
+    },
+    {
+      "path": "src/server/knowledge-reception.ts",
+      "sha256": "3b519f5ac3710da070f3bcf48a4c4667e5011ad5008f360380af81e8257b1669",
+      "bytes": 28137
+    },
+    {
+      "path": "src/server/knowledge-sources.ts",
+      "sha256": "d4a62c405ceda2cfb3da49bd9f3edaa6b1f92da9e430c6dc44e8469a5b030aa5",
+      "bytes": 7919
+    },
+    {
+      "path": "src/server/knowledge.ts",
+      "sha256": "624bce96a268d5904984a6cce665e187add7b6fa1a2ae58aa8a39f748a202fdb",
+      "bytes": 10920
+    },
+    {
+      "path": "src/server/local-host.ts",
+      "sha256": "c1254145e23b80a303f7f37f83d11a6db48d322b079254d7c3e8b241323da9e4",
+      "bytes": 8167
+    },
+    {
+      "path": "src/server/reliable-operations.ts",
+      "sha256": "e2b7379d815d9dda40220bddbd5cfef9ac43bf09bb67e3a0680ad93cc6729d65",
+      "bytes": 3443
+    },
+    {
+      "path": "src/server/root-commands.ts",
+      "sha256": "7e3cf6a4aeb889f0e43cd726caf4fe0d64aff91a4aeeaf2097d2eea345112799",
+      "bytes": 40563
+    },
+    {
+      "path": "src/server/root-schema.ts",
+      "sha256": "64dd85f6f7028fd1fcd1d4b2a8d23da26ffdf08bd0c5fdb342af4fbd536178e2",
+      "bytes": 11594
+    },
+    {
+      "path": "src/server/storage.ts",
+      "sha256": "5c1a977684cd572145ef550ee3e27d72224b1dec5da1790586db030b04154c99",
+      "bytes": 13221
+    },
+    {
+      "path": "src/shared/contracts.ts",
+      "sha256": "3d03c03431dddfcd7feaf4e9da3375f72865054539f26d9ad6d042678b4d0d39",
+      "bytes": 1067
+    },
+    {
+      "path": "src/shared/knowledge-delivery-contracts.ts",
+      "sha256": "cf695c233a135f355034e3873c1eb7cc5b75859acf7d86df3077003126821093",
+      "bytes": 8438
+    },
+    {
+      "path": "src/shared/knowledge-input.ts",
+      "sha256": "a3630da14be083c7cef9097e3ca19ee031c35463124c743a22c011396acfbbf4",
+      "bytes": 7942
+    },
+    {
+      "path": "src/shared/knowledge-package-contracts.ts",
+      "sha256": "61f850856cc9cc710082551e4bf6ac33be73d52565dbc07421e2bcfbb55f01d8",
+      "bytes": 5075
+    },
+    {
+      "path": "src/shared/knowledge-package-input.ts",
+      "sha256": "fb4455c69a02c27ad18137139216fe4f32a902322282e462a48ff3aa05e4ef71",
+      "bytes": 3243
+    },
+    {
+      "path": "src/shared/knowledge-reception-contracts.ts",
+      "sha256": "a1e18a693d1fd6c1ba531298937918905f0d148547e6c30b1d1b0e65229bd135",
+      "bytes": 1644
+    },
+    {
+      "path": "src/shared/knowledge-reception-input.ts",
+      "sha256": "72c0d03aa696d780b55d57a816fb38b4e820726e04567f601aef8d2d57bd14e0",
+      "bytes": 2668
+    },
+    {
+      "path": "src/shared/knowledge-reception-projection.ts",
+      "sha256": "1940d70fe7e6b22e3f537acd2555b2aa568edbd72c1fa558906fb047b835b348",
+      "bytes": 1337
+    },
+    {
+      "path": "src/shared/knowledge-source-contracts.ts",
+      "sha256": "de93268be5b582fc7c26f8d586294d581089a8d06323556c96a37549b7fd3c35",
+      "bytes": 2485
+    },
+    {
+      "path": "src/shared/reliable-request-json.ts",
+      "sha256": "4cc0af5d798f2a651427428de2a34afd9a8cbd3af6aad37d045f26f59db6933d",
+      "bytes": 427
+    },
+    {
+      "path": "tests/browser/knowledge-reception.test.mjs",
+      "sha256": "7d52a6b01de46121215e269c7e8308a2aef54c07253a8b661198df3bcb75a7e4",
+      "bytes": 25109
+    },
+    {
+      "path": "tests/client/api.test.ts",
+      "sha256": "fdbfaf7cf0e51d2a7014e88ecec2517bb5142bf2d817c2e2acbef775c6cf378d",
+      "bytes": 6227
+    },
+    {
+      "path": "tests/client/knowledge-reception-storage.test.ts",
+      "sha256": "4f3c6975fdd622db0be76a994650e1c27d21e854cdc6b7185ba5595f7aa3a876",
+      "bytes": 4917
+    },
+    {
+      "path": "tests/fixtures/aurora-v20/README.md",
+      "sha256": "51e9725dbe147ee99d0d33596e99829b46d45bbb44d6aabdf581b572e9a8c337",
+      "bytes": 440
+    },
+    {
+      "path": "tests/fixtures/aurora-v20/contents/0e52a186-f960-4d1d-b2f5-37af9f6fd199/payload",
+      "sha256": "ac2a9dedfc85d94eb10bdadd26765cb936f5d9c1f2e0dab4c689e3c498b378d6",
+      "bytes": 129
+    },
+    {
+      "path": "tests/fixtures/aurora-v20/contents/28059f3a-ee0a-4cb5-a112-2c487b61567d/payload",
+      "sha256": "c86e8df2063a1e019dad9c555fe2393b4c9a70446a4cb793b26decc529a68112",
+      "bytes": 1252
+    },
+    {
+      "path": "tests/fixtures/aurora-v20/contents/307c6d98-879d-4f48-85b9-844658ee584f/payload",
+      "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0",
+      "bytes": 166
+    },
+    {
+      "path": "tests/fixtures/aurora-v20/contents/3ef67ccf-26fd-4279-8350-422161deb60e/payload",
+      "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+      "bytes": 122
+    },
+    {
+      "path": "tests/fixtures/aurora-v20/contents/5b380c0e-070a-4c4f-ad02-b753706adcbf/payload",
+      "sha256": "7a56b085456e5684cf8e53ca3d32f9e6bf8cbd8e53fdb0ae8b04db4957219a0e",
+      "bytes": 36
+    },
+    {
+      "path": "tests/fixtures/aurora-v20/contents/6e35d37c-0179-4976-a522-dfcbd86e5e34/payload",
+      "sha256": "032246146f28afed2ad83b1c506f5a01c6dd677781530b42065847ea7a214440",
+      "bytes": 35
+    },
+    {
+      "path": "tests/fixtures/aurora-v20/contents/74ac5064-ee52-4660-8b45-9e2acc27184f/payload",
+      "sha256": "70290e2e1e692b56471379bae97d867caa32c4997224bc7d695262440ebae615",
+      "bytes": 15338
+    },
+    {
+      "path": "tests/fixtures/aurora-v20/contents/7678bf0b-e4c0-49f5-8bef-b9c256995661/payload",
+      "sha256": "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74",
+      "bytes": 1374
+    },
+    {
+      "path": "tests/fixtures/aurora-v20/contents/ad5a4f2c-28bc-47fa-a464-a639cdd1be16/payload",
+      "sha256": "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace",
+      "bytes": 724
+    },
+    {
+      "path": "tests/fixtures/aurora-v20/contents/b8185bba-3489-40e1-a73e-7af91a11524f/payload",
+      "sha256": "4a9631a91a28b7277ef402a71863b41189671d606785b121055dd97faf098a25",
+      "bytes": 147
+    },
+    {
+      "path": "tests/fixtures/aurora-v20/contents/c8c16b2d-2684-42ba-b70a-cb6892500c37/payload",
+      "sha256": "fa324952b450669dbec2581b71aec49152c7f982695811119f11ece612ad734b",
+      "bytes": 50
+    },
+    {
+      "path": "tests/fixtures/aurora-v20/contents/e48fbd96-a31e-498f-8699-de59f0e152fb/payload",
+      "sha256": "972bdb458e3351c9ba53f550528f4c313eeb2121c0e4f6eef7dcd99fb526f890",
+      "bytes": 153
+    },
+    {
+      "path": "tests/fixtures/aurora-v20/contents/f1e911d0-11c9-489a-80ab-985f4e27c9f5/payload",
+      "sha256": "9a0f61ce90fb1f12212d97c5a83142f762026d77b3cce7b153b7d65d491739da",
+      "bytes": 10043
+    },
+    {
+      "path": "tests/fixtures/aurora-v20/database.sql",
+      "sha256": "2df9abbbf19a7fb51d3485d10919c4c4977f3348082f91e061d8fbf8926d18f7",
+      "bytes": 243196
+    },
+    {
+      "path": "tests/fixtures/aurora-v20/fixture.json",
+      "sha256": "7ee616daee5de442f46f4d83cd781eeb7c1e18303cb0efdc875e57b65cdc6b08",
+      "bytes": 65180
+    },
+    {
+      "path": "tests/server/acceptance-migration.test.ts",
+      "sha256": "bc3bb9b5bc1ccf7314e6c479c1f98cbedfcf19ad9cc5f9afbdda6d8bc791d1cc",
+      "bytes": 4483
+    },
+    {
+      "path": "tests/server/brief-versions.test.ts",
+      "sha256": "30e94de268d5861b64882d146666e65996e606acb5b1ea15de7dfa450bab36d5",
+      "bytes": 19738
+    },
+    {
+      "path": "tests/server/case-project-migration.test.ts",
+      "sha256": "caf15190b65ece1dda8e69789ea64844adad8f48126f18033f9ed8f5e5aa1590",
+      "bytes": 2835
+    },
+    {
+      "path": "tests/server/case-records-migration.test.ts",
+      "sha256": "5476b1aedcb1f0fab3594ef8d47e2977df95b8bdf4254e3ca601bc7adaea0552",
+      "bytes": 3539
+    },
+    {
+      "path": "tests/server/case-strategies.test.ts",
+      "sha256": "c5490a4a4fe44d61134ca086ea826961e0e687ef40ac1a0ebaf9cf89b8dea5cf",
+      "bytes": 12165
+    },
+    {
+      "path": "tests/server/case-transfer.test.ts",
+      "sha256": "7c42afabaf472b9f86501a7ce1ef8922bbd2cdec08262586904c67e5fa1ef7b0",
+      "bytes": 16469
+    },
+    {
+      "path": "tests/server/collaboration-store.test.ts",
+      "sha256": "f6a588830938419c1cb69884e7c26babf4d2c95aa41863a0185a70c8c488eb58",
+      "bytes": 29555
+    },
+    {
+      "path": "tests/server/content-store.test.ts",
+      "sha256": "7a910109da76f84c9330dfe8c8038caccb28b820120e656357f02de6bdf5fc78",
+      "bytes": 18961
+    },
+    {
+      "path": "tests/server/delivery-migration.test.ts",
+      "sha256": "8ac03ccdcbf9b5d88df62cc29c798d91306c6e9ddbdc01f9372a0a91c93c3e44",
+      "bytes": 4482
+    },
+    {
+      "path": "tests/server/knowledge-management-migration.test.ts",
+      "sha256": "a5748d33842093c69c3c42a01ef64457f626f9a395888ca617469a4c38e0ff99",
+      "bytes": 4478
+    },
+    {
+      "path": "tests/server/knowledge-migration.test.ts",
+      "sha256": "abe2071a2703c1f8f0fb9c09dba3db3c492eea09acf939ce597daca1f039c5ba",
+      "bytes": 5066
+    },
+    {
+      "path": "tests/server/knowledge-package-migration.test.ts",
+      "sha256": "755309bd0075aa6b979fa7d765754805077e580e766f90ccef340a8ab77f994a",
+      "bytes": 4312
+    },
+    {
+      "path": "tests/server/knowledge-reception-http.test.ts",
+      "sha256": "6bc96bdec0b374ec9134031a9602f06a3b00eba6ad01fc9ccec75be2ea11c194",
+      "bytes": 3959
+    },
+    {
+      "path": "tests/server/knowledge-reception-migration.test.ts",
+      "sha256": "3675a33994dbef06e4937317eaa6d06aae1bae81920749d4933fa62c86e24d3c",
+      "bytes": 4306
+    },
+    {
+      "path": "tests/server/knowledge-reception-scenarios.test.ts",
+      "sha256": "f76fbd796df48ca69d8851b3ee17aab5db2e0e03215909a2632bbc7f9caf3935",
+      "bytes": 8398
+    },
+    {
+      "path": "tests/server/knowledge-reception.test.ts",
+      "sha256": "22f521100359f5e45314c80bfc007ca7c560d37b8c6deb259e6a71ec641f7622",
+      "bytes": 35315
+    },
+    {
+      "path": "tests/server/knowledge-sources-migration.test.ts",
+      "sha256": "244f7cc411bff314ab57697f439cadb6e432f91b0ce2d916c01c690e11ce5895",
+      "bytes": 4454
+    },
+    {
+      "path": "tests/server/local-host.test.ts",
+      "sha256": "d1c07dff23d549247551d976f272356df303a616af9c006069659d1c905a7b78",
+      "bytes": 9324
+    },
+    {
+      "path": "tests/server/root-schema.test.ts",
+      "sha256": "d02c5402a7bb7e126faf46522fcc95b919d6752cbaa68003b8490fc6f238bbda",
+      "bytes": 4630
+    },
+    {
+      "path": "tests/server/self-completions.test.ts",
+      "sha256": "452edada865c2cf6db4a6b917654178917f3c8e3b0a0ee1ecf3c66d93cad35fe",
+      "bytes": 14034
+    },
+    {
+      "path": "tests/server/storage.test.ts",
+      "sha256": "e7b8613e45a9d5da5fa44c5796663b50c224cc303ce0c69a25b1d6a645ee95a0",
+      "bytes": 12001
+    },
+    {
+      "path": "tests/server/task-align-migration.test.ts",
+      "sha256": "3c338edac39e66f9fb5dbc57a714c3a98257cb2379f220856e6e138285b2de24",
+      "bytes": 12243
+    },
+    {
+      "path": "tests/server/task-management.test.ts",
+      "sha256": "6b07b5a77d8744cd9a57aee78428a7dc106c8a85367aae0168a774c4f28483d1",
+      "bytes": 15193
+    }
+  ],
+  "delta": [
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/control.json",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/diff-numstat.txt",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/evidence-index.json",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/frozen-browser-retry.log",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/frozen-browser.log",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/frozen-browser.mjs",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/frozen-reading.json",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/frozen-receive-1024.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/frozen-receive-1440.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/frozen-receive-390.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/http-consumer-probe.mjs",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/http-consumer-results.json",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/http-consumer.log",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/http-control.zip",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/independent-full-core-node26.log",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/independent-permanent-browser.log",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/independent-permanent-node25.log",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/independent-permanent-node26.log",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/long-confirmation.json",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR01-09-11-one-explicit-real-receive-confirms-exact-knowledge--reloads-receipt-and-reads-exact-local-body-plus-original-source.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR01-unknown-core-can-retain-exact-original-material-then-explicitly-use-ordinary-name-body-intake-without-claiming-normative-import.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR04-11-actual-revision-selects-an-exact-local-basis--shows-old-incoming-bodies-and-saves-local-v2-without-changing-old-v1.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR04-11-explicit-adaptation-prepares-full-original-without-writes--persists-editable-local-text-and-keeps-original-bytes-after-confirm.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR07-11-actual-lost-receive-ACK-preserves-original-pending--reload-queries-one-receipt-and-never-posts-a-new-knowledge-receive.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR07-11-cancelled-late-receive-response-never-closes-or-overwrites-a-newer-editable-reception-draft.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR07-unknown-receive-must-query-original-before-retry--unavailable-original-never-dispatches-another-POST.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR11-another-window-explicitly-copies-an-independent-reception-draft-without-taking-original-editor-or-new-root-ID.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR11-denied-editor-storage-dispatches-zero-receives-and-retries-original-selections-after-explicit-storage-recovery.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR11-light-dark-system-reception-forms-preserve-740-366-skeleton--exact-body-preview-and-keyboard-at-three-viewports.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/KR11-pre-confirmation-draft-survives-Escape-reload-and-exact-original-re-selection--while-narrow-keyboard-dialogs-stay-inside-viewport.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/theme-dark-390.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/theme-light-390.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/permanent-browser/theme-system-390.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/probe-results.json",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/probe.log",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/probe.mjs",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-accepted-receipt-1440.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-browser.log",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-browser.mjs",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-exact-reader-1440.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-exact-source-390.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-ordinary-1440.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-partial-receipt.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reading.json",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-dark-1024.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-dark-1440.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-dark-390.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-light-1024.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-light-1440.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-light-390.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-system-1024.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-system-1440.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-reception-system-390.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-revise-before-refresh.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-revise-restored.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-valid-long-metadata-before-confirm.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/product-valid-long-metadata-failed.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/projection-matrix-retry.log",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/projection-matrix.json",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/projection-matrix.log",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/projection-matrix.mjs",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/report.md",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/reviewed-candidate-manifest.json",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/revision-restore-exact-draft.log",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/revision-restore-final.log",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/revision-restore-fresh.log",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/revision-restore-probe.mjs",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/revision-restore-retry.log",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/revision-restore.log",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/revision-restored-confirmable-no-baseline.png",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/revision-restored-observed.json",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/supplementary-name.json",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/supplementary-tag.json",
+    "openspec/changes/knowledge-package-reception/evidence/cold-review-6129fdc/ui-long-confirmer.zip",
+    "openspec/changes/knowledge-package-reception/evidence/head-ci-6129fdc/actual-head-ci.json",
+    "openspec/changes/knowledge-package-reception/evidence/head-ci-6129fdc/head-node25-raw.log",
+    "openspec/changes/knowledge-package-reception/evidence/head-ci-6129fdc/head-node26-raw.log",
+    "openspec/changes/knowledge-package-reception/evidence/head-ci-6129fdc/sha256.json",
+    "openspec/changes/knowledge-package-reception/result.md",
+    "openspec/changes/knowledge-package-reception/spec.md",
+    "src/client/knowledge-form.tsx",
+    "src/client/knowledge-management-api.ts",
+    "src/client/knowledge-reception-api.ts",
+    "src/client/knowledge-receptions.tsx",
+    "src/client/knowledge-source-api.ts",
+    "src/client/knowledge-storage.ts",
+    "src/server/knowledge-package-source.ts",
+    "src/server/knowledge-reception-dependencies.ts",
+    "src/server/knowledge-reception-schema.ts",
+    "src/server/knowledge-reception.ts",
+    "src/shared/knowledge-input.ts",
+    "src/shared/knowledge-reception-projection.ts",
+    "tests/browser/knowledge-reception.test.mjs",
+    "tests/server/knowledge-reception.test.ts"
+  ],
+  "oldArchiveChecks": [
+    {
+      "path": "control.json",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "diff-numstat.txt",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "frozen-browser-retry.log",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "frozen-browser.log",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "frozen-browser.mjs",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "frozen-reading.json",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "frozen-receive-1024.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "frozen-receive-1440.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "frozen-receive-390.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "http-consumer-probe.mjs",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "http-consumer-results.json",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "http-consumer.log",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "http-control.zip",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "independent-full-core-node26.log",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "independent-permanent-browser.log",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "independent-permanent-node25.log",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "independent-permanent-node26.log",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "long-confirmation.json",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "permanent-browser/KR01-09-11-one-explicit-real-receive-confirms-exact-knowledge--reloads-receipt-and-reads-exact-local-body-plus-original-source.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "permanent-browser/KR01-unknown-core-can-retain-exact-original-material-then-explicitly-use-ordinary-name-body-intake-without-claiming-normative-import.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "permanent-browser/KR04-11-actual-revision-selects-an-exact-local-basis--shows-old-incoming-bodies-and-saves-local-v2-without-changing-old-v1.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "permanent-browser/KR04-11-explicit-adaptation-prepares-full-original-without-writes--persists-editable-local-text-and-keeps-original-bytes-after-confirm.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "permanent-browser/KR07-11-actual-lost-receive-ACK-preserves-original-pending--reload-queries-one-receipt-and-never-posts-a-new-knowledge-receive.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "permanent-browser/KR07-11-cancelled-late-receive-response-never-closes-or-overwrites-a-newer-editable-reception-draft.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "permanent-browser/KR07-unknown-receive-must-query-original-before-retry--unavailable-original-never-dispatches-another-POST.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "permanent-browser/KR11-another-window-explicitly-copies-an-independent-reception-draft-without-taking-original-editor-or-new-root-ID.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "permanent-browser/KR11-denied-editor-storage-dispatches-zero-receives-and-retries-original-selections-after-explicit-storage-recovery.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "permanent-browser/KR11-light-dark-system-reception-forms-preserve-740-366-skeleton--exact-body-preview-and-keyboard-at-three-viewports.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "permanent-browser/KR11-pre-confirmation-draft-survives-Escape-reload-and-exact-original-re-selection--while-narrow-keyboard-dialogs-stay-inside-viewport.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "permanent-browser/theme-dark-390.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "permanent-browser/theme-light-390.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "permanent-browser/theme-system-390.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "probe-results.json",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "probe.log",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "probe.mjs",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-accepted-receipt-1440.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-browser.log",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-browser.mjs",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-exact-reader-1440.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-exact-source-390.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-ordinary-1440.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-partial-receipt.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-reading.json",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-reception-dark-1024.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-reception-dark-1440.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-reception-dark-390.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-reception-light-1024.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-reception-light-1440.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-reception-light-390.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-reception-system-1024.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-reception-system-1440.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-reception-system-390.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-revise-before-refresh.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-revise-restored.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-valid-long-metadata-before-confirm.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "product-valid-long-metadata-failed.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "projection-matrix-retry.log",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "projection-matrix.json",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "projection-matrix.log",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "projection-matrix.mjs",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "report.md",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "reviewed-candidate-manifest.json",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "revision-restore-exact-draft.log",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "revision-restore-final.log",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "revision-restore-fresh.log",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "revision-restore-probe.mjs",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "revision-restore-retry.log",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "revision-restore.log",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "revision-restored-confirmable-no-baseline.png",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "revision-restored-observed.json",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "supplementary-name.json",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "supplementary-tag.json",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "ui-long-confirmer.zip",
+      "shaMatch": true,
+      "originalBytesMatch": true
+    },
+    {
+      "path": "evidence-index.json",
+      "shaMatch": true
+    }
+  ]
+}
