@@ -15,3 +15,11 @@
 原始脚本/DOM/CSS/截图在工作区外`/workspace/artifacts/kc3-preparation/ui-reading/`，交付时归档必要公开合成输入、JSON和已查看原图及摘要到本包evidence，不能只留临时路径。首次生产阅读脚本用显式[role=dialog]定位原生dialog超时；已保留失败，改getByRole后完整成功，未改产品/测试。并行Chrome时构建Cannot fork也保留；Chrome结束后直接Node构建成功。两者不冒称产品故障或TDD RED。
 
 上述编码前已查看的公开合成冻结/当前生产原图及DOM/CSS/实际构建身份，现持久归档于[evidence/ui-before-coding/sha256.json](evidence/ui-before-coding/sha256.json)。本包真实新UI仍须候选实物截图与独立逐项复核，旧生产阅读不顶替。
+
+## 固定候选实物（作者已亲看并实际展示）
+
+产品源完整SHA `39ff7604e8c7be39b82c1855f0f2763545088bc1`，编码/验收输入均已提交，唯一未跟踪attachments保留，构建dirty=true来自该保护上传目录，并非漏交产品源码。实际构建及运行身份、Node26/Chromium156、Host/client摘要、Asia/Shanghai时间、真实操作与5张原图见[evidence/product-39ff760/capture.json](evidence/product-39ff760/capture.json)，全部公开合成材料。root亲看全部5图；聊天已展示预检、保存与原件缺失故障状态，不索取逐候选确认，也不称用户单独验收。第一次故障图因自动滚到下载链接看不见顶部错误，保留原捕获于工作区外，现重新实际操作并滚到真实alert后截图，未注入样式或改产品。窄屏图显示实际部分材料受阻与可达底部操作，详细原因另由浏览器路径实操覆盖。
+
+截图实际保存10项材料→刷新原operation→下载运输原包15338bytes/SHA一致；随后仅自有合成workspace删原件，真实错误保原receipt且没有错误JSON假下载。正式知识前后均0，knowledge/semantics均not_requested；当前未连接语义/云的准确提示保持。原始DB不发布。初次展示错误地写了不存在的图片目录，已即时更正并实际展示正确PNG，不将断链计为截图展示。
+
+后续静态证据提交只补本记录/原图/摘要/任务与矩阵，不改运行源、构建、配置、输入或验收要求；保留产品39ff760与最终完整HEAD映射，最终真实CI仍须覆盖完整HEAD。完整冷非作者、实际head/PR/mainCI与合并回执尚待，KC3仍在研。

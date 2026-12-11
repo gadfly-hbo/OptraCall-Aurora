@@ -23,3 +23,11 @@
 本地浏览器验证明确用了Cloud-only公开launch适配：renderer-process-limit=1/disable-gpu/in-process-gpu，保持断言、6000ms等原超时、实际产品/网络/保存和恢复，未替换fetch/业务结果；正常CI未设置本地适配。DEBUG实际捕获Chromium pthread_create EAGAIN，原先单次或多次超时/连接拒绝仍保UNKNOWN，不能追溯全部定因；导航前并发监听虽合理加强同步，但单独未消除全部症状，原记录保留。低线程新8及全181真实通过，CI原配置与非作者仍要独立验证。
 
 持久原始结果/FAIL/RED/UNKNOWN、被纠正的测试工程错误、线程适配原文与实际浏览器诊断页面均在[evidence/author/sha256.json](evidence/author/sha256.json)，不是最终产品验收图。新14reader含真实CRC/路径/UTF8/50/25/250/2001/100依赖闭包等，不把测试数当全部规格覆盖。正式在研回执[7620659823](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/64#issuecomment-7620659823)全文精确回读，明确尚未交回。接下来固定完整候选、真实截图、冷非作者与GitCI后才可交付。
+
+## 固定候选实物（作者已亲看并实际展示）
+
+产品源完整SHA `39ff7604e8c7be39b82c1855f0f2763545088bc1`，编码/验收输入均已提交，唯一未跟踪attachments保留，构建dirty=true来自该保护上传目录，并非漏交产品源码。实际构建及运行身份、Node26/Chromium156、Host/client摘要、Asia/Shanghai时间、真实操作与5张原图见[evidence/product-39ff760/capture.json](evidence/product-39ff760/capture.json)，全部公开合成材料。root亲看全部5图；聊天已展示预检、保存与原件缺失故障状态，不索取逐候选确认，也不称用户单独验收。第一次故障图因自动滚到下载链接看不见顶部错误，保留原捕获于工作区外，现重新实际操作并滚到真实alert后截图，未注入样式或改产品。窄屏图显示实际部分材料受阻与可达底部操作，详细原因另由浏览器路径实操覆盖。
+
+截图实际保存10项材料→刷新原operation→下载运输原包15338bytes/SHA一致；随后仅自有合成workspace删原件，真实错误保原receipt且没有错误JSON假下载。正式知识前后均0，knowledge/semantics均not_requested；当前未连接语义/云的准确提示保持。原始DB不发布。初次展示错误地写了不存在的图片目录，已即时更正并实际展示正确PNG，不将断链计为截图展示。
+
+后续静态证据提交只补本记录/原图/摘要/任务与矩阵，不改运行源、构建、配置、输入或验收要求；保留产品39ff760与最终完整HEAD映射，最终真实CI仍须覆盖完整HEAD。完整冷非作者、实际head/PR/mainCI与合并回执尚待，KC3仍在研。

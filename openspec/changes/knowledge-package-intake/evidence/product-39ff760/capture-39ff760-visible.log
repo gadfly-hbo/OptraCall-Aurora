@@ -1,0 +1,37 @@
+{
+  "out": "/workspace/artifacts/kc3-product-39ff760-sMdCfp",
+  "source": "39ff7604e8c7be39b82c1855f0f2763545088bc1",
+  "build": {
+    "commit": "39ff7604e8c7be39b82c1855f0f2763545088bc1",
+    "dirty": true,
+    "hostSha256": "339fe08410b59c2437204e966f444c6d89a14b143b064adced2171fc652e50fa",
+    "client": {
+      "app.js": "da2ff13bc10ced1796fcc70532f08a394bb13aec1c7f46165d2759ec6d4a0284",
+      "app.css": "26e8b8bf7d3e9a718015b7f16c3ff7128cd59f378a7a8a038cdd15c7a4838532",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "images": [
+    {
+      "name": "01-directory-light-1440.png",
+      "sha256": "b23c37c0256eab057961f49057a227094b6780e836ce5f1ef3471db9259cf175"
+    },
+    {
+      "name": "02-preflight-light-1440.png",
+      "sha256": "98d20ce678ddece75c3d8cdb5a92ed8966cfce7347ca0c217d57d862362f937d"
+    },
+    {
+      "name": "03-saved-materials-light-1440.png",
+      "sha256": "00b58e7ce39fa4ec55c86a75b179dfd09b44b66ebadcec953e930558665abd71"
+    },
+    {
+      "name": "04-blocked-body-dark-390.png",
+      "sha256": "8278d571fbbabdb44492d6a8c8906babdfa865338953c6264a240d93e6ac1f3e"
+    },
+    {
+      "name": "05-missing-original-light-1440.png",
+      "sha256": "af0c09cf2c55b1444fe9daf165c0b7488f7591aff6809baf4f615f0f82ea203b"
+    }
+  ],
+  "formalKnowledgeCount": 0
+}
