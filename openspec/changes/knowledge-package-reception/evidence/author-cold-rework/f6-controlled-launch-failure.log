@@ -1,0 +1,20 @@
+✖ KR01/09/11 one explicit real receive confirms exact knowledge, reloads receipt and reads exact local body plus original source (451.730052ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1217.40889
+
+✖ failing tests:
+
+test at tests/browser/knowledge-reception.test.mjs:9:1
+✖ KR01/09/11 one explicit real receive confirms exact knowledge, reloads receipt and reads exact local body plus original source (451.730052ms)
+  browserType.launch: Failed to launch chromium because executable doesn't exist at /synthetic-unavailable/kc4-chromium
+      at chromium.launch (/workspace/artifacts/kc3-preparation/browser-low-thread-diagnostic.mjs:6:27)
+      at fixture (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:6:50)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-reception.test.mjs:9:179) {
+    name: 'Error'
+  }

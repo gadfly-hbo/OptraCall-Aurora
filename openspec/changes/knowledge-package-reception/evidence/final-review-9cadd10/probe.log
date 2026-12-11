@@ -1,0 +1,6 @@
+control valid valid accepted 
+long-confirmation valid valid accepted 
+supplementary-name valid valid accepted 
+supplementary-tag valid valid accepted 
+material-only-same-version-conflict conflict
+{"dir":"/workspace/artifacts/kc4-cold-review-9cadd10/probe-data-LuMJe6","counts":{"knowledge_assets":4,"knowledge_versions":4,"knowledge_package_sources":4,"knowledge_reception_mappings":4,"root_operations":38}}

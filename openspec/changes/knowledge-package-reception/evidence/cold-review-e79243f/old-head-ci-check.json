@@ -1,0 +1,17 @@
+[
+  {
+    "path": "actual-head-ci.json",
+    "shaMatch": true,
+    "bytesMatch": true
+  },
+  {
+    "path": "head-node25-raw.log",
+    "shaMatch": true,
+    "bytesMatch": true
+  },
+  {
+    "path": "head-node26-raw.log",
+    "shaMatch": true,
+    "bytesMatch": true
+  }
+]

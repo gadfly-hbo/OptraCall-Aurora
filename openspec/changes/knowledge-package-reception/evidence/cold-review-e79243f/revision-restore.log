@@ -1,0 +1,23 @@
+{"baselineLabel":1,"originalLocalBody":1,"metadataComparison":1,"confirmEnabled":true}
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 201
+
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+200 !== 201
+
+    at file:///workspace/artifacts/kc4-cold-review-e79243f/revision-restore-probe.mjs:13:597 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 200,
+  expected: 201,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.14.0

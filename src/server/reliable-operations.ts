@@ -1,3 +1,5 @@
+import {canonical} from '../shared/reliable-request-json.ts';
+export {canonical} from '../shared/reliable-request-json.ts';
 import {createHash} from 'node:crypto';
 import type {DatabaseSync} from 'node:sqlite';
 import type {LocalActor} from '../shared/root-contracts.ts';
@@ -6,11 +8,6 @@ const poisoned=new WeakSet<DatabaseSync>();
 export const isStoragePoisoned=(db:DatabaseSync)=>poisoned.has(db);
 export const storageAvailable=(db:DatabaseSync)=>!poisoned.has(db)&&db.isOpen;
 type Fail=(code:'INVALID_INPUT'|'OPERATION_CONFLICT'|'STORAGE_UNKNOWN')=>never;
-export function canonical(value:unknown):string {
- if(Array.isArray(value))return `[${value.map(canonical).join(',')}]`;
- if(value!==null&&typeof value==='object')return `{${Object.keys(value).sort().map(key=>`${JSON.stringify(key)}:${canonical((value as Record<string,unknown>)[key])}`).join(',')}}`;
- return JSON.stringify(value);
-}
 /** Existing BE02 request identity; never a KC JCS content fingerprint. */
 export function requestDigest(workspaceId:string,actor:LocalActor,request:object){return createHash('sha256').update(canonical({workspaceId,actor,...request})).digest('hex');}
 /** One durable receipt table and one COMMIT-unknown quarantine for all Host capabilities. */
@@ -25,6 +22,7 @@ export function runOperation<T>(db:DatabaseSync,workspaceId:string,actor:LocalAc
    if(reserved&&(reserved.workspace_id!==workspaceId||reserved.actor_id!==actor.id||reserved.request_digest!==digest))fail('OPERATION_CONFLICT');
   }
   if(db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='knowledge_package_intents'").get()){const reserved=db.prepare('SELECT workspace_id,actor_id,request_digest FROM knowledge_package_intents WHERE operation_id=?').get(operationId);if(reserved&&(reserved.workspace_id!==workspaceId||reserved.actor_id!==actor.id||reserved.request_digest!==digest))fail('OPERATION_CONFLICT');}
+  for(const table of ['knowledge_reception_intents','knowledge_reception_writes','knowledge_reception_steps'])if(db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?").get(table)){const reserved=db.prepare(`SELECT workspace_id,actor_id,request_digest FROM ${table} WHERE operation_id=?`).get(operationId);if(reserved&&(reserved.workspace_id!==workspaceId||reserved.actor_id!==actor.id||reserved.request_digest!==digest))fail('OPERATION_CONFLICT');}
   const result=action();db.prepare('INSERT INTO root_operations VALUES (?,?,?,?,?,?)').run(operationId,workspaceId,actor.id,digest,JSON.stringify(result),new Date().toISOString());return result;
  },fail);
 }

@@ -1,0 +1,13 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.inputValue: Timeout 7000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('本次说明', { exact: true })[22m
+
+    at /workspace/artifacts/kc4-cold-review-6129fdc/revision-restore-probe.mjs:7:330 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0

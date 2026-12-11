@@ -1,0 +1,38 @@
+✔ KR07 recovery preserves immutable original request, foreign-window ownership, changed bytes and malformed records (4.297877ms)
+✔ KR11 pre-confirmation editors preserve incomplete revision choice and selected rows; CAS/foreign cleanup never overwrite another window (1.540012ms)
+✔ KR11 adapted editor retains empty unfinished name/body without turning them into formal placeholder content (1.775207ms)
+✔ KR01/07/08 actual Host one multipart receive, exact operation queries, malformed/foreign scope protections and reopen all use one authority (525.742661ms)
+✔ KR10 actual main79 populated20 migrates to21 preserving all67 old tables, definitions, rows, files, versions and original receipts (300.771913ms)
+✔ KR10 interrupted additive reception DDL rolls back original populated20 bytes; explicit reopen preserves all original receipts (265.04403ms)
+✔ KR12 original frozen v2/rev4→v3/rev5 causes conflict only for exact affected selection; independent index2 genuinely saves (519.888856ms)
+✔ KR12 original lost-ACK frozen operation two queries return one actual receipt; COMMIT acknowledgement loss quarantines and reopen never duplicates (408.76404ms)
+✔ KR01/03/06 one receive saves real material, confirms via ordinary knowledge domain and atomically appends exact source mapping (300.110018ms)
+✔ KR02/04 same exact origin reimport preserves independent enterprise v2 and conflicting same package version is blocked (267.996109ms)
+✔ KR04/06 no-op revision adds an accurate mapping and receipt without creating a formal content version (144.836022ms)
+✔ KR06 mapping failure rolls back complete knowledge version, business receipt and mapping in the same ordinary transaction (138.235277ms)
+✔ KR05 bad selected rows retain index and unknown identity while independent valid selected row is accepted (125.496066ms)
+✔ KR05 explicit body-only new intent accepts independently valid body while unsupported selected semantics stay blocked (179.274584ms)
+✔ KR02 repacked original ZIP with same formal JCS declaration and attributed source does not create new local content (472.868415ms)
+✔ KR05 existing exact original dependency can satisfy a later package without copying adapted local body or creating unselected knowledge; loss remains blocked (273.943208ms)
+✔ KR03 actual UTF8 BOM/CRLF/NUL/supplementary text and unknown metadata/instant precision survive formal confirm/read/source snapshot exactly (136.258177ms)
+✔ KR07 known atomic child save is recovered before any later source read after interruption before item-outcome receipt; missing source cannot relabel success as failed (149.057127ms)
+✔ KR05 preflight success does not adopt an unselected semantic material and does not auto-save it to hide the scope error (225.960251ms)
+✔ KR01/04 readonly complete draft creates no intents or knowledge; explicit adapted text keeps original source bytes and accurate relation (136.464466ms)
+✔ KR07 normalized formal write payload is sealed before dispatch and original pending resumes that exact payload after restart (119.630659ms)
+✔ KR05 dependency closure follows existing original B→A transitively and blocks new C→B when original A later becomes unreadable (274.148896ms)
+✔ KR02/06 actual overlapping default receptions of the same attributed exact external version produce one local asset and accepted/unchanged receipts (182.550963ms)
+✔ KR07 two real overlapping retries of one frozen reception return one identical accepted receipt and one formal version (152.696374ms)
+✔ KR07 an already settled failed original cannot acquire a late formal knowledge side effect from an overlapping retry (165.905981ms)
+✔ KR08/10 SQLite rejects forged source actor, declaration version, original bytes and attributed origin while immutable valid source remains intact (150.30115ms)
+✔ KR03/04 an explicit revision preserves existing local owner rather than clearing it or assigning external maintainer (178.934746ms)
+✔ KR03 valid schema code-point limits survive draft, confirm, accurate consumer, adaptation and original declaration export (518.102785ms)
+✔ KR02 material-only attributed package detects manifest same-version change, preserves both materials, permits canonical repack and isolated origin (234.257858ms)
+✔ KR02/06 final SQLite write rejects a material-only same-version collision independently of the early advisory lookup (198.623087ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9615.23423

@@ -1,0 +1,22 @@
+{
+  "candidate": "e79243f684d34ccf33843db661691295a2aa9ee4",
+  "run": 48827424437,
+  "conclusion": "success",
+  "node25Core": 388,
+  "node26Core": 388,
+  "node26Browser": 193,
+  "files": [
+    {
+      "file": "head-node25-raw.log",
+      "bytes": 85714,
+      "sha256": "27ade8bb5726925e64e20eb5a3f775328e71e9aec717fcac7fa6922b818e3f42",
+      "job": 150132364182
+    },
+    {
+      "file": "head-node26-raw.log",
+      "bytes": 120620,
+      "sha256": "11f4612acd7d89149c4ebd8359948f8494cd2284e53baffa29c12d53ad116f45",
+      "job": 150132364756
+    }
+  ]
+}

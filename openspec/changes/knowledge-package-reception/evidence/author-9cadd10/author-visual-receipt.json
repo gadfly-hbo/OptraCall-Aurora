@@ -1,0 +1,98 @@
+{
+  "candidate": "9cadd10521cbb67a0f9f491c7f2a625168140eaa",
+  "author": "/root",
+  "synthetic": true,
+  "build": {
+    "commit": "9cadd10521cbb67a0f9f491c7f2a625168140eaa",
+    "dirty": true,
+    "hostSha256": "73ec6da25c519c1ddb12fbce82d970b59b6c897afbcbc63354ac3dd0d94b057a",
+    "client": {
+      "app.js": "7072c8a0d8f223c9d516e2d6c6b719036c9d5576036a6820b8b76acdf0a3ebde",
+      "app.css": "a747bdede8e9fda16d5e3d3d95690a43e1211ea64999c754bf83bc3b6c664e34",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "images": [
+    {
+      "file": "knowledge-directory.png",
+      "bytes": 132908,
+      "sha256": "4bde0dffdbe862e7496ccc8f4a12e2b7e397e5c062328561b674bc178174447a",
+      "personallyViewedWith": "view_image"
+    },
+    {
+      "file": "reception-selection.png",
+      "bytes": 198814,
+      "sha256": "9f719fefd276af66c57d2471c070cfef416bd0d5914ccffebba309d1d68aeedb",
+      "personallyViewedWith": "view_image"
+    },
+    {
+      "file": "reception-accepted.png",
+      "bytes": 157731,
+      "sha256": "a42dd5bfbf198b700ea6d334477e2e1f2a1f2c92b9dc5bf2ff246bc4d7bca0f2",
+      "personallyViewedWith": "view_image"
+    },
+    {
+      "file": "restored-exact-revision.png",
+      "bytes": 222585,
+      "sha256": "f7b2c039b389b6cdc92c604ecb9c38a6108ea99c38394d9230c0ed1aa17f264c",
+      "personallyViewedWith": "view_image"
+    },
+    {
+      "file": "restored-all-fields.png",
+      "bytes": 210175,
+      "sha256": "438e07addd31307677c6b7488a5b6ccb2d6effb6e8a4cc5894c3ef81bac46eac",
+      "personallyViewedWith": "view_image"
+    },
+    {
+      "file": "restored-source-unavailable.png",
+      "bytes": 218785,
+      "sha256": "7989c21f9421686dabee46d9cce0b03146d2cd711fa24862c4f8d70c51410d00",
+      "personallyViewedWith": "view_image"
+    },
+    {
+      "file": "restored-revision-narrow.png",
+      "bytes": 77563,
+      "sha256": "6d224b0cdb5e0e320d8ee79b3a33786d1ae181da55a320b3655f5c05fe0b67f7",
+      "personallyViewedWith": "view_image"
+    },
+    {
+      "file": "valid-long-metadata-accepted.png",
+      "bytes": 162170,
+      "sha256": "77bfd1f6ad92a9732e3cebd1f6e97034ffb316e5e4da3b51e5b0ada6dbea51c0",
+      "personallyViewedWith": "view_image"
+    },
+    {
+      "file": "valid-long-metadata-source.png",
+      "bytes": 177078,
+      "sha256": "43fe23a124d5c135999cccb4588c70abb4b19aad66fad6b10aef9599e57d25ce",
+      "personallyViewedWith": "view_image"
+    },
+    {
+      "file": "unknown-category-accepted.png",
+      "bytes": 162247,
+      "sha256": "b464a15e6eac32fa7c3b27d00e98cbc559915c583ae5e69719c5ec3ac7019432",
+      "personallyViewedWith": "view_image"
+    },
+    {
+      "file": "pending-basis-unknown-preserved.png",
+      "bytes": 231024,
+      "sha256": "59c770927d10a272d863c1002feef16290312d1c59b0712335027ed9aa5fd5ad",
+      "personallyViewedWith": "view_image"
+    },
+    {
+      "file": "pending-basis-original-recovered.png",
+      "bytes": 157335,
+      "sha256": "e78b25012ae13720a24fdfaa20964377fe8e3550f11c255aec5f3bebaaec86f7",
+      "personallyViewedWith": "view_image"
+    }
+  ],
+  "displayedInChat": true,
+  "limitations": [
+    "public low-thread Chromium arguments",
+    "Node public fs worker pre-initialization",
+    "two failed pending-capture starts preserved",
+    "pending capture succeeded under own process CPU affinity 0 only; no global changes",
+    "not browser process isolation, proxy, font-engine or throughput certification",
+    "normal remote CI unchanged and independently recorded"
+  ]
+}

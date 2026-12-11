@@ -4,8 +4,9 @@ type Row=Record<string,SQLOutputValue>;
 const metadata=(key:string)=>`json_extract(v.metadata_json,'$.${key}')`;
 const state=(r:Row)=>({archived:r.management_archived===1,retired:r.management_retired===1,retirementNote:r.management_note===null?null:r.management_note instanceof Uint8Array?Buffer.from(r.management_note).toString('utf8'):String(r.management_note)});
 const stateFields='coalesce(m.archived,0) management_archived,coalesce(m.retired,0) management_retired,CAST(m.retirement_note AS BLOB) management_note';
-const fields=`${metadata('name')} name,${metadata('category')} category,${metadata('summary')} summary,${metadata('owner')} owner,${metadata('tags')} tags`;
-const contentFields=(r:Row)=>({name:String(r.name),category:String(r.category) as KnowledgeListItem['category'],summary:String(r.summary),owner:r.owner===null?null:String(r.owner),tags:JSON.parse(String(r.tags)) as string[],management:state(r)});
+const text=(value:SQLOutputValue|undefined)=>value instanceof Uint8Array?Buffer.from(value).toString('utf8'):String(value);
+const fields=`CAST(${metadata('name')} AS BLOB) name,${metadata('category')} category,CAST(${metadata('summary')} AS BLOB) summary,CAST(${metadata('owner')} AS BLOB) owner,${metadata('tags')} tags`;
+const contentFields=(r:Row)=>({name:text(r.name),category:String(r.category) as KnowledgeListItem['category'],summary:text(r.summary),owner:r.owner===null?null:text(r.owner),tags:JSON.parse(String(r.tags)) as string[],management:state(r)});
 function selection(w:string,q:KnowledgeQuery,history=false){
  const where=['a.workspace_id=?'],args:SQLInputValue[]=[w],like=(s:string)=>'%'+s.replace(/[\\%_]/gu,'\\$&')+'%';
  if(q.archive!=='all')where.push('coalesce(m.archived,0)='+(q.archive==='archived'?'1':'0'));

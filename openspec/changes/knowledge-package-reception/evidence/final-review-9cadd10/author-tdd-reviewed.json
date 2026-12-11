@@ -1,0 +1,147 @@
+[
+  {
+    "name": "cold-fixes-browser-green-2.log",
+    "counts": [
+      "tests 1",
+      "pass 1",
+      "fail 0",
+      "cancelled 0",
+      "skipped 0"
+    ],
+    "errorMarkers": []
+  },
+  {
+    "name": "cold-fixes-browser-green.log",
+    "counts": [
+      "tests 12",
+      "pass 11",
+      "fail 1",
+      "cancelled 0",
+      "skipped 0"
+    ],
+    "errorMarkers": [
+      "Timeout 6000ms exceeded.",
+      "TimeoutError'"
+    ]
+  },
+  {
+    "name": "cold-fixes-core-green-2.log",
+    "counts": [
+      "tests 22",
+      "pass 22",
+      "fail 0",
+      "cancelled 0",
+      "skipped 0"
+    ],
+    "errorMarkers": [
+      "failed (148.993375ms)",
+      "failed original cannot acquire a late formal knowledge side effect from an overlapping"
+    ]
+  },
+  {
+    "name": "cold-p2-red-corrected.log",
+    "counts": [
+      "tests 2",
+      "pass 0",
+      "fail 2",
+      "cancelled 0",
+      "skipped 0"
+    ],
+    "errorMarkers": [
+      "AssertionError [ERR_ASSERTION]: Got unwanted exception.",
+      "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    ]
+  },
+  {
+    "name": "cold-p2-red.log",
+    "counts": [
+      "tests 2",
+      "pass 0",
+      "fail 2",
+      "cancelled 0",
+      "skipped 0"
+    ],
+    "errorMarkers": [
+      "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+      "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    ]
+  },
+  {
+    "name": "cold-p3-browser-red.log",
+    "counts": [
+      "tests 1",
+      "pass 0",
+      "fail 1",
+      "cancelled 0",
+      "skipped 0"
+    ],
+    "errorMarkers": [
+      "Timeout 6000ms exceeded.",
+      "TimeoutError'"
+    ]
+  },
+  {
+    "name": "f4-category-red.log",
+    "counts": [
+      "tests 1",
+      "pass 0",
+      "fail 1",
+      "cancelled 0",
+      "skipped 0"
+    ],
+    "errorMarkers": [
+      "AssertionError [ERR_ASSERTION]: constructor",
+      "failed'",
+      "failed',"
+    ]
+  },
+  {
+    "name": "f4-f5-browser-green.log",
+    "counts": [
+      "tests 13",
+      "pass 13",
+      "fail 0",
+      "cancelled 0",
+      "skipped 0"
+    ],
+    "errorMarkers": []
+  },
+  {
+    "name": "f4-f5-core-green.log",
+    "counts": [
+      "tests 31",
+      "pass 31",
+      "fail 0",
+      "cancelled 0",
+      "skipped 0"
+    ],
+    "errorMarkers": [
+      "failed (135.287111ms)",
+      "failed original cannot acquire a late formal knowledge side effect from an overlapping"
+    ]
+  },
+  {
+    "name": "f5-pending-red.log",
+    "counts": [
+      "tests 1",
+      "pass 0",
+      "fail 1",
+      "cancelled 0",
+      "skipped 0"
+    ],
+    "errorMarkers": [
+      "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    ]
+  },
+  {
+    "name": "f6-controlled-launch-failure.log",
+    "counts": [
+      "tests 1",
+      "pass 0",
+      "fail 1",
+      "cancelled 0",
+      "skipped 0"
+    ],
+    "errorMarkers": []
+  }
+]

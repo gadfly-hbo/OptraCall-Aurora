@@ -1,0 +1,43 @@
+[
+  {
+    "name": "head-node25-raw.log",
+    "source": "/workspace/artifacts/kc4-author-9cadd10/head-node25-raw.log",
+    "sha256": "c3370e98cf0b7d860a0925ea59bb86582322b1dade6c1ae250c41a4e581eacaa",
+    "bytes": 85026,
+    "checkoutPresent": true,
+    "counts": [
+      "tests 389",
+      "pass 389",
+      "fail 0",
+      "cancelled 0",
+      "skipped 0"
+    ]
+  },
+  {
+    "name": "head-node26-raw.log",
+    "source": "/workspace/artifacts/kc4-author-9cadd10/head-node26-raw.log",
+    "sha256": "297af05acea254bc1843a93ee8ab99029be7bfa58346ac71911455b8e7eb58cb",
+    "bytes": 120989,
+    "checkoutPresent": true,
+    "counts": [
+      "tests 389",
+      "pass 389",
+      "fail 0",
+      "cancelled 0",
+      "skipped 0",
+      "tests 194",
+      "pass 194",
+      "fail 0",
+      "cancelled 0",
+      "skipped 0"
+    ]
+  },
+  {
+    "name": "actual-head-ci.json",
+    "source": "/workspace/artifacts/kc4-author-9cadd10/actual-head-ci.json",
+    "sha256": "938396d6ccb251f3700d1e4d872f613912e4595e40113f3a0210a699c8d2a61a",
+    "bytes": 554,
+    "checkoutPresent": true,
+    "counts": []
+  }
+]

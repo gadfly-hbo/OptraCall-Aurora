@@ -1,0 +1,56 @@
+✖ KR03 valid schema code-point limits survive draft, confirm, accurate consumer, adaptation and original declaration export (243.816648ms)
+✖ KR02 material-only attributed package detects manifest same-version change, preserves both materials, permits canonical repack and isolated origin (195.837801ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1030.108495
+
+✖ failing tests:
+
+test at tests/server/knowledge-reception.test.ts:30:1
+✖ KR03 valid schema code-point limits survive draft, confirm, accurate consumer, adaptation and original declaration export (243.816648ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted exception.
+  Actual message: "Invalid knowledge input"
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-reception.test.ts:35:132)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: Invalid knowledge input
+        at bad (file:///workspace/OptraCall-Aurora/src/shared/knowledge-input.ts:7:28)
+        at string (file:///workspace/OptraCall-Aurora/src/shared/knowledge-input.ts:12:147)
+        at parseKnowledgeName (file:///workspace/OptraCall-Aurora/src/shared/knowledge-input.ts:14:65)
+        at parseKnowledgeSnapshot (file:///workspace/OptraCall-Aurora/src/shared/knowledge-input.ts:19:13)
+        at file:///workspace/OptraCall-Aurora/tests/server/knowledge-reception.test.ts:35:149
+        at getActual (node:assert:580:5)
+        at strict.doesNotThrow (node:assert:748:32)
+        at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-reception.test.ts:35:132)
+        at async Test.run (node:internal/test_runner/test:1454:7)
+        at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3),
+    expected: undefined,
+    operator: 'doesNotThrow',
+    diff: 'simple'
+  }
+
+test at tests/server/knowledge-reception.test.ts:43:1
+✖ KR02 material-only attributed package detects manifest same-version change, preserves both materials, permits canonical repack and isolated origin (195.837801ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'accepted'
+  - 'conflict'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-reception.test.ts:45:107)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'accepted',
+    expected: 'conflict',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

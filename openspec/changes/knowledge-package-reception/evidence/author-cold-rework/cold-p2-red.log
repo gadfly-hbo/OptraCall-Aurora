@@ -1,0 +1,50 @@
+✖ KR03 valid schema code-point limits survive draft, confirm, accurate consumer, adaptation and original declaration export (221.782034ms)
+✖ KR02 material-only attributed package detects manifest same-version change, preserves both materials, permits canonical repack and isolated origin (171.690565ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 970.114736
+
+✖ failing tests:
+
+test at tests/server/knowledge-reception.test.ts:30:1
+✖ KR03 valid schema code-point limits survive draft, confirm, accurate consumer, adaptation and original declaration export (221.782034ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'valid'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-reception.test.ts:34:124)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'valid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/knowledge-reception.test.ts:43:1
+✖ KR02 material-only attributed package detects manifest same-version change, preserves both materials, permits canonical repack and isolated origin (171.690565ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'accepted'
+  - 'conflict'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-reception.test.ts:45:107)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'accepted',
+    expected: 'conflict',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

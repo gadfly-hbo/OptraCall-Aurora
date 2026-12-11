@@ -1,0 +1,14 @@
+{
+  "scope": "this diagnostic process and its own descendants only",
+  "available": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "chosen": [
+    0
+  ],
+  "globalSettingsChanged": false
+}

@@ -1,0 +1,206 @@
+{
+  "synthetic": true,
+  "sourceCommit": "e79243f684d34ccf33843db661691295a2aa9ee4",
+  "results": [
+    {
+      "label": "category-constructor",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": false,
+      "knowledge": "failed",
+      "originalMetadataExact": null
+    },
+    {
+      "label": "category-__proto__",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": false,
+      "knowledge": "failed",
+      "originalMetadataExact": null
+    },
+    {
+      "label": "category-toString",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": false,
+      "knowledge": "failed",
+      "originalMetadataExact": null
+    },
+    {
+      "label": "category-hasOwnProperty",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": false,
+      "knowledge": "failed",
+      "originalMetadataExact": null
+    },
+    {
+      "label": "category-prototype",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "category-normal_unknown",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "category-business_rule",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "name-u16-200",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "name-u16-202",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "name-schema-cp200",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "summary-u16-20000",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "summary-u16-20002",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "scope-u16-20000",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "scope-u16-20002",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "tag-u16-100",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "tag-u16-102",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "confirmer200",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "confirmer201",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "confirmer2000",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "conditions-joined-too-wide",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "conditions-supplementary",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "trim-tag-collision",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "unicode-controls-all-projected-fields",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "validity-unknown-offset",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    },
+    {
+      "label": "metadata-not-projected",
+      "preflight": "valid",
+      "item": "valid",
+      "projectedValid": true,
+      "knowledge": "accepted",
+      "originalMetadataExact": true
+    }
+  ]
+}

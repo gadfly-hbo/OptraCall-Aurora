@@ -20,3 +20,6 @@
 .package-material-list article>a{display:table;text-decoration:none;margin-top:10px}
 .package-recovery-actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
 @media(max-width:600px){.package-inputs{grid-template-columns:1fr}.package-entry,.package-history-row,.package-pending{align-items:flex-start;flex-wrap:wrap}.knowledge-package-form .dialog-footer{gap:8px;flex-wrap:wrap}.knowledge-package-form .dialog-footer .btn{font-size:12px;padding:9px 12px}}
+
+.knowledge-package-declaration pre,.knowledge-reception-form pre,.knowledge-reader pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font-size:12px}.knowledge-package-declaration{min-width:0}.knowledge-package-declaration dd{overflow-wrap:anywhere}
+.knowledge-reception-form .dialog-body>label,.knowledge-reception-form .package-item>label:not(.package-selection){display:grid;gap:7px;margin:14px 0}.knowledge-reception-form :is(select,textarea){max-width:100%;min-width:0;box-sizing:border-box;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px;font:inherit}.knowledge-reception-form .dialog-footer{flex-wrap:wrap}.knowledge-reception-form .dialog-footer .btn{max-width:100%}@media(max-width:600px){.knowledge-reception-form .dialog-footer{gap:8px}.knowledge-reception-form .dialog-footer .btn{font-size:12px;padding:9px 12px}}

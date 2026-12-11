@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {startLocalHost} from '/workspace/OptraCall-Aurora/src/server/local-host.ts';
+import {fixtureZip} from '/workspace/OptraCall-Aurora/tests/fixtures/knowledge-delivery-packages-builder.ts';
+import {createKnowledgeClient} from '/workspace/OptraCall-Aurora/src/client/knowledge-api.ts';
+import {createKnowledgeReceptionClient} from '/workspace/OptraCall-Aurora/src/client/knowledge-reception-api.ts';
+import {knowledgeSnapshotMarkdown,knowledgeComparison} from '/workspace/OptraCall-Aurora/src/client/knowledge-snapshot.ts';
+import {readFileSync,mkdtempSync,writeFileSync} from 'node:fs';import {randomUUID,createHash} from 'node:crypto';
+const out='/workspace/artifacts/kc4-cold-review-6129fdc',data=mkdtempSync(out+'/http-data-');
+const h=await startLocalHost({dataDir:data,port:0});
+const hash=x=>createHash('sha256').update(x).digest('hex');
+try {
+const manifest=JSON.parse(readFileSync('/workspace/OptraCall-Aurora/tests/fixtures/knowledge-delivery-packages/normal-minimal/manifest.json','utf8'));
+manifest.items[0].snapshot.category='unknown-cold-category';manifest.items[0].snapshot.maintainer={name:'外部人员，不授本地责任'};manifest.items[0].snapshot.external_confirmation={by:'外部确认者',at:{value:'2024-01-01T01:02:03.456789+05:30',precision:'instant'}};manifest.items[0].snapshot.extensions={'urn:synthetic:cold':{precision:'unknown',raw:'保原数据'}};
+const body=Buffer.from('\uFEFF# 独立HTTP字节\r\n前😀\0后\r\n');manifest.files[0].sha256=hash(body);manifest.files[0].size_bytes=body.length;manifest.items[0].snapshot.body.sha256=hash(body);
+const zip=fixtureZip(new Map([['manifest.json',Buffer.from(JSON.stringify(manifest))],['content/example.md',body]]));writeFileSync(out+'/http-control.zip',zip);
+const source={kind:'zip',name:'http-control.zip',sizeBytes:zip.length,sha256:hash(zip)};
+const form=x=>{const f=new FormData();f.append('request',new Blob([JSON.stringify(x)],{type:'application/json'}),'request.json');f.append('file0',new Blob([zip]),'http-control.zip');return f};
+const headers={Origin:h.origin,'X-Aurora-Request':'1'};
+const pre=await fetch(h.origin+'/api/knowledge-packages/preflight',{method:'POST',headers,body:form({workspaceId:h.workspace.id,source})}).then(r=>r.json());
+const item=pre.inspection.declaration.items[0];
+const input={workspaceId:h.workspace.id,operationId:randomUUID(),intent:'receive_knowledge',material:{workspaceId:h.workspace.id,operationId:randomUUID(),intent:'save_materials',source,inspectionDigest:pre.inspectionDigest,selectedPaths:['manifest.json','content/example.md']},originOperationId:null,items:[{index:0,external:{namespace:item.item.namespace,item_id:item.item.item_id,item_version:1,fingerprint:item.fingerprint},action:'new',id:randomUUID(),baseline:null,scope:'body_declarations',relation:'original',snapshot:null,reason:''}]};
+const response=await fetch(h.origin+'/api/knowledge-packages/receptions',{method:'POST',headers,body:form(input)});assert.equal(response.status,201);const receipt=await response.json();assert.equal(receipt.items[0].knowledge.state,'accepted');
+const client=createKnowledgeClient((p,o)=>fetch(h.origin+p,o));const v=await client.version(h.workspace.id,receipt.items[0].knowledge.local.id,1);
+assert.deepEqual(Buffer.from(v.version.snapshot.body),body);assert.equal(v.version.snapshot.owner,null);assert.deepEqual(v.version.snapshot.sources[0].origin.declaration.snapshot,manifest.items[0].snapshot);
+const exported=knowledgeSnapshotMarkdown(v.version);assert(exported.includes('unknown-cold-category'));assert(exported.includes('456789+05:30'));assert(exported.includes('urn:synthetic:cold'));assert(knowledgeComparison(v.version.snapshot,v.version.snapshot).every(x=>!x.changed));
+const receiver=createKnowledgeReceptionClient((p,o)=>fetch(h.origin+p,o));const operation=await receiver.operation(h.workspace.id,input.operationId);assert.deepEqual(operation.receipt,receipt);
+const malformed=createKnowledgeReceptionClient(async()=>new Response(JSON.stringify({...receipt,requestDigest:'0'.repeat(64)}),{status:201,headers:{'Content-Type':'application/json'}}));
+await assert.rejects(()=>malformed.receive(input,null),/OUTCOME_UNKNOWN/);
+writeFileSync(out+'/http-consumer-results.json',JSON.stringify({synthetic:true,data,origin:h.origin,sourceCommit:'6129fdcbdbfafa6c3a90c4054d24333d49dbe12d',input,receipt,checks:{realHttp201:true,independentRawUtf8:true,clientVersionAccepted:true,completeOriginalMetadata:true,externalOwnerUnassigned:true,exportRetainsExactMetadata:true,selfComparisonUnchanged:true,clientOriginalOperationAccepted:true,wrongRequestDigestRejected:true}},null,2));
+console.log('PASS real HTTP; Node browser consumer validators; raw UTF8/BOM/CRLF/NUL; exact source metadata; export/compare; wrong request digest rejected.');
+}finally{await h.close()}

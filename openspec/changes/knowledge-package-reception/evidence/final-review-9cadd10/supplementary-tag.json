@@ -1,0 +1,270 @@
+{
+  "synthetic": true,
+  "sourceCommit": "9cadd10521cbb67a0f9f491c7f2a625168140eaa",
+  "input": {
+    "workspaceId": "48da817f-d369-4adc-870d-e17e52434c20",
+    "operationId": "c1561963-7c2e-4a12-9f10-e358dd004489",
+    "intent": "receive_knowledge",
+    "material": {
+      "workspaceId": "48da817f-d369-4adc-870d-e17e52434c20",
+      "operationId": "b7407ee3-f8ec-4a45-813a-16b07679e5f8",
+      "intent": "save_materials",
+      "source": {
+        "kind": "zip",
+        "name": "supplementary-tag.zip",
+        "sizeBytes": 1180,
+        "sha256": "18771d41daeae0e3ba9dac4b4b58cfcab2e4684438fd659b23b112e555506939"
+      },
+      "inspectionDigest": "f4be557cb9b98cf279247e5eb3b25dd508f24f66a09ceac291db5261850bb5f7",
+      "selectedPaths": [
+        "manifest.json",
+        "content/example.md"
+      ]
+    },
+    "originOperationId": null,
+    "items": [
+      {
+        "index": 0,
+        "external": {
+          "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+          "item_id": "supplementary-tag",
+          "item_version": 1,
+          "fingerprint": "816fdaa02e757e28dff754d64412ac14c58401efcd971ed6315d78e038fbe0e7"
+        },
+        "action": "new",
+        "id": "d1d47a82-504a-449c-9105-388c0862a9f5",
+        "baseline": null,
+        "scope": "body_declarations",
+        "relation": "original",
+        "snapshot": null,
+        "reason": ""
+      }
+    ]
+  },
+  "inspection": {
+    "contract": "aurora.knowledge-package-inspection/1",
+    "transport": "zip",
+    "structure": "valid",
+    "transportSha256": "18771d41daeae0e3ba9dac4b4b58cfcab2e4684438fd659b23b112e555506939",
+    "manifestSha256": "3cc47bfe49f6be0e1860d2cb26d6f6ac225ca62560f3f71145a7a4259492de55",
+    "declaration": {
+      "contract": "aurora.knowledge-delivery-inspection/1",
+      "structure": "valid",
+      "header": {
+        "contract_id": "knowledge-delivery",
+        "contract_version": "0.1.0",
+        "schema_id": "urn:knowledge-delivery:manifest:0.1",
+        "producer_id": "urn:uuid:11111111-1111-4111-8111-111111111111",
+        "package_id": "supplementary-tag",
+        "package_version": 1,
+        "files": [
+          {
+            "path": "content/example.md",
+            "sha256": "0063a6d1f8f6915ff19a4b4d120333160b14f62c78321f9c4f6c4e9428809bc3",
+            "size_bytes": 53,
+            "media_type": "text/markdown"
+          }
+        ]
+      },
+      "manifestDigest": "7e76446bd4f628a179973b075d46d55687927b08b0469338d5f4957106536986",
+      "items": [
+        {
+          "index": 0,
+          "state": "valid",
+          "item": {
+            "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+            "item_id": "supplementary-tag",
+            "item_version": 1,
+            "snapshot": {
+              "name": "示例定义",
+              "body": {
+                "sha256": "0063a6d1f8f6915ff19a4b4d120333160b14f62c78321f9c4f6c4e9428809bc3",
+                "media_type": "text/markdown",
+                "coverage": "full"
+              },
+              "tags": [
+                "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+              ]
+            }
+          },
+          "fingerprint": "816fdaa02e757e28dff754d64412ac14c58401efcd971ed6315d78e038fbe0e7",
+          "category": {
+            "state": "not_provided",
+            "value": null
+          },
+          "semantics": [],
+          "issues": []
+        }
+      ],
+      "issues": [],
+      "checks": {
+        "payload": "not_checked",
+        "dependencies": "not_checked",
+        "source": "unverified",
+        "knowledge": "not_requested",
+        "semantics": "not_requested"
+      }
+    },
+    "files": [
+      {
+        "path": "content/example.md",
+        "sha256": "0063a6d1f8f6915ff19a4b4d120333160b14f62c78321f9c4f6c4e9428809bc3",
+        "sizeBytes": 53,
+        "mediaType": "text/markdown",
+        "state": "verified"
+      }
+    ],
+    "undeclaredFiles": [],
+    "items": [
+      {
+        "index": 0,
+        "body": "available",
+        "bodyPreview": "# 独立合成正文\r\n保持准确原字节😀\u0000尾\r\n",
+        "bodyCharacters": 23,
+        "dependencies": [],
+        "semantics": [],
+        "sources": [],
+        "problems": []
+      }
+    ],
+    "problems": [],
+    "checks": {
+      "payload": "checked",
+      "dependencies": "checked",
+      "source": "unverified",
+      "knowledge": "not_requested",
+      "semantics": "not_requested"
+    }
+  },
+  "result": {
+    "contract": "aurora.knowledge-reception-receipt/1",
+    "receiptId": "cd83aa05-0a24-4a80-af35-a40bd88c22d6",
+    "operationId": "c1561963-7c2e-4a12-9f10-e358dd004489",
+    "requestDigest": "539f78cc9116ecebfd43bf2dd2d4de826a29cb7df4eef2cfc7ff59c62a27d144",
+    "workspaceRef": "48da817f-d369-4adc-870d-e17e52434c20",
+    "package": {
+      "producer_id": "urn:uuid:11111111-1111-4111-8111-111111111111",
+      "package_id": "supplementary-tag",
+      "package_version": 1,
+      "manifestDigest": "7e76446bd4f628a179973b075d46d55687927b08b0469338d5f4957106536986"
+    },
+    "items": [
+      {
+        "index": 0,
+        "external": {
+          "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+          "item_id": "supplementary-tag",
+          "item_version": 1,
+          "fingerprint": "816fdaa02e757e28dff754d64412ac14c58401efcd971ed6315d78e038fbe0e7"
+        },
+        "knowledge": {
+          "state": "accepted",
+          "local": {
+            "workspaceId": "48da817f-d369-4adc-870d-e17e52434c20",
+            "id": "d1d47a82-504a-449c-9105-388c0862a9f5",
+            "version": 1,
+            "fingerprint": "0a42e8e1a15925c93e7cf29b7da16fd48cc1e17d041aae9ca2cb12c1d59338de"
+          }
+        },
+        "semantics": {
+          "state": "not_requested",
+          "reason": "未启用语义引擎。"
+        },
+        "reason": null,
+        "actualScope": [
+          "body",
+          "declared_metadata",
+          "exact_source"
+        ],
+        "nextStep": null,
+        "materials": [
+          {
+            "purpose": "knowledge_package_transport",
+            "id": "f7411620-5f16-4b8f-8f66-ec17a5b2e8ba",
+            "workspaceId": "48da817f-d369-4adc-870d-e17e52434c20",
+            "operationId": "e112a864-4b3e-4fab-95d1-f4916ac23568",
+            "name": "supplementary-tag.zip",
+            "sizeBytes": 1180,
+            "sha256": "18771d41daeae0e3ba9dac4b4b58cfcab2e4684438fd659b23b112e555506939",
+            "mediaType": "application/zip",
+            "representation": {
+              "kind": "original_bytes"
+            },
+            "actor": {
+              "kind": "local",
+              "id": "synthetic:cold-review",
+              "name": "独立冷复核合成用户"
+            },
+            "savedAt": "2026-12-11T17:19:17.384Z"
+          },
+          {
+            "id": "0e7db427-ce74-43cd-a99e-8a8f960e5aff",
+            "workspaceId": "48da817f-d369-4adc-870d-e17e52434c20",
+            "operationId": "5088c939-a5ae-4734-8157-9978fe0a7759",
+            "name": "manifest.json",
+            "sizeBytes": 891,
+            "sha256": "3cc47bfe49f6be0e1860d2cb26d6f6ac225ca62560f3f71145a7a4259492de55",
+            "mediaType": "application/json",
+            "representation": {
+              "kind": "original_bytes"
+            },
+            "actor": {
+              "kind": "local",
+              "id": "synthetic:cold-review",
+              "name": "独立冷复核合成用户"
+            },
+            "savedAt": "2026-12-11T17:19:17.394Z"
+          },
+          {
+            "id": "4b732601-567f-4e5e-bfe5-5fffe7a7a90d",
+            "workspaceId": "48da817f-d369-4adc-870d-e17e52434c20",
+            "operationId": "dc74f4a9-c5ad-4e6c-96dc-d584241a6c76",
+            "name": "example.md",
+            "sizeBytes": 53,
+            "sha256": "0063a6d1f8f6915ff19a4b4d120333160b14f62c78321f9c4f6c4e9428809bc3",
+            "mediaType": "text/markdown",
+            "representation": {
+              "kind": "original_bytes"
+            },
+            "actor": {
+              "kind": "local",
+              "id": "synthetic:cold-review",
+              "name": "独立冷复核合成用户"
+            },
+            "savedAt": "2026-12-11T17:19:17.406Z"
+          }
+        ],
+        "sourceMapping": {
+          "external": {
+            "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+            "item_id": "supplementary-tag",
+            "item_version": 1,
+            "fingerprint": "816fdaa02e757e28dff754d64412ac14c58401efcd971ed6315d78e038fbe0e7"
+          },
+          "local": {
+            "workspaceId": "48da817f-d369-4adc-870d-e17e52434c20",
+            "id": "d1d47a82-504a-449c-9105-388c0862a9f5",
+            "version": 1,
+            "fingerprint": "0a42e8e1a15925c93e7cf29b7da16fd48cc1e17d041aae9ca2cb12c1d59338de"
+          },
+          "relation": "original",
+          "originId": "b679f4ed-7009-44b5-aea7-a9f4a1c48ba5",
+          "sourceReference": {
+            "kind": "package",
+            "workspaceId": "48da817f-d369-4adc-870d-e17e52434c20",
+            "id": "b71d5e98-e892-436d-956b-d8ac3bd0bf91",
+            "version": 1,
+            "fingerprint": "816fdaa02e757e28dff754d64412ac14c58401efcd971ed6315d78e038fbe0e7"
+          }
+        },
+        "externalConfirmation": null
+      }
+    ],
+    "actor": {
+      "kind": "local",
+      "id": "synthetic:cold-review",
+      "name": "独立冷复核合成用户"
+    },
+    "recordedAt": "2026-12-11T17:19:17.429Z"
+  }
+}

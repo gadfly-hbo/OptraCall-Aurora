@@ -1,0 +1,51 @@
+[
+  {
+    "category": "normal_unknown",
+    "projectedType": "string",
+    "projectedString": "未分类",
+    "valid": true,
+    "error": null
+  },
+  {
+    "category": "constructor",
+    "projectedType": "function",
+    "projectedString": "function Object() { [native code] }",
+    "valid": false,
+    "error": "Error: Invalid knowledge input"
+  },
+  {
+    "category": "__proto__",
+    "projectedType": "object",
+    "projectedString": "[object Object]",
+    "valid": false,
+    "error": "Error: Invalid knowledge input"
+  },
+  {
+    "category": "toString",
+    "projectedType": "function",
+    "projectedString": "function toString() { [native code] }",
+    "valid": false,
+    "error": "Error: Invalid knowledge input"
+  },
+  {
+    "category": "hasOwnProperty",
+    "projectedType": "function",
+    "projectedString": "function hasOwnProperty() { [native code] }",
+    "valid": false,
+    "error": "Error: Invalid knowledge input"
+  },
+  {
+    "category": "prototype",
+    "projectedType": "string",
+    "projectedString": "未分类",
+    "valid": true,
+    "error": null
+  },
+  {
+    "category": "business_rule",
+    "projectedType": "string",
+    "projectedString": "业务规则",
+    "valid": true,
+    "error": null
+  }
+]
