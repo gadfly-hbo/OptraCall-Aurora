@@ -87,6 +87,17 @@ CREATE TRIGGER knowledge_package_same_version BEFORE INSERT ON knowledge_version
  (json_extract(previous.snapshot_json,'$.origin.package.producer_id')=json_extract(candidate.snapshot_json,'$.origin.package.producer_id') AND json_extract(previous.snapshot_json,'$.origin.package.package_id')=json_extract(candidate.snapshot_json,'$.origin.package.package_id') AND json_extract(previous.snapshot_json,'$.origin.package.package_version')=json_extract(candidate.snapshot_json,'$.origin.package.package_version') AND json_extract(previous.snapshot_json,'$.origin.package.manifestDigest')<>json_extract(candidate.snapshot_json,'$.origin.package.manifestDigest'))
  OR (json_extract(previous.snapshot_json,'$.origin.declaration.namespace')=json_extract(candidate.snapshot_json,'$.origin.declaration.namespace') AND json_extract(previous.snapshot_json,'$.origin.declaration.item_id')=json_extract(candidate.snapshot_json,'$.origin.declaration.item_id') AND json_extract(previous.snapshot_json,'$.reference.version')=json_extract(candidate.snapshot_json,'$.reference.version') AND json_extract(previous.snapshot_json,'$.reference.fingerprint')<>json_extract(candidate.snapshot_json,'$.reference.fingerprint'))))
  BEGIN SELECT RAISE(ABORT,'external same-version conflict');END;
+CREATE TRIGGER knowledge_package_material_same_version BEFORE INSERT ON knowledge_version_package_sources WHEN EXISTS(
+ SELECT 1 FROM knowledge_package_sources candidate JOIN knowledge_package_intents p ON p.workspace_id=candidate.workspace_id AND p.actor_id=candidate.actor_id
+ JOIN root_operations o ON o.id=p.operation_id AND o.workspace_id=p.workspace_id AND o.actor_id=p.actor_id
+ WHERE candidate.workspace_id=NEW.workspace_id AND candidate.id=NEW.source_id
+ AND json_extract(o.result_json,'$.contract')='aurora.knowledge-package-material-receipt/1'
+ AND json_extract(p.plan_json,'$.origin.id')=json_extract(candidate.snapshot_json,'$.origin.originId')
+ AND json_extract(p.plan_json,'$.inspection.declaration.header.producer_id')=json_extract(candidate.snapshot_json,'$.origin.package.producer_id')
+ AND json_extract(p.plan_json,'$.inspection.declaration.header.package_id')=json_extract(candidate.snapshot_json,'$.origin.package.package_id')
+ AND json_extract(p.plan_json,'$.inspection.declaration.header.package_version')=json_extract(candidate.snapshot_json,'$.origin.package.package_version')
+ AND json_extract(p.plan_json,'$.inspection.declaration.manifestDigest')<>json_extract(candidate.snapshot_json,'$.origin.package.manifestDigest'))
+ BEGIN SELECT RAISE(ABORT,'external same-version conflict');END;
 CREATE TRIGGER knowledge_reception_default_once BEFORE INSERT ON knowledge_version_package_sources WHEN EXISTS(
  SELECT 1 FROM knowledge_versions v JOIN knowledge_reception_writes w ON w.operation_id=v.operation_id
  JOIN knowledge_reception_intents p ON p.operation_id=w.parent_operation_id,json_each(p.input_json,'$.items') selection,

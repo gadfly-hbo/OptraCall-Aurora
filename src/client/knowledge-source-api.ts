@@ -1,3 +1,4 @@
+import {knowledgeTextLength} from '../shared/knowledge-input.ts';
 import {createManagementClient,ManagementClientError,managementValidation as v} from './management-api.ts';
 import {storedContent} from './content-api.ts';
 import {parseKnowledgeSourceRef,parseKnowledgeSourceQuery} from '../shared/knowledge-input.ts';
@@ -10,7 +11,7 @@ const keys=(x:Record<string,unknown>,names:string[])=>Object.keys(x).length===na
 export const knowledgeSourceKey=(ref:KnowledgeSourceRef)=>canonicalJson(ref);
 export function knowledgeSourceSnapshot(x:unknown,w:string):x is KnowledgeSourceSnapshot{
  try{
-  if(!v.record(x)||!keys(x,['reference','title','representation','textSha256','content','origin'])||!v.str(x.title)||!x.title.trim()||x.title.length>255||!v.record(x.origin)||!v.record(x.representation))return false;
+  if(!v.record(x)||!keys(x,['reference','title','representation','textSha256','content','origin'])||!v.str(x.title)||!x.title.trim()||knowledgeTextLength(x.title)>255||!v.record(x.origin)||!v.record(x.representation))return false;
   canonicalJson(x);
   const ref=parseKnowledgeSourceRef(x.reference);if(ref.workspaceId!==w||x.origin.kind!==ref.kind||!actor(x.origin.actor)||!v.instant(x.origin.recordedAt)||!v.id(x.origin.operationId))return false;
   if(ref.kind==='knowledge')return x.content===null&&x.representation.kind==='confirmed_body'&&keys(x.representation,['kind'])&&hash(x.textSha256)&&keys(x.origin,['kind','actor','recordedAt','operationId','sourceDeclaration','externalConfirmation'])&&v.str(x.origin.sourceDeclaration)&&x.origin.sourceDeclaration.length<=20000&&v.record(x.origin.externalConfirmation)&&keys(x.origin.externalConfirmation,['by','at'])&&nullable(x.origin.externalConfirmation.by)&&nullable(x.origin.externalConfirmation.at);
@@ -27,7 +28,7 @@ export function createKnowledgeSourcesClient(fetchRequest:typeof fetch=globalThi
   directory(w:string,options:Partial<KnowledgeSourceQuery>={},signal?:AbortSignal){const q=parseKnowledgeSourceQuery(options),params=new URLSearchParams({kind:q.kind,q:q.q,offset:String(q.offset),limit:String(q.limit)});
    return request('/api/knowledge/sources?'+params,(x):x is KnowledgeSourceDirectory=>{
     if(!v.record(x)||x.contract!=='aurora.knowledge-sources/1'||x.workspaceId!==w||!v.record(x.query)||canonicalJson(x.query)!==canonicalJson(q)||!v.integer(x.totalReadable)||!v.integer(x.matched)||x.matched>x.totalReadable||!Array.isArray(x.items)||x.items.length>q.limit||x.items.length>Math.max(0,x.matched-q.offset))return false;
-    try{if(!x.items.every(item=>v.record(item)&&v.str(item.name)&&!!item.name.trim()&&item.name.length<=255&&v.str(item.label)&&item.label.length<=1000&&parseKnowledgeSourceRef(item.reference).workspaceId===w&&parseKnowledgeSourceRef(item.reference).kind===q.kind)||new Set(x.items.map(item=>canonicalJson(item.reference))).size!==x.items.length)return false;}catch{return false;}
+    try{if(!x.items.every(item=>v.record(item)&&v.str(item.name)&&!!item.name.trim()&&knowledgeTextLength(item.name)<=255&&v.str(item.label)&&item.label.length<=1000&&parseKnowledgeSourceRef(item.reference).workspaceId===w&&parseKnowledgeSourceRef(item.reference).kind===q.kind)||new Set(x.items.map(item=>canonicalJson(item.reference))).size!==x.items.length)return false;}catch{return false;}
     return x.nextOffset===(q.offset+x.items.length<x.matched?q.offset+x.items.length:null);
    },undefined,signal);
   },

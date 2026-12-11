@@ -1,3 +1,4 @@
+import {knowledgeTextLength} from '../shared/knowledge-input.ts';
 import {createManagementClient,managementValidation as v,ManagementClientError} from './management-api.ts';
 import {knowledgeAsset} from './knowledge-api.ts';
 import {KNOWLEDGE_MANAGEMENT_ACTIONS,parseKnowledgeManagement,isKnowledgeManagementState} from '../shared/knowledge-management-contracts.ts';
@@ -28,7 +29,7 @@ export function createKnowledgeManagementClient(fetchRequest:typeof fetch=global
   },undefined,signal);},
   references(w:string,id:string,n:number,fingerprint:string,offset=0,signal?:AbortSignal){return request(`/api/knowledge/${encodeURIComponent(id)}/references/${n}?offset=${offset}`,(x):x is KnowledgeKnownReferences=>{
    if(!v.record(x)||x.contract!=='aurora.knowledge-known-references/1'||x.workspaceId!==w||x.id!==id||x.version!==n||x.fingerprint!==fingerprint||x.offset!==offset||x.scope!=='local-knowledge-source-links'||!Array.isArray(x.unknownScope)||x.unknownScope.length>16||!x.unknownScope.every(s=>v.str(s)&&!!s.trim()&&s.length<=20000)||!v.integer(x.total)||!Array.isArray(x.items)||x.items.length!==Math.min(20,Math.max(0,x.total-offset)))return false;
-   return x.items.every(row=>v.record(row)&&v.id(row.id)&&v.integer(row.version)&&row.version>0&&(row.state==='unavailable'||row.state==='ready'&&v.str(row.name)&&!!row.name.trim()&&row.name.length<=200&&hash(row.fingerprint)))&&new Set(x.items.map(row=>row.id+':'+row.version)).size===x.items.length&&x.nextOffset===(offset+x.items.length<x.total?offset+x.items.length:null);
+   return x.items.every(row=>v.record(row)&&v.id(row.id)&&v.integer(row.version)&&row.version>0&&(row.state==='unavailable'||row.state==='ready'&&v.str(row.name)&&!!row.name.trim()&&knowledgeTextLength(row.name)<=200&&hash(row.fingerprint)))&&new Set(x.items.map(row=>row.id+':'+row.version)).size===x.items.length&&x.nextOffset===(offset+x.items.length<x.total?offset+x.items.length:null);
   },undefined,signal);},
   async resolve(value:KnowledgeManagementInput,signal?:AbortSignal){const i=parse(value),found=await request(`/api/operations/${i.operationId}`,(x):x is {state:'committed'|'not_found';item:KnowledgeManagementReceipt|null}=>v.record(x)&&x.contract==='aurora.operation/1'&&x.workspaceId===i.workspaceId&&x.operationId===i.operationId&&(x.state==='committed'&&knowledgeManagementReceipt(x.item,i)||x.state==='not_found'&&x.item===null),undefined,signal);if(found.item)return found.item;try{return await write(i,signal);}catch(e){if(e instanceof ManagementClientError&&['INVALID_INPUT','FORBIDDEN','NOT_FOUND','INVALID_STATE','REVISION_CONFLICT','OPERATION_CONFLICT'].includes(e.code))e.knownUnapplied=true;throw e;}}
  };

@@ -1,0 +1,1339 @@
+{
+  "synthetic": true,
+  "data": "/workspace/artifacts/kc4-cold-review-6129fdc/browser-data-rDoZcu",
+  "origin": "http://127.0.0.1:37313",
+  "build": {
+    "commit": "6129fdcbdbfafa6c3a90c4054d24333d49dbe12d",
+    "dirty": true,
+    "hostSha256": "188547b81b1d768c4cd7f83e188fec2dd42f6ebb8fc6707af9a2571450b1568b",
+    "client": {
+      "app.js": "c3de74a09aa19722565fccae29e66c724c6f78a495607ac0c075b151a316a675",
+      "app.css": "a747bdede8e9fda16d5e3d3d95690a43e1211ea64999c754bf83bc3b6c664e34",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "browser": "156.0.8078.79",
+  "matrix": [
+    {
+      "name": "product-ordinary-1440",
+      "url": "http://127.0.0.1:37313/knowledge",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "dialogs": [
+        {
+          "text": "接收已确认知识\n\n直接接收已有的确认内容，保存在本地；云端提供可稍后单独选择。\n\n知识名称\n已确认正文\n保留已确认的业务背景、规则或口径，可使用 Markdown。\n分类、责任与适用条件\n来源、原件与确认依据\n可选概念、别名与关系\n\n点击接收建立正式本地确认版；不会自动发布、外发任务或生成其他业务对象。\n\n取消\n接收已确认知识",
+          "rect": {
+            "x": 350,
+            "y": 96.5,
+            "width": 740,
+            "height": 806.984375,
+            "top": 96.5,
+            "right": 1090,
+            "bottom": 903.484375,
+            "left": 350
+          },
+          "scrollWidth": 738,
+          "clientWidth": 738,
+          "bodyOverflow": "auto",
+          "footer": {
+            "x": 351,
+            "y": 831.484375,
+            "width": 738,
+            "height": 71,
+            "top": 831.484375,
+            "right": 1089,
+            "bottom": 902.484375,
+            "left": 351
+          }
+        }
+      ],
+      "focused": "INPUT"
+    },
+    {
+      "name": "product-reception-light-1440",
+      "url": "http://127.0.0.1:37313/knowledge",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "dialogs": [
+        {
+          "text": "接收所选知识\n\n材料将先可靠保存，再逐项建立本地确认版；不会启用语义或自动发布。\n\n这份包的来路\n独立来路（默认，不按名称或声明合并）\n\n同一来路由本次明确关联记录；包内作者、命名空间和摘要均不授信。\n\n示例定义\n\n实际正文已核对\n\n接收动作\n建立新本地知识\n修订已有准确本地版\n明确另建派生知识\n接收关系\n保原正文与声明\n明确适配本地内容\n采用范围\n正文及已核声明材料\n仅独立正文（明确排除语义/验证采用）\n核对原准确版与本次内容\n原声明与精度（完整保留）\n\n本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。\n\n取消\n确认接收 1 项知识",
+          "rect": {
+            "x": 350,
+            "y": 61.5625,
+            "width": 740,
+            "height": 876.859375,
+            "top": 61.5625,
+            "right": 1090,
+            "bottom": 938.421875,
+            "left": 350
+          },
+          "scrollWidth": 738,
+          "clientWidth": 738,
+          "bodyOverflow": "auto",
+          "footer": {
+            "x": 351,
+            "y": 866.421875,
+            "width": 738,
+            "height": 71,
+            "top": 866.421875,
+            "right": 1089,
+            "bottom": 937.421875,
+            "left": 351
+          }
+        }
+      ],
+      "focused": "SELECT"
+    },
+    {
+      "name": "product-reception-light-1024",
+      "url": "http://127.0.0.1:37313/knowledge",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "dialogs": [
+        {
+          "text": "接收所选知识\n\n材料将先可靠保存，再逐项建立本地确认版；不会启用语义或自动发布。\n\n这份包的来路\n独立来路（默认，不按名称或声明合并）\n\n同一来路由本次明确关联记录；包内作者、命名空间和摘要均不授信。\n\n示例定义\n\n实际正文已核对\n\n接收动作\n建立新本地知识\n修订已有准确本地版\n明确另建派生知识\n接收关系\n保原正文与声明\n明确适配本地内容\n采用范围\n正文及已核声明材料\n仅独立正文（明确排除语义/验证采用）\n核对原准确版与本次内容\n原声明与精度（完整保留）\n\n本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。\n\n取消\n确认接收 1 项知识",
+          "rect": {
+            "x": 142,
+            "y": 61.5625,
+            "width": 740,
+            "height": 876.859375,
+            "top": 61.5625,
+            "right": 882,
+            "bottom": 938.421875,
+            "left": 142
+          },
+          "scrollWidth": 738,
+          "clientWidth": 738,
+          "bodyOverflow": "auto",
+          "footer": {
+            "x": 143,
+            "y": 866.421875,
+            "width": 738,
+            "height": 71,
+            "top": 866.421875,
+            "right": 881,
+            "bottom": 937.421875,
+            "left": 143
+          }
+        }
+      ],
+      "focused": "INPUT"
+    },
+    {
+      "name": "product-reception-light-390",
+      "url": "http://127.0.0.1:37313/knowledge",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dialogs": [
+        {
+          "text": "接收所选知识\n\n材料将先可靠保存，再逐项建立本地确认版；不会启用语义或自动发布。\n\n这份包的来路\n独立来路（默认，不按名称或声明合并）\n\n同一来路由本次明确关联记录；包内作者、命名空间和摘要均不授信。\n\n示例定义\n\n实际正文已核对\n\n接收动作\n建立新本地知识\n修订已有准确本地版\n明确另建派生知识\n接收关系\n保原正文与声明\n明确适配本地内容\n采用范围\n正文及已核声明材料\n仅独立正文（明确排除语义/验证采用）\n核对原准确版与本次内容\n原声明与精度（完整保留）\n\n本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。\n\n取消\n确认接收 1 项知识",
+          "rect": {
+            "x": 12,
+            "y": 15,
+            "width": 366,
+            "height": 814,
+            "top": 15,
+            "right": 378,
+            "bottom": 829,
+            "left": 12
+          },
+          "scrollWidth": 364,
+          "clientWidth": 364,
+          "bodyOverflow": "auto",
+          "footer": {
+            "x": 13,
+            "y": 761,
+            "width": 364,
+            "height": 67,
+            "top": 761,
+            "right": 377,
+            "bottom": 828,
+            "left": 13
+          }
+        }
+      ],
+      "focused": "SELECT"
+    },
+    {
+      "name": "product-reception-dark-1440",
+      "url": "http://127.0.0.1:37313/knowledge",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "dialogs": [
+        {
+          "text": "接收所选知识\n\n材料将先可靠保存，再逐项建立本地确认版；不会启用语义或自动发布。\n\n这份包的来路\n独立来路（默认，不按名称或声明合并）\n\n同一来路由本次明确关联记录；包内作者、命名空间和摘要均不授信。\n\n示例定义\n\n实际正文已核对\n\n接收动作\n建立新本地知识\n修订已有准确本地版\n明确另建派生知识\n接收关系\n保原正文与声明\n明确适配本地内容\n采用范围\n正文及已核声明材料\n仅独立正文（明确排除语义/验证采用）\n核对原准确版与本次内容\n原声明与精度（完整保留）\n\n本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。\n\n取消\n确认接收 1 项知识",
+          "rect": {
+            "x": 350,
+            "y": 61.5625,
+            "width": 740,
+            "height": 876.859375,
+            "top": 61.5625,
+            "right": 1090,
+            "bottom": 938.421875,
+            "left": 350
+          },
+          "scrollWidth": 738,
+          "clientWidth": 738,
+          "bodyOverflow": "auto",
+          "footer": {
+            "x": 351,
+            "y": 866.421875,
+            "width": 738,
+            "height": 71,
+            "top": 866.421875,
+            "right": 1089,
+            "bottom": 937.421875,
+            "left": 351
+          }
+        }
+      ],
+      "focused": "SELECT"
+    },
+    {
+      "name": "product-reception-dark-1024",
+      "url": "http://127.0.0.1:37313/knowledge",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "dialogs": [
+        {
+          "text": "接收所选知识\n\n材料将先可靠保存，再逐项建立本地确认版；不会启用语义或自动发布。\n\n这份包的来路\n独立来路（默认，不按名称或声明合并）\n\n同一来路由本次明确关联记录；包内作者、命名空间和摘要均不授信。\n\n示例定义\n\n实际正文已核对\n\n接收动作\n建立新本地知识\n修订已有准确本地版\n明确另建派生知识\n接收关系\n保原正文与声明\n明确适配本地内容\n采用范围\n正文及已核声明材料\n仅独立正文（明确排除语义/验证采用）\n核对原准确版与本次内容\n原声明与精度（完整保留）\n\n本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。\n\n取消\n确认接收 1 项知识",
+          "rect": {
+            "x": 142,
+            "y": 61.5625,
+            "width": 740,
+            "height": 876.859375,
+            "top": 61.5625,
+            "right": 882,
+            "bottom": 938.421875,
+            "left": 142
+          },
+          "scrollWidth": 738,
+          "clientWidth": 738,
+          "bodyOverflow": "auto",
+          "footer": {
+            "x": 143,
+            "y": 866.421875,
+            "width": 738,
+            "height": 71,
+            "top": 866.421875,
+            "right": 881,
+            "bottom": 937.421875,
+            "left": 143
+          }
+        }
+      ],
+      "focused": "INPUT"
+    },
+    {
+      "name": "product-reception-dark-390",
+      "url": "http://127.0.0.1:37313/knowledge",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dialogs": [
+        {
+          "text": "接收所选知识\n\n材料将先可靠保存，再逐项建立本地确认版；不会启用语义或自动发布。\n\n这份包的来路\n独立来路（默认，不按名称或声明合并）\n\n同一来路由本次明确关联记录；包内作者、命名空间和摘要均不授信。\n\n示例定义\n\n实际正文已核对\n\n接收动作\n建立新本地知识\n修订已有准确本地版\n明确另建派生知识\n接收关系\n保原正文与声明\n明确适配本地内容\n采用范围\n正文及已核声明材料\n仅独立正文（明确排除语义/验证采用）\n核对原准确版与本次内容\n原声明与精度（完整保留）\n\n本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。\n\n取消\n确认接收 1 项知识",
+          "rect": {
+            "x": 12,
+            "y": 15,
+            "width": 366,
+            "height": 814,
+            "top": 15,
+            "right": 378,
+            "bottom": 829,
+            "left": 12
+          },
+          "scrollWidth": 364,
+          "clientWidth": 364,
+          "bodyOverflow": "auto",
+          "footer": {
+            "x": 13,
+            "y": 761,
+            "width": 364,
+            "height": 67,
+            "top": 761,
+            "right": 377,
+            "bottom": 828,
+            "left": 13
+          }
+        }
+      ],
+      "focused": "SELECT"
+    },
+    {
+      "name": "product-reception-system-1440",
+      "url": "http://127.0.0.1:37313/knowledge",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "dialogs": [
+        {
+          "text": "接收所选知识\n\n材料将先可靠保存，再逐项建立本地确认版；不会启用语义或自动发布。\n\n这份包的来路\n独立来路（默认，不按名称或声明合并）\n\n同一来路由本次明确关联记录；包内作者、命名空间和摘要均不授信。\n\n示例定义\n\n实际正文已核对\n\n接收动作\n建立新本地知识\n修订已有准确本地版\n明确另建派生知识\n接收关系\n保原正文与声明\n明确适配本地内容\n采用范围\n正文及已核声明材料\n仅独立正文（明确排除语义/验证采用）\n核对原准确版与本次内容\n原声明与精度（完整保留）\n\n本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。\n\n取消\n确认接收 1 项知识",
+          "rect": {
+            "x": 350,
+            "y": 61.5625,
+            "width": 740,
+            "height": 876.859375,
+            "top": 61.5625,
+            "right": 1090,
+            "bottom": 938.421875,
+            "left": 350
+          },
+          "scrollWidth": 738,
+          "clientWidth": 738,
+          "bodyOverflow": "auto",
+          "footer": {
+            "x": 351,
+            "y": 866.421875,
+            "width": 738,
+            "height": 71,
+            "top": 866.421875,
+            "right": 1089,
+            "bottom": 937.421875,
+            "left": 351
+          }
+        }
+      ],
+      "focused": "SELECT"
+    },
+    {
+      "name": "product-reception-system-1024",
+      "url": "http://127.0.0.1:37313/knowledge",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "dialogs": [
+        {
+          "text": "接收所选知识\n\n材料将先可靠保存，再逐项建立本地确认版；不会启用语义或自动发布。\n\n这份包的来路\n独立来路（默认，不按名称或声明合并）\n\n同一来路由本次明确关联记录；包内作者、命名空间和摘要均不授信。\n\n示例定义\n\n实际正文已核对\n\n接收动作\n建立新本地知识\n修订已有准确本地版\n明确另建派生知识\n接收关系\n保原正文与声明\n明确适配本地内容\n采用范围\n正文及已核声明材料\n仅独立正文（明确排除语义/验证采用）\n核对原准确版与本次内容\n原声明与精度（完整保留）\n\n本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。\n\n取消\n确认接收 1 项知识",
+          "rect": {
+            "x": 142,
+            "y": 61.5625,
+            "width": 740,
+            "height": 876.859375,
+            "top": 61.5625,
+            "right": 882,
+            "bottom": 938.421875,
+            "left": 142
+          },
+          "scrollWidth": 738,
+          "clientWidth": 738,
+          "bodyOverflow": "auto",
+          "footer": {
+            "x": 143,
+            "y": 866.421875,
+            "width": 738,
+            "height": 71,
+            "top": 866.421875,
+            "right": 881,
+            "bottom": 937.421875,
+            "left": 143
+          }
+        }
+      ],
+      "focused": "INPUT"
+    },
+    {
+      "name": "product-reception-system-390",
+      "url": "http://127.0.0.1:37313/knowledge",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dialogs": [
+        {
+          "text": "接收所选知识\n\n材料将先可靠保存，再逐项建立本地确认版；不会启用语义或自动发布。\n\n这份包的来路\n独立来路（默认，不按名称或声明合并）\n\n同一来路由本次明确关联记录；包内作者、命名空间和摘要均不授信。\n\n示例定义\n\n实际正文已核对\n\n接收动作\n建立新本地知识\n修订已有准确本地版\n明确另建派生知识\n接收关系\n保原正文与声明\n明确适配本地内容\n采用范围\n正文及已核声明材料\n仅独立正文（明确排除语义/验证采用）\n核对原准确版与本次内容\n原声明与精度（完整保留）\n\n本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。\n\n取消\n确认接收 1 项知识",
+          "rect": {
+            "x": 12,
+            "y": 15,
+            "width": 366,
+            "height": 814,
+            "top": 15,
+            "right": 378,
+            "bottom": 829,
+            "left": 12
+          },
+          "scrollWidth": 364,
+          "clientWidth": 364,
+          "bodyOverflow": "auto",
+          "footer": {
+            "x": 13,
+            "y": 761,
+            "width": 364,
+            "height": 67,
+            "top": 761,
+            "right": 377,
+            "bottom": 828,
+            "left": 13
+          }
+        }
+      ],
+      "focused": "SELECT"
+    },
+    {
+      "name": "product-accepted-receipt-1440",
+      "url": "http://127.0.0.1:37313/knowledge?reception=39bdb483-a152-41dc-9b97-6d70e12ac6b3",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "dialogs": [
+        {
+          "text": "知识接收 · 准确回执\n\n已形成逐项接收回执。材料、知识与语义分别记实。\n\n材料：所选材料已可靠保存 · 语义：未启用\n\n第1项 · 已接收\n\n准确本地版本已保留。\n\n语义：未请求启用\n\n打开准确知识 v1\n准确映射、范围与声明\n\n实际接收：agent · 12/12 00:24",
+          "rect": {
+            "x": 790,
+            "y": 0,
+            "width": 650,
+            "height": 1000,
+            "top": 0,
+            "right": 1440,
+            "bottom": 1000,
+            "left": 790
+          },
+          "scrollWidth": 649,
+          "clientWidth": 649,
+          "bodyOverflow": "auto"
+        }
+      ],
+      "focused": "BUTTON"
+    },
+    {
+      "name": "product-exact-reader-1440",
+      "url": "http://127.0.0.1:37313/knowledge?asset=3a9d8424-f26f-4946-b2e1-130b1fa0ed13&version=1",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "dialogs": [
+        {
+          "text": "知识 · 本地准确版本\n本地准确确认版 · 只读\n示例定义\nv1\n准确版本可读\n已确认正文\n分类 / 负责人\n未分类 · 待指定\n来源声明\n未记录\n本地接收\nagent · 12/12 00:24\n外部确认\n确认人未记录 · 确认时间未记录\n适用范围\n范围未记录\n条件 / 期限\n条件未记录\n确认正文\nExample\n准确来源与原件\n\n来源声明：未记录。来源文字不等于平台核真或原件授权。\n\n示例定义 · v1\n\n此版接收时选定的准确来源 · 原件字节\n\n查看原准确来源\n\n原来源预览另核当前资格；后来失读不抹上方独立确认正文。\n\n以下为此确认版保留的原来源与接收关系。知识可独立修订；外部声明未核真，不自动成为企业制度或本地负责人。\n\n原接收关系\n保原正文与声明\n原分类\n未声明（本地分类投影不替代原值）\n外部版标签\n未声明\n正文范围\n外部声明完整正文 · 语言未声明\n外部维护者\n未声明\n外部确认\n未声明 · 未声明\n声明有效期\n未声明 至 未声明\n完整原声明、来源位置与许可\n接收时来源身份与依据\n\n此版未另附本地原件；所选准确来源与确认正文分别保留。\n\n概念、别名与关系依据\n云端提供单独管理\n\n当前仅在本地保存；云端知识服务尚未接入，没有自动发布或对外授权。\n\n版本与记录\n发布这一版\n准备修订\n更多管理\n\n复制或下载不自动发布、授权，也不证明执行者已收到或采用。",
+          "rect": {
+            "x": 790,
+            "y": 0,
+            "width": 650,
+            "height": 1000,
+            "top": 0,
+            "right": 1440,
+            "bottom": 1000,
+            "left": 790
+          },
+          "scrollWidth": 649,
+          "clientWidth": 649,
+          "bodyOverflow": "auto"
+        }
+      ],
+      "focused": "SUMMARY"
+    },
+    {
+      "name": "product-exact-source-390",
+      "url": "http://127.0.0.1:37313/knowledge?asset=3a9d8424-f26f-4946-b2e1-130b1fa0ed13&version=1",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dialogs": [
+        {
+          "text": "知识 · 本地准确版本\n本地准确确认版 · 只读\n示例定义\nv1\n准确版本可读\n已确认正文\n分类 / 负责人\n未分类 · 待指定\n来源声明\n未记录\n本地接收\nagent · 12/12 00:24\n外部确认\n确认人未记录 · 确认时间未记录\n适用范围\n范围未记录\n条件 / 期限\n条件未记录\n确认正文\nExample\n准确来源与原件\n\n来源声明：未记录。来源文字不等于平台核真或原件授权。\n\n示例定义 · v1\n\n此版接收时选定的准确来源 · 原件字节\n\n查看原准确来源\n\n原来源预览另核当前资格；后来失读不抹上方独立确认正文。\n\n以下为此确认版保留的原来源与接收关系。知识可独立修订；外部声明未核真，不自动成为企业制度或本地负责人。\n\n原接收关系\n保原正文与声明\n原分类\n未声明（本地分类投影不替代原值）\n外部版标签\n未声明\n正文范围\n外部声明完整正文 · 语言未声明\n外部维护者\n未声明\n外部确认\n未声明 · 未声明\n声明有效期\n未声明 至 未声明\n完整原声明、来源位置与许可\n接收时来源身份与依据\n\n此版未另附本地原件；所选准确来源与确认正文分别保留。\n\n概念、别名与关系依据\n云端提供单独管理\n\n当前仅在本地保存；云端知识服务尚未接入，没有自动发布或对外授权。\n\n版本与记录\n发布这一版\n准备修订\n更多管理\n\n复制或下载不自动发布、授权，也不证明执行者已收到或采用。",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "top": 0,
+            "right": 390,
+            "bottom": 844,
+            "left": 0
+          },
+          "scrollWidth": 389,
+          "clientWidth": 389,
+          "bodyOverflow": "auto"
+        },
+        {
+          "text": "知识依据 · 原准确来源\n原领域准确来源 · 只读\n示例定义\nv1\n原件字节\nExample\n本地接收\nagent · 12/12 00:24\n规范包来源\nurn:uuid:11111111-1111-4111-8111-111111111111 · 外部声明，未核真\n原准确声明\nurn:uuid:11111111-1111-4111-8111-111111111111 / example-definition · v1\n\n以下为此确认版保留的原来源与接收关系。知识可独立修订；外部声明未核真，不自动成为企业制度或本地负责人。\n\n原接收关系\n保原正文与声明\n原分类\n未声明（本地分类投影不替代原值）\n外部版标签\n未声明\n正文范围\n外部声明完整正文 · 语言未声明\n外部维护者\n未声明\n外部确认\n未声明 · 未声明\n声明有效期\n未声明 至 未声明\n完整原声明、来源位置与许可\n\n原来源只读，新知识不接管原业务事实，也不授予原件、云端或模型提供权。\n\n返回知识准确版本",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "top": 0,
+            "right": 390,
+            "bottom": 844,
+            "left": 0
+          },
+          "scrollWidth": 389,
+          "clientWidth": 389,
+          "bodyOverflow": "auto"
+        }
+      ],
+      "focused": "BUTTON"
+    },
+    {
+      "name": "product-revise-before-refresh",
+      "url": "http://127.0.0.1:37313/knowledge",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "dialogs": [
+        {
+          "text": "接收所选知识\n\n材料将先可靠保存，再逐项建立本地确认版；不会启用语义或自动发布。\n\n这份包的来路\n独立来路（默认，不按名称或声明合并）\n明确归属同一来路：normal-minimal.zip · 12/12 00:24\n\n同一来路由本次明确关联记录；包内作者、命名空间和摘要均不授信。\n\n示例定义\n\n实际正文已核对\n\n接收动作\n建立新本地知识\n修订已有准确本地版\n明确另建派生知识\n选择待修订的准确知识版\n\n本地基准：示例定义 · v1 · revision 1。原版保持，本次明确确认才追加。\n\n接收关系\n保原正文与声明\n明确适配本地内容\n采用范围\n正文及已核声明材料\n仅独立正文（明确排除语义/验证采用）\n本次说明\n核对原准确版与本次内容\n原本地准确版（只读）\nExample\n本次外部正文预览\nExample\n\nSame exact producer/item/version, different formal bytes.\n\n片段仅供预览；保存使用已核对的完整原始字节，外部内容版不作为本地版号。\n\n核对全部本地字段变化\n原声明与精度（完整保留）\n\n本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。\n\n取消\n确认接收 1 项知识",
+          "rect": {
+            "x": 350,
+            "y": 30,
+            "width": 740,
+            "height": 940,
+            "top": 30,
+            "right": 1090,
+            "bottom": 970,
+            "left": 350
+          },
+          "scrollWidth": 738,
+          "clientWidth": 738,
+          "bodyOverflow": "auto",
+          "footer": {
+            "x": 351,
+            "y": 898,
+            "width": 738,
+            "height": 71,
+            "top": 898,
+            "right": 1089,
+            "bottom": 969,
+            "left": 351
+          }
+        }
+      ],
+      "focused": "SUMMARY"
+    },
+    {
+      "name": "restored-revision-state",
+      "action": "revise",
+      "baselineLabelCount": 0,
+      "oldBodyHeadingCount": 0,
+      "confirmEnabled": false,
+      "drafts": [
+        {
+          "workspaceId": "1a85a05f-edd2-42f9-83b6-361394292ee5",
+          "windowId": "ab8cfdfc-0bdc-4e77-8655-a0b1e1bfdc47",
+          "operationId": "98a8eda3-b6af-4481-a2a7-9a067b68300b",
+          "material": {
+            "workspaceId": "1a85a05f-edd2-42f9-83b6-361394292ee5",
+            "source": {
+              "kind": "zip",
+              "name": "normal-minimal.zip",
+              "sizeBytes": 1118,
+              "sha256": "2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a"
+            },
+            "operationId": "b1cbe09b-8bb0-4700-9926-944033792b54",
+            "intent": "save_materials",
+            "inspectionDigest": "c211028e1f23616bfa84524ca98ae3f7a227788db3520dba0289f05f7ea64668",
+            "selectedPaths": [
+              "manifest.json",
+              "content/example.md"
+            ]
+          },
+          "inspection": {
+            "contract": "aurora.knowledge-package-inspection/1",
+            "transport": "zip",
+            "structure": "valid",
+            "transportSha256": "2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a",
+            "manifestSha256": "82ea220d637ce8379d65d753118a7578507e264e972d4a76ee5eb72b2a9bdbd7",
+            "declaration": {
+              "contract": "aurora.knowledge-delivery-inspection/1",
+              "structure": "valid",
+              "header": {
+                "contract_id": "knowledge-delivery",
+                "contract_version": "0.1.0",
+                "schema_id": "urn:knowledge-delivery:manifest:0.1",
+                "producer_id": "urn:uuid:11111111-1111-4111-8111-111111111111",
+                "package_id": "reference-example",
+                "package_version": 1,
+                "files": [
+                  {
+                    "path": "content/example.md",
+                    "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d",
+                    "size_bytes": 10,
+                    "media_type": "text/markdown"
+                  }
+                ]
+              },
+              "manifestDigest": "69dec2386f2db5cef450046615b332364cdebc618d90bfed8e3aefc1146381be",
+              "items": [
+                {
+                  "index": 0,
+                  "state": "valid",
+                  "item": {
+                    "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+                    "item_id": "example-definition",
+                    "item_version": 1,
+                    "snapshot": {
+                      "name": "示例定义",
+                      "body": {
+                        "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d",
+                        "media_type": "text/markdown",
+                        "coverage": "full"
+                      }
+                    }
+                  },
+                  "fingerprint": "1319652d552f3196f86ca1ba5e87e2a81e07f5c84a89a319aa124a3a85a2c9e0",
+                  "category": {
+                    "state": "not_provided",
+                    "value": null
+                  },
+                  "semantics": [],
+                  "issues": []
+                }
+              ],
+              "issues": [],
+              "checks": {
+                "payload": "not_checked",
+                "dependencies": "not_checked",
+                "source": "unverified",
+                "knowledge": "not_requested",
+                "semantics": "not_requested"
+              }
+            },
+            "files": [
+              {
+                "path": "content/example.md",
+                "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d",
+                "sizeBytes": 10,
+                "mediaType": "text/markdown",
+                "state": "verified"
+              }
+            ],
+            "undeclaredFiles": [],
+            "items": [
+              {
+                "index": 0,
+                "body": "available",
+                "bodyPreview": "# Example\n",
+                "bodyCharacters": 10,
+                "dependencies": [],
+                "semantics": [],
+                "sources": [],
+                "problems": []
+              }
+            ],
+            "problems": [],
+            "checks": {
+              "payload": "checked",
+              "dependencies": "checked",
+              "source": "unverified",
+              "knowledge": "not_requested",
+              "semantics": "not_requested"
+            }
+          },
+          "selections": [
+            {
+              "index": 0,
+              "external": {
+                "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+                "item_id": "example-definition",
+                "item_version": 1,
+                "fingerprint": "1319652d552f3196f86ca1ba5e87e2a81e07f5c84a89a319aa124a3a85a2c9e0"
+              },
+              "action": "new",
+              "id": "2e08bbee-06a8-4625-b2b1-8b5db52e3cf7",
+              "baseline": null,
+              "scope": "body_declarations",
+              "relation": "original",
+              "snapshot": null,
+              "reason": ""
+            }
+          ],
+          "selected": [
+            0
+          ],
+          "originOperationId": null,
+          "submitted": false
+        },
+        {
+          "workspaceId": "1a85a05f-edd2-42f9-83b6-361394292ee5",
+          "windowId": "a3c6dace-e9b5-4b29-9987-784a60adf9ba",
+          "operationId": "41720833-940f-4352-9d1b-ddd9101255c2",
+          "material": {
+            "workspaceId": "1a85a05f-edd2-42f9-83b6-361394292ee5",
+            "source": {
+              "kind": "zip",
+              "name": "normal-minimal.zip",
+              "sizeBytes": 1118,
+              "sha256": "2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a"
+            },
+            "operationId": "93ebb0a5-0925-461c-b821-e9ff9c490a3b",
+            "intent": "save_materials",
+            "inspectionDigest": "c211028e1f23616bfa84524ca98ae3f7a227788db3520dba0289f05f7ea64668",
+            "selectedPaths": [
+              "manifest.json",
+              "content/example.md"
+            ]
+          },
+          "inspection": {
+            "contract": "aurora.knowledge-package-inspection/1",
+            "transport": "zip",
+            "structure": "valid",
+            "transportSha256": "2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a",
+            "manifestSha256": "82ea220d637ce8379d65d753118a7578507e264e972d4a76ee5eb72b2a9bdbd7",
+            "declaration": {
+              "contract": "aurora.knowledge-delivery-inspection/1",
+              "structure": "valid",
+              "header": {
+                "contract_id": "knowledge-delivery",
+                "contract_version": "0.1.0",
+                "schema_id": "urn:knowledge-delivery:manifest:0.1",
+                "producer_id": "urn:uuid:11111111-1111-4111-8111-111111111111",
+                "package_id": "reference-example",
+                "package_version": 1,
+                "files": [
+                  {
+                    "path": "content/example.md",
+                    "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d",
+                    "size_bytes": 10,
+                    "media_type": "text/markdown"
+                  }
+                ]
+              },
+              "manifestDigest": "69dec2386f2db5cef450046615b332364cdebc618d90bfed8e3aefc1146381be",
+              "items": [
+                {
+                  "index": 0,
+                  "state": "valid",
+                  "item": {
+                    "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+                    "item_id": "example-definition",
+                    "item_version": 1,
+                    "snapshot": {
+                      "name": "示例定义",
+                      "body": {
+                        "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d",
+                        "media_type": "text/markdown",
+                        "coverage": "full"
+                      }
+                    }
+                  },
+                  "fingerprint": "1319652d552f3196f86ca1ba5e87e2a81e07f5c84a89a319aa124a3a85a2c9e0",
+                  "category": {
+                    "state": "not_provided",
+                    "value": null
+                  },
+                  "semantics": [],
+                  "issues": []
+                }
+              ],
+              "issues": [],
+              "checks": {
+                "payload": "not_checked",
+                "dependencies": "not_checked",
+                "source": "unverified",
+                "knowledge": "not_requested",
+                "semantics": "not_requested"
+              }
+            },
+            "files": [
+              {
+                "path": "content/example.md",
+                "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d",
+                "sizeBytes": 10,
+                "mediaType": "text/markdown",
+                "state": "verified"
+              }
+            ],
+            "undeclaredFiles": [],
+            "items": [
+              {
+                "index": 0,
+                "body": "available",
+                "bodyPreview": "# Example\n",
+                "bodyCharacters": 10,
+                "dependencies": [],
+                "semantics": [],
+                "sources": [],
+                "problems": []
+              }
+            ],
+            "problems": [],
+            "checks": {
+              "payload": "checked",
+              "dependencies": "checked",
+              "source": "unverified",
+              "knowledge": "not_requested",
+              "semantics": "not_requested"
+            }
+          },
+          "selections": [
+            {
+              "index": 0,
+              "external": {
+                "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+                "item_id": "example-definition",
+                "item_version": 1,
+                "fingerprint": "1319652d552f3196f86ca1ba5e87e2a81e07f5c84a89a319aa124a3a85a2c9e0"
+              },
+              "action": "new",
+              "id": "b66ff855-2d32-4920-89f2-c002c2b21c58",
+              "baseline": null,
+              "scope": "body_declarations",
+              "relation": "original",
+              "snapshot": null,
+              "reason": ""
+            }
+          ],
+          "selected": [
+            0
+          ],
+          "originOperationId": null,
+          "submitted": false
+        },
+        {
+          "workspaceId": "1a85a05f-edd2-42f9-83b6-361394292ee5",
+          "windowId": "30ba9009-2bc7-43fd-9be3-dcaec7357adb",
+          "operationId": "6d6426cb-1820-4edb-99c7-207141f845bd",
+          "material": {
+            "workspaceId": "1a85a05f-edd2-42f9-83b6-361394292ee5",
+            "source": {
+              "kind": "zip",
+              "name": "same-version-different.zip",
+              "sizeBytes": 1177,
+              "sha256": "90ebfbb4a962f37143944e2abf1d4c476769eeaa94f5f5850915d37754ab4779"
+            },
+            "operationId": "31591359-4e4c-498d-9296-c1a47a79cad7",
+            "intent": "save_materials",
+            "inspectionDigest": "16085b9ab6013327916dc35ebd575e281fa8daa21e83fc75426d35fd8075b29b",
+            "selectedPaths": [
+              "manifest.json",
+              "content/example.md"
+            ]
+          },
+          "inspection": {
+            "contract": "aurora.knowledge-package-inspection/1",
+            "transport": "zip",
+            "structure": "valid",
+            "transportSha256": "90ebfbb4a962f37143944e2abf1d4c476769eeaa94f5f5850915d37754ab4779",
+            "manifestSha256": "a27ab91168c2418d8e1d962622e3bacb0296455525e61b2c6e5b4ecd109eddaf",
+            "declaration": {
+              "contract": "aurora.knowledge-delivery-inspection/1",
+              "structure": "valid",
+              "header": {
+                "contract_id": "knowledge-delivery",
+                "contract_version": "0.1.0",
+                "schema_id": "urn:knowledge-delivery:manifest:0.1",
+                "producer_id": "urn:uuid:11111111-1111-4111-8111-111111111111",
+                "package_id": "reference-example",
+                "package_version": 1,
+                "files": [
+                  {
+                    "path": "content/example.md",
+                    "sha256": "e31cd92712b9b3fcc78a52abb68966dd1b42a1342164c9a705f0e40932ba4806",
+                    "size_bytes": 69,
+                    "media_type": "text/markdown"
+                  }
+                ]
+              },
+              "manifestDigest": "654e8a8aee82fc1715a819b70328b08bc007bed804f5e5acceeef7b821fafcfc",
+              "items": [
+                {
+                  "index": 0,
+                  "state": "valid",
+                  "item": {
+                    "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+                    "item_id": "example-definition",
+                    "item_version": 1,
+                    "snapshot": {
+                      "name": "示例定义",
+                      "body": {
+                        "sha256": "e31cd92712b9b3fcc78a52abb68966dd1b42a1342164c9a705f0e40932ba4806",
+                        "media_type": "text/markdown",
+                        "coverage": "full"
+                      }
+                    }
+                  },
+                  "fingerprint": "4c0495755cfd4172f12e7fbd8710ad6986dfcd5527472334ba04f2d900249816",
+                  "category": {
+                    "state": "not_provided",
+                    "value": null
+                  },
+                  "semantics": [],
+                  "issues": []
+                }
+              ],
+              "issues": [],
+              "checks": {
+                "payload": "not_checked",
+                "dependencies": "not_checked",
+                "source": "unverified",
+                "knowledge": "not_requested",
+                "semantics": "not_requested"
+              }
+            },
+            "files": [
+              {
+                "path": "content/example.md",
+                "sha256": "e31cd92712b9b3fcc78a52abb68966dd1b42a1342164c9a705f0e40932ba4806",
+                "sizeBytes": 69,
+                "mediaType": "text/markdown",
+                "state": "verified"
+              }
+            ],
+            "undeclaredFiles": [],
+            "items": [
+              {
+                "index": 0,
+                "body": "available",
+                "bodyPreview": "# Example\n\nSame exact producer/item/version, different formal bytes.\n",
+                "bodyCharacters": 69,
+                "dependencies": [],
+                "semantics": [],
+                "sources": [],
+                "problems": []
+              }
+            ],
+            "problems": [],
+            "checks": {
+              "payload": "checked",
+              "dependencies": "checked",
+              "source": "unverified",
+              "knowledge": "not_requested",
+              "semantics": "not_requested"
+            }
+          },
+          "selections": [
+            {
+              "index": 0,
+              "external": {
+                "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+                "item_id": "example-definition",
+                "item_version": 1,
+                "fingerprint": "4c0495755cfd4172f12e7fbd8710ad6986dfcd5527472334ba04f2d900249816"
+              },
+              "action": "revise",
+              "id": "3a9d8424-f26f-4946-b2e1-130b1fa0ed13",
+              "baseline": {
+                "revision": 1,
+                "version": 1,
+                "fingerprint": "6884c4e79133bfe5783d637458c86c18656d8f9c0c8086ce89fff2356123aefe"
+              },
+              "scope": "body_declarations",
+              "relation": "original",
+              "snapshot": null,
+              "reason": ""
+            }
+          ],
+          "selected": [
+            0
+          ],
+          "originOperationId": null,
+          "submitted": false
+        },
+        {
+          "workspaceId": "1a85a05f-edd2-42f9-83b6-361394292ee5",
+          "windowId": "93f1cd0c-4099-491f-8b41-9486ab0e5769",
+          "operationId": "57cd468d-cc3c-4b92-8bc8-53a09e7efb94",
+          "material": {
+            "workspaceId": "1a85a05f-edd2-42f9-83b6-361394292ee5",
+            "source": {
+              "kind": "zip",
+              "name": "normal-minimal.zip",
+              "sizeBytes": 1118,
+              "sha256": "2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a"
+            },
+            "operationId": "366fe2e0-6a1a-4a7e-8648-143258f2469f",
+            "intent": "save_materials",
+            "inspectionDigest": "c211028e1f23616bfa84524ca98ae3f7a227788db3520dba0289f05f7ea64668",
+            "selectedPaths": [
+              "manifest.json",
+              "content/example.md"
+            ]
+          },
+          "inspection": {
+            "contract": "aurora.knowledge-package-inspection/1",
+            "transport": "zip",
+            "structure": "valid",
+            "transportSha256": "2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a",
+            "manifestSha256": "82ea220d637ce8379d65d753118a7578507e264e972d4a76ee5eb72b2a9bdbd7",
+            "declaration": {
+              "contract": "aurora.knowledge-delivery-inspection/1",
+              "structure": "valid",
+              "header": {
+                "contract_id": "knowledge-delivery",
+                "contract_version": "0.1.0",
+                "schema_id": "urn:knowledge-delivery:manifest:0.1",
+                "producer_id": "urn:uuid:11111111-1111-4111-8111-111111111111",
+                "package_id": "reference-example",
+                "package_version": 1,
+                "files": [
+                  {
+                    "path": "content/example.md",
+                    "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d",
+                    "size_bytes": 10,
+                    "media_type": "text/markdown"
+                  }
+                ]
+              },
+              "manifestDigest": "69dec2386f2db5cef450046615b332364cdebc618d90bfed8e3aefc1146381be",
+              "items": [
+                {
+                  "index": 0,
+                  "state": "valid",
+                  "item": {
+                    "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+                    "item_id": "example-definition",
+                    "item_version": 1,
+                    "snapshot": {
+                      "name": "示例定义",
+                      "body": {
+                        "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d",
+                        "media_type": "text/markdown",
+                        "coverage": "full"
+                      }
+                    }
+                  },
+                  "fingerprint": "1319652d552f3196f86ca1ba5e87e2a81e07f5c84a89a319aa124a3a85a2c9e0",
+                  "category": {
+                    "state": "not_provided",
+                    "value": null
+                  },
+                  "semantics": [],
+                  "issues": []
+                }
+              ],
+              "issues": [],
+              "checks": {
+                "payload": "not_checked",
+                "dependencies": "not_checked",
+                "source": "unverified",
+                "knowledge": "not_requested",
+                "semantics": "not_requested"
+              }
+            },
+            "files": [
+              {
+                "path": "content/example.md",
+                "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d",
+                "sizeBytes": 10,
+                "mediaType": "text/markdown",
+                "state": "verified"
+              }
+            ],
+            "undeclaredFiles": [],
+            "items": [
+              {
+                "index": 0,
+                "body": "available",
+                "bodyPreview": "# Example\n",
+                "bodyCharacters": 10,
+                "dependencies": [],
+                "semantics": [],
+                "sources": [],
+                "problems": []
+              }
+            ],
+            "problems": [],
+            "checks": {
+              "payload": "checked",
+              "dependencies": "checked",
+              "source": "unverified",
+              "knowledge": "not_requested",
+              "semantics": "not_requested"
+            }
+          },
+          "selections": [
+            {
+              "index": 0,
+              "external": {
+                "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+                "item_id": "example-definition",
+                "item_version": 1,
+                "fingerprint": "1319652d552f3196f86ca1ba5e87e2a81e07f5c84a89a319aa124a3a85a2c9e0"
+              },
+              "action": "new",
+              "id": "bee7eb72-e4a4-4c59-b969-dcc238c9052f",
+              "baseline": null,
+              "scope": "body_declarations",
+              "relation": "original",
+              "snapshot": null,
+              "reason": ""
+            }
+          ],
+          "selected": [
+            0
+          ],
+          "originOperationId": null,
+          "submitted": false
+        }
+      ]
+    },
+    {
+      "name": "product-revise-restored",
+      "url": "http://127.0.0.1:37313/knowledge",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "dialogs": [
+        {
+          "text": "接收所选知识\n\n材料将先可靠保存，再逐项建立本地确认版；不会启用语义或自动发布。\n\n如原材料尚未完成，补选本稿同一包\n这份包的来路\n独立来路（默认，不按名称或声明合并）\n明确归属同一来路：normal-minimal.zip · 12/12 00:24\n\n同一来路由本次明确关联记录；包内作者、命名空间和摘要均不授信。\n\n示例定义\n\n实际正文已核对\n\n接收动作\n建立新本地知识\n修订已有准确本地版\n明确另建派生知识\n选择待修订的准确知识版\n接收关系\n保原正文与声明\n明确适配本地内容\n采用范围\n正文及已核声明材料\n仅独立正文（明确排除语义/验证采用）\n本次说明\n核对原准确版与本次内容\n原声明与精度（完整保留）\n\n本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。\n\n取消\n确认接收 1 项知识",
+          "rect": {
+            "x": 350,
+            "y": 30,
+            "width": 740,
+            "height": 940,
+            "top": 30,
+            "right": 1090,
+            "bottom": 970,
+            "left": 350
+          },
+          "scrollWidth": 738,
+          "clientWidth": 738,
+          "bodyOverflow": "auto",
+          "footer": {
+            "x": 351,
+            "y": 898,
+            "width": 738,
+            "height": 71,
+            "top": 898,
+            "right": 1089,
+            "bottom": 969,
+            "left": 351
+          }
+        }
+      ],
+      "focused": "INPUT"
+    },
+    {
+      "name": "product-valid-long-metadata-before-confirm",
+      "url": "http://127.0.0.1:37313/knowledge",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "dialogs": [
+        {
+          "text": "接收所选知识\n\n材料将先可靠保存，再逐项建立本地确认版；不会启用语义或自动发布。\n\n这份包的来路\n独立来路（默认，不按名称或声明合并）\n明确归属同一来路：normal-minimal.zip · 12/12 00:24\n\n同一来路由本次明确关联记录；包内作者、命名空间和摘要均不授信。\n\n示例定义\n\n实际正文已核对\n\n接收动作\n建立新本地知识\n修订已有准确本地版\n明确另建派生知识\n接收关系\n保原正文与声明\n明确适配本地内容\n采用范围\n正文及已核声明材料\n仅独立正文（明确排除语义/验证采用）\n核对原准确版与本次内容\n原声明与精度（完整保留）\n\n本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。\n\n取消\n确认接收 1 项知识",
+          "rect": {
+            "x": 350,
+            "y": 61.5625,
+            "width": 740,
+            "height": 876.859375,
+            "top": 61.5625,
+            "right": 1090,
+            "bottom": 938.421875,
+            "left": 350
+          },
+          "scrollWidth": 738,
+          "clientWidth": 738,
+          "bodyOverflow": "auto",
+          "footer": {
+            "x": 351,
+            "y": 866.421875,
+            "width": 738,
+            "height": 71,
+            "top": 866.421875,
+            "right": 1089,
+            "bottom": 937.421875,
+            "left": 351
+          }
+        }
+      ],
+      "focused": "SELECT"
+    },
+    {
+      "name": "product-valid-long-metadata-failed",
+      "url": "http://127.0.0.1:37313/knowledge?reception=70256d99-0911-4a0d-b262-d771b45f5ddb",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "dialogs": [
+        {
+          "text": "知识接收 · 准确回执\n\n已形成逐项接收回执。材料、知识与语义分别记实。\n\n材料：所选材料已可靠保存 · 语义：未启用\n\n第1项 · 未确认成功\n\n本项未能确认；原材料与成功项保持。\n\n语义：未请求启用\n\n核对准确原因并作新的明确选择；不重放成功项。\n\n准确映射、范围与声明\n\n实际接收：agent · 12/12 00:24",
+          "rect": {
+            "x": 790,
+            "y": 0,
+            "width": 650,
+            "height": 1000,
+            "top": 0,
+            "right": 1440,
+            "bottom": 1000,
+            "left": 790
+          },
+          "scrollWidth": 649,
+          "clientWidth": 649,
+          "bodyOverflow": "auto"
+        }
+      ],
+      "focused": "BUTTON"
+    },
+    {
+      "name": "product-partial-receipt",
+      "url": "http://127.0.0.1:37313/knowledge?reception=338e00d4-d0e9-494b-acd1-d765c6e367f3",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "dialogs": [
+        {
+          "text": "知识接收 · 准确回执\n\n已形成逐项接收回执。材料、知识与语义分别记实。\n\n材料：所选材料已可靠保存 · 语义：未启用\n\n第1项 · 已接收\n\n准确本地版本已保留。\n\n语义：未请求启用\n\n打开准确知识 v1\n准确映射、范围与声明\n第2项 · 受阻\n\n所选声明、准确身份、指纹或正文未通过核对；保留原选择与材料。\n\n语义：未请求启用\n\n核对原准确材料后，以新的明确选择提交。\n\n准确映射、范围与声明\n\n实际接收：agent · 12/12 00:24",
+          "rect": {
+            "x": 790,
+            "y": 0,
+            "width": 650,
+            "height": 1000,
+            "top": 0,
+            "right": 1440,
+            "bottom": 1000,
+            "left": 790
+          },
+          "scrollWidth": 649,
+          "clientWidth": 649,
+          "bodyOverflow": "auto"
+        }
+      ],
+      "focused": "BUTTON"
+    }
+  ],
+  "errors": [],
+  "firstReceipt": {
+    "contract": "aurora.knowledge-reception-receipt/1",
+    "receiptId": "9c81a494-3fb2-401f-adaf-11cccef55344",
+    "operationId": "39bdb483-a152-41dc-9b97-6d70e12ac6b3",
+    "requestDigest": "fc006ab0df5cc29e6be996131245fdac445c762f969b8cda8b1fae2f2c39593d",
+    "workspaceRef": "1a85a05f-edd2-42f9-83b6-361394292ee5",
+    "package": {
+      "producer_id": "urn:uuid:11111111-1111-4111-8111-111111111111",
+      "package_id": "reference-example",
+      "package_version": 1,
+      "manifestDigest": "69dec2386f2db5cef450046615b332364cdebc618d90bfed8e3aefc1146381be"
+    },
+    "items": [
+      {
+        "index": 0,
+        "external": {
+          "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+          "item_id": "example-definition",
+          "item_version": 1,
+          "fingerprint": "1319652d552f3196f86ca1ba5e87e2a81e07f5c84a89a319aa124a3a85a2c9e0"
+        },
+        "knowledge": {
+          "state": "accepted",
+          "local": {
+            "workspaceId": "1a85a05f-edd2-42f9-83b6-361394292ee5",
+            "id": "3a9d8424-f26f-4946-b2e1-130b1fa0ed13",
+            "version": 1,
+            "fingerprint": "6884c4e79133bfe5783d637458c86c18656d8f9c0c8086ce89fff2356123aefe"
+          }
+        },
+        "semantics": {
+          "state": "not_requested",
+          "reason": "未启用语义引擎。"
+        },
+        "reason": null,
+        "actualScope": [
+          "body",
+          "declared_metadata",
+          "exact_source"
+        ],
+        "nextStep": null,
+        "materials": [
+          {
+            "purpose": "knowledge_package_transport",
+            "id": "06a1ff1a-f0bc-40e8-8a19-f101c92e075c",
+            "workspaceId": "1a85a05f-edd2-42f9-83b6-361394292ee5",
+            "operationId": "92c39905-f9ac-4ac6-8281-af1a5f980b07",
+            "name": "normal-minimal.zip",
+            "sizeBytes": 1118,
+            "sha256": "2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a",
+            "mediaType": "application/zip",
+            "representation": {
+              "kind": "original_bytes"
+            },
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "savedAt": "2026-12-11T16:24:07.788Z"
+          },
+          {
+            "id": "e5125806-be0c-4019-8664-65225e919998",
+            "workspaceId": "1a85a05f-edd2-42f9-83b6-361394292ee5",
+            "operationId": "05aa7b12-bc70-404b-933f-d41b62c7866f",
+            "name": "manifest.json",
+            "sizeBytes": 872,
+            "sha256": "82ea220d637ce8379d65d753118a7578507e264e972d4a76ee5eb72b2a9bdbd7",
+            "mediaType": "application/json",
+            "representation": {
+              "kind": "original_bytes"
+            },
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "savedAt": "2026-12-11T16:24:07.801Z"
+          },
+          {
+            "id": "c70c8871-4a42-4137-b553-6516d0e99ea5",
+            "workspaceId": "1a85a05f-edd2-42f9-83b6-361394292ee5",
+            "operationId": "d288859c-3841-4062-aa2b-0f88ece0dcd6",
+            "name": "example.md",
+            "sizeBytes": 10,
+            "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d",
+            "mediaType": "text/markdown",
+            "representation": {
+              "kind": "original_bytes"
+            },
+            "actor": {
+              "kind": "local",
+              "id": "local:1000",
+              "name": "agent"
+            },
+            "savedAt": "2026-12-11T16:24:07.816Z"
+          }
+        ],
+        "sourceMapping": {
+          "external": {
+            "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+            "item_id": "example-definition",
+            "item_version": 1,
+            "fingerprint": "1319652d552f3196f86ca1ba5e87e2a81e07f5c84a89a319aa124a3a85a2c9e0"
+          },
+          "local": {
+            "workspaceId": "1a85a05f-edd2-42f9-83b6-361394292ee5",
+            "id": "3a9d8424-f26f-4946-b2e1-130b1fa0ed13",
+            "version": 1,
+            "fingerprint": "6884c4e79133bfe5783d637458c86c18656d8f9c0c8086ce89fff2356123aefe"
+          },
+          "relation": "original",
+          "originId": "013592a1-8792-4b3e-93af-5e17d378b3fb",
+          "sourceReference": {
+            "kind": "package",
+            "workspaceId": "1a85a05f-edd2-42f9-83b6-361394292ee5",
+            "id": "5106addd-3e75-4068-a264-d4518ee236ad",
+            "version": 1,
+            "fingerprint": "1319652d552f3196f86ca1ba5e87e2a81e07f5c84a89a319aa124a3a85a2c9e0"
+          }
+        },
+        "externalConfirmation": null
+      }
+    ],
+    "actor": {
+      "kind": "local",
+      "id": "local:1000",
+      "name": "agent"
+    },
+    "recordedAt": "2026-12-11T16:24:07.853Z"
+  }
+}

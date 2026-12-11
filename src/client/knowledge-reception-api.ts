@@ -85,15 +85,15 @@ const value=await request(`/api/knowledge-packages/receptions/${id}`,(x):x is Kn
 if(value.receipt)await bound(value.receipt,value.input);
 return value;
 },
- 
+
 receive,
- 
+
 async resume(input:KnowledgeReceptionInput,signal?:AbortSignal,files:PackageSelectedFiles|null=null){
 const found=await request(`/api/knowledge-packages/receptions/${input.operationId}`,(x):x is KnowledgeReceptionOperation=>receptionOperation(x,input.workspaceId,input.operationId)&&canonicalJson(x.input)===canonicalJson(input),undefined,signal);
 if(found.receipt)return bound(found.receipt,input);
 if(files!==null)return receive(input,files,signal);
 return bound(await request(`/api/knowledge-packages/receptions/${input.operationId}/resume`,(x):x is KnowledgeReceptionReceipt=>receptionReceipt(x,input.workspaceId,input.operationId),JSON.stringify({workspaceId:input.workspaceId}),signal,true),input);
 },
- 
+
 directory:(w:string,offset=0,signal?:AbortSignal)=>request(`/api/knowledge-packages/receptions?offset=${offset}`,(x):x is KnowledgeReceptionDirectory=>v.record(x)&&x.contract==='aurora.knowledge-receptions/1'&&x.workspaceId===w&&x.offset===offset&&v.integer(x.total)&&Array.isArray(x.items)&&x.items.length===Math.min(50,Math.max(0,x.total-offset))&&new Set(x.items.map(i=>v.record(i)?i.operationId:null)).size===x.items.length&&x.items.every(i=>v.record(i)&&v.id(i.operationId)&&v.str(i.name)&&['pending','completed'].includes(String(i.status))&&v.instant(i.recordedAt))&&x.nextOffset===(offset+x.items.length<x.total?offset+x.items.length:null),undefined,signal)};
 }

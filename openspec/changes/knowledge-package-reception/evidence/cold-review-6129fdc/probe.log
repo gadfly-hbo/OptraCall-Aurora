@@ -1,0 +1,6 @@
+control valid valid accepted 
+long-confirmation valid valid failed 本项未能确认；原材料与成功项保持。
+supplementary-name valid valid failed 本项未能确认；原材料与成功项保持。
+supplementary-tag valid valid failed 本项未能确认；原材料与成功项保持。
+material-only-same-version-conflict accepted
+{"dir":"/workspace/artifacts/kc4-cold-review-6129fdc/probe-data-CxW09p","counts":{"knowledge_assets":2,"knowledge_versions":2,"knowledge_package_sources":5,"knowledge_reception_mappings":2,"root_operations":36}}

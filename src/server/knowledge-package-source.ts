@@ -30,7 +30,7 @@ kind:'package'
 }>,snapshot:KnowledgeSourceSnapshot){
 if(canonicalJson(current(ref))!==canonicalJson(snapshot))throw new RootCommandError('REVISION_CONFLICT');
 },
-  
+
 async read(ref:Extract<KnowledgeSourceRef,{
 kind:'package'
 }>,signal?:AbortSignal){

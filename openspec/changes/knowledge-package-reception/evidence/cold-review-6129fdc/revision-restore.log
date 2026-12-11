@@ -1,0 +1,14 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.click: Error: strict mode violation: getByRole('button', { name: /继续知识接收稿|另存独立接收稿/ }) resolved to 2 elements:
+    1) <button class="btn secondary small">另存独立接收稿</button> aka getByRole('button', { name: '另存独立接收稿' })
+    2) <button class="btn secondary small">继续知识接收稿</button> aka getByRole('button', { name: '继续知识接收稿' })
+
+Call log:
+[2m  - waiting for getByRole('button', { name: /继续知识接收稿|另存独立接收稿/ })[22m
+
+    at /workspace/artifacts/kc4-cold-review-6129fdc/revision-restore-probe.mjs:7:181
+
+Node.js v26.14.0

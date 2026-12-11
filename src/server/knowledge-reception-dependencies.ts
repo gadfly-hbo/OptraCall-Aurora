@@ -43,14 +43,14 @@ return false;
 }
     originalQueue.push(origin.declaration);
 return true;
-   
+
 }catch(e){
 if(signal?.aborted||e instanceof RootCommandError&&e.code==='STORAGE_UNKNOWN')throw e;
 }
-  
+
 }
   return false;
- 
+
 }
  const blocked=(message:string)=>({ok:false,
 reason:message,
@@ -64,7 +64,7 @@ let dependencies:Pick<PackageDependencyInspection,'reference'|'requiredFor'|'str
 if(visitedPacket.has(index))continue;visitedPacket.add(index);
    if(!ownBody(index))return blocked('所选原正文或身份自身未通过核对，不能借其他好项替代。');
    dependencies=inspection.items[index]!.dependencies;
-  
+
 }else{
    const original=originalQueue[originalIndex++]!;
    dependencies=[...(original.snapshot.dependencies??[]),...(original.snapshot.verification??[]).flatMap(v=>(v.dependencies??[]).map(d=>({...d,
@@ -77,7 +77,7 @@ item_version:d.item_version,
 requiredFor:d.required_for,
 strength:d.strength,
 scope:d.scope??null}));
-  
+
 }
   for(const dependency of dependencies){
    if(++edges>100000)return blocked('准确依赖闭包超过当前有界上限；未截断或猜测可用。');
@@ -89,9 +89,9 @@ if(!visitedPacket.has(target))packetQueue.push(target);
 continue;
 }
    if(!await stored(ref))return blocked(reason??'必要依赖缺少当前可读的准确原材料或来源映射；没有用适配后的本地正文代替。');
-  
+
 }
- 
+
 }
  return {ok:true,
 reason:null,

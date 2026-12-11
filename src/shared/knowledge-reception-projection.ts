@@ -1,3 +1,4 @@
+import {knowledgeTextLength} from './knowledge-input.ts';
 import {emptyKnowledgeSnapshot} from './knowledge-contracts.ts';
 import type {KnowledgeDraftSnapshot} from './knowledge-contracts.ts';
 import type {KnowledgeDeliveryItem} from './knowledge-delivery-contracts.ts';
@@ -17,7 +18,7 @@ category:category[x.category??'']??'未分类',
 summary:x.summary??'',
 tags:[...new Set((x.tags??[]).map(t=>t.trim()))],
 scope:x.applicability?.scope??'',
-conditions:(x.applicability?.conditions??[]).join('\n').length<=20000?(x.applicability?.conditions??[]).join('\n'):'',
+conditions:knowledgeTextLength((x.applicability?.conditions??[]).join('\n'))<=20000?(x.applicability?.conditions??[]).join('\n'):'',
 validFrom:x.applicability?.validity?.start?.precision==='date'?x.applicability.validity.start.value:null,
 validUntil:x.applicability?.validity?.end?.precision==='date'?x.applicability.validity.end.value:null,
 externalConfirmation:{by:x.external_confirmation?.by??null,

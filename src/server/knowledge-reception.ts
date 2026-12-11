@@ -138,7 +138,8 @@ return result;
   const scopeList=selected.scope==='body'?['body','exact_source']:['body','declared_metadata','exact_source',...(item.snapshot.semantics?.length?['declared_semantics']:[]),...(item.snapshot.verification?.length?['declared_verification']:[])];
   const existing=db.prepare(`SELECT s.snapshot_json,m.knowledge_id,m.version,m.fingerprint FROM knowledge_reception_mappings m JOIN knowledge_package_sources s ON s.id=m.source_id WHERE m.workspace_id=? AND json_extract(s.snapshot_json,'$.origin.originId')=? AND json_extract(s.snapshot_json,'$.origin.declaration.namespace')=? AND json_extract(s.snapshot_json,'$.origin.declaration.item_id')=? AND json_extract(s.snapshot_json,'$.reference.version')=? AND json_extract(s.snapshot_json,'$.reference.fingerprint')=? AND m.scope_json=? AND m.relation=? ORDER BY m.rowid LIMIT 1`).get(w,originId,external.namespace,external.item_id,external.item_version,external.fingerprint,JSON.stringify(scopeList),selected.relation);
   const packageConflict=db.prepare(`SELECT 1 FROM knowledge_package_sources s JOIN knowledge_reception_mappings m ON m.source_id=s.id WHERE s.workspace_id=? AND json_extract(s.snapshot_json,'$.origin.originId')=? AND json_extract(s.snapshot_json,'$.origin.package.producer_id')=? AND json_extract(s.snapshot_json,'$.origin.package.package_id')=? AND json_extract(s.snapshot_json,'$.origin.package.package_version')=? AND json_extract(s.snapshot_json,'$.origin.package.manifestDigest')<>? LIMIT 1`).get(w,originId,header.producer_id,header.package_id,header.package_version,material.inspection.declaration!.manifestDigest!);
-if(packageConflict)fail('REVISION_CONFLICT');
+const materialConflict=db.prepare(`SELECT 1 FROM knowledge_package_intents p JOIN root_operations o ON o.id=p.operation_id AND o.workspace_id=p.workspace_id AND o.actor_id=p.actor_id WHERE p.workspace_id=? AND p.actor_id=? AND json_extract(p.plan_json,'$.origin.id')=? AND json_extract(o.result_json,'$.contract')='aurora.knowledge-package-material-receipt/1' AND json_extract(p.plan_json,'$.inspection.declaration.header.producer_id')=? AND json_extract(p.plan_json,'$.inspection.declaration.header.package_id')=? AND json_extract(p.plan_json,'$.inspection.declaration.header.package_version')=? AND json_extract(p.plan_json,'$.inspection.declaration.manifestDigest')<>? LIMIT 1`).get(w,actor.id,originId,header.producer_id,header.package_id,header.package_version,material.inspection.declaration!.manifestDigest!);
+if(packageConflict||materialConflict)fail('REVISION_CONFLICT');
   // A new import of an already adopted exact external version does not roll back a later enterprise edit.
   if(existing&&selected.action==='new'&&selected.snapshot===null){
 const local={workspaceId:w,
@@ -247,7 +248,7 @@ kind:'package'
 reason:null,
 actualScope:scopeList,
 nextStep:null};
- 
+
 }
  function alreadyAdopted(input:KnowledgeReceptionInput,selected:KnowledgeReceptionSelection,material:PackageMaterialReceipt):KnowledgeReceptionItemResult|null{
  const intent=db.prepare('SELECT * FROM knowledge_reception_writes WHERE operation_id=?').get(child(input.operationId,'knowledge',selected.index));
@@ -317,7 +318,7 @@ relation:source.origin.relation,
 originId:source.origin.originId,
 sourceReference:source.reference},
 externalConfirmation:source.origin.declaration.snapshot.external_confirmation??null};
- 
+
 }
  async function continueSealedWrite(input:KnowledgeReceptionInput,selected:KnowledgeReceptionSelection,material:PackageMaterialReceipt,signal?:AbortSignal){
 const id=child(input.operationId,'knowledge',selected.index),intent=db.prepare('SELECT * FROM knowledge_reception_writes WHERE operation_id=?').get(id);
@@ -408,7 +409,7 @@ manifestDigest:material.inspection.declaration.manifestDigest}:null,
 items,
 actor,
 recordedAt:new Date().toISOString()} as KnowledgeReceptionReceipt),fail);
- 
+
 }
  return {operation,
 directory(space,offset=0){

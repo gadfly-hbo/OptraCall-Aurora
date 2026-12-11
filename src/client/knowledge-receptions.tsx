@@ -68,6 +68,26 @@ const c=new AbortController();
 void packages.directory(workspaceId,0,c.signal).then(setSources).catch(()=>{});
 return()=>c.abort();
 },[workspaceId]);
+ const [basisStates,setBasisStates]=useState<Record<number,{key:string;state:'loading'|'ready'|'changed'|'failed'}>>({}),[basisRetry,setBasisRetry]=useState(0);
+ const basisKey=(s:KnowledgeReceptionSelection)=>canonicalJson([s.id,s.baseline]);
+ const revisionSelections=selections.filter(s=>s.action==='revise'&&s.baseline!==null),revisionKey=canonicalJson(revisionSelections.map(s=>[s.index,s.id,s.baseline]));
+ useEffect(()=>{
+ const c=new AbortController();
+ setBases({});
+ setBasisStates(Object.fromEntries(revisionSelections.map(s=>[s.index,{key:basisKey(s),state:'loading' as const}])));
+ for(const s of revisionSelections){
+ const baseline=s.baseline!,key=basisKey(s);
+ void knowledge.version(workspaceId,s.id,baseline.version,c.signal).then(v=>{
+ if(c.signal.aborted)return;
+ const exact=v.version.fingerprint===baseline.fingerprint;
+ if(exact)setBases(rows=>({...rows,[s.index]:v}));
+ setBasisStates(rows=>({...rows,[s.index]:{key,state:exact&&v.item.revision===baseline.revision&&v.item.currentVersion===baseline.version?'ready':'changed'}}));
+ }).catch(()=>{if(!c.signal.aborted)setBasisStates(rows=>({...rows,[s.index]:{key,state:'failed'}}));});
+ }
+ return()=>c.abort();
+ // Only the frozen identity/baseline changes the read; editing a reason never substitutes a target.
+ },[workspaceId,revisionKey,basisRetry]);
+ function basisReady(s:KnowledgeReceptionSelection){const state=basisStates[s.index];return state?.key===basisKey(s)&&state.state==='ready';}
  const picking=useRef(0);
 const editor=useRef<ReceptionEditorRecord|null>(draft?.editor??null),editorId=useRef(draft?.editor?.value.operationId??crypto.randomUUID());
  useEffect(()=>{
@@ -170,7 +190,7 @@ removeReceptionEditor(editor.current);
 }if(alive.current)onSaved(id);
 }
  async function submit(resolve=false){
-if(working.current||!verified)return;
+if(working.current||!verified||!attempted.current&&selections.some(s=>selected.includes(s.index)&&s.action==='revise'&&!basisReady(s)))return;
 working.current=true;
 setBusy(true);
 setMessage('');
@@ -214,31 +234,31 @@ e.currentTarget.value='';
 if(chosen.length)void reselect(chosen,(draft?.material??restored!.input.material).source.kind==='directory');
 }}/></label>}<label>这份包的来路<select aria-label="规范包来路" disabled={locked} value={origin??''} onChange={e=>setOrigin(e.target.value||null)}><option value="">独立来路（默认，不按名称或声明合并）</option>{sources?.items.filter(i=>i.status==='completed').map(i=><option key={i.operationId} value={i.operationId}>明确归属同一来路：{i.name} · {formatTime(i.recordedAt)}</option>)}</select></label><p className="muted small">同一来路由本次明确关联记录；包内作者、命名空间和摘要均不授信。</p>
  {selections.map(s=>{
-const item=draft?.inspection.declaration?.items[s.index]?.item,preview=draft?.inspection.items[s.index],base=bases[s.index];
+const item=draft?.inspection.declaration?.items[s.index]?.item,preview=draft?.inspection.items[s.index],candidateBase=bases[s.index],base=candidateBase&&s.baseline&&candidateBase.version.id===s.id&&candidateBase.version.version===s.baseline.version&&candidateBase.version.fingerprint===s.baseline.fingerprint?candidateBase:undefined,basisState=basisStates[s.index]?.key===basisKey(s)?basisStates[s.index]?.state:'loading';
 return <section className="package-item" key={s.index}><label className="package-selection"><input type="checkbox" checked={selected.includes(s.index)} disabled={locked} onChange={e=>setSelected(rows=>e.target.checked?[...rows,s.index]:rows.filter(n=>n!==s.index))}/><strong>{item?.snapshot.name??`原选第${s.index+1}项（身份待核对）`}</strong></label><p>{preview?.body==='available'?'实际正文已核对':'此项正文或声明受阻；不会从选择中悄悄移除。'}</p><label>接收动作<select aria-label={`第${s.index+1}项接收动作`} value={s.action} disabled={locked} onChange={e=>{
 const action=e.target.value as KnowledgeReceptionSelection['action'];
 change(s.index,{action,
 id:crypto.randomUUID(),
 baseline:null,
 relation:action==='derive'?'derived':s.snapshot?'adapted':'original'});
-}}><option value="new">建立新本地知识</option><option value="revise">修订已有准确本地版</option><option value="derive">明确另建派生知识</option></select></label>{s.action==='revise'&&<><button type="button" className="btn secondary small" disabled={locked} onClick={()=>setPicker(s.index)}>选择待修订的准确知识版</button>{base&&<p>本地基准：{base.version.snapshot.name} · v{base.version.version} · revision {base.item.revision}。原版保持，本次明确确认才追加。</p>}</>}
+}}><option value="new">建立新本地知识</option><option value="revise">修订已有准确本地版</option><option value="derive">明确另建派生知识</option></select></label>{s.action==='revise'&&<><button type="button" className="btn secondary small" disabled={locked} onClick={()=>setPicker(s.index)}>选择待修订的准确知识版</button>{s.baseline&&<p className="muted small">原所选基准：{s.id} · v{s.baseline.version} · revision {s.baseline.revision} · {s.baseline.fingerprint}</p>}{s.baseline&&basisState==='loading'&&<p role="status">正在读取原准确修订基准…</p>}{s.baseline&&basisState==='failed'&&<p role="alert" className="callout warning"><span>原准确修订基准暂不可核对；原选择保持，未派发接收。</span><button className="text-link" onClick={()=>setBasisRetry(n=>n+1)}>重试读取准确基准</button></p>}{s.baseline&&basisState==='changed'&&<p role="alert" className="callout warning">原准确修订基准已发生变化；保留所选旧版比较，请明确重新选择当前基准。</p>}{base&&<p>本地基准：{base.version.snapshot.name} · v{base.version.version} · revision {s.baseline?.revision}。原版保持，本次明确确认才追加。</p>}</>}
  {s.action==='derive'?<button type="button" className="btn secondary small" disabled={locked} onClick={()=>void prepareAdaptation(s.index,'derived')}>编辑派生内容</button>:<label>接收关系<select aria-label={`第${s.index+1}项接收关系`} disabled={locked} value={s.relation} onChange={e=>{
 if(e.target.value==='adapted')void prepareAdaptation(s.index,'adapted');
 else change(s.index,{relation:'original',
 snapshot:null});
 }}><option value="original">保原正文与声明</option><option value="adapted">明确适配本地内容</option></select></label>}
- {s.snapshot&&s.relation!=='original'&&<section className="knowledge-form-section"><p className="callout">原字节及外部声明保持；下方为本次本地确认内容。原语义／验证声明不视为适配后已验证或启用。</p><label>本地知识名称<input aria-label={`第${s.index+1}项本地名称`} maxLength={200} disabled={locked} value={s.snapshot.name} onChange={e=>change(s.index,{snapshot:{...s.snapshot!,
+ {s.snapshot&&s.relation!=='original'&&<section className="knowledge-form-section"><p className="callout">原字节及外部声明保持；下方为本次本地确认内容。原语义／验证声明不视为适配后已验证或启用。</p><label>本地知识名称<input aria-label={`第${s.index+1}项本地名称`} maxLength={400} disabled={locked} value={s.snapshot.name} onChange={e=>change(s.index,{snapshot:{...s.snapshot!,
 name:e.target.value}})}/></label><label>本地确认正文<textarea aria-label={`第${s.index+1}项本地正文`} maxLength={KNOWLEDGE_EDITOR_CHARACTERS} disabled={locked} value={s.snapshot.body} onChange={e=>change(s.index,{snapshot:{...s.snapshot!,
 body:e.target.value}})}/></label><label>本地分类<select aria-label={`第${s.index+1}项本地分类`} disabled={locked} value={s.snapshot.category} onChange={e=>change(s.index,{snapshot:{...s.snapshot!,
 category:e.target.value as typeof s.snapshot.category}})}>{KNOWLEDGE_CATEGORIES.map(c=><option key={c} value={c}>{c}</option>)}</select></label><label>本地负责人<input aria-label={`第${s.index+1}项本地负责人`} maxLength={200} disabled={locked} value={s.snapshot.owner??''} onChange={e=>change(s.index,{snapshot:{...s.snapshot!,
-owner:e.target.value.trim()?e.target.value:null}})}/></label><details><summary>本地适用条件与来源说明</summary>{(['scope','conditions','source'] as const).map(key=><label key={key}>{key==='scope'?'本地适用范围':key==='conditions'?'本地适用条件':'本地来源说明'}<textarea aria-label={`第${s.index+1}项${key==='scope'?'本地适用范围':key==='conditions'?'本地适用条件':'本地来源说明'}`} maxLength={20000} disabled={locked} value={s.snapshot![key]} onChange={e=>change(s.index,{snapshot:{...s.snapshot!,
-[key]:e.target.value}})}/></label>)}<p className="muted small">此处为本地确认字段；原声明及原精度继续保留在准确来源。</p></details><label>本地摘要<textarea aria-label={`第${s.index+1}项本地摘要`} maxLength={20000} disabled={locked} value={s.snapshot.summary} onChange={e=>change(s.index,{snapshot:{...s.snapshot!,
+owner:e.target.value.trim()?e.target.value:null}})}/></label><details><summary>本地适用条件与来源说明</summary>{(['scope','conditions','source'] as const).map(key=><label key={key}>{key==='scope'?'本地适用范围':key==='conditions'?'本地适用条件':'本地来源说明'}<textarea aria-label={`第${s.index+1}项${key==='scope'?'本地适用范围':key==='conditions'?'本地适用条件':'本地来源说明'}`} maxLength={key==='source'?20000:40000} disabled={locked} value={s.snapshot![key]} onChange={e=>change(s.index,{snapshot:{...s.snapshot!,
+[key]:e.target.value}})}/></label>)}<p className="muted small">此处为本地确认字段；原声明及原精度继续保留在准确来源。</p></details><label>本地摘要<textarea aria-label={`第${s.index+1}项本地摘要`} maxLength={40000} disabled={locked} value={s.snapshot.summary} onChange={e=>change(s.index,{snapshot:{...s.snapshot!,
 summary:e.target.value}})}/></label></section>}
  <label>采用范围<select aria-label={`第${s.index+1}项采用范围`} disabled={locked} value={s.scope} onChange={e=>change(s.index,{scope:e.target.value as KnowledgeReceptionSelection['scope']})}><option value="body_declarations">正文及已核声明材料</option><option value="body">仅独立正文（明确排除语义/验证采用）</option></select></label>{(s.action!=='new'||s.relation==='adapted')&&<label>本次说明<textarea value={s.reason} maxLength={5000} disabled={locked} onChange={e=>change(s.index,{reason:e.target.value})}/></label>}
  {(preview?.bodyPreview!==null&&preview?.bodyPreview!==undefined||base)&&<details><summary>核对原准确版与本次内容</summary>{base&&<><h3>原本地准确版（只读）</h3><MarkdownDocument text={base.version.snapshot.body} prefix={`reception-base-${s.index}`}/></>}<h3>本次外部正文预览</h3><MarkdownDocument text={preview?.bodyPreview??'原准确正文当前暂不可预览。'} prefix={`reception-next-${s.index}`}/><p className="muted small">片段仅供预览；保存使用已核对的完整原始字节，外部内容版不作为本地版号。</p></details>}{base&&item&&<ReceptionMetadataComparison before={base.version.snapshot} after={s.snapshot??{...projectKnowledgeDelivery(item,preview?.bodyPreview??''),
 owner:base.version.snapshot.owner}}/>}{item&&<details><summary>原声明与精度（完整保留）</summary><pre>{JSON.stringify(item.snapshot,null,2)}</pre><p>维护者、外部确认、未知分类及精度有效期按原声明保留，不自动成为本地负责人、制度或今日生效。</p></details>}</section>;
 })}
- <p className="knowledge-local-note">本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。</p></div><footer className="dialog-footer"><button className="btn secondary" onClick={close}>{busy?'取消后续并保留原操作':'取消'}</button>{pending&&<button className="btn secondary" disabled={busy||!verified} onClick={()=>void submit(true)}>核对知识原结果</button>}<button className="btn primary" disabled={busy||editorFailed||!verified||!selected.length||selections.some(s=>selected.includes(s.index)&&(s.action==='revise'&&(!s.baseline||!s.reason.trim())||s.snapshot&&(!s.snapshot.name.trim()||!s.snapshot.body.trim())))} onClick={()=>void submit(false)}>{pending?'续办原知识接收':`确认接收 ${selected.length} 项知识`}</button></footer>
+ <p className="knowledge-local-note">本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。</p></div><footer className="dialog-footer"><button className="btn secondary" onClick={close}>{busy?'取消后续并保留原操作':'取消'}</button>{pending&&<button className="btn secondary" disabled={busy||!verified} onClick={()=>void submit(true)}>核对知识原结果</button>}<button className="btn primary" disabled={busy||editorFailed||!verified||!selected.length||selections.some(s=>selected.includes(s.index)&&(s.action==='revise'&&(!s.baseline||!s.reason.trim()||!pending&&!basisReady(s))||s.snapshot&&(!s.snapshot.name.trim()||!s.snapshot.body.trim())))} onClick={()=>void submit(false)}>{pending?'续办原知识接收':`确认接收 ${selected.length} 项知识`}</button></footer>
  {picker!==null&&<KnowledgeSourcePicker workspaceId={workspaceId} initial={[]} single onClose={()=>{
 picking.current++;
 setPicker(null);

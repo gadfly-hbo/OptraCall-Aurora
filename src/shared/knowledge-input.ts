@@ -11,19 +11,22 @@ export function knowledgeId(x:unknown):x is string{return typeof x==='string'&&/
 export function knowledgeInteger(x:unknown,min=0):x is number{return typeof x==='number'&&Number.isSafeInteger(x)&&x>=min;}
 function string(x:unknown,max:number,required=false):string{if(typeof x!=='string'||x.length>max||/[\uD800-\uDFFF]/u.test(x)||required&&!x.trim())bad();return x as string;}
 function nullable(x:unknown,max:number):string|null{return x===null?null:string(x,max,true);}
-export function parseKnowledgeName(value:unknown):string{return string(value,200,true).trim();}
+/** JSON Schema and imported human text count Unicode scalar values, not UTF-16 units. */
+export const knowledgeTextLength=(value:string)=>Array.from(value).length;
+function scalarString(value:unknown,max:number,required=false):string{const text=string(value,max*2,required);if(knowledgeTextLength(text)>max)bad();return text;}
+export function parseKnowledgeName(value:unknown):string{return scalarString(value,200,true).trim();}
 function date(x:unknown):string|null{if(x===null)return null;const s=string(x,10,true);if(!/^\d{4}-\d{2}-\d{2}$/u.test(s)||!Number.isFinite(Date.parse(s+'T00:00:00Z'))||new Date(s+'T00:00:00Z').toISOString().slice(0,10)!==s)bad();return s;}
 export function parseKnowledgeSnapshot(value:unknown):KnowledgeDraftSnapshot{
  keys(value,['name','body','category','summary','owner','tags','scope','conditions','validFrom','validUntil','source','externalConfirmation','semantics','originals',...(knowledgeObject(value)&&Object.hasOwn(value,'sources')?['sources']:[])]);
  const sources=value.sources===undefined?undefined:parseKnowledgeSources(value.sources);
  const name=parseKnowledgeName(value.name),body=string(value.body,KNOWLEDGE_BODY_BYTES,true);if(new TextEncoder().encode(body).byteLength>KNOWLEDGE_BODY_BYTES)bad();
  if(!KNOWLEDGE_CATEGORIES.includes(value.category as never))bad();
- if(!Array.isArray(value.tags)||value.tags.length>64)bad();const tags=(value.tags as unknown[]).map(x=>string(x,100,true).trim());if(new Set(tags).size!==tags.length)bad();
+ if(!Array.isArray(value.tags)||value.tags.length>64)bad();const tags=(value.tags as unknown[]).map(x=>scalarString(x,100,true).trim());if(new Set(tags).size!==tags.length)bad();
  if(!Array.isArray(value.originals)||value.originals.length>64||!value.originals.every(knowledgeId)||new Set(value.originals).size!==value.originals.length)bad();
  keys(value.externalConfirmation,['by','at']);keys(value.semantics,['concepts','aliases','entities','mappings','relations','note','rawJson']);
  const semantic=value.semantics,rawJson=nullable(semantic.rawJson,262144);if(rawJson!==null){try{canonicalJson(parseStrictJson(new TextEncoder().encode(rawJson)));}catch{bad();}}
  const validFrom=date(value.validFrom),validUntil=date(value.validUntil);if(validFrom&&validUntil&&validFrom>validUntil)bad();
- return {name,body,category:value.category as KnowledgeDraftSnapshot['category'],summary:string(value.summary,20000),owner:nullable(value.owner,200),tags,scope:string(value.scope,20000),conditions:string(value.conditions,20000),validFrom,validUntil,source:string(value.source,20000),externalConfirmation:{by:nullable(value.externalConfirmation.by,200),at:nullable(value.externalConfirmation.at,200)},semantics:{concepts:string(semantic.concepts,20000),aliases:string(semantic.aliases,20000),entities:string(semantic.entities,20000),mappings:string(semantic.mappings,20000),relations:string(semantic.relations,20000),note:string(semantic.note,20000),rawJson},originals:[...value.originals as string[]],...(sources?.length?{sources}:{})};
+ return {name,body,category:value.category as KnowledgeDraftSnapshot['category'],summary:scalarString(value.summary,20000),owner:nullable(value.owner,200),tags,scope:scalarString(value.scope,20000),conditions:scalarString(value.conditions,20000),validFrom,validUntil,source:string(value.source,20000),externalConfirmation:{by:value.externalConfirmation.by===null?null:scalarString(value.externalConfirmation.by,2000,true),at:nullable(value.externalConfirmation.at,200)},semantics:{concepts:string(semantic.concepts,20000),aliases:string(semantic.aliases,20000),entities:string(semantic.entities,20000),mappings:string(semantic.mappings,20000),relations:string(semantic.relations,20000),note:string(semantic.note,20000),rawJson},originals:[...value.originals as string[]],...(sources?.length?{sources}:{})};
 }
 export function parseKnowledgeWrite(value:unknown):KnowledgeWriteInput{
  keys(value,['workspaceId','operationId','id','expectedRevision','expectedVersion','baseVersion','snapshot','reason']);
@@ -34,7 +37,7 @@ export function parseKnowledgeWrite(value:unknown):KnowledgeWriteInput{
 }
 export function parseKnowledgeQuery(value:Partial<KnowledgeQuery>={}):KnowledgeQuery{
  if(!knowledgeObject(value)||Object.keys(value).some(k=>!['q','category','tag','owner','body','offset','limit','archive','sort'].includes(k)))bad();
- const q=string(value.q??'',200).trim(),category=string(value.category??'',100),tag=string(value.tag??'',100).trim(),owner=string(value.owner??'',200).trim(),body=value.body??false,offset=value.offset??0,limit=value.limit??50;
+ const q=string(value.q??'',200).trim(),category=string(value.category??'',100),tag=scalarString(value.tag??'',100).trim(),owner=string(value.owner??'',200).trim(),body=value.body??false,offset=value.offset??0,limit=value.limit??50;
  if(category&&!KNOWLEDGE_CATEGORIES.includes(category as never)||typeof body!=='boolean'||!knowledgeInteger(offset)||!knowledgeInteger(limit,1)||limit>100||offset>1000000)bad();
  const archive=value.archive??'active',sort=value.sort??'recent';if(!['active','archived','all'].includes(archive)||!['recent','name'].includes(sort))bad();
  return {q,category,tag,owner,body,offset,limit,archive,sort};
