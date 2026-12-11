@@ -13,3 +13,5 @@
 原KBASE metadata/hash/指纹/回执/稿/pending保持旧身份，不补来源或空造新版。来源关联属于知识自身不可变关系，必要schema17增量迁移须先验证全部旧DDL/行/文件/回执、可验证备份及DDL中断回滚。允许本包来源叶、delivery选定材料最小只读能力、知识/composition/HTTP/UI接缝、必要schema/健康/迁移及合成测试、本包OpenSpec和KBASE交付事实/活动台账；唯一工程规范、冻结/原747、SDK/锁/CI/上游/旧JSON不改。
 
 Case/Goal完整整理、跨域picker/提醒按KLOCAL/REFS/G；比较、管理说明、归档/停用、影响、导出仍KLOCAL后续，KC1–4机器包/外部身份映射等不吞并。不安装Pi/Semantica/云/市场或模型。出口按KS08：TDD/真实Host保存重开及故障、04实物/主题/窄屏/焦点、完整非作者、明确候选PR前截图确认、实际head/PR/mainCI/合并及精确回读结案。
+
+2026-12-11用户已确认已展示7f7实物，667仅静态证据映射由独立复核核定；[确认及第3/4步连续执行决定](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/56#issuecomment-7612752473)已精确读回。KS01–08产品验收目标不变，本包已满足明确候选门禁；后续两阶段按当前用户决定免逐候选等待，但真实冻结/产品截图与完整非作者等仍执行。当前仅补本授权/结果静态记录后正常PR/CI交付，未改变本包运行时或扩张包内SDK能力。

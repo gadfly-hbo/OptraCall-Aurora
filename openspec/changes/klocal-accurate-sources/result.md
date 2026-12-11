@@ -53,3 +53,9 @@ root用候选实际重建（dist/build.json commit7f7，dirty仅原attachments+�
 本包原PNG、原失败/准备错误、完整独立报告和实跑脚本/日志已放evidence持久位置，manifests给逐文件SHA；原*.log受全局ignore，已显式仅加入本包受审查的合成/CI日志，无attachments/DB复制。原日志timestamp空格及冻结DOM/原diff按evidence局部attributes作为原始字节保存，不修改原文，不抑制产品/测试/规格/配置差异。静态证据收尾不改产品/构建/配置/冻结/输入；最终静态差异核定、明确候选用户截图确认、PR/其实际CI/mainCI/合并/结案尚待，仍不提前交付或关单。
 
 完整非作者原报告另以工单56评论[7612230107](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/56#issuecomment-7612230107)全文保存并精确读回；作者实际head检查不混作非作者执行。
+
+## 用户确认与第3/4步连续执行决定
+
+2026-12-11用户在本chat末答实际看到7f7来源选择与保存后原件/来源两张真实截图、完整非作者矩阵链接和明确候选身份后回复“确认”，同时明确按既定顺序持续执行、每包Git/PR/合并后继续、全部完成第3步和第4步后停住且不逐包暂停索取确认。原意全文及边界记录于工单56评论[7612752473](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/56#issuecomment-7612752473)，已逐字精确读回。当前本包确认指7f7实物；最终66720d3b451256249624673b2baa97dde2cfe24b仅135条静态补证，由独立[静态PASS7612308785](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/56#issuecomment-7612308785)核定沿用，报告SHA7a6869885c9605e70d55310f83d1ac5bc5d06c30aed5c912205ecb4b5d776658。
+
+667实际headCI48729068301 SUCCESS（Node25 job149793676202/Node26 job149793675721，checkout均完整667，各274核心0fail/cancel/skip、build/smoke/audit0，Node26全165浏览器0fail/cancel/skip；Node25浏览器不运行）。候选回执7612364947已精确读回，原FAIL/UNKNOWN/准备错误保持。当前仅追加授权及本包静态记录，不变产品代码/测试/配置/输入/标准；需同一独立复核核定这批静态差异及适用真实新head/PR/mainCI后才称交付。唯一工程规范及冻结不改，新决定优先且只覆盖第3/4步逐候选等待，不将旧KBASE确认延伸。真实模型/新增成本等缺失事项只按实际必要决定处理；无Mac/三仓上游/模型/云/SDK操作。
