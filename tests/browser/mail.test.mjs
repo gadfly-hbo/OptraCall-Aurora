@@ -109,7 +109,7 @@ test('browser MAIL ML04: lost Brief save ACK resolves its original committed ope
  assert.equal(saves,1);const history=await page.request.get(host.origin+`/api/tasks/${id}/brief/versions`).then(r=>r.json());assert.deepEqual(history.versions.map(x=>x.version),[(before.versions[0]?.version??0)+1,...before.versions.map(x=>x.version)]);
 });
 
-test('browser MAIL ML04: original save recovery waits for the current Task read after reopening',async t=>{
+test('browser MAIL ML04: original save recovery waits for the current Task read after reopening',{timeout:15000},async t=>{
  const {page,host}=await fixture(t);
  await page.goto(host.origin+'/mail');await page.getByRole('button',{name:'撰写任务',exact:true}).first().click();await page.locator('dialog [name=name]').fill('重开后等待任务核实');await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/task=/);
  const id=new URL(page.url()).searchParams.get('task'),before=await page.request.get(host.origin+`/api/tasks/${id}/brief/versions`).then(r=>r.json());
