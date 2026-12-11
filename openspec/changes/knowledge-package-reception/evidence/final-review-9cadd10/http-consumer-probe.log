@@ -1,0 +1,1 @@
+PASS real HTTP; Node browser consumer validators; raw UTF8/BOM/CRLF/NUL; exact source metadata; export/compare; wrong request digest rejected.

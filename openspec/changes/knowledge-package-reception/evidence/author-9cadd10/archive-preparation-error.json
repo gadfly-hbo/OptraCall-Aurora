@@ -1,0 +1,9 @@
+{
+  "kind": "validation_preparation_error",
+  "error": "KeyError: 'verdict'",
+  "stage": "before_any_copy",
+  "reason": "index has sourceCommit/files, no verdict field; actual report and index SHA verified instead",
+  "sourceRuntimeChanged": false,
+  "dataChanged": false,
+  "corrected": true
+}

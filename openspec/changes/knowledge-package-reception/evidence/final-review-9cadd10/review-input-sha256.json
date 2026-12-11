@@ -1,0 +1,62 @@
+[
+  {
+    "path": "AGENTS.md",
+    "sha256": "10e015ea28589963b6c4653a56b713b2d1bad869e58d657358db6727afd09c4c",
+    "bytes": 13865
+  },
+  {
+    "path": "docs/engineering-workflow.md",
+    "sha256": "d4ee757003bd9d0f84fb3a831b49c2c5591e29e2084285ddc9ca8322ac06e8f9",
+    "bytes": 43803
+  },
+  {
+    "path": "docs/ui-baseline.md",
+    "sha256": "9ea4352a4d4851bc8a4d13caa65aa106f5679b4017712206c9d30b856552bf9b",
+    "bytes": 9460
+  },
+  {
+    "path": "docs/brand-visual-delta.md",
+    "sha256": "55f68ab54f34105b83f4b1826a18d4960e40416da82040a6a98a93e20af39000",
+    "bytes": 3256
+  },
+  {
+    "path": "docs/product-and-brand.md",
+    "sha256": "8cece3f4352a1109370bd284ac66eb9624f44c96775a3639af2710dfbecfe41e",
+    "bytes": 4035
+  },
+  {
+    "path": "docs/development-plan.md",
+    "sha256": "ab7c04bacefa1861960b6f894388a95017cc850b21cfe7c97b0ce7775bb6b441",
+    "bytes": 18586
+  },
+  {
+    "path": "docs/reference-index.md",
+    "sha256": "866e6dd1e18664eda2da9c6b61ca94e909f8056b30de32dfd31f290cec65d5eb",
+    "bytes": 7878
+  },
+  {
+    "path": "openspec/changes/knowledge-package-reception/spec.md",
+    "sha256": "3a72cdd115371dd1f06cb2164caa6c2d095827d7c706c3b4c484897fffebece4",
+    "bytes": 8914
+  },
+  {
+    "path": "openspec/changes/knowledge-package-reception/tasks.md",
+    "sha256": "83601bf0c40f1fb8e20bc4fd41c883a05c7151c8065ed877b40c1bc24925259c",
+    "bytes": 913
+  },
+  {
+    "path": "openspec/changes/knowledge-package-reception/result.md",
+    "sha256": "39031883f79f586f1094529db3837dc47adb9154fcf201484fe898380875df6f",
+    "bytes": 12956
+  },
+  {
+    "path": "openspec/changes/knowledge-package-reception/reuse.md",
+    "sha256": "869be106fd68b0cb71de7f2bbdff71a6b2418a3d176c88cfd861ff2ffe04fe61",
+    "bytes": 1560
+  },
+  {
+    "path": "openspec/changes/knowledge-package-reception/ui-reading.md",
+    "sha256": "3688d8a93909ca2a52250821022ddcd22a1d2db6601f2ef2107abbabb7ce6a01",
+    "bytes": 1648
+  }
+]

@@ -51,3 +51,17 @@ e79243f684d34ccf33843db661691295a2aa9ee4实际本地两Node各388/type/bounds/bu
 永久因果RED：f4-category-red实际constructor valid包knowledge failed≠accepted；f5-pending-red实际已acceptedv2丢ACK后误报未派发，错误数量1≠0。修复后本包31核心、真实built浏览器13均pass/0fail/cancel/skip；后者实际覆盖原pending的基准503、补选错包、本机getItem失败、真实已提交后续版变化提示、原GET找回且总POST1/保持原v1FP及currentVersion2，不把静态意见冒验证。F4永久用例实跑七known+七unknown（含constructor/__proto__/toString/hasOwnProperty/valueOf/__defineGetter__），草稿/正式版/原分类均核。F6受控不存在Chromium路径的单项故意exit1保原launch错误并在1.2秒正常收尾Host/退出，属夹具失败路径证据，不冒产品RED或绿跑。上述原日志及作者此前RED/定位工程错误按原字节存evidence/author-cold-rework。
 
 新完整固定候选的最终全检查/冷非作者复验/适用实物展示及真实head/PR/mainCI/合并仍待，KC4尚未交付；源schema、冻结04与KC2 executed=false原件不改，SDK/两Mac/三仓/AO/模型/云/市场未操作。沿阶段3/4连续授权，工程出口后继续。
+
+## 9cad完整候选非作者PASS与PR前实际展示（工程出口仍待）
+
+固定完整产品候选9cadd10521cbb67a0f9f491c7f2a625168140eaa，完整base79..9cad 292文件。最终完整非作者/root/kc4_full_cold_review报告PASS，SHA256 **0ea4c6ec769c96e0d736448bca128ea229ffafbc5e6ccc733e779bee8caf218c**，107项非运行DB证据与index按原SHA归档evidence/final-review-9cadd10，原F1–F6逐项关闭，无新增可行动问题。独立双Node本包各31/原built13全通过、39合法真包accepted保原声明、自编HTTP/SQL/消费者/compare/export、F3实际并发与F5已acceptedv2失ACK/基准503/错包/getItem/原GET403404503均保冻结与UNKNOWN、最终找回原回执且总POST1。32张独立冻结/产品图均亲看；完整KR01–12/KC48/KCT/K04–07/职责/真实UI矩阵见原报告，未把正常CI代替反例或视觉。
+
+作者9cad实际两Node全389/type/bounds/build/smoke/audit0，正常push CI **48832028037**（Node25 job150148703024 / Node26 job150148702719）精确checkout9cad，两Node各389核心、Node26正常全194浏览器，0fail/cancel/skip；原raw25 SHA c3370e98cf0b7d860a0925ea59bb86582322b1dade6c1ae250c41a4e581eacaa、raw26 SHA 297af05acea254bc1843a93ee8ab99029be7bfa58346ac71911455b8e7eb58cb，非作者已独立核原raw，不把作者全389当自己重跑。相关本地/CI原日志及环境/命令在evidence/author-9cadd10。
+
+root亲自操作9cad built产品并view_image **12张**，随后在当前chat展示全部实际图及明确9cad非作者简矩阵/原报告链接（PR创建之前）；目录/接收/准确回执/重开原v1与全部字段比较/新未派发稿503禁派发/窄屏/长确认人及原来源/constructor接收/已acceptedv2失ACK后UNKNOWN及原GET恢复均有实际图，source/URL/视口/build/合成数据/图SHA在author-visual-receipt.json、product-reading.json和pending-basis-observed.json。实际build app.js **7072c8a0d8f223c9d516e2d6c6b719036c9d5576036a6820b8b76acdf0a3ebde**、app.css a747bdede8e9fda16d5e3d3d95690a43e1211ea64999c754bf83bc3b6c664e34、Host73ec6da25c519c1ddb12fbce82d970b59b6c897afbcbc63354ac3dd0d94b057a；dirty仅保护的原attachments，tracked source零WIP，不动附件伪造clean。
+
+作者第二个pending拍图脚本前两次launch/newContext线程资源失败保capture-pending.log/retry.log；第三次仅自有诊断进程及子代CPU affinity0（原允许0..4）配合公开低线程/Node单fs预初始化成功，capture-affinity.json和affinity.log保身份。未改全局参数/产品/vendor/断言/超时，正常CI不变；有限模式不证明多进程隔离/代理/字体引擎/性能，旧FAIL/UNKNOWN不追改PASS。
+
+沿[连续第3/4步授权](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/56#issuecomment-7612752473)，本次完成真实图和完整非作者矩阵展示后不逐候选暂停索取确认，**不称用户逐包已单独验收**。本次最后归档/任务记录仅静态，不改产品/测试/构建/配置/冻结或输入；后续最终交付commit须非作者静态核与9cad源字节同一映射，不能把新摘要冒成原受验身份。最终head/PR/main实际CI、squash/精确回读与工单66结案仍待，完成后继续原阶段3/4；不称阶段或0.1完成，不操作两Mac/三仓/AO/真实模型/云/市场/发布。
+
+归档准备首轮误假定独立index含verdict字段，实际格式只有sourceCommit/files，触发KeyError且停于任何复制前；后按原报告SHA与indexSHA b654cdad6092e1d71603011b7c823dd7cb85613f007e521dc9243fb006ca1559及实际sourceCommit核定，107份逐字复制完成，不删原件、不改运行数据。保archive-preparation-error.json，不冒产品RED。此前只写入本包result/tasks两份静态WIP，重新核白名单后继续，无reset或覆盖现场。

@@ -1,0 +1,16 @@
+{
+  "head": "9cadd10521cbb67a0f9f491c7f2a625168140eaa",
+  "status": "?? attachments/\n",
+  "candidateHashMismatches": [],
+  "reviewerWrites": "isolated artifact directory only",
+  "build": {
+    "commit": "9cadd10521cbb67a0f9f491c7f2a625168140eaa",
+    "dirty": true,
+    "hostSha256": "73ec6da25c519c1ddb12fbce82d970b59b6c897afbcbc63354ac3dd0d94b057a",
+    "client": {
+      "app.js": "7072c8a0d8f223c9d516e2d6c6b719036c9d5576036a6820b8b76acdf0a3ebde",
+      "app.css": "a747bdede8e9fda16d5e3d3d95690a43e1211ea64999c754bf83bc3b6c664e34",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "baselineLabel": 1,
+  "originalLocalBody": 1,
+  "metadataComparison": 1,
+  "confirmEnabled": true,
+  "text": "接收所选知识\n\n材料将先可靠保存，再逐项建立本地确认版；不会启用语义或自动发布。\n\n如原材料尚未完成，补选本稿同一包\n这份包的来路\n独立来路（默认，不按名称或声明合并）\n明确归属同一来路：normal-minimal.zip · 12/12 01:16\n\n同一来路由本次明确关联记录；包内作者、命名空间和摘要均不授信。\n\n示例定义\n\n实际正文已核对\n\n接收动作\n建立新本地知识\n修订已有准确本地版\n明确另建派生知识\n选择待修订的准确知识版\n\n原所选基准：c19fc0d2-180d-449a-9c39-3ae8dfcad54a · v1 · revision 1 · 5c2f64cfbc1d8df41108cfe1a4223638c3075eb7110e968820386e56c34dc0ce\n\n本地基准：示例定义 · v1 · revision 1。原版保持，本次明确确认才追加。\n\n接收关系\n保原正文与声明\n明确适配本地内容\n采用范围\n正文及已核声明材料\n仅独立正文（明确排除语义/验证采用）\n本次说明\n核对原准确版与本次内容\n原本地准确版（只读）\nExample\n本次外部正文预览\nExample\n\nSame exact producer/item/version, different formal bytes.\n\n片段仅供预览；保存使用已核对的完整原始字节，外部内容版不作为本地版号。\n\n核对全部本地字段变化\n原声明与精度（完整保留）\n\n本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。\n\n取消\n确认接收 1 项知识",
+  "persistedDrafts": [
+    {
+      "workspaceId": "40c68349-7c90-4848-8a2d-9b7d5679f507",
+      "windowId": "a7d5efb0-f42c-4a44-9f4f-82d622b1c048",
+      "operationId": "5cee0d42-f22e-423c-9b8b-9ad3df5b8f42",
+      "material": {
+        "workspaceId": "40c68349-7c90-4848-8a2d-9b7d5679f507",
+        "source": {
+          "kind": "zip",
+          "name": "same-version-different.zip",
+          "sizeBytes": 1177,
+          "sha256": "90ebfbb4a962f37143944e2abf1d4c476769eeaa94f5f5850915d37754ab4779"
+        },
+        "operationId": "938a03de-45e3-4030-ab38-f02855d208bd",
+        "intent": "save_materials",
+        "inspectionDigest": "16085b9ab6013327916dc35ebd575e281fa8daa21e83fc75426d35fd8075b29b",
+        "selectedPaths": [
+          "manifest.json",
+          "content/example.md"
+        ]
+      },
+      "inspection": {
+        "contract": "aurora.knowledge-package-inspection/1",
+        "transport": "zip",
+        "structure": "valid",
+        "transportSha256": "90ebfbb4a962f37143944e2abf1d4c476769eeaa94f5f5850915d37754ab4779",
+        "manifestSha256": "a27ab91168c2418d8e1d962622e3bacb0296455525e61b2c6e5b4ecd109eddaf",
+        "declaration": {
+          "contract": "aurora.knowledge-delivery-inspection/1",
+          "structure": "valid",
+          "header": {
+            "contract_id": "knowledge-delivery",
+            "contract_version": "0.1.0",
+            "schema_id": "urn:knowledge-delivery:manifest:0.1",
+            "producer_id": "urn:uuid:11111111-1111-4111-8111-111111111111",
+            "package_id": "reference-example",
+            "package_version": 1,
+            "files": [
+              {
+                "path": "content/example.md",
+                "sha256": "e31cd92712b9b3fcc78a52abb68966dd1b42a1342164c9a705f0e40932ba4806",
+                "size_bytes": 69,
+                "media_type": "text/markdown"
+              }
+            ]
+          },
+          "manifestDigest": "654e8a8aee82fc1715a819b70328b08bc007bed804f5e5acceeef7b821fafcfc",
+          "items": [
+            {
+              "index": 0,
+              "state": "valid",
+              "item": {
+                "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+                "item_id": "example-definition",
+                "item_version": 1,
+                "snapshot": {
+                  "name": "示例定义",
+                  "body": {
+                    "sha256": "e31cd92712b9b3fcc78a52abb68966dd1b42a1342164c9a705f0e40932ba4806",
+                    "media_type": "text/markdown",
+                    "coverage": "full"
+                  }
+                }
+              },
+              "fingerprint": "4c0495755cfd4172f12e7fbd8710ad6986dfcd5527472334ba04f2d900249816",
+              "category": {
+                "state": "not_provided",
+                "value": null
+              },
+              "semantics": [],
+              "issues": []
+            }
+          ],
+          "issues": [],
+          "checks": {
+            "payload": "not_checked",
+            "dependencies": "not_checked",
+            "source": "unverified",
+            "knowledge": "not_requested",
+            "semantics": "not_requested"
+          }
+        },
+        "files": [
+          {
+            "path": "content/example.md",
+            "sha256": "e31cd92712b9b3fcc78a52abb68966dd1b42a1342164c9a705f0e40932ba4806",
+            "sizeBytes": 69,
+            "mediaType": "text/markdown",
+            "state": "verified"
+          }
+        ],
+        "undeclaredFiles": [],
+        "items": [
+          {
+            "index": 0,
+            "body": "available",
+            "bodyPreview": "# Example\n\nSame exact producer/item/version, different formal bytes.\n",
+            "bodyCharacters": 69,
+            "dependencies": [],
+            "semantics": [],
+            "sources": [],
+            "problems": []
+          }
+        ],
+        "problems": [],
+        "checks": {
+          "payload": "checked",
+          "dependencies": "checked",
+          "source": "unverified",
+          "knowledge": "not_requested",
+          "semantics": "not_requested"
+        }
+      },
+      "selections": [
+        {
+          "index": 0,
+          "external": {
+            "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+            "item_id": "example-definition",
+            "item_version": 1,
+            "fingerprint": "4c0495755cfd4172f12e7fbd8710ad6986dfcd5527472334ba04f2d900249816"
+          },
+          "action": "revise",
+          "id": "c19fc0d2-180d-449a-9c39-3ae8dfcad54a",
+          "baseline": {
+            "revision": 1,
+            "version": 1,
+            "fingerprint": "5c2f64cfbc1d8df41108cfe1a4223638c3075eb7110e968820386e56c34dc0ce"
+          },
+          "scope": "body_declarations",
+          "relation": "original",
+          "snapshot": null,
+          "reason": "复核者已保存非空说明，再刷新核对准确基准。"
+        }
+      ],
+      "selected": [
+        0
+      ],
+      "originOperationId": null,
+      "submitted": false
+    }
+  ]
+}
