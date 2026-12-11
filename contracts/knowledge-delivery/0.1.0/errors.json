@@ -1,0 +1,96 @@
+{
+  "contract": "aurora.knowledge-contract-errors/1",
+  "automatic_retry": false,
+  "path": "JSON Pointer, capped at1000 Unicode code points; no raw payload or parser message",
+  "scope": "manifest/body/semantics/verification; severity is per actual finding, never inferred from code alone",
+  "codes": {
+    "INVALID_JSON": {
+      "meaning": "输入不是受支持的严格 UTF-8 JSON",
+      "recovery": "修正输入编码与 JSON 后重新预检"
+    },
+    "LIMIT_EXCEEDED": {
+      "meaning": "声明字节数、结构或字段超限",
+      "recovery": "缩小交付或修正超限声明后重新预检"
+    },
+    "UNSUPPORTED_CONTRACT": {
+      "meaning": "核心合同组合未支持",
+      "recovery": "选择产品支持的准确合同版本"
+    },
+    "SCHEMA_INVALID": {
+      "meaning": "固定 Schema 不符",
+      "recovery": "修正字段后重新预检"
+    },
+    "INVALID_PATH": {
+      "meaning": "声明路径不安全或不可移植",
+      "recovery": "更正清单路径；不自动改名"
+    },
+    "INVENTORY_CONFLICT": {
+      "meaning": "声明清单路径冲突",
+      "recovery": "消除冲突并重算包摘要"
+    },
+    "ITEM_IDENTITY_CONFLICT": {
+      "meaning": "相同准确外部条目身份重复",
+      "recovery": "保留单一准确身份；不同内容使用新版本"
+    },
+    "FINGERPRINT_MISMATCH": {
+      "meaning": "发送方指纹与重算条目指纹不符",
+      "recovery": "核对准确 snapshot 和发送方声明；不覆盖既有内容"
+    },
+    "MISSING_DECLARED_FILE": {
+      "meaning": "所引用摘要未在清单声明；不是实际载荷校验",
+      "recovery": "补充声明并由 KC3 核对真实文件"
+    },
+    "MEDIA_TYPE_MISMATCH": {
+      "meaning": "声明媒体类型不一致",
+      "recovery": "修正声明并由 KC3 检查实际内容"
+    },
+    "INVALID_TIME": {
+      "meaning": "声明时间、精度或范围无效",
+      "recovery": "提供准确时间或保留缺失；不猜测"
+    },
+    "INVALID_URL": {
+      "meaning": "来源 URL 不能按标准解析为带主机的 HTTP(S) 地址",
+      "recovery": "修正地址或仅在 origin/location 保留实际非URL来源说明；不自动联网或改写"
+    },
+    "INVALID_LOCATION": {
+      "meaning": "声明 PDF 页码范围颠倒",
+      "recovery": "核对实际页码并更正"
+    },
+    "SOURCE_ID_CONFLICT": {
+      "meaning": "条目内来源标识重复",
+      "recovery": "使用条目内唯一来源标识"
+    },
+    "UNMAPPED_CATEGORY": {
+      "meaning": "分类尚未映射，保留原值",
+      "recovery": "在接收预览明确映射或保留未分类"
+    },
+    "UNSUPPORTED_SEMANTICS": {
+      "meaning": "语义 Schema 组合未支持",
+      "recovery": "保留原语义材料；正文可独立预检"
+    },
+    "DEPENDENCY_SCOPE_UNKNOWN": {
+      "meaning": "必要依赖范围未明确",
+      "recovery": "说明必要范围或保留待补"
+    },
+    "DEPENDENCY_CONFLICT": {
+      "meaning": "同一准确依赖声明互相冲突",
+      "recovery": "提供唯一一致的准确依赖声明"
+    },
+    "SEMANTIC_ID_CONFLICT": {
+      "meaning": "语义对象或关系声明标识重复",
+      "recovery": "使用声明内唯一标识"
+    },
+    "SEMANTIC_REFERENCE_UNKNOWN": {
+      "meaning": "本条目语义对象引用不存在",
+      "recovery": "补齐对象或更正引用"
+    },
+    "SEMANTIC_SOURCE_UNKNOWN": {
+      "meaning": "来源未提供或未在给定来源上下文找到",
+      "recovery": "补充可核来源；不得伪造出处"
+    },
+    "EXTERNAL_REFERENCE_UNCHECKED": {
+      "meaning": "准确外部引用尚未解析和核验",
+      "recovery": "由后续接收器核对准确版本与当前资格"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+✖ KC1-01/09 fixed executable2020 schema accepts the approved minimal10-byte independent knowledge declaration, without inferred local facts (76.996232ms)
+✖ KC1-01/03/07 executable fixed schema rejects unknown core versions/fields and forged local success/actor rather than coercing them (40.550929ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 357.290743
+
+✖ failing tests:
+
+test at tests/server/knowledge-delivery-contract.test.ts:4:1
+✖ KC1-01/09 fixed executable2020 schema accepts the approved minimal10-byte independent knowledge declaration, without inferred local facts (76.996232ms)
+  Error: strict mode: required property "end" is not defined at "urn:knowledge-delivery:manifest:0.1#/not" (strictRequired)
+      at checkStrictMode (/workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/util.js:174:15)
+      at Object.code (/workspace/OptraCall-Aurora/node_modules/ajv/dist/vocabularies/validation/required.js:33:48)
+      at keywordCode (/workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/validate/index.js:464:13)
+      at /workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/validate/index.js:222:17
+      at CodeGen.code (/workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/codegen/index.js:439:13)
+      at CodeGen.block (/workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/codegen/index.js:568:18)
+      at iterateKeywords (/workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/validate/index.js:219:9)
+      at groupKeywords (/workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/validate/index.js:200:13)
+      at /workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/validate/index.js:192:13
+      at CodeGen.code (/workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/codegen/index.js:439:13)
+
+test at tests/server/knowledge-delivery-contract.test.ts:8:1
+✖ KC1-01/03/07 executable fixed schema rejects unknown core versions/fields and forged local success/actor rather than coercing them (40.550929ms)
+  Error: strict mode: required property "end" is not defined at "urn:knowledge-delivery:manifest:0.1#/not" (strictRequired)
+      at checkStrictMode (/workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/util.js:174:15)
+      at Object.code (/workspace/OptraCall-Aurora/node_modules/ajv/dist/vocabularies/validation/required.js:33:48)
+      at keywordCode (/workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/validate/index.js:464:13)
+      at /workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/validate/index.js:222:17
+      at CodeGen.code (/workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/codegen/index.js:439:13)
+      at CodeGen.block (/workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/codegen/index.js:568:18)
+      at iterateKeywords (/workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/validate/index.js:219:9)
+      at groupKeywords (/workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/validate/index.js:200:13)
+      at /workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/validate/index.js:192:13
+      at CodeGen.code (/workspace/OptraCall-Aurora/node_modules/ajv/dist/compile/codegen/index.js:439:13)

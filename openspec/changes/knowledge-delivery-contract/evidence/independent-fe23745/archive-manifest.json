@@ -1,0 +1,17 @@
+{
+  "prior-m-ci-extract.json": "d6411f98cf4a5d5310360a13bcd91275b76d62e4e8608e93e71453525a612665",
+  "media-url-counterexamples.json": "6b86e437ebacd7f7c867107be2792efc40e0479707a8e4250525de456d7aa055",
+  "static-verification.json": "93965fd73228e152172cc51d0b194387c88234fe42aa954d17b4f12566296afb",
+  "report.md": "520fb2ffc1c224d25cafdb57abd11fa1383fb1b00aabc9adf45119d6e00624c8",
+  "probe-results.json": "9c666e1f1d59a704ae39faaa899048c2c51e9313b7713a21373f028344bb2f9e",
+  "entry-graphs.mjs": "873354a4e43bd21ffcbadd456f2b6f8f2a7882b047679b0a2ff29c0f068a99c2",
+  "independent-probes.log": "9dd9be8759de41618eac491bb5f571e91ccbf4933d22b35b4bccd9a839e67d8f",
+  "report-unpublished-first-draft.md": "8baaeed9c4abe1d43e1bd484ee3d5ffe077a05ecb9714c9e7b19bebccace75be",
+  "media-url-counterexamples.log": "fb0693ae7db452992581f16a53cf78bccfc55f6b30a89d8941c431cff76fd45a",
+  "full.diff": "4d2ddcb2cd2ff48db7c1bf6fb8c6b9d1d945ff3c263bde0de302cc29ec58d21b",
+  "candidate-files.json": "8a389f93e2c632a9ae2b836b5a306f48d6289547bd33595e2e3612edfd109304",
+  "entry-graphs.json": "d15883345e5cefbce7d17c436eaa8326d4bf94e833838086a23f0ff88cbc33cb",
+  "independent-probes.mjs": "bfe5fa7d549462bc6e45be31fd8fbaf081a9cf1ff226d42db0025b2c4130167e",
+  "entry-graphs.log": "e0fa151a7d7e4ace7c570f16173c224a702ff198cfacb1aa00e9072f1d993e7e",
+  "media-url-counterexamples.mjs": "b9335820be11038a1ecdfd3b1c8704ffd350c3deb7a976f864660a33ce810b62"
+}

@@ -1,0 +1,31 @@
+{
+  "contract_id": "knowledge-delivery",
+  "contract_version": "0.1.0",
+  "schema_id": "urn:knowledge-delivery:manifest:0.1",
+  "producer_id": "urn:uuid:11111111-1111-4111-8111-111111111111",
+  "package_id": "reference-example",
+  "package_version": 1,
+  "files": [
+    {
+      "path": "content/example.md",
+      "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d",
+      "size_bytes": 10,
+      "media_type": "text/markdown"
+    }
+  ],
+  "items": [
+    {
+      "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+      "item_id": "example-definition",
+      "item_version": 1,
+      "snapshot": {
+        "name": "示例定义",
+        "body": {
+          "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d",
+          "media_type": "text/markdown",
+          "coverage": "full"
+        }
+      }
+    }
+  ]
+}

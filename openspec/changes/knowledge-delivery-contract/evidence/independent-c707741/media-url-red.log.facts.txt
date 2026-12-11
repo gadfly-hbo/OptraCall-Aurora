@@ -1,0 +1,10 @@
+ℹ tests 16
+ℹ pass 14
+ℹ fail 2
+ℹ cancelled 0
+  AssertionError [ERR_ASSERTION]: plain
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+  AssertionError [ERR_ASSERTION]: "https://\u0000"
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {

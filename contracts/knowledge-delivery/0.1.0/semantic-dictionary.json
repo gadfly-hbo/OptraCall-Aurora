@@ -1,0 +1,410 @@
+{
+  "schema_id": "urn:knowledge-semantics:0.1",
+  "schema_version": "0.1.0",
+  "default_namespace": "enclosing_item_namespace",
+  "types": [
+    "concept",
+    "entity",
+    "metric",
+    "method",
+    "rule",
+    "field_mapping"
+  ],
+  "predicates": [
+    {
+      "id": "related_to",
+      "meaning": "声明关联",
+      "direction": "subject_to_object",
+      "execution": false
+    },
+    {
+      "id": "part_of",
+      "meaning": "声明组成",
+      "direction": "subject_to_object",
+      "execution": false
+    },
+    {
+      "id": "depends_on",
+      "meaning": "声明依赖",
+      "direction": "subject_to_object",
+      "execution": false
+    },
+    {
+      "id": "derived_from",
+      "meaning": "声明来源",
+      "direction": "subject_to_object",
+      "execution": false
+    },
+    {
+      "id": "equivalent_to",
+      "meaning": "声明等价，不自动合并",
+      "direction": "subject_to_object",
+      "execution": false
+    },
+    {
+      "id": "contradicts",
+      "meaning": "声明冲突，不自动裁决",
+      "direction": "subject_to_object",
+      "execution": false
+    },
+    {
+      "id": "applies_to",
+      "meaning": "声明适用",
+      "direction": "subject_to_object",
+      "execution": false
+    },
+    {
+      "id": "measured_by",
+      "meaning": "声明衡量",
+      "direction": "subject_to_object",
+      "execution": false
+    },
+    {
+      "id": "maps_to",
+      "meaning": "声明字段映射，不执行查数",
+      "direction": "subject_to_object",
+      "execution": false
+    }
+  ],
+  "assertion_kinds": {
+    "explicit": "生产侧明确声明，不等于本地确认或企业制度",
+    "candidate": "候选声明，未自动确认为事实",
+    "inference": "生产侧推断，保来源与局限，不自动升格"
+  },
+  "object_fields": {
+    "id": {
+      "meaning": "条目内稳定对象标识；不按名称自动合并",
+      "required": true,
+      "schema": {
+        "$ref": "#/$defs/semantic_id"
+      }
+    },
+    "type": {
+      "meaning": "六种受支持声明对象类型之一",
+      "required": true,
+      "schema": {
+        "type": "string",
+        "enum": [
+          "concept",
+          "entity",
+          "metric",
+          "method",
+          "rule",
+          "field_mapping"
+        ]
+      }
+    },
+    "name": {
+      "meaning": "人类可读名称",
+      "required": true,
+      "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "\\S"
+      }
+    },
+    "aliases": {
+      "meaning": "生产侧声明别名；不自动成为同一实体",
+      "required": false,
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "\\S"
+        },
+        "maxItems": 64,
+        "uniqueItems": true
+      }
+    },
+    "definition": {
+      "meaning": "定义文本",
+      "required": false,
+      "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20000,
+        "pattern": "\\S"
+      }
+    },
+    "external_refs": {
+      "meaning": "准确外部条目及可选预期指纹；解析仍待接收器执行",
+      "required": false,
+      "schema": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/external_ref"
+        },
+        "maxItems": 64
+      }
+    },
+    "formula_text": {
+      "meaning": "公式原文，仅保存，不执行",
+      "required": false,
+      "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20000,
+        "pattern": "\\S"
+      }
+    },
+    "declarative_ir": {
+      "meaning": "声明式原始 JSON，仅保存，不执行或解释脚本",
+      "required": false,
+      "schema": {}
+    },
+    "unit": {
+      "meaning": "声明单位，不自动换算",
+      "required": false,
+      "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "\\S"
+      }
+    },
+    "grain": {
+      "meaning": "声明粒度",
+      "required": false,
+      "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000,
+        "pattern": "\\S"
+      }
+    },
+    "period": {
+      "meaning": "声明统计周期，不推定当前时间",
+      "required": false,
+      "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000,
+        "pattern": "\\S"
+      }
+    },
+    "inputs": {
+      "meaning": "声明输入说明，不自动加载数据",
+      "required": false,
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "maxItems": 64
+      }
+    },
+    "preconditions": {
+      "meaning": "声明前置条件，不代表已满足",
+      "required": false,
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "pattern": "\\S"
+        },
+        "maxItems": 64
+      }
+    },
+    "data_source": {
+      "meaning": "数据来源说明，不包含数据连接权限",
+      "required": false,
+      "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000,
+        "pattern": "\\S"
+      }
+    },
+    "field_pointer": {
+      "meaning": "声明字段位置，不执行 SQL 或读取底表",
+      "required": false,
+      "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000,
+        "pattern": "\\S"
+      }
+    },
+    "business_meaning": {
+      "meaning": "字段或对象业务含义",
+      "required": false,
+      "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20000,
+        "pattern": "\\S"
+      }
+    },
+    "source_refs": {
+      "meaning": "本条目 source_id 或准确外部依赖来源；缺失保持 unknown",
+      "required": false,
+      "schema": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/source_ref"
+        },
+        "maxItems": 64
+      }
+    },
+    "conditions": {
+      "meaning": "适用条件声明，不自动判定生效",
+      "required": false,
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "pattern": "\\S"
+        },
+        "maxItems": 64
+      }
+    },
+    "validity": {
+      "meaning": "明确 date/instant 精度与时区；不补今天或时区",
+      "required": false,
+      "schema": {
+        "$ref": "#/$defs/validity"
+      }
+    },
+    "limitations": {
+      "meaning": "声明局限",
+      "required": false,
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "pattern": "\\S"
+        },
+        "maxItems": 64
+      }
+    },
+    "extensions": {
+      "meaning": "命名空间扩展 JSON；不提升为权限、事实或可执行代码",
+      "required": false,
+      "schema": {
+        "$ref": "#/$defs/extensions"
+      }
+    }
+  },
+  "statement_fields": {
+    "statement_id": {
+      "meaning": "条目内稳定关系声明标识",
+      "required": true,
+      "schema": {
+        "$ref": "#/$defs/semantic_id"
+      }
+    },
+    "assertion_kind": {
+      "meaning": "明确声明/候选/推断分别保留，不自动升级为本地确认事实",
+      "required": true,
+      "schema": {
+        "type": "string",
+        "enum": [
+          "explicit",
+          "candidate",
+          "inference"
+        ]
+      }
+    },
+    "subject": {
+      "meaning": "本条目对象或准确外部条目对象引用",
+      "required": true,
+      "schema": {
+        "$ref": "#/$defs/object_ref"
+      }
+    },
+    "predicate": {
+      "meaning": "固定谓词，方向为 subject 至 object；无自动逆关系或执行",
+      "required": true,
+      "schema": {
+        "type": "string",
+        "enum": [
+          "related_to",
+          "part_of",
+          "depends_on",
+          "derived_from",
+          "equivalent_to",
+          "contradicts",
+          "applies_to",
+          "measured_by",
+          "maps_to"
+        ]
+      }
+    },
+    "object": {
+      "meaning": "本条目对象或准确外部条目对象引用",
+      "required": true,
+      "schema": {
+        "$ref": "#/$defs/object_ref"
+      }
+    },
+    "source_refs": {
+      "meaning": "本条目 source_id 或准确外部依赖来源；缺失保持 unknown",
+      "required": false,
+      "schema": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/source_ref"
+        },
+        "maxItems": 64
+      }
+    },
+    "conditions": {
+      "meaning": "适用条件声明，不自动判定生效",
+      "required": false,
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "pattern": "\\S"
+        },
+        "maxItems": 64
+      }
+    },
+    "validity": {
+      "meaning": "明确 date/instant 精度与时区；不补今天或时区",
+      "required": false,
+      "schema": {
+        "$ref": "#/$defs/validity"
+      }
+    },
+    "limitations": {
+      "meaning": "声明局限",
+      "required": false,
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "pattern": "\\S"
+        },
+        "maxItems": 64
+      }
+    },
+    "extensions": {
+      "meaning": "命名空间扩展 JSON；不提升为权限、事实或可执行代码",
+      "required": false,
+      "schema": {
+        "$ref": "#/$defs/extensions"
+      }
+    }
+  },
+  "missing_source": "unknown_no_fabricated_evidence",
+  "projection": "not_requested",
+  "formulas_ir_rules_and_verification": "declarative_data_only",
+  "field_schema_refs": "Resolve #/$defs against the bundled semantics.schema.json only; never fetch input URIs."
+}

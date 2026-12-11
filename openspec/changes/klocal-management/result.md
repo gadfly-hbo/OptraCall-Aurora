@@ -45,3 +45,13 @@ root已亲自看最终说明/比较1440和390、管理多稿原图，并在本ch
 实际1bc head run**48743562437**双SUCCESS：Node25 job**149841494283**、Node26 job**149841493688**；原logs实际checkout完整1bc、各**297核心**及Node26全**173浏览器**、0fail/cancel/skip、build/smoke/audit0，NUL新行实际通过；Node25浏览器按CI不运行。原4d0产品/测试准备FAIL及1c剩余P2不追溯抹除。唯一工程规范SHA d4ee757003bd9d0f84fb3a831b49c2c5591e29e2084285ddc9ca8322ac06e8f9、冻结04 SHA d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2保持，SDK/依赖锁/CI/reference零变。
 
 当前末批仅结果/任务/活动索引与固定证据，产品/测试/配置/构建/原输入不再变；待非作者静态核定沿用及新head/PR/main实际CI后才合并结案，KLOCAL仍partial。随后按既定依赖继续KC1机器合同等第3/4步，不因本包停住，不重做已交付关系/manual，不操作两Mac。
+
+## 最终工程结案（本段覆盖上文当时待办状态）
+
+PR59 已 squash 合并 main **8427732de6516b76da7c1faf16bc323751bc3775**，工单58最终回执 [7615289248](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/58#issuecomment-7615289248)全文精确回读并关闭 completed。产品1bc→末静态head a8c145231d3d42a1890a272d8494271afd8e813d→PR合成ccdbac730f2c3497701b62f50a1f4d15e2080d62→main8427732，后3者tree同为35ab6898bbd54c134510a396ff5de6c362616440，实际Git数据核。独立末静态报告7614647955核89条静态差异与149原blob；其原报告保[最终证据](evidence/final-delivery/static-review-a8c1452.md)，无产品/测试/配置/原输入变化。
+
+实际head run48744938582（Node25 job149846094772、Node26 job149846095272）、PR run48745349830最终attempt2（Node25原149847491777/最终alias149852904328沿原成功，未重跑；Node26重验149852902615）及main run48748153489（Node25 job149856911615、Node26 job149856911957）均成功，各297核心、Node26全173浏览器，最终0fail/cancel/skip，type/bounds/build/smoke/audit0；Node25按CI不运行浏览器。
+
+PR首轮Node26 job149847491597核心297通过、浏览器173中172pass/0fail/1cancel：旧MAIL112测试15秒超时，原因仍UNKNOWN。原日志完整保留，非作者独立同SHA原MAIL13及作者持有读取探针均通过；未改产品/测试/15秒/断言，只限一次同SHA该Node26 job重跑，随后main同MAIL实际3.63秒通过。见独立诊断7614948817及[原报告](evidence/final-delivery/pr59-mail-cancel-review.md)。不将原取消改写为首轮全绿。
+
+KLOCAL-M范围交付，不等于全部KLOCAL/第3或第4步完成；Case/Goal知识稿、跨域影响与REFS等原责任继续。随后工单60/KC1沿连续授权领取，两Mac不操作。本次最小静态归档与KC1同交付，避免递归另开M文档PR。

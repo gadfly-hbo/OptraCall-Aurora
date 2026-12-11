@@ -1,0 +1,110 @@
+[
+  {
+    "kind": "mime",
+    "value": "application/json\n",
+    "structure": "invalid",
+    "issues": [
+      {
+        "code": "SCHEMA_INVALID",
+        "path": "/files/1/media_type",
+        "scope": "manifest",
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "kind": "url",
+    "value": "https://example.invalid/\n",
+    "structure": "partial",
+    "item": "invalid",
+    "issues": [
+      {
+        "code": "SCHEMA_INVALID",
+        "path": "/items/0/snapshot/sources/0/url",
+        "scope": "body",
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "kind": "mime",
+    "value": "application/json\r",
+    "structure": "invalid",
+    "issues": [
+      {
+        "code": "SCHEMA_INVALID",
+        "path": "/files/1/media_type",
+        "scope": "manifest",
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "kind": "url",
+    "value": "https://example.invalid/\r",
+    "structure": "partial",
+    "item": "invalid",
+    "issues": [
+      {
+        "code": "SCHEMA_INVALID",
+        "path": "/items/0/snapshot/sources/0/url",
+        "scope": "body",
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "kind": "mime",
+    "value": "application/json ",
+    "structure": "invalid",
+    "issues": [
+      {
+        "code": "SCHEMA_INVALID",
+        "path": "/files/1/media_type",
+        "scope": "manifest",
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "kind": "url",
+    "value": "https://example.invalid/ ",
+    "structure": "partial",
+    "item": "invalid",
+    "issues": [
+      {
+        "code": "SCHEMA_INVALID",
+        "path": "/items/0/snapshot/sources/0/url",
+        "scope": "body",
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "kind": "mime",
+    "value": "application/json ",
+    "structure": "invalid",
+    "issues": [
+      {
+        "code": "SCHEMA_INVALID",
+        "path": "/files/1/media_type",
+        "scope": "manifest",
+        "severity": "error"
+      }
+    ]
+  },
+  {
+    "kind": "url",
+    "value": "https://example.invalid/ ",
+    "structure": "partial",
+    "item": "invalid",
+    "issues": [
+      {
+        "code": "SCHEMA_INVALID",
+        "path": "/items/0/snapshot/sources/0/url",
+        "scope": "body",
+        "severity": "error"
+      }
+    ]
+  }
+]

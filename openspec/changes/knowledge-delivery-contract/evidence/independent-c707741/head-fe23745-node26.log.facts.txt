@@ -1,0 +1,23 @@
+2026-12-11T09:32:30.6711624Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +fe2374570b950b8cb8a1d7ac846219f5db76c220:refs/remotes/origin/codex/kc1-contracts
+2026-12-11T09:32:38.5954043Z  * [new ref]         fe2374570b950b8cb8a1d7ac846219f5db76c220 -> origin/codex/kc1-contracts
+2026-12-11T09:32:38.6021377Z fe2374570b950b8cb8a1d7ac846219f5db76c220
+2026-12-11T09:32:40.7773046Z fe2374570b950b8cb8a1d7ac846219f5db76c220
+2026-12-11T09:32:48.4049631Z ✔ an already cancelled request performs no network work (0.25892ms)
+2026-12-11T09:32:50.3541205Z ✔ relative same-layer and shared imports pass; computed imports fail closed (4.790649ms)
+2026-12-11T09:32:50.3542402Z ✔ server cannot bypass source boundaries through absolute paths or module URLs (2.78187ms)
+2026-12-11T09:32:56.6989626Z ✔ AC02/10 actual payload loss blocks accepted; CAS, cancelled IO and insert rollback leave no partial conclusion (61.050412ms)
+2026-12-11T09:32:56.7057731Z ✔ H02/08: missing files/unknown selected refs and semantic gaps fail before formal handoff without rewriting old content (46.229547ms)
+2026-12-11T09:32:56.7073223Z ✔ H04: received is a separate manual stage, not a way to bypass unprovided material or create a duplicate first round (27.677877ms)
+2026-12-11T09:33:00.4104904Z ✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (56.226832ms)
+2026-12-11T09:33:06.6798596Z ℹ tests 311
+2026-12-11T09:33:06.6799086Z ℹ pass 311
+2026-12-11T09:33:06.6799348Z ℹ fail 0
+2026-12-11T09:33:06.6799580Z ℹ cancelled 0
+2026-12-11T09:33:55.7446737Z ✔ AC02 real critical excerpt plus a complete auxiliary file stays readable but cannot pass or complete (2448.869542ms)
+2026-12-11T09:36:23.7403708Z ✔ browser I04H review R5: answered and cancelled requests no longer claim to await handling (2493.202029ms)
+2026-12-11T09:36:47.9491846Z ✔ STAR cancelled old promise never exits a later feature owning the same document root (1456.468892ms)
+2026-12-11T09:36:47.9523466Z ✔ KS02/07 late cancelled reads and denied draft storage cannot overwrite existing text or dispatch confirmation (3242.962822ms)
+2026-12-11T09:36:47.9572943Z ℹ tests 173
+2026-12-11T09:36:47.9573586Z ℹ pass 173
+2026-12-11T09:36:47.9573862Z ℹ fail 0
+2026-12-11T09:36:47.9574229Z ℹ cancelled 0

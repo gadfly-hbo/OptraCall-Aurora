@@ -1,0 +1,4 @@
+# Original execution logs retain assertion whitespace exactly.
+evidence/**/*.log binary
+evidence/**/full.diff binary
+evidence/**/delta-from-fe23745.diff binary
