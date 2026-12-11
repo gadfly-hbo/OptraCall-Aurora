@@ -23,3 +23,15 @@
 截图实际保存10项材料→刷新原operation→下载运输原包15338bytes/SHA一致；随后仅自有合成workspace删原件，真实错误保原receipt且没有错误JSON假下载。正式知识前后均0，knowledge/semantics均not_requested；当前未连接语义/云的准确提示保持。原始DB不发布。初次展示错误地写了不存在的图片目录，已即时更正并实际展示正确PNG，不将断链计为截图展示。
 
 后续静态证据提交只补本记录/原图/摘要/任务与矩阵，不改运行源、构建、配置、输入或验收要求；保留产品39ff760与最终完整HEAD映射，最终真实CI仍须覆盖完整HEAD。完整冷非作者、实际head/PR/mainCI与合并回执尚待，KC3仍在研。
+
+## 修复候选及可复算实物（未最终交付）
+
+完整产品候选fef9c7b2505614b096552cdd935a64e6d72ad157：本地WIP7c3d3be完整提交后，正常合入API000f910，无冲突、无reset/clean/历史改写。首次误用不存在的origin任务跟踪ref，Git安全拒绝且未改工作树，随后按fetch取得的明确000f完整SHA正常merge。运行源/测试与API000f完全相同，增加的均冷报告/静态证据；真实客户端app.js da2ff13bc10ced1796fcc70532f08a394bb13aec1c7f46165d2759ec6d4a0284、CSS26e8b8bf7d3e9a718015b7f16c3ff7128cd59f378a7a8a038cdd15c7a4838532，与先前39ff截图完全一致。
+
+API000f实际head CI48791532203两job150005588439/150005587566成功，各358核心/Node26原正常配置181browser，最终0fail/cancel/skip、类型/边界/build/smoke/audit0。完整原始日志见evidence/fix-01/head-000f910-node*.log。后续完整静态HEAD/PR/mainCI仍须分别实跑。
+
+本地正常多进程低线程模式：旧AC07单条在V8/raster进一步公开限线程下PASS（3662ms）；KM/新包序列仍有明确pthread_create EAGAIN。作者只核对并SIGINT自建reaper1417089，原raw/中断保留，不追溯替所有历史UNKNOWN定因。为补本地真实路径，增加**仅本地**公开Chromium single-process/no-zygote/num-raster-threads=1/js-flags=single-threaded：原断言/原超时/实际Host/UI/network/存储/保存均不变，11/11（新8+旧AC07+两个KM跨窗口）PASS，47333ms，0fail/cancel/skip。此配置有V8 proxy resolver及@font-face local支持警告；仅用于受限Cloud辅助行为/截图，不证明多进程隔离/代理/字体实现或冒充生产浏览器配置。原正常远端181是相应独立证据。未patch vendor/Pi/Semantica，未替换fetch或产品结果，不修改CI。所有模式的限制与结果分别保留，冷非作者须自行核定适用性。
+
+root本人重新实际保存三条合成包的10项材料→刷新原operation→下载15338bytes准确SHA→仅删除自有合成原件→真实错误保持历史回执，再上传独立双头冲突ZIP，实际正文blocked。正式知识前后0，knowledge/semantics not_requested、无pageerror。6原图/DOM几何/Host/client源码构建/Asia/Shanghai时间/实际actor与request身份在evidence/product-fef9c7b/capture.json。root逐张亲看并在chat展示明确fef候选的冲突阻断与保存记录，无逐包等待/无用户单验收声明。普通与窄屏视觉与旧正常图亲自对照，沿同740Dialog/650抽屉/366窄屏、蓝色和品牌/主题骨架；未注入CSS。初次第6截图exact文字定位漏“正文：”前缀超时，为捕获脚本定位错误，日志/capture-failed保留，改实际li定位后全流程成功，未改产品或超时。
+
+当前所有作者测试/截图自建session已返回正常结束或明确中断，源只剩保护attachments未跟踪。下一完整静态候选将交原冷非作者独立复核P2、全部受影响/未完UI闭包与最终静态差异；原REQUEST_CHANGES/FAIL/UNKNOWN保留，不把本地不同模式或远端CI总PASS代完整非作者矩阵。之后才PR/实际head PR mainCI/squash/精确回执，KC3仍在研。
