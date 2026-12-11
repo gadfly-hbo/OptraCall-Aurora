@@ -1,0 +1,24 @@
+✔ KS01/02/03/06 real knowledge source picker preserves v1, draft/reload/preview return and creates an independent confirmation (4793.752071ms)
+✖ KS03/04/05/07 actual received material → original and source proof; lost ACK recovers once and later source loss keeps accepted body (10620.174387ms)
+✔ KS02/07 late cancelled reads and denied draft storage cannot overwrite existing text or dispatch confirmation (2980.625791ms)
+✔ KS08 source modal/reader matches740/366/650 and traps keyboard independently in three themes at1440/1024/390 (19975.701632ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39122.186433
+
+✖ failing tests:
+
+test at tests/browser/knowledge-sources.test.mjs:27:1
+✖ KS03/04/05/07 actual received material → original and source proof; lost ACK recovers once and later source loss keeps accepted body (10620.174387ms)
+  page.waitForURL: Timeout 8000ms exceeded.
+  =========================== logs ===========================
+  waiting for navigation until "load"
+  ============================================================
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-sources.test.mjs:29:442) {
+    name: 'TimeoutError'
+  }

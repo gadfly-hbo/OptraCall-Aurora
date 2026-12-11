@@ -1,0 +1,10 @@
+✔ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (35673.996257ms)
+✔ first update from the actual old launcher opens through the new worker without a second click (11637.092015ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47432.689173

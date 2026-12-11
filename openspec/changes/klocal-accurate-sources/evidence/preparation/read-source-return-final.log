@@ -1,0 +1,28 @@
+PREFILL {"name":"首购后 7 日触达方案.md","body":"第 1 日：确认产品使用与服务入口。\n第 3 日：解答高频使用问题，收集未解决需求。\n第 7 日：邀请反馈，按意愿提供后续内容。\n\n试点观察：服务问题解决率、退订率与 30 日复购率。\n退出条件：退订率明显上升或出现不符合授权的触达。\n\n尚未执行任何客户触达；真实业务效果待试点观察。","source":"外部运营 Agent"}
+ACTIONS [
+  { text: '', action: 'close-modal' },
+  { text: '丢弃本稿', action: 'k-draft-discard' },
+  { text: '选择已有来源', action: 'k-source-picker' },
+  { text: '查看来源', action: 'k-open-source' },
+  { text: '移除引用', action: 'k-remove-source' },
+  { text: '请管理助手帮忙整理', action: 'k-open-assistant' },
+  { text: '取消', action: 'close-modal' },
+  { text: '接收已确认知识', action: undefined }
+]
+PREVIEW 知识依据 · 原准确来源
+首购后 7 日触达方案.md
+
+第 1 日：确认产品使用与服务入口。
+第 3 日：解答高频使用问题，收集未解决需求。
+第 7 日：邀请反馈，按意愿提供后续内容。
+
+试点观察：服务问题解决率、退订率与 30 日复购率。
+退出条件：退订率明显上升或出现不符合授权的触达。
+
+尚未执行任何客户触达；真实业务效果待试点观察。
+
+这份原准确来源只读；新知识不会接管原业务事实，也不授予其原件访问权。
+
+返回原知识稿
+WIDTH { width: 366, scroll: 390, viewport: 390 }
+SOURCE RETURN PASS

@@ -1,0 +1,171 @@
+{
+  "candidate": "7f7c9b03bd792a715d14117c63c1ae36187c5534",
+  "build": {
+    "commit": "7f7c9b03bd792a715d14117c63c1ae36187c5534",
+    "dirty": true,
+    "hostSha256": "933000f27c8785a066cba1b98ccb5c1a5fad151ef668c00c8bfa8ef53d955152",
+    "client": {
+      "app.js": "d7121eec63becf820e46a44f4b2c99754e6a5a8cea451f85a2537c28e94e0b9e",
+      "app.css": "99ebead4555cb8d0113ecfef19a8af1013f8a93096ba7a601c5d6b7866798a49",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "7f7c9b03bd792a715d14117c63c1ae36187c5534"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 18
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "geometry": [
+    {
+      "theme": "light",
+      "viewport": 1440,
+      "width": 740,
+      "height": 549.171875,
+      "display": "flex",
+      "radius": "16px",
+      "scroll": 738,
+      "client": 738,
+      "footer": 773.578125
+    },
+    {
+      "theme": "light",
+      "viewport": 1024,
+      "width": 740,
+      "height": 549.171875,
+      "display": "flex",
+      "radius": "16px",
+      "scroll": 738,
+      "client": 738,
+      "footer": 773.578125
+    },
+    {
+      "theme": "light",
+      "viewport": 390,
+      "width": 366,
+      "height": 681.765625,
+      "display": "flex",
+      "radius": "16px",
+      "scroll": 364,
+      "client": 364,
+      "footer": 839.875
+    },
+    {
+      "theme": "dark",
+      "viewport": 1440,
+      "width": 740,
+      "height": 549.171875,
+      "display": "flex",
+      "radius": "16px",
+      "scroll": 738,
+      "client": 738,
+      "footer": 773.578125
+    },
+    {
+      "theme": "dark",
+      "viewport": 1024,
+      "width": 740,
+      "height": 549.171875,
+      "display": "flex",
+      "radius": "16px",
+      "scroll": 738,
+      "client": 738,
+      "footer": 773.578125
+    },
+    {
+      "theme": "dark",
+      "viewport": 390,
+      "width": 366,
+      "height": 681.765625,
+      "display": "flex",
+      "radius": "16px",
+      "scroll": 364,
+      "client": 364,
+      "footer": 839.875
+    },
+    {
+      "theme": "system",
+      "viewport": 1440,
+      "width": 740,
+      "height": 549.171875,
+      "display": "flex",
+      "radius": "16px",
+      "scroll": 738,
+      "client": 738,
+      "footer": 773.578125
+    },
+    {
+      "theme": "system",
+      "viewport": 1024,
+      "width": 740,
+      "height": 549.171875,
+      "display": "flex",
+      "radius": "16px",
+      "scroll": 738,
+      "client": 738,
+      "footer": 773.578125
+    },
+    {
+      "theme": "system",
+      "viewport": 390,
+      "width": 366,
+      "height": 681.765625,
+      "display": "flex",
+      "radius": "16px",
+      "scroll": 364,
+      "client": 364,
+      "footer": 839.875
+    }
+  ],
+  "screenshots": [
+    "frozen-picker-1440",
+    "frozen-preview-1440",
+    "frozen-picker-390",
+    "product-picker-light-1440",
+    "product-preview-light-1440",
+    "product-picker-light-1024",
+    "product-preview-light-1024",
+    "product-picker-light-390",
+    "product-preview-light-390",
+    "product-picker-dark-1440",
+    "product-preview-dark-1440",
+    "product-picker-dark-1024",
+    "product-preview-dark-1024",
+    "product-picker-dark-390",
+    "product-preview-dark-390",
+    "product-picker-system-1440",
+    "product-preview-system-1440",
+    "product-picker-system-1024",
+    "product-preview-system-1024",
+    "product-picker-system-390",
+    "product-preview-system-390",
+    "product-source-failure",
+    "product-accepted-source-proof"
+  ],
+  "formalPosts": 1,
+  "errors": [],
+  "external": [],
+  "syntheticOnly": true
+}

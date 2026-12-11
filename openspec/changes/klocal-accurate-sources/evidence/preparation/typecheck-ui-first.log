@@ -1,0 +1,6 @@
+src/client/knowledge-sources.tsx(14,62): error TS2322: Type '{ onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => void; onCancel: (e: any) => any; onSubmit: (e: SubmitEvent<HTMLDivElement>) => void; children: ReactNode; }' is not assignable to type 'DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>'.
+  Property 'onCancel' does not exist on type 'DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>'.
+src/client/knowledge-sources.tsx(14,72): error TS7006: Parameter 'e' implicitly has an 'any' type.
+src/client/knowledge-storage.ts(26,258): error TS18046: 'x.snapshot' is of type 'unknown'.
+src/client/knowledge-storage.ts(26,279): error TS18046: 'x.snapshot' is of type 'unknown'.
+src/client/knowledge-storage.ts(26,303): error TS7006: Parameter 'ref' implicitly has an 'any' type.

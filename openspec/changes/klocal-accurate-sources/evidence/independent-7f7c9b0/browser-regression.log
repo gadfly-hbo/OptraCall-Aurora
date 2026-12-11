@@ -1,0 +1,13 @@
+✔ KS01/02/03/06 real knowledge source picker preserves v1, draft/reload/preview return and creates an independent confirmation (4483.167956ms)
+✔ KS03/04/05/07 actual received material → original and source proof; lost ACK recovers once and later source loss keeps accepted body (3177.184968ms)
+✔ KS02/07 late cancelled reads and denied draft storage cannot overwrite existing text or dispatch confirmation (3202.8748ms)
+✔ KS07 changed delivery binding keeps the whole draft until explicit reselection; no latest fallback or nonexistent knowledge baseline read (2896.32405ms)
+✔ KS08 source modal/reader matches740/366/650 and traps keyboard independently in three themes at1440/1024/390 (18703.107562ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33350.416992

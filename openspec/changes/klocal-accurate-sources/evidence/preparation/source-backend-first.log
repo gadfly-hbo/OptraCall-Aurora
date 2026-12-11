@@ -1,0 +1,69 @@
+✖ KS01/03/06 actual source selection preserves exact knowledge v1 after v2 and Host reopen (266.379539ms)
+✖ KS06 actual populated schema17 preserves all64 old tables/DDL/files/knowledge fingerprints and original operation receipts during additive18 (38.219368ms)
+✖ KS06 interrupted source relationship DDL restores exact original17 bytes and knowledge (37.592612ms)
+✔ KB01/02/04/06 stable independent identity, all formal metadata immutable, no-op and exact CAS do not touch CPT (155.233181ms)
+✔ KB03/04/05 exact original bytes and rights remain separate; later loss cannot erase accepted body or original receipt (78.780984ms)
+✔ KB04/05 insert fault rolls back whole version and receipt; COMMIT ACK loss is UNKNOWN then reopens the original once (66.141294ms)
+✔ KB02 first confirmation does not require a reason but preserves an explicitly supplied optional reason (41.585237ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 4
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1605.242768
+
+✖ failing tests:
+
+test at tests/server/knowledge-sources-http.test.ts:10:1
+✖ KS01/03/06 actual source selection preserves exact knowledge v1 after v2 and Host reopen (266.379539ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 201
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-sources-http.test.ts:25:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/knowledge-sources-migration.test.ts:7:1
+✖ KS06 actual populated schema17 preserves all64 old tables/DDL/files/knowledge fingerprints and original operation receipts during additive18 (38.219368ms)
+  Error [StorageInitializationError]: Unsupported Aurora schema version.
+      at validateDatabase (file:///workspace/OptraCall-Aurora/src/server/storage.ts:107:105)
+      at openWorkspaceStore (file:///workspace/OptraCall-Aurora/src/server/storage.ts:145:7)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-sources-migration.test.ts:10:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    [cause]: undefined
+  }
+
+test at tests/server/knowledge-sources-migration.test.ts:18:1
+✖ KS06 interrupted source relationship DDL restores exact original17 bytes and knowledge (37.592612ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(hit)
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-sources-migration.test.ts:21:92)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

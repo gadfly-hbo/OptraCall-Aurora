@@ -1,0 +1,165 @@
+{
+  "candidate": "7f7c9b03bd792a715d14117c63c1ae36187c5534",
+  "build": {
+    "commit": "7f7c9b03bd792a715d14117c63c1ae36187c5534",
+    "dirty": true,
+    "hostSha256": "933000f27c8785a066cba1b98ccb5c1a5fad151ef668c00c8bfa8ef53d955152",
+    "client": {
+      "app.js": "d7121eec63becf820e46a44f4b2c99754e6a5a8cea451f85a2537c28e94e0b9e",
+      "app.css": "99ebead4555cb8d0113ecfef19a8af1013f8a93096ba7a601c5d6b7866798a49",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "7f7c9b03bd792a715d14117c63c1ae36187c5534"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 18
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "workspaceId": "e90f3aa6-cef8-4ea6-aefb-a6e3be610854",
+  "syntheticOnly": true,
+  "sourceSetup": "actual HTTP public services; explicit synthetic knowledge/Task/received MD",
+  "derivedKnowledge": "actual UI only; no DOM/CSS/Store injection",
+  "taskId": "b7e1583f-13a2-47db-8318-6de0fe9a6f6a",
+  "deliveryId": "f32f0f3d-3186-4e5f-8673-d7356bfe856d",
+  "sourceId": "a75c9585-f8f6-439c-92f7-8bc5f9ffa041",
+  "contentId": "4aebb067-f03b-48dd-b5a5-fadbacb0d192",
+  "acceptedId": "0dd2ac4a-1388-48e0-a504-88b3e326e699",
+  "formalConfirmPosts": 1,
+  "externalRequests": [],
+  "pageErrors": [],
+  "screenshots": [
+    {
+      "path": "01-picker-knowledge-light.png",
+      "sha256": "953dab071847b5d4c2c7e1c2ab6ac5bf830375a384bf2a1045f1946cdd56c470",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "url": "/knowledge",
+      "capturedAt": "2026-12-11T06:25:14.664Z"
+    },
+    {
+      "path": "02-picker-delivery-light.png",
+      "sha256": "40ccf3596c2187456ccad2cfab3db17af8e23f1c12d214636553097e6be63f3e",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "url": "/knowledge",
+      "capturedAt": "2026-12-11T06:25:15.503Z"
+    },
+    {
+      "path": "03-prepared-draft-light.png",
+      "sha256": "5774373442e3d8292c6342ed8a375cd34af876eec7878f417984221bf5113281",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "url": "/knowledge",
+      "capturedAt": "2026-12-11T06:25:16.219Z"
+    },
+    {
+      "path": "04-selected-source-original-light.png",
+      "sha256": "2b89a67574782d422145505456c73ca715886f8d49d71cefc811caef7b6e4bc9",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "url": "/knowledge",
+      "capturedAt": "2026-12-11T06:25:16.900Z"
+    },
+    {
+      "path": "05-preview-light.png",
+      "sha256": "fb9444b5c855fcbf8fb5fda1bee0b09c37deb38f2468b2ab129ebc23c69089d5",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "url": "/knowledge",
+      "capturedAt": "2026-12-11T06:25:17.792Z"
+    },
+    {
+      "path": "06-picker-390.png",
+      "sha256": "ebeb685c972355ed2a1fbf78b12af77b9f14f07b2014df9ffed41fc1afdb68ed",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "url": "/knowledge",
+      "capturedAt": "2026-12-11T06:25:18.459Z"
+    },
+    {
+      "path": "07-picker-dark-390.png",
+      "sha256": "462cf4dafb4244b6b464c812259a8b76fb8ede3ebc480fb8b6b8743928fbfaa1",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "url": "/knowledge",
+      "capturedAt": "2026-12-11T06:25:19.194Z"
+    },
+    {
+      "path": "08-preview-dark-390.png",
+      "sha256": "2a410dc12b2170dd6971cddd4258735459bc72a20469a56c204ad3dec115bac6",
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "url": "/knowledge",
+      "capturedAt": "2026-12-11T06:25:19.684Z"
+    },
+    {
+      "path": "09-accepted-reader-light.png",
+      "sha256": "16e226ef7e84a75ba985377bd08d7784c8ab40155850ecd867b71fedbb71643e",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "url": "/knowledge?asset=0dd2ac4a-1388-48e0-a504-88b3e326e699&version=1",
+      "capturedAt": "2026-12-11T06:25:20.814Z"
+    },
+    {
+      "path": "10-accepted-source-proof-light.png",
+      "sha256": "ea32d467043363bacf3dfe9e8ebb8fd8e5b37c6ed56f3df9a4dac849a3414158",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "url": "/knowledge?asset=0dd2ac4a-1388-48e0-a504-88b3e326e699&version=1",
+      "capturedAt": "2026-12-11T06:25:21.503Z"
+    },
+    {
+      "path": "11-accepted-original-preview.png",
+      "sha256": "ed60ec8868e4032006ec782913074011e60b64a14e8baef03e36168c6f591d30",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "url": "/knowledge?asset=0dd2ac4a-1388-48e0-a504-88b3e326e699&version=1",
+      "capturedAt": "2026-12-11T06:25:22.296Z"
+    }
+  ]
+}

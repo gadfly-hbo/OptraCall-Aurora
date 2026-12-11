@@ -1,0 +1,13 @@
+PASS new source-bearing no-op, explicit source removal v2, immutable old source v1, empty sources normalization
+file:///workspace/artifacts/klocal-cold-review/independent-probe.mjs:28
+db.exec(readFileSync(join(fixture,'database.sql'),'utf8'));assert.equal(db.prepare('PRAGMA user_version').get().user_version,17);db.close();cpSync(join(fixture,'contents'),join(oldDir,'contents'),{recursive:true});
+   ^
+
+Error: no such table: main.root_operations
+    at file:///workspace/artifacts/klocal-cold-review/independent-probe.mjs:28:4 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1,
+  errstr: 'SQL logic error'
+}
+
+Node.js v26.14.0

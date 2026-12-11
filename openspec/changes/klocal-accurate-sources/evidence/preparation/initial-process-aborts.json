@@ -1,0 +1,15 @@
+{
+  "smoke-final.log": {
+    "processExit": 134,
+    "logBytes": 0
+  },
+  "audit-final.log": {
+    "processExit": 134,
+    "logBytes": 0
+  },
+  "threadedGitStatus": {
+    "processExit": 128,
+    "message": "unable to create threaded lstat: Resource temporarily unavailable"
+  },
+  "note": "Observed while browser suite ran; precise system cause unproved; retain original results, no product assertions relaxed."
+}

@@ -1,0 +1,15 @@
+✔ KS01/03/06 actual source selection preserves exact knowledge v1 after v2 and Host reopen (270.394128ms)
+✔ KS06 actual populated schema17 preserves all64 old tables/DDL/files/knowledge fingerprints and original operation receipts during additive18 (239.371881ms)
+✔ KS06 interrupted source relationship DDL restores exact original17 bytes and knowledge (169.596851ms)
+✔ KB01/02/04/06 stable independent identity, all formal metadata immutable, no-op and exact CAS do not touch CPT (183.798766ms)
+✔ KB03/04/05 exact original bytes and rights remain separate; later loss cannot erase accepted body or original receipt (88.0731ms)
+✔ KB04/05 insert fault rolls back whole version and receipt; COMMIT ACK loss is UNKNOWN then reopens the original once (67.565626ms)
+✔ KB02 first confirmation does not require a reason but preserves an explicitly supplied optional reason (46.663647ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1951.23116
