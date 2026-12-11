@@ -1,0 +1,181 @@
+COMPARE 准确版本变化
+
+v2 → v3
+
+变化不自动改写已有Task、Case、交接或云端发布。
+
+名称
+有变化
+v2
+该版未记录
+v3
+客户分层与复购口径
+确认正文
+有变化
+v2
+新客：在本品牌完成首次有效购买的客户。
+30 日复购率：首购后 30 日内再次有效购买的客户数 / 首购客户数。
+排除全额退款与取消订单；观察窗成熟情况须另行说明。
+v3
+新客：统计期内在本品牌完成首次有效购买的客户。
+30 日复购率：首购后 30 日内再次有效购买的客户数 / 已成熟首购观察窗的客户数。
+有效购买：排除全额退款与取消订单。
+v3 补充：未满 30 日观察窗的客户单独列示，不与成熟样本混算。
+摘要
+有变化
+v2
+该版未记录
+v3
+统一新客、复购客户与统计期间的定义。
+分类
+有变化
+v2
+该版未记录
+v3
+指标口径
+负责人
+有变化
+v2
+该版未记录
+v3
+陈可
+来源说明
+有变化
+v2
+该版未记录
+v3
+客户运营指标口径.md
+业务标签
+相同
+v2
+该版未记录
+v3
+该版未记录
+适用范围
+相同
+v2
+该版未记录
+v3
+该版未记录
+适用条件
+相同
+v2
+该版未记录
+v3
+该版未记录
+适用起始
+相同
+v2
+该版未记录
+v3
+该版未记录
+适用截至
+相同
+v2
+该版未记录
+v3
+该版未记录
+准确来源
+相同
+v2
+该版未记录
+v3
+该版未记录
+原件
+相同
+v2
+该版未记录
+v3
+该版未记录
+已确认语义声明
+相同
+v2
+该版未记录
+v3
+该版未记录
+外部确认人
+相同
+v2
+该版未记录
+v3
+该版未记录
+外部确认时间
+相同
+v2
+该版未记录
+v3
+该版未记录
+返回版本记录
+NOTE 记录知识管理说明
+
+只追加管理说明，不修改确认正文或制造新内容版。
+
+管理说明
+取消
+保存说明
+locator.click: Timeout 7000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-action=k-open][data-id=a01]').first()[22m
+[2m    - locator resolved to <button type="button" data-id="a01" data-version="3" data-action="k-open" class="kk-title-link">客户分层与复购口径</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <div data-backdrop="detail" class="detail-backdrop">…</div> intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <div data-backdrop="detail" class="detail-backdrop">…</div> intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    13 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <div data-backdrop="detail" class="detail-backdrop">…</div> intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+    at /workspace/artifacts/klocal-management-preparation/read-frozen-management.mjs:6:62 {
+  name: 'TimeoutError'
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 7000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-action=k-open][data-id=a01]').first()[22m
+[2m    - locator resolved to <button type="button" data-id="a01" data-version="3" data-action="k-open" class="kk-title-link">客户分层与复购口径</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <div data-backdrop="detail" class="detail-backdrop">…</div> intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <div data-backdrop="detail" class="detail-backdrop">…</div> intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    13 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <div data-backdrop="detail" class="detail-backdrop">…</div> intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+    at /workspace/artifacts/klocal-management-preparation/read-frozen-management.mjs:6:62 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0

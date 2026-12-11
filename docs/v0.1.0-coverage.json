@@ -220,7 +220,9 @@
       "acceptance": "本地确认知识/材料/业务对象分开；七分类+未分类、标签条件、文本/MD/TXT/原件、轻接收、不可变正式版本/来源/声明、准确旧版 reader/比较/导出/修订/归档停用/影响、CAS/no-op/UNKNOWN；无云/Task/Pi前置。",
       "evidence": [
         "openspec/changes/klocal-accurate-sources/result.md",
-        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/56"
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/56",
+        "openspec/changes/klocal-management/spec.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/58"
       ]
     },
     {

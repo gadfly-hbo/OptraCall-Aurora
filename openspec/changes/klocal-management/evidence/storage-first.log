@@ -1,0 +1,19 @@
+✔ KM02 one existing knowledge operation namespace preserves exact management intent and any newer-window ordinary bytes (4.139405ms)
+✔ KM02 per-original lookup and recovery list retain malformed unrelated pending bytes while allowing a checked good original to settle (0.588074ms)
+✔ KM02 storage denial never returns a dispatchable unpreserved intent; partial hold preserves the original for global recovery (0.323813ms)
+✔ KM08 stored draft paths and frozen input bind the exact workspace, object, action and baseline; malformed raw text stays untouched (0.211362ms)
+✔ KS02/06/07 old raw drafts stay byte-identical; source identity/selection names survive frozen original recovery independently of another window (5.316081ms)
+✔ KB08 ordinary incomplete drafts persist; dispatch freezes one exact request and unresolved originals cannot be discarded (1.036034ms)
+✔ KB08 old receipt and known-unapplied settlement preserve any newer-window ordinary bytes and distinct operation entries (0.604964ms)
+✔ KB08 denied local persistence cannot produce a dispatchable entry and malformed raw state is kept intact (0.920079ms)
+✔ KB08 incomplete optional JSON and a not-yet-correct date range remain ordinary recoverable draft input (0.34841ms)
+✔ KB08 partial preservation failure still exposes the exact original envelope, never an incomplete replacement request (0.839036ms)
+✔ KB08 every recovery caller preserves a no-op explanation in an ordinary draft after settling its actual receipt (0.508782ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 396.079225

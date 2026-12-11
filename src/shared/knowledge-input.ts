@@ -33,10 +33,11 @@ export function parseKnowledgeWrite(value:unknown):KnowledgeWriteInput{
  return {workspaceId:value.workspaceId as string,operationId:value.operationId as string,id:value.id as string,expectedRevision:value.expectedRevision as number,expectedVersion:value.expectedVersion as number,baseVersion:value.baseVersion as number,snapshot:parseKnowledgeSnapshot(value.snapshot),reason:string(value.reason,5000)};
 }
 export function parseKnowledgeQuery(value:Partial<KnowledgeQuery>={}):KnowledgeQuery{
- if(!knowledgeObject(value)||Object.keys(value).some(k=>!['q','category','tag','owner','body','offset','limit'].includes(k)))bad();
+ if(!knowledgeObject(value)||Object.keys(value).some(k=>!['q','category','tag','owner','body','offset','limit','archive','sort'].includes(k)))bad();
  const q=string(value.q??'',200).trim(),category=string(value.category??'',100),tag=string(value.tag??'',100).trim(),owner=string(value.owner??'',200).trim(),body=value.body??false,offset=value.offset??0,limit=value.limit??50;
  if(category&&!KNOWLEDGE_CATEGORIES.includes(category as never)||typeof body!=='boolean'||!knowledgeInteger(offset)||!knowledgeInteger(limit,1)||limit>100||offset>1000000)bad();
- return {q,category,tag,owner,body,offset,limit};
+ const archive=value.archive??'active',sort=value.sort??'recent';if(!['active','archived','all'].includes(archive)||!['recent','name'].includes(sort))bad();
+ return {q,category,tag,owner,body,offset,limit,archive,sort};
 }
 export function parseKnowledgeSourceRef(value:unknown):KnowledgeSourceRef{
  if(!knowledgeObject(value))return bad();

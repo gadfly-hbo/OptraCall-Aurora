@@ -1,0 +1,14 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+tests/client/knowledge-management-tools.test.ts(3,431): error TS2345: Argument of type '{ id: string; workspaceId: string; version: number; baseVersion: number; snapshot: { category: KnowledgeCategory; summary: string; owner: string | null; tags: string[]; conditions: string; validFrom: string | null; validUntil: string | null; ... 7 more ...; originals: never[]; }; ... 5 more ...; operationId: string; }' is not assignable to parameter of type 'KnowledgeVersion'.
+  The types of 'snapshot.sources' are incompatible between these types.
+    Type 'KnowledgeSourceRef[]' is not assignable to type 'KnowledgeSourceSnapshot[]'.
+      Type 'KnowledgeSourceRef' is not assignable to type 'KnowledgeSourceSnapshot'.
+        Type '{ kind: "knowledge"; workspaceId: string; id: string; version: number; fingerprint: string; }' is missing the following properties from type 'KnowledgeSourceSnapshot': reference, title, representation, textSha256, and 2 more.
+tests/client/knowledge-management-tools.test.ts(3,592): error TS2379: Argument of type '{ category: KnowledgeCategory; summary: string; owner: string | null; tags: string[]; conditions: string; validFrom: string | null; validUntil: string | null; externalConfirmation: { by: string | null; at: string | null; }; ... 6 more ...; originals: never[]; }' is not assignable to parameter of type 'KnowledgeSnapshot' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'sources' are incompatible.
+    Type 'KnowledgeSourceRef[]' is not assignable to type 'KnowledgeSourceSnapshot[]'.
+      Type 'KnowledgeSourceRef' is not assignable to type 'KnowledgeSourceSnapshot'.
+        Type '{ kind: "knowledge"; workspaceId: string; id: string; version: number; fingerprint: string; }' is missing the following properties from type 'KnowledgeSourceSnapshot': reference, title, representation, textSha256, and 2 more.

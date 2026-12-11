@@ -49,7 +49,7 @@ export async function handleManagementRequest(request: IncomingMessage, response
 }): Promise<boolean> {
   const pathname = request.url?.split('?', 1)[0] ?? '';
   const knowledgeMatch=/^\/api\/knowledge(?:\/([0-9a-f-]{36})(?:\/(confirm|versions)(?:\/([1-9][0-9]*)(?:\/originals\/([0-9a-f-]{36}))?)?)?)?$/u.exec(pathname);
-  const knowledgeNameMatch=pathname==='/api/knowledge/name-check';
+  const knowledgeNameMatch=pathname==='/api/knowledge/name-check',knowledgeSearchMatch=pathname==='/api/knowledge/search';
   const match = /^\/api\/(cases|projects)(?:\/([0-9a-f-]{36})(?:\/(update|status|close|reopen))?)?$/u.exec(pathname);
   const planningMatch=/^\/api\/cases\/([0-9a-f-]{36})\/planning(?:\/([0-9a-f-]{36}))?$/u.exec(pathname);
   const selfMatch=/^\/api\/(tasks|cases)\/([0-9a-f-]{36})\/self-completions$/u.exec(pathname);
@@ -65,18 +65,19 @@ export async function handleManagementRequest(request: IncomingMessage, response
   const briefUsageMatch=/^\/api\/projects\/([0-9a-f-]{36})\/brief-uses$/u.exec(pathname);
   const briefMatch=/^\/api\/tasks\/([0-9a-f-]{36})\/brief(?:\/(draft|save|versions)(?:\/([1-9][0-9]*))?)?$/u.exec(pathname);
   const taskMatch = /^\/api\/tasks(?:\/([0-9a-f-]{36})(?:\/(update|organize|associate|terminate|restore|history))?)?$/u.exec(pathname);
-  if (!knowledgeMatch && !knowledgeNameMatch && !selfMatch && !goalGSAMatch && !strategyMatch && !taskStrategyMatch && !goalMatch && !caseGoalMatch && !caseUsageMatch && !planningMatch && !match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management' && pathname !== '/api/mail' && pathname !== '/api/decision-map') return false;
+  if (!knowledgeMatch && !knowledgeNameMatch && !knowledgeSearchMatch && !selfMatch && !goalGSAMatch && !strategyMatch && !taskStrategyMatch && !goalMatch && !caseGoalMatch && !caseUsageMatch && !planningMatch && !match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management' && pathname !== '/api/mail' && pathname !== '/api/decision-map') return false;
   const { commands: c, workspace, actor } = context;
   try {
-    if(knowledgeMatch||knowledgeNameMatch){
+    if(knowledgeMatch||knowledgeNameMatch||knowledgeSearchMatch){
       const id=knowledgeMatch?.[1],action=knowledgeMatch?.[2],number=knowledgeMatch?.[3],contentId=knowledgeMatch?.[4],query=new URLSearchParams(request.url?.split('?')[1]);
       if(new Set(query.keys()).size!==query.size)throw new RequestError(400,'INVALID_INPUT');
       if(request.method==='GET'){
         if(knowledgeNameMatch){if(query.size!==2||[...query.keys()].some(k=>!['name','excludeId'].includes(k)))throw new RequestError(400,'INVALID_INPUT');json(response,200,c.knowledge.nameMatches(workspace.id,query.get('name')!,query.get('excludeId')!));}
-        else if(!id){const allowed=['q','category','tag','owner','body','offset','limit'];if([...query.keys()].some(k=>!allowed.includes(k))||query.has('body')&&!['0','1'].includes(query.get('body')!))throw new RequestError(400,'INVALID_INPUT');
+        else if(!id){const allowed=['q','category','tag','owner','body','offset','limit','archive','sort'];if([...query.keys()].some(k=>!allowed.includes(k))||query.has('body')&&!['0','1'].includes(query.get('body')!))throw new RequestError(400,'INVALID_INPUT');
           const filters:Partial<KnowledgeQuery>={};for(const k of ['q','category','tag','owner'] as const)if(query.has(k))filters[k]=query.get(k)!;
           for(const k of ['offset','limit'] as const)if(query.has(k)){if(!/^(0|[1-9][0-9]*)$/u.test(query.get(k)!))throw new RequestError(400,'INVALID_INPUT');filters[k]=Number(query.get(k));}if(query.has('body'))filters.body=query.get('body')==='1';
-          json(response,200,c.knowledge.directory(workspace.id,filters));
+          if(query.has('archive'))filters.archive=query.get('archive')! as KnowledgeQuery['archive'];if(query.has('sort'))filters.sort=query.get('sort')! as KnowledgeQuery['sort'];
+          json(response,200,knowledgeSearchMatch?c.knowledge.search(workspace.id,filters):c.knowledge.directory(workspace.id,filters));
         }else if(action==='versions'&&!number){if([...query.keys()].some(k=>k!=='before')||query.has('before')&&!/^[1-9][0-9]*$/u.test(query.get('before')!))throw new RequestError(400,'INVALID_INPUT');json(response,200,c.knowledge.history(workspace.id,id,query.has('before')?Number(query.get('before')):undefined));}
         else {if(query.size)throw new RequestError(400,'INVALID_INPUT');
           if(action==='versions'&&number&&contentId){const controller=new AbortController(),cancel=()=>{if(!response.writableEnded)controller.abort();};request.once('aborted',cancel);response.once('close',cancel);try{const original=await c.knowledge.original(workspace.id,id,Number(number),contentId,controller.signal);if(!response.destroyed){response.writeHead(200,{'Content-Type':'application/octet-stream','Content-Disposition':`attachment; filename*=UTF-8''${encodeURIComponent(original.content.name)}`,'Content-Length':original.bytes.byteLength,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"sandbox; default-src 'none'"});response.end(original.bytes);}}finally{request.removeListener('aborted',cancel);response.removeListener('close',cancel);}}

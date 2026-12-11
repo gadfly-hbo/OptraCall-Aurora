@@ -1,0 +1,19 @@
+✔ KM03 archived filtering, current state, stable pagination and name sort share one actual knowledge directory (167.465589ms)
+✔ KM01/02/08 actual knowledge management HTTP appends notes without content versions and reopens the original receipt (247.051154ms)
+✔ KM03 exact historical keyword search returns the actual old title/version and bounded original snippet, without borrowing latest (65.432678ms)
+✔ KM07 actual populated schema18 preserves all65 old tables/DDL/files/knowledge fingerprints and original operation receipts during additive19 (215.178595ms)
+✔ KM07 interrupted management event DDL restores exact original18 bytes and knowledge (186.744542ms)
+✔ KM01/02 notes and independent archive/retire/restore states keep every original version; nonempty no-state-change explanations are never discarded (240.306602ms)
+✔ KM02/08 same root CAS covers content and management; exact original replay precedes newer state and rejects same-key changed request (50.203198ms)
+✔ KM07/08 event SQL failure rolls back root revision and operation; immutable and parent constraints protect the sole history (55.599911ms)
+✔ KM02/08 COMMIT acknowledgement loss quarantines all resources and restart resolves original management once (55.29289ms)
+✔ KM05 actual accepted source links expose exact historical consumer versions and never upgrade them or claim other domains were checked (53.68936ms)
+✔ KM08 invalid scope, forged actor/time/unknown fields, blank required notes, malformed Unicode and aborted new requests leave no management facts (36.69003ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2384.363732

@@ -1,0 +1,29 @@
+✖ KM01/02/08 actual knowledge management HTTP appends notes without content versions and reopens the original receipt (188.751291ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 541.71484
+
+✖ failing tests:
+
+test at tests/server/knowledge-management-http.test.ts:3:1
+✖ KM01/02/08 actual knowledge management HTTP appends notes without content versions and reopens the original receipt (188.751291ms)
+  AssertionError [ERR_ASSERTION]: new real management read must exist
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-management-http.test.ts:6:81)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

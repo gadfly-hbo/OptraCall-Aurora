@@ -1,5 +1,6 @@
+import {queryKnowledgeDirectory,queryKnowledgeHistory} from './knowledge-query.ts';
 import {createHash} from 'node:crypto';
-import type {DatabaseSync,SQLOutputValue,SQLInputValue} from 'node:sqlite';
+import type {DatabaseSync,SQLOutputValue} from 'node:sqlite';
 import type {LocalActor} from '../shared/root-contracts.ts';
 import type {ContentCommands,StoredContent} from '../shared/content-contracts.ts';
 import type {KnowledgeAsset,KnowledgeCommands,KnowledgeSnapshot,KnowledgeReceipt,KnowledgeVersion,KnowledgeHistory,KnowledgeDirectory,KnowledgeListItem} from '../shared/knowledge-contracts.ts';
@@ -7,9 +8,10 @@ import {parseKnowledgeWrite,parseKnowledgeQuery,parseKnowledgeName,knowledgeInte
 import {canonicalJson} from '../shared/canonical-json.ts';
 import {ContentError} from './content-errors.ts';
 import type {KnowledgeSources,KnowledgeSourceSnapshot} from '../shared/knowledge-source-contracts.ts';
+import type {KnowledgeManagementCommands} from '../shared/knowledge-management-contracts.ts';
 import type {RootStoredResult,RootErrorCode} from './root-commands.ts';
 type Row=Record<string,SQLOutputValue>;
-interface Port {workspaceId:string;actor:LocalActor;sources:KnowledgeSources;scope(w:unknown):void;uuid(x:unknown):string;fail(code:RootErrorCode):never;operation<T extends RootStoredResult>(id:string,input:object,action:()=>T):T;contents?:ContentCommands}
+interface Port {workspaceId:string;actor:LocalActor;sources:KnowledgeSources;management:KnowledgeManagementCommands;scope(w:unknown):void;uuid(x:unknown):string;fail(code:RootErrorCode):never;operation<T extends RootStoredResult>(id:string,input:object,action:()=>T):T;contents?:ContentCommands}
 const hash=(s:string)=>createHash('sha256').update(s,'utf8').digest('hex');
 /** Formal local identity is separate from future external producer identity/mapping. */
 export function knowledgeFingerprint(workspaceId:string,id:string,version:number,snapshot:KnowledgeSnapshot):string{return hash(canonicalJson({namespace:`aurora.local:${workspaceId}`,item_id:id,item_version:version,snapshot}));}
@@ -28,6 +30,7 @@ export function createKnowledgeCommands(db:DatabaseSync,p:Port):KnowledgeCommand
  }
  function read<T>(fn:()=>T):T{const own=!db.isTransaction;if(own)db.exec('BEGIN');try{const result=fn();if(own)db.exec('COMMIT');return result;}catch(e){if(own&&db.isTransaction)try{db.exec('ROLLBACK');}catch{try{db.close();}catch{}p.fail('STORAGE_UNKNOWN');}throw e;}}
  return {
+  management:p.management,
   sources:p.sources,
   nameMatches(space,value,excludeId){p.scope(space);const name=parse(()=>parseKnowledgeName(value));p.uuid(excludeId);const row=db.prepare("SELECT count(*) n FROM knowledge_assets a JOIN knowledge_versions v ON v.workspace_id=a.workspace_id AND v.knowledge_id=a.id AND v.version=a.current_version WHERE a.workspace_id=? AND a.id<>? AND json_extract(v.metadata_json,'$.name')=?").get(w,excludeId,name)!;return {contract:'aurora.knowledge-name-check/1',workspaceId:w,name,excludeId,matched:Number(row.n)};},
   get,version:(space,id,n)=>read(()=>version(space,id,n)),
@@ -55,15 +58,8 @@ export function createKnowledgeCommands(db:DatabaseSync,p:Port):KnowledgeCommand
     return {contract:'aurora.knowledge-receipt/1',workspaceId:w,operationId:input.operationId,id:input.id,action:'confirm',expectedRevision:input.expectedRevision,expectedVersion:input.expectedVersion,baseVersion:input.baseVersion,changed:true,item:get(w,input.id),version:version(w,input.id,n).version};
    });
   },
-  directory(space,query){p.scope(space);const q=parse(()=>parseKnowledgeQuery(query));return read(()=>{
-   const where=['a.workspace_id=?'],args:SQLInputValue[]=[w],m=(path:string)=>`json_extract(v.metadata_json,'$.${path}')`,like=(s:string)=>'%'+s.replace(/[\\%_]/gu,'\\$&')+'%';
-   if(q.category){where.push(m('category')+'=?');args.push(q.category);}if(q.owner){where.push(m('owner')+'=?');args.push(q.owner);}if(q.tag){where.push(`EXISTS(SELECT 1 FROM json_each(v.metadata_json,'$.tags') WHERE value=?)`);args.push(q.tag);}
-   if(q.q){const fields=[m('name'),m('summary'),m('category'),...(q.body?['v.body']:[])];where.push('('+fields.map(f=>`${f} LIKE ? ESCAPE '\\'`).join(' OR ')+` OR EXISTS(SELECT 1 FROM json_each(v.metadata_json,'$.tags') WHERE value LIKE ? ESCAPE '\\'))`);args.push(...Array(fields.length+1).fill(like(q.q)));}
-   const from=' FROM knowledge_assets a JOIN knowledge_versions v ON v.workspace_id=a.workspace_id AND v.knowledge_id=a.id AND v.version=a.current_version WHERE '+where.join(' AND '),matched=Number(db.prepare('SELECT count(*) n'+from).get(...args)!.n),totalReadable=Number(db.prepare('SELECT count(*) n FROM knowledge_assets WHERE workspace_id=?').get(w)!.n);
-   const rows=db.prepare(`SELECT a.*,${m('name')} name,${m('category')} category,${m('summary')} summary,${m('owner')} owner,${m('tags')} tags`+from+' ORDER BY a.updated_at DESC,a.id LIMIT ? OFFSET ?').all(...args,q.limit,q.offset);
-   const items:KnowledgeListItem[]=rows.map(r=>({...asset(r),name:String(r.name),category:String(r.category) as KnowledgeListItem['category'],summary:String(r.summary),owner:r.owner===null?null:String(r.owner),tags:JSON.parse(String(r.tags)) as string[]}));
-   return {contract:'aurora.knowledge-directory/1',workspaceId:w,query:q,totalReadable,matched,items,nextOffset:q.offset+items.length<matched?q.offset+items.length:null} satisfies KnowledgeDirectory;
-  });},
+  directory(space,query){p.scope(space);const q=parse(()=>parseKnowledgeQuery(query));return read(()=>queryKnowledgeDirectory(db,w,q));},
+  search(space,query){p.scope(space);const q=parse(()=>parseKnowledgeQuery(query));return read(()=>queryKnowledgeHistory(db,w,q));},
   history(space,id,before){p.scope(space);if(before!==undefined&&!knowledgeInteger(before,1))p.fail('INVALID_INPUT');return read(()=>{const item=get(space,id),rows=db.prepare(`SELECT *,json_extract(metadata_json,'$.name') name FROM knowledge_versions WHERE workspace_id=? AND knowledge_id=? ${before?'AND version<?':''} ORDER BY version DESC LIMIT 21`).all(w,id,...(before?[before]:[])),more=rows.length>20;const versions=rows.slice(0,20).map(r=>({id,workspaceId:w,version:Number(r.version),baseVersion:Number(r.base_version),name:String(r.name),reason:String(r.reason),snapshotHash:String(r.snapshot_hash),fingerprint:String(r.fingerprint),actor:{kind:'local' as const,id:String(r.actor_id),name:String(r.actor_name)},recordedAt:String(r.recorded_at),operationId:String(r.operation_id)}));return {contract:'aurora.knowledge-history/1',item,versions,next:more?versions.at(-1)!.version:null} satisfies KnowledgeHistory;});},
   async original(space,id,n,contentId,signal){p.scope(space);p.uuid(contentId);const selected=version(space,id,n).version.snapshot.originals.find(c=>c.id===contentId);if(!selected||!p.contents)p.fail('NOT_FOUND');const result=await p.contents.read(w,contentId,signal?{signal}:undefined);p.scope(space);if(canonicalJson(result.content)!==canonicalJson(selected))p.fail('INVALID_STATE');return result;},
  };
