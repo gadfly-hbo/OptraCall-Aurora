@@ -41,6 +41,10 @@
 - [原批准manifest](../reference/optracall/openspec/changes/management-hub-v13-approved-baseline/baseline-manifest.json)及其同目录 `snapshot/` 保留106项批准输入：92原型＋12 Spec＋当时产品／功能稿2份。不能用当前修订稿替换当时快照。
 - 原型v1–v12位于同级历史目录，对应迭代结果和评审记录按原身份阅读；不是新产品蓝色UI已完成。
 
+## Aurora资产消费边界的最新确认
+
+[2026-12-11讨论最终结论](discussions/2026-12-11-asset-consumption-boundary.md)：Aurora消费兼容资产而不依赖具体三仓，三仓独立商业化，客户可自有兼容来源；既有产品／KC／UI继续。工单51先纯文档Git交付，再进入原计划第3步。本记录不把附件能力设想或前轮评估建议自动变成新产品范围，也不宣称三仓现状已经独立验证。原参考文件／批准输入不改。
+
 ## 数据模型、服务与知识
 
 | 资料 | 角色 |
