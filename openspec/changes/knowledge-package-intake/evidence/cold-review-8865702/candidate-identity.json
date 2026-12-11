@@ -1,0 +1,11 @@
+{
+  "candidate": "88657020845b4f565a15814e5e8452e83813d8a0",
+  "status": "?? attachments/",
+  "fullTree": "33f5dcafbab404db12c87f6c2a1eb86f185f009f",
+  "productTree": "6b5d6ff39456af85046f7793aabdd464a9e0a05c",
+  "apiTree": "5c074ced430b62d498e0cc87e43b864f53b0c238",
+  "mergeRaw": "commit fef9c7b2505614b096552cdd935a64e6d72ad157\ntree 6b5d6ff39456af85046f7793aabdd464a9e0a05c\nparent 7c3d3be37524e9dd09eea6b3587ca337f697620d\nparent 000f9102f714c34c65e476294395d8da813e8c00\nauthor bo huang <gadfly.hbo@gmail.com> 1796995675 +0800\ncommitter bo huang <gadfly.hbo@gmail.com> 1796995675 +0800\n\n    Merge preserved KC3 API fix into complete evidence candidate",
+  "mergeDifferenceToLocal": "",
+  "apiRuntimeDifferenceToFinal": "",
+  "productRuntimeDifferenceToFinal": ""
+}

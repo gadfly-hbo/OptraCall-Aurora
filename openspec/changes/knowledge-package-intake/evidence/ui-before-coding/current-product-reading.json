@@ -1,0 +1,80 @@
+{
+  "at": "2026-12-11T11:17:00.697Z",
+  "isolatedDataDir": "/workspace/artifacts/kc3-current-product-Z0muJh",
+  "actualHost": "http://127.0.0.1:42223",
+  "build": {
+    "commit": "f85df3ce5dd588680d8bb13c321f0e17be39b027",
+    "dirty": true,
+    "hostSha256": "55e5233f0e24296edc103ff18af949a3e7c23e173cf22271dc8fa9a696b11848",
+    "client": {
+      "app.js": "8033ab226e198369311d102c4fe5f4c99258d0a857ede8d56470c967bc81741d",
+      "app.css": "8ec93144fa54aa81be90c4f3c1867eb5e17f406561f9dccb9b2b93e07603ad8f",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "form": {
+    "class": "dialog dialog-wide  knowledge-form",
+    "text": "接收已确认知识\n\n直接接收已有的确认内容，保存在本地；云端提供可稍后单独选择。\n\n知识名称\n已确认正文\n保留已确认的业务背景、规则或口径，可使用 Markdown。\n分类、责任与适用条件\n来源、原件与确认依据\n已有准确知识或已接收成果\n\n选择来源只准备本稿，不接管或改写原件。\n\n选择已有来源\n\n尚未选择准确来源，可直接记录已确认内容及来源说明。\n\n来源说明\n可选\n添加本地原件\nMD/TXT 可读取正文；其他格式先保全原件，未解析内容不冒充全文。\n原件保存在当前工作空间，每份最多25MiB；接收正文与保存原件分别记录。\nKC3现有产品阅读.md\n\n原件字节已保全 · 78 bytes\n\n使用原件文本移出本稿\n文件身份与实际范围\n外部确认人\n可选\n外部确认时间（原声明）\n可选\n本地接收操作者和时间另行记录；未知外部时间不填今天。\n可选概念、别名与关系\n\n点击接收建立正式本地确认版；不会自动发布、外发任务或生成其他业务对象。\n\n取消\n接收已确认知识",
+    "rect": {
+      "x": 350,
+      "y": 30,
+      "width": 740,
+      "height": 940,
+      "top": 30,
+      "right": 1090,
+      "bottom": 970,
+      "left": 350
+    },
+    "styles": {
+      "background": "rgb(255, 255, 255)",
+      "borderRadius": "16px"
+    },
+    "children": [
+      {
+        "tag": "HEADER",
+        "class": "dialog-header"
+      },
+      {
+        "tag": "FORM",
+        "class": ""
+      }
+    ],
+    "details": [
+      {
+        "class": "knowledge-form-section",
+        "summary": "分类、责任与适用条件",
+        "open": false
+      },
+      {
+        "class": "knowledge-form-section",
+        "summary": "来源、原件与确认依据",
+        "open": true
+      },
+      {
+        "class": "",
+        "summary": "文件身份与实际范围",
+        "open": false
+      },
+      {
+        "class": "knowledge-form-section",
+        "summary": "可选概念、别名与关系",
+        "open": false
+      }
+    ]
+  },
+  "reader": {
+    "class": "dialog  detail-drawer knowledge-reader",
+    "text": "知识 · 本地准确版本\n本地准确确认版 · 只读\nKC3当前产品阅读合成知识\nv1\n准确版本可读\n已确认正文\n分类 / 负责人\n未分类 · 待指定\n来源声明\n未记录\n本地接收\nagent · 12/11 19:16\n外部确认\n确认人未记录 · 确认时间未记录\n适用范围\n范围未记录\n条件 / 期限\n条件未记录\n确认正文\n现有产品准确正文\n\nKC3编码前沿真实Host阅读当前接收流。\n\n准确来源与原件\n概念、别名与关系依据\n云端提供单独管理\n\n当前仅在本地保存；云端知识服务尚未接入，没有自动发布或对外授权。\n\n版本与记录\n发布这一版\n准备修订\n更多管理\n\n复制或下载不自动发布、授权，也不证明执行者已收到或采用。",
+    "rect": {
+      "x": 790,
+      "y": 0,
+      "width": 650,
+      "height": 1000,
+      "top": 0,
+      "right": 1440,
+      "bottom": 1000,
+      "left": 790
+    }
+  },
+  "escapeClosed": true
+}

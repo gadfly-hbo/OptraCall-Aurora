@@ -1,0 +1,18 @@
+{
+  "package": "yauzl",
+  "version": "3.4.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thejoshwolfe/yauzl.git"
+  },
+  "official_tarball": "https://registry.npmjs.org/yauzl/-/yauzl-3.4.0.tgz",
+  "sha512_registry_pack_actual_match": true,
+  "integrity": "sha512-jIH9yLR9wqr0wOS0TpBvo/g/2UgZH5qePVbjgRliiF0BYvOZyaBknKsF+x9Iht0O6sqgnB93rCICdOZFecJuDw==",
+  "dependencies": {
+    "pend": "~1.2.0"
+  },
+  "types": null,
+  "installed": false,
+  "production_connected": false
+}

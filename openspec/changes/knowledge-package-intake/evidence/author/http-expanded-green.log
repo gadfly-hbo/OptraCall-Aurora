@@ -1,0 +1,11 @@
+✔ KC3-01/08/09 actual Host preflight→save→read/reopen returns immutable original bytes, no knowledge write and unchanged ordinary upload boundary (326.257374ms)
+✔ KC3-03/07 actual malformed, cross-space and cross-origin requests return errors without material intents or formal knowledge (71.435987ms)
+✔ KC3-04/08 actual exact50MiB ZIP crosses multipart safely, retains transport exception and does not extract undeclared payloads (4544.456349ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5681.81174

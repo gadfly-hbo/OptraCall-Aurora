@@ -1,0 +1,53 @@
+2026-12-11T13:33:12.885Z pw:browser <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-UBbvJ8 --remote-debugging-pipe --no-startup-window
+2026-12-11T13:33:12.889Z pw:browser <launched> pid=1419308
+2026-12-11T13:33:12.975Z pw:browser [pid=1419308][err] [1419308:1419338:1211/213312.974563:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2026-12-11T13:33:12.975Z pw:browser [pid=1419308][err] [1419308:1419338:1211/213312.974621:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-11T13:33:12.992Z pw:browser [pid=1419308][err] [1419308:1419338:1211/213312.986845:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2026-12-11T13:33:12.992Z pw:browser [pid=1419308][err] [1419308:1419338:1211/213312.988510:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2026-12-11T13:33:12.992Z pw:browser [pid=1419308][err] [1419308:1419338:1211/213312.988538:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2026-12-11T13:33:12.992Z pw:browser [pid=1419308][err] [1419308:1419338:1211/213312.988546:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-11T13:33:12.992Z pw:browser [pid=1419308][err] [1419308:1419338:1211/213312.988554:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-11T13:33:12.995Z pw:browser [pid=1419308][err] [1419308:1419308:1211/213312.995313:ERROR:chrome/browser/net/system_network_context_manager.cc:1002] Cannot use V8 Proxy resolver in single process mode.
+2026-12-11T13:33:13.036Z pw:browser [pid=1419308][err] [1419308:1419308:1211/213313.036362:ERROR:chrome/browser/net/system_network_context_manager.cc:1002] Cannot use V8 Proxy resolver in single process mode.
+2026-12-11T13:33:13.038Z pw:browser [pid=1419308][err] [1419308:1419338:1211/213313.037122:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-11T13:33:13.059Z pw:browser [pid=1419308][err] [1419308:1419308:1211/213313.059501:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+2026-12-11T13:33:13.060Z pw:browser [pid=1419308][err] [1419308:1419338:1211/213313.059639:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-11T13:33:13.060Z pw:browser [pid=1419308][err] [1419308:1419308:1211/213313.059912:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+2026-12-11T13:33:13.060Z pw:browser [pid=1419308][err] [1419308:1419338:1211/213313.060205:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-11T13:33:13.067Z pw:browser [pid=1419308][err] [1419308:1419308:1211/213313.067095:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+2026-12-11T13:33:13.067Z pw:browser [pid=1419308][err] [1419308:1419338:1211/213313.067231:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-11T13:33:13.070Z pw:browser [pid=1419308][err] [1419308:1419308:1211/213313.069664:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+2026-12-11T13:33:13.070Z pw:browser [pid=1419308][err] [1419308:1419308:1211/213313.069702:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+2026-12-11T13:33:13.070Z pw:browser [pid=1419308][err] [1419308:1419338:1211/213313.070393:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2026-12-11T13:33:13.070Z pw:browser [pid=1419308][err] [1419308:1419338:1211/213313.070431:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2026-12-11T13:33:13.070Z pw:browser [pid=1419308][err] [1419308:1419338:1211/213313.070442:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-11T13:33:13.070Z pw:browser [pid=1419308][err] [1419308:1419308:1211/213313.070604:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+2026-12-11T13:33:13.074Z pw:browser [pid=1419308][err] [1419308:1419308:1211/213313.072100:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: unknown error type: 
+2026-12-11T13:33:13.074Z pw:browser [pid=1419308][err] [1419308:1419308:1211/213313.072120:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+2026-12-11T13:33:13.074Z pw:browser [pid=1419308][err] [1419308:1419338:1211/213313.072573:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-11T13:33:13.079Z pw:browser [pid=1419308][err] [1419308:1419308:1211/213313.075889:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+2026-12-11T13:33:13.079Z pw:browser [pid=1419308][err] [1419308:1419338:1211/213313.076266:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-11T13:33:13.079Z pw:browser [pid=1419308][err] [1419308:1419308:1211/213313.076543:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+2026-12-11T13:33:13.085Z pw:browser [pid=1419308][err] [1419308:1419308:1211/213313.085249:ERROR:chrome/browser/net/system_network_context_manager.cc:1002] Cannot use V8 Proxy resolver in single process mode.
+2026-12-11T13:33:13.967Z pw:browser [pid=1419308][err] [1419308:1419374:1211/213313.967099:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:33:13.967Z pw:browser [pid=1419308][err] [1419308:1419374:1211/213313.967141:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:33:14.179Z pw:browser [pid=1419308][err] [1419308:1419374:1211/213314.179593:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:33:14.180Z pw:browser [pid=1419308][err] [1419308:1419374:1211/213314.179725:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:33:25.969Z pw:browser [pid=1419308] <gracefully close start>
+2026-12-11T13:33:26.065Z pw:browser [pid=1419308] <process did exit: exitCode=0, signal=null>
+2026-12-11T13:33:26.065Z pw:browser [pid=1419308] starting temporary directories cleanup
+2026-12-11T13:33:26.073Z pw:browser [pid=1419308] finished temporary directories cleanup
+2026-12-11T13:33:26.073Z pw:browser [pid=1419308] <gracefully close end>
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.scrollIntoViewIfNeeded: Timeout 8000ms exceeded.
+Call log:
+[2m  - waiting for getByText('正文头部身份或内容版与清单矛盾。', { exact: true })[22m
+
+    at /workspace/artifacts/kc3-preparation/capture-candidate.mjs:34:456 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0

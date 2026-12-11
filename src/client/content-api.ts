@@ -1,8 +1,8 @@
 import type {StoredContent,StoreContentInput,ContentReceipt,ContentOperation} from '../shared/content-contracts.ts';
-import {CONTENT_MAX_BYTES} from '../shared/content-contracts.ts';
+import {CONTENT_MAX_BYTES,contentByteLimit} from '../shared/content-contracts.ts';
 import {createManagementClient,ManagementClientError,managementValidation as v} from './management-api.ts';
 export function storedContent(x:unknown,w:string):x is StoredContent{
- return v.record(x)&&x.workspaceId===w&&v.id(x.id)&&v.id(x.operationId)&&v.str(x.name)&&!!x.name.trim()&&v.integer(x.sizeBytes)&&x.sizeBytes<=CONTENT_MAX_BYTES&&v.str(x.sha256)&&/^[a-f0-9]{64}$/u.test(x.sha256)&&v.str(x.mediaType)&&v.instant(x.savedAt)&&v.record(x.actor)&&x.actor.kind==='local'&&v.owner(x.actor)&&v.record(x.representation)&&(x.representation.kind==='original_bytes'||x.representation.kind==='text'&&['full','excerpt','summary'].includes(String(x.representation.coverage)));
+ return v.record(x)&&x.workspaceId===w&&v.id(x.id)&&v.id(x.operationId)&&v.str(x.name)&&!!x.name.trim()&&v.integer(x.sizeBytes)&&v.str(x.sha256)&&/^[a-f0-9]{64}$/u.test(x.sha256)&&v.str(x.mediaType)&&v.instant(x.savedAt)&&v.record(x.actor)&&x.actor.kind==='local'&&v.owner(x.actor)&&v.record(x.representation)&&(x.representation.kind==='original_bytes'||x.representation.kind==='text'&&['full','excerpt','summary'].includes(String(x.representation.coverage)))&&(x.purpose===undefined||x.purpose==='knowledge_package_transport'&&x.mediaType==='application/zip'&&x.representation.kind==='original_bytes')&&x.sizeBytes<=contentByteLimit(x as unknown as StoreContentInput);
 }
 export function sameContent(x:StoredContent,i:StoreContentInput){return x.operationId===i.operationId&&x.workspaceId===i.workspaceId&&x.name===i.name&&x.sizeBytes===i.sizeBytes&&x.sha256===i.sha256&&x.mediaType===i.mediaType&&JSON.stringify(x.representation)===JSON.stringify(i.representation);}
 export async function fileInput(w:string,file:File,signal?:AbortSignal):Promise<StoreContentInput>{

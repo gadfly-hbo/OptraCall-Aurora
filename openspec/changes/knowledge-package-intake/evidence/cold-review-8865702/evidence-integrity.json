@@ -1,0 +1,22 @@
+{
+  "cold-review-4d200a3": {
+    "files": 57,
+    "bad": []
+  },
+  "fix-01": {
+    "files": 22,
+    "bad": []
+  },
+  "product-fef9c7b": {
+    "files": 10,
+    "bad": []
+  },
+  "original56": {
+    "files": 56,
+    "missing": [
+      "live-data/aurora.sqlite"
+    ],
+    "changed": []
+  },
+  "oldReportSha256": "6df05ac31bc353a7b34a8a04359e66facd84b8b75dd18ea34b20f9af884c0bbb"
+}

@@ -1,0 +1,8 @@
+tests/client/knowledge-package-storage.test.ts(8,771): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type '{ kind: "delivery"; reference: { kind: "delivery"; workspaceId: string; taskId: string; deliveryId: string; version: number; materialId: string; contentId: string; receiptId: string | null; }; }'.
+tests/server/knowledge-package-http.test.ts(23,1212): error TS2322: Type 'Buffer<ArrayBufferLike>' is not assignable to type 'BlobPart'.
+  Type 'Buffer<ArrayBufferLike>' is not assignable to type 'ArrayBufferView<ArrayBuffer>'.
+    Types of property 'buffer' are incompatible.
+      Type 'ArrayBufferLike' is not assignable to type 'ArrayBuffer'.
+        Type 'SharedArrayBuffer' is not assignable to type 'ArrayBuffer'.
+          Types of property '[Symbol.toStringTag]' are incompatible.
+            Type '"SharedArrayBuffer"' is not assignable to type '"ArrayBuffer"'.

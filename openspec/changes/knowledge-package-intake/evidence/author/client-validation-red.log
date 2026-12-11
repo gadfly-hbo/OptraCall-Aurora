@@ -1,0 +1,28 @@
+✖ KC3-05/09 client rejects forged material scope/digest and malformed declaration rather than showing accurate saved originals (14.898103ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 473.300156
+
+✖ failing tests:
+
+test at tests/client/knowledge-package-api.test.ts:5:1
+✖ KC3-05/09 client rejects forged material scope/digest and malformed declaration rather than showing accurate saved originals (14.898103ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/client/knowledge-package-api.test.ts:7:269)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

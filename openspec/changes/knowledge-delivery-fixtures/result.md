@@ -37,3 +37,9 @@ receiver-scenarios在包外，明确synthetic/executed=false；只给KC4并发�
 实际d146 head run **48765710518** 双SUCCESS：Node25 job **149916772086**、Node26 job **149916771691**，各 **326核心**，Node26全 **173浏览器**、0fail/cancel/skip，type/bounds/build/smoke/audit0；Node25按CI不运行浏览器，MAIL原例CI实际2525.866541ms。两decoded原日志逐字保全；非作者也独立获取远端原log与此字节完全匹配，不以workflow元数据绿代实际执行。原ac7取消及UNKNOWN不改，不将新字段修正说成修复旧取消根因。
 
 末次仅本包结果/任务与复核/实际CI证据归档，产品/测试/生成输入/依赖/配置不再变；仍待末静态非作者沿用核定、最终head/PR/main实际CI、squash/精确回读结案后继续KC3。本包不称完整KC48或整阶段完成。
+
+## 实际合并与结案（由后续KC3最小归档）
+
+PR63 squash main f85df3ce5dd588680d8bb13c321f0e17be39b027、工单62最终7618464403已全文精确回读并closed/completed。产品d146b1567b25005d2afdb2ef12af964e9b363c5b→末静态39de7b93d1803227a919a7af1458d1bc6c5379d5→PR合成24bc5e9deadede243e9aadeb4c8258d3daecc7ee→main，后三者tree da0847aa832a4c60e61407baa4744142bb6188d0。最终head48767526267/PR48767987278/main48769158416均实际双Node326核心、Node26全173浏览器，0fail/cancel/skip与type/bounds/build/smoke/audit0；Node25按CI未跑浏览器。六份原始日志、末静态独立报告及最终回执全文见[evidence/final-delivery](evidence/final-delivery/sha256.json)。
+
+完整冷复核7618024111（8fa73ec685104db616ed2c11b6fca0bf99ee9962b3eefc04c8d143a2af85d6d6）、末静态7618124685（cd0e9282d6707d02f727ddc8920662a488784a66407ba746a81090836dd8c364）均有效；实际结案7618464403。原ac7 MAIL取消1、缺运行门禁归因UNKNOWN、不远端重跑，冻结请求修正RED/TS失败及新候选的真实PASS均保留；不追溯改原FAIL。KC3正式领取工单64后继续。此归档不改KC2生产边界，也不把包外合成情境冒称接收器已实现。

@@ -1,0 +1,62 @@
+file:///workspace/OptraCall-Aurora/src/server/content-commands.ts:30
+ function begin(i:StoreContentInput):ContentOperation{scope(i.workspaceId);const request={action:'content.save',input:i},digest=requestDigest(workspaceId,actor,request);runTransaction(db,()=>{const previous=db.prepare('SELECT * FROM content_intents WHERE operation_id=?').get(i.operationId);if(previous){if(previous.workspace_id!==workspaceId||previous.actor_id!==actor.id||previous.request_digest!==digest)fail('OPERATION_CONFLICT');}else{if(db.prepare('SELECT 1 FROM root_operations WHERE id=?').get(i.operationId)||db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='knowledge_package_intents'").get()&&db.prepare('SELECT 1 FROM knowledge_package_intents WHERE operation_id=?').get(i.operationId))fail('OPERATION_CONFLICT');db.prepare('INSERT INTO content_intents VALUES(?,?,?,?,?,?,?,?)').run(i.operationId,workspaceId,actor.id,actor.name,digest,JSON.stringify(i),randomUUID(),new Date().toISOString());}},fail);return operation(workspaceId,i.operationId)!;}
+ function get(w:string,id:string){scope(w);if(!uuid(id))fail('INVALID_INPUT');const r=db.prepare('SELECT c.*,json_extract(i.input_json,'$.purpose') purpose FROM stored_contents c JOIN content_intents i ON i.operation_id=c.operation_id WHERE c.workspace_id=? AND c.id=?').get(w,id);if(!r)fail('NOT_FOUND');if(r.actor_id!==actor.id)fail('FORBIDDEN');return metadata(r);}
+                                                                                                                                        ^
+ function commit(op:ContentOperation,signal?:AbortSignal):ContentReceipt{scope(op.input.workspaceId);checkContentSignal(signal);const i=op.input;return runOperation(db,workspaceId,actor,i.operationId,{action:'content.save',input:i},()=>{const at=new Date().toISOString();db.prepare('INSERT INTO stored_contents VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').run(op.contentId,workspaceId,i.operationId,i.name,i.sizeBytes,i.sha256,i.mediaType,i.representation.kind,i.representation.kind==='text'?i.representation.coverage:null,actor.id,actor.name,at);return {contract:'aurora.content-receipt/1',operationId:i.operationId,content:get(workspaceId,op.contentId)} as ContentReceipt;},fail);}
+
+SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Expected ',', got 'ident'
+    at parseTypeScript (node:internal/modules/typescript:62:36)
+    at processTypeScriptCode (node:internal/modules/typescript:130:37)
+    at Object.stripTypeScriptModuleTypes (node:internal/modules/typescript:205:22)
+    at stripTypeScriptModuleTypes (node:internal/modules/esm/translators:35:49)
+    at ModuleLoader.<anonymous> (node:internal/modules/esm/translators:688:29)
+    at #translate (node:internal/modules/esm/loader:480:20)
+    at afterLoad (node:internal/modules/esm/loader:548:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:553:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:606:36)
+    at afterResolve (node:internal/modules/esm/loader:662:52) {
+  code: 'ERR_INVALID_TYPESCRIPT_SYNTAX'
+}
+
+Node.js v26.14.0
+✖ tests/server/content-store.test.ts (251.847127ms)
+file:///workspace/OptraCall-Aurora/src/server/content-commands.ts:30
+ function begin(i:StoreContentInput):ContentOperation{scope(i.workspaceId);const request={action:'content.save',input:i},digest=requestDigest(workspaceId,actor,request);runTransaction(db,()=>{const previous=db.prepare('SELECT * FROM content_intents WHERE operation_id=?').get(i.operationId);if(previous){if(previous.workspace_id!==workspaceId||previous.actor_id!==actor.id||previous.request_digest!==digest)fail('OPERATION_CONFLICT');}else{if(db.prepare('SELECT 1 FROM root_operations WHERE id=?').get(i.operationId)||db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='knowledge_package_intents'").get()&&db.prepare('SELECT 1 FROM knowledge_package_intents WHERE operation_id=?').get(i.operationId))fail('OPERATION_CONFLICT');db.prepare('INSERT INTO content_intents VALUES(?,?,?,?,?,?,?,?)').run(i.operationId,workspaceId,actor.id,actor.name,digest,JSON.stringify(i),randomUUID(),new Date().toISOString());}},fail);return operation(workspaceId,i.operationId)!;}
+ function get(w:string,id:string){scope(w);if(!uuid(id))fail('INVALID_INPUT');const r=db.prepare('SELECT c.*,json_extract(i.input_json,'$.purpose') purpose FROM stored_contents c JOIN content_intents i ON i.operation_id=c.operation_id WHERE c.workspace_id=? AND c.id=?').get(w,id);if(!r)fail('NOT_FOUND');if(r.actor_id!==actor.id)fail('FORBIDDEN');return metadata(r);}
+                                                                                                                                        ^
+ function commit(op:ContentOperation,signal?:AbortSignal):ContentReceipt{scope(op.input.workspaceId);checkContentSignal(signal);const i=op.input;return runOperation(db,workspaceId,actor,i.operationId,{action:'content.save',input:i},()=>{const at=new Date().toISOString();db.prepare('INSERT INTO stored_contents VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').run(op.contentId,workspaceId,i.operationId,i.name,i.sizeBytes,i.sha256,i.mediaType,i.representation.kind,i.representation.kind==='text'?i.representation.coverage:null,actor.id,actor.name,at);return {contract:'aurora.content-receipt/1',operationId:i.operationId,content:get(workspaceId,op.contentId)} as ContentReceipt;},fail);}
+
+SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Expected ',', got 'ident'
+    at parseTypeScript (node:internal/modules/typescript:62:36)
+    at processTypeScriptCode (node:internal/modules/typescript:130:37)
+    at Object.stripTypeScriptModuleTypes (node:internal/modules/typescript:205:22)
+    at stripTypeScriptModuleTypes (node:internal/modules/esm/translators:35:49)
+    at ModuleLoader.<anonymous> (node:internal/modules/esm/translators:688:29)
+    at #translate (node:internal/modules/esm/loader:480:20)
+    at afterLoad (node:internal/modules/esm/loader:548:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:553:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:606:36)
+    at afterResolve (node:internal/modules/esm/loader:662:52) {
+  code: 'ERR_INVALID_TYPESCRIPT_SYNTAX'
+}
+
+Node.js v26.14.0
+✖ tests/server/knowledge-package-migration.test.ts (241.56441ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 265.410495
+
+✖ failing tests:
+
+test at tests/server/content-store.test.ts:1:1
+✖ tests/server/content-store.test.ts (251.847127ms)
+  'test failed'
+
+test at tests/server/knowledge-package-migration.test.ts:1:1
+✖ tests/server/knowledge-package-migration.test.ts (241.56441ms)
+  'test failed'

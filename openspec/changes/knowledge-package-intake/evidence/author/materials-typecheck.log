@@ -1,0 +1,3 @@
+src/server/knowledge-package-materials.ts(41,48): error TS18047: 'delivery.content' is possibly 'null'.
+src/server/knowledge-package-materials.ts(45,138): error TS18047: 'bytes' is possibly 'null'.
+src/server/local-host.ts(37,30): error TS2322: Type '20' is not assignable to type '19'.

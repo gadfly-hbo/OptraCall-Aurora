@@ -1,0 +1,88 @@
+{
+  "states": {
+    "S": 57,
+    "Z": 19197,
+    "R": 1
+  },
+  "threadsPerUid": {
+    "1000": 19402,
+    "0": 1,
+    "2000": 43
+  },
+  "liveBrowserNode": [
+    {
+      "pid": "1537",
+      "ppid": "1512",
+      "threads": "11",
+      "cmd": "/opt/codex/cua_node/bin/node /opt/codex/computer/sky-service.mjs serve "
+    },
+    {
+      "pid": "979717",
+      "ppid": "614",
+      "threads": "1",
+      "cmd": "/usr/local/bin/cloud-agent-log-forwarder backend /home/agent/.local/state/browser/backend.log -- /opt/codex/cua_node/bin/node /opt/codex/cua_node/lib/node_modules/@oai/cdp-browser-backend/dist/main.cjs --chromium-command [\"/usr/bin/chromium"
+    },
+    {
+      "pid": "979718",
+      "ppid": "979717",
+      "threads": "11",
+      "cmd": "/opt/codex/cua_node/bin/node /opt/codex/cua_node/lib/node_modules/@oai/cdp-browser-backend/dist/main.cjs --chromium-command [\"/usr/bin/chromium\",\"--user-data-dir=/home/agent/.config/chromium\",\"--window-size=1364,1024\",\"--force-color-profile"
+    },
+    {
+      "pid": "979731",
+      "ppid": "614",
+      "threads": "1",
+      "cmd": "/usr/local/bin/cloud-agent-log-forwarder mcp /home/agent/.local/state/browser/mcp.log -- /usr/local/bin/cloud-agent-mcp-gateway --host 127.0.0.1 --port 8001 --node-repl-bin /opt/codex/cua_node/bin/node --node-repl-arg /opt/codex/cua_node/li"
+    },
+    {
+      "pid": "979732",
+      "ppid": "979731",
+      "threads": "5",
+      "cmd": "/usr/local/bin/cloud-agent-mcp-gateway --host 127.0.0.1 --port 8001 --node-repl-bin /opt/codex/cua_node/bin/node --node-repl-arg /opt/codex/cua_node/lib/node_modules/@oai/cua-repl/bin/cua-repl.mjs --forward-sandbox-state "
+    },
+    {
+      "pid": "979783",
+      "ppid": "979732",
+      "threads": "7",
+      "cmd": "/opt/codex/cua_node/bin/node /opt/codex/cua_node/lib/node_modules/@oai/cua-repl/bin/cua-repl.mjs "
+    },
+    {
+      "pid": "1153412",
+      "ppid": "979732",
+      "threads": "7",
+      "cmd": "/opt/codex/cua_node/bin/node /opt/codex/cua_node/lib/node_modules/@oai/cua-repl/bin/cua-repl.mjs "
+    },
+    {
+      "pid": "1404820",
+      "ppid": "979732",
+      "threads": "7",
+      "cmd": "/opt/codex/cua_node/bin/node /opt/codex/cua_node/lib/node_modules/@oai/cua-repl/bin/cua-repl.mjs "
+    },
+    {
+      "pid": "1413481",
+      "ppid": "599",
+      "threads": "1",
+      "cmd": "/bin/bash -c python3 /workspace/artifacts/aurora-subreaper.py env GOMAXPROCS=2 UV_THREADPOOL_SIZE=1 NODE_OPTIONS=--v8-pool-size=1 bash scripts/run-with-node.sh node --test --test-concurrency=1 tests/server/*.test.ts tests/client/*.test.ts t"
+    },
+    {
+      "pid": "1413482",
+      "ppid": "1413481",
+      "threads": "1",
+      "cmd": "python3 /workspace/artifacts/aurora-subreaper.py env GOMAXPROCS=2 UV_THREADPOOL_SIZE=1 NODE_OPTIONS=--v8-pool-size=1 bash scripts/run-with-node.sh node --test --test-concurrency=1 tests/server/acceptance-boundaries.test.ts tests/server/acce"
+    },
+    {
+      "pid": "1413483",
+      "ppid": "1413482",
+      "threads": "3",
+      "cmd": "node --test --test-concurrency=1 tests/server/acceptance-boundaries.test.ts tests/server/acceptance-http.test.ts tests/server/acceptance-migration.test.ts tests/server/acceptance.test.ts tests/server/brief-versions.test.ts tests/server/case"
+    },
+    {
+      "pid": "1414649",
+      "ppid": "599",
+      "threads": "1",
+      "cmd": "/bin/bash -c python3 - <<'PY'\nfrom pathlib import Path\nimport os,json,collections\ncounts=collections.Counter();threads=collections.Counter();live=[]\nfor p in Path('/proc').iterdir():\n if not p.name.isdigit():continue\n try:\n  raw=(p/'status'"
+    }
+  ],
+  "ownLimits": "Limit                     Soft Limit           Hard Limit           Units     \nMax cpu time              unlimited            unlimited            seconds   \nMax file size             unlimited            unlimited            bytes     \nMax data size             unlimited            unlimited            bytes     \nMax stack size            8388608              unlimited            bytes     \nMax core file size        0                    unlimited            bytes     \nMax resident set          unlimited            unlimited            bytes     \nMax processes             71955                71955                processes \nMax open files            16384                16384                files     \nMax locked memory         8388608              8388608              bytes     \nMax address space         unlimited            unlimited            bytes     \nMax file locks            unlimited            unlimited            locks     \nMax pending signals       71955                71955                signals   \nMax msgqueue size         819200               819200               bytes     \nMax nice priority         0                    0                    \nMax realtime priority     0                    0                    \nMax realtime timeout      unlimited            unlimited            us        \n",
+  "cgroup": "0::/\n"
+}

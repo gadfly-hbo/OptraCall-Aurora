@@ -1,0 +1,40 @@
+✔ KC3-05/09 client rejects forged material scope/digest and malformed declaration rather than showing accurate saved originals (66.902895ms)
+✔ KC3-05/10 download verifies exact length/digest and rejects JSON errors, changed bytes and oversized response streams before constructing a file (6.544958ms)
+✔ KC3-09 frozen original requests reject changed selection, preserve foreign windows/newer bytes and retain malformed recovery records (3.498033ms)
+✔ KC3-09 local failures preserve a complete original when write occurred before error, and corrupt ordinary selections are not overwritten (0.446062ms)
+✔ KC3-01/08/09 actual Host preflight→save→read/reopen returns immutable original bytes, no knowledge write and unchanged ordinary upload boundary (288.016155ms)
+✔ KC3-03/07 actual malformed, cross-space and cross-origin requests return errors without material intents or formal knowledge (68.346701ms)
+✔ KC3-04/08 actual exact50MiB ZIP crosses multipart safely, retains transport exception and does not extract undeclared payloads (3490.192393ms)
+✔ KC3-08/09 actual inspect creates no content, operation or knowledge; material save produces one real scope and original operation survives reopen (265.097523ms)
+✔ KC3-08 transport exception allows actual 50MiB only through Host package purpose, ordinary save still rejects and exact original read recovers (591.80465ms)
+✔ KC3-09 cancel preserves original package operation and already saved scope; resume restores durable child intents without creating replacement keys (176.810992ms)
+✔ KC3-05/07/09 link-only body remains blocked even when all actually declared materials save; producer identity never merges unknown origins (108.894602ms)
+✔ KC3-08/09 selected declared missing payload remains an explicit blocked row while original ZIP and manifest are durably saved (64.747059ms)
+✔ KC3-09 actual final COMMIT acknowledgement loss quarantines the store, reopening resolves exactly one original material receipt (159.289498ms)
+✔ KC3-01 actual same-structure directory runs the same contract, saves selected exact originals and retains undeclared directory files outside saved scope (64.578443ms)
+✔ KC3-01/07 actual E selected ZIP keeps exact receipt/source, no Task business effect, and later binding changes block old-source consumption (117.966839ms)
+✔ KC3-08 actual populated schema19 migrates to20 retaining all66 tables/rows, old receipts/files and unchanged unrelated executable DDL (200.160849ms)
+✔ KC3-08 interruption after content replacement DDL rolls back exact original19 bytes and reopens safely (158.394607ms)
+✔ KC3-01/02/05 actual normal directory and ZIP bodies preserve raw bytes and identical declared fingerprints without pretending trust/knowledge (37.666515ms)
+✔ KC3-06 missing exact body/semantic dependencies remain separate; legal cycles do not recurse into invented content (4.866356ms)
+✔ KC3-03 actual corrupted stored payload rejects CRC; declared byte hash is not merely trusted (1.533929ms)
+✔ KC3-02/05 actual UTF8, raw CRLF/BOM and explicit Frontmatter identity conflicts keep manifest authority (18.193726ms)
+✔ KC3-03 transport rejects traversal, symlink attributes, duplicate normalized names, encryption, redundant-header corruption and truncated ZIP (3.324631ms)
+✔ KC3-02/03 transport repacking changes transport digest but preserves content; undeclared files stay opaque and are not staged payloads (14.447404ms)
+✔ KC3-02/06 all actual KC2 examples retain independently valid entries, link-only and unsupported semantic distinctions (4.196471ms)
+✔ KC3-03/04 directory paths, links and portable normalized collisions are rejected without filesystem writes (0.801505ms)
+✔ KC3-04 cancelled reads reject before reading input and never produce success (0.454101ms)
+✔ KC3-04 actual stream limits cover 25MiB payload, 4MiB manifest, 50MiB ZIP, file count and aggregate expansion independently (710.146672ms)
+✔ KC3-02/10 malformed selected declaration or wrong self fingerprint retains its exact rejection reason even with independently readable body bytes (4.736977ms)
+✔ KC3-06 actual exact required dependency cycles stay legal, missing tail blocks the bounded body closure and wrong expected fingerprint never picks a different target (29.019184ms)
+✔ KC3-02/03 malformed UTF8 in a redundant local filename cannot hide behind an identical replacement-character central name (0.879895ms)
+✔ KC3-02/10 valid astral Unicode at the body preview boundary never becomes a lone surrogate or breaks the receiver inspection fingerprint (1.659134ms)
+✔ KC3-02 every explicitly present Frontmatter identity header is checked without alias precedence or null hiding (19.246938ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9023.277834

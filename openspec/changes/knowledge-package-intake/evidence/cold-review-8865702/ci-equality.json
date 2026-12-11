@@ -1,0 +1,41 @@
+{
+  "node25": {
+    "remoteEqualsArchive": true,
+    "summary": [
+      "2026-12-11T13:23:34.9408136Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +000f9102f714c34c65e476294395d8da813e8c00:refs/remotes/origin/codex/kc3-package-intake",
+      "2026-12-11T13:23:44.0781606Z  * [new ref]         000f9102f714c34c65e476294395d8da813e8c00 -> origin/codex/kc3-package-intake",
+      "2026-12-11T13:23:44.0858871Z 000f9102f714c34c65e476294395d8da813e8c00",
+      "2026-12-11T13:23:46.3537320Z 000f9102f714c34c65e476294395d8da813e8c00",
+      "2026-12-11T13:23:52.0886411Z found 0 vulnerabilities",
+      "2026-12-11T13:24:12.5423804Z ✔ KC3-02 every explicitly present Frontmatter identity header is checked without alias precedence or null hiding (20.857395ms)",
+      "2026-12-11T13:24:22.7383317Z ℹ tests 358",
+      "2026-12-11T13:24:22.7383913Z ℹ pass 358",
+      "2026-12-11T13:24:22.7384226Z ℹ fail 0",
+      "2026-12-11T13:24:22.7384499Z ℹ cancelled 0",
+      "2026-12-11T13:24:22.7384762Z ℹ skipped 0",
+      "2026-12-11T13:24:24.2250642Z found 0 vulnerabilities"
+    ]
+  },
+  "node26": {
+    "remoteEqualsArchive": true,
+    "summary": [
+      "2026-12-11T13:23:35.5264210Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +000f9102f714c34c65e476294395d8da813e8c00:refs/remotes/origin/codex/kc3-package-intake",
+      "2026-12-11T13:23:44.9799119Z  * [new ref]         000f9102f714c34c65e476294395d8da813e8c00 -> origin/codex/kc3-package-intake",
+      "2026-12-11T13:23:44.9893800Z 000f9102f714c34c65e476294395d8da813e8c00",
+      "2026-12-11T13:23:47.2186747Z 000f9102f714c34c65e476294395d8da813e8c00",
+      "2026-12-11T13:23:54.8955132Z found 0 vulnerabilities",
+      "2026-12-11T13:24:13.4522736Z ✔ KC3-02 every explicitly present Frontmatter identity header is checked without alias precedence or null hiding (16.500126ms)",
+      "2026-12-11T13:24:22.4852603Z ℹ tests 358",
+      "2026-12-11T13:24:22.4853314Z ℹ pass 358",
+      "2026-12-11T13:24:22.4853530Z ℹ fail 0",
+      "2026-12-11T13:24:22.4853819Z ℹ cancelled 0",
+      "2026-12-11T13:24:22.4854070Z ℹ skipped 0",
+      "2026-12-11T13:24:23.8227887Z found 0 vulnerabilities",
+      "2026-12-11T13:28:21.0970118Z ℹ tests 181",
+      "2026-12-11T13:28:21.0970685Z ℹ pass 181",
+      "2026-12-11T13:28:21.0970984Z ℹ fail 0",
+      "2026-12-11T13:28:21.0971319Z ℹ cancelled 0",
+      "2026-12-11T13:28:21.0971694Z ℹ skipped 0"
+    ]
+  }
+}

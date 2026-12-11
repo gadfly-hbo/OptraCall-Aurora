@@ -24,6 +24,7 @@ export function runOperation<T>(db:DatabaseSync,workspaceId:string,actor:LocalAc
    const reserved=db.prepare('SELECT workspace_id,actor_id,request_digest FROM content_intents WHERE operation_id=?').get(operationId);
    if(reserved&&(reserved.workspace_id!==workspaceId||reserved.actor_id!==actor.id||reserved.request_digest!==digest))fail('OPERATION_CONFLICT');
   }
+  if(db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='knowledge_package_intents'").get()){const reserved=db.prepare('SELECT workspace_id,actor_id,request_digest FROM knowledge_package_intents WHERE operation_id=?').get(operationId);if(reserved&&(reserved.workspace_id!==workspaceId||reserved.actor_id!==actor.id||reserved.request_digest!==digest))fail('OPERATION_CONFLICT');}
   const result=action();db.prepare('INSERT INTO root_operations VALUES (?,?,?,?,?,?)').run(operationId,workspaceId,actor.id,digest,JSON.stringify(result),new Date().toISOString());return result;
  },fail);
 }

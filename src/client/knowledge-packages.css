@@ -1,0 +1,22 @@
+.knowledge-packages{margin:16px 0;color:var(--ink)}
+.package-entry,.package-history-row,.package-pending{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.package-entry p,.package-history-row small,.package-file-choice small,.package-selection small{display:block;color:var(--muted);font-size:12px;margin:5px 0;line-height:1.6}
+.package-history,.knowledge-packages>details{margin-top:12px;font-size:13px}
+.package-history summary,.knowledge-packages>details>summary{cursor:pointer;color:var(--muted);font-weight:600}
+.package-history-row,.package-pending{padding:12px 0;border-bottom:1px solid var(--line)}
+.package-inputs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.package-file-choice{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:16px;border:1px dashed var(--line);border-radius:10px;min-width:0}
+.package-file-choice input{font:inherit;font-size:12px;max-width:100%;color:var(--muted)}
+.package-preflight{margin:22px 0}
+.package-preflight>header,.package-item>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.package-preflight h3{margin:0;font-size:15px}
+.package-preflight p,.package-item li{font-size:12px;line-height:1.75;color:var(--muted)}
+.package-item,.package-material-list article{border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
+.package-item details,.package-reader details{font-size:12px;line-height:1.7;margin:12px 0;color:var(--muted)}
+.package-item summary,.package-reader summary{cursor:pointer;font-weight:600}
+.knowledge-package-form pre,.package-reader pre{max-width:100%;max-height:320px;overflow:auto;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--subtle);padding:12px;border-radius:8px}
+.package-selection{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:12px;overflow-wrap:anywhere}
+.package-selection input{flex-shrink:0;margin-top:4px}
+.package-material-list article>a{display:table;text-decoration:none;margin-top:10px}
+.package-recovery-actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+@media(max-width:600px){.package-inputs{grid-template-columns:1fr}.package-entry,.package-history-row,.package-pending{align-items:flex-start;flex-wrap:wrap}.knowledge-package-form .dialog-footer{gap:8px;flex-wrap:wrap}.knowledge-package-form .dialog-footer .btn{font-size:12px;padding:9px 12px}}

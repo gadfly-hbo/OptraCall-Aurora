@@ -1,0 +1,41 @@
+{
+  "url": "http://127.0.0.1:34775/knowledge",
+  "title": "Case · OptraCall-Aurora",
+  "text": "跳到主要内容\nOptraCall Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n撰写任务\n⌘N\n\n任务信箱\n\n收件箱\n0\n草稿箱\n0\n已外发\n0\n全部任务\n0\n已归档\n0\n\n业务中枢\n\n决策星图\n目标管理\n知识资产\n本地存储\n真实任务与准确记录\n设置\n知识资产\n信箱视图\n任务中心\nCase 总览\n目标管理\n决策星图\n知识资产\n搜索工作空间\n⌘ K\n中\nEN\nt\n返回上个位置\n页面帮助\nKNOWLEDGE & CONTEXT\n知识资产\n\n保存已确认的业务上下文，让协作者按准确版本理解背景、口径与适用条件。\n\n云端读取\n接收知识\n本地保存完整知识，云端仅提供选定范围\n\n普通接收与准确阅读可离线使用；当前云端知识服务与语义引擎尚未接入。\n\n仅本地\n规范包与已接收材料\n\n先核对原件与准确版本，材料保存、知识确认和语义启用分别记录。\n\n接收规范包\n本机保留 1 份材料原请求\n材料接收记录 · 0 次\n接收规范知识包\n\n选择本地 ZIP、同结构目录或已实际接收的准确文件；先核对材料，保存不会自动确认知识。\n\n结果暂不可核对，原请求和已保存材料保持；请核对原操作。 原请求已保全，请核对材料原结果。\n\n原材料操作待核对，选择与操作号已冻结；补选须为同一包，不会覆盖已成功材料。\n\n补选原 ZIP 续办\n运输包最多50 MiB\n同结构本地目录\n根部包含manifest.json\n已有交付中的准确包文件\n\n沿原材料版本、接收回执与当前资格读取，不取最新或同名替代。\n\n选择已接收包文件\n\n当前选择：normal-three.zip\n\n规范包预检完成\n结构与实际载荷已核对\n\nsynthetic-contract-suite · 外部包 v1 · 8 份清单载荷通过真实字节核对\n\n来源与许可仍为外部声明，尚未核真；预检不会建立正式知识或启用语义。\n\n合成有效记录定义\n正文可读\n\n67 字符 · 外部声明完整正文 · 语义 结构已核，未启用\n\n查看实际正文片段\n合成有效记录定义\n\n仅用于离线合同机制验收。\n把合成记录 status=confirmed 声明为有效；不是现实企业的指标口径。\n\n来源、依赖与准确外部身份\n合成人工复核规则\n正文可读\n\n47 字符 · 外部声明完整正文 · 语义 结构已核，未启用\n\n查看实际正文片段\n来源、依赖与准确外部身份\n合成状态字段映射\n正文可读\n\n69 字符 · 外部声明完整正文 · 语义 结构已核，未启用\n\n查看实际正文片段\n来源、依赖与准确外部身份\n本次保存范围 · 已选9项\n取消\n核对材料原结果\n续办原材料保存\n包含正文\n语义查询\n搜索\n筛选与排序\n已确认的知识\n\n当前空间可读 0 份 · 此次筛选 0 项 · 本页 0 项\n\n刷新知识目录\n还没有本地确认知识\n\n可以直接接收已有的确认正文，无需先创建 Case 或任务。\n\n接收第一份知识\n\n引用锁定准确版本；接收新版不会自动替换已有工作材料。\n\nAI 助手",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "dialogs": [
+    {
+      "tag": "DIALOG",
+      "class": "dialog dialog-wide  knowledge-form knowledge-package-form",
+      "rect": {
+        "x": 350,
+        "y": 30,
+        "width": 740,
+        "height": 940,
+        "top": 30,
+        "right": 1090,
+        "bottom": 970,
+        "left": 350
+      },
+      "overflow": "hidden",
+      "background": "rgb(255, 255, 255)"
+    }
+  ],
+  "focus": {
+    "tag": "BODY",
+    "text": "跳到主要内容OptraCall Aurora持续做出更好的决策AAurora本地工作空间撰写任务⌘N任务信箱收件箱0草稿箱0已外发0全部任务0已归档0业务中枢决策星图目标管理知识资产本地存储真实任务与准确记录设置知识资产信箱视图任务中心Case 总览目标管理决策星图知识资产搜索工作空间⌘ K中ENt返回上个位置页面帮助KNOWLEDGE & CONTEXT知识资产保存已确认的业务上下文，让协作者按准确版本理解背景、口径与适用条件。云端读取接收知识本地保存完整知识，云端仅提供选定范围普通接收与准确阅读可离线使用；当前云端知识服务与语义引擎尚未接入。仅本地规范包与已接收材料先核对原件与准确版本，材料保存、知识确认和语义启用分别记录。接收规范包本机保留 1 份材料原请求normal-three.zip核对原材料请求查看原记录材料接收记录 · 0 次尚无材料接收记录；普通已确认知识独立保留。上一页材料下一页材料接收规范知识包选择本地 ZIP、同结构目录或已实际接收的准确文件；先核对材料，保存不会自动确认知识。结果暂不可核对，原请求和已保存材料保持；请核对原操作。 原请求已保全，请核对材料原结果。原材料操作待核对，选择与操作号已冻结；补选须为同一包，不会覆盖已成功材料。补选原 ZIP 续办运输包最多50 MiB同结构本地目录根部包含manifest.json已有交付中的准确包文件沿原材料版本、接收回执与当前资格读取，不取最新或同名替代。选择已接收包文件当前选择：normal-three.zip规范包预检完成结构与实际载荷已核对synthetic-contract-suite · 外部包 v1 · 8 份清单载荷通过真实字节核对来源与许可仍为外部声明，尚未核真；预检不会建立正式知识或启用语义。合成有效记录定义正文可读67 字符 · 外部声明完整正文 · 语义 结构已核，未启用查看实际正文片段合成有效记录定义仅用于离线合同机制验收。把合成记录 status=confirmed 声明为有效；不是现实企业的指标口径。来源、依赖与准确外部身份{\n  \"external\": {\n    \"namespace\": \"urn:uuid:22222222-2222-4222-8222-222222222222\",\n    \"item_id\": \"synthetic-definition\",\n    \"item_version\": 1,\n    \"fingerprint\": \"d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073\"\n  },\n  \"sources\": [\n    {\n      \"sourceId\": \"synthetic-source\",\n      \"representation\": \"original_bytes\",\n      \"material\": \"verified\",\n      \"rights\": \"asserted\",\n      \"trust\": \"unverified\"\n    }\n  ],\n  \"dependencies\": [],\n  \"problems\": []\n}合成人工复核规则正文可读47 字符 · 外部声明完整正文 · 语义 结构已核，未启用查看实际正文片段合成人工复核规则仅用于离线合同机制验收。合成规则要求人工复核；不执行任何业务动作。来源、依赖与准确外部身份{\n  \"external\": {\n    \"namespace\": \"urn:uuid:22222222-2222-4222-8222-222222222222\",\n    \"item_id\": \"synthetic-rule\",\n    \"item_version\": 1,\n    \"fingerprint\": \"4f8cc293d1645340dcd98887e57705eb83fbce57e870a0c150829fcb2a53ae41\"\n  },\n  \"sources\": [\n    {\n      \"sourceId\": \"synthetic-source\",\n      \"representation\": \"original_bytes\",\n      \"material\": \"verified\",\n      \"rights\": \"asserted\",\n      \"trust\": \"unverified\"\n    }\n  ],\n  \"dependencies\": [\n    {\n      \"reference\": {\n        \"namespace\": \"urn:uuid:22222222-2222-4222-8222-222222222222\",\n        \"item_id\": \"synthetic-definition\",\n        \"item_version\": 1,\n        \"expected_fingerprint\": \"d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073\"\n      },\n      \"requiredFor\": \"body\",\n      \"strength\": \"required\",\n      \"state\": \"available\",\n      \"scope\": \"本包合成定义的准确v1完整声明\"\n    }\n  ],\n  \"problems\": []\n}合成状态字段映射正文可读69 字符 · 外部声明完整正文 · 语义 结构已核，未启用查看实际正文片段合成状态字段映射仅用于离线合同机制验收。synthetic_record/status 仅是合成字段位置，不连接或查询数据库。来源、依赖与准确外部身份{\n  \"external\": {\n    \"namespace\": \"urn:uuid:22222222-2222-4222-8222-222222222222\",\n    \"item_id\": \"synthetic-field-mapping\",\n    \"item_version\": 1,\n    \"fingerprint\": \"fc4d9597c2810d69394e452ca6a9d49c91e93f24145405565d4ae5604e73ce3b\"\n  },\n  \"sources\": [\n    {\n      \"sourceId\": \"synthetic-source\",\n      \"representation\": \"original_bytes\",\n      \"material\": \"verified\",\n      \"rights\": \"asserted\",\n      \"trust\": \"unverified\"\n    }\n  ],\n  \"dependencies\": [\n    {\n      \"reference\": {\n        \"namespace\": \"urn:uuid:22222222-2222-4222-8222-222222222222\",\n        \"item_id\": \"synthetic-definition\",\n        \"item_version\": 1,\n        \"expected_fingerprint\": \"d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073\"\n      },\n      \"requiredFor\": \"semantics\",\n      \"strength\": \"required\",\n      \"state\": \"available\",\n      \"scope\": \"本包合成定义的准确v1完整声明\"\n    }\n  ],\n  \"problems\": []\n}本次保存范围 · 已选9项manifest.json原清单字节content/synthetic-definition.md实际字节已核对content/synthetic-field-mapping.md实际字节已核对content/synthetic-rule.md实际字节已核对evidence/synthetic-record.json实际字节已核对semantics/synthetic-definition.json实际字节已核对semantics/synthetic-field-mapping.json实际字节已核对semantics/synthetic-rule.json实际字节已核对verification/read-only.txt实际字节已核对ZIP运输原包一并保存；目录只保存所选清单材料。正式知识接收与语义启用各自另有操作。取消核对材料原结果续办原材料保存包含正文语义查询搜索筛选与排序分类全部分类未分类业务背景指标口径业务规则战略方案历史经验数据说明方法知识业务标签负责人目录范围未归档已归档全部可读排序最近变化名称检索历史准确版本清除筛选已确认的知识当前空间可读 0 份 · 此次筛选 0 项 · 本页 0 项刷新知识目录还没有本地确认知识可以直接接收已有的确认正文，无需先创建 Case 或任务。接收第一份知识引用锁定准确版本；接收新版不会自动替换已有工作材料。AI 助手请启用 JavaScript 以使用本地管理界面。\n\n"
+  },
+  "headings": [
+    "知识资产",
+    "接收规范知识包",
+    "规范包预检完成",
+    "合成有效记录定义",
+    "合成人工复核规则",
+    "合成状态字段映射",
+    "已确认的知识",
+    "还没有本地确认知识"
+  ]
+}

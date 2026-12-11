@@ -1,0 +1,36 @@
+✖ KC3-10 actual product ZIP preflight saves only materials, reloads original operation and downloads exact bytes independently from ordinary knowledge (189.377892ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1200.285222
+
+✖ failing tests:
+
+test at tests/browser/knowledge-package.test.mjs:2:1
+✖ KC3-10 actual product ZIP preflight saves only materials, reloads original operation and downloads exact bytes independently from ordinary knowledge (189.377892ms)
+  Error: MAIL built Host stopped before ready: file:///workspace/OptraCall-Aurora/dist/server/main.mjs:11
+    throw Error('Dynamic require of "' + x + '" is not supported');
+          ^
+  
+  Error: Dynamic require of "stream" is not supported
+      at file:///workspace/OptraCall-Aurora/dist/server/main.mjs:11:9
+      at node_modules/busboy/lib/types/multipart.js (file:///workspace/OptraCall-Aurora/dist/server/main.mjs:2125:34)
+      at __require2 (file:///workspace/OptraCall-Aurora/dist/server/main.mjs:15:52)
+      at node_modules/busboy/lib/index.js (file:///workspace/OptraCall-Aurora/dist/server/main.mjs:3751:7)
+      at __require2 (file:///workspace/OptraCall-Aurora/dist/server/main.mjs:15:52)
+      at file:///workspace/OptraCall-Aurora/dist/server/main.mjs:24494:29
+      at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+      at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)
+      at node:internal/modules/esm/loader:383:11
+      at TracingChannel.traceSync (node:diagnostics_channel:557:14)
+  
+  Node.js v26.14.0
+  
+      at ChildProcess.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/mail-host.mjs:9:109)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:526:24)
+      at ChildProcess._handle.onexit (node:internal/child_process:324:12)

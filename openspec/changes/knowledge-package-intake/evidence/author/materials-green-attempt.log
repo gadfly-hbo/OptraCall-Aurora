@@ -1,0 +1,31 @@
+✔ KC3-08/09 actual inspect creates no content, operation or knowledge; material save produces one real scope and original operation survives reopen (449.546793ms)
+✔ KC3-08 transport exception allows actual 50MiB only through Host package purpose, ordinary save still rejects and exact original read recovers (2023.790715ms)
+✔ KC3-09 cancel preserves original package operation and already saved scope; resume restores durable child intents without creating replacement keys (214.023694ms)
+✖ KC3-05/07/09 missing payload rows remain blocked while independently valid materials save; producer identity never merges unknown origins (103.348541ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3691.86543
+
+✖ failing tests:
+
+test at tests/server/knowledge-package-materials.test.ts:20:1
+✖ KC3-05/07/09 missing payload rows remain blocked while independently valid materials save; producer identity never merges unknown origins (103.348541ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(a.materials.some(m=>m.state==='blocked'))
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-package-materials.test.ts:21:93)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

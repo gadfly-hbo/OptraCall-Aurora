@@ -1,0 +1,17 @@
+{
+  "parent": "4d200a334a4b5e8366019b88857cc04995373384",
+  "commit": "000f9102f714c34c65e476294395d8da813e8c00",
+  "tree": "5c074ced430b62d498e0cc87e43b864f53b0c238",
+  "branch": "codex/kc3-package-intake",
+  "files": [
+    {
+      "path": "src/server/knowledge-package-reader.ts",
+      "sha": "3cd5859fa7b3c2491e7548d789b69e20f7232caf"
+    },
+    {
+      "path": "tests/server/knowledge-package-reader.test.ts",
+      "sha": "abdcda50aba089d7721cc33c13ee9c427e76ce9b"
+    }
+  ],
+  "reason": "Local executor request channel blocked; same local tested source+permanent regression saved through GitHub API with expected-parent fast-forward. No PR/merge/closure. Preserve all local WIP; after recovery compare actual local git blob hashes to saved exact files before any integration."
+}

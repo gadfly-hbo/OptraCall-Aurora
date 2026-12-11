@@ -1,0 +1,219 @@
+{
+  "sourceCommit": "39ff7604e8c7be39b82c1855f0f2763545088bc1",
+  "build": {
+    "commit": "39ff7604e8c7be39b82c1855f0f2763545088bc1",
+    "dirty": true,
+    "hostSha256": "339fe08410b59c2437204e966f444c6d89a14b143b064adced2171fc652e50fa",
+    "client": {
+      "app.js": "da2ff13bc10ced1796fcc70532f08a394bb13aec1c7f46165d2759ec6d4a0284",
+      "app.css": "26e8b8bf7d3e9a718015b7f16c3ff7128cd59f378a7a8a038cdd15c7a4838532",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "at": "2026-12-11T12:53:26.951Z",
+  "timezone": "Asia/Shanghai",
+  "browserFlags": [
+    "--renderer-process-limit=1",
+    "--disable-gpu",
+    "--in-process-gpu"
+  ],
+  "synthetic": true,
+  "actualHost": "http://127.0.0.1:45801",
+  "dataDir": "/workspace/artifacts/kc3-product-39ff760-sMdCfp/data",
+  "screenshots": [
+    {
+      "name": "01-directory-light-1440.png",
+      "state": "实际知识页：规范包入口与独立正式知识目录",
+      "sha256": "b23c37c0256eab057961f49057a227094b6780e836ce5f1ef3471db9259cf175",
+      "url": "http://127.0.0.1:45801/knowledge",
+      "geometry": {
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "dialog": []
+      }
+    },
+    {
+      "name": "02-preflight-light-1440.png",
+      "state": "真实规范包预检：三条合成知识声明，仅核材料与准确依赖",
+      "sha256": "98d20ce678ddece75c3d8cdb5a92ed8966cfce7347ca0c217d57d862362f937d",
+      "url": "http://127.0.0.1:45801/knowledge",
+      "geometry": {
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "dialog": [
+          {
+            "class": "dialog dialog-wide  knowledge-form knowledge-package-form",
+            "rect": {
+              "x": 350,
+              "y": 30,
+              "width": 740,
+              "height": 940,
+              "top": 30,
+              "right": 1090,
+              "bottom": 970,
+              "left": 350
+            },
+            "footer": {
+              "x": 351,
+              "y": 898,
+              "width": 738,
+              "height": 71,
+              "top": 898,
+              "right": 1089,
+              "bottom": 969,
+              "left": 351
+            },
+            "body": {
+              "scrollHeight": 1084,
+              "clientHeight": 761
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "03-saved-materials-light-1440.png",
+      "state": "真实可靠材料回执：尚未正式接收知识或启用语义",
+      "sha256": "00b58e7ce39fa4ec55c86a75b179dfd09b44b66ebadcec953e930558665abd71",
+      "url": "http://127.0.0.1:45801/knowledge?package=05a23c2f-f114-4c8d-9d3a-a826dc8facba",
+      "geometry": {
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "dialog": [
+          {
+            "class": "dialog  detail-drawer knowledge-reader package-reader",
+            "rect": {
+              "x": 790,
+              "y": 0,
+              "width": 650,
+              "height": 1000,
+              "top": 0,
+              "right": 1440,
+              "bottom": 1000,
+              "left": 790
+            },
+            "body": {
+              "scrollHeight": 2581,
+              "clientHeight": 917
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "04-blocked-body-dark-390.png",
+      "state": "深色窄屏：准确必要依赖缺失，正文受阻，原材料与选择保持",
+      "sha256": "8278d571fbbabdb44492d6a8c8906babdfa865338953c6264a240d93e6ac1f3e",
+      "url": "http://127.0.0.1:45801/knowledge",
+      "geometry": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "dialog": [
+          {
+            "class": "dialog dialog-wide  knowledge-form knowledge-package-form",
+            "rect": {
+              "x": 12,
+              "y": 15,
+              "width": 366,
+              "height": 814,
+              "top": 15,
+              "right": 378,
+              "bottom": 829,
+              "left": 12
+            },
+            "footer": {
+              "x": 13,
+              "y": 761,
+              "width": 364,
+              "height": 67,
+              "top": 761,
+              "right": 377,
+              "bottom": 828,
+              "left": 13
+            },
+            "body": {
+              "scrollHeight": 1045,
+              "clientHeight": 626
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "05-missing-original-light-1440.png",
+      "state": "自有合成故障注入：原件缺失，历史回执保持，错误响应不作为原件",
+      "sha256": "af0c09cf2c55b1444fe9daf165c0b7488f7591aff6809baf4f615f0f82ea203b",
+      "url": "http://127.0.0.1:45801/knowledge?package=05a23c2f-f114-4c8d-9d3a-a826dc8facba",
+      "geometry": {
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "dialog": [
+          {
+            "class": "dialog  detail-drawer knowledge-reader package-reader",
+            "rect": {
+              "x": 790,
+              "y": 0,
+              "width": 650,
+              "height": 1000,
+              "top": 0,
+              "right": 1440,
+              "bottom": 1000,
+              "left": 790
+            },
+            "body": {
+              "scrollHeight": 2648,
+              "clientHeight": 917
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "save_materials",
+      "operationId": "05a23c2f-f114-4c8d-9d3a-a826dc8facba",
+      "status": "completed",
+      "receiptId": "0a541268-bcae-4a49-9f54-f99ba51885d3",
+      "materialCount": 10,
+      "actualActor": {
+        "kind": "local",
+        "id": "local:1000",
+        "name": "agent"
+      },
+      "recordedAt": "2026-12-11T12:53:28.828Z",
+      "knowledge": "not_requested",
+      "semantics": "not_requested"
+    },
+    {
+      "action": "reload_exact_operation",
+      "operationId": "05a23c2f-f114-4c8d-9d3a-a826dc8facba",
+      "url": "http://127.0.0.1:45801/knowledge?package=05a23c2f-f114-4c8d-9d3a-a826dc8facba"
+    },
+    {
+      "action": "download_original",
+      "sizeBytes": 15338,
+      "sha256": "70290e2e1e692b56471379bae97d867caa32c4997224bc7d695262440ebae615",
+      "suggestedFilename": "normal-three.zip"
+    },
+    {
+      "action": "synthetic_original_loss",
+      "contentId": "89c99dd8-4601-4ef0-be3d-e99754f9d8b7",
+      "originalReceiptPreserved": true,
+      "errorShown": true
+    }
+  ],
+  "errors": [],
+  "formalKnowledgeBefore": 0,
+  "formalKnowledgeAfter": 0
+}

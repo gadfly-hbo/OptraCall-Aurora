@@ -1,0 +1,71 @@
+{
+  "lock": "package-lock.json",
+  "packages": [
+    {
+      "name": "yauzl",
+      "version": "3.4.0",
+      "integrity": "sha512-jIH9yLR9wqr0wOS0TpBvo/g/2UgZH5qePVbjgRliiF0BYvOZyaBknKsF+x9Iht0O6sqgnB93rCICdOZFecJuDw==",
+      "officialFilesCompared": 6,
+      "installedBytesEqual": true,
+      "resolved": "https://registry.npmjs.org/yauzl/-/yauzl-3.4.0.tgz"
+    },
+    {
+      "name": "yaml",
+      "version": "2.9.1",
+      "integrity": "sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==",
+      "officialFilesCompared": 233,
+      "installedBytesEqual": true,
+      "resolved": "https://registry.npmjs.org/yaml/-/yaml-2.9.1.tgz"
+    },
+    {
+      "name": "@types/yauzl",
+      "version": "3.4.0",
+      "integrity": "sha512-NRPn5w6h8dhcnmx3YIRQcqMywY/+nND/uOkJessedcrowO3C0AssHp3tMJpxKAwOhFOo0OV1y9VtsC5hbKKBAw==",
+      "officialFilesCompared": 4,
+      "installedBytesEqual": true,
+      "resolved": "https://registry.npmjs.org/@types/yauzl/-/yauzl-3.4.0.tgz"
+    },
+    {
+      "name": "busboy",
+      "version": "1.6.0",
+      "integrity": "sha512-8SFQbg/0hQ9xy3UNTB0YEnsNBbWfhf7RtnzpL7TkBiTBRfrQ9Fxcnz7VJsleJpyp6rVLvXiuORqjlHi5q+PYuA==",
+      "officialFilesCompared": 22,
+      "installedBytesEqual": true,
+      "resolved": "https://registry.npmjs.org/busboy/-/busboy-1.6.0.tgz"
+    },
+    {
+      "name": "@types/busboy",
+      "version": "1.5.5",
+      "integrity": "sha512-IwqrfVFxWa23c4WeE7uZswssCqGfvnl5Q7b1pdshbT3HaQDa3UIbJx5BAxtcj9nZYX9tVDArM9TUv9SpvORbpQ==",
+      "officialFilesCompared": 4,
+      "installedBytesEqual": true,
+      "resolved": "https://registry.npmjs.org/@types/busboy/-/busboy-1.5.5.tgz"
+    },
+    {
+      "name": "pend",
+      "version": "1.2.0",
+      "integrity": "sha512-F3asv42UuXchdzt+xXqfW1OGlVBe+mxa2mqI0pg5yAHZPvFmY3Y6drSf/GQ1A86WgWEN9Kzh/WrgKa6iGcHXLg==",
+      "officialFilesCompared": 5,
+      "installedBytesEqual": true,
+      "resolved": "https://registry.npmjs.org/pend/-/pend-1.2.0.tgz"
+    },
+    {
+      "name": "streamsearch",
+      "version": "1.1.0",
+      "integrity": "sha512-Mcc5wHehp9aXz1ax6bZUyY5afg9u2rv5cqQI3mRrYkGC8rW2hM02jWuwjtL++LS5qinSyhj2QfLyNsuc+VsExg==",
+      "officialFilesCompared": 8,
+      "installedBytesEqual": true,
+      "resolved": "https://registry.npmjs.org/streamsearch/-/streamsearch-1.1.0.tgz"
+    }
+  ],
+  "totalOfficialFilesCompared": 282,
+  "vendorPatched": false,
+  "audit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  }
+}

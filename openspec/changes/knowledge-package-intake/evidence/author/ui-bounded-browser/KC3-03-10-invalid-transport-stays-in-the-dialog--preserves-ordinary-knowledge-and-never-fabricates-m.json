@@ -1,0 +1,32 @@
+{
+  "url": "http://127.0.0.1:37473/knowledge",
+  "errors": [],
+  "responses": [
+    {
+      "url": "http://127.0.0.1:37473/api/knowledge-packages?offset=0",
+      "status": 200,
+      "at": 1796991719202,
+      "method": "GET",
+      "body": "{\"contract\":\"aurora.knowledge-package-materials/1\",\"workspaceId\":\"bec84fe6-49a7-4672-96fa-2ddbed29d994\",\"offset\":0,\"total\":0,\"items\":[],\"nextOffset\":null}"
+    },
+    {
+      "url": "http://127.0.0.1:37473/api/knowledge-packages/preflight",
+      "status": 422,
+      "at": 1796991719344,
+      "method": "POST",
+      "body": "{\"contract\":\"aurora.error/1\",\"error\":{\"code\":\"INVALID_ARCHIVE\",\"message\":\"知识包材料请求尚不能完成；已保存材料和原操作保持，请核对原结果。\"}}"
+    }
+  ],
+  "host": {
+    "stdout": "{\"event\":\"listening\",\"origin\":\"http://127.0.0.1:37473\"}\n",
+    "stderr": "",
+    "exitCode": null
+  },
+  "nativeHealth": {
+    "status": 200
+  },
+  "pageInfo": {
+    "readyState": "complete",
+    "at": 615.5
+  }
+}

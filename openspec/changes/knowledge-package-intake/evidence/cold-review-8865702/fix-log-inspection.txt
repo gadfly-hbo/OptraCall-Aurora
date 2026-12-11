@@ -1,0 +1,129 @@
+boundaries-alias-final.log
+browser-ac07-v8-cap.log
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+browser-alias-related-final.log
+ℹ tests 11
+ℹ pass 3
+ℹ fail 6
+ℹ cancelled 2
+ℹ skipped 0
+browser-knowledge-v8-cap.log
+2026-12-11T13:29:55.430Z pw:browser [pid=1417111][err] [1417224:1417224:1211/212955.430465:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:29:55.431Z pw:browser [pid=1417111][err] [1417224:1417224:1211/212955.430650:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:29:55.431Z pw:browser [pid=1417111][err] [1417224:1417224:1211/212955.430668:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:29:55.431Z pw:browser [pid=1417111][err] [1417224:1417224:1211/212955.430722:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:29:55.573Z pw:browser [pid=1417111][err] [1417232:1417232:1211/212955.573249:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:29:55.574Z pw:browser [pid=1417111][err] [1417232:1417232:1211/212955.573903:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:29:55.574Z pw:browser [pid=1417111][err] [1417232:1417232:1211/212955.574248:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:29:55.574Z pw:browser [pid=1417111][err] [1417232:1417232:1211/212955.574485:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:29:55.747Z pw:browser [pid=1417111][err] [1417240:1417240:1211/212955.747133:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:29:55.747Z pw:browser [pid=1417111][err] [1417240:1417240:1211/212955.747239:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:29:55.747Z pw:browser [pid=1417111][err] [1417240:1417240:1211/212955.747249:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:29:55.747Z pw:browser [pid=1417111][err] [1417240:1417240:1211/212955.747286:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+ℹ tests 2
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 2
+ℹ skipped 0
+browser-package-v8-cap.log
+2026-12-11T13:31:18.928Z pw:browser [pid=1417653][err] [1417741:1417761:1211/213118.926074:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:18.928Z pw:browser [pid=1417653][err] [1417741:1417755:1211/213118.927085:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:18.930Z pw:browser [pid=1417653][err] [1417741:1417755:1211/213118.930248:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:18.930Z pw:browser [pid=1417653][err] [1417741:1417755:1211/213118.930352:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:18.930Z pw:browser [pid=1417653][err] [1417741:1417755:1211/213118.930778:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:18.930Z pw:browser [pid=1417653][err] [1417741:1417755:1211/213118.930859:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:18.930Z pw:browser [pid=1417653][err] [1417741:1417755:1211/213118.930901:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:18.931Z pw:browser [pid=1417653][err] [1417741:1417755:1211/213118.930935:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:18.931Z pw:browser [pid=1417653][err] [1417741:1417755:1211/213118.930946:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:18.931Z pw:browser [pid=1417653][err] [1417741:1417755:1211/213118.930954:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:18.931Z pw:browser [pid=1417653][err] [1417741:1417755:1211/213118.931327:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:18.931Z pw:browser [pid=1417653][err] [1417741:1417755:1211/213118.931396:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:18.931Z pw:browser [pid=1417653][err] [1417741:1417755:1211/213118.931407:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:18.942Z pw:browser [pid=1417653][err] [1417741:1417755:1211/213118.941752:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:18.981Z pw:browser [pid=1417653][err] [1417741:1417761:1211/213118.981578:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:19.147Z pw:browser [pid=1417653][err] [1417741:1417761:1211/213119.147395:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:19.148Z pw:browser [pid=1417653][err] [1417741:1417761:1211/213119.147920:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:19.148Z pw:browser [pid=1417653][err] [1417741:1417761:1211/213119.148840:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:19.151Z pw:browser [pid=1417653][err] [1417741:1417761:1211/213119.150720:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+2026-12-11T13:31:19.152Z pw:browser [pid=1417653][err] [1417741:1417761:1211/213119.151677:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+browser-singleprocess-diagnostic.log
+2026-12-11T13:28:23.963Z pw:browser [pid=1416871][err] [1416871:1416938:1211/212823.963589:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:28:23.963Z pw:browser [pid=1416871][err] [1416871:1416938:1211/212823.963632:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:28:24.105Z pw:browser [pid=1416871][err] [1416871:1416938:1211/212824.105197:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:28:24.105Z pw:browser [pid=1416871][err] [1416871:1416938:1211/212824.105239:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+browser-singleprocess-related.log
+2026-12-11T13:32:11.819Z pw:browser [pid=1418388][err] [1418388:1418453:1211/213211.819018:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:11.819Z pw:browser [pid=1418388][err] [1418388:1418453:1211/213211.819105:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:12.010Z pw:browser [pid=1418388][err] [1418388:1418453:1211/213212.009859:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:12.010Z pw:browser [pid=1418388][err] [1418388:1418453:1211/213212.009904:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:16.366Z pw:browser [pid=1418471][err] [1418471:1418538:1211/213216.366737:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:16.367Z pw:browser [pid=1418471][err] [1418471:1418538:1211/213216.366795:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:16.439Z pw:browser [pid=1418471][err] [1418471:1418538:1211/213216.439186:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:16.439Z pw:browser [pid=1418471][err] [1418471:1418538:1211/213216.439227:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:21.464Z pw:browser [pid=1418551][err] [1418551:1418618:1211/213221.464617:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:21.464Z pw:browser [pid=1418551][err] [1418551:1418618:1211/213221.464672:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:21.648Z pw:browser [pid=1418551][err] [1418551:1418618:1211/213221.648150:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:21.648Z pw:browser [pid=1418551][err] [1418551:1418618:1211/213221.648192:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:34.845Z pw:browser [pid=1418643][err] [1418643:1418707:1211/213234.844745:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:34.845Z pw:browser [pid=1418643][err] [1418643:1418707:1211/213234.844848:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:34.965Z pw:browser [pid=1418643][err] [1418643:1418707:1211/213234.965192:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:34.965Z pw:browser [pid=1418643][err] [1418643:1418707:1211/213234.965234:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:38.045Z pw:browser [pid=1418720][err] [1418720:1418787:1211/213238.044953:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:38.045Z pw:browser [pid=1418720][err] [1418720:1418787:1211/213238.045031:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:38.158Z pw:browser [pid=1418720][err] [1418720:1418787:1211/213238.158372:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:32:38.158Z pw:browser [pid=1418720][err] [1418720:1418787:1211/213238.158436:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+build-alias-final.log
+build-fef9c7b.log
+capture-fef9c7b.log
+2026-12-11T13:33:13.967Z pw:browser [pid=1419308][err] [1419308:1419374:1211/213313.967099:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:33:13.967Z pw:browser [pid=1419308][err] [1419308:1419374:1211/213313.967141:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:33:14.179Z pw:browser [pid=1419308][err] [1419308:1419374:1211/213314.179593:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+2026-12-11T13:33:14.180Z pw:browser [pid=1419308][err] [1419308:1419374:1211/213314.179725:ERROR:third_party/blink/renderer/platform/fonts/linux/font_unique_name_lookup_linux.cc:21] @font-face src: local() instantiation only available when connected to browser process.
+core-alias-final.log
+ℹ tests 358
+ℹ pass 358
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+frontmatter-alias-red.log
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+  AssertionError [ERR_ASSERTION]: knowledge_delivery: {item_version: 1}
+    code: 'ERR_ASSERTION',
+frontmatter-alias-related-green.log
+ℹ tests 32
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+head-000f910-node25.log
+2026-12-11T13:24:22.7383317Z ℹ tests 358
+2026-12-11T13:24:22.7383913Z ℹ pass 358
+2026-12-11T13:24:22.7384226Z ℹ fail 0
+2026-12-11T13:24:22.7384499Z ℹ cancelled 0
+2026-12-11T13:24:22.7384762Z ℹ skipped 0
+head-000f910-node26.log
+2026-12-11T13:24:22.4852603Z ℹ tests 358
+2026-12-11T13:24:22.4853314Z ℹ pass 358
+2026-12-11T13:24:22.4853530Z ℹ fail 0
+2026-12-11T13:24:22.4853819Z ℹ cancelled 0
+2026-12-11T13:24:22.4854070Z ℹ skipped 0
+2026-12-11T13:28:21.0970118Z ℹ tests 181
+2026-12-11T13:28:21.0970685Z ℹ pass 181
+2026-12-11T13:28:21.0970984Z ℹ fail 0
+2026-12-11T13:28:21.0971319Z ℹ cancelled 0
+2026-12-11T13:28:21.0971694Z ℹ skipped 0
+smoke-alias-final.log
+types-alias-final.log

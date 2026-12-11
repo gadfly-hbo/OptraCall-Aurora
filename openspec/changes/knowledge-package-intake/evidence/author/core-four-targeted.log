@@ -1,0 +1,14 @@
+✔ real command entries: isolated persistent Host, concurrency, identity, failed preflight and occupied port (45534.40664ms)
+✔ first update from the actual old launcher opens through the new worker without a second click (11459.841353ms)
+✔ AC10 real populated schema15 upgrade preserves every old row, unrelated SQL definition, original file, reliable receipt and exact backup (203.601107ms)
+✔ AC10 schema15→16 interrupted additive DDL rolls back original database bytes and can upgrade safely afterwards (234.606814ms)
+✔ D10 real populated schema14 upgrade preserves every old row, unrelated SQL definition, original file, reliable receipt and exact backup (265.539749ms)
+✔ D10 schema14→15 interrupted additive DDL rolls back original database bytes and can upgrade safely afterwards (361.618073ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59735.185189

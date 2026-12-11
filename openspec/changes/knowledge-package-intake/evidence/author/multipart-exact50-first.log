@@ -1,0 +1,29 @@
+✖ KC3-04/08 actual exact50MiB ZIP crosses multipart safely, retains transport exception and does not extract undeclared payloads (1746.41293ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2432.769229
+
+✖ failing tests:
+
+test at tests/server/knowledge-package-http.test.ts:22:1
+✖ KC3-04/08 actual exact50MiB ZIP crosses multipart safely, retains transport exception and does not extract undeclared payloads (1746.41293ms)
+  AssertionError [ERR_ASSERTION]: {"contract":"aurora.error/1","error":{"code":"LIMIT_EXCEEDED","message":"知识包材料请求尚不能完成；已保存材料和原操作保持，请核对原结果。"}}
+  
+  413 !== 200
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-package-http.test.ts:24:142)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 413,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
