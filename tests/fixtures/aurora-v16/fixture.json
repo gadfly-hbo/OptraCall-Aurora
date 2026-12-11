@@ -1,0 +1,122 @@
+{
+  "sourceCommit": "05df1e526407056e1619203a2a04f69fa3953de3",
+  "schema": 16,
+  "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+  "actor": {
+    "kind": "local",
+    "id": "synthetic:kbase-schema16",
+    "name": "合成本地接收人"
+  },
+  "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+  "contentId": "6e35d37c-0179-4976-a522-dfcbd86e5e34",
+  "body": "schema16原件，仅合成数据。",
+  "input": {
+    "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+    "operationId": "e5b73d6a-a334-4640-bdca-322e9bb7f44e",
+    "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+    "deliveryId": "a9545867-315a-4f98-bbd2-14e5e2362436",
+    "version": 1,
+    "expectedRevision": 2,
+    "expectedCollaborationRevision": 0,
+    "decision": "accepted",
+    "note": "合成准确结论",
+    "completeTask": true,
+    "previousReviewId": null,
+    "correctionReason": null,
+    "stateEffect": "keep",
+    "supplementAndSend": false,
+    "opinions": []
+  },
+  "receipt": {
+    "contract": "aurora.acceptance-mutation/1",
+    "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+    "operationId": "e5b73d6a-a334-4640-bdca-322e9bb7f44e",
+    "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+    "item": {
+      "kind": "task",
+      "id": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "code": "T-000003",
+      "name": "schema16不可改写的验收历史",
+      "creator": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "revision": 3,
+      "createdAt": "2026-12-11T03:12:33.650Z",
+      "updatedAt": "2026-12-11T03:12:33.706Z",
+      "caseId": null,
+      "projectId": null,
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "done"
+    },
+    "record": {
+      "id": "30dc3576-3431-443f-b94f-ce3b7b83541a",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+      "deliveryId": "a9545867-315a-4f98-bbd2-14e5e2362436",
+      "version": 1,
+      "taskRevision": 3,
+      "decision": "accepted",
+      "note": "合成准确结论",
+      "completeTask": true,
+      "correctsId": null,
+      "correctionReason": null,
+      "stateEffect": "keep",
+      "beforeStatus": "review",
+      "afterStatus": "done",
+      "basis": {
+        "kind": "local-assessment",
+        "handoffId": null,
+        "adoptionFactId": null,
+        "brief": {
+          "id": "b2268704-1996-4dc3-a221-b516d6ebada2",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+          "caseId": null,
+          "version": 1,
+          "body": "原要求：保全schema16原件与准确结论。",
+          "references": [],
+          "reason": "",
+          "providedBy": "",
+          "savedAt": "2026-12-11T03:12:33.650Z",
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          }
+        },
+        "references": [],
+        "contents": []
+      },
+      "verifiedMaterials": [
+        {
+          "id": "68a73057-af8c-4933-89d9-470acf77aee8",
+          "contentId": "6e35d37c-0179-4976-a522-dfcbd86e5e34",
+          "state": "ready"
+        }
+      ],
+      "actor": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "recordedAt": "2026-12-11T03:12:33.706Z",
+      "operationId": "e5b73d6a-a334-4640-bdca-322e9bb7f44e",
+      "opinions": []
+    },
+    "gap": null,
+    "communication": null
+  },
+  "generator": "actual Aurora schema16 public domain services over synthetic schema15 fixture; no DDL or existing row rewrite",
+  "sqlSha256": "972e47e2adaf900300bc6fc30803411e47e98d42221090115dc7edc9fc3703b5"
+}

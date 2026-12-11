@@ -1,0 +1,47 @@
+import {createManagementClient,ManagementClientError,managementValidation as v} from './management-api.ts';
+import {storedContent} from './content-api.ts';
+import {canonicalJson} from '../shared/canonical-json.ts';
+import {knowledgeDraft,emptyKnowledgeSnapshot} from '../shared/knowledge-contracts.ts';
+import {parseKnowledgeWrite,parseKnowledgeSnapshot,parseKnowledgeQuery} from '../shared/knowledge-input.ts';
+import type {KnowledgeAsset,KnowledgeVersion,KnowledgeDetail,KnowledgeWriteInput,KnowledgeReceipt,KnowledgeDirectory,KnowledgeQuery,KnowledgeHistory} from '../shared/knowledge-contracts.ts';
+const hash=(x:unknown):x is string=>v.str(x)&&/^[a-f0-9]{64}$/u.test(x);
+const actor=(x:unknown)=>v.record(x)&&x.kind==='local'&&v.str(x.id)&&!!x.id.trim()&&v.str(x.name)&&!!x.name.trim();
+export function knowledgeAsset(x:unknown,w:string,id?:string):x is KnowledgeAsset{return v.record(x)&&v.id(x.id)&&(id===undefined||x.id===id)&&x.workspaceId===w&&v.integer(x.revision)&&x.revision>0&&v.integer(x.currentVersion)&&x.currentVersion>0&&x.currentVersion<=x.revision&&v.instant(x.createdAt)&&v.instant(x.updatedAt);}
+export function knowledgeVersion(x:unknown,w:string,id:string,n?:number):x is KnowledgeVersion{
+ try{
+  if(!v.record(x)||x.id!==id||x.workspaceId!==w||!v.integer(x.version)||x.version<1||(n!==undefined&&x.version!==n)||!v.integer(x.baseVersion)||x.baseVersion>=x.version||!hash(x.fingerprint)||!hash(x.snapshotHash)||!v.str(x.reason)||!actor(x.actor)||!v.instant(x.recordedAt)||!v.id(x.operationId)||!v.record(x.snapshot)||!Array.isArray(x.snapshot.originals)||!x.snapshot.originals.every(c=>storedContent(c,w)))return false;
+  const typed=x as unknown as KnowledgeVersion;parseKnowledgeSnapshot(knowledgeDraft(typed.snapshot));return true;
+ }catch{return false;}
+}
+async function digest(text:string){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');}
+async function verify(version:KnowledgeVersion){if(await digest(canonicalJson(version.snapshot))!==version.snapshotHash||await digest(canonicalJson({namespace:`aurora.local:${version.workspaceId}`,item_id:version.id,item_version:version.version,snapshot:version.snapshot}))!==version.fingerprint)throw new ManagementClientError('INVALID_RESPONSE');}
+export function knowledgeReceipt(x:unknown,i:KnowledgeWriteInput):x is KnowledgeReceipt{
+ if(!v.record(x)||x.contract!=='aurora.knowledge-receipt/1'||x.action!=='confirm'||x.workspaceId!==i.workspaceId||x.operationId!==i.operationId||x.id!==i.id||x.expectedRevision!==i.expectedRevision||x.expectedVersion!==i.expectedVersion||x.baseVersion!==i.baseVersion||typeof x.changed!=='boolean'||!knowledgeAsset(x.item,i.workspaceId,i.id)||!knowledgeVersion(x.version,i.workspaceId,i.id,i.expectedVersion+(x.changed?1:0)))return false;
+ const n=i.expectedVersion+(x.changed?1:0);if(x.item.revision!==i.expectedRevision+(x.changed?1:0)||x.item.currentVersion!==n||x.changed&&(x.version.operationId!==i.operationId||x.version.baseVersion!==i.baseVersion||x.version.reason!==i.reason.trim()))return false;
+ try{return canonicalJson(knowledgeDraft(x.version.snapshot))===canonicalJson(i.snapshot);}catch{return false;}
+}
+export function createKnowledgeClient(fetchRequest:typeof fetch=globalThis.fetch){
+ const request=createManagementClient(fetchRequest).request;
+ function input(value:KnowledgeWriteInput){try{return parseKnowledgeWrite(value);}catch{throw new ManagementClientError('INVALID_INPUT');}}
+ async function checked(receipt:KnowledgeReceipt,write=false){try{await verify(receipt.version);return receipt;}catch{throw new ManagementClientError(write?'OUTCOME_UNKNOWN':'INVALID_RESPONSE');}}
+ async function write(value:KnowledgeWriteInput,signal?:AbortSignal){const i=input(value),{id,...payload}=i;return checked(await request(`/api/knowledge/${id}/confirm`,(x):x is KnowledgeReceipt=>knowledgeReceipt(x,i),payload,signal),true);}
+ return {
+  write,
+  async version(w:string,id:string,n:number,signal?:AbortSignal):Promise<KnowledgeDetail>{const result=await request(`/api/knowledge/${encodeURIComponent(id)}/versions/${n}`,(x):x is KnowledgeDetail=>v.record(x)&&x.contract==='aurora.knowledge-version/1'&&knowledgeAsset(x.item,w,id)&&knowledgeVersion(x.version,w,id,n)&&x.item.currentVersion>=n,undefined,signal);await verify(result.version);signal?.throwIfAborted();return result;},
+  current:(w:string,id:string,signal?:AbortSignal)=>request(`/api/knowledge/${encodeURIComponent(id)}`,(x):x is {contract:'aurora.knowledge/1';item:KnowledgeAsset}=>v.record(x)&&x.contract==='aurora.knowledge/1'&&knowledgeAsset(x.item,w,id),undefined,signal),
+  directory(w:string,options:Partial<KnowledgeQuery>={},signal?:AbortSignal){const q=parseKnowledgeQuery(options),params=new URLSearchParams({q:q.q,category:q.category,tag:q.tag,owner:q.owner,body:q.body?'1':'0',offset:String(q.offset),limit:String(q.limit)});return request('/api/knowledge?'+params,(x):x is KnowledgeDirectory=>{
+   if(!v.record(x)||x.contract!=='aurora.knowledge-directory/1'||x.workspaceId!==w||!v.record(x.query)||canonicalJson(x.query)!==canonicalJson(q)||!v.integer(x.totalReadable)||!v.integer(x.matched)||x.matched>x.totalReadable||!Array.isArray(x.items)||x.items.length>q.limit||x.items.length>Math.max(0,x.matched-q.offset))return false;
+   if(!x.items.every(item=>{if(!knowledgeAsset(item,w)||!v.record(item))return false;try{parseKnowledgeSnapshot({...emptyKnowledgeSnapshot(),name:item.name,category:item.category,summary:item.summary,owner:item.owner,tags:item.tags,body:'validation only'});return true;}catch{return false;}})||new Set(x.items.map(item=>item.id)).size!==x.items.length)return false;
+   return x.nextOffset===(q.offset+x.items.length<x.matched?q.offset+x.items.length:null);
+  },undefined,signal);},
+  history(w:string,id:string,before?:number,signal?:AbortSignal){return request(`/api/knowledge/${encodeURIComponent(id)}/versions${before?'?before='+before:''}`,(x):x is KnowledgeHistory=>{
+   if(!v.record(x)||x.contract!=='aurora.knowledge-history/1'||!knowledgeAsset(x.item,w,id)||!Array.isArray(x.versions)||x.versions.length>20)return false;
+   const item=x.item,versions=x.versions;
+   return versions.every((row,index)=>v.record(row)&&row.id===id&&row.workspaceId===w&&v.integer(row.version)&&row.version>0&&(before===undefined||row.version<before)&&row.version<=item.currentVersion&&v.integer(row.baseVersion)&&row.baseVersion<row.version&&v.str(row.name)&&!!row.name.trim()&&v.str(row.reason)&&hash(row.snapshotHash)&&hash(row.fingerprint)&&actor(row.actor)&&v.instant(row.recordedAt)&&v.id(row.operationId)&&(index===0||Number(versions[index-1].version)>row.version))&&(x.next===null||x.next===versions.at(-1)?.version);
+  },undefined,signal);},
+  async resolve(value:KnowledgeWriteInput,signal?:AbortSignal){const i=input(value),found=await request(`/api/operations/${i.operationId}`,(x):x is {state:'committed'|'not_found';item:KnowledgeReceipt|null}=>v.record(x)&&x.contract==='aurora.operation/1'&&x.workspaceId===i.workspaceId&&x.operationId===i.operationId&&(x.state==='committed'&&knowledgeReceipt(x.item,i)||x.state==='not_found'&&x.item===null),undefined,signal);
+   if(found.item)return checked(found.item);try{return await write(i,signal);}catch(e){if(e instanceof ManagementClientError&&['INVALID_INPUT','FORBIDDEN','NOT_FOUND','INVALID_STATE','REVISION_CONFLICT','OPERATION_CONFLICT'].includes(e.code))e.knownUnapplied=true;throw e;}
+  },
+  originalPath:(id:string,n:number,contentId:string)=>`/api/knowledge/${encodeURIComponent(id)}/versions/${n}/originals/${encodeURIComponent(contentId)}`,
+ };
+}
