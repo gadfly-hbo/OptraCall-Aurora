@@ -1,0 +1,111 @@
+{
+  "candidate": "3dc138915cdf941fec3438c101584365af742f3f",
+  "productBuild": {
+    "commit": "3dc138915cdf941fec3438c101584365af742f3f",
+    "dirty": true,
+    "hostSha256": "6b28f235ae58fa3a3613400540127585fe90d677726fac2f09d1d5602718e436",
+    "client": {
+      "app.js": "c09f186d50234f17b9c98861cf2c708144170a9954e0befa544eb9ed666b520a",
+      "app.css": "3d6b896f1537d90b38a44e6496517924b327d112ad01910c009438e17ac46932",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "3dc138915cdf941fec3438c101584365af742f3f"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 17
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "workspaceId": "b8602fbf-f385-4400-97f3-c96e5d42008c",
+  "ids": [
+    "554b7c37-f56a-43bc-8263-e04cac52caa9",
+    "a19b6ffd-9241-4825-b6e0-474dc4ec2237",
+    "2a544a36-7823-4ca1-a77f-5e6895ef5b3c"
+  ],
+  "syntheticOnly": true,
+  "actualUiCreated": true,
+  "externalRequests": [],
+  "pageErrors": [],
+  "screenshots": [
+    {
+      "path": "01-directory-light.png",
+      "sha256": "710c8698deccc6a7628d6674ae5750f8b6d5326f7c10830c6e1ba5f554e48c15"
+    },
+    {
+      "path": "02-receive-light.png",
+      "sha256": "e0eedbf64e003ee331de420b509bef7fb8cd77e7dc4b3c8ced393e36a7ce04be"
+    },
+    {
+      "path": "03-receive-original.png",
+      "sha256": "350c44994d48168debeceffaf8b262aa91871d0a3d7621949d04b581621c2786"
+    },
+    {
+      "path": "04-reader-v1-light.png",
+      "sha256": "4e95860aafbc2b5754f5a53446f0656ab2555cf71685753c98964f498971eaa0"
+    },
+    {
+      "path": "05-reader-v2-light.png",
+      "sha256": "cd4827fba6cc3d360cb7cfb517fca285ef96f5c1a90678970152e615b24eea2e"
+    },
+    {
+      "path": "06-history-light.png",
+      "sha256": "6ab073a8408d89b346d9da5f778e2c74c47baf9042a6e0a0225c3a51113355ae"
+    },
+    {
+      "path": "07-old-v1-light.png",
+      "sha256": "7272f2607fb910f387e07b6fa15d7d895f65e68eb1d4017afd8ac973a69e8f0a"
+    },
+    {
+      "path": "08-directory-390.png",
+      "sha256": "d84984e69a8d6fc532ab4f3ee64920cbae8889eb550ee6e7f6ba927e6c805c10"
+    },
+    {
+      "path": "09-reader-390.png",
+      "sha256": "8d2236c318080d8b99105e8c65a6fd94019f9cba4022167604df2321689f4c13"
+    },
+    {
+      "path": "10-receive-390.png",
+      "sha256": "7dbf07c089d765044d69f84f9c8b51dbcf73ab3e96d8de3b2f2b06e394138e73"
+    },
+    {
+      "path": "11-directory-dark.png",
+      "sha256": "7647a6b451d43b60e13c3d934f8c5136a777062e03aad0affb0df0c376f5a55a"
+    },
+    {
+      "path": "11-directory-system.png",
+      "sha256": "710c8698deccc6a7628d6674ae5750f8b6d5326f7c10830c6e1ba5f554e48c15"
+    }
+  ],
+  "stableReshoot": {
+    "path": "07-old-v1-light.png",
+    "candidate": "3dc138915cdf941fec3438c101584365af742f3f",
+    "reason": "wait for native drawer transition to settle; no source/CSS/data changes",
+    "priorImage": "07-old-v1-before-stable.png",
+    "rect": {
+      "x": 790,
+      "width": 650
+    }
+  }
+}

@@ -584,13 +584,16 @@
     {
       "id": "KBASE",
       "title": "无Task前置的本地知识资产基础",
-      "status": "pending",
+      "status": "partial",
       "depends_on": [
         "I06F",
         "SPEC-ALIGN"
       ],
       "acceptance": "本地知识身份／确认版／原件／准确reader及权利治理可独立使用，沿KC48不可变指纹，不依赖I04D／Case／Task／模型；KLOCAL完整交付消费者和跨域收口另跟踪。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/kbase-local-knowledge/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/54"
+      ]
     }
   ],
   "sources": [

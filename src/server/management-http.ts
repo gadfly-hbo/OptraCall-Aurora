@@ -1,3 +1,6 @@
+import {parseStrictJson} from './json-input.ts';
+import {ContentError} from './content-errors.ts';
+import type {KnowledgeWriteInput,KnowledgeQuery} from '../shared/knowledge-contracts.ts';
 import type {SelfCompletionInput} from '../shared/self-completion-contracts.ts';
 import type {StrategyWrite,CaseReferenceInput,TaskStrategyInput} from '../shared/case-strategy-contracts.ts';
 import type {GoalWrite,GoalLinkInput} from '../shared/goal-contracts.ts';
@@ -23,7 +26,7 @@ class RequestError extends Error {
   status: number; code: string;
   constructor(status: number, code: string) { super(code); this.status = status; this.code = code; }
 }
-async function body(request: IncomingMessage,maxBytes=128*1024): Promise<Record<string, unknown>> {
+async function body(request: IncomingMessage,maxBytes=128*1024,strict=false): Promise<Record<string, unknown>> {
   if (request.headers.origin !== `http://${request.headers.host}` || request.headers['x-aurora-request'] !== '1'
     || (request.headers['sec-fetch-site'] !== undefined && request.headers['sec-fetch-site'] !== 'same-origin')) throw new RequestError(403, 'INVALID_ORIGIN');
   if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/iu.test(request.headers['content-type'] ?? '')) throw new RequestError(415, 'INVALID_MEDIA_TYPE');
@@ -35,7 +38,7 @@ async function body(request: IncomingMessage,maxBytes=128*1024): Promise<Record<
     chunks.push(chunk as Buffer);
   }
   try {
-    const value: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)));
+    const bytes=Buffer.concat(chunks),value:unknown=strict?parseStrictJson(bytes):JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
     return value as Record<string, unknown>;
   } catch { throw new RequestError(400, 'INVALID_INPUT'); }
@@ -45,6 +48,8 @@ export async function handleManagementRequest(request: IncomingMessage, response
   commands: RootCommands; workspace: WorkspaceInfo; actor: LocalActor;
 }): Promise<boolean> {
   const pathname = request.url?.split('?', 1)[0] ?? '';
+  const knowledgeMatch=/^\/api\/knowledge(?:\/([0-9a-f-]{36})(?:\/(confirm|versions)(?:\/([1-9][0-9]*)(?:\/originals\/([0-9a-f-]{36}))?)?)?)?$/u.exec(pathname);
+  const knowledgeNameMatch=pathname==='/api/knowledge/name-check';
   const match = /^\/api\/(cases|projects)(?:\/([0-9a-f-]{36})(?:\/(update|status|close|reopen))?)?$/u.exec(pathname);
   const planningMatch=/^\/api\/cases\/([0-9a-f-]{36})\/planning(?:\/([0-9a-f-]{36}))?$/u.exec(pathname);
   const selfMatch=/^\/api\/(tasks|cases)\/([0-9a-f-]{36})\/self-completions$/u.exec(pathname);
@@ -60,9 +65,31 @@ export async function handleManagementRequest(request: IncomingMessage, response
   const briefUsageMatch=/^\/api\/projects\/([0-9a-f-]{36})\/brief-uses$/u.exec(pathname);
   const briefMatch=/^\/api\/tasks\/([0-9a-f-]{36})\/brief(?:\/(draft|save|versions)(?:\/([1-9][0-9]*))?)?$/u.exec(pathname);
   const taskMatch = /^\/api\/tasks(?:\/([0-9a-f-]{36})(?:\/(update|organize|associate|terminate|restore|history))?)?$/u.exec(pathname);
-  if (!selfMatch && !goalGSAMatch && !strategyMatch && !taskStrategyMatch && !goalMatch && !caseGoalMatch && !caseUsageMatch && !planningMatch && !match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management' && pathname !== '/api/mail' && pathname !== '/api/decision-map') return false;
+  if (!knowledgeMatch && !knowledgeNameMatch && !selfMatch && !goalGSAMatch && !strategyMatch && !taskStrategyMatch && !goalMatch && !caseGoalMatch && !caseUsageMatch && !planningMatch && !match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management' && pathname !== '/api/mail' && pathname !== '/api/decision-map') return false;
   const { commands: c, workspace, actor } = context;
   try {
+    if(knowledgeMatch||knowledgeNameMatch){
+      const id=knowledgeMatch?.[1],action=knowledgeMatch?.[2],number=knowledgeMatch?.[3],contentId=knowledgeMatch?.[4],query=new URLSearchParams(request.url?.split('?')[1]);
+      if(new Set(query.keys()).size!==query.size)throw new RequestError(400,'INVALID_INPUT');
+      if(request.method==='GET'){
+        if(knowledgeNameMatch){if(query.size!==2||[...query.keys()].some(k=>!['name','excludeId'].includes(k)))throw new RequestError(400,'INVALID_INPUT');json(response,200,c.knowledge.nameMatches(workspace.id,query.get('name')!,query.get('excludeId')!));}
+        else if(!id){const allowed=['q','category','tag','owner','body','offset','limit'];if([...query.keys()].some(k=>!allowed.includes(k))||query.has('body')&&!['0','1'].includes(query.get('body')!))throw new RequestError(400,'INVALID_INPUT');
+          const filters:Partial<KnowledgeQuery>={};for(const k of ['q','category','tag','owner'] as const)if(query.has(k))filters[k]=query.get(k)!;
+          for(const k of ['offset','limit'] as const)if(query.has(k)){if(!/^(0|[1-9][0-9]*)$/u.test(query.get(k)!))throw new RequestError(400,'INVALID_INPUT');filters[k]=Number(query.get(k));}if(query.has('body'))filters.body=query.get('body')==='1';
+          json(response,200,c.knowledge.directory(workspace.id,filters));
+        }else if(action==='versions'&&!number){if([...query.keys()].some(k=>k!=='before')||query.has('before')&&!/^[1-9][0-9]*$/u.test(query.get('before')!))throw new RequestError(400,'INVALID_INPUT');json(response,200,c.knowledge.history(workspace.id,id,query.has('before')?Number(query.get('before')):undefined));}
+        else {if(query.size)throw new RequestError(400,'INVALID_INPUT');
+          if(action==='versions'&&number&&contentId){const controller=new AbortController(),cancel=()=>{if(!response.writableEnded)controller.abort();};request.once('aborted',cancel);response.once('close',cancel);try{const original=await c.knowledge.original(workspace.id,id,Number(number),contentId,controller.signal);if(!response.destroyed){response.writeHead(200,{'Content-Type':'application/octet-stream','Content-Disposition':`attachment; filename*=UTF-8''${encodeURIComponent(original.content.name)}`,'Content-Length':original.bytes.byteLength,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"sandbox; default-src 'none'"});response.end(original.bytes);}}finally{request.removeListener('aborted',cancel);response.removeListener('close',cancel);}}
+          else if(action==='versions'&&number)json(response,200,c.knowledge.version(workspace.id,id,Number(number)));
+          else if(!action)json(response,200,{contract:'aurora.knowledge/1',item:c.knowledge.get(workspace.id,id)});
+          else throw new RequestError(405,'METHOD_NOT_ALLOWED');
+        }
+      }else if(request.method==='POST'&&id&&action==='confirm'&&!number){
+        if(query.size)throw new RequestError(400,'INVALID_INPUT');const payload=await body(request,32*1024*1024,true);if(Object.hasOwn(payload,'id'))throw new RequestError(400,'INVALID_INPUT');
+        const controller=new AbortController(),cancel=()=>{if(!response.writableEnded)controller.abort();};request.once('aborted',cancel);response.once('close',cancel);
+        try{const receipt=await c.knowledge.confirm({...payload,id} as unknown as KnowledgeWriteInput,controller.signal);json(response,receipt.expectedRevision===0?201:200,receipt);}finally{request.removeListener('aborted',cancel);response.removeListener('close',cancel);}
+      }else throw new RequestError(405,'METHOD_NOT_ALLOWED');return true;
+    }
     if(pathname==='/api/decision-map'){if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');if(new URLSearchParams(request.url?.split('?')[1]).size)throw new RequestError(400,'INVALID_INPUT');json(response,200,c.decisionMap(workspace.id));return true;}
     if(selfMatch){const type=selfMatch[1]!,id=selfMatch[2]!;if(request.method==='GET')json(response,200,type==='cases'?c.selfCompletions.caseFacts(workspace.id,id):c.selfCompletions.view(workspace.id,id));else if(request.method==='POST'&&type==='tasks'){const input=await body(request);if(Object.hasOwn(input,'taskId'))throw new RequestError(400,'INVALID_INPUT');json(response,200,c.selfCompletions.write({...input,taskId:id} as unknown as SelfCompletionInput));}else throw new RequestError(405,'METHOD_NOT_ALLOWED');return true;}
     if(goalGSAMatch){if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');json(response,200,c.strategies.goal(workspace.id,goalGSAMatch[1]!,Number(goalGSAMatch[2])));return true;}
@@ -184,10 +211,10 @@ export async function handleManagementRequest(request: IncomingMessage, response
     else throw new RequestError(404, 'NOT_FOUND');
     json(response, id ? 200 : 201, { contract: 'aurora.mutation/1', item }); return true;
   } catch (error) {
-    const known = error instanceof RootCommandError || error instanceof RequestError;
+    const known = error instanceof RootCommandError || error instanceof RequestError || !!knowledgeMatch&&error instanceof ContentError;
     const code = known ? error.code : 'INTERNAL_ERROR';
     const status = error instanceof RequestError ? error.status : error instanceof RootCommandError
-      ? ({ PROJECT_RETIRED:409, INVALID_INPUT: 400, FORBIDDEN: 403, NOT_FOUND: 404, PARENT_CLOSED: 409, INVALID_STATE: 409, REVISION_CONFLICT: 409, OPERATION_CONFLICT: 409, STORAGE_UNKNOWN: 503 }[error.code]) : 500;
+      ? ({ PROJECT_RETIRED:409, INVALID_INPUT: 400, FORBIDDEN: 403, NOT_FOUND: 404, PARENT_CLOSED: 409, INVALID_STATE: 409, REVISION_CONFLICT: 409, OPERATION_CONFLICT: 409, STORAGE_UNKNOWN: 503 }[error.code]) : knowledgeMatch&&error instanceof ContentError?(error.code==='CONTENT_MISSING'?404:error.code==='ABORTED'?408:409):500;
     if (!response.headersSent && !response.destroyed) json(response, status, { contract: 'aurora.error/1', error: { code, message: 'The management request could not be completed.' },
       ...(error instanceof RootCommandError && error.current ? { current: error.current } : {}) });
     request.resume(); return true;
