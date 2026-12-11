@@ -3,6 +3,10 @@ import {createHash} from 'node:crypto';
 import {crc32,deflateRawSync} from 'node:zlib';
 import {readFileSync} from 'node:fs';
 import {canonicalJson} from '../../src/shared/canonical-json.ts';
+import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
+import type {KnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
+import {knowledgeFingerprint} from '../../src/server/knowledge.ts';
+import {requestDigest} from '../../src/server/reliable-operations.ts';
 import type {KnowledgeDeliveryManifest,KnowledgeDeliveryItem,KnowledgeSemanticDeclaration,ExternalKnowledgeRef} from '../../src/shared/knowledge-delivery-contracts.ts';
 export type FixtureFiles=Map<string,Buffer>;
 const namespace='urn:uuid:22222222-2222-4222-8222-222222222222';
@@ -46,6 +50,27 @@ export function fixtureZip(files:ReadonlyMap<string,Uint8Array>,method:0|8=0,rev
  }
  const directory=Buffer.concat(central),end=Buffer.alloc(22);end.writeUInt32LE(0x06054b50);end.writeUInt16LE(entries.length,8);end.writeUInt16LE(entries.length,10);end.writeUInt32LE(directory.length,12);end.writeUInt32LE(offset,16);return Buffer.concat([...local,directory,end]);
 }
+/** Reproducible receiver seed/request data, not an implemented receive command. */
+function receiverScenarios(packages:ReadonlyMap<string,Package>,files:FixtureFiles):Buffer {
+ const workspaceId='55555555-5555-4555-8555-555555555555',id='66666666-6666-4666-8666-666666666666',newId='77777777-7777-4777-8777-777777777777';
+ const actor={kind:'local' as const,id:'synthetic-receiver',name:'合成接收者'},pack=packages.get('normal-three')!,transport=files.get('archives/normal-three.zip')!;
+ const {sources:_unprovidedDraftSources,...emptyFields}=emptyKnowledgeSnapshot();
+ const baselineSnapshot:KnowledgeSnapshot={...emptyFields,name:'合成本地准确基准',body:'仅用于KC4种子计划：本地v2，revision4。',originals:[]};
+ const baseline={workspaceId,id,version:2,revision:4,snapshot:baselineSnapshot,fingerprint:knowledgeFingerprint(workspaceId,id,2,baselineSnapshot)};
+ const changedSnapshot:KnowledgeSnapshot={...baselineSnapshot,body:'另一操作提交的合成新正文；本地v3，revision5。'};
+ const observed={workspaceId,id,version:3,revision:5,snapshot:changedSnapshot,fingerprint:knowledgeFingerprint(workspaceId,id,3,changedSnapshot)};
+ const digestAction='fixture.knowledge.receive';
+ function frozen(operationId:string){return {workspaceId,operationId,intent:'receive_knowledge',package:{producer_id:pack.manifest.producer_id,package_id:pack.manifest.package_id,package_version:pack.manifest.package_version,manifestDigest:fixtureSha(canonicalJson(pack.manifest)),transport:{kind:'zip_fixture',path:'archives/normal-three.zip',sha256:fixtureSha(transport),sizeBytes:transport.length}},selections:[0,2].map((index,n)=>{const item=pack.manifest.items[index]!;return {index,external:{namespace:item.namespace,item_id:item.item_id,item_version:item.item_version,fingerprint:fingerprint(item)},action:n===0?'revise':'new',targetId:n===0?id:newId,localBaseline:n===0?{workspaceId,id,revision:baseline.revision,version:baseline.version,fingerprint:baseline.fingerprint}:null,scopes:['body','metadata','sources','semantic_materials','verification_materials'],semanticActivation:'not_requested',materialDigests:[...new Set([item.snapshot.body.sha256,...(item.snapshot.sources??[]).flatMap(s=>s.sha256?[s.sha256]:[]),...(item.snapshot.semantics??[]).map(s=>s.sha256),...(item.snapshot.verification??[]).map(v=>v.sha256)])].sort()};})};}
+ const concurrent=frozen('33333333-3333-4333-8333-333333333333'),unknown=frozen('44444444-4444-4444-8444-444444444444');
+ const precondition={kind:'synthetic_seed_plan_not_executed',actor,localKnowledge:baseline,absentLocalIds:[newId],qualification:'future_host_check_required'};
+ const digest=(request:object)=>requestDigest(workspaceId,actor,{action:digestAction,input:request});
+ return json({contract:'aurora.synthetic-receiver-scenarios/1',synthetic:true,executed:false,consumer:'KC4 actual receiver tests, not producer manifest',digestContract:'Existing BE02 requestDigest(workspaceId,actor,{action:digestAction,input:request}); fixture action is not a registered production command',scenarios:[
+  {id:'same-version-conflict',packages:['normal-minimal','same-version-different'],expected:'same producer/package/item/version with different formal fingerprints: conflict; preserve both; no automatic increment'},
+  {id:'concurrent-local-baseline',package:'normal-three',precondition,request:concurrent,digestAction,requestDigest:digest(concurrent),observedLocalKnowledge:observed,expectedAffectedSelection:{index:0,targetId:id,baselineVersion:2,baselineRevision:4,observedVersion:3,observedRevision:5},independentSelection:{index:2,targetId:newId},expected:'only affected item conflict; preserve draft and successful independent items; no last-write-wins'},
+  {id:'lost-ack-unknown',package:'normal-three',precondition,request:unknown,digestAction,requestDigest:digest(unknown),transport:'lost acknowledgement after possible commit',recoveryQueries:[{workspaceId,operationId:unknown.operationId},{workspaceId,operationId:unknown.operationId}],retryRequest:structuredClone(unknown),retryRequestDigest:digest(unknown),observation:'unknown; commit not inferred from transport',expected:'query original operation; unavailable/not-found remains unknown; no duplicate replay or new operation id'},
+  {id:'partial-selected',package:'partial-items',selected:[0,1],expected:'eligible item can continue, blocked selected item retains reason; no false whole-pack rollback or success'}
+ ]});
+}
 export function buildKnowledgeDeliveryFixtures():FixtureFiles {
  const packages=new Map<string,Package>([['normal-minimal',minimal()],['normal-three',normalThree()]]);
  const conflict=minimal(),different=Buffer.from('# Example\n\nSame exact producer/item/version, different formal bytes.\n');conflict.manifest.items[0]!.snapshot.body.sha256=fixtureSha(different);conflict.manifest.files[0]!.sha256=fixtureSha(different);conflict.manifest.files[0]!.size_bytes=different.length;conflict.files.set('content/example.md',different);conflict.files.set('manifest.json',json(conflict.manifest));conflict.expected.future='与normal-minimal组成同包/条目同版异文硬冲突；KC4真实历史比较不覆盖';packages.set('same-version-different',conflict);
@@ -59,6 +84,6 @@ export function buildKnowledgeDeliveryFixtures():FixtureFiles {
  const out:FixtureFiles=new Map(),expected:Record<string,unknown>={};
  for(const [id,p]of packages){for(const [path,b]of p.files)out.set(id+'/'+path,b);const zip=fixtureZip(p.files);out.set('archives/'+id+'.zip',zip);expected[id]={...p.expected,manifest_jcs_sha256:fixtureSha(canonicalJson(p.manifest)),manifest_bytes_sha256:fixtureSha(p.files.get('manifest.json')!),items:p.manifest.items.map((item,i)=>({index:i,namespace:item.namespace,item_id:item.item_id,item_version:item.item_version,fingerprint:p.expected.itemStates[i]==='invalid'?null:fingerprint(item)})),files:Object.fromEntries([...p.files].map(([path,b])=>[path,{size_bytes:b.length,sha256:fixtureSha(b)}])),zip:{path:'archives/'+id+'.zip',size_bytes:zip.length,sha256:fixtureSha(zip)}};}
  const three=packages.get('normal-three')!,repacked=fixtureZip(three.files,8,true);out.set('archives/normal-three-repacked.zip',repacked);out.set('expected.json',json({contract:'aurora.synthetic-knowledge-fixtures/1',synthetic:true,packages:expected,repacked:{baseline:'normal-three',path:'archives/normal-three-repacked.zip',method:'DEFLATE level0; reverse entry order',size_bytes:repacked.length,sha256:fixtureSha(repacked),manifest_jcs_sha256:fixtureSha(canonicalJson(three.manifest))},execution:{production_reader:'not_implemented_here',knowledge_reception:'not_run',semantic_activation:'not_requested',professional_quality:'not_evaluated'}}));
- out.set('receiver-scenarios.json',json({contract:'aurora.synthetic-receiver-scenarios/1',synthetic:true,executed:false,consumer:'KC4 actual receiver tests, not producer manifest',scenarios:[{id:'same-version-conflict',packages:['normal-minimal','same-version-different'],expected:'same producer/package/item/version with different formal fingerprints: conflict; preserve both; no automatic increment'},{id:'concurrent-local-baseline',package:'normal-three',request:{operationId:'33333333-3333-4333-8333-333333333333',frozenLocalRevision:4},actualLocalRevision:5,expected:'only affected item conflict; preserve draft and successful independent items; no last-write-wins'},{id:'lost-ack-unknown',package:'normal-three',request:{operationId:'44444444-4444-4444-8444-444444444444',sameFrozenRequest:true},transport:'lost acknowledgement after possible commit',expected:'query original operation; unavailable/not-found remains unknown; no duplicate replay or new operation id'},{id:'partial-selected',package:'partial-items',selected:[0,1],expected:'eligible item can continue, blocked selected item retains reason; no false whole-pack rollback or success'}]}));
+ out.set('receiver-scenarios.json',receiverScenarios(packages,out));
  return out;
 }

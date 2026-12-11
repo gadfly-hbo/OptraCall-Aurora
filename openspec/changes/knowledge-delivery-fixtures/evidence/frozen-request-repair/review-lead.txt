@@ -1,0 +1,1 @@
+环境切换前，独立复核者在本chat给出初查线索：并发仅operationId/frozenLocalRevision、UNKNOWN仅sameFrozenRequest，缺准确workspace、目标/所选条目/本地版/范围/完整冻结请求。该复核未形成可交付最终报告，不计完整非作者PASS。root直接读取ac7原JSON并以永久12th测试真实RED（缺workspace）确认，随后补齐；本段是线索/过程记录，不是虚构原独立报告。新完整候选仍须fresh fork-none整包复核。

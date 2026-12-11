@@ -15,3 +15,15 @@ receiver-scenarios在包外，明确synthetic/executed=false；只给KC4并发�
 真实TDD先2项因包不存在ENOENT而RED，生成后2/2，再完整11/11。作者另外使用Python标准zipfile实际读全部10ZIP核CRC、文件字节/范围/Unix普通文件属性与固定运输时间；独立于Node构造器的ASCII-key/安全整数受限Python JCS复算所有合法条目与manifest指纹，原脚本/输出见evidence/author，明确是作者跨实现自测，不冒称非作者。普通长期check与生成只需已有Node25/26，不新增Python/系统unzip前置，不改依赖锁；压缩/CRC/hash沿Node原生能力，ZIP头只构造合成fixture，不能当生产解包器。
 
 当前完整作者核心 **324/324**、0fail/cancel/skip；typecheck、边界、build、隔离smoke、audit0全部实际通过，原完整命令/输出与SHA256清单保全。全新候选仍待完整冷非作者KC2-01–12/职责/真实调用图的UI影响核定，以及实际head/PR/mainCI/合并/精确回读结案；本包尚未工程交付，第3/4步继续。
+
+## ac7实际失败及冻结请求修正
+
+候选ac7b0ada70969d6fb90ab91f320e387770050866实际head run48763186160：Node25 job149908101428为324核心/type/bounds/build/smoke/audit0通过；Node26 job149908100933核心324通过，但完整173浏览器172pass/0fail/1cancel，旧MAIL ML04原save恢复测试15秒取消。原decoded logs已逐字核对后归档。未出现ML04-read-gate输出，具体等待点/根因仍UNKNOWN，不推断runner负载或产品已坏，也不把原cancel改为PASS。
+
+同一原MAIL代码/15秒/断言保持，作者一次DEBUG诊断原单项实际2.247秒通过，新document/Task真实held/禁用恢复/单次保存/准确历史均有原输出；完整原MAIL13/13也通过，21.6秒，0fail/cancel/skip。mail-runtime-build.json如实保存当时实际built身份，产品src/现有浏览器测试/CI/时限均零变，不冒充已修复UNKNOWN根因或以本地通过代新head/PR/mainCI。未对ac7工作流重跑洗绿；新字段修正的新候选仍须全套实际CI。
+
+复核初查还指出KC2-09原包外情境不够具体：只有revision4→5与sameFrozenRequest标志，没有完整准确冻结请求。该线索在环境恢复前尚未形成最终报告，未计完整独立PASS；root实际读取原JSON、增加永久测试先RED（11pass/1fail，缺workspace），保原日志后修正。当前请求包含准确workspace、原operation、包/运输摘要、所选index0/2及外部指纹、revise/new动作、材料digests、范围/语义意图、本地目标准确v2/revision4/fingerprint/种子快照；并发另列同对象v3/revision5准确观测和受影响/独立索引，UNKNOWN保完整相同retryRequest/摘要与原查询键。
+
+纯计算复用当前knowledgeFingerprint及BE02 requestDigest（fixture.knowledge.receive动作，未注册生产command），不是KC27内容hash或既有回执。数据仍synthetic/executed=false，种子计划/接收/原操作查询尚未执行，由KC4真实消费者续验。Python另一实现实际复算local/external/package/transport/request摘要与精确引用，13永久包级测试通过。初次TS2375指出draft sources refs与confirmed snapshots类型差异，改为从已知空draft中显式省略未提供sources再组成合成正式快照，原typecheck失败保留；新typecheck通过，不改业务实现。
+
+修正完整作者check现为 **326/326核心**、0fail/cancel/skip，type/bounds/build/smoke/audit0全部通过，原命令/输出见evidence/frozen-request-repair。原324/11仅对应ac7当时输入，不能当修正候选验证；所有9规范目录/10ZIP bytes未变，仅包外receiver数据及相关helper/test/README更新。仍待新完整候选冷非作者/实际head/PR/mainCI/合并结案，不能称本包或整阶段已交付。

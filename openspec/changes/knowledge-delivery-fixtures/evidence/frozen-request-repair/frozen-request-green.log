@@ -1,0 +1,21 @@
+✔ KC2-01/02/03 approved minimum ships actual10-byte body and valid fixed declaration without synthetic receipt facts (9.543872ms)
+✔ KC2-01 three synthetic definitions/rules/field mappings remain distinct exact declarations, not real operational conclusions (5.583352ms)
+✔ KC2-02/03/10 every declared payload exists with exact immutable bytes/length/digest and no hidden directory additions (5.226341ms)
+✔ KC2-03/05/08 each actual package has its independently fixed expected rows and item JCS; malformed rows are not silently dropped (6.06827ms)
+✔ KC2-02/06/07 semantic payloads use the actual declared digest/schema and retain unsupported/candidate/inference/cycles without executing material (6.431722ms)
+✔ KC2-05 same exact producer/package/item/version can have two individually valid but conflicting formal snapshots; no fake history result is emitted (1.175175ms)
+✔ KC2-07 declared exact missing body/semantic targets keep their purpose and scope, without claiming an unavailable local dependency lookup ran (2.840546ms)
+✔ KC2-08 URL-only material cannot masquerade as a readable body or original; independent good/bad selections remain separate (1.812769ms)
+✔ KC2-09 concurrent local revision and lost-ACK expectations are explicit unexecuted receiver-side fixtures, never producer success/authority fields (2.188053ms)
+✔ KC2-04 actual stored and DEFLATE repacks have distinct bytes while the immutable package/manifest/versions are unchanged (4.380346ms)
+✔ KC2-10 fixture generator check regenerates every committed artifact exactly using existing Node only and performs no write or product operation (245.168063ms)
+✔ KC2-09 exact frozen receiver fixtures bind workspace, package, selections, local versions, scopes, bytes and original operation to a reproducible request digest (2.85078ms)
+✔ KC2-09 frozen request hashes change with exact selection/local baseline/scope and unknown recovery retains the original complete request (1.338092ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 710.980772

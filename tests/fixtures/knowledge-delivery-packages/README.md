@@ -21,3 +21,5 @@ normal-three-repacked.zip 使用 DEFLATE level0 并反转条目顺序；其他ZI
 使用现有Node25/26即可复算：`bash scripts/run-with-node.sh node scripts/generate-knowledge-delivery-fixtures.mjs --check`。显式 `--write` 仅重建本目录已知合成交付物，不删除其他文件，不挂产品入口；不把Python/系统unzip变成日常check前置。生成器调用Node原生crypto/zlib，ZIP头构造只为fixture，**不是生产读包器**。生产安全ZIP/目录/准确E读取与有界依赖由KC3承接；正式知识/权限/CAS/事务/原operation与回执由KC4承接；语义启用由SEM/KC5承接。
 
 receiver-scenarios.json 为明确未执行的合成接收侧情境。并发准确基准改变应阻受影响项，丢ACK保持unknown并查询原operation，不盲重放或生成新号；这些是后续消费者的验收预期，不能据文件存在称机制已通过。当前库预检仍payload/dependencies not_checked、source unverified、knowledge/semantics not_requested。
+
+并发/UNKNOWN情境现在包含完整合成冻结请求：workspace、原operation、准确包/运输摘要、所选外部条目/指纹、动作、材料digest、范围与语义意图、准确本地目标/版/revision/fingerprint及可复算种子快照。并发另有同对象v3/revision5准确观测，定位受影响index0和可独立继续index2；UNKNOWN保完全相同的retryRequest/摘要与原查询键。摘要复用既有BE02 requestDigest对fixture.knowledge.receive的纯计算，与KC27内容指纹分开；该fixture动作没有注册生产command，种子计划/接收/查询均未执行。KC4须据这些数据真正搭建consumer验证，不能直接把本包摘要或expected当生产回执。

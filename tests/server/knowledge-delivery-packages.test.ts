@@ -60,7 +60,7 @@ test('KC2-08 URL-only material cannot masquerade as a readable body or original;
  const partial=inspectKnowledgeDelivery(read('partial-items/manifest.json'));assert.deepEqual(partial.items.map(i=>i.state),['valid','blocked']);assert(partial.items[1]!.issues.some(i=>i.code==='MISSING_DECLARED_FILE'&&i.scope==='body'));assert.equal(partial.checks.knowledge,'not_requested');
 });
 test('KC2-09 concurrent local revision and lost-ACK expectations are explicit unexecuted receiver-side fixtures, never producer success/authority fields',()=>{
- const s=JSON.parse(read('receiver-scenarios.json').toString());assert.equal(s.synthetic,true);assert.equal(s.executed,false);const concurrent=s.scenarios.find((s:{id:string})=>s.id==='concurrent-local-baseline');assert.notEqual(concurrent.request.frozenLocalRevision,concurrent.actualLocalRevision);const unknown=s.scenarios.find((s:{id:string})=>s.id==='lost-ack-unknown');assert.equal(unknown.request.sameFrozenRequest,true);assert.match(unknown.expected,/original operation/);assert.match(unknown.expected,/remains unknown/);
+ const s=JSON.parse(read('receiver-scenarios.json').toString());assert.equal(s.synthetic,true);assert.equal(s.executed,false);const concurrent=s.scenarios.find((s:{id:string})=>s.id==='concurrent-local-baseline');assert.notEqual(concurrent.request.selections[0].localBaseline.revision,concurrent.observedLocalKnowledge.revision);const unknown=s.scenarios.find((s:{id:string})=>s.id==='lost-ack-unknown');assert.deepEqual(unknown.request,unknown.retryRequest);assert.equal(unknown.requestDigest,unknown.retryRequestDigest);assert.match(unknown.expected,/original operation/);assert.match(unknown.expected,/remains unknown/);
  for(const id of Object.keys(expected.packages)){const m=manifest(id),raw=m as unknown as Record<string,unknown>;assert.equal(raw.actor,undefined);assert.equal(raw.workspace,undefined);assert.equal(raw.receipt_id,undefined);assert(!m.files.some(f=>f.path==='receiver-scenarios.json'));}
  const forged={...manifest('normal-minimal'),operation_id:unknown.request.operationId};assert.equal(inspectKnowledgeDelivery(Buffer.from(JSON.stringify(forged))).structure,'invalid');assert.equal(expected.execution.knowledge_reception,'not_run');assert.equal(expected.execution.professional_quality,'not_evaluated');
 });
@@ -69,4 +69,28 @@ test('KC2-04 actual stored and DEFLATE repacks have distinct bytes while the imm
 });
 test('KC2-10 fixture generator check regenerates every committed artifact exactly using existing Node only and performs no write or product operation',()=>{
  const before=new Map(paths(root).map(path=>[path,sha(read(path))]));for(const [path,b]of buildKnowledgeDeliveryFixtures()){assert.equal(sha(b),before.get(path),path);}const log=execFileSync(process.execPath,['--v8-pool-size=1','scripts/generate-knowledge-delivery-fixtures.mjs','--check'],{cwd:fileURLToPath(new URL('../../',import.meta.url)),encoding:'utf8'});assert.match(log,/no product\/knowledge operation executed/);const after=new Map(paths(root).map(path=>[path,sha(read(path))]));assert.deepEqual(after,before);
+});
+test('KC2-09 exact frozen receiver fixtures bind workspace, package, selections, local versions, scopes, bytes and original operation to a reproducible request digest',()=>{
+ const all=JSON.parse(read('receiver-scenarios.json').toString());
+ for(const id of ['concurrent-local-baseline','lost-ack-unknown']){
+  const scenario=all.scenarios.find((s:{id:string})=>s.id===id),r=scenario.request;
+  assert.equal(typeof r.workspaceId,'string','workspace must be frozen, not implied');
+  assert.equal(r.intent,'receive_knowledge');assert.equal(r.package.manifestDigest,expected.packages['normal-three']!.manifest_jcs_sha256);assert.equal(r.package.transport.sha256,expected.packages['normal-three']!.zip.sha256);assert.equal(r.selections.length,2);
+  for(const selection of r.selections){const exact=manifest('normal-three').items.find(i=>i.namespace===selection.external.namespace&&i.item_id===selection.external.item_id&&i.item_version===selection.external.item_version);assert(exact);assert.equal(knowledgeDeliveryItemFingerprint(exact),selection.external.fingerprint);assert(selection.scopes.includes('body'));assert.equal(selection.semanticActivation,'not_requested');assert(selection.materialDigests.includes(exact.snapshot.body.sha256));}
+  const revised=r.selections.find((s:{action:string})=>s.action==='revise'),seed=scenario.precondition.localKnowledge;assert.equal(revised.targetId,seed.id);assert.equal(revised.localBaseline.version,seed.version);assert.equal(revised.localBaseline.revision,seed.revision);assert.equal(revised.localBaseline.fingerprint,seed.fingerprint);assert.equal(revised.localBaseline.workspaceId,r.workspaceId);
+  assert.match(scenario.requestDigest,/^[a-f0-9]{64}$/);assert.equal(scenario.digestAction,'fixture.knowledge.receive');assert.equal(all.executed,false);
+ }
+});
+
+import {knowledgeFingerprint} from '../../src/server/knowledge.ts';
+import {requestDigest} from '../../src/server/reliable-operations.ts';
+test('KC2-09 frozen request hashes change with exact selection/local baseline/scope and unknown recovery retains the original complete request',()=>{
+ const all=JSON.parse(read('receiver-scenarios.json').toString());
+ for(const id of ['concurrent-local-baseline','lost-ack-unknown']){const s=all.scenarios.find((s:{id:string})=>s.id===id),r=s.request,seed=s.precondition.localKnowledge;
+  assert.equal(seed.fingerprint,knowledgeFingerprint(seed.workspaceId,seed.id,seed.version,seed.snapshot));assert.equal(s.requestDigest,requestDigest(r.workspaceId,s.precondition.actor,{action:s.digestAction,input:r}));
+  const create=r.selections.find((i:{action:string})=>i.action==='new');assert.equal(create.localBaseline,null);assert(s.precondition.absentLocalIds.includes(create.targetId));
+  for(const changed of [(()=>{const v=structuredClone(r);v.selections[0].localBaseline.revision++;return v})(),(()=>{const v=structuredClone(r);v.selections[0].scopes=['body'];return v})(),(()=>{const v=structuredClone(r);v.selections[0].external.item_version++;return v})()]){assert.equal(changed.operationId,r.operationId);assert.notEqual(requestDigest(r.workspaceId,s.precondition.actor,{action:s.digestAction,input:changed}),s.requestDigest);}
+  if(id==='lost-ack-unknown'){assert.deepEqual(s.retryRequest,r);assert.equal(s.retryRequestDigest,s.requestDigest);assert.deepEqual(s.recoveryQueries,[{workspaceId:r.workspaceId,operationId:r.operationId},{workspaceId:r.workspaceId,operationId:r.operationId}]);}
+  else{const observed=s.observedLocalKnowledge;assert.equal(observed.id,seed.id);assert.equal(observed.fingerprint,knowledgeFingerprint(observed.workspaceId,observed.id,observed.version,observed.snapshot));assert.notEqual(observed.fingerprint,seed.fingerprint);assert.equal(s.expectedAffectedSelection.index,r.selections[0].index);assert.equal(s.independentSelection.index,create.index);}
+ }
 });

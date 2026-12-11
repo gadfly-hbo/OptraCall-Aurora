@@ -1,0 +1,204 @@
+2026-12-11T10:33:38.464Z pw:api => browserType.launch started
+2026-12-11T10:33:38.812Z pw:api <= browserType.launch succeeded
+2026-12-11T10:33:38.816Z pw:api => browser.newContext started
+2026-12-11T10:33:38.837Z pw:api <= browser.newContext succeeded
+2026-12-11T10:33:38.838Z pw:api => browserContext.newPage started
+2026-12-11T10:33:39.080Z pw:api <= browserContext.newPage succeeded
+2026-12-11T10:33:39.081Z pw:api => page.goto started
+2026-12-11T10:33:39.082Z pw:api navigating to "http://127.0.0.1:37827/mail", waiting until "load"
+2026-12-11T10:33:39.111Z pw:api   "commit" event fired
+2026-12-11T10:33:39.112Z pw:api   navigated to "http://127.0.0.1:37827/mail"
+2026-12-11T10:33:39.313Z pw:api   "domcontentloaded" event fired
+2026-12-11T10:33:39.315Z pw:api   "load" event fired
+2026-12-11T10:33:39.316Z pw:api <= page.goto succeeded
+2026-12-11T10:33:39.317Z pw:api => locator.click started
+2026-12-11T10:33:39.319Z pw:api waiting for getByRole('button', { name: '撰写任务', exact: true }).first()
+2026-12-11T10:33:39.465Z pw:api   locator resolved to <button aria-label="撰写任务" class="btn primary mail-compose">…</button>
+2026-12-11T10:33:39.474Z pw:api attempting click action
+2026-12-11T10:33:39.475Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-11T10:33:39.501Z pw:api   element is visible, enabled and stable
+2026-12-11T10:33:39.501Z pw:api   scrolling into view if needed
+2026-12-11T10:33:39.502Z pw:api   done scrolling
+2026-12-11T10:33:39.507Z pw:api   performing click action
+2026-12-11T10:33:39.568Z pw:api   click action done
+2026-12-11T10:33:39.568Z pw:api   waiting for scheduled navigations to finish
+2026-12-11T10:33:39.575Z pw:api   navigations have finished
+2026-12-11T10:33:39.575Z pw:api <= locator.click succeeded
+2026-12-11T10:33:39.576Z pw:api => locator.fill started
+2026-12-11T10:33:39.584Z pw:api waiting for locator('dialog [name=name]')
+2026-12-11T10:33:39.597Z pw:api   locator resolved to <input value="" required="" type="text" name="name" maxlength="200"/>
+2026-12-11T10:33:39.600Z pw:api   fill("重开后等待任务核实")
+2026-12-11T10:33:39.600Z pw:api attempting fill action
+2026-12-11T10:33:39.600Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-11T10:33:39.607Z pw:api <= locator.fill succeeded
+2026-12-11T10:33:39.607Z pw:api => locator.click started
+2026-12-11T10:33:39.607Z pw:api waiting for getByRole('button', { name: '创建任务', exact: true })
+2026-12-11T10:33:39.613Z pw:api   locator resolved to <button type="submit" class="btn primary">创建任务</button>
+2026-12-11T10:33:39.614Z pw:api attempting click action
+2026-12-11T10:33:39.614Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-11T10:33:39.832Z pw:api   element is visible, enabled and stable
+2026-12-11T10:33:39.832Z pw:api   scrolling into view if needed
+2026-12-11T10:33:39.833Z pw:api   done scrolling
+2026-12-11T10:33:39.836Z pw:api   performing click action
+2026-12-11T10:33:39.864Z pw:api   click action done
+2026-12-11T10:33:39.864Z pw:api   waiting for scheduled navigations to finish
+2026-12-11T10:33:39.879Z pw:api   navigated to "http://127.0.0.1:37827/mail?folder=drafts&task=1820959b-2beb-4abe-8135-167fd3cfd247"
+2026-12-11T10:33:39.880Z pw:api   navigations have finished
+2026-12-11T10:33:39.881Z pw:api <= locator.click succeeded
+2026-12-11T10:33:39.882Z pw:api => page.waitForURL started
+2026-12-11T10:33:39.883Z pw:api <= page.waitForURL succeeded
+2026-12-11T10:33:39.885Z pw:api => apiRequestContext.get started
+2026-12-11T10:33:39.890Z pw:api → GET http://127.0.0.1:37827/api/tasks/1820959b-2beb-4abe-8135-167fd3cfd247/brief/versions
+2026-12-11T10:33:39.891Z pw:api   user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36
+2026-12-11T10:33:39.891Z pw:api   accept: */*
+2026-12-11T10:33:39.891Z pw:api   accept-encoding: gzip,deflate,br
+2026-12-11T10:33:39.894Z pw:api ← 200 OK
+2026-12-11T10:33:39.895Z pw:api   content-type: application/json; charset=utf-8
+2026-12-11T10:33:39.895Z pw:api   cache-control: no-store
+2026-12-11T10:33:39.895Z pw:api   x-content-type-options: nosniff
+2026-12-11T10:33:39.895Z pw:api   date: Fri, 11 Dec 2026 10:33:39 GMT
+2026-12-11T10:33:39.895Z pw:api   connection: keep-alive
+2026-12-11T10:33:39.895Z pw:api   keep-alive: timeout=1
+2026-12-11T10:33:39.895Z pw:api   transfer-encoding: chunked
+2026-12-11T10:33:39.897Z pw:api <= apiRequestContext.get succeeded
+2026-12-11T10:33:39.899Z pw:api => locator.click started
+2026-12-11T10:33:39.900Z pw:api waiting for getByRole('button', { name: '编辑说明书', exact: true })
+2026-12-11T10:33:39.936Z pw:api   locator resolved to <button disabled class="btn secondary small">编辑说明书</button>
+2026-12-11T10:33:39.949Z pw:api attempting click action
+2026-12-11T10:33:39.949Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-11T10:33:39.971Z pw:api   element is visible, enabled and stable
+2026-12-11T10:33:39.971Z pw:api   scrolling into view if needed
+2026-12-11T10:33:39.973Z pw:api   done scrolling
+2026-12-11T10:33:39.980Z pw:api   performing click action
+2026-12-11T10:33:40.009Z pw:api   click action done
+2026-12-11T10:33:40.009Z pw:api   waiting for scheduled navigations to finish
+2026-12-11T10:33:40.012Z pw:api   navigations have finished
+2026-12-11T10:33:40.013Z pw:api <= locator.click succeeded
+2026-12-11T10:33:40.013Z pw:api => locator.fill started
+2026-12-11T10:33:40.014Z pw:api waiting for locator('[name=briefBody]')
+2026-12-11T10:33:40.017Z pw:api   locator resolved to <textarea name="briefBody" spellcheck="false" maxlength="200000" id="brief-full-body"></textarea>
+2026-12-11T10:33:40.018Z pw:api   fill("# 仍按原操作核对
+
+读取就绪后保留完整正文。")
+2026-12-11T10:33:40.018Z pw:api attempting fill action
+2026-12-11T10:33:40.018Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-11T10:33:40.030Z pw:api <= locator.fill succeeded
+2026-12-11T10:33:40.031Z pw:api => page.route started
+2026-12-11T10:33:40.033Z pw:api <= page.route succeeded
+2026-12-11T10:33:40.033Z pw:api => locator.click started
+2026-12-11T10:33:40.034Z pw:api waiting for getByRole('button', { name: '保存新版本', exact: true })
+2026-12-11T10:33:40.044Z pw:api   locator resolved to <button class="btn primary">保存新版本</button>
+2026-12-11T10:33:40.045Z pw:api attempting click action
+2026-12-11T10:33:40.045Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-11T10:33:40.066Z pw:api   element is visible, enabled and stable
+2026-12-11T10:33:40.066Z pw:api   scrolling into view if needed
+2026-12-11T10:33:40.067Z pw:api   done scrolling
+2026-12-11T10:33:40.070Z pw:api   performing click action
+2026-12-11T10:33:40.086Z pw:api   click action done
+2026-12-11T10:33:40.086Z pw:api   waiting for scheduled navigations to finish
+2026-12-11T10:33:40.095Z pw:api   navigations have finished
+2026-12-11T10:33:40.095Z pw:api <= locator.click succeeded
+2026-12-11T10:33:40.096Z pw:api => locator.waitFor started
+2026-12-11T10:33:40.097Z pw:api waiting for getByRole('button', { name: '核对说明书原结果', exact: true }) to be visible
+2026-12-11T10:33:40.110Z pw:api   locator resolved to visible <button disabled class="btn secondary small">核对说明书原结果</button>
+2026-12-11T10:33:40.113Z pw:api => route.fetch started
+2026-12-11T10:33:40.113Z pw:api <= locator.waitFor succeeded
+2026-12-11T10:33:40.113Z pw:api => page.route started
+2026-12-11T10:33:40.114Z pw:api <= page.route succeeded
+2026-12-11T10:33:40.115Z pw:api => page.evaluate started
+2026-12-11T10:33:40.120Z pw:api → POST http://127.0.0.1:37827/api/tasks/1820959b-2beb-4abe-8135-167fd3cfd247/brief/save
+2026-12-11T10:33:40.120Z pw:api   user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36
+2026-12-11T10:33:40.120Z pw:api   accept: */*
+2026-12-11T10:33:40.120Z pw:api   accept-encoding: gzip,deflate,br
+2026-12-11T10:33:40.120Z pw:api   content-type: application/json
+2026-12-11T10:33:40.120Z pw:api   origin: http://127.0.0.1:37827
+2026-12-11T10:33:40.120Z pw:api   x-aurora-request: 1
+2026-12-11T10:33:40.120Z pw:api   sec-ch-ua: "Not:A-Brand";v="8", "Chromium";v="156"
+2026-12-11T10:33:40.120Z pw:api   sec-ch-ua-mobile: ?0
+2026-12-11T10:33:40.120Z pw:api   sec-ch-ua-platform: "Linux"
+2026-12-11T10:33:40.120Z pw:api   content-length: 166
+2026-12-11T10:33:40.127Z pw:api ← 200 OK
+2026-12-11T10:33:40.127Z pw:api   content-type: application/json; charset=utf-8
+2026-12-11T10:33:40.127Z pw:api   cache-control: no-store
+2026-12-11T10:33:40.127Z pw:api   x-content-type-options: nosniff
+2026-12-11T10:33:40.127Z pw:api   date: Fri, 11 Dec 2026 10:33:40 GMT
+2026-12-11T10:33:40.127Z pw:api   connection: keep-alive
+2026-12-11T10:33:40.127Z pw:api   keep-alive: timeout=1
+2026-12-11T10:33:40.127Z pw:api   transfer-encoding: chunked
+2026-12-11T10:33:40.128Z pw:api <= route.fetch succeeded
+2026-12-11T10:33:40.128Z pw:api => route.abort started
+2026-12-11T10:33:40.129Z pw:api <= page.evaluate succeeded
+2026-12-11T10:33:40.129Z pw:api => page.reload started
+2026-12-11T10:33:40.130Z pw:api waiting for navigation until "load"
+2026-12-11T10:33:40.134Z pw:api <= route.abort succeeded
+2026-12-11T10:33:40.147Z pw:api   "commit" event fired
+2026-12-11T10:33:40.147Z pw:api   navigated to "http://127.0.0.1:37827/mail?folder=drafts&task=1820959b-2beb-4abe-8135-167fd3cfd247"
+2026-12-11T10:33:40.147Z pw:api   navigated to "http://127.0.0.1:37827/mail?folder=drafts&task=1820959b-2beb-4abe-8135-167fd3cfd247"
+2026-12-11T10:33:40.215Z pw:api   "domcontentloaded" event fired
+2026-12-11T10:33:40.216Z pw:api   "load" event fired
+2026-12-11T10:33:40.217Z pw:api <= page.reload succeeded
+2026-12-11T10:33:40.254Z pw:api => page.evaluate started
+2026-12-11T10:33:40.269Z pw:api <= page.evaluate succeeded
+2026-12-11T10:33:40.271Z pw:api => locator.waitFor started
+2026-12-11T10:33:40.271Z pw:api waiting for getByRole('button', { name: '核对说明书原结果', exact: true }) to be visible
+2026-12-11T10:33:40.331Z pw:api   locator resolved to visible <button disabled class="btn secondary small">核对说明书原结果</button>
+2026-12-11T10:33:40.331Z pw:api <= locator.waitFor succeeded
+2026-12-11T10:33:40.332Z pw:api => page.evaluate started
+2026-12-11T10:33:40.333Z pw:api <= page.evaluate succeeded
+2026-12-11T10:33:40.333Z pw:api => locator.evaluate started
+2026-12-11T10:33:40.334Z pw:api waiting for getByRole('button', { name: '核对说明书原结果', exact: true })
+2026-12-11T10:33:40.340Z pw:api   locator resolved to visible <button disabled class="btn secondary small">核对说明书原结果</button>
+2026-12-11T10:33:40.370Z pw:api <= locator.evaluate succeeded
+2026-12-11T10:33:40.371Z pw:api => locator.evaluateAll started
+2026-12-11T10:33:40.379Z pw:api <= locator.evaluateAll succeeded
+ML04-read-gate {"heldHits":1,"timeOrigin":1796985220133.1,"oldDocument":1796985219084.2,"url":"http://127.0.0.1:37827/mail?folder=drafts&task=1820959b-2beb-4abe-8135-167fd3cfd247","dom":{"disabled":true,"mail":true,"task":false,"html":"<button class=\"btn secondary small\" disabled=\"\">核对说明书原结果</button>"},"toolbar":[{"disabled":true,"html":"<button class=\"btn secondary small\" disabled=\"\">编辑说明书</button>"}]}
+2026-12-11T10:33:40.379Z pw:api => locator.isDisabled started
+2026-12-11T10:33:40.380Z pw:api waiting for getByRole('button', { name: '核对说明书原结果', exact: true })
+2026-12-11T10:33:40.384Z pw:api   locator resolved to <button disabled class="btn secondary small">核对说明书原结果</button>
+2026-12-11T10:33:40.384Z pw:api <= locator.isDisabled succeeded
+2026-12-11T10:33:40.384Z pw:api => locator.click started
+2026-12-11T10:33:40.384Z pw:api => route.continue started
+2026-12-11T10:33:40.385Z pw:api waiting for getByRole('button', { name: '核对说明书原结果', exact: true })
+2026-12-11T10:33:40.386Z pw:api <= route.continue succeeded
+2026-12-11T10:33:40.391Z pw:api   locator resolved to <button disabled class="btn secondary small">核对说明书原结果</button>
+2026-12-11T10:33:40.395Z pw:api attempting click action
+2026-12-11T10:33:40.395Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-11T10:33:40.417Z pw:api   element is visible, enabled and stable
+2026-12-11T10:33:40.417Z pw:api   scrolling into view if needed
+2026-12-11T10:33:40.418Z pw:api   done scrolling
+2026-12-11T10:33:40.421Z pw:api   performing click action
+2026-12-11T10:33:40.431Z pw:api   click action done
+2026-12-11T10:33:40.431Z pw:api   waiting for scheduled navigations to finish
+2026-12-11T10:33:40.432Z pw:api   navigations have finished
+2026-12-11T10:33:40.432Z pw:api <= locator.click succeeded
+2026-12-11T10:33:40.434Z pw:api => locator.waitFor started
+2026-12-11T10:33:40.440Z pw:api waiting for locator('.brief-document').getByText('仍按原操作核对', { exact: true }) to be visible
+2026-12-11T10:33:40.450Z pw:api => route.continue started
+2026-12-11T10:33:40.452Z pw:api   locator resolved to visible <h1 id="saved-0" tabindex="-1">仍按原操作核对</h1>
+2026-12-11T10:33:40.452Z pw:api <= locator.waitFor succeeded
+2026-12-11T10:33:40.453Z pw:api => apiRequestContext.get started
+2026-12-11T10:33:40.453Z pw:api <= route.continue succeeded
+2026-12-11T10:33:40.461Z pw:api → GET http://127.0.0.1:37827/api/tasks/1820959b-2beb-4abe-8135-167fd3cfd247/brief/versions
+2026-12-11T10:33:40.461Z pw:api   user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36
+2026-12-11T10:33:40.461Z pw:api   accept: */*
+2026-12-11T10:33:40.461Z pw:api   accept-encoding: gzip,deflate,br
+2026-12-11T10:33:40.463Z pw:api ← 200 OK
+2026-12-11T10:33:40.464Z pw:api   content-type: application/json; charset=utf-8
+2026-12-11T10:33:40.464Z pw:api   cache-control: no-store
+2026-12-11T10:33:40.464Z pw:api   x-content-type-options: nosniff
+2026-12-11T10:33:40.464Z pw:api   date: Fri, 11 Dec 2026 10:33:40 GMT
+2026-12-11T10:33:40.464Z pw:api   connection: keep-alive
+2026-12-11T10:33:40.464Z pw:api   keep-alive: timeout=1
+2026-12-11T10:33:40.464Z pw:api   transfer-encoding: chunked
+2026-12-11T10:33:40.464Z pw:api <= apiRequestContext.get succeeded
+2026-12-11T10:33:40.468Z pw:api => browser.close started
+2026-12-11T10:33:40.558Z pw:api <= browser.close succeeded
+✔ browser MAIL ML04: original save recovery waits for the current Task read after reopening (2247.473485ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3064.667184
