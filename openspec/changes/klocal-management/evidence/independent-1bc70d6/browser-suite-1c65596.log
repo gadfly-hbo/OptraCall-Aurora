@@ -1,0 +1,15 @@
+✔ KM01/03/04/06 real management notes, archive/retire, exact comparison and Markdown export survive page reopen (4640.661607ms)
+✔ KM02 real lost management ACK reopens global recovery on original key without duplicate notes (2000.648466ms)
+✔ KM02 browser storage failure preserves explanation with zero POST and explicit retry (1878.287401ms)
+✔ KM03/04/09 historical search exact hit, preferences failure and narrow comparison retain selections and accessible keyboard focus (3142.361715ms)
+✔ KM02 actual concurrent revision requires explicit new baseline while another window draft remains untouched (3861.780905ms)
+✔ KM04/09 three themes and1440/1024/390 management/compare dialogs keep footer, nested focus and exact two-version failure selection (15208.743736ms)
+✔ KM02 late committed management response after navigation cannot reopen an editor or replace the current page; original recovery remains once (1829.299825ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33237.158072

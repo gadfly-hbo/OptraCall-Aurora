@@ -1,5 +1,7 @@
 # 结果
 
+**当前产品候选1bc70d6已通过完整非作者及真实headCI，真实截图已在本chat展示；现仅收敛静态证据并核末差异。PR/mainCI与结案尚未发生，不提前称已交付。以下分阶段原文保历史身份，最终事实以末节及正式工单回执为准。**
+
 当前仅正式领取并固定KM01–09、冻结04及真实18输入准备，未实现/交付本包。root/Cloud单作者，基线39633eb536392ac15615564efc723bf18f433c8e；工单58正文和领取7613116786已全文精确读回，前单56最终7613104866精确读回并closed/completed，actual head/PR/mainCI各274核心/Node26全165浏览器均PASS。当前原attachments保留，不setup/重装、不操作两Mac/三仓/SDK/模型/云/市场。
 
 原18 fixture在改19之前由实际未改39633服务创建：65表、既有17全部历史及新准确来源知识v1/v2、原操作/验收/原件，SQL SHA256 1736242926c5820e323201aa8c98bd1ef41110d288ea6f408ac3072271bf4cff。dump再由相同旧18服务重开并精确比原v1/v2/operation/acceptance回执PASS。脚本/原logs在/workspace/artifacts/klocal-management-preparation；原输入目录/workspace/artifacts/klocal-fixture18/fixture，未用新19冒充旧18。
@@ -31,3 +33,15 @@ KM01–08已接唯一Knowledge领域：共享asset revision/CAS和root_operation
 固定1c65596de4a859b1ea2aede7d49aab3a58ee5fc7实际head run48742216652双SUCCESS：Node25 job149836960763、Node26 job149836960364，原log checkout完整1c、各核心294/294及NUL保全新行通过，build/smoke/audit0，Node26全站172/172且0fail/cancel/skip；Node25按CI不运行浏览器。作者固定built知识25/25亦0fail/cancel/skip，18图三主题/1440/1024/390已实际查看管理/比较原图，焦点/拒读复制/回链/清筛及/mail迟到路径均通过。独立20领域/client、亲操冻结/实际21图和独立M7已由非作者实际执行PASS，不混作作者或全站。
 
 非作者随后从适用K07-6独立真实复现普通管理稿没有丢弃入口（且外国窗口新副本被当其他窗口），这是剩余P2，不能因CI全绿先交付。新增永久真实UI先在固定1c built复现缺“丢弃管理稿”的RED（原log保留）。修复普通稿列表提供本窗口非pending明确丢弃；storage再核scope/window/原raw未变/pending与冻结意图，不丢未明/部分保全请求或他窗原文。副本用当前窗口+独立copy UUID，不覆已有own slot，旧三段key/原pending原字节继续有效；新增说明短预览区分同对象多稿。新增三项和旧稿存储合14/14及typecheck通过，实际新built/UI与非作者受影响闭包待核。正式知识/原事件/原件从不删除。
+
+## 最终产品候选与交付门禁
+
+产品1bc70d6c16f2418e6409c49e4c4a7aa9810d6f48：普通稿闭包新增真实RED后修复，作者管理8/8及原/新storage14/14、typecheck/边界/覆盖校验通过，19张真实built原PNG见[产品图](evidence/product-1bc70d6/manifest.json)。前1c受影响知识25/25；后1bc相对仅普通稿/副本/丢弃及测试证据变化，比较/领域/schema/导出/样式不变，明确依范围沿用。
+
+完整fork-none非作者最终[KM01–09与职责复用矩阵](evidence/independent-1bc70d6/final-review.md)PASS，无剩余actionable；原report SHA256 **96697f07e55db6dec3d8392108b4d96f10bd4efd50c4c729b2c1f7c788d84a0b**，原字节复制。[工单58评论7614511875](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/58#issuecomment-7614511875)全文发布且精确回读；独立20领域/client、7永久浏览器、自编冻结/实际三主题/视口/键盘/导出/拒读复制/回链、真实旧18Host/备份以及最终storage14和普通稿自编闭包均有自己的原脚本/图/log，不将作者全量或CI冒充本人运行。旧P2、首旧Host准备错误、首390过渡帧原图等均保[过程原报告](evidence/independent-1bc70d6/review.md)及对应原件。
+
+root已亲自看最终说明/比较1440和390、管理多稿原图，并在本chat以明确1bc身份展示“知识准确版本比较”和“管理稿与窗口隔离”两张真实产品图与完整矩阵；数据为合成验收，不是用户真实业务或额外demo。按工单56决定7612752473仅免逐候选等待，不称用户已单独验收M，不以CI代视觉对照。图/报告/脚本及原log已原字节保存，未带临时DB/旧源码副本/attachments入仓。
+
+实际1bc head run**48743562437**双SUCCESS：Node25 job**149841494283**、Node26 job**149841493688**；原logs实际checkout完整1bc、各**297核心**及Node26全**173浏览器**、0fail/cancel/skip、build/smoke/audit0，NUL新行实际通过；Node25浏览器按CI不运行。原4d0产品/测试准备FAIL及1c剩余P2不追溯抹除。唯一工程规范SHA d4ee757003bd9d0f84fb3a831b49c2c5591e29e2084285ddc9ca8322ac06e8f9、冻结04 SHA d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2保持，SDK/依赖锁/CI/reference零变。
+
+当前末批仅结果/任务/活动索引与固定证据，产品/测试/配置/构建/原输入不再变；待非作者静态核定沿用及新head/PR/main实际CI后才合并结案，KLOCAL仍partial。随后按既定依赖继续KC1机器合同等第3/4步，不因本包停住，不重做已交付关系/manual，不操作两Mac。

@@ -1,0 +1,15 @@
+file:///workspace/artifacts/klocal-m-cold-review/old-host-backup.mjs:3
+const root='/workspace/artifacts/klocal-m-cold-review',dir=root+'/old-host-probe',fixture='/workspace/OptraCall-Aurora/tests/fixtures/aurora-v18',meta=JSON.parse(readFileSync(fixture+'/fixture.json'));mkdirSync(dir,{recursive:true});const db=new DatabaseSync(dir+'/aurora.sqlite');db.exec(readFileSync(fixture+'/database.sql','utf8'));db.close();cpSync(fixture+'/contents',dir+'/contents',{recursive:true});const current=openCurrent(dir);current.close();const hash=()=>createHash('sha256').update(readFileSync(dir+'/aurora.sqlite')).digest('hex'),before=hash();assert.throws(()=>openOld(dir),/Unsupported Aurora schema version/);assert.equal(hash(),before);
+                                                                                                                                                                                                                                                                                            ^
+
+Error: no such table: main.root_operations
+    at file:///workspace/artifacts/klocal-m-cold-review/old-host-backup.mjs:3:285
+    at ModuleJobSync.run (node:internal/modules/esm/module_job:679:46)
+    at node:internal/modules/run_main:199:19
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5) {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1,
+  errstr: 'SQL logic error'
+}
+
+Node.js v26.14.0

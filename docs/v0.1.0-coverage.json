@@ -221,7 +221,7 @@
       "evidence": [
         "openspec/changes/klocal-accurate-sources/result.md",
         "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/56",
-        "openspec/changes/klocal-management/spec.md",
+        "openspec/changes/klocal-management/result.md",
         "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/58"
       ]
     },

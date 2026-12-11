@@ -1,0 +1,11 @@
+{
+  "candidate": "4d0b2701802dbf492442bfdc9c45e770b70e724e",
+  "base": "39633eb536392ac15615564efc723bf18f433c8e",
+  "changedPaths": 132,
+  "evidenceManifestVerified": 55,
+  "fixtureSchema": 18,
+  "fixtureTables": 65,
+  "fixtureForeignKeyFailures": 0,
+  "fixtureSqlSha256": "1736242926c5820e323201aa8c98bd1ef41110d288ea6f408ac3072271bf4cff",
+  "fixturePayloads": 3
+}

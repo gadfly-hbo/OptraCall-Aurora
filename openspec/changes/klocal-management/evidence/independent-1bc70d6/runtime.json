@@ -1,0 +1,43 @@
+{
+  "health": {
+    "contract": "aurora.health/1",
+    "service": "optracall-aurora-local",
+    "status": "ok",
+    "runtime": {
+      "commit": "1c65596de4a859b1ea2aede7d49aab3a58ee5fc7"
+    },
+    "storage": {
+      "state": "ready",
+      "schemaVersion": 19
+    },
+    "integrations": {
+      "pi": {
+        "targetVersion": "1.4.0",
+        "state": "not_connected"
+      },
+      "semantica": {
+        "targetVersion": "0.7.0",
+        "state": "not_connected"
+      },
+      "cloudKnowledge": {
+        "state": "not_configured"
+      },
+      "externalExecution": {
+        "state": "not_configured"
+      }
+    }
+  },
+  "build": {
+    "commit": "1c65596de4a859b1ea2aede7d49aab3a58ee5fc7",
+    "dirty": true,
+    "hostSha256": "b2cd4f3cce5a79dae69afa87f6672c327aad85a18f4c52566d1cf846492643fd",
+    "client": {
+      "app.js": "af121b2b51284116337a6da7053aeb2cacda0c4677f06cbb9079817e6ccc3457",
+      "app.css": "8ec93144fa54aa81be90c4f3c1867eb5e17f406561f9dccb9b2b93e07603ad8f",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "origin": "http://127.0.0.1:34733",
+  "workspaceId": "081236a6-5c63-43f3-8a1f-1163d0008bec",
+  "id": "58cc86d1-17b4-455b-8334-fb77196edf76"
+}

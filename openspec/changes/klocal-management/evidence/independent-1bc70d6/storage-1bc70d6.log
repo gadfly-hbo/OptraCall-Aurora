@@ -1,0 +1,24 @@
+node[1323970]: pthread_create: Resource temporarily unavailable
+✔ KM02 one existing knowledge operation namespace preserves exact management intent and any newer-window ordinary bytes (4.241652ms)
+✔ KM02 per-original lookup and recovery list retain malformed unrelated pending bytes while allowing a checked good original to settle (0.530627ms)
+✔ KM02 storage denial never returns a dispatchable unpreserved intent; partial hold preserves the original for global recovery (0.59977ms)
+✔ KM08 stored draft paths and frozen input bind the exact workspace, object, action and baseline; malformed raw text stays untouched (0.267832ms)
+✔ KM02/07 discard is restricted to the same window exact ordinary bytes and never removes changed or foreign drafts (0.337718ms)
+✔ KM02/07 discard cannot erase pending, partially held or unreadable original intent and failed local removal keeps bytes (0.516356ms)
+✔ KM02/07 copied ordinary draft belongs to the current window without overwriting an existing own slot or foreign source and supports exact pending recovery (0.50469ms)
+node[1323993]: pthread_create: Resource temporarily unavailable
+✔ KS02/06/07 old raw drafts stay byte-identical; source identity/selection names survive frozen original recovery independently of another window (8.086813ms)
+✔ KB08 ordinary incomplete drafts persist; dispatch freezes one exact request and unresolved originals cannot be discarded (2.535112ms)
+✔ KB08 old receipt and known-unapplied settlement preserve any newer-window ordinary bytes and distinct operation entries (1.579992ms)
+✔ KB08 denied local persistence cannot produce a dispatchable entry and malformed raw state is kept intact (0.993637ms)
+✔ KB08 incomplete optional JSON and a not-yet-correct date range remain ordinary recoverable draft input (0.663529ms)
+✔ KB08 partial preservation failure still exposes the exact original envelope, never an incomplete replacement request (1.616154ms)
+✔ KB08 every recovery caller preserves a no-op explanation in an ordinary draft after settling its actual receipt (0.961038ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 582.580128

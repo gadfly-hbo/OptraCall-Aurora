@@ -1,0 +1,1 @@
+1c65596: actual UI created ordinary own management draft, cancelled and reopened directory. Kept management draft list offers Continue only, zero Discard controls. K07-6 applicability confirmed; expected fix.
