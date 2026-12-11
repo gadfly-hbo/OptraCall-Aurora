@@ -1,5 +1,6 @@
 import {KNOWLEDGE_CATEGORIES,KNOWLEDGE_BODY_BYTES} from './knowledge-contracts.ts';
 import type {KnowledgeDraftSnapshot,KnowledgeWriteInput,KnowledgeQuery} from './knowledge-contracts.ts';
+import type {KnowledgeSourceRef,KnowledgeSourceQuery} from './knowledge-source-contracts.ts';
 import {canonicalJson} from './canonical-json.ts';
 import {parseStrictJson} from './json-input.ts';
 export class KnowledgeInputError extends Error {constructor(){super('Invalid knowledge input');}}
@@ -13,7 +14,8 @@ function nullable(x:unknown,max:number):string|null{return x===null?null:string(
 export function parseKnowledgeName(value:unknown):string{return string(value,200,true).trim();}
 function date(x:unknown):string|null{if(x===null)return null;const s=string(x,10,true);if(!/^\d{4}-\d{2}-\d{2}$/u.test(s)||!Number.isFinite(Date.parse(s+'T00:00:00Z'))||new Date(s+'T00:00:00Z').toISOString().slice(0,10)!==s)bad();return s;}
 export function parseKnowledgeSnapshot(value:unknown):KnowledgeDraftSnapshot{
- keys(value,['name','body','category','summary','owner','tags','scope','conditions','validFrom','validUntil','source','externalConfirmation','semantics','originals']);
+ keys(value,['name','body','category','summary','owner','tags','scope','conditions','validFrom','validUntil','source','externalConfirmation','semantics','originals',...(knowledgeObject(value)&&Object.hasOwn(value,'sources')?['sources']:[])]);
+ const sources=value.sources===undefined?undefined:parseKnowledgeSources(value.sources);
  const name=parseKnowledgeName(value.name),body=string(value.body,KNOWLEDGE_BODY_BYTES,true);if(new TextEncoder().encode(body).byteLength>KNOWLEDGE_BODY_BYTES)bad();
  if(!KNOWLEDGE_CATEGORIES.includes(value.category as never))bad();
  if(!Array.isArray(value.tags)||value.tags.length>64)bad();const tags=(value.tags as unknown[]).map(x=>string(x,100,true).trim());if(new Set(tags).size!==tags.length)bad();
@@ -21,7 +23,7 @@ export function parseKnowledgeSnapshot(value:unknown):KnowledgeDraftSnapshot{
  keys(value.externalConfirmation,['by','at']);keys(value.semantics,['concepts','aliases','entities','mappings','relations','note','rawJson']);
  const semantic=value.semantics,rawJson=nullable(semantic.rawJson,262144);if(rawJson!==null){try{canonicalJson(parseStrictJson(new TextEncoder().encode(rawJson)));}catch{bad();}}
  const validFrom=date(value.validFrom),validUntil=date(value.validUntil);if(validFrom&&validUntil&&validFrom>validUntil)bad();
- return {name,body,category:value.category as KnowledgeDraftSnapshot['category'],summary:string(value.summary,20000),owner:nullable(value.owner,200),tags,scope:string(value.scope,20000),conditions:string(value.conditions,20000),validFrom,validUntil,source:string(value.source,20000),externalConfirmation:{by:nullable(value.externalConfirmation.by,200),at:nullable(value.externalConfirmation.at,200)},semantics:{concepts:string(semantic.concepts,20000),aliases:string(semantic.aliases,20000),entities:string(semantic.entities,20000),mappings:string(semantic.mappings,20000),relations:string(semantic.relations,20000),note:string(semantic.note,20000),rawJson},originals:[...value.originals as string[]]};
+ return {name,body,category:value.category as KnowledgeDraftSnapshot['category'],summary:string(value.summary,20000),owner:nullable(value.owner,200),tags,scope:string(value.scope,20000),conditions:string(value.conditions,20000),validFrom,validUntil,source:string(value.source,20000),externalConfirmation:{by:nullable(value.externalConfirmation.by,200),at:nullable(value.externalConfirmation.at,200)},semantics:{concepts:string(semantic.concepts,20000),aliases:string(semantic.aliases,20000),entities:string(semantic.entities,20000),mappings:string(semantic.mappings,20000),relations:string(semantic.relations,20000),note:string(semantic.note,20000),rawJson},originals:[...value.originals as string[]],...(sources?.length?{sources}:{})};
 }
 export function parseKnowledgeWrite(value:unknown):KnowledgeWriteInput{
  keys(value,['workspaceId','operationId','id','expectedRevision','expectedVersion','baseVersion','snapshot','reason']);
@@ -35,4 +37,27 @@ export function parseKnowledgeQuery(value:Partial<KnowledgeQuery>={}):KnowledgeQ
  const q=string(value.q??'',200).trim(),category=string(value.category??'',100),tag=string(value.tag??'',100).trim(),owner=string(value.owner??'',200).trim(),body=value.body??false,offset=value.offset??0,limit=value.limit??50;
  if(category&&!KNOWLEDGE_CATEGORIES.includes(category as never)||typeof body!=='boolean'||!knowledgeInteger(offset)||!knowledgeInteger(limit,1)||limit>100||offset>1000000)bad();
  return {q,category,tag,owner,body,offset,limit};
+}
+export function parseKnowledgeSourceRef(value:unknown):KnowledgeSourceRef{
+ if(!knowledgeObject(value))return bad();
+ if(value.kind==='knowledge'){
+  keys(value,['kind','workspaceId','id','version','fingerprint']);
+  if(!knowledgeId(value.workspaceId)||!knowledgeId(value.id)||!knowledgeInteger(value.version,1)||typeof value.fingerprint!=='string'||!/^[a-f0-9]{64}$/u.test(value.fingerprint))bad();
+ }else if(value.kind==='delivery'){
+  keys(value,['kind','workspaceId','taskId','deliveryId','version','materialId','contentId','receiptId']);
+  if(!['workspaceId','taskId','deliveryId','materialId','contentId'].every(k=>knowledgeId(value[k]))||!knowledgeInteger(value.version,1)||value.receiptId!==null&&!knowledgeId(value.receiptId))bad();
+ }else bad();
+ return structuredClone(value) as unknown as KnowledgeSourceRef;
+}
+export function parseKnowledgeSources(value:unknown):KnowledgeSourceRef[]{
+ if(!Array.isArray(value)||value.length>64)bad();
+ const refs=(value as unknown[]).map(parseKnowledgeSourceRef);
+ if(new Set(refs.map(canonicalJson)).size!==refs.length)bad();
+ return refs;
+}
+export function parseKnowledgeSourceQuery(value:Partial<KnowledgeSourceQuery>={}):KnowledgeSourceQuery{
+ if(!knowledgeObject(value)||Object.keys(value).some(k=>!['kind','q','offset','limit'].includes(k)))bad();
+ const kind=value.kind??'knowledge',q=string(value.q??'',200).trim(),offset=value.offset??0,limit=value.limit??50;
+ if(!['knowledge','delivery'].includes(kind)||!knowledgeInteger(offset)||offset>1000000||!knowledgeInteger(limit,1)||limit>100)bad();
+ return {kind,q,offset,limit};
 }

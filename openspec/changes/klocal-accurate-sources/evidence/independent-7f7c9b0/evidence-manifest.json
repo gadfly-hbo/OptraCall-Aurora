@@ -1,0 +1,296 @@
+{
+  "candidate": "7f7c9b03bd792a715d14117c63c1ae36187c5534",
+  "source": "independent non-author read-only review artifacts; unchanged copies",
+  "files": [
+    {
+      "path": "browser-manifest.json",
+      "bytes": 4042,
+      "sha256": "d4f4bc4bdd4de8c8d92ab315b379e19f2e41b68faa8291da6c78423a76e4059c"
+    },
+    {
+      "path": "browser-regression.log",
+      "bytes": 832,
+      "sha256": "6fbac30e61d982b7fb3e3dd875323e27a64090fcf5498d4591e5dc077643c931"
+    },
+    {
+      "path": "browser-review.log",
+      "bytes": 418,
+      "sha256": "6c7e30860a30ac2db02aff3c967a7fd745e4f4bf63ceb88010c477e4e3a327f9"
+    },
+    {
+      "path": "browser-review.mjs",
+      "bytes": 10100,
+      "sha256": "7f051287d6a5852b5e0e8ce76adbb1df167c7ea375f24f2941b0f7b78147a82e"
+    },
+    {
+      "path": "candidate-files.json",
+      "bytes": 10995,
+      "sha256": "8a5ee07f39f3257445a1e6e604bda2d593d5e5ee7f558ee95ed2f5c27b356412"
+    },
+    {
+      "path": "candidate.diff",
+      "bytes": 440518,
+      "sha256": "8b91eab04493670b8745c2c03ee317336b45cba2e5f1bb1774278a1a6d548390"
+    },
+    {
+      "path": "expectations.md",
+      "bytes": 2715,
+      "sha256": "02075c7c20f9e1e0d275884c000255b4bf562a427667052c523348ca9822b791"
+    },
+    {
+      "path": "frozen-picker-1440.html",
+      "bytes": 2661535,
+      "sha256": "38267e4334e690e4c715c2e84be200fe83700199164a8fd7a7fb88d77077789f"
+    },
+    {
+      "path": "frozen-picker-1440.png",
+      "bytes": 204579,
+      "sha256": "58137a3f718981ab77e4ec45b5c83b25504ff5b0cacf6c00dc86491e612b299a"
+    },
+    {
+      "path": "frozen-picker-390.html",
+      "bytes": 2661545,
+      "sha256": "3d65696b6c2bc65c437c7ec03a83c71fc1729a16b34b92c77989feb1bc78271d"
+    },
+    {
+      "path": "frozen-picker-390.png",
+      "bytes": 83560,
+      "sha256": "b997a37b28875d932daa16925496d3d23d9da5bc8798bab3345982c649483615"
+    },
+    {
+      "path": "frozen-preview-1440.html",
+      "bytes": 2655210,
+      "sha256": "d776851c1b6512043acbf602fe9775946d90f59cbbe7787e6c86002650946b65"
+    },
+    {
+      "path": "frozen-preview-1440.png",
+      "bytes": 186898,
+      "sha256": "48bd4d6666f115fc49da27e86284fc5c0dc481cdd5b35a6fac6554084c94c934"
+    },
+    {
+      "path": "independent-probe-first.log",
+      "bytes": 621,
+      "sha256": "db1502856df94e9810a221ca3734c51b7a1af0629317d4c2eba6521fd24b9413"
+    },
+    {
+      "path": "independent-probe.log",
+      "bytes": 226,
+      "sha256": "120b400a7870e25e8893c5c2ee195fd8e673530e4511e4889feebb346fd03432"
+    },
+    {
+      "path": "independent-probe.mjs",
+      "bytes": 4191,
+      "sha256": "27efc9bc1f7063cd247fbf961af0f589b7e715b3938360464197ec1b4c9dce9d"
+    },
+    {
+      "path": "product-accepted-source-proof.html",
+      "bytes": 18568,
+      "sha256": "9382f283676c4b109921eb4b57aa1c05c25fafe7458873df17af82a3215b5a13"
+    },
+    {
+      "path": "product-accepted-source-proof.png",
+      "bytes": 204273,
+      "sha256": "e5c71b4325c58bee07aa8418e35919b6596985369a6cad752f377a92cfc94f58"
+    },
+    {
+      "path": "product-picker-dark-1024.html",
+      "bytes": 21992,
+      "sha256": "9663225e2740946b1bd7e3023b349ab41d06f2c44a033627d7ab68b21b145698"
+    },
+    {
+      "path": "product-picker-dark-1024.png",
+      "bytes": 172908,
+      "sha256": "a58a22d3fb8fa5d96725c97d64c96b1ea6cb8b22dbdd177a8060639e20e7f4ae"
+    },
+    {
+      "path": "product-picker-dark-1440.html",
+      "bytes": 21992,
+      "sha256": "d0786b7cc374d16d9403c06d9ec9517ec36a3bdcb15241ec453ab7642de9b51b"
+    },
+    {
+      "path": "product-picker-dark-1440.png",
+      "bytes": 215211,
+      "sha256": "71826d79ef64d51913acdd71d88c927c6af2a526f4273fdba13921554691c0d6"
+    },
+    {
+      "path": "product-picker-dark-390.html",
+      "bytes": 21992,
+      "sha256": "6668f2e3e0fdb7c97a4d68266b145ea0f1cc24114da17b0a764792a89943211c"
+    },
+    {
+      "path": "product-picker-dark-390.png",
+      "bytes": 88174,
+      "sha256": "4803f6818ff918f66b3a42d4b763422c53bc2e931b8f75de8b8d531c62a6942f"
+    },
+    {
+      "path": "product-picker-light-1024.html",
+      "bytes": 21927,
+      "sha256": "335a031f5fe092df2dfeeefe068c0fdc0603c949f5740311231301948c408b99"
+    },
+    {
+      "path": "product-picker-light-1024.png",
+      "bytes": 169339,
+      "sha256": "6b85f95fd36ce591080de67c77ba805eb474d716b3cad009da35fbf4bd8158a9"
+    },
+    {
+      "path": "product-picker-light-1440.html",
+      "bytes": 21062,
+      "sha256": "bae73c3d03cbd13290ec4b70ae3008a8cab8d9c475a3fc081e72111d2130ac9a"
+    },
+    {
+      "path": "product-picker-light-1440.png",
+      "bytes": 206896,
+      "sha256": "99f10b1bfd509302b7304e6e32eb80817132237c9058d7e055da0fc5d3d8d1cf"
+    },
+    {
+      "path": "product-picker-light-390.html",
+      "bytes": 21927,
+      "sha256": "4af0996d94c62290acc1078f74648d3b1e62a3ad585a04dba845b6602afef721"
+    },
+    {
+      "path": "product-picker-light-390.png",
+      "bytes": 88788,
+      "sha256": "ed01905b008d45053ebe051254f3def4ced196444dc0ed2d92ff3b5792a087ce"
+    },
+    {
+      "path": "product-picker-system-1024.html",
+      "bytes": 21929,
+      "sha256": "c059b4d1a6fca44f6249a3b93b36ce76651a36443abfab1229aa166d8199f840"
+    },
+    {
+      "path": "product-picker-system-1024.png",
+      "bytes": 169339,
+      "sha256": "6b85f95fd36ce591080de67c77ba805eb474d716b3cad009da35fbf4bd8158a9"
+    },
+    {
+      "path": "product-picker-system-1440.html",
+      "bytes": 21927,
+      "sha256": "d65955fc2e7592291c1c8b597934929e9b52df3b49696eda5fe43fb8db7cd019"
+    },
+    {
+      "path": "product-picker-system-1440.png",
+      "bytes": 212224,
+      "sha256": "80902cebf1315aa6a178d1a392eaabcf13ef8ec2782ccddd0e102fc5e6b12ff5"
+    },
+    {
+      "path": "product-picker-system-390.html",
+      "bytes": 21931,
+      "sha256": "f6eba2827f29770d87dfb4bc03465a1d11654e54481a6ac84e9c214c678de088"
+    },
+    {
+      "path": "product-picker-system-390.png",
+      "bytes": 88788,
+      "sha256": "ed01905b008d45053ebe051254f3def4ced196444dc0ed2d92ff3b5792a087ce"
+    },
+    {
+      "path": "product-preview-dark-1024.html",
+      "bytes": 21387,
+      "sha256": "8f876bd26ed5a8c5af1f547890cd0837fd2b3673c4fc5fe6816fa829c1bfb543"
+    },
+    {
+      "path": "product-preview-dark-1024.png",
+      "bytes": 157076,
+      "sha256": "32a1a8cdae456c9e8029a66d9d1236e61072f8e29fca8d5edf80650e4c45e1db"
+    },
+    {
+      "path": "product-preview-dark-1440.html",
+      "bytes": 21387,
+      "sha256": "77950b018cfb92c8275096063a8701a7915c94d562a91a45321fe1c283ffb56c"
+    },
+    {
+      "path": "product-preview-dark-1440.png",
+      "bytes": 202292,
+      "sha256": "a63429750f573577a0ced990d27dfc9dacbc2c04e97b1f82f210d0dfaf8f5497"
+    },
+    {
+      "path": "product-preview-dark-390.html",
+      "bytes": 21387,
+      "sha256": "0edeaebe98033de52f31e004d3f3cf0dacb80f068c9d7189b4b2a8658f511af1"
+    },
+    {
+      "path": "product-preview-dark-390.png",
+      "bytes": 40747,
+      "sha256": "ce17d11d266dee80632fd92a6072169d29512f8b6ae7a128e2aa00f4b3fe2669"
+    },
+    {
+      "path": "product-preview-light-1024.html",
+      "bytes": 21322,
+      "sha256": "ecdb4b246783e82a5564032e7c7f55b00c43a7be62450f5ac3694382eb417050"
+    },
+    {
+      "path": "product-preview-light-1024.png",
+      "bytes": 153274,
+      "sha256": "528082e453839dc72214d3b4d581935f5f2a0d06be52313864babb5becb409a8"
+    },
+    {
+      "path": "product-preview-light-1440.html",
+      "bytes": 21322,
+      "sha256": "29d7e504dac127a1f9aca4dc1f508bd46cea20bbb2488ee4deecf34f76ba672b"
+    },
+    {
+      "path": "product-preview-light-1440.png",
+      "bytes": 184503,
+      "sha256": "79bc1dc3d5c27d3d098a3e27452864cbd08612f347d30cd7aaa09dbd7fadfbc2"
+    },
+    {
+      "path": "product-preview-light-390.html",
+      "bytes": 21322,
+      "sha256": "3648bcb4ad14fc1d5337a3e71e477323f37a489343c706bedf6aaae52b2433bf"
+    },
+    {
+      "path": "product-preview-light-390.png",
+      "bytes": 39574,
+      "sha256": "9ac3c181100cf66fcfb0448168e2ddd31bb2042815d38464701c2d177bb9af46"
+    },
+    {
+      "path": "product-preview-system-1024.html",
+      "bytes": 21324,
+      "sha256": "5a1a798384c3ca181742892ac1323684060c8d2ad0ce934459e275e8af893310"
+    },
+    {
+      "path": "product-preview-system-1024.png",
+      "bytes": 153274,
+      "sha256": "528082e453839dc72214d3b4d581935f5f2a0d06be52313864babb5becb409a8"
+    },
+    {
+      "path": "product-preview-system-1440.html",
+      "bytes": 21322,
+      "sha256": "f35e0aafec215afbeb15438bcc05f78c91de850b9e89784f58cf07e6c82dbcc3"
+    },
+    {
+      "path": "product-preview-system-1440.png",
+      "bytes": 199402,
+      "sha256": "7bd5cad81a96d5625ef13d927c6a8ba789ec433e7ae1de7efd5e8556c8c6bcdf"
+    },
+    {
+      "path": "product-preview-system-390.html",
+      "bytes": 21326,
+      "sha256": "ad90d66249ce317d8cc3986caec2d5657647934133c0df26d6dc172d6a787f1c"
+    },
+    {
+      "path": "product-preview-system-390.png",
+      "bytes": 39574,
+      "sha256": "9ac3c181100cf66fcfb0448168e2ddd31bb2042815d38464701c2d177bb9af46"
+    },
+    {
+      "path": "product-source-failure.html",
+      "bytes": 20783,
+      "sha256": "d510a50ceefbed0b04142f1277e53cc12015116e41335c71cabe2857e57a4adf"
+    },
+    {
+      "path": "product-source-failure.png",
+      "bytes": 157424,
+      "sha256": "63183fd33c923eb3e5731023b3cba89dc8ac68eced8cb923c9ccfc16a52fe450"
+    },
+    {
+      "path": "report.md",
+      "bytes": 10946,
+      "sha256": "57d4afcd60814aba28d939c9ea745fae00c52493d3cdd39423862bd2af7a7668"
+    },
+    {
+      "path": "targeted-tests.log",
+      "bytes": 2505,
+      "sha256": "e06ff00d0a6990ebb8955033b43e2c4689b1938d0b9943f2f5fb79a194d6212e"
+    }
+  ]
+}

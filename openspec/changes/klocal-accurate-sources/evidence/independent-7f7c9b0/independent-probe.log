@@ -1,0 +1,2 @@
+PASS new source-bearing no-op, explicit source removal v2, immutable old source v1, empty sources normalization
+PASS actual schema17 migrated knowledge + sources:[] no-op, exact old fingerprint and original operation retained

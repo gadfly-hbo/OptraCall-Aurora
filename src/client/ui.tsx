@@ -51,8 +51,8 @@ export function Panel({ title, action, children, className = '' }: { title: Reac
 export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return <div className="empty"><span className="empty-icon"><Icon name="folder" size={24}/></span><h3>{title}</h3><p>{children}</p>{action}</div>;
 }
-export function Dialog({ title, description, children, onClose, busy = false, wide = false, drawer = false, className='' }: {
-  title: string; description?: string | undefined; children: ReactNode; onClose(): void; busy?: boolean; wide?: boolean; drawer?: boolean;className?:string;
+export function Dialog({ title, description, children, onClose, busy = false, wide = false, drawer = false, className='',isolateCancel=false }: {
+  title: string; description?: string | undefined; children: ReactNode; onClose(): void; busy?: boolean; wide?: boolean; drawer?: boolean;className?:string;isolateCancel?:boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<Element | null>(null);
@@ -65,7 +65,7 @@ export function Dialog({ title, description, children, onClose, busy = false, wi
   }, []);
   return <dialog ref={dialog} className={`dialog ${wide ? 'dialog-wide' : ''} ${drawer ? 'detail-drawer' : ''} ${className}`} aria-labelledby={titleId}
     onKeyDown={event=>{if(event.key!=='Tab')return;const root=dialog.current;if(!root)return;const controls=Array.from(root.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')).filter(e=>e.tabIndex>=0&&!e.matches(':disabled')&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden');const first=controls[0],last=controls.at(-1);if(!first){event.preventDefault();root.focus();return;}if(event.shiftKey&&(document.activeElement===first||!controls.includes(document.activeElement as HTMLElement))){event.preventDefault();last!.focus();}else if(!event.shiftKey&&(document.activeElement===last||!controls.includes(document.activeElement as HTMLElement))){event.preventDefault();first.focus();}}}
-    onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
+    onCancel={event => { event.preventDefault(); if(isolateCancel)event.stopPropagation(); if (!busy) onClose(); }}>
     <header className="dialog-header"><div><h2 id={titleId}>{title}</h2>{description && <p>{description}</p>}</div><button className="icon-btn" aria-label={drawer ? '关闭详情' : '关闭弹窗'} disabled={busy} onClick={onClose}><Icon name="close"/></button></header>{children}
   </dialog>;
 }

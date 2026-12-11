@@ -1,5 +1,6 @@
 import type {LocalActor} from './root-contracts.ts';
 import type {StoredContent} from './content-contracts.ts';
+import type {KnowledgeSourceRef,KnowledgeSourceSnapshot,KnowledgeSources} from './knowledge-source-contracts.ts';
 
 export const KNOWLEDGE_CATEGORIES=['未分类','业务背景','指标口径','业务规则','战略方案','历史经验','数据说明','方法知识'] as const;
 export const KNOWLEDGE_EDITOR_CHARACTERS=200000;
@@ -10,8 +11,8 @@ export interface KnowledgeFields {
  name:string;body:string;category:KnowledgeCategory;summary:string;owner:string|null;tags:string[];scope:string;conditions:string;
  validFrom:string|null;validUntil:string|null;source:string;externalConfirmation:{by:string|null;at:string|null};semantics:KnowledgeSemantics;
 }
-export interface KnowledgeDraftSnapshot extends KnowledgeFields {originals:string[]}
-export interface KnowledgeSnapshot extends KnowledgeFields {originals:StoredContent[]}
+export interface KnowledgeDraftSnapshot extends KnowledgeFields {originals:string[];sources?:KnowledgeSourceRef[]}
+export interface KnowledgeSnapshot extends KnowledgeFields {originals:StoredContent[];sources?:KnowledgeSourceSnapshot[]}
 export interface KnowledgeAsset {id:string;workspaceId:string;revision:number;currentVersion:number;createdAt:string;updatedAt:string}
 export interface KnowledgeVersion {id:string;workspaceId:string;version:number;baseVersion:number;snapshot:KnowledgeSnapshot;fingerprint:string;snapshotHash:string;reason:string;actor:LocalActor;recordedAt:string;operationId:string}
 export interface KnowledgeWriteInput {workspaceId:string;operationId:string;id:string;expectedRevision:number;expectedVersion:number;baseVersion:number;snapshot:KnowledgeDraftSnapshot;reason:string}
@@ -24,6 +25,7 @@ export type KnowledgeVersionSummary=Omit<KnowledgeVersion,'snapshot'> & {name:st
 export interface KnowledgeHistory {contract:'aurora.knowledge-history/1';item:KnowledgeAsset;versions:KnowledgeVersionSummary[];next:number|null}
 export interface KnowledgeNameCheck {contract:'aurora.knowledge-name-check/1';workspaceId:string;name:string;excludeId:string;matched:number}
 export interface KnowledgeCommands {
+ readonly sources:KnowledgeSources;
  nameMatches(workspaceId:string,name:string,excludeId:string):KnowledgeNameCheck;
  confirm(input:KnowledgeWriteInput,signal?:AbortSignal):Promise<KnowledgeReceipt>;
  get(workspaceId:string,id:string):KnowledgeAsset;
@@ -33,4 +35,4 @@ export interface KnowledgeCommands {
  original(workspaceId:string,id:string,version:number,contentId:string,signal?:AbortSignal):Promise<{content:StoredContent;bytes:Uint8Array}>;
 }
 export function emptyKnowledgeSnapshot():KnowledgeDraftSnapshot{return {name:'',body:'',category:'未分类',summary:'',owner:null,tags:[],scope:'',conditions:'',validFrom:null,validUntil:null,source:'',externalConfirmation:{by:null,at:null},semantics:{concepts:'',aliases:'',entities:'',mappings:'',relations:'',note:'',rawJson:null},originals:[]};}
-export function knowledgeDraft(snapshot:KnowledgeSnapshot):KnowledgeDraftSnapshot{return {...snapshot,originals:snapshot.originals.map(c=>c.id)};}
+export function knowledgeDraft(snapshot:KnowledgeSnapshot):KnowledgeDraftSnapshot{const {sources,...fields}=snapshot;return {...fields,originals:snapshot.originals.map(c=>c.id),...(sources?.length?{sources:sources.map(s=>s.reference)}:{})};}

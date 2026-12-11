@@ -1,0 +1,18 @@
+✖ KS03/04/05/07 actual received material → original and source proof; lost ACK recovers once and later source loss keeps accepted body (3068.040643ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3759.321835
+
+✖ failing tests:
+
+test at tests/browser/knowledge-sources.test.mjs:27:1
+✖ KS03/04/05/07 actual received material → original and source proof; lost ACK recovers once and later source loss keeps accepted body (3068.040643ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'status')
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/browser/knowledge-sources.test.mjs:29:495)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)

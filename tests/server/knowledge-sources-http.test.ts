@@ -1,0 +1,43 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {randomUUID} from 'node:crypto';
+import {startLocalHost} from '../../src/server/local-host.ts';
+import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
+
+test('KS01/03/06 actual source selection preserves exact knowledge v1 after v2 and Host reopen',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'aurora-knowledge-source-http-'));
+ let host=await startLocalHost({dataDir:dir,port:0});
+ t.after(async()=>{await host.close();rmSync(dir,{recursive:true,force:true});});
+ const management=await fetch(host.origin+'/api/management').then(r=>r.json()),w=management.workspace.id,id=randomUUID();
+ const first={workspaceId:w,operationId:randomUUID(),expectedRevision:0,expectedVersion:0,baseVersion:0,snapshot:{...emptyKnowledgeSnapshot(),name:'准确来源知识',body:'不可改写的原确认v1正文'},reason:''};
+ const post=(asset:string,input:object)=>fetch(host.origin+`/api/knowledge/${asset}/confirm`,{method:'POST',headers:{Origin:host.origin,'X-Aurora-Request':'1','Content-Type':'application/json'},body:JSON.stringify(input)});
+ assert.equal((await post(id,first)).status,201);
+ const list=await fetch(host.origin+'/api/knowledge/sources?kind=knowledge&q='+encodeURIComponent('准确来源')+'&limit=1');
+ assert.equal(list.status,200,'accurate source directory must be a real read-only service');
+ const directory=await list.json();assert.equal(directory.workspaceId,w);assert.equal(directory.matched,1);assert.equal(directory.items.length,1);
+ const ref=directory.items[0].reference;
+ assert.equal(ref.id,id);assert.equal(ref.version,1);
+ const previewUrl=()=>host.origin+'/api/knowledge/source?ref='+encodeURIComponent(JSON.stringify(ref));
+ const preview=await fetch(previewUrl()).then(r=>r.json());assert.equal(preview.body,first.snapshot.body);
+ assert.equal((await post(id,{...first,operationId:randomUUID(),expectedRevision:1,expectedVersion:1,baseVersion:1,snapshot:{...first.snapshot,body:'当前确认v2正文'},reason:'补充新确认'})).status,200);
+ assert.equal((await fetch(previewUrl()).then(r=>r.json())).body,first.snapshot.body,'source reference must not follow current v2');
+ const receivedId=randomUUID(),input={...first,operationId:randomUUID(),snapshot:{...first.snapshot,name:'从准确来源明确接收',sources:[ref]}};
+ const received=await post(receivedId,input);assert.equal(received.status,201);const receipt=await received.json();
+ assert.equal(receipt.version.snapshot.body,first.snapshot.body);assert.deepEqual(receipt.version.snapshot.sources[0].reference,ref);
+ await host.close();host=await startLocalHost({dataDir:dir,port:0});
+ assert.deepEqual((await fetch(host.origin+`/api/knowledge/${receivedId}/versions/1`).then(r=>r.json())).version,receipt.version);
+ const again=await post(receivedId,input);assert.equal(again.status,201);assert.deepEqual(await again.json(),receipt);
+ assert.equal((await fetch(host.origin+'/api/tasks').then(r=>r.json())).tasks.length,0);
+});
+test('KS01/07 source HTTP is strictly read-only and rejects duplicate fields, unknown source kinds and foreign scope without writing',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'aurora-source-read-http-')),host=await startLocalHost({dataDir:dir,port:0});t.after(async()=>{await host.close();rmSync(dir,{recursive:true,force:true});});const w=host.workspace.id;
+ const ref={kind:'knowledge',workspaceId:w,id:randomUUID(),version:1,fingerprint:'a'.repeat(64)},url=host.origin+'/api/knowledge/source?ref=';
+ for(const method of ['POST','PATCH','DELETE'])assert.equal((await fetch(host.origin+'/api/knowledge/sources',{method})).status,405);
+ for(const query of ['?kind=goal','?q=a&q=b','?limit=101','?offset=-1','?actor=forged','?workspaceId='+randomUUID()])assert.equal((await fetch(host.origin+'/api/knowledge/sources'+query)).status,400);
+ for(const value of [JSON.stringify({...ref,actor:{id:'forged'}}),JSON.stringify(ref).replace('"version":1','"version":1,"version":2'),'{bad',JSON.stringify({...ref,kind:'case'})])assert.equal((await fetch(url+encodeURIComponent(value))).status,400);
+ assert.equal((await fetch(url+encodeURIComponent(JSON.stringify({...ref,workspaceId:randomUUID()})))).status,403);assert.equal((await fetch(url+encodeURIComponent(JSON.stringify(ref)))).status,404);
+ assert.equal((await fetch(host.origin+'/api/knowledge').then(r=>r.json())).totalReadable,0);
+});

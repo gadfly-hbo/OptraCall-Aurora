@@ -1,0 +1,6 @@
+# Raw verification outputs retain exact bytes, including timestamp spaces and CRLF.
+# This applies only to evidence logs, not source/tests/config or review Markdown.
+*.log binary
+# Original read-only diff and frozen browser DOM captures are preserved verbatim.
+independent-7f7c9b0/candidate.diff binary
+independent-7f7c9b0/frozen-*.html binary

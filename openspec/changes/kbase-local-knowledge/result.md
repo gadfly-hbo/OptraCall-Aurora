@@ -39,3 +39,9 @@
 修正版固定为3dc138915cdf941fec3438c101584365af742f3f（tree588516bc94331498f41621fac0e8cfc55624cdb4）；实际分支head CI48717173078完成SUCCESS：Node25/26各262核心、Node26全站160浏览器，fail/cancel/skip=0，build/smoke/audit0，已读取两job原始日志核checkout完整SHA。非作者独立262核心/13知识浏览器、实际重建/smoke、冻结04与产品/三主题/窄屏、KB01–08及全部128来源责任矩阵通过，三项旧缺口实跑修复通过，无未处理产品缺口。完整报告及精确读回见[7610590237](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/54#issuecomment-7610590237)。
 
 root已在当前chat最终答复中展示该3dc候选的真实目录、接收及准确历史v1截图、非作者矩阵和已知范围；用户于2026-12-11回复“确认。”。按现行工程流程推进PR/CI/合并，未伪称用户已经验收全部产品或Mac采用。对应原图、manifest、采集复现、完整PASS与旧FAIL报告已随[静态证据](evidence/README.md)保存。当前新增仅本包台账/证据，不改任何产品、验收、输入或配置；完整交付映射及实际PR/mainCI/合并以工单54最终回执为准。KLOCAL/KC/REFS/G/WH/OLOCAL各原后续责任保持。
+
+## 工程关闭（2026-12-11）
+
+本包已由[PR55](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/55) squash至main ad985758004c0263d5dca1e50ea4418888a0158f；最终head ca3ee08e09ec501f1c3130769c3650a75fb37979、PR实际合并树 dffd6cc9a41ceb8e9a2b08ac421a7ebe5df3b744、main同tree56d8bdcb4edaa0ccb76284aedfd4190bf12afbbe。ca只加静态证据与指针，完整最终差异非作者PASS见7610783743，受验3dc的实物/验证/用户确认映射有效，没有冒用新源码身份。
+
+实际head CI48718850722、PR CI48719485239、main CI48720178274均SUCCESS；已各取Node25/26原job logs核完整checkout，各262核心、Node26整站160浏览器，fail/cancel/skip=0、构建/smoke/audit0。远端main已精确回读，本地安全快进；[工单54最终回执7610997309](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/54#issuecomment-7610997309)全文精确读回并以completed关闭。原a90产品FAIL、其他RED/准备错误及动画旧图保留。两Mac未操作、SDK/云/模型未接线；KLOCAL/KC/REFS等责任不提前关闭。后续KLOCAL-A仅将本段和总台账补为已发生事实，不改本包产品/验收。

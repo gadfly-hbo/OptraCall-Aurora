@@ -1,4 +1,5 @@
 import {KNOWLEDGE_SCHEMA} from './knowledge-schema.ts';
+import {KNOWLEDGE_SOURCE_SCHEMA} from './knowledge-source-schema.ts';
 import {ACCEPTANCE_SCHEMA} from './acceptance-schema.ts';
 import {DELIVERY_SCHEMA} from './delivery-schema.ts';
 import {SELF_COMPLETION_SCHEMA} from './self-completion-schema.ts';
@@ -103,7 +104,7 @@ function readWorkspace(database: DatabaseSync): WorkspaceInfo {
 
 function validateDatabase(database: DatabaseSync): { version: number; workspace: WorkspaceInfo } {
   const version = Number(database.prepare('PRAGMA user_version').get()?.user_version);
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
   if (database.prepare('PRAGMA application_id').get()?.application_id !== APPLICATION_ID) {
     throw new StorageInitializationError('Existing database is not an Aurora storage database.');
   }
@@ -184,6 +185,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
           if(version<15)database.exec(DELIVERY_SCHEMA);
           if(version<16)database.exec(ACCEPTANCE_SCHEMA);
           if(version<17)database.exec(KNOWLEDGE_SCHEMA);
+          if(version<18)database.exec(KNOWLEDGE_SOURCE_SCHEMA);
           database.exec(`PRAGMA application_id = ${APPLICATION_ID}`);
           database.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
         }

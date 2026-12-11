@@ -1,0 +1,21 @@
+✔ KB05/06 real client checks exact body fingerprint and original operation binding without retrying a committed lost ACK (383.469671ms)
+✔ KB05 mismatched original operation workspace/id or unreadable result never authorizes retry; changed body cannot masquerade as a verified exact version (110.775622ms)
+✔ KB05 valid not-found retries only the original exact request; known rejected baseline is distinguished from UNKNOWN (86.883459ms)
+✔ KB02 name checking binds exact workspace/name/excluded identity and cannot manufacture a successful empty result from a foreign reply (68.145896ms)
+✔ KS01/07 source client rejects wrong scope/version/fingerprint/body and never writes when reading (48.624672ms)
+✔ KS01/07 source directory rejects forged counts, duplicate identities and other source kinds before displaying titles (5.619914ms)
+✔ KS06/07 a self-consistent knowledge hash cannot smuggle a cross-workspace source snapshot into an accurate reader (5.389289ms)
+✔ KB08 ordinary incomplete drafts persist; dispatch freezes one exact request and unresolved originals cannot be discarded (7.085726ms)
+✔ KB08 old receipt and known-unapplied settlement preserve any newer-window ordinary bytes and distinct operation entries (1.138692ms)
+✔ KB08 denied local persistence cannot produce a dispatchable entry and malformed raw state is kept intact (0.648162ms)
+✔ KB08 incomplete optional JSON and a not-yet-correct date range remain ordinary recoverable draft input (1.017765ms)
+✔ KB08 partial preservation failure still exposes the exact original envelope, never an incomplete replacement request (1.091803ms)
+✔ KB08 every recovery caller preserves a no-op explanation in an ordinary draft after settling its actual receipt (0.870887ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1866.203073

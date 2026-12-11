@@ -1,0 +1,21 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ '# 合成原件\r\n\r\n准确旧来源。'
+- '# 合成知识原件\n\n准确保存。'
+       ^
+
+    at file:///workspace/artifacts/klocal-rollback-check/verify.mjs:7:711 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '# 合成原件\r\n\r\n准确旧来源。',
+  expected: '# 合成知识原件\n\n准确保存。',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.14.0

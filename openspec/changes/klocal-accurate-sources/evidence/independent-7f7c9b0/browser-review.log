@@ -1,0 +1,3 @@
+PASS independently operated frozen04 exact delivery v1→prefill→preview→return;740/366
+PASS three themes x1440/1024/390;740/366 picker,650/fullwidth reader;Tab/Escape/focus,return original draft and zero formalPOST
+PASS multi-selection keeps existing body;reload sources/draft;503 exact-source failure returns intact;one explicit formal confirm,actual saved2source receipt/reopen;zero pageerror/external requests

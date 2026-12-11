@@ -1,0 +1,12 @@
+{
+  "sourceCommit": "ad985758004c0263d5dca1e50ea4418888a0158f",
+  "restoredSchema": 17,
+  "actualOldServiceReopened": true,
+  "workspaceIdentity": true,
+  "originalAcceptanceReceipt": true,
+  "knowledgeV1V2FingerprintsAndOperations": true,
+  "originalBytes": true,
+  "codeOnlyDowngradeRejectedWithoutChangingSchema18": true,
+  "isolatedSyntheticOnly": true,
+  "note": "Restores pre-upgrade snapshot only; post-upgrade writes not included. No live data overwritten."
+}

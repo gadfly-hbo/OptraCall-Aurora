@@ -1,0 +1,14 @@
+✔ KS01/03/06 actual source selection preserves exact knowledge v1 after v2 and Host reopen (325.980237ms)
+✔ KS06 actual populated schema17 preserves all64 old tables/DDL/files/knowledge fingerprints and original operation receipts during additive18 (251.347907ms)
+✔ KS06 interrupted source relationship DDL restores exact original17 bytes and knowledge (158.687813ms)
+✔ KS01/03/04 only explicitly selected material is read; bad sibling and later source loss never erase accepted independent facts (210.161512ms)
+✔ KS01/04/05/07 foreign owners, wrong parents/receipts and selected bad material cannot borrow a good sibling (87.059185ms)
+✔ KS03/07 preflight binding changes are rejected and source-link SQL failure leaves no half knowledge or operation (119.293752ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2166.272489

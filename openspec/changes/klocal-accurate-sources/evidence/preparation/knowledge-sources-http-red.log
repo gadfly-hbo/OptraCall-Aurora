@@ -1,0 +1,29 @@
+✖ KS01/03/06 actual source selection preserves exact knowledge v1 after v2 and Host reopen (231.496021ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 669.236067
+
+✖ failing tests:
+
+test at tests/server/knowledge-sources-http.test.ts:10:1
+✖ KS01/03/06 actual source selection preserves exact knowledge v1 after v2 and Host reopen (231.496021ms)
+  AssertionError [ERR_ASSERTION]: accurate source directory must be a real read-only service
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-sources-http.test.ts:19:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

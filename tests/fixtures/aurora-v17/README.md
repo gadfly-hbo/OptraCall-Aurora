@@ -1,0 +1,7 @@
+# 实际 schema17 合成状态
+
+由main ad985758004c0263d5dca1e50ea4418888a0158f的实际schema17服务生成；先装既有schema16合成fixture，实际升级并用原知识确认/文件服务创建知识v1/v2与MD原件，再关闭和导出SQL。全64表、原准确交付/验收回执及知识指纹均保留，不是手写目标18结构，也不含真实业务资料。
+
+`fixture.json`的input/receipt/body/actor仍指原16合成业务历史，knowledgeInput/knowledgeReceipts/knowledgeContent为17实际新增；priorFixture保留原16来源。初始生成描述继承了schema16字段，已仅将描述修正为实际17并明确旧来源，SQL/内容字节未改。SQL SHA256为3b4821f94f40d980d9b991cb35cd752143d46d5e316d261d5e59e4309e191ceb，含明确application_id/user_version17及64原表DDL/触发器/索引。
+
+原生成脚本/日志及原meta在获准Cloud /workspace/artifacts/klocal-preparation/make-v17-fixture.mjs、fixture17-production.log和/workspace/artifacts/klocal-fixture17；脚本当时源代码与ad的src/scripts/锁逐字节一致。它保留原绝对路径并在服务非17时拒绝，不可直接用当前18源码重新生成；需要复现须从ad只读提取原源码到隔离位置、使用已验证工具链/依赖并采用全新合成数据目录。不得指向用户数据。

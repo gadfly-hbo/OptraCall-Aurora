@@ -1,0 +1,116 @@
+PICKER 选择准确知识来源
+
+只准备原稿，来源仍由原领域保留。未选材料不会自动进入知识。
+
+知识 · 客户分层与复购口径 · v3
+知识 · 原知识 · 准确名称未记录 · v2
+知识 · 品牌与客户运营背景 · v2
+知识 · 会员权益适用规则 · v1
+知识 · 2027 年增长与客户经营战略 · v2
+知识 · 新客触达实验复盘 · v1
+已接收材料 · 首购后 7 日触达方案.md · v1
+已接收材料 · 会员权益试点反馈.md · v1
+目标 · 新客 30 日复购率 · v3
+目标观察 · 新客 30 日复购率 · v3
+目标 · 重点门店服务满意度 · v2
+Case决定 · 先验证服务体验，再扩大优惠投入 · v1
+取消
+使用所选来源并返回
+BUTTONS [
+  { text: '', action: 'close-modal', type: 'button' },
+  { text: '取消', action: 'close-modal', type: 'button' },
+  { text: '使用所选来源并返回', action: undefined, type: 'submit' }
+]
+INPUTS [
+  {
+    name: 'sourceOwner',
+    type: 'hidden',
+    disabled: false,
+    value: '{"workspaceId":"workspace-local","draftKey":"k12|workspace-local|k-save|new|||","operationId":"knowledge-operation-mxij7kcq-op8n45"}',
+    placeholder: ''
+  },
+  {
+    name: 'sourceKey',
+    type: 'checkbox',
+    disabled: false,
+    value: '{"kind":"asset","id":"a01","version":3,"workspaceId":"workspace-local"}',
+    placeholder: ''
+  },
+  {
+    name: 'sourceKey',
+    type: 'checkbox',
+    disabled: false,
+    value: '{"kind":"asset","id":"a01","version":2,"workspaceId":"workspace-local"}',
+    placeholder: ''
+  },
+  {
+    name: 'sourceKey',
+    type: 'checkbox',
+    disabled: false,
+    value: '{"kind":"asset","id":"a02","version":2,"workspaceId":"workspace-local"}',
+    placeholder: ''
+  },
+  {
+    name: 'sourceKey',
+    type: 'checkbox',
+    disabled: false,
+    value: '{"kind":"asset","id":"a03","version":1,"workspaceId":"workspace-local"}',
+    placeholder: ''
+  },
+  {
+    name: 'sourceKey',
+    type: 'checkbox',
+    disabled: false,
+    value: '{"kind":"asset","id":"a04","version":2,"workspaceId":"workspace-local"}',
+    placeholder: ''
+  },
+  {
+    name: 'sourceKey',
+    type: 'checkbox',
+    disabled: false,
+    value: '{"kind":"asset","id":"a05","version":1,"workspaceId":"workspace-local"}',
+    placeholder: ''
+  },
+  {
+    name: 'sourceKey',
+    type: 'checkbox',
+    disabled: false,
+    value: '{"kind":"delivery","id":"t03","deliveryId":"d01","version":1}',
+    placeholder: ''
+  },
+  {
+    name: 'sourceKey',
+    type: 'checkbox',
+    disabled: false,
+    value: '{"kind":"delivery","id":"t06","deliveryId":"d02","version":1}',
+    placeholder: ''
+  },
+  {
+    name: 'sourceKey',
+    type: 'checkbox',
+    disabled: false,
+    value: '{"kind":"goal","id":"g01","version":3,"workspaceId":"workspace-local"}',
+    placeholder: ''
+  },
+  {
+    name: 'sourceKey',
+    type: 'checkbox',
+    disabled: false,
+    value: '{"kind":"goal","id":"g01","version":3,"recordKind":"observation","recordId":"ct-demo-observation","workspaceId":"workspace-local"}',
+    placeholder: ''
+  },
+  {
+    name: 'sourceKey',
+    type: 'checkbox',
+    disabled: false,
+    value: '{"kind":"goal","id":"g02","version":2,"workspaceId":"workspace-local"}',
+    placeholder: ''
+  },
+  {
+    name: 'sourceKey',
+    type: 'checkbox',
+    disabled: false,
+    value: '{"kind":"case","id":"c01","caseId":"c01","recordKind":"decision","recordId":"legacy-decision-c01-1eoqoih","version":1,"workspaceId":"workspace-local"}',
+    placeholder: ''
+  }
+]

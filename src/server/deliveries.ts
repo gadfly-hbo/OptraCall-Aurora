@@ -8,7 +8,7 @@ import {handoffReferenceKey} from '../shared/collaboration-contracts.ts';
 import type {ContentCommands,StoredContent} from '../shared/content-contracts.ts';
 import type {CaseStrategyCommands} from '../shared/case-strategy-contracts.ts';
 import type {TaskReference,TaskSourceRecord} from '../shared/task-contracts.ts';
-import type {DeliveryCommands,DeliveryReceiveInput,DeliveryVersion,DeliveryMaterial,DeliveryBasis,DeliveryDetail,DeliveryReceipt,DeliveryRepairInput,DeliveryMaterialState} from '../shared/delivery-contracts.ts';
+import type {DeliveryCommands,DeliveryReceiveInput,DeliveryVersion,DeliveryMaterial,DeliveryBasis,DeliveryDetail,DeliveryReceipt,DeliveryRepairInput,DeliveryMaterialState,DeliverySelectedMaterial} from '../shared/delivery-contracts.ts';
 import type {RootStoredResult,RootErrorCode} from './root-commands.ts';
 import {checkContentSignal} from './content-errors.ts';
 import {resolveAccurateReferences} from './accurate-references.ts';
@@ -69,6 +69,15 @@ export function createDeliveryCommands(db:DatabaseSync,p:Port):DeliveryCommands 
   if(!value.materials.some(m=>m.kind==='body'||m.kind==='file'))p.fail('INVALID_INPUT');return structuredClone(value);
  }
  function getContent(id:string):StoredContent{if(!p.contents)p.fail('INVALID_STATE');return p.contents.get(w,id);}
+ function selectedMaterial(space:string,taskId:string,id:string,n:number,materialId:string):DeliverySelectedMaterial{
+  return snapshot(()=>{
+   scope(space,taskId);p.uuid(materialId);const delivery=version(taskId,id,n),m=delivery.materials.find(m=>m.id===materialId);if(!m||m.kind==='link')p.fail('NOT_FOUND');
+   const target=binding(taskId,id,n,m);if(!target.contentId)p.fail('NOT_FOUND');const content=getContent(target.contentId);
+   if(target.expected&&(target.expected.sha256!==content.sha256||target.expected.sizeBytes!==content.sizeBytes))p.fail('INVALID_STATE');
+   const receipt=db.prepare('SELECT * FROM delivery_material_receipts WHERE workspace_id=? AND task_id=? AND delivery_id=? AND version=? AND material_id=? ORDER BY task_revision DESC LIMIT 1').get(w,taskId,id,n,materialId);
+   return {delivery,material:m,content,receipt:receipt?{id:String(receipt.id),contentId:String(receipt.content_id),actor:{kind:'local',id:String(receipt.actor_id),name:String(receipt.actor_name)},recordedAt:String(receipt.recorded_at),operationId:String(receipt.operation_id)}:null};
+  });
+ }
  async function readMaterial(m:DeliveryMaterial,id:string|null,signal?:AbortSignal,expected=m.expected):Promise<{state:DeliveryMaterialState;text:string|null}>{
   checkContentSignal(signal);if(m.kind==='link')return {state:{material:m,content:null,state:'link'},text:null};if(!id)return {state:{material:m,content:null,state:'missing'},text:null};
   try{if(!p.contents)p.fail('INVALID_STATE');const {content,bytes}=await p.contents.read(w,id,signal?{signal}:{});checkContentSignal(signal);if(expected&&(content.sha256!==expected.sha256||content.sizeBytes!==expected.sizeBytes))p.fail('INVALID_STATE');let text:string|null=null;
@@ -78,6 +87,14 @@ export function createDeliveryCommands(db:DatabaseSync,p:Port):DeliveryCommands 
  }
  function event(before:TaskRoot,after:TaskRoot,operationId:string,action:'delivery_received'|'delivery_repaired',identity:{deliveryId:string;version:number;materialId?:string},reason:string){db.prepare('INSERT INTO delivery_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(randomUUID(),w,'task',after.id,before.caseId,before.projectId,after.id,after.revision,action,p.actor.id,p.actor.name,operationId,JSON.stringify({status:{before:before.status,after:after.status},delivery:{before:null,after:identity}}),after.updatedAt,reason);}
  return {
+  selectedMaterial,
+  async readSelectedMaterial(space,taskId,id,n,materialId,signal){
+   checkContentSignal(signal);const before=selectedMaterial(space,taskId,id,n,materialId);if(!p.contents)p.fail('INVALID_STATE');
+   const result=await p.contents.read(w,before.content.id,signal?{signal}:undefined);checkContentSignal(signal);
+   if(p.canonical(result.content)!==p.canonical(before.content))p.fail('INVALID_STATE');
+   const after=selectedMaterial(space,taskId,id,n,materialId);if(p.canonical(before)!==p.canonical(after))p.fail('REVISION_CONFLICT');
+   return {selection:before,bytes:result.bytes};
+  },
   metadata(space,taskId,id,n){return snapshot(()=>{scope(space,taskId);return version(taskId,id,n);});},
   caseFacts(space,id){return snapshot(()=>{p.scope(space);p.getCase(p.uuid(id));const v=p.strategies.view(space,id),tasks=new Map(p.tasks().filter(t=>t.caseId===id).map(task=>[task.id,{task,relation:'primary' as 'primary'|'reference'}]));for(const ref of v.references)if(ref.task.state==='ready'&&!tasks.has(ref.task.item.id))tasks.set(ref.task.item.id,{task:ref.task.item,relation:'reference'});return {contract:'aurora.case-deliveries/1',workspaceId:w,caseId:id,unavailableReferences:v.references.filter(r=>r.task.state!=='ready').map(r=>({taskId:r.reference.taskId,state:r.task.state as 'missing'|'forbidden'|'unavailable'})),items:[...tasks.values()].map(row=>{try{return {...row,state:'ready' as const,deliveries:this.list(space,row.task.id).deliveries};}catch{return {...row,state:'unavailable' as const,deliveries:null};}})};});},
   list(space,id){return snapshot(()=>{const item=scope(space,id);return {contract:'aurora.deliveries/1',workspaceId:w,item,deliveries:db.prepare('SELECT * FROM delivery_versions WHERE workspace_id=? AND task_id=? ORDER BY recorded_at DESC,delivery_id,version DESC').all(w,item.id).map(r=>({response:response(item.id,String(r.delivery_id),Number(r.version)),review:review(item.id,String(r.delivery_id),Number(r.version)),id:String(r.delivery_id),workspaceId:w,taskId:item.id,version:Number(r.version),kind:r.kind as 'stage'|'final',title:String(r.title),summary:String(r.summary),basisKind:r.basis_kind as DeliveryBasis['kind'],handoffId:r.handoff_id as string|null,briefVersion:Number(r.brief_version),source:{author:r.source_author as string|null,occurredAt:r.source_occurred_at as string|null},actor:{kind:'local' as const,id:String(r.actor_id),name:String(r.actor_name)},recordedAt:String(r.recorded_at),supersededBy:superseded(item.id,String(r.delivery_id),Number(r.version)),materialCount:Number(db.prepare('SELECT count(*) n FROM delivery_materials WHERE workspace_id=? AND task_id=? AND delivery_id=? AND version=?').get(w,item.id,r.delivery_id!,r.version!)!.n),replaces:r.replaces_id===null?null:{deliveryId:String(r.replaces_id),version:Number(r.replaces_version)}}))};});},
