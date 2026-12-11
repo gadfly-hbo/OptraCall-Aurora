@@ -1,0 +1,1 @@
+原工作工具失败摘录（不是另一次执行或复现日志）：将KC1包状态记delivered后，coverage生成返回exit1，ValueError: unfinished row has no open owner: RU01。原工具完整回执保在本chat。随后回读RU01原报告/当前可访问性，只更新current复用选择及实际KC1证据；747原行/top-level状态与source_access保持，coverage再次实际通过。详见result/reuse，不冒称旧validator已读取或迁入。

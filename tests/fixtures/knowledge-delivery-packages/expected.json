@@ -1,0 +1,395 @@
+{
+  "contract": "aurora.synthetic-knowledge-fixtures/1",
+  "synthetic": true,
+  "packages": {
+    "normal-minimal": {
+      "structure": "valid",
+      "itemStates": [
+        "valid"
+      ],
+      "future": "KC4可明确接收；此处未执行接收",
+      "manifest_jcs_sha256": "69dec2386f2db5cef450046615b332364cdebc618d90bfed8e3aefc1146381be",
+      "manifest_bytes_sha256": "82ea220d637ce8379d65d753118a7578507e264e972d4a76ee5eb72b2a9bdbd7",
+      "items": [
+        {
+          "index": 0,
+          "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+          "item_id": "example-definition",
+          "item_version": 1,
+          "fingerprint": "1319652d552f3196f86ca1ba5e87e2a81e07f5c84a89a319aa124a3a85a2c9e0"
+        }
+      ],
+      "files": {
+        "manifest.json": {
+          "size_bytes": 872,
+          "sha256": "82ea220d637ce8379d65d753118a7578507e264e972d4a76ee5eb72b2a9bdbd7"
+        },
+        "content/example.md": {
+          "size_bytes": 10,
+          "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d"
+        }
+      },
+      "zip": {
+        "path": "archives/normal-minimal.zip",
+        "size_bytes": 1118,
+        "sha256": "2d006456d7c373123788dcf5ed7282affe384649255767f025f27e7e05cbde0a"
+      }
+    },
+    "normal-three": {
+      "structure": "valid",
+      "itemStates": [
+        "valid",
+        "valid",
+        "valid"
+      ],
+      "semanticStates": [
+        "valid",
+        "valid",
+        "valid"
+      ],
+      "future": "KC3核实际完整性/准确闭包；KC4明确选择后才产生本地知识",
+      "manifest_jcs_sha256": "15ba069335b1bfbb004da3652fdc1fd269c1ea9581e33b377472496f6acb4ba4",
+      "manifest_bytes_sha256": "9a0f61ce90fb1f12212d97c5a83142f762026d77b3cce7b153b7d65d491739da",
+      "items": [
+        {
+          "index": 0,
+          "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+          "item_id": "synthetic-definition",
+          "item_version": 1,
+          "fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073"
+        },
+        {
+          "index": 1,
+          "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+          "item_id": "synthetic-rule",
+          "item_version": 1,
+          "fingerprint": "4f8cc293d1645340dcd98887e57705eb83fbce57e870a0c150829fcb2a53ae41"
+        },
+        {
+          "index": 2,
+          "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+          "item_id": "synthetic-field-mapping",
+          "item_version": 1,
+          "fingerprint": "fc4d9597c2810d69394e452ca6a9d49c91e93f24145405565d4ae5604e73ce3b"
+        }
+      ],
+      "files": {
+        "manifest.json": {
+          "size_bytes": 10043,
+          "sha256": "9a0f61ce90fb1f12212d97c5a83142f762026d77b3cce7b153b7d65d491739da"
+        },
+        "evidence/synthetic-record.json": {
+          "size_bytes": 122,
+          "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba"
+        },
+        "verification/read-only.txt": {
+          "size_bytes": 166,
+          "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0"
+        },
+        "content/synthetic-definition.md": {
+          "size_bytes": 153,
+          "sha256": "972bdb458e3351c9ba53f550528f4c313eeb2121c0e4f6eef7dcd99fb526f890"
+        },
+        "semantics/synthetic-definition.json": {
+          "size_bytes": 724,
+          "sha256": "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace"
+        },
+        "content/synthetic-rule.md": {
+          "size_bytes": 129,
+          "sha256": "ac2a9dedfc85d94eb10bdadd26765cb936f5d9c1f2e0dab4c689e3c498b378d6"
+        },
+        "semantics/synthetic-rule.json": {
+          "size_bytes": 1252,
+          "sha256": "c86e8df2063a1e019dad9c555fe2393b4c9a70446a4cb793b26decc529a68112"
+        },
+        "content/synthetic-field-mapping.md": {
+          "size_bytes": 147,
+          "sha256": "4a9631a91a28b7277ef402a71863b41189671d606785b121055dd97faf098a25"
+        },
+        "semantics/synthetic-field-mapping.json": {
+          "size_bytes": 1374,
+          "sha256": "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74"
+        }
+      },
+      "zip": {
+        "path": "archives/normal-three.zip",
+        "size_bytes": 15338,
+        "sha256": "70290e2e1e692b56471379bae97d867caa32c4997224bc7d695262440ebae615"
+      }
+    },
+    "same-version-different": {
+      "structure": "valid",
+      "itemStates": [
+        "valid"
+      ],
+      "future": "与normal-minimal组成同包/条目同版异文硬冲突；KC4真实历史比较不覆盖",
+      "manifest_jcs_sha256": "654e8a8aee82fc1715a819b70328b08bc007bed804f5e5acceeef7b821fafcfc",
+      "manifest_bytes_sha256": "a27ab91168c2418d8e1d962622e3bacb0296455525e61b2c6e5b4ecd109eddaf",
+      "items": [
+        {
+          "index": 0,
+          "namespace": "urn:uuid:11111111-1111-4111-8111-111111111111",
+          "item_id": "example-definition",
+          "item_version": 1,
+          "fingerprint": "4c0495755cfd4172f12e7fbd8710ad6986dfcd5527472334ba04f2d900249816"
+        }
+      ],
+      "files": {
+        "manifest.json": {
+          "size_bytes": 872,
+          "sha256": "a27ab91168c2418d8e1d962622e3bacb0296455525e61b2c6e5b4ecd109eddaf"
+        },
+        "content/example.md": {
+          "size_bytes": 69,
+          "sha256": "e31cd92712b9b3fcc78a52abb68966dd1b42a1342164c9a705f0e40932ba4806"
+        }
+      },
+      "zip": {
+        "path": "archives/same-version-different.zip",
+        "size_bytes": 1177,
+        "sha256": "90ebfbb4a962f37143944e2abf1d4c476769eeaa94f5f5850915d37754ab4779"
+      }
+    },
+    "unsupported-semantics": {
+      "structure": "valid",
+      "itemStates": [
+        "valid"
+      ],
+      "semanticStates": [
+        "unsupported"
+      ],
+      "future": "原语义bytes保全为unsupported；可明确仅接收独立正文，不伪造ready",
+      "manifest_jcs_sha256": "2c6f406eab3ae9c2a6ed1745358ba843b53cdc876c9c93f167d160655d798abe",
+      "manifest_bytes_sha256": "92c98ba23b79a093db8719a1d63e49f141dcfcd82092564a99626eb9910babc8",
+      "items": [
+        {
+          "index": 0,
+          "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+          "item_id": "unsupported-semantics",
+          "item_version": 1,
+          "fingerprint": "710a53f679b8651891f39e15b39779c04cde9db2aaadbc6efee71c7a21c6ab4b"
+        }
+      ],
+      "files": {
+        "manifest.json": {
+          "size_bytes": 1581,
+          "sha256": "92c98ba23b79a093db8719a1d63e49f141dcfcd82092564a99626eb9910babc8"
+        },
+        "content/example.md": {
+          "size_bytes": 10,
+          "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d"
+        },
+        "semantics/unsupported.json": {
+          "size_bytes": 200,
+          "sha256": "4ccb58ab99defffabe5059aacedf03cd0b3e9eaf3a44584df848a68cfc776cf7"
+        }
+      },
+      "zip": {
+        "path": "archives/unsupported-semantics.zip",
+        "size_bytes": 2155,
+        "sha256": "6eace70d1adf7ad1211fda0a40bd29a841cd302471107e7945f9842211486e59"
+      }
+    },
+    "missing-body-dependency": {
+      "structure": "valid",
+      "itemStates": [
+        "valid"
+      ],
+      "future": "KC3准确闭包确认缺项后正文保稿待补，不从latest补",
+      "manifest_jcs_sha256": "01c29fa74d008b534cd85d02afec6aa5da6edec34b4fbf0525703aede90a61ee",
+      "manifest_bytes_sha256": "a265a1ff71a7c2b4a16c4b33a3a25ef216da7bc648901a3bf3603ca763317f25",
+      "items": [
+        {
+          "index": 0,
+          "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+          "item_id": "missing-body-dependency",
+          "item_version": 1,
+          "fingerprint": "4e17bcc62156e59514f218945f04f7adb26d6e889801267fbf067fc79a5fae98"
+        }
+      ],
+      "files": {
+        "manifest.json": {
+          "size_bytes": 1602,
+          "sha256": "a265a1ff71a7c2b4a16c4b33a3a25ef216da7bc648901a3bf3603ca763317f25"
+        },
+        "content/example.md": {
+          "size_bytes": 10,
+          "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d"
+        }
+      },
+      "zip": {
+        "path": "archives/missing-body-dependency.zip",
+        "size_bytes": 1848,
+        "sha256": "6f8faeac7a1adfd42ce0cceadf7e340e7ab14271d583169801355ca918af141b"
+      }
+    },
+    "missing-semantics-dependency": {
+      "structure": "valid",
+      "itemStates": [
+        "valid"
+      ],
+      "semanticStates": [
+        "valid"
+      ],
+      "future": "只阻对应语义启用；独立正文可明确接收，KC3/4真实核",
+      "manifest_jcs_sha256": "9c8f91f736367fc0e77c257efdf770ca4a9c5495ac415101641c7356fd63b5b1",
+      "manifest_bytes_sha256": "60368139b165a6d6ccf0900def14acaed43df7821b4ac5750495342589047b26",
+      "items": [
+        {
+          "index": 0,
+          "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+          "item_id": "missing-semantics-dependency",
+          "item_version": 1,
+          "fingerprint": "ee3d2da0b421fbbaad7c8e68b408dd864798fc14e6556e6ce13d52e63e34ce18"
+        }
+      ],
+      "files": {
+        "manifest.json": {
+          "size_bytes": 2068,
+          "sha256": "60368139b165a6d6ccf0900def14acaed43df7821b4ac5750495342589047b26"
+        },
+        "content/example.md": {
+          "size_bytes": 10,
+          "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d"
+        },
+        "semantics/dependency.json": {
+          "size_bytes": 728,
+          "sha256": "34d05bae279ec29e1756307f4dc30404c732288e727d8dc2ac26a9b23cc966b2"
+        }
+      },
+      "zip": {
+        "path": "archives/missing-semantics-dependency.zip",
+        "size_bytes": 3168,
+        "sha256": "e0d8a5944fba667f32dd9d550cf0f1d8459ee37e3825ffbeddb83e635e810dc4"
+      }
+    },
+    "link-only": {
+      "structure": "partial",
+      "itemStates": [
+        "invalid"
+      ],
+      "future": "缺正文的规范条目不可完整接收；链接仅是实际metadata，不是假原件",
+      "manifest_jcs_sha256": "74222407572f4bbdb7f161779d1f2230fc7ddd492a017486252c810195d0ca7d",
+      "manifest_bytes_sha256": "c0436f0333d5fdf0766b248d55de44ba6287b9bbf4b9fd6fef9df49b835e084c",
+      "items": [
+        {
+          "index": 0,
+          "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+          "item_id": "link-only",
+          "item_version": 1,
+          "fingerprint": null
+        }
+      ],
+      "files": {
+        "manifest.json": {
+          "size_bytes": 1075,
+          "sha256": "c0436f0333d5fdf0766b248d55de44ba6287b9bbf4b9fd6fef9df49b835e084c"
+        },
+        "evidence/link.json": {
+          "size_bytes": 137,
+          "sha256": "8e8d40118c3b0771c3f0ef2a6f0fb0d5c93fb639547a7fc0c9caa60ea94b710f"
+        }
+      },
+      "zip": {
+        "path": "archives/link-only.zip",
+        "size_bytes": 1448,
+        "sha256": "d106a13866e6e52484bc1a67394a344064d35651d7270d01beec242d792b4572"
+      }
+    },
+    "partial-items": {
+      "structure": "partial",
+      "itemStates": [
+        "valid",
+        "blocked"
+      ],
+      "future": "KC4明确提交后独立合格项可继续，异常项保原因，不做全包成功伪回执",
+      "manifest_jcs_sha256": "9f19f82401ebe1b440edeb263483bd9a04faf55bd865caddc12444c596f814ba",
+      "manifest_bytes_sha256": "324dd99282642e60a8b234cc020dfe8f7d19cb070b884b0eca00db8637fea95c",
+      "items": [
+        {
+          "index": 0,
+          "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+          "item_id": "partial-items",
+          "item_version": 1,
+          "fingerprint": "ae8cae297b8c272fbfb654e02fa65492285686f234b4a7b7fa6c271f8645f807"
+        },
+        {
+          "index": 1,
+          "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+          "item_id": "partial-blocked",
+          "item_version": 1,
+          "fingerprint": "acc2473f84f67b3667b03b71cf2435864a75f11428ce07ea1a92acc21d8f4518"
+        }
+      ],
+      "files": {
+        "manifest.json": {
+          "size_bytes": 1616,
+          "sha256": "324dd99282642e60a8b234cc020dfe8f7d19cb070b884b0eca00db8637fea95c"
+        },
+        "content/example.md": {
+          "size_bytes": 10,
+          "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d"
+        }
+      },
+      "zip": {
+        "path": "archives/partial-items.zip",
+        "size_bytes": 1862,
+        "sha256": "e8cd1515846fc2c50319db03255e54e613eb926140e91b4f96940d9534f6d63a"
+      }
+    },
+    "legal-semantic-cycle": {
+      "structure": "valid",
+      "itemStates": [
+        "valid"
+      ],
+      "semanticStates": [
+        "valid"
+      ],
+      "future": "声明环合法，不递归造知识、不自动升为已确认事实或ready",
+      "manifest_jcs_sha256": "8e7abdc4a4f1fe3cb4c34749fde45d123dd2b6b1264f6bf6fa2ecbf87baa837d",
+      "manifest_bytes_sha256": "38ae60becf801214004ec18b87e769e1455085f44b8983c268736ab3ead0680e",
+      "items": [
+        {
+          "index": 0,
+          "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+          "item_id": "legal-semantic-cycle",
+          "item_version": 1,
+          "fingerprint": "0dbec36cf9fe1caa21a6b1d09a247fe27a34e021a721e4113104d7ca22dc9627"
+        }
+      ],
+      "files": {
+        "manifest.json": {
+          "size_bytes": 1571,
+          "sha256": "38ae60becf801214004ec18b87e769e1455085f44b8983c268736ab3ead0680e"
+        },
+        "content/example.md": {
+          "size_bytes": 10,
+          "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d"
+        },
+        "semantics/cycle.json": {
+          "size_bytes": 683,
+          "sha256": "9da1d98357751ffe3a54c8190f47e5ba0cef96b68f03bc3efb6c921f18caf924"
+        }
+      },
+      "zip": {
+        "path": "archives/legal-semantic-cycle.zip",
+        "size_bytes": 2616,
+        "sha256": "dbc0a73887379e0e03808ba3943aa1f1e1baebd23976a28a33c137e7b98ae392"
+      }
+    }
+  },
+  "repacked": {
+    "baseline": "normal-three",
+    "path": "archives/normal-three-repacked.zip",
+    "method": "DEFLATE level0; reverse entry order",
+    "size_bytes": 15383,
+    "sha256": "e57c9143a91f59e0d5a54f16ea58e0693afb6cd4c4e8a77a2ea3b9f28f2957ba",
+    "manifest_jcs_sha256": "15ba069335b1bfbb004da3652fdc1fd269c1ea9581e33b377472496f6acb4ba4"
+  },
+  "execution": {
+    "production_reader": "not_implemented_here",
+    "knowledge_reception": "not_run",
+    "semantic_activation": "not_requested",
+    "professional_quality": "not_evaluated"
+  }
+}

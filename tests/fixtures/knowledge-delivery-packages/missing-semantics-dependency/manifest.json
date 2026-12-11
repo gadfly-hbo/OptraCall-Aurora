@@ -1,0 +1,58 @@
+{
+  "contract_id": "knowledge-delivery",
+  "contract_version": "0.1.0",
+  "schema_id": "urn:knowledge-delivery:manifest:0.1",
+  "producer_id": "urn:uuid:22222222-2222-4222-8222-222222222222",
+  "package_id": "missing-semantics-dependency",
+  "package_version": 1,
+  "producer_name": "Aurora 合成合同样例",
+  "description": "仅合成机制验收，不是企业制度或真实业务效果",
+  "files": [
+    {
+      "path": "content/example.md",
+      "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d",
+      "size_bytes": 10,
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "semantics/dependency.json",
+      "sha256": "34d05bae279ec29e1756307f4dc30404c732288e727d8dc2ac26a9b23cc966b2",
+      "size_bytes": 728,
+      "media_type": "application/json"
+    }
+  ],
+  "items": [
+    {
+      "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+      "item_id": "missing-semantics-dependency",
+      "item_version": 1,
+      "snapshot": {
+        "name": "合成边界：missing-semantics-dependency",
+        "body": {
+          "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d",
+          "media_type": "text/markdown",
+          "coverage": "full"
+        },
+        "dependencies": [
+          {
+            "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+            "item_id": "required-definition-absent",
+            "item_version": 7,
+            "expected_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "required_for": "semantics",
+            "strength": "required",
+            "scope": "所需准确v7定义，材料未随包提供"
+          }
+        ],
+        "semantics": [
+          {
+            "sha256": "34d05bae279ec29e1756307f4dc30404c732288e727d8dc2ac26a9b23cc966b2",
+            "schema_id": "urn:knowledge-semantics:0.1",
+            "schema_version": "0.1.0"
+          }
+        ]
+      },
+      "declared_fingerprint": "ee3d2da0b421fbbaad7c8e68b408dd864798fc14e6556e6ce13d52e63e34ce18"
+    }
+  ]
+}

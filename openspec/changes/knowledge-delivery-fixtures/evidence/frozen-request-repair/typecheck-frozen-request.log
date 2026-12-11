@@ -1,0 +1,9 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+tests/fixtures/knowledge-delivery-packages-builder.ts(57,8): error TS2375: Type '{ category: KnowledgeCategory; summary: string; owner: string | null; tags: string[]; scope: string; conditions: string; validFrom: string | null; validUntil: string | null; source: string; externalConfirmation: { by: string | null; at: string | null; }; ... 4 more ...; originals: never[]; }' is not assignable to type 'KnowledgeSnapshot' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'sources' are incompatible.
+    Type 'KnowledgeSourceRef[]' is not assignable to type 'KnowledgeSourceSnapshot[]'.
+      Type 'KnowledgeSourceRef' is not assignable to type 'KnowledgeSourceSnapshot'.
+        Type '{ kind: "knowledge"; workspaceId: string; id: string; version: number; fingerprint: string; }' is missing the following properties from type 'KnowledgeSourceSnapshot': reference, title, representation, textSha256, and 2 more.

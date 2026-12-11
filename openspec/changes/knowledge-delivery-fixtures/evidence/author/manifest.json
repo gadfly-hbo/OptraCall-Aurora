@@ -1,0 +1,21 @@
+{
+  "typecheck-first.log": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+  "full-audit.log": "6d8c5c8f3d7684adb070417bd608d01ae90aa3dc26a65af03ffda4955f38d9a3",
+  "full-build.log": "058f6f9b6e3701d63e2286672303e84ab3f2e6ee7401a16051184697cc8970cb",
+  "coverage-initial-failure.txt": "3082b1daef93abd70dff292fcbd5daa8a22d6d76dae7be9178dac1a1fb9f2743",
+  "typecheck-complete.log": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+  "generate-first.log": "1643bf6d7c175df8061cfb40901b7b3723be01630ca50f4e3fd694453a784a41",
+  "cross-implementation.json": "4b6e49abd88df238676af2aca87108c6496cd8cf5daab02ace814ce828bd0f35",
+  "run-check.py": "c615d49f0648f6b1bd6aa917606e963710299c7de166f9223788793404e59035",
+  "cross-implementation.py": "474b48fda15230c067c1f3f7f86270198e291abeb684dbe09ce332ba28284a51",
+  "full-smoke.log": "3f48ed77f1f7241e304635dadd0d9dee72d2c1e648471dd818e69a7c472e146a",
+  "scope-draft.md": "5e9467c623629edbc855a0e99ad49e9f384d394097e06d2e73eabe30d9c5d860",
+  "fixtures-red.log": "238a6ec5ba4a6a57b93b80fa662c07626df3e64642726b8cb10718375d1b3cc9",
+  "full-boundaries.log": "1735e1ddab6a2dae4a37fd86d7f7916a054c7dad621e81b955c2e35722977bc0",
+  "readset.json": "1bad1b9230608bacf8233eeee3ba915f6778ef4abd987583aab6f2de36e2f12d",
+  "full-typecheck.log": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b",
+  "full-check-results.json": "4617caad68a810ef71f83191d6e73e070950539b87e24f10bd5d6c32805ac9cd",
+  "fixtures-first-green.log": "78405269b220b19ad71a790ddb1a1693af5542cea3d8087d4b42011381c9c78e",
+  "fixtures-complete-first.log": "f11306fc9c735fe5121cbdf5423fa75e2389f3161a0ff66d407dc9d14ff8b027",
+  "full-core.log": "3952e6ee47ab1e3910dd2a714fbc2bf016000d5e14837d652163702ed2d1ec19"
+}

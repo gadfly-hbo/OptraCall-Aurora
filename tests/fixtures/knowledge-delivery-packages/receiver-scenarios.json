@@ -1,0 +1,422 @@
+{
+  "contract": "aurora.synthetic-receiver-scenarios/1",
+  "synthetic": true,
+  "executed": false,
+  "consumer": "KC4 actual receiver tests, not producer manifest",
+  "digestContract": "Existing BE02 requestDigest(workspaceId,actor,{action:digestAction,input:request}); fixture action is not a registered production command",
+  "scenarios": [
+    {
+      "id": "same-version-conflict",
+      "packages": [
+        "normal-minimal",
+        "same-version-different"
+      ],
+      "expected": "same producer/package/item/version with different formal fingerprints: conflict; preserve both; no automatic increment"
+    },
+    {
+      "id": "concurrent-local-baseline",
+      "package": "normal-three",
+      "precondition": {
+        "kind": "synthetic_seed_plan_not_executed",
+        "actor": {
+          "kind": "local",
+          "id": "synthetic-receiver",
+          "name": "合成接收者"
+        },
+        "localKnowledge": {
+          "workspaceId": "55555555-5555-4555-8555-555555555555",
+          "id": "66666666-6666-4666-8666-666666666666",
+          "version": 2,
+          "revision": 4,
+          "snapshot": {
+            "name": "合成本地准确基准",
+            "body": "仅用于KC4种子计划：本地v2，revision4。",
+            "category": "未分类",
+            "summary": "",
+            "owner": null,
+            "tags": [],
+            "scope": "",
+            "conditions": "",
+            "validFrom": null,
+            "validUntil": null,
+            "source": "",
+            "externalConfirmation": {
+              "by": null,
+              "at": null
+            },
+            "semantics": {
+              "concepts": "",
+              "aliases": "",
+              "entities": "",
+              "mappings": "",
+              "relations": "",
+              "note": "",
+              "rawJson": null
+            },
+            "originals": []
+          },
+          "fingerprint": "045e768a0221ca27728459be40c9669766ec31977e4a1b65f52ae5822765c477"
+        },
+        "absentLocalIds": [
+          "77777777-7777-4777-8777-777777777777"
+        ],
+        "qualification": "future_host_check_required"
+      },
+      "request": {
+        "workspaceId": "55555555-5555-4555-8555-555555555555",
+        "operationId": "33333333-3333-4333-8333-333333333333",
+        "intent": "receive_knowledge",
+        "package": {
+          "producer_id": "urn:uuid:22222222-2222-4222-8222-222222222222",
+          "package_id": "synthetic-contract-suite",
+          "package_version": 1,
+          "manifestDigest": "15ba069335b1bfbb004da3652fdc1fd269c1ea9581e33b377472496f6acb4ba4",
+          "transport": {
+            "kind": "zip_fixture",
+            "path": "archives/normal-three.zip",
+            "sha256": "70290e2e1e692b56471379bae97d867caa32c4997224bc7d695262440ebae615",
+            "sizeBytes": 15338
+          }
+        },
+        "selections": [
+          {
+            "index": 0,
+            "external": {
+              "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+              "item_id": "synthetic-definition",
+              "item_version": 1,
+              "fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073"
+            },
+            "action": "revise",
+            "targetId": "66666666-6666-4666-8666-666666666666",
+            "localBaseline": {
+              "workspaceId": "55555555-5555-4555-8555-555555555555",
+              "id": "66666666-6666-4666-8666-666666666666",
+              "revision": 4,
+              "version": 2,
+              "fingerprint": "045e768a0221ca27728459be40c9669766ec31977e4a1b65f52ae5822765c477"
+            },
+            "scopes": [
+              "body",
+              "metadata",
+              "sources",
+              "semantic_materials",
+              "verification_materials"
+            ],
+            "semanticActivation": "not_requested",
+            "materialDigests": [
+              "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+              "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace",
+              "972bdb458e3351c9ba53f550528f4c313eeb2121c0e4f6eef7dcd99fb526f890",
+              "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0"
+            ]
+          },
+          {
+            "index": 2,
+            "external": {
+              "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+              "item_id": "synthetic-field-mapping",
+              "item_version": 1,
+              "fingerprint": "fc4d9597c2810d69394e452ca6a9d49c91e93f24145405565d4ae5604e73ce3b"
+            },
+            "action": "new",
+            "targetId": "77777777-7777-4777-8777-777777777777",
+            "localBaseline": null,
+            "scopes": [
+              "body",
+              "metadata",
+              "sources",
+              "semantic_materials",
+              "verification_materials"
+            ],
+            "semanticActivation": "not_requested",
+            "materialDigests": [
+              "4a9631a91a28b7277ef402a71863b41189671d606785b121055dd97faf098a25",
+              "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74",
+              "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+              "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0"
+            ]
+          }
+        ]
+      },
+      "digestAction": "fixture.knowledge.receive",
+      "requestDigest": "14b455869447e6e94717eaae4004d5b95730b43269100934259506d11718eb9e",
+      "observedLocalKnowledge": {
+        "workspaceId": "55555555-5555-4555-8555-555555555555",
+        "id": "66666666-6666-4666-8666-666666666666",
+        "version": 3,
+        "revision": 5,
+        "snapshot": {
+          "name": "合成本地准确基准",
+          "body": "另一操作提交的合成新正文；本地v3，revision5。",
+          "category": "未分类",
+          "summary": "",
+          "owner": null,
+          "tags": [],
+          "scope": "",
+          "conditions": "",
+          "validFrom": null,
+          "validUntil": null,
+          "source": "",
+          "externalConfirmation": {
+            "by": null,
+            "at": null
+          },
+          "semantics": {
+            "concepts": "",
+            "aliases": "",
+            "entities": "",
+            "mappings": "",
+            "relations": "",
+            "note": "",
+            "rawJson": null
+          },
+          "originals": []
+        },
+        "fingerprint": "c51c7908db746363e97e09f00ba749838a4d2c43931a8f577a2023fdc71fd6fb"
+      },
+      "expectedAffectedSelection": {
+        "index": 0,
+        "targetId": "66666666-6666-4666-8666-666666666666",
+        "baselineVersion": 2,
+        "baselineRevision": 4,
+        "observedVersion": 3,
+        "observedRevision": 5
+      },
+      "independentSelection": {
+        "index": 2,
+        "targetId": "77777777-7777-4777-8777-777777777777"
+      },
+      "expected": "only affected item conflict; preserve draft and successful independent items; no last-write-wins"
+    },
+    {
+      "id": "lost-ack-unknown",
+      "package": "normal-three",
+      "precondition": {
+        "kind": "synthetic_seed_plan_not_executed",
+        "actor": {
+          "kind": "local",
+          "id": "synthetic-receiver",
+          "name": "合成接收者"
+        },
+        "localKnowledge": {
+          "workspaceId": "55555555-5555-4555-8555-555555555555",
+          "id": "66666666-6666-4666-8666-666666666666",
+          "version": 2,
+          "revision": 4,
+          "snapshot": {
+            "name": "合成本地准确基准",
+            "body": "仅用于KC4种子计划：本地v2，revision4。",
+            "category": "未分类",
+            "summary": "",
+            "owner": null,
+            "tags": [],
+            "scope": "",
+            "conditions": "",
+            "validFrom": null,
+            "validUntil": null,
+            "source": "",
+            "externalConfirmation": {
+              "by": null,
+              "at": null
+            },
+            "semantics": {
+              "concepts": "",
+              "aliases": "",
+              "entities": "",
+              "mappings": "",
+              "relations": "",
+              "note": "",
+              "rawJson": null
+            },
+            "originals": []
+          },
+          "fingerprint": "045e768a0221ca27728459be40c9669766ec31977e4a1b65f52ae5822765c477"
+        },
+        "absentLocalIds": [
+          "77777777-7777-4777-8777-777777777777"
+        ],
+        "qualification": "future_host_check_required"
+      },
+      "request": {
+        "workspaceId": "55555555-5555-4555-8555-555555555555",
+        "operationId": "44444444-4444-4444-8444-444444444444",
+        "intent": "receive_knowledge",
+        "package": {
+          "producer_id": "urn:uuid:22222222-2222-4222-8222-222222222222",
+          "package_id": "synthetic-contract-suite",
+          "package_version": 1,
+          "manifestDigest": "15ba069335b1bfbb004da3652fdc1fd269c1ea9581e33b377472496f6acb4ba4",
+          "transport": {
+            "kind": "zip_fixture",
+            "path": "archives/normal-three.zip",
+            "sha256": "70290e2e1e692b56471379bae97d867caa32c4997224bc7d695262440ebae615",
+            "sizeBytes": 15338
+          }
+        },
+        "selections": [
+          {
+            "index": 0,
+            "external": {
+              "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+              "item_id": "synthetic-definition",
+              "item_version": 1,
+              "fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073"
+            },
+            "action": "revise",
+            "targetId": "66666666-6666-4666-8666-666666666666",
+            "localBaseline": {
+              "workspaceId": "55555555-5555-4555-8555-555555555555",
+              "id": "66666666-6666-4666-8666-666666666666",
+              "revision": 4,
+              "version": 2,
+              "fingerprint": "045e768a0221ca27728459be40c9669766ec31977e4a1b65f52ae5822765c477"
+            },
+            "scopes": [
+              "body",
+              "metadata",
+              "sources",
+              "semantic_materials",
+              "verification_materials"
+            ],
+            "semanticActivation": "not_requested",
+            "materialDigests": [
+              "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+              "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace",
+              "972bdb458e3351c9ba53f550528f4c313eeb2121c0e4f6eef7dcd99fb526f890",
+              "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0"
+            ]
+          },
+          {
+            "index": 2,
+            "external": {
+              "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+              "item_id": "synthetic-field-mapping",
+              "item_version": 1,
+              "fingerprint": "fc4d9597c2810d69394e452ca6a9d49c91e93f24145405565d4ae5604e73ce3b"
+            },
+            "action": "new",
+            "targetId": "77777777-7777-4777-8777-777777777777",
+            "localBaseline": null,
+            "scopes": [
+              "body",
+              "metadata",
+              "sources",
+              "semantic_materials",
+              "verification_materials"
+            ],
+            "semanticActivation": "not_requested",
+            "materialDigests": [
+              "4a9631a91a28b7277ef402a71863b41189671d606785b121055dd97faf098a25",
+              "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74",
+              "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+              "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0"
+            ]
+          }
+        ]
+      },
+      "digestAction": "fixture.knowledge.receive",
+      "requestDigest": "b3682c01b411bc84808cf4d919e69651e96bc40016e0a959af429d3bd7a2b32d",
+      "transport": "lost acknowledgement after possible commit",
+      "recoveryQueries": [
+        {
+          "workspaceId": "55555555-5555-4555-8555-555555555555",
+          "operationId": "44444444-4444-4444-8444-444444444444"
+        },
+        {
+          "workspaceId": "55555555-5555-4555-8555-555555555555",
+          "operationId": "44444444-4444-4444-8444-444444444444"
+        }
+      ],
+      "retryRequest": {
+        "workspaceId": "55555555-5555-4555-8555-555555555555",
+        "operationId": "44444444-4444-4444-8444-444444444444",
+        "intent": "receive_knowledge",
+        "package": {
+          "producer_id": "urn:uuid:22222222-2222-4222-8222-222222222222",
+          "package_id": "synthetic-contract-suite",
+          "package_version": 1,
+          "manifestDigest": "15ba069335b1bfbb004da3652fdc1fd269c1ea9581e33b377472496f6acb4ba4",
+          "transport": {
+            "kind": "zip_fixture",
+            "path": "archives/normal-three.zip",
+            "sha256": "70290e2e1e692b56471379bae97d867caa32c4997224bc7d695262440ebae615",
+            "sizeBytes": 15338
+          }
+        },
+        "selections": [
+          {
+            "index": 0,
+            "external": {
+              "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+              "item_id": "synthetic-definition",
+              "item_version": 1,
+              "fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073"
+            },
+            "action": "revise",
+            "targetId": "66666666-6666-4666-8666-666666666666",
+            "localBaseline": {
+              "workspaceId": "55555555-5555-4555-8555-555555555555",
+              "id": "66666666-6666-4666-8666-666666666666",
+              "revision": 4,
+              "version": 2,
+              "fingerprint": "045e768a0221ca27728459be40c9669766ec31977e4a1b65f52ae5822765c477"
+            },
+            "scopes": [
+              "body",
+              "metadata",
+              "sources",
+              "semantic_materials",
+              "verification_materials"
+            ],
+            "semanticActivation": "not_requested",
+            "materialDigests": [
+              "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+              "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace",
+              "972bdb458e3351c9ba53f550528f4c313eeb2121c0e4f6eef7dcd99fb526f890",
+              "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0"
+            ]
+          },
+          {
+            "index": 2,
+            "external": {
+              "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+              "item_id": "synthetic-field-mapping",
+              "item_version": 1,
+              "fingerprint": "fc4d9597c2810d69394e452ca6a9d49c91e93f24145405565d4ae5604e73ce3b"
+            },
+            "action": "new",
+            "targetId": "77777777-7777-4777-8777-777777777777",
+            "localBaseline": null,
+            "scopes": [
+              "body",
+              "metadata",
+              "sources",
+              "semantic_materials",
+              "verification_materials"
+            ],
+            "semanticActivation": "not_requested",
+            "materialDigests": [
+              "4a9631a91a28b7277ef402a71863b41189671d606785b121055dd97faf098a25",
+              "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74",
+              "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+              "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0"
+            ]
+          }
+        ]
+      },
+      "retryRequestDigest": "b3682c01b411bc84808cf4d919e69651e96bc40016e0a959af429d3bd7a2b32d",
+      "observation": "unknown; commit not inferred from transport",
+      "expected": "query original operation; unavailable/not-found remains unknown; no duplicate replay or new operation id"
+    },
+    {
+      "id": "partial-selected",
+      "package": "partial-items",
+      "selected": [
+        0,
+        1
+      ],
+      "expected": "eligible item can continue, blocked selected item retains reason; no false whole-pack rollback or success"
+    }
+  ]
+}

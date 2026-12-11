@@ -1,0 +1,40 @@
+{
+  "schema_id": "urn:knowledge-semantics:0.1",
+  "schema_version": "0.1.0",
+  "objects": [
+    {
+      "id": "a",
+      "type": "concept",
+      "name": "合成甲"
+    },
+    {
+      "id": "b",
+      "type": "concept",
+      "name": "合成乙"
+    }
+  ],
+  "statements": [
+    {
+      "statement_id": "ab",
+      "assertion_kind": "candidate",
+      "subject": {
+        "id": "a"
+      },
+      "predicate": "related_to",
+      "object": {
+        "id": "b"
+      }
+    },
+    {
+      "statement_id": "ba",
+      "assertion_kind": "inference",
+      "subject": {
+        "id": "b"
+      },
+      "predicate": "related_to",
+      "object": {
+        "id": "a"
+      }
+    }
+  ]
+}

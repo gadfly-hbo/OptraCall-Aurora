@@ -1,0 +1,62 @@
+{
+  "author_cross_implementation": true,
+  "not_non_author_review": true,
+  "packages": [
+    {
+      "package": "normal-minimal",
+      "files": 2,
+      "standard_zip_crc_and_exact_bytes": true,
+      "independent_ascii_key_safe_integer_jcs": true
+    },
+    {
+      "package": "normal-three",
+      "files": 9,
+      "standard_zip_crc_and_exact_bytes": true,
+      "independent_ascii_key_safe_integer_jcs": true
+    },
+    {
+      "package": "same-version-different",
+      "files": 2,
+      "standard_zip_crc_and_exact_bytes": true,
+      "independent_ascii_key_safe_integer_jcs": true
+    },
+    {
+      "package": "unsupported-semantics",
+      "files": 3,
+      "standard_zip_crc_and_exact_bytes": true,
+      "independent_ascii_key_safe_integer_jcs": true
+    },
+    {
+      "package": "missing-body-dependency",
+      "files": 2,
+      "standard_zip_crc_and_exact_bytes": true,
+      "independent_ascii_key_safe_integer_jcs": true
+    },
+    {
+      "package": "missing-semantics-dependency",
+      "files": 3,
+      "standard_zip_crc_and_exact_bytes": true,
+      "independent_ascii_key_safe_integer_jcs": true
+    },
+    {
+      "package": "link-only",
+      "files": 2,
+      "standard_zip_crc_and_exact_bytes": true,
+      "independent_ascii_key_safe_integer_jcs": true
+    },
+    {
+      "package": "partial-items",
+      "files": 2,
+      "standard_zip_crc_and_exact_bytes": true,
+      "independent_ascii_key_safe_integer_jcs": true
+    },
+    {
+      "package": "legal-semantic-cycle",
+      "files": 3,
+      "standard_zip_crc_and_exact_bytes": true,
+      "independent_ascii_key_safe_integer_jcs": true
+    }
+  ],
+  "repacked_standard_deflate_exact_bytes": true,
+  "no_extract_no_execution_no_network": true
+}

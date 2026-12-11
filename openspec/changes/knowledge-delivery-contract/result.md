@@ -37,3 +37,11 @@
 实际修正c707 head run **48757001595** 双SUCCESS：Node25 job **149886912389**、Node26 job **149886911783**，原日志含完整checkout c707，各 **313核心**、Node26全 **173浏览器**，0fail/cancel/skip，type/bounds/build/smoke/audit0；Node25浏览器按CI不运行。两个新增格式反例实际在固定CI内运行通过。原decoded logs逐字读回一致后原字节归档，不把工作流元数据绿替代实际计数。
 
 本轮最后仅静态结果/任务、独立报告及日志归档，产品/测试/Schema/依赖/配置/原输入不再变；仍待末静态非作者核定沿用、最终head/PR/main实际CI、squash合并和最终精确回读结案。按用户连续授权完成后继续KC2，不停止在本包，不提前称KC48/第3/第4步完成。
+
+## 最终工程结案（覆盖上文当时待办身份）
+
+[PR61](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/61) 已squash合并 main **b7d5027a8287d37d1b938e6aca0fdebbea1cd2d2**，本地main安全FF，原attachments保留。工单60最终 [7616968207](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/60#issuecomment-7616968207)全文精确回读并closed/completed。末静态65518a85ab650ac24cf05ec257b8c73aa65f20bb、PR合成86c0155d7ed70d8bbfa7d76a198c545cdfdf41a7与main的tree同为012d999c8c2b0482cc94c46279c467b72cd91ca5，实际Git数据和本地核。独立静态报告7616654573 SHA256 7ad6dfd8cfa8c4050b635edd630e1fc1d4dfafe6828fc8b38684e9f21216d29c原件见evidence/final-delivery，原c707完整矩阵有效。
+
+实际最终head run48758159301（Node25 job149890864589、Node26 job149890864183）、PR run48758648510（Node25 job149892535698、Node26 job149892536142）、main run48759561299（Node25 job149895662408、Node26 job149895661855）均SUCCESS，各313核心、Node26全173浏览器，0fail/cancel/skip及type/bounds/build/smoke/audit0，Node25按CI不运行浏览器。原decoded日志逐字比对后保全在evidence/final-delivery，不仅凭workflow元数据绿。原fe两P2/REQUEST_CHANGES、旧首稿与RED保留，不追溯称首候选格式缺口通过。
+
+仅KC1交付，真实读包/准确依赖/正式接收/来源映射/语义引擎/专业质量仍未由本包完成，KC48和整阶段不提前结案。随后已领取工单62/KC2（7616986719全文精确回读），继续既定第3/4步；两Mac不操作。末静态与最终三轮证据和同源结果在KC2作最小闭环归档，不递归另开KC1文档PR。

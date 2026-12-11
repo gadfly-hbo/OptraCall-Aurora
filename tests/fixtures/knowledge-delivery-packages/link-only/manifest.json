@@ -1,0 +1,38 @@
+{
+  "contract_id": "knowledge-delivery",
+  "contract_version": "0.1.0",
+  "schema_id": "urn:knowledge-delivery:manifest:0.1",
+  "producer_id": "urn:uuid:22222222-2222-4222-8222-222222222222",
+  "package_id": "link-only",
+  "package_version": 1,
+  "producer_name": "Aurora 合成合同样例",
+  "description": "仅合成机制验收，不是企业制度或真实业务效果",
+  "files": [
+    {
+      "path": "evidence/link.json",
+      "sha256": "8e8d40118c3b0771c3f0ef2a6f0fb0d5c93fb639547a7fc0c9caa60ea94b710f",
+      "size_bytes": 137,
+      "media_type": "application/json"
+    }
+  ],
+  "items": [
+    {
+      "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+      "item_id": "link-only",
+      "item_version": 1,
+      "snapshot": {
+        "name": "合成边界：link-only",
+        "sources": [
+          {
+            "source_id": "link",
+            "representation": "link",
+            "url": "https://example.invalid/never-fetched",
+            "rights": {
+              "status": "unknown"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "author_cross_implementation": true,
+  "not_non_author_review": true,
+  "scenarios": [
+    {
+      "scenario": "concurrent-local-baseline",
+      "request_digest": "14b455869447e6e94717eaae4004d5b95730b43269100934259506d11718eb9e",
+      "selected_indices": [
+        0,
+        2
+      ],
+      "cross_implementation_hashes_and_exact_refs": true,
+      "receiver_executed": false
+    },
+    {
+      "scenario": "lost-ack-unknown",
+      "request_digest": "b3682c01b411bc84808cf4d919e69651e96bc40016e0a959af429d3bd7a2b32d",
+      "selected_indices": [
+        0,
+        2
+      ],
+      "cross_implementation_hashes_and_exact_refs": true,
+      "receiver_executed": false
+    }
+  ]
+}

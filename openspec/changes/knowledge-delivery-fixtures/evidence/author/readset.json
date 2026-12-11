@@ -1,0 +1,8 @@
+{
+  "reference/optracall/openspec/changes/management-hub-knowledge-contract/spec.md": "277d338bd8f248cea58836b2a8c214ba591767eeff680aff050089f179819c03",
+  "reference/optracall/openspec/changes/management-hub-knowledge-contract/tasks.md": "50b023a7dad406495b92ecabd8b57a03954f26c192dbb53ffb452b478d5786b7",
+  "contracts/knowledge-delivery/0.1.0/manifest.schema.json": "3de434d96f2717825949e533798d4ced864150c12717ca1f1d56d75619ba7f77",
+  "contracts/knowledge-delivery/0.1.0/semantics.schema.json": "e71237c933b7d613915494bf6706b20719c3c5a93dc6714d3c48f2fdda67494f",
+  "contracts/knowledge-delivery/0.1.0/compatibility.json": "2b7f8c74035ca537569ac0779c1fa4aebfa36adeeb4a7a5602ccc372e023e524",
+  "docs/v0.1.0-execution-plan.md": "8a187163b8a822b6329210d2686aecefd82dcd35b130e4f8fce6b808276d93a1"
+}

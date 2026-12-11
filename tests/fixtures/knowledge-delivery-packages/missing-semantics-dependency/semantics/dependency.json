@@ -1,0 +1,30 @@
+{
+  "schema_id": "urn:knowledge-semantics:0.1",
+  "schema_version": "0.1.0",
+  "objects": [
+    {
+      "id": "local",
+      "type": "concept",
+      "name": "合成本地对象"
+    }
+  ],
+  "statements": [
+    {
+      "statement_id": "needs-accurate",
+      "assertion_kind": "candidate",
+      "subject": {
+        "id": "local"
+      },
+      "predicate": "depends_on",
+      "object": {
+        "external": {
+          "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+          "item_id": "required-definition-absent",
+          "item_version": 7,
+          "expected_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "object_id": "absent"
+      }
+    }
+  ]
+}
