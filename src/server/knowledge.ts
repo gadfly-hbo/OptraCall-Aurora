@@ -3,7 +3,7 @@ import type {DatabaseSync,SQLOutputValue,SQLInputValue} from 'node:sqlite';
 import type {LocalActor} from '../shared/root-contracts.ts';
 import type {ContentCommands,StoredContent} from '../shared/content-contracts.ts';
 import type {KnowledgeAsset,KnowledgeCommands,KnowledgeSnapshot,KnowledgeReceipt,KnowledgeVersion,KnowledgeHistory,KnowledgeDirectory,KnowledgeListItem} from '../shared/knowledge-contracts.ts';
-import {parseKnowledgeWrite,parseKnowledgeQuery,knowledgeInteger,KnowledgeInputError} from '../shared/knowledge-input.ts';
+import {parseKnowledgeWrite,parseKnowledgeQuery,parseKnowledgeName,knowledgeInteger,KnowledgeInputError} from '../shared/knowledge-input.ts';
 import {canonicalJson} from '../shared/canonical-json.ts';
 import {ContentError} from './content-errors.ts';
 import type {RootStoredResult,RootErrorCode} from './root-commands.ts';
@@ -26,6 +26,7 @@ export function createKnowledgeCommands(db:DatabaseSync,p:Port):KnowledgeCommand
  }
  function read<T>(fn:()=>T):T{const own=!db.isTransaction;if(own)db.exec('BEGIN');try{const result=fn();if(own)db.exec('COMMIT');return result;}catch(e){if(own&&db.isTransaction)try{db.exec('ROLLBACK');}catch{try{db.close();}catch{}p.fail('STORAGE_UNKNOWN');}throw e;}}
  return {
+  nameMatches(space,value,excludeId){p.scope(space);const name=parse(()=>parseKnowledgeName(value));p.uuid(excludeId);const row=db.prepare("SELECT count(*) n FROM knowledge_assets a JOIN knowledge_versions v ON v.workspace_id=a.workspace_id AND v.knowledge_id=a.id AND v.version=a.current_version WHERE a.workspace_id=? AND a.id<>? AND json_extract(v.metadata_json,'$.name')=?").get(w,excludeId,name)!;return {contract:'aurora.knowledge-name-check/1',workspaceId:w,name,excludeId,matched:Number(row.n)};},
   get,version:(space,id,n)=>read(()=>version(space,id,n)),
   async confirm(value,signal){
    p.scope(value?.workspaceId);const input=parse(()=>parseKnowledgeWrite(value)),request={action:'knowledge-confirm',input};
@@ -51,7 +52,7 @@ export function createKnowledgeCommands(db:DatabaseSync,p:Port):KnowledgeCommand
   directory(space,query){p.scope(space);const q=parse(()=>parseKnowledgeQuery(query));return read(()=>{
    const where=['a.workspace_id=?'],args:SQLInputValue[]=[w],m=(path:string)=>`json_extract(v.metadata_json,'$.${path}')`,like=(s:string)=>'%'+s.replace(/[\\%_]/gu,'\\$&')+'%';
    if(q.category){where.push(m('category')+'=?');args.push(q.category);}if(q.owner){where.push(m('owner')+'=?');args.push(q.owner);}if(q.tag){where.push(`EXISTS(SELECT 1 FROM json_each(v.metadata_json,'$.tags') WHERE value=?)`);args.push(q.tag);}
-   if(q.q){const fields=[m('name'),m('summary'),...(q.body?['v.body']:[])];where.push('('+fields.map(f=>`${f} LIKE ? ESCAPE '\\'`).join(' OR ')+` OR EXISTS(SELECT 1 FROM json_each(v.metadata_json,'$.tags') WHERE value LIKE ? ESCAPE '\\'))`);args.push(...Array(fields.length+1).fill(like(q.q)));}
+   if(q.q){const fields=[m('name'),m('summary'),m('category'),...(q.body?['v.body']:[])];where.push('('+fields.map(f=>`${f} LIKE ? ESCAPE '\\'`).join(' OR ')+` OR EXISTS(SELECT 1 FROM json_each(v.metadata_json,'$.tags') WHERE value LIKE ? ESCAPE '\\'))`);args.push(...Array(fields.length+1).fill(like(q.q)));}
    const from=' FROM knowledge_assets a JOIN knowledge_versions v ON v.workspace_id=a.workspace_id AND v.knowledge_id=a.id AND v.version=a.current_version WHERE '+where.join(' AND '),matched=Number(db.prepare('SELECT count(*) n'+from).get(...args)!.n),totalReadable=Number(db.prepare('SELECT count(*) n FROM knowledge_assets WHERE workspace_id=?').get(w)!.n);
    const rows=db.prepare(`SELECT a.*,${m('name')} name,${m('category')} category,${m('summary')} summary,${m('owner')} owner,${m('tags')} tags`+from+' ORDER BY a.updated_at DESC,a.id LIMIT ? OFFSET ?').all(...args,q.limit,q.offset);
    const items:KnowledgeListItem[]=rows.map(r=>({...asset(r),name:String(r.name),category:String(r.category) as KnowledgeListItem['category'],summary:String(r.summary),owner:r.owner===null?null:String(r.owner),tags:JSON.parse(String(r.tags)) as string[]}));

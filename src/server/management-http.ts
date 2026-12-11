@@ -49,6 +49,7 @@ export async function handleManagementRequest(request: IncomingMessage, response
 }): Promise<boolean> {
   const pathname = request.url?.split('?', 1)[0] ?? '';
   const knowledgeMatch=/^\/api\/knowledge(?:\/([0-9a-f-]{36})(?:\/(confirm|versions)(?:\/([1-9][0-9]*)(?:\/originals\/([0-9a-f-]{36}))?)?)?)?$/u.exec(pathname);
+  const knowledgeNameMatch=pathname==='/api/knowledge/name-check';
   const match = /^\/api\/(cases|projects)(?:\/([0-9a-f-]{36})(?:\/(update|status|close|reopen))?)?$/u.exec(pathname);
   const planningMatch=/^\/api\/cases\/([0-9a-f-]{36})\/planning(?:\/([0-9a-f-]{36}))?$/u.exec(pathname);
   const selfMatch=/^\/api\/(tasks|cases)\/([0-9a-f-]{36})\/self-completions$/u.exec(pathname);
@@ -64,14 +65,15 @@ export async function handleManagementRequest(request: IncomingMessage, response
   const briefUsageMatch=/^\/api\/projects\/([0-9a-f-]{36})\/brief-uses$/u.exec(pathname);
   const briefMatch=/^\/api\/tasks\/([0-9a-f-]{36})\/brief(?:\/(draft|save|versions)(?:\/([1-9][0-9]*))?)?$/u.exec(pathname);
   const taskMatch = /^\/api\/tasks(?:\/([0-9a-f-]{36})(?:\/(update|organize|associate|terminate|restore|history))?)?$/u.exec(pathname);
-  if (!knowledgeMatch && !selfMatch && !goalGSAMatch && !strategyMatch && !taskStrategyMatch && !goalMatch && !caseGoalMatch && !caseUsageMatch && !planningMatch && !match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management' && pathname !== '/api/mail' && pathname !== '/api/decision-map') return false;
+  if (!knowledgeMatch && !knowledgeNameMatch && !selfMatch && !goalGSAMatch && !strategyMatch && !taskStrategyMatch && !goalMatch && !caseGoalMatch && !caseUsageMatch && !planningMatch && !match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management' && pathname !== '/api/mail' && pathname !== '/api/decision-map') return false;
   const { commands: c, workspace, actor } = context;
   try {
-    if(knowledgeMatch){
-      const id=knowledgeMatch[1],action=knowledgeMatch[2],number=knowledgeMatch[3],contentId=knowledgeMatch[4],query=new URLSearchParams(request.url?.split('?')[1]);
+    if(knowledgeMatch||knowledgeNameMatch){
+      const id=knowledgeMatch?.[1],action=knowledgeMatch?.[2],number=knowledgeMatch?.[3],contentId=knowledgeMatch?.[4],query=new URLSearchParams(request.url?.split('?')[1]);
       if(new Set(query.keys()).size!==query.size)throw new RequestError(400,'INVALID_INPUT');
       if(request.method==='GET'){
-        if(!id){const allowed=['q','category','tag','owner','body','offset','limit'];if([...query.keys()].some(k=>!allowed.includes(k))||query.has('body')&&!['0','1'].includes(query.get('body')!))throw new RequestError(400,'INVALID_INPUT');
+        if(knowledgeNameMatch){if(query.size!==2||[...query.keys()].some(k=>!['name','excludeId'].includes(k)))throw new RequestError(400,'INVALID_INPUT');json(response,200,c.knowledge.nameMatches(workspace.id,query.get('name')!,query.get('excludeId')!));}
+        else if(!id){const allowed=['q','category','tag','owner','body','offset','limit'];if([...query.keys()].some(k=>!allowed.includes(k))||query.has('body')&&!['0','1'].includes(query.get('body')!))throw new RequestError(400,'INVALID_INPUT');
           const filters:Partial<KnowledgeQuery>={};for(const k of ['q','category','tag','owner'] as const)if(query.has(k))filters[k]=query.get(k)!;
           for(const k of ['offset','limit'] as const)if(query.has(k)){if(!/^(0|[1-9][0-9]*)$/u.test(query.get(k)!))throw new RequestError(400,'INVALID_INPUT');filters[k]=Number(query.get(k));}if(query.has('body'))filters.body=query.get('body')==='1';
           json(response,200,c.knowledge.directory(workspace.id,filters));

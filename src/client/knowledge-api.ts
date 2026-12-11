@@ -2,8 +2,8 @@ import {createManagementClient,ManagementClientError,managementValidation as v} 
 import {storedContent} from './content-api.ts';
 import {canonicalJson} from '../shared/canonical-json.ts';
 import {knowledgeDraft,emptyKnowledgeSnapshot} from '../shared/knowledge-contracts.ts';
-import {parseKnowledgeWrite,parseKnowledgeSnapshot,parseKnowledgeQuery} from '../shared/knowledge-input.ts';
-import type {KnowledgeAsset,KnowledgeVersion,KnowledgeDetail,KnowledgeWriteInput,KnowledgeReceipt,KnowledgeDirectory,KnowledgeQuery,KnowledgeHistory} from '../shared/knowledge-contracts.ts';
+import {parseKnowledgeWrite,parseKnowledgeSnapshot,parseKnowledgeQuery,parseKnowledgeName} from '../shared/knowledge-input.ts';
+import type {KnowledgeAsset,KnowledgeVersion,KnowledgeDetail,KnowledgeWriteInput,KnowledgeReceipt,KnowledgeDirectory,KnowledgeQuery,KnowledgeHistory,KnowledgeNameCheck} from '../shared/knowledge-contracts.ts';
 const hash=(x:unknown):x is string=>v.str(x)&&/^[a-f0-9]{64}$/u.test(x);
 const actor=(x:unknown)=>v.record(x)&&x.kind==='local'&&v.str(x.id)&&!!x.id.trim()&&v.str(x.name)&&!!x.name.trim();
 export function knowledgeAsset(x:unknown,w:string,id?:string):x is KnowledgeAsset{return v.record(x)&&v.id(x.id)&&(id===undefined||x.id===id)&&x.workspaceId===w&&v.integer(x.revision)&&x.revision>0&&v.integer(x.currentVersion)&&x.currentVersion>0&&x.currentVersion<=x.revision&&v.instant(x.createdAt)&&v.instant(x.updatedAt);}
@@ -26,6 +26,7 @@ export function createKnowledgeClient(fetchRequest:typeof fetch=globalThis.fetch
  async function checked(receipt:KnowledgeReceipt,write=false){try{await verify(receipt.version);return receipt;}catch{throw new ManagementClientError(write?'OUTCOME_UNKNOWN':'INVALID_RESPONSE');}}
  async function write(value:KnowledgeWriteInput,signal?:AbortSignal){const i=input(value),{id,...payload}=i;return checked(await request(`/api/knowledge/${id}/confirm`,(x):x is KnowledgeReceipt=>knowledgeReceipt(x,i),payload,signal),true);}
  return {
+  async nameMatches(w:string,value:string,excludeId:string,signal?:AbortSignal){let name:string;try{name=parseKnowledgeName(value);if(!v.id(w)||!v.id(excludeId))throw Error('Invalid identity');}catch{throw new ManagementClientError('INVALID_INPUT');}const params=new URLSearchParams({name,excludeId});return request('/api/knowledge/name-check?'+params,(x):x is KnowledgeNameCheck=>v.record(x)&&x.contract==='aurora.knowledge-name-check/1'&&x.workspaceId===w&&x.name===name&&x.excludeId===excludeId&&v.integer(x.matched),undefined,signal);},
   write,
   async version(w:string,id:string,n:number,signal?:AbortSignal):Promise<KnowledgeDetail>{const result=await request(`/api/knowledge/${encodeURIComponent(id)}/versions/${n}`,(x):x is KnowledgeDetail=>v.record(x)&&x.contract==='aurora.knowledge-version/1'&&knowledgeAsset(x.item,w,id)&&knowledgeVersion(x.version,w,id,n)&&x.item.currentVersion>=n,undefined,signal);await verify(result.version);signal?.throwIfAborted();return result;},
   current:(w:string,id:string,signal?:AbortSignal)=>request(`/api/knowledge/${encodeURIComponent(id)}`,(x):x is {contract:'aurora.knowledge/1';item:KnowledgeAsset}=>v.record(x)&&x.contract==='aurora.knowledge/1'&&knowledgeAsset(x.item,w,id),undefined,signal),

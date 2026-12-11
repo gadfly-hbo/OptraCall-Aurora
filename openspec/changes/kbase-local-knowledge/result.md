@@ -25,3 +25,11 @@
 补充隔离恢复实证：用git archive提取实际10c2f96的只读schema16服务源码（无新仓/安装/设备操作），从本包升级前已验证备份恢复到新的合成数据目录；旧服务实际打开schema16，workspace/原准确验收receipt/原件一致。直接用旧代码打开schema17安全拒绝且17原DB bytes不变；这是升级前快照的恢复，不承诺包含升级后的新写入，不自动覆盖运行数据。原源码/脚本/输出由root保管于/workspace/artifacts/kbase-rollback-check，verify.log与result.json可供非作者独立读核。
 
 当前runtime product源已固定待提交，最终源码SHA/构建manifest/真实截图将由提交后证据标明；docs/engineering-workflow.md原SHA d4ee757003bd9d0f84fb3a831b49c2c5591e29e2084285ddc9ca8322ac06e8f9保持，SDK/锁/CI/冻结/原747零改。覆盖仅KBASE partial及本包证据，未提前关闭K80/KC48后续责任。两Mac没有安装、更新或重启。
+
+## 首次完整候选复核与修正
+
+候选a90a53423593347f6c0cd1bd166889b077578607实际head push CI 48714446087通过：Node25/26各259核心、Node26浏览器158，构建/smoke/audit0，fail/cancel/skip=0。完整非作者实跑相同范围并核61文件、KB01–08、K80/KC48逐条责任、冻结04/实际产品及隔离schema16备份恢复；仍判FAIL，不以CI代验收。完整原报告已保存[工单54复核回执7610278424](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/54#issuecomment-7610278424)并全文精确回读，原报告SHA256 17d6223832c345ec47bef08fb729ee2666c63c7d427dd95950924ba6800d709f。未开PR、未取得本包截图确认。
+
+接受并修正三项P2：关键词查询遗漏分类；同名独立知识缺只读提示；无变化但填写说明的请求失ACK后，经全局原结果恢复会删除说明稿。分别补真实查询RED、真实name-check HTTP404 RED、全局失ACK恢复及共享保稿回归，保留旧失败。分类加入搜索，同名只读计数且不阻止另建独立身份；所有恢复入口统一settle策略，不造新版本、不假称说明已单独入记录。另将390表单明确设366px，避免native UA最大宽度缩至356；目录标题/分页置于同一白卡，沿04卡片层级，真实筛选与状态仍据本地服务，不搬演示Store。
+
+修正后核心262/262、知识浏览器13/13、类型/边界检查通过；日志core-cold-fixes.log、browser-cold-corrected.log。一次未带常用线程限制的检查有两个测试进程无断言退出，原cold-fixes-service-green.log保留；限制线程的同文件诊断6/6、全部相关子集22/22通过，未把环境原因当已证明或将原失败改绿。目录卡片对齐后的适用检查及最终完整源码/构建/图片/非作者/真实headCI另以工单54最终候选证据为准，不将旧候选CI沿用为修正版结果。正式PR及合并仍待门禁。

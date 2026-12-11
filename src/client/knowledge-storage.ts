@@ -41,7 +41,8 @@ export function holdKnowledge(key:string,state:KnowledgeDraftState,input:Knowled
 export function settleKnowledge(entry:KnowledgePending,receipt:KnowledgeReceipt|null,storage:Storage=localStorage){
  const w=entry.input.workspaceId,key=knowledgePendingPrefix(w)+entry.input.operationId,raw=storage.getItem(key);if(raw!==JSON.stringify(entry))throw Error('Original knowledge request changed');
  // Another tab's newer draft is never removed by an old response.
- if(storage.getItem(entry.draftKey)===entry.draftRaw){if(receipt)storage.removeItem(entry.draftKey);else{const state=JSON.parse(entry.draftRaw) as KnowledgeDraftState;storage.setItem(entry.draftKey,JSON.stringify({...state,pendingOperation:null}));}}
+ const keepExplanation=receipt!==null&&!receipt.changed&&!!entry.input.reason.trim();
+ if(storage.getItem(entry.draftKey)===entry.draftRaw){if(receipt&&!keepExplanation)storage.removeItem(entry.draftKey);else{const state=JSON.parse(entry.draftRaw) as KnowledgeDraftState;storage.setItem(entry.draftKey,JSON.stringify({...state,pendingOperation:null}));}}
  storage.removeItem(key);changed();
 }
 export function discardKnowledgeDraft(key:string,w:string,storage:Storage=localStorage){const state=readKnowledgeDraft(key,w,storage);if(state?.pendingOperation)throw Error('Original result must be resolved first');storage.removeItem(key);changed();}

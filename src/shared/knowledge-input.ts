@@ -10,10 +10,11 @@ export function knowledgeId(x:unknown):x is string{return typeof x==='string'&&/
 export function knowledgeInteger(x:unknown,min=0):x is number{return typeof x==='number'&&Number.isSafeInteger(x)&&x>=min;}
 function string(x:unknown,max:number,required=false):string{if(typeof x!=='string'||x.length>max||/[\uD800-\uDFFF]/u.test(x)||required&&!x.trim())bad();return x as string;}
 function nullable(x:unknown,max:number):string|null{return x===null?null:string(x,max,true);}
+export function parseKnowledgeName(value:unknown):string{return string(value,200,true).trim();}
 function date(x:unknown):string|null{if(x===null)return null;const s=string(x,10,true);if(!/^\d{4}-\d{2}-\d{2}$/u.test(s)||!Number.isFinite(Date.parse(s+'T00:00:00Z'))||new Date(s+'T00:00:00Z').toISOString().slice(0,10)!==s)bad();return s;}
 export function parseKnowledgeSnapshot(value:unknown):KnowledgeDraftSnapshot{
  keys(value,['name','body','category','summary','owner','tags','scope','conditions','validFrom','validUntil','source','externalConfirmation','semantics','originals']);
- const name=string(value.name,200,true).trim(),body=string(value.body,KNOWLEDGE_BODY_BYTES,true);if(new TextEncoder().encode(body).byteLength>KNOWLEDGE_BODY_BYTES)bad();
+ const name=parseKnowledgeName(value.name),body=string(value.body,KNOWLEDGE_BODY_BYTES,true);if(new TextEncoder().encode(body).byteLength>KNOWLEDGE_BODY_BYTES)bad();
  if(!KNOWLEDGE_CATEGORIES.includes(value.category as never))bad();
  if(!Array.isArray(value.tags)||value.tags.length>64)bad();const tags=(value.tags as unknown[]).map(x=>string(x,100,true).trim());if(new Set(tags).size!==tags.length)bad();
  if(!Array.isArray(value.originals)||value.originals.length>64||!value.originals.every(knowledgeId)||new Set(value.originals).size!==value.originals.length)bad();

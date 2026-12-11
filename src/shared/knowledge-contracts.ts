@@ -22,7 +22,9 @@ export interface KnowledgeDirectory {contract:'aurora.knowledge-directory/1';wor
 export interface KnowledgeDetail {contract:'aurora.knowledge-version/1';item:KnowledgeAsset;version:KnowledgeVersion}
 export type KnowledgeVersionSummary=Omit<KnowledgeVersion,'snapshot'> & {name:string};
 export interface KnowledgeHistory {contract:'aurora.knowledge-history/1';item:KnowledgeAsset;versions:KnowledgeVersionSummary[];next:number|null}
+export interface KnowledgeNameCheck {contract:'aurora.knowledge-name-check/1';workspaceId:string;name:string;excludeId:string;matched:number}
 export interface KnowledgeCommands {
+ nameMatches(workspaceId:string,name:string,excludeId:string):KnowledgeNameCheck;
  confirm(input:KnowledgeWriteInput,signal?:AbortSignal):Promise<KnowledgeReceipt>;
  get(workspaceId:string,id:string):KnowledgeAsset;
  version(workspaceId:string,id:string,version:number):KnowledgeDetail;
