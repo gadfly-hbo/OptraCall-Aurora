@@ -1,0 +1,21 @@
+✖ KM02/07 unsubmitted own management draft can be discarded without deleting a foreign original or another own draft (9226.547638ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10073.365469
+
+✖ failing tests:
+
+test at tests/browser/knowledge-management.test.mjs:32:1
+✖ KM02/07 unsubmitted own management draft can be discarded without deleting a foreign original or another own draft (9226.547638ms)
+  locator.waitFor: Timeout 7000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: '丢弃管理稿', exact: true }) to be visible[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/knowledge-management.test.mjs:33:446) {
+    name: 'TimeoutError'
+  }

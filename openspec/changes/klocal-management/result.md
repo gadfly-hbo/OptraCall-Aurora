@@ -25,3 +25,9 @@ KM01–08已接唯一Knowledge领域：共享asset revision/CAS和root_operation
 独立非作者初查另发现管理事件缺准确上下文回链、旧缓存正文复制入口绕过当前资格复核，已加当时版本直达并移除重复旁路，保统一准确快照动作。tag/owner在明确清筛/偏好恢复时由query key重挂输入，避免字段显示和实际查询不一致；新增永久回链、拒读复制、清筛断言。typecheck已通过，实际产品新built与完整非作者仍待核。
 
 本地4d0名义全站的Host/UI保持旧built，但作者在其尚未加载M测试文件前已修改M新断言，导致此轮不是完整固定4d0输入，必须作为混合输入准备失误保留，不能称4d0全站PASS；172中168pass/4fail，两个新回链/清筛断言在旧built必失败，另两项与真实4d0 CI的焦点/根路由准备失败一致。实际GitHub4d0固定输入170/172是该候选真实证据；新固定候选会重建并重验受影响知识浏览器及真实完整head/PR/mainCI。原其他测试和全部旧FAIL不改写。
+
+## 1c候选修正验证与普通稿剩余P2
+
+固定1c65596de4a859b1ea2aede7d49aab3a58ee5fc7实际head run48742216652双SUCCESS：Node25 job149836960763、Node26 job149836960364，原log checkout完整1c、各核心294/294及NUL保全新行通过，build/smoke/audit0，Node26全站172/172且0fail/cancel/skip；Node25按CI不运行浏览器。作者固定built知识25/25亦0fail/cancel/skip，18图三主题/1440/1024/390已实际查看管理/比较原图，焦点/拒读复制/回链/清筛及/mail迟到路径均通过。独立20领域/client、亲操冻结/实际21图和独立M7已由非作者实际执行PASS，不混作作者或全站。
+
+非作者随后从适用K07-6独立真实复现普通管理稿没有丢弃入口（且外国窗口新副本被当其他窗口），这是剩余P2，不能因CI全绿先交付。新增永久真实UI先在固定1c built复现缺“丢弃管理稿”的RED（原log保留）。修复普通稿列表提供本窗口非pending明确丢弃；storage再核scope/window/原raw未变/pending与冻结意图，不丢未明/部分保全请求或他窗原文。副本用当前窗口+独立copy UUID，不覆已有own slot，旧三段key/原pending原字节继续有效；新增说明短预览区分同对象多稿。新增三项和旧稿存储合14/14及typecheck通过，实际新built/UI与非作者受影响闭包待核。正式知识/原事件/原件从不删除。
