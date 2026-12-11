@@ -17,3 +17,13 @@
 当前作者完整核心 **311/311**（原297＋KC1合同14），0fail/cancel/skip；typecheck/导入边界/build/smoke/audit0均实际通过，命令/原日志与 SHA256 清单见 evidence/author。为避免本环境继承的高进程数，核心使用同一Node26.14.0、--test-concurrency=1串行，保持全部原测试/断言/时限；自有subreaper仅回收本命令后代，不清理其他进程。完整173浏览器正在当前built执行。
 
 完整核心之后补入同一合同测试的100001节点反例；生产实现未变，定向合同14项再次通过（contract-node-limit.log）。完整核心311所运行输入不包含这一新增断言，不将追加测试冒称已在之前全量执行；最终head/PR/mainCI会运行完整固定输入。
+
+## fe23745实际CI、完整浏览器与非作者发现
+
+固定fe2374570b950b8cb8a1d7ac846219f5db76c220实际head run48755018558：Node25 job149880118573、Node26 job149880118958均SUCCESS，各311核心，Node26全173浏览器，0fail/cancel/skip、type/bounds/build/smoke/audit0；Node25不运行浏览器。原日志逐字与connector读回值比对并归档。作者完整built浏览器也173/173，0fail/cancel/skip，521秒；runtime-build.json如实记当时base8427732/dirty构建，真实生产三文件hash可核，不冒称当时dist已经新commit身份；生产入口/构建脚本/输入无变化，后续CI按固定fe真实构建。
+
+冷非作者完整67路径及63独立反例/481官方原文件/三个write:false构建入口图复核后，结论为 **REQUEST_CHANGES，两项P2**：非MIME文件媒体类型和明显非法来源URL仍通过格式预检。原[报告](evidence/independent-fe23745/report.md) SHA256 520fb2ffc1c224d25cafdb57abd11fa1383fb1b00aabc9adf45119d6e00624c8，已全文发布[7616386515](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/60#issuecomment-7616386515)并精确回读；七实际反例和未发布旧首稿保留，不借headCI绿先开PR，也不夸大为当前存在网络/header执行。
+
+永久两项测试先实际RED（14pass/2fail），随后修正：固定Schema按token/quoted参数语法校验媒体类型，Node标准MIMEType仅用于校验和essence比较，保合法参数/大小写原文；URL先排非法控制字符/空authority，再由标准URL解析HTTP(S)主机/端口，保持国际化URL原文、不联网或改写为编码形式。格式库标准ASCII URI与合法国际化URL不同，实际探针保format-probe.mjs，不因直接启用ASCII uri格式误拒中文来源。新增INVALID_URL错误与字典同源，尚未产生任何生产接线/文件/正式写入。定向16/16通过，类型和新固定候选/非作者/真实CI待核；旧feCI不能冒充修正后CI。
+
+修正后 typecheck 和导入边界实际通过；完整生产入口未变，原173浏览器与不接线影响分析保明确输入身份，不能把原fe的311/173 CI冒称新候选。新固定head将执行全部313核心与173浏览器。

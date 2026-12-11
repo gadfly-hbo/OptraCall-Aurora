@@ -1,0 +1,39 @@
+{
+  "existingPackageChanges": [],
+  "added": [
+    "node_modules/ajv",
+    "node_modules/ajv-formats",
+    "node_modules/fast-deep-equal",
+    "node_modules/fast-uri",
+    "node_modules/json-schema-traverse",
+    "node_modules/require-from-string"
+  ],
+  "official": [
+    {
+      "name": "ajv",
+      "version": "8.20.0",
+      "repository": {
+        "url": "git+https://github.com/ajv-validator/ajv.git",
+        "type": "git"
+      },
+      "license": "MIT",
+      "registryIntegrity": "sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==",
+      "installedFilesEqualOfficialTarball": 466
+    },
+    {
+      "name": "ajv-formats",
+      "version": "3.0.1",
+      "repository": {
+        "url": "git+https://github.com/ajv-validator/ajv-formats.git",
+        "type": "git"
+      },
+      "license": "MIT",
+      "registryIntegrity": "sha512-8iUql50EUR+uUcdRQ3HDqa6EVyo3docL8g5WJ3FNcWmu62IbkGUue/pEyLBW8VGKKucTPgqeks4fIU1DA4yowQ==",
+      "installedFilesEqualOfficialTarball": 15
+    }
+  ],
+  "authorIndexedFilesVerified": 29,
+  "independentProbeCount": 63,
+  "candidateUnchangedFiles": 67,
+  "head": "fe2374570b950b8cb8a1d7ac846219f5db76c220"
+}

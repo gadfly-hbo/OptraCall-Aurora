@@ -1,0 +1,132 @@
+PASS approved bytes SHA256 independently recomputed
+PASS independent sorted-key exact manifest/item digest
+PASS reject exact package version 0
+PASS reject exact package version -1
+PASS reject exact package version 1.5
+PASS reject exact package version 9007199254740992
+PASS reject exact package version "1"
+PASS reject exact package version "latest"
+PASS reject exact package version null
+PASS MAXSAFE and skipped item versions accepted
+PASS no receiver-owned root authority actor
+PASS no receiver-owned root authority workspace_ref
+PASS no receiver-owned root authority recorded_at
+PASS no receiver-owned root authority accepted
+PASS no receiver-owned root authority ready
+PASS no receiver-owned root authority confirmed_by
+PASS no guessed compatibility 0.1.1
+PASS no guessed compatibility 0.2.0
+PASS no guessed compatibility latest
+PASS unknown namespace declaration isolated from receiver trust
+PASS all valid optional source/location/rights/time fields preserve exact declaration
+PASS reject invalid ISO date 2026-02-29
+PASS reject invalid ISO date 2026-04-31
+PASS reject invalid ISO date 2026-00-01
+PASS reject invalid ISO date 2026-01-00
+PASS reject invalid ISO date 2026-01-01T00:00:00Z
+PASS known instant offset ordering uses actual instant
+PASS unknown offset does not fabricate ordering
+PASS declared reverse known time is blocked
+PASS reject unsafe path ""
+PASS reject unsafe path "/a"
+PASS reject unsafe path "a/../b"
+PASS reject unsafe path "a/./b"
+PASS reject unsafe path "a//b"
+PASS reject unsafe path "a\\b"
+PASS reject unsafe path "a\u0000b"
+PASS reject unsafe path "a\tb"
+PASS reject unsafe path " a"
+PASS reject unsafe path "a "
+PASS reject unsafe path "a."
+PASS reject unsafe path "MANIFEST.JSON"
+PASS reject unsafe path "./manifest.json"
+PASS path collision NFC and case insensitive
+PASS manifest raw path changes digest only
+PASS per-item partial retains independent body
+PASS UUID case alias duplicate exact identity blocked
+PASS source id duplicate and page reversal independent reasons
+PASS missing source bytes does not falsely claim payload read
+PASS optional semantics error separated from body eligibility
+PASS exact dependency conflict affects declared body only
+PASS strict grammar/Unicode {"a":1,"a":2}
+PASS strict grammar/Unicode {"a":1,"\u0061":2}
+PASS strict grammar/Unicode {"s":"\udc00"}
+PASS strict grammar/Unicode {"n":1e309}
+PASS strict grammar/Unicode {"x":Infinity}
+PASS strict grammar/Unicode {"x":undefined}
+PASS strict grammar/Unicode {/*x*/"x":1}
+PASS exact input byte bound and node/depth bounds
+PASS semantic executable-looking values remain data and local source context remains unverified
+PASS unknown local semantic reference blocks graph only
+PASS unknown semantic predicate rejects fixed schema
+PASS semantic candidate/inference preserved without enterprise claims
+PASS namespaced nested extensions stay inert and prototype payload is data
+{
+  "node": "v26.14.0",
+  "passed": 63,
+  "names": [
+    "approved bytes SHA256 independently recomputed",
+    "independent sorted-key exact manifest/item digest",
+    "reject exact package version 0",
+    "reject exact package version -1",
+    "reject exact package version 1.5",
+    "reject exact package version 9007199254740992",
+    "reject exact package version \"1\"",
+    "reject exact package version \"latest\"",
+    "reject exact package version null",
+    "MAXSAFE and skipped item versions accepted",
+    "no receiver-owned root authority actor",
+    "no receiver-owned root authority workspace_ref",
+    "no receiver-owned root authority recorded_at",
+    "no receiver-owned root authority accepted",
+    "no receiver-owned root authority ready",
+    "no receiver-owned root authority confirmed_by",
+    "no guessed compatibility 0.1.1",
+    "no guessed compatibility 0.2.0",
+    "no guessed compatibility latest",
+    "unknown namespace declaration isolated from receiver trust",
+    "all valid optional source/location/rights/time fields preserve exact declaration",
+    "reject invalid ISO date 2026-02-29",
+    "reject invalid ISO date 2026-04-31",
+    "reject invalid ISO date 2026-00-01",
+    "reject invalid ISO date 2026-01-00",
+    "reject invalid ISO date 2026-01-01T00:00:00Z",
+    "known instant offset ordering uses actual instant",
+    "unknown offset does not fabricate ordering",
+    "declared reverse known time is blocked",
+    "reject unsafe path \"\"",
+    "reject unsafe path \"/a\"",
+    "reject unsafe path \"a/../b\"",
+    "reject unsafe path \"a/./b\"",
+    "reject unsafe path \"a//b\"",
+    "reject unsafe path \"a\\\\b\"",
+    "reject unsafe path \"a\\u0000b\"",
+    "reject unsafe path \"a\\tb\"",
+    "reject unsafe path \" a\"",
+    "reject unsafe path \"a \"",
+    "reject unsafe path \"a.\"",
+    "reject unsafe path \"MANIFEST.JSON\"",
+    "reject unsafe path \"./manifest.json\"",
+    "path collision NFC and case insensitive",
+    "manifest raw path changes digest only",
+    "per-item partial retains independent body",
+    "UUID case alias duplicate exact identity blocked",
+    "source id duplicate and page reversal independent reasons",
+    "missing source bytes does not falsely claim payload read",
+    "optional semantics error separated from body eligibility",
+    "exact dependency conflict affects declared body only",
+    "strict grammar/Unicode {\"a\":1,\"a\":2}",
+    "strict grammar/Unicode {\"a\":1,\"\\u0061\":2}",
+    "strict grammar/Unicode {\"s\":\"\\udc00\"}",
+    "strict grammar/Unicode {\"n\":1e309}",
+    "strict grammar/Unicode {\"x\":Infinity}",
+    "strict grammar/Unicode {\"x\":undefined}",
+    "strict grammar/Unicode {/*x*/\"x\":1}",
+    "exact input byte bound and node/depth bounds",
+    "semantic executable-looking values remain data and local source context remains unverified",
+    "unknown local semantic reference blocks graph only",
+    "unknown semantic predicate rejects fixed schema",
+    "semantic candidate/inference preserved without enterprise claims",
+    "namespaced nested extensions stay inert and prototype payload is data"
+  ]
+}

@@ -48,6 +48,10 @@
       "meaning": "声明时间、精度或范围无效",
       "recovery": "提供准确时间或保留缺失；不猜测"
     },
+    "INVALID_URL": {
+      "meaning": "来源 URL 不能按标准解析为带主机的 HTTP(S) 地址",
+      "recovery": "修正地址或仅在 origin/location 保留实际非URL来源说明；不自动联网或改写"
+    },
     "INVALID_LOCATION": {
       "meaning": "声明 PDF 页码范围颠倒",
       "recovery": "核对实际页码并更正"

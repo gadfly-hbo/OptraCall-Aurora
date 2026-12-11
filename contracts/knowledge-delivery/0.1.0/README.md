@@ -15,3 +15,5 @@ manifest 的 UTF-8 字节必须无 BOM、无重复的解码后键、无非法 Un
 语义对象和关系保持准确引用、条件、适用期、来源及 explicit/candidate/inference。缺来源保持 unknown，外部引用未解析保持待核；公式、IR、规则、字段映射和验证材料只是声明数据。无 SQL、公式、脚本、OWL、模型、网络或 Semantica 执行，图和专业质量均未被证明。接收回执 DTO 仅定义接收侧输出，不接受包内自填 accepted/ready、操作者、workspace 或本地 refs。
 
 最小测试 fixture 直接承接批准示例及 `# Example\n` 的实际 10 bytes，摘要独立复算；它不是 KC2 全套交付包，不证明导入器、实际知识质量或生产者身份。
+
+媒体类型保留合法 token/quoted 参数与原大小写，按标准 MIMEType 的 essence 比较正文类型，不改变原声明或其指纹。固定 Schema 拒绝非法 token、未闭合参数和 CR/LF/NUL/DEL；语法允许参数中的标准空白。HTTP(S) URL 先检查无非法控制字符/反斜线和非空 authority，再用标准 URL 检查实际 host/port；保留合法国际化主机/路径与原文，不将标准解析后的编码或默认端口改写进快照，也不联网。标准 URI 格式仅覆盖 ASCII URI，故不借它拒绝合法国际化 URL。公开 Schema 与这些接收侧交叉检查合读，和路径/时间范围检查一样，不声称 JSON Schema 单独能完成所有领域约束。

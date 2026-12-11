@@ -1,0 +1,53 @@
+{
+  "node": "v26.14.0",
+  "examples": [
+    {
+      "field": "files[1].media_type",
+      "value": "plain",
+      "structure": "valid",
+      "issues": []
+    },
+    {
+      "field": "files[1].media_type",
+      "value": "application/",
+      "structure": "valid",
+      "issues": []
+    },
+    {
+      "field": "files[1].media_type",
+      "value": "application/json\r\nX-Fake: yes",
+      "structure": "valid",
+      "issues": []
+    },
+    {
+      "field": "files[1].media_type",
+      "value": "application/\u0000",
+      "structure": "valid",
+      "issues": []
+    },
+    {
+      "field": "sources[0].url",
+      "value": "https://\u0000",
+      "structure": "valid",
+      "itemState": "valid",
+      "issues": [],
+      "nativeUrl": "REJECTED"
+    },
+    {
+      "field": "sources[0].url",
+      "value": "https://[invalid-host",
+      "structure": "valid",
+      "itemState": "valid",
+      "issues": [],
+      "nativeUrl": "REJECTED"
+    },
+    {
+      "field": "sources[0].url",
+      "value": "https://#fragment",
+      "structure": "valid",
+      "itemState": "valid",
+      "issues": [],
+      "nativeUrl": "REJECTED"
+    }
+  ]
+}

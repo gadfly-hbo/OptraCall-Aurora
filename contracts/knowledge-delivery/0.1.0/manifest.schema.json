@@ -335,7 +335,8 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
-          "pattern": "\\S"
+          "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+/[!#$%&'*+.^_`|~0-9A-Za-z-]+(?:[ \\t]*;[ \\t]*[!#$%&'*+.^_`|~0-9A-Za-z-]+=(?:[!#$%&'*+.^_`|~0-9A-Za-z-]+|\"(?:[\\t\\x20\\x21\\x23-\\x5b\\x5d-\\x7e\\x80-\\xff]|\\\\[\\t\\x20-\\x7e\\x80-\\xff])*\"))*[ \\t]*$",
+          "$comment": "RFC token type/subtype and complete token or quoted parameters. No CR/LF/NUL/DEL; optional parameter whitespace only. Receiver additionally parses with standard MIMEType, compares essence without rewriting the declaration."
         }
       },
       "required": [
@@ -432,7 +433,8 @@
         "url": {
           "type": "string",
           "maxLength": 20000,
-          "pattern": "^https?://[^\\s]+$"
+          "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://[^\\s\\u0000-\\u001f\\u007f\\\\/?#]+(?:[/?#][^\\s\\u0000-\\u001f\\u007f\\\\]*)?$",
+          "$comment": "Receiver must parse with standard URL, require HTTP(S) and nonempty hostname, reject invalid host/port; internationalized URL text remains unchanged. Never fetch or infer stored originals."
         },
         "limitations": {
           "type": "array",

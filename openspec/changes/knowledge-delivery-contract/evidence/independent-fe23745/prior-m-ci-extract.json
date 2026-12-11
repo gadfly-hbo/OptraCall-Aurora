@@ -1,0 +1,107 @@
+[
+  {
+    "file": "head-a8c1452-node25.log",
+    "sha256": "49836f77452f1c1da56d997d886b943daf28754df8ad132e3c8d86a45a979d40",
+    "selectedFacts": [
+      "2026-12-11T08:27:13.9144243Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a8c145231d3d42a1890a272d8494271afd8e813d:refs/remotes/origin/codex/klocal-management",
+      "2026-12-11T08:27:26.6776172Z  * [new ref]         a8c145231d3d42a1890a272d8494271afd8e813d -> origin/codex/klocal-management",
+      "2026-12-11T08:27:26.6858478Z a8c145231d3d42a1890a272d8494271afd8e813d",
+      "2026-12-11T08:27:29.5346451Z a8c145231d3d42a1890a272d8494271afd8e813d",
+      "2026-12-11T08:28:11.7580358Z ℹ tests 297",
+      "2026-12-11T08:28:11.7581495Z ℹ pass 297"
+    ]
+  },
+  {
+    "file": "head-a8c1452-node26.log",
+    "sha256": "c5d1f055621083273f09b13367c7d056b45d9660bac0975df41fc1b8128f0612",
+    "selectedFacts": [
+      "2026-12-11T08:27:14.6068422Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a8c145231d3d42a1890a272d8494271afd8e813d:refs/remotes/origin/codex/klocal-management",
+      "2026-12-11T08:27:25.0700478Z  * [new ref]         a8c145231d3d42a1890a272d8494271afd8e813d -> origin/codex/klocal-management",
+      "2026-12-11T08:27:25.0877090Z a8c145231d3d42a1890a272d8494271afd8e813d",
+      "2026-12-11T08:27:27.5489310Z a8c145231d3d42a1890a272d8494271afd8e813d",
+      "2026-12-11T08:28:09.4543360Z ℹ tests 297",
+      "2026-12-11T08:28:09.4544129Z ℹ pass 297",
+      "2026-12-11T08:34:25.0725902Z ℹ tests 173",
+      "2026-12-11T08:34:25.0726366Z ℹ pass 173"
+    ]
+  },
+  {
+    "file": "main8427732-node25.log",
+    "sha256": "4df1f1cbfab5f359a519ab52fbb2cc7f4fb1ee3c3f12d6c0b1c486670ed9b8b5",
+    "selectedFacts": [
+      "2026-12-11T08:48:30.3736730Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +8427732de6516b76da7c1faf16bc323751bc3775:refs/remotes/origin/main",
+      "2026-12-11T08:48:45.0298829Z  * [new ref]         8427732de6516b76da7c1faf16bc323751bc3775 -> origin/main",
+      "2026-12-11T08:48:45.0395341Z 8427732de6516b76da7c1faf16bc323751bc3775",
+      "2026-12-11T08:48:47.3594850Z 8427732de6516b76da7c1faf16bc323751bc3775",
+      "2026-12-11T08:49:23.7597258Z ℹ tests 297",
+      "2026-12-11T08:49:23.7597787Z ℹ pass 297"
+    ]
+  },
+  {
+    "file": "main8427732-node26.log",
+    "sha256": "84f2f9dce61460508cef50a5942c9d200c7e7ab2c4770b901909f28b43d2a838",
+    "selectedFacts": [
+      "2026-12-11T08:48:29.5540616Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +8427732de6516b76da7c1faf16bc323751bc3775:refs/remotes/origin/main",
+      "2026-12-11T08:48:38.8137140Z  * [new ref]         8427732de6516b76da7c1faf16bc323751bc3775 -> origin/main",
+      "2026-12-11T08:48:38.8232050Z 8427732de6516b76da7c1faf16bc323751bc3775",
+      "2026-12-11T08:48:41.1162648Z 8427732de6516b76da7c1faf16bc323751bc3775",
+      "2026-12-11T08:49:17.6241421Z ℹ tests 297",
+      "2026-12-11T08:49:17.6241839Z ℹ pass 297",
+      "2026-12-11T08:54:15.0289661Z ℹ tests 173",
+      "2026-12-11T08:54:15.0290321Z ℹ pass 173"
+    ]
+  },
+  {
+    "file": "pr59-node25-final.log",
+    "sha256": "52c9542fe32efba0055275116f18bad7ea85051d02c74c8a5ca62c0e2ccb03fe",
+    "selectedFacts": [
+      "2026-12-11T08:30:02.0112263Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +ccdbac730f2c3497701b62f50a1f4d15e2080d62:refs/remotes/pull/59/merge",
+      "2026-12-11T08:30:12.2930618Z  * [new ref]         ccdbac730f2c3497701b62f50a1f4d15e2080d62 -> pull/59/merge",
+      "2026-12-11T08:30:14.2637509Z HEAD is now at ccdbac7 Merge a8c145231d3d42a1890a272d8494271afd8e813d into 39633eb536392ac15615564efc723bf18f433c8e",
+      "2026-12-11T08:30:14.2819884Z ccdbac730f2c3497701b62f50a1f4d15e2080d62",
+      "2026-12-11T08:30:46.4800350Z ℹ tests 297",
+      "2026-12-11T08:30:46.4800812Z ℹ pass 297"
+    ]
+  },
+  {
+    "file": "pr59-node25.log",
+    "sha256": "52c9542fe32efba0055275116f18bad7ea85051d02c74c8a5ca62c0e2ccb03fe",
+    "selectedFacts": [
+      "2026-12-11T08:30:02.0112263Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +ccdbac730f2c3497701b62f50a1f4d15e2080d62:refs/remotes/pull/59/merge",
+      "2026-12-11T08:30:12.2930618Z  * [new ref]         ccdbac730f2c3497701b62f50a1f4d15e2080d62 -> pull/59/merge",
+      "2026-12-11T08:30:14.2637509Z HEAD is now at ccdbac7 Merge a8c145231d3d42a1890a272d8494271afd8e813d into 39633eb536392ac15615564efc723bf18f433c8e",
+      "2026-12-11T08:30:14.2819884Z ccdbac730f2c3497701b62f50a1f4d15e2080d62",
+      "2026-12-11T08:30:46.4800350Z ℹ tests 297",
+      "2026-12-11T08:30:46.4800812Z ℹ pass 297"
+    ]
+  },
+  {
+    "file": "pr59-node26-attempt1-fail.log",
+    "sha256": "eedfe87113906bb80efb97e2cdcf432c7ad639b827185878b613f378e43e547b",
+    "selectedFacts": [
+      "2026-12-11T08:30:05.5932402Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +ccdbac730f2c3497701b62f50a1f4d15e2080d62:refs/remotes/pull/59/merge",
+      "2026-12-11T08:30:16.2189551Z  * [new ref]         ccdbac730f2c3497701b62f50a1f4d15e2080d62 -> pull/59/merge",
+      "2026-12-11T08:30:18.1790168Z HEAD is now at ccdbac7 Merge a8c145231d3d42a1890a272d8494271afd8e813d into 39633eb536392ac15615564efc723bf18f433c8e",
+      "2026-12-11T08:30:18.1983716Z ccdbac730f2c3497701b62f50a1f4d15e2080d62",
+      "2026-12-11T08:30:55.3652755Z ℹ tests 297",
+      "2026-12-11T08:30:55.3653118Z ℹ pass 297",
+      "2026-12-11T08:35:13.6350994Z ℹ tests 173",
+      "2026-12-11T08:35:13.6351360Z ℹ pass 172",
+      "2026-12-11T08:35:13.6351700Z ℹ cancelled 1"
+    ]
+  },
+  {
+    "file": "pr59-node26-attempt2.log",
+    "sha256": "2311183c4a6d65098e910bff2227a571bd74ad7478cde94f1084ba34094effc2",
+    "selectedFacts": [
+      "2026-12-11T08:40:45.1753496Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +ccdbac730f2c3497701b62f50a1f4d15e2080d62:refs/remotes/pull/59/merge",
+      "2026-12-11T08:40:54.8563506Z  * [new ref]         ccdbac730f2c3497701b62f50a1f4d15e2080d62 -> pull/59/merge",
+      "2026-12-11T08:40:57.1626968Z HEAD is now at ccdbac7 Merge a8c145231d3d42a1890a272d8494271afd8e813d into 39633eb536392ac15615564efc723bf18f433c8e",
+      "2026-12-11T08:40:57.1898175Z ccdbac730f2c3497701b62f50a1f4d15e2080d62",
+      "2026-12-11T08:41:35.3484496Z ℹ tests 297",
+      "2026-12-11T08:41:35.3484934Z ℹ pass 297",
+      "2026-12-11T08:46:54.8051040Z ℹ tests 173",
+      "2026-12-11T08:46:54.8051742Z ℹ pass 173"
+    ]
+  }
+]
