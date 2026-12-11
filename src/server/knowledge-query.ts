@@ -2,8 +2,8 @@ import type {DatabaseSync,SQLInputValue,SQLOutputValue} from 'node:sqlite';
 import type {KnowledgeQuery,KnowledgeDirectory,KnowledgeSearch,KnowledgeListItem,KnowledgeSearchHit} from '../shared/knowledge-contracts.ts';
 type Row=Record<string,SQLOutputValue>;
 const metadata=(key:string)=>`json_extract(v.metadata_json,'$.${key}')`;
-const state=(r:Row)=>({archived:r.management_archived===1,retired:r.management_retired===1,retirementNote:r.management_note===null?null:String(r.management_note)});
-const stateFields='coalesce(m.archived,0) management_archived,coalesce(m.retired,0) management_retired,m.retirement_note management_note';
+const state=(r:Row)=>({archived:r.management_archived===1,retired:r.management_retired===1,retirementNote:r.management_note===null?null:r.management_note instanceof Uint8Array?Buffer.from(r.management_note).toString('utf8'):String(r.management_note)});
+const stateFields='coalesce(m.archived,0) management_archived,coalesce(m.retired,0) management_retired,CAST(m.retirement_note AS BLOB) management_note';
 const fields=`${metadata('name')} name,${metadata('category')} category,${metadata('summary')} summary,${metadata('owner')} owner,${metadata('tags')} tags`;
 const contentFields=(r:Row)=>({name:String(r.name),category:String(r.category) as KnowledgeListItem['category'],summary:String(r.summary),owner:r.owner===null?null:String(r.owner),tags:JSON.parse(String(r.tags)) as string[],management:state(r)});
 function selection(w:string,q:KnowledgeQuery,history=false){
