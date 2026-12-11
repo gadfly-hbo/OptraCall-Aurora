@@ -272,11 +272,11 @@
         "I06F",
         "SPEC-ALIGN"
       ],
-      "status": "partial",
+      "status": "delivered",
       "acceptance": "knowledge-delivery/0.1.0、JSON Schema 2020-12、固定兼容表、语义声明/谓词和错误 DTO；严格字段/安全整数/JCS、已批准容量及 bytes 规则，未知核心/扩展分明。",
       "evidence": [
         "openspec/changes/knowledge-delivery-contract/result.md",
-        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/60"
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/60#issuecomment-7616968207"
       ]
     },
     {
@@ -285,9 +285,12 @@
       "depends_on": [
         "KC1"
       ],
-      "status": "pending",
+      "status": "partial",
       "acceptance": "定义/规则/字段映射三条正常样例及同版异文/未知语义/依赖/链接/并发/部分成功/UNKNOWN 反例，包和条目指纹可复算；合成只证明机制。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/knowledge-delivery-fixtures/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/62"
+      ]
     },
     {
       "id": "KC3",
@@ -22584,9 +22587,13 @@
         "packages": [
           "KC1"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-delivery-contract/reuse.md",
+          "openspec/changes/knowledge-delivery-contract/result.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/60#issuecomment-7616968207"
+        ],
+        "note": "KC1已逐职责评估：复用当前已核parseStrictJson/canonicalJson/crypto与官方Ajv安全整数/字段约束，不迁旧DTO、旧sourceRef或旧digest。旧validator仅报告可读、原实现本切片未访问，未冒称旧实现核验/迁入；当前JCS与真实消费者已实跑证明。原顶层pending/source_access保历史身份。"
       }
     },
     {

@@ -1,0 +1,11 @@
+{
+  "schema_id": "urn:example:future-semantics",
+  "schema_version": "9.0.0",
+  "objects": [
+    {
+      "id": "future",
+      "type": "future_type",
+      "name": "未支持原始声明"
+    }
+  ]
+}

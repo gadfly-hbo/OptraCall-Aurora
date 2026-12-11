@@ -1,0 +1,5 @@
+{
+  "url": "https://example.invalid/never-fetched",
+  "representation": "link",
+  "note": "仅交链接，未随包提供所指原件"
+}

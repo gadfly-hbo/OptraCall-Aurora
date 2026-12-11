@@ -1,0 +1,45 @@
+{
+  "contract": "aurora.synthetic-receiver-scenarios/1",
+  "synthetic": true,
+  "executed": false,
+  "consumer": "KC4 actual receiver tests, not producer manifest",
+  "scenarios": [
+    {
+      "id": "same-version-conflict",
+      "packages": [
+        "normal-minimal",
+        "same-version-different"
+      ],
+      "expected": "same producer/package/item/version with different formal fingerprints: conflict; preserve both; no automatic increment"
+    },
+    {
+      "id": "concurrent-local-baseline",
+      "package": "normal-three",
+      "request": {
+        "operationId": "33333333-3333-4333-8333-333333333333",
+        "frozenLocalRevision": 4
+      },
+      "actualLocalRevision": 5,
+      "expected": "only affected item conflict; preserve draft and successful independent items; no last-write-wins"
+    },
+    {
+      "id": "lost-ack-unknown",
+      "package": "normal-three",
+      "request": {
+        "operationId": "44444444-4444-4444-8444-444444444444",
+        "sameFrozenRequest": true
+      },
+      "transport": "lost acknowledgement after possible commit",
+      "expected": "query original operation; unavailable/not-found remains unknown; no duplicate replay or new operation id"
+    },
+    {
+      "id": "partial-selected",
+      "package": "partial-items",
+      "selected": [
+        0,
+        1
+      ],
+      "expected": "eligible item can continue, blocked selected item retains reason; no false whole-pack rollback or success"
+    }
+  ]
+}

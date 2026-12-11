@@ -1,0 +1,47 @@
+{
+  "contract_id": "knowledge-delivery",
+  "contract_version": "0.1.0",
+  "schema_id": "urn:knowledge-delivery:manifest:0.1",
+  "producer_id": "urn:uuid:22222222-2222-4222-8222-222222222222",
+  "package_id": "unsupported-semantics",
+  "package_version": 1,
+  "producer_name": "Aurora 合成合同样例",
+  "description": "仅合成机制验收，不是企业制度或真实业务效果",
+  "files": [
+    {
+      "path": "content/example.md",
+      "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d",
+      "size_bytes": 10,
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "semantics/unsupported.json",
+      "sha256": "4ccb58ab99defffabe5059aacedf03cd0b3e9eaf3a44584df848a68cfc776cf7",
+      "size_bytes": 200,
+      "media_type": "application/json"
+    }
+  ],
+  "items": [
+    {
+      "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+      "item_id": "unsupported-semantics",
+      "item_version": 1,
+      "snapshot": {
+        "name": "合成边界：unsupported-semantics",
+        "body": {
+          "sha256": "8ef0b048ad51a9d2ccaf9177716d7c83159a1d8c22fd37aa2b7d03c11b21b40d",
+          "media_type": "text/markdown",
+          "coverage": "full"
+        },
+        "semantics": [
+          {
+            "sha256": "4ccb58ab99defffabe5059aacedf03cd0b3e9eaf3a44584df848a68cfc776cf7",
+            "schema_id": "urn:example:future-semantics",
+            "schema_version": "9.0.0"
+          }
+        ]
+      },
+      "declared_fingerprint": "710a53f679b8651891f39e15b39779c04cde9db2aaadbc6efee71c7a21c6ab4b"
+    }
+  ]
+}

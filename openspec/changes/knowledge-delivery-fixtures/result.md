@@ -1,0 +1,17 @@
+# 结果
+
+正式工单62/领取7616986719已全文精确回读，root/Cloud唯一作者，基线b7d5027a8287d37d1b938e6aca0fdebbea1cd2d2，任务分支codex/kc2-delivery-fixtures。前单KC1最终7616968207已回读/关闭，实际main48759561299双313核心/Node26全173通过；原P2/RED/REQUEST_CHANGES保留。当前仅规格/实施准备，尚未交付KC2样例、读包/接收或语义运行。
+
+现成Node26.14.0及Ajv固定依赖沿用，Node原生zlib.crc32实际存在；未setup/安装或改工具链/锁、未动Mac或上游。后续普通check保持Node-only，独立Cloud复算不成为用户设备新前置。未做生产UI或写入，尚待实现/TDD/完整非作者与实际GitCI。
+
+覆盖生成首次在将KC1包状态改delivered后真实拒绝RU01未完成且无开放owner。已回读原RU01来源报告与当前源可访问性：旧具体validator不在reference源中，本包不访问Mac；KC1实际采用当前已核strictJSON/JCS/crypto及官方Schema原语，复用职责选择已完成而非旧函数迁入。仅将RU01 current用实际KC1 reuse/result/最终回执标delivered并明确边界，原747行/top-level pending/source_access不改；不是给未来KC3/4知识能力补算完成。
+
+## 样例与实际验证
+
+现已交付候选交付物：9份实际同结构离线包目录、对应9个STORED ZIP及normal-three的DEFLATE level0/反向顺序重打包，共40份生成文件；根README与byte-preserving gitattributes另记、不进规范包。正常最小10bytes与定义/规则/字段映射三条、真实合成来源JSON/可选语义/只读验证材料及准确依赖均通过固定KC1实际预检。两包同版异文各自合法但指纹不同；未知语义保unsupported、缺依赖保准确v7/用途/范围待KC3核闭包，缺主正文的仅链接条目invalid，部分正常/异常保索引和原因，合法环不递归或启用。
+
+receiver-scenarios在包外，明确synthetic/executed=false；只给KC4并发基准、失ACK查询原operation和部分所选情境，不造生产actor/workspace/accepted/ready/回执。本包没有真实CAS/事务/接收/来源映射、ZIP生产reader或Semantica运行，11项测试不能称这些后续机制已验收。
+
+真实TDD先2项因包不存在ENOENT而RED，生成后2/2，再完整11/11。作者另外使用Python标准zipfile实际读全部10ZIP核CRC、文件字节/范围/Unix普通文件属性与固定运输时间；独立于Node构造器的ASCII-key/安全整数受限Python JCS复算所有合法条目与manifest指纹，原脚本/输出见evidence/author，明确是作者跨实现自测，不冒称非作者。普通长期check与生成只需已有Node25/26，不新增Python/系统unzip前置，不改依赖锁；压缩/CRC/hash沿Node原生能力，ZIP头只构造合成fixture，不能当生产解包器。
+
+当前完整作者核心 **324/324**、0fail/cancel/skip；typecheck、边界、build、隔离smoke、audit0全部实际通过，原完整命令/输出与SHA256清单保全。全新候选仍待完整冷非作者KC2-01–12/职责/真实调用图的UI影响核定，以及实际head/PR/mainCI/合并/精确回读结案；本包尚未工程交付，第3/4步继续。

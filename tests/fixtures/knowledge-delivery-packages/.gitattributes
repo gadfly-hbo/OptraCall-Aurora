@@ -1,0 +1,3 @@
+# Protocol fixtures are byte identities, independent of checkout line-ending preferences.
+* -text
+*.zip binary
