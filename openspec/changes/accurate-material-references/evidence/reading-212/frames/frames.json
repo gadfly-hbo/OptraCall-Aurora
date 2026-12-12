@@ -1,0 +1,3240 @@
+[
+  {
+    "kind": "frame",
+    "name": "refs-frozen-initial-mail-1440",
+    "sha256": "cbc4deb17e326b3b49caa539041da22e4b1f81f499272679997b6723605d852f",
+    "bytes": 263782,
+    "parts": 160,
+    "url": "http://127.0.0.1:33011/#home",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [],
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "sourceCommit": "212c2c31209a62f6379479f30f66b5621a7c6b6d",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "frozen04 actual browser reading; prototype synthetic browser storage, not product proof"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-frozen-task-materials-1440",
+    "sha256": "a218b4bc4e6a7aa4d7c3a05e57534f879963ab262d5cae1b45dd131996881813",
+    "bytes": 321778,
+    "parts": 196,
+    "url": "http://127.0.0.1:33011/#home",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [],
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "sourceCommit": "212c2c31209a62f6379479f30f66b5621a7c6b6d",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "frozen04 actual browser reading; prototype synthetic browser storage, not product proof",
+    "taskId": "t01"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-frozen-task-full-page-1440",
+    "sha256": "ff1ecee53d22a5d388f473bac2383e3e7e052af46f6e88365b5928f56fbbc4d1",
+    "bytes": 175172,
+    "parts": 107,
+    "url": "http://127.0.0.1:33011/#task/t01",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [],
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "sourceCommit": "212c2c31209a62f6379479f30f66b5621a7c6b6d",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "frozen04 actual browser reading; prototype synthetic browser storage, not product proof",
+    "taskId": "t01"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-frozen-brief-picker-1440",
+    "sha256": "13a109bab35d0613c761ceda40885c4594047b7f7dae670b0339c16600cdaadc",
+    "bytes": 163782,
+    "parts": 100,
+    "url": "http://127.0.0.1:33011/#task/t01",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "FORM",
+        "classes": "bb-editor-form",
+        "text": "未保存编辑稿 · 基于 v1\n\n编辑任务说明书\n\n使用 Markdown 自由组织全文；建议交代背景、交付、范围与验收，章节不限于此。\n\n粘贴外部全文\n检查整稿\nMarkdown 说明书全文\nMarkdown · 可添加自定义章节\n准备全文建议\n改进选中文本\n本次修改说明\n可选，随新版本保存\n内容提供者\n可选，与保存人分别记录\n编辑稿保存在本地，尚未保存为版本\n正文不完整也可保存；无正文或引用变化不另造版。\n保存新版本\n退出编辑，保留稿\n明确丢弃编辑稿\n参考资料\n\n先选入编辑稿，保存后属于新版本\n\n可选\n知识资料 · 可选\n知识 a01 · 该版名称未记录\n该版分类未记录\nv3\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n有新版，当前选材不自动升级。\n\n品牌与客户运营背景\n业务背景\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n会员权益适用规则\n业务规则\nv1 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n2027 年增长与客户经营战略\n战略方案\nv2 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n新客触达实验复盘\n历史经验\nv1 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n项目约定\n\n当前没有已保存项目约定；任务仍可独立说明要求。\n\n决定依据\n不采用决定依据\n先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读\n\n只绑定显式选择的准确决定，不复制其他Case的背景。\n\n明确输入\n\n未添加临时输入。\n\n添加临时说明或链接\n\n普通链接不会被获取、解析、上传或自动转为可信知识。\n\n选材先进入未提交稿；本地可读、云端发布与外部授权分别管理。\n\n资料、项目约定和正文分别表达。绑定不自动发布、授权或改变外部执行要求。",
+        "rect": {
+          "x": 276,
+          "y": 792.984375,
+          "width": 1128,
+          "height": 996.921875,
+          "top": 792.984375,
+          "right": 1404,
+          "bottom": 1789.90625,
+          "left": 276
+        },
+        "css": {
+          "width": "1128px",
+          "overflow": "visible",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "taskId",
+            "type": "hidden",
+            "text": null,
+            "value": "t01",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "baseVersion",
+            "type": "hidden",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "draftRevision",
+            "type": "hidden",
+            "text": null,
+            "value": "0",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "operationId",
+            "type": "hidden",
+            "text": null,
+            "value": "brief-save-mxjzru9r-za7q62",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "粘贴外部全文",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "检查整稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "body",
+            "type": "textarea",
+            "text": null,
+            "value": "# 背景与目的\n\n首购客户增长稳定，但新客 30 日复购率为 19.8%，距 22% 的预期仍有差距。需要查明哪些原因值得优先验证。\n\n# 交付物\n\n一份流失原因分析报告；列出支持证据、备选解释、未知与建议补证事项。\n\n# 范围与约束\n\n聚焦近三个月首购客户。遵守已确认的客户与复购口径；不直接触达客户，不修改业务系统。\n\n# 验收标准\n\n结论能回到数据或访谈证据；区分已知事实与假设；每项建议说明适用范围和验证方式。",
+            "required": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "准备全文建议",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "改进选中文本",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "reason",
+            "type": "text",
+            "text": null,
+            "value": "",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "providedBy",
+            "type": "text",
+            "text": null,
+            "value": "",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "保存新版本",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "退出编辑，保留稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "明确丢弃编辑稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "bRefManifest",
+            "type": "hidden",
+            "text": null,
+            "value": "{\"contextRefs\":[{\"assetId\":\"a01\",\"version\":2},{\"assetId\":\"a02\",\"version\":2}],\"projectAgreementRef\":null,\"decisionRef\":null,\"inputRefs\":[]}",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a01",
+            "required": false,
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a01",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "3",
+                "text": "v3",
+                "selected": false
+              },
+              {
+                "value": "2",
+                "text": "v2",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a02",
+            "required": false,
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a02",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "2",
+                "text": "v2",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a03",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a03",
+            "type": "select-one",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "1",
+                "text": "v1 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a04",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a04",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "2",
+                "text": "v2 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a05",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a05",
+            "type": "select-one",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "1",
+                "text": "v1 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "decisionVersion",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "不采用决定依据",
+                "selected": true
+              },
+              {
+                "value": "{\"caseId\":\"c01\",\"recordId\":\"legacy-decision-c01-1eoqoih\",\"version\":1}",
+                "text": "先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "INPUT",
+            "name": "inputRefs",
+            "type": "hidden",
+            "text": null,
+            "value": "[]",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "添加临时说明或链接",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIV",
+        "classes": "",
+        "text": "知识资料 · 可选\n知识 a01 · 该版名称未记录\n该版分类未记录\nv3\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n有新版，当前选材不自动升级。\n\n品牌与客户运营背景\n业务背景\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n会员权益适用规则\n业务规则\nv1 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n2027 年增长与客户经营战略\n战略方案\nv2 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n新客触达实验复盘\n历史经验\nv1 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n项目约定\n\n当前没有已保存项目约定；任务仍可独立说明要求。\n\n决定依据\n不采用决定依据\n先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读\n\n只绑定显式选择的准确决定，不复制其他Case的背景。\n\n明确输入\n\n未添加临时输入。\n\n添加临时说明或链接\n\n普通链接不会被获取、解析、上传或自动转为可信知识。\n\n选材先进入未提交稿；本地可读、云端发布与外部授权分别管理。",
+        "rect": {
+          "x": 1112,
+          "y": 886.71875,
+          "width": 274,
+          "height": 1246.21875,
+          "top": 886.71875,
+          "right": 1386,
+          "bottom": 2132.9375,
+          "left": 1112
+        },
+        "css": {
+          "width": "274px",
+          "overflow": "visible",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "bRefManifest",
+            "type": "hidden",
+            "text": null,
+            "value": "{\"contextRefs\":[{\"assetId\":\"a01\",\"version\":2},{\"assetId\":\"a02\",\"version\":2}],\"projectAgreementRef\":null,\"decisionRef\":null,\"inputRefs\":[]}",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a01",
+            "required": false,
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a01",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "3",
+                "text": "v3",
+                "selected": false
+              },
+              {
+                "value": "2",
+                "text": "v2",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a02",
+            "required": false,
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a02",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "2",
+                "text": "v2",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a03",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a03",
+            "type": "select-one",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "1",
+                "text": "v1 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a04",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a04",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "2",
+                "text": "v2 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a05",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a05",
+            "type": "select-one",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "1",
+                "text": "v1 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "decisionVersion",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "不采用决定依据",
+                "selected": true
+              },
+              {
+                "value": "{\"caseId\":\"c01\",\"recordId\":\"legacy-decision-c01-1eoqoih\",\"version\":1}",
+                "text": "先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "INPUT",
+            "name": "inputRefs",
+            "type": "hidden",
+            "text": null,
+            "value": "[]",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "添加临时说明或链接",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "sourceCommit": "212c2c31209a62f6379479f30f66b5621a7c6b6d",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "frozen04 actual browser reading; prototype synthetic browser storage, not product proof",
+    "taskId": "t01"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-frozen-picker-search-1440",
+    "sha256": "1c9890d4a0e8aefe1e10d6b1fd641f17a6e94facb9cb9acb3ce24ebf1c5ec23d",
+    "bytes": 164589,
+    "parts": 100,
+    "url": "http://127.0.0.1:33011/#task/t01",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "FORM",
+        "classes": "bb-editor-form",
+        "text": "未保存编辑稿 · 基于 v1\n\n编辑任务说明书\n\n使用 Markdown 自由组织全文；建议交代背景、交付、范围与验收，章节不限于此。\n\n粘贴外部全文\n检查整稿\nMarkdown 说明书全文\nMarkdown · 可添加自定义章节\n准备全文建议\n改进选中文本\n本次修改说明\n可选，随新版本保存\n内容提供者\n可选，与保存人分别记录\n编辑稿自动保留在本地，尚未保存为版本\n正文不完整也可保存；无正文或引用变化不另造版。\n保存新版本\n退出编辑，保留稿\n明确丢弃编辑稿\n参考资料\n\n先选入编辑稿，保存后属于新版本\n\n可选\n知识资料 · 可选\n知识 a01 · 该版名称未记录\n该版分类未记录\nv3\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n有新版，当前选材不自动升级。\n\n品牌与客户运营背景\n业务背景\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n项目约定\n\n当前没有已保存项目约定；任务仍可独立说明要求。\n\n决定依据\n不采用决定依据\n先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读\n\n只绑定显式选择的准确决定，不复制其他Case的背景。\n\n明确输入\n\n未添加临时输入。\n\n添加临时说明或链接\n\n普通链接不会被获取、解析、上传或自动转为可信知识。\n\n选材先进入未提交稿；本地可读、云端发布与外部授权分别管理。\n\n资料、项目约定和正文分别表达。绑定不自动发布、授权或改变外部执行要求。",
+        "rect": {
+          "x": 276,
+          "y": 792.984375,
+          "width": 1128,
+          "height": 996.921875,
+          "top": 792.984375,
+          "right": 1404,
+          "bottom": 1789.90625,
+          "left": 276
+        },
+        "css": {
+          "width": "1128px",
+          "overflow": "visible",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "taskId",
+            "type": "hidden",
+            "text": null,
+            "value": "t01",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "baseVersion",
+            "type": "hidden",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "draftRevision",
+            "type": "hidden",
+            "text": null,
+            "value": "0",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "operationId",
+            "type": "hidden",
+            "text": null,
+            "value": "brief-save-mxjzru9r-za7q62",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "粘贴外部全文",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "检查整稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "body",
+            "type": "textarea",
+            "text": null,
+            "value": "# 背景与目的\n\n首购客户增长稳定，但新客 30 日复购率为 19.8%，距 22% 的预期仍有差距。需要查明哪些原因值得优先验证。\n\n# 交付物\n\n一份流失原因分析报告；列出支持证据、备选解释、未知与建议补证事项。\n\n# 范围与约束\n\n聚焦近三个月首购客户。遵守已确认的客户与复购口径；不直接触达客户，不修改业务系统。\n\n# 验收标准\n\n结论能回到数据或访谈证据；区分已知事实与假设；每项建议说明适用范围和验证方式。",
+            "required": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "准备全文建议",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "改进选中文本",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "reason",
+            "type": "text",
+            "text": null,
+            "value": "",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "providedBy",
+            "type": "text",
+            "text": null,
+            "value": "",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "保存新版本",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "退出编辑，保留稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "明确丢弃编辑稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "bRefManifest",
+            "type": "hidden",
+            "text": null,
+            "value": "{\"contextRefs\":[{\"assetId\":\"a01\",\"version\":2},{\"assetId\":\"a02\",\"version\":2}],\"projectAgreementRef\":null,\"decisionRef\":null,\"inputRefs\":[]}",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "合成未命中的资料筛选",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a01",
+            "required": false,
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a01",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "3",
+                "text": "v3",
+                "selected": false
+              },
+              {
+                "value": "2",
+                "text": "v2",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a02",
+            "required": false,
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a02",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "2",
+                "text": "v2",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a03",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a03",
+            "type": "select-one",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "1",
+                "text": "v1 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a04",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a04",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "2",
+                "text": "v2 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a05",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a05",
+            "type": "select-one",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "1",
+                "text": "v1 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "decisionVersion",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "不采用决定依据",
+                "selected": true
+              },
+              {
+                "value": "{\"caseId\":\"c01\",\"recordId\":\"legacy-decision-c01-1eoqoih\",\"version\":1}",
+                "text": "先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "INPUT",
+            "name": "inputRefs",
+            "type": "hidden",
+            "text": null,
+            "value": "[]",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "添加临时说明或链接",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIV",
+        "classes": "",
+        "text": "知识资料 · 可选\n知识 a01 · 该版名称未记录\n该版分类未记录\nv3\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n有新版，当前选材不自动升级。\n\n品牌与客户运营背景\n业务背景\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n项目约定\n\n当前没有已保存项目约定；任务仍可独立说明要求。\n\n决定依据\n不采用决定依据\n先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读\n\n只绑定显式选择的准确决定，不复制其他Case的背景。\n\n明确输入\n\n未添加临时输入。\n\n添加临时说明或链接\n\n普通链接不会被获取、解析、上传或自动转为可信知识。\n\n选材先进入未提交稿；本地可读、云端发布与外部授权分别管理。",
+        "rect": {
+          "x": 1112,
+          "y": 886.71875,
+          "width": 274,
+          "height": 752.484375,
+          "top": 886.71875,
+          "right": 1386,
+          "bottom": 1639.203125,
+          "left": 1112
+        },
+        "css": {
+          "width": "274px",
+          "overflow": "visible",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "bRefManifest",
+            "type": "hidden",
+            "text": null,
+            "value": "{\"contextRefs\":[{\"assetId\":\"a01\",\"version\":2},{\"assetId\":\"a02\",\"version\":2}],\"projectAgreementRef\":null,\"decisionRef\":null,\"inputRefs\":[]}",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "合成未命中的资料筛选",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a01",
+            "required": false,
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a01",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "3",
+                "text": "v3",
+                "selected": false
+              },
+              {
+                "value": "2",
+                "text": "v2",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a02",
+            "required": false,
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a02",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "2",
+                "text": "v2",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a03",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a03",
+            "type": "select-one",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "1",
+                "text": "v1 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a04",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a04",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "2",
+                "text": "v2 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a05",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a05",
+            "type": "select-one",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "1",
+                "text": "v1 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "decisionVersion",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "不采用决定依据",
+                "selected": true
+              },
+              {
+                "value": "{\"caseId\":\"c01\",\"recordId\":\"legacy-decision-c01-1eoqoih\",\"version\":1}",
+                "text": "先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "INPUT",
+            "name": "inputRefs",
+            "type": "hidden",
+            "text": null,
+            "value": "[]",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "添加临时说明或链接",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "sourceCommit": "212c2c31209a62f6379479f30f66b5621a7c6b6d",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "frozen04 actual browser reading; prototype synthetic browser storage, not product proof",
+    "taskId": "t01"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-frozen-exact-source-reader-1440",
+    "sha256": "b6bd270ec3fac01c24e16f9363d167a832d597e8dcb1b8d726e987ea48504e53",
+    "bytes": 192219,
+    "parts": 117,
+    "url": "http://127.0.0.1:33011/#task/t01",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "FORM",
+        "classes": "bb-editor-form",
+        "text": "未保存编辑稿 · 基于 v1\n\n编辑任务说明书\n\n使用 Markdown 自由组织全文；建议交代背景、交付、范围与验收，章节不限于此。\n\n粘贴外部全文\n检查整稿\nMarkdown 说明书全文\nMarkdown · 可添加自定义章节\n准备全文建议\n改进选中文本\n本次修改说明\n可选，随新版本保存\n内容提供者\n可选，与保存人分别记录\n编辑稿保存在本地，尚未保存为版本\n正文不完整也可保存；无正文或引用变化不另造版。\n保存新版本\n退出编辑，保留稿\n明确丢弃编辑稿\n参考资料\n\n先选入编辑稿，保存后属于新版本\n\n可选\n知识资料 · 可选\n知识 a01 · 该版名称未记录\n该版分类未记录\nv3\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n有新版，当前选材不自动升级。\n\n品牌与客户运营背景\n业务背景\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n会员权益适用规则\n业务规则\nv1 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n2027 年增长与客户经营战略\n战略方案\nv2 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n新客触达实验复盘\n历史经验\nv1 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n项目约定\n\n当前没有已保存项目约定；任务仍可独立说明要求。\n\n决定依据\n不采用决定依据\n先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读\n\n只绑定显式选择的准确决定，不复制其他Case的背景。\n\n明确输入\n\n未添加临时输入。\n\n添加临时说明或链接\n\n普通链接不会被获取、解析、上传或自动转为可信知识。\n\n选材先进入未提交稿；本地可读、云端发布与外部授权分别管理。\n\n资料、项目约定和正文分别表达。绑定不自动发布、授权或改变外部执行要求。",
+        "rect": {
+          "x": 276,
+          "y": 230.984375,
+          "width": 1128,
+          "height": 996.921875,
+          "top": 230.984375,
+          "right": 1404,
+          "bottom": 1227.90625,
+          "left": 276
+        },
+        "css": {
+          "width": "1128px",
+          "overflow": "visible",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "taskId",
+            "type": "hidden",
+            "text": null,
+            "value": "t01",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "baseVersion",
+            "type": "hidden",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "draftRevision",
+            "type": "hidden",
+            "text": null,
+            "value": "0",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "operationId",
+            "type": "hidden",
+            "text": null,
+            "value": "brief-save-mxjzrulm-9vo0t4",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "粘贴外部全文",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "检查整稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "body",
+            "type": "textarea",
+            "text": null,
+            "value": "# 背景与目的\n\n首购客户增长稳定，但新客 30 日复购率为 19.8%，距 22% 的预期仍有差距。需要查明哪些原因值得优先验证。\n\n# 交付物\n\n一份流失原因分析报告；列出支持证据、备选解释、未知与建议补证事项。\n\n# 范围与约束\n\n聚焦近三个月首购客户。遵守已确认的客户与复购口径；不直接触达客户，不修改业务系统。\n\n# 验收标准\n\n结论能回到数据或访谈证据；区分已知事实与假设；每项建议说明适用范围和验证方式。",
+            "required": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "准备全文建议",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "改进选中文本",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "reason",
+            "type": "text",
+            "text": null,
+            "value": "",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "providedBy",
+            "type": "text",
+            "text": null,
+            "value": "",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "保存新版本",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "退出编辑，保留稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "明确丢弃编辑稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "bRefManifest",
+            "type": "hidden",
+            "text": null,
+            "value": "{\"contextRefs\":[{\"assetId\":\"a01\",\"version\":2},{\"assetId\":\"a02\",\"version\":2}],\"projectAgreementRef\":null,\"decisionRef\":null,\"inputRefs\":[]}",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a01",
+            "required": false,
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a01",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "3",
+                "text": "v3",
+                "selected": false
+              },
+              {
+                "value": "2",
+                "text": "v2",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a02",
+            "required": false,
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a02",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "2",
+                "text": "v2",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a03",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a03",
+            "type": "select-one",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "1",
+                "text": "v1 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a04",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a04",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "2",
+                "text": "v2 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a05",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a05",
+            "type": "select-one",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "1",
+                "text": "v1 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "decisionVersion",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "不采用决定依据",
+                "selected": true
+              },
+              {
+                "value": "{\"caseId\":\"c01\",\"recordId\":\"legacy-decision-c01-1eoqoih\",\"version\":1}",
+                "text": "先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "INPUT",
+            "name": "inputRefs",
+            "type": "hidden",
+            "text": null,
+            "value": "[]",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "添加临时说明或链接",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIV",
+        "classes": "",
+        "text": "知识资料 · 可选\n知识 a01 · 该版名称未记录\n该版分类未记录\nv3\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n有新版，当前选材不自动升级。\n\n品牌与客户运营背景\n业务背景\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n会员权益适用规则\n业务规则\nv1 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n2027 年增长与客户经营战略\n战略方案\nv2 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n新客触达实验复盘\n历史经验\nv1 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n项目约定\n\n当前没有已保存项目约定；任务仍可独立说明要求。\n\n决定依据\n不采用决定依据\n先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读\n\n只绑定显式选择的准确决定，不复制其他Case的背景。\n\n明确输入\n\n未添加临时输入。\n\n添加临时说明或链接\n\n普通链接不会被获取、解析、上传或自动转为可信知识。\n\n选材先进入未提交稿；本地可读、云端发布与外部授权分别管理。",
+        "rect": {
+          "x": 1112,
+          "y": 324.71875,
+          "width": 274,
+          "height": 1246.21875,
+          "top": 324.71875,
+          "right": 1386,
+          "bottom": 1570.9375,
+          "left": 1112
+        },
+        "css": {
+          "width": "274px",
+          "overflow": "visible",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "bRefManifest",
+            "type": "hidden",
+            "text": null,
+            "value": "{\"contextRefs\":[{\"assetId\":\"a01\",\"version\":2},{\"assetId\":\"a02\",\"version\":2}],\"projectAgreementRef\":null,\"decisionRef\":null,\"inputRefs\":[]}",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a01",
+            "required": false,
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a01",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "3",
+                "text": "v3",
+                "selected": false
+              },
+              {
+                "value": "2",
+                "text": "v2",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a02",
+            "required": false,
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a02",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "2",
+                "text": "v2",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a03",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a03",
+            "type": "select-one",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "1",
+                "text": "v1 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a04",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a04",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "2",
+                "text": "v2 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a05",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a05",
+            "type": "select-one",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "1",
+                "text": "v1 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "decisionVersion",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "不采用决定依据",
+                "selected": true
+              },
+              {
+                "value": "{\"caseId\":\"c01\",\"recordId\":\"legacy-decision-c01-1eoqoih\",\"version\":1}",
+                "text": "先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "INPUT",
+            "name": "inputRefs",
+            "type": "hidden",
+            "text": null,
+            "value": "[]",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "添加临时说明或链接",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "SECTION",
+        "classes": "detail-panel",
+        "text": "参考资料 · 准确版本\n\n固定准确版本 · 只读 · 本地资料\n\n知识 a01 · 该版名称未记录\nv2\n准确版本可读\n来源\n此版本未记录\n负责人/记录人\n此版本未记录\n准确时间\n此版本未记录准确时间\n所见范围\n完整正文\n本地 / 云端\n本地可读 / 云端已发布该版\n\n新客：在本品牌完成首次有效购买的客户。\n30 日复购率：首购后 30 日内再次有效购买的客户数 / 首购客户数。\n排除全额退款与取消订单；观察窗成熟情况须另行说明。\n\n展示本地准确版本。 本地已有新版，本引用未升级。\n\n查看云端同版\n到知识资产准确版\n\n绑定不上传、不发布、不授予MCP访问；本地可读不表示外部已授权。\n\n关闭并继续原工作",
+        "rect": {
+          "x": 790,
+          "y": 0,
+          "width": 650,
+          "height": 1000,
+          "top": 0,
+          "right": 1440,
+          "bottom": 1000,
+          "left": 790
+        },
+        "css": {
+          "width": "650px",
+          "overflow": "visible",
+          "background": "rgb(255, 255, 255)"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看云端同版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "关闭并继续原工作",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "sourceCommit": "212c2c31209a62f6379479f30f66b5621a7c6b6d",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "frozen04 actual browser reading; prototype synthetic browser storage, not product proof",
+    "taskId": "t01"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-frozen-brief-picker-return-390",
+    "sha256": "1b3ad5ff6cfd8294356ecc5b0a8052da6bf8dedc90fc5a8879a86dfd7a2201db",
+    "bytes": 76012,
+    "parts": 47,
+    "url": "http://127.0.0.1:33011/#task/t01",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "structure": [
+      {
+        "tag": "FORM",
+        "classes": "bb-editor-form",
+        "text": "未保存编辑稿 · 基于 v1\n\n编辑任务说明书\n\n使用 Markdown 自由组织全文；建议交代背景、交付、范围与验收，章节不限于此。\n\n粘贴外部全文\n检查整稿\nMarkdown 说明书全文\nMarkdown · 可添加自定义章节\n准备全文建议\n改进选中文本\n本次修改说明\n可选，随新版本保存\n内容提供者\n可选，与保存人分别记录\n编辑稿保存在本地，尚未保存为版本\n正文不完整也可保存；无正文或引用变化不另造版。\n保存新版本\n退出编辑，保留稿\n明确丢弃编辑稿\n参考资料\n\n先选入编辑稿，保存后属于新版本\n\n可选\n知识资料 · 可选\n知识 a01 · 该版名称未记录\n该版分类未记录\nv3\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n有新版，当前选材不自动升级。\n\n品牌与客户运营背景\n业务背景\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n会员权益适用规则\n业务规则\nv1 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n2027 年增长与客户经营战略\n战略方案\nv2 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n新客触达实验复盘\n历史经验\nv1 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n项目约定\n\n当前没有已保存项目约定；任务仍可独立说明要求。\n\n决定依据\n不采用决定依据\n先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读\n\n只绑定显式选择的准确决定，不复制其他Case的背景。\n\n明确输入\n\n未添加临时输入。\n\n添加临时说明或链接\n\n普通链接不会被获取、解析、上传或自动转为可信知识。\n\n选材先进入未提交稿；本地可读、云端发布与外部授权分别管理。\n\n资料、项目约定和正文分别表达。绑定不自动发布、授权或改变外部执行要求。",
+        "rect": {
+          "x": 16,
+          "y": 336.671875,
+          "width": 358,
+          "height": 2366.96875,
+          "top": 336.671875,
+          "right": 374,
+          "bottom": 2703.640625,
+          "left": 16
+        },
+        "css": {
+          "width": "358px",
+          "overflow": "visible",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "taskId",
+            "type": "hidden",
+            "text": null,
+            "value": "t01",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "baseVersion",
+            "type": "hidden",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "draftRevision",
+            "type": "hidden",
+            "text": null,
+            "value": "0",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "operationId",
+            "type": "hidden",
+            "text": null,
+            "value": "brief-save-mxjzru9r-za7q62",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "粘贴外部全文",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "检查整稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "body",
+            "type": "textarea",
+            "text": null,
+            "value": "# 背景与目的\n\n首购客户增长稳定，但新客 30 日复购率为 19.8%，距 22% 的预期仍有差距。需要查明哪些原因值得优先验证。\n\n# 交付物\n\n一份流失原因分析报告；列出支持证据、备选解释、未知与建议补证事项。\n\n# 范围与约束\n\n聚焦近三个月首购客户。遵守已确认的客户与复购口径；不直接触达客户，不修改业务系统。\n\n# 验收标准\n\n结论能回到数据或访谈证据；区分已知事实与假设；每项建议说明适用范围和验证方式。",
+            "required": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "准备全文建议",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "改进选中文本",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "reason",
+            "type": "text",
+            "text": null,
+            "value": "",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "providedBy",
+            "type": "text",
+            "text": null,
+            "value": "",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "保存新版本",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "退出编辑，保留稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "明确丢弃编辑稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "bRefManifest",
+            "type": "hidden",
+            "text": null,
+            "value": "{\"contextRefs\":[{\"assetId\":\"a01\",\"version\":2},{\"assetId\":\"a02\",\"version\":2}],\"projectAgreementRef\":null,\"decisionRef\":null,\"inputRefs\":[]}",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a01",
+            "required": false,
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a01",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "3",
+                "text": "v3",
+                "selected": false
+              },
+              {
+                "value": "2",
+                "text": "v2",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a02",
+            "required": false,
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a02",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "2",
+                "text": "v2",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a03",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a03",
+            "type": "select-one",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "1",
+                "text": "v1 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a04",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a04",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "2",
+                "text": "v2 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a05",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a05",
+            "type": "select-one",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "1",
+                "text": "v1 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "decisionVersion",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "不采用决定依据",
+                "selected": true
+              },
+              {
+                "value": "{\"caseId\":\"c01\",\"recordId\":\"legacy-decision-c01-1eoqoih\",\"version\":1}",
+                "text": "先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "INPUT",
+            "name": "inputRefs",
+            "type": "hidden",
+            "text": null,
+            "value": "[]",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "添加临时说明或链接",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIV",
+        "classes": "",
+        "text": "知识资料 · 可选\n知识 a01 · 该版名称未记录\n该版分类未记录\nv3\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n有新版，当前选材不自动升级。\n\n品牌与客户运营背景\n业务背景\nv2\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n会员权益适用规则\n业务规则\nv1 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n2027 年增长与客户经营战略\n战略方案\nv2 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端已发布该版\n\n新客触达实验复盘\n历史经验\nv1 · 本地当前确认版\n查看准确版\n到知识资产\n\n准确版本可读 · 本地可读 / 云端未提供该版\n\n项目约定\n\n当前没有已保存项目约定；任务仍可独立说明要求。\n\n决定依据\n不采用决定依据\n先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读\n\n只绑定显式选择的准确决定，不复制其他Case的背景。\n\n明确输入\n\n未添加临时输入。\n\n添加临时说明或链接\n\n普通链接不会被获取、解析、上传或自动转为可信知识。\n\n选材先进入未提交稿；本地可读、云端发布与外部授权分别管理。",
+        "rect": {
+          "x": 33,
+          "y": 1402.828125,
+          "width": 324,
+          "height": 1246.21875,
+          "top": 1402.828125,
+          "right": 357,
+          "bottom": 2649.046875,
+          "left": 33
+        },
+        "css": {
+          "width": "324px",
+          "overflow": "visible",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "bRefManifest",
+            "type": "hidden",
+            "text": null,
+            "value": "{\"contextRefs\":[{\"assetId\":\"a01\",\"version\":2},{\"assetId\":\"a02\",\"version\":2}],\"projectAgreementRef\":null,\"decisionRef\":null,\"inputRefs\":[]}",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a01",
+            "required": false,
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a01",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "3",
+                "text": "v3",
+                "selected": false
+              },
+              {
+                "value": "2",
+                "text": "v2",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a02",
+            "required": false,
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a02",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "2",
+                "text": "v2",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a03",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a03",
+            "type": "select-one",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "1",
+                "text": "v1 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a04",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a04",
+            "type": "select-one",
+            "text": null,
+            "value": "2",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "2",
+                "text": "v2 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "type": "checkbox",
+            "text": null,
+            "value": "a05",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a05",
+            "type": "select-one",
+            "text": null,
+            "value": "1",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "1",
+                "text": "v1 · 本地当前确认版",
+                "selected": true
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "到知识资产",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "decisionVersion",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "required": false,
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "不采用决定依据",
+                "selected": true
+              },
+              {
+                "value": "{\"caseId\":\"c01\",\"recordId\":\"legacy-decision-c01-1eoqoih\",\"version\":1}",
+                "text": "先验证服务体验，再扩大优惠投入 · v1 · 准确版本可读",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "INPUT",
+            "name": "inputRefs",
+            "type": "hidden",
+            "text": null,
+            "value": "[]",
+            "required": false,
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "添加临时说明或链接",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "sourceCommit": "212c2c31209a62f6379479f30f66b5621a7c6b6d",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "frozen04 actual browser reading; prototype synthetic browser storage, not product proof",
+    "taskId": "t01"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-production-original-brief-1440",
+    "sha256": "16ba4cf855ac2606bc9c4e523d76d36b658e55adc4a017138722f5d56ad44154",
+    "bytes": 152909,
+    "parts": 93,
+    "url": "http://127.0.0.1:43925/tasks/6b82acef-a84b-45b6-ae94-e81978759197",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [],
+    "sourceCommit": "212c2c31209a62f6379479f30f66b5621a7c6b6d",
+    "browser": "158.0.8127.0",
+    "node": "v26.14.0",
+    "identity": "actual unchanged production Brief components; synthetic isolated real Host; pre-coding baseline",
+    "health": {
+      "contract": "aurora.health/1",
+      "service": "optracall-aurora-local",
+      "status": "ok",
+      "runtime": {
+        "commit": "212c2c31209a62f6379479f30f66b5621a7c6b6d"
+      },
+      "storage": {
+        "state": "ready",
+        "schemaVersion": 22
+      },
+      "integrations": {
+        "pi": {
+          "targetVersion": "1.4.0",
+          "state": "not_connected"
+        },
+        "semantica": {
+          "targetVersion": "0.7.0",
+          "state": "not_connected"
+        },
+        "cloudKnowledge": {
+          "state": "not_configured"
+        },
+        "externalExecution": {
+          "state": "not_configured"
+        }
+      }
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "refs-production-original-picker-1440",
+    "sha256": "001dc803e49df44255fa9fb6ec3fbac5629213f303866b0348677259f8bc6420",
+    "bytes": 139831,
+    "parts": 85,
+    "url": "http://127.0.0.1:43925/tasks/6b82acef-a84b-45b6-ae94-e81978759197",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [],
+    "sourceCommit": "212c2c31209a62f6379479f30f66b5621a7c6b6d",
+    "browser": "158.0.8127.0",
+    "node": "v26.14.0",
+    "identity": "actual unchanged production Brief components; synthetic isolated real Host; pre-coding baseline",
+    "health": {
+      "contract": "aurora.health/1",
+      "service": "optracall-aurora-local",
+      "status": "ok",
+      "runtime": {
+        "commit": "212c2c31209a62f6379479f30f66b5621a7c6b6d"
+      },
+      "storage": {
+        "state": "ready",
+        "schemaVersion": 22
+      },
+      "integrations": {
+        "pi": {
+          "targetVersion": "1.4.0",
+          "state": "not_connected"
+        },
+        "semantica": {
+          "targetVersion": "0.7.0",
+          "state": "not_connected"
+        },
+        "cloudKnowledge": {
+          "state": "not_configured"
+        },
+        "externalExecution": {
+          "state": "not_configured"
+        }
+      }
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "refs-production-original-reader-1440",
+    "sha256": "3ad2df3fccc376b4c062680df24bec1af76f2a193eaf8fff9fda566711967f71",
+    "bytes": 130359,
+    "parts": 80,
+    "url": "http://127.0.0.1:43925/tasks/6b82acef-a84b-45b6-ae94-e81978759197",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [],
+    "sourceCommit": "212c2c31209a62f6379479f30f66b5621a7c6b6d",
+    "browser": "158.0.8127.0",
+    "node": "v26.14.0",
+    "identity": "actual unchanged production Brief components; synthetic isolated real Host; pre-coding baseline",
+    "health": {
+      "contract": "aurora.health/1",
+      "service": "optracall-aurora-local",
+      "status": "ok",
+      "runtime": {
+        "commit": "212c2c31209a62f6379479f30f66b5621a7c6b6d"
+      },
+      "storage": {
+        "state": "ready",
+        "schemaVersion": 22
+      },
+      "integrations": {
+        "pi": {
+          "targetVersion": "1.4.0",
+          "state": "not_connected"
+        },
+        "semantica": {
+          "targetVersion": "0.7.0",
+          "state": "not_connected"
+        },
+        "cloudKnowledge": {
+          "state": "not_configured"
+        },
+        "externalExecution": {
+          "state": "not_configured"
+        }
+      }
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "refs-production-original-picker-390",
+    "sha256": "e2de835969a2d4119f72c349a8f3307efd65d8ed1af4bc97ec2d81a468d5d4c3",
+    "bytes": 50426,
+    "parts": 31,
+    "url": "http://127.0.0.1:43925/tasks/6b82acef-a84b-45b6-ae94-e81978759197",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "structure": [],
+    "sourceCommit": "212c2c31209a62f6379479f30f66b5621a7c6b6d",
+    "browser": "158.0.8127.0",
+    "node": "v26.14.0",
+    "identity": "actual unchanged production Brief components; synthetic isolated real Host; pre-coding baseline",
+    "health": {
+      "contract": "aurora.health/1",
+      "service": "optracall-aurora-local",
+      "status": "ok",
+      "runtime": {
+        "commit": "212c2c31209a62f6379479f30f66b5621a7c6b6d"
+      },
+      "storage": {
+        "state": "ready",
+        "schemaVersion": 22
+      },
+      "integrations": {
+        "pi": {
+          "targetVersion": "1.4.0",
+          "state": "not_connected"
+        },
+        "semantica": {
+          "targetVersion": "0.7.0",
+          "state": "not_connected"
+        },
+        "cloudKnowledge": {
+          "state": "not_configured"
+        },
+        "externalExecution": {
+          "state": "not_configured"
+        }
+      }
+    }
+  }
+]

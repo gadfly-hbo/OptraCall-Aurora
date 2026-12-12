@@ -337,11 +337,11 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     strategyCreated:strategies.created,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),getProject:id=>repos.project.get(id),
     updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),text,uuid,date,owner,priority,canonical,
   });
-  const briefCommands=createBriefCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,canonical,caseRecords,projectRecords,sourceHistory,
+  const briefCommands=createBriefCommands(db,{materialSources:()=>materials,workspaceId,actor,scope,operation,fail,uuid,text,canonical,caseRecords,projectRecords,sourceHistory,
     getTask:id=>repos.task.get(id),projectCase:id=>repos.project.get(id).caseId,creationReferences:id=>taskManagement.detail(workspaceId,id).references.map(r=>r.ref),
     qualifyCorrection:taskManagement.qualifyCorrection,updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),
   });
-  const collaboration=createCollaborationCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,canonical,briefs:briefCommands,caseRecords,projectRecords,sourceHistory,
+  const collaboration=createCollaborationCommands(db,{materialSources:()=>materials,workspaceId,actor,scope,operation,fail,uuid,text,canonical,briefs:briefCommands,caseRecords,projectRecords,sourceHistory,
     getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),getProject:id=>repos.project.get(id),
     updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),...(contents?{contents}:{}),
   });

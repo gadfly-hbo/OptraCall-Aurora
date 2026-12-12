@@ -26,3 +26,6 @@ export interface MaterialCommands {
  directory(workspaceId:string,query?:Partial<MaterialQuery>):MaterialDirectory;
  read(workspaceId:string,reference:MaterialRef,range?:MaterialRange,signal?:AbortSignal):Promise<MaterialPreview>;
 }
+
+/** Exact source metadata bound to a consumer; source body is re-read only when selected. */
+export type MaterialReference=Omit<MaterialSnapshot,'body'>&{key:string};

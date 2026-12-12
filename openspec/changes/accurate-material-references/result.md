@@ -17,3 +17,9 @@
 ## 继续读端与原产品阅读准备
 
 91f冻结04实际Node26正常Chrome223全通过（422核心）；7原PNG/DOM/原日志见evidence/reading-91f，root亲看准确来源与原稿返回，未作生产UI交付证明。Goal观察/Case-S/记录/节点约定/独立Task Brief读端新增，Node26真实HTTP7项通过，类型检查通过；跨Node和新原产品阅读脚本尚待实际CI。原测试准备201/200、draft/ready假设错误及TS收窄错误保留；未声称Node25 NUL失败。当前无Brief material保存/外发接线，RF仍未完成。
+
+## Brief / manual首个写入切片（未交付）
+
+真实HTTP先RED400再通过：独立Task从原草稿选准确Goalv1（含仅材料变化）形成原Briefv2，保存重开/原operation回执/原版无新增字段/拒伪快照；选材只存metadata和hash不复制来源正文。新schema23两关系表加法迁移，真实22原77表244行及23原件保全，模拟首DDL后失败全回滚与重开通过。manual先抓到未选摘要被整个Brief带出，现对外投影仅保materialManifest摘要类型和hash；实际选材单列冻结正文，原Brief不改。实际sent后仅材料变化可形成update，未选摘要不带出。Node26定向47全通过（0失败取消跳过）、直接类型/边界检查通过；本机npm check的Go线程EAGAIN、随后全量测试资源失败/取消均保原日志，不声称全量完成。
+
+212c实际Node25四域NUL截断4子测试+1父失败已查清，修原域SQL显式BLOB文本解码；Node26同428核心/224浏览器全通过。修后双Node待本次普通pushCI。新UI尚未编码，原产品B实读/四原图已亲看，补准确选材区域滚动和computedDOM/CSS后再编码。不称RF全部/PR/阶段已完成。

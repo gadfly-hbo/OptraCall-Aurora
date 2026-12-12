@@ -1,3 +1,6 @@
+import type {MaterialWritePort} from './material-source-types.ts';
+import type {MaterialSnapshot} from '../shared/material-contracts.ts';
+import type {BriefVersion} from '../shared/brief-contracts.ts';
 import {deliveryTableExists} from './delivery-schema.ts';
 import {resolveAccurateReferences} from './accurate-references.ts';
 import type {TaskReference,TaskSourceRecord} from '../shared/task-contracts.ts';
@@ -16,6 +19,7 @@ import {checkContentSignal} from './content-errors.ts';
 
 type Row=Record<string,SQLOutputValue>;
 interface Port {
+ materialSources():MaterialWritePort;
  sourceHistory(ref:TaskReference):TaskSourceRecord[];
  workspaceId:string;actor:LocalActor;scope(value:unknown):void;uuid(value:unknown):string;text(value:unknown,max?:number,empty?:boolean):string;
  canonical(value:unknown):string;fail(code:RootErrorCode,current?:TaskRoot):never;
@@ -117,25 +121,28 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
   checkContentSignal(signal);p.scope(w);return selected;
  }
  function semanticWarnings(body:string){const warnings:string[]=[];if(!/交付|产出|提供|成果|deliver|output/iu.test(body))warnings.push('未识别到清楚的交付表达，请核对是否可理解。');if(!/验收|核对|验证|accept|criteria/iu.test(body))warnings.push('未识别到清楚的验收表达，请核对如何判断完成。');return warnings;}
- async function preview(value:PrepareHandoffInput,options:{signal?:AbortSignal}={}){
+ function outboundBrief(b:BriefVersion){const {materials,...brief}=b;return {...brief,...(materials?.length?{materialManifest:materials.map(m=>({...m,range:m.range.kind==='summary'?{kind:'summary' as const}:m.range}))}:{})};}
+ async function checkedMaterialReferences(b:BriefVersion,keys:string[],signal?:AbortSignal){const selected:MaterialSnapshot[]=[],verify:(()=>void)[]=[];for(const key of keys){const manifest=b.materials?.find(m=>m.key===key);if(!manifest)error('INVALID_REFERENCE');const q=await p.materialSources().qualify(w,manifest.reference,manifest.range,signal),s=q.preview.snapshot;if(q.preview.state!=='ready'||s.sourceFingerprint!==manifest.sourceFingerprint||s.bodySha256!==manifest.bodySha256||s.sourceBodySha256!==manifest.sourceBodySha256)error('MATERIAL_UNAVAILABLE');selected.push(s);verify.push(q.verify);}return {selected,verify(){for(const check of verify)check();}};}
+ async function checkedPreview(value:PrepareHandoffInput,options:{signal?:AbortSignal}={}){
   const i=prepareInput(value),t=baseline(i);checkContentSignal(options.signal);newWork(t);
   const b=p.briefs.view(w,t.id).current;if(!b||b.version!==i.expectedBriefVersion)p.fail('REVISION_CONFLICT',t);if(!b.body.trim())p.fail('INVALID_STATE',t);
-  const references=resolveReferences(t,b.references,i.referenceKeys),contents=await checkedContents(i.contentIds,options.signal);checkContentSignal(options.signal);
+  const materials=await checkedMaterialReferences(b,i.referenceKeys.filter(k=>k.startsWith('material:')),options.signal),references=resolveReferences(t,b.references,i.referenceKeys.filter(k=>!k.startsWith('material:'))),contents=await checkedContents(i.contentIds,options.signal);checkContentSignal(options.signal);materials.verify();
   baseline(i);newWork(p.getTask(i.id));if(p.briefs.view(w,i.id).current?.version!==i.expectedBriefVersion)p.fail('REVISION_CONFLICT',p.getTask(i.id));
-  return {contract:'aurora.handoff-preflight/1' as const,item:t,revision:i.expectedCollaborationRevision,snapshot:{task:{id:t.id,code:t.code,name:t.name,caseId:t.caseId,projectId:t.projectId},brief:b,references,contents},warnings:semanticWarnings(b.body)};
+  return {preflight:{contract:'aurora.handoff-preflight/1' as const,item:t,revision:i.expectedCollaborationRevision,snapshot:{task:{id:t.id,code:t.code,name:t.name,caseId:t.caseId,projectId:t.projectId},brief:outboundBrief(b),...(materials.selected.length?{materials:materials.selected}:{}),references,contents},warnings:semanticWarnings(b.body)},verify:materials.verify};
  }
+ async function preview(value:PrepareHandoffInput,options:{signal?:AbortSignal}={}){return (await checkedPreview(value,options)).preflight;}
  async function prepare(value:PrepareHandoffInput,options:{signal?:AbortSignal}={}){
   const i=prepareInput(value),previous=replay(i,'prepare');if(previous)return previous;
-  let ready;try{ready=await preview(i,options);}catch(e){const original=replay(i,'prepare');if(original)return original;throw e;}if(ready.warnings.length&&!i.requirementsConfirmed)error('REQUIREMENTS_CONFIRMATION');checkContentSignal(options.signal);
+  let checked;try{checked=await checkedPreview(i,options);}catch(e){const original=replay(i,'prepare');if(original)return original;throw e;}const ready=checked.preflight;if(ready.warnings.length&&!i.requirementsConfirmed)error('REQUIREMENTS_CONFIRMATION');checkContentSignal(options.signal);
   return change(i,'prepare',(t,v,_revision,at)=>{
-   checkContentSignal(options.signal);newWork(t);const b=p.briefs.view(w,i.id).current;if(b?.version!==i.expectedBriefVersion||p.canonical(b)!==p.canonical(ready.snapshot.brief))p.fail('REVISION_CONFLICT',t);
+   checkContentSignal(options.signal);checked.verify();newWork(t);const b=p.briefs.view(w,i.id).current;if(b?.version!==i.expectedBriefVersion||p.canonical(b?outboundBrief(b):null)!==p.canonical(ready.snapshot.brief))p.fail('REVISION_CONFLICT',t);
    const old=i.predecessorId?getHandoff(t,i.predecessorId):null;
    if(i.kind==='initial'&&v.handoffs.length)error('HANDOFF_CONFLICT');
    if(old&&old.kind==='initial'&&i.kind==='initial')p.fail('INVALID_INPUT');
    if(i.kind==='initial'&&v.currentHandoffId&&v.handoffs.some(h=>h.id===v.currentHandoffId&&!terminal(h.state)))error('ACTIVE_EXECUTOR');
    if(old&&i.kind==='update'){
     if(v.currentHandoffId!==old.id||v.handoffs.find(h=>h.id===old.id)?.recipient!==i.recipient||v.handoffs.find(h=>h.id===old.id)&&terminal(v.handoffs.find(h=>h.id===old.id)!.state))error('HANDOFF_CONFLICT');
-    const same=p.canonical({body:old.snapshot.brief.body,references:old.snapshot.references,contents:old.snapshot.contents,visibility:old.visibility,publicSummary:old.publicSummary})===p.canonical({body:b!.body,references:ready.snapshot.references,contents:ready.snapshot.contents,visibility:i.visibility,publicSummary:i.publicSummary});if(same)error('HANDOFF_CONFLICT');
+    const same=p.canonical({body:old.snapshot.brief.body,references:old.snapshot.references,materials:old.snapshot.materials??[],contents:old.snapshot.contents,visibility:old.visibility,publicSummary:old.publicSummary})===p.canonical({body:b!.body,references:ready.snapshot.references,materials:ready.snapshot.materials??[],contents:ready.snapshot.contents,visibility:i.visibility,publicSummary:i.publicSummary});if(same)error('HANDOFF_CONFLICT');
    }
    const h:Handoff={id:randomUUID(),workspaceId:w,taskId:t.id,caseId:t.caseId,projectId:t.projectId,sequence:v.handoffs.length+1,kind:i.kind,predecessorId:i.predecessorId,recipient:i.recipient.trim(),visibility:i.visibility,publicSummary:i.publicSummary,note:i.note,snapshot:ready.snapshot,actor:p.actor,preparedAt:at};
    db.prepare('INSERT INTO handoffs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(h.id,w,t.id,t.caseId,t.projectId,h.sequence,h.kind,h.predecessorId,b!.id,b!.version,h.recipient,h.visibility,h.publicSummary,h.note,JSON.stringify(h.snapshot),p.actor.id,p.actor.name,at,i.operationId);
@@ -155,9 +162,9 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
  async function fact(value:ManualFactInput,options:{signal?:AbortSignal}={}){
   keys(value,[...commonKeys,'handoffId','kind','evidence','occurredAt','materialsProvided','rightsDisposition','priorStateBasis']);choice(value.kind,facts);p.uuid(value.handoffId);p.text(value.evidence,5000,true);p.text(value.rightsDisposition,5000,true);p.text(value.priorStateBasis,5000,true);time(value.occurredAt);bool(value.materialsProvided);const i=structuredClone(value);
   const old=replay(i,'fact');if(old)return old;const task=baseline(i),h=getHandoff(task,i.handoffId);checkContentSignal(options.signal);
-  if(['sent','resend'].includes(i.kind)){if(!i.materialsProvided)p.fail('INVALID_INPUT');await checkedContents(h.snapshot.contents.map(c=>c.id),options.signal);}
+  const materialChecks:(()=>void)[]=[];if(['sent','resend'].includes(i.kind)){if(!i.materialsProvided)p.fail('INVALID_INPUT');await checkedContents(h.snapshot.contents.map(c=>c.id),options.signal);for(const m of h.snapshot.materials??[]){const q=await p.materialSources().qualify(w,m.reference,m.range,options.signal);if(q.preview.snapshot.sourceFingerprint!==m.sourceFingerprint||q.preview.snapshot.bodySha256!==m.bodySha256)error('MATERIAL_UNAVAILABLE');materialChecks.push(q.verify);}}
   return change(i,'fact',(t,v,revision,at)=>{
-   checkContentSignal(options.signal);const h=getHandoff(t,i.handoffId),state=currentState(v,h),isExternal=externalKinds.includes(i.kind),local=['copied','exported','local_terminated'].includes(i.kind);
+   checkContentSignal(options.signal);for(const verify of materialChecks)verify();const h=getHandoff(t,i.handoffId),state=currentState(v,h),isExternal=externalKinds.includes(i.kind),local=['copied','exported','local_terminated'].includes(i.kind);
    const late=!!(i.occurredAt&&state.lastOccurredAt&&i.occurredAt<state.lastOccurredAt),ended=terminal(state),progression=['sent','received','accepted','started','adopted'].includes(i.kind),historical=late||ended&&progression;
    if(!local&&!i.evidence.trim())p.fail('INVALID_INPUT');
    if(['stopped','withdrawn'].includes(i.kind)&&!i.rightsDisposition.trim())p.fail('INVALID_INPUT');
@@ -218,6 +225,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
   markdown(workspace,id,handoffId){
    const t=scope(workspace,id),h=getHandoff(t,handoffId);const lines=[`# ${h.snapshot.task.code} · ${h.snapshot.task.name}`,'',`交接 ${h.sequence} · 已保存说明书 v${h.snapshot.brief.version}`,`接收对象：${h.recipient}`,`范围：${h.visibility==='restricted'?'受限共享，仅本次正文与选材':'仅显式摘要可公开；其余按本次定向材料范围'}`,...(h.publicSummary?['',`公开摘要：${h.publicSummary}`]:[]),'',h.snapshot.brief.body,'','## 本次准确参考资料'];
    for(const r of h.snapshot.references){const ref=r.reference;lines.push('',ref.kind==='input'?`### ${ref.title}`:`### ${ref.metadata.label} · v${ref.version}`);if(ref.kind==='input')lines.push(ref.note,...(ref.url?[`普通链接（未自动获取正文）：${ref.url}`]:[]));else if(r.record)lines.push(JSON.stringify(r.record,null,2));}
+   for(const m of h.snapshot.materials??[]){lines.push('',`### ${m.title} · ${m.versionLabel}`,`提供范围：${m.range.kind==='full'?'完整来源表示':m.range.kind==='excerpt'?'明确节选':m.range.kind==='summary'?'用户摘要（非原完整正文）':'仅元数据'}`,`来源指纹：${m.sourceFingerprint}`,`正文 SHA256：${m.bodySha256??'未提供正文'}`,...(m.body===null?[]:['',m.body]));}
    lines.push('','## 另行提供的选中文件');for(const c of h.snapshot.contents)lines.push(`- ${c.name} · ${c.sizeBytes} bytes · ${c.mediaType} · SHA256 ${c.sha256} · ${c.representation.kind==='text'?c.representation.coverage:'原始bytes'}`);
    lines.push('','此清单不代表附件已实际提供；准备/复制/导出、发送、收到与承接分别记录。');return lines.join('\n');
   },

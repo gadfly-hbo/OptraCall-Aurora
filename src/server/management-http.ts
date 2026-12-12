@@ -158,7 +158,8 @@ export async function handleManagementRequest(request: IncomingMessage, response
       }
       else if(request.method==='POST'&&(action==='draft'||action==='save')&&!version){
         const payload=await body(request,1024*1024);if(Object.hasOwn(payload,'id')||Object.hasOwn(payload,'taskId'))throw new RequestError(400,'INVALID_INPUT');
-        json(response,200,action==='draft'?c.briefs.saveDraft({...payload,id} as unknown as BriefDraftInput):c.briefs.save({...payload,id} as unknown as BriefSaveInput));
+        const controller=new AbortController(),cancel=()=>{if(!response.writableEnded)controller.abort();};request.once('aborted',cancel);response.once('close',cancel);
+        try{json(response,200,action==='draft'?await c.briefs.saveMaterialDraft({...payload,id} as unknown as BriefDraftInput,{signal:controller.signal}):await c.briefs.saveMaterialVersion({...payload,id} as unknown as BriefSaveInput,{signal:controller.signal}));}finally{request.removeListener('aborted',cancel);response.removeListener('close',cancel);}
       }else throw new RequestError(405,'METHOD_NOT_ALLOWED');
       return true;
     }

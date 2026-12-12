@@ -19,3 +19,9 @@
 | 390单列与正文焦点 | 沿现有响应式/原稿命名空间/焦点恢复，后续实际产品必须三主题/视口/失败与键盘，不照抄原型模拟业务 |
 
 Case新增材料和Goal/观察准备Task/知识稿的其他可见入口仍在对应编码前补实际阅读，不把本次B阅读当全站阅读。
+
+## 原产品B实际阅读212c（UI编码前）
+
+实际隔离Host/合成Case共同约定/原Task-Bv1；Node26普通Chrome158，428核心/224浏览器0失败取消跳过。root亲看evidence/reading-212/frames四原产品PNG：tasks详情保存版、内联编辑、准确原约定reader、390返回，源码/运行health/built身份留11帧记录。原正文返回不变，无页面error。原产品仍沿04左正文/右参考资料，编辑是brief-editor-layout + brief-editor-main + brief-editor-reference，source采用brief-picker/brief-choice原语；原reader650左右抽屉。窄屏正文与资料按原CSS单列，选材在后续滚动区域，当前图只呈正文，不伪称截图显示全部资料。
+
+新增materials沿原侧栏与reader接数据，legacy决定/Case约定选择与键保持。编辑器本地保全/Host稿/保存版/历史比较需全部保materials；manual在原准备对话框逐项显式选择，未选摘要不出站。后续补滚动选材区域computed DOM/CSS实物记录再开始该区域UI编码；目前没有前端材料UI变更。Node25四源NUL截断实际失败及parent5失败保留，修原域SQL BLOB投影，不伪称同候选双Node全绿。

@@ -36,7 +36,7 @@ test('real HTTP reads initialized metadata and honestly reports disconnected int
   const health = await rawRequest(host.origin, '/api/health');
   assert.equal(health.status, 200);
   const body = JSON.parse(health.body);
-  assert.deepEqual(body.storage, { state: 'ready', schemaVersion: 22 });
+  assert.deepEqual(body.storage, { state: 'ready', schemaVersion: 23 });
   assert.deepEqual(body.integrations.pi, { targetVersion: '1.4.0', state: 'not_connected' });
   assert.deepEqual(body.integrations.semantica, { targetVersion: '0.7.0', state: 'not_connected' });
   const workspace = await rawRequest(host.origin, '/api/workspace');

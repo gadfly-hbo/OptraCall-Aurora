@@ -1,0 +1,32 @@
+{
+  "candidate": "212c2c31209a62f6379479f30f66b5621a7c6b6d",
+  "run": 48937493629,
+  "node25": {
+    "job": 150514234953,
+    "tests": 428,
+    "pass": 423,
+    "fail": 5,
+    "explanation": "four actual NUL truncation subtests plus their parent; no skipped/cancelled core; audit not reached"
+  },
+  "node26": {
+    "job": 150514234665,
+    "core": 428,
+    "browser": 224,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "rawLogs": [
+    {
+      "node": "25",
+      "bytes": 137210,
+      "sha256": "b45f9b3a9b71c270345c0b7d2fc7da12806f10f1a333871316cdfaac891fb50c"
+    },
+    {
+      "node": "26",
+      "bytes": 18685594,
+      "sha256": "24abde01453fdc9d89b71205c3b623b86f2d9204795f74bb670bb31eb55ba1d7"
+    }
+  ],
+  "scope": "frozen and unchanged production reading, no new production UI proof"
+}

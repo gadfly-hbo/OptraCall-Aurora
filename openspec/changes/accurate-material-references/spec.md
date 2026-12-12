@@ -26,3 +26,9 @@ WH全局搜索/提醒、SEM/KC5派生语义/支持映射、PI0/PIA统一真实�
 先只声明真实已支持/验证的goal_definition来源，经同一materials读端返回原定义可读正文/原metadata/版本与来源指纹；不附实绩或展开所引知识/原件。范围显式full、Unicode码点excerpt、用户summary（标非原正文）或metadata，完整/所选正文hash分开；用户摘要正文走受保护POST读预览，不进查询URL。scope本身不扩大来源访问权。后续逐源扩展受支持集合，不凭类型名声明ready。
 
 material源由Host生成准确快照；异步qualify返回内部verify资格，只在原领域事务重核，不信客户端自报可信metadata。旧TaskReference/Brief键与同步原无新来源消费者保留；新文件来源的异步薄适配复用同一原提交核心与root_operations，不在HTTP独占资格、另建业务写入权威或Runtime。新知识业务来源沿原确认稿扩展，旧知识指纹/无新字段的旧快照保持原字节。具体各消费者在对应TDD前记录，不由本段称全部接线完成。
+
+## Brief / manual首个真实写入纵向切片
+
+原Brief的legacy references/key/operation形状保持。新增可选materials仅存准确身份、明确范围、原metadata和hash，不复制源正文；无新材料旧版/旧稿不增空字段，材料关系置于同SQLite加法表schema23。用户选择输入只接受reference/range，不信客户端快照。沿原稿/确认版CAS和root_operations，异步薄入口在事务外读取准确源并在原提交事务内重核；恢复原操作先核回执，不因来源后续撤回盲目重放。
+
+manual只冻结本次实际选择的material正文，原Brief材料清单中的用户摘要在对外交接清单只保身份/hash/范围类型，不随未选整稿泄露；Brief原保存版不变。selected正文与范围单列快照，未选资料不读取、不自动随附；当前资格核对失败阻止新交接，原准确定位/窗口稿保留。首个Goal/观察读源不读取其所引知识全文；知识/交付源以后接原读端资格，不扩大Goal原sources合同。技术验证不得以本切片证明全部REFS或阶段完成。

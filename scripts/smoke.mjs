@@ -58,7 +58,7 @@ async function stop(server) {
 try {
   const first = await start();
   const health = await fetch(first.origin + '/api/health').then((r) => { assert.equal(r.status, 200); return r.json(); });
-  assert.equal(health.contract,'aurora.health/1');assert.equal(health.storage.schemaVersion,22);
+  assert.equal(health.contract,'aurora.health/1');assert.equal(health.storage.schemaVersion,23);
   assert.equal(health.integrations.pi.state, 'not_connected');
   assert.equal(health.integrations.semantica.state, 'not_connected');
   const workspace = await fetch(first.origin + '/api/workspace').then((r) => r.json());

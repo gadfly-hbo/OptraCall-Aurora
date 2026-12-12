@@ -1,3 +1,4 @@
+import {sqlText} from './sql-text.ts';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
 import type { CaseRoot, LocalActor, ManagementRoot, RootEvent } from '../shared/root-contracts.ts';
@@ -52,16 +53,16 @@ export function createCaseRecordCommands(db: DatabaseSync, port: CaseRecordPort)
     return {
       id: String(row.record_id), workspaceId: w, caseId: String(row.case_id), kind: row.kind as CaseRecord['kind'],
       code: String(row.code), round: Number(row.round), version: Number(row.version), state: row.state as CaseRecord['state'],
-      content: String(row.content), detail: String(row.detail), person: String(row.person), factAt: String(row.fact_at),
-      recordedAt: String(row.recorded_at), actor: { kind: 'local', id: String(row.actor_id), name: String(row.actor_name) },
-      change: row.change_kind as CaseRecord['change'], changeReason: row.change_reason as string | null,
+      content: sqlText(row.content_bytes), detail: sqlText(row.detail_bytes), person: sqlText(row.person_bytes), factAt: String(row.fact_at),
+      recordedAt: String(row.recorded_at), actor: { kind: 'local', id: String(row.actor_id), name: sqlText(row.actor_name_bytes) },
+      change: row.change_kind as CaseRecord['change'], changeReason: row.change_reason_bytes===null?null:sqlText(row.change_reason_bytes),
       supersedes: row.supersedes_record_id === null ? null : { recordId: String(row.supersedes_record_id), version: Number(row.supersedes_version) },
       replacedById: row.replaced_by_id as string | null, refs: [],
     };
   }
   function versions(caseId: string, recordId?: string): CaseRecord[] {
     const extra = recordId ? 'AND v.record_id=?' : '';
-    return db.prepare(`SELECT v.*,r.kind,r.code,r.round FROM case_record_versions v
+    return db.prepare(`SELECT v.*,CAST(v.content AS BLOB) content_bytes,CAST(v.detail AS BLOB) detail_bytes,CAST(v.person AS BLOB) person_bytes,CAST(v.change_reason AS BLOB) change_reason_bytes,CAST(v.actor_name AS BLOB) actor_name_bytes,r.kind,r.code,r.round FROM case_record_versions v
       JOIN case_records r ON r.workspace_id=v.workspace_id AND r.case_id=v.case_id AND r.id=v.record_id
       WHERE v.workspace_id=? AND v.case_id=? ${extra} ORDER BY v.record_id,v.version DESC`)
       .all(w, caseId, ...(recordId ? [recordId] : [])).map(fromRow);
@@ -74,7 +75,7 @@ export function createCaseRecordCommands(db: DatabaseSync, port: CaseRecordPort)
       .all(w, caseId).map(row => ({ id: String(row.id), workspaceId: w, caseId,
         ref: { workspaceId: w, caseId, kind: 'feedback', recordId: String(row.record_id), version: Number(row.version) },
         previousId: row.previous_id as string | null, revision: Number(row.revision), selectedAt: String(row.selected_at),
-        actor: { kind: 'local', id: String(row.actor_id), name: String(row.actor_name) }, reason: row.reason as string | null }));
+        actor: { kind: 'local', id: String(row.actor_id), name: sqlText(row.actor_name_bytes) }, reason: row.reason as string | null }));
   }
   function saveVersion(record: CaseRecord): void {
     db.prepare('INSERT INTO case_record_versions VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
