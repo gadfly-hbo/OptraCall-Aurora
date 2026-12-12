@@ -1,3 +1,4 @@
+import {sameMaterialSelections} from './brief-editor-model.ts';
 import type {MaterialSelection} from '../shared/material-contracts.ts';
 import {materialSelection} from './material-api.ts';
 import {createAcceptanceClient} from './acceptance-api.ts';
@@ -42,6 +43,7 @@ export function readTaskPending(w:string):{items:Pending[];unavailable:boolean}{
   if(p.mode==='create'){if(match[1]||p.root!==null||!(p.payload.caseId===null||v.id(p.payload.caseId))||p.draft.values.caseId!==(p.payload.caseId??''))throw Error();}
   else if(!match[1]||!taskRoot(p.root)||p.root.workspaceId!==w||p.root.id!==match[1]||p.mode!=='associate'&&p.draft.values.caseId!==(p.root.caseId??'')||match[2]!==({edit:'update',associate:'associate',organize:'organize',terminate:'terminate',restore:'restore'} as Record<string,string>)[String(p.mode)])throw Error();
   if(p.mode==='associate'&&(!v.id(p.payload.caseId)||p.payload.caseId!==p.draft.values.caseId||!v.integer(p.payload.expectedCaseRevision)||p.payload.expectedCaseRevision<1||!taskRoot(p.root)||p.root.caseId!==null))throw Error();
+  if(p.mode==='create'){const b=p.payload.initialBrief;if(b!==undefined){if(!v.record(b)||b.materials!==undefined&&(!Array.isArray(b.materials)||b.materials.length>64||!b.materials.every(m=>materialSelection(m,w))))throw Error();if(!sameMaterialSelections(p.draft.materials,b.materials as MaterialSelection[]|undefined))throw Error();}else if(p.draft.materials?.length)throw Error();}
   if(p.mode==='create'||p.mode==='associate'){const selected=p.payload.strategyId??'';if(selected!==(p.draft.values.strategyId??'')||selected!==''&&(!v.id(selected)||!v.integer(p.payload.expectedStrategyRevision)||p.payload.expectedStrategyRevision<1||!v.integer(p.payload.expectedCaseRevision)||p.payload.expectedCaseRevision<1))throw Error();}
   items.push(p as unknown as Pending);
  }catch{unavailable=true;}}}catch{unavailable=true;}

@@ -24,7 +24,7 @@ export function readCaseMaterial(ref:CaseMaterialRef,p:CaseMaterialPort):Resolve
  }
  if(ref.kind==='case_record'){
   const history=p.records().history(w,ref.caseId,ref.recordId).versions,r=history.find(r=>r.version===ref.version);if(!r)p.fail('NOT_FOUND');const current=history[0]!,label=r.kind==='decision'?'决定':'反馈';
-  return {body:`# Case${label} ${r.code}\n\n${r.content}\n\n## 理由或来源说明\n${r.detail||'未记录'}\n\n## 原事实人员与时间\n${r.person||'未记录'}\n${r.factAt}`,base:{representation:ref.kind,title:`Case${label} ${r.code}`,versionLabel:`${label} v${r.version}`,sourceFingerprint:fingerprint(r),actor:r.actor,recordedAt:r.recordedAt,factAt:r.factAt,externalConfirmation:{by:null,at:null}},currentVersion:current.version,currentState:current.state,warnings:current.version!==r.version||current.state!=='active'?['原记录已有更正、替代或撤回；没有换用其他记录。']:[]};
+  return {body:`# Case${label} ${r.code}\n\n${r.content}\n\n## 理由或来源说明\n${r.detail||'未记录'}\n\n${r.kind==='decision'?'## 原决定人与决定时间\n'+(r.person||'未记录')+'\n'+r.factAt:'## 原观察时间\n'+r.factAt}`,base:{representation:ref.kind,title:`Case${label} ${r.code}`,versionLabel:`${label} v${r.version}`,sourceFingerprint:fingerprint(r),actor:r.actor,recordedAt:r.recordedAt,factAt:r.factAt,externalConfirmation:{by:null,at:null}},currentVersion:current.version,currentState:current.state,warnings:current.version!==r.version||current.state!=='active'?['原记录已有更正、替代或撤回；没有换用其他记录。']:[]};
  }
  if(ref.kind==='case_planning'){
   const history=p.planning().history(w,ref.caseId,ref.recordId).versions,r=history.find(r=>r.version===ref.version);if(!r)p.fail('NOT_FOUND');const current=history[0]!,title=r.kind==='agreement'?'Case共同约定':r.name;

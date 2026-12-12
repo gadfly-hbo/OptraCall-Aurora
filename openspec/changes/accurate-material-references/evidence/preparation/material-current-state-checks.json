@@ -1,0 +1,62 @@
+{
+  "scope": "source attribution and state/permission guard; material14 and collaboration32 targetedPASS, direct typecheckPASS; actual Case/knowledge original UI reading scripts and corrupted pending-slot browser test NOT_RUN until next normalCI",
+  "red": "feedbacklocalrecorder mislabel; retirement warning not propagated; unchanged-FP state race allowed creation; another actor could obtain cached private provided file text through handoff/export. All actualRED retained; immutable content FP never changed.",
+  "fix": "existing content.get ownership reused, no extra ACL engine; raw-file loss still permits owner original snapshot, new state read checked inside original consumer transaction; current warning acknowledged via original requirements control",
+  "files": [
+    {
+      "file": "material-feedback-attribution-red.log.gz",
+      "bytes": 1914,
+      "sha256": "3b98605000783c79f6bf6bd6805668b82886b8528a332c1fb59cc248a16fdd24"
+    },
+    {
+      "file": "material-feedback-attribution-first.log.gz",
+      "bytes": 1034,
+      "sha256": "a89106db6da2e34cd5e478145b024923be91d3192fd1b2563371fb1fcfb34b3b"
+    },
+    {
+      "file": "material-case-preparation-typecheck.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "material-retirement-warning-red.log.gz",
+      "bytes": 1339,
+      "sha256": "435411426efc1acb2632489f59d55df59f060d65addbf9052191f7d890f6ca3e"
+    },
+    {
+      "file": "material-state-race-red.log.gz",
+      "bytes": 2241,
+      "sha256": "c2e0dc692f5127dbeb00c140ef4484f2a06c70af6bd5f0646f4ee6bc2353c978"
+    },
+    {
+      "file": "material-current-state-first.log.gz",
+      "bytes": 1934,
+      "sha256": "215f81de78b064d13bdeb354dc14809bf6d02ce7dcd9ceca7b518adaa6ca4b9b"
+    },
+    {
+      "file": "material-handoff-access-red.log.gz",
+      "bytes": 1639,
+      "sha256": "087dfee644ef0aa9bf9542b50473dac61388ac308f087d84e3ccd51c259a1db2"
+    },
+    {
+      "file": "material-handoff-access-first.log.gz",
+      "bytes": 4353,
+      "sha256": "b13ee71377728e4048801da32c7759e7e38315330355235af99343788d4551af"
+    },
+    {
+      "file": "material-recheck-typecheck.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "material-candidate-next-typecheck.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "material-current-state-push-typecheck.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

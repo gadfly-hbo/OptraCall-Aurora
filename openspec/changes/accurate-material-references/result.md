@@ -43,3 +43,9 @@ ede95a7cfc6b663e1c5589a08be3d5aa926f1b8c/CI48940263764双Node在typecheck失败�
 bff08a68f5e16b40b6ca75f329f7b780b167b9ff普通CI48940357916：两Node各438核心通过，正常Chrome226中224PASS/2FAIL/0取消跳过，两个新增纵向测试真实停在原Brief/新Task缺材料类型控件；root亲看两原产品失败诊断图，见ui-red-bff，不是产品交付图。新UI实现沿665已亲读骨架：原Brief/TaskForm内共享材料picker与准确drawer，显式full/节选/用户摘要/metadata，原稿/恢复/旧版/比较保所选材料；manual默认不选，原HandoffReader显示实际选择的冻结正文。原件可读内容、无正文和来源摘要/节选分别标注，不升级原可见范围。客户端再核准确选材hash/范围及外发manifest，未选摘要/来源声明不随manifest带出。
 
 本地12相关客户端测试、类型/边界/真实构建/隔离smoke通过；最初build因Git threaded lstat EAGAIN失败，改子进程Git参数后通过，原日志保留。此刻尚无新UI正常浏览器GREEN或实物验收结论，后续普通push执行完整真实回归与截图；RF其他Case/知识稿/下钻/后续Task和完整冷审仍待完成，不开PR。
+
+## 80d真实首条UI纵向通过与后续修正
+
+80d9658213304e84b5feba0772f795450547f849/实际48941458649两Node各439核心PASS；Node26正常226浏览器225PASS/1FAIL/0取消跳过。准确Goal材料→原Brief只改选材保存v2→重开→明确勾选manual冻结正文→390准确reader返回实际通过，root亲看ui-80d三真实产品原图。新Task初始材料已由真实API核对v1正确保存，末段定位因原信箱资料/历史details默认收起而超时；root亲看原诊断，测试现先点击原summary，产品布局不改，旧FAIL保留。
+
+并补RF05/07/09：反馈的本地记录人不升格外部观察者；停用/新版等来源提示随manual预检显示，沿原确认控件核对。当前状态资格与不可变内容FP分开，别的文件IO期间来源停用会在原提交事务内冲突，不留新Task/编号/回执，也不回滚已发生停用。真实跨Actor读/导出原Handoff曾能借已冻结私有交付正文绕过文件权，实际RED保留，现复用原contents.get权限核对；共享元数据不等于body授权，原owner原件丢失后仍读原已获快照。定向材料14与协作32、类型通过。新待核Task材料槽加类型/稿与请求一致性检查，坏槽保留不自动重放；正常浏览器新测试尚待本次CI。新增Case/知识原页面冻结实读脚本，尚未实际运行/亲看，不编码Case/知识业务材料UI。仍未交付全部REFS或开PR。

@@ -1,0 +1,58 @@
+[
+  {
+    "kind": "frame",
+    "name": "refs-product-goal-brief-saved-1440",
+    "sha256": "e36b6530043269371acd412ff5aa4989dbb4bf753b5a77e58ffd1628330223a6",
+    "bytes": 159249,
+    "parts": 71,
+    "url": "http://127.0.0.1:33511/tasks/808e9901-7537-4ccb-bb7a-f4c9ed9dd0ec",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "80d9658213304e84b5feba0772f795450547f849",
+    "identity": "actual bundled product; synthetic real Host; Goal material saved and reopened"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-product-goal-manual-exact-1440",
+    "sha256": "f7f560cc56dc171fae0762662d30231fca1b0cc9fcf8ddf62b500bb5dd66b5bb",
+    "bytes": 206983,
+    "parts": 92,
+    "url": "http://127.0.0.1:33511/tasks/808e9901-7537-4ccb-bb7a-f4c9ed9dd0ec",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "80d9658213304e84b5feba0772f795450547f849",
+    "identity": "actual immutable selected snapshot; preparation is not sent"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-product-goal-brief-return-390",
+    "sha256": "3f1bfc8500a80f4f07e3eba6d4ba58aee3ae8205674eb392611b966a4e64abd1",
+    "bytes": 53017,
+    "parts": 24,
+    "url": "http://127.0.0.1:33511/tasks/808e9901-7537-4ccb-bb7a-f4c9ed9dd0ec",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "sourceCommit": "80d9658213304e84b5feba0772f795450547f849",
+    "identity": "actual narrow return preserves original saved Brief"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-product-new-task-failure",
+    "sha256": "0eaf68faacc4b16b844c6ba9ef2e9403ae5a28eb2d0f72f8fea3bf66047db0a8",
+    "bytes": 165435,
+    "parts": 74,
+    "url": "http://127.0.0.1:36289/mail?folder=drafts&task=869c01aa-3699-4bc0-96b4-5b0a865977ff",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "80d9658213304e84b5feba0772f795450547f849",
+    "identity": "diagnostic original product; failed path, not delivery proof"
+  }
+]
