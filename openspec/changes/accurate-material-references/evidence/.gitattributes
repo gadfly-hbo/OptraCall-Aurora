@@ -1,0 +1,3 @@
+# Preserve original terminal assertion whitespace and empty logs byte-for-byte.
+# Source, tests, specifications and reports retain normal whitespace checks.
+preparation/*.log -text -whitespace

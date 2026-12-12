@@ -5,3 +5,11 @@
 本包仅准备规格/复用/覆盖来源及真实旧22合成输入，尚未改产品源。实际未改main22域服务从21样本升级后创建Goal准确定义/知识依据、零值观察/新版、Case主G v1、准确决定/约定与带两份准确材料的Brief v1；实际close/reopen及原operation/FP保全通过。77表244行/23原件载荷SQL导出重载所有DDL/行完全相等，FK0/integrity ok，再由原main22服务从SQL副本重开并核原回执/FP/准确关系。首次生成器漏共同约定expectedVersion0触发INVALID_INPUT，为准备错误，脚本/现场/log保留，不是产品RED；第二独立目录正确生成。
 
 云本地仍有原资源限制，后续UI读取按真实可用浏览器执行，脚本/未查看图不算实读；UI编码前先亲看原图与DOM/CSS。冻结04受影响新阅读尚未运行完成；无新UI一致性/产品交付结论。两Mac/三仓/AO/真实模型/SDK/云市场均未操作。
+
+## 58b 准备候选实际结果与首个读端（尚未交付）
+
+固定58b432a5587f2a3d0930e186a6109ae7731dac32/run48932964645：Node25/26核心各421通过；正常Chrome223中222PASS/1FAIL/0取消。唯一失败为本包冻结阅读脚本误选t03（待验收）的邮箱收回画面后寻找未展示的b-edit，8秒locator超时。2张原冻结图/DOM保留且root亲看任务画面，实际“完整任务页”可达；不是产品RED或冻结全流程已读。修脚本选真实ready任务并点击原完整任务页，再读原Brief/picker/reader；未改冻结/生产UI/原断言/等待预算。
+
+后端独立工作先建立RF01/03/05真实HTTP验收，第一准备错误误期望Goal创建201而实际既有200，修测试前提后真实RED为材料读端404≠200。新增同RootCommands materials只读端，首个goal_definition准确来源支持原v1/新v2不替代、原人时/来源指纹、full/Unicode码点excerpt/metadata和明确用户summary（非原文、POST读预览）。不展开其所引资料/原件，不修改Goal事实/Case关系。新HTTP1/1、全部typecheck通过；不是全部受支持来源/Brief/manual消费者或完整工程PASS。第一次自有补丁定位失败发生于写入前，未改变源码，原结果保留；未以缺模块导入错冒功能RED。下一步逐源/Brief/快照等继续TDD。
+
+首个读端及现有Goal领域/HTTP定向16/16、typecheck、直接boundaries通过；并发时npm包装的boundaries子进程exit134/空日志，具体原因UNKNOWN，保原结果，不记完整本地check。未改系统进程/配置或断言。当前只支持goal_definition读端，其他来源/写入消费者仍待。

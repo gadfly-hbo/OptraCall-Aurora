@@ -1,3 +1,5 @@
+import {createMaterialSources} from './material-sources.ts';
+import type {MaterialCommands} from '../shared/material-contracts.ts';
 import type {GoalManagementReceipt} from '../shared/goal-management-contracts.ts';
 import type {KnowledgeReceptionReceipt} from '../shared/knowledge-delivery-contracts.ts';
 import type {KnowledgeReceptionItemReceipt} from '../shared/knowledge-reception-contracts.ts';
@@ -151,6 +153,7 @@ function repository<K extends RootKind>(db: DatabaseSync, workspaceId: string, k
 }
 
 export interface RootCommands {
+  readonly materials:MaterialCommands;
   readonly knowledge:KnowledgeCommands;
   readonly acceptance:AcceptanceCommands;
   readonly deliveries:DeliveryCommands;
@@ -345,8 +348,9 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
   const deliveries=createDeliveryCommands(db,{validateResponse:(taskId,gapId,basis,replaces)=>acceptance.validateResponse(taskId,gapId,basis,replaces),receivedResponse:(taskId,gapId,deliveryId,version,op)=>acceptance.receivedResponse(taskId,gapId,deliveryId,version,op),tasks:()=>repos.task.list(),strategies,workspaceId,actor,scope,operation,fail,uuid,text,canonical,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),sourceHistory,briefs:briefCommands,collaboration,...(contents?{contents}:{})});
   const knowledge:KnowledgeCommands=createKnowledgeCommands(db,{workspaceId,actor,scope,operation,fail,uuid,management:createKnowledgeManagement(db,{workspaceId,actor,scope,operation,fail,uuid,get:(space,id)=>knowledge.get(space,id),version:(space,id,n)=>knowledge.version(space,id,n)}),...(contents?{contents}:{}),sources:createKnowledgeSources(db,{workspaceId,actor,scope,fail,deliveries,...(contents?{packages:createPackageSourceReader(db,workspaceId,actor.id,()=>createPackageMaterialCommands(db,workspaceId,actor,contents,knowledge.sources),contents)}:{}),knowledge:(id,n)=>knowledge.version(workspaceId,id,n)})});
   const acceptance=createAcceptanceCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,canonical,sourceHistory,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),deliveries,collaboration,briefs:briefCommands,...(contents?{contents}:{})});
+  const materials=createMaterialSources({workspaceId,scope,uuid,text,fail,goals:()=>goals});
   return {
-    knowledge,acceptance,deliveries,
+    materials,knowledge,acceptance,deliveries,
     decisionMap(space){scope(space);const own=!db.isTransaction;if(own)db.exec('BEGIN');try{const result=readDecisionMap({workspaceId,cases:()=>repos.case.list(),tasks:()=>repos.task.list(),goals:()=>goals.list(workspaceId),caseGoal:id=>goals.caseView(workspaceId,id),caseGSA:id=>strategies.view(workspaceId,id),accepted:id=>collaboration.accepted(workspaceId,id)});if(own)db.exec('COMMIT');return result;}catch(e){if(own&&db.isTransaction){try{db.exec('ROLLBACK');}catch{try{db.close();}catch{}fail('STORAGE_UNKNOWN');}}throw e;}},
     selfCompletions,strategies,goals,casePlanning,caseRecords, projectRecords, tasks:taskManagement,briefs:briefCommands,collaboration,
     newOperationId: () => randomUUID(),

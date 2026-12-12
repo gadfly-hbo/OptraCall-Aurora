@@ -20,3 +20,9 @@
 允许修改路径沿工单70：本域shared/server/client叶及必要Task/Brief/Case/Case-S/Goal/知识/Collaboration/storage/HTTP接缝，现有Dialog/Markdown/稿/文件原语，永久tests/fixture22、本OpenSpec、活动计划/coverage/index及G末批静态证据。共享变更逐一核实际消费者。原747/12组/冻结04/KC机器合同及工程规范不改；不搬旧App/Store/JSON账本或另建Runtime，不假称读取Mac旧源码。两Mac/三仓/AO/真实模型/SDK/云/市场/发布均不在本包；Pi1.4.0和Semantica0.7.0仍待原包。
 
 WH全局搜索/提醒、SEM/KC5派生语义/支持映射、PI0/PIA统一真实助手、CLOUDK发布撤回各守原责任。248共同归属行只按本包当前消费者映射，不称全部K80或整阶段完成。当前仅固定输入/准备，尚未交付REFS；UI编码等实际冻结阅读回执。
+
+## 首个读端切片（普通技术选择）
+
+先只声明真实已支持/验证的goal_definition来源，经同一materials读端返回原定义可读正文/原metadata/版本与来源指纹；不附实绩或展开所引知识/原件。范围显式full、Unicode码点excerpt、用户summary（标非原正文）或metadata，完整/所选正文hash分开；用户摘要正文走受保护POST读预览，不进查询URL。scope本身不扩大来源访问权。后续逐源扩展受支持集合，不凭类型名声明ready。
+
+material源由Host生成准确快照；异步qualify返回内部verify资格，只在原领域事务重核，不信客户端自报可信metadata。旧TaskReference/Brief键与同步原无新来源消费者保留；新文件来源的异步薄适配复用同一原提交核心与root_operations，不在HTTP独占资格、另建业务写入权威或Runtime。新知识业务来源沿原确认稿扩展，旧知识指纹/无新字段的旧快照保持原字节。具体各消费者在对应TDD前记录，不由本段称全部接线完成。

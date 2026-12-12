@@ -1,0 +1,23 @@
+{
+  "sourceScope": "first goal_definition material reader and existing Goal domain/HTTP; no frontend edits",
+  "httpInitial": "test setup expected201 but existing Goal creates200; not product RED",
+  "actualRed": "404 != 200 on actual material read after valid definition/revision",
+  "firstGreenNamedFile": "still FAIL404 because preceding author integration patch failed before source write; filename is not outcome",
+  "httpSecond": {
+    "tests": 1,
+    "pass": 1,
+    "fail": 0
+  },
+  "goalRegression": {
+    "tests": 16,
+    "pass": 16,
+    "fail": 0
+  },
+  "typecheck": 0,
+  "npmBoundariesFirst": {
+    "exit": 134,
+    "logBytes": 88,
+    "cause": "UNKNOWN; not a product or full check result"
+  },
+  "directBoundaries": 0
+}

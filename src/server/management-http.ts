@@ -1,3 +1,4 @@
+import type {MaterialRef,MaterialRange,MaterialQuery} from '../shared/material-contracts.ts';
 import type {GoalConfirm,GoalManage,GoalDirectoryQuery} from '../shared/goal-management-contracts.ts';
 import {parseStrictJson} from './json-input.ts';
 import {ContentError} from './content-errors.ts';
@@ -49,6 +50,7 @@ export async function handleManagementRequest(request: IncomingMessage, response
   commands: RootCommands; workspace: WorkspaceInfo; actor: LocalActor;
 }): Promise<boolean> {
   const pathname = request.url?.split('?', 1)[0] ?? '';
+  const materialsMatch=pathname==='/api/materials'||pathname==='/api/materials/source';
   const knowledgeMatch=/^\/api\/knowledge(?:\/([0-9a-f-]{36})(?:\/(confirm|versions)(?:\/([1-9][0-9]*)(?:\/originals\/([0-9a-f-]{36}))?)?)?)?$/u.exec(pathname);
   const knowledgeNameMatch=pathname==='/api/knowledge/name-check',knowledgeSearchMatch=pathname==='/api/knowledge/search';
   const match = /^\/api\/(cases|projects)(?:\/([0-9a-f-]{36})(?:\/(update|status|close|reopen))?)?$/u.exec(pathname);
@@ -67,9 +69,27 @@ export async function handleManagementRequest(request: IncomingMessage, response
   const briefUsageMatch=/^\/api\/projects\/([0-9a-f-]{36})\/brief-uses$/u.exec(pathname);
   const briefMatch=/^\/api\/tasks\/([0-9a-f-]{36})\/brief(?:\/(draft|save|versions)(?:\/([1-9][0-9]*))?)?$/u.exec(pathname);
   const taskMatch = /^\/api\/tasks(?:\/([0-9a-f-]{36})(?:\/(update|organize|associate|terminate|restore|history))?)?$/u.exec(pathname);
-  if (!goalManagementMatch && pathname!=='/api/goals/directory' && pathname!=='/api/goals/name-check' && !knowledgeMatch && !knowledgeNameMatch && !knowledgeSearchMatch && !selfMatch && !goalGSAMatch && !strategyMatch && !taskStrategyMatch && !goalMatch && !caseGoalMatch && !caseUsageMatch && !planningMatch && !match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management' && pathname !== '/api/mail' && pathname !== '/api/decision-map') return false;
+  if (!materialsMatch && !goalManagementMatch && pathname!=='/api/goals/directory' && pathname!=='/api/goals/name-check' && !knowledgeMatch && !knowledgeNameMatch && !knowledgeSearchMatch && !selfMatch && !goalGSAMatch && !strategyMatch && !taskStrategyMatch && !goalMatch && !caseGoalMatch && !caseUsageMatch && !planningMatch && !match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management' && pathname !== '/api/mail' && pathname !== '/api/decision-map') return false;
   const { commands: c, workspace, actor } = context;
   try {
+    if(materialsMatch){
+      const query=new URLSearchParams(request.url?.split('?')[1]);if(new Set(query.keys()).size!==query.size)throw new RequestError(400,'INVALID_INPUT');
+      if(pathname==='/api/materials'){
+        if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');if([...query.keys()].some(k=>!['kind','q','archived','offset','limit'].includes(k)))throw new RequestError(400,'INVALID_INPUT');
+        const filters:Record<string,string|number>=Object.fromEntries(query);for(const key of ['offset','limit'])if(query.has(key)){if(!/^(0|[1-9][0-9]*)$/u.test(query.get(key)!))throw new RequestError(400,'INVALID_INPUT');filters[key]=Number(query.get(key));}
+        json(response,200,c.materials.directory(workspace.id,filters as Partial<MaterialQuery>));return true;
+      }
+      let reference:unknown,range:unknown;
+      if(request.method==='GET'){
+        if(!query.has('ref')||[...query.keys()].some(k=>!['ref','range'].includes(k)))throw new RequestError(400,'INVALID_INPUT');
+        try{reference=parseStrictJson(Buffer.from(query.get('ref')!));range=query.has('range')?parseStrictJson(Buffer.from(query.get('range')!)):undefined;}catch{throw new RequestError(400,'INVALID_INPUT');}
+        if(range&&typeof range==='object'&&'kind'in range&&range.kind==='summary')throw new RequestError(400,'INVALID_INPUT');
+      }else if(request.method==='POST'){
+        if(query.size)throw new RequestError(400,'INVALID_INPUT');const payload=await body(request,1024*1024,true);if(Object.keys(payload).some(k=>!['reference','range'].includes(k)))throw new RequestError(400,'INVALID_INPUT');reference=payload.reference;range=payload.range;
+      }else throw new RequestError(405,'METHOD_NOT_ALLOWED');
+      const controller=new AbortController(),cancel=()=>{if(!response.writableEnded)controller.abort();};request.once('aborted',cancel);response.once('close',cancel);
+      try{json(response,200,await c.materials.read(workspace.id,reference as MaterialRef,range as MaterialRange|undefined,controller.signal));}finally{request.removeListener('aborted',cancel);response.removeListener('close',cancel);}return true;
+    }
     if(knowledgeMatch||knowledgeNameMatch||knowledgeSearchMatch){
       const id=knowledgeMatch?.[1],action=knowledgeMatch?.[2],number=knowledgeMatch?.[3],contentId=knowledgeMatch?.[4],query=new URLSearchParams(request.url?.split('?')[1]);
       if(new Set(query.keys()).size!==query.size)throw new RequestError(400,'INVALID_INPUT');
