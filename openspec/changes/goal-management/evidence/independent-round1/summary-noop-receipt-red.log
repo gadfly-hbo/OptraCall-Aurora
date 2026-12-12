@@ -1,0 +1,31 @@
+INDEPENDENT_NOOP_RECEIPT {"input":{"workspaceId":"316be9d2-ac2c-4cb5-8c98-34c6985827d4","operationId":"6f045b55-771f-40f0-ba90-39b7425b491e","goalId":"b145c1b1-e486-421e-aca0-185211ec1ecc","goalVersion":1,"expectedRevision":4,"kind":"summary","action":"select","reason":"明确选择原观察","data":{"observationId":"89a34f80-8de7-4a54-805c-df89afa488ed"},"sources":[]},"receipt":{"contract":"aurora.goal-management/1","workspaceId":"316be9d2-ac2c-4cb5-8c98-34c6985827d4","operationId":"6f045b55-771f-40f0-ba90-39b7425b491e","item":{"id":"b145c1b1-e486-421e-aca0-185211ec1ecc","workspaceId":"316be9d2-ac2c-4cb5-8c98-34c6985827d4","code":"GOAL-001","revision":4,"currentVersion":1,"tracking":"active","round":1,"archived":false,"updatedAt":"2026-12-12T01:57:08.998Z"},"record":null,"changed":false},"accepts":true}
+✖ independent GG10 summary select cannot accept a recordless unchanged receipt (3.546544ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 187.253989
+
+✖ failing tests:
+
+test at ../artifacts/g-goal-preparation/review-candidate-01/reviewer/summary-noop-receipt-repro.test.ts:8:1
+✖ independent GG10 summary select cannot accept a recordless unchanged receipt (3.546544ms)
+  AssertionError [ERR_ASSERTION]: recordless unchanged summary receipt cannot acknowledge an exact selection
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/artifacts/g-goal-preparation/review-candidate-01/reviewer/summary-noop-receipt-repro.test.ts:15:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

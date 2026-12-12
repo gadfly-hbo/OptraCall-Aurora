@@ -43,3 +43,13 @@ c7678528ea11d97d5b3b1ce0d29a82c62262a834/run48914422085，两Node核心各410/41
 root已校验原PNG的bytes/SHA并亲看13张实际产品图（另2冻结原型图），三主题/三视口/观察稿/Case稿；原图和raw在evidence/c767-development。390图截在侧栏CSS动画中途，暗/系统主题顶页图保留了上一操作滚动位置，不能当稳定同视口验收；审查脚本仅正常等实际动画结束、明确滚回同一阅读顶部，不注入样式/假造产品状态，待补图。永久比较、原ACK、准确旧版Case稿取消/重开/显式保存、两窗口/存储故障本轮均通过，仍不抵完整实物/非作者/PR出口。
 
 完整非作者冷复核g_full_cold_review_01已启动：fork-none、只读工程，固定manifest454c130f175ca1af040820d1b36c9ba44dcd5fc79340ed5c7719bbf91dd03e22/215路径（含当时WIP），受Case修复影响部分待新清单重核。其独立观察摘要选择稿作用域疑点尚未改，独立脚本1ba07b36ac9a0dda91059da030f56f70fbd8faedfc79e3db2b7ba9c82e413fa4逐字保存在evidence/independent-probes；只借现有正常CI作为真实浏览器执行位置，非作者自行选择操作和断言并亲自核结果。root仅运输原脚本，不参与其预期/结论；正式完整结论仍待，不能称PASS。
+
+### 首轮独立REQUEST_CHANGES与返修（尚待完整重验）
+
+eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e/run48915645573，两Node各413核心，Node26浏览器207/205PASS/1FAIL/1取消。Case原GET503继续待核已通过。F1由非作者独立原脚本在正常Chrome实际RED，界面B而POST/摘要A，非作者亲取raw并校图SHA/亲看；F2由非作者独立client反例RED，错误接受没有选择记录的summary/no-op ACK。正式报告41183970805edd42973c899a5c9ca5ec1be100d43de3df17b72257ae785337e2原字节保在independent-round1，结论REQUEST_CHANGES不倒写PASS；完整48项矩阵与实际迁移原件/旧writer比对另证。
+
+root返修F1：稿/React实例/原operation清稿范围含原准确观察ID；payload绑定所选观察，恢复pending同时核原观察。旧Aurora在研summary.select.new稿只可回到原观察继续，B不会采用A；原稿另列可读、只清同operation的旧/新槽，其他稿保留。F2仅tracking/archive可合法no-op，summary必须完整原记录/动作绑定，畸形ACK继续UNKNOWN。永久反例先RED，client含旧key/合法no-op共11通过，type/bounds通过；修后真实原独立F1及新增旧稿UNKNOWN保全仍待正常CI。
+
+旧MAIL“重开后等待当前Task核实”本轮在15秒总限时取消，无ML04-read-gate输出，不能据此宣布生产根因；非作者只读确认c767曾实际heldHits1/recover.disabled=true/新timeOrigin，eec只能界定在该标记前，补阶段/原DOM/失败图诊断，原断言/5000和15000限时不减。
+
+完整非作者UI原脚本7a837e51d0a56b540d3859a3c217cd095f34d25e950f8dc8c81a468f863eb0da及生命周期脚本d4b5fe78c84ef434daedef726005ebab2850a52af47b1b3be3cfdcb9e117879e逐字随证据运输，由其自行控制冻结04/真实产品及图/DOM、正常/错误/生命周期/分页操作，再由其亲取亲看；没有借root作者自测替代独立操作。源完整清单01/02曾因git非-z遗漏3个中文文件名PNG，03用git-z补全248路径，无源码或原图变化，勘误及旧清单保留。新最终候选仍待固定，未开PR/未合并，不称G/整阶段或0.1完成。

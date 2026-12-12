@@ -1,0 +1,39 @@
+{
+  "reviewer": "/root/g_full_cold_review_01",
+  "candidate": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+  "result": "REQUEST_CHANGES: F1/F2; full independent UI pending",
+  "files": {
+    "client-check.log": {
+      "bytes": 1039,
+      "sha256": "722cf2c46b6bfb7d13b7c49297af99485db9f416f3f340b70862b0a67997c036"
+    },
+    "core-check.log": {
+      "bytes": 3054,
+      "sha256": "06396aab54d36d6755294834fc9154f07bc5038269265ce288dd0e78c8479079"
+    },
+    "findings-01.md": {
+      "bytes": 3634,
+      "sha256": "41183970805edd42973c899a5c9ca5ec1be100d43de3df17b72257ae785337e2"
+    },
+    "independent-matrix.md": {
+      "bytes": 16283,
+      "sha256": "6c6fa178557b6fd4e9a68dd27852138c7997a91dce3ff4dcf775f584ea101f8e"
+    },
+    "independent-summary-select-B-after.png": {
+      "bytes": 171329,
+      "sha256": "bd5d741befcd83756ecc7de66ac10edd2dc7a473628d4e037c8249b5d9f49c52"
+    },
+    "independent-summary-select-B-before.png": {
+      "bytes": 182421,
+      "sha256": "f66e8117c415dfc32733af2bd88bc387c640b28572ba501ec2dee28a7d749798"
+    },
+    "summary-noop-receipt-red.log": {
+      "bytes": 1949,
+      "sha256": "631bdf06ce15f11b6e41aa7b20e2cbbc8f7e083d02faca07013a229d0a8c2c01"
+    },
+    "summary-noop-receipt-repro.test.ts": {
+      "bytes": 1735,
+      "sha256": "5a69113d2448ba76470620bb68f0966b7e917881fb94eb271dbddc42ca181ba4"
+    }
+  }
+}

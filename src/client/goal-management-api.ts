@@ -37,7 +37,7 @@ export function goalManagementReceipt(x:unknown,input:GoalManage):x is GoalManag
   const expected=goalManage(input,goalDraftPort),w=input.workspaceId,id=input.goalId;
   if(!v.record(x)||x.contract!=='aurora.goal-management/1'||x.workspaceId!==w||x.operationId!==input.operationId||!goalState(x.item,w)||x.item.id!==id||typeof x.changed!=='boolean'||x.item.revision!==input.expectedRevision+(x.changed?1:0)||x.item.currentVersion<input.goalVersion)return false;
   if(input.kind==='tracking'&&x.item.tracking!==(input.action==='end'?'ended':'active')||input.kind==='archive'&&x.item.archived!==(input.action==='archive'))return false;
-  if(!x.changed)return x.record===null&&['summary','tracking','archive'].includes(input.kind);
+  if(!x.changed)return x.record===null&&['tracking','archive'].includes(input.kind);
   return goalRecord(x.record,w,id)&&x.record.goalVersion===input.goalVersion&&x.record.revision===x.item.revision&&x.record.round===x.item.round&&x.record.operationId===input.operationId&&x.record.kind===input.kind&&x.record.action===input.action&&x.record.targetId===expected.targetId&&x.record.reason===expected.reason&&canonicalJson(x.record.data)===canonicalJson(expected.data)&&canonicalJson(x.record.sources.map(s=>s.reference))===canonicalJson(expected.sources)&&x.record.effective===(input.action!=='withdraw');
  }catch{return false;}
 }
