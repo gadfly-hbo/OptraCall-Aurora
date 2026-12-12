@@ -1,0 +1,25 @@
+✔ RF06 exact saved material usage deduplicates same Case/Task across slots/ranges and separates mainGoal, historical and unpublished drafts (235.693139ms)
+✖ RF06 legacy knowledge and Goal sources join new materials by exact identity and retain historical use without loading source bodies (69.791145ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 988.786071
+
+✖ failing tests:
+
+test at tests/server/material-usage.test.ts:6:1
+✖ RF06 legacy knowledge and Goal sources join new materials by exact identity and retain historical use without loading source bodies (69.791145ms)
+  Error [RootCommandError]: Aurora root command: INVALID_INPUT
+      at Object.fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:68:77)
+      at parse (file:///workspace/OptraCall-Aurora/src/server/knowledge.ts:25:96)
+      at Object.confirm (file:///workspace/OptraCall-Aurora/src/server/knowledge.ts:43:44)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/material-usage.test.ts:6:1496)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    code: 'INVALID_INPUT',
+    current: undefined
+  }

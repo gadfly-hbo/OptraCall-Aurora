@@ -1,0 +1,11 @@
+✔ RF08 a followup may explicitly reuse original requirements without inheriting execution/delivery/acceptance/done, while default is empty (175.820031ms)
+✔ RF08 source-specific ordinary Task draft keys exclude user summary/body and preparing knowledge never assigns external confirmation (2.013857ms)
+✔ RF03 preparing knowledge preserves a large original source and refuses editor overflow rather than truncating selected content (0.976283ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 851.765082

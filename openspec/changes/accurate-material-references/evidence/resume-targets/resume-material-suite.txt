@@ -1,0 +1,49 @@
+✔ RF05 client validates actual selected text hash/reference/range and sends user summary only in protected POST body (73.876641ms)
+✔ RF09 editor selection rejects untrusted snapshot fields; formal manifest identity is metadata and key, never source body (0.709328ms)
+✔ RF09 original Brief editor slot rejects malformed or foreign material selections while preserving legacy slots (1.95932ms)
+✔ RF09 Brief comparison treats exact materials and ranges as content; a source-only change is dirty and does not normalize into no-op (0.910849ms)
+✔ RF05/07 material scope cannot claim metadata while carrying body, or full text while selected/source hashes differ (0.472261ms)
+✔ RF05/06 client version menus reject another source and usage counts must match distinct consumers, not citation rows (5.385955ms)
+✔ RF08 a followup may explicitly reuse original requirements without inheriting execution/delivery/acceptance/done, while default is empty (175.907786ms)
+✔ RF08 source-specific ordinary Task draft keys exclude user summary/body and preparing knowledge never assigns external confirmation (2.143436ms)
+✔ RF03 preparing knowledge preserves a large original source and refuses editor overflow rather than truncating selected content (1.065883ms)
+✔ RF09 ordinary draft distinguishes absent, malformed and unavailable without overwriting any original bytes (1.807464ms)
+✔ RF09 ordinary draft compare-and-write retains another window and never submits a fallback as the recovered draft (0.357231ms)
+✔ RF03/07/09 accurate Goal selection is saved through the original Brief draft and immutable version, with no copied source body (343.041056ms)
+✔ RF03/09 new independent Task and exact initial Brief materials commit atomically and replay through original creation receipt (78.761338ms)
+✔ RF02/09 Case original record material-only correction, replacement/state/history and original operation replay survive reopen (215.625453ms)
+✔ RF02/09 Case agreement and node materials create original versions, omitted field preserves selected scope, failure leaves root and receipt untouched (83.470293ms)
+✔ RF02 Case extra material version is separate from mainG, deduplicated exact sources, clear/history/CAS and receipts remain original (70.564196ms)
+✔ RF05 original summary selection actor name remains the actual recorder including NUL/CRLF rather than undefined (63.873275ms)
+✔ RF09 Case material cancellation reaches actual original-file port outside SQL, prevents all record writes, and a later original receipt replays without touching a lost source (108.481064ms)
+✔ RF03/09 original knowledge confirmation accepts exact Case/Goal business provenance without treating an observation as confirmed knowledge (230.87284ms)
+✔ RF03 goal judgement is an exact declared conclusion source, preserves original judge/date/old outcome after correction and never becomes a new judgement by itself (83.300736ms)
+✔ RF03/05 knowledge material uses original confirmed version and metadata-only current catalog; retirement stays separate from immutable fingerprint (159.150705ms)
+✔ RF03/07 actual received delivery preserves summary/original-bytes scope, reads only selected original and enforces actual owner (137.239347ms)
+✔ RF07 manual preflight carries current source retirement warning without changing the exact confirmed content identity (88.805163ms)
+✔ RF09 source state changes during another selected file read are requalified in original Task transaction, never frozen into content fingerprint (91.60085ms)
+✔ RF07/09 immutable provided private delivery text cannot be read/exported through another actor; owner keeps original snapshot after raw-file loss (95.363974ms)
+✔ RF10 true main22 migrates additively: all 77 original DDL /244 rows and23 original files retained with empty material relations (276.432057ms)
+✔ RF10 additive material migration fault rolls back DDL and preserves exact schema22 facts; retry uses current data (244.978732ms)
+✔ RF10 actual populated23 additively migrates24 with exact 79 original tables/300 rows/24 files, original5 materials/2 provided/operations and fingerprint (301.35512ms)
+✔ RF10 actual23 new Case material schema fault rolls back to original23 with saved material manifests intact (330.504115ms)
+✔ RF01/03/05 actual material reader preserves original Goal definition after revision, reports exact range and denies foreign or malformed references (222.953101ms)
+✔ RF03/05 exact original observation remains the same material after correction; current effectiveness never changes its content fingerprint (103.164783ms)
+▶ RF03/05 accurate Case sources and an independent Task Brief keep actual original text bytes without copying organization or current names
+  ✔ case_strategy (3.981233ms)
+  ✔ case_record (3.583932ms)
+  ✔ case_planning (4.231282ms)
+  ✔ task_brief (4.722222ms)
+✔ RF03/05 accurate Case sources and an independent Task Brief keep actual original text bytes without copying organization or current names (109.819065ms)
+✔ RF05 feedback source keeps its actual observation time and local recorder separate; the default local person is not promoted to an external observer (60.23696ms)
+✔ RF06 exact saved material usage deduplicates same Case/Task across slots/ranges and separates mainGoal, historical and unpublished drafts (209.056414ms)
+✔ RF06 legacy knowledge and Goal sources join new materials by exact identity and retain historical use without loading source bodies (83.819364ms)
+✔ RF05 exact version choices list original metadata and fingerprints without substituting current title or loading knowledge body (151.87375ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9982.495888
