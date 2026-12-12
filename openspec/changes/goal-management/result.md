@@ -53,3 +53,11 @@ root返修F1：稿/React实例/原operation清稿范围含原准确观察ID；pa
 旧MAIL“重开后等待当前Task核实”本轮在15秒总限时取消，无ML04-read-gate输出，不能据此宣布生产根因；非作者只读确认c767曾实际heldHits1/recover.disabled=true/新timeOrigin，eec只能界定在该标记前，补阶段/原DOM/失败图诊断，原断言/5000和15000限时不减。
 
 完整非作者UI原脚本7a837e51d0a56b540d3859a3c217cd095f34d25e950f8dc8c81a468f863eb0da及生命周期脚本d4b5fe78c84ef434daedef726005ebab2850a52af47b1b3be3cfdcb9e117879e逐字随证据运输，由其自行控制冻结04/真实产品及图/DOM、正常/错误/生命周期/分页操作，再由其亲取亲看；没有借root作者自测替代独立操作。源完整清单01/02曾因git非-z遗漏3个中文文件名PNG，03用git-z补全248路径，无源码或原图变化，勘误及旧清单保留。新最终候选仍待固定，未开PR/未合并，不称G/整阶段或0.1完成。
+
+### 3c967修复重验与独立探针定位勘误
+
+3c9675653350e0a3149b4b87c4aca1f3fe19cdf2/run48917410546，两Node各416核心，正常浏览器211/210PASS/1FAIL/0取消。F1原最小独立回归实际改为界面B/POST B/摘要B，通过；F2原反例及永久client通过；非作者生命周期完整执行posts1/errors[]、23目标及20+完整历史/Case准确稿/判断结束归档/迟到事实/原GET503保operation均通过。MAIL实际阶段1.86秒完整到原正文、新timeOrigin/held与禁用保护断言通过，不将此前根因UNKNOWN取消改写。
+
+唯一FAIL为非作者完整UI探针的getByLabel“主题偏好”定位不准确；实际控件是外观原dialog中的select[name=theme]（含隐式label的span和选项，未有该精确aria-label）。非作者亲取原日志/核源码后自行修为实际已观察DOM的控件并增加实际labels/options/outerHTML，原产品不改来迁就探针；同时采集冻结04实际.modal控件以补原采集只看native dialog的遗漏。旧7a837脚本原字节另存before-label-fix，旧FAIL/既出33原图保留，新脚本e7265b7110de1c17bfa84adbcd477a6f9c4225fbf9087630eac3ba343a272e8c仅运输仍待实际运行与亲看。
+
+独立F1返修仍有旧每窗copy入口残余：旧summary.select.new base被B覆盖、A仅留legacy.copy时，A在存储却无可继续/只读入口。非作者原反例efbe22e60610903e85a15827a44bba62546c0fe987643eccecce6b8dbb3052b8保持原实现，先入下一正常CI实证，不以“字节还在”冒可用恢复；后续再按原观察分组可读/恢复。G仍未开PR/交付，正式冷结论保持REQUEST_CHANGES及待实物，不称整阶段。
