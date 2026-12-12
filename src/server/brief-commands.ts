@@ -22,7 +22,7 @@ interface Port {
  operation<T extends RootStoredResult>(id:string,input:object,action:()=>T):T;
  caseRecords:CaseRecordCommands;projectRecords:ProjectRecordCommands;
 }
-export function createBriefCommands(db:DatabaseSync,p:Port):BriefCommands & {created(task:TaskRoot,operationId:string,initial?:CreateTaskInput['initialBrief']):void} {
+export function createBriefCommands(db:DatabaseSync,p:Port):BriefCommands & {created(task:TaskRoot,operationId:string,initial?:CreateTaskInput['initialBrief'],materials?:MaterialReference[]):void} {
  const w=p.workspaceId;
  function keys(input:unknown,allowed:string[]):asserts input is Record<string,unknown>{
   if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!allowed.includes(k)))p.fail('INVALID_INPUT');
@@ -44,11 +44,12 @@ export function createBriefCommands(db:DatabaseSync,p:Port):BriefCommands & {cre
   const r=db.prepare('SELECT *,CAST(body AS BLOB) body_bytes,CAST(reason AS BLOB) reason_bytes,CAST(provided_by AS BLOB) provided_by_bytes,CAST(actor_name AS BLOB) actor_name_bytes FROM brief_drafts WHERE workspace_id=? AND task_id=? AND actor_id=?').get(w,t.id,p.actor.id);
   return r?{id:String(r.id),workspaceId:w,taskId:t.id,actor:{kind:'local',id:p.actor.id,name:sqlText(r.actor_name_bytes)},revision:Number(r.revision),baseVersion:Number(r.base_version),baseTaskRevision:Number(r.base_task_revision),body:sqlText(r.body_bytes),references:JSON.parse(String(r.references_json)),reason:sqlText(r.reason_bytes),providedBy:sqlText(r.provided_by_bytes),updatedAt:String(r.updated_at),...materialField(draftMaterials(t.id))}:null;
  }
+ function materialSchema(){return Number(db.prepare('PRAGMA user_version').get()?.user_version)>=23||!!db.prepare("SELECT 1 FROM sqlite_schema WHERE name='brief_version_materials' AND type='table'").get();}
  function materialField(items:MaterialReference[]){return items.length?{materials:items}:{};}
- function versionMaterials(id:string,n:number):MaterialReference[]{return db.prepare('SELECT reference_json FROM brief_version_materials WHERE workspace_id=? AND document_id=? AND version=? ORDER BY ordinal').all(w,id,n).map(r=>JSON.parse(String(r.reference_json)));}
- function draftMaterials(id:string):MaterialReference[]{return db.prepare('SELECT reference_json FROM brief_draft_materials WHERE workspace_id=? AND task_id=? AND actor_id=? ORDER BY ordinal').all(w,id,p.actor.id).map(r=>JSON.parse(String(r.reference_json)));}
- function knownMaterials(t:TaskRoot){const doc=document(t.id);return [...draftMaterials(t.id),...(doc?db.prepare('SELECT reference_json FROM brief_version_materials WHERE workspace_id=? AND document_id=? ORDER BY version DESC,ordinal').all(w,String(doc.id)).map(r=>JSON.parse(String(r.reference_json)) as MaterialReference):[])];}
- function writeDraftMaterials(id:string,items:MaterialReference[]){db.prepare('DELETE FROM brief_draft_materials WHERE workspace_id=? AND task_id=? AND actor_id=?').run(w,id,p.actor.id);items.forEach((m,i)=>db.prepare('INSERT INTO brief_draft_materials VALUES (?,?,?,?,?,?)').run(w,id,p.actor.id,i,m.key,JSON.stringify(m)));}
+ function versionMaterials(id:string,n:number):MaterialReference[]{if(!materialSchema())return [];return db.prepare('SELECT reference_json FROM brief_version_materials WHERE workspace_id=? AND document_id=? AND version=? ORDER BY ordinal').all(w,id,n).map(r=>JSON.parse(String(r.reference_json)));}
+ function draftMaterials(id:string):MaterialReference[]{if(!materialSchema())return [];return db.prepare('SELECT reference_json FROM brief_draft_materials WHERE workspace_id=? AND task_id=? AND actor_id=? ORDER BY ordinal').all(w,id,p.actor.id).map(r=>JSON.parse(String(r.reference_json)));}
+ function knownMaterials(t:TaskRoot){if(!materialSchema())return [];const doc=document(t.id);return [...draftMaterials(t.id),...(doc?db.prepare('SELECT reference_json FROM brief_version_materials WHERE workspace_id=? AND document_id=? ORDER BY version DESC,ordinal').all(w,String(doc.id)).map(r=>JSON.parse(String(r.reference_json)) as MaterialReference):[])];}
+ function writeDraftMaterials(id:string,items:MaterialReference[]){if(!materialSchema()){if(items.length)p.fail('INVALID_STATE');return;}db.prepare('DELETE FROM brief_draft_materials WHERE workspace_id=? AND task_id=? AND actor_id=?').run(w,id,p.actor.id);items.forEach((m,i)=>db.prepare('INSERT INTO brief_draft_materials VALUES (?,?,?,?,?,?)').run(w,id,p.actor.id,i,m.key,JSON.stringify(m)));}
  function replay(input:BriefDraftInput|BriefSaveInput,action:string){p.scope(input.workspaceId);p.uuid(input.operationId);return db.prepare('SELECT 1 FROM root_operations WHERE id=?').get(input.operationId)?p.operation(input.operationId,{action,input},()=>p.fail('INVALID_STATE')) as BriefReceipt:null;}
  function refKey(r:BriefSelection|BriefReference){return r.kind==='input'?`input:${r.id}`:`${r.kind}:${r.caseId}:${r.kind==='agreement'?r.projectId:''}:${r.recordId}:${r.version}`;}
  function knownReferences(t:TaskRoot):BriefReference[]{
@@ -128,9 +129,9 @@ export function createBriefCommands(db:DatabaseSync,p:Port):BriefCommands & {cre
    });
  }
  return {
-  created(t,operationId,initial){
-   if(initial!==undefined)keys(initial,['body','references','providedBy']);
-   append(t,operationId,p.text(initial?.body??'',200000,true),references(t,initial?.references??p.creationReferences(t.id)),'',p.text(initial?.providedBy??'',200,true));
+  created(t,operationId,initial,materials=[]){
+   if(initial!==undefined)keys(initial,['body','references','providedBy','materials']);
+   append(t,operationId,p.text(initial?.body??'',200000,true),references(t,initial?.references??p.creationReferences(t.id)),'',p.text(initial?.providedBy??'',200,true),undefined,materials);
   },
   view(workspace,id){const t=task(workspace,id);return {contract:'aurora.brief/1',item:t,actor:p.actor,current:current(t),draft:draft(t)};},
   version(workspace,id,number){const t=task(workspace,id);return {contract:'aurora.brief-version/1',item:t,version:readVersion(t,integer(number,1))};},

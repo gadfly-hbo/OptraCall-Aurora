@@ -9,7 +9,7 @@ import type {LocalActor,TaskRoot} from './root-contracts.ts';
 export type HandoffKind='initial'|'update'|'reassign';
 export type SharingVisibility='restricted'|'public';
 export interface HandoffReference {key:string;reference:BriefReference;record:CaseRecord|ProjectRecord|CasePlanningRecord|null}
-export type HandoffBrief=Omit<BriefVersion,'materials'>&{materialManifest?:(Omit<MaterialReference,'range'>&{range:Exclude<MaterialRange,{kind:'summary'}>|{kind:'summary'}})[]};
+export type HandoffBrief=Omit<BriefVersion,'materials'>&{materialManifest?:(Pick<MaterialReference,'key'|'reference'|'title'|'versionLabel'|'sourceFingerprint'|'bodySha256'|'sourceBodySha256'>&{range:Exclude<MaterialRange,{kind:'summary'}>|{kind:'summary'}})[]};
 export interface HandoffSnapshot {
  task:Pick<TaskRoot,'id'|'code'|'name'|'caseId'|'projectId'>;
  brief:HandoffBrief;materials?:MaterialSnapshot[];references:HandoffReference[];contents:StoredContent[];

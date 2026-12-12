@@ -173,8 +173,9 @@ export async function handleManagementRequest(request: IncomingMessage, response
       }else if(request.method==='POST'&&action!=='history'&&(!id||action)){
         const payload=await body(request,!id?1024*1024:128*1024);if(Object.hasOwn(payload,'id'))throw new RequestError(400,'INVALID_INPUT');
         const input={...payload,id};
-        const item=!id?c.createTask(payload as unknown as CreateTaskInput):action==='update'?c.tasks.update(input as unknown as TaskUpdateInput):action==='associate'?c.tasks.associate(input as unknown as TaskCaseInput):action==='organize'?c.tasks.organize(input as unknown as TaskOrganizeInput):action==='terminate'?c.tasks.terminate(input as unknown as TaskLifecycleInput):action==='restore'?c.tasks.restore(input as unknown as TaskLifecycleInput):(()=>{throw new RequestError(405,'METHOD_NOT_ALLOWED');})();
-        json(response,id?200:201,{contract:'aurora.task-mutation/1',item});
+        const controller=new AbortController(),cancel=()=>{if(!response.writableEnded)controller.abort();};request.once('aborted',cancel);response.once('close',cancel);
+        try{const item=!id?await c.createTaskWithMaterials(payload as unknown as CreateTaskInput,{signal:controller.signal}):action==='update'?c.tasks.update(input as unknown as TaskUpdateInput):action==='associate'?c.tasks.associate(input as unknown as TaskCaseInput):action==='organize'?c.tasks.organize(input as unknown as TaskOrganizeInput):action==='terminate'?c.tasks.terminate(input as unknown as TaskLifecycleInput):action==='restore'?c.tasks.restore(input as unknown as TaskLifecycleInput):(()=>{throw new RequestError(405,'METHOD_NOT_ALLOWED');})();
+        json(response,id?200:201,{contract:'aurora.task-mutation/1',item});}finally{request.removeListener('aborted',cancel);response.removeListener('close',cancel);}
       }else throw new RequestError(405,'METHOD_NOT_ALLOWED');
       return true;
     }
@@ -244,10 +245,10 @@ export async function handleManagementRequest(request: IncomingMessage, response
     else throw new RequestError(404, 'NOT_FOUND');
     json(response, id ? 200 : 201, { contract: 'aurora.mutation/1', item }); return true;
   } catch (error) {
-    const known = error instanceof RootCommandError || error instanceof RequestError || !!knowledgeMatch&&error instanceof ContentError;
+    const known = error instanceof RootCommandError || error instanceof RequestError || !!(knowledgeMatch||materialsMatch||briefMatch)&&error instanceof ContentError;
     const code = known ? error.code : 'INTERNAL_ERROR';
     const status = error instanceof RequestError ? error.status : error instanceof RootCommandError
-      ? ({ PROJECT_RETIRED:409, INVALID_INPUT: 400, FORBIDDEN: 403, NOT_FOUND: 404, PARENT_CLOSED: 409, INVALID_STATE: 409, REVISION_CONFLICT: 409, OPERATION_CONFLICT: 409, STORAGE_UNKNOWN: 503 }[error.code]) : knowledgeMatch&&error instanceof ContentError?(error.code==='CONTENT_MISSING'?404:error.code==='ABORTED'?408:409):500;
+      ? ({ PROJECT_RETIRED:409, INVALID_INPUT: 400, FORBIDDEN: 403, NOT_FOUND: 404, PARENT_CLOSED: 409, INVALID_STATE: 409, REVISION_CONFLICT: 409, OPERATION_CONFLICT: 409, STORAGE_UNKNOWN: 503 }[error.code]) : (knowledgeMatch||materialsMatch||briefMatch)&&error instanceof ContentError?(error.code==='CONTENT_MISSING'?404:error.code==='ABORTED'?408:409):500;
     if (!response.headersSent && !response.destroyed) json(response, status, { contract: 'aurora.error/1', error: { code, message: 'The management request could not be completed.' },
       ...(error instanceof RootCommandError && error.current ? { current: error.current } : {}) });
     request.resume(); return true;

@@ -67,7 +67,7 @@ test('Host composes trusted roots, persists them across restart and protects HTT
   t.after(() => reopened.close());
   assert.equal(reopened.workspace.id, workspaceId);
   assert.deepEqual(reopened.management.get('task', workspaceId, task.id), task);
-  assert.equal(JSON.parse((await rawRequest(reopened.origin, '/api/health')).body).storage.schemaVersion, 22);
+  assert.equal(JSON.parse((await rawRequest(reopened.origin, '/api/health')).body).storage.schemaVersion, 23);
 });
 
 test('health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage', async t => {

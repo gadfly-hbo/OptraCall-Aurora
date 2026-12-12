@@ -4,7 +4,7 @@ export async function qualifyMaterialSelections(w:string,input:unknown,known:Mat
  if(!Array.isArray(input)||input.length>64)fail('INVALID_INPUT');const materials:MaterialReference[]=[],verify:(()=>void)[]=[];const seen=new Set<string>();
  for(const value of input){signal?.throwIfAborted();if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==2||!Object.hasOwn(value,'reference')||!Object.hasOwn(value,'range'))fail('INVALID_INPUT');
   const selection=value as MaterialSelection,previous=known.find(m=>canonicalJson({reference:m.reference,range:m.range})===canonicalJson(selection));
-  try{const q=await sources.qualify(w,selection.reference,selection.range,signal),{body:_body,...metadata}=q.preview.snapshot,material={...metadata,key:materialReferenceKey(metadata)};
+  try{const q=await sources.qualify(w,selection.reference,selection.range,signal);if(q.preview.state!=='ready')fail('INVALID_STATE');const {body:_body,...metadata}=q.preview.snapshot,material={...metadata,key:materialReferenceKey(metadata)};
    if(previous&&canonicalJson(previous)!==canonicalJson(material))fail('REVISION_CONFLICT');materials.push(material);verify.push(q.verify);
   }catch(e){if(signal?.aborted)throw e;const code=e&&typeof e==='object'&&'code'in e?String(e.code):'';if(!previous||!['NOT_FOUND','FORBIDDEN'].includes(code))throw e;materials.push(previous);}
   const key=materials.at(-1)!.key;if(seen.has(key))fail('INVALID_INPUT');seen.add(key);

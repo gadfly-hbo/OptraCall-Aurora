@@ -23,3 +23,9 @@
 真实HTTP先RED400再通过：独立Task从原草稿选准确Goalv1（含仅材料变化）形成原Briefv2，保存重开/原operation回执/原版无新增字段/拒伪快照；选材只存metadata和hash不复制来源正文。新schema23两关系表加法迁移，真实22原77表244行及23原件保全，模拟首DDL后失败全回滚与重开通过。manual先抓到未选摘要被整个Brief带出，现对外投影仅保materialManifest摘要类型和hash；实际选材单列冻结正文，原Brief不改。实际sent后仅材料变化可形成update，未选摘要不带出。Node26定向47全通过（0失败取消跳过）、直接类型/边界检查通过；本机npm check的Go线程EAGAIN、随后全量测试资源失败/取消均保原日志，不声称全量完成。
 
 212c实际Node25四域NUL截断4子测试+1父失败已查清，修原域SQL显式BLOB文本解码；Node26同428核心/224浏览器全通过。修后双Node待本次普通pushCI。新UI尚未编码，原产品B实读/四原图已亲看，补准确选材区域滚动和computedDOM/CSS后再编码。不称RF全部/PR/阶段已完成。
+
+## 知识/交付准确源与原新Task创建接缝（在研）
+
+沿原knowledge.sources read/verify接准确知识确认版和真实接收材料；目录知识只读current metadata+FP，不读全量正文；保原停用/归档状态、来源原覆盖、仅原件/无正文和原人员日期未知。交付署名不升格外部确认。新独立Task经同原create/root_operations在事务内原子建立Briefv1和材料关系；坏源不留Task/编号/回执，重放原创建回执不重读源。原同步旧无材料入口继续；新资格薄入口统一原提交核心。定向10与类型通过，metadata-only无正文可选，缺正文full不能假ready。
+
+1dee普通双NodeCI各431/423PASS/8FAIL：6处新schema23断言/表清单遗漏，2处legacy旧schema测试路径误查新材料表，原日志保vertical-1dee；已补旧schema读保护和准确当前断言，相关36通过。此前4源NUL实际Node25现均通过；不把这轮未达浏览器记成UI实读。新补冻结新Task/原新Task、picker滚动DOM和manual准备阅读脚本，等待正常CI后亲看再UI编码。RF剩余Case材料/影响/知识稿/旧Task要求选择/完整UI及冷审未完成。

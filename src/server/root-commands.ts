@@ -1,3 +1,5 @@
+import {qualifyMaterialSelections} from './material-consumers.ts';
+import type {MaterialReference} from '../shared/material-contracts.ts';
 import {createMaterialSources} from './material-sources.ts';
 import type {MaterialCommands} from '../shared/material-contracts.ts';
 import type {GoalManagementReceipt} from '../shared/goal-management-contracts.ts';
@@ -171,6 +173,7 @@ export interface RootCommands {
   createCase(input: CreateCaseInput): RootByKind['case'];
   createProject(input: CreateProjectInput): RootByKind['project'];
   createTask(input: CreateTaskInput): RootByKind['task'];
+  createTaskWithMaterials(input:CreateTaskInput,options?:{signal?:AbortSignal}):Promise<RootByKind['task']>;
   get<K extends RootKind>(kind: K, workspaceId: string, id: string): RootByKind[K];
   list<K extends RootKind>(kind: K, workspaceId: string): RootByKind[K][];
   rename<K extends RootKind>(kind: K, input: RenameRootInput): RootByKind[K];
@@ -219,7 +222,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     }
     return parentCase.owner ?? actor;
   }
-  function create<K extends RootKind>(kind: K, input: CreateCaseInput | CreateProjectInput | CreateTaskInput): RootByKind[K] {
+  function create<K extends RootKind>(kind: K, input: CreateCaseInput | CreateProjectInput | CreateTaskInput,prepared?:{materials:MaterialReference[];verify():void}): RootByKind[K] {
     rootKind(kind); scope(input.workspaceId);
     const extra = kind === 'case' ? ['background', 'expectedOutcome', 'priority','mainGoal']
       : kind === 'project' ? ['caseId', 'scope', 'expectedDelivery', 'dueDate']
@@ -239,6 +242,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
         : { case_id: caseId, project_id: projectId, summary: text(data.summary ?? '', 20000, true), purpose: text(data.purpose ?? '', 20000, true), due_date: date(data.dueDate), priority: priority(data.priority), status: 'draft' };
     const context = kind === 'task' ? { ...(data.references === undefined ? {} : { references:data.references }), ...(data.followupOf === undefined ? {} : { followupOf:data.followupOf }), ...(data.initialBrief === undefined ? {} : { initialBrief:data.initialBrief }), ...(data.reviewOf===undefined?{}:{reviewOf:data.reviewOf}), ...Object.fromEntries(['strategyId','expectedCaseRevision','expectedStrategyRevision'].filter(k=>data[k]!==undefined).map(k=>[k,data[k]])) } : kind==='case'&&mainGoal!==undefined?{mainGoal}:{};
     return operation(input.operationId, { action: 'create', kind, name, owner: selectedOwner ?? null, inheritOwner: selectedOwner === undefined, ...details, ...context }, () => {
+      prepared?.verify();if(kind==='task'&&(input as CreateTaskInput).initialBrief?.materials?.length&&!prepared)fail('INVALID_INPUT');
       if(kind==='project'||projectId)fail('PROJECT_RETIRED');
       if(kind==='case'&&object(mainGoal))goals.version(workspaceId,String(mainGoal.goalId),Number(mainGoal.version));
       const inherited = caseId ? parents(caseId, null) : actor;
@@ -253,7 +257,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
       }) as RootByKind[K];
       if(result.kind==='case'&&object(mainGoal))db.prepare('INSERT INTO case_goal_relations VALUES(?,?,?,?,?,?,?,?,?,?)').run(randomUUID(),workspaceId,result.id,String(mainGoal.goalId),Number(mainGoal.version),result.revision,actor.id,actor.name,result.updatedAt,input.operationId);
       let selectedStrategy:CaseStrategy|null=null;
-      if (result.kind === 'task') { taskManagement.created(result, input as CreateTaskInput); briefCommands.created(result,input.operationId,(input as CreateTaskInput).initialBrief); selectedStrategy=strategies.created(result,input as CreateTaskInput,input.operationId); acceptance.createdReview(result,input as CreateTaskInput); }
+      if (result.kind === 'task') { taskManagement.created(result, input as CreateTaskInput); briefCommands.created(result,input.operationId,(input as CreateTaskInput).initialBrief,prepared?.materials); selectedStrategy=strategies.created(result,input as CreateTaskInput,input.operationId); acceptance.createdReview(result,input as CreateTaskInput); }
       appendEvent(result, input.operationId, null,selectedStrategy);
       return result;
     });
@@ -348,7 +352,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
   const deliveries=createDeliveryCommands(db,{validateResponse:(taskId,gapId,basis,replaces)=>acceptance.validateResponse(taskId,gapId,basis,replaces),receivedResponse:(taskId,gapId,deliveryId,version,op)=>acceptance.receivedResponse(taskId,gapId,deliveryId,version,op),tasks:()=>repos.task.list(),strategies,workspaceId,actor,scope,operation,fail,uuid,text,canonical,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),sourceHistory,briefs:briefCommands,collaboration,...(contents?{contents}:{})});
   const knowledge:KnowledgeCommands=createKnowledgeCommands(db,{workspaceId,actor,scope,operation,fail,uuid,management:createKnowledgeManagement(db,{workspaceId,actor,scope,operation,fail,uuid,get:(space,id)=>knowledge.get(space,id),version:(space,id,n)=>knowledge.version(space,id,n)}),...(contents?{contents}:{}),sources:createKnowledgeSources(db,{workspaceId,actor,scope,fail,deliveries,...(contents?{packages:createPackageSourceReader(db,workspaceId,actor.id,()=>createPackageMaterialCommands(db,workspaceId,actor,contents,knowledge.sources),contents)}:{}),knowledge:(id,n)=>knowledge.version(workspaceId,id,n)})});
   const acceptance=createAcceptanceCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,canonical,sourceHistory,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),deliveries,collaboration,briefs:briefCommands,...(contents?{contents}:{})});
-  const materials=createMaterialSources({workspaceId,scope,uuid,text,fail,goals:()=>goals,cases:()=>repos.case.list(),tasks:()=>repos.task.list(),strategies:()=>strategies,records:()=>caseRecords,planning:()=>casePlanning,briefs:()=>briefCommands});
+  const materials=createMaterialSources({knowledge:()=>knowledge,workspaceId,scope,uuid,text,fail,goals:()=>goals,cases:()=>repos.case.list(),tasks:()=>repos.task.list(),strategies:()=>strategies,records:()=>caseRecords,planning:()=>casePlanning,briefs:()=>briefCommands});
   return {
     materials,knowledge,acceptance,deliveries,
     decisionMap(space){scope(space);const own=!db.isTransaction;if(own)db.exec('BEGIN');try{const result=readDecisionMap({workspaceId,cases:()=>repos.case.list(),tasks:()=>repos.task.list(),goals:()=>goals.list(workspaceId),caseGoal:id=>goals.caseView(workspaceId,id),caseGSA:id=>strategies.view(workspaceId,id),accepted:id=>collaboration.accepted(workspaceId,id)});if(own)db.exec('COMMIT');return result;}catch(e){if(own&&db.isTransaction){try{db.exec('ROLLBACK');}catch{try{db.close();}catch{}fail('STORAGE_UNKNOWN');}}throw e;}},
@@ -362,6 +366,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     createCase: input => create('case', input),
     createProject: input => create('project', input),
     createTask: input => create('task', input),
+    async createTaskWithMaterials(value,options={}){const input=structuredClone(value);scope(input.workspaceId);uuid(input.operationId);if(db.prepare('SELECT 1 FROM root_operations WHERE id=?').get(input.operationId))return create('task',input);const qualified=await qualifyMaterialSelections(workspaceId,input.initialBrief?.materials??[],[],materials,fail,options.signal);return create('task',input,qualified);},
     get(kind, targetWorkspace, id) {
       rootKind(kind); scope(targetWorkspace);
       return repos[kind].get(id) as RootByKind[typeof kind];

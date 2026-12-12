@@ -1,3 +1,4 @@
+import type {KnowledgeSourceRef,KnowledgeSourceSnapshot,KnowledgeSourceOrigin} from './knowledge-source-contracts.ts';
 import type {LocalActor} from './root-contracts.ts';
 
 /** Extended only alongside a real reader and its current-qualification checks. */
@@ -6,12 +7,13 @@ export type MaterialRef={kind:'goal_definition';workspaceId:string;goalId:string
  |{kind:'case_strategy';workspaceId:string;caseId:string;strategyId:string;version:number}
  |{kind:'case_record';workspaceId:string;caseId:string;recordId:string;version:number}
  |{kind:'case_planning';workspaceId:string;caseId:string;recordId:string;version:number}
- |{kind:'task_brief';workspaceId:string;taskId:string;version:number};
+ |{kind:'task_brief';workspaceId:string;taskId:string;version:number}
+ |Extract<KnowledgeSourceRef,{kind:'knowledge'|'delivery'}>;
 export type MaterialRange={kind:'full'}|{kind:'excerpt';start:number;end:number}|{kind:'summary';text:string}|{kind:'metadata'};
 export interface MaterialSelection {reference:MaterialRef;range:MaterialRange}
 export interface MaterialSnapshot extends MaterialSelection {
  title:string;versionLabel:string;sourceFingerprint:string;
- representation:MaterialRef['kind'];body:string|null;bodySha256:string|null;sourceBodySha256:string;
+ representation:MaterialRef['kind'];body:string|null;bodySha256:string|null;sourceBodySha256:string|null;sourceRepresentation?:KnowledgeSourceSnapshot['representation'];content?:KnowledgeSourceSnapshot['content'];origin?:KnowledgeSourceOrigin;
  factAt:string|null;
  actor:LocalActor;recordedAt:string;externalConfirmation:{by:string|null;at:string|null};
 }

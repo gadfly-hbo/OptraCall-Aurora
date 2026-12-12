@@ -1,0 +1,60 @@
+{
+  "scope": "confirmed knowledge/current metadata directory/actual received file sources and new Task initial Brief materials; direct typecheck and targeted10 PASS; schema regressions36 PASS; full CI pending",
+  "files": [
+    {
+      "file": "material-kd-red.log.gz",
+      "bytes": 2411,
+      "sha256": "fa721c2439865241ecbb2dce66f103363974dbb2ddc8866df5e5224d6dfc6934"
+    },
+    {
+      "file": "material-kd-typecheck-first.log.gz",
+      "bytes": 2821,
+      "sha256": "3e0fafae28df9adee7d899c4e4fb1562119338aa93504d3d4d724aea326d6009"
+    },
+    {
+      "file": "material-kd-typecheck-second.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "material-kd-first.log.gz",
+      "bytes": 1327,
+      "sha256": "c4f7df32495d72365ec7b77c23d68fb69b357ee13a3469ebebb92315961b7132"
+    },
+    {
+      "file": "material-schema-regression.log.gz",
+      "bytes": 4532,
+      "sha256": "a5c181557304e68baa33241984f3415f0cd1790b1d1f483f58b6652d82214484"
+    },
+    {
+      "file": "material-initial-red.log.gz",
+      "bytes": 1300,
+      "sha256": "5edde1ec24778f59ae600ea7bdfb6a048de7a6781dec69c910b17687051f9e5e"
+    },
+    {
+      "file": "material-initial-typecheck.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "material-initial-kd-first.log.gz",
+      "bytes": 1522,
+      "sha256": "6dc7c7e56dc1c96e281121efbd635b543dbd8e4edab88695cbe3b26570370bc8"
+    },
+    {
+      "file": "material-initial-final-typecheck.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "material-kd-initial-second.log.gz",
+      "bytes": 1522,
+      "sha256": "6b7f9576439d5115a76b158eef5048de42dddd3b0a2259d8ca20a74eac299bc0"
+    },
+    {
+      "file": "material-kd-push-typecheck.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

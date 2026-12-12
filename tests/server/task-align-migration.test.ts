@@ -57,7 +57,7 @@ test('NA01/03 schema10: nullable Task birth and immutable occurrence-time record
  for(const table of ['root_events','task_events','brief_events','collaboration_events','task_origins','brief_documents','brief_drafts'])assert.deepEqual(rows(db)[table],before[table],table);
  assert.throws(()=>db.prepare('UPDATE tasks SET case_id=? WHERE id=?').run(b.id,task),/immutable/);assert.throws(()=>db.prepare('UPDATE tasks SET case_id=NULL WHERE id=?').run(task),/immutable/);
  assert.throws(()=>db.prepare('UPDATE brief_documents SET case_id=? WHERE task_id=?').run(a.id,task),/immutable/);assert.throws(()=>db.prepare('UPDATE root_events SET case_id=? WHERE task_id=?').run(a.id,task),/immutable/);
- assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);assert.equal(hasExpectedSchema(db,22),true);
+ assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);assert.equal(hasExpectedSchema(db,23),true);
 });
 
 test('NA04/05 schema10: stable Task FKs reject null-bypass, orphan, cross-workspace and forged root kinds',t=>{

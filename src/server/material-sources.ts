@@ -1,3 +1,6 @@
+import type {KnowledgeCommands} from '../shared/knowledge-contracts.ts';
+import {parseKnowledgeSourceRef,KnowledgeInputError} from '../shared/knowledge-input.ts';
+import {knowledgeMaterialDirectory,readKnowledgeMaterial} from './material-knowledge-sources.ts';
 import {readCaseMaterial,caseMaterialCandidates} from './material-case-sources.ts';
 import type {CaseMaterialPort,CaseMaterialRef} from './material-case-sources.ts';
 import type {ResolvedMaterialSource} from './material-source-types.ts';
@@ -12,7 +15,7 @@ import type {RootErrorCode} from './root-commands.ts';
 interface Port extends CaseMaterialPort {
  workspaceId:string;scope(value:unknown):void;uuid(value:unknown):string;
  text(value:unknown,max?:number,empty?:boolean):string;
- fail(code:RootErrorCode):never;goals():GoalCommands;
+ fail(code:RootErrorCode):never;goals():GoalCommands;knowledge():KnowledgeCommands;
 }
 const digest=(value:string)=>createHash('sha256').update(value).digest('hex');
 export function createMaterialSources(p:Port):MaterialCommands&{
@@ -24,6 +27,7 @@ export function createMaterialSources(p:Port):MaterialCommands&{
  }
  function integer(v:unknown,min:number){if(!Number.isSafeInteger(v)||Number(v)<min)p.fail('INVALID_INPUT');return Number(v);}
  function reference(value:unknown):MaterialRef {
+  if(value&&typeof value==='object'&&'kind'in value&&(value.kind==='knowledge'||value.kind==='delivery')){try{const ref=parseKnowledgeSourceRef(value);p.scope(ref.workspaceId);if(ref.kind==='knowledge'||ref.kind==='delivery')return ref;}catch(e){if(e instanceof KnowledgeInputError)p.fail('INVALID_INPUT');throw e;}p.fail('INVALID_INPUT');}
   const fields:Record<string,string[]>={goal_definition:['goalId','version'],goal_observation:['goalId','goalVersion','recordId'],case_strategy:['caseId','strategyId','version'],case_record:['caseId','recordId','version'],case_planning:['caseId','recordId','version'],task_brief:['taskId','version']};
   if(!value||typeof value!=='object'||!('kind'in value)||typeof value.kind!=='string'||!Object.hasOwn(fields,value.kind))p.fail('INVALID_INPUT');
   const input=value as Record<string,unknown>;object(input,['kind','workspaceId',...fields[value.kind as string]!]);p.scope(input.workspaceId);
@@ -65,13 +69,13 @@ export function createMaterialSources(p:Port):MaterialCommands&{
   }
   return {body,base,currentVersion:parent.currentVersion,currentState,warnings};
  }
- function resolved(ref:MaterialRef):ResolvedMaterialSource{return ref.kind==='goal_definition'||ref.kind==='goal_observation'?goalResolved(ref):readCaseMaterial(ref,p);}
+ function resolved(ref:Exclude<MaterialRef,{kind:'knowledge'|'delivery'}>):ResolvedMaterialSource{return ref.kind==='goal_definition'||ref.kind==='goal_observation'?goalResolved(ref):readCaseMaterial(ref,p);}
  async function qualify(space:string,value:MaterialRef,selected?:MaterialRange,signal?:AbortSignal){
-  p.scope(space);signal?.throwIfAborted();const ref=reference(structuredClone(value)),provided=range(structuredClone(selected)),read=resolved(ref),points=provided.kind==='excerpt'?[...read.body]:null;
-  if(provided.kind==='excerpt'&&provided.end>points!.length)p.fail('INVALID_INPUT');
+  p.scope(space);signal?.throwIfAborted();const ref=reference(structuredClone(value)),provided=range(structuredClone(selected)),qualified=(ref.kind==='knowledge'||ref.kind==='delivery')?await readKnowledgeMaterial(ref,p):{read:resolved(ref),verify(){const current=resolved(ref);if(current.base.sourceFingerprint!==this.read.base.sourceFingerprint)p.fail('REVISION_CONFLICT');}},read=qualified.read,points=provided.kind==='excerpt'?(read.body===null?null:[...read.body]):null;
+  if(provided.kind==='excerpt'&&(points===null||provided.end>points.length))p.fail('INVALID_INPUT');
   const selectedBody=provided.kind==='metadata'?null:provided.kind==='summary'?provided.text:provided.kind==='excerpt'?points!.slice(provided.start,provided.end).join(''):read.body;
-  const preview:MaterialPreview={contract:'aurora.material-source/1',workspaceId:w,state:'ready',snapshot:{...read.base,reference:ref,range:provided,sourceBodySha256:digest(read.body),body:selectedBody,bodySha256:selectedBody===null?null:digest(selectedBody)},currentVersion:read.currentVersion,currentState:read.currentState,warnings:[...read.warnings,...(provided.kind==='summary'?['用户提供的摘要，非原来源完整正文。']:[])]};
-  function verify(){signal?.throwIfAborted();p.scope(space);if(resolved(ref).base.sourceFingerprint!==read.base.sourceFingerprint)p.fail('REVISION_CONFLICT');}
+  const preview:MaterialPreview={contract:'aurora.material-source/1',workspaceId:w,state:read.body===null&&provided.kind==='full'?'body_missing':'ready',snapshot:{...read.base,reference:ref,range:provided,sourceBodySha256:read.body===null?null:digest(read.body),body:selectedBody,bodySha256:selectedBody===null?null:digest(selectedBody)},currentVersion:read.currentVersion,currentState:read.currentState,warnings:[...read.warnings,...(provided.kind==='summary'?['用户提供的摘要，非原来源完整正文。']:[])]};
+  function verify(){signal?.throwIfAborted();p.scope(space);qualified.verify();}
   verify();return {preview,verify};
  }
  return {
@@ -79,7 +83,9 @@ export function createMaterialSources(p:Port):MaterialCommands&{
   async read(space,ref,selected,signal){const qualified=await qualify(space,ref,selected,signal);qualified.verify();return qualified.preview;},
   directory(space,query={}){
    p.scope(space);object(query,['kind','q','archived','offset','limit','caseId']);const q:MaterialQuery={kind:query.kind??'goal_definition',q:query.q??'',archived:query.archived??'hidden',offset:query.offset??0,limit:query.limit??20,...(query.caseId===undefined?{}:{caseId:p.uuid(query.caseId)})};
-   if(!['goal_definition','goal_observation','case_strategy','case_record','case_planning','task_brief'].includes(q.kind)||!['hidden','only','all'].includes(q.archived))p.fail('INVALID_INPUT');p.text(q.q,500,true);integer(q.offset,0);integer(q.limit,1);if(q.limit>50)p.fail('INVALID_INPUT');
+   if(!['goal_definition','goal_observation','case_strategy','case_record','case_planning','task_brief','knowledge','delivery'].includes(q.kind)||!['hidden','only','all'].includes(q.archived))p.fail('INVALID_INPUT');p.text(q.q,500,true);integer(q.offset,0);integer(q.limit,1);if(q.limit>50)p.fail('INVALID_INPUT');
+   if(!['knowledge','goal_definition','goal_observation'].includes(q.kind)&&q.archived!=='hidden')p.fail('INVALID_INPUT');
+   if(q.kind==='knowledge'||q.kind==='delivery')return knowledgeMaterialDirectory(q,p);
    if(q.kind!=='goal_definition'&&q.kind!=='goal_observation'){
     if(q.caseId&&!p.cases().some(c=>c.id===q.caseId))p.fail('NOT_FOUND');
     const referenced=q.caseId&&q.kind==='task_brief'?new Set(p.strategies().view(w,q.caseId).references.filter(r=>r.task.state==='ready').map(r=>r.reference.taskId)):new Set<string>();
