@@ -1,0 +1,4303 @@
+[
+  {
+    "kind": "frame",
+    "name": "frozen04-goals-before-case",
+    "sha256": "c01dc0d086db3f9628b8319ba83048eae6ef82a0e6a9cdf321531384dadd05d6",
+    "bytes": 186184,
+    "parts": 83,
+    "url": "http://127.0.0.1:37007/#management",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "frozen prototype; synthetic browser storage only; not product screenshot"
+  },
+  {
+    "kind": "frame",
+    "name": "frozen04-goal-case-draft",
+    "sha256": "0d7ee3fc42a257c6ae2fac28674ad743870c29898a801181f7a961373606c25a",
+    "bytes": 144604,
+    "parts": 65,
+    "url": "http://127.0.0.1:37007/#management",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "forms": [
+      {
+        "text": "Case 名称\nG · 主目标（可选）\n稍后补充\n新客 30 日复购率 · v3\n重点门店服务满意度 · v2\n\n先建立 Case 也可以，目标仍由同一个 Goal 管理。本次保留明确引用 v3；更新版本请用“关联主目标”。\n\nS · 策略（可选，每行一项）\n业务背景（可选）\n希望看到的变化（可选）\n负责人（可选）\n取消\n创建 Case",
+        "tag": "FORM",
+        "classes": "",
+        "rect": {
+          "x": 351,
+          "y": 140.5625,
+          "width": 738,
+          "height": 791.859375,
+          "top": 140.5625,
+          "right": 1089,
+          "bottom": 932.421875,
+          "left": 351
+        },
+        "controls": [
+          {
+            "name": "id",
+            "type": "hidden",
+            "value": "",
+            "checked": false,
+            "required": false
+          },
+          {
+            "name": "initialGoalId",
+            "type": "hidden",
+            "value": "g01",
+            "checked": false,
+            "required": false
+          },
+          {
+            "name": "initialGoalVersion",
+            "type": "hidden",
+            "value": "3",
+            "checked": false,
+            "required": false
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "required": true
+          },
+          {
+            "name": "goalId",
+            "type": "select-one",
+            "value": "g01",
+            "required": false,
+            "options": [
+              {
+                "value": "",
+                "text": "稍后补充",
+                "selected": false
+              },
+              {
+                "value": "g01",
+                "text": "新客 30 日复购率 · v3",
+                "selected": true
+              },
+              {
+                "value": "g02",
+                "text": "重点门店服务满意度 · v2",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "name": "strategies",
+            "type": "textarea",
+            "value": "",
+            "required": false
+          },
+          {
+            "name": "description",
+            "type": "textarea",
+            "value": "",
+            "required": false
+          },
+          {
+            "name": "expected",
+            "type": "textarea",
+            "value": "",
+            "required": false
+          },
+          {
+            "name": "owner",
+            "type": "text",
+            "value": "林悦",
+            "checked": false,
+            "required": false
+          }
+        ],
+        "css": {
+          "width": "738px",
+          "background": "rgba(0, 0, 0, 0)",
+          "overflow": "visible"
+        }
+      }
+    ],
+    "identity": "frozen prototype Case draft; no real Case created"
+  },
+  {
+    "kind": "frame",
+    "name": "independent-summary-select-B-before",
+    "sha256": "6f1989f1406dfcf4e05578ab3502d6833a04f53cecb2a450ef449d805a49182f",
+    "bytes": 179698,
+    "parts": 80,
+    "url": "http://127.0.0.1:42629/goals?goal=02a6c79d-29df-4811-9d12-ada9dc7348a8&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "first": "70d5764f-9970-4ceb-b512-27b2aa41e1b1",
+    "second": "8e15d293-92ef-49df-a4f9-3050700572a8",
+    "explanation": "指定本版摘要\n\n独立复核摘要目标 · 准确定义 v1。事实、判断、跟踪状态分别保存。\n\n仅指定原观察 8e15d293-92ef-49df-a4f9-3050700572a8，不随更正或新事实自动换指针。\n\n记录原因\n关闭并保留草稿\n丢弃本稿\n保存管理记录"
+  },
+  {
+    "kind": "frame",
+    "name": "independent-summary-select-B-after",
+    "sha256": "18cba962e5dfc71b185ea7827205971fb41db7a6f8fce0ce09c84ba86c6faef0",
+    "bytes": 171508,
+    "parts": 77,
+    "url": "http://127.0.0.1:42629/goals?goal=02a6c79d-29df-4811-9d12-ada9dc7348a8&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "expected": "8e15d293-92ef-49df-a4f9-3050700572a8",
+    "sent": "8e15d293-92ef-49df-a4f9-3050700572a8",
+    "actual": "8e15d293-92ef-49df-a4f9-3050700572a8",
+    "pageerrors": []
+  },
+  {
+    "kind": "frame",
+    "name": "independent-legacy-window-A-availability",
+    "sha256": "7138ce9ca684d39d192a3f94dbb8d79ef4d1cac47d6eee4fb64f83cfc8191d07",
+    "bytes": 181991,
+    "parts": 81,
+    "url": "http://127.0.0.1:43571/goals?goal=1c383eea-d1a6-4249-86d0-91c990b524ef&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "copy": "aurora.goal-management-draft.bcbf94e2-8b97-4309-8f07-71eef5f949fe.1c383eea-d1a6-4249-86d0-91c990b524ef.1.summary.select.new.copy.9d29cc71-f5fc-4d32-a1b0-e41a007362e2",
+    "observationA": "ec64407e-08ab-4da4-a7c3-b5492483f5f9",
+    "observationB": "1e7e6567-8f0b-4cc0-9742-647162a10a62",
+    "text": "指定本版摘要\n\n独立旧窗口稿保全 · 准确定义 v1。事实、判断、跟踪状态分别保存。\n\n保留的其他管理稿 · 1\n先前保留的摘要指定稿\n\n仅指定原观察 ec64407e-08ab-4da4-a7c3-b5492483f5f9，不随更正或新事实自动换指针。\n\n记录原因\n关闭并保留草稿\n丢弃本稿\n保存管理记录",
+    "values": [
+      "A窗口独立未提交原说明，不能丢失入口"
+    ],
+    "retained": "{\"fields\":{\"text\":\"\",\"source\":\"\",\"reason\":\"A窗口独立未提交原说明，不能丢失入口\",\"observationId\":\"ec64407e-08ab-4da4-a7c3-b5492483f5f9\"},\"sources\":[],\"names\":[],\"revision\":3,\"pending\":null}"
+  },
+  {
+    "kind": "definition",
+    "name": "independent-original-query-definition-403",
+    "sha256": "c13f3041d64ba9f496e722e66b2b71689f826bea84c0e4072a71ae752367f28e",
+    "bytes": 191617,
+    "parts": 86,
+    "url": "http://127.0.0.1:33893/goals?goal=bbf7ae30-e4a2-436b-a8fc-25b85bded8a7&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "status": 403,
+    "op": "1530d5dd-d6ab-439e-a0e7-03ac1b363cf4",
+    "posts": 1,
+    "retained": {
+      "operation": "{\"path\":\"/api/goals\",\"payload\":{\"workspaceId\":\"a8297eb2-145f-4f2b-8bcc-8f98282c8708\",\"operationId\":\"1530d5dd-d6ab-439e-a0e7-03ac1b363cf4\",\"action\":\"revise\",\"goalId\":\"bbf7ae30-e4a2-436b-a8fc-25b85bded8a7\",\"expectedRevision\":1,\"name\":\"原提交的已确认修订\",\"purpose\":\"合成原请求必须保留\",\"criterion\":\"人工判断另行记录\",\"scope\":\"\",\"period\":\"\",\"details\":{\"kind\":\"qualitative\",\"direction\":null,\"target\":null,\"unit\":\"\",\"owner\":\"\",\"caliber\":\"\",\"source\":\"\",\"confirmedBy\":\"\",\"confirmedAt\":null,\"sources\":[]},\"reason\":\"这个原修订请求只保存一次\"}}",
+      "draft": "{\"fields\":{\"name\":\"原提交的已确认修订\",\"purpose\":\"合成原请求必须保留\",\"criterion\":\"人工判断另行记录\",\"scope\":\"\",\"period\":\"\"},\"details\":{\"kind\":\"qualitative\",\"direction\":null,\"target\":null,\"unit\":\"\",\"owner\":\"\",\"caliber\":\"\",\"source\":\"\",\"confirmedBy\":\"\",\"confirmedAt\":null,\"sources\":[]},\"target\":\"\",\"reason\":\"这个原修订请求只保存一次\",\"baseVersion\":1,\"baseRevision\":1,\"pending\":{\"workspaceId\":\"a8297eb2-145f-4f2b-8bcc-8f98282c8708\",\"operationId\":\"1530d5dd-d6ab-439e-a0e7-03ac1b363cf4\",\"action\":\"revise\",\"goalId\":\"bbf7ae30-e4a2-436b-a8fc-25b85bded8a7\",\"expectedRevision\":1,\"name\":\"原提交的已确认修订\",\"purpose\":\"合成原请求必须保留\",\"criterion\":\"人工判断另行记录\",\"scope\":\"\",\"period\":\"\",\"details\":{\"kind\":\"qualitative\",\"direction\":null,\"target\":null,\"unit\":\"\",\"owner\":\"\",\"caliber\":\"\",\"source\":\"\",\"confirmedBy\":\"\",\"confirmedAt\":null,\"sources\":[]},\"reason\":\"这个原修订请求只保存一次\"},\"names\":[]}"
+    },
+    "buttons": 1,
+    "original": {
+      "workspaceId": "a8297eb2-145f-4f2b-8bcc-8f98282c8708",
+      "operationId": "1530d5dd-d6ab-439e-a0e7-03ac1b363cf4",
+      "action": "revise",
+      "goalId": "bbf7ae30-e4a2-436b-a8fc-25b85bded8a7",
+      "expectedRevision": 1,
+      "name": "原提交的已确认修订",
+      "purpose": "合成原请求必须保留",
+      "criterion": "人工判断另行记录",
+      "scope": "",
+      "period": "",
+      "details": {
+        "kind": "qualitative",
+        "direction": null,
+        "target": null,
+        "unit": "",
+        "owner": "",
+        "caliber": "",
+        "source": "",
+        "confirmedBy": "",
+        "confirmedAt": null,
+        "sources": []
+      },
+      "reason": "这个原修订请求只保存一次"
+    }
+  },
+  {
+    "kind": "definition",
+    "name": "independent-original-query-definition-404",
+    "sha256": "e90a02d3e0e8295be50d5307b9918b4a68ef644d255a741a6912de46f3ecb98e",
+    "bytes": 191992,
+    "parts": 86,
+    "url": "http://127.0.0.1:39731/goals?goal=8c756830-0c14-4c68-9d66-b6a19b3bf9f9&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "status": 404,
+    "op": "55db290c-69b4-44e8-8175-b070b09c9fba",
+    "posts": 1,
+    "retained": {
+      "operation": "{\"path\":\"/api/goals\",\"payload\":{\"workspaceId\":\"fecceb64-7174-4779-8016-8258a68b75d5\",\"operationId\":\"55db290c-69b4-44e8-8175-b070b09c9fba\",\"action\":\"revise\",\"goalId\":\"8c756830-0c14-4c68-9d66-b6a19b3bf9f9\",\"expectedRevision\":1,\"name\":\"原提交的已确认修订\",\"purpose\":\"合成原请求必须保留\",\"criterion\":\"人工判断另行记录\",\"scope\":\"\",\"period\":\"\",\"details\":{\"kind\":\"qualitative\",\"direction\":null,\"target\":null,\"unit\":\"\",\"owner\":\"\",\"caliber\":\"\",\"source\":\"\",\"confirmedBy\":\"\",\"confirmedAt\":null,\"sources\":[]},\"reason\":\"这个原修订请求只保存一次\"}}",
+      "draft": "{\"fields\":{\"name\":\"原提交的已确认修订\",\"purpose\":\"合成原请求必须保留\",\"criterion\":\"人工判断另行记录\",\"scope\":\"\",\"period\":\"\"},\"details\":{\"kind\":\"qualitative\",\"direction\":null,\"target\":null,\"unit\":\"\",\"owner\":\"\",\"caliber\":\"\",\"source\":\"\",\"confirmedBy\":\"\",\"confirmedAt\":null,\"sources\":[]},\"target\":\"\",\"reason\":\"这个原修订请求只保存一次\",\"baseVersion\":1,\"baseRevision\":1,\"pending\":{\"workspaceId\":\"fecceb64-7174-4779-8016-8258a68b75d5\",\"operationId\":\"55db290c-69b4-44e8-8175-b070b09c9fba\",\"action\":\"revise\",\"goalId\":\"8c756830-0c14-4c68-9d66-b6a19b3bf9f9\",\"expectedRevision\":1,\"name\":\"原提交的已确认修订\",\"purpose\":\"合成原请求必须保留\",\"criterion\":\"人工判断另行记录\",\"scope\":\"\",\"period\":\"\",\"details\":{\"kind\":\"qualitative\",\"direction\":null,\"target\":null,\"unit\":\"\",\"owner\":\"\",\"caliber\":\"\",\"source\":\"\",\"confirmedBy\":\"\",\"confirmedAt\":null,\"sources\":[]},\"reason\":\"这个原修订请求只保存一次\"},\"names\":[]}"
+    },
+    "buttons": 1,
+    "original": {
+      "workspaceId": "fecceb64-7174-4779-8016-8258a68b75d5",
+      "operationId": "55db290c-69b4-44e8-8175-b070b09c9fba",
+      "action": "revise",
+      "goalId": "8c756830-0c14-4c68-9d66-b6a19b3bf9f9",
+      "expectedRevision": 1,
+      "name": "原提交的已确认修订",
+      "purpose": "合成原请求必须保留",
+      "criterion": "人工判断另行记录",
+      "scope": "",
+      "period": "",
+      "details": {
+        "kind": "qualitative",
+        "direction": null,
+        "target": null,
+        "unit": "",
+        "owner": "",
+        "caliber": "",
+        "source": "",
+        "confirmedBy": "",
+        "confirmedAt": null,
+        "sources": []
+      },
+      "reason": "这个原修订请求只保存一次"
+    }
+  },
+  {
+    "kind": "management",
+    "name": "independent-original-query-management-403",
+    "sha256": "15e3c4e0bb84c450d636f68b0abf11e0eb50ab346877ff6ec2a573e857d82004",
+    "bytes": 175206,
+    "parts": 78,
+    "url": "http://127.0.0.1:36155/goals?goal=2d103bd4-bd68-4efa-951b-1a9942df6e20&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "status": 403,
+    "op": "77a710fd-3661-4876-a95d-30bfb45376ee",
+    "posts": 1,
+    "retained": {
+      "operation": "{\"path\":\"/api/goals/2d103bd4-bd68-4efa-951b-1a9942df6e20/manage\",\"payload\":{\"workspaceId\":\"b86c4865-ba52-45af-961e-d6c1ed6fe338\",\"operationId\":\"77a710fd-3661-4876-a95d-30bfb45376ee\",\"goalVersion\":1,\"expectedRevision\":1,\"kind\":\"note\",\"action\":\"record\",\"targetId\":null,\"reason\":\"\",\"data\":{\"text\":\"这个原管理跟进只保存一次\",\"source\":\"\"},\"sources\":[]}}",
+      "draft": "{\"fields\":{\"text\":\"这个原管理跟进只保存一次\",\"source\":\"\",\"reason\":\"\",\"value\":\"\",\"observedAt\":\"\",\"caliber\":\"\",\"period\":\"\",\"scope\":\"\",\"unit\":\"\",\"sample\":\"\",\"limits\":\"\",\"comparability\":\"unknown\",\"maturity\":\"unknown\",\"conclusion\":\"undetermined\",\"judgedBy\":\"\",\"judgedAt\":\"\",\"judgementId\":\"\",\"evidence\":\"\",\"observationId\":\"\"},\"sources\":[],\"names\":[],\"revision\":1,\"pending\":{\"workspaceId\":\"b86c4865-ba52-45af-961e-d6c1ed6fe338\",\"operationId\":\"77a710fd-3661-4876-a95d-30bfb45376ee\",\"goalVersion\":1,\"expectedRevision\":1,\"kind\":\"note\",\"action\":\"record\",\"targetId\":null,\"reason\":\"\",\"data\":{\"text\":\"这个原管理跟进只保存一次\",\"source\":\"\"},\"sources\":[]}}"
+    },
+    "buttons": 1,
+    "original": {
+      "workspaceId": "b86c4865-ba52-45af-961e-d6c1ed6fe338",
+      "operationId": "77a710fd-3661-4876-a95d-30bfb45376ee",
+      "goalVersion": 1,
+      "expectedRevision": 1,
+      "kind": "note",
+      "action": "record",
+      "targetId": null,
+      "reason": "",
+      "data": {
+        "text": "这个原管理跟进只保存一次",
+        "source": ""
+      },
+      "sources": []
+    }
+  },
+  {
+    "kind": "management",
+    "name": "independent-original-query-management-404",
+    "sha256": "601f20e85440a832f77f8503bf8518eb3ee7365699f291d1b0e3bf726b9797f1",
+    "bytes": 175717,
+    "parts": 79,
+    "url": "http://127.0.0.1:44029/goals?goal=14136d17-4795-4747-a333-c49a1bc7d91d&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "status": 404,
+    "op": "432c1e5e-4482-456d-b46f-7b8a1c4b9bc0",
+    "posts": 1,
+    "retained": {
+      "operation": "{\"path\":\"/api/goals/14136d17-4795-4747-a333-c49a1bc7d91d/manage\",\"payload\":{\"workspaceId\":\"f8a95c22-06d2-452f-813d-8e8fe10f9672\",\"operationId\":\"432c1e5e-4482-456d-b46f-7b8a1c4b9bc0\",\"goalVersion\":1,\"expectedRevision\":1,\"kind\":\"note\",\"action\":\"record\",\"targetId\":null,\"reason\":\"\",\"data\":{\"text\":\"这个原管理跟进只保存一次\",\"source\":\"\"},\"sources\":[]}}",
+      "draft": "{\"fields\":{\"text\":\"这个原管理跟进只保存一次\",\"source\":\"\",\"reason\":\"\",\"value\":\"\",\"observedAt\":\"\",\"caliber\":\"\",\"period\":\"\",\"scope\":\"\",\"unit\":\"\",\"sample\":\"\",\"limits\":\"\",\"comparability\":\"unknown\",\"maturity\":\"unknown\",\"conclusion\":\"undetermined\",\"judgedBy\":\"\",\"judgedAt\":\"\",\"judgementId\":\"\",\"evidence\":\"\",\"observationId\":\"\"},\"sources\":[],\"names\":[],\"revision\":1,\"pending\":{\"workspaceId\":\"f8a95c22-06d2-452f-813d-8e8fe10f9672\",\"operationId\":\"432c1e5e-4482-456d-b46f-7b8a1c4b9bc0\",\"goalVersion\":1,\"expectedRevision\":1,\"kind\":\"note\",\"action\":\"record\",\"targetId\":null,\"reason\":\"\",\"data\":{\"text\":\"这个原管理跟进只保存一次\",\"source\":\"\"},\"sources\":[]}}"
+    },
+    "buttons": 1,
+    "original": {
+      "workspaceId": "f8a95c22-06d2-452f-813d-8e8fe10f9672",
+      "operationId": "432c1e5e-4482-456d-b46f-7b8a1c4b9bc0",
+      "goalVersion": 1,
+      "expectedRevision": 1,
+      "kind": "note",
+      "action": "record",
+      "targetId": null,
+      "reason": "",
+      "data": {
+        "text": "这个原管理跟进只保存一次",
+        "source": ""
+      },
+      "sources": []
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-legacy-definition-before",
+    "sha256": "6b1b773163648b27799d27cbeb22e6ace81c72650c204fc14091786069ee0da5",
+    "bytes": 199502,
+    "parts": 89,
+    "url": "http://127.0.0.1:33233/goals?goal=86065c9b-97a5-4b1a-a706-0df47fd3c534&version=2",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "original": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "83fc3d41-d465-452c-8d2a-78557674530a",
+      "action": "revise",
+      "name": "准确定义v2：不改Case旧版",
+      "purpose": "原业务定义：完整保留\r\n",
+      "criterion": "修订后标准",
+      "scope": "原范围",
+      "period": "原期间",
+      "goalId": "86065c9b-97a5-4b1a-a706-0df47fd3c534",
+      "expectedRevision": 1
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-legacy-definition-failure-diagnostic",
+    "sha256": "8b554cdd137cb85adaf992d94a2676577d0608e6fd003478843baf8cd2f7dea1",
+    "bytes": 206655,
+    "parts": 92,
+    "url": "http://127.0.0.1:33233/goals?goal=86065c9b-97a5-4b1a-a706-0df47fd3c534&version=2",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "fixtureActor": {
+      "kind": "local",
+      "id": "synthetic:kbase-schema16",
+      "name": "合成本地接收人"
+    },
+    "runtimeActor": {
+      "kind": "local",
+      "id": "local:1001",
+      "name": "runner"
+    },
+    "original": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "83fc3d41-d465-452c-8d2a-78557674530a",
+      "action": "revise",
+      "name": "准确定义v2：不改Case旧版",
+      "purpose": "原业务定义：完整保留\r\n",
+      "criterion": "修订后标准",
+      "scope": "原范围",
+      "period": "原期间",
+      "goalId": "86065c9b-97a5-4b1a-a706-0df47fd3c534",
+      "expectedRevision": 1
+    },
+    "before": {
+      "draft": "{\"fields\":{\"name\":\"准确定义v2：不改Case旧版\",\"purpose\":\"原业务定义：完整保留\\r\\n\",\"criterion\":\"修订后标准\",\"scope\":\"原范围\",\"period\":\"原期间\"},\"baseVersion\":1,\"pending\":{\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\",\"operationId\":\"83fc3d41-d465-452c-8d2a-78557674530a\",\"action\":\"revise\",\"name\":\"准确定义v2：不改Case旧版\",\"purpose\":\"原业务定义：完整保留\\r\\n\",\"criterion\":\"修订后标准\",\"scope\":\"原范围\",\"period\":\"原期间\",\"goalId\":\"86065c9b-97a5-4b1a-a706-0df47fd3c534\",\"expectedRevision\":1}}",
+      "operation": "{\"path\":\"/api/goals\",\"payload\":{\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\",\"operationId\":\"83fc3d41-d465-452c-8d2a-78557674530a\",\"action\":\"revise\",\"name\":\"准确定义v2：不改Case旧版\",\"purpose\":\"原业务定义：完整保留\\r\\n\",\"criterion\":\"修订后标准\",\"scope\":\"原范围\",\"period\":\"原期间\",\"goalId\":\"86065c9b-97a5-4b1a-a706-0df47fd3c534\",\"expectedRevision\":1}}"
+    },
+    "after": {
+      "draft": "{\"fields\":{\"name\":\"准确定义v2：不改Case旧版\",\"purpose\":\"原业务定义：完整保留\\r\\n\",\"criterion\":\"修订后标准\",\"scope\":\"原范围\",\"period\":\"原期间\"},\"details\":{\"kind\":\"qualitative\",\"direction\":null,\"target\":null,\"unit\":\"\",\"owner\":\"\",\"caliber\":\"\",\"source\":\"\",\"confirmedBy\":\"\",\"confirmedAt\":null,\"sources\":[]},\"target\":\"\",\"reason\":\"\",\"baseVersion\":1,\"baseRevision\":1,\"pending\":null,\"names\":[]}",
+      "operation": null,
+      "body": "跳到主要内容\nOptraCall Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n撰写任务\n⌘N\n\n任务信箱\n\n收件箱\n1\n草稿箱\n0\n已外发\n0\n全部任务\n3\n已归档\n2\n\n业务中枢\n\n决策星图\n目标管理\n知识资产\n本地存储\n真实任务与准确记录\n设置\n目标管理\n信箱视图\n任务中心\nCase 总览\n目标管理\n决策星图\n知识资产\n搜索工作空间\n⌘ K\n中\nEN\nr\n返回上个位置\n页面帮助\n\nGOALS · 持续做出更好的决策\n\n目标管理\n\n管理同一份目标，沿 Case 查看策略与行动。目标实绩与 Task 完成分别留据。\n\n新建目标\n搜索名称或摘要\n搜索目标\n负责人\n跟踪状态\n跟踪中\n已结束\n全部跟踪状态\n归档状态\n未归档\n已归档\n全部归档状态\n\n空间可读 2 项 · 筛选匹配 2 项 · 当前页 2 项\n\nG · 当前 v2 · 跟踪中\n准确定义v2：不改Case旧版\nGOAL-002 · 原期间 · 0 个未结束主目标 Case\n修订后标准 · 范围 原范围\n负责人 待指定 · 尚无匹配实绩\nG · 当前 v1 · 跟踪中\n原目标准确定义\nGOAL-001 · 原期间 · 0 个未结束主目标 Case\n原标准 · 范围 原范围\n负责人 待指定 · 尚无匹配实绩\n上一页\n下一页\nG · 准确定义 v2 · GOAL-002 · 当前定义\n准确定义v2：不改Case旧版\n\n原业务定义：完整保留\r\n\n\n期间 原期间 · 负责人 待指定 · 跟踪中\n判断标准\n见下方准确定义\n\n任务完成不推导目标达成\n\n本版实绩\n尚无匹配实绩\n\n尚无匹配实绩；不以旧版或零代替。\n\n准确定义 v2 · 当前定义\n准确定义 v1 · 历史定义\n修订为新版本\n另建周期目标稿\n新建关联 Case\n准确判断标准与口径\n\n修订后标准\n\n口径：未知 · 范围：原范围\n\n定义来源：未知 · 外部确认：未知 · 时间未知\n\n本地接收：合成本地接收人 · 12/11 18:02；本地接收不等于专业认证。\n\n记录本版实绩\n记录已有判断\n记录管理跟进\n结束跟踪\n归档目标\n完整历史\n比较准确定义\n比较准确实绩\n\n此历史定义未记录衡量类型及资料，仍保未知。可对原版补录文字事实；不会据此生成可比摘要或补造数值方向。\n\n实绩事实\n\n尚无此准确版实绩；未知不是零，Task全部完成也不替代目标事实。\n\n已有判断与管理跟进\n\n尚无本版判断或跟进记录；不会按数值自动判断。\n\n相关 Case · 准确关联版\n目标引用版\n仅所看准确版\n全部准确定义版\nCase状态\n未结束\n已结束\n全部状态\n\n0 个关联 Case · 0 个直属 Task · 0 个任务已完成 · 0 个额外参考（不含直属）\n\n当前筛选内 Task 按 ID 去重，已有直属任务的额外引用不重复计数；任务完成不表示目标达成。此处只汇总主目标关联；正文材料中的其他目标参考尚未接通。\n\n当前版本与状态筛选下无主目标关联 Case。可以从 Case 概览关联。\n\n修订目标定义\n\n基于当前确认 v2 追加新版；旧实绩、判断与Case引用保留原版。\n\n请核对必填内容、完整日期和所选范围。当前输入已保留。\n\n草稿原基准与当前定义或管理revision不同，未静默合并。已核对当前定义，保留本稿继续修订\n目标名称\n清晰定义\n目标类型\n定性目标\n定量目标\n判断标准\n期间、负责人、口径与来源（可后补）\n已有准确知识或已接收成果\n\n选择来源只准备本稿，不接管或改写原件。\n\n选择已有来源\n\n尚未选择准确来源，可直接记录已确认内容及来源说明。\n\n本次修订说明\n\n未知保持未知；本地接收人和时间另存。目标定义不是合理性认证，也不会自动生成实绩或工作。\n\n关闭并保留草稿\n丢弃本稿\n确认保存定义\nAI 助手"
+    },
+    "responses": [
+      {
+        "method": "GET",
+        "url": "http://127.0.0.1:33233/api/operations/83fc3d41-d465-452c-8d2a-78557674530a",
+        "status": 200,
+        "body": {
+          "contract": "aurora.operation/1",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "operationId": "83fc3d41-d465-452c-8d2a-78557674530a",
+          "state": "not_found",
+          "item": null
+        },
+        "validOriginalReceipt": false
+      },
+      {
+        "method": "POST",
+        "url": "http://127.0.0.1:33233/api/goals",
+        "status": 400,
+        "body": {
+          "contract": "aurora.error/1",
+          "error": {
+            "code": "INVALID_INPUT",
+            "message": "The management request could not be completed."
+          }
+        },
+        "validOriginalReceipt": false
+      }
+    ],
+    "posts": 1,
+    "queries": 1,
+    "errors": [],
+    "failure": "TimeoutError: locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n  - waiting for getByRole('dialog') to be hidden\n    25 × locator resolved to visible <dialog open=\"\" aria-labelledby=\"_r_0_\" class=\"dialog dialog-wide  goal-editor\">…</dialog>\n"
+  },
+  {
+    "kind": "frame",
+    "name": "independent-unreadable-slot-valid-window",
+    "sha256": "85032bcbc601aa25c76993a4a8682fbf44717075045b3d8bd86fbd73bf6962f9",
+    "bytes": 174183,
+    "parts": 78,
+    "url": "http://127.0.0.1:45299/goals?goal=2ccce59b-230a-41e0-b311-2a54ee594cfd&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "copy": "aurora.goal-management-draft.c8586255-bba1-4481-b2fd-f874baa4b573.2ccce59b-230a-41e0-b311-2a54ee594cfd.1.summary.select.new.copy.ea5036ea-39bb-47b5-8437-a4fff0f9416c",
+    "observationA": "7a737437-82de-47be-8492-b9ba25aad67c",
+    "observationB": "c65b930a-2d71-4bf1-881c-a938d5a7dd88",
+    "text": "指定本版摘要\n\n独立旧窗口稿保全 · 准确定义 v1。事实、判断、跟踪状态分别保存。\n\n设备草稿无法安全读取或保存，原稿保留。\n\n保留的其他管理稿 · 1\n先前保留的摘要指定稿\n\n仅指定原观察 7a737437-82de-47be-8492-b9ba25aad67c，不随更正或新事实自动换指针。\n\n记录原因\n关闭并保留草稿\n丢弃本稿\n保存管理记录",
+    "values": [
+      ""
+    ],
+    "retained": "{\"fields\":{\"text\":\"\",\"source\":\"\",\"reason\":\"A窗口独立未提交原说明，不能丢失入口\",\"observationId\":\"7a737437-82de-47be-8492-b9ba25aad67c\"},\"sources\":[],\"names\":[],\"revision\":3,\"pending\":null}"
+  },
+  {
+    "kind": "frame",
+    "name": "independent-unreadable-slot-explicit-copy-action",
+    "sha256": "b9ceaf0e3bb04eaac78618b03d7d219030b0cc0bb9d75f79f25341972734c47a",
+    "bytes": 176457,
+    "parts": 79,
+    "url": "http://127.0.0.1:45299/goals?goal=2ccce59b-230a-41e0-b311-2a54ee594cfd&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "enabled": false,
+    "originalRaw": "{unreadable original shared slot",
+    "retained": "{\"fields\":{\"text\":\"\",\"source\":\"\",\"reason\":\"A窗口独立未提交原说明，不能丢失入口\",\"observationId\":\"7a737437-82de-47be-8492-b9ba25aad67c\"},\"sources\":[],\"names\":[],\"revision\":3,\"pending\":null}",
+    "posts": 0
+  },
+  {
+    "kind": "frame",
+    "name": "independent-frozen-directory-1440",
+    "sha256": "c01dc0d086db3f9628b8319ba83048eae6ef82a0e6a9cdf321531384dadd05d6",
+    "bytes": 186184,
+    "parts": 83,
+    "url": "http://127.0.0.1:46297/#management",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "目标管理 · OptraCall",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "active": {
+        "tag": "BODY",
+        "label": null
+      },
+      "headings": [
+        "目标管理",
+        "新客 30 日复购率",
+        "准确判断标准与口径",
+        "实绩事实",
+        "相关 Case · 同一份策略与行动",
+        "提升新客 30 日复购",
+        "先解决首购后的使用疑问",
+        "小范围验证持续触达方案",
+        "未指定策略的任务"
+      ],
+      "controls": [],
+      "layout": [
+        {
+          "class": "gsa-layout",
+          "rect": {
+            "x": 276,
+            "y": 305.625,
+            "width": 1128,
+            "height": 1909.390625,
+            "top": 305.625,
+            "right": 1404,
+            "bottom": 2215.015625,
+            "left": 276
+          },
+          "display": "grid",
+          "columns": "248px 858px",
+          "overflow": "visible",
+          "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)"
+        },
+        {
+          "class": "gsa-goals",
+          "rect": {
+            "x": 276,
+            "y": 305.625,
+            "width": 248,
+            "height": 248.9375,
+            "top": 305.625,
+            "right": 524,
+            "bottom": 554.5625,
+            "left": 276
+          },
+          "display": "grid",
+          "columns": "248px",
+          "overflow": "visible",
+          "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-frozen-receive-1440",
+    "sha256": "8693b92476b7be8d1e9c3d41af541d319f0fe0f1f95afbcbf3f06a5c3b856ec6",
+    "bytes": 170865,
+    "parts": 76,
+    "url": "http://127.0.0.1:46297/#management",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "目标管理 · OptraCall",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "active": {
+        "tag": "BUTTON",
+        "label": "关闭对话框"
+      },
+      "headings": [
+        "目标管理",
+        "新客 30 日复购率",
+        "准确判断标准与口径",
+        "实绩事实",
+        "相关 Case · 同一份策略与行动",
+        "提升新客 30 日复购",
+        "先解决首购后的使用疑问",
+        "小范围验证持续触达方案",
+        "未指定策略的任务",
+        "新建目标"
+      ],
+      "controls": [
+        {
+          "name": "id",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "baseVersion",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "title",
+          "value": "",
+          "required": true
+        },
+        {
+          "name": "definition",
+          "value": "",
+          "required": true
+        },
+        {
+          "name": "criteria",
+          "value": "",
+          "required": true
+        },
+        {
+          "name": "period",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "owner",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "scope",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "caliber",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "source",
+          "value": "",
+          "required": false
+        }
+      ],
+      "layout": [
+        {
+          "class": "gsa-layout",
+          "rect": {
+            "x": 276,
+            "y": 305.625,
+            "width": 1128,
+            "height": 1909.390625,
+            "top": 305.625,
+            "right": 1404,
+            "bottom": 2215.015625,
+            "left": 276
+          },
+          "display": "grid",
+          "columns": "248px 858px",
+          "overflow": "visible",
+          "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)"
+        },
+        {
+          "class": "gsa-goals",
+          "rect": {
+            "x": 276,
+            "y": 305.625,
+            "width": 248,
+            "height": 248.9375,
+            "top": 305.625,
+            "right": 524,
+            "bottom": 554.5625,
+            "left": 276
+          },
+          "display": "grid",
+          "columns": "248px",
+          "overflow": "visible",
+          "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)"
+        },
+        {
+          "class": "modal wide",
+          "rect": {
+            "x": 350,
+            "y": 190.78125,
+            "width": 740,
+            "height": 618.4375,
+            "top": 190.78125,
+            "right": 1090,
+            "bottom": 809.21875,
+            "left": 350
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "hidden",
+          "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(17, 24, 39)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-frozen-revise-1440",
+    "sha256": "36be85f3a762fe576546effb3d6e9fae52b0c5c93d599907902c64cac5be34cd",
+    "bytes": 189694,
+    "parts": 85,
+    "url": "http://127.0.0.1:46297/#management",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "目标管理 · OptraCall",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "active": {
+        "tag": "BUTTON",
+        "label": "关闭对话框"
+      },
+      "headings": [
+        "目标管理",
+        "新客 30 日复购率",
+        "准确判断标准与口径",
+        "实绩事实",
+        "相关 Case · 同一份策略与行动",
+        "提升新客 30 日复购",
+        "先解决首购后的使用疑问",
+        "小范围验证持续触达方案",
+        "未指定策略的任务",
+        "修订目标定义"
+      ],
+      "controls": [
+        {
+          "name": "id",
+          "value": "g01",
+          "required": false
+        },
+        {
+          "name": "baseVersion",
+          "value": "3",
+          "required": false
+        },
+        {
+          "name": "title",
+          "value": "新客 30 日复购率",
+          "required": true
+        },
+        {
+          "name": "definition",
+          "value": "改善首购后的真实使用体验，按同一口径持续观察30日复购。",
+          "required": true
+        },
+        {
+          "name": "criteria",
+          "value": "30日复购率达到22%，按成熟观察窗核对。",
+          "required": true
+        },
+        {
+          "name": "period",
+          "value": "2026 Q4",
+          "required": false
+        },
+        {
+          "name": "owner",
+          "value": "林悦",
+          "required": false
+        },
+        {
+          "name": "scope",
+          "value": "当前示例",
+          "required": false
+        },
+        {
+          "name": "caliber",
+          "value": "合成演示口径，实际业务需按原始事实核对",
+          "required": false
+        },
+        {
+          "name": "source",
+          "value": "本候选合成资料",
+          "required": false
+        },
+        {
+          "name": "reason",
+          "value": "",
+          "required": true
+        }
+      ],
+      "layout": [
+        {
+          "class": "gsa-layout",
+          "rect": {
+            "x": 276,
+            "y": 305.625,
+            "width": 1128,
+            "height": 1909.390625,
+            "top": 305.625,
+            "right": 1404,
+            "bottom": 2215.015625,
+            "left": 276
+          },
+          "display": "grid",
+          "columns": "248px 858px",
+          "overflow": "visible",
+          "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)"
+        },
+        {
+          "class": "gsa-goals",
+          "rect": {
+            "x": 276,
+            "y": 305.625,
+            "width": 248,
+            "height": 248.9375,
+            "top": 305.625,
+            "right": 524,
+            "bottom": 554.5625,
+            "left": 276
+          },
+          "display": "grid",
+          "columns": "248px",
+          "overflow": "visible",
+          "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)"
+        },
+        {
+          "class": "modal wide",
+          "rect": {
+            "x": 350,
+            "y": 122.6875,
+            "width": 740,
+            "height": 754.625,
+            "top": 122.6875,
+            "right": 1090,
+            "bottom": 877.3125,
+            "left": 350
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "hidden",
+          "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(17, 24, 39)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-frozen-observe-1440",
+    "sha256": "34be7ffb7c0ea143c7f9368c11cf6165e3e97c6768cb54892d58681f4e5cb34f",
+    "bytes": 183763,
+    "parts": 82,
+    "url": "http://127.0.0.1:46297/#management",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "目标管理 · OptraCall",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "active": {
+        "tag": "BUTTON",
+        "label": "关闭对话框"
+      },
+      "headings": [
+        "目标管理",
+        "新客 30 日复购率",
+        "准确判断标准与口径",
+        "实绩事实",
+        "相关 Case · 同一份策略与行动",
+        "提升新客 30 日复购",
+        "先解决首购后的使用疑问",
+        "小范围验证持续触达方案",
+        "未指定策略的任务",
+        "记录实绩事实"
+      ],
+      "controls": [
+        {
+          "name": "goalId",
+          "value": "g01",
+          "required": false
+        },
+        {
+          "name": "goalVersion",
+          "value": "3",
+          "required": false
+        },
+        {
+          "name": "text",
+          "value": "",
+          "required": true
+        },
+        {
+          "name": "observedAt",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "source",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "caliber",
+          "value": "合成演示口径，实际业务需按原始事实核对",
+          "required": false
+        },
+        {
+          "name": "period",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "scope",
+          "value": "",
+          "required": false
+        }
+      ],
+      "layout": [
+        {
+          "class": "gsa-layout",
+          "rect": {
+            "x": 276,
+            "y": 305.625,
+            "width": 1128,
+            "height": 1909.390625,
+            "top": 305.625,
+            "right": 1404,
+            "bottom": 2215.015625,
+            "left": 276
+          },
+          "display": "grid",
+          "columns": "248px 858px",
+          "overflow": "visible",
+          "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)"
+        },
+        {
+          "class": "gsa-goals",
+          "rect": {
+            "x": 276,
+            "y": 305.625,
+            "width": 248,
+            "height": 248.9375,
+            "top": 305.625,
+            "right": 524,
+            "bottom": 554.5625,
+            "left": 276
+          },
+          "display": "grid",
+          "columns": "248px",
+          "overflow": "visible",
+          "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)"
+        },
+        {
+          "class": "modal wide",
+          "rect": {
+            "x": 350,
+            "y": 82.5,
+            "width": 740,
+            "height": 835,
+            "top": 82.5,
+            "right": 1090,
+            "bottom": 917.5,
+            "left": 350
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "hidden",
+          "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(17, 24, 39)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-frozen-directory-1024",
+    "sha256": "4a2e9d3758fb1ec35190bd56248816f02ee29ccbed56afbc3f35019ce86a8dd2",
+    "bytes": 167290,
+    "parts": 75,
+    "url": "http://127.0.0.1:46297/#management",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "目标管理 · OptraCall",
+      "theme": "light",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "documentWidth": 1024,
+      "active": {
+        "tag": "BUTTON",
+        "label": null
+      },
+      "headings": [
+        "目标管理",
+        "新客 30 日复购率",
+        "准确判断标准与口径",
+        "实绩事实",
+        "相关 Case · 同一份策略与行动",
+        "提升新客 30 日复购",
+        "先解决首购后的使用疑问",
+        "小范围验证持续触达方案",
+        "未指定策略的任务"
+      ],
+      "controls": [],
+      "layout": [
+        {
+          "class": "gsa-layout",
+          "rect": {
+            "x": 248,
+            "y": 292.75,
+            "width": 752,
+            "height": 2094.53125,
+            "top": 292.75,
+            "right": 1000,
+            "bottom": 2387.28125,
+            "left": 248
+          },
+          "display": "grid",
+          "columns": "205px 525px",
+          "overflow": "visible",
+          "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)"
+        },
+        {
+          "class": "gsa-goals",
+          "rect": {
+            "x": 248,
+            "y": 292.75,
+            "width": 205,
+            "height": 248.9375,
+            "top": 292.75,
+            "right": 453,
+            "bottom": 541.6875,
+            "left": 248
+          },
+          "display": "grid",
+          "columns": "205px",
+          "overflow": "visible",
+          "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-frozen-directory-390",
+    "sha256": "9da1a6d3f4039bd558e7184d906a68d6e831c67a8e146b4d28da65817e3dd297",
+    "bytes": 92727,
+    "parts": 42,
+    "url": "http://127.0.0.1:46297/#management",
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "目标管理 · OptraCall",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 1000
+      },
+      "documentWidth": 390,
+      "active": {
+        "tag": "BUTTON",
+        "label": null
+      },
+      "headings": [
+        "目标管理",
+        "新客 30 日复购率",
+        "准确判断标准与口径",
+        "实绩事实",
+        "相关 Case · 同一份策略与行动",
+        "提升新客 30 日复购",
+        "先解决首购后的使用疑问",
+        "小范围验证持续触达方案",
+        "未指定策略的任务"
+      ],
+      "controls": [],
+      "layout": [
+        {
+          "class": "gsa-layout",
+          "rect": {
+            "x": 16,
+            "y": 348.375,
+            "width": 358,
+            "height": 2556.421875,
+            "top": 348.375,
+            "right": 374,
+            "bottom": 2904.796875,
+            "left": 16
+          },
+          "display": "grid",
+          "columns": "358px",
+          "overflow": "visible",
+          "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)"
+        },
+        {
+          "class": "gsa-goals",
+          "rect": {
+            "x": 16,
+            "y": 348.375,
+            "width": 358,
+            "height": 125.875,
+            "top": 348.375,
+            "right": 374,
+            "bottom": 474.25,
+            "left": 16
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "Inter, -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-receive-1440",
+    "sha256": "705e62e8d0570f2f7832d6c031f4ae8d4947f37f602b78b36aea4d33b3b4e7a8",
+    "bytes": 147671,
+    "parts": 66,
+    "url": "http://127.0.0.1:33255/goals",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "active": {
+        "tag": "TEXTAREA",
+        "label": "定义口径"
+      },
+      "headings": [
+        "目标管理",
+        "新建目标"
+      ],
+      "controls": [
+        {
+          "name": "目标名称",
+          "value": "独立浏览器复核目标",
+          "required": true
+        },
+        {
+          "name": "清晰定义",
+          "value": "合成资料：保准确版与未知事实时间",
+          "required": true
+        },
+        {
+          "name": "目标类型",
+          "value": "quantitative",
+          "required": false
+        },
+        {
+          "name": "衡量方向",
+          "value": "lte",
+          "required": false
+        },
+        {
+          "name": "目标阈值",
+          "value": "0",
+          "required": true
+        },
+        {
+          "name": "单位",
+          "value": "件",
+          "required": true
+        },
+        {
+          "name": "判断标准",
+          "value": "人工判断另行留据",
+          "required": true
+        },
+        {
+          "name": "适用期间",
+          "value": "合成周期",
+          "required": false
+        },
+        {
+          "name": "适用范围",
+          "value": "合成范围",
+          "required": false
+        },
+        {
+          "name": "负责人",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "定义口径",
+          "value": "确认口径",
+          "required": false
+        },
+        {
+          "name": "定义来源",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "外部确认人",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "外部确认时间",
+          "value": "",
+          "required": false
+        }
+      ],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 276,
+            "y": 355.8125,
+            "width": 1128,
+            "height": 54.875,
+            "top": 355.8125,
+            "right": 1404,
+            "bottom": 410.6875,
+            "left": 276
+          },
+          "display": "grid",
+          "columns": "248px 858px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 276,
+            "y": 355.8125,
+            "width": 248,
+            "height": 54.875,
+            "top": 355.8125,
+            "right": 524,
+            "bottom": 410.6875,
+            "left": 276
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        },
+        {
+          "class": "dialog dialog-wide  goal-editor",
+          "rect": {
+            "x": 350,
+            "y": 20,
+            "width": 740,
+            "height": 960,
+            "top": 20,
+            "right": 1090,
+            "bottom": 980,
+            "left": 350
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(23, 32, 48)"
+        },
+        {
+          "class": "dialog-body",
+          "rect": {
+            "x": 351,
+            "y": 104.890625,
+            "width": 738,
+            "height": 1379.71875,
+            "top": 104.890625,
+            "right": 1089,
+            "bottom": 1484.609375,
+            "left": 351
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-exact-v1-light-1440",
+    "sha256": "a65ba3782b4e71ce7b27a879dac297716611a24198d936b133d114e82b08c7ad",
+    "bytes": 169268,
+    "parts": 76,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "active": {
+        "tag": "BUTTON",
+        "label": "外观"
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 276,
+            "y": 355.8125,
+            "width": 1128,
+            "height": 1742,
+            "top": 355.8125,
+            "right": 1404,
+            "bottom": 2097.8125,
+            "left": 276
+          },
+          "display": "grid",
+          "columns": "248px 858px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 276,
+            "y": 355.8125,
+            "width": 248,
+            "height": 1742,
+            "top": 355.8125,
+            "right": 524,
+            "bottom": 2097.8125,
+            "left": 276
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-observe-light-1440",
+    "sha256": "be33de0dafb8e7ce05c4cd3d11f8a69143142508f454df480f12169939e9cf43",
+    "bytes": 134402,
+    "parts": 60,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "active": {
+        "tag": "INPUT",
+        "label": "真实实绩数值"
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "记录实绩事实",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [
+        {
+          "name": "真实实绩数值",
+          "value": "",
+          "required": true
+        },
+        {
+          "name": "观察到的事实",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实时间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实来源",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "观察口径",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用期间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用范围",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实单位",
+          "value": "件",
+          "required": false
+        },
+        {
+          "name": "样本说明",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "已知限制",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "口径可比性",
+          "value": "unknown",
+          "required": false
+        },
+        {
+          "name": "观察窗成熟度",
+          "value": "unknown",
+          "required": false
+        }
+      ],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 276,
+            "y": -138.1875,
+            "width": 1128,
+            "height": 1742,
+            "top": -138.1875,
+            "right": 1404,
+            "bottom": 1603.8125,
+            "left": 276
+          },
+          "display": "grid",
+          "columns": "248px 858px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 276,
+            "y": -138.1875,
+            "width": 248,
+            "height": 1742,
+            "top": -138.1875,
+            "right": 524,
+            "bottom": 1603.8125,
+            "left": 276
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        },
+        {
+          "class": "dialog dialog-wide  goal-editor",
+          "rect": {
+            "x": 350,
+            "y": 20,
+            "width": 740,
+            "height": 960,
+            "top": 20,
+            "right": 1090,
+            "bottom": 980,
+            "left": 350
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(23, 32, 48)"
+        },
+        {
+          "class": "dialog-body",
+          "rect": {
+            "x": 351,
+            "y": 104.890625,
+            "width": 738,
+            "height": 1367.546875,
+            "top": 104.890625,
+            "right": 1089,
+            "bottom": 1472.4375,
+            "left": 351
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-exact-v1-light-1024",
+    "sha256": "e76f295d5c78d06a0421f4141056d0536880c571f1a0c985013e8a65de377e45",
+    "bytes": 162667,
+    "parts": 73,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "light",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "documentWidth": 1024,
+      "active": {
+        "tag": "BUTTON",
+        "label": null
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 260,
+            "y": 355.8125,
+            "width": 728,
+            "height": 1888.578125,
+            "top": 355.8125,
+            "right": 988,
+            "bottom": 2244.390625,
+            "left": 260
+          },
+          "display": "grid",
+          "columns": "205px 501px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 260,
+            "y": 355.8125,
+            "width": 205,
+            "height": 1888.578125,
+            "top": 355.8125,
+            "right": 465,
+            "bottom": 2244.390625,
+            "left": 260
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-observe-light-1024",
+    "sha256": "3fbf96fcc8f4e3aa6963119e741cc655b9e3fe35647b9d2d37d2eb7bca4915c7",
+    "bytes": 111675,
+    "parts": 50,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "light",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "documentWidth": 1024,
+      "active": {
+        "tag": "INPUT",
+        "label": "真实实绩数值"
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "记录实绩事实",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [
+        {
+          "name": "真实实绩数值",
+          "value": "",
+          "required": true
+        },
+        {
+          "name": "观察到的事实",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实时间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实来源",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "观察口径",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用期间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用范围",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实单位",
+          "value": "件",
+          "required": false
+        },
+        {
+          "name": "样本说明",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "已知限制",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "口径可比性",
+          "value": "unknown",
+          "required": false
+        },
+        {
+          "name": "观察窗成熟度",
+          "value": "unknown",
+          "required": false
+        }
+      ],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 260,
+            "y": -198.1875,
+            "width": 728,
+            "height": 1888.578125,
+            "top": -198.1875,
+            "right": 988,
+            "bottom": 1690.390625,
+            "left": 260
+          },
+          "display": "grid",
+          "columns": "205px 501px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 260,
+            "y": -198.1875,
+            "width": 205,
+            "height": 1888.578125,
+            "top": -198.1875,
+            "right": 465,
+            "bottom": 1690.390625,
+            "left": 260
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        },
+        {
+          "class": "dialog dialog-wide  goal-editor",
+          "rect": {
+            "x": 142,
+            "y": 20,
+            "width": 740,
+            "height": 960,
+            "top": 20,
+            "right": 882,
+            "bottom": 980,
+            "left": 142
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(23, 32, 48)"
+        },
+        {
+          "class": "dialog-body",
+          "rect": {
+            "x": 143,
+            "y": 104.890625,
+            "width": 738,
+            "height": 1367.546875,
+            "top": 104.890625,
+            "right": 881,
+            "bottom": 1472.4375,
+            "left": 143
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-exact-v1-light-390",
+    "sha256": "264aed8fe1692e669293209acf7d8e821eb0c7fa5d17b66e3a463f6796b9790f",
+    "bytes": 78810,
+    "parts": 36,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 1000
+      },
+      "documentWidth": 390,
+      "active": {
+        "tag": "BUTTON",
+        "label": null
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 16,
+            "y": 546.296875,
+            "width": 358,
+            "height": 2270.3125,
+            "top": 546.296875,
+            "right": 374,
+            "bottom": 2816.609375,
+            "left": 16
+          },
+          "display": "grid",
+          "columns": "358px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 16,
+            "y": 546.296875,
+            "width": 358,
+            "height": 222.421875,
+            "top": 546.296875,
+            "right": 374,
+            "bottom": 768.71875,
+            "left": 16
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-observe-light-390",
+    "sha256": "89ff2499819dde2d4fcb3c1029414fd0c290369c86f0b975e769bb9c6cacd0f9",
+    "bytes": 44480,
+    "parts": 20,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 1000
+      },
+      "documentWidth": 390,
+      "active": {
+        "tag": "INPUT",
+        "label": "真实实绩数值"
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "记录实绩事实",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [
+        {
+          "name": "真实实绩数值",
+          "value": "",
+          "required": true
+        },
+        {
+          "name": "观察到的事实",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实时间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实来源",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "观察口径",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用期间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用范围",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实单位",
+          "value": "件",
+          "required": false
+        },
+        {
+          "name": "样本说明",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "已知限制",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "口径可比性",
+          "value": "unknown",
+          "required": false
+        },
+        {
+          "name": "观察窗成熟度",
+          "value": "unknown",
+          "required": false
+        }
+      ],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 16,
+            "y": -472.703125,
+            "width": 358,
+            "height": 2270.3125,
+            "top": -472.703125,
+            "right": 374,
+            "bottom": 1797.609375,
+            "left": 16
+          },
+          "display": "grid",
+          "columns": "358px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 16,
+            "y": -472.703125,
+            "width": 358,
+            "height": 222.421875,
+            "top": -472.703125,
+            "right": 374,
+            "bottom": -250.28125,
+            "left": 16
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        },
+        {
+          "class": "dialog dialog-wide  goal-editor",
+          "rect": {
+            "x": 16,
+            "y": 12,
+            "width": 358,
+            "height": 976,
+            "top": 12,
+            "right": 374,
+            "bottom": 988,
+            "left": 16
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(23, 32, 48)"
+        },
+        {
+          "class": "dialog-body",
+          "rect": {
+            "x": 17,
+            "y": 114.78125,
+            "width": 356,
+            "height": 1435.34375,
+            "top": 114.78125,
+            "right": 373,
+            "bottom": 1550.125,
+            "left": 17
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-exact-v1-dark-1440",
+    "sha256": "b2a3a67f50a3540159c6ba164a6aa11c7cb8d8940f0a9a9b201a92ce90db3937",
+    "bytes": 170793,
+    "parts": 76,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "active": {
+        "tag": "BUTTON",
+        "label": "外观"
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 276,
+            "y": 355.8125,
+            "width": 1128,
+            "height": 1742,
+            "top": 355.8125,
+            "right": 1404,
+            "bottom": 2097.8125,
+            "left": 276
+          },
+          "display": "grid",
+          "columns": "248px 858px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 276,
+            "y": 355.8125,
+            "width": 248,
+            "height": 1742,
+            "top": 355.8125,
+            "right": 524,
+            "bottom": 2097.8125,
+            "left": 276
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-observe-dark-1440",
+    "sha256": "846328bf03c9f46b64334c1596b1633b2f0f2bbaeb73ee34f255e5f66da6df44",
+    "bytes": 136110,
+    "parts": 61,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "active": {
+        "tag": "INPUT",
+        "label": "真实实绩数值"
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "记录实绩事实",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [
+        {
+          "name": "真实实绩数值",
+          "value": "",
+          "required": true
+        },
+        {
+          "name": "观察到的事实",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实时间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实来源",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "观察口径",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用期间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用范围",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实单位",
+          "value": "件",
+          "required": false
+        },
+        {
+          "name": "样本说明",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "已知限制",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "口径可比性",
+          "value": "unknown",
+          "required": false
+        },
+        {
+          "name": "观察窗成熟度",
+          "value": "unknown",
+          "required": false
+        }
+      ],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 276,
+            "y": -138.1875,
+            "width": 1128,
+            "height": 1742,
+            "top": -138.1875,
+            "right": 1404,
+            "bottom": 1603.8125,
+            "left": 276
+          },
+          "display": "grid",
+          "columns": "248px 858px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 276,
+            "y": -138.1875,
+            "width": 248,
+            "height": 1742,
+            "top": -138.1875,
+            "right": 524,
+            "bottom": 1603.8125,
+            "left": 276
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "dialog dialog-wide  goal-editor",
+          "rect": {
+            "x": 350,
+            "y": 20,
+            "width": 740,
+            "height": 960,
+            "top": 20,
+            "right": 1090,
+            "bottom": 980,
+            "left": 350
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgb(23, 33, 49)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "dialog-body",
+          "rect": {
+            "x": 351,
+            "y": 104.890625,
+            "width": 738,
+            "height": 1367.546875,
+            "top": 104.890625,
+            "right": 1089,
+            "bottom": 1472.4375,
+            "left": 351
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-exact-v1-dark-1024",
+    "sha256": "a90544b3c5a9c811773886148b6862beb1e7c5876e12fee345ce4c5c115a603e",
+    "bytes": 164189,
+    "parts": 73,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "dark",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "documentWidth": 1024,
+      "active": {
+        "tag": "BUTTON",
+        "label": null
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 260,
+            "y": 355.8125,
+            "width": 728,
+            "height": 1888.578125,
+            "top": 355.8125,
+            "right": 988,
+            "bottom": 2244.390625,
+            "left": 260
+          },
+          "display": "grid",
+          "columns": "205px 501px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 260,
+            "y": 355.8125,
+            "width": 205,
+            "height": 1888.578125,
+            "top": 355.8125,
+            "right": 465,
+            "bottom": 2244.390625,
+            "left": 260
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-observe-dark-1024",
+    "sha256": "9edc7767730efb8ea302cdd3fdbe62dfe5972d85a8a402ed927398206c3eda99",
+    "bytes": 115345,
+    "parts": 52,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "dark",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "documentWidth": 1024,
+      "active": {
+        "tag": "INPUT",
+        "label": "真实实绩数值"
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "记录实绩事实",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [
+        {
+          "name": "真实实绩数值",
+          "value": "",
+          "required": true
+        },
+        {
+          "name": "观察到的事实",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实时间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实来源",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "观察口径",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用期间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用范围",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实单位",
+          "value": "件",
+          "required": false
+        },
+        {
+          "name": "样本说明",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "已知限制",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "口径可比性",
+          "value": "unknown",
+          "required": false
+        },
+        {
+          "name": "观察窗成熟度",
+          "value": "unknown",
+          "required": false
+        }
+      ],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 260,
+            "y": -198.1875,
+            "width": 728,
+            "height": 1888.578125,
+            "top": -198.1875,
+            "right": 988,
+            "bottom": 1690.390625,
+            "left": 260
+          },
+          "display": "grid",
+          "columns": "205px 501px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 260,
+            "y": -198.1875,
+            "width": 205,
+            "height": 1888.578125,
+            "top": -198.1875,
+            "right": 465,
+            "bottom": 1690.390625,
+            "left": 260
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "dialog dialog-wide  goal-editor",
+          "rect": {
+            "x": 142,
+            "y": 20,
+            "width": 740,
+            "height": 960,
+            "top": 20,
+            "right": 882,
+            "bottom": 980,
+            "left": 142
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgb(23, 33, 49)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "dialog-body",
+          "rect": {
+            "x": 143,
+            "y": 104.890625,
+            "width": 738,
+            "height": 1367.546875,
+            "top": 104.890625,
+            "right": 881,
+            "bottom": 1472.4375,
+            "left": 143
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-exact-v1-dark-390",
+    "sha256": "3d3b31568d3cbeae0ef4175d4b2ab1ca3c4537e00f3a22164cc5e2f974ce6ae9",
+    "bytes": 79950,
+    "parts": 36,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 1000
+      },
+      "documentWidth": 390,
+      "active": {
+        "tag": "BUTTON",
+        "label": null
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 16,
+            "y": 546.296875,
+            "width": 358,
+            "height": 2270.3125,
+            "top": 546.296875,
+            "right": 374,
+            "bottom": 2816.609375,
+            "left": 16
+          },
+          "display": "grid",
+          "columns": "358px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 16,
+            "y": 546.296875,
+            "width": 358,
+            "height": 222.421875,
+            "top": 546.296875,
+            "right": 374,
+            "bottom": 768.71875,
+            "left": 16
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-observe-dark-390",
+    "sha256": "804a92aed8382942d067d5f9ca27be4821029872928fa018a6930b4969fb3752",
+    "bytes": 45162,
+    "parts": 21,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 1000
+      },
+      "documentWidth": 390,
+      "active": {
+        "tag": "INPUT",
+        "label": "真实实绩数值"
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "记录实绩事实",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [
+        {
+          "name": "真实实绩数值",
+          "value": "",
+          "required": true
+        },
+        {
+          "name": "观察到的事实",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实时间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实来源",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "观察口径",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用期间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用范围",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实单位",
+          "value": "件",
+          "required": false
+        },
+        {
+          "name": "样本说明",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "已知限制",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "口径可比性",
+          "value": "unknown",
+          "required": false
+        },
+        {
+          "name": "观察窗成熟度",
+          "value": "unknown",
+          "required": false
+        }
+      ],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 16,
+            "y": -472.703125,
+            "width": 358,
+            "height": 2270.3125,
+            "top": -472.703125,
+            "right": 374,
+            "bottom": 1797.609375,
+            "left": 16
+          },
+          "display": "grid",
+          "columns": "358px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 16,
+            "y": -472.703125,
+            "width": 358,
+            "height": 222.421875,
+            "top": -472.703125,
+            "right": 374,
+            "bottom": -250.28125,
+            "left": 16
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "dialog dialog-wide  goal-editor",
+          "rect": {
+            "x": 16,
+            "y": 12,
+            "width": 358,
+            "height": 976,
+            "top": 12,
+            "right": 374,
+            "bottom": 988,
+            "left": 16
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgb(23, 33, 49)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "dialog-body",
+          "rect": {
+            "x": 17,
+            "y": 114.78125,
+            "width": 356,
+            "height": 1435.34375,
+            "top": 114.78125,
+            "right": 373,
+            "bottom": 1550.125,
+            "left": 17
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-exact-v1-system-1440",
+    "sha256": "1488ee18d86c504675ed1c29e5686c123e1257f2d31d2550723d8f6e36fec20c",
+    "bytes": 170812,
+    "parts": 76,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "active": {
+        "tag": "BUTTON",
+        "label": "外观"
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 276,
+            "y": 355.8125,
+            "width": 1128,
+            "height": 1742,
+            "top": 355.8125,
+            "right": 1404,
+            "bottom": 2097.8125,
+            "left": 276
+          },
+          "display": "grid",
+          "columns": "248px 858px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 276,
+            "y": 355.8125,
+            "width": 248,
+            "height": 1742,
+            "top": 355.8125,
+            "right": 524,
+            "bottom": 2097.8125,
+            "left": 276
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-observe-system-1440",
+    "sha256": "a6fd970278b3172c9615e424a1ed938fbbe4afe1cd02a241d012ec88e138f7f7",
+    "bytes": 136098,
+    "parts": 61,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "active": {
+        "tag": "INPUT",
+        "label": "真实实绩数值"
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "记录实绩事实",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [
+        {
+          "name": "真实实绩数值",
+          "value": "",
+          "required": true
+        },
+        {
+          "name": "观察到的事实",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实时间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实来源",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "观察口径",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用期间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用范围",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实单位",
+          "value": "件",
+          "required": false
+        },
+        {
+          "name": "样本说明",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "已知限制",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "口径可比性",
+          "value": "unknown",
+          "required": false
+        },
+        {
+          "name": "观察窗成熟度",
+          "value": "unknown",
+          "required": false
+        }
+      ],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 276,
+            "y": -138.1875,
+            "width": 1128,
+            "height": 1742,
+            "top": -138.1875,
+            "right": 1404,
+            "bottom": 1603.8125,
+            "left": 276
+          },
+          "display": "grid",
+          "columns": "248px 858px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 276,
+            "y": -138.1875,
+            "width": 248,
+            "height": 1742,
+            "top": -138.1875,
+            "right": 524,
+            "bottom": 1603.8125,
+            "left": 276
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "dialog dialog-wide  goal-editor",
+          "rect": {
+            "x": 350,
+            "y": 20,
+            "width": 740,
+            "height": 960,
+            "top": 20,
+            "right": 1090,
+            "bottom": 980,
+            "left": 350
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgb(23, 33, 49)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "dialog-body",
+          "rect": {
+            "x": 351,
+            "y": 104.890625,
+            "width": 738,
+            "height": 1367.546875,
+            "top": 104.890625,
+            "right": 1089,
+            "bottom": 1472.4375,
+            "left": 351
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-exact-v1-system-1024",
+    "sha256": "88ae324483b9de4f1d7825e04223773be00823b13d1d184b785cb5fc8339af19",
+    "bytes": 164206,
+    "parts": 73,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "dark",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "documentWidth": 1024,
+      "active": {
+        "tag": "BUTTON",
+        "label": null
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 260,
+            "y": 355.8125,
+            "width": 728,
+            "height": 1888.578125,
+            "top": 355.8125,
+            "right": 988,
+            "bottom": 2244.390625,
+            "left": 260
+          },
+          "display": "grid",
+          "columns": "205px 501px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 260,
+            "y": 355.8125,
+            "width": 205,
+            "height": 1888.578125,
+            "top": 355.8125,
+            "right": 465,
+            "bottom": 2244.390625,
+            "left": 260
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-observe-system-1024",
+    "sha256": "dbfb3bbeba902f9bc2a486108f1907d4e06e30e9cecd16916a29c9c485a9a9a3",
+    "bytes": 115294,
+    "parts": 52,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "dark",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "documentWidth": 1024,
+      "active": {
+        "tag": "INPUT",
+        "label": "真实实绩数值"
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "记录实绩事实",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [
+        {
+          "name": "真实实绩数值",
+          "value": "",
+          "required": true
+        },
+        {
+          "name": "观察到的事实",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实时间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实来源",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "观察口径",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用期间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用范围",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实单位",
+          "value": "件",
+          "required": false
+        },
+        {
+          "name": "样本说明",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "已知限制",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "口径可比性",
+          "value": "unknown",
+          "required": false
+        },
+        {
+          "name": "观察窗成熟度",
+          "value": "unknown",
+          "required": false
+        }
+      ],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 260,
+            "y": -198.1875,
+            "width": 728,
+            "height": 1888.578125,
+            "top": -198.1875,
+            "right": 988,
+            "bottom": 1690.390625,
+            "left": 260
+          },
+          "display": "grid",
+          "columns": "205px 501px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 260,
+            "y": -198.1875,
+            "width": 205,
+            "height": 1888.578125,
+            "top": -198.1875,
+            "right": 465,
+            "bottom": 1690.390625,
+            "left": 260
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "dialog dialog-wide  goal-editor",
+          "rect": {
+            "x": 142,
+            "y": 20,
+            "width": 740,
+            "height": 960,
+            "top": 20,
+            "right": 882,
+            "bottom": 980,
+            "left": 142
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgb(23, 33, 49)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "dialog-body",
+          "rect": {
+            "x": 143,
+            "y": 104.890625,
+            "width": 738,
+            "height": 1367.546875,
+            "top": 104.890625,
+            "right": 881,
+            "bottom": 1472.4375,
+            "left": 143
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-exact-v1-system-390",
+    "sha256": "64268b888291dd1b306a1b011491669fd3d0a646fd1c62ac8299b935c525034a",
+    "bytes": 79960,
+    "parts": 36,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 1000
+      },
+      "documentWidth": 390,
+      "active": {
+        "tag": "BUTTON",
+        "label": null
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 16,
+            "y": 546.296875,
+            "width": 358,
+            "height": 2270.3125,
+            "top": 546.296875,
+            "right": 374,
+            "bottom": 2816.609375,
+            "left": 16
+          },
+          "display": "grid",
+          "columns": "358px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 16,
+            "y": 546.296875,
+            "width": 358,
+            "height": 222.421875,
+            "top": 546.296875,
+            "right": 374,
+            "bottom": 768.71875,
+            "left": 16
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-observe-system-390",
+    "sha256": "13a6c209c984e9055697583c77d4df8b996c2e3a8a2868f45f8ccad0419168dc",
+    "bytes": 45155,
+    "parts": 21,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 1000
+      },
+      "documentWidth": 390,
+      "active": {
+        "tag": "INPUT",
+        "label": "真实实绩数值"
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "记录实绩事实",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [
+        {
+          "name": "真实实绩数值",
+          "value": "",
+          "required": true
+        },
+        {
+          "name": "观察到的事实",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实时间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实来源",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "观察口径",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用期间",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实适用范围",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "事实单位",
+          "value": "件",
+          "required": false
+        },
+        {
+          "name": "样本说明",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "已知限制",
+          "value": "",
+          "required": false
+        },
+        {
+          "name": "口径可比性",
+          "value": "unknown",
+          "required": false
+        },
+        {
+          "name": "观察窗成熟度",
+          "value": "unknown",
+          "required": false
+        }
+      ],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 16,
+            "y": -472.703125,
+            "width": 358,
+            "height": 2270.3125,
+            "top": -472.703125,
+            "right": 374,
+            "bottom": 1797.609375,
+            "left": 16
+          },
+          "display": "grid",
+          "columns": "358px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 16,
+            "y": -472.703125,
+            "width": 358,
+            "height": 222.421875,
+            "top": -472.703125,
+            "right": 374,
+            "bottom": -250.28125,
+            "left": 16
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "dialog dialog-wide  goal-editor",
+          "rect": {
+            "x": 16,
+            "y": 12,
+            "width": 358,
+            "height": 976,
+            "top": 12,
+            "right": 374,
+            "bottom": 988,
+            "left": 16
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgb(23, 33, 49)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "dialog-body",
+          "rect": {
+            "x": 17,
+            "y": 114.78125,
+            "width": 356,
+            "height": 1435.34375,
+            "top": 114.78125,
+            "right": 373,
+            "bottom": 1550.125,
+            "left": 17
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-exact-read-failure",
+    "sha256": "54503c77571f787c8b6357fa1fd9080dbed33b66251b17d3e26afa6517f1b144",
+    "bytes": 110309,
+    "parts": 50,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "active": {
+        "tag": "BODY",
+        "label": null
+      },
+      "headings": [
+        "目标管理"
+      ],
+      "controls": [],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 276,
+            "y": 355.8125,
+            "width": 1128,
+            "height": 255.859375,
+            "top": 355.8125,
+            "right": 1404,
+            "bottom": 611.671875,
+            "left": 276
+          },
+          "display": "grid",
+          "columns": "248px 858px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 276,
+            "y": 355.8125,
+            "width": 248,
+            "height": 255.859375,
+            "top": 355.8125,
+            "right": 524,
+            "bottom": 611.671875,
+            "left": 276
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-product-history",
+    "sha256": "15f76eb33d05f7da443bb9cfd1d6b444579a6311a471cd7fe581f68de781ac44",
+    "bytes": 183375,
+    "parts": 82,
+    "url": "http://127.0.0.1:33255/goals?goal=23ae751c-2a8c-4e8c-b2a2-0c5e02e52f1b&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "dom": {
+      "title": "Case · OptraCall-Aurora",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "active": {
+        "tag": "BUTTON",
+        "label": "关闭详情"
+      },
+      "headings": [
+        "目标管理",
+        "独立浏览器复核目标",
+        "准确判断标准与口径",
+        "实绩事实",
+        "0 件",
+        "-1 件",
+        "已有判断与管理跟进",
+        "目标完整历史",
+        "准确定义",
+        "观察、判断与管理记录",
+        "相关 Case · 准确关联版"
+      ],
+      "controls": [],
+      "layout": [
+        {
+          "class": "goal-layout",
+          "rect": {
+            "x": 276,
+            "y": -138.1875,
+            "width": 1128,
+            "height": 1742,
+            "top": -138.1875,
+            "right": 1404,
+            "bottom": 1603.8125,
+            "left": 276
+          },
+          "display": "grid",
+          "columns": "248px 858px",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "goal-list",
+          "rect": {
+            "x": 276,
+            "y": -138.1875,
+            "width": 248,
+            "height": 1742,
+            "top": -138.1875,
+            "right": 524,
+            "bottom": 1603.8125,
+            "left": 276
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "visible",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "dialog  detail-drawer ",
+          "rect": {
+            "x": 800,
+            "y": 0,
+            "width": 640,
+            "height": 1000,
+            "top": 0,
+            "right": 1440,
+            "bottom": 1000,
+            "left": 800
+          },
+          "display": "flex",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgb(23, 33, 49)",
+          "color": "rgb(232, 238, 249)"
+        },
+        {
+          "class": "dialog-body",
+          "rect": {
+            "x": 801,
+            "y": 83,
+            "width": 639,
+            "height": 917,
+            "top": 83,
+            "right": 1440,
+            "bottom": 1000,
+            "left": 801
+          },
+          "display": "block",
+          "columns": "none",
+          "overflow": "auto",
+          "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(232, 238, 249)"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "frame",
+    "name": "independent-ended-late-followup",
+    "sha256": "3cfabd94c0a2bf7721a2e992b70b651353b3a102f59470b93b7773a51f55974f",
+    "bytes": 157491,
+    "parts": 70,
+    "url": "http://127.0.0.1:45951/goals?goal=653fa05f-b3f1-434b-bb03-7ebb2eee8095&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01"
+  },
+  {
+    "kind": "frame",
+    "name": "independent-exact-case-draft",
+    "sha256": "5f4ebc941dfa5b1852e77f50dd632614c9b6e46fb09fc591596844102f12bc66",
+    "bytes": 197466,
+    "parts": 88,
+    "url": "http://127.0.0.1:45951/goals?goal=653fa05f-b3f1-434b-bb03-7ebb2eee8095&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "goal": "653fa05f-b3f1-434b-bb03-7ebb2eee8095",
+    "version": 1
+  },
+  {
+    "kind": "frame",
+    "name": "independent-original-query-unavailable",
+    "sha256": "01bacde5f1b5e18270db6d2a5efe9dbe2f93b6cc1d43743195d2d0e4d23d8a16",
+    "bytes": 177028,
+    "parts": 79,
+    "url": "http://127.0.0.1:45951/goals?goal=653fa05f-b3f1-434b-bb03-7ebb2eee8095&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "posts": 1
+  },
+  {
+    "kind": "frame",
+    "name": "independent-history-paged",
+    "sha256": "ea8bf452189ba6f5687a1b7aa80e65b567bdd359548f03bbc063f4875c9df4a2",
+    "bytes": 245703,
+    "parts": 110,
+    "url": "http://127.0.0.1:45951/goals?goal=653fa05f-b3f1-434b-bb03-7ebb2eee8095&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01"
+  },
+  {
+    "kind": "frame",
+    "name": "independent-directory-no-match",
+    "sha256": "cb3ea027171d543a1a142c730075d7c5450198701c8e0337044a116fb8438cec",
+    "bytes": 91781,
+    "parts": 41,
+    "url": "http://127.0.0.1:45951/goals",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01"
+  },
+  {
+    "kind": "frame",
+    "name": "product-goals-light-1440",
+    "sha256": "3d0a506bb5bb7971f7ce1dcb371780177125142878304d88456ccef41d56424d",
+    "bytes": 166375,
+    "parts": 74,
+    "url": "http://127.0.0.1:39231/goals?goal=c6c99240-f8a9-4fb0-a96a-fae781db986d&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "buildCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "dbdd1840-6a4d-40e2-9187-779b13ba3891",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T02:59:29.141Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "light",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  {
+    "kind": "frame",
+    "name": "product-goals-light-1024",
+    "sha256": "a2ae7d63682576d2e329d96e483eae88d7c50869f4a287bb1824883e3d66b0de",
+    "bytes": 150649,
+    "parts": 67,
+    "url": "http://127.0.0.1:39231/goals?goal=c6c99240-f8a9-4fb0-a96a-fae781db986d&version=1",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "buildCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "dbdd1840-6a4d-40e2-9187-779b13ba3891",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T02:59:29.141Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "light",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  {
+    "kind": "frame",
+    "name": "product-goals-light-390",
+    "sha256": "07f9a7222ad683ba3e6b7bc436b6b8e7600c1f99e746abc7e59d303cdec08215",
+    "bytes": 57373,
+    "parts": 26,
+    "url": "http://127.0.0.1:39231/goals?goal=c6c99240-f8a9-4fb0-a96a-fae781db986d&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "buildCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "dbdd1840-6a4d-40e2-9187-779b13ba3891",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T02:59:29.141Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "light",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  {
+    "kind": "frame",
+    "name": "product-observation-draft-light-390",
+    "sha256": "4a19a374a9cbf24b67932cb530eb47f864986e8b1618a3da14d164490ff52718",
+    "bytes": 46773,
+    "parts": 21,
+    "url": "http://127.0.0.1:39231/goals?goal=c6c99240-f8a9-4fb0-a96a-fae781db986d&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "buildCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "dbdd1840-6a4d-40e2-9187-779b13ba3891",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T02:59:29.141Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "light",
+    "state": "unsubmitted observation; zero preserved; unknown fact date"
+  },
+  {
+    "kind": "frame",
+    "name": "product-goals-dark-1440",
+    "sha256": "0e372d04248c2ef28c535c5099a7b09124ebeb5f76b2f24a366ced28f3ab3339",
+    "bytes": 168193,
+    "parts": 75,
+    "url": "http://127.0.0.1:39231/goals?goal=c6c99240-f8a9-4fb0-a96a-fae781db986d&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "buildCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "dbdd1840-6a4d-40e2-9187-779b13ba3891",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T02:59:29.141Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "dark",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  {
+    "kind": "frame",
+    "name": "product-goals-dark-1024",
+    "sha256": "b62de5d9aa8c38fb7b7a8864dbc5519bb44e01fda4cc2a09ee8bfea762fe3182",
+    "bytes": 152439,
+    "parts": 68,
+    "url": "http://127.0.0.1:39231/goals?goal=c6c99240-f8a9-4fb0-a96a-fae781db986d&version=1",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "buildCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "dbdd1840-6a4d-40e2-9187-779b13ba3891",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T02:59:29.141Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "dark",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  {
+    "kind": "frame",
+    "name": "product-goals-dark-390",
+    "sha256": "448cd0bcf8606925b5b00a247266c2e8f1b2871e2789a4f6b002955ffe6cec54",
+    "bytes": 58406,
+    "parts": 26,
+    "url": "http://127.0.0.1:39231/goals?goal=c6c99240-f8a9-4fb0-a96a-fae781db986d&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "buildCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "dbdd1840-6a4d-40e2-9187-779b13ba3891",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T02:59:29.141Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "dark",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  {
+    "kind": "frame",
+    "name": "product-observation-draft-dark-390",
+    "sha256": "289549cb8b93b18d58f601b203934993e53e7aacbf7c34fda4acb2ae94b0e54c",
+    "bytes": 48713,
+    "parts": 22,
+    "url": "http://127.0.0.1:39231/goals?goal=c6c99240-f8a9-4fb0-a96a-fae781db986d&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "buildCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "dbdd1840-6a4d-40e2-9187-779b13ba3891",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T02:59:29.141Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "dark",
+    "state": "unsubmitted observation; zero preserved; unknown fact date"
+  },
+  {
+    "kind": "frame",
+    "name": "product-goals-system-1440",
+    "sha256": "7f0810840845e1e81b9d0bdd9b0a6fdeb02b7445039e443b25887380ae0e8520",
+    "bytes": 168214,
+    "parts": 75,
+    "url": "http://127.0.0.1:39231/goals?goal=c6c99240-f8a9-4fb0-a96a-fae781db986d&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "buildCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "dbdd1840-6a4d-40e2-9187-779b13ba3891",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T02:59:29.141Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "system",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  {
+    "kind": "frame",
+    "name": "product-goals-system-1024",
+    "sha256": "e9d4336a2fec93b03e2df848c4f897a3973e45ba31f7630f96cda0facdfccd67",
+    "bytes": 152465,
+    "parts": 68,
+    "url": "http://127.0.0.1:39231/goals?goal=c6c99240-f8a9-4fb0-a96a-fae781db986d&version=1",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "buildCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "dbdd1840-6a4d-40e2-9187-779b13ba3891",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T02:59:29.141Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "system",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  {
+    "kind": "frame",
+    "name": "product-goals-system-390",
+    "sha256": "e6307cda983d31bc414c1e35260980265dc751f05ba66867fe1a07176ba4e9e8",
+    "bytes": 58414,
+    "parts": 26,
+    "url": "http://127.0.0.1:39231/goals?goal=c6c99240-f8a9-4fb0-a96a-fae781db986d&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "buildCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "dbdd1840-6a4d-40e2-9187-779b13ba3891",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T02:59:29.141Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "system",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  {
+    "kind": "frame",
+    "name": "product-observation-draft-system-390",
+    "sha256": "55acba62f88282d829ee077a65eb1eb6bb235f941fba8546607114f0e0b60d93",
+    "bytes": 48706,
+    "parts": 22,
+    "url": "http://127.0.0.1:39231/goals?goal=c6c99240-f8a9-4fb0-a96a-fae781db986d&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "buildCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "dbdd1840-6a4d-40e2-9187-779b13ba3891",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T02:59:29.141Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "system",
+    "state": "unsubmitted observation; zero preserved; unknown fact date"
+  },
+  {
+    "kind": "frame",
+    "name": "product-exact-goal-case-draft-1440",
+    "sha256": "14240a6384cfb4cd1e4c37e8e93239d37060b744a97fac4ca7c31100d813d8a2",
+    "bytes": 200103,
+    "parts": 89,
+    "url": "http://127.0.0.1:39231/goals?goal=c6c99240-f8a9-4fb0-a96a-fae781db986d&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "buildCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "dbdd1840-6a4d-40e2-9187-779b13ba3891",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T02:59:29.141Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "state": "original Case creation form with optional exact main Goal; not submitted"
+  },
+  {
+    "kind": "frame",
+    "name": "product-saved-observation-zero-1440",
+    "sha256": "f833c2686f4ed1cd1789bb6c87e8915aaaebfdcb84e8df75a7e289b7ce9164f3",
+    "bytes": 174832,
+    "parts": 78,
+    "url": "http://127.0.0.1:39231/goals?goal=c6c99240-f8a9-4fb0-a96a-fae781db986d&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "buildCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "dbdd1840-6a4d-40e2-9187-779b13ba3891",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T02:59:29.141Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "state": "actual saved/reopened zero summary and independent fact time/source; no achievement inference"
+  },
+  {
+    "kind": "frame",
+    "name": "product-new-definition-no-carried-facts-1440",
+    "sha256": "0c09e43bed7a5cdcbe538d0d7372a690bb30d8afaa83d91460ca04be957969e3",
+    "bytes": 164216,
+    "parts": 73,
+    "url": "http://127.0.0.1:39231/goals?goal=c6c99240-f8a9-4fb0-a96a-fae781db986d&version=2",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "buildCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "dbdd1840-6a4d-40e2-9187-779b13ba3891",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T02:59:29.141Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "state": "actual confirmed v2; original v1 observation not carried"
+  },
+  {
+    "kind": "frame",
+    "name": "product-exact-definition-comparison-1440",
+    "sha256": "93ca36d3d50bce9b2e094012546edd116e017f04e4931537cde7c07d8adbf201",
+    "bytes": 181888,
+    "parts": 81,
+    "url": "http://127.0.0.1:39231/goals?goal=c6c99240-f8a9-4fb0-a96a-fae781db986d&version=2",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "buildCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "dbdd1840-6a4d-40e2-9187-779b13ba3891",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T02:59:29.141Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "state": "actual two immutable definitions and original standards"
+  },
+  {
+    "kind": "frame",
+    "name": "product-exact-read-failure-1440",
+    "sha256": "0fd962f693c754ffdba154e51373f4be61476a102d0adb9df6764bcf281746f4",
+    "bytes": 108328,
+    "parts": 49,
+    "url": "http://127.0.0.1:39231/goals?goal=c6c99240-f8a9-4fb0-a96a-fae781db986d&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "buildCommit": "75423b7537a4f993fb0972aa3275344ba087028c",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "dbdd1840-6a4d-40e2-9187-779b13ba3891",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T02:59:29.141Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "state": "actual client on synthetic transport503 of original v1 read; original URL kept, no latest substitution"
+  }
+]

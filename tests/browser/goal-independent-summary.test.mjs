@@ -2,6 +2,7 @@
 import '../../openspec/changes/goal-management/evidence/independent-probes/summary-selection-repro.mjs';
 import '../../openspec/changes/goal-management/evidence/independent-probes/legacy-window-copy-repro.mjs';
 import '../../openspec/changes/goal-management/evidence/independent-probes/original-query-denied-repro.mjs';
-// Original 204331 probe failed because its copied fixture actor differs from actual Host actor; retained unchanged in evidence.
-import '../../openspec/changes/goal-management/evidence/independent-probes/legacy-definition-browser-diagnostic.mjs';
+// Wrong-actor golden-fixture probes 204331/be265 are retained with their actual FAIL and diagnostics, not production oracles.
+import '../../openspec/changes/goal-management/evidence/independent-probes/legacy-definition-same-actor-browser.mjs';
 import '../../openspec/changes/goal-management/evidence/independent-probes/unreadable-slot-valid-copy-repro.mjs';
+import '../../openspec/changes/goal-management/evidence/independent-probes/definition-unreadable-slot-repro.mjs';

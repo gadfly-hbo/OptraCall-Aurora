@@ -85,3 +85,11 @@ b7787045f299ccf06c08a1062a7c2de7657a773b / run48920215769，Node25 job1504572694
 作者及非作者静态均发现适用性：黄金原actor synthetic:kbase-schema16，真实Host绑定local:<OS uid>；原operationResult仅查当前actor，原21回执不能据异actor浏览器读回。作者独立定向核实际21原receipt/definition validator均true；不得为probe放宽生产权限或追改黄金actor/回执。接下来原样be265失败诊断捕获实际GET/POST/双方actor/原storage，保原204331失败及旧脚本不改；它不再重复注册，诊断版保持原10s及原断言。
 
 非作者另固定310919单坏共享槽+合法原window copy反例，方向GG10直接阻塞：copyState可列稿，但初始化外层catch使revision=-1，合法copy动作也被locked禁用。仅运输此探针先收正常真实RED，生产50ad尚未改。下一修复与同actor受支持旧payload真实回执浏览器复验另续，不冒称整G/阶段交付。
+
+## 754 实际坏槽RED与不适用探针更正
+
+75423b7537a4f993fb0972aa3275344ba087028c/run48922035307：Node25 job150463335695、Node26 job150463336053各418核心PASS，216浏览器214PASS/2FAIL/0取消。310919管理坏槽真实产品RED：原合法copy/坏legacy原bytes均保留、POST0，但显式继续按钮enabled=false。下一修复须可继续原稿并保坏原bytes，不以仅存储保留当恢复。定义入口同类问题已由非作者固定f00481两独立test（真实UI先产生稿，再破坏base或siblingcopy），下一轮原样实际RED；未扩旧Case/Task。
+
+be265实际诊断：fixture actor synthetic:kbase-schema16，Host local:1001；GET200 state=not_found/itemnull，随后POST400 INVALID_INPUT，posts1/queries1/errors[]。此前静态推测OPERATION_CONFLICT不符合实际，正式HTTP先拒新details缺失；保原预测与本更正，不称已发生409。204331/be265的旧editor成功前提不成立，归探针身份不适用，不作为生产RED、也不改黄金或产品权限。原脚本/FAIL/真实请求响应和失败原图保留；正常CI改注册非作者881974，同真实OSactor通过受支持legacy goals.write执行无details/reason输入，随后正常built Host仅真实GET恢复，不注入响应、不冒称此新op是原21黄金op。
+
+作者尝试本地标准浏览器运行f004：build首轮git线程EAGAIN，child-only Git索引有界后实际build成功；标准Chromium156仍启动前pthread_create EAGAIN，两个test未走产品入口，不能称产品RED/正常UI证据。三个本地原日志保全，正常CI继续；未清理全局PID或安装浏览器。
