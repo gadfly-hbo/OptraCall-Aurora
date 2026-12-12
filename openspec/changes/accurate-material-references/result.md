@@ -57,3 +57,9 @@ abe99486cab121d217c9af9889c1f51e3a146630/48943705069实际双Node443核心、正
 ## Case原版本关系/backend首轮
 
 先写Case材料版本/更正/替代/状态/失败及实际23迁移测试，实际RED4（无入口/仍schema23/尚无目标迁移），再接原command异步薄入口与schema24加法关系。后续Case额外资料回归为实现后补充，不伪称该项先RED。原决定/规划/跨版本/迁移等31定向PASS；首次类型缺CaseRoot别名已修，保原日志。前端/真实浏览器新Case测试尚未接线，预期待真实行为RED；全REFS仍未交付。
+
+## 8f4完整回归与原前端接线
+
+8f4dd654422aeb30468fe0b4b88ea596566dbcd4/48945399875实际两Node核心448中445PASS/3FAIL，普通浏览器未运行；缺当前health fixture24/self schema断言/新增5表的empty storage清单，已按实际schema补齐，原失败不删除。不能称新Case浏览器行为RED，因本次先停核心测试。随后沿abe亲读原表单/详情接共享picker/reader，Case补充资料按需展开，与原主G分开；原记录/规划草稿和待核请求一并保材料及类型检查，坏槽不自动重放。
+
+独立原摘要记录人真实RED为undefined，补BLOB投影后带NUL/CRLF身份回归通过；27原客户端/存储/完成状态相关PASS。知识业务引用确认测试先真实INVALID_INPUT RED，再接原确认command/原FP/独立关系表，材料只保准确元数据，确认正文由用户负责，不自动由业务观察升级。空材料旧快照仍无新字段；清选材形成原知识新版，旧FP/回执保留。46知识/接收/材料/客户端定向PASS，类型/边界通过。当前本地build遇Go新线程EAGAIN，保完整失败，不记GREEN；普通CI继续承担真实构建/浏览器。尚无本轮Case新UI交付图或完整REFS结论，未开PR。

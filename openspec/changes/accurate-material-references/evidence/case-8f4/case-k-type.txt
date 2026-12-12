@@ -1,0 +1,15 @@
+tests/client/knowledge-management-tools.test.ts(3,442): error TS2345: Argument of type '{ id: string; workspaceId: string; version: number; baseVersion: number; snapshot: { category: KnowledgeCategory; summary: string; owner: string | null; tags: string[]; conditions: string; validFrom: string | null; validUntil: string | null; ... 8 more ...; sources: never[]; }; ... 5 more ...; operationId: string; }' is not assignable to parameter of type 'KnowledgeVersion'.
+  The types of 'snapshot.materials' are incompatible between these types.
+    Type 'MaterialSelection[]' is not assignable to type 'MaterialReference[]'.
+      Type 'MaterialSelection' is not assignable to type 'MaterialReference'.
+        Type 'MaterialSelection' is missing the following properties from type 'Omit<MaterialSnapshot, "body">': title, versionLabel, sourceFingerprint, representation, and 6 more.
+tests/client/knowledge-management-tools.test.ts(3,603): error TS2379: Argument of type '{ category: KnowledgeCategory; summary: string; owner: string | null; tags: string[]; conditions: string; validFrom: string | null; validUntil: string | null; externalConfirmation: { by: string | null; at: string | null; }; ... 7 more ...; sources: never[]; }' is not assignable to parameter of type 'KnowledgeSnapshot' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'materials' are incompatible.
+    Type 'MaterialSelection[]' is not assignable to type 'MaterialReference[]'.
+      Type 'MaterialSelection' is not assignable to type 'MaterialReference'.
+        Type 'MaterialSelection' is missing the following properties from type 'Omit<MaterialSnapshot, "body">': title, versionLabel, sourceFingerprint, representation, and 6 more.
+tests/fixtures/knowledge-delivery-packages-builder.ts(58,8): error TS2375: Type '{ category: KnowledgeCategory; summary: string; owner: string | null; tags: string[]; scope: string; conditions: string; validFrom: string | null; validUntil: string | null; source: string; externalConfirmation: { by: string | null; at: string | null; }; ... 4 more ...; originals: never[]; }' is not assignable to type 'KnowledgeSnapshot' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'materials' are incompatible.
+    Type 'MaterialSelection[]' is not assignable to type 'MaterialReference[]'.
+      Type 'MaterialSelection' is not assignable to type 'MaterialReference'.
+        Type 'MaterialSelection' is missing the following properties from type 'Omit<MaterialSnapshot, "body">': title, versionLabel, sourceFingerprint, representation, and 6 more.

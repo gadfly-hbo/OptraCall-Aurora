@@ -77,7 +77,7 @@ export function createCaseRecordCommands(db: DatabaseSync, port: CaseRecordPort)
     return versions(caseId, recordId)[0] ?? fail('NOT_FOUND');
   }
   function selections(caseId: string): SummarySelection[] {
-    return db.prepare('SELECT * FROM case_summary_selections WHERE workspace_id=? AND case_id=? ORDER BY revision DESC')
+    return db.prepare('SELECT *,CAST(actor_name AS BLOB) actor_name_bytes FROM case_summary_selections WHERE workspace_id=? AND case_id=? ORDER BY revision DESC')
       .all(w, caseId).map(row => ({ id: String(row.id), workspaceId: w, caseId,
         ref: { workspaceId: w, caseId, kind: 'feedback', recordId: String(row.record_id), version: Number(row.version) },
         previousId: row.previous_id as string | null, revision: Number(row.revision), selectedAt: String(row.selected_at),

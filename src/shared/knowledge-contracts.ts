@@ -1,3 +1,4 @@
+import type {MaterialSelection,MaterialReference} from './material-contracts.ts';
 import type {LocalActor} from './root-contracts.ts';
 import type {StoredContent} from './content-contracts.ts';
 import type {KnowledgeSourceRef,KnowledgeSourceSnapshot,KnowledgeSources} from './knowledge-source-contracts.ts';
@@ -12,8 +13,8 @@ export interface KnowledgeFields {
  name:string;body:string;category:KnowledgeCategory;summary:string;owner:string|null;tags:string[];scope:string;conditions:string;
  validFrom:string|null;validUntil:string|null;source:string;externalConfirmation:{by:string|null;at:string|null};semantics:KnowledgeSemantics;
 }
-export interface KnowledgeDraftSnapshot extends KnowledgeFields {originals:string[];sources?:KnowledgeSourceRef[]}
-export interface KnowledgeSnapshot extends KnowledgeFields {originals:StoredContent[];sources?:KnowledgeSourceSnapshot[]}
+export interface KnowledgeDraftSnapshot extends KnowledgeFields {originals:string[];materials?:MaterialSelection[];sources?:KnowledgeSourceRef[]}
+export interface KnowledgeSnapshot extends KnowledgeFields {originals:StoredContent[];materials?:MaterialReference[];sources?:KnowledgeSourceSnapshot[]}
 export interface KnowledgeAsset {id:string;workspaceId:string;revision:number;currentVersion:number;createdAt:string;updatedAt:string}
 export interface KnowledgeVersion {id:string;workspaceId:string;version:number;baseVersion:number;snapshot:KnowledgeSnapshot;fingerprint:string;snapshotHash:string;reason:string;actor:LocalActor;recordedAt:string;operationId:string}
 export interface KnowledgeWriteInput {workspaceId:string;operationId:string;id:string;expectedRevision:number;expectedVersion:number;baseVersion:number;snapshot:KnowledgeDraftSnapshot;reason:string}
@@ -39,5 +40,5 @@ export interface KnowledgeCommands {
  history(workspaceId:string,id:string,before?:number):KnowledgeHistory;
  original(workspaceId:string,id:string,version:number,contentId:string,signal?:AbortSignal):Promise<{content:StoredContent;bytes:Uint8Array}>;
 }
-export function emptyKnowledgeSnapshot():KnowledgeDraftSnapshot{return {name:'',body:'',category:'未分类',summary:'',owner:null,tags:[],scope:'',conditions:'',validFrom:null,validUntil:null,source:'',externalConfirmation:{by:null,at:null},semantics:{concepts:'',aliases:'',entities:'',mappings:'',relations:'',note:'',rawJson:null},originals:[]};}
-export function knowledgeDraft(snapshot:KnowledgeSnapshot):KnowledgeDraftSnapshot{const {sources,...fields}=snapshot;return {...fields,originals:snapshot.originals.map(c=>c.id),...(sources?.length?{sources:sources.map(s=>s.reference)}:{})};}
+export function emptyKnowledgeSnapshot():Omit<KnowledgeDraftSnapshot,'materials'>{return {name:'',body:'',category:'未分类',summary:'',owner:null,tags:[],scope:'',conditions:'',validFrom:null,validUntil:null,source:'',externalConfirmation:{by:null,at:null},semantics:{concepts:'',aliases:'',entities:'',mappings:'',relations:'',note:'',rawJson:null},originals:[]};}
+export function knowledgeDraft(snapshot:KnowledgeSnapshot):KnowledgeDraftSnapshot{const {sources,materials,...fields}=snapshot;return {...fields,originals:snapshot.originals.map(c=>c.id),...(materials?.length?{materials:materials.map(m=>({reference:m.reference,range:m.range}))}:{}),...(sources?.length?{sources:sources.map(s=>s.reference)}:{})};}

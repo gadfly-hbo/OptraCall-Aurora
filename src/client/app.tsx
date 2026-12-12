@@ -1,3 +1,4 @@
+import {CaseMaterials} from './case-materials.tsx';
 import {KnowledgePage} from './knowledge.tsx';
 import {KnowledgePendingRecovery} from './knowledge-recovery.tsx';
 import {AcceptancePendingRecovery} from './acceptance.tsx';
@@ -174,7 +175,7 @@ function DetailPage({ detail, navigate, form, pinned, togglePin, status, busy, r
     <>
       <RecordReadState control={records}/>
       {!closed && <div className="status-tools"><span>推进状态</span>{(['active', 'observing'] as const).map(value => <button key={value} disabled={busy || item.status === value} className={item.status === value ? 'active' : ''} onClick={() => status(value)}>{value === 'active' ? '推进中' : '待观察'}</button>)}<small>调整状态不强制填写反馈</small></div>}
-      <div className="case-main-goal"><CaseGoalPanel item={item} navigate={navigate} changed={recordsChanged}/></div>
+      <div className="case-main-goal"><CaseGoalPanel item={item} navigate={navigate} changed={recordsChanged}/><CaseMaterials item={item} onChanged={recordsChanged}/></div>
       <nav className="tabs detail-tabs" aria-label="Case 页签">{Object.entries(tabLabels).filter(([value])=>value!=='tasks').map(([value, label]) => <button key={value} className={tab === value ? 'active' : ''} aria-current={tab === value ? 'page' : undefined} onClick={() => pickTab(value)}>{label}{value === 'tasks' ? ` ${detail.taskSummary.total}` : ''}</button>)}{!closed && closeButton}</nav>
       {tab === 'overview' && <div className="case-gsa-layout"><CaseGSA item={item} navigate={navigate} form={taskForm} changed={recordsChanged} refresh={refresh} query={recoveryKey}/><aside className="stack">{summary}<Panel title="本 Case 工作" action={<button className="text-link small" onClick={()=>navigate(taskQuery(item))}>查看任务中心</button>}>{work}<p className="work-boundary">任务完成是工作事实，目标结果继续按真实观察核对。</p></Panel><RecordSummary control={records}/><ActiveDecisions control={records} all={()=>pickTab('decisions')}/></aside></div>}
       {tab === 'tasks' && taskPanel}

@@ -1,3 +1,4 @@
+import {parseMaterialSelection} from './material-input.ts';
 import {KNOWLEDGE_CATEGORIES,KNOWLEDGE_BODY_BYTES} from './knowledge-contracts.ts';
 import type {KnowledgeDraftSnapshot,KnowledgeWriteInput,KnowledgeQuery} from './knowledge-contracts.ts';
 import type {KnowledgeSourceRef,KnowledgeSourceQuery} from './knowledge-source-contracts.ts';
@@ -17,7 +18,8 @@ function scalarString(value:unknown,max:number,required=false):string{const text
 export function parseKnowledgeName(value:unknown):string{return scalarString(value,200,true).trim();}
 function date(x:unknown):string|null{if(x===null)return null;const s=string(x,10,true);if(!/^\d{4}-\d{2}-\d{2}$/u.test(s)||!Number.isFinite(Date.parse(s+'T00:00:00Z'))||new Date(s+'T00:00:00Z').toISOString().slice(0,10)!==s)bad();return s;}
 export function parseKnowledgeSnapshot(value:unknown):KnowledgeDraftSnapshot{
- keys(value,['name','body','category','summary','owner','tags','scope','conditions','validFrom','validUntil','source','externalConfirmation','semantics','originals',...(knowledgeObject(value)&&Object.hasOwn(value,'sources')?['sources']:[])]);
+ keys(value,['name','body','category','summary','owner','tags','scope','conditions','validFrom','validUntil','source','externalConfirmation','semantics','originals',...(knowledgeObject(value)&&Object.hasOwn(value,'sources')?['sources']:[]),...(knowledgeObject(value)&&Object.hasOwn(value,'materials')?['materials']:[])]);
+ let materials:import('./material-contracts.ts').MaterialSelection[]|undefined;if(Object.hasOwn(value,'materials')){if(!Array.isArray(value.materials)||value.materials.length>64)bad();materials=(value.materials as unknown[]).map(parseMaterialSelection);if(new Set(materials.map(canonicalJson)).size!==materials.length)bad();}
  const sources=value.sources===undefined?undefined:parseKnowledgeSources(value.sources);
  const name=parseKnowledgeName(value.name),body=string(value.body,KNOWLEDGE_BODY_BYTES,true);if(new TextEncoder().encode(body).byteLength>KNOWLEDGE_BODY_BYTES)bad();
  if(!KNOWLEDGE_CATEGORIES.includes(value.category as never))bad();
@@ -26,7 +28,7 @@ export function parseKnowledgeSnapshot(value:unknown):KnowledgeDraftSnapshot{
  keys(value.externalConfirmation,['by','at']);keys(value.semantics,['concepts','aliases','entities','mappings','relations','note','rawJson']);
  const semantic=value.semantics,rawJson=nullable(semantic.rawJson,262144);if(rawJson!==null){try{canonicalJson(parseStrictJson(new TextEncoder().encode(rawJson)));}catch{bad();}}
  const validFrom=date(value.validFrom),validUntil=date(value.validUntil);if(validFrom&&validUntil&&validFrom>validUntil)bad();
- return {name,body,category:value.category as KnowledgeDraftSnapshot['category'],summary:scalarString(value.summary,20000),owner:nullable(value.owner,200),tags,scope:scalarString(value.scope,20000),conditions:scalarString(value.conditions,20000),validFrom,validUntil,source:string(value.source,20000),externalConfirmation:{by:value.externalConfirmation.by===null?null:scalarString(value.externalConfirmation.by,2000,true),at:nullable(value.externalConfirmation.at,200)},semantics:{concepts:string(semantic.concepts,20000),aliases:string(semantic.aliases,20000),entities:string(semantic.entities,20000),mappings:string(semantic.mappings,20000),relations:string(semantic.relations,20000),note:string(semantic.note,20000),rawJson},originals:[...value.originals as string[]],...(sources?.length?{sources}:{})};
+ return {name,body,category:value.category as KnowledgeDraftSnapshot['category'],summary:scalarString(value.summary,20000),owner:nullable(value.owner,200),tags,scope:scalarString(value.scope,20000),conditions:scalarString(value.conditions,20000),validFrom,validUntil,source:string(value.source,20000),externalConfirmation:{by:value.externalConfirmation.by===null?null:scalarString(value.externalConfirmation.by,2000,true),at:nullable(value.externalConfirmation.at,200)},semantics:{concepts:string(semantic.concepts,20000),aliases:string(semantic.aliases,20000),entities:string(semantic.entities,20000),mappings:string(semantic.mappings,20000),relations:string(semantic.relations,20000),note:string(semantic.note,20000),rawJson},originals:[...value.originals as string[]],...(sources?.length?{sources}:{}),...(materials!==undefined?{materials}:{})};
 }
 export function parseKnowledgeWrite(value:unknown):KnowledgeWriteInput{
  keys(value,['workspaceId','operationId','id','expectedRevision','expectedVersion','baseVersion','snapshot','reason']);

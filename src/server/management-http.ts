@@ -245,10 +245,10 @@ export async function handleManagementRequest(request: IncomingMessage, response
     else throw new RequestError(404, 'NOT_FOUND');
     json(response, id ? 200 : 201, { contract: 'aurora.mutation/1', item }); return true;
   } catch (error) {
-    const known = error instanceof RootCommandError || error instanceof RequestError || !!(knowledgeMatch||materialsMatch||briefMatch)&&error instanceof ContentError;
+    const known = error instanceof RootCommandError || error instanceof RequestError || !!(knowledgeMatch||materialsMatch||briefMatch||recordMatch||planningMatch||caseMaterialsMatch)&&error instanceof ContentError;
     const code = known ? error.code : 'INTERNAL_ERROR';
     const status = error instanceof RequestError ? error.status : error instanceof RootCommandError
-      ? ({ PROJECT_RETIRED:409, INVALID_INPUT: 400, FORBIDDEN: 403, NOT_FOUND: 404, PARENT_CLOSED: 409, INVALID_STATE: 409, REVISION_CONFLICT: 409, OPERATION_CONFLICT: 409, STORAGE_UNKNOWN: 503 }[error.code]) : (knowledgeMatch||materialsMatch||briefMatch)&&error instanceof ContentError?(error.code==='CONTENT_MISSING'?404:error.code==='ABORTED'?408:409):500;
+      ? ({ PROJECT_RETIRED:409, INVALID_INPUT: 400, FORBIDDEN: 403, NOT_FOUND: 404, PARENT_CLOSED: 409, INVALID_STATE: 409, REVISION_CONFLICT: 409, OPERATION_CONFLICT: 409, STORAGE_UNKNOWN: 503 }[error.code]) : (knowledgeMatch||materialsMatch||briefMatch||recordMatch||planningMatch||caseMaterialsMatch)&&error instanceof ContentError?(error.code==='CONTENT_MISSING'?404:error.code==='ABORTED'?408:409):500;
     if (!response.headersSent && !response.destroyed) json(response, status, { contract: 'aurora.error/1', error: { code, message: 'The management request could not be completed.' },
       ...(error instanceof RootCommandError && error.current ? { current: error.current } : {}) });
     request.resume(); return true;

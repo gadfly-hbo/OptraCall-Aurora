@@ -1,3 +1,7 @@
+import {MaterialPicker,MaterialReferences} from './material-sources.tsx';
+import type {MaterialSelection} from '../shared/material-contracts.ts';
+import {materialSelections} from './material-api.ts';
+import {canonicalJson} from '../shared/canonical-json.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { CaseRoot } from '../shared/root-contracts.ts';
@@ -13,6 +17,7 @@ type Fields = { content: string; detail: string; person: string; factAt: string;
 type Payload = Record<string, unknown> & { operationId: string };
 type Draft = { version: 1; workspaceId: string; caseId: string; kind: CaseRecord['kind']; action: Action; recordId: string | null;
   recordVersion: number; selectedVersion: number; round: number; revision: number; sourceKey: string; pendingKey: string;
+  materials?:MaterialSelection[];readError?:true;
   fields: Fields; originalFactAt: string | null; initialFactInput: string; pending: Payload | null };
 type Request = { action: Action; kind: CaseRecord['kind']; record?: CaseRecord; preview?: CaseRecord; selectedVersion?: number; recovery?: Draft };
 const actions: Action[] = ['create', 'correct', 'replace', 'withdraw', 'inactivate', 'select_summary'];
@@ -26,6 +31,8 @@ function parseDraft(value: unknown, workspaceId: string): Draft | null {
     || !(value.originalFactAt === null || typeof value.originalFactAt === 'string') || typeof value.initialFactInput !== 'string'
     || typeof value.sourceKey !== 'string' || !value.sourceKey.startsWith(`aurora.record-draft.${workspaceId}.${value.caseId}.`)
     || typeof value.pendingKey !== 'string' || value.pendingKey !== `aurora.record-pending.${workspaceId}.${value.caseId}.${value.kind}.${value.action}.${value.recordId ?? 'new'}`) return null;
+  if(value.materials!==undefined&&!materialSelections(value.materials,workspaceId))return null;
+  if(obj(value.pending)&&value.pending.materials!==undefined&&(!materialSelections(value.pending.materials,workspaceId)||canonicalJson(value.pending.materials)!==canonicalJson(value.materials??[])))return null;
   if (value.pending !== null && (!obj(value.pending) || !uuid(value.pending.operationId) || value.pending.workspaceId !== workspaceId
     || value.pending.action !== value.action || value.pending.expectedRevision !== value.revision
     || (value.action !== 'create' && (value.pending.recordId !== value.recordId || value.pending.expectedVersion !== value.recordVersion)))) return null;
@@ -150,19 +157,20 @@ function RecordForm({ item, actorName, request: req, onClose, onSaved, onContext
       factAt: target ? localTime(target.factAt) : req.kind === 'decision' ? localTime(new Date().toISOString()) : '', reason: '' };
     const fallback: Draft = { version: 1, workspaceId: item.workspaceId, caseId: item.id, kind: req.kind, action: req.action,
       recordId: req.record?.id ?? null, recordVersion: req.record?.version ?? 0, selectedVersion: req.selectedVersion ?? 0,
-      round: item.round, revision: item.revision, sourceKey, pendingKey, fields, originalFactAt: target?.factAt ?? null, initialFactInput: fields.factAt, pending: null };
+      round: item.round, revision: item.revision, sourceKey, pendingKey, fields,...(target?.materials?.length?{materials:target.materials.map(m=>({reference:m.reference,range:m.range}))}:{}), originalFactAt: target?.factAt ?? null, initialFactInput: fields.factAt, pending: null };
     try {
       const outstanding = pendingRecords(item.workspaceId).drafts.find(d => d.pendingKey === pendingKey);
       if (outstanding) return outstanding;
       for (const key of [sourceKey]) {
-        const draft = parseDraft(JSON.parse(localStorage.getItem(key) ?? 'null'), item.workspaceId);
+        const raw=localStorage.getItem(key);const draft = parseDraft(JSON.parse(raw ?? 'null'), item.workspaceId);if(raw!==null&&!draft)return {...fallback,readError:true};
         if (draft && draft.caseId === item.id && draft.kind === req.kind && draft.action === req.action && draft.recordId === fallback.recordId
           && (draft.pending || (draft.round === item.round && draft.recordVersion === fallback.recordVersion && draft.selectedVersion === fallback.selectedVersion))) return draft;
       }
-    } catch { /* Preserve live input; surface subsequent local save failure. */ }
+    } catch { return {...fallback,readError:true}; }
     return fallback;
   });
   const [fields, setFields] = useState(initial.fields), [revision, setRevision] = useState(initial.revision), [recordVersion, setRecordVersion] = useState(initial.recordVersion);
+  const [materials,setMaterials]=useState<MaterialSelection[]>(initial.materials??[]);
   const [sourceKey, setSourceKey] = useState(initial.sourceKey);
   const [comparison, setComparison] = useState<{ item: CaseRoot; record: CaseRecord | null } | null>(null);
   const [pending, setPending] = useState(initial.pending), [unknown, setUnknown] = useState(!!initial.pending), [busy, setBusy] = useState(false);
@@ -172,8 +180,9 @@ function RecordForm({ item, actorName, request: req, onClose, onSaved, onContext
   const comparisonBlocked = comparison && (comparison.item.round !== initial.round
     || (comparison.item.status === 'closed' && (initial.action === 'replace' || (initial.action === 'create' && decision)))
     || (['replace', 'withdraw', 'inactivate', 'select_summary'].includes(initial.action) && comparison.record?.state !== 'active'));
-  const snapshot = (operation: Payload | null): Draft => ({ ...initial, sourceKey, fields, revision, recordVersion, pending: operation });
+  const snapshot = (operation: Payload | null): Draft => ({ ...initial, sourceKey, fields,materials, revision, recordVersion, pending: operation });
   function persist(operation = pending) {
+    if(initial.readError){setDraftFailed(true);return false;}
     const saved = savePreference(sourceKey, snapshot(operation));
     // Each original operation survives other windows and later revisions/rounds.
     const stable = operation ? savePreference(`${initial.pendingKey}.${operation.operationId}`, snapshot(operation)) : true;
@@ -186,7 +195,7 @@ function RecordForm({ item, actorName, request: req, onClose, onSaved, onContext
     } catch { /* Keep the original identity when storage is unreadable. */ }
     signalPending();
   }
-  useEffect(() => { persist(); }, [fields, revision, recordVersion, sourceKey]);
+  useEffect(() => { persist(); }, [fields,materials, revision, recordVersion, sourceKey]);
   const change = (field: keyof Fields, value: string) => setFields(old => ({ ...old, [field]: value }));
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (busy || (!unknown && (priorRound || businessBlocked))) return;
@@ -199,7 +208,7 @@ function RecordForm({ item, actorName, request: req, onClose, onSaved, onContext
         const date = new Date(fields.factAt);
         if (!fields.factAt || !Number.isFinite(date.valueOf()) || localTime(date.toISOString()) !== fields.factAt) { setFailure(new ManagementClientError('INVALID_INPUT')); return; }
         const factAt = fields.factAt === initial.initialFactInput && initial.originalFactAt ? initial.originalFactAt : date.toISOString();
-        Object.assign(operation, { content: fields.content, detail: fields.detail, factAt });
+        Object.assign(operation, { content: fields.content, detail: fields.detail, factAt,materials });
         if (decision) operation.person = fields.person;
       }
       if (initial.action !== 'create') {
@@ -262,7 +271,7 @@ function RecordForm({ item, actorName, request: req, onClose, onSaved, onContext
         </>}
         {initial.action === 'select_summary' && <div className="callout"><strong>固定反馈 v{initial.selectedVersion}</strong><p className="body-copy">{fields.content}</p><p>后续更正不会自动替换此引用。</p></div>}
         {initial.action !== 'create' && <label className="field"><span>{initial.action === 'select_summary' ? '摘要更替说明（可选）' : initial.action === 'correct' ? '更正原因' : initial.action === 'replace' ? '替代原因' : '原因'}</span><textarea name="reason" required={initial.action !== 'select_summary'} maxLength={5000} rows={3} value={fields.reason} onChange={e => change('reason', e.target.value)}/></label>}
-        {contentAction && <div className="record-ref-empty"><strong>引用依据 <small>可选，仅引用准确版本</small></strong><p className="form-hint">当前没有可选择的正式资料或已接收交付；可以先记录事实与来源。</p></div>}
+        {contentAction && <fieldset className="record-ref-empty"><legend>引用依据 · 可选，仅引用准确版本</legend><MaterialPicker workspaceId={item.workspaceId} selected={materials} known={req.record?.materials??[]} disabled={busy||unknown||draftFailed} onChange={setMaterials}/></fieldset>}
       </fieldset>
     </div><footer className="dialog-footer record-form-footer">{initial.action === 'create' && !decision && !unknown && !priorRound && <button className="btn secondary" type="submit" name="selectSummary" value="yes" disabled={busy}>保存并设为当前摘要</button>}<button className="btn secondary" type="button" disabled={busy} onClick={onClose}>{unknown ? '稍后核对' : '取消'}</button><button className="btn primary" type="submit" disabled={busy || (!unknown && (priorRound || businessBlocked))}>{busy ? '正在保存…' : submitLabel}</button></footer></form>
   </Dialog>;
@@ -278,6 +287,6 @@ export function RecordReader({ workspaceId, caseId, recordId, version, onClose, 
   return <Dialog drawer={drawer} title={selected ? `准确记录 v${selected}` : '记录的版本历史'} wide onClose={onClose} description="所有版本保留，查看不会重新采用或更改引用。"><div className="dialog-body record-reader">
     {error && <div className="callout warning" role="alert"><p>{errorText[error.code] ?? '准确记录暂不可读；没有换用其他版本。'}</p><button className="btn secondary small" onClick={() => setReload(n => n + 1)}>重试准确读取</button></div>}
     {!history && !error && <p className="muted">正在读取准确历史…</p>}
-    {history && <><nav className="record-version-list" aria-label="记录版本">{history.versions.map(r => <button className={`btn small ${current?.version === r.version ? 'primary' : 'secondary'}`} key={r.version} onClick={() => setSelected(r.version)}>v{r.version}</button>)}</nav>{current ? <><span className="badge subtle">{current.kind === 'decision' ? '决定' : '反馈'} v{current.version} · 第 {current.round} 轮 · 当时{stateLabels[current.state]}</span><h3 className="record-reader-title">{current.kind === 'decision' ? '决定内容' : '实际观察'}</h3><p className="body-copy">{current.content}</p><dl><div><dt>{current.kind === 'decision' ? '理由与依据' : '来源说明'}</dt><dd>{current.detail || '未提供'}</dd></div><div><dt>事实时间</dt><dd><time title={current.factAt}>{recordTime(current.factAt)}</time></dd></div><div><dt>记录人／时间</dt><dd>{current.actor.name} · {recordTime(current.recordedAt)}</dd></div>{current.kind === 'decision' && <div><dt>决定人</dt><dd>{current.person}</dd></div>}{current.changeReason && <div><dt>变更原因</dt><dd>{current.changeReason}</dd></div>}</dl>{current.supersedes && <p><button className="text-link small" onClick={() => onRead(current.supersedes!.recordId, current.supersedes!.version)}>查看被替代的准确决定 v{current.supersedes.version}<Icon name="chevron" size={12}/></button></p>}{current.replacedById && <p><button className="text-link small" onClick={() => onRead(current.replacedById!, 1)}>查看替代决定 v1<Icon name="chevron" size={12}/></button></p>}{onSelect && current.kind === 'feedback' && current.state === 'active' && history.versions[0]?.state === 'active' && <button className="btn secondary small" onClick={() => onSelect(current)}>设此准确反馈为当前摘要</button>}</> : <p className="callout warning">所选准确版本缺失。原定位保留，没有自动切换到其他版本。</p>}</>}
+    {history && <><nav className="record-version-list" aria-label="记录版本">{history.versions.map(r => <button className={`btn small ${current?.version === r.version ? 'primary' : 'secondary'}`} key={r.version} onClick={() => setSelected(r.version)}>v{r.version}</button>)}</nav>{current ? <><span className="badge subtle">{current.kind === 'decision' ? '决定' : '反馈'} v{current.version} · 第 {current.round} 轮 · 当时{stateLabels[current.state]}</span><h3 className="record-reader-title">{current.kind === 'decision' ? '决定内容' : '实际观察'}</h3><p className="body-copy">{current.content}</p><dl><div><dt>{current.kind === 'decision' ? '理由与依据' : '来源说明'}</dt><dd>{current.detail || '未提供'}</dd></div><div><dt>事实时间</dt><dd><time title={current.factAt}>{recordTime(current.factAt)}</time></dd></div><div><dt>记录人／时间</dt><dd>{current.actor.name} · {recordTime(current.recordedAt)}</dd></div>{current.kind === 'decision' && <div><dt>决定人</dt><dd>{current.person}</dd></div>}{current.changeReason && <div><dt>变更原因</dt><dd>{current.changeReason}</dd></div>}</dl>{!!current.materials?.length&&<section aria-label="本版准确材料"><h3>本版引用依据</h3><MaterialReferences materials={current.materials}/></section>}{current.supersedes && <p><button className="text-link small" onClick={() => onRead(current.supersedes!.recordId, current.supersedes!.version)}>查看被替代的准确决定 v{current.supersedes.version}<Icon name="chevron" size={12}/></button></p>}{current.replacedById && <p><button className="text-link small" onClick={() => onRead(current.replacedById!, 1)}>查看替代决定 v1<Icon name="chevron" size={12}/></button></p>}{onSelect && current.kind === 'feedback' && current.state === 'active' && history.versions[0]?.state === 'active' && <button className="btn secondary small" onClick={() => onSelect(current)}>设此准确反馈为当前摘要</button>}</> : <p className="callout warning">所选准确版本缺失。原定位保留，没有自动切换到其他版本。</p>}</>}
   </div>{!drawer && <footer className="dialog-footer"><button className="btn secondary" onClick={onClose}>关闭</button></footer>}</Dialog>;
 }
