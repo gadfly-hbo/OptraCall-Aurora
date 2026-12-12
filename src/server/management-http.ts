@@ -51,7 +51,7 @@ export async function handleManagementRequest(request: IncomingMessage, response
   commands: RootCommands; workspace: WorkspaceInfo; actor: LocalActor;
 }): Promise<boolean> {
   const pathname = request.url?.split('?', 1)[0] ?? '';
-  const materialsMatch=pathname==='/api/materials'||pathname==='/api/materials/source';
+  const materialsMatch=pathname==='/api/materials'||pathname==='/api/materials/source'||pathname==='/api/materials/versions'||pathname==='/api/materials/usage';
   const knowledgeMatch=/^\/api\/knowledge(?:\/([0-9a-f-]{36})(?:\/(confirm|versions)(?:\/([1-9][0-9]*)(?:\/originals\/([0-9a-f-]{36}))?)?)?)?$/u.exec(pathname);
   const knowledgeNameMatch=pathname==='/api/knowledge/name-check',knowledgeSearchMatch=pathname==='/api/knowledge/search';
   const match = /^\/api\/(cases|projects)(?:\/([0-9a-f-]{36})(?:\/(update|status|close|reopen))?)?$/u.exec(pathname);
@@ -81,6 +81,8 @@ export async function handleManagementRequest(request: IncomingMessage, response
         const filters:Record<string,string|number>=Object.fromEntries(query);for(const key of ['offset','limit'])if(query.has(key)){if(!/^(0|[1-9][0-9]*)$/u.test(query.get(key)!))throw new RequestError(400,'INVALID_INPUT');filters[key]=Number(query.get(key));}
         json(response,200,c.materials.directory(workspace.id,filters as Partial<MaterialQuery>));return true;
       }
+      if(pathname==='/api/materials/usage'){if(request.method!=='GET'||query.size!==1||!query.has('ref'))throw new RequestError(400,'INVALID_INPUT');let ref:unknown;try{ref=parseStrictJson(Buffer.from(query.get('ref')!));}catch{throw new RequestError(400,'INVALID_INPUT');}json(response,200,c.materials.usage(workspace.id,ref as MaterialRef));return true;}
+      if(pathname==='/api/materials/versions'){if(request.method!=='GET'||!query.has('ref')||[...query.keys()].some(k=>!['ref','before'].includes(k))||query.has('before')&&!/^[1-9][0-9]*$/u.test(query.get('before')!))throw new RequestError(400,'INVALID_INPUT');let ref:unknown;try{ref=parseStrictJson(Buffer.from(query.get('ref')!));}catch{throw new RequestError(400,'INVALID_INPUT');}json(response,200,c.materials.versions(workspace.id,ref as MaterialRef,query.has('before')?Number(query.get('before')):undefined));return true;}
       let reference:unknown,range:unknown;
       if(request.method==='GET'){
         if(!query.has('ref')||[...query.keys()].some(k=>!['ref','range'].includes(k)))throw new RequestError(400,'INVALID_INPUT');

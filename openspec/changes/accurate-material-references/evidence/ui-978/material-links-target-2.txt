@@ -1,0 +1,27 @@
+✔ RF05 client validates actual selected text hash/reference/range and sends user summary only in protected POST body (85.47569ms)
+✔ RF09 editor selection rejects untrusted snapshot fields; formal manifest identity is metadata and key, never source body (0.813874ms)
+✔ RF09 original Brief editor slot rejects malformed or foreign material selections while preserving legacy slots (2.026736ms)
+✔ RF09 Brief comparison treats exact materials and ranges as content; a source-only change is dirty and does not normalize into no-op (0.881865ms)
+✔ RF05/07 material scope cannot claim metadata while carrying body, or full text while selected/source hashes differ (0.516709ms)
+✔ RF05/06 client version menus reject another source and usage counts must match distinct consumers, not citation rows (6.434847ms)
+✔ RF03/09 original knowledge confirmation accepts exact Case/Goal business provenance without treating an observation as confirmed knowledge (231.501623ms)
+✔ RF03 goal judgement is an exact declared conclusion source, preserves original judge/date/old outcome after correction and never becomes a new judgement by itself (77.365559ms)
+✔ RF01/03/05 actual material reader preserves original Goal definition after revision, reports exact range and denies foreign or malformed references (258.746732ms)
+✔ RF03/05 exact original observation remains the same material after correction; current effectiveness never changes its content fingerprint (131.562724ms)
+▶ RF03/05 accurate Case sources and an independent Task Brief keep actual original text bytes without copying organization or current names
+  ✔ case_strategy (12.779539ms)
+  ✔ case_record (4.163271ms)
+  ✔ case_planning (4.365745ms)
+  ✔ task_brief (3.957537ms)
+✔ RF03/05 accurate Case sources and an independent Task Brief keep actual original text bytes without copying organization or current names (137.312109ms)
+✔ RF05 feedback source keeps its actual observation time and local recorder separate; the default local person is not promoted to an external observer (63.182765ms)
+✔ RF06 exact saved material usage deduplicates same Case/Task across slots/ranges and separates mainGoal, historical and unpublished drafts (198.584945ms)
+✔ RF05 exact version choices list original metadata and fingerprints without substituting current title or loading knowledge body (214.803748ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4090.305871

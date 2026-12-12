@@ -1,0 +1,18 @@
+✖ RF05 exact version choices list original metadata and fingerprints without substituting current title or loading knowledge body (197.714261ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 939.838264
+
+✖ failing tests:
+
+test at tests/server/material-versions.test.ts:2:1
+✖ RF05 exact version choices list original metadata and fingerprints without substituting current title or loading knowledge body (197.714261ms)
+  TypeError [Error]: r.materials.versions is not a function
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/material-versions.test.ts:2:962)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)

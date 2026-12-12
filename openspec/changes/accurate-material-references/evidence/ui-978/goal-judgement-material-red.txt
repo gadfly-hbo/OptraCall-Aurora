@@ -1,0 +1,25 @@
+✖ RF03 goal judgement is an exact declared conclusion source, preserves original judge/date/old outcome after correction and never becomes a new judgement by itself (196.181453ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 980.807698
+
+✖ failing tests:
+
+test at tests/server/knowledge-business-materials.test.ts:6:1
+✖ RF03 goal judgement is an exact declared conclusion source, preserves original judge/date/old outcome after correction and never becomes a new judgement by itself (196.181453ms)
+  Error [RootCommandError]: Aurora root command: INVALID_INPUT
+      at Object.fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:68:77)
+      at reference (file:///workspace/OptraCall-Aurora/src/server/material-sources.ts:32:176)
+      at qualify (file:///workspace/OptraCall-Aurora/src/server/material-sources.ts:60:53)
+      at Object.read (file:///workspace/OptraCall-Aurora/src/server/material-sources.ts:71:63)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-business-materials.test.ts:6:1191)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    code: 'INVALID_INPUT',
+    current: undefined
+  }

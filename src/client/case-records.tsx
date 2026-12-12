@@ -73,6 +73,7 @@ export function useCaseRecordUI(item: CaseRoot | null, actorName: string, change
   const [reader, setReader] = useState<{ id: string; version?: number } | null>(null);
   const [notice, setNotice] = useState('');
   const lastRecovery = useRef('');
+  useEffect(()=>{const query=new URLSearchParams(recoveryKey),id=query.get('caseRecord'),number=Number(query.get('version'));if(item&&id&&uuid(id)&&Number.isSafeInteger(number)&&number>0){setRequest(null);setReader({id,version:number});}},[item?.id,recoveryKey]);
   useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(''), 3500); return () => clearTimeout(timer); }, [notice]);
   useEffect(() => {
     if (!item) return;
