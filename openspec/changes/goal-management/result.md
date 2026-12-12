@@ -103,3 +103,13 @@ be265实际诊断：fixture actor synthetic:kbase-schema16，Host local:1001；G
 本地正式npm check在child-only Git索引/CPU/Node池约束下实际421核心419PASS/2FAIL/0取消，typecheck/边界通过，check因核心失败未执行后续build/smoke，不能称全check通过。两FAIL位于未改launcher：首项明确Go新线程EAGAIN；另一旧启动更新断言exit1，具体独立因果未证实；不操作Mac、不清理全局PID、不降原断言。此为受限本地结果，正常双Node仍须另核。
 
 6a62旧MAIL 15s guard取消保UNKNOWN：已有日志仅fixture-ready阶段，计时此前从fixture完成后才开始，不能据此断言Task gate坏。仅补fixture前绝对计时、导航开始/响应/load/abort/失败观测；原15s及所有断言保持。无改MAIL产品，不以将来绿跑抹原取消。非作者另一“合法base无copy”线索因重读b38证实原writer已先copy后base而撤回，不扩范围、不运输人为baseonly反例；原判断及更正另保非作者原记录。
+
+## 8ca 实际恢复GREEN与来源名渲染修复（在研）
+
+8ca34dc11204fea28a7eea3881145d1df204eaa5/run48924428227，Node25 job150471322566、Node26 job150471322280各421核心通过；219浏览器218PASS/1FAIL/0取消。原三项坏槽反例实际GREEN，坏base/sibling原bytes保留、原字段恢复/继续编辑、POST0；root亲取14,215,661字节SHAd00cefce9c7e22b20c1c7037d35aaf5aefc87886d084c76baf5ff0aaaccc53f3并核67图。三个恢复图root已亲看，非作者七张恢复图逐张亲看。
+
+唯一FAIL为作者新增ACK交叉test重新开表单后直接寻找“核对原保存结果”超时，发生在GET及清稿断言之前。该场景刻意保留另一份合法未提交稿，localStorage.key枚举不保证顺序，初始可显示另一稿；不能假设pending原稿必为默认项。测试现先记录所见名称/按钮，再在需要时按原稿名明确选“核对这份原保存稿”，之后全部原operation/POST次数/坏bytes/其他原稿/清理/历史断言不减；新增实际选择诊断，原FAIL不伪称ACK已坏或此交叉路径已通过。
+
+独立复核另以当前真实GoalManagementForm/KnowledgeSourcesField和React SSR实证：合法来源+合法copy控制通过；坏names=[null]报row.reference TypeError，name为对象报React child错误，null reference控制未报错。共4项2PASS/2FAIL，原Map bytes不改；首次隔离module resolve失败与明确nodePaths后成功构建分别保全，不把环境FAIL当产品RED。作者只补本包管理稿parse逐项record/name字符串/reference record，坏槽进unreadable，不改旧共享知识/Case/Task；同一独立SSR entry/build逐字未改重验4PASS，实际管理源码SHAa822669712d31e551179769e796a6efb100c8e50785b14a3cd6134897645784b。此是受限本地真实SSR，正常Chrome两新反例3ab85原样运输，尚待实跑，不据SSR称视觉一致。
+
+8ca旧MAIL实际setup906ms，原文可见全流程3277ms，held-read/禁用/GET恢复原断言通过。G-MAIL-gate-aborted来自Node正常test结束信号，不是本轮超时；补finished/reason观测避免误读，原15s守门及旧6a取消UNKNOWN仍保。此轮不改MAIL产品、不宣称旧偶发取消已根治。

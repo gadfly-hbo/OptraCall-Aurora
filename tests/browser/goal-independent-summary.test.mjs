@@ -6,3 +6,4 @@ import '../../openspec/changes/goal-management/evidence/independent-probes/origi
 import '../../openspec/changes/goal-management/evidence/independent-probes/legacy-definition-same-actor-browser.mjs';
 import '../../openspec/changes/goal-management/evidence/independent-probes/unreadable-slot-valid-copy-repro.mjs';
 import '../../openspec/changes/goal-management/evidence/independent-probes/definition-unreadable-slot-repro.mjs';
+import '../../openspec/changes/goal-management/evidence/independent-probes/management-names-slot-repro.mjs';
