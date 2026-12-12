@@ -1,0 +1,107 @@
+{
+  "candidate": "c7678528ea11d97d5b3b1ce0d29a82c62262a834",
+  "run": 48914422085,
+  "status": "development: 410 core on each Node; 206 browser /205 pass /1 actual Case recovery failure; not delivery; narrow images caught sidebar transition and theme scroll offsets, stable recapture required",
+  "files": {
+    "case-op-conflict-green.log": {
+      "bytes": 425,
+      "sha256": "2211a6efd0d6ce2f344c2c589a3b941f7a4ed2f4257504ea21c8a9af6af2cd8d"
+    },
+    "case-op-conflict-red.log": {
+      "bytes": 1413,
+      "sha256": "125d8a4a64bb27a9613049f497fee680be378fff23b8b46bd6c8fe28d122d93c"
+    },
+    "frames.json": {
+      "bytes": 16675,
+      "sha256": "a5885f41c891cdb0a75ff9706e358e50cd3c657264b935281bdccd977163d0cf"
+    },
+    "frozen04-goal-case-draft.png": {
+      "bytes": 144604,
+      "sha256": "0d7ee3fc42a257c6ae2fac28674ad743870c29898a801181f7a961373606c25a"
+    },
+    "frozen04-goals-before-case.png": {
+      "bytes": 186184,
+      "sha256": "c01dc0d086db3f9628b8319ba83048eae6ef82a0e6a9cdf321531384dadd05d6"
+    },
+    "history-paging-green.log": {
+      "bytes": 263,
+      "sha256": "a7aa06cdf947854bb5dfe1fb860fedabe8fbcecc546dd7aaf84822eb0ba8e9a4"
+    },
+    "history-pending-combined.log": {
+      "bytes": 2689,
+      "sha256": "582074a050ff7f298337aef71016cfdb22dbb83d4520134c1a4ad1c7874db9bc"
+    },
+    "node25.log": {
+      "bytes": 90075,
+      "sha256": "b4ae3dbad6fc9dfae694431252687a6b6273d1b4d82cb939ff6f191ec472583d"
+    },
+    "node26.log": {
+      "bytes": 2463454,
+      "sha256": "ff6e4f1b80a7b1fc9d630a46def4434c8d862b6f7092439737c12b01c2c3c2cb"
+    },
+    "product-exact-goal-case-draft-1440.png": {
+      "bytes": 183736,
+      "sha256": "4934b7975846cdebf3242711fe805225234b0d207112ee2ca7fba17f51fce154"
+    },
+    "product-goals-dark-1024.png": {
+      "bytes": 132516,
+      "sha256": "7676a13d8750aaa13b818b49d30842609e1fd84e945bcb73bab4c862e26dfe86"
+    },
+    "product-goals-dark-1440.png": {
+      "bytes": 142699,
+      "sha256": "324ab6bcdc1b2e44d42a04f1571b05f49a730819a4a5066d8d3ca31116c35874"
+    },
+    "product-goals-dark-390.png": {
+      "bytes": 57649,
+      "sha256": "f6fbf8539cad524158d25bb2b04f429810633418ae6079519d70258527e38ad9"
+    },
+    "product-goals-light-1024.png": {
+      "bytes": 150765,
+      "sha256": "0f9f5a79ca5e99ac7199879a6476b324e80de30b01cad501f2f786171a5eaa8b"
+    },
+    "product-goals-light-1440.png": {
+      "bytes": 166492,
+      "sha256": "84e470ac04af0b90baf2c961b4bd33bc755d782143d2ffbcf74d28b1bdb84dd6"
+    },
+    "product-goals-light-390.png": {
+      "bytes": 38276,
+      "sha256": "e14f8706214ca736d0db26812b69440d39b7102c4a7a6de120a93edcf61215cd"
+    },
+    "product-goals-system-1024.png": {
+      "bytes": 124052,
+      "sha256": "666b630c714b5be8bf6b41ebb7a11417c3a3ec72776b2469512e031e8593f127"
+    },
+    "product-goals-system-1440.png": {
+      "bytes": 143244,
+      "sha256": "149b996e1070f254a56750837d77fec6764a0b4b0e6002a86e2bcd4b67e0c885"
+    },
+    "product-goals-system-390.png": {
+      "bytes": 51179,
+      "sha256": "3b07ebac53422dae7b7acb4ed8181a58485f7cba7710141ff7b45470058fe143"
+    },
+    "product-observation-draft-dark-390.png": {
+      "bytes": 49442,
+      "sha256": "5201398cf0bd61f1eeba66df2b84b4238664784cdfe3de88a7fce9dc5bb000dd"
+    },
+    "product-observation-draft-light-390.png": {
+      "bytes": 46773,
+      "sha256": "4a19a374a9cbf24b67932cb530eb47f864986e8b1618a3da14d164490ff52718"
+    },
+    "product-observation-draft-system-390.png": {
+      "bytes": 49434,
+      "sha256": "b34a6ac76654706636ae96620eead28760a66ead61ab8f648731c8dbeac5f654"
+    },
+    "root-original-query-green.log": {
+      "bytes": 1208,
+      "sha256": "f67054a7128fa4cc882fc75910a40e088c77f0b9b761e1300287acf9bda7935c"
+    },
+    "root-original-query-red.log": {
+      "bytes": 1114,
+      "sha256": "8538e15ae8a3ed843cc5b77be246ea878df6fb622a3d3d967970b06f069a0d4a"
+    },
+    "type-original-query-fixed.log": {
+      "bytes": 52,
+      "sha256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    }
+  }
+}

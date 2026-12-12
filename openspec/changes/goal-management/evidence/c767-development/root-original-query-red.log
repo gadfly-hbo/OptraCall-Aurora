@@ -1,0 +1,29 @@
+✖ GG10 root recovery distinguishes unreadable original from a checked-absent command rejected atomically; only the latter is known unapplied (51.644431ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 133.020023
+
+✖ failing tests:
+
+test at tests/client/management-api.test.ts:65:1
+✖ GG10 root recovery distinguishes unreadable original from a checked-absent command rejected atomically; only the latter is known unapplied (51.644431ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  ManagementClientError: REVISION_CONFLICT
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/client/management-api.test.ts:65:938)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ManagementClientError],
+    expected: [Function (anonymous)],
+    operator: 'rejects',
+    diff: 'simple'
+  }

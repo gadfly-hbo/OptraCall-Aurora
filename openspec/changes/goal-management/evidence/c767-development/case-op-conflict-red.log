@@ -1,0 +1,33 @@
+✔ GG09 original Case pending discovery includes isolated Goal-origin and per-operation slots, deduplicates stable copies and rejects mismatched keys (3.687018ms)
+✖ GG10 conflicting copies of one original Case operation remain unreadable instead of silently selecting a different frozen payload (2.100769ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129.71433
+
+✖ failing tests:
+
+test at tests/client/case-goal-drafts.test.ts:4:1
+✖ GG10 conflicting copies of one original Case operation remain unreadable instead of silently selecting a different frozen payload (2.100769ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/client/case-goal-drafts.test.ts:4:577)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

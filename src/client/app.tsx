@@ -286,8 +286,8 @@ function App() {
       if (saved.mode === 'create' && saved.kind === 'case') setForm({ kind: 'case', mode: 'create',pendingOperationId:saved.operationId,...(saved.goalOrigin?{goalOrigin:saved.goalOrigin}:{}) });
       else {
         const target = await api.detail(saved.mode === 'create' ? 'case' : saved.kind, saved.subjectId);
-        if (saved.mode === 'create' && target.item.kind === 'case') setForm({ kind: 'project', mode: 'create', parent: target.item, detail: target });
-        else setForm({ kind: saved.kind, mode: saved.mode, item: target.item, detail: target });
+        if (saved.mode === 'create' && target.item.kind === 'case') setForm({ kind: 'project', mode: 'create', parent: target.item, detail: target,pendingOperationId:saved.operationId });
+        else setForm({ kind: saved.kind, mode: saved.mode, item: target.item, detail: target,pendingOperationId:saved.operationId });
       }
     } catch (error) { setNotice(errorText[error instanceof ManagementClientError ? error.code : 'NETWORK_ERROR'] ?? '待核对象暂不可读，原操作仍已保留。'); }
     finally { setBusy(false); }

@@ -35,3 +35,11 @@ G已在研接schema22四张追加表、准确定义/定量定性/当前revision�
 aae00bbf687927fffbf22c23e93dd89cf1a4d9ec/run48913465985：Node26核心409通过；浏览器203/201PASS/2FAIL/0取消。GG05准确实绩比较与原管理ACK刷新同步点均通过；新增Case入口缺失预置RED已运行。另原MAIL ML04 Brief丢ACK重开正文等待5000ms失败，尚无充分归因，不能以“无相关代码改动”冒作PASS；下一正常全站在原断言/时限不变的基础补实际DOM/保存版/请求数/失败原图诊断，必要时修真实原因。两Node完整raw继续归档，不以局部复跑抹FAIL。
 
 G Case稿源接线已进入未推送WIP：复用原ManagementForm，准确可选G/源独立稿、保普通稿、同原createCase原子保存；每窗口副本和逐原operation槽保待核。新存储发现原语先RED缺模块→GREEN，Node25定向31通过；此后的UI/丢ACK/三主题三视口/键盘/本地存储异常与原全站回归待新候选实际CI及亲看产品原图，不称已验收。恢复进度工单68评论7641390617已全文精确回读。
+
+### c767正常全站与第一次真实产品图（未验收）
+
+c7678528ea11d97d5b3b1ce0d29a82c62262a834/run48914422085，两Node核心各410/410，Node26正常浏览器206/205PASS/1FAIL/0取消。原MAIL ML04本轮通过，原aae一次失败仍保UNKNOWN根因，不改成已修。真实唯一FAIL：准确Goal来源Case已提交、丢ACK后重开，原GET503被原ManagementForm误当明确未保存并清待核。沿同公共resolve增加仅“已核不存在且原子重试被拒”的knownUnapplied标记，表单原查询失读继续保UNKNOWN/原operation；新client因果RED→GREEN。所有原普通Case/历史Project/轻建Case为实际消费者，必须完整回归；原协议/服务写权不扩张。
+
+root已校验原PNG的bytes/SHA并亲看13张实际产品图（另2冻结原型图），三主题/三视口/观察稿/Case稿；原图和raw在evidence/c767-development。390图截在侧栏CSS动画中途，暗/系统主题顶页图保留了上一操作滚动位置，不能当稳定同视口验收；审查脚本仅正常等实际动画结束、明确滚回同一阅读顶部，不注入样式/假造产品状态，待补图。永久比较、原ACK、准确旧版Case稿取消/重开/显式保存、两窗口/存储故障本轮均通过，仍不抵完整实物/非作者/PR出口。
+
+完整非作者冷复核g_full_cold_review_01已启动：fork-none、只读工程，固定manifest454c130f175ca1af040820d1b36c9ba44dcd5fc79340ed5c7719bbf91dd03e22/215路径（含当时WIP），受Case修复影响部分待新清单重核。其独立观察摘要选择稿作用域疑点尚未改，独立脚本1ba07b36ac9a0dda91059da030f56f70fbd8faedfc79e3db2b7ba9c82e413fa4逐字保存在evidence/independent-probes；只借现有正常CI作为真实浏览器执行位置，非作者自行选择操作和断言并亲自核结果。root仅运输原脚本，不参与其预期/结论；正式完整结论仍待，不能称PASS。

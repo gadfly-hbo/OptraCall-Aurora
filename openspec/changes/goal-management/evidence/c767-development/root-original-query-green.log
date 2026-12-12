@@ -1,0 +1,16 @@
+✔ GG09 original Case pending discovery includes isolated Goal-origin and per-operation slots, deduplicates stable copies and rejects mismatched keys (4.303863ms)
+✔ GG10 conflicting copies of one original Case operation remain unreadable instead of silently selecting a different frozen payload (1.038607ms)
+✔ management client rejects misleading event actor, parent/Case assignment and invalid metadata before rendering (40.340293ms)
+✔ management client marks a lost write response UNKNOWN and checks the original operation without automatic duplicate writes (1.084881ms)
+✔ management client never turns an arbitrary server error field into its public error code/message (1.001353ms)
+✔ PC03 client: Project versions/history/receipts enforce workspace, Project, Case, record and kind identity (5.637976ms)
+✔ PC03 client: unknown original queries before unchanged retry; unavailable original never becomes absence (0.658339ms)
+✔ GG10 root recovery distinguishes unreadable original from a checked-absent command rejected atomically; only the latter is known unapplied (1.14375ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 163.36102

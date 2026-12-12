@@ -125,8 +125,8 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
       onSaved(result.item, priorRound ? '已核对此前轮次的原结果，未重提当前轮次。' : undefined);
     } catch (error) {
       const problem = error instanceof ManagementClientError ? error : new ManagementClientError('OUTCOME_UNKNOWN');
-      setFailure(problem); setUnknown(kind==='project'||problem.code==='OUTCOME_UNKNOWN');
-      if(kind==='case'&&problem.code!=='OUTCOME_UNKNOWN') { clearPending(operation); setPending(null); persist(null); }
+      const keepUnknown=kind==='project'||problem.code==='OUTCOME_UNKNOWN'||unknown&&!problem.knownUnapplied;setFailure(problem);setUnknown(keepUnknown);
+      if(kind==='case'&&!keepUnknown) { clearPending(operation); setPending(null); persist(null); }
     } finally { setBusy(false); }
   }
   const current = failure?.current;

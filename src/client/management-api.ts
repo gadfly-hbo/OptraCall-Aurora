@@ -220,7 +220,7 @@ export function createManagementClient(fetchRequest: typeof fetch = globalThis.f
       // Not-found alone is not failure. Only this wholly local, durable-idempotent command is safe to retry unchanged.
       if(result.item)return {contract:'aurora.mutation/1',item:result.item};
       if(path.startsWith('/api/projects')){const e=new ManagementClientError('PROJECT_RETIRED');e.knownUnapplied=true;throw e;}
-      return request(path,mutation,payload);
+      try{return await request(path,mutation,payload);}catch(error){if(error instanceof ManagementClientError&&['INVALID_INPUT','INVALID_HOST','INVALID_ORIGIN','INVALID_MEDIA_TYPE','BODY_TOO_LARGE','FORBIDDEN','NOT_FOUND','PARENT_CLOSED','INVALID_STATE','REVISION_CONFLICT','OPERATION_CONFLICT'].includes(error.code))error.knownUnapplied=true;throw error;}
     },
   };
 }
