@@ -1,0 +1,5450 @@
+[
+  {
+    "kind": "frame",
+    "name": "wh-frozen-mail-initial-1440",
+    "sha256": "cbc4deb17e326b3b49caa539041da22e4b1f81f499272679997b6723605d852f",
+    "bytes": 263782,
+    "parts": 160,
+    "url": "http://127.0.0.1:45563/#home",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "MAIN",
+        "classes": "content is-mail-mode",
+        "rect": {
+          "x": 240,
+          "y": 48,
+          "width": 1200,
+          "height": 1318.265625,
+          "top": 48,
+          "right": 1440,
+          "bottom": 1366.265625,
+          "left": 240
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "mail",
+            "disabled": false,
+            "options": [
+              {
+                "value": "mail",
+                "text": "信箱视图",
+                "selected": true
+              },
+              {
+                "value": "tasks",
+                "text": "任务中心 · 表格/看板",
+                "selected": false
+              },
+              {
+                "value": "cases",
+                "text": "Case 总览",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "收取",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "全部 Case (3)",
+                "selected": true
+              },
+              {
+                "value": "c01",
+                "text": "提升新客 30 日复购 (2)",
+                "selected": false
+              },
+              {
+                "value": "c02",
+                "text": "推进华东门店体验升级 (0)",
+                "selected": false
+              },
+              {
+                "value": "c03",
+                "text": "验证会员权益新方案 (1)",
+                "selected": false
+              },
+              {
+                "value": "c04",
+                "text": "梳理企业业务口径 (0)",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "Case",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "全部",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "需我处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "有交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "外部运营 Agent\n↙ 收回\n12/5\n设计首购后 7 日触达方案\n提交 3 个服务触点、配套文案和试点观察计划。退款与取消客户排除规则已注明。\n提升新客 30 日复购\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "人工协作者\n↙ 收回\n12/4\n核对会员权益试点反馈\n整理 12 条反馈、3 项待确认问题，业务效果仍待观察。\n验证会员权益新方案\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "用户研究伙伴\n↗ 在途\n12/6\n完成新客访谈并整理需求\n用户研究伙伴已承接，正在整理访谈\n提升新客 30 日复购\n外部执行中\n1 份资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "返回列表",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "退回补充",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "AI 助手",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "完整任务页 ↗",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提升新客 30 日复购",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "展开正文",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "7 日触达方案、消息内容草案、试点观察指标与退出条件。\n点击展开完整说明书 v2 · 2 份参考资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "检查回执",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "承接",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "开始",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提交交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "请求澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "阅读完整原件与验收依据",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收通过并收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "要求补充说明",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ee92eeb4e9083fb906d101192db1b81244f6db8b",
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "WH pre-coding actual unchanged frozen04; prototype-only synthetic state, not product evidence"
+  },
+  {
+    "kind": "frame",
+    "name": "wh-frozen-search-default-1440",
+    "sha256": "e02f156bcb0722703b67e6b403629c93c4cdeec3a842807583b7fc62c61ca1cf",
+    "bytes": 208958,
+    "parts": 127,
+    "url": "http://127.0.0.1:45563/#home",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "MAIN",
+        "classes": "content is-mail-mode",
+        "rect": {
+          "x": 240,
+          "y": 48,
+          "width": 1200,
+          "height": 1318.265625,
+          "top": 48,
+          "right": 1440,
+          "bottom": 1366.265625,
+          "left": 240
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "mail",
+            "disabled": false,
+            "options": [
+              {
+                "value": "mail",
+                "text": "信箱视图",
+                "selected": true
+              },
+              {
+                "value": "tasks",
+                "text": "任务中心 · 表格/看板",
+                "selected": false
+              },
+              {
+                "value": "cases",
+                "text": "Case 总览",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "收取",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "全部 Case (3)",
+                "selected": true
+              },
+              {
+                "value": "c01",
+                "text": "提升新客 30 日复购 (2)",
+                "selected": false
+              },
+              {
+                "value": "c02",
+                "text": "推进华东门店体验升级 (0)",
+                "selected": false
+              },
+              {
+                "value": "c03",
+                "text": "验证会员权益新方案 (1)",
+                "selected": false
+              },
+              {
+                "value": "c04",
+                "text": "梳理企业业务口径 (0)",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "Case",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "全部",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "需我处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "有交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "外部运营 Agent\n↙ 收回\n12/5\n设计首购后 7 日触达方案\n提交 3 个服务触点、配套文案和试点观察计划。退款与取消客户排除规则已注明。\n提升新客 30 日复购\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "人工协作者\n↙ 收回\n12/4\n核对会员权益试点反馈\n整理 12 条反馈、3 项待确认问题，业务效果仍待观察。\n验证会员权益新方案\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "用户研究伙伴\n↗ 在途\n12/6\n完成新客访谈并整理需求\n用户研究伙伴已承接，正在整理访谈\n提升新客 30 日复购\n外部执行中\n1 份资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "返回列表",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "退回补充",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "AI 助手",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "完整任务页 ↗",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提升新客 30 日复购",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "展开正文",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "7 日触达方案、消息内容草案、试点观察指标与退出条件。\n点击展开完整说明书 v2 · 2 份参考资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "检查回执",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "承接",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "开始",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提交交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "请求澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "阅读完整原件与验收依据",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收通过并收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "要求补充说明",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "SECTION",
+        "classes": "search-modal w-search-modal",
+        "rect": {
+          "x": 285,
+          "y": 44,
+          "width": 870,
+          "height": 912,
+          "top": 44,
+          "right": 1155,
+          "bottom": 956,
+          "left": 285
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "query",
+            "type": "text",
+            "text": null,
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "当前空间本地",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "本地 + 云发布",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "云端已发布",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "checkbox",
+            "text": null,
+            "value": "on",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "checkbox",
+            "text": null,
+            "value": "on",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部\n20",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "Case\n4",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "任务\n9",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "目标\n2",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "知识\n5",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "任务\nTASK-038\n分析新客流失的主要原因\n首购客户增长稳定，但新客 30 日复购率为 19.8%，距 22% 的预期仍有差距。需要查明哪些原因值得优先验证。",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "说明书 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "任务\nTASK-030\n核对会员权益试点反馈\n判断首轮会员权益试点暴露的问题。",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "说明书 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "任务\nTASK-035\n设计首购后 7 日触达方案\n根据已确认的客户使用疑问，设计有节奏的首购后服务触达。",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "说明书 v2",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "任务\nTASK-034\n实现首购后提醒与触达组件\n为已确认的试点方案准备产品组件。",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "说明书 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "Case\nCASE-019\n梳理企业业务口径\n补齐外部协作者经常询问的业务背景与指标定义。",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "本地当前记录",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "Case\nCASE-024\n提升新客 30 日复购\n首购客户增长稳定，但第二次购买不足。持续查明原因、调整触达体验，并观察真实复购结果。",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "本地当前记录",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "任务\nTASK-028\n统一新客与复购指标说明\n让协作者采用一致口径。",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "说明书 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "Case\nCASE-023\n推进华东门店体验升级\n围绕重点门店的服务体验形成改进方案，先小范围试点，再决定是否推广。",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "本地当前记录",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "任务\nTASK-037\n完成新客访谈并整理需求\n了解首购后客户尚未解决的疑问。",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "说明书 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "目标\ng01\n新客 30 日复购率\n改善首购后的真实使用体验，按同一口径持续观察30日复购。",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "目标 v3",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "显示更多结果\n10 / 20",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "FORM",
+        "classes": "w-search-input-row",
+        "rect": {
+          "x": 308,
+          "y": 128.1875,
+          "width": 824,
+          "height": 52.390625,
+          "top": 128.1875,
+          "right": 1132,
+          "bottom": 180.578125,
+          "left": 308
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "11px 13px",
+          "gap": "11px",
+          "overflow": "visible"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "query",
+            "type": "text",
+            "text": null,
+            "value": "",
+            "checked": false,
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ee92eeb4e9083fb906d101192db1b81244f6db8b",
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "WH pre-coding actual unchanged frozen04; prototype-only synthetic state, not product evidence"
+  },
+  {
+    "kind": "frame",
+    "name": "wh-frozen-search-body-history-1440",
+    "sha256": "cc29f73bc8889a892febbfc039ea0d13934a1f83fee19b50679e6cfb006fa02c",
+    "bytes": 212737,
+    "parts": 129,
+    "url": "http://127.0.0.1:45563/#home",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "MAIN",
+        "classes": "content is-mail-mode",
+        "rect": {
+          "x": 240,
+          "y": 48,
+          "width": 1200,
+          "height": 1318.265625,
+          "top": 48,
+          "right": 1440,
+          "bottom": 1366.265625,
+          "left": 240
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "mail",
+            "disabled": false,
+            "options": [
+              {
+                "value": "mail",
+                "text": "信箱视图",
+                "selected": true
+              },
+              {
+                "value": "tasks",
+                "text": "任务中心 · 表格/看板",
+                "selected": false
+              },
+              {
+                "value": "cases",
+                "text": "Case 总览",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "收取",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "全部 Case (3)",
+                "selected": true
+              },
+              {
+                "value": "c01",
+                "text": "提升新客 30 日复购 (2)",
+                "selected": false
+              },
+              {
+                "value": "c02",
+                "text": "推进华东门店体验升级 (0)",
+                "selected": false
+              },
+              {
+                "value": "c03",
+                "text": "验证会员权益新方案 (1)",
+                "selected": false
+              },
+              {
+                "value": "c04",
+                "text": "梳理企业业务口径 (0)",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "Case",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "全部",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "需我处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "有交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "外部运营 Agent\n↙ 收回\n12/5\n设计首购后 7 日触达方案\n提交 3 个服务触点、配套文案和试点观察计划。退款与取消客户排除规则已注明。\n提升新客 30 日复购\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "人工协作者\n↙ 收回\n12/4\n核对会员权益试点反馈\n整理 12 条反馈、3 项待确认问题，业务效果仍待观察。\n验证会员权益新方案\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "用户研究伙伴\n↗ 在途\n12/6\n完成新客访谈并整理需求\n用户研究伙伴已承接，正在整理访谈\n提升新客 30 日复购\n外部执行中\n1 份资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "返回列表",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "退回补充",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "AI 助手",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "完整任务页 ↗",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提升新客 30 日复购",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "展开正文",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "7 日触达方案、消息内容草案、试点观察指标与退出条件。\n点击展开完整说明书 v2 · 2 份参考资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "检查回执",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "承接",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "开始",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提交交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "请求澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "阅读完整原件与验收依据",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收通过并收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "要求补充说明",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "SECTION",
+        "classes": "search-modal w-search-modal",
+        "rect": {
+          "x": 285,
+          "y": 44,
+          "width": 870,
+          "height": 518.4375,
+          "top": 44,
+          "right": 1155,
+          "bottom": 562.4375,
+          "left": 285
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "丢弃草稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "query",
+            "type": "text",
+            "text": null,
+            "value": "任务",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "当前空间本地",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "本地 + 云发布",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "云端已发布",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "checkbox",
+            "text": null,
+            "value": "on",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "checkbox",
+            "text": null,
+            "value": "on",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部\n1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "Case\n0",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "任务\n0",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "目标\n0",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "知识\n1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "知识\na05\n匹配正文\n新客触达实验复盘\n…集优惠更容易被接受。 适用限制：样本有限，尚未证明普遍因果效果。 后续任务应检查对象、期间与渠道条件，避免直接复制结论。",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "本地 v1",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "FORM",
+        "classes": "w-search-input-row",
+        "rect": {
+          "x": 308,
+          "y": 128.1875,
+          "width": 824,
+          "height": 79.1875,
+          "top": 128.1875,
+          "right": 1132,
+          "bottom": 207.375,
+          "left": 308
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "11px 13px",
+          "gap": "11px",
+          "overflow": "visible"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "丢弃草稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "query",
+            "type": "text",
+            "text": null,
+            "value": "任务",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ee92eeb4e9083fb906d101192db1b81244f6db8b",
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "WH pre-coding actual unchanged frozen04; prototype-only synthetic state, not product evidence"
+  },
+  {
+    "kind": "frame",
+    "name": "wh-frozen-search-knowledge-1440",
+    "sha256": "711d45687f64ac98c771d20c447fad44229040211de3dbe1a2443c737f70aaf7",
+    "bytes": 212482,
+    "parts": 129,
+    "url": "http://127.0.0.1:45563/#home",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "MAIN",
+        "classes": "content is-mail-mode",
+        "rect": {
+          "x": 240,
+          "y": 48,
+          "width": 1200,
+          "height": 1318.265625,
+          "top": 48,
+          "right": 1440,
+          "bottom": 1366.265625,
+          "left": 240
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "mail",
+            "disabled": false,
+            "options": [
+              {
+                "value": "mail",
+                "text": "信箱视图",
+                "selected": true
+              },
+              {
+                "value": "tasks",
+                "text": "任务中心 · 表格/看板",
+                "selected": false
+              },
+              {
+                "value": "cases",
+                "text": "Case 总览",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "收取",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "全部 Case (3)",
+                "selected": true
+              },
+              {
+                "value": "c01",
+                "text": "提升新客 30 日复购 (2)",
+                "selected": false
+              },
+              {
+                "value": "c02",
+                "text": "推进华东门店体验升级 (0)",
+                "selected": false
+              },
+              {
+                "value": "c03",
+                "text": "验证会员权益新方案 (1)",
+                "selected": false
+              },
+              {
+                "value": "c04",
+                "text": "梳理企业业务口径 (0)",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "Case",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "全部",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "需我处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "有交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "外部运营 Agent\n↙ 收回\n12/5\n设计首购后 7 日触达方案\n提交 3 个服务触点、配套文案和试点观察计划。退款与取消客户排除规则已注明。\n提升新客 30 日复购\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "人工协作者\n↙ 收回\n12/4\n核对会员权益试点反馈\n整理 12 条反馈、3 项待确认问题，业务效果仍待观察。\n验证会员权益新方案\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "用户研究伙伴\n↗ 在途\n12/6\n完成新客访谈并整理需求\n用户研究伙伴已承接，正在整理访谈\n提升新客 30 日复购\n外部执行中\n1 份资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "返回列表",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "退回补充",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "AI 助手",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "完整任务页 ↗",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提升新客 30 日复购",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "展开正文",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "7 日触达方案、消息内容草案、试点观察指标与退出条件。\n点击展开完整说明书 v2 · 2 份参考资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "检查回执",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "承接",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "开始",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提交交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "请求澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "阅读完整原件与验收依据",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收通过并收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "要求补充说明",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "SECTION",
+        "classes": "search-modal w-search-modal",
+        "rect": {
+          "x": 285,
+          "y": 44,
+          "width": 870,
+          "height": 518.4375,
+          "top": 44,
+          "right": 1155,
+          "bottom": 562.4375,
+          "left": 285
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "丢弃草稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "query",
+            "type": "text",
+            "text": null,
+            "value": "任务",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "当前空间本地",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "本地 + 云发布",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "云端已发布",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "checkbox",
+            "text": null,
+            "value": "on",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "checkbox",
+            "text": null,
+            "value": "on",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部\n1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "Case\n0",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "任务\n0",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "目标\n0",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "知识\n1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "知识\na05\n匹配正文\n新客触达实验复盘\n…集优惠更容易被接受。 适用限制：样本有限，尚未证明普遍因果效果。 后续任务应检查对象、期间与渠道条件，避免直接复制结论。",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "本地 v1",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "FORM",
+        "classes": "w-search-input-row",
+        "rect": {
+          "x": 308,
+          "y": 128.1875,
+          "width": 824,
+          "height": 79.1875,
+          "top": 128.1875,
+          "right": 1132,
+          "bottom": 207.375,
+          "left": 308
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "11px 13px",
+          "gap": "11px",
+          "overflow": "visible"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "丢弃草稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "query",
+            "type": "text",
+            "text": null,
+            "value": "任务",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ee92eeb4e9083fb906d101192db1b81244f6db8b",
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "WH pre-coding actual unchanged frozen04; prototype-only synthetic state, not product evidence"
+  },
+  {
+    "kind": "frame",
+    "name": "wh-frozen-search-390",
+    "sha256": "fd0339e341a8d20dd6913f96d44d645d11387da2e057864f093e1371622031d3",
+    "bytes": 62759,
+    "parts": 39,
+    "url": "http://127.0.0.1:45563/#home",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "structure": [
+      {
+        "tag": "MAIN",
+        "classes": "content is-mail-mode",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 390,
+          "height": 796,
+          "top": 48,
+          "right": 390,
+          "bottom": 844,
+          "left": 0
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "mail",
+            "disabled": false,
+            "options": [
+              {
+                "value": "mail",
+                "text": "信箱视图",
+                "selected": true
+              },
+              {
+                "value": "tasks",
+                "text": "任务中心 · 表格/看板",
+                "selected": false
+              },
+              {
+                "value": "cases",
+                "text": "Case 总览",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "收取",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "全部 Case (3)",
+                "selected": true
+              },
+              {
+                "value": "c01",
+                "text": "提升新客 30 日复购 (2)",
+                "selected": false
+              },
+              {
+                "value": "c02",
+                "text": "推进华东门店体验升级 (0)",
+                "selected": false
+              },
+              {
+                "value": "c03",
+                "text": "验证会员权益新方案 (1)",
+                "selected": false
+              },
+              {
+                "value": "c04",
+                "text": "梳理企业业务口径 (0)",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "Case",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "全部",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "需我处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "有交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "外部运营 Agent\n↙ 收回\n12/5\n设计首购后 7 日触达方案\n提交 3 个服务触点、配套文案和试点观察计划。退款与取消客户排除规则已注明。\n提升新客 30 日复购\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "人工协作者\n↙ 收回\n12/4\n核对会员权益试点反馈\n整理 12 条反馈、3 项待确认问题，业务效果仍待观察。\n验证会员权益新方案\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "用户研究伙伴\n↗ 在途\n12/6\n完成新客访谈并整理需求\n用户研究伙伴已承接，正在整理访谈\n提升新客 30 日复购\n外部执行中\n1 份资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "返回列表",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "退回补充",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "AI 助手",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "完整任务页 ↗",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提升新客 30 日复购",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "\n            展开正文 \n          ",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "\n          7 日触达方案、消息内容草案、试点观察指标与退出条件。\n          点击展开完整说明书 v2 · 2 份参考资料\n        ",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "检查回执",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "承接",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "开始",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提交交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "请求澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "阅读完整原件与验收依据",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收通过并收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "要求补充说明",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "SECTION",
+        "classes": "search-modal w-search-modal",
+        "rect": {
+          "x": 12,
+          "y": 16,
+          "width": 366,
+          "height": 546.734375,
+          "top": 16,
+          "right": 378,
+          "bottom": 562.734375,
+          "left": 12
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "丢弃草稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "query",
+            "type": "text",
+            "text": null,
+            "value": "任务",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "当前空间本地",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "本地 + 云发布",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "云端已发布",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "checkbox",
+            "text": null,
+            "value": "on",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "checkbox",
+            "text": null,
+            "value": "on",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部\n1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "Case\n0",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "任务\n0",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "目标\n0",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "知识\n1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "知识\na05\n新客触达实验复盘\n…集优惠更容易被接受。 适用限制：样本有限，尚未证明普遍因果效果。 后续任务应检查对象、期间与渠道条件，避免直接复制结论。",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "本地 v1",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "FORM",
+        "classes": "w-search-input-row",
+        "rect": {
+          "x": 28,
+          "y": 93.59375,
+          "width": 334,
+          "height": 77.1875,
+          "top": 93.59375,
+          "right": 362,
+          "bottom": 170.78125,
+          "left": 28
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "10px",
+          "gap": "8px",
+          "overflow": "visible"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "丢弃草稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "query",
+            "type": "text",
+            "text": null,
+            "value": "任务",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ee92eeb4e9083fb906d101192db1b81244f6db8b",
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "WH pre-coding actual unchanged frozen04; prototype-only synthetic state, not product evidence"
+  },
+  {
+    "kind": "frame",
+    "name": "wh-frozen-reminders-default-1440",
+    "sha256": "72244aa578f2d11456bb39e3a0ebffa66ddf7b9c6b0e5524a08947bcce9d6e9b",
+    "bytes": 228798,
+    "parts": 139,
+    "url": "http://127.0.0.1:45563/#home",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "MAIN",
+        "classes": "content is-mail-mode",
+        "rect": {
+          "x": 240,
+          "y": 48,
+          "width": 1200,
+          "height": 1318.265625,
+          "top": 48,
+          "right": 1440,
+          "bottom": 1366.265625,
+          "left": 240
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "mail",
+            "disabled": false,
+            "options": [
+              {
+                "value": "mail",
+                "text": "信箱视图",
+                "selected": true
+              },
+              {
+                "value": "tasks",
+                "text": "任务中心 · 表格/看板",
+                "selected": false
+              },
+              {
+                "value": "cases",
+                "text": "Case 总览",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "收取",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "全部 Case (3)",
+                "selected": true
+              },
+              {
+                "value": "c01",
+                "text": "提升新客 30 日复购 (2)",
+                "selected": false
+              },
+              {
+                "value": "c02",
+                "text": "推进华东门店体验升级 (0)",
+                "selected": false
+              },
+              {
+                "value": "c03",
+                "text": "验证会员权益新方案 (1)",
+                "selected": false
+              },
+              {
+                "value": "c04",
+                "text": "梳理企业业务口径 (0)",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "Case",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "全部",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "需我处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "有交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "外部运营 Agent\n↙ 收回\n12/5\n设计首购后 7 日触达方案\n提交 3 个服务触点、配套文案和试点观察计划。退款与取消客户排除规则已注明。\n提升新客 30 日复购\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "人工协作者\n↙ 收回\n12/4\n核对会员权益试点反馈\n整理 12 条反馈、3 项待确认问题，业务效果仍待观察。\n验证会员权益新方案\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "用户研究伙伴\n↗ 在途\n12/6\n完成新客访谈并整理需求\n用户研究伙伴已承接，正在整理访谈\n提升新客 30 日复购\n外部执行中\n1 份资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "返回列表",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "退回补充",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "AI 助手",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "完整任务页 ↗",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提升新客 30 日复购",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "展开正文",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "7 日触达方案、消息内容草案、试点观察指标与退出条件。\n点击展开完整说明书 v2 · 2 份参考资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "检查回执",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "承接",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "开始",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提交交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "请求澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "阅读完整原件与验收依据",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收通过并收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "要求补充说明",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "SECTION",
+        "classes": "detail-panel wi-panel",
+        "rect": {
+          "x": 660,
+          "y": 0,
+          "width": 780,
+          "height": 1000,
+          "top": 0,
+          "right": 1440,
+          "bottom": 1000,
+          "left": 660
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "手动刷新",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "需要我处理 5",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部事项",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部类型",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待验收",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "阻塞与失败",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "知识变化",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待同步",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "远端交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "已隐藏",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "urgency",
+            "disabled": false,
+            "options": [
+              {
+                "value": "urgency",
+                "text": "紧急程度优先",
+                "selected": true
+              },
+              {
+                "value": "time",
+                "text": "最新时间优先",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部标为已读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "核对知识变化",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "标为已读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "核对知识变化",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "标为已读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "处理澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "标为已读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "查看交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "标为已读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "查看交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "标为已读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ee92eeb4e9083fb906d101192db1b81244f6db8b",
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "WH pre-coding actual unchanged frozen04; prototype-only synthetic state, not product evidence"
+  },
+  {
+    "kind": "frame",
+    "name": "wh-frozen-reminders-all-1440",
+    "sha256": "db5ef3ef5939744aef312d1f0d39d4e0fcc5701585cbdd1fb7a02a18c10b14fe",
+    "bytes": 228431,
+    "parts": 139,
+    "url": "http://127.0.0.1:45563/#home",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "MAIN",
+        "classes": "content is-mail-mode",
+        "rect": {
+          "x": 240,
+          "y": 48,
+          "width": 1200,
+          "height": 1318.265625,
+          "top": 48,
+          "right": 1440,
+          "bottom": 1366.265625,
+          "left": 240
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "mail",
+            "disabled": false,
+            "options": [
+              {
+                "value": "mail",
+                "text": "信箱视图",
+                "selected": true
+              },
+              {
+                "value": "tasks",
+                "text": "任务中心 · 表格/看板",
+                "selected": false
+              },
+              {
+                "value": "cases",
+                "text": "Case 总览",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "收取",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "全部 Case (3)",
+                "selected": true
+              },
+              {
+                "value": "c01",
+                "text": "提升新客 30 日复购 (2)",
+                "selected": false
+              },
+              {
+                "value": "c02",
+                "text": "推进华东门店体验升级 (0)",
+                "selected": false
+              },
+              {
+                "value": "c03",
+                "text": "验证会员权益新方案 (1)",
+                "selected": false
+              },
+              {
+                "value": "c04",
+                "text": "梳理企业业务口径 (0)",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "Case",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "全部",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "需我处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "有交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "外部运营 Agent\n↙ 收回\n12/5\n设计首购后 7 日触达方案\n提交 3 个服务触点、配套文案和试点观察计划。退款与取消客户排除规则已注明。\n提升新客 30 日复购\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "人工协作者\n↙ 收回\n12/4\n核对会员权益试点反馈\n整理 12 条反馈、3 项待确认问题，业务效果仍待观察。\n验证会员权益新方案\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "用户研究伙伴\n↗ 在途\n12/6\n完成新客访谈并整理需求\n用户研究伙伴已承接，正在整理访谈\n提升新客 30 日复购\n外部执行中\n1 份资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "返回列表",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "退回补充",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "AI 助手",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "完整任务页 ↗",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提升新客 30 日复购",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "展开正文",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "7 日触达方案、消息内容草案、试点观察指标与退出条件。\n点击展开完整说明书 v2 · 2 份参考资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "检查回执",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "承接",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "开始",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提交交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "请求澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "阅读完整原件与验收依据",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收通过并收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "要求补充说明",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "SECTION",
+        "classes": "detail-panel wi-panel",
+        "rect": {
+          "x": 660,
+          "y": 0,
+          "width": 780,
+          "height": 1000,
+          "top": 0,
+          "right": 1440,
+          "bottom": 1000,
+          "left": 660
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "手动刷新",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "需要我处理 5",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部事项",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部类型",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待验收",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "阻塞与失败",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "知识变化",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待同步",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "远端交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "已隐藏",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "urgency",
+            "disabled": false,
+            "options": [
+              {
+                "value": "urgency",
+                "text": "紧急程度优先",
+                "selected": true
+              },
+              {
+                "value": "time",
+                "text": "最新时间优先",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部标为已读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "核对知识变化",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "标为已读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "核对知识变化",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "标为已读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "处理澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "标为已读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "查看阻塞",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "标为已读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "查看交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "标为已读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "查看交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "标为已读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ee92eeb4e9083fb906d101192db1b81244f6db8b",
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "WH pre-coding actual unchanged frozen04; prototype-only synthetic state, not product evidence"
+  },
+  {
+    "kind": "frame",
+    "name": "wh-frozen-reminders-hidden-1440",
+    "sha256": "74a107ba7f182db8d28f967cb6cdb88067efdcbef89eab192c25303c64b466fd",
+    "bytes": 192834,
+    "parts": 117,
+    "url": "http://127.0.0.1:45563/#home",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "MAIN",
+        "classes": "content is-mail-mode",
+        "rect": {
+          "x": 240,
+          "y": 48,
+          "width": 1200,
+          "height": 1318.265625,
+          "top": 48,
+          "right": 1440,
+          "bottom": 1366.265625,
+          "left": 240
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "mail",
+            "disabled": false,
+            "options": [
+              {
+                "value": "mail",
+                "text": "信箱视图",
+                "selected": true
+              },
+              {
+                "value": "tasks",
+                "text": "任务中心 · 表格/看板",
+                "selected": false
+              },
+              {
+                "value": "cases",
+                "text": "Case 总览",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "收取",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "全部 Case (3)",
+                "selected": true
+              },
+              {
+                "value": "c01",
+                "text": "提升新客 30 日复购 (2)",
+                "selected": false
+              },
+              {
+                "value": "c02",
+                "text": "推进华东门店体验升级 (0)",
+                "selected": false
+              },
+              {
+                "value": "c03",
+                "text": "验证会员权益新方案 (1)",
+                "selected": false
+              },
+              {
+                "value": "c04",
+                "text": "梳理企业业务口径 (0)",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "Case",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "全部",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "需我处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "有交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "外部运营 Agent\n↙ 收回\n12/5\n设计首购后 7 日触达方案\n提交 3 个服务触点、配套文案和试点观察计划。退款与取消客户排除规则已注明。\n提升新客 30 日复购\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "人工协作者\n↙ 收回\n12/4\n核对会员权益试点反馈\n整理 12 条反馈、3 项待确认问题，业务效果仍待观察。\n验证会员权益新方案\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "用户研究伙伴\n↗ 在途\n12/6\n完成新客访谈并整理需求\n用户研究伙伴已承接，正在整理访谈\n提升新客 30 日复购\n外部执行中\n1 份资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "返回列表",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "退回补充",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "AI 助手",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "完整任务页 ↗",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提升新客 30 日复购",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "展开正文",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "7 日触达方案、消息内容草案、试点观察指标与退出条件。\n点击展开完整说明书 v2 · 2 份参考资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "检查回执",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "承接",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "开始",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提交交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "请求澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "阅读完整原件与验收依据",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收通过并收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "要求补充说明",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "SECTION",
+        "classes": "detail-panel wi-panel",
+        "rect": {
+          "x": 660,
+          "y": 0,
+          "width": 780,
+          "height": 1000,
+          "top": 0,
+          "right": 1440,
+          "bottom": 1000,
+          "left": 660
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "手动刷新",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "需要我处理 4",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部事项",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部类型",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待验收",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "阻塞与失败",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "知识变化",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待同步",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "远端交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "已隐藏 1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "urgency",
+            "disabled": false,
+            "options": [
+              {
+                "value": "urgency",
+                "text": "紧急程度优先",
+                "selected": true
+              },
+              {
+                "value": "time",
+                "text": "最新时间优先",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部标为已读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "核对知识变化",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "标为未读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "恢复提醒",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ee92eeb4e9083fb906d101192db1b81244f6db8b",
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "WH pre-coding actual unchanged frozen04; prototype-only synthetic state, not product evidence"
+  },
+  {
+    "kind": "frame",
+    "name": "wh-frozen-reminders-390",
+    "sha256": "fc573130f934bc89957de4dceee31eaf27b271e5e525513aa108bbad785030d5",
+    "bytes": 43276,
+    "parts": 27,
+    "url": "http://127.0.0.1:45563/#home",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "structure": [
+      {
+        "tag": "MAIN",
+        "classes": "content is-mail-mode",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 390,
+          "height": 796,
+          "top": 48,
+          "right": 390,
+          "bottom": 844,
+          "left": 0
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "mail",
+            "disabled": false,
+            "options": [
+              {
+                "value": "mail",
+                "text": "信箱视图",
+                "selected": true
+              },
+              {
+                "value": "tasks",
+                "text": "任务中心 · 表格/看板",
+                "selected": false
+              },
+              {
+                "value": "cases",
+                "text": "Case 总览",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "收取",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "全部 Case (3)",
+                "selected": true
+              },
+              {
+                "value": "c01",
+                "text": "提升新客 30 日复购 (2)",
+                "selected": false
+              },
+              {
+                "value": "c02",
+                "text": "推进华东门店体验升级 (0)",
+                "selected": false
+              },
+              {
+                "value": "c03",
+                "text": "验证会员权益新方案 (1)",
+                "selected": false
+              },
+              {
+                "value": "c04",
+                "text": "梳理企业业务口径 (0)",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "Case",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "全部",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "需我处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "有交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "外部运营 Agent\n↙ 收回\n12/5\n设计首购后 7 日触达方案\n提交 3 个服务触点、配套文案和试点观察计划。退款与取消客户排除规则已注明。\n提升新客 30 日复购\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "人工协作者\n↙ 收回\n12/4\n核对会员权益试点反馈\n整理 12 条反馈、3 项待确认问题，业务效果仍待观察。\n验证会员权益新方案\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "用户研究伙伴\n↗ 在途\n12/6\n完成新客访谈并整理需求\n用户研究伙伴已承接，正在整理访谈\n提升新客 30 日复购\n外部执行中\n1 份资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "返回列表",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "退回补充",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "AI 助手",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "完整任务页 ↗",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提升新客 30 日复购",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "\n            展开正文 \n          ",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "\n          7 日触达方案、消息内容草案、试点观察指标与退出条件。\n          点击展开完整说明书 v2 · 2 份参考资料\n        ",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "检查回执",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "承接",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "开始",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提交交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "请求澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "阅读完整原件与验收依据",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收通过并收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "要求补充说明",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "SECTION",
+        "classes": "detail-panel wi-panel",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844,
+          "top": 0,
+          "right": 390,
+          "bottom": 844,
+          "left": 0
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "手动刷新",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "需要我处理 5",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部事项",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部类型",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待验收",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "阻塞与失败",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "知识变化",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待同步",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "远端交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "已隐藏",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "urgency",
+            "disabled": false,
+            "options": [
+              {
+                "value": "urgency",
+                "text": "紧急程度优先",
+                "selected": true
+              },
+              {
+                "value": "time",
+                "text": "最新时间优先",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部标为已读",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ee92eeb4e9083fb906d101192db1b81244f6db8b",
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "WH pre-coding actual unchanged frozen04; prototype-only synthetic state, not product evidence"
+  },
+  {
+    "kind": "frame",
+    "name": "wh-frozen-workspace-original-1440",
+    "sha256": "c3f84c440e015b0bb23dd8a80bb4eeae8d33021c8db6d48b76d9288e7451c455",
+    "bytes": 255738,
+    "parts": 155,
+    "url": "http://127.0.0.1:45563/#home",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "MAIN",
+        "classes": "content is-mail-mode",
+        "rect": {
+          "x": 240,
+          "y": 48,
+          "width": 1200,
+          "height": 1318.265625,
+          "top": 48,
+          "right": 1440,
+          "bottom": 1366.265625,
+          "left": 240
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "mail",
+            "disabled": false,
+            "options": [
+              {
+                "value": "mail",
+                "text": "信箱视图",
+                "selected": true
+              },
+              {
+                "value": "tasks",
+                "text": "任务中心 · 表格/看板",
+                "selected": false
+              },
+              {
+                "value": "cases",
+                "text": "Case 总览",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "收取",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "search",
+            "text": null,
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "全部 Case (3)",
+                "selected": true
+              },
+              {
+                "value": "c01",
+                "text": "提升新客 30 日复购 (2)",
+                "selected": false
+              },
+              {
+                "value": "c02",
+                "text": "推进华东门店体验升级 (0)",
+                "selected": false
+              },
+              {
+                "value": "c03",
+                "text": "验证会员权益新方案 (1)",
+                "selected": false
+              },
+              {
+                "value": "c04",
+                "text": "梳理企业业务口径 (0)",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "Case",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "全部",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "需我处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "有交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "外部运营 Agent\n↙ 收回\n12/5\n设计首购后 7 日触达方案\n提交 3 个服务触点、配套文案和试点观察计划。退款与取消客户排除规则已注明。\n提升新客 30 日复购\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "人工协作者\n↙ 收回\n12/4\n核对会员权益试点反馈\n整理 12 条反馈、3 项待确认问题，业务效果仍待观察。\n验证会员权益新方案\n待验收\n交付 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "用户研究伙伴\n↗ 在途\n12/6\n完成新客访谈并整理需求\n用户研究伙伴已承接，正在整理访谈\n提升新客 30 日复购\n外部执行中\n1 份资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "返回列表",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "退回补充",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "AI 助手",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "完整任务页 ↗",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提升新客 30 日复购",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "展开正文",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "7 日触达方案、消息内容草案、试点观察指标与退出条件。\n点击展开完整说明书 v2 · 2 份参考资料",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "检查回执",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "承接",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "开始",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "提交交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "请求澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "阅读完整原件与验收依据",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "验收通过并收回",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "要求补充说明",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "不予通过",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "SECTION",
+        "classes": "modal ",
+        "rect": {
+          "x": 440,
+          "y": 237.84375,
+          "width": 560,
+          "height": 524.296875,
+          "top": 237.84375,
+          "right": 1000,
+          "bottom": 762.140625,
+          "left": 440
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "name",
+            "type": "text",
+            "text": null,
+            "value": "澄川零售",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "operator",
+            "type": "text",
+            "text": null,
+            "value": "林悦",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "连接演示云账号",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "取消",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "保存本地资料",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "FORM",
+        "classes": "",
+        "rect": {
+          "x": 441,
+          "y": 355.4375,
+          "width": 558,
+          "height": 405.703125,
+          "top": 355.4375,
+          "right": 999,
+          "bottom": 761.140625,
+          "left": 441
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "visible"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "name",
+            "type": "text",
+            "text": null,
+            "value": "澄川零售",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "operator",
+            "type": "text",
+            "text": null,
+            "value": "林悦",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "连接演示云账号",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "取消",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "保存本地资料",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ee92eeb4e9083fb906d101192db1b81244f6db8b",
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "WH pre-coding actual unchanged frozen04; prototype-only synthetic state, not product evidence"
+  },
+  {
+    "kind": "frame",
+    "name": "wh-frozen-help-guide-1440",
+    "sha256": "9084bfca9534766229993e2c3451692ee8b98719dc073384c66eb5e619dc4894",
+    "bytes": 129712,
+    "parts": 79,
+    "url": "http://127.0.0.1:45563/#help",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "MAIN",
+        "classes": "content ",
+        "rect": {
+          "x": 240,
+          "y": 48,
+          "width": 1200,
+          "height": 952,
+          "top": 48,
+          "right": 1440,
+          "bottom": 1000,
+          "left": 240
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "padding": "36px 36px 56px",
+          "gap": "normal",
+          "overflow": "visible"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "返回上个位置",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "新建任务",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "新建 Case",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "打开目标管理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "打开知识资产",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ee92eeb4e9083fb906d101192db1b81244f6db8b",
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "WH pre-coding actual unchanged frozen04; prototype-only synthetic state, not product evidence"
+  },
+  {
+    "kind": "frame",
+    "name": "wh-frozen-help-390",
+    "sha256": "0dbc6b15945b4eb286ed0ddfb7ceb8e5e1fbd3dad76545870f641ea680828ce0",
+    "bytes": 73153,
+    "parts": 45,
+    "url": "http://127.0.0.1:45563/#help",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "structure": [
+      {
+        "tag": "MAIN",
+        "classes": "content ",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 390,
+          "height": 918.296875,
+          "top": 48,
+          "right": 390,
+          "bottom": 966.296875,
+          "left": 0
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "padding": "22px 16px 84px",
+          "gap": "normal",
+          "overflow": "visible"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "返回上个位置",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "新建任务",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "新建 Case",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "打开目标管理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "打开知识资产",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ee92eeb4e9083fb906d101192db1b81244f6db8b",
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "WH pre-coding actual unchanged frozen04; prototype-only synthetic state, not product evidence"
+  }
+]

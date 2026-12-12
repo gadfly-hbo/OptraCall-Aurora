@@ -5,3 +5,15 @@
 REFS已由PR71/main19845ff交付，实际head48956998917、PR48958241559、main48959172251各双Node465核心、Node26正常246浏览器全通过，最终7649447688精确回读、工单70 closed/completed。最终05及PR/main原证据待本包静态归档；原FAIL/UNKNOWN/REQUEST_CHANGES保留。
 
 恢复环境Node为26.14.0，依赖已具备，无setup/重装。仍观察到本地rg默认线程EAGAIN，改用rg --threads 1；本地进程资源限制与产品结果分开，不能伪称云恢复即所有原限制消失。真实浏览器优先沿正常CI Chrome路径，不修改CI/断言以规避限制。两Mac未操作。
+
+REFS静态尾件覆盖维护首跑拒绝：unfinished row has no open owner: CA07（同查CA10）；因REFS变为已交付，原CA07/10未同步，非产品RED。依据849完整非作者CA逐项PASS与05增量沿用、实际main结案同步这两项有效合同为delivered；83+R02原需求closure与162逐行后续保持，不借结构校验造产品证明。最终WH冷复核须核此静态映射。
+
+真实未改main19845ff运行时已在任何WH运行时改动前生成并重开schema24合成基线：84表/来源refs与原回执，保继承23/22及原件；见tests/fixtures/aurora-v24/provenance.json，SQL逐表重载/DDL/FK/integrity相等。原两次生成器失败（feedback不允许person、create_node使用note且不接expectedVersion/content）保留日志与失败目录；均为作者准备脚本前提错误，不是产品RED。第三次按原合同成功，不更改源以迁就输入。
+
+作者已在UI编码前亲看ee92/run48960198780实际Chrome158的12原PNG/DOMCSS，范围与未操作项见ui-reading.md。当前WH01/03/04后端已具备空间CAS改名/原回执及同源搜索；两次真实HTTP404和24→25要求保RED，后分别3迁移/改名测试、1搜索测试GREEN，typecheck GREEN（首轮health24字面量过期已修）。存储/health断言仅将当前版本改25，旧fixture及故障回滚旧版本不改。准备新增产品浏览器测试，当前UI尚未接线，预期将检出disabled搜索入口；未运行前不称RED。REFS最终静态尾件/closure及CA07/10当前映射待完整非作者复核。
+
+扩大到30项原Host/storage/API定向首轮25PASS/5FAIL：1个health旧版本断言、1个新表枚举和1个故意破坏旧fixture的FK前提，以及2个真实回归（动态workspace getter在隔离关闭/UNKNOWN后读取已关数据库，影响health503及关闭后身份）。现保最后有效空间metadata并在正常关闭前更新缓存，业务仍由DB名称权威，隔离后health沿available返回503；未放宽正常读/写权限。原元数据损坏反例仅在其隔离copy关FK造损坏，不改运行库保护。旧FAIL保留，待二轮/完整回归。
+
+定向二/三轮保留过期断言FAIL（health旧24、元数据故意破坏的新FK先被integrity检出）；四轮30项中29PASS，原2实际回归均通过，剩余原storage跨进程启动测试在本环境spawnSync超时，原20秒断言不放宽，保此限制并单跑复核/正常CI。type/boundaries/coverage通过。
+
+原storage跨进程单跑10/10通过（1.93秒），未改20秒超时；当前Host未知隔离503、关闭后身份及新空间改名/搜索回归保持。原新表/损坏前提断言相称更新，不弱化“拒绝并逐字保全”检查。原CLI断言空白/CRLF合成原件用仅证据/fixture局部属性保字节，不trim或绕过源码检查。

@@ -1,0 +1,29 @@
+[
+  [
+    "COLD_REVIEW_FROZEN_OK",
+    {
+      "ids": {
+        "ready": "t01",
+        "done": "t07"
+      },
+      "originalEditorPreserved": true,
+      "optionalRequirementsInitiallyFalse": true
+    }
+  ],
+  [
+    "COLD_REVIEW_PRODUCT_OK",
+    {
+      "taskId": "7bd7f63e-2917-44e1-8fde-3dd542b3917b",
+      "goalId": "15555d3d-7071-45b8-8591-56e6912f7db4",
+      "historicalVersion": 1,
+      "range": {
+        "kind": "excerpt",
+        "start": 22,
+        "end": 27
+      },
+      "dirtyDraftPreserved": true,
+      "knowledgeCreated": 0,
+      "errors": []
+    }
+  ]
+]

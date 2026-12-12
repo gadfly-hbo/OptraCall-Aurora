@@ -1,0 +1,4593 @@
+[
+  {
+    "name": "cold-frozen-brief-1440",
+    "url": "http://127.0.0.1:36649/#task/t01",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "FORM",
+        "classes": "bb-editor-form",
+        "rect": {
+          "x": 276,
+          "y": 792.984375,
+          "width": 1128,
+          "height": 996.921875,
+          "top": 792.984375,
+          "right": 1404,
+          "bottom": 1789.90625,
+          "left": 276
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "width": "1128px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "body",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "# 背景与目的\n\n首购客户增长稳定，但新客 30 日复购率为 19.8%，距 22% 的预期仍有差距。需要查明哪些原因值得优先验证。\n\n# 交付物\n\n一份流失原因分析报告；列出支持证据、备选解释、未知与建议补证事项。\n\n# 范围与约束\n\n聚焦近三个月首购客户。遵守已确认的客户与复购口径；不直接触达客户，不修改业务系统。\n\n# 验收标准\n\n结论能回到数据或访谈证据；区分已知事实与假设；每项建议说明适用范围和验证方式。",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "reason",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "providedBy",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索已确认资料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a01",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a01",
+            "ariaLabel": "a01准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a02",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a02",
+            "ariaLabel": "a02准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a03",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a03",
+            "ariaLabel": "a03准确引用版本",
+            "type": "select-one",
+            "value": "1",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a04",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a04",
+            "ariaLabel": "a04准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a05",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a05",
+            "ariaLabel": "a05准确引用版本",
+            "type": "select-one",
+            "value": "1",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "decisionVersion",
+            "ariaLabel": "决定准确版本",
+            "type": "select-one",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIV",
+        "classes": "",
+        "rect": {
+          "x": 1112,
+          "y": 886.71875,
+          "width": 274,
+          "height": 1246.21875,
+          "top": 886.71875,
+          "right": 1386,
+          "bottom": 2132.9375,
+          "left": 1112
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "width": "274px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索已确认资料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a01",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a01",
+            "ariaLabel": "a01准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a02",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a02",
+            "ariaLabel": "a02准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a03",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a03",
+            "ariaLabel": "a03准确引用版本",
+            "type": "select-one",
+            "value": "1",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a04",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a04",
+            "ariaLabel": "a04准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a05",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a05",
+            "ariaLabel": "a05准确引用版本",
+            "type": "select-one",
+            "value": "1",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "decisionVersion",
+            "ariaLabel": "决定准确版本",
+            "type": "select-one",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ff80cb893850bd760680c1659c876c167c48b4f2"
+  },
+  {
+    "name": "cold-frozen-reader-1440",
+    "url": "http://127.0.0.1:36649/#task/t01",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "FORM",
+        "classes": "bb-editor-form",
+        "rect": {
+          "x": 276,
+          "y": 230.984375,
+          "width": 1128,
+          "height": 996.921875,
+          "top": 230.984375,
+          "right": 1404,
+          "bottom": 1227.90625,
+          "left": 276
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "width": "1128px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "body",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "# 背景与目的\n\n首购客户增长稳定，但新客 30 日复购率为 19.8%，距 22% 的预期仍有差距。需要查明哪些原因值得优先验证。\n\n# 交付物\n\n一份流失原因分析报告；列出支持证据、备选解释、未知与建议补证事项。\n\n# 范围与约束\n\n聚焦近三个月首购客户。遵守已确认的客户与复购口径；不直接触达客户，不修改业务系统。\n\n# 验收标准\n\n结论能回到数据或访谈证据；区分已知事实与假设；每项建议说明适用范围和验证方式。",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "reason",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "providedBy",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索已确认资料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a01",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a01",
+            "ariaLabel": "a01准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a02",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a02",
+            "ariaLabel": "a02准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a03",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a03",
+            "ariaLabel": "a03准确引用版本",
+            "type": "select-one",
+            "value": "1",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a04",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a04",
+            "ariaLabel": "a04准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a05",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a05",
+            "ariaLabel": "a05准确引用版本",
+            "type": "select-one",
+            "value": "1",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "decisionVersion",
+            "ariaLabel": "决定准确版本",
+            "type": "select-one",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIV",
+        "classes": "",
+        "rect": {
+          "x": 1112,
+          "y": 324.71875,
+          "width": 274,
+          "height": 1246.21875,
+          "top": 324.71875,
+          "right": 1386,
+          "bottom": 1570.9375,
+          "left": 1112
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "width": "274px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索已确认资料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a01",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a01",
+            "ariaLabel": "a01准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a02",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a02",
+            "ariaLabel": "a02准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a03",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a03",
+            "ariaLabel": "a03准确引用版本",
+            "type": "select-one",
+            "value": "1",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a04",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a04",
+            "ariaLabel": "a04准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a05",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a05",
+            "ariaLabel": "a05准确引用版本",
+            "type": "select-one",
+            "value": "1",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "decisionVersion",
+            "ariaLabel": "决定准确版本",
+            "type": "select-one",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "SECTION",
+        "classes": "detail-panel",
+        "rect": {
+          "x": 790,
+          "y": 0,
+          "width": 650,
+          "height": 1000,
+          "top": 0,
+          "right": 1440,
+          "bottom": 1000,
+          "left": 790
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "width": "650px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(17, 24, 39)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": "关闭详情",
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ff80cb893850bd760680c1659c876c167c48b4f2"
+  },
+  {
+    "name": "cold-frozen-return-390",
+    "url": "http://127.0.0.1:36649/#task/t01",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "structure": [
+      {
+        "tag": "FORM",
+        "classes": "bb-editor-form",
+        "rect": {
+          "x": 16,
+          "y": 336.671875,
+          "width": 358,
+          "height": 2366.96875,
+          "top": 336.671875,
+          "right": 374,
+          "bottom": 2703.640625,
+          "left": 16
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "width": "358px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "body",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "# 背景与目的\n\n首购客户增长稳定，但新客 30 日复购率为 19.8%，距 22% 的预期仍有差距。需要查明哪些原因值得优先验证。\n\n# 交付物\n\n一份流失原因分析报告；列出支持证据、备选解释、未知与建议补证事项。\n\n# 范围与约束\n\n聚焦近三个月首购客户。遵守已确认的客户与复购口径；不直接触达客户，不修改业务系统。\n\n# 验收标准\n\n结论能回到数据或访谈证据；区分已知事实与假设；每项建议说明适用范围和验证方式。",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "reason",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "providedBy",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索已确认资料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a01",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a01",
+            "ariaLabel": "a01准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a02",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a02",
+            "ariaLabel": "a02准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a03",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a03",
+            "ariaLabel": "a03准确引用版本",
+            "type": "select-one",
+            "value": "1",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a04",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a04",
+            "ariaLabel": "a04准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a05",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a05",
+            "ariaLabel": "a05准确引用版本",
+            "type": "select-one",
+            "value": "1",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "decisionVersion",
+            "ariaLabel": "决定准确版本",
+            "type": "select-one",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIV",
+        "classes": "",
+        "rect": {
+          "x": 33,
+          "y": 1402.828125,
+          "width": 324,
+          "height": 1246.21875,
+          "top": 1402.828125,
+          "right": 357,
+          "bottom": 2649.046875,
+          "left": 33
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "width": "324px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(17, 24, 39)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索已确认资料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a01",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a01",
+            "ariaLabel": "a01准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a02",
+            "checked": true,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a02",
+            "ariaLabel": "a02准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a03",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a03",
+            "ariaLabel": "a03准确引用版本",
+            "type": "select-one",
+            "value": "1",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a04",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a04",
+            "ariaLabel": "a04准确引用版本",
+            "type": "select-one",
+            "value": "2",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "contextAsset",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "a05",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "contextVersion-a05",
+            "ariaLabel": "a05准确引用版本",
+            "type": "select-one",
+            "value": "1",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "decisionVersion",
+            "ariaLabel": "决定准确版本",
+            "type": "select-one",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ff80cb893850bd760680c1659c876c167c48b4f2"
+  },
+  {
+    "name": "cold-frozen-followup-default-1440",
+    "url": "http://127.0.0.1:36649/#task/t07",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "SECTION",
+        "classes": "modal ",
+        "rect": {
+          "x": 440,
+          "y": 336.65625,
+          "width": 560,
+          "height": 326.671875,
+          "top": 336.65625,
+          "right": 1000,
+          "bottom": 663.328125,
+          "left": 440
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "width": "560px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(17, 24, 39)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": "关闭对话框",
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "copyRequirements",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "yes",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ff80cb893850bd760680c1659c876c167c48b4f2"
+  },
+  {
+    "name": "cold-frozen-goal-final-overlay-1440",
+    "url": "http://127.0.0.1:36649/#management",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [],
+    "sourceCommit": "ff80cb893850bd760680c1659c876c167c48b4f2"
+  },
+  {
+    "name": "cold-frozen-case-decision-form-1440",
+    "url": "http://127.0.0.1:36649/#case/c01",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "SECTION",
+        "classes": "modal wide",
+        "rect": {
+          "x": 350,
+          "y": 57.28125,
+          "width": 740,
+          "height": 885.4375,
+          "top": 57.28125,
+          "right": 1090,
+          "bottom": 942.71875,
+          "left": 350
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "width": "740px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(17, 24, 39)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": "关闭对话框",
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "title",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "reason",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "owner",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "林悦",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "decidedAt",
+            "ariaLabel": null,
+            "type": "datetime-local",
+            "value": "2026-12-12T17:26",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "refs",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "{\"kind\":\"goal\",\"id\":\"g01\",\"version\":3}",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "refs",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "{\"kind\":\"goal\",\"id\":\"g02\",\"version\":2}",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "refs",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "{\"kind\":\"asset\",\"id\":\"a01\",\"version\":3}",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "refs",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "{\"kind\":\"asset\",\"id\":\"a01\",\"version\":2}",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "refs",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "{\"kind\":\"asset\",\"id\":\"a02\",\"version\":2}",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "refs",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "{\"kind\":\"asset\",\"id\":\"a03\",\"version\":1}",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "refs",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "{\"kind\":\"asset\",\"id\":\"a04\",\"version\":2}",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "refs",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "{\"kind\":\"asset\",\"id\":\"a05\",\"version\":1}",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "refs",
+            "ariaLabel": null,
+            "type": "checkbox",
+            "value": "{\"kind\":\"delivery\",\"id\":\"t03\",\"deliveryId\":\"d01\",\"version\":1}",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ff80cb893850bd760680c1659c876c167c48b4f2"
+  },
+  {
+    "name": "cold-product-scope-old-excerpt-1440",
+    "url": "http://127.0.0.1:41923/tasks/7bd7f63e-2917-44e1-8fde-3dd542b3917b",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "DIV",
+        "classes": "brief-editor-layout",
+        "rect": {
+          "x": 276,
+          "y": -177.109375,
+          "width": 1128,
+          "height": 997.90625,
+          "top": -177.109375,
+          "right": 1404,
+          "bottom": 820.796875,
+          "left": 276
+        },
+        "css": {
+          "display": "grid",
+          "grid": "796px 310px",
+          "width": "1128px",
+          "padding": "0px",
+          "gap": "22px",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "briefBody",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "独立原稿：交付与验收。",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "briefReason",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "briefProvidedBy",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索参考资料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "ariaLabel": "材料类型",
+            "type": "select-one",
+            "value": "goal_definition",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索准确材料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "ASIDE",
+        "classes": "brief-editor-reference",
+        "rect": {
+          "x": 1094,
+          "y": -38.203125,
+          "width": 310,
+          "height": 859,
+          "top": -38.203125,
+          "right": 1404,
+          "bottom": 820.796875,
+          "left": 1094
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "width": "310px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)",
+          "position": "sticky"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索参考资料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "ariaLabel": "材料类型",
+            "type": "select-one",
+            "value": "goal_definition",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索准确材料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIALOG",
+        "classes": "dialog  detail-drawer material-scope-dialog",
+        "rect": {
+          "x": 800,
+          "y": 0,
+          "width": 640,
+          "height": 1000,
+          "top": 0,
+          "right": 1440,
+          "bottom": 1000,
+          "left": 800
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "width": "640px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(23, 32, 48)",
+          "position": "fixed"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": "关闭详情",
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "ariaLabel": "准确来源版本",
+            "type": "select-one",
+            "value": "{\"goalId\":\"15555d3d-7071-45b8-8591-56e6912f7db4\",\"kind\":\"goal_definition\",\"version\":1,\"workspaceId\":\"05e6acce-8e25-4e7f-9dca-1f5e837ef53a\"}",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "ariaLabel": "选取范围",
+            "type": "select-one",
+            "value": "excerpt",
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "",
+            "ariaLabel": "节选原文",
+            "type": "textarea",
+            "value": "原始😀片段",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIV",
+        "classes": "dialog-body material-reader",
+        "rect": {
+          "x": 801,
+          "y": 83,
+          "width": 639,
+          "height": 826.5,
+          "top": 83,
+          "right": 1440,
+          "bottom": 909.5,
+          "left": 801
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "width": "639px",
+          "padding": "26px",
+          "gap": "normal",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "SELECT",
+            "name": "",
+            "ariaLabel": "准确来源版本",
+            "type": "select-one",
+            "value": "{\"goalId\":\"15555d3d-7071-45b8-8591-56e6912f7db4\",\"kind\":\"goal_definition\",\"version\":1,\"workspaceId\":\"05e6acce-8e25-4e7f-9dca-1f5e837ef53a\"}",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "ariaLabel": "选取范围",
+            "type": "select-one",
+            "value": "excerpt",
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "",
+            "ariaLabel": "节选原文",
+            "type": "textarea",
+            "value": "原始😀片段",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ff80cb893850bd760680c1659c876c167c48b4f2"
+  },
+  {
+    "name": "cold-product-exact-excerpt-reader-390",
+    "url": "http://127.0.0.1:41923/tasks/7bd7f63e-2917-44e1-8fde-3dd542b3917b",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "structure": [
+      {
+        "tag": "DIV",
+        "classes": "brief-editor-layout",
+        "rect": {
+          "x": 16,
+          "y": -1789.78125,
+          "width": 358,
+          "height": 2255.109375,
+          "top": -1789.78125,
+          "right": 374,
+          "bottom": 465.328125,
+          "left": 16
+        },
+        "css": {
+          "display": "grid",
+          "grid": "358px",
+          "width": "358px",
+          "padding": "0px",
+          "gap": "18px",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "briefBody",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "冷审未提交稿必须完整返回",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "briefReason",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "briefProvidedBy",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索参考资料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "ariaLabel": "材料类型",
+            "type": "select-one",
+            "value": "knowledge",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索准确材料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "ASIDE",
+        "classes": "brief-editor-reference",
+        "rect": {
+          "x": 16,
+          "y": -766.046875,
+          "width": 358,
+          "height": 1231.375,
+          "top": -766.046875,
+          "right": 374,
+          "bottom": 465.328125,
+          "left": 16
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "width": "358px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索参考资料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "ariaLabel": "材料类型",
+            "type": "select-one",
+            "value": "knowledge",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索准确材料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIALOG",
+        "classes": "dialog  detail-drawer ",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844,
+          "top": 0,
+          "right": 390,
+          "bottom": 844,
+          "left": 0
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "width": "390px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(23, 32, 48)",
+          "position": "fixed"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": "关闭详情",
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIV",
+        "classes": "dialog-body material-reader",
+        "rect": {
+          "x": 1,
+          "y": 83,
+          "width": 389,
+          "height": 761,
+          "top": 83,
+          "right": 390,
+          "bottom": 844,
+          "left": 1
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "width": "389px",
+          "padding": "26px",
+          "gap": "normal",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ff80cb893850bd760680c1659c876c167c48b4f2"
+  },
+  {
+    "name": "cold-product-case-s-no-copy-390",
+    "url": "http://127.0.0.1:41923/tasks/7bd7f63e-2917-44e1-8fde-3dd542b3917b",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "structure": [
+      {
+        "tag": "DIV",
+        "classes": "brief-editor-layout",
+        "rect": {
+          "x": 16,
+          "y": -1789.78125,
+          "width": 358,
+          "height": 2255.109375,
+          "top": -1789.78125,
+          "right": 374,
+          "bottom": 465.328125,
+          "left": 16
+        },
+        "css": {
+          "display": "grid",
+          "grid": "358px",
+          "width": "358px",
+          "padding": "0px",
+          "gap": "18px",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "briefBody",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "冷审未提交稿必须完整返回",
+            "disabled": true
+          },
+          {
+            "tag": "INPUT",
+            "name": "briefReason",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": true
+          },
+          {
+            "tag": "INPUT",
+            "name": "briefProvidedBy",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索参考资料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "ariaLabel": "材料类型",
+            "type": "select-one",
+            "value": "knowledge",
+            "disabled": true
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索准确材料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": true
+          }
+        ]
+      },
+      {
+        "tag": "ASIDE",
+        "classes": "brief-editor-reference",
+        "rect": {
+          "x": 16,
+          "y": -766.046875,
+          "width": 358,
+          "height": 1231.375,
+          "top": -766.046875,
+          "right": 374,
+          "bottom": 465.328125,
+          "left": 16
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "width": "358px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索参考资料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "ariaLabel": "材料类型",
+            "type": "select-one",
+            "value": "knowledge",
+            "disabled": true
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索准确材料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": true
+          }
+        ]
+      },
+      {
+        "tag": "DIALOG",
+        "classes": "dialog  detail-drawer ",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844,
+          "top": 0,
+          "right": 390,
+          "bottom": 844,
+          "left": 0
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "width": "390px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(23, 32, 48)",
+          "position": "fixed"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": "关闭详情",
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIV",
+        "classes": "dialog-body material-reader",
+        "rect": {
+          "x": 1,
+          "y": 83,
+          "width": 389,
+          "height": 761,
+          "top": 83,
+          "right": 390,
+          "bottom": 844,
+          "left": 1
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "width": "389px",
+          "padding": "26px",
+          "gap": "normal",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ff80cb893850bd760680c1659c876c167c48b4f2"
+  },
+  {
+    "name": "cold-product-cancelled-node-visible-390",
+    "url": "http://127.0.0.1:41923/tasks/7bd7f63e-2917-44e1-8fde-3dd542b3917b",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "structure": [
+      {
+        "tag": "DIV",
+        "classes": "brief-editor-layout",
+        "rect": {
+          "x": 16,
+          "y": -1789.78125,
+          "width": 358,
+          "height": 2255.109375,
+          "top": -1789.78125,
+          "right": 374,
+          "bottom": 465.328125,
+          "left": 16
+        },
+        "css": {
+          "display": "grid",
+          "grid": "358px",
+          "width": "358px",
+          "padding": "0px",
+          "gap": "18px",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "briefBody",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "冷审未提交稿必须完整返回",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "briefReason",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "briefProvidedBy",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索参考资料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "ariaLabel": "材料类型",
+            "type": "select-one",
+            "value": "knowledge",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索准确材料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "ASIDE",
+        "classes": "brief-editor-reference",
+        "rect": {
+          "x": 16,
+          "y": -766.046875,
+          "width": 358,
+          "height": 1231.375,
+          "top": -766.046875,
+          "right": 374,
+          "bottom": 465.328125,
+          "left": 16
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "width": "358px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索参考资料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "ariaLabel": "材料类型",
+            "type": "select-one",
+            "value": "knowledge",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索准确材料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIALOG",
+        "classes": "dialog  detail-drawer ",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844,
+          "top": 0,
+          "right": 390,
+          "bottom": 844,
+          "left": 0
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "width": "390px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(23, 32, 48)",
+          "position": "fixed"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": "关闭详情",
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIV",
+        "classes": "dialog-body material-reader",
+        "rect": {
+          "x": 1,
+          "y": 83,
+          "width": 389,
+          "height": 761,
+          "top": 83,
+          "right": 390,
+          "bottom": 844,
+          "left": 1
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "width": "389px",
+          "padding": "26px",
+          "gap": "normal",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ff80cb893850bd760680c1659c876c167c48b4f2"
+  },
+  {
+    "name": "cold-product-restored-node-original-meta-390",
+    "url": "http://127.0.0.1:41923/tasks/7bd7f63e-2917-44e1-8fde-3dd542b3917b",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "structure": [
+      {
+        "tag": "DIV",
+        "classes": "brief-editor-layout",
+        "rect": {
+          "x": 16,
+          "y": -1789.78125,
+          "width": 358,
+          "height": 2255.109375,
+          "top": -1789.78125,
+          "right": 374,
+          "bottom": 465.328125,
+          "left": 16
+        },
+        "css": {
+          "display": "grid",
+          "grid": "358px",
+          "width": "358px",
+          "padding": "0px",
+          "gap": "18px",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "briefBody",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "冷审未提交稿必须完整返回",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "briefReason",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "briefProvidedBy",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索参考资料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "ariaLabel": "材料类型",
+            "type": "select-one",
+            "value": "knowledge",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索准确材料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "ASIDE",
+        "classes": "brief-editor-reference",
+        "rect": {
+          "x": 16,
+          "y": -766.046875,
+          "width": 358,
+          "height": 1231.375,
+          "top": -766.046875,
+          "right": 374,
+          "bottom": 465.328125,
+          "left": 16
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "width": "358px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索参考资料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "ariaLabel": "材料类型",
+            "type": "select-one",
+            "value": "knowledge",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索准确材料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIALOG",
+        "classes": "dialog  detail-drawer ",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844,
+          "top": 0,
+          "right": 390,
+          "bottom": 844,
+          "left": 0
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "width": "390px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(23, 32, 48)",
+          "position": "fixed"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": "关闭详情",
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIV",
+        "classes": "dialog-body material-reader",
+        "rect": {
+          "x": 1,
+          "y": 83,
+          "width": 389,
+          "height": 761,
+          "top": 83,
+          "right": 390,
+          "bottom": 844,
+          "left": 1
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "width": "389px",
+          "padding": "26px",
+          "gap": "normal",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 32, 48)",
+          "position": "static"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ff80cb893850bd760680c1659c876c167c48b4f2"
+  },
+  {
+    "name": "cold-product-unconfirmed-knowledge-range-390",
+    "url": "http://127.0.0.1:41923/knowledge?draft=449ce556-0928-4e05-8ab9-b0417ee17a0d",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "structure": [
+      {
+        "tag": "DIALOG",
+        "classes": "dialog dialog-wide  knowledge-form",
+        "rect": {
+          "x": 12,
+          "y": 15,
+          "width": 366,
+          "height": 814,
+          "top": 15,
+          "right": 378,
+          "bottom": 829,
+          "left": 12
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "width": "366px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "hidden",
+          "overflowY": "hidden",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(23, 32, 48)",
+          "position": "fixed"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": "关闭弹窗",
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "knowledgeName",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "Case反馈 F-000001",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "knowledgeBody",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "明确业务摘要😀只供所选范围",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "knowledgeCategory",
+            "ariaLabel": null,
+            "type": "select-one",
+            "value": "未分类",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "knowledgeOwner",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "summary",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "knowledgeTags",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "scope",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "knowledgeConditions",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "validFrom",
+            "ariaLabel": null,
+            "type": "date",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "validUntil",
+            "ariaLabel": null,
+            "type": "date",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "ariaLabel": "材料类型",
+            "type": "select-one",
+            "value": "knowledge",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索准确材料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "source",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "准确来源 · Case反馈 F-000001 · 反馈 v1",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "选择本地知识原件",
+            "type": "file",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "externalConfirmedBy",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "externalConfirmedAt",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "knowledgeSemantic-concepts",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "knowledgeSemantic-aliases",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "knowledgeSemantic-entities",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "knowledgeSemantic-mappings",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "knowledgeSemantic-relations",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "knowledgeSemantic-note",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "knowledgeSemantic-rawJson",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ff80cb893850bd760680c1659c876c167c48b4f2"
+  },
+  {
+    "name": "cold-product-case-record-material-return-390",
+    "url": "http://127.0.0.1:41923/cases/4f6fb62e-1c7f-40a5-a55d-0b52a4e77f8c",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "structure": [
+      {
+        "tag": "DIALOG",
+        "classes": "dialog dialog-wide  ",
+        "rect": {
+          "x": 16,
+          "y": 12,
+          "width": 358,
+          "height": 820,
+          "top": 12,
+          "right": 374,
+          "bottom": 832,
+          "left": 16
+        },
+        "css": {
+          "display": "block",
+          "grid": "none",
+          "width": "358px",
+          "padding": "0px",
+          "gap": "normal",
+          "overflowX": "auto",
+          "overflowY": "auto",
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(23, 32, 48)",
+          "position": "fixed"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": "关闭弹窗",
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "content",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "冷审Case未提交决定输入必须保持",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "TEXTAREA",
+            "name": "detail",
+            "ariaLabel": null,
+            "type": "textarea",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "person",
+            "ariaLabel": null,
+            "type": "text",
+            "value": "runner",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "factAt",
+            "ariaLabel": null,
+            "type": "datetime-local",
+            "value": "2026-12-12T09:26",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "ariaLabel": "材料类型",
+            "type": "select-one",
+            "value": "goal_definition",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "ariaLabel": "搜索准确材料",
+            "type": "search",
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "button",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "ariaLabel": null,
+            "type": "submit",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "ff80cb893850bd760680c1659c876c167c48b4f2"
+  }
+]

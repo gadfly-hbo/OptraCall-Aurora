@@ -158,7 +158,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   let closing: Promise<void> | undefined;
   return {
     origin: `http://127.0.0.1:${address.port}`,
-    workspace: store.workspace,
+    get workspace() {return store.workspace;},
     management,
     contents,
     close() {

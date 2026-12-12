@@ -1,0 +1,5212 @@
+{
+  "sourceCommit": "19845ffdecfd50da583a3449c46b3a0b228b6bae",
+  "schema": 24,
+  "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+  "actor": {
+    "kind": "local",
+    "id": "synthetic:kbase-schema16",
+    "name": "合成本地接收人"
+  },
+  "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+  "contentId": "6e35d37c-0179-4976-a522-dfcbd86e5e34",
+  "body": "schema16原件，仅合成数据。",
+  "input": {
+    "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+    "operationId": "e5b73d6a-a334-4640-bdca-322e9bb7f44e",
+    "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+    "deliveryId": "a9545867-315a-4f98-bbd2-14e5e2362436",
+    "version": 1,
+    "expectedRevision": 2,
+    "expectedCollaborationRevision": 0,
+    "decision": "accepted",
+    "note": "合成准确结论",
+    "completeTask": true,
+    "previousReviewId": null,
+    "correctionReason": null,
+    "stateEffect": "keep",
+    "supplementAndSend": false,
+    "opinions": []
+  },
+  "receipt": {
+    "contract": "aurora.acceptance-mutation/1",
+    "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+    "operationId": "e5b73d6a-a334-4640-bdca-322e9bb7f44e",
+    "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+    "item": {
+      "kind": "task",
+      "id": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "code": "T-000003",
+      "name": "schema16不可改写的验收历史",
+      "creator": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "revision": 3,
+      "createdAt": "2026-12-11T03:12:33.650Z",
+      "updatedAt": "2026-12-11T03:12:33.706Z",
+      "caseId": null,
+      "projectId": null,
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "done"
+    },
+    "record": {
+      "id": "30dc3576-3431-443f-b94f-ce3b7b83541a",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+      "deliveryId": "a9545867-315a-4f98-bbd2-14e5e2362436",
+      "version": 1,
+      "taskRevision": 3,
+      "decision": "accepted",
+      "note": "合成准确结论",
+      "completeTask": true,
+      "correctsId": null,
+      "correctionReason": null,
+      "stateEffect": "keep",
+      "beforeStatus": "review",
+      "afterStatus": "done",
+      "basis": {
+        "kind": "local-assessment",
+        "handoffId": null,
+        "adoptionFactId": null,
+        "brief": {
+          "id": "b2268704-1996-4dc3-a221-b516d6ebada2",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+          "caseId": null,
+          "version": 1,
+          "body": "原要求：保全schema16原件与准确结论。",
+          "references": [],
+          "reason": "",
+          "providedBy": "",
+          "savedAt": "2026-12-11T03:12:33.650Z",
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          }
+        },
+        "references": [],
+        "contents": []
+      },
+      "verifiedMaterials": [
+        {
+          "id": "68a73057-af8c-4933-89d9-470acf77aee8",
+          "contentId": "6e35d37c-0179-4976-a522-dfcbd86e5e34",
+          "state": "ready"
+        }
+      ],
+      "actor": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "recordedAt": "2026-12-11T03:12:33.706Z",
+      "operationId": "e5b73d6a-a334-4640-bdca-322e9bb7f44e",
+      "opinions": []
+    },
+    "gap": null,
+    "communication": null
+  },
+  "generator": "actual unchanged main19845ff runtime, inherited true23/22; synthetic only; before WH runtime modification",
+  "sqlSha256": "7ac1e5493bcdfdf10343e16ce11a12dd7f407d1c223b1b56f5b0f76a4ffe2e52",
+  "sourceSchema": 23,
+  "applicationId": 1096110657,
+  "knowledgeInput": {
+    "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+    "operationId": "a3161e4d-b028-4ddb-8fac-47ff51a21421",
+    "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+    "expectedRevision": 0,
+    "expectedVersion": 0,
+    "baseVersion": 0,
+    "snapshot": {
+      "name": "schema17准确知识（合成）",
+      "body": "# 原确认v1\n\n仅合成迁移与来源验证。",
+      "category": "未分类",
+      "summary": "",
+      "owner": null,
+      "tags": [],
+      "scope": "",
+      "conditions": "",
+      "validFrom": null,
+      "validUntil": null,
+      "source": "",
+      "externalConfirmation": {
+        "by": null,
+        "at": null
+      },
+      "semantics": {
+        "concepts": "",
+        "aliases": "",
+        "entities": "",
+        "mappings": "",
+        "relations": "",
+        "note": "",
+        "rawJson": null
+      },
+      "originals": [
+        "5b380c0e-070a-4c4f-ad02-b753706adcbf"
+      ]
+    },
+    "reason": ""
+  },
+  "knowledgeReceipts": [
+    {
+      "contract": "aurora.knowledge-receipt/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "a3161e4d-b028-4ddb-8fac-47ff51a21421",
+      "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+      "action": "confirm",
+      "expectedRevision": 0,
+      "expectedVersion": 0,
+      "baseVersion": 0,
+      "changed": true,
+      "item": {
+        "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "revision": 1,
+        "currentVersion": 1,
+        "createdAt": "2026-12-11T05:33:38.990Z",
+        "updatedAt": "2026-12-11T05:33:38.990Z"
+      },
+      "version": {
+        "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "version": 1,
+        "baseVersion": 0,
+        "snapshot": {
+          "name": "schema17准确知识（合成）",
+          "category": "未分类",
+          "summary": "",
+          "owner": null,
+          "tags": [],
+          "scope": "",
+          "conditions": "",
+          "validFrom": null,
+          "validUntil": null,
+          "source": "",
+          "externalConfirmation": {
+            "by": null,
+            "at": null
+          },
+          "semantics": {
+            "concepts": "",
+            "aliases": "",
+            "entities": "",
+            "mappings": "",
+            "relations": "",
+            "note": "",
+            "rawJson": null
+          },
+          "originals": [
+            {
+              "id": "5b380c0e-070a-4c4f-ad02-b753706adcbf",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "b6d55f75-e082-43f9-bdb3-603f6014278c",
+              "name": "合成来源.md",
+              "sizeBytes": 36,
+              "sha256": "7a56b085456e5684cf8e53ca3d32f9e6bf8cbd8e53fdb0ae8b04db4957219a0e",
+              "mediaType": "text/markdown",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T05:33:38.983Z"
+            }
+          ],
+          "body": "# 原确认v1\n\n仅合成迁移与来源验证。"
+        },
+        "snapshotHash": "4716ba2b08eb6f5f775d9d677496b1500fdb28bbca492282af25a6039a26b7fa",
+        "fingerprint": "4c6f82536e592b242c370c0a6d134bf899ac675d0bd5d5f06a0e92e5f5faa90a",
+        "reason": "",
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-11T05:33:38.990Z",
+        "operationId": "a3161e4d-b028-4ddb-8fac-47ff51a21421"
+      }
+    },
+    {
+      "contract": "aurora.knowledge-receipt/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "9d5d5810-f93e-4d8f-a8f4-b02ccf54e469",
+      "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+      "action": "confirm",
+      "expectedRevision": 1,
+      "expectedVersion": 1,
+      "baseVersion": 1,
+      "changed": true,
+      "item": {
+        "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "revision": 2,
+        "currentVersion": 2,
+        "createdAt": "2026-12-11T05:33:38.990Z",
+        "updatedAt": "2026-12-11T05:33:38.996Z"
+      },
+      "version": {
+        "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "version": 2,
+        "baseVersion": 1,
+        "snapshot": {
+          "name": "schema17准确知识（合成）",
+          "category": "未分类",
+          "summary": "",
+          "owner": null,
+          "tags": [],
+          "scope": "",
+          "conditions": "",
+          "validFrom": null,
+          "validUntil": null,
+          "source": "",
+          "externalConfirmation": {
+            "by": null,
+            "at": null
+          },
+          "semantics": {
+            "concepts": "",
+            "aliases": "",
+            "entities": "",
+            "mappings": "",
+            "relations": "",
+            "note": "",
+            "rawJson": null
+          },
+          "originals": [
+            {
+              "id": "5b380c0e-070a-4c4f-ad02-b753706adcbf",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "b6d55f75-e082-43f9-bdb3-603f6014278c",
+              "name": "合成来源.md",
+              "sizeBytes": 36,
+              "sha256": "7a56b085456e5684cf8e53ca3d32f9e6bf8cbd8e53fdb0ae8b04db4957219a0e",
+              "mediaType": "text/markdown",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T05:33:38.983Z"
+            }
+          ],
+          "body": "# 当前确认v2\n\n原v1保持。"
+        },
+        "snapshotHash": "ede042e72c99fa7d5e7dea2582dd3d53d490fd883d75880ca278f7af2110fc11",
+        "fingerprint": "00ebc61636f38b66f1052cacf44dcf4f31b30a111a1605a3db07a1fd22df2444",
+        "reason": "合成修订",
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-11T05:33:38.996Z",
+        "operationId": "9d5d5810-f93e-4d8f-a8f4-b02ccf54e469"
+      }
+    }
+  ],
+  "knowledgeContent": {
+    "id": "5b380c0e-070a-4c4f-ad02-b753706adcbf",
+    "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+    "operationId": "b6d55f75-e082-43f9-bdb3-603f6014278c",
+    "name": "合成来源.md",
+    "sizeBytes": 36,
+    "sha256": "7a56b085456e5684cf8e53ca3d32f9e6bf8cbd8e53fdb0ae8b04db4957219a0e",
+    "mediaType": "text/markdown",
+    "representation": {
+      "kind": "original_bytes"
+    },
+    "actor": {
+      "kind": "local",
+      "id": "synthetic:kbase-schema16",
+      "name": "合成本地接收人"
+    },
+    "savedAt": "2026-12-11T05:33:38.983Z"
+  },
+  "priorFixture": "tests/fixtures/aurora-v21",
+  "sourceInput": {
+    "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+    "operationId": "76b1858c-d3e4-4fac-bff1-85ec675f5fad",
+    "id": "449f438d-6ddd-4556-8176-e228f2930cd7",
+    "expectedRevision": 0,
+    "expectedVersion": 0,
+    "baseVersion": 0,
+    "snapshot": {
+      "name": "schema18来源知识（合成）",
+      "body": "# schema18原确认\n\n准确来源及旧回执保全，仅合成验证。",
+      "category": "未分类",
+      "summary": "",
+      "owner": null,
+      "tags": [],
+      "scope": "",
+      "conditions": "",
+      "validFrom": null,
+      "validUntil": null,
+      "source": "",
+      "externalConfirmation": {
+        "by": null,
+        "at": null
+      },
+      "semantics": {
+        "concepts": "",
+        "aliases": "",
+        "entities": "",
+        "mappings": "",
+        "relations": "",
+        "note": "",
+        "rawJson": null
+      },
+      "originals": [],
+      "sources": [
+        {
+          "kind": "knowledge",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+          "version": 1,
+          "fingerprint": "4c6f82536e592b242c370c0a6d134bf899ac675d0bd5d5f06a0e92e5f5faa90a"
+        },
+        {
+          "kind": "delivery",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+          "deliveryId": "a9545867-315a-4f98-bbd2-14e5e2362436",
+          "version": 1,
+          "materialId": "68a73057-af8c-4933-89d9-470acf77aee8",
+          "contentId": "6e35d37c-0179-4976-a522-dfcbd86e5e34",
+          "receiptId": null
+        }
+      ]
+    },
+    "reason": ""
+  },
+  "sourceReceipts": [
+    {
+      "contract": "aurora.knowledge-receipt/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "76b1858c-d3e4-4fac-bff1-85ec675f5fad",
+      "id": "449f438d-6ddd-4556-8176-e228f2930cd7",
+      "action": "confirm",
+      "expectedRevision": 0,
+      "expectedVersion": 0,
+      "baseVersion": 0,
+      "changed": true,
+      "item": {
+        "id": "449f438d-6ddd-4556-8176-e228f2930cd7",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "revision": 1,
+        "currentVersion": 1,
+        "createdAt": "2026-12-11T07:10:28.460Z",
+        "updatedAt": "2026-12-11T07:10:28.460Z"
+      },
+      "version": {
+        "id": "449f438d-6ddd-4556-8176-e228f2930cd7",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "version": 1,
+        "baseVersion": 0,
+        "snapshot": {
+          "name": "schema18来源知识（合成）",
+          "category": "未分类",
+          "summary": "",
+          "owner": null,
+          "tags": [],
+          "scope": "",
+          "conditions": "",
+          "validFrom": null,
+          "validUntil": null,
+          "source": "",
+          "externalConfirmation": {
+            "by": null,
+            "at": null
+          },
+          "semantics": {
+            "concepts": "",
+            "aliases": "",
+            "entities": "",
+            "mappings": "",
+            "relations": "",
+            "note": "",
+            "rawJson": null
+          },
+          "originals": [],
+          "body": "# schema18原确认\n\n准确来源及旧回执保全，仅合成验证。",
+          "sources": [
+            {
+              "reference": {
+                "kind": "knowledge",
+                "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+                "version": 1,
+                "fingerprint": "4c6f82536e592b242c370c0a6d134bf899ac675d0bd5d5f06a0e92e5f5faa90a"
+              },
+              "title": "schema17准确知识（合成）",
+              "representation": {
+                "kind": "confirmed_body"
+              },
+              "content": null,
+              "textSha256": "c5f0eb1390a4abff9dc03ebc26652378552aad45f69a613f512ea492e1467931",
+              "origin": {
+                "kind": "knowledge",
+                "actor": {
+                  "kind": "local",
+                  "id": "synthetic:kbase-schema16",
+                  "name": "合成本地接收人"
+                },
+                "recordedAt": "2026-12-11T05:33:38.990Z",
+                "operationId": "a3161e4d-b028-4ddb-8fac-47ff51a21421",
+                "sourceDeclaration": "",
+                "externalConfirmation": {
+                  "by": null,
+                  "at": null
+                }
+              }
+            },
+            {
+              "reference": {
+                "kind": "delivery",
+                "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+                "deliveryId": "a9545867-315a-4f98-bbd2-14e5e2362436",
+                "version": 1,
+                "materialId": "68a73057-af8c-4933-89d9-470acf77aee8",
+                "contentId": "6e35d37c-0179-4976-a522-dfcbd86e5e34",
+                "receiptId": null
+              },
+              "title": "schema16原件.md",
+              "representation": {
+                "kind": "text",
+                "coverage": "full"
+              },
+              "content": {
+                "id": "6e35d37c-0179-4976-a522-dfcbd86e5e34",
+                "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                "operationId": "d15aa86e-cb6f-4c42-b9da-6c8b48e9545b",
+                "name": "schema16原件.md",
+                "sizeBytes": 35,
+                "sha256": "032246146f28afed2ad83b1c506f5a01c6dd677781530b42065847ea7a214440",
+                "mediaType": "text/markdown",
+                "representation": {
+                  "kind": "text",
+                  "coverage": "full"
+                },
+                "actor": {
+                  "kind": "local",
+                  "id": "synthetic:kbase-schema16",
+                  "name": "合成本地接收人"
+                },
+                "savedAt": "2026-12-11T03:12:33.678Z"
+              },
+              "textSha256": "032246146f28afed2ad83b1c506f5a01c6dd677781530b42065847ea7a214440",
+              "origin": {
+                "kind": "delivery",
+                "actor": {
+                  "kind": "local",
+                  "id": "synthetic:kbase-schema16",
+                  "name": "合成本地接收人"
+                },
+                "recordedAt": "2026-12-11T03:12:33.692Z",
+                "operationId": "fc5d7612-6584-4f6f-9a7a-fa870c47ec08",
+                "externalSource": {
+                  "author": null,
+                  "occurredAt": null
+                },
+                "materialReceipt": null
+              }
+            }
+          ]
+        },
+        "snapshotHash": "267683c0476a174434723d0bcb59984b9856d187e2d9609d025f9b5b128caba8",
+        "fingerprint": "cbe823eb11a1444aedf62a4904eb78ac51b4156426567739f2e1838bfa6012ee",
+        "reason": "",
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-11T07:10:28.460Z",
+        "operationId": "76b1858c-d3e4-4fac-bff1-85ec675f5fad"
+      }
+    },
+    {
+      "contract": "aurora.knowledge-receipt/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "ca119495-1bfa-4614-bd76-bf474e465229",
+      "id": "449f438d-6ddd-4556-8176-e228f2930cd7",
+      "action": "confirm",
+      "expectedRevision": 1,
+      "expectedVersion": 1,
+      "baseVersion": 1,
+      "changed": true,
+      "item": {
+        "id": "449f438d-6ddd-4556-8176-e228f2930cd7",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "revision": 2,
+        "currentVersion": 2,
+        "createdAt": "2026-12-11T07:10:28.460Z",
+        "updatedAt": "2026-12-11T07:10:28.477Z"
+      },
+      "version": {
+        "id": "449f438d-6ddd-4556-8176-e228f2930cd7",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "version": 2,
+        "baseVersion": 1,
+        "snapshot": {
+          "name": "schema18来源知识（合成）",
+          "category": "未分类",
+          "summary": "",
+          "owner": null,
+          "tags": [],
+          "scope": "",
+          "conditions": "",
+          "validFrom": null,
+          "validUntil": null,
+          "source": "",
+          "externalConfirmation": {
+            "by": null,
+            "at": null
+          },
+          "semantics": {
+            "concepts": "",
+            "aliases": "",
+            "entities": "",
+            "mappings": "",
+            "relations": "",
+            "note": "",
+            "rawJson": null
+          },
+          "originals": [],
+          "body": "# schema18当前确认\n\n原v1来源与指纹保留。",
+          "sources": [
+            {
+              "reference": {
+                "kind": "knowledge",
+                "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+                "version": 1,
+                "fingerprint": "4c6f82536e592b242c370c0a6d134bf899ac675d0bd5d5f06a0e92e5f5faa90a"
+              },
+              "title": "schema17准确知识（合成）",
+              "representation": {
+                "kind": "confirmed_body"
+              },
+              "content": null,
+              "textSha256": "c5f0eb1390a4abff9dc03ebc26652378552aad45f69a613f512ea492e1467931",
+              "origin": {
+                "kind": "knowledge",
+                "actor": {
+                  "kind": "local",
+                  "id": "synthetic:kbase-schema16",
+                  "name": "合成本地接收人"
+                },
+                "recordedAt": "2026-12-11T05:33:38.990Z",
+                "operationId": "a3161e4d-b028-4ddb-8fac-47ff51a21421",
+                "sourceDeclaration": "",
+                "externalConfirmation": {
+                  "by": null,
+                  "at": null
+                }
+              }
+            },
+            {
+              "reference": {
+                "kind": "delivery",
+                "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                "taskId": "906fbc50-d3f3-4f84-a002-c3c56d457f06",
+                "deliveryId": "a9545867-315a-4f98-bbd2-14e5e2362436",
+                "version": 1,
+                "materialId": "68a73057-af8c-4933-89d9-470acf77aee8",
+                "contentId": "6e35d37c-0179-4976-a522-dfcbd86e5e34",
+                "receiptId": null
+              },
+              "title": "schema16原件.md",
+              "representation": {
+                "kind": "text",
+                "coverage": "full"
+              },
+              "content": {
+                "id": "6e35d37c-0179-4976-a522-dfcbd86e5e34",
+                "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                "operationId": "d15aa86e-cb6f-4c42-b9da-6c8b48e9545b",
+                "name": "schema16原件.md",
+                "sizeBytes": 35,
+                "sha256": "032246146f28afed2ad83b1c506f5a01c6dd677781530b42065847ea7a214440",
+                "mediaType": "text/markdown",
+                "representation": {
+                  "kind": "text",
+                  "coverage": "full"
+                },
+                "actor": {
+                  "kind": "local",
+                  "id": "synthetic:kbase-schema16",
+                  "name": "合成本地接收人"
+                },
+                "savedAt": "2026-12-11T03:12:33.678Z"
+              },
+              "textSha256": "032246146f28afed2ad83b1c506f5a01c6dd677781530b42065847ea7a214440",
+              "origin": {
+                "kind": "delivery",
+                "actor": {
+                  "kind": "local",
+                  "id": "synthetic:kbase-schema16",
+                  "name": "合成本地接收人"
+                },
+                "recordedAt": "2026-12-11T03:12:33.692Z",
+                "operationId": "fc5d7612-6584-4f6f-9a7a-fa870c47ec08",
+                "externalSource": {
+                  "author": null,
+                  "occurredAt": null
+                },
+                "materialReceipt": null
+              }
+            }
+          ]
+        },
+        "snapshotHash": "ffef541877d2371354c33982046676dd1d25d9441094c93bf1b08d91d9a51665",
+        "fingerprint": "d1a00a94bfca6772df796f29f38a35556fc7789f510090d63cc1e240ce7efa05",
+        "reason": "合成准确来源修订",
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-11T07:10:28.477Z",
+        "operationId": "ca119495-1bfa-4614-bd76-bf474e465229"
+      }
+    }
+  ],
+  "managementInput": {
+    "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+    "operationId": "99999999-1111-4111-8111-111111111111",
+    "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+    "expectedRevision": 2,
+    "expectedVersion": 2,
+    "baseVersion": 2,
+    "action": "note",
+    "text": "KC3升级前实际schema19管理说明，必须原样保全。"
+  },
+  "managementReceipt": {
+    "contract": "aurora.knowledge-management-receipt/1",
+    "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+    "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+    "operationId": "99999999-1111-4111-8111-111111111111",
+    "action": "note",
+    "expectedRevision": 2,
+    "expectedVersion": 2,
+    "baseVersion": 2,
+    "text": "KC3升级前实际schema19管理说明，必须原样保全。",
+    "changed": true,
+    "item": {
+      "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "revision": 3,
+      "currentVersion": 2,
+      "createdAt": "2026-12-11T05:33:38.990Z",
+      "updatedAt": "2026-12-11T11:26:16.715Z"
+    },
+    "state": {
+      "archived": false,
+      "retired": false,
+      "retirementNote": null
+    },
+    "event": {
+      "id": "c713cd3c-42e6-41e3-802b-12cc2a8d62a4",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "knowledgeId": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+      "revision": 3,
+      "version": 2,
+      "action": "note",
+      "text": "KC3升级前实际schema19管理说明，必须原样保全。",
+      "state": {
+        "archived": false,
+        "retired": false,
+        "retirementNote": null
+      },
+      "actor": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "recordedAt": "2026-12-11T11:26:16.715Z",
+      "operationId": "99999999-1111-4111-8111-111111111111"
+    }
+  },
+  "packageInput": {
+    "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+    "source": {
+      "kind": "zip",
+      "name": "normal-three.zip",
+      "sizeBytes": 15338,
+      "sha256": "70290e2e1e692b56471379bae97d867caa32c4997224bc7d695262440ebae615"
+    },
+    "operationId": "3d4fdef0-6712-44b4-8c6a-157bbaeb9434",
+    "intent": "save_materials",
+    "inspectionDigest": "11e6e11ae22081747095dee9f142ab4fa77ff0504e368927d44ff9fdc60e44ce",
+    "selectedPaths": [
+      "manifest.json",
+      "content/synthetic-definition.md",
+      "content/synthetic-field-mapping.md",
+      "content/synthetic-rule.md",
+      "evidence/synthetic-record.json",
+      "semantics/synthetic-definition.json",
+      "semantics/synthetic-field-mapping.json",
+      "semantics/synthetic-rule.json",
+      "verification/read-only.txt"
+    ]
+  },
+  "packageReceipt": {
+    "contract": "aurora.knowledge-package-material-receipt/1",
+    "receiptId": "f2bad0ab-952e-4210-a089-670ab8dde5cf",
+    "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+    "operationId": "3d4fdef0-6712-44b4-8c6a-157bbaeb9434",
+    "requestDigest": "383b1992a115eecc0fce39c3455164569e1881db644874dd7ec1fd4d797a1f11",
+    "intent": "save_materials",
+    "origin": {
+      "id": "3d456d74-ba2a-48c3-81fc-6d97f0770395",
+      "trust": "unverified",
+      "source": {
+        "kind": "zip",
+        "name": "normal-three.zip",
+        "sizeBytes": 15338,
+        "sha256": "70290e2e1e692b56471379bae97d867caa32c4997224bc7d695262440ebae615"
+      },
+      "delivery": null
+    },
+    "inspection": {
+      "contract": "aurora.knowledge-package-inspection/1",
+      "transport": "zip",
+      "structure": "valid",
+      "transportSha256": "70290e2e1e692b56471379bae97d867caa32c4997224bc7d695262440ebae615",
+      "manifestSha256": "9a0f61ce90fb1f12212d97c5a83142f762026d77b3cce7b153b7d65d491739da",
+      "declaration": {
+        "contract": "aurora.knowledge-delivery-inspection/1",
+        "structure": "valid",
+        "header": {
+          "contract_id": "knowledge-delivery",
+          "contract_version": "0.1.0",
+          "schema_id": "urn:knowledge-delivery:manifest:0.1",
+          "producer_id": "urn:uuid:22222222-2222-4222-8222-222222222222",
+          "package_id": "synthetic-contract-suite",
+          "package_version": 1,
+          "producer_name": "Aurora 合成合同样例",
+          "description": "仅合成机制验收，不是企业制度或真实业务效果",
+          "files": [
+            {
+              "path": "content/synthetic-definition.md",
+              "sha256": "972bdb458e3351c9ba53f550528f4c313eeb2121c0e4f6eef7dcd99fb526f890",
+              "size_bytes": 153,
+              "media_type": "text/markdown"
+            },
+            {
+              "path": "content/synthetic-field-mapping.md",
+              "sha256": "4a9631a91a28b7277ef402a71863b41189671d606785b121055dd97faf098a25",
+              "size_bytes": 147,
+              "media_type": "text/markdown"
+            },
+            {
+              "path": "content/synthetic-rule.md",
+              "sha256": "ac2a9dedfc85d94eb10bdadd26765cb936f5d9c1f2e0dab4c689e3c498b378d6",
+              "size_bytes": 129,
+              "media_type": "text/markdown"
+            },
+            {
+              "path": "evidence/synthetic-record.json",
+              "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+              "size_bytes": 122,
+              "media_type": "application/json"
+            },
+            {
+              "path": "semantics/synthetic-definition.json",
+              "sha256": "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace",
+              "size_bytes": 724,
+              "media_type": "application/json"
+            },
+            {
+              "path": "semantics/synthetic-field-mapping.json",
+              "sha256": "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74",
+              "size_bytes": 1374,
+              "media_type": "application/json"
+            },
+            {
+              "path": "semantics/synthetic-rule.json",
+              "sha256": "c86e8df2063a1e019dad9c555fe2393b4c9a70446a4cb793b26decc529a68112",
+              "size_bytes": 1252,
+              "media_type": "application/json"
+            },
+            {
+              "path": "verification/read-only.txt",
+              "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0",
+              "size_bytes": 166,
+              "media_type": "text/plain"
+            }
+          ]
+        },
+        "manifestDigest": "15ba069335b1bfbb004da3652fdc1fd269c1ea9581e33b377472496f6acb4ba4",
+        "items": [
+          {
+            "index": 0,
+            "state": "valid",
+            "item": {
+              "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+              "item_id": "synthetic-definition",
+              "item_version": 1,
+              "snapshot": {
+                "name": "合成有效记录定义",
+                "body": {
+                  "sha256": "972bdb458e3351c9ba53f550528f4c313eeb2121c0e4f6eef7dcd99fb526f890",
+                  "media_type": "text/markdown",
+                  "coverage": "full"
+                },
+                "category": "metric_definition",
+                "summary": "可复算合成样例，不是已确认业务结论",
+                "language": "zh-CN",
+                "tags": [
+                  "合成",
+                  "合同验收"
+                ],
+                "applicability": {
+                  "scope": "离线合同测试",
+                  "conditions": [
+                    "不得作为真实经营依据"
+                  ]
+                },
+                "limitations": [
+                  "不证明专业质量、企业效力或真实效果"
+                ],
+                "sources": [
+                  {
+                    "source_id": "synthetic-source",
+                    "representation": "original_bytes",
+                    "title": "实际随包合成 JSON",
+                    "origin": "本仓编写的合成测试材料",
+                    "source_version": "fixture-1",
+                    "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+                    "location": {
+                      "field_pointer": "/synthetic_record/status"
+                    },
+                    "rights": {
+                      "status": "asserted",
+                      "allowed_uses": [
+                        "local_reference"
+                      ],
+                      "scope": "contract_test_only",
+                      "basis": "仅本包合成数据的用途声明；接收侧仍独立核资格"
+                    }
+                  }
+                ],
+                "semantics": [
+                  {
+                    "sha256": "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace",
+                    "schema_id": "urn:knowledge-semantics:0.1",
+                    "schema_version": "0.1.0"
+                  }
+                ],
+                "verification": [
+                  {
+                    "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0",
+                    "purpose": "只读机制边界材料",
+                    "scope": "仅合成合同验收",
+                    "limitations": [
+                      "不运行其中代码形似文本"
+                    ]
+                  }
+                ]
+              },
+              "declared_fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073"
+            },
+            "fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073",
+            "category": {
+              "state": "known",
+              "value": "metric_definition"
+            },
+            "semantics": [
+              {
+                "reference": {
+                  "sha256": "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace",
+                  "schema_id": "urn:knowledge-semantics:0.1",
+                  "schema_version": "0.1.0"
+                },
+                "state": "not_requested"
+              }
+            ],
+            "issues": []
+          },
+          {
+            "index": 1,
+            "state": "valid",
+            "item": {
+              "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+              "item_id": "synthetic-rule",
+              "item_version": 1,
+              "snapshot": {
+                "name": "合成人工复核规则",
+                "body": {
+                  "sha256": "ac2a9dedfc85d94eb10bdadd26765cb936f5d9c1f2e0dab4c689e3c498b378d6",
+                  "media_type": "text/markdown",
+                  "coverage": "full"
+                },
+                "category": "business_rule",
+                "summary": "可复算合成样例，不是已确认业务结论",
+                "language": "zh-CN",
+                "tags": [
+                  "合成",
+                  "合同验收"
+                ],
+                "applicability": {
+                  "scope": "离线合同测试",
+                  "conditions": [
+                    "不得作为真实经营依据"
+                  ]
+                },
+                "limitations": [
+                  "不证明专业质量、企业效力或真实效果"
+                ],
+                "sources": [
+                  {
+                    "source_id": "synthetic-source",
+                    "representation": "original_bytes",
+                    "title": "实际随包合成 JSON",
+                    "origin": "本仓编写的合成测试材料",
+                    "source_version": "fixture-1",
+                    "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+                    "location": {
+                      "field_pointer": "/synthetic_record/status"
+                    },
+                    "rights": {
+                      "status": "asserted",
+                      "allowed_uses": [
+                        "local_reference"
+                      ],
+                      "scope": "contract_test_only",
+                      "basis": "仅本包合成数据的用途声明；接收侧仍独立核资格"
+                    }
+                  }
+                ],
+                "semantics": [
+                  {
+                    "sha256": "c86e8df2063a1e019dad9c555fe2393b4c9a70446a4cb793b26decc529a68112",
+                    "schema_id": "urn:knowledge-semantics:0.1",
+                    "schema_version": "0.1.0"
+                  }
+                ],
+                "verification": [
+                  {
+                    "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0",
+                    "purpose": "只读机制边界材料",
+                    "scope": "仅合成合同验收",
+                    "limitations": [
+                      "不运行其中代码形似文本"
+                    ]
+                  }
+                ],
+                "dependencies": [
+                  {
+                    "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+                    "item_id": "synthetic-definition",
+                    "item_version": 1,
+                    "expected_fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073",
+                    "required_for": "body",
+                    "strength": "required",
+                    "scope": "本包合成定义的准确v1完整声明"
+                  }
+                ]
+              },
+              "declared_fingerprint": "4f8cc293d1645340dcd98887e57705eb83fbce57e870a0c150829fcb2a53ae41"
+            },
+            "fingerprint": "4f8cc293d1645340dcd98887e57705eb83fbce57e870a0c150829fcb2a53ae41",
+            "category": {
+              "state": "known",
+              "value": "business_rule"
+            },
+            "semantics": [
+              {
+                "reference": {
+                  "sha256": "c86e8df2063a1e019dad9c555fe2393b4c9a70446a4cb793b26decc529a68112",
+                  "schema_id": "urn:knowledge-semantics:0.1",
+                  "schema_version": "0.1.0"
+                },
+                "state": "not_requested"
+              }
+            ],
+            "issues": []
+          },
+          {
+            "index": 2,
+            "state": "valid",
+            "item": {
+              "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+              "item_id": "synthetic-field-mapping",
+              "item_version": 1,
+              "snapshot": {
+                "name": "合成状态字段映射",
+                "body": {
+                  "sha256": "4a9631a91a28b7277ef402a71863b41189671d606785b121055dd97faf098a25",
+                  "media_type": "text/markdown",
+                  "coverage": "full"
+                },
+                "category": "data_description",
+                "summary": "可复算合成样例，不是已确认业务结论",
+                "language": "zh-CN",
+                "tags": [
+                  "合成",
+                  "合同验收"
+                ],
+                "applicability": {
+                  "scope": "离线合同测试",
+                  "conditions": [
+                    "不得作为真实经营依据"
+                  ]
+                },
+                "limitations": [
+                  "不证明专业质量、企业效力或真实效果"
+                ],
+                "sources": [
+                  {
+                    "source_id": "synthetic-source",
+                    "representation": "original_bytes",
+                    "title": "实际随包合成 JSON",
+                    "origin": "本仓编写的合成测试材料",
+                    "source_version": "fixture-1",
+                    "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+                    "location": {
+                      "field_pointer": "/synthetic_record/status"
+                    },
+                    "rights": {
+                      "status": "asserted",
+                      "allowed_uses": [
+                        "local_reference"
+                      ],
+                      "scope": "contract_test_only",
+                      "basis": "仅本包合成数据的用途声明；接收侧仍独立核资格"
+                    }
+                  }
+                ],
+                "semantics": [
+                  {
+                    "sha256": "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74",
+                    "schema_id": "urn:knowledge-semantics:0.1",
+                    "schema_version": "0.1.0"
+                  }
+                ],
+                "verification": [
+                  {
+                    "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0",
+                    "purpose": "只读机制边界材料",
+                    "scope": "仅合成合同验收",
+                    "limitations": [
+                      "不运行其中代码形似文本"
+                    ]
+                  }
+                ],
+                "dependencies": [
+                  {
+                    "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+                    "item_id": "synthetic-definition",
+                    "item_version": 1,
+                    "expected_fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073",
+                    "required_for": "semantics",
+                    "strength": "required",
+                    "scope": "本包合成定义的准确v1完整声明"
+                  }
+                ]
+              },
+              "declared_fingerprint": "fc4d9597c2810d69394e452ca6a9d49c91e93f24145405565d4ae5604e73ce3b"
+            },
+            "fingerprint": "fc4d9597c2810d69394e452ca6a9d49c91e93f24145405565d4ae5604e73ce3b",
+            "category": {
+              "state": "known",
+              "value": "data_description"
+            },
+            "semantics": [
+              {
+                "reference": {
+                  "sha256": "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74",
+                  "schema_id": "urn:knowledge-semantics:0.1",
+                  "schema_version": "0.1.0"
+                },
+                "state": "not_requested"
+              }
+            ],
+            "issues": []
+          }
+        ],
+        "issues": [],
+        "checks": {
+          "payload": "not_checked",
+          "dependencies": "not_checked",
+          "source": "unverified",
+          "knowledge": "not_requested",
+          "semantics": "not_requested"
+        }
+      },
+      "files": [
+        {
+          "path": "content/synthetic-definition.md",
+          "sha256": "972bdb458e3351c9ba53f550528f4c313eeb2121c0e4f6eef7dcd99fb526f890",
+          "sizeBytes": 153,
+          "mediaType": "text/markdown",
+          "state": "verified"
+        },
+        {
+          "path": "content/synthetic-field-mapping.md",
+          "sha256": "4a9631a91a28b7277ef402a71863b41189671d606785b121055dd97faf098a25",
+          "sizeBytes": 147,
+          "mediaType": "text/markdown",
+          "state": "verified"
+        },
+        {
+          "path": "content/synthetic-rule.md",
+          "sha256": "ac2a9dedfc85d94eb10bdadd26765cb936f5d9c1f2e0dab4c689e3c498b378d6",
+          "sizeBytes": 129,
+          "mediaType": "text/markdown",
+          "state": "verified"
+        },
+        {
+          "path": "evidence/synthetic-record.json",
+          "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+          "sizeBytes": 122,
+          "mediaType": "application/json",
+          "state": "verified"
+        },
+        {
+          "path": "semantics/synthetic-definition.json",
+          "sha256": "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace",
+          "sizeBytes": 724,
+          "mediaType": "application/json",
+          "state": "verified"
+        },
+        {
+          "path": "semantics/synthetic-field-mapping.json",
+          "sha256": "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74",
+          "sizeBytes": 1374,
+          "mediaType": "application/json",
+          "state": "verified"
+        },
+        {
+          "path": "semantics/synthetic-rule.json",
+          "sha256": "c86e8df2063a1e019dad9c555fe2393b4c9a70446a4cb793b26decc529a68112",
+          "sizeBytes": 1252,
+          "mediaType": "application/json",
+          "state": "verified"
+        },
+        {
+          "path": "verification/read-only.txt",
+          "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0",
+          "sizeBytes": 166,
+          "mediaType": "text/plain",
+          "state": "verified"
+        }
+      ],
+      "undeclaredFiles": [],
+      "items": [
+        {
+          "index": 0,
+          "body": "available",
+          "bodyPreview": "# 合成有效记录定义\n\n仅用于离线合同机制验收。\n把合成记录 status=confirmed 声明为有效；不是现实企业的指标口径。\n",
+          "bodyCharacters": 67,
+          "dependencies": [],
+          "semantics": [
+            {
+              "sha256": "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace",
+              "state": "checked",
+              "inspection": {
+                "contract": "aurora.knowledge-semantics-inspection/1",
+                "structure": "valid",
+                "declaration": {
+                  "schema_id": "urn:knowledge-semantics:0.1",
+                  "schema_version": "0.1.0",
+                  "objects": [
+                    {
+                      "id": "synthetic-definition",
+                      "type": "metric",
+                      "name": "合成有效记录定义",
+                      "source_refs": [
+                        "synthetic-source"
+                      ],
+                      "conditions": [
+                        "仅合成合同测试"
+                      ],
+                      "limitations": [
+                        "不是实际企业规则或真实收益证据"
+                      ],
+                      "definition": "status=confirmed 的合成定义",
+                      "formula_text": "COUNT(synthetic_record.status == \"confirmed\")",
+                      "declarative_ir": {
+                        "operator": "count",
+                        "test_only": true
+                      },
+                      "unit": "条",
+                      "grain": "合成批次",
+                      "period": "fixture-only"
+                    }
+                  ]
+                },
+                "declarationDigest": "b9084c3cb207b85a1c100a2ac6f9e22892a1dee18e452ecbfd03f2b555d7d10a",
+                "issues": [],
+                "activation": "not_requested",
+                "source": "unverified"
+              }
+            }
+          ],
+          "sources": [
+            {
+              "sourceId": "synthetic-source",
+              "representation": "original_bytes",
+              "material": "verified",
+              "rights": "asserted",
+              "trust": "unverified"
+            }
+          ],
+          "problems": []
+        },
+        {
+          "index": 1,
+          "body": "available",
+          "bodyPreview": "# 合成人工复核规则\n\n仅用于离线合同机制验收。\n合成规则要求人工复核；不执行任何业务动作。\n",
+          "bodyCharacters": 47,
+          "dependencies": [
+            {
+              "reference": {
+                "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+                "item_id": "synthetic-definition",
+                "item_version": 1,
+                "expected_fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073"
+              },
+              "requiredFor": "body",
+              "strength": "required",
+              "state": "available",
+              "scope": "本包合成定义的准确v1完整声明"
+            }
+          ],
+          "semantics": [
+            {
+              "sha256": "c86e8df2063a1e019dad9c555fe2393b4c9a70446a4cb793b26decc529a68112",
+              "state": "checked",
+              "inspection": {
+                "contract": "aurora.knowledge-semantics-inspection/1",
+                "structure": "valid",
+                "declaration": {
+                  "schema_id": "urn:knowledge-semantics:0.1",
+                  "schema_version": "0.1.0",
+                  "objects": [
+                    {
+                      "id": "synthetic-rule",
+                      "type": "rule",
+                      "name": "合成人工复核规则",
+                      "source_refs": [
+                        "synthetic-source"
+                      ],
+                      "conditions": [
+                        "仅合成合同测试"
+                      ],
+                      "limitations": [
+                        "不是实际企业规则或真实收益证据"
+                      ],
+                      "preconditions": [
+                        "由人核对真实业务条件；本包不执行"
+                      ]
+                    }
+                  ],
+                  "statements": [
+                    {
+                      "statement_id": "synthetic-rule-relation",
+                      "assertion_kind": "candidate",
+                      "subject": {
+                        "id": "synthetic-rule"
+                      },
+                      "predicate": "depends_on",
+                      "object": {
+                        "external": {
+                          "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+                          "item_id": "synthetic-definition",
+                          "item_version": 1,
+                          "expected_fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073"
+                        },
+                        "object_id": "synthetic-definition"
+                      },
+                      "source_refs": [
+                        "synthetic-source"
+                      ],
+                      "conditions": [
+                        "仅合成测试"
+                      ],
+                      "limitations": [
+                        "未做专业质量评价"
+                      ]
+                    }
+                  ]
+                },
+                "declarationDigest": "31d39feb2710ea43606fcef8d67d473240cba4e6152950bbd321d3c7a9ac4e23",
+                "issues": [
+                  {
+                    "code": "EXTERNAL_REFERENCE_UNCHECKED",
+                    "path": "/statements/0/object",
+                    "scope": "semantics",
+                    "severity": "warning"
+                  }
+                ],
+                "activation": "not_requested",
+                "source": "unverified"
+              }
+            }
+          ],
+          "sources": [
+            {
+              "sourceId": "synthetic-source",
+              "representation": "original_bytes",
+              "material": "verified",
+              "rights": "asserted",
+              "trust": "unverified"
+            }
+          ],
+          "problems": []
+        },
+        {
+          "index": 2,
+          "body": "available",
+          "bodyPreview": "# 合成状态字段映射\n\n仅用于离线合同机制验收。\nsynthetic_record/status 仅是合成字段位置，不连接或查询数据库。\n",
+          "bodyCharacters": 69,
+          "dependencies": [
+            {
+              "reference": {
+                "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+                "item_id": "synthetic-definition",
+                "item_version": 1,
+                "expected_fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073"
+              },
+              "requiredFor": "semantics",
+              "strength": "required",
+              "state": "available",
+              "scope": "本包合成定义的准确v1完整声明"
+            }
+          ],
+          "semantics": [
+            {
+              "sha256": "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74",
+              "state": "checked",
+              "inspection": {
+                "contract": "aurora.knowledge-semantics-inspection/1",
+                "structure": "valid",
+                "declaration": {
+                  "schema_id": "urn:knowledge-semantics:0.1",
+                  "schema_version": "0.1.0",
+                  "objects": [
+                    {
+                      "id": "synthetic-field-mapping",
+                      "type": "field_mapping",
+                      "name": "合成状态字段映射",
+                      "source_refs": [
+                        "synthetic-source"
+                      ],
+                      "conditions": [
+                        "仅合成合同测试"
+                      ],
+                      "limitations": [
+                        "不是实际企业规则或真实收益证据"
+                      ],
+                      "data_source": "本包合成 JSON",
+                      "field_pointer": "/synthetic_record/status",
+                      "business_meaning": "只描述合成字段，不授予任何数据库读取能力"
+                    }
+                  ],
+                  "statements": [
+                    {
+                      "statement_id": "synthetic-field-mapping-relation",
+                      "assertion_kind": "explicit",
+                      "subject": {
+                        "id": "synthetic-field-mapping"
+                      },
+                      "predicate": "maps_to",
+                      "object": {
+                        "external": {
+                          "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+                          "item_id": "synthetic-definition",
+                          "item_version": 1,
+                          "expected_fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073"
+                        },
+                        "object_id": "synthetic-definition"
+                      },
+                      "source_refs": [
+                        "synthetic-source"
+                      ],
+                      "conditions": [
+                        "仅合成测试"
+                      ],
+                      "limitations": [
+                        "未做专业质量评价"
+                      ]
+                    }
+                  ]
+                },
+                "declarationDigest": "a2b33888e57e568a6c8f7f7b99ce27a3acac917f88fdf85fdb94de86065cce56",
+                "issues": [
+                  {
+                    "code": "EXTERNAL_REFERENCE_UNCHECKED",
+                    "path": "/statements/0/object",
+                    "scope": "semantics",
+                    "severity": "warning"
+                  }
+                ],
+                "activation": "not_requested",
+                "source": "unverified"
+              }
+            }
+          ],
+          "sources": [
+            {
+              "sourceId": "synthetic-source",
+              "representation": "original_bytes",
+              "material": "verified",
+              "rights": "asserted",
+              "trust": "unverified"
+            }
+          ],
+          "problems": []
+        }
+      ],
+      "problems": [],
+      "checks": {
+        "payload": "checked",
+        "dependencies": "checked",
+        "source": "unverified",
+        "knowledge": "not_requested",
+        "semantics": "not_requested"
+      }
+    },
+    "materials": [
+      {
+        "path": "normal-three.zip",
+        "role": "transport",
+        "state": "saved",
+        "reason": null,
+        "content": {
+          "purpose": "knowledge_package_transport",
+          "id": "74ac5064-ee52-4660-8b45-9e2acc27184f",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "operationId": "509b4975-3da8-404f-9a65-f4a8e271d8ba",
+          "name": "normal-three.zip",
+          "sizeBytes": 15338,
+          "sha256": "70290e2e1e692b56471379bae97d867caa32c4997224bc7d695262440ebae615",
+          "mediaType": "application/zip",
+          "representation": {
+            "kind": "original_bytes"
+          },
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "savedAt": "2026-12-11T14:45:58.048Z"
+        },
+        "operationId": "509b4975-3da8-404f-9a65-f4a8e271d8ba"
+      },
+      {
+        "path": "manifest.json",
+        "role": "manifest",
+        "state": "saved",
+        "reason": null,
+        "content": {
+          "id": "f1e911d0-11c9-489a-80ab-985f4e27c9f5",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "operationId": "d8aac04e-632c-4036-8da3-3eef221a0c2d",
+          "name": "manifest.json",
+          "sizeBytes": 10043,
+          "sha256": "9a0f61ce90fb1f12212d97c5a83142f762026d77b3cce7b153b7d65d491739da",
+          "mediaType": "application/json",
+          "representation": {
+            "kind": "original_bytes"
+          },
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "savedAt": "2026-12-11T14:45:58.060Z"
+        },
+        "operationId": "d8aac04e-632c-4036-8da3-3eef221a0c2d"
+      },
+      {
+        "path": "content/synthetic-definition.md",
+        "role": "payload",
+        "state": "saved",
+        "reason": null,
+        "content": {
+          "id": "e48fbd96-a31e-498f-8699-de59f0e152fb",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "operationId": "535820d5-9af5-440f-ae05-bde4aeed1a38",
+          "name": "synthetic-definition.md",
+          "sizeBytes": 153,
+          "sha256": "972bdb458e3351c9ba53f550528f4c313eeb2121c0e4f6eef7dcd99fb526f890",
+          "mediaType": "text/markdown",
+          "representation": {
+            "kind": "original_bytes"
+          },
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "savedAt": "2026-12-11T14:45:58.070Z"
+        },
+        "operationId": "535820d5-9af5-440f-ae05-bde4aeed1a38"
+      },
+      {
+        "path": "content/synthetic-field-mapping.md",
+        "role": "payload",
+        "state": "saved",
+        "reason": null,
+        "content": {
+          "id": "b8185bba-3489-40e1-a73e-7af91a11524f",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "operationId": "0df3b3f4-9ad4-485d-b213-a208f2030b53",
+          "name": "synthetic-field-mapping.md",
+          "sizeBytes": 147,
+          "sha256": "4a9631a91a28b7277ef402a71863b41189671d606785b121055dd97faf098a25",
+          "mediaType": "text/markdown",
+          "representation": {
+            "kind": "original_bytes"
+          },
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "savedAt": "2026-12-11T14:45:58.080Z"
+        },
+        "operationId": "0df3b3f4-9ad4-485d-b213-a208f2030b53"
+      },
+      {
+        "path": "content/synthetic-rule.md",
+        "role": "payload",
+        "state": "saved",
+        "reason": null,
+        "content": {
+          "id": "0e52a186-f960-4d1d-b2f5-37af9f6fd199",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "operationId": "2790eeaf-e587-4958-b7d1-aa513b1051d6",
+          "name": "synthetic-rule.md",
+          "sizeBytes": 129,
+          "sha256": "ac2a9dedfc85d94eb10bdadd26765cb936f5d9c1f2e0dab4c689e3c498b378d6",
+          "mediaType": "text/markdown",
+          "representation": {
+            "kind": "original_bytes"
+          },
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "savedAt": "2026-12-11T14:45:58.090Z"
+        },
+        "operationId": "2790eeaf-e587-4958-b7d1-aa513b1051d6"
+      },
+      {
+        "path": "evidence/synthetic-record.json",
+        "role": "payload",
+        "state": "saved",
+        "reason": null,
+        "content": {
+          "id": "3ef67ccf-26fd-4279-8350-422161deb60e",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "operationId": "b76208d6-9b95-4bd6-adf8-fd242abbc5f0",
+          "name": "synthetic-record.json",
+          "sizeBytes": 122,
+          "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+          "mediaType": "application/json",
+          "representation": {
+            "kind": "original_bytes"
+          },
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "savedAt": "2026-12-11T14:45:58.100Z"
+        },
+        "operationId": "b76208d6-9b95-4bd6-adf8-fd242abbc5f0"
+      },
+      {
+        "path": "semantics/synthetic-definition.json",
+        "role": "payload",
+        "state": "saved",
+        "reason": null,
+        "content": {
+          "id": "ad5a4f2c-28bc-47fa-a464-a639cdd1be16",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "operationId": "20d4bdf5-4734-40d0-981c-0fefafa57e33",
+          "name": "synthetic-definition.json",
+          "sizeBytes": 724,
+          "sha256": "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace",
+          "mediaType": "application/json",
+          "representation": {
+            "kind": "original_bytes"
+          },
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "savedAt": "2026-12-11T14:45:58.110Z"
+        },
+        "operationId": "20d4bdf5-4734-40d0-981c-0fefafa57e33"
+      },
+      {
+        "path": "semantics/synthetic-field-mapping.json",
+        "role": "payload",
+        "state": "saved",
+        "reason": null,
+        "content": {
+          "id": "7678bf0b-e4c0-49f5-8bef-b9c256995661",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "operationId": "164e88fe-8019-40f6-b05c-c10383656b47",
+          "name": "synthetic-field-mapping.json",
+          "sizeBytes": 1374,
+          "sha256": "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74",
+          "mediaType": "application/json",
+          "representation": {
+            "kind": "original_bytes"
+          },
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "savedAt": "2026-12-11T14:45:58.120Z"
+        },
+        "operationId": "164e88fe-8019-40f6-b05c-c10383656b47"
+      },
+      {
+        "path": "semantics/synthetic-rule.json",
+        "role": "payload",
+        "state": "saved",
+        "reason": null,
+        "content": {
+          "id": "28059f3a-ee0a-4cb5-a112-2c487b61567d",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "operationId": "02ff77fb-f554-4858-8f23-8c87ea08090b",
+          "name": "synthetic-rule.json",
+          "sizeBytes": 1252,
+          "sha256": "c86e8df2063a1e019dad9c555fe2393b4c9a70446a4cb793b26decc529a68112",
+          "mediaType": "application/json",
+          "representation": {
+            "kind": "original_bytes"
+          },
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "savedAt": "2026-12-11T14:45:58.132Z"
+        },
+        "operationId": "02ff77fb-f554-4858-8f23-8c87ea08090b"
+      },
+      {
+        "path": "verification/read-only.txt",
+        "role": "payload",
+        "state": "saved",
+        "reason": null,
+        "content": {
+          "id": "307c6d98-879d-4f48-85b9-844658ee584f",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "operationId": "33bdfa44-be66-4f88-afd1-efaf0d2c460e",
+          "name": "read-only.txt",
+          "sizeBytes": 166,
+          "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0",
+          "mediaType": "text/plain",
+          "representation": {
+            "kind": "original_bytes"
+          },
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "savedAt": "2026-12-11T14:45:58.141Z"
+        },
+        "operationId": "33bdfa44-be66-4f88-afd1-efaf0d2c460e"
+      }
+    ],
+    "actor": {
+      "kind": "local",
+      "id": "synthetic:kbase-schema16",
+      "name": "合成本地接收人"
+    },
+    "recordedAt": "2026-12-11T14:45:58.145Z",
+    "knowledge": "not_requested",
+    "semantics": "not_requested"
+  },
+  "tableCount": 77,
+  "goalReceipts": [
+    {
+      "input": {
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "operationId": "abb53e8d-f7cf-436b-a6f0-2753ba2f4dfe",
+        "action": "create",
+        "name": "既存准确定义21",
+        "purpose": "原业务定义：完整保留\r\n",
+        "criterion": "确认标准21",
+        "scope": "原范围",
+        "period": "原期间"
+      },
+      "receipt": {
+        "contract": "aurora.goal-mutation/1",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "operationId": "abb53e8d-f7cf-436b-a6f0-2753ba2f4dfe",
+        "definition": {
+          "id": "86065c9b-97a5-4b1a-a706-0df47fd3c534",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "code": "GOAL-002",
+          "version": 1,
+          "revision": 1,
+          "name": "既存准确定义21",
+          "purpose": "原业务定义：完整保留\r\n",
+          "criterion": "确认标准21",
+          "scope": "原范围",
+          "period": "原期间",
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "recordedAt": "2026-12-11T18:02:08.222Z"
+        }
+      }
+    },
+    {
+      "input": {
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "operationId": "83fc3d41-d465-452c-8d2a-78557674530a",
+        "action": "revise",
+        "name": "准确定义v2：不改Case旧版",
+        "purpose": "原业务定义：完整保留\r\n",
+        "criterion": "修订后标准",
+        "scope": "原范围",
+        "period": "原期间",
+        "goalId": "86065c9b-97a5-4b1a-a706-0df47fd3c534",
+        "expectedRevision": 1
+      },
+      "receipt": {
+        "contract": "aurora.goal-mutation/1",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "operationId": "83fc3d41-d465-452c-8d2a-78557674530a",
+        "definition": {
+          "id": "86065c9b-97a5-4b1a-a706-0df47fd3c534",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "code": "GOAL-002",
+          "version": 2,
+          "revision": 2,
+          "name": "准确定义v2：不改Case旧版",
+          "purpose": "原业务定义：完整保留\r\n",
+          "criterion": "修订后标准",
+          "scope": "原范围",
+          "period": "原期间",
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "recordedAt": "2026-12-11T18:02:08.228Z"
+        }
+      }
+    }
+  ],
+  "goalLink": {
+    "input": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "630a95ce-76ae-41f2-9801-7fe29e6333ef",
+      "caseId": "3ccf4877-efc2-4aa8-aecd-58eb42a92cfc",
+      "expectedRevision": 1,
+      "goalId": "86065c9b-97a5-4b1a-a706-0df47fd3c534",
+      "version": 1
+    },
+    "receipt": {
+      "contract": "aurora.goal-link/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "630a95ce-76ae-41f2-9801-7fe29e6333ef",
+      "item": {
+        "kind": "case",
+        "id": "3ccf4877-efc2-4aa8-aecd-58eb42a92cfc",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "code": "C-000002",
+        "name": "准确旧目标Case21",
+        "creator": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "revision": 2,
+        "createdAt": "2026-12-11T18:02:08.233Z",
+        "updatedAt": "2026-12-11T18:02:08.239Z",
+        "background": "",
+        "expectedOutcome": "",
+        "priority": "normal",
+        "status": "active",
+        "round": 1
+      },
+      "relation": {
+        "id": "5014f106-3228-4380-b8d5-def5d8c11e8c",
+        "caseId": "3ccf4877-efc2-4aa8-aecd-58eb42a92cfc",
+        "goalId": "86065c9b-97a5-4b1a-a706-0df47fd3c534",
+        "version": 1,
+        "caseRevision": 2,
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-11T18:02:08.239Z"
+      }
+    }
+  },
+  "reception": {
+    "input": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "386131fc-32ae-42dd-8808-2bde25d806a3",
+      "intent": "receive_knowledge",
+      "material": {
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "operationId": "0ef8fa43-aa93-4f14-a8ce-7908b40ff660",
+        "intent": "save_materials",
+        "source": {
+          "kind": "zip",
+          "name": "normal-three.zip",
+          "sizeBytes": 15338,
+          "sha256": "70290e2e1e692b56471379bae97d867caa32c4997224bc7d695262440ebae615"
+        },
+        "inspectionDigest": "11e6e11ae22081747095dee9f142ab4fa77ff0504e368927d44ff9fdc60e44ce",
+        "selectedPaths": [
+          "manifest.json",
+          "content/synthetic-definition.md",
+          "content/synthetic-field-mapping.md",
+          "content/synthetic-rule.md",
+          "evidence/synthetic-record.json",
+          "semantics/synthetic-definition.json",
+          "semantics/synthetic-field-mapping.json",
+          "semantics/synthetic-rule.json",
+          "verification/read-only.txt"
+        ]
+      },
+      "originOperationId": null,
+      "items": [
+        {
+          "index": 0,
+          "external": {
+            "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+            "item_id": "synthetic-definition",
+            "item_version": 1,
+            "fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073"
+          },
+          "action": "new",
+          "id": "d70e21e5-6520-412a-8e52-119dddfd7170",
+          "baseline": null,
+          "scope": "body_declarations",
+          "relation": "original",
+          "snapshot": null,
+          "reason": ""
+        },
+        {
+          "index": 1,
+          "external": {
+            "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+            "item_id": "synthetic-rule",
+            "item_version": 1,
+            "fingerprint": "4f8cc293d1645340dcd98887e57705eb83fbce57e870a0c150829fcb2a53ae41"
+          },
+          "action": "new",
+          "id": "706b83d1-4d4e-459a-953e-a017e30b78e0",
+          "baseline": null,
+          "scope": "body_declarations",
+          "relation": "original",
+          "snapshot": null,
+          "reason": ""
+        },
+        {
+          "index": 2,
+          "external": {
+            "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+            "item_id": "synthetic-field-mapping",
+            "item_version": 1,
+            "fingerprint": "fc4d9597c2810d69394e452ca6a9d49c91e93f24145405565d4ae5604e73ce3b"
+          },
+          "action": "new",
+          "id": "3d469f27-942e-4f16-a02a-caf7d6d17a81",
+          "baseline": null,
+          "scope": "body_declarations",
+          "relation": "original",
+          "snapshot": null,
+          "reason": ""
+        }
+      ]
+    },
+    "receipt": {
+      "contract": "aurora.knowledge-reception-receipt/1",
+      "receiptId": "78446721-a398-45d7-836d-479faa6ed4c0",
+      "operationId": "386131fc-32ae-42dd-8808-2bde25d806a3",
+      "requestDigest": "d3aa1eb6fd8180f0eb873488271fa8eb078d4ca0e5e74460c49b78ee4852e0a6",
+      "workspaceRef": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "package": {
+        "producer_id": "urn:uuid:22222222-2222-4222-8222-222222222222",
+        "package_id": "synthetic-contract-suite",
+        "package_version": 1,
+        "manifestDigest": "15ba069335b1bfbb004da3652fdc1fd269c1ea9581e33b377472496f6acb4ba4"
+      },
+      "items": [
+        {
+          "index": 0,
+          "external": {
+            "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+            "item_id": "synthetic-definition",
+            "item_version": 1,
+            "fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073"
+          },
+          "knowledge": {
+            "state": "accepted",
+            "local": {
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "id": "d70e21e5-6520-412a-8e52-119dddfd7170",
+              "version": 1,
+              "fingerprint": "097cadab35f1778ba2d3b5d8298b6676f7026c71aa2485400eb4aa2d10fd29e4"
+            }
+          },
+          "semantics": {
+            "state": "not_requested",
+            "reason": "未启用语义引擎。"
+          },
+          "reason": null,
+          "actualScope": [
+            "body",
+            "declared_metadata",
+            "exact_source",
+            "declared_semantics",
+            "declared_verification"
+          ],
+          "nextStep": null,
+          "materials": [
+            {
+              "purpose": "knowledge_package_transport",
+              "id": "571ea336-b0fa-4ede-981d-72507a32badc",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "1f6cb747-4ef9-4e03-8599-fae51dd6e22e",
+              "name": "normal-three.zip",
+              "sizeBytes": 15338,
+              "sha256": "70290e2e1e692b56471379bae97d867caa32c4997224bc7d695262440ebae615",
+              "mediaType": "application/zip",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.322Z"
+            },
+            {
+              "id": "70efde2f-1981-4859-aa04-4a3f06b63c90",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "d398263d-58dc-439f-ab28-70c8d32631c7",
+              "name": "manifest.json",
+              "sizeBytes": 10043,
+              "sha256": "9a0f61ce90fb1f12212d97c5a83142f762026d77b3cce7b153b7d65d491739da",
+              "mediaType": "application/json",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.339Z"
+            },
+            {
+              "id": "0432ca55-876d-40f5-aec5-f0df617b84db",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "77efb8bf-4bd4-4ed8-975a-7c414e60151d",
+              "name": "synthetic-definition.md",
+              "sizeBytes": 153,
+              "sha256": "972bdb458e3351c9ba53f550528f4c313eeb2121c0e4f6eef7dcd99fb526f890",
+              "mediaType": "text/markdown",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.359Z"
+            },
+            {
+              "id": "93fad1e3-0a54-4029-88e4-422b6f1ad1ef",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "3b404d4c-da59-4a60-a69c-3e0fcc61b82f",
+              "name": "synthetic-field-mapping.md",
+              "sizeBytes": 147,
+              "sha256": "4a9631a91a28b7277ef402a71863b41189671d606785b121055dd97faf098a25",
+              "mediaType": "text/markdown",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.394Z"
+            },
+            {
+              "id": "20571f67-6bdf-49e9-b53a-35a777e681e2",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "e32209c2-0f8e-414b-85d9-de70bc0b64fe",
+              "name": "synthetic-rule.md",
+              "sizeBytes": 129,
+              "sha256": "ac2a9dedfc85d94eb10bdadd26765cb936f5d9c1f2e0dab4c689e3c498b378d6",
+              "mediaType": "text/markdown",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.425Z"
+            },
+            {
+              "id": "c0e84286-f3b9-4cbd-b09d-eb697ec14524",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "586646c7-a6ae-42aa-b5cd-a755ebc070a9",
+              "name": "synthetic-record.json",
+              "sizeBytes": 122,
+              "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+              "mediaType": "application/json",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.443Z"
+            },
+            {
+              "id": "7b01b450-4235-4ce3-ac64-b791a01fbe73",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "e0b86d62-cb86-434a-8845-dfb0d615800f",
+              "name": "synthetic-definition.json",
+              "sizeBytes": 724,
+              "sha256": "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace",
+              "mediaType": "application/json",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.470Z"
+            },
+            {
+              "id": "75a1271a-291f-445b-8303-64573e019472",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "110a84f1-a891-4213-9ac3-ea1056af830d",
+              "name": "synthetic-field-mapping.json",
+              "sizeBytes": 1374,
+              "sha256": "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74",
+              "mediaType": "application/json",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.498Z"
+            },
+            {
+              "id": "520e881a-de00-4cf0-9d2b-d1593c44ff1c",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "be9bb8f3-37ba-441e-98c2-2e9ba981c6e1",
+              "name": "synthetic-rule.json",
+              "sizeBytes": 1252,
+              "sha256": "c86e8df2063a1e019dad9c555fe2393b4c9a70446a4cb793b26decc529a68112",
+              "mediaType": "application/json",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.525Z"
+            },
+            {
+              "id": "49b9b855-b685-45b4-9022-c0902dc14dcb",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "0cc3de99-57f6-4cdf-84c2-4d84eb208878",
+              "name": "read-only.txt",
+              "sizeBytes": 166,
+              "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0",
+              "mediaType": "text/plain",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.558Z"
+            }
+          ],
+          "sourceMapping": {
+            "external": {
+              "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+              "item_id": "synthetic-definition",
+              "item_version": 1,
+              "fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073"
+            },
+            "local": {
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "id": "d70e21e5-6520-412a-8e52-119dddfd7170",
+              "version": 1,
+              "fingerprint": "097cadab35f1778ba2d3b5d8298b6676f7026c71aa2485400eb4aa2d10fd29e4"
+            },
+            "relation": "original",
+            "originId": "384bc891-0241-4caf-be61-5406e534b9a4",
+            "sourceReference": {
+              "kind": "package",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "id": "172e4358-917b-4781-a5bb-509060c3f9d9",
+              "version": 1,
+              "fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073"
+            }
+          },
+          "externalConfirmation": null
+        },
+        {
+          "index": 1,
+          "external": {
+            "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+            "item_id": "synthetic-rule",
+            "item_version": 1,
+            "fingerprint": "4f8cc293d1645340dcd98887e57705eb83fbce57e870a0c150829fcb2a53ae41"
+          },
+          "knowledge": {
+            "state": "accepted",
+            "local": {
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "id": "706b83d1-4d4e-459a-953e-a017e30b78e0",
+              "version": 1,
+              "fingerprint": "993f4a76d728e0fc53df82da09dd681abbddc4837dd5582534c6f3a6d7230e04"
+            }
+          },
+          "semantics": {
+            "state": "not_requested",
+            "reason": "未启用语义引擎。"
+          },
+          "reason": null,
+          "actualScope": [
+            "body",
+            "declared_metadata",
+            "exact_source",
+            "declared_semantics",
+            "declared_verification"
+          ],
+          "nextStep": null,
+          "materials": [
+            {
+              "purpose": "knowledge_package_transport",
+              "id": "571ea336-b0fa-4ede-981d-72507a32badc",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "1f6cb747-4ef9-4e03-8599-fae51dd6e22e",
+              "name": "normal-three.zip",
+              "sizeBytes": 15338,
+              "sha256": "70290e2e1e692b56471379bae97d867caa32c4997224bc7d695262440ebae615",
+              "mediaType": "application/zip",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.322Z"
+            },
+            {
+              "id": "70efde2f-1981-4859-aa04-4a3f06b63c90",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "d398263d-58dc-439f-ab28-70c8d32631c7",
+              "name": "manifest.json",
+              "sizeBytes": 10043,
+              "sha256": "9a0f61ce90fb1f12212d97c5a83142f762026d77b3cce7b153b7d65d491739da",
+              "mediaType": "application/json",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.339Z"
+            },
+            {
+              "id": "0432ca55-876d-40f5-aec5-f0df617b84db",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "77efb8bf-4bd4-4ed8-975a-7c414e60151d",
+              "name": "synthetic-definition.md",
+              "sizeBytes": 153,
+              "sha256": "972bdb458e3351c9ba53f550528f4c313eeb2121c0e4f6eef7dcd99fb526f890",
+              "mediaType": "text/markdown",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.359Z"
+            },
+            {
+              "id": "93fad1e3-0a54-4029-88e4-422b6f1ad1ef",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "3b404d4c-da59-4a60-a69c-3e0fcc61b82f",
+              "name": "synthetic-field-mapping.md",
+              "sizeBytes": 147,
+              "sha256": "4a9631a91a28b7277ef402a71863b41189671d606785b121055dd97faf098a25",
+              "mediaType": "text/markdown",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.394Z"
+            },
+            {
+              "id": "20571f67-6bdf-49e9-b53a-35a777e681e2",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "e32209c2-0f8e-414b-85d9-de70bc0b64fe",
+              "name": "synthetic-rule.md",
+              "sizeBytes": 129,
+              "sha256": "ac2a9dedfc85d94eb10bdadd26765cb936f5d9c1f2e0dab4c689e3c498b378d6",
+              "mediaType": "text/markdown",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.425Z"
+            },
+            {
+              "id": "c0e84286-f3b9-4cbd-b09d-eb697ec14524",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "586646c7-a6ae-42aa-b5cd-a755ebc070a9",
+              "name": "synthetic-record.json",
+              "sizeBytes": 122,
+              "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+              "mediaType": "application/json",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.443Z"
+            },
+            {
+              "id": "7b01b450-4235-4ce3-ac64-b791a01fbe73",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "e0b86d62-cb86-434a-8845-dfb0d615800f",
+              "name": "synthetic-definition.json",
+              "sizeBytes": 724,
+              "sha256": "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace",
+              "mediaType": "application/json",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.470Z"
+            },
+            {
+              "id": "75a1271a-291f-445b-8303-64573e019472",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "110a84f1-a891-4213-9ac3-ea1056af830d",
+              "name": "synthetic-field-mapping.json",
+              "sizeBytes": 1374,
+              "sha256": "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74",
+              "mediaType": "application/json",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.498Z"
+            },
+            {
+              "id": "520e881a-de00-4cf0-9d2b-d1593c44ff1c",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "be9bb8f3-37ba-441e-98c2-2e9ba981c6e1",
+              "name": "synthetic-rule.json",
+              "sizeBytes": 1252,
+              "sha256": "c86e8df2063a1e019dad9c555fe2393b4c9a70446a4cb793b26decc529a68112",
+              "mediaType": "application/json",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.525Z"
+            },
+            {
+              "id": "49b9b855-b685-45b4-9022-c0902dc14dcb",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "0cc3de99-57f6-4cdf-84c2-4d84eb208878",
+              "name": "read-only.txt",
+              "sizeBytes": 166,
+              "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0",
+              "mediaType": "text/plain",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.558Z"
+            }
+          ],
+          "sourceMapping": {
+            "external": {
+              "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+              "item_id": "synthetic-rule",
+              "item_version": 1,
+              "fingerprint": "4f8cc293d1645340dcd98887e57705eb83fbce57e870a0c150829fcb2a53ae41"
+            },
+            "local": {
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "id": "706b83d1-4d4e-459a-953e-a017e30b78e0",
+              "version": 1,
+              "fingerprint": "993f4a76d728e0fc53df82da09dd681abbddc4837dd5582534c6f3a6d7230e04"
+            },
+            "relation": "original",
+            "originId": "384bc891-0241-4caf-be61-5406e534b9a4",
+            "sourceReference": {
+              "kind": "package",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "id": "c848d0fc-ac92-4bd6-8720-068ad8644c45",
+              "version": 1,
+              "fingerprint": "4f8cc293d1645340dcd98887e57705eb83fbce57e870a0c150829fcb2a53ae41"
+            }
+          },
+          "externalConfirmation": null
+        },
+        {
+          "index": 2,
+          "external": {
+            "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+            "item_id": "synthetic-field-mapping",
+            "item_version": 1,
+            "fingerprint": "fc4d9597c2810d69394e452ca6a9d49c91e93f24145405565d4ae5604e73ce3b"
+          },
+          "knowledge": {
+            "state": "accepted",
+            "local": {
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "id": "3d469f27-942e-4f16-a02a-caf7d6d17a81",
+              "version": 1,
+              "fingerprint": "a1461fbf77c44e32b1ec7341cbd9c056e109b8eba57ad53f1a0f887d4039e5a3"
+            }
+          },
+          "semantics": {
+            "state": "not_requested",
+            "reason": "未启用语义引擎。"
+          },
+          "reason": null,
+          "actualScope": [
+            "body",
+            "declared_metadata",
+            "exact_source",
+            "declared_semantics",
+            "declared_verification"
+          ],
+          "nextStep": null,
+          "materials": [
+            {
+              "purpose": "knowledge_package_transport",
+              "id": "571ea336-b0fa-4ede-981d-72507a32badc",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "1f6cb747-4ef9-4e03-8599-fae51dd6e22e",
+              "name": "normal-three.zip",
+              "sizeBytes": 15338,
+              "sha256": "70290e2e1e692b56471379bae97d867caa32c4997224bc7d695262440ebae615",
+              "mediaType": "application/zip",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.322Z"
+            },
+            {
+              "id": "70efde2f-1981-4859-aa04-4a3f06b63c90",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "d398263d-58dc-439f-ab28-70c8d32631c7",
+              "name": "manifest.json",
+              "sizeBytes": 10043,
+              "sha256": "9a0f61ce90fb1f12212d97c5a83142f762026d77b3cce7b153b7d65d491739da",
+              "mediaType": "application/json",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.339Z"
+            },
+            {
+              "id": "0432ca55-876d-40f5-aec5-f0df617b84db",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "77efb8bf-4bd4-4ed8-975a-7c414e60151d",
+              "name": "synthetic-definition.md",
+              "sizeBytes": 153,
+              "sha256": "972bdb458e3351c9ba53f550528f4c313eeb2121c0e4f6eef7dcd99fb526f890",
+              "mediaType": "text/markdown",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.359Z"
+            },
+            {
+              "id": "93fad1e3-0a54-4029-88e4-422b6f1ad1ef",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "3b404d4c-da59-4a60-a69c-3e0fcc61b82f",
+              "name": "synthetic-field-mapping.md",
+              "sizeBytes": 147,
+              "sha256": "4a9631a91a28b7277ef402a71863b41189671d606785b121055dd97faf098a25",
+              "mediaType": "text/markdown",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.394Z"
+            },
+            {
+              "id": "20571f67-6bdf-49e9-b53a-35a777e681e2",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "e32209c2-0f8e-414b-85d9-de70bc0b64fe",
+              "name": "synthetic-rule.md",
+              "sizeBytes": 129,
+              "sha256": "ac2a9dedfc85d94eb10bdadd26765cb936f5d9c1f2e0dab4c689e3c498b378d6",
+              "mediaType": "text/markdown",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.425Z"
+            },
+            {
+              "id": "c0e84286-f3b9-4cbd-b09d-eb697ec14524",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "586646c7-a6ae-42aa-b5cd-a755ebc070a9",
+              "name": "synthetic-record.json",
+              "sizeBytes": 122,
+              "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+              "mediaType": "application/json",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.443Z"
+            },
+            {
+              "id": "7b01b450-4235-4ce3-ac64-b791a01fbe73",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "e0b86d62-cb86-434a-8845-dfb0d615800f",
+              "name": "synthetic-definition.json",
+              "sizeBytes": 724,
+              "sha256": "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace",
+              "mediaType": "application/json",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.470Z"
+            },
+            {
+              "id": "75a1271a-291f-445b-8303-64573e019472",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "110a84f1-a891-4213-9ac3-ea1056af830d",
+              "name": "synthetic-field-mapping.json",
+              "sizeBytes": 1374,
+              "sha256": "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74",
+              "mediaType": "application/json",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.498Z"
+            },
+            {
+              "id": "520e881a-de00-4cf0-9d2b-d1593c44ff1c",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "be9bb8f3-37ba-441e-98c2-2e9ba981c6e1",
+              "name": "synthetic-rule.json",
+              "sizeBytes": 1252,
+              "sha256": "c86e8df2063a1e019dad9c555fe2393b4c9a70446a4cb793b26decc529a68112",
+              "mediaType": "application/json",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.525Z"
+            },
+            {
+              "id": "49b9b855-b685-45b4-9022-c0902dc14dcb",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "operationId": "0cc3de99-57f6-4cdf-84c2-4d84eb208878",
+              "name": "read-only.txt",
+              "sizeBytes": 166,
+              "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0",
+              "mediaType": "text/plain",
+              "representation": {
+                "kind": "original_bytes"
+              },
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "savedAt": "2026-12-11T18:02:08.558Z"
+            }
+          ],
+          "sourceMapping": {
+            "external": {
+              "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+              "item_id": "synthetic-field-mapping",
+              "item_version": 1,
+              "fingerprint": "fc4d9597c2810d69394e452ca6a9d49c91e93f24145405565d4ae5604e73ce3b"
+            },
+            "local": {
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "id": "3d469f27-942e-4f16-a02a-caf7d6d17a81",
+              "version": 1,
+              "fingerprint": "a1461fbf77c44e32b1ec7341cbd9c056e109b8eba57ad53f1a0f887d4039e5a3"
+            },
+            "relation": "original",
+            "originId": "384bc891-0241-4caf-be61-5406e534b9a4",
+            "sourceReference": {
+              "kind": "package",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "id": "9062cb8d-7423-4e1f-833d-ad6eddafd0a6",
+              "version": 1,
+              "fingerprint": "fc4d9597c2810d69394e452ca6a9d49c91e93f24145405565d4ae5604e73ce3b"
+            }
+          },
+          "externalConfirmation": null
+        }
+      ],
+      "actor": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "recordedAt": "2026-12-11T18:02:08.728Z"
+    }
+  },
+  "sourceTree": "5b1f1f962965da5d310c2e37baab1ce39ad8c5c5",
+  "g22": {
+    "definitionInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "c6e34840-6f94-4051-95e4-7ad31de3ef71",
+      "action": "create",
+      "name": "REFS前真实schema22目标",
+      "purpose": "冻结前已正式保存的目标定义\r\n原范围",
+      "criterion": "独立管理判断，原实绩不追改",
+      "scope": "合成范围22",
+      "period": "合成期间22",
+      "reason": "",
+      "details": {
+        "kind": "quantitative",
+        "direction": "lte",
+        "target": 0,
+        "unit": "件",
+        "owner": "",
+        "caliber": "合成口径22",
+        "source": "准确知识来源",
+        "confirmedBy": "",
+        "confirmedAt": null,
+        "sources": [
+          {
+            "kind": "knowledge",
+            "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+            "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+            "version": 1,
+            "fingerprint": "4c6f82536e592b242c370c0a6d134bf899ac675d0bd5d5f06a0e92e5f5faa90a"
+          }
+        ]
+      }
+    },
+    "definitionReceipt": {
+      "contract": "aurora.goal-mutation/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "c6e34840-6f94-4051-95e4-7ad31de3ef71",
+      "definition": {
+        "id": "6fdc50e0-48de-4024-9f6f-a0f215fb6f0e",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "code": "GOAL-003",
+        "version": 1,
+        "revision": 1,
+        "name": "REFS前真实schema22目标",
+        "purpose": "冻结前已正式保存的目标定义\r\n原范围",
+        "criterion": "独立管理判断，原实绩不追改",
+        "scope": "合成范围22",
+        "period": "合成期间22",
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-12T04:36:59.377Z",
+        "details": {
+          "kind": "quantitative",
+          "direction": "lte",
+          "target": 0,
+          "unit": "件",
+          "owner": "",
+          "caliber": "合成口径22",
+          "source": "准确知识来源",
+          "confirmedBy": "",
+          "confirmedAt": null,
+          "sources": [
+            {
+              "reference": {
+                "kind": "knowledge",
+                "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+                "version": 1,
+                "fingerprint": "4c6f82536e592b242c370c0a6d134bf899ac675d0bd5d5f06a0e92e5f5faa90a"
+              },
+              "title": "schema17准确知识（合成）",
+              "representation": {
+                "kind": "confirmed_body"
+              },
+              "content": null,
+              "textSha256": "c5f0eb1390a4abff9dc03ebc26652378552aad45f69a613f512ea492e1467931",
+              "origin": {
+                "kind": "knowledge",
+                "actor": {
+                  "kind": "local",
+                  "id": "synthetic:kbase-schema16",
+                  "name": "合成本地接收人"
+                },
+                "recordedAt": "2026-12-11T05:33:38.990Z",
+                "operationId": "a3161e4d-b028-4ddb-8fac-47ff51a21421",
+                "sourceDeclaration": "",
+                "externalConfirmation": {
+                  "by": null,
+                  "at": null
+                }
+              }
+            }
+          ]
+        },
+        "reason": "",
+        "operationId": "c6e34840-6f94-4051-95e4-7ad31de3ef71"
+      }
+    },
+    "observationInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "5b2b5f1f-1a32-4090-8f62-06a4498de205",
+      "goalId": "6fdc50e0-48de-4024-9f6f-a0f215fb6f0e",
+      "goalVersion": 1,
+      "expectedRevision": 1,
+      "kind": "observation",
+      "action": "record",
+      "sources": [
+        {
+          "kind": "knowledge",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+          "version": 1,
+          "fingerprint": "4c6f82536e592b242c370c0a6d134bf899ac675d0bd5d5f06a0e92e5f5faa90a"
+        }
+      ],
+      "data": {
+        "value": 0,
+        "text": "正式旧观察零值22",
+        "observedAt": "2026-12-01",
+        "source": "合成观察来源22",
+        "caliber": "合成口径22",
+        "period": "合成期间22",
+        "scope": "合成范围22",
+        "unit": "件",
+        "sample": "明确合成样本",
+        "limits": "仅用于迁移验收",
+        "comparability": "confirmed",
+        "maturity": "confirmed"
+      }
+    },
+    "observationReceipt": {
+      "contract": "aurora.goal-management/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "5b2b5f1f-1a32-4090-8f62-06a4498de205",
+      "item": {
+        "id": "6fdc50e0-48de-4024-9f6f-a0f215fb6f0e",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "code": "GOAL-003",
+        "revision": 2,
+        "currentVersion": 1,
+        "tracking": "active",
+        "round": 1,
+        "archived": false,
+        "updatedAt": "2026-12-12T04:36:59.391Z"
+      },
+      "record": {
+        "id": "e6a8b56b-cde6-4c4c-b6cf-e9f994c87301",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "goalId": "6fdc50e0-48de-4024-9f6f-a0f215fb6f0e",
+        "goalVersion": 1,
+        "revision": 2,
+        "round": 1,
+        "kind": "observation",
+        "action": "record",
+        "targetId": null,
+        "reason": "",
+        "data": {
+          "value": 0,
+          "text": "正式旧观察零值22",
+          "observedAt": "2026-12-01",
+          "source": "合成观察来源22",
+          "caliber": "合成口径22",
+          "period": "合成期间22",
+          "scope": "合成范围22",
+          "unit": "件",
+          "sample": "明确合成样本",
+          "limits": "仅用于迁移验收",
+          "comparability": "confirmed",
+          "maturity": "confirmed"
+        },
+        "sources": [
+          {
+            "reference": {
+              "kind": "knowledge",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+              "version": 1,
+              "fingerprint": "4c6f82536e592b242c370c0a6d134bf899ac675d0bd5d5f06a0e92e5f5faa90a"
+            },
+            "title": "schema17准确知识（合成）",
+            "representation": {
+              "kind": "confirmed_body"
+            },
+            "content": null,
+            "textSha256": "c5f0eb1390a4abff9dc03ebc26652378552aad45f69a613f512ea492e1467931",
+            "origin": {
+              "kind": "knowledge",
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "recordedAt": "2026-12-11T05:33:38.990Z",
+              "operationId": "a3161e4d-b028-4ddb-8fac-47ff51a21421",
+              "sourceDeclaration": "",
+              "externalConfirmation": {
+                "by": null,
+                "at": null
+              }
+            }
+          }
+        ],
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-12T04:36:59.391Z",
+        "operationId": "5b2b5f1f-1a32-4090-8f62-06a4498de205",
+        "effective": true
+      },
+      "changed": true
+    },
+    "revisionInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "2ef20010-903a-46df-b15d-86fe63a2b03b",
+      "action": "revise",
+      "name": "准确新版目标22",
+      "purpose": "冻结前已正式保存的目标定义\r\n原范围",
+      "criterion": "独立管理判断，原实绩不追改",
+      "scope": "合成范围22",
+      "period": "合成期间22",
+      "reason": "正式更版，旧观察仍属v1",
+      "details": {
+        "kind": "quantitative",
+        "direction": "lte",
+        "target": -1,
+        "unit": "件",
+        "owner": "",
+        "caliber": "合成口径22",
+        "source": "准确知识来源",
+        "confirmedBy": "",
+        "confirmedAt": null,
+        "sources": [
+          {
+            "kind": "knowledge",
+            "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+            "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+            "version": 1,
+            "fingerprint": "4c6f82536e592b242c370c0a6d134bf899ac675d0bd5d5f06a0e92e5f5faa90a"
+          }
+        ]
+      },
+      "goalId": "6fdc50e0-48de-4024-9f6f-a0f215fb6f0e",
+      "expectedRevision": 2
+    },
+    "revisionReceipt": {
+      "contract": "aurora.goal-mutation/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "2ef20010-903a-46df-b15d-86fe63a2b03b",
+      "definition": {
+        "id": "6fdc50e0-48de-4024-9f6f-a0f215fb6f0e",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "code": "GOAL-003",
+        "version": 2,
+        "revision": 3,
+        "name": "准确新版目标22",
+        "purpose": "冻结前已正式保存的目标定义\r\n原范围",
+        "criterion": "独立管理判断，原实绩不追改",
+        "scope": "合成范围22",
+        "period": "合成期间22",
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-12T04:36:59.400Z",
+        "details": {
+          "kind": "quantitative",
+          "direction": "lte",
+          "target": -1,
+          "unit": "件",
+          "owner": "",
+          "caliber": "合成口径22",
+          "source": "准确知识来源",
+          "confirmedBy": "",
+          "confirmedAt": null,
+          "sources": [
+            {
+              "reference": {
+                "kind": "knowledge",
+                "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                "id": "d62e893b-7203-43fd-b73c-0b8ddf40b626",
+                "version": 1,
+                "fingerprint": "4c6f82536e592b242c370c0a6d134bf899ac675d0bd5d5f06a0e92e5f5faa90a"
+              },
+              "title": "schema17准确知识（合成）",
+              "representation": {
+                "kind": "confirmed_body"
+              },
+              "content": null,
+              "textSha256": "c5f0eb1390a4abff9dc03ebc26652378552aad45f69a613f512ea492e1467931",
+              "origin": {
+                "kind": "knowledge",
+                "actor": {
+                  "kind": "local",
+                  "id": "synthetic:kbase-schema16",
+                  "name": "合成本地接收人"
+                },
+                "recordedAt": "2026-12-11T05:33:38.990Z",
+                "operationId": "a3161e4d-b028-4ddb-8fac-47ff51a21421",
+                "sourceDeclaration": "",
+                "externalConfirmation": {
+                  "by": null,
+                  "at": null
+                }
+              }
+            }
+          ]
+        },
+        "reason": "正式更版，旧观察仍属v1",
+        "operationId": "2ef20010-903a-46df-b15d-86fe63a2b03b"
+      }
+    },
+    "caseInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "61dd68ad-ed6b-4216-9bba-ca6574b5452d",
+      "name": "已有准确材料Case22",
+      "mainGoal": {
+        "goalId": "6fdc50e0-48de-4024-9f6f-a0f215fb6f0e",
+        "version": 1
+      }
+    },
+    "caseReceipt": {
+      "kind": "case",
+      "id": "e70ed156-a394-4834-9c92-a540e3d291fd",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "code": "C-000003",
+      "name": "已有准确材料Case22",
+      "creator": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "revision": 1,
+      "createdAt": "2026-12-12T04:36:59.406Z",
+      "updatedAt": "2026-12-12T04:36:59.406Z",
+      "background": "",
+      "expectedOutcome": "",
+      "priority": "normal",
+      "status": "active",
+      "round": 1
+    },
+    "recordInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "75093ba0-844c-4bf7-b886-ed397fa82a0d",
+      "caseId": "e70ed156-a394-4834-9c92-a540e3d291fd",
+      "expectedRevision": 1,
+      "action": "create",
+      "kind": "decision",
+      "content": "冻结前明确决定原文22",
+      "detail": "原理由，不追改",
+      "person": "合成决定人22",
+      "factAt": "2026-12-01T00:00:00.000Z"
+    },
+    "recordReceipt": {
+      "contract": "aurora.case-record-mutation/1",
+      "operationId": "75093ba0-844c-4bf7-b886-ed397fa82a0d",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "caseId": "e70ed156-a394-4834-9c92-a540e3d291fd",
+      "item": {
+        "kind": "case",
+        "id": "e70ed156-a394-4834-9c92-a540e3d291fd",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "code": "C-000003",
+        "name": "已有准确材料Case22",
+        "creator": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "revision": 2,
+        "createdAt": "2026-12-12T04:36:59.406Z",
+        "updatedAt": "2026-12-12T04:36:59.412Z",
+        "background": "",
+        "expectedOutcome": "",
+        "priority": "normal",
+        "status": "active",
+        "round": 1
+      },
+      "records": [
+        {
+          "id": "ae562406-8d3e-49cf-8ebe-f31f6518a90a",
+          "code": "D-000001",
+          "round": 1,
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "caseId": "e70ed156-a394-4834-9c92-a540e3d291fd",
+          "kind": "decision",
+          "version": 1,
+          "state": "active",
+          "content": "冻结前明确决定原文22",
+          "detail": "原理由，不追改",
+          "person": "合成决定人22",
+          "factAt": "2026-12-01T00:00:00.000Z",
+          "recordedAt": "2026-12-12T04:36:59.412Z",
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "change": "created",
+          "changeReason": null,
+          "supersedes": null,
+          "replacedById": null,
+          "refs": []
+        }
+      ],
+      "summaryChange": null
+    },
+    "agreementInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "71c0836f-8542-4ab8-aee3-be0e0571ad63",
+      "caseId": "e70ed156-a394-4834-9c92-a540e3d291fd",
+      "expectedRevision": 2,
+      "expectedRound": 1,
+      "expectedVersion": 0,
+      "action": "save_agreement",
+      "content": "冻结前Case共同约定22"
+    },
+    "agreementReceipt": {
+      "contract": "aurora.case-planning-mutation/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "caseId": "e70ed156-a394-4834-9c92-a540e3d291fd",
+      "operationId": "71c0836f-8542-4ab8-aee3-be0e0571ad63",
+      "item": {
+        "kind": "case",
+        "id": "e70ed156-a394-4834-9c92-a540e3d291fd",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "code": "C-000003",
+        "name": "已有准确材料Case22",
+        "creator": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "revision": 3,
+        "createdAt": "2026-12-12T04:36:59.406Z",
+        "updatedAt": "2026-12-12T04:36:59.416Z",
+        "background": "",
+        "expectedOutcome": "",
+        "priority": "normal",
+        "status": "active",
+        "round": 1
+      },
+      "record": {
+        "id": "6eaf8bba-51ee-4d4b-af29-5f9c6e196431",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "caseId": "e70ed156-a394-4834-9c92-a540e3d291fd",
+        "kind": "agreement",
+        "version": 1,
+        "caseRound": 1,
+        "name": "",
+        "dueDate": null,
+        "content": "冻结前Case共同约定22",
+        "state": null,
+        "action": "save_agreement",
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-12T04:36:59.416Z",
+        "reason": null,
+        "refs": [],
+        "sourceProjectId": null,
+        "origin": null
+      }
+    },
+    "taskInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "0ab7703c-bc6d-45f1-bd9e-3ee108f0c9f4",
+      "name": "带原准确Brief材料的Task22",
+      "caseId": "e70ed156-a394-4834-9c92-a540e3d291fd",
+      "initialBrief": {
+        "body": "原说明书22\r\n不可追改",
+        "providedBy": "合成提供人22",
+        "references": [
+          {
+            "kind": "decision",
+            "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+            "caseId": "e70ed156-a394-4834-9c92-a540e3d291fd",
+            "recordId": "ae562406-8d3e-49cf-8ebe-f31f6518a90a",
+            "version": 1
+          },
+          {
+            "kind": "case_agreement",
+            "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+            "caseId": "e70ed156-a394-4834-9c92-a540e3d291fd",
+            "recordId": "6eaf8bba-51ee-4d4b-af29-5f9c6e196431",
+            "version": 1
+          }
+        ]
+      }
+    },
+    "taskReceipt": {
+      "kind": "task",
+      "id": "a1017047-3f9f-4ca8-acee-20cda0c0557a",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "code": "T-000004",
+      "name": "带原准确Brief材料的Task22",
+      "creator": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "revision": 1,
+      "createdAt": "2026-12-12T04:36:59.421Z",
+      "updatedAt": "2026-12-12T04:36:59.421Z",
+      "caseId": "e70ed156-a394-4834-9c92-a540e3d291fd",
+      "projectId": null,
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "draft"
+    },
+    "brief": {
+      "id": "6c992ff7-69bd-4817-a74b-3da9d0db1d08",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "taskId": "a1017047-3f9f-4ca8-acee-20cda0c0557a",
+      "caseId": "e70ed156-a394-4834-9c92-a540e3d291fd",
+      "version": 1,
+      "body": "原说明书22\r\n不可追改",
+      "references": [
+        {
+          "kind": "decision",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "caseId": "e70ed156-a394-4834-9c92-a540e3d291fd",
+          "recordId": "ae562406-8d3e-49cf-8ebe-f31f6518a90a",
+          "version": 1,
+          "role": "basis",
+          "coverage": "full",
+          "metadata": {
+            "label": "Case 决定 D-000001",
+            "recordedAt": "2026-12-12T04:36:59.412Z",
+            "recordedBy": "合成本地接收人"
+          }
+        },
+        {
+          "kind": "case_agreement",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "caseId": "e70ed156-a394-4834-9c92-a540e3d291fd",
+          "recordId": "6eaf8bba-51ee-4d4b-af29-5f9c6e196431",
+          "version": 1,
+          "role": "constraint",
+          "coverage": "full",
+          "metadata": {
+            "label": "Case共同约定 6eaf8bba",
+            "recordedAt": "2026-12-12T04:36:59.416Z",
+            "recordedBy": "合成本地接收人"
+          }
+        }
+      ],
+      "reason": "",
+      "providedBy": "合成提供人22",
+      "savedAt": "2026-12-12T04:36:59.421Z",
+      "actor": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      }
+    }
+  },
+  "m23": {
+    "kInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "c2e33229-640b-4898-a26c-cd77895e1867",
+      "id": "58843f21-f911-43a7-8a14-83d24da7c8f2",
+      "expectedRevision": 0,
+      "expectedVersion": 0,
+      "baseVersion": 0,
+      "snapshot": {
+        "name": "准确知识23原材料",
+        "body": "原确认正文23\u0000后文\r\n迁移后不改写",
+        "category": "未分类",
+        "summary": "",
+        "owner": null,
+        "tags": [],
+        "scope": "",
+        "conditions": "",
+        "validFrom": null,
+        "validUntil": null,
+        "source": "",
+        "externalConfirmation": {
+          "by": null,
+          "at": null
+        },
+        "semantics": {
+          "concepts": "",
+          "aliases": "",
+          "entities": "",
+          "mappings": "",
+          "relations": "",
+          "note": "",
+          "rawJson": null
+        },
+        "originals": []
+      },
+      "reason": ""
+    },
+    "kReceipt": {
+      "contract": "aurora.knowledge-receipt/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "c2e33229-640b-4898-a26c-cd77895e1867",
+      "id": "58843f21-f911-43a7-8a14-83d24da7c8f2",
+      "action": "confirm",
+      "expectedRevision": 0,
+      "expectedVersion": 0,
+      "baseVersion": 0,
+      "changed": true,
+      "item": {
+        "id": "58843f21-f911-43a7-8a14-83d24da7c8f2",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "revision": 1,
+        "currentVersion": 1,
+        "createdAt": "2026-12-12T06:56:44.306Z",
+        "updatedAt": "2026-12-12T06:56:44.306Z"
+      },
+      "version": {
+        "id": "58843f21-f911-43a7-8a14-83d24da7c8f2",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "version": 1,
+        "baseVersion": 0,
+        "snapshot": {
+          "name": "准确知识23原材料",
+          "category": "未分类",
+          "summary": "",
+          "owner": null,
+          "tags": [],
+          "scope": "",
+          "conditions": "",
+          "validFrom": null,
+          "validUntil": null,
+          "source": "",
+          "externalConfirmation": {
+            "by": null,
+            "at": null
+          },
+          "semantics": {
+            "concepts": "",
+            "aliases": "",
+            "entities": "",
+            "mappings": "",
+            "relations": "",
+            "note": "",
+            "rawJson": null
+          },
+          "originals": [],
+          "body": "原确认正文23\u0000后文\r\n迁移后不改写"
+        },
+        "snapshotHash": "9a953055f87e3631b8ce2ab0828d832088ceb41a9a10e293780afdc7b8e6c90a",
+        "fingerprint": "e3f629c34fbb2c2a191528e9c560a524b2c0159f4958a8da4142d02afde80b8a",
+        "reason": "",
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-12T06:56:44.306Z",
+        "operationId": "c2e33229-640b-4898-a26c-cd77895e1867"
+      }
+    },
+    "gInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "a252bbbe-559f-44e6-ac20-abc0c3291d55",
+      "action": "create",
+      "name": "材料目标23原定义",
+      "purpose": "原定义23\r\n保留",
+      "criterion": "按原口径核对，结论另记",
+      "scope": "合成23范围",
+      "period": "",
+      "reason": "",
+      "details": {
+        "kind": "quantitative",
+        "direction": "lte",
+        "target": 0,
+        "unit": "件",
+        "owner": "",
+        "caliber": "原口径23",
+        "source": "合成声明23",
+        "confirmedBy": "",
+        "confirmedAt": null,
+        "sources": [
+          {
+            "kind": "knowledge",
+            "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+            "id": "58843f21-f911-43a7-8a14-83d24da7c8f2",
+            "version": 1,
+            "fingerprint": "e3f629c34fbb2c2a191528e9c560a524b2c0159f4958a8da4142d02afde80b8a"
+          }
+        ]
+      }
+    },
+    "gReceipt": {
+      "contract": "aurora.goal-mutation/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "a252bbbe-559f-44e6-ac20-abc0c3291d55",
+      "definition": {
+        "id": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "code": "GOAL-004",
+        "version": 1,
+        "revision": 1,
+        "name": "材料目标23原定义",
+        "purpose": "原定义23\r\n保留",
+        "criterion": "按原口径核对，结论另记",
+        "scope": "合成23范围",
+        "period": "",
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-12T06:56:44.313Z",
+        "details": {
+          "kind": "quantitative",
+          "direction": "lte",
+          "target": 0,
+          "unit": "件",
+          "owner": "",
+          "caliber": "原口径23",
+          "source": "合成声明23",
+          "confirmedBy": "",
+          "confirmedAt": null,
+          "sources": [
+            {
+              "reference": {
+                "kind": "knowledge",
+                "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                "id": "58843f21-f911-43a7-8a14-83d24da7c8f2",
+                "version": 1,
+                "fingerprint": "e3f629c34fbb2c2a191528e9c560a524b2c0159f4958a8da4142d02afde80b8a"
+              },
+              "title": "准确知识23原材料",
+              "representation": {
+                "kind": "confirmed_body"
+              },
+              "content": null,
+              "textSha256": "2a298de8fa942cc4a6c0d7cedb6b0b3c8b1827d51c8308cfbd4944790b33912d",
+              "origin": {
+                "kind": "knowledge",
+                "actor": {
+                  "kind": "local",
+                  "id": "synthetic:kbase-schema16",
+                  "name": "合成本地接收人"
+                },
+                "recordedAt": "2026-12-12T06:56:44.306Z",
+                "operationId": "c2e33229-640b-4898-a26c-cd77895e1867",
+                "sourceDeclaration": "",
+                "externalConfirmation": {
+                  "by": null,
+                  "at": null
+                }
+              }
+            }
+          ]
+        },
+        "reason": "",
+        "operationId": "a252bbbe-559f-44e6-ac20-abc0c3291d55"
+      }
+    },
+    "observationInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "6b871fff-0fc1-4ff7-8965-957e4d5edbc4",
+      "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+      "goalVersion": 1,
+      "expectedRevision": 1,
+      "kind": "observation",
+      "action": "record",
+      "sources": [
+        {
+          "kind": "knowledge",
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "id": "58843f21-f911-43a7-8a14-83d24da7c8f2",
+          "version": 1,
+          "fingerprint": "e3f629c34fbb2c2a191528e9c560a524b2c0159f4958a8da4142d02afde80b8a"
+        }
+      ],
+      "data": {
+        "value": 0,
+        "text": "原观察零值23",
+        "observedAt": null,
+        "source": "合成原观察23",
+        "caliber": "原口径23",
+        "period": "",
+        "scope": "合成23范围",
+        "unit": "件",
+        "sample": "原样本23",
+        "limits": "只用于合成迁移",
+        "comparability": "unknown",
+        "maturity": "unknown"
+      }
+    },
+    "observationReceipt": {
+      "contract": "aurora.goal-management/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "6b871fff-0fc1-4ff7-8965-957e4d5edbc4",
+      "item": {
+        "id": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "code": "GOAL-004",
+        "revision": 2,
+        "currentVersion": 1,
+        "tracking": "active",
+        "round": 1,
+        "archived": false,
+        "updatedAt": "2026-12-12T06:56:44.321Z"
+      },
+      "record": {
+        "id": "74c57c98-8b4e-4be8-b56f-1e0038c0e570",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+        "goalVersion": 1,
+        "revision": 2,
+        "round": 1,
+        "kind": "observation",
+        "action": "record",
+        "targetId": null,
+        "reason": "",
+        "data": {
+          "value": 0,
+          "text": "原观察零值23",
+          "observedAt": null,
+          "source": "合成原观察23",
+          "caliber": "原口径23",
+          "period": "",
+          "scope": "合成23范围",
+          "unit": "件",
+          "sample": "原样本23",
+          "limits": "只用于合成迁移",
+          "comparability": "unknown",
+          "maturity": "unknown"
+        },
+        "sources": [
+          {
+            "reference": {
+              "kind": "knowledge",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "id": "58843f21-f911-43a7-8a14-83d24da7c8f2",
+              "version": 1,
+              "fingerprint": "e3f629c34fbb2c2a191528e9c560a524b2c0159f4958a8da4142d02afde80b8a"
+            },
+            "title": "准确知识23原材料",
+            "representation": {
+              "kind": "confirmed_body"
+            },
+            "content": null,
+            "textSha256": "2a298de8fa942cc4a6c0d7cedb6b0b3c8b1827d51c8308cfbd4944790b33912d",
+            "origin": {
+              "kind": "knowledge",
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "recordedAt": "2026-12-12T06:56:44.306Z",
+              "operationId": "c2e33229-640b-4898-a26c-cd77895e1867",
+              "sourceDeclaration": "",
+              "externalConfirmation": {
+                "by": null,
+                "at": null
+              }
+            }
+          }
+        ],
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-12T06:56:44.321Z",
+        "operationId": "6b871fff-0fc1-4ff7-8965-957e4d5edbc4",
+        "effective": true
+      },
+      "changed": true
+    },
+    "caseInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "fcfbd244-bd9c-447c-8354-8b6bc1f1185a",
+      "name": "原引用归属Case23",
+      "mainGoal": {
+        "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+        "version": 1
+      }
+    },
+    "caseReceipt": {
+      "kind": "case",
+      "id": "c0a53edd-4d5c-49bf-b191-a818559de782",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "code": "C-000004",
+      "name": "原引用归属Case23",
+      "creator": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "revision": 1,
+      "createdAt": "2026-12-12T06:56:44.328Z",
+      "updatedAt": "2026-12-12T06:56:44.328Z",
+      "background": "",
+      "expectedOutcome": "",
+      "priority": "normal",
+      "status": "active",
+      "round": 1
+    },
+    "recordInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "20378e3a-de43-450b-a0f4-153524c32ac1",
+      "caseId": "c0a53edd-4d5c-49bf-b191-a818559de782",
+      "expectedRevision": 1,
+      "action": "create",
+      "kind": "decision",
+      "content": "原决定23\u0000后文\r\n不改写",
+      "detail": "决定依据原文",
+      "person": "合成决定人23",
+      "factAt": "2026-12-01T00:00:00.000Z"
+    },
+    "recordReceipt": {
+      "contract": "aurora.case-record-mutation/1",
+      "operationId": "20378e3a-de43-450b-a0f4-153524c32ac1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "caseId": "c0a53edd-4d5c-49bf-b191-a818559de782",
+      "item": {
+        "kind": "case",
+        "id": "c0a53edd-4d5c-49bf-b191-a818559de782",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "code": "C-000004",
+        "name": "原引用归属Case23",
+        "creator": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "revision": 2,
+        "createdAt": "2026-12-12T06:56:44.328Z",
+        "updatedAt": "2026-12-12T06:56:44.333Z",
+        "background": "",
+        "expectedOutcome": "",
+        "priority": "normal",
+        "status": "active",
+        "round": 1
+      },
+      "records": [
+        {
+          "id": "588757f3-5cc2-43ce-b6b7-69649d8f9d2f",
+          "code": "D-000002",
+          "round": 1,
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "caseId": "c0a53edd-4d5c-49bf-b191-a818559de782",
+          "kind": "decision",
+          "version": 1,
+          "state": "active",
+          "content": "原决定23\u0000后文\r\n不改写",
+          "detail": "决定依据原文",
+          "person": "合成决定人23",
+          "factAt": "2026-12-01T00:00:00.000Z",
+          "recordedAt": "2026-12-12T06:56:44.333Z",
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "change": "created",
+          "changeReason": null,
+          "supersedes": null,
+          "replacedById": null,
+          "refs": []
+        }
+      ],
+      "summaryChange": null
+    },
+    "fileInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "a8ce8794-17a3-46ee-ac3b-84761d1b124c",
+      "name": "原材料23.md",
+      "sizeBytes": 50,
+      "sha256": "bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159",
+      "mediaType": "text/markdown",
+      "representation": {
+        "kind": "text",
+        "coverage": "full"
+      }
+    },
+    "fileReceipt": {
+      "contract": "aurora.content-receipt/1",
+      "operationId": "a8ce8794-17a3-46ee-ac3b-84761d1b124c",
+      "content": {
+        "id": "114dcd78-744a-4480-bf8e-c04dab263373",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "operationId": "a8ce8794-17a3-46ee-ac3b-84761d1b124c",
+        "name": "原材料23.md",
+        "sizeBytes": 50,
+        "sha256": "bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159",
+        "mediaType": "text/markdown",
+        "representation": {
+          "kind": "text",
+          "coverage": "full"
+        },
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "savedAt": "2026-12-12T06:56:44.357Z"
+      }
+    },
+    "sourceTaskInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "a37ca060-a98e-469e-954e-0444a38a7411",
+      "name": "原交付所在Task23",
+      "initialBrief": {
+        "body": "原要求23：交付文件，验收原始证据。",
+        "references": [],
+        "providedBy": ""
+      }
+    },
+    "sourceTask": {
+      "kind": "task",
+      "id": "db02b371-d9af-444c-b68a-e52ec2a4034e",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "code": "T-000005",
+      "name": "原交付所在Task23",
+      "creator": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "revision": 1,
+      "createdAt": "2026-12-12T06:56:44.362Z",
+      "updatedAt": "2026-12-12T06:56:44.362Z",
+      "caseId": null,
+      "projectId": null,
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "draft"
+    },
+    "deliveryInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "780ea397-89b3-4c52-aff9-7f9c617f74e3",
+      "taskId": "db02b371-d9af-444c-b68a-e52ec2a4034e",
+      "expectedRevision": 1,
+      "expectedCollaborationRevision": 0,
+      "title": "原交付23",
+      "kind": "stage",
+      "summary": "",
+      "done": "",
+      "notDone": "",
+      "evidence": "",
+      "limits": "",
+      "source": {
+        "author": null,
+        "occurredAt": null
+      },
+      "basis": {
+        "kind": "local-assessment",
+        "briefVersion": 1
+      },
+      "materials": [
+        {
+          "kind": "body",
+          "contentId": "114dcd78-744a-4480-bf8e-c04dab263373",
+          "required": true
+        }
+      ],
+      "replaces": null
+    },
+    "deliveryReceipt": {
+      "contract": "aurora.delivery-mutation/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "780ea397-89b3-4c52-aff9-7f9c617f74e3",
+      "taskId": "db02b371-d9af-444c-b68a-e52ec2a4034e",
+      "item": {
+        "kind": "task",
+        "id": "db02b371-d9af-444c-b68a-e52ec2a4034e",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "code": "T-000005",
+        "name": "原交付所在Task23",
+        "creator": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "revision": 2,
+        "createdAt": "2026-12-12T06:56:44.362Z",
+        "updatedAt": "2026-12-12T06:56:44.378Z",
+        "caseId": null,
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "action": "receive",
+      "response": null,
+      "repair": null,
+      "delivery": {
+        "id": "db0e8ef4-3fbb-4d6e-895f-4de481291076",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "taskId": "db02b371-d9af-444c-b68a-e52ec2a4034e",
+        "caseId": null,
+        "projectId": null,
+        "version": 1,
+        "taskRevision": 2,
+        "kind": "stage",
+        "title": "原交付23",
+        "summary": "",
+        "done": "",
+        "notDone": "",
+        "evidence": "",
+        "limits": "",
+        "source": {
+          "author": null,
+          "occurredAt": null
+        },
+        "basis": {
+          "kind": "local-assessment",
+          "handoffId": null,
+          "adoptionFactId": null,
+          "brief": {
+            "id": "59643bef-0034-46ea-b2e0-9fe1c6f14582",
+            "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+            "taskId": "db02b371-d9af-444c-b68a-e52ec2a4034e",
+            "caseId": null,
+            "version": 1,
+            "body": "原要求23：交付文件，验收原始证据。",
+            "references": [],
+            "reason": "",
+            "providedBy": "",
+            "savedAt": "2026-12-12T06:56:44.362Z",
+            "actor": {
+              "kind": "local",
+              "id": "synthetic:kbase-schema16",
+              "name": "合成本地接收人"
+            }
+          },
+          "references": [],
+          "contents": []
+        },
+        "replaces": null,
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-12T06:56:44.378Z",
+        "operationId": "780ea397-89b3-4c52-aff9-7f9c617f74e3",
+        "materials": [
+          {
+            "id": "156533c7-5171-449b-a4eb-1a4cd401df9c",
+            "kind": "body",
+            "name": "原材料23.md",
+            "required": true,
+            "url": null,
+            "originalContentId": "114dcd78-744a-4480-bf8e-c04dab263373",
+            "expected": {
+              "sha256": "bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159",
+              "sizeBytes": 50
+            }
+          }
+        ]
+      },
+      "changed": true
+    },
+    "taskInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "c7fe7bc3-6c3c-4913-9c7d-2a8ed213f717",
+      "name": "带五类准确引用的原Task23",
+      "caseId": "c0a53edd-4d5c-49bf-b191-a818559de782",
+      "initialBrief": {
+        "body": "# 原说明书23\r\n\r\n交付原报告，验收原始依据。\u0000后文",
+        "providedBy": "合成外部提供者23",
+        "references": [],
+        "materials": [
+          {
+            "reference": {
+              "kind": "goal_definition",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+              "version": 1
+            },
+            "range": {
+              "kind": "full"
+            }
+          },
+          {
+            "reference": {
+              "kind": "goal_observation",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+              "goalVersion": 1,
+              "recordId": "74c57c98-8b4e-4be8-b56f-1e0038c0e570"
+            },
+            "range": {
+              "kind": "full"
+            }
+          },
+          {
+            "reference": {
+              "kind": "knowledge",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "id": "58843f21-f911-43a7-8a14-83d24da7c8f2",
+              "version": 1,
+              "fingerprint": "e3f629c34fbb2c2a191528e9c560a524b2c0159f4958a8da4142d02afde80b8a"
+            },
+            "range": {
+              "kind": "summary",
+              "text": "私有用户摘要23，不选就不随交接提供"
+            }
+          },
+          {
+            "reference": {
+              "kind": "case_record",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "caseId": "c0a53edd-4d5c-49bf-b191-a818559de782",
+              "recordId": "588757f3-5cc2-43ce-b6b7-69649d8f9d2f",
+              "version": 1
+            },
+            "range": {
+              "kind": "full"
+            }
+          },
+          {
+            "reference": {
+              "kind": "delivery",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "taskId": "db02b371-d9af-444c-b68a-e52ec2a4034e",
+              "deliveryId": "db0e8ef4-3fbb-4d6e-895f-4de481291076",
+              "version": 1,
+              "materialId": "156533c7-5171-449b-a4eb-1a4cd401df9c",
+              "contentId": "114dcd78-744a-4480-bf8e-c04dab263373",
+              "receiptId": null
+            },
+            "range": {
+              "kind": "full"
+            }
+          }
+        ]
+      }
+    },
+    "taskReceipt": {
+      "kind": "task",
+      "id": "f343cc5c-bc74-4d77-87c1-cd30c1881b76",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "code": "T-000006",
+      "name": "带五类准确引用的原Task23",
+      "creator": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "revision": 1,
+      "createdAt": "2026-12-12T06:56:44.411Z",
+      "updatedAt": "2026-12-12T06:56:44.411Z",
+      "caseId": "c0a53edd-4d5c-49bf-b191-a818559de782",
+      "projectId": null,
+      "summary": "",
+      "purpose": "",
+      "dueDate": null,
+      "priority": "normal",
+      "status": "draft"
+    },
+    "brief": {
+      "id": "162bef71-f27c-444d-be4a-cf56febc9985",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "taskId": "f343cc5c-bc74-4d77-87c1-cd30c1881b76",
+      "caseId": "c0a53edd-4d5c-49bf-b191-a818559de782",
+      "version": 1,
+      "body": "# 原说明书23\r\n\r\n交付原报告，验收原始依据。\u0000后文",
+      "references": [],
+      "materials": [
+        {
+          "title": "材料目标23原定义",
+          "versionLabel": "目标准确定义 v1",
+          "representation": "goal_definition",
+          "sourceFingerprint": "799a1cbfe3c42f041668de3fe2b8488eb657ec1896cdc632bcaf072d3f6a82bd",
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "recordedAt": "2026-12-12T06:56:44.313Z",
+          "factAt": null,
+          "externalConfirmation": {
+            "by": null,
+            "at": null
+          },
+          "reference": {
+            "kind": "goal_definition",
+            "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+            "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+            "version": 1
+          },
+          "range": {
+            "kind": "full"
+          },
+          "sourceBodySha256": "e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5",
+          "bodySha256": "e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5",
+          "key": "material:{\"bodySha256\":\"e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5\",\"range\":{\"kind\":\"full\"},\"reference\":{\"goalId\":\"c8e4c053-821d-46a1-b5d9-8550b04a5c01\",\"kind\":\"goal_definition\",\"version\":1,\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\"},\"sourceBodySha256\":\"e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5\",\"sourceFingerprint\":\"799a1cbfe3c42f041668de3fe2b8488eb657ec1896cdc632bcaf072d3f6a82bd\"}"
+        },
+        {
+          "title": "材料目标23原定义 · 原观察零值23",
+          "versionLabel": "目标 v1 · 原观察 74c57c98",
+          "representation": "goal_observation",
+          "sourceFingerprint": "525d44ad4f25f64589b8650ad9bf3d4cb36bec8ba6f9a4ad5eff89972997fe3f",
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "recordedAt": "2026-12-12T06:56:44.321Z",
+          "factAt": null,
+          "externalConfirmation": {
+            "by": null,
+            "at": null
+          },
+          "reference": {
+            "kind": "goal_observation",
+            "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+            "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+            "goalVersion": 1,
+            "recordId": "74c57c98-8b4e-4be8-b56f-1e0038c0e570"
+          },
+          "range": {
+            "kind": "full"
+          },
+          "sourceBodySha256": "a6d2c3cab9d264490f75219756b1e28b23a522b9a696402a23121bd64640e8af",
+          "bodySha256": "a6d2c3cab9d264490f75219756b1e28b23a522b9a696402a23121bd64640e8af",
+          "key": "material:{\"bodySha256\":\"a6d2c3cab9d264490f75219756b1e28b23a522b9a696402a23121bd64640e8af\",\"range\":{\"kind\":\"full\"},\"reference\":{\"goalId\":\"c8e4c053-821d-46a1-b5d9-8550b04a5c01\",\"goalVersion\":1,\"kind\":\"goal_observation\",\"recordId\":\"74c57c98-8b4e-4be8-b56f-1e0038c0e570\",\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\"},\"sourceBodySha256\":\"a6d2c3cab9d264490f75219756b1e28b23a522b9a696402a23121bd64640e8af\",\"sourceFingerprint\":\"525d44ad4f25f64589b8650ad9bf3d4cb36bec8ba6f9a4ad5eff89972997fe3f\"}"
+        },
+        {
+          "title": "准确知识23原材料",
+          "versionLabel": "知识确认版 v1",
+          "representation": "knowledge",
+          "sourceFingerprint": "e3f629c34fbb2c2a191528e9c560a524b2c0159f4958a8da4142d02afde80b8a",
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "recordedAt": "2026-12-12T06:56:44.306Z",
+          "factAt": null,
+          "externalConfirmation": {
+            "by": null,
+            "at": null
+          },
+          "sourceRepresentation": {
+            "kind": "confirmed_body"
+          },
+          "content": null,
+          "origin": {
+            "kind": "knowledge",
+            "actor": {
+              "kind": "local",
+              "id": "synthetic:kbase-schema16",
+              "name": "合成本地接收人"
+            },
+            "recordedAt": "2026-12-12T06:56:44.306Z",
+            "operationId": "c2e33229-640b-4898-a26c-cd77895e1867",
+            "sourceDeclaration": "",
+            "externalConfirmation": {
+              "by": null,
+              "at": null
+            }
+          },
+          "reference": {
+            "kind": "knowledge",
+            "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+            "id": "58843f21-f911-43a7-8a14-83d24da7c8f2",
+            "version": 1,
+            "fingerprint": "e3f629c34fbb2c2a191528e9c560a524b2c0159f4958a8da4142d02afde80b8a"
+          },
+          "range": {
+            "kind": "summary",
+            "text": "私有用户摘要23，不选就不随交接提供"
+          },
+          "sourceBodySha256": "2a298de8fa942cc4a6c0d7cedb6b0b3c8b1827d51c8308cfbd4944790b33912d",
+          "bodySha256": "202b4707d31c1ff080ef44fe295725d68fe096126e73b1eb84ddfddc54bc2b9e",
+          "key": "material:{\"bodySha256\":\"202b4707d31c1ff080ef44fe295725d68fe096126e73b1eb84ddfddc54bc2b9e\",\"range\":{\"kind\":\"summary\"},\"reference\":{\"fingerprint\":\"e3f629c34fbb2c2a191528e9c560a524b2c0159f4958a8da4142d02afde80b8a\",\"id\":\"58843f21-f911-43a7-8a14-83d24da7c8f2\",\"kind\":\"knowledge\",\"version\":1,\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\"},\"sourceBodySha256\":\"2a298de8fa942cc4a6c0d7cedb6b0b3c8b1827d51c8308cfbd4944790b33912d\",\"sourceFingerprint\":\"e3f629c34fbb2c2a191528e9c560a524b2c0159f4958a8da4142d02afde80b8a\"}"
+        },
+        {
+          "representation": "case_record",
+          "title": "Case决定 D-000002",
+          "versionLabel": "决定 v1",
+          "sourceFingerprint": "53041230ef03677526f4cb822bee55b8e501cbe49d2e11968bfebe6ceb047bc9",
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "recordedAt": "2026-12-12T06:56:44.333Z",
+          "factAt": "2026-12-01T00:00:00.000Z",
+          "externalConfirmation": {
+            "by": null,
+            "at": null
+          },
+          "reference": {
+            "kind": "case_record",
+            "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+            "caseId": "c0a53edd-4d5c-49bf-b191-a818559de782",
+            "recordId": "588757f3-5cc2-43ce-b6b7-69649d8f9d2f",
+            "version": 1
+          },
+          "range": {
+            "kind": "full"
+          },
+          "sourceBodySha256": "d83827d17aa03672c1ef6712f7b1887219d3399bc3e9055ec30062e3090c84a6",
+          "bodySha256": "d83827d17aa03672c1ef6712f7b1887219d3399bc3e9055ec30062e3090c84a6",
+          "key": "material:{\"bodySha256\":\"d83827d17aa03672c1ef6712f7b1887219d3399bc3e9055ec30062e3090c84a6\",\"range\":{\"kind\":\"full\"},\"reference\":{\"caseId\":\"c0a53edd-4d5c-49bf-b191-a818559de782\",\"kind\":\"case_record\",\"recordId\":\"588757f3-5cc2-43ce-b6b7-69649d8f9d2f\",\"version\":1,\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\"},\"sourceBodySha256\":\"d83827d17aa03672c1ef6712f7b1887219d3399bc3e9055ec30062e3090c84a6\",\"sourceFingerprint\":\"53041230ef03677526f4cb822bee55b8e501cbe49d2e11968bfebe6ceb047bc9\"}"
+        },
+        {
+          "title": "原材料23.md",
+          "versionLabel": "已接收交付材料 v1",
+          "representation": "delivery",
+          "sourceFingerprint": "4d4f1b160aa1d98dd5134ab561324d9c74176d3e37469510a952d56832626558",
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "recordedAt": "2026-12-12T06:56:44.378Z",
+          "factAt": null,
+          "externalConfirmation": {
+            "by": null,
+            "at": null
+          },
+          "sourceRepresentation": {
+            "kind": "text",
+            "coverage": "full"
+          },
+          "content": {
+            "id": "114dcd78-744a-4480-bf8e-c04dab263373",
+            "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+            "operationId": "a8ce8794-17a3-46ee-ac3b-84761d1b124c",
+            "name": "原材料23.md",
+            "sizeBytes": 50,
+            "sha256": "bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159",
+            "mediaType": "text/markdown",
+            "representation": {
+              "kind": "text",
+              "coverage": "full"
+            },
+            "actor": {
+              "kind": "local",
+              "id": "synthetic:kbase-schema16",
+              "name": "合成本地接收人"
+            },
+            "savedAt": "2026-12-12T06:56:44.357Z"
+          },
+          "origin": {
+            "kind": "delivery",
+            "actor": {
+              "kind": "local",
+              "id": "synthetic:kbase-schema16",
+              "name": "合成本地接收人"
+            },
+            "recordedAt": "2026-12-12T06:56:44.378Z",
+            "operationId": "780ea397-89b3-4c52-aff9-7f9c617f74e3",
+            "externalSource": {
+              "author": null,
+              "occurredAt": null
+            },
+            "materialReceipt": null
+          },
+          "reference": {
+            "kind": "delivery",
+            "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+            "taskId": "db02b371-d9af-444c-b68a-e52ec2a4034e",
+            "deliveryId": "db0e8ef4-3fbb-4d6e-895f-4de481291076",
+            "version": 1,
+            "materialId": "156533c7-5171-449b-a4eb-1a4cd401df9c",
+            "contentId": "114dcd78-744a-4480-bf8e-c04dab263373",
+            "receiptId": null
+          },
+          "range": {
+            "kind": "full"
+          },
+          "sourceBodySha256": "bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159",
+          "bodySha256": "bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159",
+          "key": "material:{\"bodySha256\":\"bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159\",\"range\":{\"kind\":\"full\"},\"reference\":{\"contentId\":\"114dcd78-744a-4480-bf8e-c04dab263373\",\"deliveryId\":\"db0e8ef4-3fbb-4d6e-895f-4de481291076\",\"kind\":\"delivery\",\"materialId\":\"156533c7-5171-449b-a4eb-1a4cd401df9c\",\"receiptId\":null,\"taskId\":\"db02b371-d9af-444c-b68a-e52ec2a4034e\",\"version\":1,\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\"},\"sourceBodySha256\":\"bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159\",\"sourceFingerprint\":\"4d4f1b160aa1d98dd5134ab561324d9c74176d3e37469510a952d56832626558\"}"
+        }
+      ],
+      "reason": "",
+      "providedBy": "合成外部提供者23",
+      "savedAt": "2026-12-12T06:56:44.411Z",
+      "actor": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      }
+    },
+    "handoffInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "692c123d-cd16-4241-83fe-438ac8b83e9c",
+      "id": "f343cc5c-bc74-4d77-87c1-cd30c1881b76",
+      "expectedRevision": 1,
+      "expectedCollaborationRevision": 0,
+      "expectedBriefVersion": 1,
+      "kind": "initial",
+      "predecessorId": null,
+      "recipient": "合成手工对象23",
+      "visibility": "restricted",
+      "publicSummary": "",
+      "referenceKeys": [
+        "material:{\"bodySha256\":\"e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5\",\"range\":{\"kind\":\"full\"},\"reference\":{\"goalId\":\"c8e4c053-821d-46a1-b5d9-8550b04a5c01\",\"kind\":\"goal_definition\",\"version\":1,\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\"},\"sourceBodySha256\":\"e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5\",\"sourceFingerprint\":\"799a1cbfe3c42f041668de3fe2b8488eb657ec1896cdc632bcaf072d3f6a82bd\"}",
+        "material:{\"bodySha256\":\"bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159\",\"range\":{\"kind\":\"full\"},\"reference\":{\"contentId\":\"114dcd78-744a-4480-bf8e-c04dab263373\",\"deliveryId\":\"db0e8ef4-3fbb-4d6e-895f-4de481291076\",\"kind\":\"delivery\",\"materialId\":\"156533c7-5171-449b-a4eb-1a4cd401df9c\",\"receiptId\":null,\"taskId\":\"db02b371-d9af-444c-b68a-e52ec2a4034e\",\"version\":1,\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\"},\"sourceBodySha256\":\"bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159\",\"sourceFingerprint\":\"4d4f1b160aa1d98dd5134ab561324d9c74176d3e37469510a952d56832626558\"}"
+      ],
+      "contentIds": [],
+      "requirementsConfirmed": true,
+      "note": ""
+    },
+    "handoffReceipt": {
+      "contract": "aurora.collaboration-mutation/1",
+      "operationId": "692c123d-cd16-4241-83fe-438ac8b83e9c",
+      "taskId": "f343cc5c-bc74-4d77-87c1-cd30c1881b76",
+      "item": {
+        "kind": "task",
+        "id": "f343cc5c-bc74-4d77-87c1-cd30c1881b76",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "code": "T-000006",
+        "name": "带五类准确引用的原Task23",
+        "creator": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "revision": 2,
+        "createdAt": "2026-12-12T06:56:44.411Z",
+        "updatedAt": "2026-12-12T06:56:44.433Z",
+        "caseId": "c0a53edd-4d5c-49bf-b191-a818559de782",
+        "projectId": null,
+        "summary": "",
+        "purpose": "",
+        "dueDate": null,
+        "priority": "normal",
+        "status": "draft"
+      },
+      "revision": 1,
+      "action": "prepare",
+      "handoff": {
+        "id": "0b661368-1857-4f8b-95ed-3492e2b656cf",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "taskId": "f343cc5c-bc74-4d77-87c1-cd30c1881b76",
+        "caseId": "c0a53edd-4d5c-49bf-b191-a818559de782",
+        "projectId": null,
+        "sequence": 1,
+        "kind": "initial",
+        "predecessorId": null,
+        "recipient": "合成手工对象23",
+        "visibility": "restricted",
+        "publicSummary": "",
+        "note": "",
+        "snapshot": {
+          "task": {
+            "id": "f343cc5c-bc74-4d77-87c1-cd30c1881b76",
+            "code": "T-000006",
+            "name": "带五类准确引用的原Task23",
+            "caseId": "c0a53edd-4d5c-49bf-b191-a818559de782",
+            "projectId": null
+          },
+          "brief": {
+            "id": "162bef71-f27c-444d-be4a-cf56febc9985",
+            "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+            "taskId": "f343cc5c-bc74-4d77-87c1-cd30c1881b76",
+            "caseId": "c0a53edd-4d5c-49bf-b191-a818559de782",
+            "version": 1,
+            "body": "# 原说明书23\r\n\r\n交付原报告，验收原始依据。\u0000后文",
+            "references": [],
+            "reason": "",
+            "providedBy": "合成外部提供者23",
+            "savedAt": "2026-12-12T06:56:44.411Z",
+            "actor": {
+              "kind": "local",
+              "id": "synthetic:kbase-schema16",
+              "name": "合成本地接收人"
+            },
+            "materialManifest": [
+              {
+                "key": "material:{\"bodySha256\":\"e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5\",\"range\":{\"kind\":\"full\"},\"reference\":{\"goalId\":\"c8e4c053-821d-46a1-b5d9-8550b04a5c01\",\"kind\":\"goal_definition\",\"version\":1,\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\"},\"sourceBodySha256\":\"e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5\",\"sourceFingerprint\":\"799a1cbfe3c42f041668de3fe2b8488eb657ec1896cdc632bcaf072d3f6a82bd\"}",
+                "reference": {
+                  "kind": "goal_definition",
+                  "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                  "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+                  "version": 1
+                },
+                "title": "材料目标23原定义",
+                "versionLabel": "目标准确定义 v1",
+                "sourceFingerprint": "799a1cbfe3c42f041668de3fe2b8488eb657ec1896cdc632bcaf072d3f6a82bd",
+                "bodySha256": "e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5",
+                "sourceBodySha256": "e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5",
+                "range": {
+                  "kind": "full"
+                }
+              },
+              {
+                "key": "material:{\"bodySha256\":\"a6d2c3cab9d264490f75219756b1e28b23a522b9a696402a23121bd64640e8af\",\"range\":{\"kind\":\"full\"},\"reference\":{\"goalId\":\"c8e4c053-821d-46a1-b5d9-8550b04a5c01\",\"goalVersion\":1,\"kind\":\"goal_observation\",\"recordId\":\"74c57c98-8b4e-4be8-b56f-1e0038c0e570\",\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\"},\"sourceBodySha256\":\"a6d2c3cab9d264490f75219756b1e28b23a522b9a696402a23121bd64640e8af\",\"sourceFingerprint\":\"525d44ad4f25f64589b8650ad9bf3d4cb36bec8ba6f9a4ad5eff89972997fe3f\"}",
+                "reference": {
+                  "kind": "goal_observation",
+                  "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                  "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+                  "goalVersion": 1,
+                  "recordId": "74c57c98-8b4e-4be8-b56f-1e0038c0e570"
+                },
+                "title": "材料目标23原定义 · 原观察零值23",
+                "versionLabel": "目标 v1 · 原观察 74c57c98",
+                "sourceFingerprint": "525d44ad4f25f64589b8650ad9bf3d4cb36bec8ba6f9a4ad5eff89972997fe3f",
+                "bodySha256": "a6d2c3cab9d264490f75219756b1e28b23a522b9a696402a23121bd64640e8af",
+                "sourceBodySha256": "a6d2c3cab9d264490f75219756b1e28b23a522b9a696402a23121bd64640e8af",
+                "range": {
+                  "kind": "full"
+                }
+              },
+              {
+                "key": "material:{\"bodySha256\":\"202b4707d31c1ff080ef44fe295725d68fe096126e73b1eb84ddfddc54bc2b9e\",\"range\":{\"kind\":\"summary\"},\"reference\":{\"fingerprint\":\"e3f629c34fbb2c2a191528e9c560a524b2c0159f4958a8da4142d02afde80b8a\",\"id\":\"58843f21-f911-43a7-8a14-83d24da7c8f2\",\"kind\":\"knowledge\",\"version\":1,\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\"},\"sourceBodySha256\":\"2a298de8fa942cc4a6c0d7cedb6b0b3c8b1827d51c8308cfbd4944790b33912d\",\"sourceFingerprint\":\"e3f629c34fbb2c2a191528e9c560a524b2c0159f4958a8da4142d02afde80b8a\"}",
+                "reference": {
+                  "kind": "knowledge",
+                  "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                  "id": "58843f21-f911-43a7-8a14-83d24da7c8f2",
+                  "version": 1,
+                  "fingerprint": "e3f629c34fbb2c2a191528e9c560a524b2c0159f4958a8da4142d02afde80b8a"
+                },
+                "title": "准确知识23原材料",
+                "versionLabel": "知识确认版 v1",
+                "sourceFingerprint": "e3f629c34fbb2c2a191528e9c560a524b2c0159f4958a8da4142d02afde80b8a",
+                "bodySha256": "202b4707d31c1ff080ef44fe295725d68fe096126e73b1eb84ddfddc54bc2b9e",
+                "sourceBodySha256": "2a298de8fa942cc4a6c0d7cedb6b0b3c8b1827d51c8308cfbd4944790b33912d",
+                "range": {
+                  "kind": "summary"
+                }
+              },
+              {
+                "key": "material:{\"bodySha256\":\"d83827d17aa03672c1ef6712f7b1887219d3399bc3e9055ec30062e3090c84a6\",\"range\":{\"kind\":\"full\"},\"reference\":{\"caseId\":\"c0a53edd-4d5c-49bf-b191-a818559de782\",\"kind\":\"case_record\",\"recordId\":\"588757f3-5cc2-43ce-b6b7-69649d8f9d2f\",\"version\":1,\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\"},\"sourceBodySha256\":\"d83827d17aa03672c1ef6712f7b1887219d3399bc3e9055ec30062e3090c84a6\",\"sourceFingerprint\":\"53041230ef03677526f4cb822bee55b8e501cbe49d2e11968bfebe6ceb047bc9\"}",
+                "reference": {
+                  "kind": "case_record",
+                  "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                  "caseId": "c0a53edd-4d5c-49bf-b191-a818559de782",
+                  "recordId": "588757f3-5cc2-43ce-b6b7-69649d8f9d2f",
+                  "version": 1
+                },
+                "title": "Case决定 D-000002",
+                "versionLabel": "决定 v1",
+                "sourceFingerprint": "53041230ef03677526f4cb822bee55b8e501cbe49d2e11968bfebe6ceb047bc9",
+                "bodySha256": "d83827d17aa03672c1ef6712f7b1887219d3399bc3e9055ec30062e3090c84a6",
+                "sourceBodySha256": "d83827d17aa03672c1ef6712f7b1887219d3399bc3e9055ec30062e3090c84a6",
+                "range": {
+                  "kind": "full"
+                }
+              },
+              {
+                "key": "material:{\"bodySha256\":\"bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159\",\"range\":{\"kind\":\"full\"},\"reference\":{\"contentId\":\"114dcd78-744a-4480-bf8e-c04dab263373\",\"deliveryId\":\"db0e8ef4-3fbb-4d6e-895f-4de481291076\",\"kind\":\"delivery\",\"materialId\":\"156533c7-5171-449b-a4eb-1a4cd401df9c\",\"receiptId\":null,\"taskId\":\"db02b371-d9af-444c-b68a-e52ec2a4034e\",\"version\":1,\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\"},\"sourceBodySha256\":\"bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159\",\"sourceFingerprint\":\"4d4f1b160aa1d98dd5134ab561324d9c74176d3e37469510a952d56832626558\"}",
+                "reference": {
+                  "kind": "delivery",
+                  "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                  "taskId": "db02b371-d9af-444c-b68a-e52ec2a4034e",
+                  "deliveryId": "db0e8ef4-3fbb-4d6e-895f-4de481291076",
+                  "version": 1,
+                  "materialId": "156533c7-5171-449b-a4eb-1a4cd401df9c",
+                  "contentId": "114dcd78-744a-4480-bf8e-c04dab263373",
+                  "receiptId": null
+                },
+                "title": "原材料23.md",
+                "versionLabel": "已接收交付材料 v1",
+                "sourceFingerprint": "4d4f1b160aa1d98dd5134ab561324d9c74176d3e37469510a952d56832626558",
+                "bodySha256": "bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159",
+                "sourceBodySha256": "bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159",
+                "range": {
+                  "kind": "full"
+                }
+              }
+            ]
+          },
+          "materials": [
+            {
+              "title": "材料目标23原定义",
+              "versionLabel": "目标准确定义 v1",
+              "representation": "goal_definition",
+              "sourceFingerprint": "799a1cbfe3c42f041668de3fe2b8488eb657ec1896cdc632bcaf072d3f6a82bd",
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "recordedAt": "2026-12-12T06:56:44.313Z",
+              "factAt": null,
+              "externalConfirmation": {
+                "by": null,
+                "at": null
+              },
+              "reference": {
+                "kind": "goal_definition",
+                "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+                "version": 1
+              },
+              "range": {
+                "kind": "full"
+              },
+              "sourceBodySha256": "e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5",
+              "body": "# 材料目标23原定义\n\n## 清晰定义\n原定义23\r\n保留\n\n## 衡量条件\n不超过 0 件\n\n## 判断标准\n按原口径核对，结论另记\n\n## 适用期间\n未记录\n\n## 适用范围\n合成23范围\n\n## 口径\n原口径23\n\n## 负责人\n未记录\n\n## 定义来源说明\n合成声明23\n\n所引资料与原件未自动随附；这里不包含实绩、管理判断或其他版本。",
+              "bodySha256": "e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5"
+            },
+            {
+              "title": "原材料23.md",
+              "versionLabel": "已接收交付材料 v1",
+              "representation": "delivery",
+              "sourceFingerprint": "4d4f1b160aa1d98dd5134ab561324d9c74176d3e37469510a952d56832626558",
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "recordedAt": "2026-12-12T06:56:44.378Z",
+              "factAt": null,
+              "externalConfirmation": {
+                "by": null,
+                "at": null
+              },
+              "sourceRepresentation": {
+                "kind": "text",
+                "coverage": "full"
+              },
+              "content": {
+                "id": "114dcd78-744a-4480-bf8e-c04dab263373",
+                "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                "operationId": "a8ce8794-17a3-46ee-ac3b-84761d1b124c",
+                "name": "原材料23.md",
+                "sizeBytes": 50,
+                "sha256": "bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159",
+                "mediaType": "text/markdown",
+                "representation": {
+                  "kind": "text",
+                  "coverage": "full"
+                },
+                "actor": {
+                  "kind": "local",
+                  "id": "synthetic:kbase-schema16",
+                  "name": "合成本地接收人"
+                },
+                "savedAt": "2026-12-12T06:56:44.357Z"
+              },
+              "origin": {
+                "kind": "delivery",
+                "actor": {
+                  "kind": "local",
+                  "id": "synthetic:kbase-schema16",
+                  "name": "合成本地接收人"
+                },
+                "recordedAt": "2026-12-12T06:56:44.378Z",
+                "operationId": "780ea397-89b3-4c52-aff9-7f9c617f74e3",
+                "externalSource": {
+                  "author": null,
+                  "occurredAt": null
+                },
+                "materialReceipt": null
+              },
+              "reference": {
+                "kind": "delivery",
+                "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                "taskId": "db02b371-d9af-444c-b68a-e52ec2a4034e",
+                "deliveryId": "db0e8ef4-3fbb-4d6e-895f-4de481291076",
+                "version": 1,
+                "materialId": "156533c7-5171-449b-a4eb-1a4cd401df9c",
+                "contentId": "114dcd78-744a-4480-bf8e-c04dab263373",
+                "receiptId": null
+              },
+              "range": {
+                "kind": "full"
+              },
+              "sourceBodySha256": "bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159",
+              "body": "原交付私有正文23\u0000后文\r\n不可换成新版",
+              "bodySha256": "bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159"
+            }
+          ],
+          "references": [],
+          "contents": []
+        },
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "preparedAt": "2026-12-12T06:56:44.429Z"
+      },
+      "recordId": "0b661368-1857-4f8b-95ed-3492e2b656cf",
+      "changed": true
+    },
+    "revisionInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "2acb931b-e857-4e41-8e8b-3851f8c50082",
+      "action": "revise",
+      "name": "材料目标23新定义",
+      "purpose": "新定义不改原引用23",
+      "criterion": "按原口径核对，结论另记",
+      "scope": "合成23范围",
+      "period": "",
+      "reason": "新确认23",
+      "details": {
+        "kind": "quantitative",
+        "direction": "lte",
+        "target": 0,
+        "unit": "件",
+        "owner": "",
+        "caliber": "原口径23",
+        "source": "合成声明23",
+        "confirmedBy": "",
+        "confirmedAt": null,
+        "sources": [
+          {
+            "kind": "knowledge",
+            "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+            "id": "58843f21-f911-43a7-8a14-83d24da7c8f2",
+            "version": 1,
+            "fingerprint": "e3f629c34fbb2c2a191528e9c560a524b2c0159f4958a8da4142d02afde80b8a"
+          }
+        ]
+      },
+      "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+      "expectedRevision": 2
+    },
+    "revisionReceipt": {
+      "contract": "aurora.goal-mutation/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "2acb931b-e857-4e41-8e8b-3851f8c50082",
+      "definition": {
+        "id": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "code": "GOAL-004",
+        "version": 2,
+        "revision": 3,
+        "name": "材料目标23新定义",
+        "purpose": "新定义不改原引用23",
+        "criterion": "按原口径核对，结论另记",
+        "scope": "合成23范围",
+        "period": "",
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-12T06:56:44.438Z",
+        "details": {
+          "kind": "quantitative",
+          "direction": "lte",
+          "target": 0,
+          "unit": "件",
+          "owner": "",
+          "caliber": "原口径23",
+          "source": "合成声明23",
+          "confirmedBy": "",
+          "confirmedAt": null,
+          "sources": [
+            {
+              "reference": {
+                "kind": "knowledge",
+                "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                "id": "58843f21-f911-43a7-8a14-83d24da7c8f2",
+                "version": 1,
+                "fingerprint": "e3f629c34fbb2c2a191528e9c560a524b2c0159f4958a8da4142d02afde80b8a"
+              },
+              "title": "准确知识23原材料",
+              "representation": {
+                "kind": "confirmed_body"
+              },
+              "content": null,
+              "textSha256": "2a298de8fa942cc4a6c0d7cedb6b0b3c8b1827d51c8308cfbd4944790b33912d",
+              "origin": {
+                "kind": "knowledge",
+                "actor": {
+                  "kind": "local",
+                  "id": "synthetic:kbase-schema16",
+                  "name": "合成本地接收人"
+                },
+                "recordedAt": "2026-12-12T06:56:44.306Z",
+                "operationId": "c2e33229-640b-4898-a26c-cd77895e1867",
+                "sourceDeclaration": "",
+                "externalConfirmation": {
+                  "by": null,
+                  "at": null
+                }
+              }
+            }
+          ]
+        },
+        "reason": "新确认23",
+        "operationId": "2acb931b-e857-4e41-8e8b-3851f8c50082"
+      }
+    },
+    "retirementInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "b9aaa135-192f-45e1-bed9-808b1a1f3e4f",
+      "id": "58843f21-f911-43a7-8a14-83d24da7c8f2",
+      "expectedRevision": 1,
+      "expectedVersion": 1,
+      "baseVersion": 1,
+      "action": "retire",
+      "text": "原知识停用23，原引用与指纹保留"
+    },
+    "retirementReceipt": {
+      "contract": "aurora.knowledge-management-receipt/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "id": "58843f21-f911-43a7-8a14-83d24da7c8f2",
+      "operationId": "b9aaa135-192f-45e1-bed9-808b1a1f3e4f",
+      "action": "retire",
+      "expectedRevision": 1,
+      "expectedVersion": 1,
+      "baseVersion": 1,
+      "text": "原知识停用23，原引用与指纹保留",
+      "changed": true,
+      "item": {
+        "id": "58843f21-f911-43a7-8a14-83d24da7c8f2",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "revision": 2,
+        "currentVersion": 1,
+        "createdAt": "2026-12-12T06:56:44.306Z",
+        "updatedAt": "2026-12-12T06:56:44.443Z"
+      },
+      "state": {
+        "archived": false,
+        "retired": true,
+        "retirementNote": "原知识停用23，原引用与指纹保留"
+      },
+      "event": {
+        "id": "217d4501-1c25-40a5-8571-1a4e140de4c9",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "knowledgeId": "58843f21-f911-43a7-8a14-83d24da7c8f2",
+        "revision": 2,
+        "version": 1,
+        "action": "retire",
+        "text": "原知识停用23，原引用与指纹保留",
+        "state": {
+          "archived": false,
+          "retired": true,
+          "retirementNote": "原知识停用23，原引用与指纹保留"
+        },
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-12T06:56:44.443Z",
+        "operationId": "b9aaa135-192f-45e1-bed9-808b1a1f3e4f"
+      }
+    }
+  },
+  "m24": {
+    "caseInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "0c8ae3c7-3ed8-46b0-93d0-1f63a5c41a0e",
+      "name": "真实24材料消费Case",
+      "mainGoal": {
+        "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+        "version": 1
+      }
+    },
+    "root": {
+      "kind": "case",
+      "id": "02dcae2b-f774-4dc0-908b-ca84491eb4c3",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "code": "C-000005",
+      "name": "真实24材料消费Case",
+      "creator": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "owner": {
+        "kind": "local",
+        "id": "synthetic:kbase-schema16",
+        "name": "合成本地接收人"
+      },
+      "revision": 1,
+      "createdAt": "2026-12-12T09:57:12.411Z",
+      "updatedAt": "2026-12-12T09:57:12.411Z",
+      "background": "",
+      "expectedOutcome": "",
+      "priority": "normal",
+      "status": "active",
+      "round": 1
+    },
+    "selection": {
+      "reference": {
+        "kind": "goal_definition",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+        "version": 1
+      },
+      "range": {
+        "kind": "summary",
+        "text": "原24范围摘要\u0000后文\r\n按原版理解，不升级来源。"
+      }
+    },
+    "materialInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "41588493-f441-415e-a7e4-4f1775e571ef",
+      "caseId": "02dcae2b-f774-4dc0-908b-ca84491eb4c3",
+      "expectedRevision": 1,
+      "expectedVersion": 0,
+      "materials": [
+        {
+          "reference": {
+            "kind": "goal_definition",
+            "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+            "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+            "version": 1
+          },
+          "range": {
+            "kind": "summary",
+            "text": "原24范围摘要\u0000后文\r\n按原版理解，不升级来源。"
+          }
+        }
+      ]
+    },
+    "materialReceipt": {
+      "contract": "aurora.case-material-mutation/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "caseId": "02dcae2b-f774-4dc0-908b-ca84491eb4c3",
+      "operationId": "41588493-f441-415e-a7e4-4f1775e571ef",
+      "item": {
+        "kind": "case",
+        "id": "02dcae2b-f774-4dc0-908b-ca84491eb4c3",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "code": "C-000005",
+        "name": "真实24材料消费Case",
+        "creator": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "revision": 2,
+        "createdAt": "2026-12-12T09:57:12.411Z",
+        "updatedAt": "2026-12-12T09:57:12.420Z",
+        "background": "",
+        "expectedOutcome": "",
+        "priority": "normal",
+        "status": "active",
+        "round": 1
+      },
+      "current": {
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "caseId": "02dcae2b-f774-4dc0-908b-ca84491eb4c3",
+        "version": 1,
+        "caseRevision": 2,
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-12T09:57:12.420Z",
+        "operationId": "41588493-f441-415e-a7e4-4f1775e571ef",
+        "materials": [
+          {
+            "title": "材料目标23原定义",
+            "versionLabel": "目标准确定义 v1",
+            "representation": "goal_definition",
+            "sourceFingerprint": "799a1cbfe3c42f041668de3fe2b8488eb657ec1896cdc632bcaf072d3f6a82bd",
+            "actor": {
+              "kind": "local",
+              "id": "synthetic:kbase-schema16",
+              "name": "合成本地接收人"
+            },
+            "recordedAt": "2026-12-12T06:56:44.313Z",
+            "factAt": null,
+            "externalConfirmation": {
+              "by": null,
+              "at": null
+            },
+            "reference": {
+              "kind": "goal_definition",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+              "version": 1
+            },
+            "range": {
+              "kind": "summary",
+              "text": "原24范围摘要\u0000后文\r\n按原版理解，不升级来源。"
+            },
+            "sourceBodySha256": "e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5",
+            "bodySha256": "1110a686e113b3932eb885f4702f27c0d252c9fac1eb08e6bc4e5e090f4d5cac",
+            "key": "material:{\"bodySha256\":\"1110a686e113b3932eb885f4702f27c0d252c9fac1eb08e6bc4e5e090f4d5cac\",\"range\":{\"kind\":\"summary\"},\"reference\":{\"goalId\":\"c8e4c053-821d-46a1-b5d9-8550b04a5c01\",\"kind\":\"goal_definition\",\"version\":1,\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\"},\"sourceBodySha256\":\"e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5\",\"sourceFingerprint\":\"799a1cbfe3c42f041668de3fe2b8488eb657ec1896cdc632bcaf072d3f6a82bd\"}"
+          }
+        ]
+      }
+    },
+    "recordInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "148f8638-9d55-4071-936d-3cc034bd1436",
+      "caseId": "02dcae2b-f774-4dc0-908b-ca84491eb4c3",
+      "expectedRevision": 2,
+      "kind": "feedback",
+      "action": "create",
+      "content": "原24业务观察\u0000后文\r\n保持实际来源。",
+      "detail": "合成迁移原始证据",
+      "factAt": "2026-12-10T01:00:00.000Z",
+      "materials": [
+        {
+          "reference": {
+            "kind": "goal_definition",
+            "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+            "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+            "version": 1
+          },
+          "range": {
+            "kind": "summary",
+            "text": "原24范围摘要\u0000后文\r\n按原版理解，不升级来源。"
+          }
+        }
+      ]
+    },
+    "recordReceipt": {
+      "contract": "aurora.case-record-mutation/1",
+      "operationId": "148f8638-9d55-4071-936d-3cc034bd1436",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "caseId": "02dcae2b-f774-4dc0-908b-ca84491eb4c3",
+      "item": {
+        "kind": "case",
+        "id": "02dcae2b-f774-4dc0-908b-ca84491eb4c3",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "code": "C-000005",
+        "name": "真实24材料消费Case",
+        "creator": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "revision": 3,
+        "createdAt": "2026-12-12T09:57:12.411Z",
+        "updatedAt": "2026-12-12T09:57:12.428Z",
+        "background": "",
+        "expectedOutcome": "",
+        "priority": "normal",
+        "status": "active",
+        "round": 1
+      },
+      "records": [
+        {
+          "id": "11ea1835-5186-410b-a699-cd69c3b7ad80",
+          "code": "F-000001",
+          "round": 1,
+          "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+          "caseId": "02dcae2b-f774-4dc0-908b-ca84491eb4c3",
+          "kind": "feedback",
+          "version": 1,
+          "state": "active",
+          "content": "原24业务观察\u0000后文\r\n保持实际来源。",
+          "detail": "合成迁移原始证据",
+          "person": "合成本地接收人",
+          "factAt": "2026-12-10T01:00:00.000Z",
+          "recordedAt": "2026-12-12T09:57:12.428Z",
+          "actor": {
+            "kind": "local",
+            "id": "synthetic:kbase-schema16",
+            "name": "合成本地接收人"
+          },
+          "change": "created",
+          "changeReason": null,
+          "supersedes": null,
+          "replacedById": null,
+          "refs": [],
+          "materials": [
+            {
+              "title": "材料目标23原定义",
+              "versionLabel": "目标准确定义 v1",
+              "representation": "goal_definition",
+              "sourceFingerprint": "799a1cbfe3c42f041668de3fe2b8488eb657ec1896cdc632bcaf072d3f6a82bd",
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "recordedAt": "2026-12-12T06:56:44.313Z",
+              "factAt": null,
+              "externalConfirmation": {
+                "by": null,
+                "at": null
+              },
+              "reference": {
+                "kind": "goal_definition",
+                "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+                "version": 1
+              },
+              "range": {
+                "kind": "summary",
+                "text": "原24范围摘要\u0000后文\r\n按原版理解，不升级来源。"
+              },
+              "sourceBodySha256": "e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5",
+              "bodySha256": "1110a686e113b3932eb885f4702f27c0d252c9fac1eb08e6bc4e5e090f4d5cac",
+              "key": "material:{\"bodySha256\":\"1110a686e113b3932eb885f4702f27c0d252c9fac1eb08e6bc4e5e090f4d5cac\",\"range\":{\"kind\":\"summary\"},\"reference\":{\"goalId\":\"c8e4c053-821d-46a1-b5d9-8550b04a5c01\",\"kind\":\"goal_definition\",\"version\":1,\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\"},\"sourceBodySha256\":\"e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5\",\"sourceFingerprint\":\"799a1cbfe3c42f041668de3fe2b8488eb657ec1896cdc632bcaf072d3f6a82bd\"}"
+            }
+          ]
+        }
+      ],
+      "summaryChange": null
+    },
+    "planningInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "e4df596f-186e-4f96-ad8c-7f42d341377c",
+      "caseId": "02dcae2b-f774-4dc0-908b-ca84491eb4c3",
+      "expectedRevision": 3,
+      "expectedRound": 1,
+      "action": "create_node",
+      "name": "原24节点",
+      "note": "原24约定与节点说明\u0000原件不改写",
+      "materials": [
+        {
+          "reference": {
+            "kind": "goal_definition",
+            "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+            "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+            "version": 1
+          },
+          "range": {
+            "kind": "summary",
+            "text": "原24范围摘要\u0000后文\r\n按原版理解，不升级来源。"
+          }
+        }
+      ]
+    },
+    "planningReceipt": {
+      "contract": "aurora.case-planning-mutation/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "caseId": "02dcae2b-f774-4dc0-908b-ca84491eb4c3",
+      "operationId": "e4df596f-186e-4f96-ad8c-7f42d341377c",
+      "item": {
+        "kind": "case",
+        "id": "02dcae2b-f774-4dc0-908b-ca84491eb4c3",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "code": "C-000005",
+        "name": "真实24材料消费Case",
+        "creator": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "owner": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "revision": 4,
+        "createdAt": "2026-12-12T09:57:12.411Z",
+        "updatedAt": "2026-12-12T09:57:12.435Z",
+        "background": "",
+        "expectedOutcome": "",
+        "priority": "normal",
+        "status": "active",
+        "round": 1
+      },
+      "record": {
+        "id": "2561674c-14b4-4ae0-8a78-fed39a4327cb",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "caseId": "02dcae2b-f774-4dc0-908b-ca84491eb4c3",
+        "kind": "milestone",
+        "version": 1,
+        "caseRound": 1,
+        "name": "原24节点",
+        "dueDate": null,
+        "content": "原24约定与节点说明\u0000原件不改写",
+        "state": "pending",
+        "action": "create_node",
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-12T09:57:12.435Z",
+        "reason": null,
+        "refs": [],
+        "materials": [
+          {
+            "title": "材料目标23原定义",
+            "versionLabel": "目标准确定义 v1",
+            "representation": "goal_definition",
+            "sourceFingerprint": "799a1cbfe3c42f041668de3fe2b8488eb657ec1896cdc632bcaf072d3f6a82bd",
+            "actor": {
+              "kind": "local",
+              "id": "synthetic:kbase-schema16",
+              "name": "合成本地接收人"
+            },
+            "recordedAt": "2026-12-12T06:56:44.313Z",
+            "factAt": null,
+            "externalConfirmation": {
+              "by": null,
+              "at": null
+            },
+            "reference": {
+              "kind": "goal_definition",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+              "version": 1
+            },
+            "range": {
+              "kind": "summary",
+              "text": "原24范围摘要\u0000后文\r\n按原版理解，不升级来源。"
+            },
+            "sourceBodySha256": "e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5",
+            "bodySha256": "1110a686e113b3932eb885f4702f27c0d252c9fac1eb08e6bc4e5e090f4d5cac",
+            "key": "material:{\"bodySha256\":\"1110a686e113b3932eb885f4702f27c0d252c9fac1eb08e6bc4e5e090f4d5cac\",\"range\":{\"kind\":\"summary\"},\"reference\":{\"goalId\":\"c8e4c053-821d-46a1-b5d9-8550b04a5c01\",\"kind\":\"goal_definition\",\"version\":1,\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\"},\"sourceBodySha256\":\"e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5\",\"sourceFingerprint\":\"799a1cbfe3c42f041668de3fe2b8488eb657ec1896cdc632bcaf072d3f6a82bd\"}"
+          }
+        ],
+        "sourceProjectId": null,
+        "origin": null
+      }
+    },
+    "knowledgeInput": {
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "670e6acc-5f84-4c3c-bf0e-db7436be20c0",
+      "id": "e0b3bcd8-3488-4694-a1bc-c7585c960a6e",
+      "expectedRevision": 0,
+      "expectedVersion": 0,
+      "baseVersion": 0,
+      "snapshot": {
+        "name": "原24已有知识引用",
+        "body": "原24已确认知识\u0000后文\r\n保留准确来源",
+        "category": "未分类",
+        "summary": "",
+        "owner": null,
+        "tags": [],
+        "scope": "",
+        "conditions": "",
+        "validFrom": null,
+        "validUntil": null,
+        "source": "",
+        "externalConfirmation": {
+          "by": null,
+          "at": null
+        },
+        "semantics": {
+          "concepts": "",
+          "aliases": "",
+          "entities": "",
+          "mappings": "",
+          "relations": "",
+          "note": "",
+          "rawJson": null
+        },
+        "originals": [],
+        "materials": [
+          {
+            "reference": {
+              "kind": "goal_definition",
+              "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+              "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+              "version": 1
+            },
+            "range": {
+              "kind": "summary",
+              "text": "原24范围摘要\u0000后文\r\n按原版理解，不升级来源。"
+            }
+          }
+        ]
+      },
+      "reason": ""
+    },
+    "knowledgeReceipt": {
+      "contract": "aurora.knowledge-receipt/1",
+      "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+      "operationId": "670e6acc-5f84-4c3c-bf0e-db7436be20c0",
+      "id": "e0b3bcd8-3488-4694-a1bc-c7585c960a6e",
+      "action": "confirm",
+      "expectedRevision": 0,
+      "expectedVersion": 0,
+      "baseVersion": 0,
+      "changed": true,
+      "item": {
+        "id": "e0b3bcd8-3488-4694-a1bc-c7585c960a6e",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "revision": 1,
+        "currentVersion": 1,
+        "createdAt": "2026-12-12T09:57:12.444Z",
+        "updatedAt": "2026-12-12T09:57:12.444Z"
+      },
+      "version": {
+        "id": "e0b3bcd8-3488-4694-a1bc-c7585c960a6e",
+        "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+        "version": 1,
+        "baseVersion": 0,
+        "snapshot": {
+          "name": "原24已有知识引用",
+          "category": "未分类",
+          "summary": "",
+          "owner": null,
+          "tags": [],
+          "scope": "",
+          "conditions": "",
+          "validFrom": null,
+          "validUntil": null,
+          "source": "",
+          "externalConfirmation": {
+            "by": null,
+            "at": null
+          },
+          "semantics": {
+            "concepts": "",
+            "aliases": "",
+            "entities": "",
+            "mappings": "",
+            "relations": "",
+            "note": "",
+            "rawJson": null
+          },
+          "originals": [],
+          "body": "原24已确认知识\u0000后文\r\n保留准确来源",
+          "materials": [
+            {
+              "title": "材料目标23原定义",
+              "versionLabel": "目标准确定义 v1",
+              "representation": "goal_definition",
+              "sourceFingerprint": "799a1cbfe3c42f041668de3fe2b8488eb657ec1896cdc632bcaf072d3f6a82bd",
+              "actor": {
+                "kind": "local",
+                "id": "synthetic:kbase-schema16",
+                "name": "合成本地接收人"
+              },
+              "recordedAt": "2026-12-12T06:56:44.313Z",
+              "factAt": null,
+              "externalConfirmation": {
+                "by": null,
+                "at": null
+              },
+              "reference": {
+                "kind": "goal_definition",
+                "workspaceId": "bdb612a0-f7a7-4260-ac86-40cee7577e82",
+                "goalId": "c8e4c053-821d-46a1-b5d9-8550b04a5c01",
+                "version": 1
+              },
+              "range": {
+                "kind": "summary",
+                "text": "原24范围摘要\u0000后文\r\n按原版理解，不升级来源。"
+              },
+              "sourceBodySha256": "e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5",
+              "bodySha256": "1110a686e113b3932eb885f4702f27c0d252c9fac1eb08e6bc4e5e090f4d5cac",
+              "key": "material:{\"bodySha256\":\"1110a686e113b3932eb885f4702f27c0d252c9fac1eb08e6bc4e5e090f4d5cac\",\"range\":{\"kind\":\"summary\"},\"reference\":{\"goalId\":\"c8e4c053-821d-46a1-b5d9-8550b04a5c01\",\"kind\":\"goal_definition\",\"version\":1,\"workspaceId\":\"bdb612a0-f7a7-4260-ac86-40cee7577e82\"},\"sourceBodySha256\":\"e0d2af3bb5c1c5dcd658a608469c8781a5076cf17930f23e0f55b7ac834631d5\",\"sourceFingerprint\":\"799a1cbfe3c42f041668de3fe2b8488eb657ec1896cdc632bcaf072d3f6a82bd\"}"
+            }
+          ]
+        },
+        "snapshotHash": "e108db0f423e1fcf6915786b47d79a5d3631960b33546adf11b55365628cedba",
+        "fingerprint": "e33532130997087e17fcc85b84c25b74cc123773aa2903542cd3fae94fe6d2a6",
+        "reason": "",
+        "actor": {
+          "kind": "local",
+          "id": "synthetic:kbase-schema16",
+          "name": "合成本地接收人"
+        },
+        "recordedAt": "2026-12-12T09:57:12.444Z",
+        "operationId": "670e6acc-5f84-4c3c-bf0e-db7436be20c0"
+      }
+    }
+  }
+}

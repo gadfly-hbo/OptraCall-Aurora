@@ -1,0 +1,91 @@
+✔ uses read-only same-origin routes and preserves explicit integration states (54.122994ms)
+✔ rejects incompatible health contracts and misleading integration readiness (4.430051ms)
+✔ rejects invalid workspace identity and metadata instead of inventing defaults (2.807708ms)
+✔ reports HTTP failure safely without echoing a response body or retrying (0.340387ms)
+✔ distinguishes invalid JSON from transport failure without leaking errors (0.495621ms)
+✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.342948ms)
+✔ an already cancelled request performs no network work (0.164061ms)
+✔ an explicit service URL is used without copying credentials or query data (0.887129ms)
+✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (177.369983ms)
+✖ Host composes trusted roots, persists them across restart and protects HTTP Task writes (113.26498ms)
+✔ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (61.23075ms)
+✔ Host and Origin are restricted to the actual loopback host and port (87.734908ms)
+✔ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (70.869878ms)
+✔ close is idempotent, releases the listener and preserves workspace identity for restart (80.720626ms)
+✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (66.834602ms)
+✔ failed listener startup releases storage for the next isolated attempt (154.219513ms)
+✔ bootstrap persists one workspace and no business seed across reopen (161.926653ms)
+✔ unsupported schema is rejected without modifying the existing database (65.636295ms)
+✔ corrupt and foreign databases are rejected in place (5.907933ms)
+✔ invalid directory and symlink paths preserve their original targets (1.526596ms)
+✔ normal close is idempotent and does not read sibling legacy data (55.132841ms)
+✖ invalid workspace metadata and missing singleton are not silently rebuilt (63.778503ms)
+✔ reserved file directories and database symbolic links cannot redirect writes (1.971069ms)
+✔ a foreign hot rollback journal is rejected without recovery or any byte changes (467.037586ms)
+✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (159.646462ms)
+✔ a symbolic-link ancestor is rejected before creating any target directories or files (1.648279ms)
+✔ WH01 single workspace rename is durable CAS with original receipt and unchanged object identity/history (256.822207ms)
+✔ WH12 true unchanged24 migrates additively with 84 tables/322 rows/24 files, original references and receipts untouched (283.961862ms)
+✔ WH12 partial workspace settings migration failure rolls back original24 and permits clean retry (317.723262ms)
+✔ WH03/04 real global search defaults metadata, merges exact history and only searches bodies explicitly without business writes (313.977902ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 28
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5547.338188
+
+✖ failing tests:
+
+test at tests/server/local-host.test.ts:49:1
+✖ Host composes trusted roots, persists them across restart and protects HTTP Task writes (113.26498ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  25 !== 24
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/local-host.test.ts:70:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 25,
+    expected: 24,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/storage.test.ts:102:1
+✖ invalid workspace metadata and missing singleton are not silently rebuilt (63.778503ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /metadata/i. Input:
+  
+  'StorageInitializationError: Aurora database integrity check failed.'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:113:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: StorageInitializationError: Aurora database integrity check failed.
+        at validateDatabase (file:///workspace/OptraCall-Aurora/src/server/storage.ts:127:11)
+        at openWorkspaceStore (file:///workspace/OptraCall-Aurora/src/server/storage.ts:158:7)
+        at file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:113:25
+        at getActual (node:assert:580:5)
+        at strict.throws (node:assert:728:24)
+        at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:113:12)
+        at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+        at Test.run (node:internal/test_runner/test:1447:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+        at Test.postRun (node:internal/test_runner/test:1587:19) {
+      [cause]: undefined
+    },
+    expected: /metadata/i,
+    operator: 'throws',
+    diff: 'simple'
+  }

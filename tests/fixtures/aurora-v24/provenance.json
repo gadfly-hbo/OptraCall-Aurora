@@ -1,0 +1,366 @@
+{
+  "sourceCommit": "19845ffdecfd50da583a3449c46b3a0b228b6bae",
+  "sourceTree": "5b1f1f962965da5d310c2e37baab1ce39ad8c5c5",
+  "schema": 24,
+  "tables": {
+    "acceptance_events": {
+      "rows": 1
+    },
+    "brief_documents": {
+      "rows": 6
+    },
+    "brief_draft_materials": {
+      "rows": 0
+    },
+    "brief_drafts": {
+      "rows": 1
+    },
+    "brief_events": {
+      "rows": 7
+    },
+    "brief_version_materials": {
+      "rows": 5
+    },
+    "brief_versions": {
+      "rows": 7
+    },
+    "case_goal_relations": {
+      "rows": 5
+    },
+    "case_material_references": {
+      "rows": 1
+    },
+    "case_material_versions": {
+      "rows": 1
+    },
+    "case_plan_agreements": {
+      "rows": 1
+    },
+    "case_plan_events": {
+      "rows": 2
+    },
+    "case_plan_materials": {
+      "rows": 1
+    },
+    "case_plan_records": {
+      "rows": 2
+    },
+    "case_plan_versions": {
+      "rows": 2
+    },
+    "case_record_counters": {
+      "rows": 2
+    },
+    "case_record_events": {
+      "rows": 3
+    },
+    "case_record_materials": {
+      "rows": 1
+    },
+    "case_record_versions": {
+      "rows": 3
+    },
+    "case_records": {
+      "rows": 3
+    },
+    "case_strategies": {
+      "rows": 1
+    },
+    "case_strategy_versions": {
+      "rows": 1
+    },
+    "case_summary_selections": {
+      "rows": 0
+    },
+    "case_task_reference_events": {
+      "rows": 0
+    },
+    "cases": {
+      "rows": 5
+    },
+    "collaboration_events": {
+      "rows": 5
+    },
+    "collaboration_facts": {
+      "rows": 3
+    },
+    "collaboration_heads": {
+      "rows": 2
+    },
+    "collaboration_request_events": {
+      "rows": 0
+    },
+    "collaboration_requests": {
+      "rows": 0
+    },
+    "content_intents": {
+      "rows": 24
+    },
+    "cp_events": {
+      "rows": 1
+    },
+    "deliveries": {
+      "rows": 3
+    },
+    "delivery_events": {
+      "rows": 5
+    },
+    "delivery_gaps": {
+      "rows": 0
+    },
+    "delivery_material_receipts": {
+      "rows": 1
+    },
+    "delivery_materials": {
+      "rows": 5
+    },
+    "delivery_reviews": {
+      "rows": 1
+    },
+    "delivery_versions": {
+      "rows": 4
+    },
+    "gap_communications": {
+      "rows": 0
+    },
+    "gap_responses": {
+      "rows": 0
+    },
+    "goal_definition_details": {
+      "rows": 4
+    },
+    "goal_definition_sources": {
+      "rows": 4
+    },
+    "goal_definitions": {
+      "rows": 7
+    },
+    "goal_record_sources": {
+      "rows": 2
+    },
+    "goal_records": {
+      "rows": 2
+    },
+    "goals": {
+      "rows": 4
+    },
+    "handoff_contents": {
+      "rows": 1
+    },
+    "handoffs": {
+      "rows": 2
+    },
+    "knowledge_assets": {
+      "rows": 7
+    },
+    "knowledge_management_events": {
+      "rows": 2
+    },
+    "knowledge_package_intents": {
+      "rows": 2
+    },
+    "knowledge_package_sources": {
+      "rows": 3
+    },
+    "knowledge_reception_intents": {
+      "rows": 1
+    },
+    "knowledge_reception_mappings": {
+      "rows": 3
+    },
+    "knowledge_reception_steps": {
+      "rows": 3
+    },
+    "knowledge_reception_writes": {
+      "rows": 3
+    },
+    "knowledge_version_business_materials": {
+      "rows": 1
+    },
+    "knowledge_version_files": {
+      "rows": 2
+    },
+    "knowledge_version_package_sources": {
+      "rows": 3
+    },
+    "knowledge_version_sources": {
+      "rows": 4
+    },
+    "knowledge_versions": {
+      "rows": 9
+    },
+    "professional_review_sources": {
+      "rows": 0
+    },
+    "project_record_events": {
+      "rows": 0
+    },
+    "project_record_versions": {
+      "rows": 0
+    },
+    "project_records": {
+      "rows": 0
+    },
+    "projects": {
+      "rows": 0
+    },
+    "retired_project_sources": {
+      "rows": 0
+    },
+    "review_opinions": {
+      "rows": 0
+    },
+    "root_closures": {
+      "rows": 1
+    },
+    "root_counters": {
+      "rows": 2
+    },
+    "root_events": {
+      "rows": 11
+    },
+    "root_operations": {
+      "rows": 85
+    },
+    "root_reopens": {
+      "rows": 0
+    },
+    "stored_contents": {
+      "rows": 24
+    },
+    "task_agreement_refs": {
+      "rows": 0
+    },
+    "task_case_agreement_refs": {
+      "rows": 0
+    },
+    "task_decision_refs": {
+      "rows": 0
+    },
+    "task_events": {
+      "rows": 0
+    },
+    "task_origins": {
+      "rows": 6
+    },
+    "task_self_completions": {
+      "rows": 1
+    },
+    "task_strategy_links": {
+      "rows": 1
+    },
+    "tasks": {
+      "rows": 6
+    },
+    "workspaces": {
+      "rows": 1
+    }
+  },
+  "files": {
+    "contents/0432ca55-876d-40f5-aec5-f0df617b84db/payload": {
+      "bytes": 153,
+      "sha256": "972bdb458e3351c9ba53f550528f4c313eeb2121c0e4f6eef7dcd99fb526f890"
+    },
+    "contents/0e52a186-f960-4d1d-b2f5-37af9f6fd199/payload": {
+      "bytes": 129,
+      "sha256": "ac2a9dedfc85d94eb10bdadd26765cb936f5d9c1f2e0dab4c689e3c498b378d6"
+    },
+    "contents/114dcd78-744a-4480-bf8e-c04dab263373/payload": {
+      "bytes": 50,
+      "sha256": "bae7a53e883bbbbc29cba847930b92556f5ef800b36a8fb32a1a9571e70e4159"
+    },
+    "contents/20571f67-6bdf-49e9-b53a-35a777e681e2/payload": {
+      "bytes": 129,
+      "sha256": "ac2a9dedfc85d94eb10bdadd26765cb936f5d9c1f2e0dab4c689e3c498b378d6"
+    },
+    "contents/28059f3a-ee0a-4cb5-a112-2c487b61567d/payload": {
+      "bytes": 1252,
+      "sha256": "c86e8df2063a1e019dad9c555fe2393b4c9a70446a4cb793b26decc529a68112"
+    },
+    "contents/307c6d98-879d-4f48-85b9-844658ee584f/payload": {
+      "bytes": 166,
+      "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0"
+    },
+    "contents/3ef67ccf-26fd-4279-8350-422161deb60e/payload": {
+      "bytes": 122,
+      "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba"
+    },
+    "contents/49b9b855-b685-45b4-9022-c0902dc14dcb/payload": {
+      "bytes": 166,
+      "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0"
+    },
+    "contents/520e881a-de00-4cf0-9d2b-d1593c44ff1c/payload": {
+      "bytes": 1252,
+      "sha256": "c86e8df2063a1e019dad9c555fe2393b4c9a70446a4cb793b26decc529a68112"
+    },
+    "contents/571ea336-b0fa-4ede-981d-72507a32badc/payload": {
+      "bytes": 15338,
+      "sha256": "70290e2e1e692b56471379bae97d867caa32c4997224bc7d695262440ebae615"
+    },
+    "contents/5b380c0e-070a-4c4f-ad02-b753706adcbf/payload": {
+      "bytes": 36,
+      "sha256": "7a56b085456e5684cf8e53ca3d32f9e6bf8cbd8e53fdb0ae8b04db4957219a0e"
+    },
+    "contents/6e35d37c-0179-4976-a522-dfcbd86e5e34/payload": {
+      "bytes": 35,
+      "sha256": "032246146f28afed2ad83b1c506f5a01c6dd677781530b42065847ea7a214440"
+    },
+    "contents/70efde2f-1981-4859-aa04-4a3f06b63c90/payload": {
+      "bytes": 10043,
+      "sha256": "9a0f61ce90fb1f12212d97c5a83142f762026d77b3cce7b153b7d65d491739da"
+    },
+    "contents/74ac5064-ee52-4660-8b45-9e2acc27184f/payload": {
+      "bytes": 15338,
+      "sha256": "70290e2e1e692b56471379bae97d867caa32c4997224bc7d695262440ebae615"
+    },
+    "contents/75a1271a-291f-445b-8303-64573e019472/payload": {
+      "bytes": 1374,
+      "sha256": "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74"
+    },
+    "contents/7678bf0b-e4c0-49f5-8bef-b9c256995661/payload": {
+      "bytes": 1374,
+      "sha256": "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74"
+    },
+    "contents/7b01b450-4235-4ce3-ac64-b791a01fbe73/payload": {
+      "bytes": 724,
+      "sha256": "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace"
+    },
+    "contents/93fad1e3-0a54-4029-88e4-422b6f1ad1ef/payload": {
+      "bytes": 147,
+      "sha256": "4a9631a91a28b7277ef402a71863b41189671d606785b121055dd97faf098a25"
+    },
+    "contents/ad5a4f2c-28bc-47fa-a464-a639cdd1be16/payload": {
+      "bytes": 724,
+      "sha256": "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace"
+    },
+    "contents/b8185bba-3489-40e1-a73e-7af91a11524f/payload": {
+      "bytes": 147,
+      "sha256": "4a9631a91a28b7277ef402a71863b41189671d606785b121055dd97faf098a25"
+    },
+    "contents/c0e84286-f3b9-4cbd-b09d-eb697ec14524/payload": {
+      "bytes": 122,
+      "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba"
+    },
+    "contents/c8c16b2d-2684-42ba-b70a-cb6892500c37/payload": {
+      "bytes": 50,
+      "sha256": "fa324952b450669dbec2581b71aec49152c7f982695811119f11ece612ad734b"
+    },
+    "contents/e48fbd96-a31e-498f-8699-de59f0e152fb/payload": {
+      "bytes": 153,
+      "sha256": "972bdb458e3351c9ba53f550528f4c313eeb2121c0e4f6eef7dcd99fb526f890"
+    },
+    "contents/f1e911d0-11c9-489a-80ab-985f4e27c9f5/payload": {
+      "bytes": 10043,
+      "sha256": "9a0f61ce90fb1f12212d97c5a83142f762026d77b3cce7b153b7d65d491739da"
+    }
+  },
+  "sqlSha256": "94cd6fc5ab47bca0a1475212ed0369f289b783a7c379384f5acfdddb45119f76",
+  "dumpReload": {
+    "allTablesExact": true,
+    "schemaExact": true,
+    "fkViolations": 0,
+    "integrity": "ok"
+  },
+  "syntheticOnly": true,
+  "generator": "actual unchanged main19845ff schema24, lossless UTF8 hex CAST, independent SQL reload and original domain operation replay"
+}

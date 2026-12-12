@@ -267,11 +267,14 @@
         "CASE-TRANSFER",
         "TASK-ALIGN"
       ],
-      "status": "pending",
+      "status": "delivered",
       "acceptance": "Case可选准确主G及其他目标／知识准确材料；Case-S组织关系与正文选材分开，Case节点／约定／Task／交付准确来源、G与Case-S同源只读汇总及去重下钻、Brief picker／reader／历史／变化提醒和输入快照。旧Project约定及旧独立战略准确来源仅历史只读定位，不改ref key／snapshot／operation原文；缺版／无权保占位，不升级、扩权或追改旧要求。",
       "evidence": [
         "openspec/changes/accurate-material-references/spec.md",
-        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70"
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70",
+        "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
       ]
     },
     {
@@ -3070,9 +3073,13 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -3102,9 +3109,13 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -3134,9 +3145,13 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -3166,9 +3181,13 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -3417,9 +3436,13 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -3700,9 +3723,13 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -4250,9 +4277,13 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -4286,9 +4317,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立Project目录／排序／筛选退役；Case／Task查询承接可用信息，历史目录只读定位。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立Project目录／排序／筛选退役；Case／Task查询承接可用信息，历史目录只读定位。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -4322,9 +4357,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立Project目录／排序／筛选退役；Case／Task查询承接可用信息，历史目录只读定位。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立Project目录／排序／筛选退役；Case／Task查询承接可用信息，历史目录只读定位。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -4358,9 +4397,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立Project目录／排序／筛选退役；Case／Task查询承接可用信息，历史目录只读定位。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立Project目录／排序／筛选退役；Case／Task查询承接可用信息，历史目录只读定位。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -4394,9 +4437,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立Project目录／排序／筛选退役；Case／Task查询承接可用信息，历史目录只读定位。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立Project目录／排序／筛选退役；Case／Task查询承接可用信息，历史目录只读定位。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -4427,9 +4474,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project创建／属性退役；原范围／预期／责任／日期／ID保来源映射，不覆盖Case／Task属性或复制Project。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project创建／属性退役；原范围／预期／责任／日期／ID保来源映射，不覆盖Case／Task属性或复制Project。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -4460,9 +4511,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project创建／属性退役；原范围／预期／责任／日期／ID保来源映射，不覆盖Case／Task属性或复制Project。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project创建／属性退役；原范围／预期／责任／日期／ID保来源映射，不覆盖Case／Task属性或复制Project。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -4493,9 +4548,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project创建／属性退役；原范围／预期／责任／日期／ID保来源映射，不覆盖Case／Task属性或复制Project。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project创建／属性退役；原范围／预期／责任／日期／ID保来源映射，不覆盖Case／Task属性或复制Project。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -4534,9 +4593,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project详情／编辑／助手上下文退役；Case承接必要上下文与管理入口，原字段／事件／版和权限保真。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project详情／编辑／助手上下文退役；Case承接必要上下文与管理入口，原字段／事件／版和权限保真。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -4573,9 +4636,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project详情／编辑／助手上下文退役；Case承接必要上下文与管理入口，原字段／事件／版和权限保真。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project详情／编辑／助手上下文退役；Case承接必要上下文与管理入口，原字段／事件／版和权限保真。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -4618,9 +4685,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project详情／编辑／助手上下文退役；Case承接必要上下文与管理入口，原字段／事件／版和权限保真。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project详情／编辑／助手上下文退役；Case承接必要上下文与管理入口，原字段／事件／版和权限保真。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -4649,9 +4720,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project详情／编辑／助手上下文退役；Case承接必要上下文与管理入口，原字段／事件／版和权限保真。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project详情／编辑／助手上下文退役；Case承接必要上下文与管理入口，原字段／事件／版和权限保真。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -4683,9 +4758,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project组织层退役；新Task归属为可空Case＋可选同Case S，不把Project换名策略，保Task ID及历史。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project组织层退役；新Task归属为可空Case＋可选同Case S，不把Project换名策略，保Task ID及历史。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -4718,9 +4797,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project组织层退役；新Task归属为可空Case＋可选同Case S，不把Project换名策略，保Task ID及历史。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project组织层退役；新Task归属为可空Case＋可选同Case S，不把Project换名策略，保Task ID及历史。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -4752,9 +4835,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project组织层退役；新Task归属为可空Case＋可选同Case S，不把Project换名策略，保Task ID及历史。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project组织层退役；新Task归属为可空Case＋可选同Case S，不把Project换名策略，保Task ID及历史。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -4787,9 +4874,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project组织层退役；新Task归属为可空Case＋可选同Case S，不把Project换名策略，保Task ID及历史。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project组织层退役；新Task归属为可空Case＋可选同Case S，不把Project换名策略，保Task ID及历史。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -4821,9 +4912,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project组织层退役；新Task归属为可空Case＋可选同Case S，不把Project换名策略，保Task ID及历史。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project组织层退役；新Task归属为可空Case＋可选同Case S，不把Project换名策略，保Task ID及历史。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -5111,9 +5206,13 @@
           "TASK-ALIGN",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "共同约定移至Case；保旧Project准确版／ref key，新版只提醒实际使用者，不改旧要求。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "共同约定移至Case；保旧Project准确版／ref key，新版只提醒实际使用者，不改旧要求。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -5141,9 +5240,13 @@
           "TASK-ALIGN",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "共同约定移至Case；保旧Project准确版／ref key，新版只提醒实际使用者，不改旧要求。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "共同约定移至Case；保旧Project准确版／ref key，新版只提醒实际使用者，不改旧要求。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -5176,9 +5279,13 @@
           "TASK-ALIGN",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "共同约定移至Case；保旧Project准确版／ref key，新版只提醒实际使用者，不改旧要求。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "共同约定移至Case；保旧Project准确版／ref key，新版只提醒实际使用者，不改旧要求。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -5211,9 +5318,13 @@
           "TASK-ALIGN",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "共同约定移至Case；保旧Project准确版／ref key，新版只提醒实际使用者，不改旧要求。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "共同约定移至Case；保旧Project准确版／ref key，新版只提醒实际使用者，不改旧要求。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -5250,9 +5361,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "活跃Project主Case关系入口退役；原Case／摘要准确来源保历史只读，不开放跨Case迁移。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "活跃Project主Case关系入口退役；原Case／摘要准确来源保历史只读，不开放跨Case迁移。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -5286,9 +5401,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "活跃Project主Case关系入口退役；原Case／摘要准确来源保历史只读，不开放跨Case迁移。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "活跃Project主Case关系入口退役；原Case／摘要准确来源保历史只读，不开放跨Case迁移。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -5325,9 +5444,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "活跃Project主Case关系入口退役；原Case／摘要准确来源保历史只读，不开放跨Case迁移。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "活跃Project主Case关系入口退役；原Case／摘要准确来源保历史只读，不开放跨Case迁移。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -5365,9 +5488,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project结束／恢复工作流退役；原轮次／依据只读保全，Case／Task各自结束与收尾，不变造Case事实。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project结束／恢复工作流退役；原轮次／依据只读保全，Case／Task各自结束与收尾，不变造Case事实。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -5405,9 +5532,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project结束／恢复工作流退役；原轮次／依据只读保全，Case／Task各自结束与收尾，不变造Case事实。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project结束／恢复工作流退役；原轮次／依据只读保全，Case／Task各自结束与收尾，不变造Case事实。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -5445,9 +5576,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project结束／恢复工作流退役；原轮次／依据只读保全，Case／Task各自结束与收尾，不变造Case事实。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project结束／恢复工作流退役；原轮次／依据只读保全，Case／Task各自结束与收尾，不变造Case事实。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -5485,9 +5620,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project结束／恢复工作流退役；原轮次／依据只读保全，Case／Task各自结束与收尾，不变造Case事实。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project结束／恢复工作流退役；原轮次／依据只读保全，Case／Task各自结束与收尾，不变造Case事实。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -5525,9 +5664,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project结束／恢复工作流退役；原轮次／依据只读保全，Case／Task各自结束与收尾，不变造Case事实。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project结束／恢复工作流退役；原轮次／依据只读保全，Case／Task各自结束与收尾，不变造Case事实。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -5565,9 +5708,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "Project结束／恢复工作流退役；原轮次／依据只读保全，Case／Task各自结束与收尾，不变造Case事实。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "Project结束／恢复工作流退役；原轮次／依据只读保全，Case／Task各自结束与收尾，不变造Case事实。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -6882,13 +7029,16 @@
           "MAIL",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i04a-acceptance/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180",
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 已能准备关联旧Task的独立后续草稿且不复制交接/验收/完成；通用后续Task显式选择准确旧Brief要求尚未实现，由REFS接准确引用消费者。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
+        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 已能准备关联旧Task的独立后续草稿且不复制交接/验收/完成；通用后续Task显式选择准确旧Brief要求尚未实现，由REFS接准确引用消费者。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -8832,9 +8982,13 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -8868,9 +9022,13 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -8904,9 +9062,13 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -8940,9 +9102,13 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -8976,9 +9142,13 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -12550,9 +12720,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -12577,9 +12751,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -12604,9 +12782,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -12631,9 +12813,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -12658,9 +12844,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -12713,9 +12903,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -12740,9 +12934,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -12767,9 +12965,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -12794,9 +12996,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -12821,9 +13027,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -12848,9 +13058,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -12875,9 +13089,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -13076,9 +13294,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -13103,9 +13325,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -13130,9 +13356,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -13157,9 +13387,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -13184,9 +13418,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -13211,9 +13449,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -13297,9 +13539,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "独立战略目录／接收／确认／采用／停止／归档结构退役；旧正文／准确版／来源／权利／原件和引用只读保全，不导入新Case-S或移植采用工作流。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -18976,9 +19222,13 @@
           "REFS",
           "TASK-ALIGN"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -19058,9 +19308,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -19098,9 +19352,13 @@
           "CASE-TRANSFER",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -19130,9 +19388,13 @@
           "TASK-ALIGN",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -19165,9 +19427,13 @@
           "CASE-TRANSFER",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -19206,9 +19472,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -19250,9 +19520,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -19291,9 +19565,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -19328,9 +19606,13 @@
           "TASK-ALIGN",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -19397,9 +19679,13 @@
           "I03B",
           "TASK-ALIGN"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -19488,9 +19774,13 @@
           "TASK-ALIGN",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -19517,13 +19807,16 @@
           "TASK-ALIGN",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i04a-acceptance/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180",
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
         ],
-        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
+        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -19593,13 +19886,16 @@
           "TASK-ALIGN",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i04a-acceptance/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180",
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
         ],
-        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
+        "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -19783,13 +20079,16 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i04a-acceptance/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180",
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
         ],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
+        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -19963,9 +20262,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -20082,13 +20385,16 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i04a-acceptance/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180",
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
         ],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
+        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -20167,9 +20473,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -20213,13 +20523,16 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i04a-acceptance/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180",
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
         ],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
+        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -22307,12 +22620,15 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/accurate-material-references/evidence/final-product-849/final-review-849.md",
-          "openspec/changes/accurate-material-references/result.md"
+          "openspec/changes/accurate-material-references/result.md",
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
         ],
-        "note": "CA01/CA04已退役原独立战略接收/采用结构；当前有效范围为Case内轻量S及其不可变准确版/来源引用，专业执行继续外部承担。本包产品候选849已核，PR/main工程交付尚待；不声称旧独立战略采用流程已实现。"
+        "note": "CA01/CA04已退役原独立战略接收/采用结构；当前有效范围为Case内轻量S及其不可变准确版/来源引用，专业执行继续外部承担。本包产品候选849已核，PR/main工程交付尚待；不声称旧独立战略采用流程已实现。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -22332,9 +22648,13 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -23750,13 +24070,16 @@
           "I06F",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i06-shared-content/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/23",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/21#issuecomment-7485516593"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/21#issuecomment-7485516593",
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
         ],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -24079,9 +24402,12 @@
         "status": "partial",
         "evidence": [
           "openspec/changes/accurate-material-references/evidence/final-product-849/final-review-849.md",
-          "openspec/changes/accurate-material-references/result.md"
+          "openspec/changes/accurate-material-references/result.md",
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
         ],
-        "note": "原评估中“新manual/市场接线未验”保当时历史身份。本仓本地manual准确冻结/原operation/UNKNOWN/选材与权限已实跑复核；真实MARKET仍后续，未复活或整搬旧JSON handoff store，不把旧市场局限改成PASS。"
+        "note": "原评估中“新manual/市场接线未验”保当时历史身份。本仓本地manual准确冻结/原operation/UNKNOWN/选材与权限已实跑复核；真实MARKET仍后续，未复活或整搬旧JSON handoff store，不把旧市场局限改成PASS。 REFS本地材料消费已交付；整行仍partial，市场或统一Pi消费者按原责任继续。"
       }
     },
     {
@@ -24101,9 +24427,13 @@
         "packages": [
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ],
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -24134,15 +24464,18 @@
           "I04H",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i03-task-management/acceptance-map.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941",
-          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md"
+          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md",
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
         ],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 REFS已由PR71/main19845ff及最终7649447688交付；此处仅据完整非作者248逐项closure核定当前有效适配，原来源/原状态不改，不据此称整阶段或真实外部消费者完成。"
       }
     },
     {
@@ -24172,9 +24505,12 @@
         "status": "partial",
         "evidence": [
           "openspec/changes/accurate-material-references/evidence/final-product-849/final-review-849.md",
-          "openspec/changes/accurate-material-references/result.md"
+          "openspec/changes/accurate-material-references/result.md",
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
         ],
-        "note": "原独立战略讨论owner/专业执行结构由CA覆盖，Case-S轻编辑/准确版/来源本地接缝已核。管理讨论统一官方Pi仍由PI0/PIA继续，未安装/调用Pi，不声明Runtime复用已交付；原旧验证及访问粒度保留。"
+        "note": "原独立战略讨论owner/专业执行结构由CA覆盖，Case-S轻编辑/准确版/来源本地接缝已核。管理讨论统一官方Pi仍由PI0/PIA继续，未安装/调用Pi，不声明Runtime复用已交付；原旧验证及访问粒度保留。 REFS本地材料消费已交付；整行仍partial，市场或统一Pi消费者按原责任继续。"
       }
     },
     {
@@ -24725,8 +25061,12 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-product-849/final-review-849.md",
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ]
       },
       {
         "id": "CA08",
@@ -24761,8 +25101,12 @@
           "CASE-TRANSFER",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-product-849/final-review-849.md",
+          "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+        ]
       },
       {
         "id": "CA11",

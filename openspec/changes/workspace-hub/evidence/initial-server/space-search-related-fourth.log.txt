@@ -1,0 +1,100 @@
+✔ uses read-only same-origin routes and preserves explicit integration states (39.666516ms)
+✔ rejects incompatible health contracts and misleading integration readiness (4.021609ms)
+✔ rejects invalid workspace identity and metadata instead of inventing defaults (2.152184ms)
+✔ reports HTTP failure safely without echoing a response body or retrying (0.382012ms)
+✔ distinguishes invalid JSON from transport failure without leaking errors (0.43885ms)
+✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.359124ms)
+✔ an already cancelled request performs no network work (0.159988ms)
+✔ an explicit service URL is used without copying credentials or query data (0.799908ms)
+✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (195.831709ms)
+✔ Host composes trusted roots, persists them across restart and protects HTTP Task writes (98.96203ms)
+✔ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (58.444593ms)
+✔ Host and Origin are restricted to the actual loopback host and port (78.636766ms)
+✔ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (85.627851ms)
+✔ close is idempotent, releases the listener and preserves workspace identity for restart (73.110846ms)
+✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (105.254779ms)
+✔ failed listener startup releases storage for the next isolated attempt (164.453827ms)
+✔ bootstrap persists one workspace and no business seed across reopen (185.062008ms)
+✔ unsupported schema is rejected without modifying the existing database (63.117472ms)
+✔ corrupt and foreign databases are rejected in place (6.099876ms)
+✔ invalid directory and symlink paths preserve their original targets (1.564604ms)
+✔ normal close is idempotent and does not read sibling legacy data (50.141189ms)
+✔ invalid workspace metadata and missing singleton are not silently rebuilt (127.939583ms)
+✔ reserved file directories and database symbolic links cannot redirect writes (1.874535ms)
+✖ a foreign hot rollback journal is rejected without recovery or any byte changes (20035.839341ms)
+✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (477.076341ms)
+✔ a symbolic-link ancestor is rejected before creating any target directories or files (1.689025ms)
+✔ WH01 single workspace rename is durable CAS with original receipt and unchanged object identity/history (246.863936ms)
+✔ WH12 true unchanged24 migrates additively with 84 tables/322 rows/24 files, original references and receipts untouched (252.089621ms)
+✔ WH12 partial workspace settings migration failure rolls back original24 and permits clean retry (278.043912ms)
+✔ WH03/04 real global search defaults metadata, merges exact history and only searches bodies explicitly without business writes (253.715908ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 29
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25343.216531
+
+✖ failing tests:
+
+test at tests/server/storage.test.ts:138:1
+✖ a foreign hot rollback journal is rejected without recovery or any byte changes (20035.839341ms)
+  AssertionError [ERR_ASSERTION]: spawnSync /workspace/OptraCall-Aurora/.local/toolchain/node-v26.14.0-linux-x64/bin/node ETIMEDOUT
+  + actual - expected
+  
+  + Error: spawnSync /workspace/OptraCall-Aurora/.local/toolchain/node-v26.14.0-linux-x64/bin/node ETIMEDOUT
+  +     at Object.spawnSync (node:internal/child_process:1176:20)
+  +     at spawnSync (node:child_process:985:24)
+  +     at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:142:17)
+  +     at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+  +     at Test.run (node:internal/test_runner/test:1447:25)
+  +     at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+  +     at Test.postRun (node:internal/test_runner/test:1587:19)
+  +     at Test.run (node:internal/test_runner/test:1512:12)
+  +     at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+  +   code: 'ETIMEDOUT',
+  +   errno: -110,
+  +   path: '/workspace/OptraCall-Aurora/.local/toolchain/node-v26.14.0-linux-x64/bin/node',
+  +   spawnargs: [
+  +     '--input-type=module',
+  +     '-e',
+  +     '\n' +
+  +       "    import { DatabaseSync } from 'node:sqlite';\n" +
+  +       '    const database = new DatabaseSync(process.argv[1]);\n' +
+  +       "    database.exec('PRAGMA journal_mode = DELETE; PRAGMA cache_size = 10; CREATE TABLE private_records (value TEXT); BEGIN IMMEDIATE');\n" +
+  +       "    const insert = database.prepare('INSERT INTO private_records VALUES (?)');\n" +
+  +       "    for (let index = 0; index < 2000; index += 1) insert.run(('synthetic-' + index).padEnd(3000, 'x'));\n" +
+  +       `    database.exec("COMMIT; BEGIN IMMEDIATE; UPDATE private_records SET value = 'uncommitted-' || value");\n` +
+  +       "    process.kill(process.pid, 'SIGKILL');\n" +
+  +       '  ',
+  +     '/tmp/aurora-storage-JlWNlj/foreign-interrupted-transaction/aurora.sqlite'
+  +   ],
+  +   syscall: 'spawnSync /workspace/OptraCall-Aurora/.local/toolchain/node-v26.14.0-linux-x64/bin/node'
+  + }
+  - undefined
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:151:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: spawnSync /workspace/OptraCall-Aurora/.local/toolchain/node-v26.14.0-linux-x64/bin/node ETIMEDOUT
+        at Object.spawnSync (node:internal/child_process:1176:20)
+        at spawnSync (node:child_process:985:24)
+        at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:142:17)
+        at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+        at Test.run (node:internal/test_runner/test:1447:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+        at Test.postRun (node:internal/test_runner/test:1587:19)
+        at Test.run (node:internal/test_runner/test:1512:12)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7),
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

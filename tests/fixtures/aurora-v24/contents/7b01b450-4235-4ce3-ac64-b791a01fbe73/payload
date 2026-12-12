@@ -1,0 +1,29 @@
+{
+  "schema_id": "urn:knowledge-semantics:0.1",
+  "schema_version": "0.1.0",
+  "objects": [
+    {
+      "id": "synthetic-definition",
+      "type": "metric",
+      "name": "合成有效记录定义",
+      "source_refs": [
+        "synthetic-source"
+      ],
+      "conditions": [
+        "仅合成合同测试"
+      ],
+      "limitations": [
+        "不是实际企业规则或真实收益证据"
+      ],
+      "definition": "status=confirmed 的合成定义",
+      "formula_text": "COUNT(synthetic_record.status == \"confirmed\")",
+      "declarative_ir": {
+        "operator": "count",
+        "test_only": true
+      },
+      "unit": "条",
+      "grain": "合成批次",
+      "period": "fixture-only"
+    }
+  ]
+}

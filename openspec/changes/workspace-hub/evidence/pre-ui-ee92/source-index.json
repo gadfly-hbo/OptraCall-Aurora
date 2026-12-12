@@ -1,0 +1,80 @@
+{
+  "sourceCommit": "ee92eeb4e9083fb906d101192db1b81244f6db8b",
+  "run": 48960198780,
+  "job": 150587389668,
+  "framesPersonallyViewedByAuthor": 12,
+  "files": [
+    {
+      "path": "wh-frozen-search-default-1440.png",
+      "bytes": 208958,
+      "sha256": "e02f156bcb0722703b67e6b403629c93c4cdeec3a842807583b7fc62c61ca1cf"
+    },
+    {
+      "path": "wh-frozen-reminders-hidden-1440.png",
+      "bytes": 192834,
+      "sha256": "74a107ba7f182db8d28f967cb6cdb88067efdcbef89eab192c25303c64b466fd"
+    },
+    {
+      "path": "wh-frozen-search-knowledge-1440.png",
+      "bytes": 212482,
+      "sha256": "711d45687f64ac98c771d20c447fad44229040211de3dbe1a2443c737f70aaf7"
+    },
+    {
+      "path": "wh-dom-css.json",
+      "bytes": 146453,
+      "sha256": "3e70f876cb82a94ee32d8269583d1d0f85fd3e1a3b38c806f7a86667ccf8562e"
+    },
+    {
+      "path": "wh-frozen-help-390.png",
+      "bytes": 73153,
+      "sha256": "0dbc6b15945b4eb286ed0ddfb7ceb8e5e1fbd3dad76545870f641ea680828ce0"
+    },
+    {
+      "path": "wh-frozen-search-body-history-1440.png",
+      "bytes": 212737,
+      "sha256": "cc29f73bc8889a892febbfc039ea0d13934a1f83fee19b50679e6cfb006fa02c"
+    },
+    {
+      "path": "wh-frozen-mail-initial-1440.png",
+      "bytes": 263782,
+      "sha256": "cbc4deb17e326b3b49caa539041da22e4b1f81f499272679997b6723605d852f"
+    },
+    {
+      "path": "wh-frozen-reminders-390.png",
+      "bytes": 43276,
+      "sha256": "fc573130f934bc89957de4dceee31eaf27b271e5e525513aa108bbad785030d5"
+    },
+    {
+      "path": "wh-frozen-reminders-all-1440.png",
+      "bytes": 228431,
+      "sha256": "db5ef3ef5939744aef312d1f0d39d4e0fcc5701585cbdd1fb7a02a18c10b14fe"
+    },
+    {
+      "path": "wh-frozen-workspace-original-1440.png",
+      "bytes": 255738,
+      "sha256": "c3f84c440e015b0bb23dd8a80bb4eeae8d33021c8db6d48b76d9288e7451c455"
+    },
+    {
+      "path": "wh-frozen-search-390.png",
+      "bytes": 62759,
+      "sha256": "fd0339e341a8d20dd6913f96d44d645d11387da2e057864f093e1371622031d3"
+    },
+    {
+      "path": "wh-frozen-reminders-default-1440.png",
+      "bytes": 228798,
+      "sha256": "72244aa578f2d11456bb39e3a0ebffa66ddf7b9c6b0e5524a08947bcce9d6e9b"
+    },
+    {
+      "path": "wh-frozen-help-guide-1440.png",
+      "bytes": 129712,
+      "sha256": "9084bfca9534766229993e2c3451692ee8b98719dc073384c66eb5e619dc4894"
+    },
+    {
+      "path": "wh-original-cli-lines.txt.gz",
+      "rawBytes": 3120640,
+      "rawSha256": "4b2ca1f023b781461435764cf2ab943afb96aad9522b071a76792c1314468ce4",
+      "source": "actual Node26 job150587389668 exact WH console lines; other test frames omitted, not full CLI",
+      "fullCLISha256": "a782c335d59796adc80951397b7194c4dae3c99b409082e6f0bfd14c6de04b41"
+    }
+  ]
+}

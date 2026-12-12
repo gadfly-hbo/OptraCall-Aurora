@@ -1,0 +1,18 @@
+✔ bootstrap persists one workspace and no business seed across reopen (183.765171ms)
+✔ unsupported schema is rejected without modifying the existing database (67.299017ms)
+✔ corrupt and foreign databases are rejected in place (8.465302ms)
+✔ invalid directory and symlink paths preserve their original targets (1.301243ms)
+✔ normal close is idempotent and does not read sibling legacy data (53.93015ms)
+✔ invalid workspace metadata and missing singleton are not silently rebuilt (138.862618ms)
+✔ reserved file directories and database symbolic links cannot redirect writes (1.817248ms)
+✔ a foreign hot rollback journal is rejected without recovery or any byte changes (624.503356ms)
+✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (160.85065ms)
+✔ a symbolic-link ancestor is rejected before creating any target directories or files (0.994377ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1930.76594

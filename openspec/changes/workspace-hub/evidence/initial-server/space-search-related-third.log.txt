@@ -1,0 +1,73 @@
+✔ uses read-only same-origin routes and preserves explicit integration states (37.762422ms)
+✔ rejects incompatible health contracts and misleading integration readiness (3.265275ms)
+✔ rejects invalid workspace identity and metadata instead of inventing defaults (1.929862ms)
+✔ reports HTTP failure safely without echoing a response body or retrying (0.311876ms)
+✔ distinguishes invalid JSON from transport failure without leaking errors (0.472415ms)
+✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.303302ms)
+✔ an already cancelled request performs no network work (0.145733ms)
+✔ an explicit service URL is used without copying credentials or query data (1.048463ms)
+✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (194.343968ms)
+✔ Host composes trusted roots, persists them across restart and protects HTTP Task writes (97.359522ms)
+✔ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (55.227519ms)
+✔ Host and Origin are restricted to the actual loopback host and port (77.392882ms)
+✔ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (80.893091ms)
+✔ close is idempotent, releases the listener and preserves workspace identity for restart (76.727223ms)
+✔ an incomplete cancelled client cannot pin shutdown or change workspace identity (87.060491ms)
+✔ failed listener startup releases storage for the next isolated attempt (132.451044ms)
+✔ bootstrap persists one workspace and no business seed across reopen (141.577182ms)
+✔ unsupported schema is rejected without modifying the existing database (57.277127ms)
+✔ corrupt and foreign databases are rejected in place (7.170727ms)
+✔ invalid directory and symlink paths preserve their original targets (1.46982ms)
+✔ normal close is idempotent and does not read sibling legacy data (51.453743ms)
+✖ invalid workspace metadata and missing singleton are not silently rebuilt (60.521784ms)
+✔ reserved file directories and database symbolic links cannot redirect writes (2.008648ms)
+✔ a foreign hot rollback journal is rejected without recovery or any byte changes (384.491145ms)
+✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (158.442977ms)
+✔ a symbolic-link ancestor is rejected before creating any target directories or files (1.424106ms)
+✔ WH01 single workspace rename is durable CAS with original receipt and unchanged object identity/history (252.731597ms)
+✔ WH12 true unchanged24 migrates additively with 84 tables/322 rows/24 files, original references and receipts untouched (269.079965ms)
+✔ WH12 partial workspace settings migration failure rolls back original24 and permits clean retry (327.147783ms)
+✔ WH03/04 real global search defaults metadata, merges exact history and only searches bodies explicitly without business writes (256.444365ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 29
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5203.046287
+
+✖ failing tests:
+
+test at tests/server/storage.test.ts:102:1
+✖ invalid workspace metadata and missing singleton are not silently rebuilt (60.521784ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /metadata/i. Input:
+  
+  'StorageInitializationError: Aurora database integrity check failed.'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:113:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: StorageInitializationError: Aurora database integrity check failed.
+        at validateDatabase (file:///workspace/OptraCall-Aurora/src/server/storage.ts:127:11)
+        at openWorkspaceStore (file:///workspace/OptraCall-Aurora/src/server/storage.ts:158:7)
+        at file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:113:25
+        at getActual (node:assert:580:5)
+        at strict.throws (node:assert:728:24)
+        at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:113:12)
+        at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+        at Test.run (node:internal/test_runner/test:1447:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+        at Test.postRun (node:internal/test_runner/test:1587:19) {
+      [cause]: undefined
+    },
+    expected: /metadata/i,
+    operator: 'throws',
+    diff: 'simple'
+  }

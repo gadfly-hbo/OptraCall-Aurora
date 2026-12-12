@@ -1,0 +1,15 @@
+file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:68
+function fail(code               , current                 )        { throw new RootCommandError(code, current); }
+                                                                            ^
+
+RootCommandError: Aurora root command: INVALID_INPUT
+    at Object.fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:68:77)
+    at keys (file:///workspace/OptraCall-Aurora/src/server/case-planning.ts:16:173)
+    at writeCore (file:///workspace/OptraCall-Aurora/src/server/case-planning.ts:35:4)
+    at Object.writeWithMaterials (file:///workspace/OptraCall-Aurora/src/server/case-planning.ts:28:396)
+    at async file:///workspace/artifacts/wh-preparation/freeze24.ts:14:247 {
+  code: 'INVALID_INPUT',
+  current: undefined
+}
+
+Node.js v26.14.0

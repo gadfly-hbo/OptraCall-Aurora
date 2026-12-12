@@ -1,0 +1,122 @@
+{
+  "candidate": "ff80cb893850bd760680c1659c876c167c48b4f2",
+  "run": 48956998917,
+  "logs": {
+    "node25": {
+      "file": "run48956998917-node25.log",
+      "job": 150577230865,
+      "bytes": 140423,
+      "sha256": "ea9d060a12116beafe64561762eb59af972ed6d7e8d8398f28fe42b6dfddadee"
+    },
+    "node26": {
+      "file": "run48956998917-node26.log",
+      "job": 150577230492,
+      "bytes": 32900497,
+      "sha256": "9dcafe477f6419812e55a625db8f1137a6247173c7a86c21c86212287c5aa9b0"
+    }
+  },
+  "frames": {
+    "refs-product-business-source503-read-only-1440": {
+      "path": "candidate05-frames/refs-product-business-source503-read-only-1440.png",
+      "bytes": 135642,
+      "sha256": "3956f0aeebbddee2ac687c0c63e242717857c1c682cafffe10699bf7b6f29d36",
+      "personallyViewedThisRound": true,
+      "source": "author-controlled503 regression; reviewer independently checked raw log/PNG/control flow"
+    },
+    "cold-frozen-brief-1440": {
+      "path": "candidate05-frames/cold-frozen-brief-1440.png",
+      "bytes": 163782,
+      "sha256": "13a109bab35d0613c761ceda40885c4594047b7f7dae670b0339c16600cdaadc",
+      "personallyViewedThisRound": false,
+      "source": "independent reviewer script1e8 rerun"
+    },
+    "cold-frozen-reader-1440": {
+      "path": "candidate05-frames/cold-frozen-reader-1440.png",
+      "bytes": 192219,
+      "sha256": "b6bd270ec3fac01c24e16f9363d167a832d597e8dcb1b8d726e987ea48504e53",
+      "personallyViewedThisRound": false,
+      "source": "independent reviewer script1e8 rerun"
+    },
+    "cold-frozen-return-390": {
+      "path": "candidate05-frames/cold-frozen-return-390.png",
+      "bytes": 76012,
+      "sha256": "1b3ad5ff6cfd8294356ecc5b0a8052da6bf8dedc90fc5a8879a86dfd7a2201db",
+      "personallyViewedThisRound": false,
+      "source": "independent reviewer script1e8 rerun"
+    },
+    "cold-frozen-followup-default-1440": {
+      "path": "candidate05-frames/cold-frozen-followup-default-1440.png",
+      "bytes": 207009,
+      "sha256": "ccccdd7e1d1a75523fab44e8cf8cdca74a4d3566a9b2c182aae487d264f2d579",
+      "personallyViewedThisRound": false,
+      "source": "independent reviewer script1e8 rerun"
+    },
+    "cold-frozen-goal-final-overlay-1440": {
+      "path": "candidate05-frames/cold-frozen-goal-final-overlay-1440.png",
+      "bytes": 186214,
+      "sha256": "7eab918d7333e3bd894fcd6b78af7bc9e4ed2f3e285b731ffa955d535e927505",
+      "personallyViewedThisRound": false,
+      "source": "independent reviewer script1e8 rerun"
+    },
+    "cold-frozen-case-decision-form-1440": {
+      "path": "candidate05-frames/cold-frozen-case-decision-form-1440.png",
+      "bytes": 206560,
+      "sha256": "b1edb1917c396525eafa07bc0336d72c1803dc5b39a11d9d405fb58f317a9635",
+      "personallyViewedThisRound": false,
+      "source": "independent reviewer script1e8 rerun"
+    },
+    "cold-product-scope-old-excerpt-1440": {
+      "path": "candidate05-frames/cold-product-scope-old-excerpt-1440.png",
+      "bytes": 152709,
+      "sha256": "2bf39f1522f52515e27732f7096527e5a2ab0243ce3e313c9a3dea54708df43d",
+      "personallyViewedThisRound": false,
+      "source": "independent reviewer script1e8 rerun"
+    },
+    "cold-product-exact-excerpt-reader-390": {
+      "path": "candidate05-frames/cold-product-exact-excerpt-reader-390.png",
+      "bytes": 37010,
+      "sha256": "2cca0a56fb9bb60528bb4fe9d3347207abd663ceea7dcf24ad2388ad19c02b9f",
+      "personallyViewedThisRound": false,
+      "source": "independent reviewer script1e8 rerun"
+    },
+    "cold-product-case-s-no-copy-390": {
+      "path": "candidate05-frames/cold-product-case-s-no-copy-390.png",
+      "bytes": 46476,
+      "sha256": "a3d8885feacf7cd77e51336db26dc2245f66a697d7a46ee0c962cdd95873d4eb",
+      "personallyViewedThisRound": false,
+      "source": "independent reviewer script1e8 rerun"
+    },
+    "cold-product-cancelled-node-visible-390": {
+      "path": "candidate05-frames/cold-product-cancelled-node-visible-390.png",
+      "bytes": 48001,
+      "sha256": "4b244b5a4266917e3efb9a292bc456ed14d6e43a917c9eb0a53a2e99b8b05de1",
+      "personallyViewedThisRound": false,
+      "source": "independent reviewer script1e8 rerun"
+    },
+    "cold-product-restored-node-original-meta-390": {
+      "path": "candidate05-frames/cold-product-restored-node-original-meta-390.png",
+      "bytes": 47009,
+      "sha256": "fb6bb8e54da2791917782b06eb417eb3095de8f6f79a4f0698d3d1589051d949",
+      "personallyViewedThisRound": true,
+      "source": "independent reviewer script1e8 rerun"
+    },
+    "cold-product-unconfirmed-knowledge-range-390": {
+      "path": "candidate05-frames/cold-product-unconfirmed-knowledge-range-390.png",
+      "bytes": 53154,
+      "sha256": "5d98875942569c07985434030fb8992921964b2c56ae326f1c6b69285aeb25e2",
+      "personallyViewedThisRound": true,
+      "source": "independent reviewer script1e8 rerun"
+    },
+    "cold-product-case-record-material-return-390": {
+      "path": "candidate05-frames/cold-product-case-record-material-return-390.png",
+      "bytes": 56898,
+      "sha256": "63e60f56e5e31839af3c6780c7a3cb0fccf4a33be56d496f15f4126cead977da",
+      "personallyViewedThisRound": true,
+      "source": "independent reviewer script1e8 rerun"
+    }
+  },
+  "priorCompleteReview": "final-review-849.md",
+  "priorShared248Matrix": "shared-248-matrix-final-849.json",
+  "priorClosureMatrix": "closure-248-final-849.json",
+  "staticReview": "static-review-candidate04.md"
+}
