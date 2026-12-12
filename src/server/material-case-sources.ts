@@ -28,7 +28,17 @@ export function readCaseMaterial(ref:CaseMaterialRef,p:CaseMaterialPort):Resolve
  }
  if(ref.kind==='case_planning'){
   const history=p.planning().history(w,ref.caseId,ref.recordId).versions,r=history.find(r=>r.version===ref.version);if(!r)p.fail('NOT_FOUND');const current=history[0]!,title=r.kind==='agreement'?'Case共同约定':r.name;
-  return {body:`# ${title}\n\n${r.content}\n\n## 原节点或约定信息\n${r.dueDate??'日期未记录'}${r.origin?'\n原Project来源：'+r.origin.projectId+' · v'+r.origin.version:''}\n\n这里只提供所选内容；Task或交付依据的正文未自动随附。`,base:{representation:ref.kind,title,versionLabel:`${r.kind==='agreement'?'共同约定':'节点'} v${r.version}`,sourceFingerprint:fingerprint(r),actor:r.actor,recordedAt:r.recordedAt,factAt:null,externalConfirmation:{by:null,at:null}},currentVersion:current.version,currentState:current.state,warnings:current.version!==r.version?['原记录已有新版；继续保留所选准确版。']:[]};
+  const warnings:string[]=[];
+  if(current.version!==r.version)warnings.push('原记录已有新版；继续保留所选准确版。');
+  if(r.kind==='milestone'){
+   const states={pending:'待处理',done:'已完成',cancelled:'已取消'},actions:Record<string,string>={create_node:'创建节点',edit_node:'编辑节点',correct_node:'留痕更正节点',complete_node:'标记节点完成',uncomplete_node:'退回待处理',cancel_node:'取消节点',restore_node:'恢复节点'};
+   if(r.state!=='pending'||current.version!==r.version)warnings.push(`所选准确节点版的原状态：${r.state===null?'未记录':states[r.state]}；原动作：${actions[r.action]??r.action}。${r.reason?'原说明：'+r.reason:''}`);
+   if(current.state==='cancelled')warnings.push('原节点当前已取消；所选准确版保留，不表示该计划仍在执行。');
+   else if(current.state==='done')warnings.push('原节点当前标记为已完成；不据此推定Task、交付或Case完成。');
+   else if(current.action==='restore_node')warnings.push('原节点当前已恢复为待处理；历史准确版及其理由仍独立保留。');
+   else if(current.action==='uncomplete_node')warnings.push('原节点当前已退回待处理；历史准确版仍独立保留。');
+  }
+  return {body:`# ${title}\n\n${r.content}\n\n## 原节点或约定信息\n${r.dueDate??'日期未记录'}${r.origin?'\n原Project来源：'+r.origin.projectId+' · v'+r.origin.version:''}\n\n这里只提供所选内容；Task或交付依据的正文未自动随附。`,base:{representation:ref.kind,title,versionLabel:`${r.kind==='agreement'?'共同约定':'节点'} v${r.version}`,sourceFingerprint:fingerprint(r),actor:r.actor,recordedAt:r.recordedAt,factAt:null,externalConfirmation:{by:null,at:null}},currentVersion:current.version,currentState:current.state,warnings};
  }
  const read=p.briefs().version(w,ref.taskId,ref.version),r=read.version;
  return {body:`# ${read.item.code} · 说明书正文 v${r.version}\n\n${r.body}\n\n这里只提供原说明书正文；原引用材料与文件没有自动随附。`,base:{representation:ref.kind,title:`${read.item.code} · 原说明书正文`,versionLabel:`说明书 v${r.version}`,sourceFingerprint:fingerprint(r),actor:r.actor,recordedAt:r.savedAt,factAt:null,externalConfirmation:{by:null,at:null}},currentVersion:p.briefs().view(w,ref.taskId).current?.version??null,currentState:read.item.status,warnings:r.references.length?['原说明书的参考资料未自动展开或附带。']:[]};

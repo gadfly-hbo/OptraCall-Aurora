@@ -1,0 +1,9 @@
+✔ RF05/06/07 cancelled and restored Case nodes disclose original versus current state without changing an old body hash or content identity (269.698058ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 924.914473

@@ -87,3 +87,15 @@ abe99486cab121d217c9af9889c1f51e3a146630/48943705069实际双Node443核心、正
 ## e2ab7b1/run48950170741
 
 双Node各462核心通过；正常浏览器239中234PASS/5FAIL/0取消跳过。坏普通Task材料稿实际修复通过。三准备入口未接线的三个控件真实RED（Goal准备、后续可选要求、业务→知识准备）；完整来源原图和冻结实读后现已编码接线。另两失败分别是原测试依赖的存储失败提示短句被改（还原短句并保窗口提示，不改旧断言）及新两窗口测试误用Playwright browser.newPage自有context不能再建页（fixture改为显式newContext/newPage，未把准备错误算功能RED）。完整5失败原日志保留，下一候选重跑原检查。
+
+## 91d6514/run48951053930 与首轮完整非作者复核
+
+双Node各462核心通过，正常浏览器242中241PASS/1FAIL/0取消/0跳过。新Goal独立Task保存/普通稿隔离、坏普通稿/两窗口、迟到响应、坏知识稿重读、403404503读取恢复通过。唯一失败是新后续用例全页“创建任务”匹配主页面过程按钮与原dialog submit，现只限定原dialog，不改业务断言。root亲看Goal→Task真实保存图；旧Goal定义→K图按原样保留，因下列范围问题不作合格交付图。
+
+完整非作者 /root/refs_full_cold_review_01 fork-none 对10553路径完整manifest逐bytes/hash核对后，91首轮REQUEST_CHANGES三P2：①合法64来源被自动前置旧B变65而不能存；②自动知识准备集合含Case-S正式正文，违反K04-5/K06-5/RF03；③取消节点准确读源无取消提示，且原状态/动作/原因不可见。独立probe/首轮报告/矩阵原文保留，不追改为PASS。
+
+修正①去掉额外自动整份旧B选材，保原followupOf/精确origin分稿，原64完整通过真实store创建/重开/原operation回读；root先真实INVALID_INPUT RED，第一次修后测试误期望ready（原规则实际draft）为前提错误，原日志保留，正确6相关定向通过。②自动准备仅Case记录/Goal观察/已有判断；Goal定义/Case-S/节点仍能在原K中显式引用为依据，不自动复制为新知识。③仅非身份warnings显示原节点状态/动作/原因和当前变化，不改旧版正文、label/hash/FP；已保存旧引用再存B及manual预检/准确快照定向通过。root节点测试首次误传create_node.content（应note）INVALID_INPUT属准备错误，独立旧91真实probe才是该缺陷的RED。
+
+非作者独立浏览器脚本90dc0bd8bc1c7d453e058059489e3e389ebf6455e60089ac01b1f99c5709aa0d逐bytes运输为tests/browser/refs-cold-independent.test.mjs。预检变体a9ac/436/537未运输运行，不作产品FAIL。脚本预期/操作由非作者控制，root不改断言；真实运行/取日志/重组亲看图及最终完整矩阵尚待。当前不称APPROVE/PR/main交付。
+
+三P2修复后本包相关44核心定向、官方type/boundaries/计划coverage通过。节点状态仅补warnings，不改既存versionLabel；先前稿中拟补label的想法经复核指出known canonical兼容风险后未实施，正式源码与此记录以非身份提示为准。root新增node测试实际第一次准备错误已保，独立旧91probe为真实缺陷证据；修正note输入后原B再保存、取消/恢复及manual原范围提示均通过。正常完整候选和非作者独立90dc浏览器实物仍待，不用这些局部结果代替。
