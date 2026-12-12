@@ -9,3 +9,4 @@
 .case-extra-materials>summary{padding:12px 0;color:var(--muted);font-size:12px;cursor:pointer}.case-extra-materials .card-body{display:block}.case-extra-materials .card-body>p{margin-bottom:12px}
 
 .material-usage{margin:18px 0;border-top:1px solid var(--line);padding-top:14px;font-size:12px;overflow-wrap:anywhere}.material-usage>summary{cursor:pointer;color:var(--muted)}.material-usage-item{margin-top:16px}.material-usage-item ul{padding-left:18px}.material-usage-item li{margin:8px 0}.material-usage-item .text-link{margin-left:8px}
+.material-work-action{margin:10px 0}.goal-actions>.material-work-action{margin:0}.material-work-action .callout{margin-top:10px}

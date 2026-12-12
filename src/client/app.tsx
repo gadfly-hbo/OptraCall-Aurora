@@ -1,3 +1,5 @@
+import {ProductNavigation} from './navigation-context.ts';
+import {materialTaskOriginKey} from './material-preparation.ts';
 import {CaseMaterials} from './case-materials.tsx';
 import {KnowledgePage} from './knowledge.tsx';
 import {KnowledgePendingRecovery} from './knowledge-recovery.tsx';
@@ -322,7 +324,7 @@ function App() {
     projects:[...new Map(taskMetadata.tasks.flatMap(t=>t.project?.state==='ready'?[[t.project.item.id,t.project.item] as const]:[])).values()],taskCounts:{}}:null;
   const taskFormDirectory=directory??taskFallback;
   const goBack = () => nav(taskRoute?'/tasks':current?.item.kind === 'project' && current.parent ? `/cases/${current.parent.id}` : '/cases');
-  return <><a className="skip-link" href="#main-content">跳到主要内容</a><div className={`app-shell mail-app ${collapsed?'sidebar-collapsed':''}`}>
+  return <ProductNavigation.Provider value={target=>nav(target,{focus:false})}><a className="skip-link" href="#main-content">跳到主要内容</a><div className={`app-shell mail-app ${collapsed?'sidebar-collapsed':''}`}>
     {menu && <button className="sidebar-scrim" aria-label="关闭导航背景" onClick={() => setMenu(false)}/>}
     <aside className={`sidebar ${menu ? 'is-open' : ''}`} aria-label="主要导航"><div className="brand"><span className="brand-mark"><span/><i/></span><div><strong>OptraCall <em>Aurora</em></strong><span>持续做出更好的决策</span></div><button className="icon-btn sidebar-close" aria-label="关闭导航" onClick={() => setMenu(false)}><Icon name="close"/></button></div>
       <div className="workspace-switcher"><span className="workspace-avatar">{directory?.workspace.name.slice(0,1)??'A'}</span><span><strong>{directory?.workspace.name??'本地工作空间'}</strong><small>本地工作空间</small></span></div>
@@ -355,9 +357,9 @@ function App() {
   </div>
     {form && directory && <ManagementForm key={`${form.kind}:${form.mode}:${form.item?.id??form.parent?.id??'new'}:${form.goalOrigin?.goalId??''}:${form.goalOrigin?.version??''}:${form.pendingOperationId??''}`} request={form} directory={directory} onClose={() => setForm(null)} onSaved={(item, message) => { setForm(null); setRefresh(n => n + 1); nav(routeFor(item)); setNotice(message ?? '已保存到本地。'); }}/>
     }
-    {taskForm&&taskFormDirectory&&<TaskForm key={`${taskForm.mode}:${taskForm.task?.item.id??taskForm.caseId??'new'}:${taskForm.pendingId??taskForm.reference?.recordId??''}:${taskForm.reviewOf?.deliveryId??''}:${taskForm.reviewOf?.version??''}`} request={taskForm} onChooseTask={chosen=>setTaskForm(previous=>previous?{...previous,task:chosen}:null)} directory={taskFormDirectory} onClose={()=>setTaskForm(null)} refreshDirectory={()=>setRefresh(n=>n+1)} onSaved={item=>{setTaskReceipts(old=>old[item.id]&&old[item.id]!.revision>=item.revision?old:{...old,[item.id]:item});setTaskForm(null);setRefresh(n=>n+1);nav(mailRoute?mailPath({...mailQuery(path),folder:'drafts',selected:item.id}):`/tasks/${item.id}`);setNotice('任务已保存到本地。');}}/>}
+    {taskForm&&taskFormDirectory&&<TaskForm key={`${taskForm.mode}:${taskForm.task?.item.id??taskForm.caseId??'new'}:${taskForm.pendingId??taskForm.reference?.recordId??''}:${taskForm.reviewOf?.deliveryId??''}:${taskForm.reviewOf?.version??''}:${taskForm.origin?materialTaskOriginKey(taskForm.origin):''}`} request={taskForm} onChooseTask={chosen=>setTaskForm(previous=>previous?{...previous,task:chosen}:null)} directory={taskFormDirectory} onClose={()=>setTaskForm(null)} refreshDirectory={()=>setRefresh(n=>n+1)} onSaved={item=>{setTaskReceipts(old=>old[item.id]&&old[item.id]!.revision>=item.revision?old:{...old,[item.id]:item});setTaskForm(null);setRefresh(n=>n+1);nav(mailRoute?mailPath({...mailQuery(path),folder:'drafts',selected:item.id}):`/tasks/${item.id}`);setNotice('任务已保存到本地。');}}/>}
     {themeDialog && <Dialog title="外观" description="保存在当前设备，不改变业务记录。" onClose={() => setThemeDialog(false)}><form onSubmit={event => { event.preventDefault(); const saved = saveDevicePreferences({theme:themeDraft}); setTheme(themeDraft); setThemeDialog(false); if (!saved) setNotice('外观已应用，但设备偏好暂未保存。'); }}><div className="dialog-body"><label className="field"><span>主题偏好</span><select name="theme" value={themeDraft} onChange={event => setThemeDraft(event.target.value as typeof themeDraft)}><option value="light">浅色</option><option value="dark">深色</option><option value="system">跟随系统</option></select></label></div><footer className="dialog-footer"><button className="btn secondary" type="button" onClick={() => setThemeDialog(false)}>取消</button><button className="btn primary" type="submit">应用外观</button></footer></form></Dialog>}
-  </>;
+  </ProductNavigation.Provider>;
 }
 
 const initialTheme = devicePreferences().theme;

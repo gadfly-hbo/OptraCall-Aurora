@@ -1,0 +1,16 @@
+✔ RF08 a followup may explicitly reuse original requirements without inheriting execution/delivery/acceptance/done, while default is empty (180.373986ms)
+✔ RF08 source-specific ordinary Task draft keys exclude user summary/body and preparing knowledge never assigns external confirmation (2.396173ms)
+✔ RF03 preparing knowledge preserves a large original source and refuses editor overflow rather than truncating selected content (1.017555ms)
+✔ RF08 Task preparation respects original 200 UTF16-unit name limit without cutting a surrogate pair (0.262142ms)
+✔ RF09 ordinary draft distinguishes absent, malformed and unavailable without overwriting any original bytes (1.588055ms)
+✔ RF09 ordinary draft compare-and-write retains another window and never submits a fallback as the recovered draft (0.272341ms)
+✔ RF06 exact saved material usage deduplicates same Case/Task across slots/ranges and separates mainGoal, historical and unpublished drafts (222.507929ms)
+✔ RF06 legacy knowledge and Goal sources join new materials by exact identity and retain historical use without loading source bodies (98.148436ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1938.352753
