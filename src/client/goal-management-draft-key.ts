@@ -8,3 +8,8 @@ export function goalManagementDraftKey(w:string,id:string,version:number,kind:Go
 
 /** Keep earlier Aurora draft slots readable, never adopt a different observation. */
 export function goalManagementDraftKeys(...args:Parameters<typeof goalManagementDraftKey>):string[]{const scoped=goalManagementDraftKey(...args);return args[3]==='summary'&&args[4]==='select'?[scoped,`aurora.goal-management-draft.${args[0]}.${args[1]}.${args[2]}.summary.select.new`]:[scoped];}
+
+/** Enumerate original Aurora slots and window copies without rewriting any bytes. */
+export function goalDraftStorageKeys(bases:readonly string[],storage:Pick<Storage,'length'|'key'>=localStorage):string[]{
+ const keys=[...bases];for(let i=0;i<storage.length;i++){const key=storage.key(i);if(key&&bases.some(base=>key.startsWith(base+'.copy.')))keys.push(key);}return [...new Set(keys)];
+}

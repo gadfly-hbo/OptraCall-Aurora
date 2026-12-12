@@ -67,3 +67,13 @@ root返修F1：稿/React实例/原operation清稿范围含原准确观察ID；pa
 af44c1f96f74be64a2661194d8a15ac71162d719 / push run48918584944：Node26 job150451752099实际416核心通过；212浏览器211通过、1旧窗口摘要稿恢复反例FAIL、0取消。完整非作者UI脚本e7265与生命周期脚本均完成、errors[]；不能由其通过忽略旧copy失败。作者和非作者各自通过 `gh run view --job --log` 亲取相同10,757,452字节、SHA e6aa5f5fea3a876adacf27d4db3b99015925104b94d36c87a881a0bdffcf8e58；此为CLI带job/step前缀输出，不能称连接器原raw。此前连接器Transport closed与CLI临时重定向Forbidden仍为运输失败。作者重组54张图逐张核parts/bytes/SHA；非作者自行重组其中35张，不混称同一截图集。3c967和af44完整输出无损gzip及实际图片见[evidence/review-iterations](evidence/review-iterations)。
 
 同轮非作者另确认真实main21旧GoalWrite revise输入无reason，接收旧ACK时新helper及notice会TypeError。作者以实际21fixture先RED再修复空字段防护，未虚构旧说明或改旧回执；定向GREEN与typecheck保留。接下来原样运输非作者original-query-denied探针647257f，两个本地Goal表单原GET403/404清pending的代码尚未修，先收真实反例；旧window-copy仍未修。此候选仅在研，不开PR、不称G完成。
+
+## b778 原查询反例与修复候选（待实际回归）
+
+b7787045f299ccf06c08a1062a7c2de7657a773b / run48920215769，Node25 job150457269479及Node26 job150457269312各417核心PASS；正常214浏览器211PASS/3FAIL/0取消。三FAIL仅旧窗口copy、非作者647257原定义GET403/404及管理GET403/404反例；四个拒绝scenario实际均POST1，原操作槽被错误清空、pending=null、恢复按钮0。原payload/真实原PNG与CLI完整输出无损保存在review-iterations/b778，非作者另行亲取同日志，不能将预期RED写作成功。
+
+作者仅修本次两个Goal本地表单：首次POST明确拒绝或有效原查询not_found后重试被拒绝才可释放pending；原GET无权/不存在/失败/畸形不代表未保存。旧窗口摘要草稿枚举原base及copy，严格保原观察，回执清理仅同operation，其余原稿不清；单个不可读copy有独立提示，不抹其他copy。global恢复同步扫描copy。key永久专项3PASS；过程中增加record guard产生TS2339，原typecheck FAIL保留，改正后GREEN。
+
+非作者新204331原main21浏览器probe原样接normal CI：真实21 SQL/原件、原revise pending缺reason/details，核原GET1/POST0、两版及0管理记录/无虚构说明。旧helper原RED/GREEN、af35图及全CA/G48独立工作矩阵保存在independent-round2；其REQUEST_CHANGES历史不回写为PASS。新候选完整浏览器与独立复验尚待，不称交付。
+
+证据解析补记：647257 probe metadata.kind=definition/management覆盖frame的kind标记；原探针及PNG未改。原按kind==='frame'解析漏了4图，现按sha256/parts/bytes存在判定frame，从同一实际原日志完整校验重组58图；非作者独立确认并亲看4张拒绝状态图。此为解析补正，不冒作新增运行。
