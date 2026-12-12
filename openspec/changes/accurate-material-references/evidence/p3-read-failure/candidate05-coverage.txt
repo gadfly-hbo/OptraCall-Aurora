@@ -1,0 +1,3 @@
+PASS historical coverage: 12 groups / 112 modules / 542 decisions; {'product': 542, 'cpt': 38, 'cpt_validation': 9, 'kc': 48, 'kc_validation': 8, 'integration': 7, 'retirement': 15, 'architecture': 9, 'reuse': 71}; 747 source rows preserved
+PASS current mapping: 24 separate CA clauses; P40/S37 explicit transitions; 43 acyclic packages, no active retired dependency; 106 old snapshot and 202 frozen04 inputs verified
+This is coverage of the plan, not implementation, service readiness or release acceptance.

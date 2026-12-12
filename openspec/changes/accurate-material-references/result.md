@@ -113,3 +113,7 @@ abe99486cab121d217c9af9889c1f51e3a146630/48943705069实际双Node443核心、正
 最后静态归档固定原报告c22954c21e8e6ec934c6e4b8ada081bfaf9f5b62ef564754c6437c5e54e7d0ab及全部索引/原CLI/图，产品源/测试/构建/配置/输入保持849原字节，等待非作者核静态差异及最终head/PR/main实际CI。R02补CA01/04对旧独立战略采用结构的明确覆盖；BE04本地manual已验证而真实MARKET待、BE07统一Pi待PI0/PIA，均保partial及原历史。248共同归属中仅83条+R02经明确覆盖可于真实main后闭current适配，162条保原状态/后续，BE04/07保partial，不按owner空一键认全。目前REFS包及83行仍未标delivered，Git工程出口实际完成后再更新。
 
 静态台账首次误用coverage脚本参数--render，实际exit2（正确参数--write）；属于维护命令前提错误，不作产品FAIL或验证通过。修正后再跑正式coverage检查/索引生成并供静态差异复核。
+
+## P3只读失败提示的局部修正（待最终回归）
+
+849产品APPROVE及04纯静态APPROVE保各自原身份。归档后root发现并经非作者确认P3：观察行直接准备知识稿先只读POST materials/source，503/断网会被通用request映射OUTCOME_UNKNOWN，PrepareKnowledge误用“上次保存结果待核对”，实际尚无本地稿或正式K。此处仅将该读取阶段异常提示为准确来源暂不可读／尚未准备或确认知识，不改公共request、operation或保存语义。先写受控503行为回归，核0本地稿/0正式K写及真实重试只入原接收稿，再改局部文案；本低影响文案修复是静态实证，不伪造已运行浏览器RED。新产品完整候选/实际CI及增量复核待执行，不能用04纯静态结论冒作新源批准。
