@@ -1,3 +1,4 @@
+import type {MaterialRef} from '../shared/material-contracts.ts';
 import {sameMaterialSelections} from './brief-editor-model.ts';
 import type {MaterialSelection} from '../shared/material-contracts.ts';
 import {materialSelection} from './material-api.ts';
@@ -23,7 +24,7 @@ import {Dialog,Icon,errorText,formatTime,savePreference,readPreference} from './
 
 const api=createTaskClient(),management=createManagementClient();
 export type TaskFormMode='create'|'edit'|'associate'|'organize'|'terminate'|'restore';
-export interface TaskFormRequest {materials?:MaterialSelection[];initialBody?:string;reviewOf?:CreateTaskInput['reviewOf'];mode:TaskFormMode;task?:TaskDetail;caseId?:string;strategyId?:string;projectId?:string;name?:string;reference?:TaskReference;followupOf?:string;pendingId?:string;organizationTasks?:TaskDetail[]}
+export interface TaskFormRequest {origin?:MaterialRef;initialReferences?:BriefSelection[];materials?:MaterialSelection[];initialBody?:string;reviewOf?:CreateTaskInput['reviewOf'];mode:TaskFormMode;task?:TaskDetail;caseId?:string;strategyId?:string;projectId?:string;name?:string;reference?:TaskReference;followupOf?:string;pendingId?:string;organizationTasks?:TaskDetail[]}
 type Fields={strategyId?:string;name:string;owner:string;caseId:string;projectId:string;summary:string;purpose:string;priority:string;dueDate:string;reason:string};
 type Payload={workspaceId:string;operationId:string}&Record<string,unknown>;
 interface Draft {materials?:MaterialSelection[];reviewOf?:CreateTaskInput['reviewOf'];values:Fields;initial:Fields;revision:number;ownerEdited:boolean;agreement:TaskReference|null;useAgreement:boolean;referenceEdited:boolean;decision:TaskReference|null;useDecision:boolean;followupOf:string|null;editorId?:string;initialBody?:string;briefReferences?:BriefSelection[]|null}

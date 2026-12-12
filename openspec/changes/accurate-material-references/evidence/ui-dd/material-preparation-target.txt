@@ -1,0 +1,10 @@
+✔ RF08 a followup may explicitly reuse original requirements without inheriting execution/delivery/acceptance/done, while default is empty (178.432685ms)
+✔ RF08 source-specific ordinary Task draft keys exclude user summary/body and preparing knowledge never assigns external confirmation (2.103663ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 895.701449

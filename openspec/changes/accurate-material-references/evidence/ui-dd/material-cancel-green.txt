@@ -1,0 +1,18 @@
+✔ RF02/09 Case original record material-only correction, replacement/state/history and original operation replay survive reopen (234.142715ms)
+✔ RF02/09 Case agreement and node materials create original versions, omitted field preserves selected scope, failure leaves root and receipt untouched (83.760507ms)
+✔ RF02 Case extra material version is separate from mainG, deduplicated exact sources, clear/history/CAS and receipts remain original (76.724585ms)
+✔ RF05 original summary selection actor name remains the actual recorder including NUL/CRLF rather than undefined (64.898539ms)
+✔ RF09 Case material cancellation reaches actual original-file port outside SQL, prevents all record writes, and a later original receipt replays without touching a lost source (112.76619ms)
+✔ RF03/05 knowledge material uses original confirmed version and metadata-only current catalog; retirement stays separate from immutable fingerprint (178.047639ms)
+✔ RF03/07 actual received delivery preserves summary/original-bytes scope, reads only selected original and enforces actual owner (138.527142ms)
+✔ RF07 manual preflight carries current source retirement warning without changing the exact confirmed content identity (85.356484ms)
+✔ RF09 source state changes during another selected file read are requalified in original Task transaction, never frozen into content fingerprint (90.892711ms)
+✔ RF07/09 immutable provided private delivery text cannot be read/exported through another actor; owner keeps original snapshot after raw-file loss (98.889086ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2459.25789
