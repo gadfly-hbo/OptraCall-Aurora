@@ -1,0 +1,6 @@
+src/client/workspace-hub-api.ts(5,133): error TS2339: Property 'contract' does not exist on type 'Pick<WorkspacePreferences, "revision" | "workspace">'.
+src/client/workspace-hub-api.ts(5,175): error TS2339: Property 'operationId' does not exist on type 'Pick<WorkspacePreferences, "revision" | "workspace">'.
+src/client/workspace-hub-api.ts(5,206): error TS2339: Property 'expectedRevision' does not exist on type 'Pick<WorkspacePreferences, "revision" | "workspace">'.
+src/client/workspace-hub-api.ts(5,254): error TS2339: Property 'changed' does not exist on type 'Pick<WorkspacePreferences, "revision" | "workspace">'.
+src/client/workspace-hub-api.ts(5,310): error TS2339: Property 'changed' does not exist on type 'Pick<WorkspacePreferences, "revision" | "workspace">'.
+src/client/workspace-hub-api.ts(17,141): error TS2339: Property 'contract' does not exist on type 'Pick<WorkspacePreferences, "revision" | "workspace">'.

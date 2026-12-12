@@ -19,3 +19,7 @@ REFS静态尾件覆盖维护首跑拒绝：unfinished row has no open owner: CA0
 原storage跨进程单跑10/10通过（1.93秒），未改20秒超时；当前Host未知隔离503、关闭后身份及新空间改名/搜索回归保持。原新表/损坏前提断言相称更新，不弱化“拒绝并逐字保全”检查。原CLI断言空白/CRLF合成原件用仅证据/fixture局部属性保字节，不trim或绕过源码检查。
 
 实际7e7/head run48961767649双Node核心469中468PASS/1FAIL：SF06最终schema枚举断言仍写24；旧13源/原行/DDL/refs/回执断言未改变。修正仅为升级后预期25，原fixture13不动。该轮浏览器步骤未执行，不称新增UI测试已有Browser RED。原日志保留后继续真实回归。
+
+实际99a/head run48962245286双Node469核心全PASS，正常Node26浏览器248中247PASS/1真实RED（global search disabled），不是locator/fixture失败。旧247回归通过。当前作者已接首个真实搜索/空间改名UI及只读待处理后端（未接待处理UI）；搜索当前/历史精确reader/返回query、空间原operation/坏槽/待核保全进入新回归。两条真实Hub HTTP404保RED后GREEN；rename-storage新增反例检出同pending ID仍可改名稿，已冻结未知期间整个原稿，3/3通过。两次client guard TS窄化错误保留后修正，type GREEN；本地build首轮Git默认线程EAGAIN（非产品FAIL），仅当前命令GIT_CONFIG_COUNT关闭preload/index线程后构建通过，CI与脚本定义不改。其余WH责任仍在研，尚未最终实物/独立复核/PR。
+
+额外准确归属检查以另一稳定actor修订所引知识，检出提醒误用consumer创建人为来源修订人；真实反例保RED，改为各来源实际版本/更正/停用记录的actor/时间，停用token锁原retire事件，不因普通管理说明复活新提醒。3项attention实际回归GREEN，原件/operation读前后字节相同；受控元数据暂败返回attentionComplete=false及needsMine=null，可读动态保留，重试恢复不造零。当前前端首段type/构建及9项原相关测试通过，最终正常Browser仍待新候选真实运行。

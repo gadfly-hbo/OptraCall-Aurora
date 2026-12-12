@@ -1,3 +1,5 @@
+import {readWorkspaceHub} from './workspace-hub.ts';
+import type {WorkspaceHub} from '../shared/workspace-hub-contracts.ts';
 import {readWorkspaceSearch} from './workspace-search.ts';
 import type {WorkspaceSearchQuery,WorkspaceSearchResult} from '../shared/workspace-hub-contracts.ts';
 import {createWorkspaceSettings} from './workspace-settings.ts';
@@ -162,6 +164,7 @@ function repository<K extends RootKind>(db: DatabaseSync, workspaceId: string, k
 }
 
 export interface RootCommands {
+  workspaceHub(workspaceId:string):WorkspaceHub;
   workspaceSearch(workspaceId:string,query:Partial<WorkspaceSearchQuery>):WorkspaceSearchResult;
   readonly workspaceSettings:WorkspaceSettingsCommands;
   readonly materials:MaterialCommands;
@@ -365,6 +368,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
   const acceptance=createAcceptanceCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,canonical,sourceHistory,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),deliveries,collaboration,briefs:briefCommands,...(contents?{contents}:{})});
   const materials=createMaterialSources({uses:ref=>readMaterialUsage(db,workspaceId,ref,fail),knowledge:()=>knowledge,workspaceId,scope,uuid,text,fail,goals:()=>goals,cases:()=>repos.case.list(),tasks:()=>repos.task.list(),strategies:()=>strategies,records:()=>caseRecords,planning:()=>casePlanning,briefs:()=>briefCommands});
   return {
+    workspaceHub(space){scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});},
     workspaceSearch(space,query){scope(space);return readWorkspaceSearch(db,workspaceId,query,fail);},
     workspaceSettings:createWorkspaceSettings(db,{workspaceId,scope,uuid,text,fail,operation}),
     caseMaterials,materials,knowledge,acceptance,deliveries,

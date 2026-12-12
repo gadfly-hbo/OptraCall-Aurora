@@ -1,0 +1,1 @@
+src/client/workspace-hub-api.ts(5,131): error TS2367: This comparison appears to be unintentional because the types '"aurora.workspace-preferences/1"' and '"aurora.workspace-rename/1"' have no overlap.

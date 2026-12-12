@@ -52,7 +52,7 @@ export async function handleManagementRequest(request: IncomingMessage, response
   commands: RootCommands; workspace: WorkspaceInfo; actor: LocalActor;
 }): Promise<boolean> {
   const pathname = request.url?.split('?', 1)[0] ?? '';
-  const workspaceMatch=pathname==='/api/workspace/preferences'||pathname==='/api/workspace/rename'||pathname==='/api/workspace/search';
+  const workspaceMatch=pathname==='/api/workspace/preferences'||pathname==='/api/workspace/rename'||pathname==='/api/workspace/search'||pathname==='/api/workspace/hub';
   const materialsMatch=pathname==='/api/materials'||pathname==='/api/materials/source'||pathname==='/api/materials/versions'||pathname==='/api/materials/usage';
   const knowledgeMatch=/^\/api\/knowledge(?:\/([0-9a-f-]{36})(?:\/(confirm|versions)(?:\/([1-9][0-9]*)(?:\/originals\/([0-9a-f-]{36}))?)?)?)?$/u.exec(pathname);
   const knowledgeNameMatch=pathname==='/api/knowledge/name-check',knowledgeSearchMatch=pathname==='/api/knowledge/search';
@@ -76,6 +76,7 @@ export async function handleManagementRequest(request: IncomingMessage, response
   if (!workspaceMatch && !caseMaterialsMatch && !materialsMatch && !goalManagementMatch && pathname!=='/api/goals/directory' && pathname!=='/api/goals/name-check' && !knowledgeMatch && !knowledgeNameMatch && !knowledgeSearchMatch && !selfMatch && !goalGSAMatch && !strategyMatch && !taskStrategyMatch && !goalMatch && !caseGoalMatch && !caseUsageMatch && !planningMatch && !match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management' && pathname !== '/api/mail' && pathname !== '/api/decision-map') return false;
   const { commands: c, workspace, actor } = context;
   try {
+    if(pathname==='/api/workspace/hub'){if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');if(new URLSearchParams(request.url?.split('?')[1]).size)throw new RequestError(400,'INVALID_INPUT');json(response,200,c.workspaceHub(workspace.id));return true;}
     if(pathname==='/api/workspace/search'){if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');const q=new URLSearchParams(request.url?.split('?')[1]);if(new Set(q.keys()).size!==q.size||[...q.keys()].some(k=>!['q','type','body','history','offset','limit'].includes(k)))throw new RequestError(400,'INVALID_INPUT');const value:Record<string,unknown>=Object.fromEntries(q);for(const k of ['body','history'])if(q.has(k)){if(!['0','1'].includes(q.get(k)!))throw new RequestError(400,'INVALID_INPUT');value[k]=q.get(k)==='1';}for(const k of ['offset','limit'])if(q.has(k)){if(!/^(0|[1-9][0-9]*)$/u.test(q.get(k)!))throw new RequestError(400,'INVALID_INPUT');value[k]=Number(q.get(k));}json(response,200,c.workspaceSearch(workspace.id,value as Partial<WorkspaceSearchQuery>));return true;}
     if(workspaceMatch){if(new URLSearchParams(request.url?.split('?')[1]).size)throw new RequestError(400,'INVALID_INPUT');if(pathname==='/api/workspace/preferences'){if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');json(response,200,c.workspaceSettings.read(workspace.id));}else{if(request.method!=='POST')throw new RequestError(405,'METHOD_NOT_ALLOWED');json(response,200,c.workspaceSettings.rename(await body(request,16384,true) as unknown as WorkspaceRenameInput));}return true;}
     if(materialsMatch){

@@ -1,0 +1,11 @@
+✔ WH01 malformed original rename draft and pending data are preserved and never replaced by an empty draft (2.519783ms)
+✔ WH01 original request is immutable, owner/window scoped, and known-unapplied settlement keeps the original name draft (2.053619ms)
+✔ WH01 settlement removes only its unchanged envelope; a different window draft and later edited bytes survive (0.386507ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 178.581146

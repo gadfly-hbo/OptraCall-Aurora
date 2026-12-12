@@ -1,0 +1,38 @@
+import type {DatabaseSync} from 'node:sqlite';
+import type {LocalActor,CaseRoot,TaskRoot} from '../shared/root-contracts.ts';import type {WorkspaceHub,AttentionItem} from '../shared/workspace-hub-contracts.ts';
+import type {CollaborationCommands} from '../shared/collaboration-contracts.ts';import type {DeliveryCommands} from '../shared/delivery-contracts.ts';import type {AcceptanceCommands} from '../shared/acceptance-contracts.ts';
+import {workspaceMaterialChanges} from './workspace-material-changes.ts';import {readWorkspaceActivity} from './workspace-activity.ts';
+interface Port {cases():CaseRoot[];tasks():TaskRoot[];collaboration:CollaborationCommands;deliveries:DeliveryCommands;acceptance:AcceptanceCommands;fail(code:'STORAGE_UNKNOWN'):never}
+/** One synchronous SQLite read snapshot; only metadata is projected, never incoming body reception. */
+export function readWorkspaceHub(db:DatabaseSync,w:string,actor:LocalActor,p:Port):WorkspaceHub {
+ const own=!db.isTransaction;if(own)db.exec('BEGIN');try{
+  const cases=p.cases(),tasks=p.tasks(),attention:AttentionItem[]=[],incomplete:WorkspaceHub['incomplete']=[],readAt=new Date().toISOString();
+  const failed=(scope:string,objectId:string|null)=>{if(!incomplete.some(r=>r.scope===scope&&r.objectId===objectId))incomplete.push({scope,objectId});};
+  for(const task of tasks){
+   const mine=task.owner?task.owner.kind==='local'&&task.owner.id===actor.id:task.creator.id===actor.id,urgent=task.priority==='high',base={objectKind:'task' as const,objectId:task.id,objectName:task.name,taskId:task.id,caseId:task.caseId,mine,urgent};
+   try{
+    const v=p.collaboration.view(w,task.id);if(v.priorHistoryUnknown)failed('collaboration-history',task.id);
+    for(const request of v.requests)if(request.waitingFor==='local'&&['prepared','sent'].includes(request.state))attention.push({...base,id:'request:'+request.id,type:'clarification',title:'有待本地答复的澄清',reason:request.message,nextStep:'阅读原交接并答复',path:`/tasks/${task.id}?tab=dispatch&request=${request.id}`,recordedAt:request.updatedAt,factAt:null,actor:request.actor,source:{kind:'collaboration_request',id:request.id}});
+    const current=v.handoffs.find(h=>h.id===v.currentHandoffId),adopted=v.handoffs.find(h=>h.id===v.adoptedHandoffId),last=v.handoffs.at(-1),relevant=[...new Map([current,adopted,...(!current&&!adopted&&last?[last]:[])].filter(h=>h!==undefined).map(h=>[h!.id,h!])).values()];
+    for(const handoff of relevant){
+     const terminal=['declined','expired','stopped','withdrawn','superseded'].includes(handoff.state.external),blocked=!terminal&&handoff.state.blocked,failure=['declined','expired'].includes(handoff.state.external);
+     if(!blocked&&!failure)continue;const fact=v.facts.findLast(f=>f.handoffId===handoff.id&&f.applied&&(blocked?f.kind==='blocked':['declined','expired'].includes(f.kind)));if(!fact){failed('collaboration-fact',task.id);continue;}
+     attention.push({...base,id:'collaboration:'+fact.id,type:'blocked',title:blocked?'协作存在已登记阻塞':'协作承接未完成',reason:fact.evidence||'已登记的人工协作事实；不推定外部当前在线状态。',nextStep:'核对原协作事实与下一步',path:`/tasks/${task.id}?tab=dispatch&handoff=${handoff.id}`,recordedAt:fact.recordedAt,factAt:fact.occurredAt,actor:fact.actor,source:{kind:'collaboration_fact',id:fact.id}});
+    }
+   }catch{failed('collaboration',task.id);}
+   try{
+    for(const d of p.deliveries.list(w,task.id).deliveries){
+     if(d.review===undefined){failed('acceptance',task.id);continue;}
+     if(!d.review&&!d.supersededBy)attention.push({...base,id:`review:${d.id}:${d.version}`,type:'review',title:'已接收交付待验收',reason:d.title,nextStep:'阅读准确原件并记录验收',path:`/tasks/${task.id}?tab=delivery&delivery=${d.id}&version=${d.version}`,recordedAt:d.recordedAt,factAt:d.source.occurredAt,actor:d.actor,source:{kind:'delivery',id:d.id,deliveryId:d.id,version:d.version}});
+     else if(d.review&&d.review.decision!=='accepted'&&!d.supersededBy){const a=p.acceptance.view(w,task.id,d.id,d.version);for(const gap of a.gaps)if(gap.reviewId===a.current?.id&&!a.communications.some(x=>x.gapId===gap.id&&x.kind==='sent')&&!a.responses.some(x=>x.gapId===gap.id))attention.push({...base,id:'gap:'+gap.id,type:'clarification',title:'原要求内补充尚未登记传达',reason:gap.note,nextStep:'核对原缺口并登记实际传达',path:`/tasks/${task.id}?tab=delivery&delivery=${d.id}&version=${d.version}`,recordedAt:gap.recordedAt,factAt:null,actor:gap.actor,source:{kind:'delivery_gap',id:gap.id,deliveryId:d.id,version:d.version}});}
+    }
+   }catch{failed('deliveries',task.id);}
+  }
+  try{attention.push(...workspaceMaterialChanges(db,w,actor,cases,tasks,(scope,id)=>failed(scope,id)));}catch{failed('material-changes',null);}
+  let activity:WorkspaceHub['activity']=[];try{activity=readWorkspaceActivity(db,w);}catch{failed('activity',null);}
+  attention.sort((a,b)=>Number(b.urgent)-Number(a.urgent)||b.recordedAt.localeCompare(a.recordedAt)||a.id.localeCompare(b.id));
+  const attentionComplete=!incomplete.some(i=>i.scope!=='activity');
+  const value:WorkspaceHub={contract:'aurora.workspace-hub/1',workspaceId:w,actor,readAt,cases,tasks,attention,attentionComplete,activity,incomplete,remote:{state:'not_connected',lastRefresh:null},metrics:{unfinishedCases:cases.filter(c=>c.status!=='closed').length,toSendTasks:tasks.filter(t=>['draft','ready'].includes(t.status)).length,externalTasks:tasks.filter(t=>['queued','running'].includes(t.status)).length,needsMine:attentionComplete?attention.filter(i=>i.mine).length:null,unitNeeds:'reminders',personalPreferences:'not_applied'}};
+  if(own)db.exec('COMMIT');return value;
+ }catch(error){if(own&&db.isTransaction)try{db.exec('ROLLBACK');}catch{try{db.close();}catch{/* Preserve the original unknown storage outcome. */}p.fail('STORAGE_UNKNOWN');}throw error;}
+}
