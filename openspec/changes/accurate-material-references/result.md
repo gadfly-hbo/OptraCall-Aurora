@@ -29,3 +29,7 @@
 沿原knowledge.sources read/verify接准确知识确认版和真实接收材料；目录知识只读current metadata+FP，不读全量正文；保原停用/归档状态、来源原覆盖、仅原件/无正文和原人员日期未知。交付署名不升格外部确认。新独立Task经同原create/root_operations在事务内原子建立Briefv1和材料关系；坏源不留Task/编号/回执，重放原创建回执不重读源。原同步旧无材料入口继续；新资格薄入口统一原提交核心。定向10与类型通过，metadata-only无正文可选，缺正文full不能假ready。
 
 1dee普通双NodeCI各431/423PASS/8FAIL：6处新schema23断言/表清单遗漏，2处legacy旧schema测试路径误查新材料表，原日志保vertical-1dee；已补旧schema读保护和准确当前断言，相关36通过。此前4源NUL实际Node25现均通过；不把这轮未达浏览器记成UI实读。新补冻结新Task/原新Task、picker滚动DOM和manual准备阅读脚本，等待正常CI后亲看再UI编码。RF剩余Case材料/影响/知识稿/旧Task要求选择/完整UI及冷审未完成。
+
+## 665实际CI与UI编码门槛
+
+6653203982d8492fb36c05f44daa845e0e7bbc66普通pushCI48939135500成功：两Node各434核心、Node26正常Chrome224浏览器，0fail/cancel/skip，audit高危0；旧失败未改写。18原图与DOM/CSS/health留reading-665，root亲看新Task/Brief侧栏/390/manual准备，按ui-reading生产映射开始准确材料UI接线。此候选没有新MaterialPicker组件，不能称新材料UI已完成。客户端读源hash/身份/范围和编辑稿槽/仅选材dirty新增4项通过，共享读端回归14通过；纯校验抽取为可直接核验模型，不替代实际UI回归。新浏览器纵向测试先固定，首轮期望缺控件RED，之后实现再跑；尚无本包PR/冷审/用户逐包验收。

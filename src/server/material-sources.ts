@@ -1,5 +1,6 @@
 import type {KnowledgeCommands} from '../shared/knowledge-contracts.ts';
-import {parseKnowledgeSourceRef,KnowledgeInputError} from '../shared/knowledge-input.ts';
+import {KnowledgeInputError} from '../shared/knowledge-input.ts';
+import {parseMaterialReference,parseMaterialRange} from '../shared/material-input.ts';
 import {knowledgeMaterialDirectory,readKnowledgeMaterial} from './material-knowledge-sources.ts';
 import {readCaseMaterial,caseMaterialCandidates} from './material-case-sources.ts';
 import type {CaseMaterialPort,CaseMaterialRef} from './material-case-sources.ts';
@@ -26,25 +27,8 @@ export function createMaterialSources(p:Port):MaterialCommands&{
   if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!allowed.includes(k)))p.fail('INVALID_INPUT');
  }
  function integer(v:unknown,min:number){if(!Number.isSafeInteger(v)||Number(v)<min)p.fail('INVALID_INPUT');return Number(v);}
- function reference(value:unknown):MaterialRef {
-  if(value&&typeof value==='object'&&'kind'in value&&(value.kind==='knowledge'||value.kind==='delivery')){try{const ref=parseKnowledgeSourceRef(value);p.scope(ref.workspaceId);if(ref.kind==='knowledge'||ref.kind==='delivery')return ref;}catch(e){if(e instanceof KnowledgeInputError)p.fail('INVALID_INPUT');throw e;}p.fail('INVALID_INPUT');}
-  const fields:Record<string,string[]>={goal_definition:['goalId','version'],goal_observation:['goalId','goalVersion','recordId'],case_strategy:['caseId','strategyId','version'],case_record:['caseId','recordId','version'],case_planning:['caseId','recordId','version'],task_brief:['taskId','version']};
-  if(!value||typeof value!=='object'||!('kind'in value)||typeof value.kind!=='string'||!Object.hasOwn(fields,value.kind))p.fail('INVALID_INPUT');
-  const input=value as Record<string,unknown>;object(input,['kind','workspaceId',...fields[value.kind as string]!]);p.scope(input.workspaceId);
-  if(input.kind==='goal_definition')return {kind:input.kind,workspaceId:w,goalId:p.uuid(input.goalId),version:integer(input.version,1)};
-  if(input.kind==='goal_observation')return {kind:input.kind,workspaceId:w,goalId:p.uuid(input.goalId),goalVersion:integer(input.goalVersion,1),recordId:p.uuid(input.recordId)};
-  if(input.kind==='case_strategy')return {kind:input.kind,workspaceId:w,caseId:p.uuid(input.caseId),strategyId:p.uuid(input.strategyId),version:integer(input.version,1)};
-  if(input.kind==='case_record'||input.kind==='case_planning')return {kind:input.kind,workspaceId:w,caseId:p.uuid(input.caseId),recordId:p.uuid(input.recordId),version:integer(input.version,1)};
-  if(input.kind==='task_brief')return {kind:input.kind,workspaceId:w,taskId:p.uuid(input.taskId),version:integer(input.version,1)};
-  return p.fail('INVALID_INPUT');
- }
- function range(value:unknown):MaterialRange {
-  if(value===undefined)return {kind:'full'};object(value,['kind',...(value&&typeof value==='object'&&'kind'in value&&value.kind==='excerpt'?['start','end']:value&&typeof value==='object'&&'kind'in value&&value.kind==='summary'?['text']:[])]);
-  if(value.kind==='full'||value.kind==='metadata')return {kind:value.kind};
-  if(value.kind==='excerpt'){const start=integer(value.start,0),end=integer(value.end,1);if(start>=end)p.fail('INVALID_INPUT');return {kind:value.kind,start,end};}
-  if(value.kind==='summary')return {kind:value.kind,text:p.text(value.text,200000)};
-  return p.fail('INVALID_INPUT');
- }
+ function reference(value:unknown):MaterialRef{try{const ref=parseMaterialReference(value);p.scope(ref.workspaceId);return ref;}catch(e){if(e instanceof KnowledgeInputError)p.fail('INVALID_INPUT');throw e;}}
+ function range(value:unknown):MaterialRange{try{return value===undefined?{kind:'full'}:parseMaterialRange(value);}catch(e){if(e instanceof KnowledgeInputError)p.fail('INVALID_INPUT');throw e;}}
  function text(definition:GoalDefinition){
   // A deterministic readable representation of the immutable record. Referenced
   // knowledge bodies and current business facts are deliberately not expanded.

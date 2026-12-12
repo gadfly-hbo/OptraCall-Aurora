@@ -25,3 +25,9 @@ Case新增材料和Goal/观察准备Task/知识稿的其他可见入口仍在对
 实际隔离Host/合成Case共同约定/原Task-Bv1；Node26普通Chrome158，428核心/224浏览器0失败取消跳过。root亲看evidence/reading-212/frames四原产品PNG：tasks详情保存版、内联编辑、准确原约定reader、390返回，源码/运行health/built身份留11帧记录。原正文返回不变，无页面error。原产品仍沿04左正文/右参考资料，编辑是brief-editor-layout + brief-editor-main + brief-editor-reference，source采用brief-picker/brief-choice原语；原reader650左右抽屉。窄屏正文与资料按原CSS单列，选材在后续滚动区域，当前图只呈正文，不伪称截图显示全部资料。
 
 新增materials沿原侧栏与reader接数据，legacy决定/Case约定选择与键保持。编辑器本地保全/Host稿/保存版/历史比较需全部保materials；manual在原准备对话框逐项显式选择，未选摘要不出站。后续补滚动选材区域computed DOM/CSS实物记录再开始该区域UI编码；目前没有前端材料UI变更。Node25四源NUL截断实际失败及parent5失败保留，修原域SQL BLOB投影，不伪称同候选双Node全绿。
+
+## 6653203 UI接线前补读完成（2026-12-12）
+
+普通CI48939135500：双Node各434核心、Node26普通Chrome224浏览器0失败取消跳过，audit高危0。18帧原件/health/DOM/CSS/控件见evidence/reading-665。root亲看冻结新Task展开、原产品1440/390选材控件、原新Task展开、manual准备；原正文reader往返不变。新Task冻结04是740px对话框，Case/策略可空、行动说明可后补；产品同740px原Dialog保创建正文/补充信息details，不新增前置Case/模型。原B宽屏1128px grid，侧栏310px、picker270px；390单列358px、picker318px且可滚动。准确来源用原drawer，manual原740px对话框保受限共享和默认未勾选外发资料。
+
+生产映射：BriefBody的原brief-editor-reference内扩展准确材料；新Task继续原TaskForm details/原BriefPicker；准确读取复用Dialog drawer/MarkdownDocument/关闭返回焦点；manual在原本次选材checkbox组增加保存的准确材料，默认均未选，HandoffReader只显示实际选材快照。沿原CSS变量/三主题/响应断点，不重做已确认布局。sourceMetadata/selected range进入原稿，正文保原领域；异步回复不得覆盖已改稿或已关闭页面。Case/目标→新Task/知识稿等后续受影响入口另补实际冻结操作，不由这18图声称全站已读。
