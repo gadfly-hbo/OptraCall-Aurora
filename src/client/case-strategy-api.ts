@@ -1,4 +1,4 @@
-import type {CaseStrategy,CaseStrategyView,StrategyReceipt,TaskStrategyView,TaskStrategyReceipt,CaseReferenceReceipt,GoalGSAView} from '../shared/case-strategy-contracts.ts';
+import type {CaseStrategy,CaseStrategyView,StrategyReceipt,TaskStrategyView,TaskStrategyReceipt,CaseReferenceReceipt,GoalGSAView,GoalGSAQuery} from '../shared/case-strategy-contracts.ts';
 import {createManagementClient,managementValidation as v,ManagementClientError} from './management-api.ts';
 import {taskRoot} from './task-validation.ts';
 export type StrategyPayload={workspaceId:string;operationId:string}&Record<string,unknown>;
@@ -35,14 +35,15 @@ export function strategyReceipt(x:unknown,path:string,input:StrategyPayload):x i
  const r=x.relation;
  return v.record(r)&&v.id(r.caseId)&&r.caseId===x.item.caseId&&v.integer(r.taskRevision)&&r.taskRevision>0&&r.taskRevision<=x.item.revision&&r.strategyId===input.strategyId&&(r.strategyId===null?r.strategyRevision===null:v.id(r.strategyId)&&v.integer(r.strategyRevision)&&r.strategyRevision>0&&v.integer(input.expectedStrategyRevision)&&r.strategyRevision<=input.expectedStrategyRevision)&&v.instant(r.recordedAt)&&v.record(r.actor)&&r.actor.kind==='local'&&v.owner(r.actor);
 }
-function goalView(x:unknown,w:string,id:string,n:number):x is GoalGSAView {
+function goalView(x:unknown,w:string,id:string,n:number,query?:GoalGSAQuery):x is GoalGSAView {
  if(!v.record(x)||x.contract!=='aurora.goal-gsa/1'||x.workspaceId!==w||x.goalId!==id||x.version!==n||!Array.isArray(x.cases)||!v.record(x.counts))return false;
- if(!x.cases.every(c=>v.record(c)&&v.root(c.item)&&gsaView(c,w,c.item.id)&&v.record(c.goal)&&v.id(c.goal.id)&&c.goal.caseId===c.item.id&&c.goal.goalId===id&&c.goal.version===n&&v.integer(c.goal.caseRevision)&&c.goal.caseRevision>0&&c.goal.caseRevision<=c.item.revision&&v.instant(c.goal.recordedAt)&&v.record(c.goal.actor)&&c.goal.actor.kind==='local'&&v.owner(c.goal.actor)))return false;
+ if(query?(!v.record(x.query)||x.query.versions!==query.versions||x.query.status!==query.status):x.query!==undefined)return false;
+ if(!x.cases.every(c=>v.record(c)&&v.root(c.item)&&gsaView(c,w,c.item.id)&&v.record(c.goal)&&v.id(c.goal.id)&&c.goal.caseId===c.item.id&&c.goal.goalId===id&&v.integer(c.goal.version)&&c.goal.version>0&&(query?.versions==='all'||c.goal.version===n)&&(!query||query.status==='all'||(query.status==='closed')===(c.item.status==='closed'))&&v.integer(c.goal.caseRevision)&&c.goal.caseRevision>0&&c.goal.caseRevision<=c.item.revision&&v.instant(c.goal.recordedAt)&&v.record(c.goal.actor)&&c.goal.actor.kind==='local'&&v.owner(c.goal.actor)))return false;
  const cases=x.cases as (CaseStrategyView&{goal:unknown})[],primary=cases.flatMap(c=>c.tasks),direct=new Set(primary.map(t=>t.item.id)),refs=cases.flatMap(c=>c.references),extra=new Set(refs.filter(r=>r.task.state==='ready'&&!direct.has(r.reference.taskId)).map(r=>r.reference.taskId));
  return new Set(cases.map(c=>c.item.id)).size===cases.length&&direct.size===primary.length&&x.counts.direct===direct.size&&x.counts.done===primary.filter(t=>t.item.status==='done').length&&(refs.some(r=>r.task.state!=='ready')?x.counts.references===null:x.counts.references===extra.size);
 }
 export function createCaseStrategyClient(fetcher:typeof fetch=globalThis.fetch){const api=createManagementClient(fetcher);return {
- goal:(w:string,id:string,n:number,signal?:AbortSignal)=>api.request(`/api/goals/${id}/gsa/${n}`,(x):x is GoalGSAView=>goalView(x,w,id,n),undefined,signal),
+ goal:(w:string,id:string,n:number,signal?:AbortSignal,query?:GoalGSAQuery)=>api.request(`/api/goals/${id}/gsa/${n}${query?'?'+new URLSearchParams({...query}):''}`,(x):x is GoalGSAView=>goalView(x,w,id,n,query),undefined,signal),
  view:(w:string,c:string,signal?:AbortSignal)=>api.request(`/api/cases/${c}/gsa`,(x):x is CaseStrategyView=>gsaView(x,w,c),undefined,signal),
  history:(w:string,c:string,id:string,signal?:AbortSignal)=>api.request(`/api/cases/${c}/strategies/${id}`,(x):x is CaseStrategy[]=>Array.isArray(x)&&x.length>0&&x.every(s=>caseStrategy(s,w,c)&&s.id===id)&&new Set(x.map(s=>s.version)).size===x.length,undefined,signal),
  task:(w:string,id:string,signal?:AbortSignal)=>api.request(`/api/tasks/${id}/strategy`,(x):x is TaskStrategyView=>taskView(x,w,id),undefined,signal),

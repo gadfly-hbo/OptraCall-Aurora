@@ -2,8 +2,8 @@ import type {GoalInputPort} from '../shared/goal-input.ts';
 import {goalDetails,goalManage} from '../shared/goal-input.ts';
 import {canonicalJson} from '../shared/canonical-json.ts';
 import {createManagementClient,managementValidation as v} from './management-api.ts';
-import type {GoalDefinition} from '../shared/goal-contracts.ts';
-import type {GoalDetail,GoalDirectory,GoalDirectoryQuery,GoalRecord,GoalState,GoalManagementReceipt,GoalManage,GoalRecordHistory,GoalNameCheck} from '../shared/goal-management-contracts.ts';
+import type {GoalDefinition,GoalWrite,GoalReceipt} from '../shared/goal-contracts.ts';
+import type {GoalDetail,GoalDirectory,GoalDirectoryQuery,GoalRecord,GoalState,GoalManagementReceipt,GoalManage,GoalRecordHistory,GoalNameCheck,GoalConfirm} from '../shared/goal-management-contracts.ts';
 import {knowledgeSourceSnapshot} from './knowledge-source-api.ts';
 /** Shared input schema is also used for restored drafts; it carries no platform dependency. */
 export const goalDraftPort:GoalInputPort={fail(){throw Error('Original Goal draft invalid');},text(x,max=200,empty=false){if(typeof x!=='string'||/[\uD800-\uDFFF]/u.test(x)||x.length>max||!empty&&!x.trim())throw Error('Original Goal field invalid');return x;},uuid(x){if(!v.id(x))throw Error('Original Goal identity invalid');return x;}};
@@ -12,6 +12,16 @@ export function goalDefinition(x:unknown):x is GoalDefinition{
   if(!v.record(x)||!v.id(x.id)||!v.id(x.workspaceId)||!v.str(x.code)||!v.integer(x.version)||x.version<1||!v.integer(x.revision)||x.revision<x.version||!v.instant(x.recordedAt)||!v.record(x.actor)||x.actor.kind!=='local'||!v.owner(x.actor))return false;
   for(const k of ['name','purpose','criterion','scope','period'])goalDraftPort.text(x[k],k==='name'?200:k==='period'?500:20000,k==='purpose'||k==='scope'||k==='period');
   if(x.details!==undefined){if(!v.record(x.details)||!Array.isArray(x.details.sources)||!x.details.sources.every(s=>knowledgeSourceSnapshot(s,String(x.workspaceId))))return false;goalDetails({...x.details,sources:x.details.sources.map(s=>s.reference)},goalDraftPort);}
+  return true;
+ }catch{return false;}
+}
+/** Bind the original definition payload, including no-op replies, without requiring current state. */
+export function goalDefinitionReceipt(x:unknown,input:GoalWrite|GoalConfirm):x is GoalReceipt {
+ try{
+  if(!v.record(x)||x.contract!=='aurora.goal-mutation/1'||x.workspaceId!==input.workspaceId||x.operationId!==input.operationId||!goalDefinition(x.definition)||x.definition.workspaceId!==input.workspaceId)return false;
+  if(!['create','revise'].includes(input.action)||!v.id(input.workspaceId)||!v.id(input.operationId))return false;const d=x.definition;if(input.action==='create'?d.version!==1||d.revision!==1:d.id!==input.goalId||!v.integer(input.expectedRevision)||d.revision>input.expectedRevision+1)return false;
+  if(d.name!==input.name.trim()||(['purpose','criterion','scope','period'] as const).some(k=>d[k]!==input[k]))return false;
+  if('details'in input){if(!d.details)return false;const expected=goalDetails(input.details,goalDraftPort),actual=goalDetails({...d.details,sources:d.details.sources.map(s=>s.reference)},goalDraftPort);if(canonicalJson(actual)!==canonicalJson(expected))return false;if((input.action==='create'||d.revision===(input.expectedRevision??0)+1)&&(d.reason!==input.reason||d.operationId!==input.operationId))return false;}
   return true;
  }catch{return false;}
 }
@@ -26,17 +36,21 @@ export function goalManagementReceipt(x:unknown,input:GoalManage):x is GoalManag
  try{
   const expected=goalManage(input,goalDraftPort),w=input.workspaceId,id=input.goalId;
   if(!v.record(x)||x.contract!=='aurora.goal-management/1'||x.workspaceId!==w||x.operationId!==input.operationId||!goalState(x.item,w)||x.item.id!==id||typeof x.changed!=='boolean'||x.item.revision!==input.expectedRevision+(x.changed?1:0)||x.item.currentVersion<input.goalVersion)return false;
-  if(!x.changed)return x.record===null;
+  if(input.kind==='tracking'&&x.item.tracking!==(input.action==='end'?'ended':'active')||input.kind==='archive'&&x.item.archived!==(input.action==='archive'))return false;
+  if(!x.changed)return x.record===null&&['summary','tracking','archive'].includes(input.kind);
   return goalRecord(x.record,w,id)&&x.record.goalVersion===input.goalVersion&&x.record.revision===x.item.revision&&x.record.round===x.item.round&&x.record.operationId===input.operationId&&x.record.kind===input.kind&&x.record.action===input.action&&x.record.targetId===expected.targetId&&x.record.reason===expected.reason&&canonicalJson(x.record.data)===canonicalJson(expected.data)&&canonicalJson(x.record.sources.map(s=>s.reference))===canonicalJson(expected.sources)&&x.record.effective===(input.action!=='withdraw');
  }catch{return false;}
 }
 function detail(x:unknown,w:string,id?:string,version?:number):x is GoalDetail{
- if(!v.record(x)||x.contract!=='aurora.goal-detail/1'||x.workspaceId!==w||!goalState(x.item,w)||id&&x.item.id!==id||!goalDefinition(x.definition)||x.definition.id!==x.item.id||x.definition.workspaceId!==w||x.definition.version!==(version??x.item.currentVersion)||x.definition.version>x.item.currentVersion||!v.record(x.summary)||!['none','ready','pending'].includes(String(x.summary.state))||!['automatic','manual'].includes(String(x.summary.mode))||!v.str(x.summary.reason))return false;
- const item=x.item,definition=x.definition,summary=x.summary;
+ if(!v.record(x)||x.contract!=='aurora.goal-detail/1'||x.workspaceId!==w||!goalState(x.item,w)||id&&x.item.id!==id||!goalDefinition(x.definition)||x.definition.id!==x.item.id||x.definition.workspaceId!==w||x.definition.version!==(version??x.item.currentVersion)||x.definition.version>x.item.currentVersion||!v.integer(x.mainCaseCount)||x.mainCaseCount<0||!v.record(x.summary)||!['none','ready','pending'].includes(String(x.summary.state))||!['automatic','manual'].includes(String(x.summary.mode))||!v.str(x.summary.reason))return false;
+ const item=x.item,definition=x.definition,summary=x.summary;if(definition.revision>item.revision||definition.code!==item.code)return false;
  if(summary.record!==null&&(!goalRecord(summary.record,w,item.id)||summary.record.kind!=='observation'||summary.record.goalVersion!==definition.version)||summary.state==='ready'&&(summary.record===null||!v.record(summary.record)||summary.record.effective!==true||summary.record.sourceState!=='ready')||summary.state==='none'&&summary.record!==null)return false;
  if(summary.selection!==null&&(!goalRecord(summary.selection,w,item.id)||summary.selection.kind!=='summary'||summary.selection.goalVersion!==definition.version||summary.selection.action!==(summary.mode==='manual'?'select':'automatic'))||summary.mode==='manual'&&summary.selection===null)return false;
  const arrays=[['observations','observation'],['judgements','judgement'],['notes','note']] as const,ids=new Set<string>();
- for(const [key,kind] of arrays){const records=x[key];if(!Array.isArray(records))return false;for(const r of records){if(!goalRecord(r,w,item.id)||r.goalVersion!==definition.version||r.kind!==kind||r.revision>item.revision||r.round>item.round||ids.has(r.id))return false;ids.add(r.id);}}
+ for(const [key,kind] of arrays){const records=x[key];if(!Array.isArray(records))return false;for(const r of records){if(!goalRecord(r,w,item.id)||r.goalVersion!==definition.version||r.kind!==kind||r.revision>item.revision||r.round>item.round||!['ready','unavailable'].includes(String(r.sourceState))||ids.has(r.id))return false;ids.add(r.id);}}
+ if(summary.record!==null&&!(x.observations as GoalRecord[]).some((r:GoalRecord)=>canonicalJson(r)===canonicalJson(summary.record)))return false;
+ if(summary.selection!==null&&(summary.selection.revision>item.revision||summary.selection.round>item.round))return false;
+ if(summary.mode==='manual'&&summary.record!==null&&(!summary.selection||!('observationId'in summary.selection.data)||summary.selection.data.observationId!==summary.record.id))return false;
  return x.lastEnd===null||goalRecord(x.lastEnd,w,item.id)&&x.lastEnd.kind==='tracking'&&x.lastEnd.action==='end'&&x.lastEnd.revision<=item.revision&&x.lastEnd.round<=item.round;
 }
 export function createGoalManagementClient(fetchRequest:typeof fetch=globalThis.fetch){const api=createManagementClient(fetchRequest);return {

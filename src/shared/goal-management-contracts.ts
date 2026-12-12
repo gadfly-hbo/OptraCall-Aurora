@@ -17,7 +17,7 @@ export interface GoalRecord {id:string;workspaceId:string;goalId:string;goalVers
 export interface GoalManage {workspaceId:string;operationId:string;goalId:string;goalVersion:number;expectedRevision:number;kind:GoalRecordKind;action:GoalRecordAction;targetId?:string|null;reason?:string;data:GoalRecordData;sources:KnowledgeSourceRef[]}
 export interface GoalManagementReceipt {contract:'aurora.goal-management/1';workspaceId:string;operationId:string;item:GoalState;record:GoalRecord|null;changed:boolean}
 export interface GoalSummary {state:'none'|'ready'|'pending';mode:'automatic'|'manual';record:GoalRecord|null;reason:string;selection:GoalRecord|null}
-export interface GoalDetail {contract:'aurora.goal-detail/1';workspaceId:string;item:GoalState;definition:GoalDefinition;summary:GoalSummary;observations:GoalRecord[];judgements:GoalRecord[];notes:GoalRecord[];lastEnd:GoalRecord|null}
+export interface GoalDetail {contract:'aurora.goal-detail/1';workspaceId:string;item:GoalState;definition:GoalDefinition;mainCaseCount:number;summary:GoalSummary;observations:GoalRecord[];judgements:GoalRecord[];notes:GoalRecord[];lastEnd:GoalRecord|null}
 export interface GoalDirectoryQuery {q:string;owner:string;tracking:'active'|'ended'|'all';archived:'hidden'|'only'|'all';offset:number;limit:number}
 export interface GoalDirectory {contract:'aurora.goal-directory/1';workspaceId:string;query:GoalDirectoryQuery;totalReadable:number;matched:number;items:GoalDetail[];nextOffset:number|null}
 export interface GoalRecordHistory {contract:'aurora.goal-record-history/1';workspaceId:string;goalId:string;items:GoalRecord[];next:number|null}
