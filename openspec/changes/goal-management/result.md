@@ -1,5 +1,7 @@
 # G 当前产品范围复核与工程出口
 
+最新候选09实际双Node各421核心通过；221浏览器220PASS/0FAIL/1旧MAIL guard取消，位置为重开后未命中page-only请求控制，工程整体仍未通过。下轮只增强真实控制并补G02-4实际选源接线验证，产品src/依赖/CI未改；详见文末09调查。旧UNKNOWN不因重验转绿而改写。
+
 工单68，唯一作者root；当前受验产品源码 `2d5207ef89673c0f3df0dce283fc402cf7a5db73`。非作者[完整逐行当前矩阵](evidence/independent-current/product-scope-matrix-08.md)已核743路径/0删除及48G/24CA/12GG，APPROVE本域产品源/功能/UI与明确范围。REFS/WH/PIA消费者继续，非全部G48/阶段3/4/0.1交付。
 
 该产品实际双Node各421核心通过；正常221浏览器220PASS/1FAIL/0取消，唯一FAIL为作者计时诊断的`finished`赋错测试作用域，发生在旧MAIL原断言完成后。此测试错误已最小移回实际gate test，原15s与所有断言保持；ACK交叉测试另加实际dialog出现同步点。产品src/共享/依赖/工作流无变化。下一固定head完整CI、PR前明确候选实图展示、实际PR/main CI/squash和工程结案仍待；不把范围APPROVE或预期绿跑当工程完成。
@@ -121,3 +123,13 @@ be265实际诊断：fixture actor synthetic:kbase-schema16，Host local:1001；G
 独立复核另以当前真实GoalManagementForm/KnowledgeSourcesField和React SSR实证：合法来源+合法copy控制通过；坏names=[null]报row.reference TypeError，name为对象报React child错误，null reference控制未报错。共4项2PASS/2FAIL，原Map bytes不改；首次隔离module resolve失败与明确nodePaths后成功构建分别保全，不把环境FAIL当产品RED。作者只补本包管理稿parse逐项record/name字符串/reference record，坏槽进unreadable，不改旧共享知识/Case/Task；同一独立SSR entry/build逐字未改重验4PASS，实际管理源码SHAa822669712d31e551179769e796a6efb100c8e50785b14a3cd6134897645784b。此是受限本地真实SSR，正常Chrome两新反例3ab85原样运输，尚待实跑，不据SSR称视觉一致。
 
 8ca旧MAIL实际setup906ms，原文可见全流程3277ms，held-read/禁用/GET恢复原断言通过。G-MAIL-gate-aborted来自Node正常test结束信号，不是本轮超时；补finished/reason观测避免误读，原15s守门及旧6a取消UNKNOWN仍保。此轮不改MAIL产品、不宣称旧偶发取消已根治。
+
+## 09 请求控制调查与真实选源覆盖
+
+e8e6b5c0dc83b3a821f8e978851a2809f000b219/run48927039422，Node25 job150479946258、Node26 job150479946520各421核心PASS；221浏览器220PASS/0FAIL/1取消，唯一为原15s MAIL current-Task-read守门。作者诊断ReferenceError已实际消失；本包原功能/坏槽/原GET/名字渲染/ACK交叉检查均通过。整体CI仍FAIL，不据本域通过开PR或称工程完成。
+
+09原始日志及71原PNG已保全，Node26 15,255,254 bytes/SHA3c83974f3969d4d846e17b83d3600214fe324bba331f699b3d2e5e7728e656ce。实际setup1316ms；初导航200/DOMContent/load到总1714ms，Task创建/原save丢ACK均完成；reload总3363ms完成，随后page.route未有任何hit，测试等currentRead至15s取消，finished=false。11s真实图展示已加载Brief v2和待核原操作；作者与非作者均亲看。但没有进入实际禁用断言，不能据此认产品guard违例，更不能把根因猜成Task被绕过/另一endpoint。MailTaskReader实际源码仍由精确api.detail GET与verified/readKey控制readonly；HTTP no-store。原page-only为何未捕到保持UNKNOWN，旧eec/6a也不追改归因。
+
+在原精确endpoint保留page控制，并用SDK公开context.route作为兜底，共享同held真实请求/释放后continue，不伪造Task响应；新增实际request/response/failed/scope观测。原新旧document/heldHits>0/禁用/POST1/history及15s守门全部保留。在禁用断言后冻结当时实际await held的请求集合，释放后await该集合各Request.response，至少一个真实GET200且Request.timing.startTime>=新performance.timeOrigin；release后才到的请求不算控制证据。Playwright1.57类型/源码证实timing在响应前初始0，所以不在handler未响应时筛新document或置假成功。非作者已逐行核无新增循环等待/断言削弱；新正常CI仍待实测，不称控制增强已成功或旧UNKNOWN已根治。
+
+另按明确G02-4覆盖核对，先前真实source端口/IO反例、接线和共享KLOCAL UI已有证据，但新Goal表单picker实际选已确认知识再保存未独立操作过，未伪称已有该条实跑。原样运输非作者867161单一正常浏览器纵向probe：真实知识v1→Goal定义picker取消0写/选入/原文预填/关开/预览/保存→观察picker保稿→知识v2→原定义/观察来源仍v1→实际保存/重开/准确reader→只注入原读取503分态保定位、解除后原位重试。核准确FP/版本及原POST次数、无额外Case/Task/知识、无pageerror；不扩大产品/SDK，不用缓存名异常probe冒作资格证据，也未先称该新probe通过。
