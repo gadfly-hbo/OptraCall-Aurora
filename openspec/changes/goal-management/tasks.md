@@ -8,5 +8,7 @@
 - [x] GG01–03：定义/来源/CAS/no-op/准确旧版/比较与保存重开纵向TDD。
 - [x] GG04–06：实绩/准确版/事实时间/摘要/指定失效/纠错撤销纵向TDD。
 - [x] GG07–10：判断跟进/跟踪/归档只收起/目录历史/关系/可靠操作与当前资格。
-- [ ] GG11：真实产品三主题三视口/键盘/窗口稿/失败冲突UNKNOWN，逐原G48/CA及职责矩阵，PR前实图展示。
-- [ ] GG12：完整适用双Node/正常浏览器/完整冷非作者/head PR main CI/squash/精确回读结案后继续阶段3/4。
+- [x] GG11：真实产品三主题三视口/键盘/窗口稿/失败冲突UNKNOWN，逐原G48/CA及职责矩阵，PR前实图展示。
+- [x] GG12：完整适用双Node/正常浏览器/完整冷非作者/head PR main CI/squash/精确回读结案后继续阶段3/4。
+
+最终工程事实：PR69/main b1306fb、工单68最终7644658001已精确回读并closed/completed；上方08当时待办为历史。最终head/PR/main各421核心/Node26正常222浏览器，完整冷复核/PR前展示已完成，见[evidence/final-delivery/index.json](evidence/final-delivery/index.json)。余责REFS/WH/PIA继续，不称整G48/两阶段/用户逐包产品验收。

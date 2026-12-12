@@ -249,7 +249,10 @@
       "acceptance": "完成原G48未被覆盖的定义／观察／口径／判断／跟踪／历史及新版关系消费者；不依赖独立战略。GCORE最小持久关系不代全G48，实绩锁准确定义版，Task完成不等于达成。",
       "evidence": [
         "openspec/changes/goal-management/spec.md",
-        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68"
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68",
+        "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
       ]
     },
     {
@@ -266,7 +269,10 @@
       ],
       "status": "pending",
       "acceptance": "Case可选准确主G及其他目标／知识准确材料；Case-S组织关系与正文选材分开，Case节点／约定／Task／交付准确来源、G与Case-S同源只读汇总及去重下钻、Brief picker／reader／历史／变化提醒和输入快照。旧Project约定及旧独立战略准确来源仅历史只读定位，不改ref key／snapshot／operation原文；缺版／无权保占位，不升级、扩权或追改旧要求。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/accurate-material-references/spec.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70"
+      ]
     },
     {
       "id": "KC1",
@@ -13587,9 +13593,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -13616,9 +13626,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -13645,9 +13659,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
     },
     {
@@ -13674,9 +13692,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -13703,9 +13725,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -13732,9 +13758,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -13763,9 +13793,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -13794,9 +13828,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -13825,9 +13863,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -13856,9 +13898,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -13887,9 +13933,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -13918,9 +13968,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -13950,8 +14004,12 @@
           "CASE-S"
         ],
         "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
     },
     {
@@ -13978,9 +14036,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14007,9 +14069,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14036,9 +14102,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14065,9 +14135,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14094,9 +14168,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14123,9 +14201,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14152,9 +14234,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14181,9 +14267,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14210,9 +14300,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14239,9 +14333,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14268,9 +14366,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14297,9 +14399,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14326,9 +14432,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14355,9 +14465,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14384,9 +14498,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14413,9 +14531,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14444,9 +14566,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14475,9 +14601,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14506,9 +14636,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14537,9 +14671,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14568,9 +14706,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14599,9 +14741,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14630,9 +14776,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
     },
     {
@@ -14661,9 +14811,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14692,9 +14846,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14723,9 +14881,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14754,9 +14916,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
     },
     {
@@ -14785,9 +14951,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -14822,9 +14992,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
     },
     {
@@ -14859,9 +15033,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
     },
     {
@@ -14896,9 +15074,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
     },
     {
@@ -14933,9 +15115,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
     },
     {
@@ -14970,9 +15156,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {
@@ -15008,8 +15198,12 @@
           "CASE-S"
         ],
         "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
     },
     {
@@ -15044,9 +15238,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        ],
+        "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
     },
     {

@@ -1,0 +1,8 @@
+import {DatabaseSync} from 'node:sqlite';
+import {mkdtempSync,readFileSync,cpSync} from 'node:fs';
+import {tmpdir} from 'node:os';import {join} from 'node:path';
+import assert from 'node:assert/strict';
+import {openWorkspaceStore} from '/workspace/OptraCall-Aurora/src/server/storage.ts';
+const source='/workspace/artifacts/refs-preparation/fixture22-second',m=JSON.parse(readFileSync(source+'/fixture.json','utf8')),dir=mkdtempSync(join(tmpdir(),'aurora-refs-actual22-reload-')),d=new DatabaseSync(join(dir,'aurora.sqlite'));
+d.exec(readFileSync(source+'/database.sql','utf8'));d.close();cpSync(source+'/data/contents',join(dir,'contents'),{recursive:true});const s=openWorkspaceStore(dir),r=s.forActor(m.actor),g=m.g22;
+try{assert.deepEqual(await r.goals.confirm(g.definitionInput),g.definitionReceipt);assert.deepEqual(await r.goals.manage(g.observationInput),g.observationReceipt);assert.deepEqual(await r.goals.confirm(g.revisionInput),g.revisionReceipt);assert.deepEqual(r.caseRecords.write(g.recordInput),g.recordReceipt);assert.deepEqual(r.casePlanning.write(g.agreementInput),g.agreementReceipt);assert.deepEqual(r.createTask(g.taskInput),g.taskReceipt);assert.deepEqual(r.briefs.view(m.workspaceId,g.taskReceipt.id).current,g.brief);assert.equal(r.goals.caseView(m.workspaceId,g.caseReceipt.id).definition?.version,1);for(const k of m.knowledgeReceipts)assert.equal(r.knowledge.version(m.workspaceId,k.id,k.version.version).version.fingerprint,k.version.fingerprint);console.log(JSON.stringify({actualSourceCommit:m.sourceCommit,sqlReloaded:true,workspaceId:m.workspaceId,originalOperationsExact:true,originalKnowledgeFingerprintsExact:true,originalCaseGoalVersion:1,retainedVerificationDirectory:dir}));}finally{s.close();}

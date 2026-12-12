@@ -1,0 +1,22 @@
+{
+  "head": "5099e5fda00ae1ecd318c0208ed9a5f3dde2fc83",
+  "base": "b38d08db5b325606fea3ed7d94f35225789ecc2e",
+  "manifestSHA256": "1f2a273b4af3fb7009d74980164009abf033489d35b01feec72e719d1d195714",
+  "paths": 897,
+  "filesAllBytesAndSHA256Match": true,
+  "deleted": [],
+  "gitZSetExact": true,
+  "status": "?? attachments/\n",
+  "CI": {
+    "run": 48929176879,
+    "node25Job": 150486957588,
+    "node26Job": 150486957421,
+    "coreEach": 421,
+    "browser": {
+      "tests": 222,
+      "pass": 222,
+      "fail": 0,
+      "cancelled": 0
+    }
+  }
+}

@@ -1,0 +1,22 @@
+# REFS — 准确材料与跨域消费
+
+正式[工单70](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70)及RF01–12为完整验收，领取7644673570已全文精确回读。root/当前Cloud唯一实现作者，分支codex/refs-accurate-materials，基线main b1306fb60ab870f6886442f90fa7ceabdd40955f。沿连续阶段3/4授权，不逐包等待；冻结04实读、真实产品图和完整冷复核/矩阵、Git/PR/head与PR/main实际CI仍执行，两阶段全部完成后停住。
+
+| 验收 | 本包可观察目标 |
+| --- | --- |
+| RF01–02 | 各域原权威不搬家；受支持准确材料身份/范围/来源快照统一，原ref key/operation/旧交接原文不改。Case主G和Case-S组织关系与额外目标/知识正文选材分开；Case记录/节点/约定随自身不可变版冻结所选资料。 |
+| RF03–05 | 原Task/Brief创建编辑同picker，可空，按当前资格查找/预览准确Goal/观察/Case-S/决定/节点/约定/Task要求/交付/知识。选取换版先入原稿；完整正文、节选、摘要、仅metadata或链接如实区分。当前/历史/过程共用准确reader，缺版/无权/无正文/暂败分态保原定位和重试，不读latest或同名。 |
+| RF03知识稿 | 沿K04-5和KLOCAL余责，从Case复盘/目标观察/已确认业务结论只准备原知识接收稿，保准确来源和选定范围；原知识确认后才入库，不造可另改的Case-S正式正文。 |
+| RF06–08 | 只对实际refs给变更/撤回/停用/影响与同源数量下钻；主/额外、当前/历史、组织/正文分清，Case/Task按ID去重。manual预检/准备重核当前可提供范围，实际输入快照冻结。旧Task/Goal/观察准备原Task稿，可选原要求，不复制交接/交付/验收/完成状态。 |
+| RF09–10 | 单SQLite/原command/CAS/root_operations；来源IO在事务外、当前资格事务内重核，稳定原operation/UNKNOWN先查、取消/冲突/坏槽/窗口稿保全。真实未改main22的77表/244行/23原件基线及旧ref/FP/回执加法演进与故障回滚，不用空库替代；旧Project/独立战略只保已有准确历史，不恢复新写。 |
+| RF11–12 | UI coding前本人真实浏览器操作冻结04和原产品、亲看图/DOM/CSS/生产映射；真实保存重开/失败恢复、三主题/1440/1024/390/键盘/焦点和原稿返回。完整冷非作者逐原合同/RF/CA/四原则/复用，PR前明确候选图/矩阵展示，实际head/PR/mainCI、squash/精确结案后继续WH/OLOCAL及阶段4。 |
+
+## 实施与权限边界
+
+先准确来源读取→Brief稿/确认版→重开/失败→真实manual快照，再Case材料/同源影响/后续Task/知识稿；不先画完全部页面。Task无Case/G/模型/三仓前置。已选组织关系不自动勾选正文，不读取未选整Case资产；来源可读不自动授外发/云权，普通链接不抓取。当前声明只支持实际已实现/通过检查的来源集合，unsupported/缺失不假报ready。
+
+复用与共享消费者见reuse.md；全部实际写入仍原领域command，异步准确源复核在统一领域端口，不能只在HTTP做预检或接受客户端自报可信snapshot。当前资格、不可变来源正文/指纹及可提供范围分开；旧Goal观察effective等派生状态不污染原内容身份。不得用当前Task名/状态补历史正文或猜完整旧快照。
+
+允许修改路径沿工单70：本域shared/server/client叶及必要Task/Brief/Case/Case-S/Goal/知识/Collaboration/storage/HTTP接缝，现有Dialog/Markdown/稿/文件原语，永久tests/fixture22、本OpenSpec、活动计划/coverage/index及G末批静态证据。共享变更逐一核实际消费者。原747/12组/冻结04/KC机器合同及工程规范不改；不搬旧App/Store/JSON账本或另建Runtime，不假称读取Mac旧源码。两Mac/三仓/AO/真实模型/SDK/云/市场/发布均不在本包；Pi1.4.0和Semantica0.7.0仍待原包。
+
+WH全局搜索/提醒、SEM/KC5派生语义/支持映射、PI0/PIA统一真实助手、CLOUDK发布撤回各守原责任。248共同归属行只按本包当前消费者映射，不称全部K80或整阶段完成。当前仅固定输入/准备，尚未交付REFS；UI编码等实际冻结阅读回执。
