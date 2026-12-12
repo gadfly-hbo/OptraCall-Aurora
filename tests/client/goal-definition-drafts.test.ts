@@ -7,3 +7,5 @@ test('GG03 no-op explanation stays unsubmitted/idempotent and cannot overwrite a
  assert.throws(()=>preserveUnchangedGoalReason({...input,operationId:'storage-lost'},receipt,{getItem:storage.getItem,setItem(){throw Error('quota');}}),/quota/);
  assert.notEqual(goalDefinitionDraftKey('w'),goalDefinitionDraftKey('w',undefined,{goalId:'g',version:2}));assert.notEqual(goalDefinitionDraftKey('w',undefined,{goalId:'g',version:1}),goalDefinitionDraftKey('w',undefined,{goalId:'g',version:2}));
 });
+import {readFileSync} from 'node:fs';
+test('GG01/10 actual main21 confirmed Goal revise input has no reason; receiving its original ACK cannot crash or fabricate a followup',()=>{const fixture=JSON.parse(readFileSync(new URL('../fixtures/aurora-v21/fixture.json',import.meta.url),'utf8')),old=fixture.goalReceipts.find((x:any)=>x.input.action==='revise');assert(old);assert(!Object.hasOwn(old.input,'reason'));let writes=0;assert.doesNotThrow(()=>preserveUnchangedGoalReason(old.input,old.receipt,{getItem:()=>null,setItem(){writes++;}}));assert.equal(writes,0);});

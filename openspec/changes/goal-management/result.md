@@ -61,3 +61,9 @@ root返修F1：稿/React实例/原operation清稿范围含原准确观察ID；pa
 唯一FAIL为非作者完整UI探针的getByLabel“主题偏好”定位不准确；实际控件是外观原dialog中的select[name=theme]（含隐式label的span和选项，未有该精确aria-label）。非作者亲取原日志/核源码后自行修为实际已观察DOM的控件并增加实际labels/options/outerHTML，原产品不改来迁就探针；同时采集冻结04实际.modal控件以补原采集只看native dialog的遗漏。旧7a837脚本原字节另存before-label-fix，旧FAIL/既出33原图保留，新脚本e7265b7110de1c17bfa84adbcd477a6f9c4225fbf9087630eac3ba343a272e8c仅运输仍待实际运行与亲看。
 
 独立F1返修仍有旧每窗copy入口残余：旧summary.select.new base被B覆盖、A仅留legacy.copy时，A在存储却无可继续/只读入口。非作者原反例efbe22e60610903e85a15827a44bba62546c0fe987643eccecce6b8dbb3052b8保持原实现，先入下一正常CI实证，不以“字节还在”冒可用恢复；后续再按原观察分组可读/恢复。G仍未开PR/交付，正式冷结论保持REQUEST_CHANGES及待实物，不称整阶段。
+
+## af44 实际复核与后续反例（未交付）
+
+af44c1f96f74be64a2661194d8a15ac71162d719 / push run48918584944：Node26 job150451752099实际416核心通过；212浏览器211通过、1旧窗口摘要稿恢复反例FAIL、0取消。完整非作者UI脚本e7265与生命周期脚本均完成、errors[]；不能由其通过忽略旧copy失败。作者和非作者各自通过 `gh run view --job --log` 亲取相同10,757,452字节、SHA e6aa5f5fea3a876adacf27d4db3b99015925104b94d36c87a881a0bdffcf8e58；此为CLI带job/step前缀输出，不能称连接器原raw。此前连接器Transport closed与CLI临时重定向Forbidden仍为运输失败。作者重组54张图逐张核parts/bytes/SHA；非作者自行重组其中35张，不混称同一截图集。3c967和af44完整输出无损gzip及实际图片见[evidence/review-iterations](evidence/review-iterations)。
+
+同轮非作者另确认真实main21旧GoalWrite revise输入无reason，接收旧ACK时新helper及notice会TypeError。作者以实际21fixture先RED再修复空字段防护，未虚构旧说明或改旧回执；定向GREEN与typecheck保留。接下来原样运输非作者original-query-denied探针647257f，两个本地Goal表单原GET403/404清pending的代码尚未修，先收真实反例；旧window-copy仍未修。此候选仅在研，不开PR、不称G完成。

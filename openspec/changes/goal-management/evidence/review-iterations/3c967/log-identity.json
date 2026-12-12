@@ -1,0 +1,7 @@
+{
+  "source": "remote-3c9-node26.log",
+  "bytes": 6844266,
+  "sha256": "6a4cd81d55b7ec996d43aec242e5dc5865e1346dd6dccdcd9b2bdc7f81ed5ee5",
+  "transport": "connector decoded original raw",
+  "gzip": "lossless; gunzip yields exact source bytes"
+}
