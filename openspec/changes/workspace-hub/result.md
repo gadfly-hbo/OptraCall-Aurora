@@ -55,3 +55,9 @@ Case“持续推进”首段当前接入同页次视图：四指标按Case/Task/
 Task近期动态原historyEvent接完整原分页，只定位指定原事件，缺失/失败不换最近；Case history/event显式选页/展开并保原准确链接。15项定向/native type/build/boundaries通过，首次TS精确可选caseId类型错误保留后相称修正；实际新UI/准确定位/三主题Browser待新候选，不把本地构建当产品已验收。知识管理动态精确事件消费者仍待补：先补原冻结04知识reader/history真实阅读，不提前改受影响UI。
 
 实际fb4912c/head run48972239685双Node499核心通过，正常251Browser249PASS/2FAIL：新局部读取保留/恢复及Task中心draft指标路径通过；Case重开实际DOM和原PNG证实原reason仍保全，隐式label含初始textarea正文干扰exact label，补字段明确aria-label；不删原稿/主归属断言。原BF08显式基准review测试保存按钮不可用；新增反例证实草稿autosave及其GET原回执误发全局业务刷新，排除仅brief-draft回执，正式保存/正式回执仍通知。该回归因果与实际修复须下一正常Browser核，不冒称已修复；原FAIL及2PNG/DOM/CLI保evidence/partial-fb。
+
+后续推荐真实主G消费者回归已准备（未运行）：原v1真实零值/期间/来源，确认v2后Case仍明确关联v1，须显示v1并回准确观察，不换新版；受控失败保原内容并明示，恢复后重读。H卡片“稍后”提取原同一Snooze表单直接操作同源ID，不让用户再次找事项。Case行动筛选无匹配与没有任务分开，人员metadata失读保原行动并明示，真实保存/重开/失读恢复回归已补待运行。未新增业务事实/Runtime。
+
+本地一次未受限node --check因进程资源卡住；只Ctrl-C该自启session74099（exit130），原现场保全。紧随native tsc出现newosproc/EAGAIN为环境失败，原shared-snooze-type.log保留，非产品RED；受限语法检查与native type重试通过。不清理全局/PID1，不改CI或超时。
+
+原fb窄屏原图的显示时间只有月日/时分，未达DM19完整年月日/明确时区；WH新投影与受影响Case/Task/搜索消费者改用共用完整年份+浏览器实际GMT偏移，原ISO来源不改、未知不补时间。跨年和非整小时区的回归已补。当前本地运行受线程资源再次阻塞（Node uv_thread_create、native tsc newosproc；19289僵尸/56存活，live清单无本任务遗留Node），两日志保留，记环境NOT_RUN而非产品RED或GREEN；后续远端正常检查核定。未清理系统进程或其他chat。

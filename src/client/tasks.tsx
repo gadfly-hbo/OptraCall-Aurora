@@ -1,3 +1,4 @@
+import {formatWorkspaceTime as formatTime} from './workspace-time.ts';
 import {AttentionSummary} from './workspace-reminders.tsx';
 import {selectRetainedAttention} from './workspace-hub-read.ts';
 import {useHub} from './workspace-hub-state.ts';import {scopedWorkspaceAttention,defaultAttentionQuery} from './workspace-attention.ts';
@@ -20,7 +21,7 @@ import {createTaskClient} from './task-api.ts';
 import {ManagementClientError} from './management-api.ts';
 import {TaskReferenceReader} from './task-forms.tsx';
 import type {TaskFormRequest} from './task-forms.tsx';
-import {Dialog,Icon,Panel,Empty,Person,Status,formatTime,readPreference,savePreference,errorText} from './ui.tsx';
+import {Dialog,Icon,Panel,Empty,Person,Status,readPreference,savePreference,errorText} from './ui.tsx';
 
 const api=createTaskClient();
 type Navigate=(path:string,options?:{replace?:boolean;focus?:boolean})=>void;

@@ -1,3 +1,4 @@
+import {formatWorkspaceTime as formatTime} from './workspace-time.ts';
 import {caseWorkOrder} from './workspace-case-work.ts';
 import {WorkspaceCaseWork} from './workspace-case-overview.tsx';
 import {useHub} from './workspace-hub-state.ts';import {scopedWorkspaceAttention,defaultAttentionQuery} from './workspace-attention.ts';
@@ -41,7 +42,7 @@ import { createManagementClient, ManagementClientError } from './management-api.
 import { ManagementForm, readPendingSaves } from './forms.tsx';
 import type { FormRequest, PendingSave } from './forms.tsx';
 import { ActiveDecisions, CaseRecordSections, RecordPendingRecovery, RecordReadState, RecordSummary, useCaseRecordUI } from './case-records.tsx';
-import { Dialog, Empty, Icon, Panel, Person, Status, errorText, formatTime, readPreference, savePreference } from './ui.tsx';
+import { Dialog, Empty, Icon, Panel, Person, Status, errorText, readPreference, savePreference } from './ui.tsx';
 import './app.css';
 import './tasks.css';
 import './mail.css';

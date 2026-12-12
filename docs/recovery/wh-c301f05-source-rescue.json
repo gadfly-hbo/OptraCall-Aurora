@@ -1,0 +1,167 @@
+{
+  "originalCommit": "c301f053f0e4458eed669f223512911e430ead27",
+  "originalTree": "999289dc10e983d18a57ed0cd4e90fba3eb399d2",
+  "parentCommit": "3efc9a1942294c22311228f584becfe621e09757",
+  "parentTree": "9e9f71622257d558b90b739771ef12fdd130af96",
+  "method": "Exact reconstruction from the remote parent and recorded edits, verified against the original commit's previously recorded Git blob SHA-1 for each file; no product logic redevelopment.",
+  "recoveredFiles": [
+    {
+      "path": "openspec/changes/workspace-hub/result.md",
+      "gitBlobSha1": "fcad53a416d8678cb237b7c29c062f91c8693732",
+      "verifiedAgainstOriginal": true
+    },
+    {
+      "path": "src/client/app.tsx",
+      "gitBlobSha1": "0e7df9744884c6885d7fb812761cd2cb27bf5189",
+      "verifiedAgainstOriginal": true
+    },
+    {
+      "path": "src/client/case-strategies.tsx",
+      "gitBlobSha1": "39626cb29853644d6e1dd0f9f23b902de38192b8",
+      "verifiedAgainstOriginal": true
+    },
+    {
+      "path": "src/client/tasks.tsx",
+      "gitBlobSha1": "32c2bd74b15d7025b6ceb4d4ce06169d8d538ea9",
+      "verifiedAgainstOriginal": true
+    },
+    {
+      "path": "src/client/workspace-case-overview.tsx",
+      "gitBlobSha1": "abd9e0e8fa074ac6f6a8c325c48f8d8525ecb563",
+      "verifiedAgainstOriginal": true
+    },
+    {
+      "path": "src/client/workspace-reminders.tsx",
+      "gitBlobSha1": "903fc9412710751284db180572e91280c3737932",
+      "verifiedAgainstOriginal": true
+    },
+    {
+      "path": "src/client/workspace-search.tsx",
+      "gitBlobSha1": "fc864b4fd043694f5e06768572adc1d8abcfcb68",
+      "verifiedAgainstOriginal": true
+    },
+    {
+      "path": "tests/browser/workspace-case-work.test.mjs",
+      "gitBlobSha1": "be3b37315221dbd532f0c4f862fb0bf847165b07",
+      "verifiedAgainstOriginal": true
+    },
+    {
+      "path": "src/client/workspace-time.ts",
+      "gitBlobSha1": "1f03cd6b3f80f1435ca8f9076e2fe95d3865f0e9",
+      "verifiedAgainstOriginal": true
+    },
+    {
+      "path": "tests/client/workspace-time.test.ts",
+      "gitBlobSha1": "06de058de1b5c5004f94b9dfcb3f7de8272950aa",
+      "verifiedAgainstOriginal": true
+    }
+  ],
+  "unavailableLocalEvidence": [
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/autosave-invalidation-red.log.gz",
+      "originalGitBlobSha1": "85ee6e18191ce02f8d9ef2283872beb32622ba96",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/case-filter-precision-type.log.gz",
+      "originalGitBlobSha1": "d4b9926df0b7defceb6caf0b474c4a190c5ca8f0",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/index.md",
+      "originalGitBlobSha1": "3ae4176b1df3be01773f34bdd0a3b3e6431725ea",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/manifest.json",
+      "originalGitBlobSha1": "ff3ddbfce39e508cef3bee5fa750712fb4a08a54",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/overview-autosave-targeted-green.log.gz",
+      "originalGitBlobSha1": "483e9e6d57128474b919091b14c3fa4f13c34942",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/overview-candidate-type.log.gz",
+      "originalGitBlobSha1": "d4b9926df0b7defceb6caf0b474c4a190c5ca8f0",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/partial-candidate-type-second.log.gz",
+      "originalGitBlobSha1": "d4b9926df0b7defceb6caf0b474c4a190c5ca8f0",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/partial-current-role-correct-fixture.log.gz",
+      "originalGitBlobSha1": "4d05a5ae6eb7c9a6c02bc3bf99fc852f458f4df5",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/partial-known-new-change-green.log.gz",
+      "originalGitBlobSha1": "09e7bed516deb3d1bb8620294ab9b926b316ddc5",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/partial-known-new-change-red.log.gz",
+      "originalGitBlobSha1": "ba9f53e13f39bc4a4dbed0c46928b52b2e4504b9",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/partial-last-read-first.log.gz",
+      "originalGitBlobSha1": "94f85069ff3640d8f412779da37a10c8f803b1a9",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/shared-snooze-type-retry.log.gz",
+      "originalGitBlobSha1": "d4b9926df0b7defceb6caf0b474c4a190c5ca8f0",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/shared-snooze-type.log.gz",
+      "originalGitBlobSha1": "ff9cfcb607e2e5c37cb0f956a105b35fb62e6851",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/work-combined-targeted.log.gz",
+      "originalGitBlobSha1": "bcc2b6525859082305dce3d69c8bf0ae6c1dbdc5",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/work-full-date-green.log.gz",
+      "originalGitBlobSha1": "bd6fdaeafb486caff093d4dbdb8757110a5fd8c8",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/work-full-date-type.log.gz",
+      "originalGitBlobSha1": "edcd63f4ce4a772c51acd52b8027ef578ab3fd87",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/work-overview-boundaries.log.gz",
+      "originalGitBlobSha1": "a0e7eaded58142e63e72ecb0bfd5c47555087cea",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/work-overview-build.log.gz",
+      "originalGitBlobSha1": "e020c38606f93301ec10bc104b7c39b25ebf0c0f",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/work-reference-priority-green.log.gz",
+      "originalGitBlobSha1": "22505a10ba8154211ef2e6c3344ff05994e80bac",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    },
+    {
+      "path": "openspec/changes/workspace-hub/evidence/targeted-progress/work-reference-priority-red.log.gz",
+      "originalGitBlobSha1": "7568e1a7adb2329f83ef41ba963d75a82d26232f",
+      "status": "not recovered from unavailable environment; no substitute or fabricated log"
+    }
+  ],
+  "verificationLimits": [
+    "No runtime, browser, CI, or non-author approval was performed for this rescue copy.",
+    "The original full commit and tree are not reproduced: the 20 local evidence/archive files listed above are unavailable.",
+    "Existing remote parent and main refs must remain unchanged."
+  ],
+  "issue": "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/72"
+}

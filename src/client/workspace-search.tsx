@@ -1,3 +1,4 @@
+import {formatWorkspaceTime as formatTime} from './workspace-time.ts';
 import {useEffect,useRef,useState} from 'react';import {createPortal} from 'react-dom';import type {WorkspaceSearchItem,WorkspaceSearchQuery,WorkspaceSearchResult,WorkspaceSearchVariant} from '../shared/workspace-hub-contracts.ts';import type {MaterialRef} from '../shared/material-contracts.ts';
 import {createWorkspaceHubClient} from './workspace-hub-api.ts';import {Dialog,Icon} from './ui.tsx';import {MaterialReader} from './material-sources.tsx';import './workspace-hub.css';
 const api=createWorkspaceHubClient(),types:[WorkspaceSearchQuery['type'],string][]=[['all','全部'],['case','Case'],['task','任务'],['case_strategy','Case 策略'],['goal','目标'],['knowledge','知识']];
