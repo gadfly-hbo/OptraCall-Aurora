@@ -49,3 +49,9 @@ REFS静态尾件覆盖维护首跑拒绝：unfinished row has no open owner: CA0
 实际68aac48/head run48970374051：两Node494核心通过；正常251Browser249PASS/2FAIL。Case完整关闭警示含个人隐藏来源与跳原任务/原主归属/不提交关闭通过，重开字段仍超时，原因待DOM诊断；Task ready指标测试把初次draft当ready，修正测试预期且保ready零/显式URL/清冲突条件，再全部任务验证原行与重开。原FAIL/CLI/实图见evidence/case-task-68，不称全WH通过。
 
 局部来源失败时，原前端只保全量HTTP失败而未保局部旧源；新增短时内存读缓存将上次成功来源/时间独立标为待核，不混本次已核数量；责任变化用当前稳定actor范围，只读关联失败保旧范围并明示，恢复后按真实源清除。反例检出同准确引用新v3已读仍并存旧v2提醒，先RED后按消费者+原准确引用消重GREEN；初次fixture缺objectKind为准备错误保留。5项缓存与7项范围测试通过、native type通过，实际Browser待当前候选。无第二正式账本/后台轮询。
+
+Case“持续推进”首段当前接入同页次视图：四指标按Case/Task/提醒分单位，前五本人同源事项与原偏好，推荐与关注独立/自然日暂隐/恢复/收起重开，持续推进含待观察且全部入口显式同范围及本人事项优先，最近五条来自原事件。推荐先选原Case反馈准确版，再只读原主目标定义版及原观察来源/期间/口径；数值不推断达成。只读参考Case纳入推荐/排序的真实源关联，不转主归属；新反例先RED后GREEN。Case内状态/关键词/负责人及执行者轻筛沿原Task元数据，失败保原行动/只读参考并明示；Task详情待处理接同一投影，不从状态换算交付份数。
+
+Task近期动态原historyEvent接完整原分页，只定位指定原事件，缺失/失败不换最近；Case history/event显式选页/展开并保原准确链接。15项定向/native type/build/boundaries通过，首次TS精确可选caseId类型错误保留后相称修正；实际新UI/准确定位/三主题Browser待新候选，不把本地构建当产品已验收。知识管理动态精确事件消费者仍待补：先补原冻结04知识reader/history真实阅读，不提前改受影响UI。
+
+实际fb4912c/head run48972239685双Node499核心通过，正常251Browser249PASS/2FAIL：新局部读取保留/恢复及Task中心draft指标路径通过；Case重开实际DOM和原PNG证实原reason仍保全，隐式label含初始textarea正文干扰exact label，补字段明确aria-label；不删原稿/主归属断言。原BF08显式基准review测试保存按钮不可用；新增反例证实草稿autosave及其GET原回执误发全局业务刷新，排除仅brief-draft回执，正式保存/正式回执仍通知。该回归因果与实际修复须下一正常Browser核，不冒称已修复；原FAIL及2PNG/DOM/CLI保evidence/partial-fb。

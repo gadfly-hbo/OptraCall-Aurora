@@ -1,0 +1,5 @@
+# fb4912c 实际回归
+
+headfb4912c795e1f64e068cbd23a23b79df5f89ad6f / run48972239685 / Node25job150625465443、Node26job150625465101。两Node499核心通过；正常251Browser249PASS/2FAIL。原CLI gzip/失败PNG不改。原Task草稿ready误断言已纠正；局部失败保旧来源/原读时、独立当前数量、恢复清除真实Browser通过。
+
+Case重开原图/DOM证实原reason全文仍在textarea，labels显示原标题，但隐式label包含初始textarea正文使Playwright exact label不匹配；补明确aria-label，不删原稿断言。原BF08保存按钮不可用：检出草稿autosave也发全局业务失效通知；新增反例先RED后排除brief-draft原回执（含GET核原结果）GREEN，正式保存仍通知。对原BF08实际失败的修复有效性仍待正常Browser，不冒称已通过、不放宽超时/断言。
