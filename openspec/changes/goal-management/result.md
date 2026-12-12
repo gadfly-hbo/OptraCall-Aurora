@@ -93,3 +93,13 @@ b7787045f299ccf06c08a1062a7c2de7657a773b / run48920215769，Node25 job1504572694
 be265实际诊断：fixture actor synthetic:kbase-schema16，Host local:1001；GET200 state=not_found/itemnull，随后POST400 INVALID_INPUT，posts1/queries1/errors[]。此前静态推测OPERATION_CONFLICT不符合实际，正式HTTP先拒新details缺失；保原预测与本更正，不称已发生409。204331/be265的旧editor成功前提不成立，归探针身份不适用，不作为生产RED、也不改黄金或产品权限。原脚本/FAIL/真实请求响应和失败原图保留；正常CI改注册非作者881974，同真实OSactor通过受支持legacy goals.write执行无details/reason输入，随后正常built Host仅真实GET恢复，不注入响应、不冒称此新op是原21黄金op。
 
 作者尝试本地标准浏览器运行f004：build首轮git线程EAGAIN，child-only Git索引有界后实际build成功；标准Chromium156仍启动前pthread_create EAGAIN，两个test未走产品入口，不能称产品RED/正常UI证据。三个本地原日志保全，正常CI继续；未清理全局PID或安装浏览器。
+
+## 6a62 两入口坏槽RED与修复候选（仍待回归）
+
+6a62ff65d1c3233341e73c15dc87489acff47ef6/run48923029658：Node25 job150466609600、Node26 job150466609237各418核心PASS；218浏览器214PASS/3FAIL/1取消。三FAIL仅310919管理及f004定义两坏槽，定义primary count1但enabledfalse、window坏sibling使count0，均POST0，原bytes未丢但功能不可恢复。881同真实OSactor旧payload恢复实际GREEN：GET1/POST0/errors[]、两版、0管理事实/原receipt同一、无虚构reason稿；它是受支持旧shape新执行，原21迁移原字节由原黄金专项继续证明。root亲取同13,637,752字节SHA8406e63c57cd344bf822d5fbcad91fc738503d456230538f3a9cc2927deb380d，重组65原PNG；同actorafter与定义两个坏槽图已亲看。
+
+作者据实际RED把两个本包Goal入口接同薄存储原语：每槽独立解析、严格原观察/版/动作，坏槽单列不吞其他合法copy；写入当前copy，坏base原位保留；丢弃仅本窗及相等共享稿，坏/其他原稿不删。定义原ACK成功清理改逐槽只删同operation，坏base不阻关闭，也不让旧pending副本冒作新待核；新增真实已提交ACK+坏base+其他有效draft交叉路径永久浏览器回归（尚待实跑，未伪称已有该特定RED）。不增加Runtime或业务账本，不扩Case/Task入口。薄存储三个安全专项及typecheck已GREEN。
+
+本地正式npm check在child-only Git索引/CPU/Node池约束下实际421核心419PASS/2FAIL/0取消，typecheck/边界通过，check因核心失败未执行后续build/smoke，不能称全check通过。两FAIL位于未改launcher：首项明确Go新线程EAGAIN；另一旧启动更新断言exit1，具体独立因果未证实；不操作Mac、不清理全局PID、不降原断言。此为受限本地结果，正常双Node仍须另核。
+
+6a62旧MAIL 15s guard取消保UNKNOWN：已有日志仅fixture-ready阶段，计时此前从fixture完成后才开始，不能据此断言Task gate坏。仅补fixture前绝对计时、导航开始/响应/load/abort/失败观测；原15s及所有断言保持。无改MAIL产品，不以将来绿跑抹原取消。非作者另一“合法base无copy”线索因重读b38证实原writer已先copy后base而撤回，不扩范围、不运输人为baseonly反例；原判断及更正另保非作者原记录。
