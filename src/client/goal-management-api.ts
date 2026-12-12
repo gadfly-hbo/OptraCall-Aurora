@@ -3,7 +3,7 @@ import {goalDetails,goalManage} from '../shared/goal-input.ts';
 import {canonicalJson} from '../shared/canonical-json.ts';
 import {createManagementClient,managementValidation as v} from './management-api.ts';
 import type {GoalDefinition} from '../shared/goal-contracts.ts';
-import type {GoalDetail,GoalDirectory,GoalDirectoryQuery,GoalRecord,GoalState,GoalManagementReceipt,GoalManage,GoalRecordHistory} from '../shared/goal-management-contracts.ts';
+import type {GoalDetail,GoalDirectory,GoalDirectoryQuery,GoalRecord,GoalState,GoalManagementReceipt,GoalManage,GoalRecordHistory,GoalNameCheck} from '../shared/goal-management-contracts.ts';
 import {knowledgeSourceSnapshot} from './knowledge-source-api.ts';
 /** Shared input schema is also used for restored drafts; it carries no platform dependency. */
 export const goalDraftPort:GoalInputPort={fail(){throw Error('Original Goal draft invalid');},text(x,max=200,empty=false){if(typeof x!=='string'||/[\uD800-\uDFFF]/u.test(x)||x.length>max||!empty&&!x.trim())throw Error('Original Goal field invalid');return x;},uuid(x){if(!v.id(x))throw Error('Original Goal identity invalid');return x;}};
@@ -40,6 +40,7 @@ function detail(x:unknown,w:string,id?:string,version?:number):x is GoalDetail{
  return x.lastEnd===null||goalRecord(x.lastEnd,w,item.id)&&x.lastEnd.kind==='tracking'&&x.lastEnd.action==='end'&&x.lastEnd.revision<=item.revision&&x.lastEnd.round<=item.round;
 }
 export function createGoalManagementClient(fetchRequest:typeof fetch=globalThis.fetch){const api=createManagementClient(fetchRequest);return {
+ nameMatches(w:string,name:string,excludeId?:string,signal?:AbortSignal){const params=new URLSearchParams({name,...(excludeId?{excludeId}:{})});return api.request('/api/goals/name-check?'+params,(x):x is GoalNameCheck=>v.record(x)&&x.contract==='aurora.goal-name-check/1'&&x.workspaceId===w&&x.name===name&&x.excludeId===(excludeId??null)&&v.integer(x.matched)&&x.matched>=0,undefined,signal);},
  detail(w:string,id:string,version?:number,signal?:AbortSignal){return api.request(`/api/goals/${id}/detail${version?`?version=${version}`:''}`,(x):x is GoalDetail=>detail(x,w,id,version),undefined,signal);},
  directory(w:string,query:Partial<GoalDirectoryQuery>={},signal?:AbortSignal){const expected={q:'',owner:'',tracking:'active',archived:'hidden',offset:0,limit:20,...query},params=new URLSearchParams(Object.entries(query).map(([k,value])=>[k,String(value)]));return api.request('/api/goals/directory?'+params,(x):x is GoalDirectory=>v.record(x)&&x.contract==='aurora.goal-directory/1'&&x.workspaceId===w&&v.record(x.query)&&canonicalJson(x.query)===canonicalJson(expected)&&v.integer(x.totalReadable)&&x.totalReadable>=0&&v.integer(x.matched)&&x.matched>=0&&x.matched<=x.totalReadable&&Array.isArray(x.items)&&x.items.length<=expected.limit&&x.items.length<=Math.max(0,x.matched-expected.offset)&&x.items.every(d=>detail(d,w))&&new Set(x.items.map(d=>d.item.id)).size===x.items.length&&x.nextOffset===(expected.offset+x.items.length<x.matched?expected.offset+x.items.length:null),undefined,signal);},
  manage(input:GoalManage){const {goalId,...body}=input;return api.request(`/api/goals/${goalId}/manage`,(x):x is GoalManagementReceipt=>goalManagementReceipt(x,input),body);},

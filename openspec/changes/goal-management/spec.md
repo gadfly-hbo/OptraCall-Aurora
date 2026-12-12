@@ -16,7 +16,7 @@
 
 完整跨域选材、Goal/观察进入Brief生产消费由REFS继续；真实管理助手由PIA接线，不赋G/S自然语言正式写旁路。本包给准确只读接缝和本域消费者，逐原ID登记剩余责任，不以本地G包称全部G48跨域/模型/专业质量完成。知识/交付仍原权威与当前资格，不自动入知识库或授权外发。
 
-先复用Aurora已验证Goal/CAS/可靠operation、准确来源Port/I06、Dialog/Markdown/稿与GSA只读投影，不搬旧App/Store/JSON或专业执行。旧生产src未随包，不假定Mac可读。允许本域shared/server/client叶与必要storage/root-schema/root-commands/reliable-operations/local-host/health/来源/关系/Case稿接缝、永久tests/合成fixture、本OpenSpec/活动台账及前KC4最小末证据。共享改动列实际消费者，不改唯一workflow、冻结/原747/机器KC合同、SDK/锁/CI守门；不操作Mac/三仓/AO/模型/云/市场/发布，不提前装Pi1.4.0或Semantica0.7.0。
+先复用Aurora已验证Goal/CAS/可靠operation、准确来源Port/I06、Dialog/Markdown/稿与GSA只读投影，不搬旧App/Store/JSON或专业执行。旧生产src未随包，不假定Mac可读。允许本域shared/server/client叶与必要storage/root-schema/root-commands/reliable-operations/local-host/health/来源/关系/Case稿接缝、永久tests/合成fixture、本OpenSpec/活动台账及前KC4最小末证据。共享改动列实际消费者，唯一workflow仅可补实际缺失的中文字体先决条件，保原双Node/check/全浏览器/审计/并发守门；不改冻结/原747/机器KC合同、SDK/锁/CI守门；不操作Mac/三仓/AO/模型/云/市场/发布，不提前装Pi1.4.0或Semantica0.7.0。
 
 先定义与来源的保存/准确读端纵向切片，再观察/摘要/纠错，随后判断/跟踪/完整历史与关系读端；不先堆完页面才接服务。具体薄适配/数据结构在相关TDD前按证据记录，保持一份SQLite和已有业务权威。当前已在研实施，完整功能与工程出口未交付。
 

@@ -1,0 +1,9 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {preserveUnchangedGoalReason,goalDefinitionDraftKey} from '../../src/client/goal-definition-drafts.ts';import type {GoalConfirm} from '../../src/shared/goal-management-contracts.ts';import type {GoalReceipt} from '../../src/shared/goal-contracts.ts';
+test('GG03 no-op explanation stays unsubmitted/idempotent and cannot overwrite a different followup draft; unavailable storage keeps recovery blocked',()=>{
+ const input={workspaceId:'w',operationId:'op',action:'revise',goalId:'g',expectedRevision:7,reason:'原说明'} as GoalConfirm,receipt={definition:{id:'g',version:2,revision:3}} as GoalReceipt,items=new Map<string,string>(),storage={getItem:(k:string)=>items.get(k)??null,setItem:(k:string,v:string)=>{items.set(k,v);}},key='aurora.goal-management-draft.w.g.2.note.record.new';
+ preserveUnchangedGoalReason(input,receipt,storage);assert.equal(JSON.parse(items.get(key)!).fields.text,'原说明');assert.equal(JSON.parse(items.get(key)!).pending,null);preserveUnchangedGoalReason(input,receipt,storage);assert.equal(items.size,2);
+ items.set(key,'other window original');preserveUnchangedGoalReason({...input,operationId:'next',reason:'另一份说明'},receipt,storage);assert.equal(items.get(key),'other window original');assert.equal(items.size,3);
+ preserveUnchangedGoalReason({...input,operationId:'changed'},{definition:{id:'g',version:3,revision:8}} as GoalReceipt,storage);assert.equal(items.size,3);
+ assert.throws(()=>preserveUnchangedGoalReason({...input,operationId:'storage-lost'},receipt,{getItem:storage.getItem,setItem(){throw Error('quota');}}),/quota/);
+ assert.notEqual(goalDefinitionDraftKey('w'),goalDefinitionDraftKey('w',undefined,{goalId:'g',version:2}));assert.notEqual(goalDefinitionDraftKey('w',undefined,{goalId:'g',version:1}),goalDefinitionDraftKey('w',undefined,{goalId:'g',version:2}));
+});

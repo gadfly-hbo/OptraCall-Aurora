@@ -21,7 +21,9 @@ export interface GoalDetail {contract:'aurora.goal-detail/1';workspaceId:string;
 export interface GoalDirectoryQuery {q:string;owner:string;tracking:'active'|'ended'|'all';archived:'hidden'|'only'|'all';offset:number;limit:number}
 export interface GoalDirectory {contract:'aurora.goal-directory/1';workspaceId:string;query:GoalDirectoryQuery;totalReadable:number;matched:number;items:GoalDetail[];nextOffset:number|null}
 export interface GoalRecordHistory {contract:'aurora.goal-record-history/1';workspaceId:string;goalId:string;items:GoalRecord[];next:number|null}
+export interface GoalNameCheck {contract:'aurora.goal-name-check/1';workspaceId:string;name:string;excludeId:string|null;matched:number}
 export interface GoalManagementCommands {
+ nameMatches(w:string,name:string,excludeId?:string):GoalNameCheck;
  confirm(input:GoalConfirm,signal?:AbortSignal):Promise<GoalReceipt>;
  manage(input:GoalManage,signal?:AbortSignal):Promise<GoalManagementReceipt>;
  state(w:string,id:string):GoalState;
