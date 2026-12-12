@@ -22298,15 +22298,21 @@
       "status": "pending",
       "evidence": [],
       "current": {
-        "disposition": "retained",
-        "clauses": [],
+        "disposition": "overridden",
+        "clauses": [
+          "CA01",
+          "CA04"
+        ],
         "packages": [
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-product-849/final-review-849.md",
+          "openspec/changes/accurate-material-references/result.md"
+        ],
+        "note": "CA01/CA04已退役原独立战略接收/采用结构；当前有效范围为Case内轻量S及其不可变准确版/来源引用，专业执行继续外部承担。本包产品候选849已核，PR/main工程交付尚待；不声称旧独立战略采用流程已实现。"
       }
     },
     {
@@ -24067,11 +24073,15 @@
         "clauses": [],
         "packages": [
           "I04H",
-          "REFS"
+          "REFS",
+          "MARKET"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-product-849/final-review-849.md",
+          "openspec/changes/accurate-material-references/result.md"
+        ],
+        "note": "原评估中“新manual/市场接线未验”保当时历史身份。本仓本地manual准确冻结/原operation/UNKNOWN/选材与权限已实跑复核；真实MARKET仍后续，未复活或整搬旧JSON handoff store，不把旧市场局限改成PASS。"
       }
     },
     {
@@ -24147,15 +24157,24 @@
       "evidence": [],
       "source_access": "report_included; implementation_not_yet_checked_for_this_slice",
       "current": {
-        "disposition": "retained",
-        "clauses": [],
+        "disposition": "overridden",
+        "clauses": [
+          "CA01",
+          "CA04",
+          "CA23"
+        ],
         "packages": [
           "CASE-S",
-          "REFS"
+          "REFS",
+          "PI0",
+          "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/accurate-material-references/evidence/final-product-849/final-review-849.md",
+          "openspec/changes/accurate-material-references/result.md"
+        ],
+        "note": "原独立战略讨论owner/专业执行结构由CA覆盖，Case-S轻编辑/准确版/来源本地接缝已核。管理讨论统一官方Pi仍由PI0/PIA继续，未安装/调用Pi，不声明Runtime复用已交付；原旧验证及访问粒度保留。"
       }
     },
     {
