@@ -17,3 +17,5 @@ REFS静态尾件覆盖维护首跑拒绝：unfinished row has no open owner: CA0
 定向二/三轮保留过期断言FAIL（health旧24、元数据故意破坏的新FK先被integrity检出）；四轮30项中29PASS，原2实际回归均通过，剩余原storage跨进程启动测试在本环境spawnSync超时，原20秒断言不放宽，保此限制并单跑复核/正常CI。type/boundaries/coverage通过。
 
 原storage跨进程单跑10/10通过（1.93秒），未改20秒超时；当前Host未知隔离503、关闭后身份及新空间改名/搜索回归保持。原新表/损坏前提断言相称更新，不弱化“拒绝并逐字保全”检查。原CLI断言空白/CRLF合成原件用仅证据/fixture局部属性保字节，不trim或绕过源码检查。
+
+实际7e7/head run48961767649双Node核心469中468PASS/1FAIL：SF06最终schema枚举断言仍写24；旧13源/原行/DDL/refs/回执断言未改变。修正仅为升级后预期25，原fixture13不动。该轮浏览器步骤未执行，不称新增UI测试已有Browser RED。原日志保留后继续真实回归。
