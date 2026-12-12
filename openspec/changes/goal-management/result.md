@@ -77,3 +77,11 @@ b7787045f299ccf06c08a1062a7c2de7657a773b / run48920215769，Node25 job1504572694
 非作者新204331原main21浏览器probe原样接normal CI：真实21 SQL/原件、原revise pending缺reason/details，核原GET1/POST0、两版及0管理记录/无虚构说明。旧helper原RED/GREEN、af35图及全CA/G48独立工作矩阵保存在independent-round2；其REQUEST_CHANGES历史不回写为PASS。新候选完整浏览器与独立复验尚待，不称交付。
 
 证据解析补记：647257 probe metadata.kind=definition/management覆盖frame的kind标记；原探针及PNG未改。原按kind==='frame'解析漏了4图，现按sha256/parts/bytes存在判定frame，从同一实际原日志完整校验重组58图；非作者独立确认并亲看4张拒绝状态图。此为解析补正，不冒作新增运行。
+
+## 50ad 原探针实绩与身份适用性（未交付）
+
+50adb934083eaa734eff43bad62f9c729269cedd/run48921134127：Node25 job150460343844及Node26 job150460343632各418核心通过；215浏览器214PASS/1FAIL/0取消。原F1旧copy、F4四403/404原GET保全并仅GET恢复均已实际GREEN（四个posts仍1）。唯一FAIL是204331旧21编辑器探针等待dialog关闭超时；不能称helper GREEN等于实际旧编辑器恢复。
+
+作者及非作者静态均发现适用性：黄金原actor synthetic:kbase-schema16，真实Host绑定local:<OS uid>；原operationResult仅查当前actor，原21回执不能据异actor浏览器读回。作者独立定向核实际21原receipt/definition validator均true；不得为probe放宽生产权限或追改黄金actor/回执。接下来原样be265失败诊断捕获实际GET/POST/双方actor/原storage，保原204331失败及旧脚本不改；它不再重复注册，诊断版保持原10s及原断言。
+
+非作者另固定310919单坏共享槽+合法原window copy反例，方向GG10直接阻塞：copyState可列稿，但初始化外层catch使revision=-1，合法copy动作也被locked禁用。仅运输此探针先收正常真实RED，生产50ad尚未改。下一修复与同actor受支持旧payload真实回执浏览器复验另续，不冒称整G/阶段交付。
