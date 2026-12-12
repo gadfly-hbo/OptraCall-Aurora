@@ -89,7 +89,7 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
  }
  async function replace(version:Replacement,label:string,g:BriefGuard|null){
   const life=lifetime.current;if(!live(life)||!g||g.cancelled||!viewRef.current||pendingRef.current||started.current)return false;
-  const candidate:BriefEditorState={...g.start,body:version.body,providedBy:version.providedBy,references:version.references===undefined?g.start.references:version.references.map(briefSelection),materials:version.materials===undefined&&version.references===undefined?g.start.materials:materialSelections(version.materials),reason:version.resetReason?'':g.start.reason};
+  const candidate:BriefEditorState={...g.start,body:version.body,providedBy:version.providedBy,references:version.references===undefined?g.start.references:version.references.map(briefSelection),...(version.materials===undefined&&version.references===undefined?{}:{materials:materialSelections(version.materials)}),reason:version.resetReason?'':g.start.reason};
   started.current=true;setBusy(true);
   try{
    const fresh=await api.view(w,id,g.abort.signal);if(!live(life)||g.cancelled)return false;accept(fresh);setReadFailure(false);const v=viewRef.current!,e=editorRef.current;
