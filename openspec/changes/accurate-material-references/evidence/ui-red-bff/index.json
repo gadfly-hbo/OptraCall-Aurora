@@ -1,0 +1,29 @@
+{
+  "candidate": "bff08a68f5e16b40b6ca75f329f7b780b167b9ff",
+  "run": 48940357916,
+  "jobs": {
+    "25": 150523559141,
+    "26": 150523558849
+  },
+  "perNodeCore": 438,
+  "node26Browser": {
+    "total": 226,
+    "pass": 224,
+    "fail": 2,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "cause": "actual behavioral RED: no material type selector in original Brief editor or Task create; source backend/editor model already passes. Root personally viewed two diagnostic PNG, not delivery proof. Other74 generic Goal PNG reproducible from exact raw log, not duplicated here.",
+  "files": [
+    {
+      "node": "25",
+      "bytes": 133910,
+      "sha256": "be434fcb46e1f8754dd2166c599e998eff95f87a013850873833d430cf063f03"
+    },
+    {
+      "node": "26",
+      "bytes": 21116897,
+      "sha256": "081862e51d196ef91dc5c2945b60f70bef584f839e16cb6c3daba6cb6cf919e1"
+    }
+  ]
+}

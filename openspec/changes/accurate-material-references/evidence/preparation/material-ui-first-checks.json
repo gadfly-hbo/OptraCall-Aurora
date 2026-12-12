@@ -1,0 +1,86 @@
+{
+  "scope": "first MaterialPicker/reader/editor/initial Task/manual UI wiring; local12 relevant clientsPASS, type/bounds/build/smokePASS; no normal UI GREEN yet",
+  "failure": "first localbuild Git threaded lstat EAGAIN; corrected only child Git core.preloadIndex=false/index.threads=1; no global policy/process cleanup; actualclient scope mismatch RED fixed. ede raw exacttypeFAIL retained.",
+  "files": [
+    {
+      "file": "ede-editor-node25-cli.log.gz",
+      "bytes": 42525,
+      "sha256": "4b7d39086e44e9423f3f786742246b9cd3c125f20e6e6a11213c6f9fdcaac8f9"
+    },
+    {
+      "file": "ede-editor-node26-cli.log.gz",
+      "bytes": 43141,
+      "sha256": "cf789b2a4fcf0ae98f226a6ff82f396d6e703e90743317a0e619d9abdd18e00e"
+    },
+    {
+      "file": "material-ui-components-typecheck.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "material-ui-wiring-typecheck.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "material-ui-build.log.gz",
+      "bytes": 1046,
+      "sha256": "521a6e3b2c373e31594b099d13301b28b653b3dc825cc1efd59b8a8c1f1df7b4"
+    },
+    {
+      "file": "material-ui-build-limited.log.gz",
+      "bytes": 73,
+      "sha256": "fa6d5579d9bdc2257b4de8b678bb6c5ccacbf2f0a6e2dce38220cbe09277133d"
+    },
+    {
+      "file": "material-ui-snapshot-typecheck.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "material-ui-client-first.log.gz",
+      "bytes": 1740,
+      "sha256": "753382bb27d7fc7de76be165cc2fec95597c568575d684a394b312fe726a2579"
+    },
+    {
+      "file": "material-client-scope-red.log.gz",
+      "bytes": 1547,
+      "sha256": "b683342edbf2124cb529c3a1f99cd8471ddc6c62339f169cad8838ef1e25951b"
+    },
+    {
+      "file": "material-ui-final-typecheck.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "material-ui-smoke.log.gz",
+      "bytes": 131,
+      "sha256": "9b9b73f1dbe85a8456a98981b0910614d38734515b2116ce551504a695252e96"
+    },
+    {
+      "file": "material-ui-client-final.log.gz",
+      "bytes": 1742,
+      "sha256": "a433c3c68bdcd94dd1b87d507a45d95cf0cf586613a75dffb49371a63531ce61"
+    },
+    {
+      "file": "material-ui-final-boundaries.log.gz",
+      "bytes": 55,
+      "sha256": "0e042e67980986673795a758f94d6d779771629a52854ea4faa9e5510c9c5558"
+    },
+    {
+      "file": "material-ui-commit-typecheck.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "material-ui-commit-build.log.gz",
+      "bytes": 73,
+      "sha256": "fa6d5579d9bdc2257b4de8b678bb6c5ccacbf2f0a6e2dce38220cbe09277133d"
+    },
+    {
+      "file": "material-ui-commit-smoke.log.gz",
+      "bytes": 131,
+      "sha256": "9b9b73f1dbe85a8456a98981b0910614d38734515b2116ce551504a695252e96"
+    }
+  ]
+}

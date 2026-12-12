@@ -37,3 +37,9 @@
 ### ede后续编译失败及修正
 
 ede95a7cfc6b663e1c5589a08be3d5aa926f1b8c/CI48940263764双Node在typecheck失败，未到浏览器：Brief替换候选将可选materials显式赋undefined，与exactOptionalPropertyTypes冲突。作者推送前漏核已结束本地typecheck的1条错误（原日志已归档），不是预期的UI控件行为RED；不改写为PASS。现改为条件字段展开，保持导入全文不改原选材、恢复无材料旧版明确清空；本地直接类型检查已通过，下一普通push继续运行实际UI缺控件用例。
+
+## 准确材料UI首轮接线（在研）
+
+bff08a68f5e16b40b6ca75f329f7b780b167b9ff普通CI48940357916：两Node各438核心通过，正常Chrome226中224PASS/2FAIL/0取消跳过，两个新增纵向测试真实停在原Brief/新Task缺材料类型控件；root亲看两原产品失败诊断图，见ui-red-bff，不是产品交付图。新UI实现沿665已亲读骨架：原Brief/TaskForm内共享材料picker与准确drawer，显式full/节选/用户摘要/metadata，原稿/恢复/旧版/比较保所选材料；manual默认不选，原HandoffReader显示实际选择的冻结正文。原件可读内容、无正文和来源摘要/节选分别标注，不升级原可见范围。客户端再核准确选材hash/范围及外发manifest，未选摘要/来源声明不随manifest带出。
+
+本地12相关客户端测试、类型/边界/真实构建/隔离smoke通过；最初build因Git threaded lstat EAGAIN失败，改子进程Git参数后通过，原日志保留。此刻尚无新UI正常浏览器GREEN或实物验收结论，后续普通push执行完整真实回归与截图；RF其他Case/知识稿/下钻/后续Task和完整冷审仍待完成，不开PR。
