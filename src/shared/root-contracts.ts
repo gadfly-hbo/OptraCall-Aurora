@@ -30,7 +30,7 @@ export type RootByKind = { case: CaseRoot; project: ProjectRoot; task: TaskRoot 
 export interface CreateRootInput {
   workspaceId: string; operationId: string; name: string; owner?: RootOwner | null;
 }
-export interface CreateCaseInput extends CreateRootInput { background?: string; expectedOutcome?: string; priority?: Priority }
+export interface CreateCaseInput extends CreateRootInput { background?: string; expectedOutcome?: string; priority?: Priority; mainGoal?:{goalId:string;version:number}|null }
 export interface CreateProjectInput extends CreateRootInput { caseId: string; scope?: string; expectedDelivery?: string; dueDate?: string | null }
 export interface CreateTaskInput extends CreateRootInput { reviewOf?:{taskId:string;deliveryId:string;version:number;expectedRevision:number}; strategyId?:string|null;expectedCaseRevision?:number;expectedStrategyRevision?:number|null; caseId?: string | null; projectId?: string | null; summary?: string; purpose?: string; dueDate?: string | null; priority?: Priority; references?:TaskReference[];followupOf?:string|null;initialBrief?:{body:string;references:BriefSelection[];providedBy:string} }
 export interface RenameRootInput {

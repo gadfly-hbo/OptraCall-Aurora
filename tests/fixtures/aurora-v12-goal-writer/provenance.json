@@ -1,0 +1,6 @@
+{
+  "sourceCommit": "b38d08db5b325606fea3ed7d94f35225789ecc2e",
+  "sourcePath": "src/server/goals.ts",
+  "sha256": "429f691d5e6274b6b166f4d9af5da372910cd4e6fcbd3ec27122228ea800dba0",
+  "purpose": "Unmodified historical Goal writer for explicit schema12/13 migration fixtures only. Public Node TypeScript erasure; no product fallback, no rewritten old input."
+}

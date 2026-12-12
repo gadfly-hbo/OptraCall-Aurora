@@ -1,0 +1,32 @@
+KC4 工程最终交付／结案回执（Refs #66）
+
+已通过 [PR #67](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/67) squash 合并，实际 main **b38d08db5b325606fea3ed7d94f35225789ecc2e**。本单KR01–12在本包范围完成：规范包一次明确接收、完整原文／声明与准确来源映射、单知识同事务、准确修订／派生／同版冲突及原请求恢复、三维真实回执与读端、真实populated20增量迁移保全。语义仍未请求启用，专业质量不由本包核真。
+
+身份链：产品受验 **9cadd10521cbb67a0f9f491c7f2a625168140eaa** → 末静态head **ab8468c0ddeeafb72433ab9265b5647493f32163** → PR实际checkout **26ee9d9bb9014813787d0f7d2557b08250659785** → main **b38d08db5b325606fea3ed7d94f35225789ecc2e**。最终head／PR／main实际Git树均为 **4625a9dae56bcc8fbb600c5d5d37a77a60130b5a**；末静态未改产品／测试／构建／输入，不冒新的产品受验身份。
+
+| 实际CI | Run | Node25／26核心 | Node26正常浏览器 | 结论 |
+| --- | --- | --- | --- | --- |
+| 最终head push | [48836150831](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/48836150831) | 各389 | 194 | success |
+| PR真实合并树 | [48837340052](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/48837340052) | 各389 | 194 | success |
+| main push | [48838724643](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/48838724643) | 各389 | 194 | success |
+
+三轮各核心／浏览器fail、cancel、skip均0，type／boundaries／build／smoke／高危audit均通过，漏洞0；Node25浏览器按原矩阵不运行。原raw日志的精确checkout／UTF8 BOM／单末LF／计数均已回读核定。
+
+完整非作者9cad PASS，原F1–F6已按实际影响范围关闭，报告SHA256 **0ea4c6ec769c96e0d736448bca128ea229ffafbc5e6ccc733e779bee8caf218c**；独立双Node本包各31、built浏览器13、39真包、真实HTTP／SQL／准确消费者／比较导出及32张冻结／产品图通过。末静态ab PASS，报告SHA256 **c44159f79e73018b5f5905f450c745188812bfad33c0a40ba5cf23ec72cd4e94**，全文和PR前门禁已由[7628971961](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/66#issuecomment-7628971961)精确回读。12张作者真实产品图与明确候选矩阵在开PR前已于当前chat展示；按阶段3／4连续授权不逐候选等待，不称用户已逐包单独验收。
+
+恢复后的云端已在实际main重新运行 `bash scripts/run-with-node.sh node --version` = v26.14.0 及标准 `bash scripts/run-with-node.sh npm run check`，389核心、type／boundaries／build／smoke通过，原workspace／附件与既有WIP边界保全。仅自有诊断进程的单核affinity／公开低线程与Node fs预初始化应对继承资源限制，未改全局／产品／vendor／断言／超时；正常CI另证。有限本地模式不证明浏览器多进程隔离、代理、字体引擎或性能。原6129／e792的REQUEST_CHANGES、P2／P3、FAIL／UNKNOWN、脚本定位／准备错误及当时CI全绿保历史身份；报告日期标签勘误以原ISO／CI UTC为准，不改原报告字节／SHA。
+
+<details><summary>六份最终实际CI raw日志校验</summary>
+
+| 阶段／Node | Job | bytes | SHA256 |
+| --- | --- | --- | --- |
+| head／25 | 150163347408 | 85409 | ef01429717f25d2860231832a26317e0dcf7e6c41e5f11899bfda1e58cd8c97b |
+| head／26 | 150163346824 | 121080 | 277f7cf593c6acddda5ea5b2556cb1ab5337b4802e0924616c283480d8fe6c82 |
+| PR／25 | 150167549007 | 85080 | 41405ce11ef69a4d37974d69f294a202a26a472392abece260eb325b764568f6 |
+| PR／26 | 150167549513 | 121595 | 6e4371c4ef61b782a9351869132c1549de4ae53476e15eef8e45181cc6fa7085 |
+| main／25 | 150172501574 | 85161 | 8d6b394c72749334fe0a5f255d544655c1f19e055a7e21b99e6156c6b26aaab0 |
+| main／26 | 150172501973 | 119936 | 3c00c80971ff3b635f92215aad9947fcde7f28a5bf700f4618c3787da735907c |
+
+</details>
+
+本地main已安全快进该合并提交，仅原attachments未跟踪，无reset／clean或重新初始化。两Mac未访问／安装／切换／重启；上游三仓／AO／真实模型／云／市场／发布未操作。KLOCAL仍partial，G／REFS／WH／OLOCAL及SEM／KC5／PI0／PIA沿原责任继续；本单不代表整个阶段或0.1完成。完成本回执精确回读及关单后继续既定阶段3／4，不在此停住。
