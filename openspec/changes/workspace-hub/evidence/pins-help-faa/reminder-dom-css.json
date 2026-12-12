@@ -1,0 +1,1208 @@
+[
+  {
+    "kind": "frame",
+    "name": "wh-product-reminders-active-1440",
+    "sha256": "3443c542f4f3bb1bf6c8d21003af18a2081a61c5e5794cb074b995fee7cd3ac7",
+    "bytes": 171724,
+    "parts": 105,
+    "url": "http://127.0.0.1:37383/mail?folder=all&filter=needs",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [
+      {
+        "tag": "MAIN",
+        "classes": "content mail-content",
+        "rect": {
+          "x": 240,
+          "y": 48,
+          "width": 1200,
+          "height": 952,
+          "top": 48,
+          "right": 1440,
+          "bottom": 1000,
+          "left": 240
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "返回上个位置",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "页面帮助",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "查看简短指引",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "mail",
+            "disabled": false,
+            "options": [
+              {
+                "value": "mail",
+                "text": "信箱视图",
+                "selected": true
+              },
+              {
+                "value": "tasks",
+                "text": "任务中心 · 表格/看板",
+                "selected": false
+              },
+              {
+                "value": "cases",
+                "text": "Case 总览",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "text",
+            "text": null,
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "全部 Case 与独立任务",
+                "selected": true
+              },
+              {
+                "value": "none",
+                "text": "独立任务 · 未关联 Case",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "＋ Case",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "需我处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "有交付",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "草稿 · 未指定收件方\n12/12\nWH需要本人核对知识的任务\n\n打开阅读任务说明书与准确往来\n\n独立任务\n待完善\n0 份已接收交付\n0 份有验收记录 · 0 条原要求缺口",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "返回列表",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "外发与往来",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "编辑说明书",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "完整任务页 ↗",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "编辑任务信息",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "编辑正文",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "粘贴外部全文",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "检查整稿",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "外发任务",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "核对本地记录",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "说明书 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "current",
+            "disabled": false,
+            "options": [
+              {
+                "value": "current",
+                "text": "当前有效委托与待确认新版",
+                "selected": true
+              },
+              {
+                "value": "all",
+                "text": "全部交接记录 · 0",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "＋ 导入已有成果",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "接收最新进展",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "current",
+            "disabled": false,
+            "options": [
+              {
+                "value": "current",
+                "text": "当前有效委托",
+                "selected": true
+              },
+              {
+                "value": "all",
+                "text": "全部交接记录",
+                "selected": false
+              },
+              {
+                "value": "unbound",
+                "text": "本地核对 / 原交接待核对",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "查看全部已接收交付",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIALOG",
+        "classes": "dialog  detail-drawer wh-reminder-dialog",
+        "rect": {
+          "x": 660,
+          "y": 0,
+          "width": 780,
+          "height": 1000,
+          "top": 0,
+          "right": 1440,
+          "bottom": 1000,
+          "left": 660
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "刷新本地",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "需要我处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部相关事项",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部类型",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待验收",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "阻塞与失败",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "资料变化",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待同步",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "远端交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "已隐藏",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "urgency",
+            "disabled": false,
+            "options": [
+              {
+                "value": "urgency",
+                "text": "紧急程度优先",
+                "selected": true
+              },
+              {
+                "value": "time",
+                "text": "最新时间优先",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "当前列表标为已读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "核对原引用与当前适用范围",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "读原准确引用",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "标为已读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "faa1a72588d7340993b68e9eda1a5b7471bc1798",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "health": {
+      "contract": "aurora.health/1",
+      "service": "optracall-aurora-local",
+      "status": "ok",
+      "runtime": {
+        "commit": "faa1a72588d7340993b68e9eda1a5b7471bc1798"
+      },
+      "storage": {
+        "state": "ready",
+        "schemaVersion": 25
+      },
+      "integrations": {
+        "pi": {
+          "targetVersion": "1.4.0",
+          "state": "not_connected"
+        },
+        "semantica": {
+          "targetVersion": "0.7.0",
+          "state": "not_connected"
+        },
+        "cloudKnowledge": {
+          "state": "not_configured"
+        },
+        "externalExecution": {
+          "state": "not_configured"
+        }
+      }
+    },
+    "identity": "actual built Host/UI; synthetic private test workspace; no model/remote/Mac"
+  },
+  {
+    "kind": "frame",
+    "name": "wh-product-reminders-later-390",
+    "sha256": "eb0ed6c9493e370948ca8fe123c3e8980cfb1c36ca923b453553586f9274a58c",
+    "bytes": 55570,
+    "parts": 34,
+    "url": "http://127.0.0.1:37383/mail?folder=all&filter=needs",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "structure": [
+      {
+        "tag": "MAIN",
+        "classes": "content mail-content",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "width": 390,
+          "height": 796,
+          "top": 48,
+          "right": 390,
+          "bottom": 844,
+          "left": 0
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "返回上个位置",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "页面帮助",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "查看简短指引",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "mail",
+            "disabled": false,
+            "options": [
+              {
+                "value": "mail",
+                "text": "信箱视图",
+                "selected": true
+              },
+              {
+                "value": "tasks",
+                "text": "任务中心 · 表格/看板",
+                "selected": false
+              },
+              {
+                "value": "cases",
+                "text": "Case 总览",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "name": "",
+            "type": "text",
+            "text": null,
+            "value": "",
+            "checked": false,
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "",
+            "disabled": false,
+            "options": [
+              {
+                "value": "",
+                "text": "全部 Case 与独立任务",
+                "selected": true
+              },
+              {
+                "value": "none",
+                "text": "独立任务 · 未关联 Case",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "＋ Case",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "需我处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "有交付",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "撰写任务",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "返回列表",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "外发与往来",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "编辑说明书",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "完整任务页 ↗",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "编辑任务信息",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "编辑正文",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "粘贴外部全文",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "检查整稿",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "button",
+            "text": "查看准确版",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "比较",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "准确阅读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "回填到编辑稿",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "完整版本记录",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "外发任务",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "核对本地记录",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "说明书 v1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "current",
+            "disabled": false,
+            "options": [
+              {
+                "value": "current",
+                "text": "当前有效委托与待确认新版",
+                "selected": true
+              },
+              {
+                "value": "all",
+                "text": "全部交接记录 · 0",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "＋ 导入已有成果",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "接收最新进展",
+            "value": "",
+            "disabled": true
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "current",
+            "disabled": false,
+            "options": [
+              {
+                "value": "current",
+                "text": "当前有效委托",
+                "selected": true
+              },
+              {
+                "value": "all",
+                "text": "全部交接记录",
+                "selected": false
+              },
+              {
+                "value": "unbound",
+                "text": "本地核对 / 原交接待核对",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "查看全部已接收交付",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "tag": "DIALOG",
+        "classes": "dialog  detail-drawer wh-reminder-dialog",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844,
+          "top": 0,
+          "right": 390,
+          "bottom": 844,
+          "left": 0
+        },
+        "css": {
+          "display": "flex",
+          "grid": "none",
+          "padding": "0px",
+          "gap": "normal",
+          "overflow": "hidden"
+        },
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "刷新本地",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "需要我处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部相关事项",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "全部类型",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待验收",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待澄清",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "阻塞与失败",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "资料变化",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待同步",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "远端交付",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "待处理",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "稍后 1",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "已隐藏",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "name": "",
+            "type": "select-one",
+            "text": null,
+            "value": "urgency",
+            "disabled": false,
+            "options": [
+              {
+                "value": "urgency",
+                "text": "紧急程度优先",
+                "selected": true
+              },
+              {
+                "value": "time",
+                "text": "最新时间优先",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "当前列表标为已读",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "核对原引用与当前适用范围",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "读原准确引用",
+            "value": "",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "name": "",
+            "type": "submit",
+            "text": "恢复提醒",
+            "value": "",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "sourceCommit": "faa1a72588d7340993b68e9eda1a5b7471bc1798",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "health": {
+      "contract": "aurora.health/1",
+      "service": "optracall-aurora-local",
+      "status": "ok",
+      "runtime": {
+        "commit": "faa1a72588d7340993b68e9eda1a5b7471bc1798"
+      },
+      "storage": {
+        "state": "ready",
+        "schemaVersion": 25
+      },
+      "integrations": {
+        "pi": {
+          "targetVersion": "1.4.0",
+          "state": "not_connected"
+        },
+        "semantica": {
+          "targetVersion": "0.7.0",
+          "state": "not_connected"
+        },
+        "cloudKnowledge": {
+          "state": "not_configured"
+        },
+        "externalExecution": {
+          "state": "not_configured"
+        }
+      }
+    },
+    "identity": "actual built Host/UI; synthetic private test workspace; no model/remote/Mac"
+  }
+]

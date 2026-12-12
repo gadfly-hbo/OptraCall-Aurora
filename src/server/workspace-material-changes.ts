@@ -1,14 +1,17 @@
+import {parseKnowledgeSourceRef} from '../shared/knowledge-input.ts';
+import {parseMaterialReference} from '../shared/material-input.ts';
 import type {DatabaseSync,SQLOutputValue} from 'node:sqlite';import {createHash} from 'node:crypto';
 import type {MaterialRef} from '../shared/material-contracts.ts';import type {AttentionItem} from '../shared/workspace-hub-contracts.ts';import type {LocalActor,CaseRoot,TaskRoot} from '../shared/root-contracts.ts';
 import {canonicalJson} from '../shared/canonical-json.ts';
 type Consumer={kind:AttentionItem['objectKind'];id:string;name:string;caseId:string|null;mine:boolean;actor:LocalActor;path:string};
 const str=(v:SQLOutputValue|undefined)=>v instanceof Uint8Array?Buffer.from(v).toString('utf8'):String(v??'');
-/** Current explicit source bindings only. No body/file IO, graph inference or automatic adoption. */
+/** Immutable external package sources have no inferred latest-version relation.
+ * Current explicit source bindings only. No body/file IO, graph inference or automatic adoption. */
 export function workspaceMaterialChanges(db:DatabaseSync,w:string,actor:LocalActor,cases:CaseRoot[],tasks:TaskRoot[],failed:(scope:string,id:string)=>void):AttentionItem[]{
  const out=new Map<string,AttentionItem>(),caseMap=new Map(cases.map(c=>[c.id,c])),taskMap=new Map(tasks.map(t=>[t.id,t]));
  const mine=(root:CaseRoot|TaskRoot)=>root.owner?root.owner.kind==='local'&&root.owner.id===actor.id:root.creator.id===actor.id;
  function consumer(kind:Consumer['kind'],id:string):Consumer|null {if(kind==='case'||kind==='task'){const root=kind==='case'?caseMap.get(id):taskMap.get(id);return root?{kind,id,name:root.name,caseId:root.kind==='case'?id:root.caseId,mine:mine(root),actor:root.creator,path:`/${kind==='case'?'cases':'tasks'}/${id}`}:null;}
-  if(kind==='knowledge'){const r=db.prepare("SELECT CAST(json_extract(v.metadata_json,'$.name') AS BLOB) name,v.actor_id,v.actor_name FROM knowledge_assets a JOIN knowledge_versions v ON v.workspace_id=a.workspace_id AND v.knowledge_id=a.id AND v.version=a.current_version WHERE a.workspace_id=? AND a.id=?").get(w,id);return r?{kind,id,name:str(r.name),caseId:null,mine:r.actor_id===actor.id,actor:{kind:'local',id:str(r.actor_id),name:str(r.actor_name)},path:'/knowledge?asset='+id}:null;}
+  if(kind==='knowledge'){const r=db.prepare("SELECT CAST(json_extract(v.metadata_json,'$.name') AS BLOB) name,v.actor_id,v.actor_name,a.current_version FROM knowledge_assets a JOIN knowledge_versions v ON v.workspace_id=a.workspace_id AND v.knowledge_id=a.id AND v.version=a.current_version WHERE a.workspace_id=? AND a.id=?").get(w,id);return r?{kind,id,name:str(r.name),caseId:null,mine:r.actor_id===actor.id,actor:{kind:'local',id:str(r.actor_id),name:str(r.actor_name)},path:'/knowledge?asset='+id+'&version='+r.current_version}:null;}
   const r=db.prepare('SELECT CAST(name AS BLOB) name,actor_id,actor_name FROM goal_definitions WHERE workspace_id=? AND goal_id=? ORDER BY version DESC LIMIT 1').get(w,id);return r?{kind,id,name:str(r.name),caseId:null,mine:r.actor_id===actor.id,actor:{kind:'local',id:str(r.actor_id),name:str(r.actor_name)},path:'/goals?goal='+id}:null;
  }
  const by=(r:Record<string,SQLOutputValue>)=>({kind:'local' as const,id:str(r.actor_id),name:str(r.actor_name)});
@@ -27,7 +30,7 @@ export function workspaceMaterialChanges(db:DatabaseSync,w:string,actor:LocalAct
   const table=ref.kind==='case_strategy'?'case_strategy_versions':ref.kind==='case_record'?'case_record_versions':'case_plan_versions',idCol=ref.kind==='case_strategy'?'strategy_id':'record_id',id=ref.kind==='case_strategy'?ref.strategyId:ref.recordId;
   const r=db.prepare(`SELECT version,state,recorded_at,actor_id,actor_name FROM ${table} WHERE workspace_id=? AND case_id=? AND ${idCol}=? ORDER BY version DESC LIMIT 1`).get(w,ref.caseId,id);return !r||Number(r.version)===ref.version?null:{version:Number(r.version),token:String(r.version),at:str(r.recorded_at),actor:by(r),reason:`所引Case资料已有v${r.version}${r.state?'（'+r.state+'）':''}；组织/状态变化未改写原准确选材。`};
  }
- function add(kind:Consumer['kind'],id:string,value:unknown){try{const c=consumer(kind,id);if(!c||!value||typeof value!=='object'||Array.isArray(value))return;const ref=value as MaterialRef,delta=change(ref);if(!delta)return;const key='material:'+kind+':'+id+':'+createHash('sha256').update(canonicalJson(ref)).digest('hex')+':'+delta.token;
+ function add(kind:Consumer['kind'],id:string,value:unknown){try{const c=consumer(kind,id);if(!c||!value||typeof value!=='object'||Array.isArray(value))return;if('kind'in value&&value.kind==='package'){const immutable=parseKnowledgeSourceRef(value);if(immutable.workspaceId!==w)throw Error('Foreign package metadata');return;}const ref=parseMaterialReference(value);if(ref.workspaceId!==w)throw Error('Foreign source metadata');const delta=change(ref);if(!delta)return;const key='material:'+kind+':'+id+':'+createHash('sha256').update(canonicalJson(ref)).digest('hex')+':'+delta.token;
    out.set(key,{id:key,type:'knowledge',title:'准确资料已有变化',reason:delta.reason,nextStep:'核对原引用与当前适用范围',path:c.path,objectKind:kind,objectId:id,objectName:c.name,taskId:kind==='task'?id:null,caseId:c.caseId,mine:c.mine,urgent:false,recordedAt:delta.at,factAt:null,actor:delta.actor,source:{kind:'saved_reference_change',id:key,reference:ref,currentVersion:delta.version}});
   }catch{failed('material-reference',id);}}
  const query=(kind:Consumer['kind'],sql:string)=>{for(const row of db.prepare(sql).all(w))add(kind,str(row.consumer_id),JSON.parse(str(row.reference_json)));};

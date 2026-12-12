@@ -33,3 +33,9 @@ REFS静态尾件覆盖维护首跑拒绝：unfinished row has no open owner: CA0
 帮助/个人关注UI沿ee92已读04和W03/W08合同接入，新增正式版本指南/可跳过不阻塞引导/原创建表单，已结束关注不删除；完整真实路径待新候选。Case/Task受影响补阅读脚本已补，尚待真实运行与亲看，未先改这些UI。T01/H01明确ready为待外发，真实draft反例检出旧Hub计数含draft，改成ready；5项实际source/legacy动态/client检查通过。旧目标定义无后来details被INNER JOIN漏掉，先保fixture尝试UPDATE被不可变trigger拒绝（准备错误非RED），改为隔离旧形状只追加定义后取得真实遗漏RED，LEFT JOIN按准确复合源ID补读，不造operation或改历史，GREEN。
 
 本地npm run check尝试停在typecheck启动且资源耗尽，exec创建EAGAIN；作者Ctrl-C仅停止自启动session93878，exit130。原日志wh-help-pins-full-check.log保留，记受环境阻塞/未完成；不改CI/检查脚本/断言、不清理全局或PID1。直接受限typecheck及相称定向仍能通过。云恢复后依然观察19,284僵尸与54存活进程；此限制与产品/远端CI事实分开。
+
+实际faa1a72/head run48967061879双Node486核心通过；正常250浏览器247PASS/3FAIL：补冻结实读脚本重开后原型恢复help路线，mail-view选择器未到达（准备/导航错误，不是产品RED，Case/Task额外实读尚未完成）；帮助实际/help未进Host固定产品路由，故新引导不可见（真实产品缺口，已补路由）；原搜索reader可见但正文异步未读完即断言（保原断言，先等准确原正文）。新780宽度与提醒功能通过，作者亲看实际780桌面PNG并核nativeDialog DOM/CSS；仍未称全WH。原FAIL/原图/DOM/CLI见evidence/pins-help-faa。
+
+云桌面工具初始化返回“the gaas-browser node_repl sandbox cannot be disabled”，未取得可控制浏览器；没有改权限/重启环境或操作Mac。按cloud-desktop允许继续项目正常Chrome自动化；补实读改为可见侧栏信箱导航后切视图，不注入原型state或调用隐藏旧Home。
+
+当前9项定向与type通过：知识引用者的提醒原先只带asset而缺version，真实HTTP投影反例RED后改为当前准确确认版路径，旧引用仍v1；来源metadata复用既有严格parser，外部不可变package不凭名称推latest关系。Case推进推荐/观察范围/本地自然日暂隐纯查询已备，未提前改其UI。既有Case主G读取校验仅移为薄共用API，无可见改动；后续完整非作者与正常Browser仍待完整WH候选。覆盖检查误用--check为命令用法错误，改原无参数入口后747来源/24CA/106+202原输入检查通过，不当实现验收。

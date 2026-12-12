@@ -52,7 +52,7 @@ export function Empty({ title, children, action }: { title: string; children: Re
   return <div className="empty"><span className="empty-icon"><Icon name="folder" size={24}/></span><h3>{title}</h3><p>{children}</p>{action}</div>;
 }
 export function Dialog({ title, description, children, onClose, busy = false, wide = false, drawer = false, className='',isolateCancel=false }: {
-  title: string; description?: string | undefined; children: ReactNode; onClose(): void; busy?: boolean; wide?: boolean; drawer?: boolean;className?:string;isolateCancel?:boolean;
+  title: ReactNode; description?: string | undefined; children: ReactNode; onClose(): void; busy?: boolean; wide?: boolean; drawer?: boolean;className?:string;isolateCancel?:boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<Element | null>(null);
