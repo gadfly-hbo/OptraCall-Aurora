@@ -45,3 +45,7 @@ REFS静态尾件覆盖维护首跑拒绝：unfinished row has no open owner: CA0
 新增Case只读参考范围来自原case_task_reference_events的同一读快照，不转主归属/责任；撤销后旧已开drawer不得用旧TaskIDs复活关联。首次测试误写caseStrategies为fixture调用错误，改实际strategies后明确HTTP缺caseLinks反例RED；补映射与严格client验证后11项定向/type通过，进一步实际K1→TaskB/他人负责→CaseA只读参考→K2→撤销参考保持同一源id/Task原revision通过。Case引用源单独局部未知，不把可读全局源归零；受控源失败重试后恢复，原Case未改写。
 
 当前TaskCenter已接原四Task状态指标/稳定actor责任/同源需我处理/执行者搜索/归属切换与显式URL下钻保筛选；Case侧列待处理同源，关闭警示看全部原未解决来源（含个人隐藏稍后），只读参考不计直属完成。原表单跳转源前先保全原关闭稿，失败留页面；不代提交关闭或取消外部。新UI正常Browser尚待当前候选，不把type GREEN当实物。全局Hub仅base route进入/手动刷新/已核本地变更读取，查询输入不重复全局读；无后台轮询。帮助常规文案仅显示可读标题/版本，指南机器ID留数据属性给正式引用，不要求用户读技术键。
+
+实际68aac48/head run48970374051：两Node494核心通过；正常251Browser249PASS/2FAIL。Case完整关闭警示含个人隐藏来源与跳原任务/原主归属/不提交关闭通过，重开字段仍超时，原因待DOM诊断；Task ready指标测试把初次draft当ready，修正测试预期且保ready零/显式URL/清冲突条件，再全部任务验证原行与重开。原FAIL/CLI/实图见evidence/case-task-68，不称全WH通过。
+
+局部来源失败时，原前端只保全量HTTP失败而未保局部旧源；新增短时内存读缓存将上次成功来源/时间独立标为待核，不混本次已核数量；责任变化用当前稳定actor范围，只读关联失败保旧范围并明示，恢复后按真实源清除。反例检出同准确引用新v3已读仍并存旧v2提醒，先RED后按消费者+原准确引用消重GREEN；初次fixture缺objectKind为准备错误保留。5项缓存与7项范围测试通过、native type通过，实际Browser待当前候选。无第二正式账本/后台轮询。

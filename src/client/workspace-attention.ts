@@ -13,4 +13,9 @@ export function personalizeMailbox(box:MailDirectory,personal:WorkspacePersonal|
 export function attentionUnread(items:AttentionItem[],personal:WorkspacePersonal|null,now=Date.now(),scope:Pick<AttentionQuery,'caseId'|'taskId'|'relatedTaskIds'>={}):number{return selectWorkspaceAttention(items,personal,{...defaultAttentionQuery,...scope},now).filter(i=>!reminderPreference(personal,i.id).readAt).length;}
 export function snoozeDeadline(period:'hour'|'tomorrow'|'week',now=new Date()):string {const next=new Date(now);if(period==='hour')next.setTime(next.getTime()+3600000);else if(period==='tomorrow'){next.setDate(next.getDate()+1);next.setHours(9,0,0,0);}else next.setDate(next.getDate()+7);return next.toISOString();}
 /** Resolve related Tasks from this source snapshot on each read; an old open drawer cannot revive a removed Case reference. */
-export function scopedWorkspaceAttention(hub:WorkspaceHub|null,personal:WorkspacePersonal|null,q:AttentionQuery=defaultAttentionQuery,now=Date.now()):{items:AttentionItem[];complete:boolean}{const link=q.caseId?hub?.caseLinks.find(c=>c.caseId===q.caseId):null,query=q.caseId?{...q,relatedTaskIds:link?.taskIds??[]}:q;return {items:selectWorkspaceAttention(hub?.attention??[],personal,query,now),complete:!!hub&&hub.attentionComplete&&(!q.caseId||link?.complete===true)};}
+export function scopedWorkspaceAttention(hub:WorkspaceHub|null,personal:WorkspacePersonal|null,q:AttentionQuery=defaultAttentionQuery,now=Date.now()):{items:AttentionItem[];complete:boolean}{
+ const link=q.caseId?hub?.caseLinks.find(c=>c.caseId===q.caseId):null,query=q.caseId?{...q,relatedTaskIds:link?.taskIds??[]}:q;
+ let complete=!!hub&&hub.attentionComplete;
+ if(hub&&(q.caseId||q.taskId)){const relevant=new Set(q.taskId?[q.taskId]:[q.caseId!,...hub.tasks.filter(t=>t.caseId===q.caseId).map(t=>t.id),...(link?.taskIds??[])]);complete=!(hub.incomplete.some(f=>!['activity','case-links'].includes(f.scope)&&(f.objectId===null||relevant.has(f.objectId))))&&(q.caseId?link?.complete===true:hub.tasks.some(t=>t.id===q.taskId));}
+ return {items:selectWorkspaceAttention(hub?.attention??[],personal,query,now),complete};
+}

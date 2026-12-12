@@ -27,3 +27,7 @@
 |Task中心四指标/页签/查询/折叠来源人员/列表看板|原TaskCenter/Rows保视觉，用workspace-work和同源提醒接真实需我处理、单位和精确下钻；稳定actor ID判断我负责|默认未结束与已有八状态不变；ready才待外发；review指标仍本地Task管理状态，提醒解决与Task状态分开。历史Project仅显式原ID读取。|
 
 原图/DOM在artifacts/wh-preparation/reading-dcc-frames，最终静态归档；不能把尚未补到的桌面任务详情当通过。
+
+## 68 Task详情补实读
+
+68aac48/run48970374051/job150619570914明确等准确heading后，root逐张亲看最终04独立Task桌面、manual协作Task桌面及390原PNG，并核原DOM/CSS（evidence/case-task-68/frames.json）。独立Task为页头/关联与编辑和自行完成动作、Brief原保存版、行动过程；manual详情为编号/状态/标题/原说明书版本、页头编辑与进程/外发、GSA来源带、两列本地管理与外部最后已知卡、三页签、正文与右侧准确材料，390上下单列。待处理来源沿原Task状态/外部最后已知区下方轻量补同源摘要，原状态和准确来源不替换；进程沿原入口定位原事件，不新增第二历史。原型toast遮挡不作为目标；Pi按钮未连接仍按PIA。
