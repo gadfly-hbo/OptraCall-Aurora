@@ -39,3 +39,9 @@ REFS静态尾件覆盖维护首跑拒绝：unfinished row has no open owner: CA0
 云桌面工具初始化返回“the gaas-browser node_repl sandbox cannot be disabled”，未取得可控制浏览器；没有改权限/重启环境或操作Mac。按cloud-desktop允许继续项目正常Chrome自动化；补实读改为可见侧栏信箱导航后切视图，不注入原型state或调用隐藏旧Home。
 
 当前9项定向与type通过：知识引用者的提醒原先只带asset而缺version，真实HTTP投影反例RED后改为当前准确确认版路径，旧引用仍v1；来源metadata复用既有严格parser，外部不可变package不凭名称推latest关系。Case推进推荐/观察范围/本地自然日暂隐纯查询已备，未提前改其UI。既有Case主G读取校验仅移为薄共用API，无可见改动；后续完整非作者与正常Browser仍待完整WH候选。覆盖检查误用--check为命令用法错误，改原无参数入口后747来源/24CA/106+202原输入检查通过，不当实现验收。
+
+实际dcc15c0/head run48968466243双Node490核心、Node26正常250浏览器全通过，含帮助原路由/首次引导跳过重开/关注手排前五与已结束保留/提醒/空间与准确reader返回。作者亲看实际帮助1440/390、780提醒及额外冻结Case目录/GSA/Task中心原图/DOM后记录映射，再开始这些UI接线。桌面Task详情照片实际仍是切页前中心而DOM已换，不能接受为详情已看；原图保留、补等待准确heading与实际manualTask。归档evidence/reading-dcc，不称全WH交付或用户逐候选验收。
+
+新增Case只读参考范围来自原case_task_reference_events的同一读快照，不转主归属/责任；撤销后旧已开drawer不得用旧TaskIDs复活关联。首次测试误写caseStrategies为fixture调用错误，改实际strategies后明确HTTP缺caseLinks反例RED；补映射与严格client验证后11项定向/type通过，进一步实际K1→TaskB/他人负责→CaseA只读参考→K2→撤销参考保持同一源id/Task原revision通过。Case引用源单独局部未知，不把可读全局源归零；受控源失败重试后恢复，原Case未改写。
+
+当前TaskCenter已接原四Task状态指标/稳定actor责任/同源需我处理/执行者搜索/归属切换与显式URL下钻保筛选；Case侧列待处理同源，关闭警示看全部原未解决来源（含个人隐藏稍后），只读参考不计直属完成。原表单跳转源前先保全原关闭稿，失败留页面；不代提交关闭或取消外部。新UI正常Browser尚待当前候选，不把type GREEN当实物。全局Hub仅base route进入/手动刷新/已核本地变更读取，查询输入不重复全局读；无后台轮询。帮助常规文案仅显示可读标题/版本，指南机器ID留数据属性给正式引用，不要求用户读技术键。

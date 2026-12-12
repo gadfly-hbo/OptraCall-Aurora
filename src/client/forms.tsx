@@ -1,3 +1,4 @@
+import {CaseCloseAttention} from './workspace-reminders.tsx';import {ProductNavigation} from './navigation-context.ts';
 import {parseCaseGoalChoice} from './case-goal-drafts.ts';
 import type {CaseGoalOrigin} from './case-goal-drafts.ts';
 export {readPendingSaves} from './case-goal-drafts.ts';
@@ -5,7 +6,7 @@ export type {PendingSave} from './case-goal-drafts.ts';
 import {goalDefinition} from './goal-management-api.ts';
 import type {GoalDefinition} from '../shared/goal-contracts.ts';
 import {managementValidation as v} from './management-api.ts';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { CaseRoot, ProjectRoot } from '../shared/root-contracts.ts';
 import type { ManagementDetail, ManagementDirectory } from '../shared/management-contracts.ts';
@@ -32,7 +33,7 @@ function fieldRecord(value: unknown): value is Fields {
 export function ManagementForm({ request, directory, onClose, onSaved }: {
   request: FormRequest; directory: ManagementDirectory; onClose(): void; onSaved(item: CaseRoot | ProjectRoot, notice?: string): void;
 }) {
-  const { mode, kind, item } = request;
+  const { mode, kind, item } = request;const navigate=useContext(ProductNavigation);
   const baseKey = `aurora.draft.${directory.workspace.id}.${kind}.${mode}.${item?.id ?? request.parent?.id ?? 'new'}${request.goalOrigin?`.goal.${request.goalOrigin.goalId}.v${request.goalOrigin.version}`:''}`;
   const context = `${item?.round ?? request.parent?.round ?? 0}:${kind === 'project' ? (request.parent ?? request.detail?.parent)?.round ?? 0 : 0}`;
   const draftKey = `${baseKey}.round.${context}`;
@@ -165,6 +166,7 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
           </>}
         </fieldset>
         {mode==='close'&&<div className="callout">仍有 {request.detail?.taskSummary.unfinished??'暂不可得'} 项未完成任务、{request.detail?.milestoneSummary?.unfinished??'暂不可得'} 个未完成Case节点。可以说明理由后结束；不会取消外部执行，也不把节点完成计为交付或验收。</div>}
+        {mode==='close'&&item?.kind==='case'&&<CaseCloseAttention caseId={item.id} disabled={busy||!!pending} onSource={path=>{if(!persist())return;onClose();navigate?.(path);}}/>}
         {mode === 'reopen' && <p className="form-hint">不会重开原任务、项目、目标或知识引用，也不会改写原结束判断。</p>}
         {mode !== 'close' && mode !== 'reopen' && <p className="form-hint">项目、目标和模型不构成创建门槛；操作者与业务负责人分别记录。</p>}
         {mode !== 'close' && mode !== 'reopen' && duplicateName && <p className="form-hint" role="status">{kind === 'case' ? '已有同名事项，请核对是否重复；不同事项仍可使用相同名称。' : '已有同名项目，请核对是否重复；不同交付仍可同名。'}</p>}

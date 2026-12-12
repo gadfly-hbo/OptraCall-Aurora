@@ -5,11 +5,11 @@ import type {AttentionQuery} from './workspace-attention.ts';
 const api=createWorkspaceHubClient();
 /** Explicit reads on entry, refresh and checked local commands. No background poll or second business store. */
 export function useWorkspaceHub(w:string|null,actorId:string|null,refresh:number,path:string){
- const scope=w&&actorId?w+'|'+actorId:null,active=useRef(scope);active.current=scope;
+ const routeKey=path.split('?')[0],scope=w&&actorId?w+'|'+actorId:null,active=useRef(scope);active.current=scope;
  const [snapshot,setSnapshot]=useState<{scope:string;value:WorkspaceHub}|null>(null),[readError,setReadError]=useState<string|null>(null),[loading,setLoading]=useState(false),[epoch,setEpoch]=useState(0);
  const [personalState,setPersonalState]=useState<{scope:string;value:WorkspacePersonal}|null>(null),[personalError,setPersonalError]=useState<string|null>(null),[personalReady,setPersonalReady]=useState(false),[personalBusy,setPersonalBusy]=useState(false);
  const retry=()=>setEpoch(n=>n+1);
- useEffect(()=>{if(!w||!actorId||!scope)return;const abort=new AbortController();setLoading(true);void api.hub(w,actorId,abort.signal).then(value=>{if(!abort.signal.aborted){setSnapshot({scope,value});setReadError(null);}}).catch(()=>{if(!abort.signal.aborted)setReadError('读取暂时失败，原内容与读取时间已保留；数量尚未重新核定。');}).finally(()=>{if(!abort.signal.aborted)setLoading(false);});return()=>abort.abort();},[scope,refresh,path,epoch]);
+ useEffect(()=>{if(!w||!actorId||!scope)return;const abort=new AbortController();setLoading(true);void api.hub(w,actorId,abort.signal).then(value=>{if(!abort.signal.aborted){setSnapshot({scope,value});setReadError(null);}}).catch(()=>{if(!abort.signal.aborted)setReadError('读取暂时失败，原内容与读取时间已保留；数量尚未重新核定。');}).finally(()=>{if(!abort.signal.aborted)setLoading(false);});return()=>abort.abort();},[scope,refresh,routeKey,epoch]);
  useEffect(()=>{if(!w||!actorId||!scope)return;let cancelled=false;setPersonalReady(false);setPersonalError(null);
   const read=()=>{void loadWorkspacePersonal(w,actorId).then(value=>{if(cancelled)return;setPersonalState(old=>old?.scope===scope&&old.value.revision>value.revision?old:{scope,value});setPersonalReady(true);setPersonalError(null);}).catch(()=>{if(!cancelled){setPersonalReady(false);setPersonalError('本人的提醒与关注偏好暂不可读，原数据保留，尚未按默认值覆盖。');}});};read();
   const changed=(event:Event)=>{if(event instanceof StorageEvent){if(event.key===personalKey(w,actorId)||event.key===null)read();}else if(event instanceof CustomEvent&&event.detail?.workspaceId===w&&event.detail?.actorId===actorId)read();};

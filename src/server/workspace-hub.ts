@@ -28,11 +28,13 @@ export function readWorkspaceHub(db:DatabaseSync,w:string,actor:LocalActor,p:Por
     }
    }catch{failed('deliveries',task.id);}
   }
+  const caseLinks:WorkspaceHub['caseLinks']=cases.map(c=>({caseId:c.id,taskIds:[],complete:true})),links=new Map(caseLinks.map(c=>[c.caseId,c])),taskIds=new Set(tasks.map(t=>t.id));
+  try{for(const row of db.prepare("SELECT r.case_id,r.task_id FROM case_task_reference_events r WHERE r.workspace_id=? AND r.action='add' AND NOT EXISTS(SELECT 1 FROM case_task_reference_events x WHERE x.workspace_id=r.workspace_id AND x.case_id=r.case_id AND x.task_id=r.task_id AND x.case_revision>r.case_revision) ORDER BY r.case_id,r.task_id").all(w)){const link=links.get(String(row.case_id));if(!link)continue;const taskId=String(row.task_id);link.taskIds.push(taskId);if(!taskIds.has(taskId)){link.complete=false;failed('case-links',link.caseId);}}}catch{caseLinks.forEach(c=>{c.complete=false;});failed('case-links',null);}
   try{attention.push(...workspaceMaterialChanges(db,w,actor,cases,tasks,(scope,id)=>failed(scope,id)));}catch{failed('material-changes',null);}
   let activity:WorkspaceHub['activity']=[];try{activity=readWorkspaceActivity(db,w);}catch{failed('activity',null);}
   attention.sort((a,b)=>Number(b.urgent)-Number(a.urgent)||b.recordedAt.localeCompare(a.recordedAt)||a.id.localeCompare(b.id));
-  const attentionComplete=!incomplete.some(i=>i.scope!=='activity');
-  const value:WorkspaceHub={contract:'aurora.workspace-hub/1',workspaceId:w,actor,readAt,cases,tasks,attention,attentionComplete,activity,incomplete,remote:{state:'not_connected',lastRefresh:null},metrics:{unfinishedCases:cases.filter(c=>c.status!=='closed').length,toSendTasks:tasks.filter(t=>t.status==='ready').length,externalTasks:tasks.filter(t=>['queued','running'].includes(t.status)).length,needsMine:attentionComplete?attention.filter(i=>i.mine).length:null,unitNeeds:'reminders',personalPreferences:'not_applied'}};
+  const attentionComplete=!incomplete.some(i=>!['activity','case-links'].includes(i.scope));
+  const value:WorkspaceHub={contract:'aurora.workspace-hub/1',workspaceId:w,actor,readAt,cases,tasks,caseLinks,attention,attentionComplete,activity,incomplete,remote:{state:'not_connected',lastRefresh:null},metrics:{unfinishedCases:cases.filter(c=>c.status!=='closed').length,toSendTasks:tasks.filter(t=>t.status==='ready').length,externalTasks:tasks.filter(t=>['queued','running'].includes(t.status)).length,needsMine:attentionComplete?attention.filter(i=>i.mine).length:null,unitNeeds:'reminders',personalPreferences:'not_applied'}};
   if(own)db.exec('COMMIT');return value;
  }catch(error){if(own&&db.isTransaction)try{db.exec('ROLLBACK');}catch{try{db.close();}catch{/* Preserve the original unknown storage outcome. */}p.fail('STORAGE_UNKNOWN');}throw error;}
 }
