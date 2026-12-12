@@ -1,0 +1,12 @@
+{
+  "candidate": "91f5ae68d1811353a48e70accd2c49e372b002a8",
+  "run": 48934303513,
+  "job": 150503793292,
+  "rawBytes": 18001703,
+  "rawSHA256": "a8dd8fe09ee5bfa2c527041bbc278be1e1ed7f55986e4e66a0a750a0c38b5f30",
+  "core": 422,
+  "browser": 223,
+  "fail": 0,
+  "cancel": 0,
+  "scope": "frozen04 actual Browser reading, no production new UI proof"
+}

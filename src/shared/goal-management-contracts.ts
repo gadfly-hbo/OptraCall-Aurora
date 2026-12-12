@@ -30,5 +30,7 @@ export interface GoalManagementCommands {
  detail(w:string,id:string,version?:number):Promise<GoalDetail>;
  directory(w:string,query?:Partial<GoalDirectoryQuery>):Promise<GoalDirectory>;
  records(w:string,id:string,before?:number):GoalRecordHistory;
+ /** Original record and declarations; does not load referenced source bodies. */
+ recordData(w:string,id:string,recordId:string):GoalRecord;
  record(w:string,id:string,recordId:string):Promise<GoalRecord>;
 }

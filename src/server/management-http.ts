@@ -75,7 +75,7 @@ export async function handleManagementRequest(request: IncomingMessage, response
     if(materialsMatch){
       const query=new URLSearchParams(request.url?.split('?')[1]);if(new Set(query.keys()).size!==query.size)throw new RequestError(400,'INVALID_INPUT');
       if(pathname==='/api/materials'){
-        if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');if([...query.keys()].some(k=>!['kind','q','archived','offset','limit'].includes(k)))throw new RequestError(400,'INVALID_INPUT');
+        if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');if([...query.keys()].some(k=>!['kind','q','archived','offset','limit','caseId'].includes(k)))throw new RequestError(400,'INVALID_INPUT');
         const filters:Record<string,string|number>=Object.fromEntries(query);for(const key of ['offset','limit'])if(query.has(key)){if(!/^(0|[1-9][0-9]*)$/u.test(query.get(key)!))throw new RequestError(400,'INVALID_INPUT');filters[key]=Number(query.get(key));}
         json(response,200,c.materials.directory(workspace.id,filters as Partial<MaterialQuery>));return true;
       }

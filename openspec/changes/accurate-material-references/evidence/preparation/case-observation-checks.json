@@ -1,0 +1,50 @@
+{
+  "scope": "read ports only; no Brief material writes yet; local Node26 cases 7 PASS; native NUL data tested, no source NUL truncation proven here; original setup status assumptions and TypeScript narrowing errors retained",
+  "files": [
+    {
+      "file": "material-observation-http-second.log.gz",
+      "originalBytes": 441,
+      "originalSHA256": "b251b9f8f19b1ff4010d749378fb7f8af42864c26c6c1e339dcfbe00327364e1"
+    },
+    {
+      "file": "material-case-http-red.log.gz",
+      "originalBytes": 2707,
+      "originalSHA256": "4a85a6d95ff5a98343c115e8381f778a8700042c8f40d3262ce80184f31a257e"
+    },
+    {
+      "file": "material-case-http-red-corrected.log.gz",
+      "originalBytes": 5169,
+      "originalSHA256": "361918c9eed26de51ba7f7df3186e963d059b7ea622e2755b121cb553954b8ad"
+    },
+    {
+      "file": "material-case-http-first.log.gz",
+      "originalBytes": 866,
+      "originalSHA256": "144a2c1892ea5944eec9de80ebe1ddae32b83433d0142c70f1cf1b6e7beb811d"
+    },
+    {
+      "file": "material-context-http.log.gz",
+      "originalBytes": 871,
+      "originalSHA256": "083a5388dc43791eed7149fa2ec50632306f35e3306616faef51a439c7a38c60"
+    },
+    {
+      "file": "material-case-typecheck-limited.log.gz",
+      "originalBytes": 1904,
+      "originalSHA256": "e1abe745e526eda8902d72576724752802a00365fa0ca0478500ff683a9efa85"
+    },
+    {
+      "file": "material-case-typecheck-corrected.log.gz",
+      "originalBytes": 52,
+      "originalSHA256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "file": "material-case-context-typecheck.log.gz",
+      "originalBytes": 52,
+      "originalSHA256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "file": "material-baseline-typecheck.log.gz",
+      "originalBytes": 52,
+      "originalSHA256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    }
+  ]
+}

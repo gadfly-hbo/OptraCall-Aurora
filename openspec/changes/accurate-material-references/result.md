@@ -13,3 +13,7 @@
 后端独立工作先建立RF01/03/05真实HTTP验收，第一准备错误误期望Goal创建201而实际既有200，修测试前提后真实RED为材料读端404≠200。新增同RootCommands materials只读端，首个goal_definition准确来源支持原v1/新v2不替代、原人时/来源指纹、full/Unicode码点excerpt/metadata和明确用户summary（非原文、POST读预览）。不展开其所引资料/原件，不修改Goal事实/Case关系。新HTTP1/1、全部typecheck通过；不是全部受支持来源/Brief/manual消费者或完整工程PASS。第一次自有补丁定位失败发生于写入前，未改变源码，原结果保留；未以缺模块导入错冒功能RED。下一步逐源/Brief/快照等继续TDD。
 
 首个读端及现有Goal领域/HTTP定向16/16、typecheck、直接boundaries通过；并发时npm包装的boundaries子进程exit134/空日志，具体原因UNKNOWN，保原结果，不记完整本地check。未改系统进程/配置或断言。当前只支持goal_definition读端，其他来源/写入消费者仍待。
+
+## 继续读端与原产品阅读准备
+
+91f冻结04实际Node26正常Chrome223全通过（422核心）；7原PNG/DOM/原日志见evidence/reading-91f，root亲看准确来源与原稿返回，未作生产UI交付证明。Goal观察/Case-S/记录/节点约定/独立Task Brief读端新增，Node26真实HTTP7项通过，类型检查通过；跨Node和新原产品阅读脚本尚待实际CI。原测试准备201/200、draft/ready假设错误及TS收窄错误保留；未声称Node25 NUL失败。当前无Brief material保存/外发接线，RF仍未完成。
