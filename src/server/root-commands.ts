@@ -1,3 +1,5 @@
+import {readMailbox} from './mail.ts';
+import type {MailDirectory} from '../shared/mail-contracts.ts';
 import {readWorkspaceHub} from './workspace-hub.ts';
 import type {WorkspaceHub} from '../shared/workspace-hub-contracts.ts';
 import {readWorkspaceSearch} from './workspace-search.ts';
@@ -164,6 +166,7 @@ function repository<K extends RootKind>(db: DatabaseSync, workspaceId: string, k
 }
 
 export interface RootCommands {
+  mailbox(workspaceId:string):MailDirectory;
   workspaceHub(workspaceId:string):WorkspaceHub;
   workspaceSearch(workspaceId:string,query:Partial<WorkspaceSearchQuery>):WorkspaceSearchResult;
   readonly workspaceSettings:WorkspaceSettingsCommands;
@@ -369,6 +372,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
   const materials=createMaterialSources({uses:ref=>readMaterialUsage(db,workspaceId,ref,fail),knowledge:()=>knowledge,workspaceId,scope,uuid,text,fail,goals:()=>goals,cases:()=>repos.case.list(),tasks:()=>repos.task.list(),strategies:()=>strategies,records:()=>caseRecords,planning:()=>casePlanning,briefs:()=>briefCommands});
   return {
     workspaceHub(space){scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});},
+    mailbox(space){scope(space);return readMailbox({list:(_kind,space)=>{scope(space);return repos.task.list();},fail,tasks:taskManagement,deliveries,collaboration,workspaceHub:space=>{scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});}},createWorkspaceSettings(db,{workspaceId,scope,uuid,text,fail,operation}).read(space).workspace,actor,db);},
     workspaceSearch(space,query){scope(space);return readWorkspaceSearch(db,workspaceId,query,fail);},
     workspaceSettings:createWorkspaceSettings(db,{workspaceId,scope,uuid,text,fail,operation}),
     caseMaterials,materials,knowledge,acceptance,deliveries,

@@ -5,6 +5,7 @@ import type {WorkspaceInfo} from './contracts.ts';
 export const mailFolders = ['inbox','drafts','sent','all','archive'] as const;
 export type MailFolder = typeof mailFolders[number];
 export interface MailThread {
+ attention?:{state:'ready'|'partial';allIds:string[];mineIds:string[];visibleMineIds?:string[]};
  task:TaskDetail;
  collaboration:'ready'|'unknown'|'unavailable';
  recipient:string|null;
@@ -23,14 +24,14 @@ export function inMailFolder(t:MailThread,folder:MailFolder):boolean {
   ||folder==='sent'&&['queued','running'].includes(s)||folder==='archive'&&['done','terminated'].includes(s)
   ||folder==='inbox'&&(['review','changes'].includes(s)||!['done','terminated'].includes(s)&&(t.blocked||t.waitingLocal));
 }
-export function needsMail(t:MailThread):boolean{return inMailFolder(t,'inbox');}
+export function needsMail(t:MailThread):boolean{return t.attention?(t.attention.visibleMineIds??t.attention.mineIds).length>0:inMailFolder(t,'inbox');}
 /** One query for cards, counts and drill-down. Unknown collaboration remains explicit. */
 export function queryMail(threads:MailThread[],q:MailQuery):{rows:MailThread[];complete:boolean} {
  const needle=q.query.trim().toLocaleLowerCase();
  const all=[...new Map(threads.map(t=>[t.task.item.id,t])).values()];
  const scope=all.filter(t=>(!q.caseId||(q.caseId==='none'?t.task.item.caseId===null:t.task.item.caseId===q.caseId))
   &&(!needle||[t.task.item.code,t.task.item.name,t.task.item.summary,t.task.item.owner?.name,t.recipient,t.task.parent.state==='ready'?t.task.parent.item.name:''].join(' ').toLocaleLowerCase().includes(needle)));
- const complete=!(q.folder==='inbox'||q.needs)||!scope.some(t=>t.collaboration!=='ready'&&!['done','terminated'].includes(t.task.item.status));
+ const complete=(q.folder!=='inbox'||!scope.some(t=>t.collaboration!=='ready'&&!['done','terminated'].includes(t.task.item.status)))&&(!q.needs||!scope.some(t=>t.attention?t.attention.state!=='ready':t.collaboration!=='ready'&&!['done','terminated'].includes(t.task.item.status)));
  return {rows:scope.filter(t=>inMailFolder(t,q.folder)&&(!q.needs||needsMail(t)))
   .sort((a,b)=>b.task.item.updatedAt.localeCompare(a.task.item.updatedAt)||a.task.item.id.localeCompare(b.task.item.id)),complete};
 }

@@ -1,6 +1,7 @@
 import {createManagementClient,ManagementClientError,managementValidation as v} from './management-api.ts';
 import {WORKSPACE_SEARCH_TYPES} from '../shared/workspace-hub-contracts.ts';import type {WorkspacePreferences,WorkspaceRenameInput,WorkspaceRenameReceipt,WorkspaceSearchResult,WorkspaceSearchQuery} from '../shared/workspace-hub-contracts.ts';
 import {parseMaterialReference} from '../shared/material-input.ts';import {canonicalJson} from '../shared/canonical-json.ts';import {validProductLocation} from './device-preferences.ts';
+import {workspaceHub} from './workspace-hub-validation.ts';import type {WorkspaceHub} from '../shared/workspace-hub-contracts.ts';
 function preferences(x:unknown,w:string):x is Pick<WorkspacePreferences,'workspace'|'revision'>&Record<string,unknown> {return v.record(x)&&v.record(x.workspace)&&x.workspace.id===w&&v.str(x.workspace.name)&&!!x.workspace.name.trim()&&x.workspace.name.length<=200&&v.instant(x.workspace.createdAt)&&v.integer(x.revision)&&x.revision>=1;}
 function receipt(x:unknown,i:WorkspaceRenameInput):x is WorkspaceRenameReceipt {return preferences(x,i.workspaceId)&&v.record(x)&&x.contract==='aurora.workspace-rename/1'&&x.operationId===i.operationId&&x.expectedRevision===i.expectedRevision&&typeof x.changed==='boolean'&&x.revision===i.expectedRevision+(x.changed?1:0)&&x.workspace.name===i.name.trim();}
 function searchResult(x:unknown,w:string,q:WorkspaceSearchQuery):x is WorkspaceSearchResult {
@@ -14,6 +15,7 @@ function searchResult(x:unknown,w:string,q:WorkspaceSearchQuery):x is WorkspaceS
 }
 export function createWorkspaceHubClient(fetchRequest:typeof fetch=globalThis.fetch){const request=createManagementClient(fetchRequest).request;
  return {
+  hub:(w:string,actorId:string,signal?:AbortSignal)=>request('/api/workspace/hub',(x):x is WorkspaceHub=>workspaceHub(x,w,actorId),undefined,signal),
   read:(w:string,signal?:AbortSignal)=>request('/api/workspace/preferences',(x):x is WorkspacePreferences=>preferences(x,w)&&v.record(x)&&x.contract==='aurora.workspace-preferences/1',undefined,signal),
   rename:(i:WorkspaceRenameInput,signal?:AbortSignal)=>request('/api/workspace/rename',(x):x is WorkspaceRenameReceipt=>receipt(x,i),i,signal),
   async resolve(i:WorkspaceRenameInput,signal?:AbortSignal){const found=await request('/api/operations/'+i.operationId,(x):x is {state:'committed'|'not_found';item:WorkspaceRenameReceipt|null}=>v.record(x)&&x.contract==='aurora.operation/1'&&x.workspaceId===i.workspaceId&&x.operationId===i.operationId&&(x.state==='committed'&&receipt(x.item,i)||x.state==='not_found'&&x.item===null),undefined,signal);if(found.item)return found.item;try{return await request('/api/workspace/rename',(x):x is WorkspaceRenameReceipt=>receipt(x,i),i,signal);}catch(e){if(e instanceof ManagementClientError&&['INVALID_INPUT','FORBIDDEN','REVISION_CONFLICT','OPERATION_CONFLICT'].includes(e.code))e.knownUnapplied=true;throw e;}},

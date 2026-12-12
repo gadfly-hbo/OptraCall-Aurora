@@ -1,0 +1,23 @@
+{
+  "candidate": "1f295db03090a8b2d15fe364eaf718b8892c335d",
+  "run": 48963747292,
+  "corePerNode": 475,
+  "node26Browsers": 248,
+  "result": "SUCCESS",
+  "rawLogs": [
+    {
+      "raw": "/workspace/artifacts/wh-preparation/vertical-1f-node25.log",
+      "bytes": 142447,
+      "sha256": "c1b1125bc061b14196e2f7627cfb36b26948e40dff7545ccbc97f16afa01fffe",
+      "archive": "node25-raw-cli.log.txt.gz"
+    },
+    {
+      "raw": "/workspace/artifacts/wh-preparation/vertical-1f-node26.log",
+      "bytes": 36460220,
+      "sha256": "92301f7804408069fc0a103e8fb640d2bc8a371479e15adb93ce79c5a83231a0",
+      "archive": "node26-raw-cli.log.txt.gz"
+    }
+  ],
+  "authorPersonallyViewedOriginals": true,
+  "scope": "first search/rename vertical candidate only; whole WH not delivered"
+}

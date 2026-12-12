@@ -23,3 +23,7 @@ REFS静态尾件覆盖维护首跑拒绝：unfinished row has no open owner: CA0
 实际99a/head run48962245286双Node469核心全PASS，正常Node26浏览器248中247PASS/1真实RED（global search disabled），不是locator/fixture失败。旧247回归通过。当前作者已接首个真实搜索/空间改名UI及只读待处理后端（未接待处理UI）；搜索当前/历史精确reader/返回query、空间原operation/坏槽/待核保全进入新回归。两条真实Hub HTTP404保RED后GREEN；rename-storage新增反例检出同pending ID仍可改名稿，已冻结未知期间整个原稿，3/3通过。两次client guard TS窄化错误保留后修正，type GREEN；本地build首轮Git默认线程EAGAIN（非产品FAIL），仅当前命令GIT_CONFIG_COUNT关闭preload/index线程后构建通过，CI与脚本定义不改。其余WH责任仍在研，尚未最终实物/独立复核/PR。
 
 额外准确归属检查以另一稳定actor修订所引知识，检出提醒误用consumer创建人为来源修订人；真实反例保RED，改为各来源实际版本/更正/停用记录的actor/时间，停用token锁原retire事件，不因普通管理说明复活新提醒。3项attention实际回归GREEN，原件/operation读前后字节相同；受控元数据暂败返回attentionComplete=false及needsMine=null，可读动态保留，重试恢复不造零。当前前端首段type/构建及9项原相关测试通过，最终正常Browser仍待新候选真实运行。
+
+实际1f295db/head run48963747292 SUCCESS：两Node各475核心、Node26正常248浏览器全通过。作者亲看三张实际产品原PNG（历史准确知识搜索/390返回原查询/空间改名后重开），原图与两CLI gzip归档evidence/vertical-1f；仅首段纵向通过，不称全WH。
+
+当前继续同源提醒与个人偏好：真实反例检出验收已解决但Task仍review时Mail按状态误计需我处理，改为同SQLite快照中同一Hub源ID。个人偏好按workspace+稳定actor、浏览器原生锁与最新字段意图合并，保旧关注原字节与首本人迁入provenance；已读/隐藏/稍后不改业务。已核成功命令只发本地失效通知，无后台轮询/事件账本。10项定向与typecheck通过，提醒真实浏览器尚待当前候选CI。新client测试初次因hub方法未建、随后fixture共享actor对象误改预期而失败，不冒称这两次为产品RED；修复fixture克隆后跨actor/来源路径/重复/虚构计数/未知归零反例均通过。新抽屉沿已亲读04的780右侧层级，原图和完整WH后续仍待核，不开PR。

@@ -9,7 +9,6 @@ import type {SelfCompletionInput} from '../shared/self-completion-contracts.ts';
 import type {StrategyWrite,CaseReferenceInput,TaskStrategyInput} from '../shared/case-strategy-contracts.ts';
 import type {GoalLinkInput} from '../shared/goal-contracts.ts';
 import type {CasePlanningInput} from '../shared/case-planning-contracts.ts';
-import {readMailbox} from './mail.ts';
 import type { BriefDraftInput,BriefSaveInput } from '../shared/brief-contracts.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { WorkspaceInfo } from '../shared/contracts.ts';
@@ -141,7 +140,7 @@ export async function handleManagementRequest(request: IncomingMessage, response
     if(pathname==='/api/mail'){
       if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');
       if(new URLSearchParams(request.url?.split('?')[1]).size)throw new RequestError(400,'INVALID_INPUT');
-      json(response,200,readMailbox(c,workspace,actor));return true;
+      json(response,200,c.mailbox(workspace.id));return true;
     }
     if(caseUsageMatch){if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');const query=new URLSearchParams(request.url?.split('?')[1]);if(query.size!==2||!query.get('recordId')||!/^[1-9][0-9]*$/u.test(query.get('version')??''))throw new RequestError(400,'INVALID_INPUT');json(response,200,c.briefs.caseAgreementUsage(workspace.id,caseUsageMatch[1]!,query.get('recordId')!,Number(query.get('version'))));return true;}
     if(caseMaterialsMatch){const caseId=caseMaterialsMatch[1]!;if(new URLSearchParams(request.url?.split('?')[1]).size)throw new RequestError(400,'INVALID_INPUT');if(request.method==='GET')json(response,200,c.caseMaterials.view(workspace.id,caseId));else if(request.method==='POST'){const payload=await body(request,2*1024*1024,true);if(Object.hasOwn(payload,'caseId'))throw new RequestError(400,'INVALID_INPUT');const controller=new AbortController(),cancel=()=>{if(!response.writableEnded)controller.abort();};request.once('aborted',cancel);response.once('close',cancel);try{json(response,200,await c.caseMaterials.write({...payload,caseId} as unknown as CaseMaterialInput,{signal:controller.signal}));}finally{request.removeListener('aborted',cancel);response.removeListener('close',cancel);}}else throw new RequestError(405,'METHOD_NOT_ALLOWED');return true;}

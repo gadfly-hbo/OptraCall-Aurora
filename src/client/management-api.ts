@@ -1,4 +1,5 @@
 import {materialReferences} from './material-api.ts';
+import {announceLocalChange} from './local-change.ts';
 import type { ManagementDirectory, ManagementDetail, ManagementMutation } from '../shared/management-contracts.ts';
 import type { CaseRoot, ProjectRoot, RootOwner } from '../shared/root-contracts.ts';
 import type { CaseRecord, CaseRecordHistory, CaseRecordReceipt, CaseRecordsView, SummarySelection } from '../shared/case-record-contracts.ts';
@@ -175,6 +176,8 @@ export function createManagementClient(fetchRequest: typeof fetch = globalThis.f
       throw new ManagementClientError(payload && (response.status >= 500 || code === 'STORAGE_UNKNOWN') ? 'OUTCOME_UNKNOWN' : code, response.status, current);
     }
     if (!validate(value)) throw new ManagementClientError(payload ? 'OUTCOME_UNKNOWN' : 'INVALID_RESPONSE', response.status);
+    if(record(value)&&record(payload)&&str(payload.workspaceId)&&id(payload.operationId)&&(value.operationId===payload.operationId||['aurora.mutation/1','aurora.task-mutation/1'].includes(String(value.contract))))announceLocalChange(payload.workspaceId);
+    else if(record(value)&&value.contract==='aurora.operation/1'&&value.state==='committed'&&str(value.workspaceId))announceLocalChange(value.workspaceId);
     return value;
   }
   const mutation = (value: unknown): value is ManagementMutation => record(value) && value.contract === 'aurora.mutation/1' && root(value.item);

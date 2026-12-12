@@ -1,0 +1,2 @@
+/** Cache invalidation after a checked local command, never a business event or background poll. */
+export function announceLocalChange(workspaceId:string){if(typeof window==='undefined'||!workspaceId)return;try{localStorage.setItem('aurora.local-change:'+workspaceId,crypto.randomUUID());}catch{/* A notification preference failure cannot undo the original business receipt. */}window.dispatchEvent(new CustomEvent('aurora:local-change',{detail:{workspaceId}}));}
