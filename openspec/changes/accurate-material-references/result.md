@@ -99,3 +99,9 @@ abe99486cab121d217c9af9889c1f51e3a146630/48943705069实际双Node443核心、正
 非作者独立浏览器脚本90dc0bd8bc1c7d453e058059489e3e389ebf6455e60089ac01b1f99c5709aa0d逐bytes运输为tests/browser/refs-cold-independent.test.mjs。预检变体a9ac/436/537未运输运行，不作产品FAIL。脚本预期/操作由非作者控制，root不改断言；真实运行/取日志/重组亲看图及最终完整矩阵尚待。当前不称APPROVE/PR/main交付。
 
 三P2修复后本包相关44核心定向、官方type/boundaries/计划coverage通过。节点状态仅补warnings，不改既存versionLabel；先前稿中拟补label的想法经复核指出known canonical兼容风险后未实施，正式源码与此记录以非身份提示为准。root新增node测试实际第一次准备错误已保，独立旧91probe为真实缺陷证据；修正note输入后原B再保存、取消/恢复及manual原范围提示均通过。正常完整候选和非作者独立90dc浏览器实物仍待，不用这些局部结果代替。
+
+## 399ed04/run48952899692
+
+实际双Node各465核心、正常Chrome245浏览器全通过，0失败/取消/跳过；独立90dc脚本COLD_REVIEW_FROZEN_OK/PRODUCT_OK真实执行完成。非作者亲取两job并按parts/bytes/SHA重组9独立原PNG逐张亲看；原Goal v1 Unicode节选22–27、脏稿返回、无Case-S自动K复制、Case反馈摘要未确认稿及取消节点均有实物。root亲看普通后续要求及64范围真实保存/重开两图。没有用245总PASS替代复核：复核另确认当前恢复v3/创建pending的原动作与理由提示仍不完整，399阶段报告保该同项NOT_PROVED，不作最终APPROVE。
+
+补充第三同项：原创建/准确恢复v3元数据断言分别真实RED→GREEN，现所有milestone都呈所选原状态/动作/理由，当前变化另列，仍不改准确snapshot字段。新独立脚本1e8d353430cabd69027619da837c106d9803b242023514c35f857a488c9dc86f逐字运输，保90dc旧成功；fe99/1df中间变体未运行。新增本人操作Case/Goal冻结入口、Case表单metadata选材/reader返回零写、准确恢复v3原理由及显式native dialog computed DOM/CSS，补足原capture helper缺native标签的记录粒度；不改变产品断言/超时/浏览器或冻结字节。新完整候选/实际CI与最终非作者矩阵仍待。

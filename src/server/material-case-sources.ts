@@ -32,7 +32,7 @@ export function readCaseMaterial(ref:CaseMaterialRef,p:CaseMaterialPort):Resolve
   if(current.version!==r.version)warnings.push('原记录已有新版；继续保留所选准确版。');
   if(r.kind==='milestone'){
    const states={pending:'待处理',done:'已完成',cancelled:'已取消'},actions:Record<string,string>={create_node:'创建节点',edit_node:'编辑节点',correct_node:'留痕更正节点',complete_node:'标记节点完成',uncomplete_node:'退回待处理',cancel_node:'取消节点',restore_node:'恢复节点'};
-   if(r.state!=='pending'||current.version!==r.version)warnings.push(`所选准确节点版的原状态：${r.state===null?'未记录':states[r.state]}；原动作：${actions[r.action]??r.action}。${r.reason?'原说明：'+r.reason:''}`);
+   warnings.push(`所选准确节点版的原状态：${r.state===null?'未记录':states[r.state]}；原动作：${actions[r.action]??r.action}。${r.reason?'原说明：'+r.reason:''}`);
    if(current.state==='cancelled')warnings.push('原节点当前已取消；所选准确版保留，不表示该计划仍在执行。');
    else if(current.state==='done')warnings.push('原节点当前标记为已完成；不据此推定Task、交付或Case完成。');
    else if(current.action==='restore_node')warnings.push('原节点当前已恢复为待处理；历史准确版及其理由仍独立保留。');
