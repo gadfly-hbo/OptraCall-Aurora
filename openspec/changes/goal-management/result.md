@@ -1,3 +1,11 @@
+# G 当前产品范围复核与工程出口
+
+工单68，唯一作者root；当前受验产品源码 `2d5207ef89673c0f3df0dce283fc402cf7a5db73`。非作者[完整逐行当前矩阵](evidence/independent-current/product-scope-matrix-08.md)已核743路径/0删除及48G/24CA/12GG，APPROVE本域产品源/功能/UI与明确范围。REFS/WH/PIA消费者继续，非全部G48/阶段3/4/0.1交付。
+
+该产品实际双Node各421核心通过；正常221浏览器220PASS/1FAIL/0取消，唯一FAIL为作者计时诊断的`finished`赋错测试作用域，发生在旧MAIL原断言完成后。此测试错误已最小移回实际gate test，原15s与所有断言保持；ACK交叉测试另加实际dialog出现同步点。产品src/共享/依赖/工作流无变化。下一固定head完整CI、PR前明确候选实图展示、实际PR/main CI/squash和工程结案仍待；不把范围APPROVE或预期绿跑当工程完成。
+
+新sources-name两正常浏览器原反例均已RECOVERED（errors[]/POST0、坏原bytes和合法copy保留）；真实ACK交叉测试已通过，日志实见初选另一窗口稿/pendingButton0后明确选择原pending再完成所有原断言，证实前轮测试默认原意假设不成立。root从原日志核70PNG并亲看两names/ACK结果图；非作者独立亲取同日志及逐图复核。最新正常输出及图长期副本见[evidence/review-iterations/2d52](evidence/review-iterations/2d52)。下方各轮原FAIL/UNKNOWN/不适用探针及更正保历史身份。
+
 # G在研实施 · 恢复现场
 
 2026-12-12恢复：同一codex/g-goal-management、基线b38及WIP/attachments全部保留，未重新初始化/安装项目。上次check-current-second.log现精确读回：398/397通过/1启动器进程观察失败；恢复后只定向重验该实际旧启动器用例通过1/1，旧失败保留，不把两次合计冒一次全绿。Node26.14.0与唯一origin已核，remote main未变化。

@@ -28,3 +28,7 @@ root从真实job原日志重组两PNG，逐图核对原bytes/SHA并亲自view_im
 字体补齐首轮b3d/run48911995838：两Node核心各404通过，字体安装成功，但自有字体摘要命令误将fc-list默认尾冒号当路径，step退出123，浏览器未跑，不能宣称UI GREEN；改用fontconfig公开格式输出精确路径后重跑。原日志与错误保留。
 
 32b/run48912329581/job150430590028 字体先决条件通过，root再次从原日志重建/校验/亲看两张中文可读原图，实际表单宽738px、中文文本/字段/默认原v3/可选稍后补充、底部取消/创建均已核对。原字体缺失图仍保留。两Node各404核心；正常浏览器202项200PASS/2FAIL/0取消：no-op说明与跨期新稿均通过；GG05预置缺比较按钮的RED成立；另lostACK最终界面文本数量断言发生在异步刷新完成前，先核日志与实际保存状态再修正同步点，不当作功能GREEN。后续Case稿受影响编码从本次可读实读后开始，沿原Dialog/名称必填/可选准确主G，策略准备沿原Case内S，当前G不自动批量造策略或工作。
+
+## 当前实物与长期证据指针
+
+编码前冻结04/旧main的亲读与映射保持原回执；长期原图/原输出已归档到evidence/reading-and-development及对应index。恢复后中文字体补读、各真实产品状态和原失败沿evidence/c767-development、eec-development、review-iterations逐轮保存。当前独立三主题×1440/1024/390与48G/24CA/GG矩阵见evidence/independent-current/product-scope-matrix-08.md；来源名缓存异常图仅证明草稿渲染/恢复，未读取或正式采用该合成指针，不冒称知识资格验收。system本轮在远端OS实际解析dark，设备采用另记。PR前正式候选展示与工程出口以工单68最新回执为准，连续阶段3/4授权免逐包暂停，但不伪称用户逐候选已验收。
