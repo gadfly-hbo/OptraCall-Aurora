@@ -1,0 +1,19 @@
+✔ GG12 actual populated schema21 golden migrates additively: all 73 old DDL/211 rows, original receipts, exact Goal v1 links, knowledge FP and content bytes retained (480.324648ms)
+✔ GG12 migration fault rolls back all new schema and leaves true21 rows/receipts and pre-upgrade copy intact; successful retry never restores over later facts (320.582579ms)
+✔ GG01–03 formal definitions retain exact zero, optional unknown owner, reasons/noop, independent global revision and original replay after reopen (229.444527ms)
+✔ GG04–06 exact zero/negative observations, actual unknown time, old dates and same-day conflicts; selected original stays pending after append-only correction (131.182826ms)
+✔ GG04–08 unknown caliber/maturity never certified; manual matching stays version-bound and valid withdraw preserves accurate original (88.391269ms)
+✔ GG07–08 judgement/end/restore/archive independent, ended accepts late facts and preserves original conclusion/round; archive only hides and does not lock active revision (129.819558ms)
+✔ GG01–06 qualitative facts never invent percentages; scope/units and distinct goal/version forbid cross-selection/correction; no-op and aborted inputs have no events (70.825265ms)
+✔ GG02/04/09 exact delivery source uses current I06 qualification outside SQL; later byte loss blocks new selection, keeps pending original pointer and recovers committed receipt without reread (152.605042ms)
+✔ GG09 record insertion fault atomically preserves Goal revision, immutable facts and original operations; successful retry uses same operation once (81.952349ms)
+✔ GG09 Case draft confirmation creates one Case and original exact main Goal atomically; no automatic Goal upgrade and any missing Goal rolls back Case/counter/receipt (64.599852ms)
+✔ GG03 new period is a new Goal identity with explicit accurate prior source and no carried facts/judgements; source version remains original after later revisions (77.13055ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1727.304571

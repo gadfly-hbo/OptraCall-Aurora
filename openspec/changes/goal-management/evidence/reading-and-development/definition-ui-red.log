@@ -1,0 +1,40 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+file:///workspace/OptraCall-Aurora/src/server/management-http.ts:109
+    }
+    if(goalMatch){const id=goalMatch[1],version=goalMatch[2];if(request.method==='GET')json(response,200,!id?c.goals.list(workspace.id):version?c.goals.version(workspace.id,id,Number(version)):c.goals.history(workspace.id,id));else if(request.method==='POST'&&!id){const input=await body(request);const controller=new AbortController(),cancel=()=>{if(!response.writableEnded)controller.abort();};request.once('aborted',cancel);response.once('close',cancel);try{json(response,200,await c.goals.confirm(input as unknown as GoalConfirm,controller.signal));}finally{request.removeListener('aborted',cancel);response.removeListener('close',cancel);}};else throw new RequestError(405,'METHOD_NOT_ALLOWED');return true;}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ^^^^
+    if(caseGoalMatch){const caseId=caseGoalMatch[1]!;if(request.method==='GET')json(response,200,c.goals.caseView(workspace.id,caseId));else if(request.method==='POST'){const payload=await body(request);if(Object.hasOwn(payload,'caseId'))throw new RequestError(400,'INVALID_INPUT');json(response,200,c.goals.link({...payload,caseId} as unknown as GoalLinkInput));}else throw new RequestError(405,'METHOD_NOT_ALLOWED');return true;}
+
+SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Expression expected
+    at parseTypeScript (node:internal/modules/typescript:62:36)
+    at processTypeScriptCode (node:internal/modules/typescript:130:37)
+    at Object.stripTypeScriptModuleTypes (node:internal/modules/typescript:205:22)
+    at stripTypeScriptModuleTypes (node:internal/modules/esm/translators:35:49)
+    at ModuleLoader.<anonymous> (node:internal/modules/esm/translators:688:29)
+    at #translate (node:internal/modules/esm/loader:480:20)
+    at afterLoad (node:internal/modules/esm/loader:548:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:553:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:606:36)
+    at afterResolve (node:internal/modules/esm/loader:662:52) {
+  code: 'ERR_INVALID_TYPESCRIPT_SYNTAX'
+}
+
+Node.js v26.14.0
+✖ tests/browser/goal-management.test.mjs (1049.015213ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1061.315438
+
+✖ failing tests:
+
+test at tests/browser/goal-management.test.mjs:1:1
+✖ tests/browser/goal-management.test.mjs (1049.015213ms)
+  'test failed'

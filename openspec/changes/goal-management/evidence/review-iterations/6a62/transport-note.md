@@ -1,0 +1,1 @@
+首次两CLI并发读取同run，Node26报zip: not a valid zip file、输出空，不能作CI原日志；退出后顺序重新取回成功，完整13,637,752bytes/SHA8406e63c57cd344bf822d5fbcad91fc738503d456230538f3a9cc2927deb380d与非作者独立取回相同。并发共享gh缓存竞争是线索，尚未证实为该运输失败根因。

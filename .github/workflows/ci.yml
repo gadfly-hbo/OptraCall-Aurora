@@ -37,6 +37,15 @@ jobs:
           test -x /usr/bin/google-chrome
           /usr/bin/google-chrome --version
       - if: matrix.node == '26.14.0'
+        name: Ensure Chinese UI fonts for real browser evidence
+        run: |
+          if [ -z "$(fc-list :lang=zh)" ]; then
+            sudo apt-get update
+            sudo apt-get install --no-install-recommends -y fonts-noto-cjk
+          fi
+          fc-match 'sans-serif:lang=zh-cn'
+          fc-list -f '%{file}\n' :lang=zh | sort -u | while IFS= read -r font_path; do sha256sum "$font_path"; done
+      - if: matrix.node == '26.14.0'
         run: npm run test:browser
         env:
           AURORA_BROWSER_EXECUTABLE: /usr/bin/google-chrome

@@ -1,0 +1,581 @@
+{
+  "frozen04-goals-before-case": {
+    "kind": "frame",
+    "name": "frozen04-goals-before-case",
+    "sha256": "c01dc0d086db3f9628b8319ba83048eae6ef82a0e6a9cdf321531384dadd05d6",
+    "bytes": 186184,
+    "parts": 83,
+    "url": "http://127.0.0.1:44563/#management",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "frozen prototype; synthetic browser storage only; not product screenshot"
+  },
+  "frozen04-goal-case-draft": {
+    "kind": "frame",
+    "name": "frozen04-goal-case-draft",
+    "sha256": "0d7ee3fc42a257c6ae2fac28674ad743870c29898a801181f7a961373606c25a",
+    "bytes": 144604,
+    "parts": 65,
+    "url": "http://127.0.0.1:44563/#management",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "forms": [
+      {
+        "text": "Case 名称\nG · 主目标（可选）\n稍后补充\n新客 30 日复购率 · v3\n重点门店服务满意度 · v2\n\n先建立 Case 也可以，目标仍由同一个 Goal 管理。本次保留明确引用 v3；更新版本请用“关联主目标”。\n\nS · 策略（可选，每行一项）\n业务背景（可选）\n希望看到的变化（可选）\n负责人（可选）\n取消\n创建 Case",
+        "tag": "FORM",
+        "classes": "",
+        "rect": {
+          "x": 351,
+          "y": 140.5625,
+          "width": 738,
+          "height": 791.859375,
+          "top": 140.5625,
+          "right": 1089,
+          "bottom": 932.421875,
+          "left": 351
+        },
+        "controls": [
+          {
+            "name": "id",
+            "type": "hidden",
+            "value": "",
+            "checked": false,
+            "required": false
+          },
+          {
+            "name": "initialGoalId",
+            "type": "hidden",
+            "value": "g01",
+            "checked": false,
+            "required": false
+          },
+          {
+            "name": "initialGoalVersion",
+            "type": "hidden",
+            "value": "3",
+            "checked": false,
+            "required": false
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "value": "",
+            "checked": false,
+            "required": true
+          },
+          {
+            "name": "goalId",
+            "type": "select-one",
+            "value": "g01",
+            "required": false,
+            "options": [
+              {
+                "value": "",
+                "text": "稍后补充",
+                "selected": false
+              },
+              {
+                "value": "g01",
+                "text": "新客 30 日复购率 · v3",
+                "selected": true
+              },
+              {
+                "value": "g02",
+                "text": "重点门店服务满意度 · v2",
+                "selected": false
+              }
+            ]
+          },
+          {
+            "name": "strategies",
+            "type": "textarea",
+            "value": "",
+            "required": false
+          },
+          {
+            "name": "description",
+            "type": "textarea",
+            "value": "",
+            "required": false
+          },
+          {
+            "name": "expected",
+            "type": "textarea",
+            "value": "",
+            "required": false
+          },
+          {
+            "name": "owner",
+            "type": "text",
+            "value": "林悦",
+            "checked": false,
+            "required": false
+          }
+        ],
+        "css": {
+          "width": "738px",
+          "background": "rgba(0, 0, 0, 0)",
+          "overflow": "visible"
+        }
+      }
+    ],
+    "identity": "frozen prototype Case draft; no real Case created"
+  },
+  "independent-summary-select-B-before": {
+    "kind": "frame",
+    "name": "independent-summary-select-B-before",
+    "sha256": "f66e8117c415dfc32733af2bd88bc387c640b28572ba501ec2dee28a7d749798",
+    "bytes": 182421,
+    "parts": 82,
+    "url": "http://127.0.0.1:44771/goals?goal=f75ad527-c15e-4198-9f23-b5d7ac227438&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "first": "21a158f0-e5c5-4a64-b1bf-a6724a805d09",
+    "second": "076bf8cd-8c74-45e7-9a12-a529ef586221",
+    "explanation": "指定本版摘要\n\n独立复核摘要目标 · 准确定义 v1。事实、判断、跟踪状态分别保存。\n\n保留的其他管理稿 · 1\n\n仅指定原观察 076bf8cd-8c74-45e7-9a12-a529ef586221，不随更正或新事实自动换指针。\n\n记录原因\n关闭并保留草稿\n丢弃本稿\n保存管理记录"
+  },
+  "independent-summary-select-B-after": {
+    "kind": "frame",
+    "name": "independent-summary-select-B-after",
+    "sha256": "bd5d741befcd83756ecc7de66ac10edd2dc7a473628d4e037c8249b5d9f49c52",
+    "bytes": 171329,
+    "parts": 77,
+    "url": "http://127.0.0.1:44771/goals?goal=f75ad527-c15e-4198-9f23-b5d7ac227438&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "review": "g_full_cold_review_01",
+    "expected": "076bf8cd-8c74-45e7-9a12-a529ef586221",
+    "sent": "21a158f0-e5c5-4a64-b1bf-a6724a805d09",
+    "actual": "21a158f0-e5c5-4a64-b1bf-a6724a805d09",
+    "pageerrors": []
+  },
+  "product-goals-light-1440": {
+    "kind": "frame",
+    "name": "product-goals-light-1440",
+    "sha256": "02614dee7dbffc7359704ae6ec38ee3eb49eb9257a99a10544dbd20301cfdba9",
+    "bytes": 166492,
+    "parts": 74,
+    "url": "http://127.0.0.1:35309/goals?goal=9cee3fcf-6546-4afa-a72b-26e292a27a7f&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "buildCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "32955dd2-91e0-40f0-92fa-203ec243fd05",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T01:55:38.243Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "light",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  "product-goals-light-1024": {
+    "kind": "frame",
+    "name": "product-goals-light-1024",
+    "sha256": "80c52650c5aab89641c7464a0acf18ea3130abd9518a09c27dd6894e0e62044a",
+    "bytes": 150768,
+    "parts": 68,
+    "url": "http://127.0.0.1:35309/goals?goal=9cee3fcf-6546-4afa-a72b-26e292a27a7f&version=1",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "buildCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "32955dd2-91e0-40f0-92fa-203ec243fd05",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T01:55:38.243Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "light",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  "product-goals-light-390": {
+    "kind": "frame",
+    "name": "product-goals-light-390",
+    "sha256": "07f9a7222ad683ba3e6b7bc436b6b8e7600c1f99e746abc7e59d303cdec08215",
+    "bytes": 57373,
+    "parts": 26,
+    "url": "http://127.0.0.1:35309/goals?goal=9cee3fcf-6546-4afa-a72b-26e292a27a7f&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "buildCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "32955dd2-91e0-40f0-92fa-203ec243fd05",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T01:55:38.243Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "light",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  "product-observation-draft-light-390": {
+    "kind": "frame",
+    "name": "product-observation-draft-light-390",
+    "sha256": "4a19a374a9cbf24b67932cb530eb47f864986e8b1618a3da14d164490ff52718",
+    "bytes": 46773,
+    "parts": 21,
+    "url": "http://127.0.0.1:35309/goals?goal=9cee3fcf-6546-4afa-a72b-26e292a27a7f&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "buildCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "32955dd2-91e0-40f0-92fa-203ec243fd05",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T01:55:38.243Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "light",
+    "state": "unsubmitted observation; zero preserved; unknown fact date"
+  },
+  "product-goals-dark-1440": {
+    "kind": "frame",
+    "name": "product-goals-dark-1440",
+    "sha256": "3e00d1c7ab072039e3b5be955bff9584cacbe62025dfcb57c48d4ebed695099e",
+    "bytes": 168329,
+    "parts": 75,
+    "url": "http://127.0.0.1:35309/goals?goal=9cee3fcf-6546-4afa-a72b-26e292a27a7f&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "buildCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "32955dd2-91e0-40f0-92fa-203ec243fd05",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T01:55:38.243Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "dark",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  "product-goals-dark-1024": {
+    "kind": "frame",
+    "name": "product-goals-dark-1024",
+    "sha256": "b1d55c083d004c1058a94757b39efdced34e9cc2a4a8b0bfe8c6344a084be6fa",
+    "bytes": 152570,
+    "parts": 68,
+    "url": "http://127.0.0.1:35309/goals?goal=9cee3fcf-6546-4afa-a72b-26e292a27a7f&version=1",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "buildCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "32955dd2-91e0-40f0-92fa-203ec243fd05",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T01:55:38.243Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "dark",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  "product-goals-dark-390": {
+    "kind": "frame",
+    "name": "product-goals-dark-390",
+    "sha256": "448cd0bcf8606925b5b00a247266c2e8f1b2871e2789a4f6b002955ffe6cec54",
+    "bytes": 58406,
+    "parts": 26,
+    "url": "http://127.0.0.1:35309/goals?goal=9cee3fcf-6546-4afa-a72b-26e292a27a7f&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "buildCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "32955dd2-91e0-40f0-92fa-203ec243fd05",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T01:55:38.243Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "dark",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  "product-observation-draft-dark-390": {
+    "kind": "frame",
+    "name": "product-observation-draft-dark-390",
+    "sha256": "289549cb8b93b18d58f601b203934993e53e7aacbf7c34fda4acb2ae94b0e54c",
+    "bytes": 48713,
+    "parts": 22,
+    "url": "http://127.0.0.1:35309/goals?goal=9cee3fcf-6546-4afa-a72b-26e292a27a7f&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "buildCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "32955dd2-91e0-40f0-92fa-203ec243fd05",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T01:55:38.243Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "dark",
+    "state": "unsubmitted observation; zero preserved; unknown fact date"
+  },
+  "product-goals-system-1440": {
+    "kind": "frame",
+    "name": "product-goals-system-1440",
+    "sha256": "44b57cc9e65ce056739e84a8b6761d105a9579e6e5a05d494d006e7d084fd62e",
+    "bytes": 168350,
+    "parts": 75,
+    "url": "http://127.0.0.1:35309/goals?goal=9cee3fcf-6546-4afa-a72b-26e292a27a7f&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "buildCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "32955dd2-91e0-40f0-92fa-203ec243fd05",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T01:55:38.243Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "system",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  "product-goals-system-1024": {
+    "kind": "frame",
+    "name": "product-goals-system-1024",
+    "sha256": "a5ddc2f314e3b977ca50c3e5c4c4b972cadedd5a1ed124c00c41bbe67dfe4b95",
+    "bytes": 152586,
+    "parts": 68,
+    "url": "http://127.0.0.1:35309/goals?goal=9cee3fcf-6546-4afa-a72b-26e292a27a7f&version=1",
+    "viewport": {
+      "width": 1024,
+      "height": 1000
+    },
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "buildCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "32955dd2-91e0-40f0-92fa-203ec243fd05",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T01:55:38.243Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "system",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  "product-goals-system-390": {
+    "kind": "frame",
+    "name": "product-goals-system-390",
+    "sha256": "e6307cda983d31bc414c1e35260980265dc751f05ba66867fe1a07176ba4e9e8",
+    "bytes": 58414,
+    "parts": 26,
+    "url": "http://127.0.0.1:35309/goals?goal=9cee3fcf-6546-4afa-a72b-26e292a27a7f&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "buildCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "32955dd2-91e0-40f0-92fa-203ec243fd05",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T01:55:38.243Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "system",
+    "systemScheme": "dark",
+    "state": "exact quantitative definition / true absent observation / accurate Case directory"
+  },
+  "product-observation-draft-system-390": {
+    "kind": "frame",
+    "name": "product-observation-draft-system-390",
+    "sha256": "6da65ee1ff647919101882cbadfdca70ae50b99b99ae3047d189027df5c564f1",
+    "bytes": 48701,
+    "parts": 22,
+    "url": "http://127.0.0.1:35309/goals?goal=9cee3fcf-6546-4afa-a72b-26e292a27a7f&version=1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "buildCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "32955dd2-91e0-40f0-92fa-203ec243fd05",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T01:55:38.243Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "theme": "system",
+    "state": "unsubmitted observation; zero preserved; unknown fact date"
+  },
+  "product-exact-goal-case-draft-1440": {
+    "kind": "frame",
+    "name": "product-exact-goal-case-draft-1440",
+    "sha256": "5b40845c665d95c0a63e17046b2803d61a310be5e03fb1c28b4c10623f1e58ac",
+    "bytes": 200097,
+    "parts": 89,
+    "url": "http://127.0.0.1:35309/goals?goal=9cee3fcf-6546-4afa-a72b-26e292a27a7f&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "buildCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "32955dd2-91e0-40f0-92fa-203ec243fd05",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T01:55:38.243Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "state": "original Case creation form with optional exact main Goal; not submitted"
+  },
+  "product-saved-observation-zero-1440": {
+    "kind": "frame",
+    "name": "product-saved-observation-zero-1440",
+    "sha256": "61492d8b36f60bcf69aca896e45d6d86a46249bfc127332135f7f4d632d17126",
+    "bytes": 174962,
+    "parts": 78,
+    "url": "http://127.0.0.1:35309/goals?goal=9cee3fcf-6546-4afa-a72b-26e292a27a7f&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "buildCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "32955dd2-91e0-40f0-92fa-203ec243fd05",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T01:55:38.243Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "state": "actual saved/reopened zero summary and independent fact time/source; no achievement inference"
+  },
+  "product-new-definition-no-carried-facts-1440": {
+    "kind": "frame",
+    "name": "product-new-definition-no-carried-facts-1440",
+    "sha256": "065e45690be1c761b3a5bdd021af059851ed798dccef039e7c5e9b9dc343110e",
+    "bytes": 164354,
+    "parts": 74,
+    "url": "http://127.0.0.1:35309/goals?goal=9cee3fcf-6546-4afa-a72b-26e292a27a7f&version=2",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "buildCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "32955dd2-91e0-40f0-92fa-203ec243fd05",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T01:55:38.243Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "state": "actual confirmed v2; original v1 observation not carried"
+  },
+  "product-exact-definition-comparison-1440": {
+    "kind": "frame",
+    "name": "product-exact-definition-comparison-1440",
+    "sha256": "93ca36d3d50bce9b2e094012546edd116e017f04e4931537cde7c07d8adbf201",
+    "bytes": 181888,
+    "parts": 81,
+    "url": "http://127.0.0.1:35309/goals?goal=9cee3fcf-6546-4afa-a72b-26e292a27a7f&version=2",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "buildCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "32955dd2-91e0-40f0-92fa-203ec243fd05",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T01:55:38.243Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "state": "actual two immutable definitions and original standards"
+  },
+  "product-exact-read-failure-1440": {
+    "kind": "frame",
+    "name": "product-exact-read-failure-1440",
+    "sha256": "09119a66558783ea8f740886f7f10341c1416a29eb298fe384306156be06aa73",
+    "bytes": 108310,
+    "parts": 49,
+    "url": "http://127.0.0.1:35309/goals?goal=9cee3fcf-6546-4afa-a72b-26e292a27a7f&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "buildCommit": "eec50eb3f3ad153fc45ed6f70eb69ddd24a25b5e",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "workspaceId": "32955dd2-91e0-40f0-92fa-203ec243fd05",
+    "synthetic": true,
+    "mode": "actual built Host and actual built client",
+    "captureTime": "2026-12-12T01:55:38.243Z",
+    "timezone": "Asia/Shanghai",
+    "styles": "actual product CSS; no injection",
+    "state": "actual client on synthetic transport503 of original v1 read; original URL kept, no latest substitution"
+  }
+}

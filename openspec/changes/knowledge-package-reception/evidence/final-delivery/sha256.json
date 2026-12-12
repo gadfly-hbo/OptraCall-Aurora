@@ -1,0 +1,52 @@
+[
+  {
+    "path": "head-node25-raw.log",
+    "bytes": 85409,
+    "sha256": "ef01429717f25d2860231832a26317e0dcf7e6c41e5f11899bfda1e58cd8c97b"
+  },
+  {
+    "path": "head-node26-raw.log",
+    "bytes": 121080,
+    "sha256": "277f7cf593c6acddda5ea5b2556cb1ab5337b4802e0924616c283480d8fe6c82"
+  },
+  {
+    "path": "pr-node25-raw.log",
+    "bytes": 85080,
+    "sha256": "41405ce11ef69a4d37974d69f294a202a26a472392abece260eb325b764568f6"
+  },
+  {
+    "path": "pr-node26-raw.log",
+    "bytes": 121595,
+    "sha256": "6e4371c4ef61b782a9351869132c1549de4ae53476e15eef8e45181cc6fa7085"
+  },
+  {
+    "path": "main-node25-raw.log",
+    "bytes": 85161,
+    "sha256": "8d6b394c72749334fe0a5f255d544655c1f19e055a7e21b99e6156c6b26aaab0"
+  },
+  {
+    "path": "main-node26-raw.log",
+    "bytes": 119936,
+    "sha256": "3c00c80971ff3b635f92215aad9947fcde7f28a5bf700f4618c3787da735907c"
+  },
+  {
+    "path": "static-review-report.md",
+    "bytes": 7546,
+    "sha256": "c44159f79e73018b5f5905f450c745188812bfad33c0a40ba5cf23ec72cd4e94"
+  },
+  {
+    "path": "issue-closure.txt",
+    "bytes": 4337,
+    "sha256": "cb5067bfcfb5a7c3cd7422987347784d0d2044d2955cd998c1e6bedcd90573da"
+  },
+  {
+    "path": "publication.json",
+    "bytes": 3757,
+    "sha256": "8e21a9f3f6d39966d947b8042398e64444d71e8f82f5650500adbbd93c5b844e"
+  },
+  {
+    "path": "log-capture-preparation-note.json",
+    "bytes": 351,
+    "sha256": "5b4761af710c930c2335f0cac33709f55cefb6ccc9955c6ae75acd15c4a0ef67"
+  }
+]

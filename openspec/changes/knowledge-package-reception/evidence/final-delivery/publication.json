@@ -1,0 +1,123 @@
+{
+  "issue": 66,
+  "branch": "codex/kc4-knowledge-reception",
+  "base": "79bde68165b2656c696cc832f26040fab271c849",
+  "product": "9cadd10521cbb67a0f9f491c7f2a625168140eaa",
+  "head": "ab8468c0ddeeafb72433ab9265b5647493f32163",
+  "tree": "4625a9dae56bcc8fbb600c5d5d37a77a60130b5a",
+  "fullReviewSHA256": "0ea4c6ec769c96e0d736448bca128ea229ffafbc5e6ccc733e779bee8caf218c",
+  "staticReviewSHA256": "c44159f79e73018b5f5905f450c745188812bfad33c0a40ba5cf23ec72cd4e94",
+  "prePRGateComment": 7628971961,
+  "headRun": 48836150831,
+  "status": "KC4 delivered and closed; continue stage3/4",
+  "pr": 67,
+  "prUrl": "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/67",
+  "prRun": 48837340052,
+  "prCheckout": "26ee9d9bb9014813787d0f7d2557b08250659785",
+  "prTree": "4625a9dae56bcc8fbb600c5d5d37a77a60130b5a",
+  "headConclusion": "success",
+  "main": "b38d08db5b325606fea3ed7d94f35225789ecc2e",
+  "mainRun": 48838724643,
+  "ci": [
+    {
+      "phase": "head",
+      "checkout": "ab8468c0ddeeafb72433ab9265b5647493f32163",
+      "tree": "4625a9dae56bcc8fbb600c5d5d37a77a60130b5a",
+      "run": 48836150831,
+      "conclusion": "success",
+      "jobs": [
+        {
+          "node": "25",
+          "job": 150163347408,
+          "file": "head-node25-raw.log",
+          "bytes": 85409,
+          "sha256": "ef01429717f25d2860231832a26317e0dcf7e6c41e5f11899bfda1e58cd8c97b"
+        },
+        {
+          "node": "26",
+          "job": 150163346824,
+          "file": "head-node26-raw.log",
+          "bytes": 121080,
+          "sha256": "277f7cf593c6acddda5ea5b2556cb1ab5337b4802e0924616c283480d8fe6c82"
+        }
+      ]
+    },
+    {
+      "phase": "pr",
+      "checkout": "26ee9d9bb9014813787d0f7d2557b08250659785",
+      "tree": "4625a9dae56bcc8fbb600c5d5d37a77a60130b5a",
+      "run": 48837340052,
+      "conclusion": "success",
+      "jobs": [
+        {
+          "node": "25",
+          "job": 150167549007,
+          "file": "pr-node25-raw.log",
+          "bytes": 85080,
+          "sha256": "41405ce11ef69a4d37974d69f294a202a26a472392abece260eb325b764568f6"
+        },
+        {
+          "node": "26",
+          "job": 150167549513,
+          "file": "pr-node26-raw.log",
+          "bytes": 121595,
+          "sha256": "6e4371c4ef61b782a9351869132c1549de4ae53476e15eef8e45181cc6fa7085"
+        }
+      ]
+    },
+    {
+      "phase": "main",
+      "checkout": "b38d08db5b325606fea3ed7d94f35225789ecc2e",
+      "tree": "4625a9dae56bcc8fbb600c5d5d37a77a60130b5a",
+      "run": 48838724643,
+      "conclusion": "success",
+      "jobs": [
+        {
+          "node": "25",
+          "job": 150172501574,
+          "file": "main-node25-raw.log",
+          "bytes": 85161,
+          "sha256": "8d6b394c72749334fe0a5f255d544655c1f19e055a7e21b99e6156c6b26aaab0"
+        },
+        {
+          "node": "26",
+          "job": 150172501973,
+          "file": "main-node26-raw.log",
+          "bytes": 119936,
+          "sha256": "3c00c80971ff3b635f92215aad9947fcde7f28a5bf700f4618c3787da735907c"
+        }
+      ]
+    }
+  ],
+  "recoveredCloudBaseline": {
+    "head": "b38d08db5b325606fea3ed7d94f35225789ecc2e",
+    "tree": "4625a9dae56bcc8fbb600c5d5d37a77a60130b5a",
+    "command": [
+      "bash",
+      "scripts/run-with-node.sh",
+      "npm",
+      "run",
+      "check"
+    ],
+    "affinityBefore": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "ownProcessAffinity": [
+      0
+    ],
+    "globalSettingsChanged": false,
+    "startedAt": 1797010846.3737571,
+    "status": "passed",
+    "exitCode": 0,
+    "finishedAt": 1797011005.4241993,
+    "rawSHA256": "7df68afa0919f370968edce9fc66acb2249817bd874c946e6df75a9eb432934e"
+  },
+  "finalComment": 7629407678,
+  "finalCommentExactReadback": true,
+  "issueState": "closed",
+  "issueStateReason": "completed"
+}

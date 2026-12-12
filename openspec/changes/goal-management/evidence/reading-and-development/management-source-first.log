@@ -1,0 +1,46 @@
+✔ GG12 actual populated schema21 golden migrates additively: all 73 old DDL/211 rows, original receipts, exact Goal v1 links, knowledge FP and content bytes retained (340.970662ms)
+✔ GG12 migration fault rolls back all new schema and leaves true21 rows/receipts and pre-upgrade copy intact; successful retry never restores over later facts (344.550101ms)
+✔ GG01–03 formal definitions retain exact zero, optional unknown owner, reasons/noop, independent global revision and original replay after reopen (245.582415ms)
+✔ GG04–06 exact zero/negative observations, actual unknown time, old dates and same-day conflicts; selected original stays pending after append-only correction (129.745909ms)
+✔ GG04–08 unknown caliber/maturity never certified; manual matching stays version-bound and valid withdraw preserves accurate original (88.035828ms)
+✔ GG07–08 judgement/end/restore/archive independent, ended accepts late facts and preserves original conclusion/round; archive only hides and does not lock active revision (123.225438ms)
+✔ GG01–06 qualitative facts never invent percentages; scope/units and distinct goal/version forbid cross-selection/correction; no-op and aborted inputs have no events (74.651036ms)
+✖ GG02/04/09 exact delivery source uses current I06 qualification outside SQL; later byte loss blocks new selection, keeps pending original pointer and recovers committed receipt without reread (126.223573ms)
+✔ GG09 record insertion fault atomically preserves Goal revision, immutable facts and original operations; successful retry uses same operation once (81.52217ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1555.618516
+
+✖ failing tests:
+
+test at tests/server/goal-management.test.ts:15:1
+✖ GG02/04/09 exact delivery source uses current I06 qualification outside SQL; later byte loss blocks new selection, keeps pending original pointer and recovers committed receipt without reread (126.223573ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /FORBIDDEN/. Input:
+  
+  'RootCommandError: Aurora root command: OPERATION_CONFLICT'
+  
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/goal-management.test.ts:15:3090)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: RootCommandError: Aurora root command: OPERATION_CONFLICT
+        at fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:61:77)
+        at file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:18:119
+        at runTransaction (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:31:45)
+        at runOperation (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:16:63)
+        at Object.operation (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:196:12)
+        at Object.manage (file:///workspace/OptraCall-Aurora/src/server/goal-management.ts:24:238)
+        at file:///workspace/OptraCall-Aurora/tests/server/goal-management.test.ts:15:3190
+        at waitForActual (node:assert:601:21)
+        at strict.rejects (node:assert:738:31)
+        at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/goal-management.test.ts:15:3103),
+    expected: /FORBIDDEN/,
+    operator: 'rejects',
+    diff: 'simple'
+  }

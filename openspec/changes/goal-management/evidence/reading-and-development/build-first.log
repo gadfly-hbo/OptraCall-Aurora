@@ -1,0 +1,31 @@
+
+> optracall-aurora@0.1.0 build
+> node scripts/build.mjs
+
+✘ [ERROR] Unexpected "else"
+
+    src/server/management-http.ts:109:646:
+      109 │ ...eListener('close',cancel);}};else throw new RequestError(405,'...
+          ╵                                 ~~~~
+
+/workspace/OptraCall-Aurora/node_modules/esbuild/lib/main.js:1752
+  let error = new Error(text);
+              ^
+
+Error: Build failed with 1 error:
+src/server/management-http.ts:109:646: ERROR: Unexpected "else"
+    at failureErrorWithLog (/workspace/OptraCall-Aurora/node_modules/esbuild/lib/main.js:1752:15)
+    at /workspace/OptraCall-Aurora/node_modules/esbuild/lib/main.js:1211:25
+    at /workspace/OptraCall-Aurora/node_modules/esbuild/lib/main.js:1163:52
+    at buildResponseToResult (/workspace/OptraCall-Aurora/node_modules/esbuild/lib/main.js:1209:7)
+    at /workspace/OptraCall-Aurora/node_modules/esbuild/lib/main.js:1236:16
+    at responseCallbacks.<computed> (/workspace/OptraCall-Aurora/node_modules/esbuild/lib/main.js:886:9)
+    at handleIncomingPacket (/workspace/OptraCall-Aurora/node_modules/esbuild/lib/main.js:941:12)
+    at Socket.readFromStdout (/workspace/OptraCall-Aurora/node_modules/esbuild/lib/main.js:864:7)
+    at Socket.emit (node:events:514:20)
+    at addChunk (node:internal/streams/readable:605:12) {
+  errors: [Getter/Setter],
+  warnings: [Getter/Setter]
+}
+
+Node.js v26.14.0

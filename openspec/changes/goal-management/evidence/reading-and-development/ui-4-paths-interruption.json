@@ -1,0 +1,7 @@
+{
+  "at": "2026-12-11T18:31:14.887261+00:00",
+  "action": "SIGINT only own known test Node; its existing subreaper owns descendant cleanup",
+  "pid": 1456879,
+  "reason": "three completed browser tests PASS; fourth not returned while system rejected thread/fork EAGAIN, kept UNKNOWN; no broad cleanup",
+  "noProductPassClaim": true
+}

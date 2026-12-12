@@ -1,0 +1,14 @@
+✔ GG09 original Case pending discovery includes isolated Goal-origin and per-operation slots, deduplicates stable copies and rejects mismatched keys (4.645683ms)
+✔ GG03 accurate definition acknowledgement binds original payload, metadata and identity; original legacy and no-op receipts remain recoverable (180.166399ms)
+✔ GG10 client rejects otherwise valid record with foreign operation/revision/version/data/action rather than clearing the original operation (73.362921ms)
+✔ GG09 detail rejects a forged manual summary pointer/body even when all individual same-goal records are well formed (76.271327ms)
+✔ GG01–10 real HTTP Goal definition, text fact and accurate Case initial relation survive Host reopening and original operation recovery (153.994067ms)
+✔ GG10 strict Goal HTTP rejects foreign actor/time, duplicate query/members, path identity injection and no-Origin writes without facts/receipts (86.698691ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1172.590775

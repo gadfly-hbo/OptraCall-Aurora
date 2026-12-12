@@ -1,0 +1,7 @@
+{
+  "stage": "PR raw files already written; helper metadata return failed",
+  "diagnosis": "V8 orchestrator has no TextEncoder global; both raw files existed before helper error",
+  "verification": "Python independently checked exact checkout, UTF8 BOM/single LF, all test counters and SHA256",
+  "productOrCIRerun": false,
+  "sourceChanged": false
+}

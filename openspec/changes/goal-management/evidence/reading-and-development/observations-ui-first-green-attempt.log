@@ -1,0 +1,98 @@
+✖ GG01–03 browser formal definition saves zero and clear definition, rereads old version and reason after reload (1320.550823ms)
+✖ GG04–08 browser exact observation saves/reopens; manual pointer stays pending after correction; explicit end preserves facts and unarchive does not reopen (811.566003ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3163.195793
+
+✖ failing tests:
+
+test at tests/browser/goal-management.test.mjs:3:1
+✖ GG01–03 browser formal definition saves zero and clear definition, rereads old version and reason after reload (1320.550823ms)
+  browserContext.newPage: Target page, context or browser has been closed
+  Browser logs:
+  
+  <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-2PYhOY --remote-debugging-pipe --no-startup-window
+  <launched> pid=1454144
+  [pid=1454144][err] [1454144:1454174:1212/022146.127554:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1454144][err] [1454144:1454174:1212/022146.127601:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1454144][err] [1454144:1454174:1212/022146.127619:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1454144][err] [1454144:1454174:1212/022146.127630:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1454144][err] [1454144:1454174:1212/022146.127640:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1454144][err] [1454144:1454174:1212/022146.127646:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1454144][err] [1454144:1454174:1212/022146.127652:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1454144][err] [1454144:1454144:1212/022146.136202:ERROR:chrome/browser/net/system_network_context_manager.cc:1002] Cannot use V8 Proxy resolver in single process mode.
+  [pid=1454144][err] [1454144:1454174:1212/022146.278664:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1454144][err] [1454144:1454144:1212/022146.284758:ERROR:chrome/browser/net/system_network_context_manager.cc:1002] Cannot use V8 Proxy resolver in single process mode.
+  [pid=1454144][err] [1454144:1454144:1212/022146.359316:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+  [pid=1454144][err] [1454144:1454174:1212/022146.359844:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1454144][err] [1454144:1454144:1212/022146.360037:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+  [pid=1454144][err] [1454144:1454174:1212/022146.360124:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1454144][err] [1454144:1454144:1212/022146.369275:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+  [pid=1454144][err] [1454144:1454174:1212/022146.370460:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1454144][err] [1454144:1454174:1212/022146.391923:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1454144][err] [1454144:1454174:1212/022146.392270:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1454144][err] [1454144:1454144:1212/022146.392422:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+  [pid=1454144][err] [1454144:1454144:1212/022146.392472:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+  [pid=1454144][err] [1454144:1454174:1212/022146.392521:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1454144][err] [1454144:1454144:1212/022146.395169:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+  [pid=1454144][err] [1454144:1454144:1212/022146.399311:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: unknown error type: 
+  [pid=1454144][err] [1454144:1454144:1212/022146.399356:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+  [pid=1454144][err] [1454144:1454174:1212/022146.401100:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1454144][err] [1454144:1454144:1212/022146.414421:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+  [pid=1454144][err] [1454144:1454174:1212/022146.416846:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1454144][err] [1454144:1454144:1212/022146.417393:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+  [pid=1454144][err] [1454144:1454144:1212/022146.426630:ERROR:chrome/browser/net/system_network_context_manager.cc:1002] Cannot use V8 Proxy resolver in single process mode.
+  [pid=1454144][err] [1454144:1454144:1212/022146.455475:ERROR:content/browser/browser_main_loop.cc:285] GLib: creating thread 'dconf worker': Error creating thread: Resource temporarily unavailable
+  [pid=1454144][err] [1212/022146.468928:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: No such file or directory (2)
+  [pid=1454144][err] [1212/022146.469213:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:145] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: No such file or directory (2)
+      at fixture (/workspace/OptraCall-Aurora/tests/browser/goal-management.test.mjs:2:572)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/goal-management.test.mjs:3:147)
+
+test at tests/browser/goal-management.test.mjs:5:1
+✖ GG04–08 browser exact observation saves/reopens; manual pointer stays pending after correction; explicit end preserves facts and unarchive does not reopen (811.566003ms)
+  browserType.launch: Target page, context or browser has been closed
+  Browser logs:
+  
+  <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-5AqSmc --remote-debugging-pipe --no-startup-window
+  <launched> pid=1454213
+  [pid=1454213][err] [1454213:1454241:1212/022147.142051:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1454213][err] [1454213:1454241:1212/022147.142182:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1454213][err] [1454213:1454241:1212/022147.142253:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1454213][err] [1454213:1454241:1212/022147.142268:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1454213][err] [1454213:1454241:1212/022147.142280:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+  [pid=1454213][err] [1454213:1454241:1212/022147.142285:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1454213][err] [1454213:1454241:1212/022147.142290:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1454213][err] [1454213:1454213:1212/022147.156958:ERROR:chrome/browser/net/system_network_context_manager.cc:1002] Cannot use V8 Proxy resolver in single process mode.
+  [pid=1454213][err] [1454213:1454241:1212/022147.222415:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+  [pid=1454213][err] [1454213:1454213:1212/022147.226231:ERROR:chrome/browser/net/system_network_context_manager.cc:1002] Cannot use V8 Proxy resolver in single process mode.
+  [pid=1454213][err] [1454213:1454213:1212/022147.284018:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)
+  Call log:
+  [2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --renderer-process-limit=1 --disable-gpu --in-process-gpu --single-process --no-zygote --num-raster-threads=1 --js-flags=--single-threaded --user-data-dir=/tmp/playwright_chromiumdev_profile-5AqSmc --remote-debugging-pipe --no-startup-window[22m
+  [2m  - <launched> pid=1454213[22m
+  [2m  - [pid=1454213][err] [1454213:1454241:1212/022147.142051:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1454213][err] [1454213:1454241:1212/022147.142182:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1454213][err] [1454213:1454241:1212/022147.142253:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1454213][err] [1454213:1454241:1212/022147.142268:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1454213][err] [1454213:1454241:1212/022147.142280:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory[22m
+  [2m  - [pid=1454213][err] [1454213:1454241:1212/022147.142285:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1454213][err] [1454213:1454241:1212/022147.142290:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1454213][err] [1454213:1454213:1212/022147.156958:ERROR:chrome/browser/net/system_network_context_manager.cc:1002] Cannot use V8 Proxy resolver in single process mode.[22m
+  [2m  - [pid=1454213][err] [1454213:1454241:1212/022147.222415:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")[22m
+  [2m  - [pid=1454213][err] [1454213:1454213:1212/022147.226231:ERROR:chrome/browser/net/system_network_context_manager.cc:1002] Cannot use V8 Proxy resolver in single process mode.[22m
+  [2m  - [pid=1454213][err] [1454213:1454213:1212/022147.284018:ERROR:base/threading/platform_thread_posix.cc:162] pthread_create: Resource temporarily unavailable (11)[22m
+  [2m  - [pid=1454213] <gracefully close start>[22m
+  [2m  - [pid=1454213] <kill>[22m
+  [2m  - [pid=1454213] <will force kill>[22m
+  [2m  - [pid=1454213] <process did exit: exitCode=null, signal=SIGKILL>[22m
+  [2m  - [pid=1454213] starting temporary directories cleanup[22m
+  [2m  - [pid=1454213] finished temporary directories cleanup[22m
+  [2m  - [pid=1454213] <gracefully close end>[22m
+  
+      at chromium.launch (/workspace/artifacts/kc3-preparation/browser-low-thread-diagnostic.mjs:6:27)
+      at fixture (/workspace/OptraCall-Aurora/tests/browser/goal-management.test.mjs:2:291)
+      at async TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/goal-management.test.mjs:5:191)

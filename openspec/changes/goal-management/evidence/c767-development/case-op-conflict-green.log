@@ -1,0 +1,10 @@
+✔ GG09 original Case pending discovery includes isolated Goal-origin and per-operation slots, deduplicates stable copies and rejects mismatched keys (5.97542ms)
+✔ GG10 conflicting copies of one original Case operation remain unreadable instead of silently selecting a different frozen payload (0.946301ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122.965447

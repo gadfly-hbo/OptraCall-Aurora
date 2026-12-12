@@ -1,0 +1,6 @@
+{
+  "bytes": 11824174,
+  "sha256": "3d263dbd29f4b433a87df24d075b78fd6c99d475c3a3e2ca8c0752cf8aa3986b",
+  "transport": "gh run view --job --log, CLI job/step prefixes retained",
+  "gzip": "lossless"
+}

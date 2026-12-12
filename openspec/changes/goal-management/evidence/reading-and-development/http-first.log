@@ -1,0 +1,22 @@
+✖ GG01–10 real HTTP Goal definition, text fact and accurate Case initial relation survive Host reopening and original operation recovery (226.611109ms)
+✔ GG10 strict Goal HTTP rejects foreign actor/time, duplicate query/members, path identity injection and no-Origin writes without facts/receipts (91.32864ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 836.76045
+
+✖ failing tests:
+
+test at tests/server/goal-management-http.test.ts:3:1
+✖ GG01–10 real HTTP Goal definition, text fact and accurate Case initial relation survive Host reopening and original operation recovery (226.611109ms)
+  Error: AURORA_DATA_DIR must be an absolute directory path.
+      at validateDataDirectory (file:///workspace/OptraCall-Aurora/src/server/config.ts:12:11)
+      at startLocalHost (file:///workspace/OptraCall-Aurora/src/server/local-host.ts:69:19)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/goal-management-http.test.ts:3:1127)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)

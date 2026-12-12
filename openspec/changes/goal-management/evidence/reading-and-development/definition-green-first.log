@@ -1,0 +1,12 @@
+✔ GC01–04 independent exact definitions, CAS, relation history, original replay and reopen (211.344837ms)
+✔ GC03 rejection is atomic, no-op preserves versions and closed Case rejects new association (65.006913ms)
+✔ GC06 explicit populated v11 upgrade preserves every original row and receipt; Goal tables start empty (330.130287ms)
+✔ GG01–03 formal definitions retain exact zero, optional unknown owner, reasons/noop, independent global revision and original replay after reopen (227.602728ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1263.628561

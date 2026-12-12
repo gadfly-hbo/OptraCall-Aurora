@@ -65,3 +65,10 @@ root亲自操作9cad built产品并view_image **12张**，随后在当前chat展
 沿[连续第3/4步授权](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/56#issuecomment-7612752473)，本次完成真实图和完整非作者矩阵展示后不逐候选暂停索取确认，**不称用户逐包已单独验收**。本次最后归档/任务记录仅静态，不改产品/测试/构建/配置/冻结或输入；后续最终交付commit须非作者静态核与9cad源字节同一映射，不能把新摘要冒成原受验身份。最终head/PR/main实际CI、squash/精确回读与工单66结案仍待，完成后继续原阶段3/4；不称阶段或0.1完成，不操作两Mac/三仓/AO/真实模型/云/市场/发布。
 
 归档准备首轮误假定独立index含verdict字段，实际格式只有sourceCommit/files，触发KeyError且停于任何复制前；后按原报告SHA与indexSHA b654cdad6092e1d71603011b7c823dd7cb85613f007e521dc9243fb006ca1559及实际sourceCommit核定，107份逐字复制完成，不删原件、不改运行数据。保archive-preparation-error.json，不冒产品RED。此前只写入本包result/tasks两份静态WIP，重新核白名单后继续，无reset或覆盖现场。
+
+
+## 实际工程结案（后续G包最小静态归档）
+
+已PR67 squash main **b38d08db5b325606fea3ed7d94f35225789ecc2e**，最终head ab8468c0ddeeafb72433ab9265b5647493f32163／PR实际checkout26ee9d9bb9014813787d0f7d2557b08250659785／main均树4625a9dae56bcc8fbb600c5d5d37a77a60130b5a。实际head48836150831／PR48837340052／main48838724643三轮两Node各389核心、Node26正常194浏览器、0fail/cancel/skip与type/bounds/build/smoke/audit0。完整原raw6份、末静态含日期勘误、最终回执原文与SHA/元数据在evidence/final-delivery。PR日志已落盘后的辅助计数因V8无TextEncoder导致准备错误，后Python按原UTF8/BOM/单LF/精确checkout/计数/SHA复核；不重跑CI、不改产品，另记准备metadata。
+
+[工单66最终7629407678](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/66#issuecomment-7629407678)全文精确回读且归档文本与API body逐字相等，Issue66 closed/completed；本机main安全快进、恢复后标准check389再过，仅原attachments保留。原9cad受验实物／完整PASS与ab末静态PASS身份映射保持，不把后续归档新摘要冒原受验身份。KC4按本包范围交付，KLOCAL仍partial；现按连续授权工单68进入G，后续REFS/WH/OLOCAL与SEM/KC5/PI0/PIA继续，不称阶段3/4或0.1完成，两Mac未操作。

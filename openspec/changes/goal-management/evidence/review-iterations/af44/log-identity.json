@@ -1,0 +1,7 @@
+{
+  "source": "remote-af-node26-cli.log",
+  "bytes": 10757452,
+  "sha256": "e6aa5f5fea3a876adacf27d4db3b99015925104b94d36c87a881a0bdffcf8e58",
+  "transport": "gh run view job/step prefixed CLI output",
+  "gzip": "lossless; gunzip yields exact source bytes"
+}

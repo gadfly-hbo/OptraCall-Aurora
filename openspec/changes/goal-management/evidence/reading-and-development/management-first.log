@@ -1,0 +1,16 @@
+✔ GC01–04 independent exact definitions, CAS, relation history, original replay and reopen (266.315809ms)
+✔ GC03 rejection is atomic, no-op preserves versions and closed Case rejects new association (80.827992ms)
+✔ GC06 explicit populated v11 upgrade preserves every original row and receipt; Goal tables start empty (437.012211ms)
+✔ GG01–03 formal definitions retain exact zero, optional unknown owner, reasons/noop, independent global revision and original replay after reopen (229.417288ms)
+✔ GG04–06 exact zero/negative observations, actual unknown time, old dates and same-day conflicts; selected original stays pending after append-only correction (145.075836ms)
+✔ GG04–08 unknown caliber/maturity never certified; manual matching stays version-bound and valid withdraw preserves accurate original (96.178543ms)
+✔ GG07–08 judgement/end/restore/archive independent, ended accepts late facts and preserves original conclusion/round; archive only hides and does not lock active revision (176.630717ms)
+✔ GG01–06 qualitative facts never invent percentages; scope/units and distinct goal/version forbid cross-selection/correction; no-op and aborted inputs have no events (103.002085ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1556.046326

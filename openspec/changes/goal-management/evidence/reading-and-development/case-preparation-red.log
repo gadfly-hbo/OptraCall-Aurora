@@ -1,0 +1,25 @@
+✖ GG09 Case draft confirmation creates one Case and original exact main Goal atomically; no automatic Goal upgrade and any missing Goal rolls back Case/counter/receipt (200.412263ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 799.299984
+
+✖ failing tests:
+
+test at tests/server/goal-management.test.ts:17:1
+✖ GG09 Case draft confirmation creates one Case and original exact main Goal atomically; no automatic Goal upgrade and any missing Goal rolls back Case/counter/receipt (200.412263ms)
+  Error [RootCommandError]: Aurora root command: INVALID_INPUT
+      at fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:61:77)
+      at keys (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:71:81)
+      at create (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:224:5)
+      at Object.createCase (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:355:26)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/goal-management.test.ts:17:324)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    code: 'INVALID_INPUT',
+    current: undefined
+  }
