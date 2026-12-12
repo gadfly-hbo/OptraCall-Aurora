@@ -1,0 +1,11 @@
+import type {TaskDetail} from '../shared/task-contracts.ts';
+export interface TaskWorkQuery {query:string;status:string;scope:string;caseId:string;projectId:string;person:string;sort:string;view:'list'|'kanban'}
+export const cleanTaskWork:TaskWorkQuery={query:'',status:'unfinished',scope:'all',caseId:'',projectId:'',person:'',sort:'recent',view:'list'};
+const normalize=(s:string)=>s.normalize('NFKC').trim().toLocaleLowerCase();
+export function taskWorkMetrics(rows:TaskDetail[]){return {all:rows.length,ready:rows.filter(t=>t.item.status==='ready').length,collaborating:rows.filter(t=>['queued','running'].includes(t.item.status)).length,review:rows.filter(t=>t.item.status==='review').length};}
+/** One Task row per identity; reminder count is separate and never becomes a Task count. */
+export function queryTaskWork(rows:TaskDetail[],actorId:string,q:TaskWorkQuery,needs:Set<string>):TaskDetail[]{const needle=normalize(q.query),person=normalize(q.person);return [...new Map(rows.map(t=>[t.item.id,t])).values()].filter(t=>{
+ const i=t.item;if(q.status==='unfinished'&&['done','terminated'].includes(i.status)||q.status==='collaborating'&&!['queued','running'].includes(i.status)||!['all','unfinished','collaborating'].includes(q.status)&&i.status!==q.status||q.caseId&&i.caseId!==q.caseId||q.projectId&&(q.projectId==='direct'?i.projectId!==null:i.projectId!==q.projectId))return false;
+ if(q.scope==='mine'&&!(i.owner?.kind==='local'&&i.owner.id===actorId)||q.scope==='needs'&&!needs.has(i.id))return false;
+ const text=normalize([i.name,i.code,i.summary,i.owner?.name,t.executor,t.parent.state==='ready'?t.parent.item.name:'',t.project?.state==='ready'?t.project.item.name:''].join(' '));return (!needle||text.includes(needle))&&(!person||normalize([i.owner?.name,t.executor].join(' ')).includes(person));
+ }).sort((a,b)=>q.sort==='name'?a.item.name.localeCompare(b.item.name,'zh-CN'):q.sort==='due'?(a.item.dueDate??'9999-99-99').localeCompare(b.item.dueDate??'9999-99-99')||b.item.updatedAt.localeCompare(a.item.updatedAt):q.sort==='priority'?['high','normal','low'].indexOf(a.item.priority)-['high','normal','low'].indexOf(b.item.priority)||b.item.updatedAt.localeCompare(a.item.updatedAt):b.item.updatedAt.localeCompare(a.item.updatedAt)||a.item.id.localeCompare(b.item.id));}

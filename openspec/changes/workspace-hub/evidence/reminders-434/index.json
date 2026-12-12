@@ -1,0 +1,24 @@
+{
+  "candidate": "4347d3d7fd389fbb3c4f0f2d515853bbb6c65b99",
+  "run": 48965752397,
+  "corePerNode": 482,
+  "node26Browsers": {
+    "total": 249,
+    "pass": 248,
+    "fail": 1
+  },
+  "rawLogs": [
+    {
+      "bytes": 143953,
+      "sha256": "ceb544d77974c5cc7b205e0c2c89a3fc9349cd67e02c04828fbb8d8ab047b6c4",
+      "archive": "node25-raw-cli.log.txt.gz"
+    },
+    {
+      "bytes": 36726791,
+      "sha256": "2ecc33599d33603b4c71ed4652d98d50ede011d7cbb0fda2378cce2f7292e3dd",
+      "archive": "node26-raw-cli.log.txt.gz"
+    }
+  ],
+  "authorViewedBothOriginals": true,
+  "result": "FAIL retained: workspace test asserted before asynchronous initial directory read; reminder path passed; desktop visual width 640 vs frozen780 requires correction, not accepted complete"
+}

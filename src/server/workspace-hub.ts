@@ -32,7 +32,7 @@ export function readWorkspaceHub(db:DatabaseSync,w:string,actor:LocalActor,p:Por
   let activity:WorkspaceHub['activity']=[];try{activity=readWorkspaceActivity(db,w);}catch{failed('activity',null);}
   attention.sort((a,b)=>Number(b.urgent)-Number(a.urgent)||b.recordedAt.localeCompare(a.recordedAt)||a.id.localeCompare(b.id));
   const attentionComplete=!incomplete.some(i=>i.scope!=='activity');
-  const value:WorkspaceHub={contract:'aurora.workspace-hub/1',workspaceId:w,actor,readAt,cases,tasks,attention,attentionComplete,activity,incomplete,remote:{state:'not_connected',lastRefresh:null},metrics:{unfinishedCases:cases.filter(c=>c.status!=='closed').length,toSendTasks:tasks.filter(t=>['draft','ready'].includes(t.status)).length,externalTasks:tasks.filter(t=>['queued','running'].includes(t.status)).length,needsMine:attentionComplete?attention.filter(i=>i.mine).length:null,unitNeeds:'reminders',personalPreferences:'not_applied'}};
+  const value:WorkspaceHub={contract:'aurora.workspace-hub/1',workspaceId:w,actor,readAt,cases,tasks,attention,attentionComplete,activity,incomplete,remote:{state:'not_connected',lastRefresh:null},metrics:{unfinishedCases:cases.filter(c=>c.status!=='closed').length,toSendTasks:tasks.filter(t=>t.status==='ready').length,externalTasks:tasks.filter(t=>['queued','running'].includes(t.status)).length,needsMine:attentionComplete?attention.filter(i=>i.mine).length:null,unitNeeds:'reminders',personalPreferences:'not_applied'}};
   if(own)db.exec('COMMIT');return value;
  }catch(error){if(own&&db.isTransaction)try{db.exec('ROLLBACK');}catch{try{db.close();}catch{/* Preserve the original unknown storage outcome. */}p.fail('STORAGE_UNKNOWN');}throw error;}
 }

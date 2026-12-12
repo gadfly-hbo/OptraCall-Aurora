@@ -18,5 +18,5 @@ export function workspaceHub(value:unknown,w:string,actorId:string):value is Wor
   return true;
  }))return false;
  return value.activity.every(i=>v.record(i)&&text(i.id)&&text(i.action)&&['task','case','project','knowledge','goal'].includes(String(i.objectKind))&&v.id(i.objectId)&&v.str(i.title)&&objectPath(String(i.objectKind),i.objectId,i.path)&&actor(i.actor)&&v.instant(i.recordedAt)&&i.source==='local_business_record')
-  &&m.unfinishedCases===cases.filter(c=>c.status!=='closed').length&&m.toSendTasks===tasks.filter(t=>['draft','ready'].includes(t.status)).length&&m.externalTasks===tasks.filter(t=>['queued','running'].includes(t.status)).length&&m.needsMine===(value.attentionComplete?items.filter(i=>i.mine).length:null)&&m.unitNeeds==='reminders'&&m.personalPreferences==='not_applied';
+  &&m.unfinishedCases===cases.filter(c=>c.status!=='closed').length&&m.toSendTasks===tasks.filter(t=>t.status==='ready').length&&m.externalTasks===tasks.filter(t=>['queued','running'].includes(t.status)).length&&m.needsMine===(value.attentionComplete?items.filter(i=>i.mine).length:null)&&m.unitNeeds==='reminders'&&m.personalPreferences==='not_applied';
 }

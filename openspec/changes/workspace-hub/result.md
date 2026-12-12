@@ -27,3 +27,9 @@ REFS静态尾件覆盖维护首跑拒绝：unfinished row has no open owner: CA0
 实际1f295db/head run48963747292 SUCCESS：两Node各475核心、Node26正常248浏览器全通过。作者亲看三张实际产品原PNG（历史准确知识搜索/390返回原查询/空间改名后重开），原图与两CLI gzip归档evidence/vertical-1f；仅首段纵向通过，不称全WH。
 
 当前继续同源提醒与个人偏好：真实反例检出验收已解决但Task仍review时Mail按状态误计需我处理，改为同SQLite快照中同一Hub源ID。个人偏好按workspace+稳定actor、浏览器原生锁与最新字段意图合并，保旧关注原字节与首本人迁入provenance；已读/隐藏/稍后不改业务。已核成功命令只发本地失效通知，无后台轮询/事件账本。10项定向与typecheck通过，提醒真实浏览器尚待当前候选CI。新client测试初次因hub方法未建、随后fixture共享actor对象误改预期而失败，不冒称这两次为产品RED；修复fixture克隆后跨actor/来源路径/重复/虚构计数/未知归零反例均通过。新抽屉沿已亲读04的780右侧层级，原图和完整WH后续仍待核，不开PR。
+
+实际4347d3d/head run48965752397：双Node各482核心通过，Node26正常249浏览器中248PASS/1FAIL。唯一断言失败是workspace-hub重载后未等待原异步directory读取即取占位符；现等待原名称出现再保留名称/空间身份断言，不增加timeout或删断言。新增提醒准确v1读取/已读仍待处理/隐藏恢复/稍后重开/Mail同窗口偏好/受控刷新失败保原事实均通过。作者亲看两个原PNG，发现桌面抽屉被后载通用detail-drawer同specificity压成640而非冻结780；保该视觉不通过，修正专属selector并加实际宽度断言，待新Browser。原日志/原图见evidence/reminders-434。
+
+帮助/个人关注UI沿ee92已读04和W03/W08合同接入，新增正式版本指南/可跳过不阻塞引导/原创建表单，已结束关注不删除；完整真实路径待新候选。Case/Task受影响补阅读脚本已补，尚待真实运行与亲看，未先改这些UI。T01/H01明确ready为待外发，真实draft反例检出旧Hub计数含draft，改成ready；5项实际source/legacy动态/client检查通过。旧目标定义无后来details被INNER JOIN漏掉，先保fixture尝试UPDATE被不可变trigger拒绝（准备错误非RED），改为隔离旧形状只追加定义后取得真实遗漏RED，LEFT JOIN按准确复合源ID补读，不造operation或改历史，GREEN。
+
+本地npm run check尝试停在typecheck启动且资源耗尽，exec创建EAGAIN；作者Ctrl-C仅停止自启动session93878，exit130。原日志wh-help-pins-full-check.log保留，记受环境阻塞/未完成；不改CI/检查脚本/断言、不清理全局或PID1。直接受限typecheck及相称定向仍能通过。云恢复后依然观察19,284僵尸与54存活进程；此限制与产品/远端CI事实分开。
