@@ -1,0 +1,51 @@
+✔ RF02/09 Case original record material-only correction, replacement/state/history and original operation replay survive reopen (257.850531ms)
+✔ RF02/09 Case agreement and node materials create original versions, omitted field preserves selected scope, failure leaves root and receipt untouched (89.98747ms)
+✔ RF02 Case extra material version is separate from mainG, deduplicated exact sources, clear/history/CAS and receipts remain original (79.575185ms)
+✔ RF05 original summary selection actor name remains the actual recorder including NUL/CRLF rather than undefined (65.063161ms)
+✖ RF09 Case material cancellation reaches actual original-file port outside SQL, prevents all record writes, and a later original receipt replays without touching a lost source (109.334766ms)
+✔ RF03/05 knowledge material uses original confirmed version and metadata-only current catalog; retirement stays separate from immutable fingerprint (213.686351ms)
+✔ RF03/07 actual received delivery preserves summary/original-bytes scope, reads only selected original and enforces actual owner (133.765466ms)
+✔ RF07 manual preflight carries current source retirement warning without changing the exact confirmed content identity (82.884502ms)
+✔ RF09 source state changes during another selected file read are requalified in original Task transaction, never frozen into content fingerprint (90.80914ms)
+✔ RF07/09 immutable provided private delivery text cannot be read/exported through another actor; owner keeps original snapshot after raw-file loss (96.079615ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2439.366349
+
+✖ failing tests:
+
+test at tests/server/case-materials.test.ts:16:1
+✖ RF09 Case material cancellation reaches actual original-file port outside SQL, prevents all record writes, and a later original receipt replays without touching a lost source (109.334766ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   name: 'ContentError'
+  -   name: 'AbortError'
+    }
+  
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/case-materials.test.ts:16:2025)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ContentError: Aurora content: ABORTED
+        at checkContentSignal (file:///workspace/OptraCall-Aurora/src/server/content-errors.ts:3:82)
+        at readPath (file:///workspace/OptraCall-Aurora/src/server/content-files.ts:21:3)
+        at Object.exact (file:///workspace/OptraCall-Aurora/src/server/content-files.ts:32:112)
+        at Object.read (file:///workspace/OptraCall-Aurora/src/server/content-commands.ts:37:73)
+        at io.read (file:///workspace/OptraCall-Aurora/tests/server/case-materials.test.ts:16:1754)
+        at Object.readSelectedMaterial (file:///workspace/OptraCall-Aurora/src/server/deliveries.ts:93:34)
+        at Object.read (file:///workspace/OptraCall-Aurora/src/server/knowledge-sources.ts:52:48)
+        at readKnowledgeMaterial (file:///workspace/OptraCall-Aurora/src/server/material-knowledge-sources.ts:4:126)
+        at Object.qualify (file:///workspace/OptraCall-Aurora/src/server/material-sources.ts:61:193)
+        at qualifyMaterialSelections (file:///workspace/OptraCall-Aurora/src/server/material-consumers.ts:8:29),
+    expected: { name: 'AbortError' },
+    operator: 'rejects',
+    diff: 'simple'
+  }

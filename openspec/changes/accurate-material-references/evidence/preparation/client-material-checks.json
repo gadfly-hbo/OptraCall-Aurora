@@ -1,0 +1,56 @@
+{
+  "scope": "source client hash/identity/range guards and editor recovery DTO; new UI browser tests committed before components, expected RED not yet run",
+  "failures": "original missing module; direct hook import TSX loader unsupported (test setup, pure validator extracted); never arrow CFA fixed with declared never function; source-only comparator missing RED then4PASS; no failed log erased",
+  "files": [
+    {
+      "file": "material-client-red.log.gz",
+      "bytes": 1403,
+      "sha256": "5250347a1ae273af261c5457f1e7790ea345c761f39489a70f9f0c69ae9ad473"
+    },
+    {
+      "file": "material-client-first.log.gz",
+      "bytes": 386,
+      "sha256": "3958bb4950485fd37653bcd4887728885c1d1f21320f4173d7af795d3583937b"
+    },
+    {
+      "file": "material-client-typecheck.log.gz",
+      "bytes": 2823,
+      "sha256": "5a793b0059fa2924cc312815c5692a8c953df3b428a247925770a6c82750e183"
+    },
+    {
+      "file": "material-client-typecheck-second.log.gz",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "material-editor-slot-red.log.gz",
+      "bytes": 1644,
+      "sha256": "725c423dc0f0fe6a5673d77ebc96bedbd0707f0f125637c7d1eb1ea6a6de9b08"
+    },
+    {
+      "file": "material-editor-slot-first.log.gz",
+      "bytes": 514,
+      "sha256": "6e428284dc6ea684c2c508aee681ed1784ca4fda6813366acdc52e3af421849f"
+    },
+    {
+      "file": "material-editor-content-red.log.gz",
+      "bytes": 1199,
+      "sha256": "cbad3138b7ec338726ef91f957ccd558637c44bf17779eada68672d433859d76"
+    },
+    {
+      "file": "material-editor-content-first.log.gz",
+      "bytes": 661,
+      "sha256": "a91213b8ffd97be1a55507574b131a065d3931e6a4475ae5ae5cbbfd56ffa7b8"
+    },
+    {
+      "file": "material-client-shared-regression.log.gz",
+      "bytes": 1869,
+      "sha256": "15b316624c25339349c1d2ca52a9073312c80b82f608bec34eea9fb6213467ea"
+    },
+    {
+      "file": "material-editor-final-typecheck.log.gz",
+      "bytes": 621,
+      "sha256": "5c0e1b62d1c7161262a461804cda7f8d451464faefefbe4722ca0b7073eee404"
+    }
+  ]
+}

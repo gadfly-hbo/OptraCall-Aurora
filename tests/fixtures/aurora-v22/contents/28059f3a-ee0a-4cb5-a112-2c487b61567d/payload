@@ -1,0 +1,51 @@
+{
+  "schema_id": "urn:knowledge-semantics:0.1",
+  "schema_version": "0.1.0",
+  "objects": [
+    {
+      "id": "synthetic-rule",
+      "type": "rule",
+      "name": "合成人工复核规则",
+      "source_refs": [
+        "synthetic-source"
+      ],
+      "conditions": [
+        "仅合成合同测试"
+      ],
+      "limitations": [
+        "不是实际企业规则或真实收益证据"
+      ],
+      "preconditions": [
+        "由人核对真实业务条件；本包不执行"
+      ]
+    }
+  ],
+  "statements": [
+    {
+      "statement_id": "synthetic-rule-relation",
+      "assertion_kind": "candidate",
+      "subject": {
+        "id": "synthetic-rule"
+      },
+      "predicate": "depends_on",
+      "object": {
+        "external": {
+          "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+          "item_id": "synthetic-definition",
+          "item_version": 1,
+          "expected_fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073"
+        },
+        "object_id": "synthetic-definition"
+      },
+      "source_refs": [
+        "synthetic-source"
+      ],
+      "conditions": [
+        "仅合成测试"
+      ],
+      "limitations": [
+        "未做专业质量评价"
+      ]
+    }
+  ]
+}

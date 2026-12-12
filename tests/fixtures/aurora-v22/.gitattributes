@@ -1,0 +1,3 @@
+# Original immutable payload bytes (including CRLF) are fixture evidence.
+# Keep normal whitespace checks for code, tests, SQL and metadata.
+contents/** -text -whitespace

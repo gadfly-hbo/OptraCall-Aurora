@@ -17,7 +17,7 @@ function selection(w:string,q:KnowledgeQuery,history=false){
 }
 export function queryKnowledgeDirectory(db:DatabaseSync,w:string,q:KnowledgeQuery):KnowledgeDirectory{
  const {from,args}=selection(w,q),matched=Number(db.prepare('SELECT count(*) n'+from).get(...args)!.n),totalReadable=Number(db.prepare('SELECT count(*) n FROM knowledge_assets WHERE workspace_id=?').get(w)!.n),order=q.sort==='name'?`${metadata('name')} COLLATE NOCASE,a.id`:'a.updated_at DESC,a.id';
- const rows=db.prepare('SELECT a.*,'+fields+','+stateFields+from+' ORDER BY '+order+' LIMIT ? OFFSET ?').all(...args,q.limit,q.offset),items=rows.map(r=>({id:String(r.id),workspaceId:w,revision:Number(r.revision),currentVersion:Number(r.current_version),createdAt:String(r.created_at),updatedAt:String(r.updated_at),...contentFields(r)}));
+ const rows=db.prepare('SELECT a.*,v.fingerprint,'+fields+','+stateFields+from+' ORDER BY '+order+' LIMIT ? OFFSET ?').all(...args,q.limit,q.offset),items=rows.map(r=>({id:String(r.id),workspaceId:w,revision:Number(r.revision),currentVersion:Number(r.current_version),createdAt:String(r.created_at),updatedAt:String(r.updated_at),fingerprint:String(r.fingerprint),...contentFields(r)}));
  return {contract:'aurora.knowledge-directory/1',workspaceId:w,query:q,totalReadable,matched,items,nextOffset:q.offset+items.length<matched?q.offset+items.length:null};
 }
 export function queryKnowledgeHistory(db:DatabaseSync,w:string,q:KnowledgeQuery):KnowledgeSearch{

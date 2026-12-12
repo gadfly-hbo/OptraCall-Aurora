@@ -1,0 +1,12 @@
+.material-picker{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.material-candidate,.material-selected,.material-reference{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.material-candidate strong,.material-selected strong,.material-reference strong{font-size:12px}
+.material-actions,.material-scope-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.material-picker .field{margin-bottom:12px}.material-picker>input{width:100%;min-width:0}
+.material-identities{display:grid;gap:6px}.material-identities dd{margin:0 0 10px;overflow-wrap:anywhere}
+.material-reader{overflow-wrap:anywhere}.material-scope-actions{position:sticky;bottom:0;background:var(--surface);padding:14px 0;margin-top:20px}
+
+.case-extra-materials>summary{padding:12px 0;color:var(--muted);font-size:12px;cursor:pointer}.case-extra-materials .card-body{display:block}.case-extra-materials .card-body>p{margin-bottom:12px}
+
+.material-usage{margin:18px 0;border-top:1px solid var(--line);padding-top:14px;font-size:12px;overflow-wrap:anywhere}.material-usage>summary{cursor:pointer;color:var(--muted)}.material-usage-item{margin-top:16px}.material-usage-item ul{padding-left:18px}.material-usage-item li{margin:8px 0}.material-usage-item .text-link{margin-left:8px}
+.material-work-action{margin:10px 0}.goal-actions>.material-work-action{margin:0}.material-work-action .callout{margin-top:10px}

@@ -1,0 +1,19 @@
+# REFS 接缝评估草稿（只读准备，未决定/未实施）
+
+必须保原引用三种identity及handoffReferenceKey原输出，不能直接把旧kind替换成统一新key。新材料可以新增受支持discriminated union，所有消费者分别核定旧分支和新增分支。严禁把现有Case绑定检查删除来获得跨域读取。
+
+现有BriefReference=TaskReference决策/Case约定/历史Project约定+临时input；HandoffReference.record目前仅这些原对象。新准确材料应独立显式范围/原metadata/内容hash和所选资料快照；历史Handoff读回JSON原字节不可回填升级。新组织关系变化不自动勾选正文/改变Brief。
+
+knowledge.sources.read是异步文件读/资格核定；verify是提交时元数据核定。Goal confirm/manage已用IO外置+原operation/CAS/事务内重核，可作为真实已有原语模式。Brief/createTask当前同步，新增文件来源必须在统一领域端口落实异步准备/事务内资格，不仅在HTTP route做预检，不接受客户端伪造snapshot。具体最小适配需TDD和共享消费者映射后确定。
+
+manual preview/prepare已有异步预检和事务内准确brief compare，selected references只沿实际referenceKeys提供。现有外部事实记录与rightsDisposition/requirementsConfirmed不应被新资料入口绕过；旧知识发布/原件字节不会因引用自动附带。
+
+CaseRecord.refs仍readonly[]且首次I02B明确暂无外部源；新增引用属于原Case record不可变版，校验写权/closed/CAS/原operation。CasePlanning.refs现有Task/Delivery basis必须保原snapshot，只在明确新增材料时扩展，不能把全部准确来源改成一个模糊ID。
+
+G48/CA20额外目标正文引用和同源下钻需与主G Case关系分别标识，按TaskID/CaseID去重。知识接收业务对象稿仅准备准确source/范围与必要可读正文，不造独立可另改的Case-S正式正文。
+
+待TDD核定的准确快照边界：
+- TaskRoot当前revision不等于历史正文版本；不能用当前name/状态补旧Task快照。优先实际不可变Brief版本及既有CasePlanning taskBasis快照，未知历史明确缺失，不从事件猜完整正文。
+- Goal observation的effective/sourceState是当前派生资格，不能写入不可变内容指纹后让纠错造成原正文身份变化；原record字段与当前有效/可读状态分开。更正/撤销后原文仍准确可读，但新使用须提示真实状态，不静默改为更正版。
+- 原KnowledgeSourceSnapshot的来源声明/原件和当前可提供资格不同，原已接收正文不因上游后来缺文件而伪称自身从未保存；新选定文件来源仍须实际bytes核验。
+- 读源在返回标题/计数/正文前均核当前workspace/actor；一种资料可读不等于它所有递归依赖都可读。manual仅提供用户实际选定范围，不把源清单自动展开为全文/原件。

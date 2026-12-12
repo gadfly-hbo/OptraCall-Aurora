@@ -1,3 +1,5 @@
+import type {CaseMaterialInput} from '../shared/case-material-contracts.ts';
+import type {MaterialRef,MaterialRange,MaterialQuery} from '../shared/material-contracts.ts';
 import type {GoalConfirm,GoalManage,GoalDirectoryQuery} from '../shared/goal-management-contracts.ts';
 import {parseStrictJson} from './json-input.ts';
 import {ContentError} from './content-errors.ts';
@@ -49,9 +51,11 @@ export async function handleManagementRequest(request: IncomingMessage, response
   commands: RootCommands; workspace: WorkspaceInfo; actor: LocalActor;
 }): Promise<boolean> {
   const pathname = request.url?.split('?', 1)[0] ?? '';
+  const materialsMatch=pathname==='/api/materials'||pathname==='/api/materials/source'||pathname==='/api/materials/versions'||pathname==='/api/materials/usage';
   const knowledgeMatch=/^\/api\/knowledge(?:\/([0-9a-f-]{36})(?:\/(confirm|versions)(?:\/([1-9][0-9]*)(?:\/originals\/([0-9a-f-]{36}))?)?)?)?$/u.exec(pathname);
   const knowledgeNameMatch=pathname==='/api/knowledge/name-check',knowledgeSearchMatch=pathname==='/api/knowledge/search';
   const match = /^\/api\/(cases|projects)(?:\/([0-9a-f-]{36})(?:\/(update|status|close|reopen))?)?$/u.exec(pathname);
+  const caseMaterialsMatch=/^\/api\/cases\/([0-9a-f-]{36})\/materials$/u.exec(pathname);
   const planningMatch=/^\/api\/cases\/([0-9a-f-]{36})\/planning(?:\/([0-9a-f-]{36}))?$/u.exec(pathname);
   const selfMatch=/^\/api\/(tasks|cases)\/([0-9a-f-]{36})\/self-completions$/u.exec(pathname);
   const strategyMatch=/^\/api\/cases\/([0-9a-f-]{36})\/(gsa|strategies|task-references)(?:\/([0-9a-f-]{36}))?$/u.exec(pathname);
@@ -67,9 +71,29 @@ export async function handleManagementRequest(request: IncomingMessage, response
   const briefUsageMatch=/^\/api\/projects\/([0-9a-f-]{36})\/brief-uses$/u.exec(pathname);
   const briefMatch=/^\/api\/tasks\/([0-9a-f-]{36})\/brief(?:\/(draft|save|versions)(?:\/([1-9][0-9]*))?)?$/u.exec(pathname);
   const taskMatch = /^\/api\/tasks(?:\/([0-9a-f-]{36})(?:\/(update|organize|associate|terminate|restore|history))?)?$/u.exec(pathname);
-  if (!goalManagementMatch && pathname!=='/api/goals/directory' && pathname!=='/api/goals/name-check' && !knowledgeMatch && !knowledgeNameMatch && !knowledgeSearchMatch && !selfMatch && !goalGSAMatch && !strategyMatch && !taskStrategyMatch && !goalMatch && !caseGoalMatch && !caseUsageMatch && !planningMatch && !match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management' && pathname !== '/api/mail' && pathname !== '/api/decision-map') return false;
+  if (!caseMaterialsMatch && !materialsMatch && !goalManagementMatch && pathname!=='/api/goals/directory' && pathname!=='/api/goals/name-check' && !knowledgeMatch && !knowledgeNameMatch && !knowledgeSearchMatch && !selfMatch && !goalGSAMatch && !strategyMatch && !taskStrategyMatch && !goalMatch && !caseGoalMatch && !caseUsageMatch && !planningMatch && !match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management' && pathname !== '/api/mail' && pathname !== '/api/decision-map') return false;
   const { commands: c, workspace, actor } = context;
   try {
+    if(materialsMatch){
+      const query=new URLSearchParams(request.url?.split('?')[1]);if(new Set(query.keys()).size!==query.size)throw new RequestError(400,'INVALID_INPUT');
+      if(pathname==='/api/materials'){
+        if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');if([...query.keys()].some(k=>!['kind','q','archived','offset','limit','caseId'].includes(k)))throw new RequestError(400,'INVALID_INPUT');
+        const filters:Record<string,string|number>=Object.fromEntries(query);for(const key of ['offset','limit'])if(query.has(key)){if(!/^(0|[1-9][0-9]*)$/u.test(query.get(key)!))throw new RequestError(400,'INVALID_INPUT');filters[key]=Number(query.get(key));}
+        json(response,200,c.materials.directory(workspace.id,filters as Partial<MaterialQuery>));return true;
+      }
+      if(pathname==='/api/materials/usage'){if(request.method!=='GET'||query.size!==1||!query.has('ref'))throw new RequestError(400,'INVALID_INPUT');let ref:unknown;try{ref=parseStrictJson(Buffer.from(query.get('ref')!));}catch{throw new RequestError(400,'INVALID_INPUT');}json(response,200,c.materials.usage(workspace.id,ref as MaterialRef));return true;}
+      if(pathname==='/api/materials/versions'){if(request.method!=='GET'||!query.has('ref')||[...query.keys()].some(k=>!['ref','before'].includes(k))||query.has('before')&&!/^[1-9][0-9]*$/u.test(query.get('before')!))throw new RequestError(400,'INVALID_INPUT');let ref:unknown;try{ref=parseStrictJson(Buffer.from(query.get('ref')!));}catch{throw new RequestError(400,'INVALID_INPUT');}json(response,200,c.materials.versions(workspace.id,ref as MaterialRef,query.has('before')?Number(query.get('before')):undefined));return true;}
+      let reference:unknown,range:unknown;
+      if(request.method==='GET'){
+        if(!query.has('ref')||[...query.keys()].some(k=>!['ref','range'].includes(k)))throw new RequestError(400,'INVALID_INPUT');
+        try{reference=parseStrictJson(Buffer.from(query.get('ref')!));range=query.has('range')?parseStrictJson(Buffer.from(query.get('range')!)):undefined;}catch{throw new RequestError(400,'INVALID_INPUT');}
+        if(range&&typeof range==='object'&&'kind'in range&&range.kind==='summary')throw new RequestError(400,'INVALID_INPUT');
+      }else if(request.method==='POST'){
+        if(query.size)throw new RequestError(400,'INVALID_INPUT');const payload=await body(request,1024*1024,true);if(Object.keys(payload).some(k=>!['reference','range'].includes(k)))throw new RequestError(400,'INVALID_INPUT');reference=payload.reference;range=payload.range;
+      }else throw new RequestError(405,'METHOD_NOT_ALLOWED');
+      const controller=new AbortController(),cancel=()=>{if(!response.writableEnded)controller.abort();};request.once('aborted',cancel);response.once('close',cancel);
+      try{json(response,200,await c.materials.read(workspace.id,reference as MaterialRef,range as MaterialRange|undefined,controller.signal));}finally{request.removeListener('aborted',cancel);response.removeListener('close',cancel);}return true;
+    }
     if(knowledgeMatch||knowledgeNameMatch||knowledgeSearchMatch){
       const id=knowledgeMatch?.[1],action=knowledgeMatch?.[2],number=knowledgeMatch?.[3],contentId=knowledgeMatch?.[4],query=new URLSearchParams(request.url?.split('?')[1]);
       if(new Set(query.keys()).size!==query.size)throw new RequestError(400,'INVALID_INPUT');
@@ -115,10 +139,11 @@ export async function handleManagementRequest(request: IncomingMessage, response
       json(response,200,readMailbox(c,workspace,actor));return true;
     }
     if(caseUsageMatch){if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');const query=new URLSearchParams(request.url?.split('?')[1]);if(query.size!==2||!query.get('recordId')||!/^[1-9][0-9]*$/u.test(query.get('version')??''))throw new RequestError(400,'INVALID_INPUT');json(response,200,c.briefs.caseAgreementUsage(workspace.id,caseUsageMatch[1]!,query.get('recordId')!,Number(query.get('version'))));return true;}
+    if(caseMaterialsMatch){const caseId=caseMaterialsMatch[1]!;if(new URLSearchParams(request.url?.split('?')[1]).size)throw new RequestError(400,'INVALID_INPUT');if(request.method==='GET')json(response,200,c.caseMaterials.view(workspace.id,caseId));else if(request.method==='POST'){const payload=await body(request,2*1024*1024,true);if(Object.hasOwn(payload,'caseId'))throw new RequestError(400,'INVALID_INPUT');const controller=new AbortController(),cancel=()=>{if(!response.writableEnded)controller.abort();};request.once('aborted',cancel);response.once('close',cancel);try{json(response,200,await c.caseMaterials.write({...payload,caseId} as unknown as CaseMaterialInput,{signal:controller.signal}));}finally{request.removeListener('aborted',cancel);response.removeListener('close',cancel);}}else throw new RequestError(405,'METHOD_NOT_ALLOWED');return true;}
     if(planningMatch){
       const caseId=planningMatch[1]!,recordId=planningMatch[2];
       if(request.method==='GET')json(response,200,recordId?c.casePlanning.history(workspace.id,caseId,recordId):c.casePlanning.view(workspace.id,caseId));
-      else if(request.method==='POST'&&!recordId){const payload=await body(request);if(Object.hasOwn(payload,'caseId'))throw new RequestError(400,'INVALID_INPUT');json(response,200,c.casePlanning.write({...payload,caseId} as unknown as CasePlanningInput));}
+      else if(request.method==='POST'&&!recordId){const payload=await body(request,2*1024*1024,true);if(Object.hasOwn(payload,'caseId'))throw new RequestError(400,'INVALID_INPUT');const controller=new AbortController(),cancel=()=>{if(!response.writableEnded)controller.abort();};request.once('aborted',cancel);response.once('close',cancel);try{json(response,200,await c.casePlanning.writeWithMaterials({...payload,caseId} as unknown as CasePlanningInput,{signal:controller.signal}));}finally{request.removeListener('aborted',cancel);response.removeListener('close',cancel);}}
       else throw new RequestError(405,'METHOD_NOT_ALLOWED');return true;
     }
     if(briefUsageMatch){
@@ -138,7 +163,8 @@ export async function handleManagementRequest(request: IncomingMessage, response
       }
       else if(request.method==='POST'&&(action==='draft'||action==='save')&&!version){
         const payload=await body(request,1024*1024);if(Object.hasOwn(payload,'id')||Object.hasOwn(payload,'taskId'))throw new RequestError(400,'INVALID_INPUT');
-        json(response,200,action==='draft'?c.briefs.saveDraft({...payload,id} as unknown as BriefDraftInput):c.briefs.save({...payload,id} as unknown as BriefSaveInput));
+        const controller=new AbortController(),cancel=()=>{if(!response.writableEnded)controller.abort();};request.once('aborted',cancel);response.once('close',cancel);
+        try{json(response,200,action==='draft'?await c.briefs.saveMaterialDraft({...payload,id} as unknown as BriefDraftInput,{signal:controller.signal}):await c.briefs.saveMaterialVersion({...payload,id} as unknown as BriefSaveInput,{signal:controller.signal}));}finally{request.removeListener('aborted',cancel);response.removeListener('close',cancel);}
       }else throw new RequestError(405,'METHOD_NOT_ALLOWED');
       return true;
     }
@@ -152,8 +178,9 @@ export async function handleManagementRequest(request: IncomingMessage, response
       }else if(request.method==='POST'&&action!=='history'&&(!id||action)){
         const payload=await body(request,!id?1024*1024:128*1024);if(Object.hasOwn(payload,'id'))throw new RequestError(400,'INVALID_INPUT');
         const input={...payload,id};
-        const item=!id?c.createTask(payload as unknown as CreateTaskInput):action==='update'?c.tasks.update(input as unknown as TaskUpdateInput):action==='associate'?c.tasks.associate(input as unknown as TaskCaseInput):action==='organize'?c.tasks.organize(input as unknown as TaskOrganizeInput):action==='terminate'?c.tasks.terminate(input as unknown as TaskLifecycleInput):action==='restore'?c.tasks.restore(input as unknown as TaskLifecycleInput):(()=>{throw new RequestError(405,'METHOD_NOT_ALLOWED');})();
-        json(response,id?200:201,{contract:'aurora.task-mutation/1',item});
+        const controller=new AbortController(),cancel=()=>{if(!response.writableEnded)controller.abort();};request.once('aborted',cancel);response.once('close',cancel);
+        try{const item=!id?await c.createTaskWithMaterials(payload as unknown as CreateTaskInput,{signal:controller.signal}):action==='update'?c.tasks.update(input as unknown as TaskUpdateInput):action==='associate'?c.tasks.associate(input as unknown as TaskCaseInput):action==='organize'?c.tasks.organize(input as unknown as TaskOrganizeInput):action==='terminate'?c.tasks.terminate(input as unknown as TaskLifecycleInput):action==='restore'?c.tasks.restore(input as unknown as TaskLifecycleInput):(()=>{throw new RequestError(405,'METHOD_NOT_ALLOWED');})();
+        json(response,id?200:201,{contract:'aurora.task-mutation/1',item});}finally{request.removeListener('aborted',cancel);response.removeListener('close',cancel);}
       }else throw new RequestError(405,'METHOD_NOT_ALLOWED');
       return true;
     }
@@ -172,10 +199,7 @@ export async function handleManagementRequest(request: IncomingMessage, response
       if (request.method === 'GET') {
         json(response, 200, recordId ? c.caseRecords.history(workspace.id, caseId, recordId) : c.caseRecords.view(workspace.id, caseId));
       } else if (request.method === 'POST' && !recordId) {
-        const payload = await body(request);
-        if (Object.hasOwn(payload, 'caseId')) throw new RequestError(400, 'INVALID_INPUT');
-        const result = c.caseRecords.write({ ...payload, caseId } as unknown as CaseRecordCommand);
-        json(response, 201, result);
+        const payload=await body(request,2*1024*1024,true);if(Object.hasOwn(payload,'caseId'))throw new RequestError(400,'INVALID_INPUT');const controller=new AbortController(),cancel=()=>{if(!response.writableEnded)controller.abort();};request.once('aborted',cancel);response.once('close',cancel);try{json(response,201,await c.caseRecords.writeWithMaterials({...payload,caseId} as unknown as CaseRecordCommand,{signal:controller.signal}));}finally{request.removeListener('aborted',cancel);response.removeListener('close',cancel);}
       } else throw new RequestError(405, 'METHOD_NOT_ALLOWED');
       return true;
     }
@@ -223,10 +247,10 @@ export async function handleManagementRequest(request: IncomingMessage, response
     else throw new RequestError(404, 'NOT_FOUND');
     json(response, id ? 200 : 201, { contract: 'aurora.mutation/1', item }); return true;
   } catch (error) {
-    const known = error instanceof RootCommandError || error instanceof RequestError || !!knowledgeMatch&&error instanceof ContentError;
+    const known = error instanceof RootCommandError || error instanceof RequestError || !!(knowledgeMatch||materialsMatch||briefMatch||recordMatch||planningMatch||caseMaterialsMatch)&&error instanceof ContentError;
     const code = known ? error.code : 'INTERNAL_ERROR';
     const status = error instanceof RequestError ? error.status : error instanceof RootCommandError
-      ? ({ PROJECT_RETIRED:409, INVALID_INPUT: 400, FORBIDDEN: 403, NOT_FOUND: 404, PARENT_CLOSED: 409, INVALID_STATE: 409, REVISION_CONFLICT: 409, OPERATION_CONFLICT: 409, STORAGE_UNKNOWN: 503 }[error.code]) : knowledgeMatch&&error instanceof ContentError?(error.code==='CONTENT_MISSING'?404:error.code==='ABORTED'?408:409):500;
+      ? ({ PROJECT_RETIRED:409, INVALID_INPUT: 400, FORBIDDEN: 403, NOT_FOUND: 404, PARENT_CLOSED: 409, INVALID_STATE: 409, REVISION_CONFLICT: 409, OPERATION_CONFLICT: 409, STORAGE_UNKNOWN: 503 }[error.code]) : (knowledgeMatch||materialsMatch||briefMatch||recordMatch||planningMatch||caseMaterialsMatch)&&error instanceof ContentError?(error.code==='CONTENT_MISSING'?404:error.code==='ABORTED'?408:409):500;
     if (!response.headersSent && !response.destroyed) json(response, status, { contract: 'aurora.error/1', error: { code, message: 'The management request could not be completed.' },
       ...(error instanceof RootCommandError && error.current ? { current: error.current } : {}) });
     request.resume(); return true;

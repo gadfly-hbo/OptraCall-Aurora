@@ -1,0 +1,96 @@
+{
+  "candidate": "5099e5fda00ae1ecd318c0208ed9a5f3dde2fc83",
+  "personallyViewed": [
+    {
+      "name": "independent-real-source-definition-draft",
+      "sha256": "02c722295ef1e30d022f6212a3f7d635193d3f003a6b7cb885b161bcb6f94fb6",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "identity": null,
+      "url": "http://127.0.0.1:34413/goals"
+    },
+    {
+      "name": "independent-real-source-goal-original-reader",
+      "sha256": "016e47a8c2c73448af33fbc7a79db0cd6e1b7bb8b1506445de6bff6c9b24d8ee",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "identity": null,
+      "url": "http://127.0.0.1:34413/goals?goal=7cf2b7c5-77ce-4cb7-aa7d-62db9e36072c&version=1"
+    },
+    {
+      "name": "independent-real-source-reader-unavailable",
+      "sha256": "f4d18ef3bada82e4067cc604de60ea9dd10f1bae87a2af8cd9c9d8202211deb1",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "identity": null,
+      "url": "http://127.0.0.1:34413/goals?goal=7cf2b7c5-77ce-4cb7-aa7d-62db9e36072c&version=1&record=87b7dd56-168f-4599-8360-3deff21cfc2f"
+    },
+    {
+      "name": "product-goals-light-1440",
+      "sha256": "ee65b07880570a5457601c983969eef4d3e09d81bb92e221f0eddbe23cd2e289",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "identity": null,
+      "url": "http://127.0.0.1:45019/goals?goal=e466f024-823c-4b7b-b5af-36b98e8607bc&version=1"
+    },
+    {
+      "name": "product-goals-dark-1024",
+      "sha256": "6db3bb37547a624a4cec10d147523a98b47a79540f32d0b8861ca7f050200367",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "identity": null,
+      "url": "http://127.0.0.1:45019/goals?goal=e466f024-823c-4b7b-b5af-36b98e8607bc&version=1"
+    },
+    {
+      "name": "product-observation-draft-light-390",
+      "sha256": "4a19a374a9cbf24b67932cb530eb47f864986e8b1618a3da14d164490ff52718",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "identity": null,
+      "url": "http://127.0.0.1:45019/goals?goal=e466f024-823c-4b7b-b5af-36b98e8607bc&version=1"
+    },
+    {
+      "name": "product-saved-observation-zero-1440",
+      "sha256": "60c88dd86938c31cd18f6b33d50d8dbbbfd2e38877c1c077f4070c2e6faa209d",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "identity": null,
+      "url": "http://127.0.0.1:45019/goals?goal=e466f024-823c-4b7b-b5af-36b98e8607bc&version=1"
+    },
+    {
+      "name": "product-exact-definition-comparison-1440",
+      "sha256": "93ca36d3d50bce9b2e094012546edd116e017f04e4931537cde7c07d8adbf201",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "identity": null,
+      "url": "http://127.0.0.1:45019/goals?goal=e466f024-823c-4b7b-b5af-36b98e8607bc&version=2"
+    },
+    {
+      "name": "product-exact-goal-case-draft-1440",
+      "sha256": "b108cd936c29a8ea376f4d46c699e8b66e7532e413900701b6980f4b3de6ef99",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "identity": null,
+      "url": "http://127.0.0.1:45019/goals?goal=e466f024-823c-4b7b-b5af-36b98e8607bc&version=1"
+    }
+  ],
+  "limitation": "independent-real-source-observation-original-reader additionally viewed but animation mid-state; not used for stable observation visual evidence. Existing observation form and saved zero fact screens independently viewed."
+}

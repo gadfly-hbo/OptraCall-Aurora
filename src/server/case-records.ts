@@ -1,3 +1,9 @@
+import {readBusinessMaterials,saveBusinessMaterials,materialField} from './business-material-relations.ts';
+import {qualifyMaterialSelections} from './material-consumers.ts';
+import type {MaterialWritePort} from './material-source-types.ts';
+import type {MaterialReference} from '../shared/material-contracts.ts';
+import {canonicalJson} from '../shared/canonical-json.ts';
+import {sqlText} from './sql-text.ts';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
 import type { CaseRoot, LocalActor, ManagementRoot, RootEvent } from '../shared/root-contracts.ts';
@@ -10,6 +16,7 @@ import type { RootErrorCode } from './root-commands.ts';
 type Row = Record<string, SQLOutputValue>;
 /** Host injects the existing Case aggregate/operation authority, never a client capability. */
 export interface CaseRecordPort {
+  materialSources():MaterialWritePort;
   workspaceId: string; actor: LocalActor;
   scope(workspaceId: unknown): void;
   getCase(id: string): CaseRoot;
@@ -52,16 +59,16 @@ export function createCaseRecordCommands(db: DatabaseSync, port: CaseRecordPort)
     return {
       id: String(row.record_id), workspaceId: w, caseId: String(row.case_id), kind: row.kind as CaseRecord['kind'],
       code: String(row.code), round: Number(row.round), version: Number(row.version), state: row.state as CaseRecord['state'],
-      content: String(row.content), detail: String(row.detail), person: String(row.person), factAt: String(row.fact_at),
-      recordedAt: String(row.recorded_at), actor: { kind: 'local', id: String(row.actor_id), name: String(row.actor_name) },
-      change: row.change_kind as CaseRecord['change'], changeReason: row.change_reason as string | null,
+      content: sqlText(row.content_bytes), detail: sqlText(row.detail_bytes), person: sqlText(row.person_bytes), factAt: String(row.fact_at),
+      recordedAt: String(row.recorded_at), actor: { kind: 'local', id: String(row.actor_id), name: sqlText(row.actor_name_bytes) },
+      change: row.change_kind as CaseRecord['change'], changeReason: row.change_reason_bytes===null?null:sqlText(row.change_reason_bytes),
       supersedes: row.supersedes_record_id === null ? null : { recordId: String(row.supersedes_record_id), version: Number(row.supersedes_version) },
-      replacedById: row.replaced_by_id as string | null, refs: [],
+      replacedById: row.replaced_by_id as string | null, refs: [], ...materialField(readBusinessMaterials(db,'case_record_materials',[w,String(row.case_id),String(row.record_id),Number(row.version)])),
     };
   }
   function versions(caseId: string, recordId?: string): CaseRecord[] {
     const extra = recordId ? 'AND v.record_id=?' : '';
-    return db.prepare(`SELECT v.*,r.kind,r.code,r.round FROM case_record_versions v
+    return db.prepare(`SELECT v.*,CAST(v.content AS BLOB) content_bytes,CAST(v.detail AS BLOB) detail_bytes,CAST(v.person AS BLOB) person_bytes,CAST(v.change_reason AS BLOB) change_reason_bytes,CAST(v.actor_name AS BLOB) actor_name_bytes,r.kind,r.code,r.round FROM case_record_versions v
       JOIN case_records r ON r.workspace_id=v.workspace_id AND r.case_id=v.case_id AND r.id=v.record_id
       WHERE v.workspace_id=? AND v.case_id=? ${extra} ORDER BY v.record_id,v.version DESC`)
       .all(w, caseId, ...(recordId ? [recordId] : [])).map(fromRow);
@@ -70,17 +77,18 @@ export function createCaseRecordCommands(db: DatabaseSync, port: CaseRecordPort)
     return versions(caseId, recordId)[0] ?? fail('NOT_FOUND');
   }
   function selections(caseId: string): SummarySelection[] {
-    return db.prepare('SELECT * FROM case_summary_selections WHERE workspace_id=? AND case_id=? ORDER BY revision DESC')
+    return db.prepare('SELECT *,CAST(actor_name AS BLOB) actor_name_bytes FROM case_summary_selections WHERE workspace_id=? AND case_id=? ORDER BY revision DESC')
       .all(w, caseId).map(row => ({ id: String(row.id), workspaceId: w, caseId,
         ref: { workspaceId: w, caseId, kind: 'feedback', recordId: String(row.record_id), version: Number(row.version) },
         previousId: row.previous_id as string | null, revision: Number(row.revision), selectedAt: String(row.selected_at),
-        actor: { kind: 'local', id: String(row.actor_id), name: String(row.actor_name) }, reason: row.reason as string | null }));
+        actor: { kind: 'local', id: String(row.actor_id), name: sqlText(row.actor_name_bytes) }, reason: row.reason as string | null }));
   }
   function saveVersion(record: CaseRecord): void {
     db.prepare('INSERT INTO case_record_versions VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
       .run(w, record.caseId, record.id, record.version, record.state, record.content, record.detail, record.person,
         record.factAt, record.recordedAt, actor.id, actor.name, record.change, record.changeReason,
         record.supersedes?.recordId ?? null, record.supersedes?.version ?? null, record.replacedById);
+    saveBusinessMaterials(db,'case_record_materials',[w,record.caseId,record.id,record.version],record.materials??[]);
   }
   function identity(item: CaseRoot, kind: CaseRecord['kind']): Pick<CaseRecord, 'id' | 'code' | 'round'> {
     const id = randomUUID();
@@ -124,17 +132,26 @@ export function createCaseRecordCommands(db: DatabaseSync, port: CaseRecordPort)
       const found = versions(caseId, uuid(recordId)); if (!found.length) fail('NOT_FOUND');
       return { contract: 'aurora.case-record-history/1', item, versions: found };
     },
-    write(input) {
+    write(input){return writeCore(input);},
+    async writeWithMaterials(value,options={}){const input=structuredClone(value);port.scope(input.workspaceId);uuid(input.caseId);uuid(input.operationId);
+      if(db.prepare('SELECT 1 FROM root_operations WHERE id=?').get(input.operationId))return port.operation(input.operationId,{action:'case-record',input},()=>fail('INVALID_STATE'));
+      if(input.action!=='create'&&input.action!=='correct'&&input.action!=='replace'){if(Object.hasOwn(input,'materials'))fail('INVALID_INPUT');return writeCore(input);}
+      const prior=input.action==='create'?[]:current(input.caseId,input.recordId).materials??[],selected=input.materials??prior.map(m=>({reference:m.reference,range:m.range})),q=await qualifyMaterialSelections(w,selected,prior,port.materialSources(),fail,options.signal);
+      return writeCore(input,q);
+    },
+  };
+  function writeCore(input:CaseRecordCommand,prepared?:{materials:MaterialReference[];verify():void}):CaseRecordReceipt {
       if (!input || typeof input !== 'object' || Array.isArray(input)) fail('INVALID_INPUT');
       port.scope(input.workspaceId); uuid(input.caseId); uuid(input.operationId); integer(input.expectedRevision);
       const action = input.action;
-      const extra = action === 'create' ? ['kind', 'content', 'detail', 'person', 'factAt', 'selectSummary']
-        : action === 'correct' || action === 'replace' ? ['recordId', 'expectedVersion', 'content', 'detail', 'person', 'factAt', 'reason', ...(action === 'replace' ? ['kind'] : [])]
+      const extra = action === 'create' ? ['kind', 'content', 'detail', 'person', 'factAt', 'selectSummary', 'materials']
+        : action === 'correct' || action === 'replace' ? ['recordId', 'expectedVersion', 'content', 'detail', 'person', 'factAt', 'reason', 'materials', ...(action === 'replace' ? ['kind'] : [])]
           : action === 'withdraw' || action === 'inactivate' ? ['recordId', 'expectedVersion', 'reason']
             : action === 'select_summary' ? ['recordId', 'expectedVersion', 'selectedVersion', 'reason'] : fail('INVALID_INPUT');
       if (Object.keys(input).some(key => !['workspaceId', 'operationId', 'caseId', 'expectedRevision', 'action', ...extra].includes(key))) fail('INVALID_INPUT');
       // Request identity includes the exact original fields and bases; no later data refills it.
       return port.operation(input.operationId, { action: 'case-record', input }, () => {
+        if(Object.hasOwn(input,'materials')&&!prepared)fail('INVALID_INPUT');prepared?.verify();
         const item = port.baseline(input.caseId, input.expectedRevision);
         const previousSummary = selections(item.id)[0] ?? null;
         const receipt = (root: CaseRoot, records: CaseRecord[], summaryChange: SummarySelection | null): CaseRecordReceipt => ({
@@ -171,7 +188,8 @@ export function createCaseRecordCommands(db: DatabaseSync, port: CaseRecordPort)
         }
         const body = contentAction ? { content: text(data.content, 20000), detail: text(data.detail ?? '', kind === 'feedback' ? 5000 : 20000, kind === 'feedback'),
           person: kind === 'decision' ? text(data.person, 200) : old?.person ?? actor.name, factAt: time(data.factAt) } : null;
-        if (action === 'correct' && old && body && ['content', 'detail', 'person', 'factAt'].every(key => old![key as keyof typeof body] === body[key as keyof typeof body])) return receipt(item, [old], null);
+        const materials=prepared?.materials??old?.materials??[];
+        if (action === 'correct' && old && body && canonicalJson(old.materials??[])===canonicalJson(materials) && ['content', 'detail', 'person', 'factAt'].every(key => old![key as keyof typeof body] === body[key as keyof typeof body])) return receipt(item, [old], null);
 
         const after = port.changedCase(item), at = after.updatedAt;
         const records: CaseRecord[] = [];
@@ -179,7 +197,7 @@ export function createCaseRecordCommands(db: DatabaseSync, port: CaseRecordPort)
         if (action === 'create' || action === 'replace') {
           record = { ...identity(item, kind), workspaceId: w, caseId: item.id, kind, version: 1, state: 'active',
             ...body!, recordedAt: at, actor, change: 'created', changeReason: reason,
-            supersedes: old ? { recordId: old.id, version: old.version } : null, replacedById: null, refs: [] };
+            supersedes: old ? { recordId: old.id, version: old.version } : null, replacedById: null, refs: [],...materialField(materials) };
           saveVersion(record); records.push(record);
           if (old) {
             const prior: CaseRecord = { ...old, version: old.version + 1, state: 'replaced', change: 'replaced', changeReason: reason,
@@ -187,7 +205,8 @@ export function createCaseRecordCommands(db: DatabaseSync, port: CaseRecordPort)
             saveVersion(prior); records.push(prior);
           }
         } else {
-          record = { ...old!, ...(body ?? {}), version: old!.version + 1, actor, recordedAt: at, changeReason: reason,
+          const {materials:_oldMaterials,...original}=old!;
+          record = { ...original, ...(body ?? {}),...materialField(materials), version: old!.version + 1, actor, recordedAt: at, changeReason: reason,
             change: action === 'correct' ? 'corrected' : action === 'withdraw' ? 'withdrawn' : 'inactivated',
             state: action === 'correct' ? old!.state : action === 'withdraw' ? 'withdrawn' : 'inactive' };
           saveVersion(record); records.push(record);
@@ -197,6 +216,6 @@ export function createCaseRecordCommands(db: DatabaseSync, port: CaseRecordPort)
         event(after, input.operationId, eventAction, record, old, selection, previousSummary, reason);
         return receipt(after, records, selection);
       });
-    },
-  };
+
+  }
 }

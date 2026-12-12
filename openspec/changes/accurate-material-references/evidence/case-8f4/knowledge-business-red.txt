@@ -1,0 +1,26 @@
+✖ RF03/09 original knowledge confirmation accepts exact Case/Goal business provenance without treating an observation as confirmed knowledge (226.460857ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 938.403613
+
+✖ failing tests:
+
+test at tests/server/knowledge-business-materials.test.ts:2:1
+✖ RF03/09 original knowledge confirmation accepts exact Case/Goal business provenance without treating an observation as confirmed knowledge (226.460857ms)
+  Error [RootCommandError]: Aurora root command: INVALID_INPUT
+      at Object.fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:67:77)
+      at parse (file:///workspace/OptraCall-Aurora/src/server/knowledge.ts:22:96)
+      at Object.confirm (file:///workspace/OptraCall-Aurora/src/server/knowledge.ts:40:44)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/knowledge-business-materials.test.ts:2:1148)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    code: 'INVALID_INPUT',
+    current: undefined
+  }

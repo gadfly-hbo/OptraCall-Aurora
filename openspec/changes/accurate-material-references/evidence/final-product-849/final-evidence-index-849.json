@@ -1,0 +1,59 @@
+{
+  "candidate": "84930ea5695cbdd68616ce24addaca9bc5823c62",
+  "tree": "0e6774cb8c8aaa85b56877a22f3e526e9d04d511",
+  "manifestSHA256": "c76879bc4b37e08fe2599f7db9825a70a635e34a09e60e8a888c50bd1b33d40f",
+  "files": {
+    "final-review-849.md": {
+      "bytes": 19102,
+      "sha256": "c22954c21e8e6ec934c6e4b8ada081bfaf9f5b62ef564754c6437c5e54e7d0ab"
+    },
+    "shared-248-matrix-final-849.md": {
+      "bytes": 226823,
+      "sha256": "753f3d055b1f57885c3b2e42e5f98812c2158e2cc7db7b8a13b0d4299f1229a8"
+    },
+    "shared-248-matrix-final-849.json": {
+      "bytes": 334361,
+      "sha256": "a86346ea6a26e2525d58ecb2c1fc78827ae94cb620f35ec6590e690956a7161e"
+    },
+    "closure-248-final-849.md": {
+      "bytes": 67505,
+      "sha256": "82d9ad089b3510fd9f6ae038a2f22b920b1fbb97e5361c69b5e75166f2da84a9"
+    },
+    "closure-248-final-849.json": {
+      "bytes": 241319,
+      "sha256": "ae23fba7d6d93bfffe1ffe47e0a91ce92662613aea34e53b330c82a9e7ff5546"
+    },
+    "review03-probes.ts": {
+      "bytes": 4324,
+      "sha256": "529f21ed75337231d4946d659ea64ada5142ed1c6186c6495d05335e2605dbc3"
+    },
+    "review03-probes.log": {
+      "bytes": 1718,
+      "sha256": "64100fe1287b9817a0763b810ec4ca995c944066529fec090b40c20d48555158"
+    },
+    "run48954069185-node25.log": {
+      "bytes": 138541,
+      "sha256": "7860574e00a8cbe7f9561e466faaaca5abd2d9593719787cee42f8fdfced7e37"
+    },
+    "run48954069185-node26.log": {
+      "bytes": 32715005,
+      "sha256": "4d97130e243a270def1582542192f27cb2a19dcb56613e558c106dc680e16a0e"
+    },
+    "independent849-frames/frames.json": {
+      "bytes": 223253,
+      "sha256": "ecfdd38e085c4185b0638cee26d8f5aa4bf2e1a9f39db65937ca288dce9bbf37"
+    },
+    "independent849-frames/dom-css.json": {
+      "bytes": 118744,
+      "sha256": "31c5e0141cca19be125e20780fdcd12adacfe36474b894084e633d9813bf367b"
+    },
+    "shared849-frames/frames.json": {
+      "bytes": 14254,
+      "sha256": "63c243a372a46628264b70eff52a65af1f0588bf6cdc8bc5fbf17c3109681f3b"
+    }
+  },
+  "independentFrames": 13,
+  "independentDOMRecords": 13,
+  "sharedFramesReconstructed": 24,
+  "sharedFramesPersonallyViewed": 13
+}

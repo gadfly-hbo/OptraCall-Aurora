@@ -1,0 +1,2 @@
+src/server/root-commands.ts(326,234): error TS2304: Cannot find name 'CaseRoot'.
+src/server/root-commands.ts(326,292): error TS2304: Cannot find name 'CaseRoot'.

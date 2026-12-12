@@ -1,0 +1,51 @@
+{
+  "schema_id": "urn:knowledge-semantics:0.1",
+  "schema_version": "0.1.0",
+  "objects": [
+    {
+      "id": "synthetic-field-mapping",
+      "type": "field_mapping",
+      "name": "合成状态字段映射",
+      "source_refs": [
+        "synthetic-source"
+      ],
+      "conditions": [
+        "仅合成合同测试"
+      ],
+      "limitations": [
+        "不是实际企业规则或真实收益证据"
+      ],
+      "data_source": "本包合成 JSON",
+      "field_pointer": "/synthetic_record/status",
+      "business_meaning": "只描述合成字段，不授予任何数据库读取能力"
+    }
+  ],
+  "statements": [
+    {
+      "statement_id": "synthetic-field-mapping-relation",
+      "assertion_kind": "explicit",
+      "subject": {
+        "id": "synthetic-field-mapping"
+      },
+      "predicate": "maps_to",
+      "object": {
+        "external": {
+          "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+          "item_id": "synthetic-definition",
+          "item_version": 1,
+          "expected_fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073"
+        },
+        "object_id": "synthetic-definition"
+      },
+      "source_refs": [
+        "synthetic-source"
+      ],
+      "conditions": [
+        "仅合成测试"
+      ],
+      "limitations": [
+        "未做专业质量评价"
+      ]
+    }
+  ]
+}

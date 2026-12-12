@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "frame",
+    "name": "refs-product-vertical-failure",
+    "sha256": "4ba9cd0b1c30b103fa82842f9c523e562af9e30d9ced9414cd93b1b1872794fe",
+    "bytes": 144367,
+    "parts": 65,
+    "url": "http://127.0.0.1:36783/tasks/9b61545b-2393-413c-9a12-c97bceddba6e",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "bff08a68f5e16b40b6ca75f329f7b780b167b9ff",
+    "identity": "diagnostic original product, failed path, not delivery proof"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-product-new-task-failure",
+    "sha256": "d0b29a2f148e08d2fb0b9c54c3cf5ad4a695ab4b669d7a410a48fa27a6feb924",
+    "bytes": 163957,
+    "parts": 73,
+    "url": "http://127.0.0.1:38201/mail",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "bff08a68f5e16b40b6ca75f329f7b780b167b9ff",
+    "identity": "diagnostic original product; failed path, not delivery proof"
+  }
+]

@@ -1,3 +1,9 @@
+import type {MaterialSelection} from '../shared/material-contracts.ts';
+import {materialSelections,sameMaterialSelections} from './brief-editor-model.ts';
+import type {BriefEditorState} from './brief-editor-model.ts';
+export type {BriefEditorState} from './brief-editor-model.ts';
+export {validEditor} from './brief-editor-model.ts';
+import {validEditor} from './brief-editor-model.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {BriefDraftInput,BriefSaveInput,BriefSelection,BriefView,BriefVersion,BriefReceipt} from '../shared/brief-contracts.ts';
 import type {TaskDetail} from '../shared/task-contracts.ts';
@@ -7,17 +13,15 @@ import {ManagementClientError,managementValidation as v} from './management-api.
 import {savePreference,readPreference} from './ui.tsx';
 
 const api=createBriefClient();
-export interface BriefEditorState {body:string;references:BriefSelection[];reason:string;providedBy:string;baseVersion:number;baseTaskRevision:number;draftRevision:number}
+
 export interface BriefGuard {taskRevision:number;version:number;draftRevision:number;generation:number;start:BriefEditorState;saved:BriefVersion|null;cancelled:boolean;abort:AbortController}
 export function cancelBriefGuard(g:BriefGuard|null){if(g){g.cancelled=true;g.abort.abort();}}
-interface Replacement {body:string;providedBy:string;references?:(BriefSelection|BriefVersion['references'][number])[];resetReason?:boolean}
+interface Replacement {body:string;providedBy:string;materials?:MaterialSelection[];references?:(BriefSelection|BriefVersion['references'][number])[];resetReason?:boolean}
 type Input=BriefDraftInput|BriefSaveInput;
 interface Pending {input:Input;thenSave:boolean;taskName?:string}
-function editorFrom(view:BriefView):BriefEditorState{const s=view.draft??view.current;return {body:s?.body??'',references:(s?.references??[]).map(briefSelection),reason:view.draft?.reason??'',providedBy:s?.providedBy??'',baseVersion:view.draft?.baseVersion??view.current?.version??0,baseTaskRevision:view.draft?.baseTaskRevision??view.item.revision,draftRevision:view.draft?.revision??0};}
-export function validEditor(x:unknown,w:string,c:string|null):x is BriefEditorState{
- return v.record(x)&&v.str(x.body)&&v.str(x.reason)&&v.str(x.providedBy)&&v.integer(x.baseVersion)&&x.baseVersion>=0&&v.integer(x.baseTaskRevision)&&x.baseTaskRevision>0&&v.integer(x.draftRevision)&&x.draftRevision>=0&&Array.isArray(x.references)&&x.references.length<=64&&x.references.every(r=>v.record(r)&&r.workspaceId===w&&(r.kind==='input'?v.id(r.id)&&v.str(r.title)&&v.str(r.note)&&v.str(r.url):r.caseId===c&&v.id(r.recordId)&&v.integer(r.version)&&r.version>0&&(r.kind==='decision'||r.kind==='case_agreement'||r.kind==='agreement'&&v.id(r.projectId))));
-}
-function same(a:Pick<BriefEditorState,'body'|'references'|'reason'|'providedBy'>,b:Pick<BriefEditorState,'body'|'references'|'reason'|'providedBy'>){return a.body===b.body&&JSON.stringify(a.references.map(briefSelection))===JSON.stringify(b.references.map(briefSelection))&&a.reason===b.reason&&a.providedBy===b.providedBy;}
+function editorFrom(view:BriefView):BriefEditorState{const s=view.draft??view.current;return {body:s?.body??'',references:(s?.references??[]).map(briefSelection),...(s?.materials?.length?{materials:materialSelections(s.materials)}:{}),reason:view.draft?.reason??'',providedBy:s?.providedBy??'',baseVersion:view.draft?.baseVersion??view.current?.version??0,baseTaskRevision:view.draft?.baseTaskRevision??view.item.revision,draftRevision:view.draft?.revision??0};}
+
+function same(a:Pick<BriefEditorState,'body'|'references'|'materials'|'reason'|'providedBy'>,b:Pick<BriefEditorState,'body'|'references'|'materials'|'reason'|'providedBy'>){return a.body===b.body&&JSON.stringify(a.references.map(briefSelection))===JSON.stringify(b.references.map(briefSelection))&&sameMaterialSelections(a.materials,b.materials)&&a.reason===b.reason&&a.providedBy===b.providedBy;}
 function tabId(){try{const key='aurora.brief.editor-tab';let id=sessionStorage.getItem(key);if(!id){id=crypto.randomUUID();sessionStorage.setItem(key,id);}return id;}catch{return null;}}
 export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)=>void,recoveryId?:string){
  const w=detail.item.workspaceId,id=detail.item.id,c=detail.item.caseId;
@@ -65,7 +69,7 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
   }
  }
  async function upload(thenSave=false){const e=editorRef.current;if(!e)throw new ManagementClientError('INVALID_INPUT');if(!needsUpload(e))return;
-  await perform({input:{workspaceId:w,id,operationId:crypto.randomUUID(),expectedDraftRevision:e.draftRevision,baseVersion:e.baseVersion,baseTaskRevision:e.baseTaskRevision,body:e.body,references:e.references.map(briefSelection),reason:e.reason,providedBy:e.providedBy},thenSave});
+  await perform({input:{workspaceId:w,id,operationId:crypto.randomUUID(),expectedDraftRevision:e.draftRevision,baseVersion:e.baseVersion,baseTaskRevision:e.baseTaskRevision,body:e.body,references:e.references.map(briefSelection),...(e.materials===undefined?{}:{materials:materialSelections(e.materials)}),reason:e.reason,providedBy:e.providedBy},thenSave});
  }
  async function save(recover=false){const life=lifetime.current;if(!live(life)||started.current||stale||storageFailure||!viewRef.current||readFailure)return;started.current=true;setBusy(true);
   try{if(recover&&pendingRef.current){const p=pendingRef.current;await perform(p,true);if(!live(life))return;if(!('body' in p.input)){setEditing(false);return;}if(!p.thenSave)return;}
@@ -85,7 +89,7 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
  }
  async function replace(version:Replacement,label:string,g:BriefGuard|null){
   const life=lifetime.current;if(!live(life)||!g||g.cancelled||!viewRef.current||pendingRef.current||started.current)return false;
-  const candidate:BriefEditorState={...g.start,body:version.body,providedBy:version.providedBy,references:version.references===undefined?g.start.references:version.references.map(briefSelection),reason:version.resetReason?'':g.start.reason};
+  const candidate:BriefEditorState={...g.start,body:version.body,providedBy:version.providedBy,references:version.references===undefined?g.start.references:version.references.map(briefSelection),...(version.materials===undefined&&version.references===undefined?{}:{materials:materialSelections(version.materials)}),reason:version.resetReason?'':g.start.reason};
   started.current=true;setBusy(true);
   try{
    const fresh=await api.view(w,id,g.abort.signal);if(!live(life)||g.cancelled)return false;accept(fresh);setReadFailure(false);const v=viewRef.current!,e=editorRef.current;
@@ -98,7 +102,7 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
   }catch{if(!live(life)||g.cancelled)return false;backup('暂不可核时保留的未采用候选 · '+label,candidate);setReadFailure(true);return false;}
   finally{started.current=false;if(live(life))setBusy(false);}
  }
- const dirty=!!editor&&(!view?.current||editor.body!==view.current.body||JSON.stringify(editor.references.map(briefSelection))!==JSON.stringify(view.current.references.map(briefSelection)));
+ const dirty=!!editor&&(!view?.current||editor.body!==view.current.body||JSON.stringify(editor.references.map(briefSelection))!==JSON.stringify(view.current.references.map(briefSelection))||!sameMaterialSelections(editor.materials,view.current.materials));
  const conflict=!!editor&&!!view&&(editor.baseVersion!==(view.current?.version??0)||editor.baseTaskRevision!==view.item.revision||editor.draftRevision!==(view.draft?.revision??0));
  return {view,editor,editing,edit,change,setEditing,pending,busy,failure,readFailure,storageFailure,dirty,conflict,backups,backup,guard,replace,save,rebase,refresh:()=>{setEpoch(n=>n+1);},canRecover:!!view&&!stale&&!readFailure&&!storageFailure&&!busy,canWrite:!!view&&view.item.revision>=detail.item.revision&&!stale&&!readFailure&&!storageFailure&&!pending&&!busy};
 }

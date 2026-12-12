@@ -1,0 +1,70 @@
+{
+  "candidate": "5099e5fda00ae1ecd318c0208ed9a5f3dde2fc83",
+  "pr": 69,
+  "prCheckout": "e3976946fa1af7c059d5a76376510ee1772bc333",
+  "main": "b1306fb60ab870f6886442f90fa7ceabdd40955f",
+  "tree": "72c408334b586c6b310731803d1733221a44904c",
+  "logs": [
+    {
+      "phase": "head",
+      "node": 25,
+      "run": 48929176879,
+      "job": 150486957588,
+      "bytes": 129642,
+      "rawSha256": "a5c6aa533f2e24e280d81f4368de96cd46760146f12d03b0356f2656686d52fd",
+      "gzipSha256": "0dfc4a218fdddaeaa150b8f9a9bb8480139b8a0c69c228a430d84c39efd3f4ce"
+    },
+    {
+      "phase": "head",
+      "node": 26,
+      "run": 48929176879,
+      "job": 150486957421,
+      "bytes": 15980140,
+      "rawSha256": "6b55aa97ef330631e7446bd303b23f7eeffad0dd68ea6c5f5b460ab9bd06777d",
+      "gzipSha256": "2793ee1d4064df1025b1e8bb9f697718686fc9ce6057ee37d45ed1e151303633"
+    },
+    {
+      "phase": "pr",
+      "node": 25,
+      "run": 48930793163,
+      "job": 150492294126,
+      "bytes": 131355,
+      "rawSha256": "cf93314babcc30b7a8afbc3852b95f46b5e151d84765efdfa1f79f6558f01a25",
+      "gzipSha256": "eede946cc126e3e4b234cf3a8d3bae748dc505f1528f862f89dfaf9fa0e2b48e"
+    },
+    {
+      "phase": "pr",
+      "node": 26,
+      "run": 48930793163,
+      "job": 150492294381,
+      "bytes": 15987469,
+      "rawSha256": "c52def4fad8db3d80f8760265c2db35a66f57a94a394e7858e11e276a078fd97",
+      "gzipSha256": "8c219faa2ed90df0158cb50ab47234386b0890ce9c867f8bc3b9686f9a22e1cf"
+    },
+    {
+      "phase": "main",
+      "node": 25,
+      "run": 48931474251,
+      "job": 150494539029,
+      "bytes": 128634,
+      "rawSha256": "f85e40d55a90c00fa4579e4179483b2c555b4e5f192dc2d54df2d9502de0c228",
+      "gzipSha256": "249b9376b337cdfa4eb4f657d256fcc3b3aa60bec1686469208f106bb1f9b958"
+    },
+    {
+      "phase": "main",
+      "node": 26,
+      "run": 48931474251,
+      "job": 150494538741,
+      "bytes": 15988016,
+      "rawSha256": "b62d6a8c1db005b4a0ae2fa3d218589f85085bdbe342ed263f35db926bb0e08b",
+      "gzipSha256": "ae870da8bdad9dd295b8b5de55f6c7b9f116a9d99ab0f4e165fa2b6ed2aba081"
+    }
+  ],
+  "coreEach": 421,
+  "browserNode26": 222,
+  "fail": 0,
+  "cancelled": 0,
+  "scope": "G本域工程交付；G48后续REFS/WH/PIA消费者不冒完成",
+  "PNG": "head74 original frames, including explicitly identified frozen prototype and actual product; original identities in head-frames.json. PR/main74 each can be rebuilt from gzip CLI with exact parts/bytes/SHA; per-phase metadata retained",
+  "limitation": "source observation reader one animation mid-state retained but not stable visual evidence; old MAIL UNKNOWN unchanged"
+}

@@ -1,0 +1,16 @@
+✔ RF08 a followup may explicitly reuse original requirements without inheriting execution/delivery/acceptance/done, while default is empty (170.667023ms)
+✔ RF08 source-specific ordinary Task draft keys exclude user summary/body and preparing knowledge never assigns external confirmation (2.087854ms)
+✔ RF10 true main22 migrates additively: all 77 original DDL /244 rows and23 original files retained with empty material relations (329.20984ms)
+✔ RF10 additive material migration fault rolls back DDL and preserves exact schema22 facts; retry uses current data (262.521318ms)
+✔ RF10 actual populated23 additively migrates24 with exact 79 original tables/300 rows/24 files, original5 materials/2 provided/operations and fingerprint (330.17467ms)
+✔ RF10 actual23 new Case material schema fault rolls back to original23 with saved material manifests intact (272.572363ms)
+✔ RF06 exact saved material usage deduplicates same Case/Task across slots/ranges and separates mainGoal, historical and unpublished drafts (189.329388ms)
+✔ RF05 exact version choices list original metadata and fingerprints without substituting current title or loading knowledge body (147.152241ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4421.629421

@@ -1,0 +1,39 @@
+✔ RF02/09 Case original record material-only correction, replacement/state/history and original operation replay survive reopen (230.46064ms)
+✔ RF02/09 Case agreement and node materials create original versions, omitted field preserves selected scope, failure leaves root and receipt untouched (84.099191ms)
+✔ RF02 Case extra material version is separate from mainG, deduplicated exact sources, clear/history/CAS and receipts remain original (79.697058ms)
+✔ I02B: real HTTP persists exact summary/history, protects input and resolves the original operation after restart (295.949242ms)
+✔ I02B: independent decisions persist and replay returns the exact original record receipt (176.567995ms)
+✔ I02B: correction, replacement and withdrawal preserve exact originals and unrelated decisions (74.037151ms)
+✔ I02B: summary locks an exact feedback version and never follows corrections or inactivation (78.248776ms)
+✔ I02B: closed Case permits facts/corrections while stale forms and new business decisions are blocked (74.290488ms)
+✔ I02B: no-op, real connection CAS, scope and factual-time validation share the same authority (97.934887ms)
+✔ I02B: event failure rolls back record, summary, root revision, number and operation as one unit (72.741759ms)
+✔ I02B: lost COMMIT acknowledgement quarantines record reads/writes and restart finds original compound result (90.674045ms)
+✔ I02B: database independently protects exact versions, record kinds and feedback-only summary references (65.913608ms)
+✔ I02B: invalid Unicode is rejected before SQLite can silently replace original text; valid Unicode round-trips exactly (61.689522ms)
+✔ XF02/03: Case owns stable nodes and exact agreement versions across reopening (165.170512ms)
+✔ XF05: active Project creation is retired without creating a counter, root or receipt (57.82375ms)
+✔ XF01/03/04/05: populated v10 preserves every original row, duplicate origins and exact receipts; fixed backup restores (424.056235ms)
+✔ XF04: Case agreement exact identity persists in new Task, Brief and manual without following current (76.247581ms)
+✔ XF02: explicit Task basis freezes same-Case revision; facts, no-op, closure and immutable schema resist forgery (93.831616ms)
+✔ XF01: migration interruption and unavailable fixed backup leave all original rows, receipts and file bytes intact (540.016681ms)
+✔ XF05: all retired Project write channels reject without changing original rows; original exact reader stays usable (316.864048ms)
+✔ XF01: populated historical schema2–10 rows retain typed values, opaque JSON and exact IDs through the current migration (1890.059604ms)
+✔ XF01: lost migration COMMIT acknowledgement exposes no Host capability; explicit reopen verifies the one committed upgrade (290.503784ms)
+✔ RF10 true main22 migrates additively: all 77 original DDL /244 rows and23 original files retained with empty material relations (325.464854ms)
+✔ RF10 additive material migration fault rolls back DDL and preserves exact schema22 facts; retry uses current data (327.766467ms)
+✔ RF10 actual populated23 additively migrates24 with exact 79 original tables/300 rows/24 files, original5 materials/2 provided/operations and fingerprint (287.807334ms)
+✔ RF10 actual23 new Case material schema fault rolls back to original23 with saved material manifests intact (325.67212ms)
+✔ I01: new workspace has independent empty roots and current schema (127.799554ms)
+✔ I01: known skeleton v1 upgrades without replacing workspace or metadata (85.071157ms)
+✔ I01: unexpected trigger in v1 is rejected before any schema upgrade (10.072606ms)
+✔ I01: write-lock failure during upgrade preserves v1 bytes; a later explicit open can upgrade (5082.944148ms)
+✔ I01: failed writable reopen preserves the real initialization error instead of double-close masking it (95.167433ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15970.058596

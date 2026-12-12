@@ -1,3 +1,4 @@
+import type {MaterialReference,MaterialSelection} from './material-contracts.ts';
 import type {LocalActor,TaskRoot} from './root-contracts.ts';
 import type {TaskReference} from './task-contracts.ts';
 
@@ -5,19 +6,19 @@ export type BriefSelection = TaskReference | {kind:'input';workspaceId:string;id
 export type BriefReference = (TaskReference & {role:'basis'|'constraint';coverage:'full';metadata:{label:string;recordedAt:string;recordedBy:string}})
   | {kind:'input';workspaceId:string;id:string;title:string;note:string;url:string;role:'input';coverage:'metadata'|'link'};
 export interface BriefVersion {
-  id:string;workspaceId:string;taskId:string;caseId:string|null;version:number;body:string;references:BriefReference[];
+  id:string;workspaceId:string;taskId:string;caseId:string|null;version:number;body:string;references:BriefReference[];materials?:MaterialReference[];
   reason:string;providedBy:string;savedAt:string;actor:LocalActor;
 }
 export interface BriefDraft {
   id:string;workspaceId:string;taskId:string;actor:LocalActor;revision:number;baseVersion:number;baseTaskRevision:number;
-  body:string;references:BriefReference[];reason:string;providedBy:string;updatedAt:string;
+  body:string;references:BriefReference[];materials?:MaterialReference[];reason:string;providedBy:string;updatedAt:string;
 }
 export interface BriefView {
   contract:'aurora.brief/1';item:TaskRoot;actor:LocalActor;current:BriefVersion|null;draft:BriefDraft|null;
 }
 export interface BriefDraftInput {
   workspaceId:string;operationId:string;id:string;expectedDraftRevision:number;baseVersion:number;baseTaskRevision:number;
-  body:string;references:BriefSelection[];reason:string;providedBy:string;
+  body:string;references:BriefSelection[];materials?:MaterialSelection[];reason:string;providedBy:string;
 }
 export interface BriefSaveInput {workspaceId:string;operationId:string;id:string;expectedRevision:number;expectedVersion:number;draftRevision:number}
 export interface BriefReceipt {
@@ -30,10 +31,12 @@ export interface BriefCommands {
   history(workspaceId:string,id:string,before?:number):BriefHistory;
   caseAgreementUsage(workspaceId:string,caseId:string,recordId:string,version:number):BriefCaseAgreementUsage;
   agreementUsage(workspaceId:string,projectId:string,recordId:string,version:number):BriefAgreementUsage;
+  saveMaterialDraft(input:BriefDraftInput,options?:{signal?:AbortSignal}):Promise<BriefReceipt>;
+  saveMaterialVersion(input:BriefSaveInput,options?:{signal?:AbortSignal}):Promise<BriefReceipt>;
   saveDraft(input:BriefDraftInput):BriefReceipt;
   save(input:BriefSaveInput):BriefReceipt;
 }
-export type BriefSummary=Omit<BriefVersion,'body'|'references'>&{referenceCount:number};
+export type BriefSummary=Omit<BriefVersion,'body'|'references'|'materials'>&{referenceCount:number};
 export interface BriefHistory {contract:'aurora.brief-history/1';item:TaskRoot;versions:BriefSummary[];next:number|null}
 export interface BriefAgreementUsage {contract:'aurora.brief-agreement-usage/1';workspaceId:string;projectId:string;recordId:string;version:number;tasks:{task:TaskRoot;versions:number[]}[]}
 

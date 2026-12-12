@@ -1,0 +1,28 @@
+{
+  "candidate": "6653203982d8492fb36c05f44daa845e0e7bbc66",
+  "run": 48939135500,
+  "jobs": {
+    "25": 150519598780,
+    "26": 150519598569
+  },
+  "perNodeCore": 434,
+  "node26Browser": 224,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "auditHigh": 0,
+  "frames": 18,
+  "scope": "actual frozen04 and unchanged production reading before new material UI; not new UI delivery",
+  "files": [
+    {
+      "node": "25",
+      "bytes": 132572,
+      "sha256": "dd51f87eb06d425d8de5b45c20760fbeda98201824bb05fb8589826a5ed60fd4"
+    },
+    {
+      "node": "26",
+      "bytes": 20470765,
+      "sha256": "83a563f9257dabdd0d06c02e11004cdfc45089c7036f80f4aa10aa3db8ec9488"
+    }
+  ]
+}

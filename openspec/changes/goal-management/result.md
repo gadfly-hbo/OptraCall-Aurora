@@ -133,3 +133,7 @@ e8e6b5c0dc83b3a821f8e978851a2809f000b219/run48927039422，Node25 job150479946258
 在原精确endpoint保留page控制，并用SDK公开context.route作为兜底，共享同held真实请求/释放后continue，不伪造Task响应；新增实际request/response/failed/scope观测。原新旧document/heldHits>0/禁用/POST1/history及15s守门全部保留。在禁用断言后冻结当时实际await held的请求集合，释放后await该集合各Request.response，至少一个真实GET200且Request.timing.startTime>=新performance.timeOrigin；release后才到的请求不算控制证据。Playwright1.57类型/源码证实timing在响应前初始0，所以不在handler未响应时筛新document或置假成功。非作者已逐行核无新增循环等待/断言削弱；新正常CI仍待实测，不称控制增强已成功或旧UNKNOWN已根治。
 
 另按明确G02-4覆盖核对，先前真实source端口/IO反例、接线和共享KLOCAL UI已有证据，但新Goal表单picker实际选已确认知识再保存未独立操作过，未伪称已有该条实跑。原样运输非作者867161单一正常浏览器纵向probe：真实知识v1→Goal定义picker取消0写/选入/原文预填/关开/预览/保存→观察picker保稿→知识v2→原定义/观察来源仍v1→实际保存/重开/准确reader→只注入原读取503分态保定位、解除后原位重试。核准确FP/版本及原POST次数、无额外Case/Task/知识、无pageerror；不扩大产品/SDK，不用缓存名异常probe冒作资格证据，也未先称该新probe通过。
+
+## 最终工程结案（覆盖上文当时待办状态）
+
+PR69已squash至main b1306fb60ab870f6886442f90fa7ceabdd40955f；工单68最终7644658001已全文精确回读并closed/completed。完整候选5099、PR合成e397694、main b130树同为72c408334b586c6b310731803d1733221a44904c，实际六jobs各Node421核心/Node26正常222浏览器全PASS，原CLI及parts/bytes/SHA验证74图/独立48G/24CA/12GG报告和精确回执见[evidence/final-delivery/index.json](evidence/final-delivery/index.json)。PR前在chat展示明确5099四张真实产品图与完整矩阵，连续授权免等待，不伪称用户单独验收。原所有RED/FAIL/UNKNOWN/不适用探针/一张动画中途图局限均保留；新MAIL实际守门通过不解释旧取消根因。后续REFS/WH/PIA继续，G全消费者/KLOCAL仍partial，不称阶段3/4/0.1完成；两Mac未操作。当前末批静态随REFS首包归档，不递归新开G文档PR。

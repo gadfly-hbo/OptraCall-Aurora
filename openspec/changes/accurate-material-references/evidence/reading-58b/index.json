@@ -1,0 +1,29 @@
+{
+  "head": "58b432a5587f2a3d0930e186a6109ae7731dac32",
+  "run": 48932964645,
+  "coreEach": 421,
+  "browser": {
+    "total": 223,
+    "pass": 222,
+    "fail": 1,
+    "cancelled": 0
+  },
+  "failure": "frozen reading script selected review Task t03 and sought absent edit action in mail response view; not a product defect or completed frozen reading",
+  "logs": [
+    {
+      "node": 25,
+      "job": 150499456904,
+      "bytes": 129700,
+      "sha256": "dd860d545bf9e9dd318e169907ab9f9cb815b04e6e52d64b1db15eaed38084f5"
+    },
+    {
+      "node": 26,
+      "job": 150499456387,
+      "bytes": 16818038,
+      "sha256": "57203e86a8e3b1bd2f9bf2be218acd2cbb200221a6a19df926ecb9b23d38fd04"
+    }
+  ],
+  "originalFrames": 2,
+  "rootViewed": "refs-frozen-task-materials-1440; selector diagnosis based on actual screen and DOM",
+  "prefix": "AURORA_REFS_READING"
+}

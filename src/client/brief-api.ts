@@ -1,3 +1,4 @@
+import {materialReferences} from './material-api.ts';
 import type {BriefVersion,BriefDraft,BriefView,BriefReceipt,BriefSelection,BriefReference,BriefDraftInput,BriefSaveInput,BriefHistory,BriefAgreementUsage} from '../shared/brief-contracts.ts';
 import {taskRoot} from './task-api.ts';
 import {createManagementClient,ManagementClientError,managementValidation as v} from './management-api.ts';
@@ -14,10 +15,10 @@ function references(value:unknown,w:string,c:string|null):value is BriefReferenc
 }
 function actor(value:unknown){return v.record(value)&&value.kind==='local'&&v.owner(value);}
 export function briefVersion(value:unknown,w:string,t:string,c:string|null):value is BriefVersion{
- return v.record(value)&&v.id(value.id)&&value.workspaceId===w&&value.taskId===t&&(value.caseId===null||value.caseId===c)&&v.integer(value.version)&&value.version>0&&v.str(value.body)&&v.str(value.reason)&&v.str(value.providedBy)&&v.instant(value.savedAt)&&actor(value.actor)&&references(value.references,w,c);
+ return v.record(value)&&v.id(value.id)&&value.workspaceId===w&&value.taskId===t&&(value.caseId===null||value.caseId===c)&&v.integer(value.version)&&value.version>0&&v.str(value.body)&&v.str(value.reason)&&v.str(value.providedBy)&&v.instant(value.savedAt)&&actor(value.actor)&&references(value.references,w,c)&&(value.materials===undefined||materialReferences(value.materials,w));
 }
 function draft(value:unknown,w:string,t:string,c:string|null):value is BriefDraft{
- return v.record(value)&&v.id(value.id)&&value.workspaceId===w&&value.taskId===t&&actor(value.actor)&&v.integer(value.revision)&&value.revision>0&&v.integer(value.baseVersion)&&value.baseVersion>=0&&v.integer(value.baseTaskRevision)&&value.baseTaskRevision>0&&v.str(value.body)&&v.str(value.reason)&&v.str(value.providedBy)&&v.instant(value.updatedAt)&&references(value.references,w,c);
+ return v.record(value)&&v.id(value.id)&&value.workspaceId===w&&value.taskId===t&&actor(value.actor)&&v.integer(value.revision)&&value.revision>0&&v.integer(value.baseVersion)&&value.baseVersion>=0&&v.integer(value.baseTaskRevision)&&value.baseTaskRevision>0&&v.str(value.body)&&v.str(value.reason)&&v.str(value.providedBy)&&v.instant(value.updatedAt)&&references(value.references,w,c)&&(value.materials===undefined||materialReferences(value.materials,w));
 }
 export function briefView(value:unknown,w:string,id:string):value is BriefView{
  return v.record(value)&&value.contract==='aurora.brief/1'&&taskRoot(value.item)&&value.item.workspaceId===w&&value.item.id===id&&actor(value.actor)&&(value.current===null||briefVersion(value.current,w,id,value.item.caseId))&&(value.draft===null||draft(value.draft,w,id,value.item.caseId)&&v.record(value.actor)&&value.draft.actor.id===value.actor.id);

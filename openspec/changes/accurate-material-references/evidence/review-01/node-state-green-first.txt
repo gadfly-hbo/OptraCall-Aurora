@@ -1,0 +1,27 @@
+✖ RF05/06/07 cancelled and restored Case nodes disclose original versus current state without changing an old body hash or content identity (121.950441ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 646.029521
+
+✖ failing tests:
+
+test at tests/server/material-planning-state.test.ts:2:1
+✖ RF05/06/07 cancelled and restored Case nodes disclose original versus current state without changing an old body hash or content identity (121.950441ms)
+  Error [RootCommandError]: Aurora root command: INVALID_INPUT
+      at Object.fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:68:77)
+      at keys (file:///workspace/OptraCall-Aurora/src/server/case-planning.ts:16:173)
+      at writeCore (file:///workspace/OptraCall-Aurora/src/server/case-planning.ts:35:4)
+      at Object.write (file:///workspace/OptraCall-Aurora/src/server/case-planning.ts:24:23)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/material-planning-state.test.ts:2:628)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    code: 'INVALID_INPUT',
+    current: undefined
+  }

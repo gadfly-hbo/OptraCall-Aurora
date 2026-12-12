@@ -1,0 +1,25 @@
+✖ RF05/06/07 cancelled and restored Case nodes disclose original versus current state without changing an old body hash or content identity (192.44797ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 889.861816
+
+✖ failing tests:
+
+test at tests/server/material-planning-state.test.ts:2:1
+✖ RF05/06/07 cancelled and restored Case nodes disclose original versus current state without changing an old body hash or content identity (192.44797ms)
+  AssertionError [ERR_ASSERTION]: selected exact restoration record keeps its own original action and reason
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/material-planning-state.test.ts:2:2082)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

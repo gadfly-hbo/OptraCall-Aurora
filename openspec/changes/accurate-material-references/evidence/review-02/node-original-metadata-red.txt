@@ -1,0 +1,28 @@
+✖ RF05/06/07 cancelled and restored Case nodes disclose original versus current state without changing an old body hash or content identity (185.325887ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 860.440045
+
+✖ failing tests:
+
+test at tests/server/material-planning-state.test.ts:2:1
+✖ RF05/06/07 cancelled and restored Case nodes disclose original versus current state without changing an old body hash or content identity (185.325887ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(before.warnings.some(x=>x.includes('原状态：待处理')&&x.includes('原动作：创建节点')))
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/material-planning-state.test.ts:2:1095)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

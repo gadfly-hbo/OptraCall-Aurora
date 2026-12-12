@@ -1,0 +1,39 @@
+[
+  {
+    "kind": "frame",
+    "name": "refs-frozen-initial-mail-1440",
+    "sha256": "cbc4deb17e326b3b49caa539041da22e4b1f81f499272679997b6723605d852f",
+    "bytes": 263782,
+    "parts": 160,
+    "url": "http://127.0.0.1:44581/#home",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [],
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "sourceCommit": "58b432a5587f2a3d0930e186a6109ae7731dac32",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "frozen04 actual browser reading; prototype synthetic browser storage, not product proof"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-frozen-task-materials-1440",
+    "sha256": "265b050393499103912a6f145ac38752f371b0c00fd9661cae42d216aa2008ce",
+    "bytes": 315133,
+    "parts": 191,
+    "url": "http://127.0.0.1:44581/#home",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "structure": [],
+    "frozenSHA256": "d99f83f3221d8be7cee41efd8ce1ed12ea2937526f230e068c8700d9a6f179d2",
+    "sourceCommit": "58b432a5587f2a3d0930e186a6109ae7731dac32",
+    "browser": "158.0.8127.88",
+    "node": "v26.14.0",
+    "identity": "frozen04 actual browser reading; prototype synthetic browser storage, not product proof",
+    "taskId": "t03"
+  }
+]

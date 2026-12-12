@@ -1,0 +1,12 @@
+✔ RF02/09 Case original record material-only correction, replacement/state/history and original operation replay survive reopen (234.599071ms)
+✔ RF02/09 Case agreement and node materials create original versions, omitted field preserves selected scope, failure leaves root and receipt untouched (90.380467ms)
+✔ RF10 actual populated23 additively migrates24 with exact 79 original tables/300 rows/24 files, original5 materials/2 provided/operations and fingerprint (338.213388ms)
+✔ RF10 actual23 new Case material schema fault rolls back to original23 with saved material manifests intact (368.345ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2315.690416

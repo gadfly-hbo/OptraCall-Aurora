@@ -1,0 +1,27 @@
+{
+  "candidate": "1dee2dc62bb6f48a3dd143bec1475db0f609ccf9",
+  "run": 48938299355,
+  "jobs": {
+    "25": 150516865241,
+    "26": 150516865443
+  },
+  "perNode": {
+    "core": 431,
+    "pass": 423,
+    "fail": 8,
+    "cancelled": 0
+  },
+  "cause": "6 expected current schema/signature/table-list assertions not updated;2 legacy-schema paths wrongly queried new material table. Four NUL subtests pass on actual Node25. No browser reached. Corrected targeted36 tests passed; full re-run pending.",
+  "files": [
+    {
+      "node": "25",
+      "bytes": 157131,
+      "sha256": "13b48c0dfc6f0dc5a14cd228f08a440106a9a9367f88b72bb01d8db073bdc917"
+    },
+    {
+      "node": "26",
+      "bytes": 158045,
+      "sha256": "20866b3d38a414a97be2a110a29d47c3e406539b16cecf8010754094584c33c1"
+    }
+  ]
+}

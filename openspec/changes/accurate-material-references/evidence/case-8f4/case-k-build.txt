@@ -1,0 +1,706 @@
+runtime: failed to create new OS thread (have 5 already; errno=11)
+runtime: may need to increase max user processes (ulimit -u)
+fatal error: newosproc
+
+runtime stack:
+runtime.throw({0xa990be?, 0x13cf89d3bd88?})
+	runtime/panic.go:1229 +0x48 fp=0x13cf89d3bd60 sp=0x13cf89d3bd30 pc=0x485e28
+runtime.newosproc(0x13cf8a981808)
+	runtime/os_linux.go:199 +0x165 fp=0x13cf89d3bdd0 sp=0x13cf89d3bd60 pc=0x449f85
+runtime.newm1(0x13cf8a981808)
+	runtime/proc.go:2927 +0xbf fp=0x13cf89d3be10 sp=0x13cf89d3bdd0 pc=0x454d3f
+runtime.newm(0x0?, 0x13cf89d40008, 0x100000000?)
+	runtime/proc.go:2902 +0x125 fp=0x13cf89d3be40 sp=0x13cf89d3be10 pc=0x454c05
+runtime.startm(0x13cf89d40008?, 0x0, 0x0)
+	runtime/proc.go:3096 +0x130 fp=0x13cf89d3be88 sp=0x13cf89d3be40 pc=0x4551d0
+runtime.handoffp(0x13cf8a0134a0?)
+	runtime/proc.go:3137 +0x2f6 fp=0x13cf89d3beb0 sp=0x13cf89d3be88 pc=0x455656
+runtime.retake(0x1f050321409c1)
+	runtime/proc.go:6715 +0x265 fp=0x13cf89d3bf20 sp=0x13cf89d3beb0 pc=0x45daa5
+runtime.sysmon()
+	runtime/proc.go:6597 +0x388 fp=0x13cf89d3bfa0 sp=0x13cf89d3bf20 pc=0x45d728
+runtime.mstart1()
+	runtime/proc.go:1935 +0x93 fp=0x13cf89d3bfc8 sp=0x13cf89d3bfa0 pc=0x453873
+runtime.mstart0()
+	runtime/proc.go:1888 +0x75 fp=0x13cf89d3bff8 sp=0x13cf89d3bfc8 pc=0x4537b5
+runtime.mstart()
+	runtime/asm_amd64.s:426 +0xc fp=0x13cf89d3c000 sp=0x13cf89d3bff8 pc=0x48b92c
+
+goroutine 1 gp=0x13cf89d041e0 m=0 mp=0xee83a0 [syscall]:
+syscall.Syscall(0x0, 0x0, 0x13cf89df7d00, 0x4000)
+	syscall/syscall_linux.go:74 +0x25 fp=0x13cf89df7bb8 sp=0x13cf89df7b58 pc=0x4baaa5
+syscall.read(0x13cf89d6e060?, {0x13cf89df7d00?, 0x240?, 0xee83a0?})
+	syscall/zsyscall_linux_amd64.go:736 +0x38 fp=0x13cf89df7bf8 sp=0x13cf89df7bb8 pc=0x4b9558
+syscall.Read(...)
+	syscall/syscall_unix.go:183
+internal/poll.ignoringEINTRIO(...)
+	internal/poll/fd_unix.go:738
+internal/poll.(*FD).Read(0x13cf89d6e060, {0x13cf89df7d00, 0x4000, 0x4000})
+	internal/poll/fd_unix.go:161 +0x21d fp=0x13cf89df7c90 sp=0x13cf89df7bf8 pc=0x4d1e3d
+os.(*File).read(...)
+	os/file_posix.go:30
+os.(*File).Read(0x13cf89d02040, {0x13cf89df7d00?, 0xa?, 0x0?})
+	os/file.go:144 +0x4f fp=0x13cf89df7cd0 sp=0x13cf89df7c90 pc=0x4d6d6f
+main.runService(0x1)
+	github.com/evanw/esbuild/cmd/esbuild/service.go:134 +0x34e fp=0x13cf89dfbdf8 sp=0x13cf89df7cd0 pc=0x92e78e
+main.main()
+	github.com/evanw/esbuild/cmd/esbuild/main.go:252 +0xb16 fp=0x13cf89dfbf48 sp=0x13cf89dfbdf8 pc=0x92ce36
+runtime.main()
+	runtime/proc.go:290 +0x2d5 fp=0x13cf89dfbfe0 sp=0x13cf89dfbf48 pc=0x450275
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf89dfbfe8 sp=0x13cf89dfbfe0 pc=0x48d481
+
+goroutine 2 gp=0x13cf89d04780 m=nil [force gc (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf89d48fa8 sp=0x13cf89d48f88 pc=0x485f4e
+runtime.goparkunlock(...)
+	runtime/proc.go:468
+runtime.forcegchelper()
+	runtime/proc.go:375 +0xb3 fp=0x13cf89d48fe0 sp=0x13cf89d48fa8 pc=0x450593
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf89d48fe8 sp=0x13cf89d48fe0 pc=0x48d481
+created by runtime.init.7 in goroutine 1
+	runtime/proc.go:363 +0x1a
+
+goroutine 3 gp=0x13cf89d04960 m=nil [runnable]:
+runtime.goschedIfBusy()
+	runtime/proc.go:414 +0x28 fp=0x13cf89d49788 sp=0x13cf89d49770 pc=0x450648
+runtime.bgsweep(0x13cf89d56000)
+	runtime/mgcsweep.go:303 +0xe5 fp=0x13cf89d497c8 sp=0x13cf89d49788 pc=0x4393c5
+runtime.gcenable.gowrap1()
+	runtime/mgc.go:214 +0x17 fp=0x13cf89d497e0 sp=0x13cf89d497c8 pc=0x42a837
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf89d497e8 sp=0x13cf89d497e0 pc=0x48d481
+created by runtime.gcenable in goroutine 1
+	runtime/mgc.go:214 +0x66
+
+goroutine 4 gp=0x13cf89d04b40 m=nil [runnable]:
+runtime.gopark(0x13cf89d56000?, 0xacf398?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf89d49f78 sp=0x13cf89d49f58 pc=0x485f4e
+runtime.goparkunlock(...)
+	runtime/proc.go:468
+runtime.(*scavengerState).park(0xee7020)
+	runtime/mgcscavenge.go:425 +0x49 fp=0x13cf89d49fa8 sp=0x13cf89d49f78 pc=0x436ea9
+runtime.bgscavenge(0x13cf89d56000)
+	runtime/mgcscavenge.go:658 +0x59 fp=0x13cf89d49fc8 sp=0x13cf89d49fa8 pc=0x437439
+runtime.gcenable.gowrap2()
+	runtime/mgc.go:215 +0x17 fp=0x13cf89d49fe0 sp=0x13cf89d49fc8 pc=0x42a7f7
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf89d49fe8 sp=0x13cf89d49fe0 pc=0x48d481
+created by runtime.gcenable in goroutine 1
+	runtime/mgc.go:215 +0xa5
+
+goroutine 5 gp=0x13cf89d050e0 m=nil [finalizer wait]:
+runtime.gopark(0x45fad5?, 0x0?, 0x0?, 0x0?, 0x7fa0fceaf3a0?)
+	runtime/proc.go:462 +0xce fp=0x13cf89d48620 sp=0x13cf89d48600 pc=0x485f4e
+runtime.runFinalizers()
+	runtime/mfinal.go:210 +0x107 fp=0x13cf89d487e0 sp=0x13cf89d48620 pc=0x4297a7
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf89d487e8 sp=0x13cf89d487e0 pc=0x48d481
+created by runtime.createfing in goroutine 1
+	runtime/mfinal.go:172 +0x3d
+
+goroutine 6 gp=0x13cf89d052c0 m=nil [cleanup wait]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf89d4a768 sp=0x13cf89d4a748 pc=0x485f4e
+runtime.goparkunlock(...)
+	runtime/proc.go:468
+runtime.(*cleanupQueue).dequeue(0xee7300)
+	runtime/mcleanup.go:522 +0xd4 fp=0x13cf89d4a7a0 sp=0x13cf89d4a768 pc=0x4264f4
+runtime.runCleanups()
+	runtime/mcleanup.go:718 +0x45 fp=0x13cf89d4a7e0 sp=0x13cf89d4a7a0 pc=0x426b65
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf89d4a7e8 sp=0x13cf89d4a7e0 pc=0x48d481
+created by runtime.(*cleanupQueue).createGs in goroutine 1
+	runtime/mcleanup.go:672 +0xa5
+
+goroutine 7 gp=0x13cf89d054a0 m=nil [chan receive]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf89d4aee8 sp=0x13cf89d4aec8 pc=0x485f4e
+runtime.chanrecv(0x13cf89d321c0, 0x13cf89d4afb0, 0x1)
+	runtime/chan.go:667 +0x4ae fp=0x13cf89d4af60 sp=0x13cf89d4aee8 pc=0x418aee
+runtime.chanrecv2(0x0?, 0x0?)
+	runtime/chan.go:514 +0x12 fp=0x13cf89d4af88 sp=0x13cf89d4af60 pc=0x418632
+main.runService.func1()
+	github.com/evanw/esbuild/cmd/esbuild/service.go:98 +0x45 fp=0x13cf89d4afe0 sp=0x13cf89d4af88 pc=0x92ec45
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf89d4afe8 sp=0x13cf89d4afe0 pc=0x48d481
+created by main.runService in goroutine 1
+	github.com/evanw/esbuild/cmd/esbuild/service.go:97 +0x1ce
+
+goroutine 8 gp=0x13cf89d05680 m=nil [sleep]:
+runtime.gopark(0x1f0502830127b?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf89d4b748 sp=0x13cf89d4b728 pc=0x485f4e
+time.Sleep(0x3b9aca00)
+	runtime/time.go:363 +0x165 fp=0x13cf89d4b7a0 sp=0x13cf89d4b748 pc=0x489e05
+main.runService.func3()
+	github.com/evanw/esbuild/cmd/esbuild/service.go:124 +0x48 fp=0x13cf89d4b7e0 sp=0x13cf89d4b7a0 pc=0x92eb28
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf89d4b7e8 sp=0x13cf89d4b7e0 pc=0x48d481
+created by main.runService in goroutine 1
+	github.com/evanw/esbuild/cmd/esbuild/service.go:122 +0x2c7
+
+goroutine 9 gp=0x13cf89d05860 m=nil [chan receive]:
+runtime.gopark(0x13cf89d58fa0?, 0x1400cf89d6e204?, 0x20?, 0x68?, 0x7fa0fcea3108?)
+	runtime/proc.go:462 +0xce fp=0x13cf89e1c200 sp=0x13cf89e1c1e0 pc=0x485f4e
+runtime.chanrecv(0x13cf89d322a0, 0x13cf89e1c668, 0x1)
+	runtime/chan.go:667 +0x4ae fp=0x13cf89e1c278 sp=0x13cf89e1c200 pc=0x418aee
+runtime.chanrecv1(0x13cf8a9825a0?, 0x4a?)
+	runtime/chan.go:509 +0x12 fp=0x13cf89e1c2a0 sp=0x13cf89e1c278 pc=0x418612
+github.com/evanw/esbuild/internal/bundler.(*scanner).scanAllDependencies(0x13cf89d01208)
+	github.com/evanw/esbuild/internal/bundler/bundler.go:2186 +0x22a fp=0x13cf89e1c7e0 sp=0x13cf89e1c2a0 pc=0x84748a
+github.com/evanw/esbuild/internal/bundler.ScanBundle(_, {_, _, _, _, _, _}, {_, _}, 0x13cf89d6e240, ...)
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1509 +0xecc fp=0x13cf89e1ce78 sp=0x13cf89e1c7e0 pc=0x83f9cc
+github.com/evanw/esbuild/pkg/api.rebuildImpl({0x13cf89d6e240, {0x0, 0x0, 0x0}, {0x0, 0x0, 0x0}, {0x0, 0x1, 0x0, ...}, ...}, ...)
+	github.com/evanw/esbuild/pkg/api/api_impl.go:1512 +0x338 fp=0x13cf89e1db00 sp=0x13cf89e1ce78 pc=0x8f07f8
+github.com/evanw/esbuild/pkg/api.(*internalContext).rebuild(_)
+	github.com/evanw/esbuild/pkg/api/api_impl.go:1026 +0x2fe fp=0x13cf89e1ebe0 sp=0x13cf89e1db00 pc=0x8eb47e
+github.com/evanw/esbuild/pkg/api.(*internalContext).Rebuild(...)
+	github.com/evanw/esbuild/pkg/api/api_impl.go:1087
+github.com/evanw/esbuild/pkg/api.Build({0x0, 0x4, 0x0, 0x0, 0x13cf89dc91d0, 0x0, 0x2, {0x0, 0x0}, 0x0, ...})
+	github.com/evanw/esbuild/pkg/api/api.go:405 +0xbf fp=0x13cf89e1f488 sp=0x13cf89e1ebe0 pc=0x8e2b5f
+main.(*serviceType).handleBuildRequest(0x13cf89dc9020, 0x0, 0x13cf89dc90b0)
+	github.com/evanw/esbuild/cmd/esbuild/service.go:789 +0xb29 fp=0x13cf89e1ff60 sp=0x13cf89e1f488 pc=0x9343e9
+main.(*serviceType).handleIncomingPacket.func2()
+	github.com/evanw/esbuild/cmd/esbuild/service.go:235 +0x57 fp=0x13cf89e1ffe0 sp=0x13cf89e1ff60 pc=0x9335d7
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf89e1ffe8 sp=0x13cf89e1ffe0 pc=0x48d481
+created by main.(*serviceType).handleIncomingPacket in goroutine 1
+	github.com/evanw/esbuild/cmd/esbuild/service.go:233 +0x1aa
+
+goroutine 52 gp=0x13cf89e243c0 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a855bd0 sp=0x13cf8a855bb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a856608, 0x1, 0x13cf89d4dd40?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a855c40 sp=0x13cf8a855bd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a857228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a855c70 sp=0x13cf8a855c40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a857600 sp=0x13cf8a855c70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a857fe0 sp=0x13cf8a857600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a857fe8 sp=0x13cf8a857fe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 110 gp=0x13cf8a090780 m=nil [runnable]:
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 fp=0x13cf89e15fe0 sp=0x13cf89e15fd8 pc=0x8415e0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf89e15fe8 sp=0x13cf89e15fe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 32 gp=0x13cf8a090960 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a6e5bd0 sp=0x13cf8a6e5bb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a6e6608, 0x1, 0x2?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a6e5c40 sp=0x13cf8a6e5bd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a337228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a6e5c70 sp=0x13cf8a6e5c40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a6e7600 sp=0x13cf8a6e5c70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a6e7fe0 sp=0x13cf8a6e7600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a6e7fe8 sp=0x13cf8a6e7fe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 33 gp=0x13cf8a090b40 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a335bd0 sp=0x13cf8a335bb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a336608, 0x1, 0x2?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a335c40 sp=0x13cf8a335bd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a31f228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a335c70 sp=0x13cf8a335c40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a337600 sp=0x13cf8a335c70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a337fe0 sp=0x13cf8a337600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a337fe8 sp=0x13cf8a337fe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 34 gp=0x13cf8a090d20 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a2c5bd0 sp=0x13cf8a2c5bb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a2c6608, 0x1, 0x13cf89d4dd40?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a2c5c40 sp=0x13cf8a2c5bd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a21f228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a2c5c70 sp=0x13cf8a2c5c40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a2c7600 sp=0x13cf8a2c5c70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a2c7fe0 sp=0x13cf8a2c7600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a2c7fe8 sp=0x13cf8a2c7fe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 35 gp=0x13cf8a090f00 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a19dbd0 sp=0x13cf8a19dbb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a19e608, 0x1, 0x13cf89d4dd40?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a19dc40 sp=0x13cf8a19dbd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a24f228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a19dc70 sp=0x13cf8a19dc40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a19f600 sp=0x13cf8a19dc70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a19ffe0 sp=0x13cf8a19f600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a19ffe8 sp=0x13cf8a19ffe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 36 gp=0x13cf8a0910e0 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a15dbd0 sp=0x13cf8a15dbb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a15e608, 0x1, 0x13cf89d4dd40?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a15dc40 sp=0x13cf8a15dbd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a41f228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a15dc70 sp=0x13cf8a15dc40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a15f600 sp=0x13cf8a15dc70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a15ffe0 sp=0x13cf8a15f600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a15ffe8 sp=0x13cf8a15ffe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 37 gp=0x13cf8a0912c0 m=nil [runnable]:
+runtime.gopark(0x13cf8a291350?, 0x1a00cf8a291380?, 0x20?, 0xb7?, 0x7fa0fcea3108?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a6edbd0 sp=0x13cf8a6edbb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a6ee608, 0x1, 0x13cf8a42da01?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a6edc40 sp=0x13cf8a6edbd0 pc=0x417afc
+runtime.chansend1(0x13cf8a0c6100?, 0x39?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a6edc70 sp=0x13cf8a6edc40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a6ef600 sp=0x13cf8a6edc70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a6effe0 sp=0x13cf8a6ef600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a6effe8 sp=0x13cf8a6effe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 38 gp=0x13cf8a0914a0 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a42dbd0 sp=0x13cf8a42dbb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a42e608, 0x1, 0x13cf89d4dd40?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a42dc40 sp=0x13cf8a42dbd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a51f228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a42dc70 sp=0x13cf8a42dc40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a42f600 sp=0x13cf8a42dc70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a42ffe0 sp=0x13cf8a42f600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a42ffe8 sp=0x13cf8a42ffe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 39 gp=0x13cf8a091680 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a6f5bd0 sp=0x13cf8a6f5bb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a6f6608, 0x1, 0x13cf89d4dd40?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a6f5c40 sp=0x13cf8a6f5bd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a4c1228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a6f5c70 sp=0x13cf8a6f5c40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a6f7600 sp=0x13cf8a6f5c70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a6f7fe0 sp=0x13cf8a6f7600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a6f7fe8 sp=0x13cf8a6f7fe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 40 gp=0x13cf8a091860 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a4bfbd0 sp=0x13cf8a4bfbb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a4c0608, 0x1, 0x13cf89d4dd40?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a4bfc40 sp=0x13cf8a4bfbd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a53f228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a4bfc70 sp=0x13cf8a4bfc40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a4c1600 sp=0x13cf8a4bfc70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a4c1fe0 sp=0x13cf8a4c1600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a4c1fe8 sp=0x13cf8a4c1fe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 41 gp=0x13cf8a091a40 m=nil [runnable]:
+runtime.gopark(0x13cf8a452090?, 0x1a00cf8a4520c0?, 0x60?, 0xc0?, 0x7fa0fcea3108?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a4abbd0 sp=0x13cf8a4abbb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a4ac608, 0x1, 0x13cf8a4aba01?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a4abc40 sp=0x13cf8a4abbd0 pc=0x417afc
+runtime.chansend1(0x13cf8a0c6640?, 0x40?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a4abc70 sp=0x13cf8a4abc40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a4ad600 sp=0x13cf8a4abc70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a4adfe0 sp=0x13cf8a4ad600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a4adfe8 sp=0x13cf8a4adfe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 42 gp=0x13cf8a091c20 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a63fbd0 sp=0x13cf8a63fbb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a640608, 0x1, 0x13cf89d4dd40?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a63fc40 sp=0x13cf8a63fbd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a59f228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a63fc70 sp=0x13cf8a63fc40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a641600 sp=0x13cf8a63fc70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a641fe0 sp=0x13cf8a641600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a641fe8 sp=0x13cf8a641fe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 43 gp=0x13cf8a0da000 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a72dbd0 sp=0x13cf8a72dbb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a72e608, 0x1, 0x13cf89d4dd40?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a72dc40 sp=0x13cf8a72dbd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a61f228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a72dc70 sp=0x13cf8a72dc40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a72f600 sp=0x13cf8a72dc70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a72ffe0 sp=0x13cf8a72f600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a72ffe8 sp=0x13cf8a72ffe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 44 gp=0x13cf8a0da1e0 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a6fdbd0 sp=0x13cf8a6fdbb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a6fe608, 0x1, 0x13cf89d4dd40?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a6fdc40 sp=0x13cf8a6fdbd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a5d7228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a6fdc70 sp=0x13cf8a6fdc40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a6ff600 sp=0x13cf8a6fdc70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a6fffe0 sp=0x13cf8a6ff600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a6fffe8 sp=0x13cf8a6fffe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 45 gp=0x13cf8a0da3c0 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a5d5bd0 sp=0x13cf8a5d5bb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a5d6608, 0x1, 0x5?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a5d5c40 sp=0x13cf8a5d5bd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a71f228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a5d5c70 sp=0x13cf8a5d5c40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a5d7600 sp=0x13cf8a5d5c70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a5d7fe0 sp=0x13cf8a5d7600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a5d7fe8 sp=0x13cf8a5d7fe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 46 gp=0x13cf8a0da5a0 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a71dbd0 sp=0x13cf8a71dbb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a71e608, 0x1, 0x2?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a71dc40 sp=0x13cf8a71dbd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a71f228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a71dc70 sp=0x13cf8a71dc40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a71f600 sp=0x13cf8a71dc70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a71ffe0 sp=0x13cf8a71f600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a71ffe8 sp=0x13cf8a71ffe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 47 gp=0x13cf8a0da780 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a75dbd0 sp=0x13cf8a75dbb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a75e608, 0x1, 0x2?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a75dc40 sp=0x13cf8a75dbd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a75f228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a75dc70 sp=0x13cf8a75dc40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a75f600 sp=0x13cf8a75dc70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a75ffe0 sp=0x13cf8a75f600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a75ffe8 sp=0x13cf8a75ffe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 48 gp=0x13cf8a0da960 m=nil [runnable]:
+runtime.gopark(0x13cf8a7b0fc0?, 0x1a00cf8a7b0ff0?, 0xc0?, 0xf2?, 0xa8bec0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a7cdbd0 sp=0x13cf8a7cdbb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a7ce608, 0x1, 0x13cf89d42fa0?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a7cdc40 sp=0x13cf8a7cdbd0 pc=0x417afc
+runtime.chansend1(0x13cf8a0c6f00?, 0x39?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a7cdc70 sp=0x13cf8a7cdc40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a7cf600 sp=0x13cf8a7cdc70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a7cffe0 sp=0x13cf8a7cf600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a7cffe8 sp=0x13cf8a7cffe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 49 gp=0x13cf8a0dab40 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a7f3bd0 sp=0x13cf8a7f3bb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a7f4608, 0x1, 0x4?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a7f3c40 sp=0x13cf8a7f3bd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a7f5228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a7f3c70 sp=0x13cf8a7f3c40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a7f5600 sp=0x13cf8a7f3c70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a7f5fe0 sp=0x13cf8a7f5600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a7f5fe8 sp=0x13cf8a7f5fe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 51 gp=0x13cf8a0dad20 m=nil [GC worker (idle)]:
+runtime.gopark(0x1f050306eddfe?, 0x0?, 0x65?, 0x51?, 0x9335d7?)
+	runtime/proc.go:462 +0xce fp=0x13cf89d4bf40 sp=0x13cf89d4bf20 pc=0x485f4e
+runtime.gcBgMarkWorker(0x13cf89f79260)
+	runtime/mgc.go:1791 +0xeb fp=0x13cf89d4bfc8 sp=0x13cf89d4bf40 pc=0x42d1cb
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x13cf89d4bfe0 sp=0x13cf89d4bfc8 pc=0x42d0b7
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf89d4bfe8 sp=0x13cf89d4bfe0 pc=0x48d481
+created by runtime.gcBgMarkStartWorkers in goroutine 16
+	runtime/mgc.go:1695 +0x105
+
+goroutine 53 gp=0x13cf8a117860 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a85dbd0 sp=0x13cf8a85dbb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a85e608, 0x1, 0x13cf89d4dd40?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a85dc40 sp=0x13cf8a85dbd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a85f228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a85dc70 sp=0x13cf8a85dc40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a85f600 sp=0x13cf8a85dc70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a85ffe0 sp=0x13cf8a85f600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a85ffe8 sp=0x13cf8a85ffe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 54 gp=0x13cf8a117a40 m=nil [runnable]:
+runtime.gopark(0x13cf8a22fda0?, 0x1a00cf8a25a060?, 0xc0?, 0xf2?, 0x7fa0fcea3108?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a875bd0 sp=0x13cf8a875bb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a876608, 0x1, 0x13cf8a875a01?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a875c40 sp=0x13cf8a875bd0 pc=0x417afc
+runtime.chansend1(0x13cf8a174480?, 0x38?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a875c70 sp=0x13cf8a875c40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a877600 sp=0x13cf8a875c70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a877fe0 sp=0x13cf8a877600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a877fe8 sp=0x13cf8a877fe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 55 gp=0x13cf8a117c20 m=nil [runnable]:
+runtime.gopark(0x13cf8a26d200?, 0x1a00cf8a26d650?, 0xc0?, 0xf2?, 0x7fa0fcea3108?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a20dbd0 sp=0x13cf8a20dbb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a20e608, 0x1, 0x13cf8a20da01?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a20dc40 sp=0x13cf8a20dbd0 pc=0x417afc
+runtime.chansend1(0x13cf89d2de50?, 0x42?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a20dc70 sp=0x13cf8a20dc40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a20f600 sp=0x13cf8a20dc70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a20ffe0 sp=0x13cf8a20f600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a20ffe8 sp=0x13cf8a20ffe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 56 gp=0x13cf8a1a0000 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x13cf8a21dbd0 sp=0x13cf8a21dbb0 pc=0x485f4e
+runtime.chansend(0x13cf89d322a0, 0x13cf8a21e608, 0x1, 0x13cf89d4dd40?)
+	runtime/chan.go:283 +0x3fc fp=0x13cf8a21dc40 sp=0x13cf8a21dbd0 pc=0x417afc
+runtime.chansend1(0xa178e0?, 0x13cf8a21f228?)
+	runtime/chan.go:161 +0x17 fp=0x13cf8a21dc70 sp=0x13cf8a21dc40 pc=0x4176f7
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:776 +0x2f05 fp=0x13cf8a21f600 sp=0x13cf8a21dc70 pc=0x8351a5
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8a21ffe0 sp=0x13cf8a21f600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a21ffe8 sp=0x13cf8a21ffe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 111 gp=0x13cf8a0134a0 m=nil [runnable]:
+syscall.Syscall(0x0, 0x5, 0x13cf8aaa8000, 0x5d16)
+	syscall/syscall_linux.go:74 +0x25 fp=0x13cf8ab1d568 sp=0x13cf8ab1d508 pc=0x4baaa5
+syscall.read(0x13cf8aaa2240?, {0x13cf8aaa8000?, 0x13cf8ab1d5f0?, 0x4207d7?})
+	syscall/zsyscall_linux_amd64.go:736 +0x38 fp=0x13cf8ab1d5a8 sp=0x13cf8ab1d568 pc=0x4b9558
+syscall.Read(...)
+	syscall/syscall_unix.go:183
+internal/poll.ignoringEINTRIO(...)
+	internal/poll/fd_unix.go:738
+internal/poll.(*FD).Read(0x13cf8aaa2240, {0x13cf8aaa8000, 0x5d16, 0x5d16})
+	internal/poll/fd_unix.go:161 +0x21d fp=0x13cf8ab1d640 sp=0x13cf8ab1d5a8 pc=0x4d1e3d
+os.(*File).read(...)
+	os/file_posix.go:30
+os.(*File).Read(0x13cf8aa821b0, {0x13cf8aaa8000?, 0x9e8800?, 0x13cf8aaa2201?})
+	os/file.go:144 +0x4f fp=0x13cf8ab1d680 sp=0x13cf8ab1d640 pc=0x4d6d6f
+os.(*File).Read-fm({0x13cf8aaa8000?, 0x4da3cb?, 0x13cf8a3af581?})
+	<autogenerated>:1 +0x28 fp=0x13cf8ab1d6b0 sp=0x13cf8ab1d680 pc=0x4dcc68
+os.readFileContents(0x5d15, 0x13cf8ab1d7a0)
+	os/file.go:908 +0x90 fp=0x13cf8ab1d738 sp=0x13cf8ab1d6b0 pc=0x4d7e30
+os.ReadFile({0x13cf8a3af581?, 0x0?})
+	os/file.go:871 +0xd3 fp=0x13cf8ab1d7c8 sp=0x13cf8ab1d738 pc=0x4d7c73
+io/ioutil.ReadFile(...)
+	io/ioutil/ioutil.go:42
+github.com/evanw/esbuild/internal/fs.(*realFS).ReadFile(0x13cf89d88340, {0x13cf8a3af581, 0x4e})
+	github.com/evanw/esbuild/internal/fs/fs_real.go:202 +0x98 fp=0x13cf8ab1d908 sp=0x13cf8ab1d7c8 pc=0x5458b8
+github.com/evanw/esbuild/internal/fs.(*zipFS).ReadFile(0x13cf89d58fc0, {0x13cf8a3af581, 0x4e})
+	github.com/evanw/esbuild/internal/fs/fs_zip.go:232 +0xb2 fp=0x13cf8ab1d9d8 sp=0x13cf8ab1d908 pc=0x5493f2
+github.com/evanw/esbuild/internal/cache.(*FSCache).ReadFile(0x13cf89d6e240, {0xae1500, 0x13cf89d58fc0}, {0x13cf8a3af581, 0x4e})
+	github.com/evanw/esbuild/internal/cache/cache_fs.go:39 +0x19e fp=0x13cf8ab1dac0 sp=0x13cf8ab1d9d8 pc=0x7f399e
+github.com/evanw/esbuild/internal/bundler.extractSourceMapFromComment({0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, {0xae1500, 0x13cf89d58fc0}, 0x13cf89d6e240, 0x13cf8ab1e448, ...)
+	github.com/evanw/esbuild/internal/bundler/bundler.go:968 +0x910 fp=0x13cf8ab1dc70 sp=0x13cf8ab1dac0 pc=0x83b6f0
+github.com/evanw/esbuild/internal/bundler.parseFile({{0xae1500, 0x13cf89d58fc0}, {0x13cf89d5ae70, 0x13cf89d105d0, 0x13cf89d105e8, 0x13cf89d58fa0, 0x4, 0x13cf89dc9230}, 0x13cf89d00d88, 0x13cf89d6e240, ...})
+	github.com/evanw/esbuild/internal/bundler/bundler.go:654 +0x28e5 fp=0x13cf8ab1f600 sp=0x13cf8ab1dc70 pc=0x834b85
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0x385 fp=0x13cf8ab1ffe0 sp=0x13cf8ab1f600 pc=0x841965
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8ab1ffe8 sp=0x13cf8ab1ffe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 109 gp=0x13cf8a013680 m=nil [runnable]:
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 fp=0x13cf89e17fe0 sp=0x13cf89e17fd8 pc=0x8415e0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf89e17fe8 sp=0x13cf89e17fe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 107 gp=0x13cf8a013860 m=nil [runnable]:
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 fp=0x13cf89e11fe0 sp=0x13cf89e11fd8 pc=0x8415e0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf89e11fe8 sp=0x13cf89e11fe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 94 gp=0x13cf8a013a40 m=nil [runnable]:
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 fp=0x13cf8a2487e0 sp=0x13cf8a2487d8 pc=0x8415e0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a2487e8 sp=0x13cf8a2487e0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 95 gp=0x13cf8a013c20 m=nil [runnable]:
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 fp=0x13cf8a248fe0 sp=0x13cf8a248fd8 pc=0x8415e0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a248fe8 sp=0x13cf8a248fe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 96 gp=0x13cf8a0901e0 m=nil [runnable]:
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 fp=0x13cf8a2497e0 sp=0x13cf8a2497d8 pc=0x8415e0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a2497e8 sp=0x13cf8a2497e0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 97 gp=0x13cf8a0db0e0 m=nil [runnable]:
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 fp=0x13cf8a249fe0 sp=0x13cf8a249fd8 pc=0x8415e0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a249fe8 sp=0x13cf8a249fe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 98 gp=0x13cf8a0db4a0 m=nil [runnable]:
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 fp=0x13cf8a24a7e0 sp=0x13cf8a24a7d8 pc=0x8415e0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a24a7e8 sp=0x13cf8a24a7e0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 99 gp=0x13cf8a0db680 m=nil [runnable]:
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 fp=0x13cf8a24afe0 sp=0x13cf8a24afd8 pc=0x8415e0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a24afe8 sp=0x13cf8a24afe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 100 gp=0x13cf8a116000 m=nil [runnable]:
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 fp=0x13cf8a3117e0 sp=0x13cf8a3117d8 pc=0x8415e0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a3117e8 sp=0x13cf8a3117e0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 101 gp=0x13cf8a116960 m=nil [runnable]:
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 fp=0x13cf8a311fe0 sp=0x13cf8a311fd8 pc=0x8415e0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a311fe8 sp=0x13cf8a311fe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 102 gp=0x13cf8a116d20 m=nil [runnable]:
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 fp=0x13cf8a3127e0 sp=0x13cf8a3127d8 pc=0x8415e0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a3127e8 sp=0x13cf8a3127e0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+
+goroutine 103 gp=0x13cf8a1170e0 m=nil [runnable]:
+github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile.gowrap1()
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 fp=0x13cf8a312fe0 sp=0x13cf8a312fd8 pc=0x8415e0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x13cf8a312fe8 sp=0x13cf8a312fe0 pc=0x48d481
+created by github.com/evanw/esbuild/internal/bundler.(*scanner).maybeParseFile in goroutine 9
+	github.com/evanw/esbuild/internal/bundler/bundler.go:1634 +0xca9
+/workspace/OptraCall-Aurora/node_modules/esbuild/lib/main.js:1234
+      if (error) return callback(new Error(error), null);
+                                 ^
+
+Error: The service was stopped
+    at /workspace/OptraCall-Aurora/node_modules/esbuild/lib/main.js:1234:34
+    at responseCallbacks.<computed> (/workspace/OptraCall-Aurora/node_modules/esbuild/lib/main.js:886:9)
+    at Socket.afterClose (/workspace/OptraCall-Aurora/node_modules/esbuild/lib/main.js:877:28)
+    at Socket.emit (node:events:526:24)
+    at endReadableNT (node:internal/streams/readable:2147:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v26.14.0

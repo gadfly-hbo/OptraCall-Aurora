@@ -1,0 +1,93 @@
+{
+  "scope": "original Brief draft/version + selected manual snapshots + true22 additive migration; new UI not implemented; local targeted47PASS; Node25 truncation actualRED212 retained; final dualNode pending",
+  "failures": {
+    "brief-materials-red": "real unsupported materials400",
+    "migration-red": "expected23 not22 and injected new schema not reached",
+    "handoff-red": "test wrong route preflight405; corrected preview reaches real private summary leak RED",
+    "handoff-first": "test tried update before any sent/current handoff; fixed synthetic real sent fact, not product workaround",
+    "vertical-check-first": "Go thread creation EAGAIN, no complete check",
+    "vertical-tests": "resource exhaustion and cancellation; not product test pass or green full suite"
+  },
+  "files": [
+    {
+      "file": "brief-materials-red.log.gz",
+      "originalBytes": 1260,
+      "originalSHA256": "cc7dff5f2bbfcc8b287fa365202d3a0660c10184556e7ce92f718bb9683306fc"
+    },
+    {
+      "file": "material-migration-red.log.gz",
+      "originalBytes": 2171,
+      "originalSHA256": "e110df7e9ea9bc83dd307ad8522116c7e32a01a8e873588350dc41c5eb07887a"
+    },
+    {
+      "file": "brief-materials-first.log.gz",
+      "originalBytes": 2029,
+      "originalSHA256": "6c4ca14f208af40ceaaa9e5113e87d21f54353ad34a7de871cf628096a77fa60"
+    },
+    {
+      "file": "brief-materials-first-typecheck.log.gz",
+      "originalBytes": 906,
+      "originalSHA256": "fe94d7e96d33fd3a18750742120f83ba8799cd5a8390cb57ba484be769b6a47b"
+    },
+    {
+      "file": "brief-materials-second-typecheck.log.gz",
+      "originalBytes": 52,
+      "originalSHA256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "file": "material-handoff-red.log.gz",
+      "originalBytes": 1243,
+      "originalSHA256": "9fa1352f27fab9d45dffa257da938704207d9a34d165e5999a7241f30b23f14f"
+    },
+    {
+      "file": "material-handoff-red-corrected.log.gz",
+      "originalBytes": 1155,
+      "originalSHA256": "bd1130b3e7d658e128ad1b873b4e2708d691ef9ca65b7244654662012d08fd19"
+    },
+    {
+      "file": "material-handoff-first.log.gz",
+      "originalBytes": 1804,
+      "originalSHA256": "53a27fc31cb3eec979a19198c133f1d0c0d48a133a4872dbbba5ac738f1c9628"
+    },
+    {
+      "file": "material-handoff-second.log.gz",
+      "originalBytes": 262,
+      "originalSHA256": "229df4088e737f38f11ec3d6bcf69baeacb4420ea619c0513de798b43dc1acb1"
+    },
+    {
+      "file": "material-handoff-first-typecheck.log.gz",
+      "originalBytes": 52,
+      "originalSHA256": "7a35889f7072dfa6b17fe045d55b28d3407c461ed6d1657077a79ee44aae5a7b"
+    },
+    {
+      "file": "material-vertical-check-first.log.gz",
+      "originalBytes": 115930,
+      "originalSHA256": "68213cfa62b9bcf56146411b4ce6f5f6aaa400a36d2e9ba2b091e9e8f44822a6"
+    },
+    {
+      "file": "material-vertical-direct-typecheck.log.gz",
+      "originalBytes": 0,
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "material-vertical-tests.log.gz",
+      "originalBytes": 26095,
+      "originalSHA256": "ec8f6bc116181eaf02cb1d7e275e45fc8b6b62e225c31e9019a0550542f23c9d"
+    },
+    {
+      "file": "material-nul-local.log.gz",
+      "originalBytes": 1295,
+      "originalSHA256": "c3c6b514dc333c70474aba1c4c034060d6071f8a87895da8ffb822974d413b1d"
+    },
+    {
+      "file": "material-nul-typecheck.log.gz",
+      "originalBytes": 0,
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "material-vertical-targeted.log.gz",
+      "originalBytes": 5941,
+      "originalSHA256": "874b5b87d9fa66c15cbe5e5df8cc88e167a1c80af27a540397108aa5f13e0b00"
+    }
+  ]
+}

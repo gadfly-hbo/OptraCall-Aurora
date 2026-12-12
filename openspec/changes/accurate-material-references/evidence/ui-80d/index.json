@@ -1,0 +1,29 @@
+{
+  "candidate": "80d9658213304e84b5feba0772f795450547f849",
+  "run": 48941458649,
+  "jobs": {
+    "25": 150527180163,
+    "26": 150527180482
+  },
+  "perNodeCore": 439,
+  "node26Browser": {
+    "total": 226,
+    "pass": 225,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "cause": "Goal→Brief source-only save/reopen→explicit manual snapshot→390 exact reader return PASS, three real product PNG root viewed. New Task initial material API assertions PASS, but final UI locator stayed hidden inside original closed Mail history disclosure; root viewed original diagnostic and source; test must open existing summary, no product auto-expansion.",
+  "files": [
+    {
+      "node": "25",
+      "bytes": 133728,
+      "sha256": "55e1e117e1b11486e4f2a636eec0db12a21ccf406d10928f86acbff684a0f7de"
+    },
+    {
+      "node": "26",
+      "bytes": 21281945,
+      "sha256": "e7ffa09c2d34c100c73715555afe1f016b7496067da8d36705bf9594d93063a7"
+    }
+  ]
+}

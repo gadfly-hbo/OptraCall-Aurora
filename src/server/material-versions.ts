@@ -1,0 +1,18 @@
+import type {MaterialRef,MaterialCandidate,MaterialVersions} from '../shared/material-contracts.ts';import type {CaseMaterialPort} from './material-case-sources.ts';import type {GoalCommands} from '../shared/goal-contracts.ts';import type {KnowledgeCommands} from '../shared/knowledge-contracts.ts';
+interface Port extends CaseMaterialPort {goals():GoalCommands;knowledge():KnowledgeCommands}
+/** Version choices are original domain metadata; immutable observations/receipts are separate identities. */
+export function materialVersions(ref:MaterialRef,before:number|undefined,p:Port):MaterialVersions {const w=p.workspaceId;if(ref.kind==='goal_observation'||ref.kind==='goal_judgement'||ref.kind==='delivery')p.fail('INVALID_INPUT');let items:MaterialCandidate[]=[],next:number|null=null;
+ if(ref.kind==='knowledge'){
+  const exact=p.knowledge().history(w,ref.id,ref.version===Number.MAX_SAFE_INTEGER?undefined:ref.version+1).versions.find(x=>x.version===ref.version);if(!exact)p.fail('NOT_FOUND');if(exact.fingerprint!==ref.fingerprint)p.fail('INVALID_STATE');const history=p.knowledge().history(w,ref.id,before),state=p.knowledge().management.view(w,ref.id).state;items=history.versions.map(x=>({reference:{kind:'knowledge',workspaceId:w,id:ref.id,version:x.version,fingerprint:x.fingerprint},title:x.name,versionLabel:`知识 v${x.version}`,currentState:state.retired?'retired':state.archived?'archived':'active'}));next=history.next;
+ }else if(ref.kind==='task_brief'){
+  p.briefs().version(w,ref.taskId,ref.version);const history=p.briefs().history(w,ref.taskId,before);items=history.versions.map(x=>({reference:{...ref,version:x.version},title:`${history.item.code} · 原说明书正文`,versionLabel:`说明书 v${x.version}`,currentState:history.item.status}));next=history.next;
+ }else{
+  let all:MaterialCandidate[];
+  if(ref.kind==='goal_definition'){const history=p.goals().history(w,ref.goalId);if(!history.some(x=>x.version===ref.version))p.fail('NOT_FOUND');const state=p.goals().state(w,ref.goalId);all=history.map(x=>({reference:{...ref,version:x.version},title:x.name,versionLabel:`目标准确定义 v${x.version}`,currentState:state.tracking}));}
+  else if(ref.kind==='case_strategy'){const history=p.strategies().history(w,ref.caseId,ref.strategyId);if(!history.some(x=>x.version===ref.version))p.fail('NOT_FOUND');all=history.map(x=>({reference:{...ref,version:x.version},title:x.name,versionLabel:`Case策略 ${x.code} · v${x.version}`,currentState:history[0]?.state??null}));}
+  else if(ref.kind==='case_record'){const history=p.records().history(w,ref.caseId,ref.recordId).versions;if(!history.some(x=>x.version===ref.version))p.fail('NOT_FOUND');all=history.map(x=>({reference:{...ref,version:x.version},title:`Case${x.kind==='decision'?'决定':'反馈'} ${x.code}`,versionLabel:`记录 v${x.version}`,currentState:history[0]?.state??null}));}
+  else {const history=p.planning().history(w,ref.caseId,ref.recordId).versions;if(!history.some(x=>x.version===ref.version))p.fail('NOT_FOUND');all=history.map(x=>({reference:{...ref,version:x.version},title:x.kind==='agreement'?'Case共同约定':x.name,versionLabel:`${x.kind==='agreement'?'共同约定':'节点'} v${x.version}`,currentState:history[0]?.state??null}));}
+  all=all.filter(x=>before===undefined||'version'in x.reference&&x.reference.version<before).sort((a,b)=>('version'in b.reference?b.reference.version:0)-('version'in a.reference?a.reference.version:0));items=all.slice(0,20);next=all.length>20&&'version'in items.at(-1)!.reference?(items.at(-1)!.reference as {version:number}).version:null;
+ }
+ return {contract:'aurora.material-versions/1',workspaceId:w,reference:ref,before:before??null,items,next};
+}

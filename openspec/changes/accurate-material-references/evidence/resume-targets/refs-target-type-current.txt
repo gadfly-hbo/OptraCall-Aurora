@@ -1,0 +1,1 @@
+tests/server/material-usage.test.ts(6,1691): error TS2322: Type '{ reference: { kind: 'knowledge'; workspaceId: string; id: string; version: number; fingerprint: string; }; }' is not assignable to type 'KnowledgeSourceRef'.

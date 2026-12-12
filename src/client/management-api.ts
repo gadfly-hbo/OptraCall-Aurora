@@ -1,3 +1,4 @@
+import {materialReferences} from './material-api.ts';
 import type { ManagementDirectory, ManagementDetail, ManagementMutation } from '../shared/management-contracts.ts';
 import type { CaseRoot, ProjectRoot, RootOwner } from '../shared/root-contracts.ts';
 import type { CaseRecord, CaseRecordHistory, CaseRecordReceipt, CaseRecordsView, SummarySelection } from '../shared/case-record-contracts.ts';
@@ -72,6 +73,7 @@ function instant(value: unknown): value is string {
 function caseRecord(value: unknown, workspaceId: string, caseId: string): value is CaseRecord {
   if (!record(value) || value.workspaceId !== workspaceId || value.caseId !== caseId || !id(value.id)
     || !str(value.code) || !integer(value.round) || value.round < 1 || !integer(value.version) || value.version < 1
+    || value.materials!==undefined&&!materialReferences(value.materials,workspaceId)
     || !str(value.content) || !value.content.trim() || !str(value.detail) || !str(value.person) || !value.person.trim()
     || !instant(value.factAt) || !instant(value.recordedAt) || !record(value.actor) || value.actor.kind !== 'local' || !owner(value.actor)
     || !['created', 'corrected', 'replaced', 'withdrawn', 'inactivated'].includes(String(value.change))

@@ -1,0 +1,10 @@
+✔ RF06 exact saved material usage deduplicates same Case/Task across slots/ranges and separates mainGoal, historical and unpublished drafts (252.569932ms)
+✔ RF06 legacy knowledge and Goal sources join new materials by exact identity and retain historical use without loading source bodies (104.393346ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 955.175232

@@ -1,0 +1,14 @@
+✔ RF08 a followup may explicitly reuse original requirements without inheriting execution/delivery/acceptance/done, while default is empty (208.991791ms)
+✔ RF08 source-specific ordinary Task draft keys exclude user summary/body and preparing knowledge never assigns external confirmation (2.081971ms)
+✔ RF03 preparing knowledge preserves a large original source and refuses editor overflow rather than truncating selected content (0.851562ms)
+✔ RF08 Task preparation respects original 200 UTF16-unit name limit without cutting a surrogate pair (0.292418ms)
+✔ RF08 a completed Task with all64 legitimate selected materials prepares and saves/reopens a followup without truncation or an extra automatic source (264.94534ms)
+✔ RF03 knowledge preparation accepts only original observations, recorded conclusions and Case records; it cannot duplicate Goal or Case-S formal text (0.40952ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1103.02036

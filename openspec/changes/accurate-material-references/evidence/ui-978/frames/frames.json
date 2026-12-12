@@ -1,0 +1,114 @@
+[
+  {
+    "kind": "frame",
+    "name": "refs-product-goal-brief-saved-1440",
+    "sha256": "9bf0088450f8f0d1081bc91543ee1e9d08b28ded57552d844a170068e241468d",
+    "bytes": 159397,
+    "parts": 71,
+    "url": "http://127.0.0.1:34517/tasks/fa8c0b84-bf2c-4902-b634-c543d4c8f0f7",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "978fe1c21543f93d5d8f0eaeed9e7117501d9d52",
+    "identity": "actual bundled product; synthetic real Host; Goal material saved and reopened"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-product-goal-manual-exact-1440",
+    "sha256": "c4757418f3215f3fd1701aa115303e4463c26c8a7078cec69b77df32f8f4713d",
+    "bytes": 207690,
+    "parts": 93,
+    "url": "http://127.0.0.1:34517/tasks/fa8c0b84-bf2c-4902-b634-c543d4c8f0f7",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "978fe1c21543f93d5d8f0eaeed9e7117501d9d52",
+    "identity": "actual immutable selected snapshot; preparation is not sent"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-product-goal-brief-return-390",
+    "sha256": "7309c94ce8e1d29ae61bb1b5705621179b8a619c39e6ae5194435352e51577cc",
+    "bytes": 46813,
+    "parts": 21,
+    "url": "http://127.0.0.1:34517/tasks/fa8c0b84-bf2c-4902-b634-c543d4c8f0f7",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "sourceCommit": "978fe1c21543f93d5d8f0eaeed9e7117501d9d52",
+    "identity": "actual narrow return preserves original saved Brief"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-product-new-task-initial-materials",
+    "sha256": "e73e26d6464001ed1ca7a70d153f1b592c6b8101bf8747fa3f568923af98b86d",
+    "bytes": 161068,
+    "parts": 72,
+    "url": "http://127.0.0.1:45813/mail?folder=drafts&task=4eada29a-f496-4e33-9e59-9b7488919afa",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "978fe1c21543f93d5d8f0eaeed9e7117501d9d52",
+    "identity": "actual independent Task v1 original materials, explicit expansion of saved source/history disclosure"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-product-case-decision-exact-1440",
+    "sha256": "17e3985dfb0a74a22377b27bff8b7cc63861abac1d16ebddbb7ff6130a668f54",
+    "bytes": 199802,
+    "parts": 89,
+    "url": "http://127.0.0.1:38747/cases/687c5070-a779-434e-b8f8-f8cef12dff65",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "978fe1c21543f93d5d8f0eaeed9e7117501d9d52",
+    "identity": "actual saved Case decision original version materials; extra source is not mainGoal"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-product-case-materials-failure",
+    "sha256": "14eb2289717e6895d2753c38ca2dea085072b3db968f7327097d95352c25d215",
+    "bytes": 136391,
+    "parts": 61,
+    "url": "http://127.0.0.1:38747/cases/687c5070-a779-434e-b8f8-f8cef12dff65",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "978fe1c21543f93d5d8f0eaeed9e7117501d9d52",
+    "identity": "diagnostic only; failed real Case material path"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-product-knowledge-business-exact-1440",
+    "sha256": "3ba2c3cec1fa943c00d0df546877e4f3210c9533cb9cab584d9a786d4698207c",
+    "bytes": 205952,
+    "parts": 92,
+    "url": "http://127.0.0.1:33267/knowledge?asset=37c14046-eee8-4384-806a-00f5a30f3c01&version=1",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "978fe1c21543f93d5d8f0eaeed9e7117501d9d52",
+    "identity": "actual independent knowledge confirmation; selected business provenance does not overwrite confirmed body"
+  },
+  {
+    "kind": "frame",
+    "name": "refs-product-case-extra-historical-1440",
+    "sha256": "1d2417ea7678ad0012e0a4fb75d29c76c77de3ed75a35048c198609a47ebb817",
+    "bytes": 158728,
+    "parts": 71,
+    "url": "http://127.0.0.1:43439/cases/3ee3fdac-ae8f-4085-a716-d20ca817fb36",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sourceCommit": "978fe1c21543f93d5d8f0eaeed9e7117501d9d52",
+    "identity": "actual Case extra material history remains distinct from mainGoal and exact old materials survive explicit clear"
+  }
+]

@@ -1,0 +1,32 @@
+✔ RF08 a followup may explicitly reuse original requirements without inheriting execution/delivery/acceptance/done, while default is empty (177.890509ms)
+✔ RF08 source-specific ordinary Task draft keys exclude user summary/body and preparing knowledge never assigns external confirmation (2.410594ms)
+✔ RF03 preparing knowledge preserves a large original source and refuses editor overflow rather than truncating selected content (0.933859ms)
+✔ RF08 Task preparation respects original 200 UTF16-unit name limit without cutting a surrogate pair (0.285761ms)
+✖ RF08 a completed Task with all64 legitimate selected materials prepares and saves/reopens a followup without truncation or an extra automatic source (256.890376ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1132.319811
+
+✖ failing tests:
+
+test at tests/client/material-preparation.test.ts:8:1
+✖ RF08 a completed Task with all64 legitimate selected materials prepares and saves/reopens a followup without truncation or an extra automatic source (256.890376ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'draft' !== 'ready'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/client/material-preparation.test.ts:8:1766)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'draft',
+    expected: 'ready',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
