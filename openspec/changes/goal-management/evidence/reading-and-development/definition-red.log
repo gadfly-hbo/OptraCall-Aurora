@@ -1,0 +1,32 @@
+✖ GG01–03 formal definitions retain exact zero, optional unknown owner, reasons/noop, independent global revision and original replay after reopen (173.824016ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 797.703617
+
+✖ failing tests:
+
+test at tests/server/goal-management.test.ts:6:1
+✖ GG01–03 formal definitions retain exact zero, optional unknown owner, reasons/noop, independent global revision and original replay after reopen (173.824016ms)
+  AssertionError [ERR_ASSERTION]: formal source-qualified Goal entry is not implemented
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/goal-management.test.ts:6:330)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

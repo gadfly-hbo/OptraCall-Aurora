@@ -1,0 +1,8 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+src/client/goals.tsx(30,13): error TS2375: Type '{ key: string; w: string; prior: GoalDefinition | undefined; base: GoalDefinition | null; currentRevision: number; close: () => void; saved: (g: GoalDefinition) => void; }' is not assignable to type '{ w: string; base: GoalDefinition | null; currentRevision: number; prior?: GoalDefinition; close(): void; saved(g: GoalDefinition): void; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'prior' are incompatible.
+    Type 'GoalDefinition | undefined' is not assignable to type 'GoalDefinition'.
+      Type 'undefined' is not assignable to type 'GoalDefinition'.

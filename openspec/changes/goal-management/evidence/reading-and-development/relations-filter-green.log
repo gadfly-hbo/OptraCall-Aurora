@@ -1,0 +1,29 @@
+✔ CS03/06 real Strategy receipts reject cross-target, mismatched references and incomplete assignment provenance (186.596128ms)
+✔ CS06 original operation unavailability never becomes absence or a new write (27.752526ms)
+✔ CS01/02/04 stable Case strategy versions and Task organization/references survive reopen without rewriting originals (107.156499ms)
+✔ CS02/03 Task creation/first association/organization reject mismatched, stale, inactive and trace-bearing selections atomically (82.757426ms)
+✔ CS03/04 immutable handoff blocks organization; closed Case allows explained reference withdrawal only (89.573269ms)
+✔ CS07 explicit populated v12 upgrade preserves Goal exact definitions, all old rows/schema and original receipts (371.219147ms)
+✔ CS05 Goal GSA reads an exact version and deduplicates Task identities across Case references without writing facts (102.116884ms)
+✔ GG01–03 formal definitions retain exact zero, optional unknown owner, reasons/noop, independent global revision and original replay after reopen (122.358308ms)
+✔ GG04–06 exact zero/negative observations, actual unknown time, old dates and same-day conflicts; selected original stays pending after append-only correction (106.105354ms)
+✔ GG04–08 unknown caliber/maturity never certified; manual matching stays version-bound and valid withdraw preserves accurate original (77.081769ms)
+✔ GG07–08 judgement/end/restore/archive independent, ended accepts late facts and preserves original conclusion/round; archive only hides and does not lock active revision (112.610077ms)
+✔ GG01–06 qualitative facts never invent percentages; scope/units and distinct goal/version forbid cross-selection/correction; no-op and aborted inputs have no events (59.858814ms)
+(node:1472720) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ GG02/04/09 exact delivery source uses current I06 qualification outside SQL; later byte loss blocks new selection, keeps pending original pointer and recovers committed receipt without reread (108.311805ms)
+✔ GG09 record insertion fault atomically preserves Goal revision, immutable facts and original operations; successful retry uses same operation once (75.310116ms)
+✔ GG09 Case draft confirmation creates one Case and original exact main Goal atomically; no automatic Goal upgrade and any missing Goal rolls back Case/counter/receipt (70.121136ms)
+✔ GG03 new period is a new Goal identity with explicit accurate prior source and no carried facts/judgements; source version remains original after later revisions (60.516912ms)
+✔ GG01/04/07 existing untyped definition accepts late text facts after end without guessing type, revising original definition or fabricating a comparable summary (56.543844ms)
+✔ GG03 duplicate current names warn without merging Goal identities; accurate history is not another current name and own identity can be excluded (67.114636ms)
+✔ GG09 relation directory exact/all-version and open/closed filters retain accurate original links and deduplicate Tasks in the selected scope (77.186896ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2476.407812

@@ -1,0 +1,7 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+src/server/goal-management-input.ts(12,237): error TS2322: Type '{ text: string; }' is not assignable to type 'GoalRecordData'.
+  Property 'judgementId' is missing in type '{ text: string; }' but required in type 'GoalTracking'.
+src/server/local-host.ts(38,30): error TS2322: Type '22' is not assignable to type '21'.

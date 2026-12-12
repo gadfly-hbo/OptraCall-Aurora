@@ -1,0 +1,31 @@
+✔ GC01–04 independent exact definitions, CAS, relation history, original replay and reopen (191.604722ms)
+✔ GC03 rejection is atomic, no-op preserves versions and closed Case rejects new association (64.051973ms)
+✔ GC06 explicit populated v11 upgrade preserves every original row and receipt; Goal tables start empty (470.871732ms)
+✖ GG01–03 formal definitions retain exact zero, optional unknown owner, reasons/noop, independent global revision and original replay after reopen (168.29234ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1428.272238
+
+✖ failing tests:
+
+test at tests/server/goal-management.test.ts:6:1
+✖ GG01–03 formal definitions retain exact zero, optional unknown owner, reasons/noop, independent global revision and original replay after reopen (168.29234ms)
+  Error: table goal_records has 15 columns but 16 values were supplied
+      at file:///workspace/OptraCall-Aurora/src/server/goal-management.ts:29:390
+      at file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:26:16
+      at runTransaction (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:31:45)
+      at runOperation (file:///workspace/OptraCall-Aurora/src/server/reliable-operations.ts:16:63)
+      at Object.operation (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:196:12)
+      at Object.manage (file:///workspace/OptraCall-Aurora/src/server/goal-management.ts:23:541)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/goal-management.test.ts:6:632)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    code: 'ERR_SQLITE_ERROR',
+    errcode: 1,
+    errstr: 'SQL logic error'
+  }

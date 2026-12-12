@@ -1,0 +1,1373 @@
+{
+  "synthetic": true,
+  "source": "uncommitted G slice on b38 main",
+  "host": "actual source startLocalHost; built client",
+  "build": {
+    "commit": "b38d08db5b325606fea3ed7d94f35225789ecc2e",
+    "dirty": true,
+    "hostSha256": "09dafb6bc770aac0e5a77db57fc4a8ddab616275e0cc50bc260cca19513df8e4",
+    "client": {
+      "app.js": "4801d4b4cd3edf2b44291fbe3eb90398cc6c123077a9ba7882fb51227622d746",
+      "app.css": "524dffb7513811b1bbb9938c0c4023cf0aba539e714def37d80cb4590f6a00f3",
+      "index.html": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    }
+  },
+  "browser": "156.0.8078.79",
+  "flags": [
+    "--renderer-process-limit=1",
+    "--disable-gpu",
+    "--in-process-gpu",
+    "--single-process",
+    "--no-zygote",
+    "--num-raster-threads=1",
+    "--js-flags=--single-threaded"
+  ],
+  "files": [
+    {
+      "path": "src/client/acceptance-api.ts",
+      "sha256": "7e6c52795d8db85533f794e45ff78c77cad6bcce823009e23828930c621278ce"
+    },
+    {
+      "path": "src/client/acceptance-storage.ts",
+      "sha256": "fa4c7637bc0a626855fa4609cc4a685df13176f181d35401d89946c48e796187"
+    },
+    {
+      "path": "src/client/acceptance.css",
+      "sha256": "c4ab6c00f13cceb032bfb816030308c2a8122bd16e72ab15636326e1ef3382bb"
+    },
+    {
+      "path": "src/client/acceptance.tsx",
+      "sha256": "e1bd031eb732390edc54d34a0ffda6ca977f171e4ce2aff47c4307ebe9e3d2c3"
+    },
+    {
+      "path": "src/client/api.ts",
+      "sha256": "92ce5eaa32554bd17f090a48a8c927476d88543f36f973036cb1a756ac49c5d0"
+    },
+    {
+      "path": "src/client/app.css",
+      "sha256": "a357f03ef3fbcc74f285051d9e1feb151e8ac91b49e0eab56443a610e3e8668f"
+    },
+    {
+      "path": "src/client/app.tsx",
+      "sha256": "b3f9f09ab0826e35add47c3f56d4b0c7b66fbbbac8db16508abcb01844cb627c"
+    },
+    {
+      "path": "src/client/bootstrap.ts",
+      "sha256": "07eee05a78096d71ac0da5c07f9f81cdfb9ef2f568f9bf9fc361b6105a24b863"
+    },
+    {
+      "path": "src/client/brief-api.ts",
+      "sha256": "6179d82a52c9cfd8fd6fd760a4505ce6782590bfcb1d61e5b4fa90af2f5c1486"
+    },
+    {
+      "path": "src/client/brief-recovery.tsx",
+      "sha256": "257adfaf4f9a729acd9cf4a6cd31694ab472d04216a2e9c86e2e34a571131858"
+    },
+    {
+      "path": "src/client/brief-sources.tsx",
+      "sha256": "31efa0432e6668c9b473bd9e21717fa1438b12adf377cd0df19c4e45ab3ed823"
+    },
+    {
+      "path": "src/client/brief-state.ts",
+      "sha256": "009378b58d8586a00825af956784c1cb8ba8a7ec6e2164991678f19b5b517d97"
+    },
+    {
+      "path": "src/client/brief-usage.tsx",
+      "sha256": "9d06f85a6a81d2447144414019678be454c60ae6bcc6145996b9219384f77e14"
+    },
+    {
+      "path": "src/client/brief.css",
+      "sha256": "ab4f2f178f0539ba03e625d746cdfd86f7fd8c2f3fa94b8e1ad156e1bb431ed5"
+    },
+    {
+      "path": "src/client/brief.tsx",
+      "sha256": "db358bbd820349c9fb3bd491cff0a24f1254a85838aabfb6a273cc9904dca16c"
+    },
+    {
+      "path": "src/client/case-planning-api.ts",
+      "sha256": "a2c6f78eb1b1992a4c018bb1f4b92382f69953839ad26840d6e7a09a39e2a72e"
+    },
+    {
+      "path": "src/client/case-planning.css",
+      "sha256": "d024fa66f01d6c377dca8433dd5587a24859e47647185412ad1636c1683258d1"
+    },
+    {
+      "path": "src/client/case-planning.tsx",
+      "sha256": "88bbba7ef3ab26f1ba849c04f0cae7c3ad0bea84aa134ef1d37f92e1691fae89"
+    },
+    {
+      "path": "src/client/case-records.tsx",
+      "sha256": "95f973ab2b6acd65921d9c3accf1c9959b8050ab1e47965543bddc3318fc023e"
+    },
+    {
+      "path": "src/client/case-strategies.css",
+      "sha256": "0f9f2b679a9da61bbb1cbb94ea58ae516d5bf85e949a8424e1441323b34784ea"
+    },
+    {
+      "path": "src/client/case-strategies.tsx",
+      "sha256": "58ba45d24338a62ed217e2645fbaf3f252f5323ce2cda62b701f9a3a5272700d"
+    },
+    {
+      "path": "src/client/case-strategy-api.ts",
+      "sha256": "78e4ba7756bed182f5c5a6a92913e5e0869cffc79b16d13d081ce3bba1bbd537"
+    },
+    {
+      "path": "src/client/collaboration-api.ts",
+      "sha256": "f68a9a333c8c85baf60bcb2a5075852aba31d5b77eb2830d7e8e644d6a16592c"
+    },
+    {
+      "path": "src/client/collaboration-recovery.tsx",
+      "sha256": "cbcf91bea400a62539b32e229f50c0fc0cd24e5ba15b781eed1c46152d735468"
+    },
+    {
+      "path": "src/client/collaboration-state.ts",
+      "sha256": "cc1505c5d0890fd9afd567decda77e7aef33bc2152824c36d1bfe2ac68eb0fec"
+    },
+    {
+      "path": "src/client/collaboration.css",
+      "sha256": "fb115952622027680b3bbd094c5dc2164a805d45b9073f28e739c85897fca996"
+    },
+    {
+      "path": "src/client/collaboration.tsx",
+      "sha256": "63827522fe441e844521c5bb0070ef79d186f9a4ddb19af7bb9a2dd88a4a7410"
+    },
+    {
+      "path": "src/client/content-api.ts",
+      "sha256": "67cbe5f6a4c39c1cee07cc847d23a486887a7dadf67ba502ba450f8492b67751"
+    },
+    {
+      "path": "src/client/context.ts",
+      "sha256": "74366fa0be6b120864e15b424b151b133125af2f3b7790ec4167c1cf8885748d"
+    },
+    {
+      "path": "src/client/decision-fullscreen.ts",
+      "sha256": "84925abc07bfee2747590e228aebc8cf04692accfc75c4470152303d1e5e1310"
+    },
+    {
+      "path": "src/client/decision-map-api.ts",
+      "sha256": "d3c9289cc749a55e43d05a72caa3a577f05f0e937f6471ed415531f23b731543"
+    },
+    {
+      "path": "src/client/decision-map-view.ts",
+      "sha256": "9e518acb46d259486d3fa70fbb54624adb7d0dd63010804d385c7264673e073c"
+    },
+    {
+      "path": "src/client/decision-map.css",
+      "sha256": "93c1901df259e4089ac74071c408e23c1338845aedee12721580db5ecd416150"
+    },
+    {
+      "path": "src/client/decision-map.tsx",
+      "sha256": "fbc2516fd59578dd355caa17f1adf16f2002a5f1ed70da7fc2b3fd9a4f369eca"
+    },
+    {
+      "path": "src/client/deliveries.css",
+      "sha256": "f4b38dc03c22c12f0fe175490562220891c0357f846da6fd7b21d5a2232f44d0"
+    },
+    {
+      "path": "src/client/deliveries.tsx",
+      "sha256": "af4da45af71a428c4c78305367576afcf3af2eee296de2dce6c8d1ad57ee0f00"
+    },
+    {
+      "path": "src/client/delivery-api.ts",
+      "sha256": "12834fce76e44a4feb3296207827ea5de14a0ae09ac2cc06443af801774356d4"
+    },
+    {
+      "path": "src/client/delivery-storage.ts",
+      "sha256": "04cdeb83e870d26d02f14f0eebda9412374a5a9446d95f95e0f04b2d0679cd92"
+    },
+    {
+      "path": "src/client/device-preferences.ts",
+      "sha256": "489abda05bc9ab847dee5f492f149050e94f7fcdcd7f02ffdb8974cb47f46161"
+    },
+    {
+      "path": "src/client/forms.tsx",
+      "sha256": "f318ea95203a0555e8cdd61bc441f45418b7d53029dc1468bd13e685f165e823"
+    },
+    {
+      "path": "src/client/gcore-recovery.tsx",
+      "sha256": "2e9821fac02616831d6aff42b4150eaa883c1f6841cbc0dd6693ec110bddf78f"
+    },
+    {
+      "path": "src/client/goal-definition-editor.tsx",
+      "sha256": "24dec9680401fff918abffc2e51691be8ef228d0176d99e37263137dea8dd367"
+    },
+    {
+      "path": "src/client/goal-management-api.ts",
+      "sha256": "f95a95c21fe07df065e574f0f64b68964ac024fd8bf21dd61f44ff8ef400eac7"
+    },
+    {
+      "path": "src/client/goal-management-form.tsx",
+      "sha256": "e78e22ecc29a599909041114891c1e9e0d3a96cd161c9a90cc7543fbb2644c5b"
+    },
+    {
+      "path": "src/client/goal-records.tsx",
+      "sha256": "04d9ff5ae9efe9ae24d2816f094dbd6e0a2430d12af6c19f5ba1ac681d6ffccf"
+    },
+    {
+      "path": "src/client/goals.css",
+      "sha256": "55cacba68ed271f9fe3642b3119495094c9ffdf8e3b8ef96f8644f7c6729661c"
+    },
+    {
+      "path": "src/client/goals.tsx",
+      "sha256": "ac868fb8e13dae656b0dba45204f61eb3d028d133dc4de16433b22d0bbbbab39"
+    },
+    {
+      "path": "src/client/index.html",
+      "sha256": "61239698d865a5b49c0d7e5db450057b0ac9d48492e7078a388ec217c18fdb01"
+    },
+    {
+      "path": "src/client/index.ts",
+      "sha256": "e0dc83f93ef87715ec3650777d4008789af678e482c08c514f9fe03cb0611e48"
+    },
+    {
+      "path": "src/client/knowledge-api.ts",
+      "sha256": "051713052288132d252a502fbebf1ec073ef516803c26301beceb5279d35975a"
+    },
+    {
+      "path": "src/client/knowledge-form.tsx",
+      "sha256": "c27590e3f87704017c5818c95c88ceb052cfaccf4772befc9a1a95d130efd1c1"
+    },
+    {
+      "path": "src/client/knowledge-history-search.tsx",
+      "sha256": "a97fbb6c341b4efaa728953cbb18e8a717cd9d0235e7947b1844befac8d523fe"
+    },
+    {
+      "path": "src/client/knowledge-management-api.ts",
+      "sha256": "e5216cc167153ba04c6cbb378e72e9687bec1077c9efaf6519a71c3f2bea7cc1"
+    },
+    {
+      "path": "src/client/knowledge-management-form.tsx",
+      "sha256": "d0941d5f253cf09539e8c5effea00089b533aea6a79415836429e2df4c61e0da"
+    },
+    {
+      "path": "src/client/knowledge-package-api.ts",
+      "sha256": "e30d76d6862fb14bcfe18edaac278c3835e9a3026773a3c55e6f1391c7b1dc8e"
+    },
+    {
+      "path": "src/client/knowledge-package-declaration.tsx",
+      "sha256": "5396cf1413acf4326203e3b058d92e1c3ebdc222cc56a399535f8d6067465e28"
+    },
+    {
+      "path": "src/client/knowledge-package-storage.ts",
+      "sha256": "a5cd4e2ab596eeda1a8adbfd50a5cb6431bba43d997cfa8222f6efff111ee852"
+    },
+    {
+      "path": "src/client/knowledge-packages.css",
+      "sha256": "14e446c5d9093dcf79a3b3c66ca0435dd12daca15d30f7e8cb1fd8a2e95d4353"
+    },
+    {
+      "path": "src/client/knowledge-packages.tsx",
+      "sha256": "ac313ba2c2b25c6e8332557c39310eaf01b820ce10065bc48ff6ea575fde841a"
+    },
+    {
+      "path": "src/client/knowledge-preferences.ts",
+      "sha256": "e6373421d5e32f3ca17143f3e4e0803218ec58e22b32a3bf701d01d2e95a43dd"
+    },
+    {
+      "path": "src/client/knowledge-reader.tsx",
+      "sha256": "adcce407eefa6e35bbcf8ba50faf9822c1c7130bd33a4a8f575dae6c4a7989e5"
+    },
+    {
+      "path": "src/client/knowledge-reception-api.ts",
+      "sha256": "9d3d72c08eebb1aa4f312e9008c4913bbafbdeeb610dfcc9369a90bf297fc105"
+    },
+    {
+      "path": "src/client/knowledge-reception-metadata.tsx",
+      "sha256": "d5b03afd92295c97bff44f03036c0acc66c4fd64b7ca716d6f5ca0da0bc837ca"
+    },
+    {
+      "path": "src/client/knowledge-reception-storage.ts",
+      "sha256": "3e13655de0f95334a691670882c9967f5d81bc10051dea57c171b7932300d5c3"
+    },
+    {
+      "path": "src/client/knowledge-receptions.tsx",
+      "sha256": "799d911bbe3555b154857f64a386e3b09434b478b8bc369fcf370ef426d209e9"
+    },
+    {
+      "path": "src/client/knowledge-recovery.tsx",
+      "sha256": "795df9db4991e952a1f726f8fe476765bd032b89cb8ae5506dd2b1517d42b9cb"
+    },
+    {
+      "path": "src/client/knowledge-snapshot.ts",
+      "sha256": "1e262a671234ed0713e5a0b092d036bd608535aa933adf2afd26711b25ce78ad"
+    },
+    {
+      "path": "src/client/knowledge-source-api.ts",
+      "sha256": "4d3684240a6d5101455ead4f1790e88088acabd00f9a73ed05f72b54c8aedcb2"
+    },
+    {
+      "path": "src/client/knowledge-sources.tsx",
+      "sha256": "02dfbbeb6e45f64bc013dcb7ce4d3140bb0735d3cfc46de459727e5d8d431cf1"
+    },
+    {
+      "path": "src/client/knowledge-storage.ts",
+      "sha256": "a5ba1092b47fe327d75c68d4666c590ed3ca8713e0a13233f4304b03897ec401"
+    },
+    {
+      "path": "src/client/knowledge-tools.tsx",
+      "sha256": "5f2946728aebcefefc91087efb6c18461164b1ce76f374b63036766f46f1baff"
+    },
+    {
+      "path": "src/client/knowledge.css",
+      "sha256": "573d2b22cf13a522989cbe2c43d41886a41fa8efcae2ee3d3c33f8da239dc2ad"
+    },
+    {
+      "path": "src/client/knowledge.tsx",
+      "sha256": "f330c738479568077ed32b2381637ca4a69dbcc094f5f2cb0ed6a05b5bfc26cf"
+    },
+    {
+      "path": "src/client/mail-api.ts",
+      "sha256": "e5db0f6bfa4d1b84919c4d2429015f1b2dd217368f0e691f1f1aed2fb12a98e8"
+    },
+    {
+      "path": "src/client/mail.css",
+      "sha256": "718ffa5691358796f33bcea540a60b815c6b67082a4c99cd19fd165397a76e92"
+    },
+    {
+      "path": "src/client/mail.tsx",
+      "sha256": "0de5e2d36bf46621197a0ee0b4d2b737c104597fc6a6476d4d8ff0089f4e8811"
+    },
+    {
+      "path": "src/client/management-api.ts",
+      "sha256": "d54b350bbe792943d8e366786832c182d975881d85c131480b7eec2b7560a410"
+    },
+    {
+      "path": "src/client/markdown.tsx",
+      "sha256": "cc5fa2bc176c491a8d9af3921792488310ec7ccff5ef6356e84a8f79641f0222"
+    },
+    {
+      "path": "src/client/project-records.tsx",
+      "sha256": "6b80a8b6059aa3f8f40cd12d1625e31b4ecf88f3998cb2ca41170532b9c90917"
+    },
+    {
+      "path": "src/client/reference-history.ts",
+      "sha256": "a8ba00eebf0eb94c024a81499b2e5b8c5ff7e648858578ba2acd28af87e9eca3"
+    },
+    {
+      "path": "src/client/self-completion-api.ts",
+      "sha256": "727b64835c8c9fc5d5c42af0403731b5e91cd3becdd85320c8a0dc19c6772d54"
+    },
+    {
+      "path": "src/client/self-completion-storage.ts",
+      "sha256": "9341f764087e1b28e1b6824c365ae63e997f6f334dea2bf9def60058d18320e3"
+    },
+    {
+      "path": "src/client/self-completions.tsx",
+      "sha256": "7164cf607382d32533014c8c65e707f87c4ee893d8b5297f84f657228f7fc00c"
+    },
+    {
+      "path": "src/client/styles.d.ts",
+      "sha256": "da5bf71d48cf909584a01c80b445f730507068f5b34c920f352e2bfcf0315e4c"
+    },
+    {
+      "path": "src/client/task-api.ts",
+      "sha256": "34aa9f7163944f04bb3e6d9392731045b1d864268902fc71bcc29dfaad615aa1"
+    },
+    {
+      "path": "src/client/task-forms.tsx",
+      "sha256": "11f02a45b3009a2b916ae7a7f017f67627f603d96f4fe8c32e2bb41074117446"
+    },
+    {
+      "path": "src/client/task-status.tsx",
+      "sha256": "086e141f1555718b632db9bd0f8907fe0a3e61b816aa0bb1db19992443f79ca1"
+    },
+    {
+      "path": "src/client/task-validation.ts",
+      "sha256": "eb0e393629bc065cd8b45c6ca4701dc2cd4373b23597e0e9d074cd6f9e231d2f"
+    },
+    {
+      "path": "src/client/tasks.css",
+      "sha256": "907ff03ac28d5abc3d29cb5898fbefe87ac3a2e200068011fd2b31ef8a6c4ce6"
+    },
+    {
+      "path": "src/client/tasks.tsx",
+      "sha256": "d49ba1999647c896c2159bbc13f79fa37cc5b1267f49592a5ca4746563f1dec4"
+    },
+    {
+      "path": "src/client/ui.tsx",
+      "sha256": "7c85069040c737c6c1f705270218fefeb8233dbf357df269e5c2e4e46b3b6e65"
+    },
+    {
+      "path": "src/server/acceptance-http.ts",
+      "sha256": "52a2b84e68fc7d7a23248ecf7b19421592b99fc866a4e987ebee9d1777223ad9"
+    },
+    {
+      "path": "src/server/acceptance-schema.ts",
+      "sha256": "0ca72b9e6ff25afda8852fbdeaefca0e71c470bbbdf9f63a483aaab4367c8f8c"
+    },
+    {
+      "path": "src/server/acceptance.ts",
+      "sha256": "732355bedd3d3bd301e42d483d6d1c78ea6050b3d5de71a14744d2552e8351cd"
+    },
+    {
+      "path": "src/server/accurate-references.ts",
+      "sha256": "cae1c04f462f12604a3d4f977ab9812f6706dfe4e68fbda3cc269d412df145ed"
+    },
+    {
+      "path": "src/server/brief-commands.ts",
+      "sha256": "bd1693d81dd226d2f5250f7f5326fec4c99ba5d468a39b923a3575691ca9eadf"
+    },
+    {
+      "path": "src/server/brief-schema.ts",
+      "sha256": "c1bc8075c09900b5e7ff15e42d1faaa03d73e1026a2cc19ee01c27bfd2b0bfe5"
+    },
+    {
+      "path": "src/server/case-planning-schema.ts",
+      "sha256": "783fd022308d319bbfa1e6a29f3a80d3abe03efe981327c9dfaf7f752e38c228"
+    },
+    {
+      "path": "src/server/case-planning.ts",
+      "sha256": "9fc7d1760d36d51744bece05bce3623a7f20eb431f1fc76edc7bdb88008a7c40"
+    },
+    {
+      "path": "src/server/case-record-schema.ts",
+      "sha256": "71499834737e67f2339de52f7d07dd9cc9449198c43932840e30389bd9669b32"
+    },
+    {
+      "path": "src/server/case-records.ts",
+      "sha256": "d96dbeb12284b4c18ab5ebcad5ca3c7175348e00840bea0b21899ab87a594726"
+    },
+    {
+      "path": "src/server/case-strategies.ts",
+      "sha256": "56e9300b312456785ac9fe7fa42de98e2ac551b544b2f65d1a564110c22f22e0"
+    },
+    {
+      "path": "src/server/case-strategy-schema.ts",
+      "sha256": "27f4115e9f762327a35a21bf0288655e356efa90ac159d1068af70c19095227c"
+    },
+    {
+      "path": "src/server/case-transfer-backup.ts",
+      "sha256": "fd0467fd6893fae906bb75b35958cb05cf5eafbb8a8d95f9fa51914c1ad7c58d"
+    },
+    {
+      "path": "src/server/case-transfer-migration.ts",
+      "sha256": "b108da4b85732e74b6efcbfe48e3698ddab6c28e16c5151698bc13a8dffa3473"
+    },
+    {
+      "path": "src/server/collaboration-commands.ts",
+      "sha256": "be735de3a56e758b6de64469e796aa722318156e0d625b23855d7ce577e9c802"
+    },
+    {
+      "path": "src/server/collaboration-errors.ts",
+      "sha256": "8da0b2f15eae7b0c02b7270bc01b1367f807d4bd71d17041a06b507ce4c06df0"
+    },
+    {
+      "path": "src/server/collaboration-http.ts",
+      "sha256": "24c593c71c8aad962fea66de2ae883e4033755c728dbb510ec4f9f3af28f66f3"
+    },
+    {
+      "path": "src/server/collaboration-schema.ts",
+      "sha256": "1902f5be7db1605c3ef04c22373b938779abf42fd133dff85fe7f82eeb4b3248"
+    },
+    {
+      "path": "src/server/config.ts",
+      "sha256": "6e542f9b3faa030347ced145f581797514a2e71b1d638a1779e4c537e01faf81"
+    },
+    {
+      "path": "src/server/content-commands.ts",
+      "sha256": "7ebb56b82115d3e4892c8502153cfb94365855d7b711d0a776d2c3fc95c04351"
+    },
+    {
+      "path": "src/server/content-errors.ts",
+      "sha256": "d1e027fd97196456c6a21c803c7924b32f41f0249b8e35436108ba2cb3a83fae"
+    },
+    {
+      "path": "src/server/content-files.ts",
+      "sha256": "f6f3b1de8ca30ba8f8f62d040098331dc3c32328641a7de4ae6dfcadba03926f"
+    },
+    {
+      "path": "src/server/content-http.ts",
+      "sha256": "41d86df2de5684249af93e801837e8a6369f5fbb9d0d7d8d2f2eca943acf7720"
+    },
+    {
+      "path": "src/server/content-schema.ts",
+      "sha256": "828689f796b45f4a36212399112d79714236ca2d3832eebf92b825660124753a"
+    },
+    {
+      "path": "src/server/decision-map.ts",
+      "sha256": "c8a96fe1ce588ce06e7379b972d0036d6f9426303ee11b380b62e53c466a71e3"
+    },
+    {
+      "path": "src/server/deliveries.ts",
+      "sha256": "df27a24db4350bdccffa4b84bd2f7902c2efd4aea80f57465536a5c181b7392e"
+    },
+    {
+      "path": "src/server/delivery-http.ts",
+      "sha256": "fa8f5c46377e15b2e623fc123c239e0f64383f1eee1d5d577a33970d73d9e469"
+    },
+    {
+      "path": "src/server/delivery-schema.ts",
+      "sha256": "67c8cc96c2ac96114177445d872827e2327e7c0b44f6654b42952178a53c9590"
+    },
+    {
+      "path": "src/server/goal-management-schema.ts",
+      "sha256": "50fd69edae2731e16d16ad94d4f07950732cc6c441a92bc1e0a6c738d36e2247"
+    },
+    {
+      "path": "src/server/goal-management.ts",
+      "sha256": "b74a92ca94045e2494053bf806e0ca2d00d7a53003ad534244d99392bca6a8a7"
+    },
+    {
+      "path": "src/server/goal-schema.ts",
+      "sha256": "ba1457a57fd70626ba7eed427ed6a4172e34819cc0ecfccc81daea86db0bc381"
+    },
+    {
+      "path": "src/server/goals.ts",
+      "sha256": "82701edf14cc519fbe6ec7b780a6af0480ee9b34e46dead15c0438a4b4fd6171"
+    },
+    {
+      "path": "src/server/json-input.ts",
+      "sha256": "7e1ed2ce4b2b1be475b97ffd38d912d9a7833f9dd2ce635a911faa9302ba9d36"
+    },
+    {
+      "path": "src/server/knowledge-delivery-validation.ts",
+      "sha256": "3cab9b64a154458e7c52ce1e763e00e1aa37bd6d58384241500735fd581613be"
+    },
+    {
+      "path": "src/server/knowledge-management-http.ts",
+      "sha256": "9ce0afb2b2f862dc8e9053d096a6828320d42982765f8ac6a933d96df88f74ee"
+    },
+    {
+      "path": "src/server/knowledge-management-schema.ts",
+      "sha256": "609f66e4512ea2a8d6c6a99188398529e526a2c84d36c343990cddd11e5d49c0"
+    },
+    {
+      "path": "src/server/knowledge-management.ts",
+      "sha256": "6a9d9b5142992100ea35c9dfd10c616859804b721ece6d779e6e09df6227aa45"
+    },
+    {
+      "path": "src/server/knowledge-package-errors.ts",
+      "sha256": "118fafaf7e87e8f9928a4d241a0720079e12354554ffbf2a6a650bf180bdf5c5"
+    },
+    {
+      "path": "src/server/knowledge-package-http.ts",
+      "sha256": "c08b681017b977b7f374cbc5f9e4eaa15f9df62542409f0269c7e457224e5e26"
+    },
+    {
+      "path": "src/server/knowledge-package-materials.ts",
+      "sha256": "9bb2411534ae4d7c9f41ca99d12301c7e07e45bdbb3228881747c4ef5bacffd9"
+    },
+    {
+      "path": "src/server/knowledge-package-reader.ts",
+      "sha256": "11324dfc3e9ddab4c18f04aa54fad2c9b9a707b842405f30340aa50d0cf7c8a1"
+    },
+    {
+      "path": "src/server/knowledge-package-schema.ts",
+      "sha256": "6b14588363e121aec00bd402ecec05647a5a139321a8ad080571c9df66c8352c"
+    },
+    {
+      "path": "src/server/knowledge-package-source.ts",
+      "sha256": "3255be0dbb000a14a4790338ca5ede8f28f151203d148e5c38467600e29915ea"
+    },
+    {
+      "path": "src/server/knowledge-package-transport.ts",
+      "sha256": "dab8a0f6baffc97486622b4f235b4bbf03e8e4431d2232e12fceab9403d6763e"
+    },
+    {
+      "path": "src/server/knowledge-query.ts",
+      "sha256": "3d3070263c1dfe2702e46cf8176a99e7f52be401394658b729820ae041b7fd8a"
+    },
+    {
+      "path": "src/server/knowledge-reception-dependencies.ts",
+      "sha256": "046624307cfee0bc195573878202fcb4007508fa3d401c7fac581cd16c9af60a"
+    },
+    {
+      "path": "src/server/knowledge-reception-schema.ts",
+      "sha256": "533883c74a2dd19fe430b8465873c1a7ebfb3cc5ade00d3670b9445e7d575256"
+    },
+    {
+      "path": "src/server/knowledge-reception.ts",
+      "sha256": "3b519f5ac3710da070f3bcf48a4c4667e5011ad5008f360380af81e8257b1669"
+    },
+    {
+      "path": "src/server/knowledge-schema.ts",
+      "sha256": "cb1d14af4ba0527f118ed6882e271b68fc2c06d9403c7fb86b316ef5de07f1a9"
+    },
+    {
+      "path": "src/server/knowledge-source-http.ts",
+      "sha256": "18b598101d004ceb3aa880dd02d497b5d98d45036311b341084dcb8e6960797b"
+    },
+    {
+      "path": "src/server/knowledge-source-schema.ts",
+      "sha256": "22ca31bd75867cbc6d80bceaeca3c347b36c5d00ccd244c8210c58a296a4e40b"
+    },
+    {
+      "path": "src/server/knowledge-sources.ts",
+      "sha256": "d4a62c405ceda2cfb3da49bd9f3edaa6b1f92da9e430c6dc44e8469a5b030aa5"
+    },
+    {
+      "path": "src/server/knowledge.ts",
+      "sha256": "624bce96a268d5904984a6cce665e187add7b6fa1a2ae58aa8a39f748a202fdb"
+    },
+    {
+      "path": "src/server/local-host.ts",
+      "sha256": "c1254145e23b80a303f7f37f83d11a6db48d322b079254d7c3e8b241323da9e4"
+    },
+    {
+      "path": "src/server/mail.ts",
+      "sha256": "75862b90d99fb841990c28d70b82e7d35cc358d92614cab8fac809d775e94ab1"
+    },
+    {
+      "path": "src/server/main.ts",
+      "sha256": "2a4d5b07af31924aa806de083a69b7744a609e67b889ba88f163a6bc79e1b305"
+    },
+    {
+      "path": "src/server/management-http.ts",
+      "sha256": "0fab65320c35b1513d23a7b2d42069130d6f499c8ab003fa5f4087ba0c8c5a30"
+    },
+    {
+      "path": "src/server/project-record-schema.ts",
+      "sha256": "e26a686f6259b7bfc7b5318b82deab41be75017ab95fdc49f166657e687c6c16"
+    },
+    {
+      "path": "src/server/project-records.ts",
+      "sha256": "7d3d7aa34bd46b80ba64d74e630b4a4e7914d4eaef2c80e9a6245f0dc7e85344"
+    },
+    {
+      "path": "src/server/reliable-operations.ts",
+      "sha256": "e2b7379d815d9dda40220bddbd5cfef9ac43bf09bb67e3a0680ad93cc6729d65"
+    },
+    {
+      "path": "src/server/root-commands.ts",
+      "sha256": "4cfd2f9c0baee6efbf92e717c25c0563b3756f8dea91c3544640dbcb5e305bbc"
+    },
+    {
+      "path": "src/server/root-schema.ts",
+      "sha256": "cc0fb0c899808a633196bf565bf2f8e58a4325a49a0b7dfa4b4dc540c4241db5"
+    },
+    {
+      "path": "src/server/self-completion-schema.ts",
+      "sha256": "4da09d9a58f0f74b69863354dff1cc1e16c72a8b999452fb54bb1f6d7481be14"
+    },
+    {
+      "path": "src/server/self-completions.ts",
+      "sha256": "2ea976ebc8989fd1a3e82672e534d3e76f419c950a88c59cb2d2d3712062583e"
+    },
+    {
+      "path": "src/server/storage.ts",
+      "sha256": "e68aa6b4b1856ee9d7aa5a9f210f7406638a92b98338dd2debede95cbad6fb4c"
+    },
+    {
+      "path": "src/server/task-alignment-schema.ts",
+      "sha256": "b0fd31eec5da8592775064c7587c501f5294bbb428bcea95d53bf7f0a8096469"
+    },
+    {
+      "path": "src/server/task-management.ts",
+      "sha256": "11ce3860d4f05a805c819549d0ab402a2b7e89cd5245aebb8bff4641bafc39e5"
+    },
+    {
+      "path": "src/server/task-schema.ts",
+      "sha256": "fe6699751c66ccbdf1c1a61d8343d2c25db9213575d34264cc5959bdc6aa95e3"
+    },
+    {
+      "path": "src/server/ui-assets.ts",
+      "sha256": "5ce766499c2b523b588c094754acef2b6e643fc1409729721aa1fcde52e638f5"
+    },
+    {
+      "path": "src/shared/acceptance-contracts.ts",
+      "sha256": "d8e583cc68549823681ffbbeaeb233a0a8272cc9107c2a0f4aa1b8f8eb3e727e"
+    },
+    {
+      "path": "src/shared/brief-contracts.ts",
+      "sha256": "22380f701ceab69df675a2a2554b85bc48f3f0fed5886c531c66721b1accd270"
+    },
+    {
+      "path": "src/shared/canonical-json.ts",
+      "sha256": "deb3b67d3b8e0bb7f716e15e5ee473e9ba12d186b45dd02f2c628b8c0853914c"
+    },
+    {
+      "path": "src/shared/case-planning-contracts.ts",
+      "sha256": "32e5aba3d24cbd2e1793e47aa4fce4062c635197aca2e17d992d8c45aef4dc32"
+    },
+    {
+      "path": "src/shared/case-record-contracts.ts",
+      "sha256": "7b50400304eaf65cb92cd8665f7b5ee6cb35a5137bb94504fab82ab2f101381d"
+    },
+    {
+      "path": "src/shared/case-strategy-contracts.ts",
+      "sha256": "3467dac20aed99db64bd3ab5c0c897fe3c0bef43c4e05323ffecfa2c4a1ad49c"
+    },
+    {
+      "path": "src/shared/collaboration-contracts.ts",
+      "sha256": "05f4d34ae697127beaa6e4251704a31fb775242eb7fdf4c55086c75164daf4e5"
+    },
+    {
+      "path": "src/shared/content-contracts.ts",
+      "sha256": "24850a3a9d74662fd2921a439984a1a5eeab2286a9a64fbcefbea352138f4ec1"
+    },
+    {
+      "path": "src/shared/contracts.ts",
+      "sha256": "93c8227c2424e0121d35fa388b9f7908ba3df8814b887d2acf21629f0876ad98"
+    },
+    {
+      "path": "src/shared/decision-map-contracts.ts",
+      "sha256": "bc2c72a6be78b3d86dad33b09c378e73a7e7ad2360e618c9523e36e9eeab5082"
+    },
+    {
+      "path": "src/shared/delivery-contracts.ts",
+      "sha256": "0462840e41ee5776677d6c5afdff7156faa3057b89d32e9c4f01472a4bc74ad6"
+    },
+    {
+      "path": "src/shared/goal-contracts.ts",
+      "sha256": "a117603c77e217d6e01b6176bedb9ce79aa8fe1b2be7ead10c63a841758829fa"
+    },
+    {
+      "path": "src/shared/goal-input.ts",
+      "sha256": "6f68d0047b155f9f512a83511a7975412c81364a5d2e52d29a78ed6dc1bb0ee2"
+    },
+    {
+      "path": "src/shared/goal-management-contracts.ts",
+      "sha256": "3f734a77027d328509813f98378cfbbc3685b4fc66f2315546f3cee009685d55"
+    },
+    {
+      "path": "src/shared/json-input.ts",
+      "sha256": "4e13c38caee9c2c7a1fe8cc496b7bf2ad782af109b32af60261dbc37ec7477f2"
+    },
+    {
+      "path": "src/shared/knowledge-contracts.ts",
+      "sha256": "9dc838aad2eb5c9b0c5c2e1c390bb03f91abc81b3377a26f481434ffde987098"
+    },
+    {
+      "path": "src/shared/knowledge-delivery-contracts.ts",
+      "sha256": "cf695c233a135f355034e3873c1eb7cc5b75859acf7d86df3077003126821093"
+    },
+    {
+      "path": "src/shared/knowledge-input.ts",
+      "sha256": "a3630da14be083c7cef9097e3ca19ee031c35463124c743a22c011396acfbbf4"
+    },
+    {
+      "path": "src/shared/knowledge-management-contracts.ts",
+      "sha256": "6eb74eae7a0b4a7e6578d5ab03af6f293b0ff30e734b71569d41283a8fc063c0"
+    },
+    {
+      "path": "src/shared/knowledge-package-contracts.ts",
+      "sha256": "61f850856cc9cc710082551e4bf6ac33be73d52565dbc07421e2bcfbb55f01d8"
+    },
+    {
+      "path": "src/shared/knowledge-package-input.ts",
+      "sha256": "fb4455c69a02c27ad18137139216fe4f32a902322282e462a48ff3aa05e4ef71"
+    },
+    {
+      "path": "src/shared/knowledge-reception-contracts.ts",
+      "sha256": "a1e18a693d1fd6c1ba531298937918905f0d148547e6c30b1d1b0e65229bd135"
+    },
+    {
+      "path": "src/shared/knowledge-reception-input.ts",
+      "sha256": "72c0d03aa696d780b55d57a816fb38b4e820726e04567f601aef8d2d57bd14e0"
+    },
+    {
+      "path": "src/shared/knowledge-reception-projection.ts",
+      "sha256": "a2c3299b38666d0dd5446d824c947cf53b6a100e106230ac200f7a05bc2464ed"
+    },
+    {
+      "path": "src/shared/knowledge-source-contracts.ts",
+      "sha256": "de93268be5b582fc7c26f8d586294d581089a8d06323556c96a37549b7fd3c35"
+    },
+    {
+      "path": "src/shared/mail-contracts.ts",
+      "sha256": "d800f447510ed59f2ae48b33492cda482a9f6b382020403a3165ed9819e82414"
+    },
+    {
+      "path": "src/shared/management-contracts.ts",
+      "sha256": "62f3602f57b4ff45e073dc274513804b628efa10d6e4e7cd0549f78b6de89bc9"
+    },
+    {
+      "path": "src/shared/project-record-contracts.ts",
+      "sha256": "22e8d7295fbd54b63e1923f30d0966d542b96c4392f453d09174ae308e38131d"
+    },
+    {
+      "path": "src/shared/reliable-request-json.ts",
+      "sha256": "4cc0af5d798f2a651427428de2a34afd9a8cbd3af6aad37d045f26f59db6933d"
+    },
+    {
+      "path": "src/shared/root-contracts.ts",
+      "sha256": "69716eb34cd89a65c1bdd321e619ef58abe1d9344ca5bfe7743b76cf668da93c"
+    },
+    {
+      "path": "src/shared/self-completion-contracts.ts",
+      "sha256": "80b5eabd2beee23f032d423ec0251eddc8cb0f7f82c37ba6b64633f070812fd1"
+    },
+    {
+      "path": "src/shared/task-contracts.ts",
+      "sha256": "67ac3a9556bb49e2ab72e4c88867fce3591d8e513d6fc8dc427a5312f1e0e8d6"
+    }
+  ],
+  "frames": [
+    {
+      "name": "current-v2-no-old-fact-1440",
+      "url": "http://127.0.0.1:34567/goals?goal=36b5ca04-4eda-4ce4-a8e8-bb65b537b32f&version=2",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "text": "跳到主要内容\nOptraCall Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n撰写任务\n⌘N\n\n任务信箱\n\n收件箱\n0\n草稿箱\n0\n已外发\n0\n全部任务\n0\n已归档\n0\n\n业务中枢\n\n决策星图\n目标管理\n知识资产\n本地存储\n真实任务与准确记录\n设置\n目标管理\n信箱视图\n任务中心\nCase 总览\n目标管理\n决策星图\n知识资产\n搜索工作空间\n⌘ K\n中\nEN\nt\n返回上个位置\n页面帮助\n\nGOALS · 持续做出更好的决策\n\n目标管理\n\n管理同一份目标，沿 Case 查看策略与行动。目标实绩与 Task 完成分别留据。\n\n新建目标\n搜索名称或摘要\n搜索目标\n负责人\n跟踪状态\n跟踪中\n已结束\n全部跟踪状态\n归档状态\n未归档\n已归档\n全部归档状态\n\n空间可读 1 项 · 筛选匹配 1 项 · 当前页 1 项\n\nG · 当前 v2 · 跟踪中\n门店客诉控制在确认范围内\nGOAL-001 · 2026 Q4\n负责人 待指定 · 尚无匹配实绩\n上一页\n下一页\nG · 准确定义 v2 · GOAL-001 · 当前定义\n门店客诉控制在确认范围内\n\n沿确认样本持续记录实际客诉，人工判断达成与否。\n\n期间 2026 Q4 · 负责人 待指定 · 跟踪中\n判断标准\n不超过 1 件\n\n任务完成不推导目标达成\n\n本版实绩\n尚无匹配实绩\n\n尚无匹配实绩；不以旧版或零代替。\n\n准确定义 v2 · 当前定义\n准确定义 v1 · 历史定义\n修订为新版本\n准确判断标准与口径\n\n不以任务完成率或数值越线自动推导业务结论。\n\n口径：已确认成熟观察样本 · 范围：合成门店\n\n定义来源：本人确认；合成演示 · 外部确认：未知 · 时间未知\n\n本地接收：合成目标登记者 · 12/12 02:25；本地接收不等于专业认证。\n\n原准确依据\n已确认服务观察口径 · 准确 v1\n\n本次修订说明：确认新阈值；旧观察仍归v1\n\n记录本版实绩\n记录已有判断\n记录管理跟进\n结束跟踪\n归档目标\n完整历史\n比较准确定义\n实绩事实\n\n尚无此准确版实绩；未知不是零，Task全部完成也不替代目标事实。\n\n已有判断与管理跟进\n\n尚无本版判断或跟进记录；不会按数值自动判断。\n\n相关 Case · 准确关联版\n\n0 个关联 Case · 0 个直属 Task · 0 个任务已完成 · 0 个额外参考（不含直属）\n\nTask 按 ID 去重，已有直属任务的额外引用不重复计数；任务完成不表示目标达成。\n\n本准确定义版尚无关联 Case。可以从 Case 概览关联。\n\nAI 助手",
+      "shape": [
+        {
+          "classes": "goal-layout",
+          "rect": {
+            "x": 276,
+            "y": 345.609375,
+            "width": 1128,
+            "height": 1262.890625,
+            "top": 345.609375,
+            "right": 1404,
+            "bottom": 1608.5,
+            "left": 276
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "overflow": "visible"
+        },
+        {
+          "classes": "goal-list",
+          "rect": {
+            "x": 276,
+            "y": 345.609375,
+            "width": 248,
+            "height": 1262.890625,
+            "top": 345.609375,
+            "right": 524,
+            "bottom": 1608.5,
+            "left": 276
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "overflow": "visible"
+        },
+        {
+          "classes": "card goal-detail",
+          "rect": {
+            "x": 546,
+            "y": 345.609375,
+            "width": 858,
+            "height": 333.53125,
+            "top": 345.609375,
+            "right": 1404,
+            "bottom": 679.140625,
+            "left": 546
+          },
+          "bg": "rgb(255, 255, 255)",
+          "overflow": "visible"
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "name": "exact-v1-facts-1440",
+      "url": "http://127.0.0.1:34567/goals?goal=36b5ca04-4eda-4ce4-a8e8-bb65b537b32f&version=1",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "text": "跳到主要内容\nOptraCall Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n撰写任务\n⌘N\n\n任务信箱\n\n收件箱\n0\n草稿箱\n0\n已外发\n0\n全部任务\n0\n已归档\n0\n\n业务中枢\n\n决策星图\n目标管理\n知识资产\n本地存储\n真实任务与准确记录\n设置\n目标管理\n信箱视图\n任务中心\nCase 总览\n目标管理\n决策星图\n知识资产\n搜索工作空间\n⌘ K\n中\nEN\nt\n返回上个位置\n页面帮助\n\nGOALS · 持续做出更好的决策\n\n目标管理\n\n管理同一份目标，沿 Case 查看策略与行动。目标实绩与 Task 完成分别留据。\n\n新建目标\n搜索名称或摘要\n搜索目标\n负责人\n跟踪状态\n跟踪中\n已结束\n全部跟踪状态\n归档状态\n未归档\n已归档\n全部归档状态\n\n空间可读 1 项 · 筛选匹配 1 项 · 当前页 1 项\n\nG · 当前 v2 · 跟踪中\n门店客诉控制在确认范围内\nGOAL-001 · 2026 Q4\n负责人 待指定 · 尚无匹配实绩\n上一页\n下一页\nG · 准确定义 v1 · GOAL-001 · 历史准确版\n门店客诉控制在确认范围内\n\n沿确认样本持续记录实际客诉，人工判断达成与否。\n\n期间 2026 Q4 · 负责人 待指定 · 跟踪中\n判断标准\n不超过 0 件\n\n任务完成不推导目标达成\n\n本版实绩\n0 件\n\n同版有效且口径匹配、观察日期明确的最新事实；不自动判断达成。\n\n观察截至 2026-11-30 · 实绩来源 合成服务周报\n\n准确定义 v2 · 当前定义\n准确定义 v1 · 历史定义\n修订为新版本\n准确判断标准与口径\n\n不以任务完成率或数值越线自动推导业务结论。\n\n口径：已确认成熟观察样本 · 范围：合成门店\n\n定义来源：本人确认；合成演示 · 外部确认：未知 · 时间未知\n\n本地接收：合成目标登记者 · 12/12 02:25；本地接收不等于专业认证。\n\n原准确依据\n已确认服务观察口径 · 准确 v1\n记录本版实绩\n记录已有判断\n记录管理跟进\n结束跟踪\n归档目标\n完整历史\n比较准确定义\n实绩事实\n实绩 · 目标 v1\n记录\n0 件\n\n已核对合成样本，观察数为真实零；尚未作达成判断。\n\n事实时间 2026-11-30 · 实绩来源 合成服务周报 · 口径可比性 已有明确确认依据 · 成熟度 已有明确确认依据\n\n本地登记 合成目标登记者 · 12/12 02:25\n\n阅读准确记录与依据\n指定为本版摘要\n更正原观察\n撤销原观察\n已有判断与管理跟进\n管理跟进 · 目标 v1\n记录\n\n已安排复核后续观察；不改变目标定义。\n\n本地登记 合成目标登记者 · 12/12 02:25\n\n阅读准确记录与依据\n更正原跟进\n相关 Case · 准确关联版\n\n1 个关联 Case · 0 个直属 Task · 0 个任务已完成 · 0 个额外参考（不含直属）\n\nTask 按 ID 去重，已有直属任务的额外引用不重复计数；任务完成不表示目标达成。\n\nC-000001 · 持续改善门店服务 →\n策略与行动\n\n每条行动就是一张 Task，直接属于本 Case。\n\n＋ 添加策略\nA\n未指定策略的任务\n\n可以先推进行动，再补充它服务的策略。\n\n新建任务\n\n还没有任务，可逐步补充。\n\n引用其它任务\n\n只读引用，不改变主归属，不计入本 Case 直属完成数。\n\n引用已有任务\n\n尚未引用其它任务。\n\n引用历史 · 0\n\n直属 0 项 · 已完成 0 项；额外参考 0 项单列。任务完成不表示目标达成。\n\nAI 助手",
+      "shape": [
+        {
+          "classes": "goal-layout",
+          "rect": {
+            "x": 276,
+            "y": 345.609375,
+            "width": 1128,
+            "height": 2128.484375,
+            "top": 345.609375,
+            "right": 1404,
+            "bottom": 2474.09375,
+            "left": 276
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "overflow": "visible"
+        },
+        {
+          "classes": "goal-list",
+          "rect": {
+            "x": 276,
+            "y": 345.609375,
+            "width": 248,
+            "height": 2128.484375,
+            "top": 345.609375,
+            "right": 524,
+            "bottom": 2474.09375,
+            "left": 276
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "overflow": "visible"
+        },
+        {
+          "classes": "card goal-detail",
+          "rect": {
+            "x": 546,
+            "y": 345.609375,
+            "width": 858,
+            "height": 353.328125,
+            "top": 345.609375,
+            "right": 1404,
+            "bottom": 698.9375,
+            "left": 546
+          },
+          "bg": "rgb(255, 255, 255)",
+          "overflow": "visible"
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "name": "observation-dialog-1440",
+      "url": "http://127.0.0.1:34567/goals?goal=36b5ca04-4eda-4ce4-a8e8-bb65b537b32f&version=1",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "text": "跳到主要内容\nOptraCall Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n撰写任务\n⌘N\n\n任务信箱\n\n收件箱\n0\n草稿箱\n0\n已外发\n0\n全部任务\n0\n已归档\n0\n\n业务中枢\n\n决策星图\n目标管理\n知识资产\n本地存储\n真实任务与准确记录\n设置\n目标管理\n信箱视图\n任务中心\nCase 总览\n目标管理\n决策星图\n知识资产\n搜索工作空间\n⌘ K\n中\nEN\nt\n返回上个位置\n页面帮助\n\nGOALS · 持续做出更好的决策\n\n目标管理\n\n管理同一份目标，沿 Case 查看策略与行动。目标实绩与 Task 完成分别留据。\n\n新建目标\n搜索名称或摘要\n搜索目标\n负责人\n跟踪状态\n跟踪中\n已结束\n全部跟踪状态\n归档状态\n未归档\n已归档\n全部归档状态\n\n空间可读 1 项 · 筛选匹配 1 项 · 当前页 1 项\n\nG · 当前 v2 · 跟踪中\n门店客诉控制在确认范围内\nGOAL-001 · 2026 Q4\n负责人 待指定 · 尚无匹配实绩\n上一页\n下一页\nG · 准确定义 v1 · GOAL-001 · 历史准确版\n门店客诉控制在确认范围内\n\n沿确认样本持续记录实际客诉，人工判断达成与否。\n\n期间 2026 Q4 · 负责人 待指定 · 跟踪中\n判断标准\n不超过 0 件\n\n任务完成不推导目标达成\n\n本版实绩\n0 件\n\n同版有效且口径匹配、观察日期明确的最新事实；不自动判断达成。\n\n观察截至 2026-11-30 · 实绩来源 合成服务周报\n\n准确定义 v2 · 当前定义\n准确定义 v1 · 历史定义\n修订为新版本\n准确判断标准与口径\n\n不以任务完成率或数值越线自动推导业务结论。\n\n口径：已确认成熟观察样本 · 范围：合成门店\n\n定义来源：本人确认；合成演示 · 外部确认：未知 · 时间未知\n\n本地接收：合成目标登记者 · 12/12 02:25；本地接收不等于专业认证。\n\n原准确依据\n已确认服务观察口径 · 准确 v1\n记录本版实绩\n记录已有判断\n记录管理跟进\n结束跟踪\n归档目标\n完整历史\n比较准确定义\n实绩事实\n实绩 · 目标 v1\n记录\n0 件\n\n已核对合成样本，观察数为真实零；尚未作达成判断。\n\n事实时间 2026-11-30 · 实绩来源 合成服务周报 · 口径可比性 已有明确确认依据 · 成熟度 已有明确确认依据\n\n本地登记 合成目标登记者 · 12/12 02:25\n\n阅读准确记录与依据\n指定为本版摘要\n更正原观察\n撤销原观察\n已有判断与管理跟进\n管理跟进 · 目标 v1\n记录\n\n已安排复核后续观察；不改变目标定义。\n\n本地登记 合成目标登记者 · 12/12 02:25\n\n阅读准确记录与依据\n更正原跟进\n记录实绩事实\n\n门店客诉控制在确认范围内 · 准确定义 v1。事实、判断、跟踪状态分别保存。\n\n真实实绩数值\n观察到的事实\n事实时间\n事实来源\n观察口径\n事实适用期间\n事实适用范围\n事实单位\n样本说明\n已知限制\n口径可比性\n未知，待核对\n已有确认依据，可比较\n不可比较\n观察窗成熟度\n未知，待核对\n已有确认依据，观察窗成熟\n观察窗未成熟\n\n事实日期未知留空，不填录入今天。可比性和成熟度来自明确资料或人工确认，平台不自动认证。\n\n已有准确知识或已接收成果\n\n选择来源只准备本稿，不接管或改写原件。\n\n选择已有来源\n\n尚未选择准确来源，可直接记录已确认内容及来源说明。\n\n关闭并保留草稿\n丢弃本稿\n保存管理记录\n相关 Case · 准确关联版\n\n1 个关联 Case · 0 个直属 Task · 0 个任务已完成 · 0 个额外参考（不含直属）\n\nTask 按 ID 去重，已有直属任务的额外引用不重复计数；任务完成不表示目标达成。\n\nC-000001 · 持续改善门店服务 →\n策略与行动\n\n每条行动就是一张 Task，直接属于本 Case。\n\n＋ 添加策略\nA\n未指定策略的任务\n\n可以先推进行动，再补充它服务的策略。\n\n新建任务\n\n还没有任务，可逐步补充。\n\n引用其它任务\n\n只读引用，不改变主归属，不计入本 Case 直属完成数。\n\n引用已有任务\n\n尚未引用其它任务。\n\n引用历史 · 0\n\n直属 0 项 · 已完成 0 项；额外参考 0 项单列。任务完成不表示目标达成。\n\nAI 助手",
+      "shape": [
+        {
+          "classes": "goal-layout",
+          "rect": {
+            "x": 276,
+            "y": -189.390625,
+            "width": 1128,
+            "height": 2128.484375,
+            "top": -189.390625,
+            "right": 1404,
+            "bottom": 1939.09375,
+            "left": 276
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "overflow": "visible"
+        },
+        {
+          "classes": "goal-list",
+          "rect": {
+            "x": 276,
+            "y": -189.390625,
+            "width": 248,
+            "height": 2128.484375,
+            "top": -189.390625,
+            "right": 524,
+            "bottom": 1939.09375,
+            "left": 276
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "overflow": "visible"
+        },
+        {
+          "classes": "card goal-detail",
+          "rect": {
+            "x": 546,
+            "y": -189.390625,
+            "width": 858,
+            "height": 353.328125,
+            "top": -189.390625,
+            "right": 1404,
+            "bottom": 163.9375,
+            "left": 546
+          },
+          "bg": "rgb(255, 255, 255)",
+          "overflow": "visible"
+        },
+        {
+          "classes": "dialog dialog-wide  goal-editor",
+          "rect": {
+            "x": 350,
+            "y": 20,
+            "width": 740,
+            "height": 960,
+            "top": 20,
+            "right": 1090,
+            "bottom": 980,
+            "left": 350
+          },
+          "bg": "rgb(255, 255, 255)",
+          "overflow": "auto"
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "name": "comparison-1440",
+      "url": "http://127.0.0.1:34567/goals?goal=36b5ca04-4eda-4ce4-a8e8-bb65b537b32f&version=1",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "text": "跳到主要内容\nOptraCall Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n撰写任务\n⌘N\n\n任务信箱\n\n收件箱\n0\n草稿箱\n0\n已外发\n0\n全部任务\n0\n已归档\n0\n\n业务中枢\n\n决策星图\n目标管理\n知识资产\n本地存储\n真实任务与准确记录\n设置\n目标管理\n信箱视图\n任务中心\nCase 总览\n目标管理\n决策星图\n知识资产\n搜索工作空间\n⌘ K\n中\nEN\nt\n返回上个位置\n页面帮助\n\nGOALS · 持续做出更好的决策\n\n目标管理\n\n管理同一份目标，沿 Case 查看策略与行动。目标实绩与 Task 完成分别留据。\n\n新建目标\n搜索名称或摘要\n搜索目标\n负责人\n跟踪状态\n跟踪中\n已结束\n全部跟踪状态\n归档状态\n未归档\n已归档\n全部归档状态\n\n空间可读 1 项 · 筛选匹配 1 项 · 当前页 1 项\n\nG · 当前 v2 · 跟踪中\n门店客诉控制在确认范围内\nGOAL-001 · 2026 Q4\n负责人 待指定 · 尚无匹配实绩\n上一页\n下一页\nG · 准确定义 v1 · GOAL-001 · 历史准确版\n门店客诉控制在确认范围内\n\n沿确认样本持续记录实际客诉，人工判断达成与否。\n\n期间 2026 Q4 · 负责人 待指定 · 跟踪中\n判断标准\n不超过 0 件\n\n任务完成不推导目标达成\n\n本版实绩\n0 件\n\n同版有效且口径匹配、观察日期明确的最新事实；不自动判断达成。\n\n观察截至 2026-11-30 · 实绩来源 合成服务周报\n\n准确定义 v2 · 当前定义\n准确定义 v1 · 历史定义\n修订为新版本\n准确判断标准与口径\n\n不以任务完成率或数值越线自动推导业务结论。\n\n口径：已确认成熟观察样本 · 范围：合成门店\n\n定义来源：本人确认；合成演示 · 外部确认：未知 · 时间未知\n\n本地接收：合成目标登记者 · 12/12 02:25；本地接收不等于专业认证。\n\n原准确依据\n已确认服务观察口径 · 准确 v1\n记录本版实绩\n记录已有判断\n记录管理跟进\n结束跟踪\n归档目标\n完整历史\n比较准确定义\n实绩事实\n实绩 · 目标 v1\n记录\n0 件\n\n已核对合成样本，观察数为真实零；尚未作达成判断。\n\n事实时间 2026-11-30 · 实绩来源 合成服务周报 · 口径可比性 已有明确确认依据 · 成熟度 已有明确确认依据\n\n本地登记 合成目标登记者 · 12/12 02:25\n\n阅读准确记录与依据\n指定为本版摘要\n更正原观察\n撤销原观察\n已有判断与管理跟进\n管理跟进 · 目标 v1\n记录\n\n已安排复核后续观察；不改变目标定义。\n\n本地登记 合成目标登记者 · 12/12 02:25\n\n阅读准确记录与依据\n更正原跟进\n比较两份准确定义\n左侧定义版\nv2\nv1\n右侧定义版\nv2\nv1\n字段\t准确 v1\t准确 v2\n名称\t门店客诉控制在确认范围内\t门店客诉控制在确认范围内\n定义\t沿确认样本持续记录实际客诉，人工判断达成与否。\t沿确认样本持续记录实际客诉，人工判断达成与否。\n标准\t不以任务完成率或数值越线自动推导业务结论。\t不以任务完成率或数值越线自动推导业务结论。\n期间\t2026 Q4\t2026 Q4\n范围\t合成门店\t合成门店\n类型\t定量\t定量\n方向\t不超过\t不超过\n阈值\t0\t1\n单位\t件\t件\n口径\t已确认成熟观察样本\t已确认成熟观察样本\n负责人\t未知\t未知\n来源\t本人确认；合成演示\t本人确认；合成演示\n外部确认人\t未知\t未知\n外部确认时间\t未知\t未知\n原准确依据\n已确认服务观察口径 · 准确 v1\n原准确依据\n已确认服务观察口径 · 准确 v1\n\n只比较原字段和来源，不作专业优劣评分，不复制实绩或升级Case引用。\n\n相关 Case · 准确关联版\n\n1 个关联 Case · 0 个直属 Task · 0 个任务已完成 · 0 个额外参考（不含直属）\n\nTask 按 ID 去重，已有直属任务的额外引用不重复计数；任务完成不表示目标达成。\n\nC-000001 · 持续改善门店服务 →\n策略与行动\n\n每条行动就是一张 Task，直接属于本 Case。\n\n＋ 添加策略\nA\n未指定策略的任务\n\n可以先推进行动，再补充它服务的策略。\n\n新建任务\n\n还没有任务，可逐步补充。\n\n引用其它任务\n\n只读引用，不改变主归属，不计入本 Case 直属完成数。\n\n引用已有任务\n\n尚未引用其它任务。\n\n引用历史 · 0\n\n直属 0 项 · 已完成 0 项；额外参考 0 项单列。任务完成不表示目标达成。\n\nAI 助手",
+      "shape": [
+        {
+          "classes": "goal-layout",
+          "rect": {
+            "x": 276,
+            "y": -189.390625,
+            "width": 1128,
+            "height": 2128.484375,
+            "top": -189.390625,
+            "right": 1404,
+            "bottom": 1939.09375,
+            "left": 276
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "overflow": "visible"
+        },
+        {
+          "classes": "goal-list",
+          "rect": {
+            "x": 276,
+            "y": -189.390625,
+            "width": 248,
+            "height": 2128.484375,
+            "top": -189.390625,
+            "right": 524,
+            "bottom": 1939.09375,
+            "left": 276
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "overflow": "visible"
+        },
+        {
+          "classes": "card goal-detail",
+          "rect": {
+            "x": 546,
+            "y": -189.390625,
+            "width": 858,
+            "height": 353.328125,
+            "top": -189.390625,
+            "right": 1404,
+            "bottom": 163.9375,
+            "left": 546
+          },
+          "bg": "rgb(255, 255, 255)",
+          "overflow": "visible"
+        },
+        {
+          "classes": "dialog dialog-wide  goal-editor",
+          "rect": {
+            "x": 350,
+            "y": 20,
+            "width": 740,
+            "height": 960,
+            "top": 20,
+            "right": 1090,
+            "bottom": 980,
+            "left": 350
+          },
+          "bg": "rgb(255, 255, 255)",
+          "overflow": "auto"
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "name": "history-1440",
+      "url": "http://127.0.0.1:34567/goals?goal=36b5ca04-4eda-4ce4-a8e8-bb65b537b32f&version=1",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "text": "跳到主要内容\nOptraCall Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n撰写任务\n⌘N\n\n任务信箱\n\n收件箱\n0\n草稿箱\n0\n已外发\n0\n全部任务\n0\n已归档\n0\n\n业务中枢\n\n决策星图\n目标管理\n知识资产\n本地存储\n真实任务与准确记录\n设置\n目标管理\n信箱视图\n任务中心\nCase 总览\n目标管理\n决策星图\n知识资产\n搜索工作空间\n⌘ K\n中\nEN\nt\n返回上个位置\n页面帮助\n\nGOALS · 持续做出更好的决策\n\n目标管理\n\n管理同一份目标，沿 Case 查看策略与行动。目标实绩与 Task 完成分别留据。\n\n新建目标\n搜索名称或摘要\n搜索目标\n负责人\n跟踪状态\n跟踪中\n已结束\n全部跟踪状态\n归档状态\n未归档\n已归档\n全部归档状态\n\n空间可读 1 项 · 筛选匹配 1 项 · 当前页 1 项\n\nG · 当前 v2 · 跟踪中\n门店客诉控制在确认范围内\nGOAL-001 · 2026 Q4\n负责人 待指定 · 尚无匹配实绩\n上一页\n下一页\nG · 准确定义 v1 · GOAL-001 · 历史准确版\n门店客诉控制在确认范围内\n\n沿确认样本持续记录实际客诉，人工判断达成与否。\n\n期间 2026 Q4 · 负责人 待指定 · 跟踪中\n判断标准\n不超过 0 件\n\n任务完成不推导目标达成\n\n本版实绩\n0 件\n\n同版有效且口径匹配、观察日期明确的最新事实；不自动判断达成。\n\n观察截至 2026-11-30 · 实绩来源 合成服务周报\n\n准确定义 v2 · 当前定义\n准确定义 v1 · 历史定义\n修订为新版本\n准确判断标准与口径\n\n不以任务完成率或数值越线自动推导业务结论。\n\n口径：已确认成熟观察样本 · 范围：合成门店\n\n定义来源：本人确认；合成演示 · 外部确认：未知 · 时间未知\n\n本地接收：合成目标登记者 · 12/12 02:25；本地接收不等于专业认证。\n\n原准确依据\n已确认服务观察口径 · 准确 v1\n记录本版实绩\n记录已有判断\n记录管理跟进\n结束跟踪\n归档目标\n完整历史\n比较准确定义\n实绩事实\n实绩 · 目标 v1\n记录\n0 件\n\n已核对合成样本，观察数为真实零；尚未作达成判断。\n\n事实时间 2026-11-30 · 实绩来源 合成服务周报 · 口径可比性 已有明确确认依据 · 成熟度 已有明确确认依据\n\n本地登记 合成目标登记者 · 12/12 02:25\n\n阅读准确记录与依据\n指定为本版摘要\n更正原观察\n撤销原观察\n已有判断与管理跟进\n管理跟进 · 目标 v1\n记录\n\n已安排复核后续观察；不改变目标定义。\n\n本地登记 合成目标登记者 · 12/12 02:25\n\n阅读准确记录与依据\n更正原跟进\n目标完整历史\n准确定义\n门店客诉控制在确认范围内 · v2\n\n确认新阈值；旧观察仍归v1 · 合成目标登记者 · 12/12 02:25\n\n门店客诉控制在确认范围内 · v1\n\n本历史版修改原因未记录 · 合成目标登记者 · 12/12 02:25\n\n观察、判断与管理记录\n管理跟进 · 记录 · v1 · 第1轮\n\n合成目标登记者 · 12/12 02:25 · 原记录有效\n\n实绩 · 记录 · v1 · 第1轮\n\n合成目标登记者 · 12/12 02:25 · 原记录有效\n\n返回目标\n相关 Case · 准确关联版\n\n1 个关联 Case · 0 个直属 Task · 0 个任务已完成 · 0 个额外参考（不含直属）\n\nTask 按 ID 去重，已有直属任务的额外引用不重复计数；任务完成不表示目标达成。\n\nC-000001 · 持续改善门店服务 →\n策略与行动\n\n每条行动就是一张 Task，直接属于本 Case。\n\n＋ 添加策略\nA\n未指定策略的任务\n\n可以先推进行动，再补充它服务的策略。\n\n新建任务\n\n还没有任务，可逐步补充。\n\n引用其它任务\n\n只读引用，不改变主归属，不计入本 Case 直属完成数。\n\n引用已有任务\n\n尚未引用其它任务。\n\n引用历史 · 0\n\n直属 0 项 · 已完成 0 项；额外参考 0 项单列。任务完成不表示目标达成。\n\nAI 助手",
+      "shape": [
+        {
+          "classes": "goal-layout",
+          "rect": {
+            "x": 276,
+            "y": -189.390625,
+            "width": 1128,
+            "height": 2128.484375,
+            "top": -189.390625,
+            "right": 1404,
+            "bottom": 1939.09375,
+            "left": 276
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "overflow": "visible"
+        },
+        {
+          "classes": "goal-list",
+          "rect": {
+            "x": 276,
+            "y": -189.390625,
+            "width": 248,
+            "height": 2128.484375,
+            "top": -189.390625,
+            "right": 524,
+            "bottom": 1939.09375,
+            "left": 276
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "overflow": "visible"
+        },
+        {
+          "classes": "card goal-detail",
+          "rect": {
+            "x": 546,
+            "y": -189.390625,
+            "width": 858,
+            "height": 353.328125,
+            "top": -189.390625,
+            "right": 1404,
+            "bottom": 163.9375,
+            "left": 546
+          },
+          "bg": "rgb(255, 255, 255)",
+          "overflow": "visible"
+        },
+        {
+          "classes": "dialog  detail-drawer ",
+          "rect": {
+            "x": 800,
+            "y": 0,
+            "width": 640,
+            "height": 1000,
+            "top": 0,
+            "right": 1440,
+            "bottom": 1000,
+            "left": 800
+          },
+          "bg": "rgb(255, 255, 255)",
+          "overflow": "auto"
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "name": "exact-v1-facts-1024",
+      "url": "http://127.0.0.1:34567/goals?goal=36b5ca04-4eda-4ce4-a8e8-bb65b537b32f&version=1",
+      "viewport": {
+        "width": 1024,
+        "height": 1000
+      },
+      "text": "跳到主要内容\nOptraCall Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n撰写任务\n⌘N\n\n任务信箱\n\n收件箱\n0\n草稿箱\n0\n已外发\n0\n全部任务\n0\n已归档\n0\n\n业务中枢\n\n决策星图\n目标管理\n知识资产\n本地存储\n真实任务与准确记录\n设置\n目标管理\n信箱视图\n任务中心\nCase 总览\n目标管理\n决策星图\n知识资产\n中\nEN\nt\n返回上个位置\n页面帮助\n\nGOALS · 持续做出更好的决策\n\n目标管理\n\n管理同一份目标，沿 Case 查看策略与行动。目标实绩与 Task 完成分别留据。\n\n新建目标\n搜索名称或摘要\n搜索目标\n负责人\n跟踪状态\n跟踪中\n已结束\n全部跟踪状态\n归档状态\n未归档\n已归档\n全部归档状态\n\n空间可读 1 项 · 筛选匹配 1 项 · 当前页 1 项\n\nG · 当前 v2 · 跟踪中\n门店客诉控制在确认范围内\nGOAL-001 · 2026 Q4\n负责人 待指定 · 尚无匹配实绩\n上一页\n下一页\nG · 准确定义 v1 · GOAL-001 · 历史准确版\n门店客诉控制在确认范围内\n\n沿确认样本持续记录实际客诉，人工判断达成与否。\n\n期间 2026 Q4 · 负责人 待指定 · 跟踪中\n判断标准\n不超过 0 件\n\n任务完成不推导目标达成\n\n本版实绩\n0 件\n\n同版有效且口径匹配、观察日期明确的最新事实；不自动判断达成。\n\n观察截至 2026-11-30 · 实绩来源 合成服务周报\n\n准确定义 v2 · 当前定义\n准确定义 v1 · 历史定义\n修订为新版本\n准确判断标准与口径\n\n不以任务完成率或数值越线自动推导业务结论。\n\n口径：已确认成熟观察样本 · 范围：合成门店\n\n定义来源：本人确认；合成演示 · 外部确认：未知 · 时间未知\n\n本地接收：合成目标登记者 · 12/12 02:25；本地接收不等于专业认证。\n\n原准确依据\n已确认服务观察口径 · 准确 v1\n记录本版实绩\n记录已有判断\n记录管理跟进\n结束跟踪\n归档目标\n完整历史\n比较准确定义\n实绩事实\n实绩 · 目标 v1\n记录\n0 件\n\n已核对合成样本，观察数为真实零；尚未作达成判断。\n\n事实时间 2026-11-30 · 实绩来源 合成服务周报 · 口径可比性 已有明确确认依据 · 成熟度 已有明确确认依据\n\n本地登记 合成目标登记者 · 12/12 02:25\n\n阅读准确记录与依据\n指定为本版摘要\n更正原观察\n撤销原观察\n已有判断与管理跟进\n管理跟进 · 目标 v1\n记录\n\n已安排复核后续观察；不改变目标定义。\n\n本地登记 合成目标登记者 · 12/12 02:25\n\n阅读准确记录与依据\n更正原跟进\n相关 Case · 准确关联版\n\n1 个关联 Case · 0 个直属 Task · 0 个任务已完成 · 0 个额外参考（不含直属）\n\nTask 按 ID 去重，已有直属任务的额外引用不重复计数；任务完成不表示目标达成。\n\nC-000001 · 持续改善门店服务 →\n策略与行动\n\n每条行动就是一张 Task，直接属于本 Case。\n\n＋ 添加策略\nA\n未指定策略的任务\n\n可以先推进行动，再补充它服务的策略。\n\n新建任务\n\n还没有任务，可逐步补充。\n\n引用其它任务\n\n只读引用，不改变主归属，不计入本 Case 直属完成数。\n\n引用已有任务\n\n尚未引用其它任务。\n\n引用历史 · 0\n\n直属 0 项 · 已完成 0 项；额外参考 0 项单列。任务完成不表示目标达成。\n\nAI 助手",
+      "shape": [
+        {
+          "classes": "goal-layout",
+          "rect": {
+            "x": 260,
+            "y": -189.390625,
+            "width": 728,
+            "height": 2224.859375,
+            "top": -189.390625,
+            "right": 988,
+            "bottom": 2035.46875,
+            "left": 260
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "overflow": "visible"
+        },
+        {
+          "classes": "goal-list",
+          "rect": {
+            "x": 260,
+            "y": -189.390625,
+            "width": 205,
+            "height": 2224.859375,
+            "top": -189.390625,
+            "right": 465,
+            "bottom": 2035.46875,
+            "left": 260
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "overflow": "visible"
+        },
+        {
+          "classes": "card goal-detail",
+          "rect": {
+            "x": 487,
+            "y": -189.390625,
+            "width": 501,
+            "height": 392.921875,
+            "top": -189.390625,
+            "right": 988,
+            "bottom": 203.53125,
+            "left": 487
+          },
+          "bg": "rgb(255, 255, 255)",
+          "overflow": "visible"
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "name": "exact-v1-facts-390",
+      "url": "http://127.0.0.1:34567/goals?goal=36b5ca04-4eda-4ce4-a8e8-bb65b537b32f&version=1",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "text": "跳到主要内容\nOptraCall Aurora\n持续做出更好的决策\nA\nAurora\n本地工作空间\n撰写任务\n⌘N\n\n任务信箱\n\n收件箱\n0\n草稿箱\n0\n已外发\n0\n全部任务\n0\n已归档\n0\n\n业务中枢\n\n决策星图\n目标管理\n知识资产\n本地存储\n真实任务与准确记录\n设置\n信箱视图\n任务中心\nCase 总览\n目标管理\n决策星图\n知识资产\n中\nEN\nt\n返回上个位置\n页面帮助\n\nGOALS · 持续做出更好的决策\n\n目标管理\n\n管理同一份目标，沿 Case 查看策略与行动。目标实绩与 Task 完成分别留据。\n\n新建目标\n搜索名称或摘要\n搜索目标\n负责人\n跟踪状态\n跟踪中\n已结束\n全部跟踪状态\n归档状态\n未归档\n已归档\n全部归档状态\n\n空间可读 1 项 · 筛选匹配 1 项 · 当前页 1 项\n\nG · 当前 v2 · 跟踪中\n门店客诉控制在确认范围内\nGOAL-001 · 2026 Q4\n负责人 待指定 · 尚无匹配实绩\n上一页\n下一页\nG · 准确定义 v1 · GOAL-001 · 历史准确版\n门店客诉控制在确认范围内\n\n沿确认样本持续记录实际客诉，人工判断达成与否。\n\n期间 2026 Q4 · 负责人 待指定 · 跟踪中\n判断标准\n不超过 0 件\n\n任务完成不推导目标达成\n\n本版实绩\n0 件\n\n同版有效且口径匹配、观察日期明确的最新事实；不自动判断达成。\n\n观察截至 2026-11-30 · 实绩来源 合成服务周报\n\n准确定义 v2 · 当前定义\n准确定义 v1 · 历史定义\n修订为新版本\n准确判断标准与口径\n\n不以任务完成率或数值越线自动推导业务结论。\n\n口径：已确认成熟观察样本 · 范围：合成门店\n\n定义来源：本人确认；合成演示 · 外部确认：未知 · 时间未知\n\n本地接收：合成目标登记者 · 12/12 02:25；本地接收不等于专业认证。\n\n原准确依据\n已确认服务观察口径 · 准确 v1\n记录本版实绩\n记录已有判断\n记录管理跟进\n结束跟踪\n归档目标\n完整历史\n比较准确定义\n实绩事实\n实绩 · 目标 v1\n记录\n0 件\n\n已核对合成样本，观察数为真实零；尚未作达成判断。\n\n事实时间 2026-11-30 · 实绩来源 合成服务周报 · 口径可比性 已有明确确认依据 · 成熟度 已有明确确认依据\n\n本地登记 合成目标登记者 · 12/12 02:25\n\n阅读准确记录与依据\n指定为本版摘要\n更正原观察\n撤销原观察\n已有判断与管理跟进\n管理跟进 · 目标 v1\n记录\n\n已安排复核后续观察；不改变目标定义。\n\n本地登记 合成目标登记者 · 12/12 02:25\n\n阅读准确记录与依据\n更正原跟进\n相关 Case · 准确关联版\n\n1 个关联 Case · 0 个直属 Task · 0 个任务已完成 · 0 个额外参考（不含直属）\n\nTask 按 ID 去重，已有直属任务的额外引用不重复计数；任务完成不表示目标达成。\n\nC-000001 · 持续改善门店服务 →\n策略与行动\n\n每条行动就是一张 Task，直接属于本 Case。\n\n＋ 添加策略\nA\n未指定策略的任务\n\n可以先推进行动，再补充它服务的策略。\n\n新建任务\n\n还没有任务，可逐步补充。\n\n引用其它任务\n\n只读引用，不改变主归属，不计入本 Case 直属完成数。\n\n引用已有任务\n\n尚未引用其它任务。\n\n引用历史 · 0\n\n直属 0 项 · 已完成 0 项；额外参考 0 项单列。任务完成不表示目标达成。",
+      "shape": [
+        {
+          "classes": "goal-layout",
+          "rect": {
+            "x": 16,
+            "y": -24.109375,
+            "width": 358,
+            "height": 2614.046875,
+            "top": -24.109375,
+            "right": 374,
+            "bottom": 2589.9375,
+            "left": 16
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "overflow": "visible"
+        },
+        {
+          "classes": "goal-list",
+          "rect": {
+            "x": 16,
+            "y": -24.109375,
+            "width": 358,
+            "height": 168.828125,
+            "top": -24.109375,
+            "right": 374,
+            "bottom": 144.71875,
+            "left": 16
+          },
+          "bg": "rgba(0, 0, 0, 0)",
+          "overflow": "auto"
+        },
+        {
+          "classes": "card goal-detail",
+          "rect": {
+            "x": 16,
+            "y": 166.71875,
+            "width": 358,
+            "height": 394.921875,
+            "top": 166.71875,
+            "right": 374,
+            "bottom": 561.640625,
+            "left": 16
+          },
+          "bg": "rgb(255, 255, 255)",
+          "overflow": "visible"
+        }
+      ],
+      "overflow": false
+    }
+  ],
+  "errors": [],
+  "seed": {
+    "w": "4985477f-a3a3-45f9-ad8a-8b88b38ff572",
+    "id": "36b5ca04-4eda-4ce4-a8e8-bb65b537b32f",
+    "v1": {
+      "id": "36b5ca04-4eda-4ce4-a8e8-bb65b537b32f",
+      "workspaceId": "4985477f-a3a3-45f9-ad8a-8b88b38ff572",
+      "code": "GOAL-001",
+      "version": 1,
+      "revision": 1,
+      "name": "门店客诉控制在确认范围内",
+      "purpose": "沿确认样本持续记录实际客诉，人工判断达成与否。",
+      "criterion": "不以任务完成率或数值越线自动推导业务结论。",
+      "scope": "合成门店",
+      "period": "2026 Q4",
+      "actor": {
+        "kind": "local",
+        "id": "local:default",
+        "name": "合成目标登记者"
+      },
+      "recordedAt": "2026-12-11T18:25:50.284Z",
+      "details": {
+        "kind": "quantitative",
+        "direction": "lte",
+        "target": 0,
+        "unit": "件",
+        "owner": "",
+        "caliber": "已确认成熟观察样本",
+        "source": "本人确认；合成演示",
+        "confirmedBy": "",
+        "confirmedAt": null,
+        "sources": [
+          {
+            "reference": {
+              "kind": "knowledge",
+              "workspaceId": "4985477f-a3a3-45f9-ad8a-8b88b38ff572",
+              "id": "a7289da6-2d3d-4dee-ada5-20b781fd9d39",
+              "version": 1,
+              "fingerprint": "92e44e6b5e8dd56ba6ec6db6d6326355ad4cd22e8a00d257f236f1382571d8d5"
+            },
+            "title": "已确认服务观察口径",
+            "representation": {
+              "kind": "confirmed_body"
+            },
+            "content": null,
+            "textSha256": "a2e75acb27af760fc0959127b4ba7e8d6012e3b27f1c6761f0dcecff5da4212c",
+            "origin": {
+              "kind": "knowledge",
+              "actor": {
+                "kind": "local",
+                "id": "local:default",
+                "name": "合成目标登记者"
+              },
+              "recordedAt": "2026-12-11T18:25:50.277Z",
+              "operationId": "7ef1a1b6-878f-48f3-9823-3c1f6a54f429",
+              "sourceDeclaration": "",
+              "externalConfirmation": {
+                "by": null,
+                "at": null
+              }
+            }
+          }
+        ]
+      },
+      "reason": "",
+      "operationId": "86d2620d-2fe1-4a01-a1c8-80237563e6aa"
+    },
+    "v2": {
+      "id": "36b5ca04-4eda-4ce4-a8e8-bb65b537b32f",
+      "workspaceId": "4985477f-a3a3-45f9-ad8a-8b88b38ff572",
+      "code": "GOAL-001",
+      "version": 2,
+      "revision": 4,
+      "name": "门店客诉控制在确认范围内",
+      "purpose": "沿确认样本持续记录实际客诉，人工判断达成与否。",
+      "criterion": "不以任务完成率或数值越线自动推导业务结论。",
+      "scope": "合成门店",
+      "period": "2026 Q4",
+      "actor": {
+        "kind": "local",
+        "id": "local:default",
+        "name": "合成目标登记者"
+      },
+      "recordedAt": "2026-12-11T18:25:50.303Z",
+      "details": {
+        "kind": "quantitative",
+        "direction": "lte",
+        "target": 1,
+        "unit": "件",
+        "owner": "",
+        "caliber": "已确认成熟观察样本",
+        "source": "本人确认；合成演示",
+        "confirmedBy": "",
+        "confirmedAt": null,
+        "sources": [
+          {
+            "reference": {
+              "kind": "knowledge",
+              "workspaceId": "4985477f-a3a3-45f9-ad8a-8b88b38ff572",
+              "id": "a7289da6-2d3d-4dee-ada5-20b781fd9d39",
+              "version": 1,
+              "fingerprint": "92e44e6b5e8dd56ba6ec6db6d6326355ad4cd22e8a00d257f236f1382571d8d5"
+            },
+            "title": "已确认服务观察口径",
+            "representation": {
+              "kind": "confirmed_body"
+            },
+            "content": null,
+            "textSha256": "a2e75acb27af760fc0959127b4ba7e8d6012e3b27f1c6761f0dcecff5da4212c",
+            "origin": {
+              "kind": "knowledge",
+              "actor": {
+                "kind": "local",
+                "id": "local:default",
+                "name": "合成目标登记者"
+              },
+              "recordedAt": "2026-12-11T18:25:50.277Z",
+              "operationId": "7ef1a1b6-878f-48f3-9823-3c1f6a54f429",
+              "sourceDeclaration": "",
+              "externalConfirmation": {
+                "by": null,
+                "at": null
+              }
+            }
+          }
+        ]
+      },
+      "reason": "确认新阈值；旧观察仍归v1",
+      "operationId": "bcff9ffa-8e52-42f9-97d4-541aa5e5969f"
+    },
+    "caseId": "2f66a275-0267-45c3-a6bd-4ec7290c0ef1"
+  }
+}

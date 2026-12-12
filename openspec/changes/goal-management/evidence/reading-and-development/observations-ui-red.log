@@ -1,0 +1,21 @@
+✖ GG04–08 browser exact observation saves/reopens; manual pointer stays pending after correction; explicit end preserves facts and unarchive does not reopen (9685.208674ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11016.897307
+
+✖ failing tests:
+
+test at tests/browser/goal-management.test.mjs:5:1
+✖ GG04–08 browser exact observation saves/reopens; manual pointer stays pending after correction; explicit end preserves facts and unarchive does not reopen (9685.208674ms)
+  locator.click: Timeout 7000ms exceeded.
+  Call log:
+  [2m  - waiting for getByRole('button', { name: '记录本版实绩', exact: true })[22m
+  
+      at TestContext.<anonymous> (/workspace/OptraCall-Aurora/tests/browser/goal-management.test.mjs:5:359) {
+    name: 'TimeoutError'
+  }

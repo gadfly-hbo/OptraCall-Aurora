@@ -1,0 +1,6 @@
+
+> optracall-aurora@0.1.0 typecheck
+> tsc --noEmit
+
+src/client/goal-management-api.ts(7,649): error TS2367: This comparison appears to be unintentional because the types '"person"' and '"local"' have no overlap.
+src/client/goal-management-api.ts(8,795): error TS18046: 'x.item' is of type 'unknown'.

@@ -1,0 +1,41 @@
+✔ GG09 original Case pending discovery includes isolated Goal-origin and per-operation slots, deduplicates stable copies and rejects mismatched keys (4.541069ms)
+✔ CS03/06 real Strategy receipts reject cross-target, mismatched references and incomplete assignment provenance (221.038815ms)
+✔ CS06 original operation unavailability never becomes absence or a new write (4.183715ms)
+✔ GG03 no-op explanation stays unsubmitted/idempotent and cannot overwrite a different followup draft; unavailable storage keeps recovery blocked (0.770056ms)
+✔ GG03 accurate definition acknowledgement binds original payload, metadata and identity; original legacy and no-op receipts remain recoverable (85.020174ms)
+✔ GG10 client rejects otherwise valid record with foreign operation/revision/version/data/action rather than clearing the original operation (84.000365ms)
+✔ GG09 detail rejects a forged manual summary pointer/body even when all individual same-goal records are well formed (90.997907ms)
+✔ CS01/02/04 stable Case strategy versions and Task organization/references survive reopen without rewriting originals (108.815059ms)
+✔ CS02/03 Task creation/first association/organization reject mismatched, stale, inactive and trace-bearing selections atomically (103.09478ms)
+✔ CS03/04 immutable handoff blocks organization; closed Case allows explained reference withdrawal only (93.513219ms)
+✔ CS07 explicit populated v12 upgrade preserves Goal exact definitions, all old rows/schema and original receipts (420.58259ms)
+✔ CS05 Goal GSA reads an exact version and deduplicates Task identities across Case references without writing facts (103.37142ms)
+✔ GC01–04 independent exact definitions, CAS, relation history, original replay and reopen (112.593205ms)
+✔ GC03 rejection is atomic, no-op preserves versions and closed Case rejects new association (78.915057ms)
+✔ GC06 explicit populated v11 upgrade preserves every original row and receipt; Goal tables start empty (351.758785ms)
+(node:1473456) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ GG01–10 real HTTP Goal definition, text fact and accurate Case initial relation survive Host reopening and original operation recovery (169.714766ms)
+✔ GG10 strict Goal HTTP rejects foreign actor/time, duplicate query/members, path identity injection and no-Origin writes without facts/receipts (96.003801ms)
+✔ GG12 actual populated schema21 golden migrates additively: all 73 old DDL/211 rows, original receipts, exact Goal v1 links, knowledge FP and content bytes retained (264.720304ms)
+✔ GG12 migration fault rolls back all new schema and leaves true21 rows/receipts and pre-upgrade copy intact; successful retry never restores over later facts (285.809944ms)
+✔ GG01–03 formal definitions retain exact zero, optional unknown owner, reasons/noop, independent global revision and original replay after reopen (86.776429ms)
+✔ GG04–06 exact zero/negative observations, actual unknown time, old dates and same-day conflicts; selected original stays pending after append-only correction (105.808966ms)
+✔ GG04–08 unknown caliber/maturity never certified; manual matching stays version-bound and valid withdraw preserves accurate original (82.958375ms)
+✔ GG07–08 judgement/end/restore/archive independent, ended accepts late facts and preserves original conclusion/round; archive only hides and does not lock active revision (103.481947ms)
+✔ GG01–06 qualitative facts never invent percentages; scope/units and distinct goal/version forbid cross-selection/correction; no-op and aborted inputs have no events (68.848566ms)
+✔ GG02/04/09 exact delivery source uses current I06 qualification outside SQL; later byte loss blocks new selection, keeps pending original pointer and recovers committed receipt without reread (109.001746ms)
+✔ GG09 record insertion fault atomically preserves Goal revision, immutable facts and original operations; successful retry uses same operation once (90.364873ms)
+✔ GG09 Case draft confirmation creates one Case and original exact main Goal atomically; no automatic Goal upgrade and any missing Goal rolls back Case/counter/receipt (98.482411ms)
+✔ GG03 new period is a new Goal identity with explicit accurate prior source and no carried facts/judgements; source version remains original after later revisions (85.105888ms)
+✔ GG01/04/07 existing untyped definition accepts late text facts after end without guessing type, revising original definition or fabricating a comparable summary (74.649205ms)
+✔ GG03 duplicate current names warn without merging Goal identities; accurate history is not another current name and own identity can be excluded (63.998837ms)
+✔ GG09 relation directory exact/all-version and open/closed filters retain accurate original links and deduplicate Tasks in the selected scope (89.989971ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4399.029379

@@ -283,7 +283,7 @@ function App() {
     if (!directory || busy) return;
     setBusy(true);
     try {
-      if (saved.mode === 'create' && saved.kind === 'case') setForm({ kind: 'case', mode: 'create' });
+      if (saved.mode === 'create' && saved.kind === 'case') setForm({ kind: 'case', mode: 'create',pendingOperationId:saved.operationId,...(saved.goalOrigin?{goalOrigin:saved.goalOrigin}:{}) });
       else {
         const target = await api.detail(saved.mode === 'create' ? 'case' : saved.kind, saved.subjectId);
         if (saved.mode === 'create' && target.item.kind === 'case') setForm({ kind: 'project', mode: 'create', parent: target.item, detail: target });
@@ -343,7 +343,7 @@ function App() {
         {taskFormDirectory&&<CollaborationPendingRecovery workspaceId={taskFormDirectory.workspace.id} actorId={taskFormDirectory.actor.id} onRecover={(id,op)=>nav(`/tasks/${id}?handoffRecovery=${op}`)}/>}
         {knowledgeRoute&&directory&&<KnowledgePage key={directory.workspace.id} workspaceId={directory.workspace.id} path={path} navigate={nav} refresh={refresh} verified={!directoryError}/>}
         {starRoute&&directory&&<DecisionMapPage key={directory.workspace.id} workspaceId={directory.workspace.id} refresh={refresh} navigate={nav} appearance={()=>{setThemeDraft(theme);setThemeDialog(true);}}/>}
-        {goalRoute&&directory&&<GoalsPage workspaceId={directory.workspace.id} navigate={nav} path={path} revision={refresh} form={setTaskForm}/>}
+        {goalRoute&&directory&&<GoalsPage workspaceId={directory.workspace.id} navigate={nav} path={path} revision={refresh} form={setTaskForm} caseForm={setForm}/>}
         {mailRoute&&<MailView path={path} box={safeMailbox} management={directory} navigate={nav} form={setTaskForm} createCase={()=>setForm({kind:'case',mode:'create'})} onChanged={()=>setRefresh(n=>n+1)}/>}
         {taskRoute&&<TaskRoute path={path} refresh={refresh} receipts={taskReceipts} management={taskFormDirectory} navigate={nav} form={setTaskForm} onMetadata={setTaskMetadata} onChanged={mailbox.retry}/>}
         {!knowledgeRoute && !starRoute && !goalRoute && !taskRoute && !mailRoute && !directory && !directoryError && <p role="status" className="loading">正在读取本地工作空间…</p>}
@@ -352,7 +352,7 @@ function App() {
       </main>
     </div><button className="ai-fab" disabled title={unavailable}><Icon name="sparkle"/>AI 助手</button>
   </div>
-    {form && directory && <ManagementForm request={form} directory={directory} onClose={() => setForm(null)} onSaved={(item, message) => { setForm(null); setRefresh(n => n + 1); nav(routeFor(item)); setNotice(message ?? '已保存到本地。'); }}/>
+    {form && directory && <ManagementForm key={`${form.kind}:${form.mode}:${form.item?.id??form.parent?.id??'new'}:${form.goalOrigin?.goalId??''}:${form.goalOrigin?.version??''}:${form.pendingOperationId??''}`} request={form} directory={directory} onClose={() => setForm(null)} onSaved={(item, message) => { setForm(null); setRefresh(n => n + 1); nav(routeFor(item)); setNotice(message ?? '已保存到本地。'); }}/>
     }
     {taskForm&&taskFormDirectory&&<TaskForm key={`${taskForm.mode}:${taskForm.task?.item.id??taskForm.caseId??'new'}:${taskForm.pendingId??taskForm.reference?.recordId??''}:${taskForm.reviewOf?.deliveryId??''}:${taskForm.reviewOf?.version??''}`} request={taskForm} onChooseTask={chosen=>setTaskForm(previous=>previous?{...previous,task:chosen}:null)} directory={taskFormDirectory} onClose={()=>setTaskForm(null)} refreshDirectory={()=>setRefresh(n=>n+1)} onSaved={item=>{setTaskReceipts(old=>old[item.id]&&old[item.id]!.revision>=item.revision?old:{...old,[item.id]:item});setTaskForm(null);setRefresh(n=>n+1);nav(mailRoute?mailPath({...mailQuery(path),folder:'drafts',selected:item.id}):`/tasks/${item.id}`);setNotice('任务已保存到本地。');}}/>}
     {themeDialog && <Dialog title="外观" description="保存在当前设备，不改变业务记录。" onClose={() => setThemeDialog(false)}><form onSubmit={event => { event.preventDefault(); const saved = saveDevicePreferences({theme:themeDraft}); setTheme(themeDraft); setThemeDialog(false); if (!saved) setNotice('外观已应用，但设备偏好暂未保存。'); }}><div className="dialog-body"><label className="field"><span>主题偏好</span><select name="theme" value={themeDraft} onChange={event => setThemeDraft(event.target.value as typeof themeDraft)}><option value="light">浅色</option><option value="dark">深色</option><option value="system">跟随系统</option></select></label></div><footer className="dialog-footer"><button className="btn secondary" type="button" onClick={() => setThemeDialog(false)}>取消</button><button className="btn primary" type="submit">应用外观</button></footer></form></Dialog>}

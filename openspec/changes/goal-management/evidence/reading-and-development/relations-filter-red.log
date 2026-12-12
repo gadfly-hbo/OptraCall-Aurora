@@ -1,0 +1,32 @@
+✖ GG09 relation directory exact/all-version and open/closed filters retain accurate original links and deduplicate Tasks in the selected scope (203.783947ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 705.738583
+
+✖ failing tests:
+
+test at tests/server/goal-management.test.ts:21:1
+✖ GG09 relation directory exact/all-version and open/closed filters retain accurate original links and deduplicate Tasks in the selected scope (203.783947ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'ca5540f0-e365-4aea-985e-59cc5b55cb28',
+  +   '69f3b7f7-a580-4923-a7d2-64c8ed4b1566'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/goal-management.test.ts:21:1102)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

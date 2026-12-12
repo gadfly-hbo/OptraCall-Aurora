@@ -1,0 +1,11 @@
+✔ GG03 accurate definition acknowledgement binds original payload, metadata and identity; original legacy and no-op receipts remain recoverable (204.128042ms)
+✔ GG10 client rejects otherwise valid record with foreign operation/revision/version/data/action rather than clearing the original operation (100.367539ms)
+✔ GG09 detail rejects a forged manual summary pointer/body even when all individual same-goal records are well formed (83.670537ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 894.946236

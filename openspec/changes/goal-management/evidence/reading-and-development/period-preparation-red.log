@@ -1,0 +1,26 @@
+✖ GG03 new period is a new Goal identity with explicit accurate prior source and no carried facts/judgements; source version remains original after later revisions (204.551265ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 911.572868
+
+✖ failing tests:
+
+test at tests/server/goal-management.test.ts:18:1
+✖ GG03 new period is a new Goal identity with explicit accurate prior source and no carried facts/judgements; source version remains original after later revisions (204.551265ms)
+  Error [RootCommandError]: Aurora root command: INVALID_INPUT
+      at Object.fail (file:///workspace/OptraCall-Aurora/src/server/root-commands.ts:61:77)
+      at goalObject (file:///workspace/OptraCall-Aurora/src/shared/goal-input.ts:4:234)
+      at goalDetailsDraft (file:///workspace/OptraCall-Aurora/src/shared/goal-input.ts:8:82)
+      at goalDetails (file:///workspace/OptraCall-Aurora/src/shared/goal-input.ts:9:85)
+      at Object.confirm (file:///workspace/OptraCall-Aurora/src/server/goal-management.ts:23:250)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/goal-management.test.ts:18:463)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    code: 'INVALID_INPUT',
+    current: undefined
+  }

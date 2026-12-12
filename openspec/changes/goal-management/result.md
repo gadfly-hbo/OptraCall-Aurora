@@ -29,3 +29,9 @@ G已在研接schema22四张追加表、准确定义/定量定性/当前revision�
 ### 远程实读前分支检查
 
 新增管理回执错operation/revision/版/正文/动作因果RED→GREEN，当前专项12核心通过。新增定义no-op独立说明保稿的真实浏览器需求回归先进入远程RED验证；修正后再核，不伪造本地已执行。当前本地check-before-remote-reading.log在继承线程限制下出现子进程EAGAIN/timeout及若干测试文件无法启动（精确计数见原日志），不称完整本地PASS；type/boundary/专项另证。WIP分支提交只为既有CI运行真实浏览器/保全当前代码，不是完整候选交付，无PR/非作者/截图用户逐包验收主张。
+
+### aae正常CI与新增Case接线验证中
+
+aae00bbf687927fffbf22c23e93dd89cf1a4d9ec/run48913465985：Node26核心409通过；浏览器203/201PASS/2FAIL/0取消。GG05准确实绩比较与原管理ACK刷新同步点均通过；新增Case入口缺失预置RED已运行。另原MAIL ML04 Brief丢ACK重开正文等待5000ms失败，尚无充分归因，不能以“无相关代码改动”冒作PASS；下一正常全站在原断言/时限不变的基础补实际DOM/保存版/请求数/失败原图诊断，必要时修真实原因。两Node完整raw继续归档，不以局部复跑抹FAIL。
+
+G Case稿源接线已进入未推送WIP：复用原ManagementForm，准确可选G/源独立稿、保普通稿、同原createCase原子保存；每窗口副本和逐原operation槽保待核。新存储发现原语先RED缺模块→GREEN，Node25定向31通过；此后的UI/丢ACK/三主题三视口/键盘/本地存储异常与原全站回归待新候选实际CI及亲看产品原图，不称已验收。恢复进度工单68评论7641390617已全文精确回读。
