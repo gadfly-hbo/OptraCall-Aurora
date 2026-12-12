@@ -31,3 +31,7 @@ Case新增材料和Goal/观察准备Task/知识稿的其他可见入口仍在对
 普通CI48939135500：双Node各434核心、Node26普通Chrome224浏览器0失败取消跳过，audit高危0。18帧原件/health/DOM/CSS/控件见evidence/reading-665。root亲看冻结新Task展开、原产品1440/390选材控件、原新Task展开、manual准备；原正文reader往返不变。新Task冻结04是740px对话框，Case/策略可空、行动说明可后补；产品同740px原Dialog保创建正文/补充信息details，不新增前置Case/模型。原B宽屏1128px grid，侧栏310px、picker270px；390单列358px、picker318px且可滚动。准确来源用原drawer，manual原740px对话框保受限共享和默认未勾选外发资料。
 
 生产映射：BriefBody的原brief-editor-reference内扩展准确材料；新Task继续原TaskForm details/原BriefPicker；准确读取复用Dialog drawer/MarkdownDocument/关闭返回焦点；manual在原本次选材checkbox组增加保存的准确材料，默认均未选，HandoffReader只显示实际选材快照。沿原CSS变量/三主题/响应断点，不重做已确认布局。sourceMetadata/selected range进入原稿，正文保原领域；异步回复不得覆盖已改稿或已关闭页面。Case/目标→新Task/知识稿等后续受影响入口另补实际冻结操作，不由这18图声称全站已读。
+
+## abe Case/知识页实际编码前阅读（2026-12-12）
+
+普通CI48943705069双Node各443核心、Node26正常Chrome229浏览器全部通过（0失败取消跳过）；原新Task/待核坏槽回归通过。root亲看17帧中的冻结决定/反馈/约定/节点/知识接收五表单及原产品约定/390/知识接收三原PNG，实际DOM/CSS/默认/滚动记录见evidence/reading-abe/case-frames。冻结决定/反馈已有可空引用依据fieldset、准确版选择；决定人/决定时间与本地记录身份分开。约定为740px原对话框，节点560px，内容/说明为主；知识接收740px，名称/已确认正文优先，来源/原件/确认依据details按需展开。产品沿原Dialog/fieldset/Markdown/准确drawer，材料picker放既有正文后可空依据，不另建页面；mainG选择与额外正文引用独立。原约定未提交/未改写，窄屏358px单列。业务→知识只准备原接收稿，显式确认前不新增知识版；不将模拟原型状态当真实业务。

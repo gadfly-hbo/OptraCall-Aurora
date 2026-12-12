@@ -1,3 +1,5 @@
+import {createCaseMaterialCommands} from './case-materials.ts';
+import type {CaseMaterialCommands,CaseMaterialReceipt} from '../shared/case-material-contracts.ts';
 import {qualifyMaterialSelections} from './material-consumers.ts';
 import type {MaterialReference} from '../shared/material-contracts.ts';
 import {createMaterialSources} from './material-sources.ts';
@@ -51,7 +53,7 @@ import type {
   EditRootInput, LifecycleInput, CloseRootInput, CaseStatusInput, RootClosure,
 } from '../shared/root-contracts.ts';
 
-export type RootStoredResult = GoalManagementReceipt | KnowledgeReceptionReceipt | KnowledgeReceptionItemReceipt | PackageMaterialReceipt | KnowledgeManagementReceipt | KnowledgeReceipt | AcceptanceReceipt | GapCommunicationReceipt | DeliveryReceipt | SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
+export type RootStoredResult = CaseMaterialReceipt | GoalManagementReceipt | KnowledgeReceptionReceipt | KnowledgeReceptionItemReceipt | PackageMaterialReceipt | KnowledgeManagementReceipt | KnowledgeReceipt | AcceptanceReceipt | GapCommunicationReceipt | DeliveryReceipt | SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
 export type RootErrorCode = 'PROJECT_RETIRED' | 'INVALID_INPUT' | 'FORBIDDEN' | 'NOT_FOUND' | 'PARENT_CLOSED'
   | 'REVISION_CONFLICT' | 'OPERATION_CONFLICT' | 'STORAGE_UNKNOWN' | 'INVALID_STATE';
 export class RootCommandError extends Error {
@@ -165,6 +167,7 @@ export interface RootCommands {
   readonly goals:GoalCommands;
   readonly casePlanning:CasePlanningCommands;
   readonly caseRecords: CaseRecordCommands;
+  readonly caseMaterials:CaseMaterialCommands;
   readonly projectRecords: ProjectRecordCommands;
   readonly tasks: TaskManagementCommands;
   readonly briefs: BriefCommands;
@@ -315,11 +318,12 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
       return after as RootByKind[K];
     });
   }
-  const caseRecords = createCaseRecordCommands(db, { workspaceId, actor, scope, operation, fail,
+  const caseRecords = createCaseRecordCommands(db, { materialSources:()=>materials,workspaceId, actor, scope, operation, fail,
     getCase: id => repos.case.get(id),
     baseline: (caseId, revision) => baseline('case', { id: caseId, expectedRevision: revision }) as RootByKind['case'],
     changedCase: before => changedRoot('case', before, {}) as RootByKind['case'],
   });
+  const caseMaterials=createCaseMaterialCommands(db,{workspaceId,actor,scope,operation,fail,uuid,materialSources:()=>materials,getCase:id=>repos.case.get(id),baseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changed:before=>changedRoot('case',before,{}) as RootByKind['case']});
   const projectRecords = createProjectRecordCommands(db, { workspaceId, actor, scope, operation, fail,
     getProject: id => repos.project.get(id),
     baseline: (id, revision) => baseline('project', { id, expectedRevision: revision }) as RootByKind['project'],
@@ -329,7 +333,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
   const selfCompletions=createSelfCompletionCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),tasks:()=>repos.task.list(),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString())});
   const strategies=createCaseStrategyCommands(db,{canSelfComplete:t=>!!db.prepare("SELECT 1 FROM sqlite_schema WHERE name='task_self_completions' AND type='table'").get()&&selfCompletions.view(workspaceId,t.id).canComplete,workspaceId,actor,scope,operation,fail,uuid,text,getCase:id=>repos.case.get(id),getTask:id=>repos.task.get(id),tasks:()=>repos.task.list(),cases:()=>repos.case.list(),goalVersion:(id,n)=>goals.version(workspaceId,id,n),caseGoal:id=>goals.caseView(workspaceId,id),caseBaseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changedCase:before=>changedRoot('case',before,{}) as RootByKind['case'],changedTask:before=>repos.task.update(before,{},new Date().toISOString())});
   const goals=createGoalCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,sources:()=>knowledge.sources,getCase:id=>repos.case.get(id),baseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changed:before=>changedRoot('case',before,{}) as RootByKind['case']});
-  const casePlanning=createCasePlanningCommands(db,{delivery:(taskId,id,n)=>deliveries.metadata(workspaceId,taskId,id,n),workspaceId,actor,scope,operation,fail,uuid,text,date,canonical,getCase:id=>repos.case.get(id),getTask:id=>repos.task.get(id),projects:()=>repos.project.list(),baseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changed:before=>changedRoot('case',before,{}) as RootByKind['case']});
+  const casePlanning=createCasePlanningCommands(db,{materialSources:()=>materials,delivery:(taskId,id,n)=>deliveries.metadata(workspaceId,taskId,id,n),workspaceId,actor,scope,operation,fail,uuid,text,date,canonical,getCase:id=>repos.case.get(id),getTask:id=>repos.task.get(id),projects:()=>repos.project.list(),baseline:(id,revision)=>baseline('case',{id,expectedRevision:revision}) as RootByKind['case'],changed:before=>changedRoot('case',before,{}) as RootByKind['case']});
   const sourceHistory=(ref:TaskReference):TaskSourceRecord[]=>{
     scope(ref.workspaceId);
     if(ref.kind==='decision')return caseRecords.history(workspaceId,ref.caseId,ref.recordId).versions;
@@ -354,7 +358,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
   const acceptance=createAcceptanceCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,canonical,sourceHistory,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),deliveries,collaboration,briefs:briefCommands,...(contents?{contents}:{})});
   const materials=createMaterialSources({knowledge:()=>knowledge,workspaceId,scope,uuid,text,fail,goals:()=>goals,cases:()=>repos.case.list(),tasks:()=>repos.task.list(),strategies:()=>strategies,records:()=>caseRecords,planning:()=>casePlanning,briefs:()=>briefCommands});
   return {
-    materials,knowledge,acceptance,deliveries,
+    caseMaterials,materials,knowledge,acceptance,deliveries,
     decisionMap(space){scope(space);const own=!db.isTransaction;if(own)db.exec('BEGIN');try{const result=readDecisionMap({workspaceId,cases:()=>repos.case.list(),tasks:()=>repos.task.list(),goals:()=>goals.list(workspaceId),caseGoal:id=>goals.caseView(workspaceId,id),caseGSA:id=>strategies.view(workspaceId,id),accepted:id=>collaboration.accepted(workspaceId,id)});if(own)db.exec('COMMIT');return result;}catch(e){if(own&&db.isTransaction){try{db.exec('ROLLBACK');}catch{try{db.close();}catch{}fail('STORAGE_UNKNOWN');}}throw e;}},
     selfCompletions,strategies,goals,casePlanning,caseRecords, projectRecords, tasks:taskManagement,briefs:briefCommands,collaboration,
     newOperationId: () => randomUUID(),

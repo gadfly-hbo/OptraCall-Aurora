@@ -1,0 +1,65 @@
+✖ RF02/09 Case original record material-only correction, replacement/state/history and original operation replay survive reopen (172.017394ms)
+✖ RF02/09 Case agreement and node materials create original versions, omitted field preserves selected scope, failure leaves root and receipt untouched (63.630668ms)
+✖ RF10 actual populated23 additively migrates24 with exact 79 original tables/300 rows/24 files, original5 materials/2 provided/operations and fingerprint (143.131081ms)
+✖ RF10 actual23 new Case material schema fault rolls back to original23 with saved material manifests intact (60.303516ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1726.373304
+
+✖ failing tests:
+
+test at tests/server/case-materials.test.ts:5:1
+✖ RF02/09 Case original record material-only correction, replacement/state/history and original operation replay survive reopen (172.017394ms)
+  TypeError [Error]: r.caseRecords.writeWithMaterials is not a function
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/case-materials.test.ts:5:508)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at tests/server/case-materials.test.ts:10:1
+✖ RF02/09 Case agreement and node materials create original versions, omitted field preserves selected scope, failure leaves root and receipt untouched (63.630668ms)
+  TypeError [Error]: r.casePlanning.writeWithMaterials is not a function
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/case-materials.test.ts:10:498)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+
+test at tests/server/material-migration23.test.ts:4:1
+✖ RF10 actual populated23 additively migrates24 with exact 79 original tables/300 rows/24 files, original5 materials/2 provided/operations and fingerprint (143.131081ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  23 !== 24
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/material-migration23.test.ts:4:453)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 23,
+    expected: 24,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/material-migration23.test.ts:5:1
+✖ RF10 actual23 new Case material schema fault rolls back to original23 with saved material manifests intact (60.303516ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/material-migration23.test.ts:5:580)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /Unable to initialize/,
+    operator: 'throws',
+    diff: 'simple'
+  }

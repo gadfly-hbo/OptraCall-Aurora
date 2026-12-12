@@ -1,0 +1,1 @@
+{"sourceCommit":"abe99486cab121d217c9af9889c1f51e3a146630","schema":23,"workspace":"bdb612a0-f7a7-4260-ac86-40cee7577e82","data":"/workspace/artifacts/refs-preparation/fixture23/data","tableCount":79,"originalMaterialCount":5,"originalProvidedMaterialCount":2,"sourceStateChangedWithoutFingerprintChange":true,"reopenedOriginalOperationsExact":true}

@@ -1,0 +1,1 @@
+{"sourceCommit":"abe99486cab121d217c9af9889c1f51e3a146630","schema":23,"sqlReloaded":true,"originalOperationsExact":true,"originalKnowledgeFingerprintExact":true,"originalCaseGoalVersion":1,"originalMaterialCount":5,"providedMaterialCount":2,"retainedVerificationDirectory":"/tmp/aurora-refs-actual23-reload-MiDeeS"}

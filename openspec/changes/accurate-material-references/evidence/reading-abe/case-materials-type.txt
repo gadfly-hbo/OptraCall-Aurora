@@ -1,0 +1,3 @@
+src/server/case-records.ts(140,112): error TS2339: Property 'materials' does not exist on type 'CaseRecordCommand'.
+  Property 'materials' does not exist on type 'RecordCommandBase & RecordTarget & { action: "inactivate" | "withdraw"; reason: string; }'.
+src/server/local-host.ts(38,30): error TS2322: Type '24' is not assignable to type '23'.

@@ -1,3 +1,4 @@
+import type {MaterialReference,MaterialSelection} from './material-contracts.ts';
 import type { CaseRoot, LocalActor } from './root-contracts.ts';
 
 export type CaseRecordKind = 'decision' | 'feedback';
@@ -13,6 +14,7 @@ export interface CaseRecord {
   supersedes: { recordId: string; version: number } | null; replacedById: string | null;
   /** No real external source domain is available in I02B. Never trust free-text references. */
   refs: readonly [];
+  materials?:MaterialReference[];
 }
 export interface SummarySelection {
   id: string; workspaceId: string; caseId: string; ref: CaseRecordRef; previousId: string | null;
@@ -29,7 +31,7 @@ export interface CaseRecordHistory {
 interface RecordCommandBase {
   workspaceId: string; operationId: string; caseId: string; expectedRevision: number;
 }
-interface RecordContent { content: string; detail?: string; person?: string; factAt: string; }
+interface RecordContent { materials?:MaterialSelection[]; content: string; detail?: string; person?: string; factAt: string; }
 interface RecordTarget { recordId: string; expectedVersion: number; }
 export type CaseRecordCommand = RecordCommandBase & (
   | (RecordContent & { action: 'create'; kind: CaseRecordKind; selectSummary?: boolean })
@@ -44,6 +46,7 @@ export interface CaseRecordReceipt {
 }
 export interface CaseRecordCommands {
   write(input: CaseRecordCommand): CaseRecordReceipt;
+  writeWithMaterials(input:CaseRecordCommand,options?:{signal?:AbortSignal}):Promise<CaseRecordReceipt>;
   view(workspaceId: string, caseId: string): CaseRecordsView;
   history(workspaceId: string, caseId: string, recordId: string): CaseRecordHistory;
 }

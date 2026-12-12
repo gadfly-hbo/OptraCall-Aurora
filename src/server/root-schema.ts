@@ -1,3 +1,4 @@
+import {BUSINESS_MATERIAL_SCHEMA} from './business-material-schema.ts';
 import {MATERIAL_SCHEMA} from './material-schema.ts';
 import {GOAL_MANAGEMENT_SCHEMA} from './goal-management-schema.ts';
 import {KNOWLEDGE_RECEPTION_SCHEMA} from './knowledge-reception-schema.ts';
@@ -20,7 +21,7 @@ import { CASE_RECORD_SCHEMA } from './case-record-schema.ts';
 import { TASK_SCHEMA } from './task-schema.ts';
 import {migrateTaskAlignmentSchema} from './task-alignment-schema.ts';
 
-export const SCHEMA_VERSION = 23;
+export const SCHEMA_VERSION = 24;
 export const WORKSPACE_SCHEMA = `CREATE TABLE workspaces (
   singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
   id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),
@@ -201,6 +202,7 @@ export function hasExpectedSchema(db: DatabaseSync, version: number): boolean {
       if(version>=21)reference.exec(KNOWLEDGE_RECEPTION_SCHEMA);
       if(version>=22)reference.exec(GOAL_MANAGEMENT_SCHEMA);
       if(version>=23)reference.exec(MATERIAL_SCHEMA);
+      if(version>=24)reference.exec(BUSINESS_MATERIAL_SCHEMA);
       expected.set(version, signature(reference));
     } finally { reference.close(); }
   }

@@ -32,3 +32,9 @@ material源由Host生成准确快照；异步qualify返回内部verify资格，�
 原Brief的legacy references/key/operation形状保持。新增可选materials仅存准确身份、明确范围、原metadata和hash，不复制源正文；无新材料旧版/旧稿不增空字段，材料关系置于同SQLite加法表schema23。用户选择输入只接受reference/range，不信客户端快照。沿原稿/确认版CAS和root_operations，异步薄入口在事务外读取准确源并在原提交事务内重核；恢复原操作先核回执，不因来源后续撤回盲目重放。
 
 manual只冻结本次实际选择的material正文，原Brief材料清单中的用户摘要在对外交接清单只保身份/hash/范围类型，不随未选整稿泄露；Brief原保存版不变。selected正文与范围单列快照，未选资料不读取、不自动随附；当前资格核对失败阻止新交接，原准确定位/窗口稿保留。首个Goal/观察读源不读取其所引知识全文；知识/交付源以后接原读端资格，不扩大Goal原sources合同。技术验证不得以本切片证明全部REFS或阶段完成。
+
+## Case / 知识业务材料的加法延伸
+
+编码前固定真实候选abe9948的schema23样本（79表/300行/24原件），5种Brief材料、仅2种实际外发、已更新Goal与已停用知识、原FP/回执均保留。lossless SQL独立重载并以原schema23代码重开重查原操作，见fixture23/provenance。新Case记录/节点/约定随原不可变版本保存材料；省略字段沿用，显式[]清空，只改材料也创建新原版本。状态动作保原材料，替代决定的新记录与旧被替代版分别留各自材料。异步来源资格仍在原operation事务内重核，重放原回执先于来源IO；无资格的新材料不得从同步旧入口保存。
+
+schema24仅加Case记录、Case规划、知识版业务引用关系及Case额外资料的版本/明细表，不改已知schema23的Brief表/旧DDL。Case额外资料不改主G或Task组织；仍用原Case revision/root_operations并保独立引用历史。知识无新业务引用时原快照/FP字节不变；有新引用沿原知识接收/确认权威，KC包合同和Goal原sources不扩展。对应迁移须覆盖实际23→24及22→24的全部旧表/数据/原件、失败回滚与原操作回读。
