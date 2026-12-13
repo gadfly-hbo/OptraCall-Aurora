@@ -4,7 +4,7 @@ import type {KnowledgeQuery} from '../shared/knowledge-contracts.ts';
 import {semanticBases,type SemanticResult} from '../shared/semantic-contracts.ts';
 import {knowledgeId,knowledgeObject} from '../shared/knowledge-input.ts';
 
-const messages={
+export const messages={
  forbidden:'无权读取此空间的语义结果。请核对当前空间和可读范围。',
  missing:'尚未建立本地语义索引。重建后可查概念、别名和所引知识。',
  stale:'知识版本、范围或状态有变化。请重建后重新查询。',
@@ -63,6 +63,7 @@ export function SemanticSearch({workspaceId,query,history,open,fallback}:{worksp
     {['missing','stale','failed','ready'].includes(state)&&<button className="btn secondary small" onClick={()=>void request('rebuild')}>重建语义索引</button>}
    </>}
   </div>
+  {result?.incomplete&&<p role="status">部分声明未能纳入索引。请打开对应版本核对原件与依赖。</p>}
   {result?.state==='ready'&&<>
    {!result.total&&<p>没有匹配的可读版本。可以换个词或调整筛选。</p>}
    {!!result.items.length&&<div className="knowledge-directory card"><table>
@@ -112,7 +113,7 @@ export function SemanticStatus({workspaceId}:{workspaceId:string}){
    if(!r.ok||x.contract!=='aurora.semantic/1'||x.workspaceId!==workspaceId)throw Error('unverified');
    if(ctrl.signal.aborted)return;
    if(x.state==='ready'&&x.version==='0.7.0'&&typeof x.builtAt==='string'&&typeof x.builtBy==='string')
-    setInfo(`已核对本空间可读、未停用的确认版（含历史和归档）。重建于 ${formatWorkspaceTime(x.builtAt)} · ${x.builtBy} · Semantica ${x.version}`);
+    setInfo(`已核对本空间可读、未停用的确认版（含历史和归档）。重建于 ${formatWorkspaceTime(x.builtAt)} · ${x.builtBy} · Semantica ${x.version}${x.incomplete?' · 部分声明不可用':''}`);
    else setInfo(x.state!=='ready'&&Object.hasOwn(messages,x.state)?messages[x.state]:messages.failed);
   }catch{if(!ctrl.signal.aborted)setInfo(messages.failed);}
  }

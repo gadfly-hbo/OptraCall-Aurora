@@ -37,3 +37,91 @@ test('KR07/09 an accepted revision with lost ACK remains unknown during baseline
  await page.evaluate(()=>{globalThis.kc4OriginalGetItem=Storage.prototype.getItem;Storage.prototype.getItem=function(key){if(key.startsWith('aurora.knowledge.reception.pending.'))throw Error('synthetic pending read failure');return globalThis.kc4OriginalGetItem.call(this,key);};});await page.getByRole('button',{name:'核对知识原结果',exact:true}).click();await page.getByRole('alert').filter({hasText:'原接收结果尚待核对'}).waitFor();assert.equal(await page.getByText(/未派发正式接收/).count(),0);await page.evaluate(()=>{Storage.prototype.getItem=globalThis.kc4OriginalGetItem;delete globalThis.kc4OriginalGetItem;});
  await page.unroute(route);await page.getByRole('button',{name:'重试读取准确基准',exact:true}).click();await page.getByText('原准确修订基准已有后续变化；原请求保持，请先核对原接收结果，不换版或重发。',{exact:true}).waitFor();assert.equal(await page.getByText(/请明确重新选择当前基准/).count(),0);await page.getByRole('button',{name:'核对知识原结果',exact:true}).click();await page.waitForURL(/reception=/);await page.getByText('已形成逐项接收回执。材料、知识与语义分别记实。',{exact:true}).waitFor();assert.equal(posts,1);assert.equal(new URL(page.url()).searchParams.get('reception'),receipt.operationId);const current=await page.request.get(host.origin+`/api/knowledge/${local.id}`).then(r=>r.json());assert.equal(current.item.currentVersion,2);const original=await page.request.get(host.origin+`/api/knowledge/${local.id}/versions/1`).then(r=>r.json());assert.equal(original.version.fingerprint,local.fingerprint);
 });
+
+test('KC5 selected declarations are separate from original receipt, accurate reader can rebuild and reopen them',{timeout:120000},async t=>{
+ const {page,host}=await fixture(t);
+ await select(page,host.origin,'normal-three');
+ const button=name=>page.getByRole('button',{name,exact:true});
+ await button('确认接收 3 项知识').click();
+ await page.waitForURL(/reception=/);
+ await button('打开准确知识 v1').first().click();
+ await page.getByText('概念、别名与关系依据',{exact:true}).click();
+ await button('核对本版声明').click();
+ await page.getByText('合成有效记录定义',{exact:true}).last().waitFor();
+ const box=page.locator('.knowledge-declared');
+ await box.getByText(/COUNT\(synthetic_record/).first().waitFor();
+ if(process.env.AURORA_SEMANTICA_PYTHON){
+  await box.getByRole('button',{name:'重建本地语义索引'}).click();
+  await box.getByText('本版声明已纳入当前本地索引。').waitFor({timeout:50000});
+  await page.reload();
+  await page.getByText('概念、别名与关系依据',{exact:true}).click();
+  await button('核对本版声明').click();
+  await box.getByText('本版声明已纳入当前本地索引。').waitFor({timeout:50000});
+ }else await box.getByText(/尚未连接本地语义引擎/).waitFor();
+ await page.setViewportSize({width:390,height:844});
+ assert(await box.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+});
+
+test('KC5 cancellation and a subsequent refusal clear old declaration details without changing the receipt',{timeout:90000},async t=>{
+ const {page,host}=await fixture(t);
+ await select(page,host.origin,'legal-semantic-cycle');
+ const button=name=>page.getByRole('button',{name,exact:true});
+ await button('确认接收 1 项知识').click();await page.waitForURL(/reception=/);
+ const endpoint=host.origin+'/api/knowledge-packages/receptions/'+new URL(page.url()).searchParams.get('reception');
+ const receipt=await page.request.get(endpoint).then(r=>r.json());
+ await button('打开准确知识 v1').click();
+ await page.getByText('概念、别名与关系依据',{exact:true}).click();
+ const area=page.locator('.knowledge-declared'),check=button('核对本版声明'),path='**/api/knowledge/semantic';
+ await check.click();
+ await area.getByText(/候选关系 · /).waitFor();await area.getByText(/推断关系 · /).waitFor();
+ await page.route(path,r=>r.fulfill({status:403,body:'{}'}),{times:1});
+ await check.click();await area.getByText(/无权读取/).waitFor();
+ assert.equal(await area.locator('article').count(),0);
+ let unblock;const hold=new Promise(r=>unblock=r);
+ await page.route(path,async r=>{await hold;await r.abort().catch(()=>{});},{times:1});
+ try{
+  await Promise.all([page.waitForRequest(path),check.click()]);
+  await button('取消核对').click();await area.getByText('已取消本次核对。').waitFor();
+ }finally{unblock();}
+ await check.click();await area.getByText(/推断关系 · /).waitFor();
+ assert.deepEqual(await page.request.get(endpoint).then(r=>r.json()),receipt);
+});
+
+test('KC5 saved brief and manual handoff recheck only explicitly full knowledge and never append declarations to an export',{timeout:90000},async t=>{
+ const {page,host}=await fixture(t);
+ await select(page,host.origin,'normal-three');
+ await page.getByRole('button',{name:'确认接收 3 项知识'}).click();
+ await page.waitForURL(/reception=/);
+ const url=host.origin+'/api/knowledge-packages/receptions/'+new URL(page.url()).searchParams.get('reception');
+ const {receipt}=await page.request.get(url).then(r=>r.json());
+ const {workspaceId,id,version,fingerprint}=receipt.items[0].knowledge.local,reference={kind:'knowledge',workspaceId,id,version,fingerprint};
+ const post=async(path,input)=>{
+  const r=await page.request.post(host.origin+path,{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{workspaceId,operationId:crypto.randomUUID(),...input}});
+  assert(r.ok(),await r.text());return r.json();
+ };
+ const materials=['full','metadata'].map(kind=>({reference,range:{kind}}));
+ const {item}=await post('/api/tasks',{name:'核对定义',initialBrief:{body:'逐项核对所选定义',references:[],providedBy:'',materials}});
+ const task='/api/tasks/'+item.id;
+ const {current}=await page.request.get(host.origin+task+'/brief').then(r=>r.json());
+ const {handoff}=await post(task+'/collaboration/prepare',{expectedRevision:item.revision,expectedCollaborationRevision:0,expectedBriefVersion:1,
+  kind:'initial',predecessorId:null,recipient:'核对组',visibility:'restricted',publicSummary:'',referenceKeys:current.materials.map(x=>x.key),contentIds:[],requirementsConfirmed:true,note:''});
+ const exportPath=host.origin+task+'/collaboration/handoffs/'+handoff.id+'/export';
+ const outbound=async()=>{const r=await page.request.get(exportPath);assert(r.ok());return r.text();};
+ const before=await outbound();assert(!before.includes('COUNT(synthetic_record'));
+ await page.goto(host.origin+'/tasks/'+item.id);
+ const read=page.locator('.material-reference').getByRole('button',{name:'查看准确版'});
+ const check=page.getByRole('button',{name:'核对本版声明',exact:true});
+ await read.nth(1).click();await page.getByText(/本次只保留元数据定位/).waitFor();assert.equal(await check.count(),0);
+ await page.keyboard.press('Escape');await read.first().click();await check.click();
+ await page.locator('.knowledge-declared').getByText(/COUNT\(synthetic_record/).first().waitFor();
+ for(const width of [1024,390]){
+  await page.setViewportSize({width,height:844});
+  const formula=page.locator('.knowledge-declared article p').filter({hasText:'公式原文'});
+  assert(await formula.evaluate(n=>parseFloat(getComputedStyle(n).fontSize)>=12&&n.scrollWidth<=n.clientWidth+1));
+ }
+ await page.goto(host.origin+'/tasks/'+item.id+'?handoff='+handoff.id);
+ await page.locator('dialog .material-provided-text').nth(1).waitFor();
+ assert.equal(await check.count(),1);await check.click();
+ await page.locator('.knowledge-declared').getByText(/COUNT\(synthetic_record/).first().waitFor();
+ assert.equal(await outbound(),before);
+});

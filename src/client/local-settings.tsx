@@ -1,3 +1,4 @@
+import {SemanticStatus} from './semantic-search.tsx';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {validValues,type LocalSettings,type LocalValues,type SaveSettings} from '../shared/local-settings.ts';
 import {checkSettings,readSettings,saveSettings,validInput} from './local-settings-api.ts';
@@ -231,6 +232,7 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
     </Card></>}
    {section===3&&<>
     <Card title="本地保存与范围" intro={'当前工作空间 · '+workspace.name}>
+     <p>本地语义索引只用于当前工作空间。重建不发布知识，也不授予云端读取权。</p><SemanticStatus key={workspace.id} workspaceId={workspace.id}/>
      <Row name="本机应用数据目录" text="业务记录、准确版本和关系保存在本机 aurora.sqlite，已接收的原件由本机 contents 文件目录管理。" state="本地存储"/>
      <Row name="个人偏好" text={base?.savedAt?'最近成功保存偏好 · '+date(base.savedAt):base?'尚未保存个人偏好':'保存时间待核对'} state={pending?'结果待核对':base?'本空间本人':'暂不可读'}/>
      <Row name="设备外观" text={'当前主题 · '+({system:'跟随系统',light:'浅色',dark:'深色'})[theme]+'。仅保存在当前浏览器。'} state={<button className="btn secondary small" onClick={appearance}>调整外观</button>}/>

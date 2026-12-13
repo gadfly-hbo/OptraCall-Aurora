@@ -59,3 +59,153 @@ test('KR03 only the seven own category codes map; every other valid category inc
  const values=[['constructor','未分类'],['__proto__','未分类'],['toString','未分类'],['hasOwnProperty','未分类'],['valueOf','未分类'],['__defineGetter__','未分类'],['normal_unknown','未分类'],['business_context','业务背景'],['metric_definition','指标口径'],['business_rule','业务规则'],['strategy','战略方案'],['experience','历史经验'],['data_description','数据说明'],['method','方法知识']];
  for(const [index,[code,expected]]of values.entries()){const m=structuredClone(base);m.package_id='category-'+index;m.items[0].item_id='category-'+index;m.items[0].snapshot.category=code;const {input,bytes}=await customPacket(s,m,Buffer.from('# category original\n'));const pre=await s.packagesForActor(actor).inspect({workspaceId:w,source:input.material.source},{kind:'zip',bytes});assert.equal(pre.inspection.declaration!.items[0]!.state,'valid');const r=await s.receptionsForActor(actor).receive(input,{kind:'zip',bytes});assert.equal(r.items[0]!.knowledge.state,'accepted',code);const local=r.items[0]!.knowledge.local!,v=s.forActor(actor).knowledge.version(w,local.id,1).version;assert.equal(v.snapshot.category,expected);const source=v.snapshot.sources![0]!;assert.equal(source.origin.kind,'package');if(source.origin.kind==='package')assert.equal(source.origin.declaration.snapshot.category,code);const draft=await s.packagesForActor(actor).draft({workspaceId:w,source:input.material.source,index:0},{kind:'zip',bytes});assert.doesNotThrow(()=>parseKnowledgeSnapshot(draft.snapshot));}
 });
+
+test('KC5 semantic-only dependencies do not block body and selected declarations, required body still blocks',async t=>{
+ for(const name of ['missing-semantics-dependency','missing-body-dependency']){
+  const {s,w,input,bytes}=await fixture(t,name);
+  const receiver=s.receptionsForActor(actor),result=await receiver.receive(input,{kind:'zip',bytes});
+  const row=result.items[0]!;
+  if(name==='missing-body-dependency'){assert.equal(row.knowledge.state,'blocked');continue;}
+  assert.equal(row.knowledge.state,'accepted');
+  assert.equal(row.semantics.state,'not_requested');
+  assert(row.actualScope.includes('declared_semantics'));
+  assert.equal(s.forActor(actor).knowledge.directory(w).totalReadable,1);
+  assert.deepEqual(receiver.operation(w,input.operationId)?.receipt,result);
+ }
+});
+
+test('KC5 exact declared objects enter the native index only after rebuild, with source loss scoped to the affected entries',{skip:!process.env.AURORA_SEMANTICA_PYTHON,timeout:90000},async t=>{
+ const {s,w,dir,input,bytes}=await fixture(t,'normal-three');
+ const receptions=s.receptionsForActor(actor),knowledge=s.forActor(actor).knowledge;
+ const initial=await receptions.receive(input,{kind:'zip',bytes}),one=initial.items[0]!,mapping=initial.items[2]!;
+ assert.equal(one.knowledge.state,'accepted');assert.equal(mapping.knowledge.state,'accepted');
+ const open=()=>createSemanticIndex({w,dir,actor:actor.id,python:process.env.AURORA_SEMANTICA_PYTHON,knowledge,receptions});
+ const index=open();t.after(()=>index.close());
+ const ref=one.knowledge.local!,target={id:ref.id,version:ref.version,fingerprint:ref.fingerprint};
+ const req={workspaceId:w,action:'status',target},query={workspaceId:w,action:'rebuild',query:{q:'合成状态字段映射'}};
+ assert.equal((await index.run(req)).declaration?.state,'pending');
+ const built=await index.run(query);
+ assert.equal(built.state,'ready');assert(built.items.some(x=>x.basis==='declarations'&&x.id===mapping.knowledge.local?.id));
+ const metric=(await index.run(req)).declaration!;
+ assert.equal(metric.state,'ready');assert.equal(metric.files[0]?.objects?.[0]?.unit,'条');
+ const mapTarget={...target,id:mapping.knowledge.local!.id,fingerprint:mapping.knowledge.local!.fingerprint};
+ const dep=(await index.run({...req,target:mapTarget})).declaration!;
+ assert.equal(dep.state,'ready');assert.equal(dep.files[0]?.statements?.[0]?.predicate,'maps_to');
+ await assert.rejects(index.run({...req,target:{...target,fingerprint:'a'.repeat(64)}}),{code:'REVISION_CONFLICT'});
+ await index.close();const restart=open();t.after(()=>restart.close());
+ assert.equal((await restart.run(req)).declaration?.state,'ready');
+ knowledge.management.write({workspaceId:w,id:target.id,operationId:randomUUID(),expectedRevision:1,expectedVersion:1,baseVersion:1,action:'retire',text:'停用准确依据'});
+ assert.equal((await restart.run({...req,target:mapTarget})).declaration?.state,'blocked');
+ assert.equal((await restart.run(req)).declaration?.state,'retired');
+ const after=await restart.run(query);assert.equal(after.state,'ready');
+ assert(!after.items.some(x=>x.basis==='declarations'&&x.id===mapTarget.id));
+ assert.deepEqual(receptions.operation(w,input.operationId)?.receipt,initial);
+});
+
+import {renameSync} from 'node:fs';
+import {createSemanticIndex} from '../../src/server/semantic-index.ts';
+test('KC5 original file loss isolates projections, recovers on exact restoration and never grants another actor access',async t=>{
+ const {s,w,dir,input,bytes}=await fixture(t,'normal-three'),receptions=s.receptionsForActor(actor),knowledge=s.forActor(actor).knowledge;
+ const initial=await receptions.receive(input,{kind:'zip',bytes});
+ const index=createSemanticIndex({w,dir,receptions,knowledge,actor:actor.id,python:undefined});t.after(()=>index.close());
+ function target(i:number){
+  const {id,version,fingerprint}=initial.items[i]!.knowledge.local!;
+  return {workspaceId:w,action:'status',target:{id,version,fingerprint}};
+ }
+ const rule=await index.run(target(1));
+ assert.equal(rule.declaration?.state,'pending');
+ assert.equal(rule.declaration?.files[0]?.statements?.[0]?.assertion_kind,'candidate');
+ const v=knowledge.version(w,target(2).target.id,1).version,b=receptions.declaredSource(v)!;
+ assert.equal(s.receptionsForActor({...actor,id:'synthetic:other'}).declaredSource(v),undefined);
+ const sha=b.origin.declaration.snapshot.semantics![0]!.sha256;
+ const path=join(dir,'contents',b.origin.materials.find(c=>c.sha256===sha)!.id,'payload');
+ renameSync(path,path+'.aside');
+ const lost=await index.run(target(2));
+ assert.equal(lost.declaration?.state,'blocked');assert.deepEqual(lost.declaration?.files,[]);
+ assert.equal((await index.run(target(0))).declaration?.state,'pending');
+ renameSync(path+'.aside',path);
+ assert.equal((await index.run(target(2))).declaration?.state,'pending');
+ assert.deepEqual(receptions.operation(w,input.operationId)?.receipt,initial);
+});
+
+test('KC5 legal loops retain assertion kinds, unavailable semantic dependency blocks projection only, body-only material grants none',async t=>{
+ for(const file of ['legal-semantic-cycle','missing-semantics-dependency','normal-three']){
+  const {s,w,dir,input,bytes}=await fixture(t,file),receptions=s.receptionsForActor(actor),knowledge=s.forActor(actor).knowledge;
+  if(file==='normal-three')for(const item of input.items)item.scope='body';
+  const initial=await receptions.receive(input,{kind:'zip',bytes});
+  const index=createSemanticIndex({w,dir,receptions,knowledge,actor:actor.id,python:undefined});t.after(()=>index.close());
+  const {id,version,fingerprint}=initial.items[0]!.knowledge.local!;
+  const info=await index.run({workspaceId:w,action:'status',target:{id,version,fingerprint}});
+  const d=info.declaration!;
+  assert.equal(d.state,file==='normal-three'?'not_requested':file==='legal-semantic-cycle'?'pending':'blocked');
+  if(file==='legal-semantic-cycle')assert.deepEqual(d.files[0]!.statements?.map(st=>st.assertion_kind),['candidate','inference']);
+  if(file==='normal-three')assert.deepEqual(d.files,[]);
+ }
+});
+
+for(const firstBody of [false,true])test('KC5 separate body-only mapping never masks selected declarations, first body '+firstBody,async t=>{
+ const {s,w,dir,input,bytes}=await fixture(t,'normal-three'),receptions=s.receptionsForActor(actor),knowledge=s.forActor(actor).knowledge;
+ const body:KnowledgeReceptionInput={...input,operationId:randomUUID(),items:[{...input.items[0]!,id:randomUUID(),scope:'body'}]};
+ const first=await receptions.receive(firstBody?body:input,{kind:'zip',bytes});
+ assert.equal(first.items[0]?.knowledge.state,'accepted');
+ const next=await receptions.receive({...firstBody?input:body,originOperationId:input.material.operationId},null);
+ const index=createSemanticIndex({w,dir,receptions,knowledge,actor:actor.id,python:undefined});t.after(()=>index.close());
+ const {id,version,fingerprint}=(firstBody?next:first).items[2]!.knowledge.local!;
+ const info=await index.run({workspaceId:w,action:'status',target:{id,version,fingerprint}});
+ assert.equal(info.declaration?.state,'pending');
+});
+
+test('KC5 retirement during declaration read withholds offline and uncached results',async t=>{
+ for(const python of [undefined,process.env.AURORA_SEMANTICA_PYTHON??'/unused-until-rebuild']){
+  const {s,w,dir,input,bytes}=await fixture(t,'legal-semantic-cycle'),receptions=s.receptionsForActor(actor),knowledge=s.forActor(actor).knowledge;
+  const row=(await receptions.receive(input,{kind:'zip',bytes})).items[0]!;
+  const {id,version,fingerprint}=row.knowledge.local!;
+  const index=createSemanticIndex({w,dir,receptions,knowledge,actor:actor.id,python});t.after(()=>index.close());
+  const request={workspaceId:w,action:'status',target:{id,version,fingerprint}};
+  const inFlight=index.run(request);
+  knowledge.management.write({workspaceId:w,id,operationId:randomUUID(),expectedRevision:1,expectedVersion:1,baseVersion:1,action:'retire',text:'撤回'});
+  const result=await inFlight;
+  assert.equal(result.state,'stale');assert.equal(result.declaration,undefined);
+  assert.equal((await index.run(request)).declaration?.state,'retired');
+ }
+});
+
+for(const mode of ['optional','conflict'])test('KC5 unavailable optional relation and verification dependencies stay separate from contradictory requirements · '+mode,async t=>{
+ const {s,w,dir,input}=await fixture(t,'normal-three'),receptions=s.receptionsForActor(actor),knowledge=s.forActor(actor).knowledge;
+ const base=new URL('../fixtures/knowledge-delivery-packages/normal-three/',import.meta.url);
+ const manifest=JSON.parse(readFileSync(new URL('manifest.json',base),'utf8'));
+ const mapper=manifest.items[2],fields=mapper.snapshot;
+ if(mode==='optional')fields.dependencies[0].strength='optional';
+ else fields.dependencies.push({...fields.dependencies[0],scope:'different explicit scope'});
+ fields.verification[0].dependencies=[{namespace:mapper.namespace,item_id:'unavailable-probe',item_version:1}];
+ delete mapper.declared_fingerprint;
+ const files=new Map([['manifest.json',Buffer.from(JSON.stringify(manifest))]]);
+ for(const f of manifest.files)files.set(f.path,readFileSync(new URL(f.path,base)));
+ const bytes=fixtureZip(files);
+ const source={kind:'zip' as const,name:'optional.zip',sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
+ const pre=await s.packagesForActor(actor).inspect({workspaceId:w,source},{kind:'zip',bytes});
+ const d=pre.inspection.declaration!.items[2]!;
+ input.material={...input.material,source,inspectionDigest:pre.inspectionDigest};
+ input.items[2]!.external!.fingerprint=d.fingerprint!;
+ if(mode==='optional')input.items=[input.items[2]!];
+ else assert(d.issues.some(i=>i.code==='DEPENDENCY_CONFLICT'));
+ const row=(await receptions.receive(input,{kind:'zip',bytes})).items.at(-1)!;
+ assert.equal(row.knowledge.state,'accepted');
+ const {id,version,fingerprint}=row.knowledge.local!,python=process.env.AURORA_SEMANTICA_PYTHON;
+ const index=createSemanticIndex({w,dir,receptions,knowledge,actor:actor.id,python});t.after(()=>index.close());
+ const req={workspaceId:w,action:'status',target:{id,version,fingerprint}};
+ const info=(await index.run(req)).declaration!;
+ if(mode==='conflict'){
+  assert.equal(info.state,'blocked');assert.match(info.reason,/冲突/);
+  if(python)assert.equal((await index.run({...req,action:'rebuild'})).declaration?.state,'blocked');
+  return;
+ }
+ assert.equal(info.state,'pending');
+ assert.deepEqual(info.omitted,['synthetic-field-mapping-relation']);
+ assert.match(info.warnings.join(' '),/可选关联/);
+ assert.match(info.warnings.join(' '),/验证依赖/);
+ if(python){
+  const hit=await index.run({workspaceId:w,action:'rebuild',query:{q:'合成状态字段映射'}});
+  assert.equal(hit.state,'ready');assert.equal(hit.items[0]?.basis,'declarations');assert.equal(hit.items.length,1);
+ }
+});

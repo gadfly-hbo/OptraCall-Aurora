@@ -1,37 +1,46 @@
+import type {KnowledgeReceptionCommands} from './knowledge-reception.ts';
+import {projectDeclarations,type DeclarationEntry,type DeclarationGraph} from './knowledge-declarations.ts';
+import type {SemanticDeclaration} from '../shared/semantic-contracts.ts';
 import {ContentError} from './content-errors.ts';
 import {createHash,randomUUID} from 'node:crypto';
 import {lstatSync,writeFileSync,readFileSync,renameSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import type {KnowledgeCommands,KnowledgeQuery} from '../shared/knowledge-contracts.ts';
-import {knowledgeObject,parseKnowledgeQuery} from '../shared/knowledge-input.ts';
+import {knowledgeObject,parseKnowledgeQuery,knowledgeId,knowledgeInteger} from '../shared/knowledge-input.ts';
 import type {SemanticBasis,SemanticHit,SemanticRef,SemanticResult,SemanticState} from '../shared/semantic-contracts.ts';
 import {semanticBases} from '../shared/semantic-contracts.ts';
 import {RootCommandError} from './root-commands.ts';
 import {runSemanticWorker} from './semantic-worker.ts';
 
-interface Options {dir:string;w:string;actor:string;knowledge:KnowledgeCommands;python:string|undefined}
+interface Options {receptions?:KnowledgeReceptionCommands;dir:string;w:string;actor:string;knowledge:KnowledgeCommands;python:string|undefined}
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
 const keyFor=(w:string,id:string,n:number,fp:string)=>hash(JSON.stringify([w,id,n,fp]));
 const maxBytes=8*1024*1024;
 class Limit extends Error{}
 function words(s:string){return s.split(/[、，,;；\n]/u).map(x=>x.trim()).filter(Boolean);}
-function collect({w,actor,knowledge:k}:Options,q:KnowledgeQuery,history:boolean){
+function collect({w,actor,knowledge:k,receptions}:Options,q:KnowledgeQuery,history:boolean){
  const entries=new Map<string,Omit<SemanticHit,'basis'|'from'|'term'>>();
  const rows=[];
+ const bindings=new Map<string,NonNullable<ReturnType<KnowledgeReceptionCommands['declaredSource']>>>();
+ const retired=new Set<string>();
  let offset:number|null=0,bytes=0,totalReadable=0;
  while(offset!==null){
   const page=k.search(w,{archive:'all',offset,limit:100});
   totalReadable=page.totalReadable;
   if(page.matchedVersions>512)throw new Limit();
   for(const item of page.items){
-   if(item.management.retired)continue;
    const {id,version:n,fingerprint}=item,key=keyFor(w,id,n,fingerprint);
+   if(item.management.retired){retired.add(key);continue;}
    const detail=k.version(w,id,n),v=detail.version,s=v.snapshot;
    if(v.fingerprint!==fingerprint)throw Error('version changed');
-   const fields={concepts:words(s.semantics.concepts),aliases:words(s.semantics.aliases),entities:words(s.semantics.entities),
+   if(receptions&&s.sources?.some(x=>x.reference.kind==='package')){
+    const b=receptions.declaredSource(v);
+    if(b)bindings.set(key,b);
+   }
+   const fields={declarations:[] as string[],concepts:words(s.semantics.concepts),aliases:words(s.semantics.aliases),entities:words(s.semantics.entities),
     tags:s.tags,name:[s.name],scope:[s.scope],conditions:[s.conditions],summary:[s.summary]};
    const sources=(s.sources??[]).flatMap(({reference:r})=>r.kind==='knowledge'&&r.workspaceId===w?[keyFor(w,r.id,r.version,r.fingerprint)]:[]);
-   const row={key,fields,sources,archived:item.management.archived};
+   const row={key,fields,sources,graph:null as DeclarationGraph|null,archived:item.management.archived};
    bytes+=Buffer.byteLength(JSON.stringify(row));if(bytes>maxBytes)throw new Limit();
    rows.push(row);
    const start=Array.from(s.body.slice(0,362));
@@ -53,7 +62,33 @@ function collect({w,actor,knowledge:k}:Options,q:KnowledgeQuery,history:boolean)
   offset=page.nextOffset;
  }
  const watermark=hash(JSON.stringify(['sem-1',w,actor,rows]));
- return {rows,entries,allowed,watermark,totalReadable};
+ return {rows,entries,allowed,watermark,totalReadable,bindings,retired};
+}
+type View=ReturnType<typeof collect>;
+async function project(view:View,options:Options,signal:AbortSignal){
+ const declarations=new Map<string,DeclarationEntry>();
+ let bytes=0;
+ for(const [key,binding] of view.bindings){
+  signal.throwIfAborted();
+  const detail=await options.receptions!.readDeclarations(binding,signal);
+  bytes+=Buffer.byteLength(JSON.stringify(detail));
+  if(bytes>maxBytes)throw new Limit();
+  declarations.set(key,{binding,detail});
+ }
+ for(const {binding,detail} of declarations.values()){
+  if(detail.files.length)options.knowledge.sources.verify(options.w,binding.source);
+ }
+ const graphs=projectDeclarations(declarations);
+ for(const row of view.rows){
+  const graph=graphs.get(row.key);
+  if(!graph)continue;
+  const d=declarations.get(row.key)!.detail;
+  row.graph=graph;
+  row.fields.declarations=d.files.flatMap(f=>(f.objects??[]).flatMap(o=>[o.name,...o.aliases??[],o.definition,o.business_meaning].filter((x):x is string=>!!x)));
+ }
+ if(Buffer.byteLength(JSON.stringify(view.rows))>maxBytes)throw new Limit();
+ const watermark=hash(JSON.stringify(['kc5-1',view.watermark,view.rows,[...declarations].map(([k,v])=>[k,v.detail.state])]));
+ return {watermark,declarations};
 }
 function original(item:SemanticRef):SemanticRef{
  return {id:item.id,version:item.version,fingerprint:item.fingerprint,name:item.name};
@@ -92,9 +127,15 @@ function commit(path:string,watermark:string,snapshot:string){
  return builtAt;
 }
 function parse(value:unknown,w:string){
- if(knowledgeObject(value)&&value.action==='status'&&Object.keys(value).length===2&&Object.hasOwn(value,'workspaceId')){
+ if(knowledgeObject(value)&&(value.action==='status'||value.action==='rebuild'&&value.target!==undefined)&&Object.keys(value).every(k=>['action','workspaceId','target'].includes(k))){
+  let target:string|undefined;
+  if(value.target!==undefined){
+   const t=value.target;
+   if(!knowledgeObject(t)||Object.keys(t).length!==3||!knowledgeId(t.id)||!knowledgeInteger(t.version,1)||typeof t.fingerprint!=='string'||!/^[a-f0-9]{64}$/u.test(t.fingerprint))throw new RootCommandError('INVALID_INPUT');
+   target=keyFor(w,t.id,t.version,t.fingerprint);
+  }
   if(value.workspaceId!==w)throw new RootCommandError('FORBIDDEN');
-  return {query:parseKnowledgeQuery(),check:true,history:false,rebuild:false,pin:undefined};
+  return {target,query:parseKnowledgeQuery(),check:true,history:false,rebuild:value.action==='rebuild',pin:undefined};
  }
  if(!knowledgeObject(value)||Object.keys(value).some(k=>!['workspaceId','action','query','history','watermark'].includes(k))||
     (value.action!=='search'&&value.action!=='rebuild')||!knowledgeObject(value.query)||
@@ -103,7 +144,7 @@ function parse(value:unknown,w:string){
  let query:KnowledgeQuery;
  try{query=parseKnowledgeQuery(value.query);}catch{throw new RootCommandError('INVALID_INPUT');}
  if(!query.q||query.offset&&!value.watermark)throw new RootCommandError('INVALID_INPUT');
- return {query,check:false,history:value.history===true,rebuild:value.action==='rebuild',pin:value.watermark};
+ return {target:undefined,query,check:false,history:value.history===true,rebuild:value.action==='rebuild',pin:value.watermark};
 }
 export function createSemanticIndex(options:Options){
  const {dir,w,actor,python}=options,path=join(dir,'semantic-'+hash(JSON.stringify([w,actor]))+'.json');
@@ -111,29 +152,46 @@ export function createSemanticIndex(options:Options){
  const status=(state:SemanticState):SemanticResult=>({contract:'aurora.semantic/1',workspaceId:w,state,totalReadable:null,builtAt:null,builtBy:null,version:null,watermark:null,items:[],total:null,nextOffset:null});
  async function execute(input:ReturnType<typeof parse>,signal:AbortSignal):Promise<SemanticResult>{
   const {query,history,pin,rebuild}=input;
-  if(!python)return status('not_connected');
+  const {target}=input;
+  if(!python&&!target)return status('not_connected');
   try{
    const view=collect(options,query,history);
-   const cache=rebuild?null:cached(path,view.watermark);
-   if(typeof cache==='string')return status(cache);
-   const cursor=hash(JSON.stringify([view.watermark,view.allowed,history,{...query,offset:0}]));
+   if(target&&!view.entries.has(target)&&!view.retired.has(target))throw new RootCommandError('REVISION_CONFLICT');
+   const missing=(state:SemanticDeclaration['state'],reason:string):SemanticDeclaration=>({state,reason,files:[],warnings:[]});
+   const {watermark,declarations}=await project(view,options,signal);
+   // Even an offline or uncached status can return source text after asynchronous reads.
+   if(view.bindings.size&&collect(options,query,history).watermark!==view.watermark)return status('stale');
+   function describe(result:SemanticResult){
+    if(!target)return result;
+    const declaration=declarations.get(target)?.detail??(view.retired.has(target)?missing('retired','此知识已停用。'):missing('not_requested','本版没有直接接收可用的包声明。'));
+    if(result.state==='ready'&&declaration.state==='pending')return {...result,declaration:{...declaration,state:'ready' as const,
+     reason:declaration.omitted?.length?'已纳入可用对象，部分可选关系未纳入索引。':'本版声明已纳入当前本地索引。'}};
+    return {...result,declaration};
+   }
+   if(!python)return describe(status('not_connected'));
+   const cache=rebuild?null:cached(path,watermark);
+   if(typeof cache==='string')return describe(status(cache));
+   const cursor=hash(JSON.stringify([watermark,view.allowed,history,{...query,offset:0}]));
    if(pin!==undefined&&cursor!==pin)return status('stale');
    const response=await runSemanticWorker(python,JSON.stringify({rows:view.rows,allowed:view.allowed,q:query.q,snapshot:cache?.snapshot??null}),signal);
    if(!knowledgeObject(response))throw Error('invalid worker result');
    if(response.error==='limit')throw new Limit();
    if(response.version!=='0.7.0'||(rebuild?typeof response.snapshot!=='string':response.snapshot!==null))throw Error('wrong runtime');
    const fresh=collect(options,query,history);
-   if(fresh.watermark!==view.watermark||JSON.stringify(fresh.allowed)!==JSON.stringify(view.allowed))return status('stale');
+   const rechecked=await project(fresh,options,signal);
+   if(rechecked.watermark!==watermark||JSON.stringify(fresh.allowed)!==JSON.stringify(view.allowed))return status('stale');
+   if(fresh.bindings.size&&collect(options,query,history).watermark!==view.watermark)return status('stale');
    const items=hits(response.matches,fresh),end=query.offset+query.limit;
    if(signal.aborted)throw new ContentError('ABORTED');
-   const builtAt=rebuild?commit(path,view.watermark,response.snapshot as string):cache!.builtAt;
+   const builtAt=rebuild?commit(path,watermark,response.snapshot as string):cache!.builtAt;
    connected=true;
-   const ready={...status('ready'),builtAt,builtBy:actor,version:'0.7.0' as const};
-   if(input.check)return ready;
+   const incomplete=[...declarations].some(([key,{detail}])=>(input.check||fresh.allowed.includes(key))&&(!!detail.omitted?.length||['blocked','failed','unsupported'].includes(detail.state)));
+   const ready={...status('ready'),incomplete,builtAt,builtBy:actor,version:'0.7.0' as const};
+   if(input.check)return describe(ready);
    return {...ready,totalReadable:fresh.totalReadable,watermark:cursor,total:items.length,items:items.slice(query.offset,end),nextOffset:end<items.length?end:null};
   }catch(error){
    if(signal.aborted)throw new ContentError('ABORTED');
-   if(error instanceof RootCommandError&&error.code==='FORBIDDEN')throw error;
+   if(error instanceof RootCommandError&&(error.code==='FORBIDDEN'||error.code==='REVISION_CONFLICT'))throw error;
    connected=false;
    return status(error instanceof Limit?'limit':'failed');
   }
