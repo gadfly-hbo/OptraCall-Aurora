@@ -18,7 +18,7 @@ export function useWorkspaceHub(w:string|null,actorId:string|null,refresh:number
  },[scope,epoch]);
  async function edit(action:PersonalAction){if(!w||!actorId||!scope||!personalReady||personalBusy)return false;const original=scope;setPersonalBusy(true);try{const value=await editWorkspacePersonal(w,actorId,action);if(active.current===original){setPersonalState(old=>old?.scope===original&&old.value.revision>value.revision?old:{scope:original,value});setPersonalError(null);}return true;}catch{if(active.current===original)setPersonalError('本次个人偏好未保存，原偏好和业务事实保留。可恢复本机存储后重试。');return false;}finally{if(active.current===original)setPersonalBusy(false);}}
  const data=snapshot?.scope===scope?snapshot.value:null,personal=personalState?.scope===scope?personalState.value:null;
- return {data,retained:snapshot?.scope===scope?snapshot.retained:[],retainedLinks:snapshot?.scope===scope?snapshot.retainedLinks:[],loading,readError,personal,personalReady:!!personal&&personalReady,personalError,personalBusy,edit,retry,complete:!!data&&data.attentionComplete&&!readError&&!loading&&!!personal&&personalReady};
+ return {data,retainedActivity:snapshot?.scope===scope?snapshot.retainedActivity:undefined,retained:snapshot?.scope===scope?snapshot.retained:[],retainedLinks:snapshot?.scope===scope?snapshot.retainedLinks:[],loading,readError,personal,personalReady:!!personal&&personalReady,personalError,personalBusy,edit,retry,complete:!!data&&data.attentionComplete&&!readError&&!loading&&!!personal&&personalReady};
 }
 export type WorkspaceHubState=ReturnType<typeof useWorkspaceHub>;
 export const WorkspaceHubContext=createContext<(WorkspaceHubState&{open(query?:Partial<AttentionQuery>):void})|null>(null);

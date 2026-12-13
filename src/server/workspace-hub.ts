@@ -12,12 +12,19 @@ export function readWorkspaceHub(db:DatabaseSync,w:string,actor:LocalActor,p:Por
    const mine=task.owner?task.owner.kind==='local'&&task.owner.id===actor.id:task.creator.id===actor.id,urgent=task.priority==='high',base={objectKind:'task' as const,objectId:task.id,objectName:task.name,taskId:task.id,caseId:task.caseId,mine,urgent};
    try{
     const v=p.collaboration.view(w,task.id);if(v.priorHistoryUnknown)failed('collaboration-history',task.id);
-    for(const request of v.requests)if(request.waitingFor==='local'&&['prepared','sent'].includes(request.state))attention.push({...base,id:'request:'+request.id,type:'clarification',title:'有待本地答复的澄清',reason:request.message,nextStep:'阅读原交接并答复',path:`/tasks/${task.id}?tab=dispatch&request=${request.id}`,recordedAt:request.updatedAt,factAt:null,actor:request.actor,source:{kind:'collaboration_request',id:request.id}});
-    const current=v.handoffs.find(h=>h.id===v.currentHandoffId),adopted=v.handoffs.find(h=>h.id===v.adoptedHandoffId),last=v.handoffs.at(-1),relevant=[...new Map([current,adopted,...(!current&&!adopted&&last?[last]:[])].filter(h=>h!==undefined).map(h=>[h!.id,h!])).values()];
+    const current=v.handoffs.find(h=>h.id===v.currentHandoffId),adopted=v.handoffs.find(h=>h.id===v.adoptedHandoffId),last=v.handoffs.findLast(h=>h.state.external!=='prepared'),relevant=[...new Map([current,adopted,...(!current&&!adopted&&last?[last]:[])].filter(h=>h!==undefined).map(h=>[h!.id,h!])).values()];
+    // A stop can return a Task to ready with a real unanswered question (ML01).
+    // Only a replacement assignment or explicit adoption retires the old scope.
+    const applicable=new Set(relevant.filter(h=>h.state.external!=='superseded').map(h=>h.id));
+    for(const proposal of v.handoffs){
+     if(proposal.kind==='update'&&proposal.predecessorId===current?.id&&
+        ['sent','received'].includes(proposal.state.external))applicable.add(proposal.id);
+    }
+    for(const request of v.requests)if(request.kind==='clarification'&&applicable.has(request.handoffId)&&request.waitingFor==='local'&&['prepared','sent'].includes(request.state))attention.push({...base,id:'request:'+request.id,type:'clarification',title:'有待本地答复的澄清',reason:request.message,nextStep:'阅读原交接并答复',path:`/tasks/${task.id}?tab=dispatch&request=${request.id}`,recordedAt:request.updatedAt,factAt:null,actor:request.actor,source:{kind:'collaboration_request',id:request.id}});
     for(const handoff of relevant){
      const terminal=['declined','expired','stopped','withdrawn','superseded'].includes(handoff.state.external),blocked=!terminal&&handoff.state.blocked,failure=['declined','expired'].includes(handoff.state.external);
      if(!blocked&&!failure)continue;const fact=v.facts.findLast(f=>f.handoffId===handoff.id&&f.applied&&(blocked?f.kind==='blocked':['declined','expired'].includes(f.kind)));if(!fact){failed('collaboration-fact',task.id);continue;}
-     attention.push({...base,id:'collaboration:'+fact.id,type:'blocked',title:blocked?'协作存在已登记阻塞':'协作承接未完成',reason:fact.evidence||'已登记的人工协作事实；不推定外部当前在线状态。',nextStep:'核对原协作事实与下一步',path:`/tasks/${task.id}?tab=dispatch&handoff=${handoff.id}`,recordedAt:fact.recordedAt,factAt:fact.occurredAt,actor:fact.actor,source:{kind:'collaboration_fact',id:fact.id}});
+     attention.push({...base,id:'collaboration:'+fact.id,type:'blocked',title:blocked?'协作存在已登记阻塞':'协作承接未完成',reason:fact.evidence||'已登记的人工协作事实；不推定外部当前在线状态。',nextStep:'核对原协作事实与下一步',path:`/tasks/${task.id}?tab=dispatch&fact=${fact.id}`,recordedAt:fact.recordedAt,factAt:fact.occurredAt,actor:fact.actor,source:{kind:'collaboration_fact',id:fact.id}});
     }
    }catch{failed('collaboration',task.id);}
    try{

@@ -30,6 +30,8 @@ test('WH09 knowledge activity opens the exact original management event across p
  await page.getByLabel('知识准确 v1 正文',{exact:true}).getByText('原 v1 独立确认正文',{exact:true}).waitFor();
  assert.equal(new URL(page.url()).searchParams.get('version'),'1');
  assert.equal(await row.evaluate(e=>e===document.activeElement),true);
+ const eventTime=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZoneName:'shortOffset'}).format(new Date(activity.recordedAt));
+ assert.ok((await row.innerText()).includes(eventTime),'the original event must show its full date and actual Shanghai offset');
  await refsReadingEvidence(page,'wh-product-original-knowledge-management-event-1440',{sourceCommit:process.env.GITHUB_SHA??null,browser:browser.version(),identity:'actual original management event after more than 20 later records; exact v1 retained'});
  await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
  await refsReadingEvidence(page,'wh-product-original-knowledge-management-event-390',{sourceCommit:process.env.GITHUB_SHA??null,browser:browser.version(),identity:'actual original event, narrow viewport'});

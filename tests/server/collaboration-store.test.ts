@@ -156,3 +156,28 @@ test('H07 review R1: auxiliary manual facts never qualify a first dispatch throu
 test('H07 review R2: an already adopted updated contract may record its original start after the parent closes',async t=>{
  for(const scope of ['case'] as const){const f=fixture(t),parent=f.c;const a=(await f.h.prepare(prepare(f))).handoff!;for(const k of ['sent','accepted','started'] as const)await f.h.fact(fact(f,a.id,k));saveBrief(f,'新版交付原始结果；验收准确证据。');const b=(await f.h.prepare(prepare(f,{kind:'update',predecessorId:a.id}))).handoff!;for(const k of ['sent','adopted'] as const)await f.h.fact(fact(f,b.id,k));f.r.closeRoot(scope,{workspaceId:f.w,id:parent.id,operationId:randomUUID(),expectedRevision:parent.revision,outcome:'terminated',reason:'结束父级但保原要求收尾'});await f.h.fact(fact(f,b.id,'started'));assert.equal(f.h.view(f.w,f.task.id).item.status,'running');assert.equal(f.h.view(f.w,f.task.id).adoptedHandoffId,b.id);}
 });
+
+test('WH05 only actionable clarifications follow the applicable handoff, without changing saved requests',async t=>{
+ const f=fixture(t),one=(await f.h.prepare(prepare(f))).handoff!;
+ for(const kind of ['sent','accepted','started'] as const)await f.h.fact(fact(f,one.id,kind));
+ f.h.request(request(f,one.id,'clarification',{waitingFor:'local',message:'旧版待答'}));
+ const pending=()=>f.r.workspaceHub(f.w).attention.map(i=>i.reason);
+ assert.deepEqual(pending(),['旧版待答']);
+ saveBrief(f,'交付新版要求，验收核对旧交接准确记录。');
+ const two=(await f.h.prepare(prepare(f,{kind:'update',predecessorId:one.id}))).handoff!;
+ await f.h.fact(fact(f,two.id,'sent'));
+ assert.deepEqual(pending(),['旧版待答'],'a proposal alone does not retire a clarification');
+ await f.h.fact(fact(f,two.id,'adopted'));
+ assert.deepEqual(pending(),[],'adoption supersedes the old requirement');
+ f.h.request(request(f,two.id,'clarification',{waitingFor:'local',message:'新版待答'}));
+ f.h.request(request(f,two.id,'stop',{waitingFor:'local'}));
+ assert.deepEqual(pending(),['新版待答'],'a control request is not a clarification');
+ await f.h.fact(fact(f,two.id,'stopped',{rightsDisposition:'实际确认已停止，旧资格已核清'}));
+ assert.deepEqual(pending(),['新版待答'],'returning to ready cannot discard the unresolved clarification');
+ assert.equal(f.h.view(f.w,f.task.id).requests.length,3);
+ const three=(await f.h.prepare(prepare(f,{kind:'reassign',predecessorId:two.id,recipient:'外部对象乙'}))).handoff!;
+ assert.deepEqual(pending(),['新版待答'],'preparing a replacement does not dispatch it');
+ await f.h.fact(fact(f,three.id,'sent'));
+ assert.deepEqual(pending(),[],'a new assignment does not inherit older questions');
+ assert.equal(f.h.view(f.w,f.task.id).requests.length,3);
+});

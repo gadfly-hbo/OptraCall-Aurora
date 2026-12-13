@@ -28,7 +28,7 @@ import {CollaborationPendingRecovery} from './collaboration-recovery.tsx';
 import {BriefPendingRecovery} from './brief-recovery.tsx';
 import {BriefVersionReader} from './brief.tsx';
 import { ProjectPendingRecovery, useProjectRecordUI } from './project-records.tsx';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {MailView,MailFolders,useMailbox,mailPath,mailQuery} from './mail.tsx';
 import {devicePreferences,saveDevicePreferences,validProductLocation} from './device-preferences.ts';
 import { createRoot } from 'react-dom/client';
@@ -93,10 +93,22 @@ function RootCard({ item, data, navigate }: { item: RootItem; data: ManagementDi
 function Directory({ data, type, navigate, create, createTask, pinned, path }: { data: ManagementDirectory; type: 'cases' | 'projects'; navigate: Navigate; create(): void;createTask():void; pinned: string[];path:string }) {
   const key = `aurora.view.${data.workspace.id}.${type}`;
   const [storedView, setView] = useState(() => readPreference(key, defaultView, viewValid));
-  const params=new URLSearchParams(path.split('?')[1]),work=params.get('mode')==='work';
-  const proposed={...defaultView,filter:params.get('status')??'unfinished',scope:params.get('scope')??'all',query:(params.get('q')??'').slice(0,200),sort:params.get('sort')??'recent',view:params.get('view')??'cards'};
-  const view=['status','scope','q','sort','view'].some(k=>params.has(k))&&viewValid(proposed)?proposed:storedView;
-  useEffect(()=>{const p=new URLSearchParams(path.split('?')[1]);if(!['status','scope','q','sort','view'].some(k=>p.has(k)))return;const proposed={...defaultView,filter:p.get('status')??'unfinished',scope:p.get('scope')??'all',query:(p.get('q')??'').slice(0,200),sort:p.get('sort')??'recent',view:p.get('view')??'cards'};if(viewValid(proposed)){setView(proposed);savePreference(key,proposed);}},[path,key]);
+  const {work, explicitView} = useMemo(() => {
+    const params = new URLSearchParams(path.split('?')[1]);
+    const proposed = {
+      filter: params.get('status') ?? defaultView.filter,
+      scope: params.get('scope') ?? defaultView.scope,
+      query: (params.get('q') ?? '').slice(0, 200),
+      sort: params.get('sort') ?? defaultView.sort,
+      view: params.get('view') ?? defaultView.view,
+    };
+    const explicit = ['status', 'scope', 'q', 'sort', 'view'].some(k => params.has(k));
+    return {work: params.get('mode') === 'work', explicitView: explicit && viewValid(proposed) ? proposed : null};
+  }, [path]);
+  const view = explicitView ?? storedView;
+  useEffect(() => {
+    if (explicitView) { setView(explicitView); savePreference(key, explicitView); }
+  }, [explicitView, key]);
   function update(patch: Partial<View>) { const next = { ...view, ...patch }; setView(next); savePreference(key, next);navigate('/cases?'+new URLSearchParams({mode:'catalogue',status:next.filter,scope:next.scope,q:next.query,sort:next.sort,view:next.view}),{replace:true,focus:false}); }
   const hub=useHub(),workOrder=new Map(caseWorkOrder(data.cases,hub?.data?.attention??[],hub?.personal??null,'unfinished',Date.now(),hub?.data?.caseLinks??[]).map((c,i)=>[c.id,i]));
   const all: RootItem[] = type === 'cases' ? data.cases : data.projects;

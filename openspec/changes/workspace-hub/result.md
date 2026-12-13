@@ -69,3 +69,19 @@ Task近期动态原historyEvent接完整原分页，只定位指定原事件，�
 [原 3ef Node26 工作日志](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/48973350734/job/150629014701) 实读 500 核心通过，Browser 252/253，BF08 和关闭稿重开通过。失败源为 feedback fixture 携带不允许的 person。另纠正目标零值样本期间与口径，保留产品可比性限制。推荐收起待保存可观察后重开。macOS ICU 日期、时间与时区顺序不同，三者仍按实际跨年和偏移逐项断言。旧 11 个浏览器入口优先尊重现有 Chrome 路径配置。此前浏览器缺失、安装未完成和用户暂停的两次全量均未算通过。
 
 实际缺口及回归为知识近期动态缺少原事件定位、显式筛选首帧残留旧范围。保留原失败。知识用原记录和分页，不建第二事实源，核跨页、旧版、缺版、失读、重试与无业务写入。恢复后 Node 26.14.0 check 501/501、构建、隔离 smoke、audit 和覆盖结构通过；完整浏览器及非作者结论另记。
+
+### a3c94ab 首次非作者复核与返工
+
+实际 [push 49053623113](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/49053623113) 双 Node 工作成功；[首轮非作者 REQUEST_CHANGES](evidence/review-a3c94ab/review.md)及[原 89 项矩阵](evidence/review-a3c94ab/matrix.md)保留。前一 Mac 本地整站 Chrome 158 为 247/255，5 项启动阶段 dyld 找不到签名临时副本框架，3 项全屏超时。两项浏览器启动失败遗留的合成 Host 已核路径和进程树后定向结束。无法从这些日志确定是否手工中止过。未干预系统 Chrome，改用 Playwright 1.57.0 指定的官方 mac-arm64 chromium-headless-shell 1200 / 143.0.7499.4，下载原包 SHA256 e1620402b69716fa17e38e394c34121ac64c054251803cb13dde58458136e03c，解压到任务专用目录，无工具链及 CI 变更。星图 7/7 定向通过。
+
+|发现|因果复现与修正|永久检查|
+|---|---|---|
+|F1|新版明确采用后旧澄清仍计数。信箱与提醒共用适用交接，控制请求不冒充澄清，停止返回准备中时遵守 ML01，准备改派不等于已发送。首个样本缺验收描述触发 REQUIREMENTS_CONFIRMATION，修正样本后复现。|collaboration-store、mail|
+|F2|原请求落说明书、原阻塞只有交接号。沿外发与进展页签直接定位请求/事实，超过最近八条仍准确，失读可重试，缺失保原地址。|workspace-dispatch|
+|F3|未连接范围冒零、筛选无匹配误称无本人事项。按范围区分，原已读数和事项不变。|workspace-reminders|
+|F4|动态局部失败清空。仅在同空间同操作者内存保留旧五条与原时间，恢复清除，不并入本次已核。|workspace-hub-read、workspace-case-work|
+|F5|390 直接进入无顶部搜索。按 04 断点恢复按钮，检查十档及触发、Esc 返回焦点与键盘。|workspace-hub|
+|F6|原标签命中 0。复用知识目录元数据匹配，分类、标签及历史准确版本；同查询按对象分类型计数，命中高亮，正文仍显式选择。|workspace-search、workspace-hub|
+|F7|原管理事件、准确资料及说明书时间缺年和偏移。复用完整日期与时区，保原时间。|workspace-knowledge-activity、workspace-hub、workspace-dispatch|
+
+上述首轮结论不追改，修正后另核完整候选与矩阵。
