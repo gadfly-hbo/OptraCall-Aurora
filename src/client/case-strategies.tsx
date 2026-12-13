@@ -4,7 +4,7 @@ import {queryTaskWork,cleanTaskWork} from './workspace-work.ts';import type {Tas
 import {otherTaskWrites} from './self-completion-storage.ts';
 import {SelfCaseAction} from './self-completions.tsx';
 import {TaskStatus} from './task-status.tsx';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import type {CaseRoot,TaskRoot} from '../shared/root-contracts.ts';
 import type {CaseStrategy,CaseStrategyView,TaskStrategyView} from '../shared/case-strategy-contracts.ts';
 import type {TaskFormRequest} from './task-forms.tsx';
@@ -59,7 +59,17 @@ export function CaseGSA({item,navigate,form,changed,refresh=0,query='',compact=f
  const filtered=taskMetadata?.workspace.id===item.workspaceId&&metadataReady?new Set(queryTaskWork(taskMetadata.tasks,item.creator.id,{...cleanTaskWork,...filter,caseId:'',status:['all','unfinished','draft','ready','queued','running','review','changes','done','terminated'].includes(filter.status)?filter.status:'all'},new Set()).map(t=>t.item.id)):null;
  function filterTasks(patch:Partial<typeof filter>){const p=new URLSearchParams(query),next={...filter,...patch};p.set('gsaQ',next.query);p.set('gsaPerson',next.person);p.set('gsaStatus',next.status);navigate('/cases/'+item.id+'?'+p,{replace:true,focus:false});}
 
- useEffect(()=>{const a=new AbortController();setReady(false);void api.view(item.workspaceId,item.id,a.signal).then(x=>{setView(x);setRequest(prev=>{if(!prev)return null;const strategy=prev.strategy?x.strategies.find(s=>s.id===prev.strategy!.id):undefined;return {...prev,item:x.item,...(strategy?{strategy}:{}),available:!prev.strategy||!!strategy};});setReady(true);setError('');}).catch(e=>{if(a.signal.aborted)return;setError(explain(e));if(e instanceof ManagementClientError&&e.code==='FORBIDDEN')setView(null);});return()=>a.abort();},[item.id,item.workspaceId,item.revision,refresh,retry]);
+ // The parent detail can catch up after the same refresh has already read the
+ // current strategy. Do not disable a newly rebased form for that duplicate read.
+ const loaded=useRef<string|null>(null);
+ useEffect(()=>{
+  const stamp=(revision:number)=>JSON.stringify([item.workspaceId,item.id,revision,refresh,retry]);
+  if(loaded.current===stamp(item.revision))return;
+  loaded.current=null;
+  const a=new AbortController();setReady(false);void api.view(item.workspaceId,item.id,a.signal).then(x=>{
+   if(a.signal.aborted)return;
+   loaded.current=stamp(x.item.revision);
+   setView(x);setRequest(prev=>{if(!prev)return null;const strategy=prev.strategy?x.strategies.find(s=>s.id===prev.strategy!.id):undefined;return {...prev,item:x.item,...(strategy?{strategy}:{}),available:!prev.strategy||!!strategy};});setReady(true);setError('');}).catch(e=>{if(a.signal.aborted)return;setError(explain(e));if(e instanceof ManagementClientError&&e.code==='FORBIDDEN')setView(null);});return()=>a.abort();},[item.id,item.workspaceId,item.revision,refresh,retry]);
 
  const current=view?.item??item,closed=current.status==='closed',filteredReferences=view?.references.filter(r=>!filtered||r.task.state!=='ready'||filtered.has(r.reference.taskId))??[];const update=()=>{setRetry(n=>n+1);changed();};
  function newTask(strategy?:CaseStrategy){form({mode:'create',caseId:item.id,...(strategy?{strategyId:strategy.id}:{} )});}

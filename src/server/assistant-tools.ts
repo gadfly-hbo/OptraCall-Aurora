@@ -18,7 +18,11 @@ export function explicitAttribute(t:Topic,input:string){
  const m=/^(?:请)?(?:把|将)?(?:当前|这个|该)(任务|Task|事项|Case)(?:的)?(名称|名字|优先级|期望日期|截止日期)?(改名为|改为|设为|设置为|重命名为)([^，,。！？?；;\r\n]{1,200})(?:[，,]原因[：:]([^。！？?\r\n]{1,500}))?。?$/iu.exec(input.trim());
  if(!m||(/任务|task/iu.test(m[1]!)?'task':'case')!==t.kind)return null;
  const value=m[4]!.trim(),field=m[2]??'',reason=m[5]?.trim();
- if(!value||/^(?:建议|假设|是否|不要)|(?:吗|么|呢|可以吗)$/u.test(value))return null;
+ // Unquoted free text can contain a second command, a condition or a veto.
+ // The direct path accepts only a single literal and an unambiguous instruction.
+ if(!value||!/^[\p{L}\p{N}._·-]+(?: [a-zA-Z0-9._-]+)*$/u.test(value)||
+    /建议|假设|是否|不要|别|暂|不改|不保存|不提交|不执行|未确认|讨论|仅供|如果|然后|并且|并将|再把|再将|先看|试试|模拟|考虑|取消|可以|do not|don.t|draft only/iu.test(value+' '+(reason??''))||
+    /[吗么呢吧]$/u.test(value))return null;
  const why=reason?{reason}:{};
  if(field==='优先级'&&['高','普通','低'].includes(value))return {...why,priority:value==='高'?'high' as const:value==='低'?'low' as const:'normal' as const};
  if(t.kind==='task'&&['期望日期','截止日期'].includes(field)&&/^\d{4}-\d\d-\d\d$/u.test(value))return {...why,dueDate:value};

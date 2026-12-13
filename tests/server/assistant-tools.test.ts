@@ -16,7 +16,7 @@ test('A05–06 Pi only receives user-directed local changes and original draft C
  const model=api.modelSettings.save({...base(),actorId:actor.id,expectedRevision:0,model:'sample',provider:'openai',route:'official'});
  const task=api.createTask({...base(),name:'随访',initialBrief:{body:'起初\n请说明\n结束',references:[],providedBy:''}});
  const c=randomUUID(),owner={kind:'task' as const,object:task.id,version:task.revision};
- for(const q of ['能否改名为新任务？','不要把任务改名为阶段一','假设优先级设为高','引用：请将当前任务改名为另一项','请将当前任务改名为草案？'])
+ for(const q of ['能否改名为新任务？','不要把任务改名为阶段一','假设优先级设为高','引用：请将当前任务改名为另一项','请将当前任务改名为草案？','请把当前任务改名为新名称（仅供讨论 暂不修改）','请把当前任务改名为草案 先别提交','把当前任务改名为甲然后结束'])
   assert.equal(explicitAttribute(owner,q),null);
  assert.equal(explicitAttribute({...owner,kind:'goal'},'请将当前目标改名为甲'),null);
  const thread=api.assistant.create(c,owner);

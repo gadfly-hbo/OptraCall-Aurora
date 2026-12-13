@@ -406,7 +406,7 @@
         "KC5"
       ],
       "status": "delivered",
-      "acceptance": "一个助手、自由多轮/明确对象版本/获准检索/来源范围、全文选段检查/多候选入原稿、明确Case／Task／G及Case-S轻属性同 command 回显；native 历史+轻索引、输入恢复、停止/失败/UNKNOWN/配置变化、窄屏焦点；实际选定模型验证与费用授权另核。",
+      "acceptance": "一个助手、自由多轮/明确对象版本/获准检索/来源范围、全文选段检查/多候选入原稿、明确 Case／Task 轻属性复用原 command 并回显，G 与 Case-S 候选按 CA23 进入原表单，经原 command 确认；native 历史+轻索引、输入恢复、停止/失败/UNKNOWN/配置变化、窄屏焦点；实际选定模型验证与费用授权另核。",
       "evidence": [
         "openspec/changes/management-assistant/result.md",
         "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/88"

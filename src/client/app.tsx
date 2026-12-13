@@ -1,4 +1,4 @@
-import {AssistantDestinations,useDestination} from './assistant-destinations.ts';
+import {AssistantDestinations,useDestination,prepareAt} from './assistant-destinations.ts';
 import {Assistant,AssistantEntry,OpenAssistant,type Start} from './assistant.tsx';
 import {formatWorkspaceTime as formatTime} from './workspace-time.ts';
 import {caseWorkOrder} from './workspace-case-work.ts';
@@ -37,7 +37,7 @@ import { createRoot } from 'react-dom/client';
 import type { CaseRoot, ProjectRoot, RootEvent, TaskRoot } from '../shared/root-contracts.ts';
 import type { TaskDirectory } from '../shared/task-contracts.ts';
 import {TaskRoute,TaskPanel} from './tasks.tsx';
-import {TaskForm,TaskPendingRecovery,readTaskPending} from './task-forms.tsx';
+import {TaskForm,TaskPendingRecovery,readTaskPending,hasCandidateDraft} from './task-forms.tsx';
 import type {TaskFormRequest} from './task-forms.tsx';
 import type { ManagementDirectory, ManagementDetail } from '../shared/management-contracts.ts';
 import { createManagementClient, ManagementClientError } from './management-api.ts';
@@ -266,7 +266,7 @@ function App() {
   const locationRestored=useRef(false);
   const mailRoute=path.startsWith('/mail');
   const [form, setForm] = useState<FormRequest | null>(null);
-  const [destinations]=useState(()=>new Set<import('./assistant-destinations.ts').Destination>());
+  const [destinations]=useState<import('./assistant-destinations.ts').Destinations>(()=>({forms:new Set()}));
   const [assistant,launch]=useState<Start|null>(null);
   const [panelId,replacePanel]=useState(0);
   const [taskForm,setTaskForm]=useState<TaskFormRequest|null>(null);
@@ -399,6 +399,11 @@ function App() {
   const goBack = () => nav(settingsRoute ? (typeof history.state?.from==='string'&&validProductLocation(history.state.from)?history.state.from:'/mail') : taskRoute?'/tasks':current?.item.kind === 'project' && current.parent ? `/cases/${current.parent.id}` : '/cases');
   const selectedTask=taskMetadata?.tasks.find(x=>path.split('?')[0]==='/tasks/'+x.item.id)?.item;
   const activeObject=current?.item.kind==='case'?current.item:selectedTask;
+  const assistantQuery=new URLSearchParams(path.split('?')[1]);
+  const topicId=knowledgeRoute?assistantQuery.get('asset'):goalRoute?assistantQuery.get('goal'):null;
+  const topicVersion=Number(assistantQuery.get('version'));
+  const exactTopic:import('../shared/assistant.ts').Topic|null=topicId&&Number.isSafeInteger(topicVersion)&&topicVersion>0?
+   {kind:knowledgeRoute?'knowledge':'goal',object:topicId,version:topicVersion}:null;
   return <AssistantDestinations.Provider value={destinations}><OpenAssistant.Provider value={options=>{replacePanel(n=>n+1);launch(options);}}><WorkspaceHubContext.Provider value={{...hub,open:query=>{setReminders(query??{});hub.retry();}}}><ProductNavigation.Provider value={target=>nav(target,{focus:false})}><a className="skip-link" href="#main-content">跳到主要内容</a><div className={`app-shell mail-app ${collapsed?'sidebar-collapsed':''}`}>
     {menu && <button className="sidebar-scrim" aria-label="关闭导航背景" onClick={() => setMenu(false)}/>}
     <aside className={`sidebar ${menu ? 'is-open' : ''}`} aria-label="主要导航"><div className="brand"><span className="brand-mark"><span/><i/></span><div><strong>OptraCall <em>Aurora</em></strong><span>持续做出更好的决策</span></div><button className="icon-btn sidebar-close" aria-label="关闭导航" onClick={() => setMenu(false)}><Icon name="close"/></button></div>
@@ -422,7 +427,7 @@ function App() {
         {taskFormDirectory&&<BriefPendingRecovery workspaceId={taskFormDirectory.workspace.id} actorId={taskFormDirectory.actor.id} onRecover={(id,op)=>nav(`/tasks/${id}?briefRecovery=${op}`)}/>}
         {taskFormDirectory&&<CollaborationPendingRecovery workspaceId={taskFormDirectory.workspace.id} actorId={taskFormDirectory.actor.id} onRecover={(id,op)=>nav(`/tasks/${id}?handoffRecovery=${op}`)}/>}
         {settingsRoute&&directory&&<SettingsPage key={directory.workspace.id+directory.actor.id} workspace={directory.workspace} actor={directory.actor} theme={theme} appearance={()=>{setThemeDraft(theme);setThemeDialog(true);}}/>}
-        {helpRoute&&directory&&<WorkspaceHelp navigate={nav} createTask={()=>setTaskForm({mode:'create'})} createCase={()=>setForm({kind:'case',mode:'create'})}/>}
+        {helpRoute&&directory&&<WorkspaceHelp key={path} navigate={nav} createTask={()=>setTaskForm({mode:'create'})} createCase={()=>setForm({kind:'case',mode:'create'})}/>}
         {knowledgeRoute&&directory&&<KnowledgePage key={directory.workspace.id} workspaceId={directory.workspace.id} path={path} navigate={nav} refresh={refresh} verified={!directoryError}/>}
         {starRoute&&directory&&<DecisionMapPage key={directory.workspace.id} workspaceId={directory.workspace.id} refresh={refresh} navigate={nav} appearance={()=>{setThemeDraft(theme);setThemeDialog(true);}}/>}
         {goalRoute&&directory&&<GoalsPage workspaceId={directory.workspace.id} navigate={nav} path={path} revision={refresh} form={setTaskForm} caseForm={setForm}/>}
@@ -446,14 +451,15 @@ function App() {
       const item=directory.cases.find(x=>x.id===id);
       return item?[{id,name:item.name}]:[];
      })} w={directory.workspace.id} workspace={directory.workspace.name} actor={directory.actor.id}
-     page={activeObject?{kind:activeObject.kind,object:activeObject.id,version:activeObject.revision}:{kind:'workspace',object:directory.workspace.id,version:1}}
+     page={exactTopic??(activeObject?{kind:activeObject.kind,object:activeObject.id,version:activeObject.revision}:{kind:'workspace',object:directory.workspace.id,version:1})}
      close={()=>launch(null)} navigate={nav} changed={()=>setRefresh(n=>n+1)}
      prepare={async(t,s,text)=>{
       if(s.kind!=='task'){
-       for(const destination of destinations)if(await destination(t,{...s,text}))return;
-       throw Error('INVALID_STATE');
+       return prepareAt(destinations,t,{...s,text},nav);
       }
-      setTaskForm({mode:'create',candidateId:s.id,name:s.title,initialBody:text,...(t.kind==='case'?{caseId:t.object}:{}),...(t.part==='strategy'&&t.record?{strategyId:t.record}:{})});
+      const request:TaskFormRequest={mode:'create',candidateId:s.id,name:s.title,initialBody:text,...(t.kind==='case'?{caseId:t.object}:{}),...(t.part==='strategy'&&t.record?{strategyId:t.record}:{})};
+      if(s.state==='prepared'&&!hasCandidateDraft(directory.workspace.id,request))throw Error('DRAFT_GONE');
+      setTaskForm(request);
      }}/>}
   </ProductNavigation.Provider></WorkspaceHubContext.Provider></OpenAssistant.Provider></AssistantDestinations.Provider>;
 }

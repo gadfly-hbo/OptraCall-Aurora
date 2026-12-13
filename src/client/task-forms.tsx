@@ -64,13 +64,19 @@ export function TaskReferenceReader({reference,onClose}:{reference:TaskReference
  return <Dialog drawer title="参考资料 · 准确版本" onClose={onClose}><div className="dialog-body"><p className="small muted">{reference.kind==='decision'?'Case 决定':reference.kind==='case_agreement'?'Case共同约定':'原Project约定'} · v{reference.version} · 完整正文</p>{value?<><dl className="task-exact-meta"><dt>来源</dt><dd>{value.source} · {value.code}</dd><dt>记录人</dt><dd>{value.actor}</dd><dt>准确时间</dt><dd>{value.at}</dd></dl><div className="task-exact-copy">{value.content||'这一准确版本已明确清空正文。'}</div></>:failure?<div role="alert" className="callout warning"><p>{failure}</p><button className="btn secondary small" onClick={()=>setRetry(n=>n+1)}>重试准确读取</button></div>:<p role="status">正在读取准确版本…</p>}<p className="small muted">准确参考不会自动采用新版、对外发送或授予权限。</p><button className="btn secondary small" onClick={onClose}>关闭并继续原工作</button></div></Dialog>;
 }
 
+function candidateKey(w:string,r:TaskFormRequest){
+ return 'aurora.task.draft.'+w+'.create.new.'+(r.caseId??'none')+'.none.'+r.candidateId+(r.strategyId?'.strategy.'+r.strategyId:'');
+}
+export function hasCandidateDraft(w:string,r:TaskFormRequest){
+ return !!r.candidateId&&readTaskDraft(candidateKey(w,r),(v):v is Draft=>draft(v,w)).state!=='absent';
+}
 export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onChooseTask}:{request:TaskFormRequest;directory:ManagementDirectory;onClose():void;onSaved(item:TaskRoot):void;refreshDirectory():void;onChooseTask?(task:TaskDetail):void}){
  const w=directory.workspace.id,mode=request.mode;
  const editorId=useRef(crypto.randomUUID());
  const [pending,setPending]=useState<Pending|null>(()=>request.pendingId?readTaskPending(w).items.find(p=>p.payload.operationId===request.pendingId)??null:null);
  const [root,setRoot]=useState(()=>request.task?.item??pending?.root??null);
  const [missingRecovery]=useState(()=>!!request.pendingId&&!pending);
- const [ordinarySlot]=useState(()=>{try{if(request.origin&&request.origin.workspaceId!==w)throw Error('Foreign draft source');return {key:pending?.ordinaryKey??`aurora.task.draft.${w}.${mode}.${root?.id??`new.${request.caseId??'none'}.${request.projectId??'none'}.${request.candidateId??request.reference?.recordId??request.followupOf??'plain'}${request.strategyId?`.strategy.${request.strategyId}`:''}${request.reviewOf?`.review.${request.reviewOf.taskId}.${request.reviewOf.deliveryId}.${request.reviewOf.version}`:''}${request.origin?`.source.${materialTaskOriginKey(request.origin)}.window.${knowledgeWindow()}`:''}`}`,unavailable:false};}catch{return {key:`aurora.task.draft.${w}.unavailable.${editorId.current}`,unavailable:true};}});
+ const [ordinarySlot]=useState(()=>{try{if(request.origin&&request.origin.workspaceId!==w)throw Error('Foreign draft source');return {key:request.candidateId?candidateKey(w,request):pending?.ordinaryKey??`aurora.task.draft.${w}.${mode}.${root?.id??`new.${request.caseId??'none'}.${request.projectId??'none'}.${request.reference?.recordId??request.followupOf??'plain'}${request.strategyId?`.strategy.${request.strategyId}`:''}${request.reviewOf?`.review.${request.reviewOf.taskId}.${request.reviewOf.deliveryId}.${request.reviewOf.version}`:''}${request.origin?`.source.${materialTaskOriginKey(request.origin)}.window.${knowledgeWindow()}`:''}`}`,unavailable:false};}catch{return {key:`aurora.task.draft.${w}.unavailable.${editorId.current}`,unavailable:true};}});
  const ordinaryKey=ordinarySlot.key;
  const [ordinaryRead]=useState(()=>readTaskDraft(ordinaryKey,(value):value is Draft=>draft(value,w)));
  const ordinaryRaw=useRef(ordinaryRead.raw),ordinaryUnreadable=ordinarySlot.unavailable||ordinaryRead.state==='unreadable';

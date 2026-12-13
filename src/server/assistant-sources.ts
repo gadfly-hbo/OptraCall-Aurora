@@ -89,18 +89,18 @@ export async function collectSources(api:RootCommands,w:string,thread:Thread){
    const s=api.strategies.history(w,id,t.record!).find(x=>x.version===v);
    if(!s)throw new RootCommandError('NOT_FOUND');
    title=s.name;baseline=[item.revision,s.revision];
-   add('strategy:'+s.id+':'+v,title+' v'+v,link,'full',{name:s.name,body:s.body,state:s.state,version:v});
+   add('strategy:'+s.id+':'+v,title+' v'+v,link+'?strategyId='+s.id+'&strategyVersion='+v,'full',{name:s.name,body:s.body,state:s.state,version:v});
   }else{
    stale=v!==item.revision;
    add('case:'+id,item.name+' · r'+item.revision,link,'summary',{name:item.name,code:item.code,background:item.background,
     expectedOutcome:item.expectedOutcome,priority:item.priority,status:item.status,round:item.round});
    try{
     const view=api.strategies.view(w,id);
-    for(const s of view.strategies)add('strategy:'+s.id+':'+s.version,s.name,link,'full',{version:s.version,body:s.body,state:s.state});
+    for(const s of view.strategies)add('strategy:'+s.id+':'+s.version,s.name+' v'+s.version,link+'?strategyId='+s.id+'&strategyVersion='+s.version,'full',{version:s.version,body:s.body,state:s.state});
     for(const {item:x} of view.tasks)add('task:'+x.id,x.name,'/tasks/'+x.id,'metadata',{name:x.name,code:x.code,status:x.status,dueDate:x.dueDate,revision:x.revision});
    }catch(e){unavailable('case-actions','策略与行动',e);}
    try{
-    for(const r of api.caseRecords.view(w,id).records)add('record:'+r.id+':'+r.version,r.code+' · v'+r.version,link+'?tab=decisions','full',
+    for(const r of api.caseRecords.view(w,id).records)add('record:'+r.id+':'+r.version,r.code+' · v'+r.version,link+'?caseRecord='+r.id+'&version='+r.version,'full',
      {kind:r.kind,state:r.state,content:r.content,detail:r.detail,factAt:r.factAt,recordedAt:r.recordedAt});
    }catch(e){unavailable('case-records','决定与反馈',e);}
    try{
@@ -111,7 +111,7 @@ export async function collectSources(api:RootCommands,w:string,thread:Thread){
    try{
     const {agreement,milestones}=api.casePlanning.view(w,id);
     for(const r of [...(agreement?[agreement]:[]),...milestones])add('plan:'+r.id+':'+r.version,
-     (r.kind==='agreement'?'工作约定':'节点')+' · '+r.name+' v'+r.version,link,'full',
+     (r.kind==='agreement'?'工作约定':'节点')+' · '+r.name+' v'+r.version,link+'?casePlanRecord='+r.id+'&version='+r.version,'full',
      {kind:r.kind,name:r.name,content:r.content,version:r.version,due:r.dueDate,at:r.recordedAt,state:r.state});
    }catch(e){unavailable('case-planning','工作约定与节点',e);}
    attention(id);
@@ -160,7 +160,7 @@ export async function collectSources(api:RootCommands,w:string,thread:Thread){
       if(r.kind==='agreement'){add(key,'历史项目约定 v'+r.version,link,'metadata','历史准确版，仅供原入口核对。');continue;}
       const p=await api.materials.read(w,{...ref,kind:r.kind==='decision'?'case_record':'case_planning'});
       if(p.state!=='ready')throw Error();
-      add(key,p.snapshot.title,link,'full',p.snapshot.body);
+      add(key,p.snapshot.title+' v'+r.version,'/cases/'+r.caseId+'?'+(r.kind==='decision'?'caseRecord':'casePlanRecord')+'='+r.recordId+'&version='+r.version,'full',p.snapshot.body);
      }catch(e){unavailable(key,'原准确引用',e);}
     }
    }else if(t.part==='draft')add('draft:'+id,'原稿已变化',link,'missing','请重新选择准确编辑稿。');
@@ -189,6 +189,6 @@ export async function collectSources(api:RootCommands,w:string,thread:Thread){
   else add(key,'原指定资料不可用','','missing','未获得准确资料');
  }
  if(scope.temporary)add('temporary','本对话补充材料','','full',scope.temporary);
- for(const g of productGuides)add('guide:'+g.id,g.title+' · '+g.version,g.route,'full',{title:g.title,summary:g.summary,steps:g.steps});
+ for(const g of productGuides)add('guide:'+g.id,g.title+' · '+g.version,'/help?guide='+g.id+'&version='+g.version,'full',{title:g.title,summary:g.summary,steps:g.steps});
  return {title,stale,catalog,allowed,baseline:digest([t,baseline]),digest:digest([t,scope,allowed.map(x=>[x.key,x.digest])])};
 }

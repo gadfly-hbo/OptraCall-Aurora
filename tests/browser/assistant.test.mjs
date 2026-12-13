@@ -14,7 +14,9 @@ test('A01–08 one real panel, previous input, provider scope, history and narro
  const provider=createServer(async(req,res)=>{
   const parts=[];for await(const part of req)parts.push(part);seen.push(Buffer.concat(parts).toString());
   res.writeHead(200,{'Content-Type':'text/event-stream'});
-  for(const [delta,finish_reason] of [[{role:'assistant',content:'**下一步**：请核对任务范围。'},null],[{},'stop']])
+  const tool=seen.length===2;
+  const suggestion=tool?{tool_calls:[{index:0,id:'call_goal',type:'function',function:{name:'aurora_prepare_draft',arguments:JSON.stringify({kind:'goal',title:'回访口径',text:'整理门店留存目标'})}}]}:{content:'**下一步**：请核对任务范围。'};
+  for(const [delta,finish_reason] of [[{role:'assistant',...suggestion},null],[{},tool?'tool_calls':'stop']])
    res.write('data: '+JSON.stringify({id:'message',object:'chat.completion.chunk',model:'sample',choices:[{index:0,delta,finish_reason}]})+'\n\n');
   res.end('data: [DONE]\n\n');
  });
@@ -50,6 +52,17 @@ test('A01–08 one real panel, previous input, provider scope, history and narro
  await page.getByLabel('本对话临时资料').waitFor({state:'hidden'});await box.focus();
  await page.keyboard.press('Escape');await page.locator('.aa-panel').waitFor({state:'hidden'});
  assert.equal(seen.length,1);assert.deepEqual(errors,[]);
+ await page.goto(host.origin+'/mail');await page.locator('.ai-fab').click();
+ await box.fill('帮我准备目标记录');await button('发送').click();
+ await button('确认范围并发送').click();
+ await button('预览拟改内容').click();
+ await button('采用到编辑稿').click();
+ const goal=page.getByRole('dialog',{name:'新建目标'});
+ assert.equal(await goal.getByLabel('目标名称',{exact:true}).inputValue(),'回访口径');
+ assert.equal(new URL(page.url()).pathname,'/goals');assert.equal(seen.length,3);
+ await page.goto(host.origin+'/help?guide=guide-concepts&version=1.0');
+ await page.locator('[data-guide-id=guide-concepts]').waitFor();
+ assert(!(await page.locator('body').innerText()).includes('助手尚未连接'));
 });
 
 test('A05 B02 exact selection goes only into the originating editor; subsequent version still requires explicit save',async t=>{
@@ -110,9 +123,15 @@ test('A05 B02 exact selection goes only into the originating editor; subsequent 
  assert.equal(await form.locator('select[name=caseId]').inputValue(),c.id);
  assert.equal(await form.locator('input[name=name]').inputValue(),'回访草稿');
  assert((await form.locator('textarea').evaluateAll(es=>es.map(e=>e.value))).includes('仅核对本周门店'));
+ await form.locator('input[name=name]').fill('稍后再补访谈日期');
  await page.keyboard.press('Escape');await form.waitFor({state:'hidden'});
  await page.reload();await button('Case助手').click();
  await page.getByText(/已带入原表单/).waitFor();
+ await button('继续编辑原稿').click();
+ assert.equal(await form.locator('input[name=name]').inputValue(),'稍后再补访谈日期');
+ assert.equal(await form.locator('[name=initialBriefBody]').inputValue(),'仅核对本周门店');
+ await page.keyboard.press('Escape');await form.waitFor({state:'hidden'});
+ await button('Case助手').click();
  await box.fill('请将当前事项优先级设为高');
  await button('发送').click();
  await page.locator('.aa-turn').nth(1).getByText(/操作记录/).waitFor();
@@ -121,4 +140,20 @@ test('A05 B02 exact selection goes only into the originating editor; subsequent 
  assert.equal(saved.item.priority,'high');assert.equal(saved.item.revision,c.revision+1);
  assert.equal(seen.length,6);assert(!seen[2].includes('aurora_update_attribute'));
  assert(seen[4].includes('aurora_update_attribute'));
+ const {item:v}=await post('/api/tasks',{name:'确认范围竞态',initialBrief:{body:'已展示旧版',references:[],providedBy:''}});
+ await page.goto(host.origin+'/tasks/'+v.id);
+ await button('任务助手').click();
+ await box.fill('读取当前获准的说明书');await button('发送').click();
+ await page.getByLabel('本对话临时资料').fill('只按所示清单');
+ await post('/api/tasks/'+v.id+'/brief/draft',{baseVersion:1,baseTaskRevision:v.revision,expectedDraftRevision:0,body:'未展示新版',references:[],providedBy:'',reason:''});
+ await post('/api/tasks/'+v.id+'/brief/save',{expectedRevision:v.revision,expectedVersion:1,draftRevision:1});
+ await button('确认范围并发送').click();
+ await page.getByText(/资料范围已变化/).waitFor();
+ assert.equal(seen.length,6);
+ assert.equal(await box.inputValue(),'读取当前获准的说明书');
+ await button('资料与范围').click();
+ assert.equal(await page.getByLabel('本对话临时资料').inputValue(),'只按所示清单');
+ await page.goto(host.origin+'/tasks/'+v.id+'?tab=brief&version=1');
+ await page.getByRole('dialog').getByText('已展示旧版',{exact:true}).waitFor();
+ assert(!(await page.getByRole('dialog').innerText()).includes('未展示新版'));
 });

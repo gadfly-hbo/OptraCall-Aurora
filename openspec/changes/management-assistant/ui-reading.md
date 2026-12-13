@@ -7,3 +7,5 @@
 - 预核旧白名单 9 文件，见 reuse-inputs.json。FE04 抽独立滚动和层级，FE06 优先沿本仓既有安全 Markdown 叶组件，FE09 按当前会话隔离折叠，FE10/BE14 断连重读不重放，RU10 单轮范围排除和未知保全，BE07 只借准确身份。拒绝旧业务 Store、旧事件服务和专业执行链。
 - 15:12–17 原图与实际操作补齐。inbox-task 选中 TASK-035，区分信箱全局与所选任务；task-full 进入完整页，brief-reviewed 检查未保存稿（保存 v2 / 稿修订 0）、来源黄签、候选卡及依据折叠。candidate-preview / candidate-edit 在独立 Dialog 看全文、取消；candidate-apply 替换稿后任务页呈编辑态，原保存版未改。reply 记录事实、建议、可点来源和逐项读取记录。生产映射到现有任务阅读区、Brief 编辑与原稿 CAS，不在对话持有正式正文。
 - domain-case 从 Case 进入，不带默认任务；domain-goal 在目标页默认仍为空间，G02-7 需要明示定义版，生产从明确选择进入。knowledge-drawer 模态会挡浮钮，实际点击超时保留在 domains.log，Esc 退回后 domain-knowledge 提醒原会话与当前知识差异，生产在准确版另接同一面板。domain-settings 保持空间讨论，沿个人配置原页修复。以上均亲自操作并阅读原图，保持标题层次、滚动区、圆角、左侧对象徽标、上方上下文差异条、建议按钮、底部可恢复输入。模板中的假账、演示配置、模拟切换器不接入。
+
+- a7bc5a1 后作者另在 04 点击 demo-help→ai-fab，实读 help-entry / help-open。1440 下四卡 .card.ct-pad 宽 554、padding 22、圆角 10，右下浮钮开同一空间面板。04 实际页面没有旧 help-open-guide 元素，定位超时保留。生产保留 WH 正式指南和 GuideDialog，模型可选，来源指向原 id 与版本。

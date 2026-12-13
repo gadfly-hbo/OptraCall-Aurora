@@ -51,6 +51,7 @@ test('PIA host binds provider and exact receipt, native tools, original operatio
  assert.equal(sent.turns[0].state,'done',JSON.stringify([sent.turns[0].error,calls.length,sent.historyUnavailable]));
  assert.equal(sent.exchanges[0].answer,'回复2');
  assert.equal(sent.turns[0].sources[0].level,'full');
+ assert.equal(sent.turns[0].sources[0].link,'/help?guide=guide-concepts&version=1.0');
  assert.equal(calls.length,2);
  assert(calls[1]!.includes('理解 Case'));
  assert(!calls.some(x=>x.includes(dataDir)||x.includes(secret)||x.includes('aurora_update_attribute')));
