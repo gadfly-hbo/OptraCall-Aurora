@@ -18,14 +18,15 @@ function words(s:string){return s.split(/[、，,;；\n]/u).map(x=>x.trim()).fil
 function collect({w,actor,knowledge:k}:Options,q:KnowledgeQuery,history:boolean){
  const entries=new Map<string,Omit<SemanticHit,'basis'|'from'|'term'>>();
  const rows=[];
- let offset:number|null=0,bytes=0;
+ let offset:number|null=0,bytes=0,totalReadable=0;
  while(offset!==null){
   const page=k.search(w,{archive:'all',offset,limit:100});
+  totalReadable=page.totalReadable;
   if(page.matchedVersions>512)throw new Limit();
   for(const item of page.items){
    if(item.management.retired)continue;
    const {id,version:n,fingerprint}=item,key=keyFor(w,id,n,fingerprint);
-   const v=k.version(w,id,n).version,s=v.snapshot;
+   const detail=k.version(w,id,n),v=detail.version,s=v.snapshot;
    if(v.fingerprint!==fingerprint)throw Error('version changed');
    const fields={concepts:words(s.semantics.concepts),aliases:words(s.semantics.aliases),entities:words(s.semantics.entities),
     tags:s.tags,name:[s.name],scope:[s.scope],conditions:[s.conditions],summary:[s.summary]};
@@ -33,8 +34,9 @@ function collect({w,actor,knowledge:k}:Options,q:KnowledgeQuery,history:boolean)
    const row={key,fields,sources,archived:item.management.archived};
    bytes+=Buffer.byteLength(JSON.stringify(row));if(bytes>maxBytes)throw new Limit();
    rows.push(row);
-   entries.set(key,{id,version:n,fingerprint,name:s.name,source:s.source,scope:s.scope,conditions:s.conditions,recordedAt:v.recordedAt,
-    validFrom:s.validFrom,validUntil:s.validUntil,excerpt:Array.from(s.body.slice(0,360)).slice(0,180).join('')});
+   const start=Array.from(s.body.slice(0,362));
+   entries.set(key,{id,currentVersion:detail.item.currentVersion,owner:s.owner,category:s.category,summary:s.summary,archived:item.management.archived,version:n,fingerprint,name:s.name,source:s.source,scope:s.scope,conditions:s.conditions,recordedAt:v.recordedAt,
+    validFrom:s.validFrom,validUntil:s.validUntil,excerpt:start.slice(0,180).join(''),truncated:start.length>180});
   }
   offset=page.nextOffset;
  }
@@ -51,7 +53,7 @@ function collect({w,actor,knowledge:k}:Options,q:KnowledgeQuery,history:boolean)
   offset=page.nextOffset;
  }
  const watermark=hash(JSON.stringify(['sem-1',w,actor,rows]));
- return {rows,entries,allowed,watermark};
+ return {rows,entries,allowed,watermark,totalReadable};
 }
 function original(item:SemanticRef):SemanticRef{
  return {id:item.id,version:item.version,fingerprint:item.fingerprint,name:item.name};
@@ -106,7 +108,7 @@ function parse(value:unknown,w:string){
 export function createSemanticIndex(options:Options){
  const {dir,w,actor,python}=options,path=join(dir,'semantic-'+hash(JSON.stringify([w,actor]))+'.json');
  let closing=false,active:AbortController|null=null,work:Promise<SemanticResult>|null=null,connected=false;
- const status=(state:SemanticState):SemanticResult=>({contract:'aurora.semantic/1',workspaceId:w,state,builtAt:null,builtBy:null,version:null,watermark:null,items:[],total:null,nextOffset:null});
+ const status=(state:SemanticState):SemanticResult=>({contract:'aurora.semantic/1',workspaceId:w,state,totalReadable:null,builtAt:null,builtBy:null,version:null,watermark:null,items:[],total:null,nextOffset:null});
  async function execute(input:ReturnType<typeof parse>,signal:AbortSignal):Promise<SemanticResult>{
   const {query,history,pin,rebuild}=input;
   if(!python)return status('not_connected');
@@ -128,7 +130,7 @@ export function createSemanticIndex(options:Options){
    connected=true;
    const ready={...status('ready'),builtAt,builtBy:actor,version:'0.7.0' as const};
    if(input.check)return ready;
-   return {...ready,watermark:cursor,total:items.length,items:items.slice(query.offset,end),nextOffset:end<items.length?end:null};
+   return {...ready,totalReadable:fresh.totalReadable,watermark:cursor,total:items.length,items:items.slice(query.offset,end),nextOffset:end<items.length?end:null};
   }catch(error){
    if(signal.aborted)throw new ContentError('ABORTED');
    if(error instanceof RootCommandError&&error.code==='FORBIDDEN')throw error;

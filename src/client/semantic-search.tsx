@@ -18,9 +18,10 @@ function valid(x:unknown,w:string):x is SemanticResult{
  if(x.state!=='ready')return typeof x.state==='string'&&Object.hasOwn(messages,x.state)&&x.total===null&&!x.items.length;
  const ref=(item:unknown)=>knowledgeObject(item)&&knowledgeId(item.id)&&Number.isSafeInteger(item.version)&&Number(item.version)>0&&
   typeof item.name==='string'&&typeof item.fingerprint==='string'&&/^[0-9a-f]{64}$/u.test(item.fingerprint);
- return x.version==='0.7.0'&&typeof x.watermark==='string'&&Number.isSafeInteger(x.total)&&Number(x.total)>=x.items.length&&
-  (x.nextOffset===null||Number.isSafeInteger(x.nextOffset))&&x.items.every(item=>ref(item)&&typeof item.basis==='string'&&Object.hasOwn(semanticBases,item.basis)&&
-   ['term','excerpt','source','scope','conditions','recordedAt'].every(k=>typeof item[k]==='string')&&
+ return Number.isSafeInteger(x.totalReadable)&&x.version==='0.7.0'&&typeof x.watermark==='string'&&Number.isSafeInteger(x.total)&&Number(x.total)>=x.items.length&&
+  (x.nextOffset===null||Number.isSafeInteger(x.nextOffset))&&x.items.every(item=>ref(item)&&Number.isSafeInteger(item.currentVersion)&&item.currentVersion>=item.version&&
+   (item.owner===null||typeof item.owner==='string')&&typeof item.truncated==='boolean'&&typeof item.archived==='boolean'&&typeof item.basis==='string'&&Object.hasOwn(semanticBases,item.basis)&&
+   ['term','excerpt','category','summary','source','scope','conditions','recordedAt'].every(k=>typeof item[k]==='string')&&
    ['validFrom','validUntil'].every(k=>item[k]===null||typeof item[k]==='string')&&(item.basis==='source'?ref(item.from):item.from===null));
 }
 export function SemanticSearch({workspaceId,query,history,open,fallback}:{workspaceId:string;query:KnowledgeQuery;history:boolean;open(id:string,n:number):void;fallback():void}){
@@ -29,7 +30,7 @@ export function SemanticSearch({workspaceId,query,history,open,fallback}:{worksp
  const [status,setStatus]=useState<'running'|'cancelled'|'failed'|'forbidden'|'done'>('running');
  const [offset,setOffset]=useState(0);
  const active=useRef<AbortController|null>(null);
- function cancel(){active.current?.abort();active.current=null;setStatus('cancelled');}
+ function cancel(){active.current?.abort();active.current=null;setStatus('cancelled');panel.current?.focus({preventScroll:true});}
  async function request(action:'search'|'rebuild',start=0,watermark?:string){
   active.current?.abort();
   const ctrl=new AbortController();active.current=ctrl;
@@ -50,11 +51,13 @@ export function SemanticSearch({workspaceId,query,history,open,fallback}:{worksp
  useEffect(()=>{void request('search');return()=>{active.current?.abort();active.current=null;};},[]);
  const state=result?.state??status;
  return <section ref={panel} tabIndex={-1} className="knowledge-directory-shell card semantic-results" aria-label="本地语义查询">
-  <header className="knowledge-list-heading"><div><h2>本地语义查询</h2><p>“{query.q}” · {history?'含准确历史版':'当前确认版'} · 不含停用知识</p></div>
+  <header className="knowledge-list-heading"><div><h2>已确认的知识</h2>
+   {result?.state==='ready'&&<p>当前空间可读 {result.totalReadable} 份 · 此次命中 {result.total} 个版本 · 本页 {result.items.length} 项</p>}
+   <p>本地语义查询 · “{query.q}” · {history?'含准确历史版':'当前确认版'} · 不含停用知识</p></div>
    <button className="text-link" onClick={fallback}>改用关键词查找</button></header>
   <div className="semantic-state">
    <p role="status">{state==='running'?'正在核对可读版本和索引…':state==='cancelled'?'已取消本次查询。':state==='ready'?
-    `命中 ${result?.total} 个版本 · 按术语和引用关系查找。请核对各版条件，口径可能不同。`:state==='done'?'':messages[state]}</p>
+    `按术语和引用关系查找。请核对各版条件，口径可能不同。`:state==='done'?'':messages[state]}</p>
    {state==='running'?<button className="btn secondary small" onClick={cancel}>取消查询</button>:<>
     {['cancelled','failed','busy','ready','forbidden'].includes(state)&&<button className="text-link" onClick={()=>void request('search')}>重新查询</button>}
     {['missing','stale','failed','ready'].includes(state)&&<button className="btn secondary small" onClick={()=>void request('rebuild')}>重建语义索引</button>}
@@ -62,15 +65,28 @@ export function SemanticSearch({workspaceId,query,history,open,fallback}:{worksp
   </div>
   {result?.state==='ready'&&<>
    {!result.total&&<p>没有匹配的可读版本。可以换个词或调整筛选。</p>}
-   {result.items.map(item=><article key={item.fingerprint+item.id+item.version}>
-    <h3>{item.name} · v{item.version}</h3>
-    {item.from?<p>由 <button className="text-link" onClick={()=>open(item.from!.id,item.from!.version)}>{item.from.name} v{item.from.version}</button> 引用</p>:<p>{semanticBases[item.basis]}命中「{item.term}」</p>}
-    <p>{item.excerpt}</p>
-    <p className="muted">范围 {item.scope||'未注明'} · 条件 {item.conditions||'未注明'}</p>
-    <p className="muted">来源 {item.source||'未注明'} · 确认于 {formatWorkspaceTime(item.recordedAt)}</p>
-    <p className="muted">有效期 {item.validFrom||'未注明'} 至 {item.validUntil||'未注明'}</p>
-    <button className="btn secondary small" onClick={()=>open(item.id,item.version)}>查看命中版</button>
-   </article>)}
+   {!!result.items.length&&<div className="knowledge-directory card"><table>
+    <caption className="sr-only">本地语义命中目录</caption>
+    <thead><tr><th>知识与适用背景</th><th>本地确认</th><th>云端提供</th><th>负责人</th><th>操作</th></tr></thead>
+    <tbody>{result.items.map(item=><tr key={item.fingerprint+item.id+item.version}>
+     <td><button className="knowledge-name" onClick={()=>open(item.id,item.version)}>{item.name}</button>
+      {item.summary&&<p>{item.summary}</p>}<span className="badge">{item.category}</span>{item.archived&&<span className="badge">已归档</span>}
+      <div className="semantic-match">
+       <header><strong>命中准确 v{item.version}</strong><button className="text-link" onClick={()=>open(item.id,item.version)}>查看命中版</button></header>
+       {item.from?<p>由 <button className="text-link" onClick={()=>open(item.from!.id,item.from!.version)}>{item.from.name} v{item.from.version}</button> 引用</p>:<p>{semanticBases[item.basis]}命中「{item.term}」</p>}
+       <p>正文开头{item.truncated?'（已截短）':''} · 原句与页段定位未知</p>
+       <p>{item.excerpt}{item.truncated?'…':''}</p>
+       <p>范围 {item.scope||'未注明'} · 条件 {item.conditions||'未注明'}</p>
+       <p>来源 {item.source||'未注明'} · 确认于 {formatWorkspaceTime(item.recordedAt)}</p>
+       <p>有效期 {item.validFrom||'未注明'} 至 {item.validUntil||'未注明'}</p>
+      </div>
+     </td>
+     <td><button className="knowledge-version" onClick={()=>open(item.id,item.currentVersion)}>v{item.currentVersion}</button><small>当前已确认</small></td>
+     <td><span className="badge">仅本地</span><small>尚未对外提供</small></td>
+     <td>{item.owner??'待指定'}</td>
+     <td><button className="text-link" onClick={()=>open(item.id,item.version)}>查看</button></td>
+    </tr>)}</tbody>
+   </table></div>}
    {(offset>0||result.nextOffset!==null)&&<nav className="knowledge-pagination" aria-label="语义查询分页">
     <button className="btn secondary small" disabled={!offset} onClick={()=>void request('search',offset-10,result.watermark!)}>上一页</button>
     <span>第 {offset/10+1} 页</span>

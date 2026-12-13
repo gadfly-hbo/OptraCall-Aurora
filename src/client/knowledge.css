@@ -21,9 +21,9 @@
 .semantic-results .text-link{flex-shrink:0}
 .semantic-state{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 22px}
 .semantic-state p{flex:1 1 240px;margin:0}
-.semantic-results article{padding:16px 22px;border-top:1px solid var(--line)}
-.semantic-results h3{font-size:16px;margin:0}
-.semantic-results article p{margin:6px 0;font-size:14px;line-height:1.6}
-.semantic-results article p.muted{font-size:13px;color:var(--muted)}
-.semantic-results article .btn{margin-top:6px}
-@media(max-width:650px){.semantic-state,.semantic-results article{padding:14px 15px}.semantic-state p{flex-basis:100%}}
+.knowledge-search-line>select{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit;font-size:13px}
+.semantic-match{border-left:3px solid var(--accent);border-radius:0 6px 6px 0;background:var(--subtle);padding:10px 12px;margin-top:12px}
+.semantic-match header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.semantic-match strong{color:var(--accent)}
+.semantic-match p{font-size:12px;margin:6px 0;line-height:1.65;color:var(--muted)}
+@media(max-width:650px){.semantic-state{padding:14px 15px}.semantic-state p{flex-basis:100%}}

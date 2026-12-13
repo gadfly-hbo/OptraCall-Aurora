@@ -2,11 +2,12 @@ export const semanticBases={concepts:'概念',aliases:'别名',entities:'业务�
 export type SemanticBasis=keyof typeof semanticBases;
 export interface SemanticRef {id:string;version:number;fingerprint:string;name:string}
 export interface SemanticHit extends SemanticRef {
- basis:SemanticBasis;term:string;excerpt:string;from:SemanticRef|null;
+ currentVersion:number;category:string;summary:string;owner:string|null;archived:boolean;
+ basis:SemanticBasis;term:string;excerpt:string;truncated:boolean;from:SemanticRef|null;
  source:string;scope:string;conditions:string;recordedAt:string;validFrom:string|null;validUntil:string|null;
 }
 export type SemanticState='missing'|'stale'|'failed'|'busy'|'not_connected'|'limit'|'ready';
 export interface SemanticResult {
  contract:'aurora.semantic/1';workspaceId:string;state:SemanticState;version:'0.7.0'|null;
- builtAt:string|null;builtBy:string|null;watermark:string|null;items:SemanticHit[];total:number|null;nextOffset:number|null;
+ totalReadable:number|null;builtAt:string|null;builtBy:string|null;watermark:string|null;items:SemanticHit[];total:number|null;nextOffset:number|null;
 }

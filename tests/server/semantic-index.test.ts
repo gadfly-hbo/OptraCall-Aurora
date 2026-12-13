@@ -26,12 +26,13 @@ test('SEM disconnected and scope failures stay distinct from a verified empty gr
 });
 test('SEM actual native build, scope, graph reopen, query, stale, retire and cancellation',{skip:!python,timeout:120000},async t=>{
  const {open,w,k,index}=fixture(t);
- const id=randomUUID(),snapshot={...emptyKnowledgeSnapshot(),name:'客户口径',body:'有效购买后 30 天复购，退款订单除外。',scope:'华东',conditions:'已满观察期',source:'指标手册',semantics:{...emptyKnowledgeSnapshot().semantics,concepts:'再次购买',aliases:'复购率'}};
+ const id=randomUUID(),snapshot={...emptyKnowledgeSnapshot(),name:'客户口径',body:'有效购买后 30 天复购，退款订单除外。'.repeat(20),scope:'华东',conditions:'已满观察期',source:'指标手册',semantics:{...emptyKnowledgeSnapshot().semantics,concepts:'再次购买',aliases:'复购率'}};
  const saved=await k.confirm({workspaceId:w,operationId:randomUUID(),id,expectedRevision:0,expectedVersion:0,baseVersion:0,snapshot,reason:''});
  const query={q:'复购率怎么定义'},search={workspaceId:w,action:'search',query},build={...search,action:'rebuild'};
  assert.equal((await index.run(search)).state,'missing');
  const result=await index.run(build);
  assert.equal(result.state,'ready');assert.equal(result.items[0]?.fingerprint,saved.version.fingerprint);
+ assert.equal(result.items[0]?.truncated,true);assert.equal(result.items[0]?.excerpt,snapshot.body.slice(0,180));
  assert.equal(result.items[0]?.basis,'aliases');assert.equal(result.items[0]?.conditions,snapshot.conditions);
  await index.close();const restarted=open(python);t.after(()=>restarted.close());
  assert.deepEqual((await restarted.run(search)).items,result.items);
