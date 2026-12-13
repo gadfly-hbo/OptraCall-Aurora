@@ -43,7 +43,8 @@ test('A01–08 one real panel, previous input, provider scope, history and narro
  await page.locator('.aa-panel strong').getByText('下一步',{exact:true}).or(page.locator('.aa-panel strong').filter({hasText:'下一步'})).first().waitFor();
  assert.equal(seen.length,1);assert(seen[0].includes('保留未发问题'));
  await button('新对话').click();await page.getByText('把工作说清楚，继续推进',{exact:true}).waitFor();
- await button('对话历史').click();await page.locator('.aa-history button').last().click();
+ await button('对话历史').click();await button('返回对话').click();await button('对话历史').click();
+ await page.locator('.aa-history').getByText('保留未发问题',{exact:true}).click();
  await page.locator('.aa-panel strong').filter({hasText:'下一步'}).first().waitFor();
  await page.setViewportSize({width:390,height:844});
  await page.locator('dialog.aa-panel:modal').waitFor();

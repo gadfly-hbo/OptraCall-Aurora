@@ -8,6 +8,11 @@ export function assistantClient(workspaceId:string,actorId:string){
   return result;
  }
  return {
+  async headlines(ids:string[]):Promise<Record<string,string>>{
+   const result=await post('','headlines',{ids});
+   if(!Array.isArray(result.items))throw Error('UNKNOWN');
+   return Object.fromEntries(result.items.map(({id,title}:{id:string;title:string})=>[id,title]));
+  },
   async list():Promise<Pick<Thread,'conversation'|'target'|'updatedAt'>[]>{
    const result=await post('','list');
    if(!Array.isArray(result.threads))throw Error('UNKNOWN');

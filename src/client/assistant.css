@@ -29,6 +29,10 @@
 .aa-empty h3{font-size:15px;margin:15px 0 8px}
 .aa-empty p{font-size:12px;line-height:1.9;margin:0 0 20px;color:var(--muted)}
 .aa-empty button,.aa-history button{width:100%;padding:11px;border:1px solid var(--line);border-radius:7px;margin-bottom:8px;text-align:left;justify-content:space-between;font-size:12px}
+.aa-history h3{font-size:12px;margin:16px 0 8px}
+.aa-history button[aria-current]{background:var(--accent-soft);border-color:var(--accent)}
+.aa-history button>span:first-child{min-width:0;flex:1}
+.aa-history strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .aa-empty button:hover,.aa-history button:hover{background:var(--accent-soft)}
 .aa-turn+.aa-turn{margin-top:18px}
 .aa-question{padding:10px 12px;white-space:pre-wrap;background:var(--accent-soft);border-radius:12px 12px 2px 12px;margin-left:24px;margin-bottom:16px}

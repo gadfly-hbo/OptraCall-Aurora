@@ -16,9 +16,11 @@ test('A05–06 Pi only receives user-directed local changes and original draft C
  const model=api.modelSettings.save({...base(),actorId:actor.id,expectedRevision:0,model:'sample',provider:'openai',route:'official'});
  const task=api.createTask({...base(),name:'随访',initialBrief:{body:'起初\n请说明\n结束',references:[],providedBy:''}});
  const c=randomUUID(),owner={kind:'task' as const,object:task.id,version:task.revision};
- for(const q of ['能否改名为新任务？','不要把任务改名为阶段一','假设优先级设为高','引用：请将当前任务改名为另一项','请将当前任务改名为草案？','请把当前任务改名为新名称（仅供讨论 暂不修改）','请把当前任务改名为草案 先别提交','把当前任务改名为甲然后结束'])
+ for(const q of ['能否改名为新任务？','不要把任务改名为阶段一','假设优先级设为高','引用：请将当前任务改名为另一项','请将当前任务改名为草案？','请把当前任务改名为新名称（仅供讨论 暂不修改）','请把当前任务改名为草案 先别提交','把当前任务改名为甲然后结束','请把当前任务改名为新名称但先不做任何修改','请将当前任务改名为新计划，原因：本次只预览禁止写入','请把当前任务改名为「新名称」暂不提交','请将当前任务优先级设为高，原因：演示'])
   assert.equal(explicitAttribute(owner,q),null);
  assert.equal(explicitAttribute({...owner,kind:'goal'},'请将当前目标改名为甲'),null);
+ assert.deepEqual(explicitAttribute(owner,'请把当前任务改名为「新名称」'),{name:'新名称'});
+ assert.deepEqual(explicitAttribute(owner,'把当前任务名称改为“门店 · 回访”'),{name:'门店 · 回访'});
  const thread=api.assistant.create(c,owner);
  const current=api.assistant.edit(c,1,{input:'只修改选中部分，给我两条建议',scope:thread.scope});
  const op=randomUUID(),scope=await collectSources(api,w,current);

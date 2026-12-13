@@ -28,7 +28,8 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
  const [input,setInput]=useState(''),[note,notify]=useState(''),[busy,lock]=useState(false);
  const [range,setRange]=useState<'edit'|'send'|null>(null),[forget,askForget]=useState(false);
  const [candidate,showCandidate]=useState<{item:Suggestion;op:string;edit:boolean}|null>(null);
- const [mine,filter]=useState(false);
+ const [titles,headlines]=useState<Record<string,string>>({});
+ const [limit,more]=useState(12);
  const [history,setHistory]=useState<Awaited<ReturnType<typeof client.list>>|null>(null);
  const [sending,wait]=useState<string|null>(null),[selection,select]=useState(start.selection);
  const [different,ack]=useState(true),[stopping,stoppingNow]=useState(false);
@@ -183,9 +184,36 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
   catch(e){notify(assistantError(e));}
  }
  async function recent(){
-  try{setHistory(history?null:await client.list());}catch(e){notify(assistantError(e));}
+  if(history){setHistory(null);return;}
+  const g=generation.current;
+  try{
+   const rows=await client.list();
+   if(g!==generation.current)return;
+   more(12);headlines({});setHistory(rows);
+  }catch(e){notify(assistantError(e));}
  }
  const target=thread?.target;
+ const ordered=useMemo(()=>{
+  const same=(x:{target:Topic})=>!!target&&sameTopic(x.target,target);
+  const local=history?.filter(same)??[],other=history?.filter(x=>!same(x))??[];
+  return {local,other};
+ },[history,target]);
+ useEffect(()=>{
+  if(!history)return;
+  let live=true;
+  const ids=[...ordered.local,...ordered.other].slice(limit-12,limit).map(x=>x.conversation);
+  if(ids.length)void client.headlines(ids).then(values=>{if(live)headlines(prev=>({...prev,...values}));})
+   .catch(()=>{if(live)notify('部分对话标题暂不可读。');});
+  return ()=>{live=false;};
+ },[history,limit,client,ordered]);
+ function group(name:string,items:typeof ordered.local,count:number){
+  if(count<=0||!items.length)return null;
+  return <div className="aa-history"><h3>{name} · {items.length}</h3>
+   {items.slice(0,count).map(x=><button key={x.conversation} aria-current={x.conversation===c?'true':undefined} onClick={()=>void open(x.target,'switch',x.conversation)}>
+    <span><strong>{titles[x.conversation]??'读取标题…'}</strong><small>{topics[x.target.kind]} · {x.target.part==='handoff'?'交接 #':'v'}{x.target.version} · {time(x.updatedAt)}</small></span>
+    {x.conversation===c&&<span className="badge">当前</span>}</button>)}
+  </div>;
+ }
  const label=target?topics[target.kind]+' · '+view?.title:'正在读取对话';
  const unresolved=(t:Turn)=>t.state==='unknown'||t.suggestions.some(s=>s.state==='unknown')||t.activity.some(a=>a.state==='unknown');
  const unknown=!active&&view?.turns.some(unresolved);
@@ -242,8 +270,11 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
   {(note||view?.historyUnavailable||unknown)&&<div className="aa-warning" role="status">{note||(view?.historyUnavailable?'原记录暂不可用。':'原操作结果待核对。')} <button className="text-link" onClick={()=>void reload()}>重新读取</button></div>}
   {active&&<div role="status" className="aa-progress">{stopping?'正在请求停止':'正在准备回答，可关闭面板继续工作'}</div>}
   <div className="aa-scroll-region" ref={scroll}>
-   {history?<><div className="aa-history"><button className="text-link" aria-pressed={mine} onClick={()=>filter(!mine)}>{mine?'查看全部对话':'仅查看当前对象'}</button>{history.filter(x=>!mine||!target||sameTopic(x.target,target)).map(x=><button key={x.conversation} onClick={()=>void open(x.target,'switch',x.conversation)}>
-    {topics[x.target.kind]} · {x.target.object.slice(0,8)} · v{x.target.version}<small>{time(x.updatedAt)}</small></button>)}</div>
+   {history?<><div className="aa-line"><div><strong>对话历史</strong><small>按原对象继续，准确来源会重新核对</small></div>
+    <button className="text-link" onClick={()=>setHistory(null)}>返回对话</button></div>
+    {group('当前对象的对话',ordered.local,limit)}
+    {group('其他对话',ordered.other,limit-ordered.local.length)}
+    {history.length>limit&&<button className="text-link" onClick={()=>more(limit+12)}>更多对话</button>}
     {view&&<button className="text-link" disabled={!!active||unknown} onClick={()=>askForget(true)}>清理当前对话</button>}</>:
    view&&target&&!view.turns.length?<div className="aa-empty"><span><Icon name="sparkle" size={24}/></span><h3>把工作说清楚，继续推进</h3>
     <p>可以直接提问、解释变化或准备草稿。业务任务交给外部执行，正式动作沿原入口确认。</p>
