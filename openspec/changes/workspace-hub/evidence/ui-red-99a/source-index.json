@@ -1,0 +1,17 @@
+{
+  "candidate": "99a79a2fae73ed8d2aa56269ff5ff7250ebeb56e",
+  "run": 48962245286,
+  "result": "dual469 core PASS; browser248=247PASS/1 real disabled search entry RED; UI not connected in this candidate",
+  "files": [
+    {
+      "path": "node25.log.gz",
+      "rawBytes": 140714,
+      "rawSha256": "f45e4811202541337702822a011bc114838945abf48f8a096623c9539d68cd5f"
+    },
+    {
+      "path": "node26.log.gz",
+      "rawBytes": 36019214,
+      "rawSha256": "19dd74dff12355de1e716e6aa0a5e4b38c3436d41634d862091c28ebeecd0bb0"
+    }
+  ]
+}

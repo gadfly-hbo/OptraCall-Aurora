@@ -1,0 +1,288 @@
+{
+  "contract_id": "knowledge-delivery",
+  "contract_version": "0.1.0",
+  "schema_id": "urn:knowledge-delivery:manifest:0.1",
+  "producer_id": "urn:uuid:22222222-2222-4222-8222-222222222222",
+  "package_id": "synthetic-contract-suite",
+  "package_version": 1,
+  "producer_name": "Aurora 合成合同样例",
+  "description": "仅合成机制验收，不是企业制度或真实业务效果",
+  "files": [
+    {
+      "path": "content/synthetic-definition.md",
+      "sha256": "972bdb458e3351c9ba53f550528f4c313eeb2121c0e4f6eef7dcd99fb526f890",
+      "size_bytes": 153,
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "content/synthetic-field-mapping.md",
+      "sha256": "4a9631a91a28b7277ef402a71863b41189671d606785b121055dd97faf098a25",
+      "size_bytes": 147,
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "content/synthetic-rule.md",
+      "sha256": "ac2a9dedfc85d94eb10bdadd26765cb936f5d9c1f2e0dab4c689e3c498b378d6",
+      "size_bytes": 129,
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "evidence/synthetic-record.json",
+      "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+      "size_bytes": 122,
+      "media_type": "application/json"
+    },
+    {
+      "path": "semantics/synthetic-definition.json",
+      "sha256": "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace",
+      "size_bytes": 724,
+      "media_type": "application/json"
+    },
+    {
+      "path": "semantics/synthetic-field-mapping.json",
+      "sha256": "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74",
+      "size_bytes": 1374,
+      "media_type": "application/json"
+    },
+    {
+      "path": "semantics/synthetic-rule.json",
+      "sha256": "c86e8df2063a1e019dad9c555fe2393b4c9a70446a4cb793b26decc529a68112",
+      "size_bytes": 1252,
+      "media_type": "application/json"
+    },
+    {
+      "path": "verification/read-only.txt",
+      "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0",
+      "size_bytes": 166,
+      "media_type": "text/plain"
+    }
+  ],
+  "items": [
+    {
+      "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+      "item_id": "synthetic-definition",
+      "item_version": 1,
+      "snapshot": {
+        "name": "合成有效记录定义",
+        "body": {
+          "sha256": "972bdb458e3351c9ba53f550528f4c313eeb2121c0e4f6eef7dcd99fb526f890",
+          "media_type": "text/markdown",
+          "coverage": "full"
+        },
+        "category": "metric_definition",
+        "summary": "可复算合成样例，不是已确认业务结论",
+        "language": "zh-CN",
+        "tags": [
+          "合成",
+          "合同验收"
+        ],
+        "applicability": {
+          "scope": "离线合同测试",
+          "conditions": [
+            "不得作为真实经营依据"
+          ]
+        },
+        "limitations": [
+          "不证明专业质量、企业效力或真实效果"
+        ],
+        "sources": [
+          {
+            "source_id": "synthetic-source",
+            "representation": "original_bytes",
+            "title": "实际随包合成 JSON",
+            "origin": "本仓编写的合成测试材料",
+            "source_version": "fixture-1",
+            "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+            "location": {
+              "field_pointer": "/synthetic_record/status"
+            },
+            "rights": {
+              "status": "asserted",
+              "allowed_uses": [
+                "local_reference"
+              ],
+              "scope": "contract_test_only",
+              "basis": "仅本包合成数据的用途声明；接收侧仍独立核资格"
+            }
+          }
+        ],
+        "semantics": [
+          {
+            "sha256": "8724db96fd714f1f507065be889196268195caf8362ce9d693710b78b35a1ace",
+            "schema_id": "urn:knowledge-semantics:0.1",
+            "schema_version": "0.1.0"
+          }
+        ],
+        "verification": [
+          {
+            "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0",
+            "purpose": "只读机制边界材料",
+            "scope": "仅合成合同验收",
+            "limitations": [
+              "不运行其中代码形似文本"
+            ]
+          }
+        ]
+      },
+      "declared_fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073"
+    },
+    {
+      "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+      "item_id": "synthetic-rule",
+      "item_version": 1,
+      "snapshot": {
+        "name": "合成人工复核规则",
+        "body": {
+          "sha256": "ac2a9dedfc85d94eb10bdadd26765cb936f5d9c1f2e0dab4c689e3c498b378d6",
+          "media_type": "text/markdown",
+          "coverage": "full"
+        },
+        "category": "business_rule",
+        "summary": "可复算合成样例，不是已确认业务结论",
+        "language": "zh-CN",
+        "tags": [
+          "合成",
+          "合同验收"
+        ],
+        "applicability": {
+          "scope": "离线合同测试",
+          "conditions": [
+            "不得作为真实经营依据"
+          ]
+        },
+        "limitations": [
+          "不证明专业质量、企业效力或真实效果"
+        ],
+        "sources": [
+          {
+            "source_id": "synthetic-source",
+            "representation": "original_bytes",
+            "title": "实际随包合成 JSON",
+            "origin": "本仓编写的合成测试材料",
+            "source_version": "fixture-1",
+            "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+            "location": {
+              "field_pointer": "/synthetic_record/status"
+            },
+            "rights": {
+              "status": "asserted",
+              "allowed_uses": [
+                "local_reference"
+              ],
+              "scope": "contract_test_only",
+              "basis": "仅本包合成数据的用途声明；接收侧仍独立核资格"
+            }
+          }
+        ],
+        "semantics": [
+          {
+            "sha256": "c86e8df2063a1e019dad9c555fe2393b4c9a70446a4cb793b26decc529a68112",
+            "schema_id": "urn:knowledge-semantics:0.1",
+            "schema_version": "0.1.0"
+          }
+        ],
+        "verification": [
+          {
+            "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0",
+            "purpose": "只读机制边界材料",
+            "scope": "仅合成合同验收",
+            "limitations": [
+              "不运行其中代码形似文本"
+            ]
+          }
+        ],
+        "dependencies": [
+          {
+            "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+            "item_id": "synthetic-definition",
+            "item_version": 1,
+            "expected_fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073",
+            "required_for": "body",
+            "strength": "required",
+            "scope": "本包合成定义的准确v1完整声明"
+          }
+        ]
+      },
+      "declared_fingerprint": "4f8cc293d1645340dcd98887e57705eb83fbce57e870a0c150829fcb2a53ae41"
+    },
+    {
+      "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+      "item_id": "synthetic-field-mapping",
+      "item_version": 1,
+      "snapshot": {
+        "name": "合成状态字段映射",
+        "body": {
+          "sha256": "4a9631a91a28b7277ef402a71863b41189671d606785b121055dd97faf098a25",
+          "media_type": "text/markdown",
+          "coverage": "full"
+        },
+        "category": "data_description",
+        "summary": "可复算合成样例，不是已确认业务结论",
+        "language": "zh-CN",
+        "tags": [
+          "合成",
+          "合同验收"
+        ],
+        "applicability": {
+          "scope": "离线合同测试",
+          "conditions": [
+            "不得作为真实经营依据"
+          ]
+        },
+        "limitations": [
+          "不证明专业质量、企业效力或真实效果"
+        ],
+        "sources": [
+          {
+            "source_id": "synthetic-source",
+            "representation": "original_bytes",
+            "title": "实际随包合成 JSON",
+            "origin": "本仓编写的合成测试材料",
+            "source_version": "fixture-1",
+            "sha256": "85de538d2188a2bfefbd5db293b29044f58ee39f77cdd93b11c5235f7c9e07ba",
+            "location": {
+              "field_pointer": "/synthetic_record/status"
+            },
+            "rights": {
+              "status": "asserted",
+              "allowed_uses": [
+                "local_reference"
+              ],
+              "scope": "contract_test_only",
+              "basis": "仅本包合成数据的用途声明；接收侧仍独立核资格"
+            }
+          }
+        ],
+        "semantics": [
+          {
+            "sha256": "72803c64aeddc26ba55d1b8d5345b1bfe39e2492eedf6352f2fbd2caf52c6d74",
+            "schema_id": "urn:knowledge-semantics:0.1",
+            "schema_version": "0.1.0"
+          }
+        ],
+        "verification": [
+          {
+            "sha256": "ea30773fe3f8a25101b361fd53ed3fa854adf9aeb8efc868d075d89edf6a01f0",
+            "purpose": "只读机制边界材料",
+            "scope": "仅合成合同验收",
+            "limitations": [
+              "不运行其中代码形似文本"
+            ]
+          }
+        ],
+        "dependencies": [
+          {
+            "namespace": "urn:uuid:22222222-2222-4222-8222-222222222222",
+            "item_id": "synthetic-definition",
+            "item_version": 1,
+            "expected_fingerprint": "d09214f0a98315d899d44e2c80ffd15c52dcefeaaa48bf7a8d78f3b44eec2073",
+            "required_for": "semantics",
+            "strength": "required",
+            "scope": "本包合成定义的准确v1完整声明"
+          }
+        ]
+      },
+      "declared_fingerprint": "fc4d9597c2810d69394e452ca6a9d49c91e93f24145405565d4ae5604e73ce3b"
+    }
+  ]
+}

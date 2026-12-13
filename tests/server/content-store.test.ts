@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test,mock} from 'node:test';
-import {mkdtempSync,rmSync,readdirSync,readFileSync,writeFileSync,linkSync,unlinkSync,symlinkSync,renameSync,watch,mkdirSync,constants,realpathSync} from 'node:fs';
+import {mkdtempSync,rmSync,readdirSync,readFileSync,writeFileSync,linkSync,unlinkSync,symlinkSync,renameSync,mkdirSync,constants,realpathSync} from 'node:fs';
 import fs from 'node:fs/promises';
 import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
@@ -38,7 +38,18 @@ test('F02/03: SQL failure leaves reliable bytes and frozen input, restart resume
 test('F02/06: cancellation before start, partial stream and after atomic publication never fabricate a completed receipt',async t=>{
  const {c,w,dir}=fixture(t),b=Buffer.alloc(65536,7),early=new AbortController();early.abort();const i=input(w,b);await assert.rejects(c.save(i,b,{signal:early.signal}),code('ABORTED'));assert.equal(c.operation(w,i.operationId),null);
  const partial=input(w,b),stop=new AbortController();async function* chunks(){yield b.subarray(0,100);stop.abort();yield b.subarray(100);}await assert.rejects(c.save(partial,chunks(),{signal:stop.signal}),code('ABORTED'));assert.equal(c.operation(w,partial.operationId)!.status,'pending');await assert.rejects(c.resume(w,partial.operationId),code('CONTENT_NOT_READY'));assert.ok(readdirSync(join(dir,'staging')).length>0);
- const late=input(w,b),lateAbort=new AbortController();const watcher=watch(join(dir,'contents'),()=>lateAbort.abort());t.after(()=>watcher.close());await assert.rejects(c.save(late,b,{signal:lateAbort.signal}),code('ABORTED'));watcher.close();const op=c.operation(w,late.operationId)!;assert.equal(op.status,'pending');assert.deepEqual(readFileSync(join(dir,'contents',op.contentId,'payload')),b);const saved=await c.resume(w,late.operationId);assert.equal(saved.content.id,op.contentId);
+ const late=input(w,b),lateAbort=new AbortController();
+ // fs.watch can report the rename after COMMIT. Abort at the real post-rename directory sync.
+ const contents=join(dir,'contents'),open=fs.open.bind(fs);
+ const published=mock.method(fs,'open',async(...args:Parameters<typeof fs.open>)=>{
+  const handle=await open(...args);
+  if(args[0]===contents)lateAbort.abort();
+  return handle;
+ });
+ try{await assert.rejects(c.save(late,b,{signal:lateAbort.signal}),code('ABORTED'));}
+ finally{published.mock.restore();}
+ assert.equal(lateAbort.signal.aborted,true);
+ const op=c.operation(w,late.operationId)!;assert.equal(op.status,'pending');assert.deepEqual(readFileSync(join(dir,'contents',op.contentId,'payload')),b);const saved=await c.resume(w,late.operationId);assert.equal(saved.content.id,op.contentId);
 });
 
 test('F02/03: concurrent identical attempts publish one stable immutable target and share the exact first receipt',async t=>{
@@ -69,7 +80,7 @@ test('F03/06: lost content COMMIT acknowledgement quarantines the shared connect
 
 test('F01: real schema7 upgrade preserves every old table row and exact receipt, with no seeded content',async t=>{
  const {dir,store,roots,w}=fixture(t),a=roots.createCase({workspaceId:w,operationId:randomUUID(),name:'保留旧事项'});roots.createTask({workspaceId:w,operationId:randomUUID(),caseId:a.id,name:'旧说明书任务',initialBrief:{body:'# 原准确正文',references:[],providedBy:''}});store.close();const source=new DatabaseSync(join(dir,'aurora.sqlite')),oldDir=mkdtempSync(join(tmpdir(),'aurora-content-v7-'));t.after(()=>rmSync(oldDir,{recursive:true,force:true}));const old=new DatabaseSync(join(oldDir,'aurora.sqlite'));old.exec([WORKSPACE_SCHEMA,ROOT_SCHEMA,CASE_PROJECT_SCHEMA,CASE_RECORD_SCHEMA,PROJECT_RECORD_SCHEMA,TASK_SCHEMA,BRIEF_SCHEMA].join(';'));const tables=old.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*'").all().map(r=>String(r.name)),before:Record<string,unknown>={};old.exec('BEGIN IMMEDIATE');try{for(const name of tables){const rows=source.prepare(`SELECT * FROM ${name}`).all();before[name]=rows;for(const row of rows){const keys=Object.keys(row);old.prepare(`INSERT INTO ${name} (${keys.join(',')}) VALUES (${keys.map(()=>'?').join(',')})`).run(...Object.values(row));}}old.exec('COMMIT;PRAGMA application_id=1096110657;PRAGMA user_version=7');}finally{source.close();old.close();}
- const upgraded=openWorkspaceStore(oldDir);t.after(()=>upgraded.close());assert.equal(upgraded.workspace.id,w);const verify=new DatabaseSync(join(oldDir,'aurora.sqlite'));try{assert.equal(verify.prepare('PRAGMA user_version').get()!.user_version,24);for(const name of tables)assert.deepEqual(verify.prepare(`SELECT * FROM ${name}`).all(),before[name],name);for(const name of ['stored_contents','content_intents'])assert.equal(verify.prepare(`SELECT count(*) n FROM ${name}`).get()!.n,0);}finally{verify.close();}
+ const upgraded=openWorkspaceStore(oldDir);t.after(()=>upgraded.close());assert.equal(upgraded.workspace.id,w);const verify=new DatabaseSync(join(oldDir,'aurora.sqlite'));try{assert.equal(verify.prepare('PRAGMA user_version').get()!.user_version,25);for(const name of tables)assert.deepEqual(verify.prepare(`SELECT * FROM ${name}`).all(),before[name],name);for(const name of ['stored_contents','content_intents'])assert.equal(verify.prepare(`SELECT count(*) n FROM ${name}`).get()!.n,0);}finally{verify.close();}
 });
 
 test('F03: original root operation UUID validation cannot be weakened by extracting the shared primitive',t=>{

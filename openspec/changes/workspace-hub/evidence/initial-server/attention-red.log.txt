@@ -1,0 +1,49 @@
+✖ WH05/07/09 actual attention derives exact unreviewed delivery, removes solved source and never equates Task status or read with resolution (231.870487ms)
+✖ WH05 actual selected knowledge changes notify exact consumer, distinct responsibility and no automatic adoption (79.623908ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1052.844162
+
+✖ failing tests:
+
+test at tests/server/workspace-attention.test.ts:4:1
+✖ WH05/07/09 actual attention derives exact unreviewed delivery, removes solved source and never equates Task status or read with resolution (231.870487ms)
+  AssertionError [ERR_ASSERTION]: actual same-source attention projection must exist
+  
+  404 !== 200
+  
+      at read (file:///workspace/OptraCall-Aurora/tests/server/workspace-attention.test.ts:6:81)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/workspace-attention.test.ts:7:14)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/workspace-attention.test.ts:13:1
+✖ WH05 actual selected knowledge changes notify exact consumer, distinct responsibility and no automatic adoption (79.623908ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/workspace-attention.test.ts:16:67)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

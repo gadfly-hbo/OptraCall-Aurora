@@ -132,7 +132,7 @@ test('H01/08: exact schema8 rows, operation receipts and original file bytes sur
  const oldDir=mkdtempSync(join(tmpdir(),'aurora-handoff-exact-v8-'));t.after(()=>rmSync(oldDir,{recursive:true,force:true}));const source=new DatabaseSync(join(f.dir,'aurora.sqlite')),old=new DatabaseSync(join(oldDir,'aurora.sqlite'));old.exec([WORKSPACE_SCHEMA,ROOT_SCHEMA,CASE_PROJECT_SCHEMA,CASE_RECORD_SCHEMA,PROJECT_RECORD_SCHEMA,TASK_SCHEMA,BRIEF_SCHEMA,CONTENT_SCHEMA].join(';'));
  const tables=old.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*'").all().map(x=>String(x.name)),rows:Record<string,unknown>={};tables.sort((a,b)=>Number(a==='root_operations')-Number(b==='root_operations'));old.exec('BEGIN IMMEDIATE');try{for(const name of tables){const values=source.prepare(`SELECT * FROM ${name}`).all();rows[name]=values;for(const row of values){const keys=Object.keys(row);old.prepare(`INSERT INTO ${name} (${keys.join(',')}) VALUES (${keys.map(()=>'?').join(',')})`).run(...Object.values(row));}}old.exec('COMMIT;PRAGMA application_id=1096110657;PRAGMA user_version=8');}finally{source.close();old.close();}cpSync(join(f.dir,'contents'),join(oldDir,'contents'),{recursive:true});
  const next=openWorkspaceStore(oldDir),r=next.forActor(actor);assert.equal(next.workspace.id,f.w);assert.deepEqual(r.tasks.detail(f.w,f.task.id),beforeTask);assert.deepEqual(r.operationResult(f.w,file.operationId),originalReceipt);assert.deepEqual(Buffer.from((await next.contentsForActor(actor).read(f.w,file.content.id)).bytes),Buffer.from('原件\r\n'));
- const check=new DatabaseSync(join(oldDir,'aurora.sqlite'));try{for(const name of tables)assert.deepEqual(check.prepare(`SELECT * FROM ${name}`).all(),rows[name],name);for(const name of ['handoffs','handoff_contents','collaboration_heads','collaboration_facts','collaboration_requests','collaboration_request_events','collaboration_events'])assert.equal(check.prepare(`SELECT count(*) n FROM ${name}`).get()!.n,0);assert.equal(check.prepare('PRAGMA user_version').get()!.user_version,24);}finally{check.close();next.close();}
+ const check=new DatabaseSync(join(oldDir,'aurora.sqlite'));try{for(const name of tables)assert.deepEqual(check.prepare(`SELECT * FROM ${name}`).all(),rows[name],name);for(const name of ['handoffs','handoff_contents','collaboration_heads','collaboration_facts','collaboration_requests','collaboration_request_events','collaboration_events'])assert.equal(check.prepare(`SELECT count(*) n FROM ${name}`).get()!.n,0);assert.equal(check.prepare('PRAGMA user_version').get()!.user_version,25);}finally{check.close();next.close();}
  const bytes=readFileSync(join(oldDir,'aurora.sqlite'));openWorkspaceStore(oldDir).close();assert.deepEqual(readFileSync(join(oldDir,'aurora.sqlite')),bytes);
 });
 
@@ -155,4 +155,29 @@ test('H07 review R1: auxiliary manual facts never qualify a first dispatch throu
 
 test('H07 review R2: an already adopted updated contract may record its original start after the parent closes',async t=>{
  for(const scope of ['case'] as const){const f=fixture(t),parent=f.c;const a=(await f.h.prepare(prepare(f))).handoff!;for(const k of ['sent','accepted','started'] as const)await f.h.fact(fact(f,a.id,k));saveBrief(f,'新版交付原始结果；验收准确证据。');const b=(await f.h.prepare(prepare(f,{kind:'update',predecessorId:a.id}))).handoff!;for(const k of ['sent','adopted'] as const)await f.h.fact(fact(f,b.id,k));f.r.closeRoot(scope,{workspaceId:f.w,id:parent.id,operationId:randomUUID(),expectedRevision:parent.revision,outcome:'terminated',reason:'结束父级但保原要求收尾'});await f.h.fact(fact(f,b.id,'started'));assert.equal(f.h.view(f.w,f.task.id).item.status,'running');assert.equal(f.h.view(f.w,f.task.id).adoptedHandoffId,b.id);}
+});
+
+test('WH05 only actionable clarifications follow the applicable handoff, without changing saved requests',async t=>{
+ const f=fixture(t),one=(await f.h.prepare(prepare(f))).handoff!;
+ for(const kind of ['sent','accepted','started'] as const)await f.h.fact(fact(f,one.id,kind));
+ f.h.request(request(f,one.id,'clarification',{waitingFor:'local',message:'旧版待答'}));
+ const pending=()=>f.r.workspaceHub(f.w).attention.map(i=>i.reason);
+ assert.deepEqual(pending(),['旧版待答']);
+ saveBrief(f,'交付新版要求，验收核对旧交接准确记录。');
+ const two=(await f.h.prepare(prepare(f,{kind:'update',predecessorId:one.id}))).handoff!;
+ await f.h.fact(fact(f,two.id,'sent'));
+ assert.deepEqual(pending(),['旧版待答'],'a proposal alone does not retire a clarification');
+ await f.h.fact(fact(f,two.id,'adopted'));
+ assert.deepEqual(pending(),[],'adoption supersedes the old requirement');
+ f.h.request(request(f,two.id,'clarification',{waitingFor:'local',message:'新版待答'}));
+ f.h.request(request(f,two.id,'stop',{waitingFor:'local'}));
+ assert.deepEqual(pending(),['新版待答'],'a control request is not a clarification');
+ await f.h.fact(fact(f,two.id,'stopped',{rightsDisposition:'实际确认已停止，旧资格已核清'}));
+ assert.deepEqual(pending(),['新版待答'],'returning to ready cannot discard the unresolved clarification');
+ assert.equal(f.h.view(f.w,f.task.id).requests.length,3);
+ const three=(await f.h.prepare(prepare(f,{kind:'reassign',predecessorId:two.id,recipient:'外部对象乙'}))).handoff!;
+ assert.deepEqual(pending(),['新版待答'],'preparing a replacement does not dispatch it');
+ await f.h.fact(fact(f,three.id,'sent'));
+ assert.deepEqual(pending(),[],'a new assignment does not inherit older questions');
+ assert.equal(f.h.view(f.w,f.task.id).requests.length,3);
 });

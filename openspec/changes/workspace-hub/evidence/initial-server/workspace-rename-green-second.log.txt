@@ -1,0 +1,11 @@
+✔ WH01 single workspace rename is durable CAS with original receipt and unchanged object identity/history (318.027485ms)
+✔ WH12 true unchanged24 migrates additively with 84 tables/322 rows/24 files, original references and receipts untouched (314.013145ms)
+✔ WH12 partial workspace settings migration failure rolls back original24 and permits clean retry (311.243863ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1709.225319

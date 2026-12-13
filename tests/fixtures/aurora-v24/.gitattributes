@@ -1,0 +1,2 @@
+# Original synthetic file payloads include intentional CRLF and NUL bytes.
+contents/**/payload -text -whitespace

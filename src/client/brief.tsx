@@ -7,7 +7,8 @@ import {cancelBriefGuard,type BriefController,type BriefGuard} from './brief-sta
 import {createBriefClient} from './brief-api.ts';
 import {BriefPicker,BriefReferences,referenceKey,referenceLabel} from './brief-sources.tsx';
 import {MarkdownDocument,markdownOutline} from './markdown.tsx';
-import {Dialog,Panel,Empty,Icon,formatTime,errorText} from './ui.tsx';
+import {formatWorkspaceTime as formatTime} from './workspace-time.ts';
+import {Dialog,Panel,Empty,Icon,errorText} from './ui.tsx';
 import './brief.css';
 const api=createBriefClient();
 export function BriefMetadata({version}:{version:BriefVersion|BriefSummary}){return <div className="brief-metadata"><p><span>保存人 {version.actor.name}</span><time dateTime={version.savedAt}>{formatTime(version.savedAt)}</time>{version.providedBy&&<span>内容提供者 {version.providedBy}</span>}</p>{version.reason&&<p>修改说明：{version.reason}</p>}</div>;}

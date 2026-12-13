@@ -1,0 +1,30 @@
+✖ WH03/04 real global search defaults metadata, merges exact history and only searches bodies explicitly without business writes (221.411797ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 996.025176
+
+✖ failing tests:
+
+test at tests/server/workspace-search.test.ts:4:1
+✖ WH03/04 real global search defaults metadata, merges exact history and only searches bodies explicitly without business writes (221.411797ms)
+  AssertionError [ERR_ASSERTION]: real shared local keyword search must exist
+  
+  404 !== 200
+  
+      at search (file:///workspace/OptraCall-Aurora/tests/server/workspace-search.test.ts:8:132)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/workspace-search.test.ts:9:13)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

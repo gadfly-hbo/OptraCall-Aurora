@@ -1,0 +1,25 @@
+{
+  "candidate": "faa1a72588d7340993b68e9eda1a5b7471bc1798",
+  "run": 48967061879,
+  "corePerNode": 486,
+  "normalNode26Browsers": {
+    "tests": 250,
+    "pass": 247,
+    "fail": 3
+  },
+  "rawLogs": [
+    {
+      "archive": "node25-raw-cli.log.txt.gz",
+      "bytes": 144975,
+      "sha256": "d022d45f826413297d94a27e316a49bd5213660ffd0ef3b6c54a9c38182ebd71"
+    },
+    {
+      "archive": "node26-raw-cli.log.txt.gz",
+      "bytes": 36746472,
+      "sha256": "a291973fdd5cd44a34dde042fa42a3c790954a0b2fa00757cbc5a5846017e4c3"
+    }
+  ],
+  "authorViewedDesktopOriginal": true,
+  "desktopMeasuredWidth": 780,
+  "readingStatus": "extra Case/Task reading NOT_REACHED: original demo restored help route; no claim of coding prerequisite fulfilled"
+}

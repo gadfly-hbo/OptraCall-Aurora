@@ -1,3 +1,4 @@
+import {CaseCloseAttention} from './workspace-reminders.tsx';import {ProductNavigation} from './navigation-context.ts';
 import {parseCaseGoalChoice} from './case-goal-drafts.ts';
 import type {CaseGoalOrigin} from './case-goal-drafts.ts';
 export {readPendingSaves} from './case-goal-drafts.ts';
@@ -5,7 +6,7 @@ export type {PendingSave} from './case-goal-drafts.ts';
 import {goalDefinition} from './goal-management-api.ts';
 import type {GoalDefinition} from '../shared/goal-contracts.ts';
 import {managementValidation as v} from './management-api.ts';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { CaseRoot, ProjectRoot } from '../shared/root-contracts.ts';
 import type { ManagementDetail, ManagementDirectory } from '../shared/management-contracts.ts';
@@ -32,7 +33,7 @@ function fieldRecord(value: unknown): value is Fields {
 export function ManagementForm({ request, directory, onClose, onSaved }: {
   request: FormRequest; directory: ManagementDirectory; onClose(): void; onSaved(item: CaseRoot | ProjectRoot, notice?: string): void;
 }) {
-  const { mode, kind, item } = request;
+  const { mode, kind, item } = request;const navigate=useContext(ProductNavigation);
   const baseKey = `aurora.draft.${directory.workspace.id}.${kind}.${mode}.${item?.id ?? request.parent?.id ?? 'new'}${request.goalOrigin?`.goal.${request.goalOrigin.goalId}.v${request.goalOrigin.version}`:''}`;
   const context = `${item?.round ?? request.parent?.round ?? 0}:${kind === 'project' ? (request.parent ?? request.detail?.parent)?.round ?? 0 : 0}`;
   const draftKey = `${baseKey}.round.${context}`;
@@ -136,7 +137,7 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
     return value === null || value === undefined || value === '' ? '未填写' : String(value);
   };
   const field = (name: keyof Fields, label: string, area = false, required = false) => <label className="field" key={name}><span>{label}</span>{area
-    ? <textarea name={name} value={values[name]} onChange={event => change(name, event.target.value)} required={required} maxLength={name === 'reason' ? 5000 : 20000}/>
+    ? <textarea aria-label={label} name={name} value={values[name]} onChange={event => change(name, event.target.value)} required={required} maxLength={name === 'reason' ? 5000 : 20000}/>
     : <input name={name} value={values[name]} onChange={event => change(name, event.target.value)} type={name === 'dueDate' ? 'date' : 'text'} required={required} maxLength={200} placeholder={name === 'name' && mode === 'create' ? '先用一句话说明值得推进的事' : name === 'owner' ? '可留空，稍后指定' : undefined}/>}</label>;
   if(kind==='project')return <Dialog title="原Project操作 · 历史核对" onClose={onClose}><div className="dialog-body"><p>Project模块已退役。原输入保留；仅核对原请求结果，不创建或改写Project。</p><dl className="task-exact-meta">{(['name','scope','expectedDelivery','owner','dueDate','reason'] as const).map(k=><div key={k}><dt>{{name:'原输入名称',scope:'原输入范围',expectedDelivery:'原输入预期交付',owner:'原输入负责人',dueDate:'原输入日期',reason:'原输入说明'}[k]}</dt><dd className="body-copy">{values[k]||'原输入为空'}</dd></div>)}</dl>{failure&&<p role="alert">{errorText[failure.code]??failure.code}</p>}{pending&&<button className="btn secondary" disabled={busy} onClick={()=>{void submit();}}>核对原操作结果</button>}</div></Dialog>;
   return <Dialog title={title} description={mode === 'create' ? kind === 'case' ? '先把事项记下来，其余信息可以逐步补充。' : '为需要共同协调的一组工作明确交付边界。仅项目名称必填。'
@@ -165,6 +166,7 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
           </>}
         </fieldset>
         {mode==='close'&&<div className="callout">仍有 {request.detail?.taskSummary.unfinished??'暂不可得'} 项未完成任务、{request.detail?.milestoneSummary?.unfinished??'暂不可得'} 个未完成Case节点。可以说明理由后结束；不会取消外部执行，也不把节点完成计为交付或验收。</div>}
+        {mode==='close'&&item?.kind==='case'&&<CaseCloseAttention caseId={item.id} disabled={busy||!!pending} onSource={path=>{if(!persist())return;onClose();navigate?.(path);}}/>}
         {mode === 'reopen' && <p className="form-hint">不会重开原任务、项目、目标或知识引用，也不会改写原结束判断。</p>}
         {mode !== 'close' && mode !== 'reopen' && <p className="form-hint">项目、目标和模型不构成创建门槛；操作者与业务负责人分别记录。</p>}
         {mode !== 'close' && mode !== 'reopen' && duplicateName && <p className="form-hint" role="status">{kind === 'case' ? '已有同名事项，请核对是否重复；不同事项仍可使用相同名称。' : '已有同名项目，请核对是否重复；不同交付仍可同名。'}</p>}

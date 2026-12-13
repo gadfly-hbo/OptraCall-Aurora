@@ -314,6 +314,74 @@ test('browser I02B: concurrent correction shows both texts, rebased draft surviv
   assert.equal(after.summary.latestVersion, 3); assert.equal(after.summaryChanges.length, 3);
 });
 
+async function holdCaseRead(t, page, detailUrl) {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  t.after(() => release());
+  await page.route(detailUrl, async route => { await gate; await route.continue().catch(() => {}); });
+  return release;
+}
+
+test('WH09: status after feedback uses the displayed revision while the outer Case read is pending', async t => {
+  const { page, host, createCase } = await fixture(t);
+  const id = await createCase('跟进试用反馈');
+  const url = host.origin + '/api/cases/' + id;
+  await page.getByRole('button', { name: '决策与反馈', exact: true }).click();
+  await page.getByRole('button', { name: '记录反馈', exact: true }).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.locator('[name=content]').fill('试用记录已收到');
+  await dialog.locator('[name=factAt]').fill('2026-12-03T09:10');
+  await dialog.locator('[name=detail]').fill('访谈纪要');
+  const release = await holdCaseRead(t, page, url);
+  const saved = page.waitForResponse(r => r.url() === url + '/records' && r.request().method() === 'POST');
+  await dialog.getByRole('button', { name: '保存观察', exact: true }).click();
+  const receipt = await (await saved).json();
+  await page.locator('.case-record').getByText('试用记录已收到', { exact: true }).waitFor();
+  const changed = page.waitForResponse(url + '/status');
+  await page.locator('.status-tools').getByText('待观察', { exact: true }).click();
+  const response = await changed;
+  release();
+  assert.equal(response.request().postDataJSON().expectedRevision, receipt.item.revision);
+  assert.ok(response.ok());
+  await page.waitForFunction(caseStatusCommitted, '待观察');
+});
+
+test('WH09: a newly closed round never borrows a previous outcome while detail is pending', async t => {
+  const { page, host, createCase } = await fixture(t);
+  const id = await createCase('两轮试用');
+  const url = host.origin + '/api/cases/' + id;
+  const { item } = await (await page.request.get(url)).json();
+  async function advance(action, expectedRevision, reason, outcome) {
+    const response = await page.request.post(url + '/' + action, {
+      headers: { Origin: host.origin, 'X-Aurora-Request': '1' },
+      data: { workspaceId: item.workspaceId, operationId: randomUUID(), expectedRevision, reason, outcome }
+    });
+    assert.ok(response.ok());
+  }
+  await advance('close', item.revision, '样本不足', 'terminated');
+  await advance('reopen', item.revision + 1, '重新招募');
+  const releaseRecords = await holdCaseRead(t, page, url + '/records');
+  await page.reload();
+  await page.getByText('第 2 轮推进', { exact: true }).waitFor();
+  await page.getByRole('button', { name: '约定与节点', exact: true }).click();
+  const addNode = page.getByRole('button', { name: '添加节点', exact: true });
+  await addNode.waitFor();
+  const releaseDetail = await holdCaseRead(t, page, url);
+  await advance('close', item.revision + 2, '反馈已汇总', 'completed');
+  releaseRecords();
+  const banner = page.locator('.closed-banner');
+  const reopen = banner.getByRole('button', { name: '重新推进 Case' });
+  await banner.waitFor();
+  assert.doesNotMatch(await banner.innerText(), /样本不足|终止/);
+  assert.match(await banner.innerText(), /待核对/);
+  assert.equal(await reopen.isDisabled(), true);
+  assert.equal(await addNode.isVisible(), false);
+  releaseDetail();
+  await banner.getByText(/反馈已汇总/).waitFor();
+  assert.match(await banner.innerText(), /已结束 · 完成/);
+  assert.equal(await reopen.isEnabled(), true);
+});
+
 test('browser I02B: closed fact entry and round-isolated drafts remain usable without restoring new-decision submission', async t => {
   const { page, host, createCase } = await fixture(t); const caseId = await createCase('原轮次草稿与事实准入');
   await page.getByRole('button', { name: '决策与反馈', exact: true }).click();
@@ -332,10 +400,19 @@ test('browser I02B: closed fact entry and round-isolated drafts remain usable wi
   await page.unroute(recordsPattern); await page.getByRole('button', { name: '核对记录更新', exact: true }).click();
   await page.getByRole('button', { name: '补录反馈', exact: true }).first().click();
   await page.locator('dialog [name=content]').fill('结束后的原要求事实补录'); await page.locator('dialog [name=factAt]').fill('2026-12-03T09:10');
+  // Hold the outer detail after the feedback write. Its records already expose the new revision.
+  const detailUrl = host.origin + '/api/cases/' + caseId;
+  const releaseDetail = await holdCaseRead(t, page, detailUrl);
   await page.locator('dialog [name=detail]').fill('旧轮观察记录'); await page.getByRole('button', { name: '保存观察', exact: true }).click();
   await page.locator('.case-record[data-kind=feedback]').getByText('结束后的原要求事实补录', { exact: true }).waitFor();
   await page.getByRole('button', { name: '重新推进 Case', exact: true }).click(); await page.locator('dialog [name=reason]').fill('开启新的推进轮');
-  await page.getByRole('button', { name: '确认重开新一轮', exact: true }).click(); await page.getByText('第 2 轮推进', { exact: true }).waitFor();
+  const latest = await (await page.request.get(detailUrl + '/records')).json();
+  const reopening = page.waitForRequest(detailUrl + '/reopen');
+  await page.getByRole('button', { name: '确认重开新一轮', exact: true }).click();
+  const request = await reopening;
+  releaseDetail();
+  assert.equal(request.postDataJSON().expectedRevision, latest.item.revision);
+  await page.getByText('第 2 轮推进', { exact: true }).waitFor();
   await page.getByRole('button', { name: '记录决定', exact: true }).click(); assert.equal(await page.locator('dialog [name=content]').inputValue(), '');
   const view = await (await page.request.get(`${host.origin}/api/cases/${caseId}/records`)).json();
   assert.equal(view.item.round, 2); assert.equal(view.records.length, 1); assert.equal(view.records[0].round, 1);

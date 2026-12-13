@@ -1,3 +1,4 @@
+import type {WorkspaceSearchQuery,WorkspaceRenameInput} from '../shared/workspace-hub-contracts.ts';
 import type {CaseMaterialInput} from '../shared/case-material-contracts.ts';
 import type {MaterialRef,MaterialRange,MaterialQuery} from '../shared/material-contracts.ts';
 import type {GoalConfirm,GoalManage,GoalDirectoryQuery} from '../shared/goal-management-contracts.ts';
@@ -8,7 +9,6 @@ import type {SelfCompletionInput} from '../shared/self-completion-contracts.ts';
 import type {StrategyWrite,CaseReferenceInput,TaskStrategyInput} from '../shared/case-strategy-contracts.ts';
 import type {GoalLinkInput} from '../shared/goal-contracts.ts';
 import type {CasePlanningInput} from '../shared/case-planning-contracts.ts';
-import {readMailbox} from './mail.ts';
 import type { BriefDraftInput,BriefSaveInput } from '../shared/brief-contracts.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { WorkspaceInfo } from '../shared/contracts.ts';
@@ -51,6 +51,7 @@ export async function handleManagementRequest(request: IncomingMessage, response
   commands: RootCommands; workspace: WorkspaceInfo; actor: LocalActor;
 }): Promise<boolean> {
   const pathname = request.url?.split('?', 1)[0] ?? '';
+  const workspaceMatch=pathname==='/api/workspace/preferences'||pathname==='/api/workspace/rename'||pathname==='/api/workspace/search'||pathname==='/api/workspace/hub';
   const materialsMatch=pathname==='/api/materials'||pathname==='/api/materials/source'||pathname==='/api/materials/versions'||pathname==='/api/materials/usage';
   const knowledgeMatch=/^\/api\/knowledge(?:\/([0-9a-f-]{36})(?:\/(confirm|versions)(?:\/([1-9][0-9]*)(?:\/originals\/([0-9a-f-]{36}))?)?)?)?$/u.exec(pathname);
   const knowledgeNameMatch=pathname==='/api/knowledge/name-check',knowledgeSearchMatch=pathname==='/api/knowledge/search';
@@ -71,9 +72,12 @@ export async function handleManagementRequest(request: IncomingMessage, response
   const briefUsageMatch=/^\/api\/projects\/([0-9a-f-]{36})\/brief-uses$/u.exec(pathname);
   const briefMatch=/^\/api\/tasks\/([0-9a-f-]{36})\/brief(?:\/(draft|save|versions)(?:\/([1-9][0-9]*))?)?$/u.exec(pathname);
   const taskMatch = /^\/api\/tasks(?:\/([0-9a-f-]{36})(?:\/(update|organize|associate|terminate|restore|history))?)?$/u.exec(pathname);
-  if (!caseMaterialsMatch && !materialsMatch && !goalManagementMatch && pathname!=='/api/goals/directory' && pathname!=='/api/goals/name-check' && !knowledgeMatch && !knowledgeNameMatch && !knowledgeSearchMatch && !selfMatch && !goalGSAMatch && !strategyMatch && !taskStrategyMatch && !goalMatch && !caseGoalMatch && !caseUsageMatch && !planningMatch && !match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management' && pathname !== '/api/mail' && pathname !== '/api/decision-map') return false;
+  if (!workspaceMatch && !caseMaterialsMatch && !materialsMatch && !goalManagementMatch && pathname!=='/api/goals/directory' && pathname!=='/api/goals/name-check' && !knowledgeMatch && !knowledgeNameMatch && !knowledgeSearchMatch && !selfMatch && !goalGSAMatch && !strategyMatch && !taskStrategyMatch && !goalMatch && !caseGoalMatch && !caseUsageMatch && !planningMatch && !match && !operationMatch && !recordMatch && !projectRecordMatch && !taskMatch && !briefMatch && !briefUsageMatch && pathname !== '/api/management' && pathname !== '/api/mail' && pathname !== '/api/decision-map') return false;
   const { commands: c, workspace, actor } = context;
   try {
+    if(pathname==='/api/workspace/hub'){if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');if(new URLSearchParams(request.url?.split('?')[1]).size)throw new RequestError(400,'INVALID_INPUT');json(response,200,c.workspaceHub(workspace.id));return true;}
+    if(pathname==='/api/workspace/search'){if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');const q=new URLSearchParams(request.url?.split('?')[1]);if(new Set(q.keys()).size!==q.size||[...q.keys()].some(k=>!['q','type','body','history','offset','limit'].includes(k)))throw new RequestError(400,'INVALID_INPUT');const value:Record<string,unknown>=Object.fromEntries(q);for(const k of ['body','history'])if(q.has(k)){if(!['0','1'].includes(q.get(k)!))throw new RequestError(400,'INVALID_INPUT');value[k]=q.get(k)==='1';}for(const k of ['offset','limit'])if(q.has(k)){if(!/^(0|[1-9][0-9]*)$/u.test(q.get(k)!))throw new RequestError(400,'INVALID_INPUT');value[k]=Number(q.get(k));}json(response,200,c.workspaceSearch(workspace.id,value as Partial<WorkspaceSearchQuery>));return true;}
+    if(workspaceMatch){if(new URLSearchParams(request.url?.split('?')[1]).size)throw new RequestError(400,'INVALID_INPUT');if(pathname==='/api/workspace/preferences'){if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');json(response,200,c.workspaceSettings.read(workspace.id));}else{if(request.method!=='POST')throw new RequestError(405,'METHOD_NOT_ALLOWED');json(response,200,c.workspaceSettings.rename(await body(request,16384,true) as unknown as WorkspaceRenameInput));}return true;}
     if(materialsMatch){
       const query=new URLSearchParams(request.url?.split('?')[1]);if(new Set(query.keys()).size!==query.size)throw new RequestError(400,'INVALID_INPUT');
       if(pathname==='/api/materials'){
@@ -136,7 +140,7 @@ export async function handleManagementRequest(request: IncomingMessage, response
     if(pathname==='/api/mail'){
       if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');
       if(new URLSearchParams(request.url?.split('?')[1]).size)throw new RequestError(400,'INVALID_INPUT');
-      json(response,200,readMailbox(c,workspace,actor));return true;
+      json(response,200,c.mailbox(workspace.id));return true;
     }
     if(caseUsageMatch){if(request.method!=='GET')throw new RequestError(405,'METHOD_NOT_ALLOWED');const query=new URLSearchParams(request.url?.split('?')[1]);if(query.size!==2||!query.get('recordId')||!/^[1-9][0-9]*$/u.test(query.get('version')??''))throw new RequestError(400,'INVALID_INPUT');json(response,200,c.briefs.caseAgreementUsage(workspace.id,caseUsageMatch[1]!,query.get('recordId')!,Number(query.get('version'))));return true;}
     if(caseMaterialsMatch){const caseId=caseMaterialsMatch[1]!;if(new URLSearchParams(request.url?.split('?')[1]).size)throw new RequestError(400,'INVALID_INPUT');if(request.method==='GET')json(response,200,c.caseMaterials.view(workspace.id,caseId));else if(request.method==='POST'){const payload=await body(request,2*1024*1024,true);if(Object.hasOwn(payload,'caseId'))throw new RequestError(400,'INVALID_INPUT');const controller=new AbortController(),cancel=()=>{if(!response.writableEnded)controller.abort();};request.once('aborted',cancel);response.once('close',cancel);try{json(response,200,await c.caseMaterials.write({...payload,caseId} as unknown as CaseMaterialInput,{signal:controller.signal}));}finally{request.removeListener('aborted',cancel);response.removeListener('close',cancel);}}else throw new RequestError(405,'METHOD_NOT_ALLOWED');return true;}

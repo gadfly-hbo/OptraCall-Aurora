@@ -1,0 +1,17 @@
+{
+  "candidate": "7e7ad4858b446758b584f674252e40e3e6e31159",
+  "run": 48961767649,
+  "results": "both469=468PASS/1SF06 stale schema assertion; browser NOT_RUN",
+  "files": [
+    {
+      "path": "node25.log.gz",
+      "rawBytes": 141298,
+      "rawSha256": "3ae177900d1d4815fb1c99159e577470f17e92e8da4011a94c029aec519780bd"
+    },
+    {
+      "path": "node26.log.gz",
+      "rawBytes": 140578,
+      "rawSha256": "77926245a65a43297d7a3affbff2b479243dea9da9f0e27f0892355aeed6b830"
+    }
+  ]
+}

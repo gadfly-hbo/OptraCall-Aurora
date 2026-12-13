@@ -1,0 +1,17 @@
+✔ WH01 malformed original rename draft and pending data are preserved and never replaced by an empty draft (4.058549ms)
+✔ WH01 original request is immutable, owner/window scoped, and known-unapplied settlement keeps the original name draft (2.014592ms)
+✔ WH01 settlement removes only its unchanged envelope; a different window draft and later edited bytes survive (0.393715ms)
+✔ WH05/07/09 actual attention derives exact unreviewed delivery, removes solved source and never equates Task status or read with resolution (292.202279ms)
+✔ WH05 actual selected knowledge changes notify exact consumer, distinct responsibility and no automatic adoption (94.861155ms)
+✔ WH01 single workspace rename is durable CAS with original receipt and unchanged object identity/history (259.3067ms)
+✔ WH12 true unchanged24 migrates additively with 84 tables/322 rows/24 files, original references and receipts untouched (329.793439ms)
+✔ WH12 partial workspace settings migration failure rolls back original24 and permits clean retry (307.604829ms)
+✔ WH03/04 real global search defaults metadata, merges exact history and only searches bodies explicitly without business writes (246.843066ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3610.907592

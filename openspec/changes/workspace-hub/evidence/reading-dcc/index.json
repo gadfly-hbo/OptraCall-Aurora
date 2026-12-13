@@ -1,0 +1,36 @@
+{
+  "candidate": "dcc15c073f293786e2040f095a3ece3669769e40",
+  "run": 48968466243,
+  "corePerNode": 490,
+  "normalNode26Browser": 250,
+  "result": "SUCCESS",
+  "rawLogs": [
+    {
+      "archive": "node25-raw-cli.log.txt.gz",
+      "bytes": 145799,
+      "sha256": "4db93d4dabb4e33e9f9d4cd3fe3fa99accf8fea261bebde51513924ef2dd5e1e"
+    },
+    {
+      "archive": "node26-raw-cli.log.txt.gz",
+      "bytes": 38720941,
+      "sha256": "841259896bd3ccdaad013be20c1441e478b924f86effdbd8cce02a2041134481"
+    }
+  ],
+  "authorViewedOriginals": [
+    "wh-frozen-case-directory-final04-1440",
+    "wh-frozen-case-gsa-final04-1440",
+    "wh-frozen-case-gsa-lower-final04-1440",
+    "wh-frozen-case-gsa-final04-390",
+    "wh-frozen-task-center-final04-1440",
+    "wh-frozen-task-detail-final04-1440",
+    "wh-frozen-task-detail-final04-390",
+    "wh-product-help-four-cards-1440",
+    "wh-product-help-four-cards-390",
+    "wh-product-reminders-active-1440",
+    "wh-product-reminders-later-390"
+  ],
+  "notAcceptedAsDesktopTaskDetail": [
+    "wh-frozen-task-detail-final04-1440"
+  ],
+  "reason": "Image captured previous center before async route paint; following DOM already detail. Original retained, explicit heading wait and actual manual Task added for next run. Case directory/GSA/Task center real images and DOM read before their affected UI code."
+}

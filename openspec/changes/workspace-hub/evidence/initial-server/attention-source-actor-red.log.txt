@@ -1,0 +1,16 @@
+Warning: Failed to load CA certificates off thread: resource temporarily unavailable
+✖ tests/server/workspace-attention.test.ts (879.446254ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 891.262809
+
+✖ failing tests:
+
+test at tests/server/workspace-attention.test.ts:1:1
+✖ tests/server/workspace-attention.test.ts (879.446254ms)
+  'test failed'

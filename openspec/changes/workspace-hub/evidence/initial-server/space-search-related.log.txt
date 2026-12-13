@@ -1,0 +1,192 @@
+✔ uses read-only same-origin routes and preserves explicit integration states (49.96399ms)
+✔ rejects incompatible health contracts and misleading integration readiness (4.914423ms)
+✔ rejects invalid workspace identity and metadata instead of inventing defaults (2.686187ms)
+✔ reports HTTP failure safely without echoing a response body or retrying (0.405062ms)
+✔ distinguishes invalid JSON from transport failure without leaking errors (0.535598ms)
+✔ passes the original AbortSignal to fetch and preserves cancellation as cancellation (0.351896ms)
+✔ an already cancelled request performs no network work (0.149361ms)
+✔ an explicit service URL is used without copying credentials or query data (0.853208ms)
+✔ real HTTP reads initialized metadata and honestly reports disconnected integrations (234.316765ms)
+✖ Host composes trusted roots, persists them across restart and protects HTTP Task writes (123.579648ms)
+✖ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (60.517194ms)
+✔ Host and Origin are restricted to the actual loopback host and port (79.128727ms)
+✔ non-GET methods and unimplemented or file-like paths return sanitized JSON errors (91.362373ms)
+✔ close is idempotent, releases the listener and preserves workspace identity for restart (73.035579ms)
+✖ an incomplete cancelled client cannot pin shutdown or change workspace identity (95.009631ms)
+✔ failed listener startup releases storage for the next isolated attempt (144.344069ms)
+✖ bootstrap persists one workspace and no business seed across reopen (140.163497ms)
+✔ unsupported schema is rejected without modifying the existing database (55.463198ms)
+✔ corrupt and foreign databases are rejected in place (6.189332ms)
+✔ invalid directory and symlink paths preserve their original targets (1.293653ms)
+✔ normal close is idempotent and does not read sibling legacy data (51.612057ms)
+✖ invalid workspace metadata and missing singleton are not silently rebuilt (52.25219ms)
+✔ reserved file directories and database symbolic links cannot redirect writes (1.61947ms)
+✔ a foreign hot rollback journal is rejected without recovery or any byte changes (460.760708ms)
+✔ each pending SQLite sidecar blocks opening and is preserved, including orphan sidecars (157.907991ms)
+✔ a symbolic-link ancestor is rejected before creating any target directories or files (1.119791ms)
+✔ WH01 single workspace rename is durable CAS with original receipt and unchanged object identity/history (273.362945ms)
+✔ WH12 true unchanged24 migrates additively with 84 tables/322 rows/24 files, original references and receipts untouched (268.463835ms)
+✔ WH12 partial workspace settings migration failure rolls back original24 and permits clean retry (301.478429ms)
+✔ WH03/04 real global search defaults metadata, merges exact history and only searches bodies explicitly without business writes (252.513778ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 25
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5444.864666
+
+✖ failing tests:
+
+test at tests/server/local-host.test.ts:49:1
+✖ Host composes trusted roots, persists them across restart and protects HTTP Task writes (123.579648ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  25 !== 24
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/local-host.test.ts:70:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 25,
+    expected: 24,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/local-host.test.ts:73:1
+✖ health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage (60.517194ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 503
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/local-host.test.ts:86:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 503,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/local-host.test.ts:143:1
+✖ an incomplete cancelled client cannot pin shutdown or change workspace identity (95.009631ms)
+  Error [StorageInitializationError]: Aurora storage is closed.
+      at get workspace (file:///workspace/OptraCall-Aurora/src/server/storage.ts:226:41)
+      at get workspace (file:///workspace/OptraCall-Aurora/src/server/local-host.ts:161:35)
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/local-host.test.ts:166:45)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    [cause]: undefined
+  }
+
+test at tests/server/storage.test.ts:21:1
+✖ bootstrap persists one workspace and no business seed across reopen (140.163497ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'acceptance_events',
+      'brief_documents',
+      'brief_draft_materials',
+      'brief_drafts',
+  ...
+      'tasks',
+  +   'workspace_settings',
+      'workspaces'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:32:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'acceptance_events',                    'brief_documents',              'brief_draft_materials',
+      'brief_drafts',                         'brief_events',                 'brief_version_materials',
+      'brief_versions',                       'case_goal_relations',          'case_material_references',
+      'case_material_versions',               'case_plan_agreements',         'case_plan_events',
+      'case_plan_materials',                  'case_plan_records',            'case_plan_versions',
+      'case_record_counters',                 'case_record_events',           'case_record_materials',
+      'case_record_versions',                 'case_records',                 'case_strategies',
+      'case_strategy_versions',               'case_summary_selections',      'case_task_reference_events',
+      'cases',                                'collaboration_events',         'collaboration_facts',
+      'collaboration_heads',                  'collaboration_request_events', 'collaboration_requests',
+      'content_intents',                      'cp_events',                    'deliveries',
+      'delivery_events',                      'delivery_gaps',                'delivery_material_receipts',
+      'delivery_materials',                   'delivery_reviews',             'delivery_versions',
+      'gap_communications',                   'gap_responses',                'goal_definition_details',
+      'goal_definition_sources',              'goal_definitions',             'goal_record_sources',
+      'goal_records',                         'goals',                        'handoff_contents',
+      'handoffs',                             'knowledge_assets',             'knowledge_management_events',
+      'knowledge_package_intents',            'knowledge_package_sources',    'knowledge_reception_intents',
+      'knowledge_reception_mappings',         'knowledge_reception_steps',    'knowledge_reception_writes',
+      'knowledge_version_business_materials', 'knowledge_version_files',      'knowledge_version_package_sources',
+      'knowledge_version_sources',            'knowledge_versions',           'professional_review_sources',
+      'project_record_events',                'project_record_versions',      'project_records',
+      'projects',                             'retired_project_sources',      'review_opinions',
+      'root_closures',                        'root_counters',                'root_events',
+      'root_operations',                      'root_reopens',                 'stored_contents',
+      'task_agreement_refs',                  'task_case_agreement_refs',     'task_decision_refs',
+      'task_events',                          'task_origins',                 'task_self_completions',
+      'task_strategy_links',                  'tasks',                        'workspace_settings',
+      'workspaces'
+    ],
+    expected: [
+      'acceptance_events',                    'brief_documents',              'brief_draft_materials',
+      'brief_drafts',                         'brief_events',                 'brief_version_materials',
+      'brief_versions',                       'case_goal_relations',          'case_material_references',
+      'case_material_versions',               'case_plan_agreements',         'case_plan_events',
+      'case_plan_materials',                  'case_plan_records',            'case_plan_versions',
+      'case_record_counters',                 'case_record_events',           'case_record_materials',
+      'case_record_versions',                 'case_records',                 'case_strategies',
+      'case_strategy_versions',               'case_summary_selections',      'case_task_reference_events',
+      'cases',                                'collaboration_events',         'collaboration_facts',
+      'collaboration_heads',                  'collaboration_request_events', 'collaboration_requests',
+      'content_intents',                      'cp_events',                    'deliveries',
+      'delivery_events',                      'delivery_gaps',                'delivery_material_receipts',
+      'delivery_materials',                   'delivery_reviews',             'delivery_versions',
+      'gap_communications',                   'gap_responses',                'goal_definition_details',
+      'goal_definition_sources',              'goal_definitions',             'goal_record_sources',
+      'goal_records',                         'goals',                        'handoff_contents',
+      'handoffs',                             'knowledge_assets',             'knowledge_management_events',
+      'knowledge_package_intents',            'knowledge_package_sources',    'knowledge_reception_intents',
+      'knowledge_reception_mappings',         'knowledge_reception_steps',    'knowledge_reception_writes',
+      'knowledge_version_business_materials', 'knowledge_version_files',      'knowledge_version_package_sources',
+      'knowledge_version_sources',            'knowledge_versions',           'professional_review_sources',
+      'project_record_events',                'project_record_versions',      'project_records',
+      'projects',                             'retired_project_sources',      'review_opinions',
+      'root_closures',                        'root_counters',                'root_events',
+      'root_operations',                      'root_reopens',                 'stored_contents',
+      'task_agreement_refs',                  'task_case_agreement_refs',     'task_decision_refs',
+      'task_events',                          'task_origins',                 'task_self_completions',
+      'task_strategy_links',                  'tasks',                        'workspaces'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server/storage.test.ts:102:1
+✖ invalid workspace metadata and missing singleton are not silently rebuilt (52.25219ms)
+  Error: FOREIGN KEY constraint failed
+      at TestContext.<anonymous> (file:///workspace/OptraCall-Aurora/tests/server/storage.test.ts:109:14)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    code: 'ERR_SQLITE_ERROR',
+    errcode: 787,
+    errstr: 'constraint failed'
+  }

@@ -5,7 +5,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 export function serveProductUi(request: IncomingMessage, response: ServerResponse): boolean {
   if (request.method !== 'GET') return false;
   const path = request.url?.split('?', 1)[0] ?? '';
-  const isPage = path === '/' || path === '/knowledge' || path === '/starmap' || path === '/goals' || path === '/mail' || path === '/cases' || path === '/tasks' || /^\/(cases|projects|tasks)\/[0-9a-f-]{36}$/u.test(path);
+  const isPage = path === '/' || path === '/help' || path === '/knowledge' || path === '/starmap' || path === '/goals' || path === '/mail' || path === '/cases' || path === '/tasks' || /^\/(cases|projects|tasks)\/[0-9a-f-]{36}$/u.test(path);
   const asset = path === '/assets/app.js' ? ['app.js', 'text/javascript; charset=utf-8']
     : path === '/assets/app.css' ? ['app.css', 'text/css; charset=utf-8']
       : isPage ? ['index.html', 'text/html; charset=utf-8'] : undefined;

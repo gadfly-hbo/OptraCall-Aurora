@@ -1,0 +1,7 @@
+# 68 实际回归与补实读
+
+head68aac48ac18112c5a38fdcfdbea5c8ac1ca03051 / run48970374051；Node25 job150619571141核心494通过，Node26 job150619570914核心494通过/正常Browser251中249PASS、2FAIL。原CLI gzip逐字保留，未删原失败。
+
+Case关闭原来源跳转与主归属保全通过；重开结束表单未找到原reason字段，原因尚待实际DOM诊断，不冒称已修。Task中心ready下钻测试错误地期待初次保存的draft任务；现保ready为空与URL/清冲突断言，再用全部任务验证原行/重开，不改正式状态换绿。
+
+实际原冻结04最终独立Task桌面、协作manualTask桌面/390照片等待准确heading后获得，root在后续Task详情编码前逐张亲看并读DOM/CSS。Case第一次完整关闭警示实图保留；不将后续重开失败隐藏或当通过。

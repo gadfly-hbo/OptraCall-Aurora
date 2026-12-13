@@ -1,0 +1,11 @@
+✔ WH05/07/09 actual attention derives exact unreviewed delivery, removes solved source and never equates Task status or read with resolution (278.840377ms)
+✔ WH05/11 one unreadable local source is explicit partial, never a zero or a claim of no pending work (87.626828ms)
+✔ WH05 actual selected knowledge changes notify exact consumer, distinct responsibility and no automatic adoption (100.186932ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1175.877363

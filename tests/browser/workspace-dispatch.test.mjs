@@ -1,0 +1,46 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync,existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {chromium} from 'playwright';
+import {mailHost} from './mail-host.mjs';
+import {refsReadingEvidence} from './refs-reading-evidence.mjs';
+test('WH05/09 exact clarification and blocking fact links select the original record across reload, more facts and missing IDs',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'aurora-wh-dispatch-')),host=await mailHost(dir);let browser;
+ t.after(async()=>{try{await browser?.close();}finally{await host.close();rmSync(dir,{recursive:true,force:true});}});
+ const executablePath=process.env.AURORA_BROWSER_EXECUTABLE??(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined);
+ browser=await chromium.launch({headless:true,...(executablePath?{executablePath}:{})});
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});page.setDefaultTimeout(6000);
+ const get=path=>page.request.get(host.origin+path).then(r=>r.json());
+ const workspaceId=(await get('/api/workspace')).workspace.id;
+ const post=async(path,body)=>{const r=await page.request.post(host.origin+path,{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{workspaceId,operationId:crypto.randomUUID(),...body}});assert(r.ok(),await r.text());return r.json();};
+ const task=(await post('/api/tasks',{name:'原协作来源',initialBrief:{body:'说明书原件',references:[],providedBy:''}})).item;
+ const path='/api/tasks/'+task.id+'/collaboration';
+ const {handoff}=await post(path+'/prepare',{expectedRevision:task.revision,expectedCollaborationRevision:0,expectedBriefVersion:1,kind:'initial',predecessorId:null,recipient:'手工协作者',visibility:'restricted',publicSummary:'',referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''});
+ const write=async(kind,body)=>{const v=await get(path);return post(path+'/'+kind,{expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,handoffId:handoff.id,...body});};
+ for(const kind of ['sent','accepted','started','blocked',...Array(10).fill('progress')])await write('facts',{kind,evidence:kind==='blocked'?'原阻塞依据':'手工登记进展',occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+ for(const message of ['第一条澄清','第二条澄清'])await write('requests',{kind:'clarification',message,waitingFor:'local',sent:true});
+ const before=await get(path),hub=await get('/api/workspace/hub');
+ for(const [key,label] of [['request','第二条澄清'],['fact','原阻塞依据']]){
+  const original=hub.attention.find(i=>i.reason===label);assert.ok(original);
+  await page.goto(host.origin+original.path);
+  const row=page.locator('[data-dispatch-source="'+original.source.id+'"]');
+  await row.getByText(label,{exact:true}).waitFor();
+  await page.waitForFunction(id=>document.activeElement?.getAttribute('data-dispatch-source')===id,original.source.id);
+  await page.reload();await row.getByText(label,{exact:true}).waitFor();
+  await refsReadingEvidence(page,'wh-product-dispatch-'+key+'-1440',{browser:browser.version(),identity:'synthetic task with two clarifications and an earlier blocking fact'});
+  await page.route('**/api/tasks/*/collaboration',r=>r.abort('connectionreset'));
+  await page.reload();await page.getByText('交接记录暂不可读',{exact:false}).waitFor();
+  assert.equal(new URL(page.url()).searchParams.get(key),original.source.id);
+  await page.unroute('**/api/tasks/*/collaboration');await page.getByRole('button',{name:'重试交接读取',exact:true}).click();
+  await row.getByText(label,{exact:true}).waitFor();
+  const url=new URL(original.path,host.origin),missing=crypto.randomUUID();url.searchParams.set(key,missing);
+  await page.goto(url.href);await page.getByText('未找到原协作记录，已保留原地址。',{exact:true}).waitFor();
+  assert.equal(new URL(page.url()).searchParams.get(key),missing);
+ }
+ await page.goto(host.origin+'/tasks/'+task.id);
+ const saved=page.locator('.brief-metadata time').first();await saved.waitFor();
+ assert.match(await saved.innerText(),/\d{4}.*GMT/u);
+ assert.deepEqual(await get(path),before);
+});
