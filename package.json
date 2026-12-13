@@ -21,6 +21,7 @@
     "setup:cloud": "bash scripts/codex-setup.sh"
   },
   "dependencies": {
+    "@earendil-works/pi-coding-agent": "1.10.0",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "busboy": "1.6.0",

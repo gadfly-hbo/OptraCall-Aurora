@@ -18,3 +18,22 @@ CREATE TABLE local_settings (
   PRIMARY KEY(workspace_id,actor_id)
 ) STRICT;
 `;
+
+export const MODEL_SETTINGS_SCHEMA=`
+CREATE TABLE model_settings (
+ workspace_id TEXT NOT NULL REFERENCES workspaces(id), actor_id TEXT NOT NULL,
+ revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740991),
+ operation_id TEXT NOT NULL UNIQUE,
+ provider TEXT NOT NULL, model TEXT NOT NULL, route TEXT NOT NULL, saved_at TEXT NOT NULL,
+ PRIMARY KEY(workspace_id,actor_id,revision)
+) STRICT;
+CREATE TABLE model_checks (
+ sequence INTEGER PRIMARY KEY,
+ workspace_id TEXT NOT NULL, actor_id TEXT NOT NULL, revision INTEGER NOT NULL,
+ operation_id TEXT UNIQUE NOT NULL, started_at TEXT NOT NULL, finished_at TEXT, usage TEXT,
+ state TEXT NOT NULL CHECK(state IN ('balance','organization','summary','parameter','unknown','verified','credential','auth','model','quota','network','cancelled','failed')),
+ CHECK((finished_at IS NULL)=(state='unknown')),
+ FOREIGN KEY(workspace_id,actor_id,revision) REFERENCES model_settings(workspace_id,actor_id,revision)
+) STRICT;
+CREATE INDEX model_check_history ON model_checks(workspace_id,actor_id,revision,sequence);
+`;

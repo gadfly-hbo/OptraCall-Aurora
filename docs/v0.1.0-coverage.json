@@ -384,15 +384,17 @@
     },
     {
       "id": "PI0",
-      "title": "官方 Pi 1.4.0 与 Host 统一接入",
+      "title": "官方 Pi 1.10.0 与 Host 统一接入",
       "depends_on": [
         "OLOCAL",
         "I03B",
         "KLOCAL"
       ],
-      "status": "pending",
+      "status": "delivered",
       "acceptance": "官方精确发布/锁/实际版本、Interface v3、Host 注册新版 owner/profile、能力 port/Ref、集中 Provider/模型目录与安全凭据引用、配置快照、统一 native 历史/工具/取消/恢复/资源生命周期；IN01–07/实际消费者/第三合成接入。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/pi-host-runtime/result.md"
+      ]
     },
     {
       "id": "PIA",
@@ -759,7 +761,7 @@
     },
     {
       "path": "docs/engineering-workflow.md",
-      "sha256": "23cbbc6f2d805296e9aa79ea12ecca674ad49d2370f271b5de6edb42c708e092",
+      "sha256": "ede26188acf0d01a2e7b6aac848fb6c62e2a9aadcc8a16dd0095dd43a1cdbfa8",
       "kind": "integration",
       "requirement_column": 1,
       "id_pattern": "IN0[1-7](?=\\s|$)"
@@ -12108,8 +12110,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12137,8 +12141,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12166,8 +12172,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12195,8 +12203,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12224,8 +12234,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12253,8 +12265,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12714,8 +12728,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12743,8 +12759,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12772,8 +12790,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12801,8 +12821,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12830,8 +12852,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12859,8 +12883,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -18253,9 +18279,10 @@
           "PI0",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/olocal-settings/result.md"
+          "openspec/changes/olocal-settings/result.md",
+          "openspec/changes/pi-host-runtime/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -18284,9 +18311,10 @@
           "PI0",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/olocal-settings/result.md"
+          "openspec/changes/olocal-settings/result.md",
+          "openspec/changes/pi-host-runtime/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -18314,8 +18342,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -18342,8 +18372,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -18371,9 +18403,10 @@
           "PI0",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/olocal-settings/result.md"
+          "openspec/changes/olocal-settings/result.md",
+          "openspec/changes/pi-host-runtime/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -18402,9 +18435,10 @@
           "PI0",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/olocal-settings/result.md"
+          "openspec/changes/olocal-settings/result.md",
+          "openspec/changes/pi-host-runtime/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -18433,9 +18467,10 @@
           "PI0",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/olocal-settings/result.md"
+          "openspec/changes/olocal-settings/result.md",
+          "openspec/changes/pi-host-runtime/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -18465,9 +18500,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/semantic-index/source-matrix.md"
+          "openspec/changes/semantic-index/source-matrix.md",
+          "openspec/changes/pi-host-runtime/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19264,7 +19300,8 @@
         ],
         "status": "partial",
         "evidence": [
-          "openspec/changes/olocal-settings/result.md"
+          "openspec/changes/olocal-settings/result.md",
+          "openspec/changes/pi-host-runtime/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19297,7 +19334,8 @@
         ],
         "status": "partial",
         "evidence": [
-          "openspec/changes/olocal-settings/result.md"
+          "openspec/changes/olocal-settings/result.md",
+          "openspec/changes/pi-host-runtime/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19327,8 +19365,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -19446,7 +19486,8 @@
         ],
         "status": "partial",
         "evidence": [
-          "openspec/changes/olocal-settings/result.md"
+          "openspec/changes/olocal-settings/result.md",
+          "openspec/changes/pi-host-runtime/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19479,7 +19520,8 @@
         ],
         "status": "partial",
         "evidence": [
-          "openspec/changes/olocal-settings/result.md"
+          "openspec/changes/olocal-settings/result.md",
+          "openspec/changes/pi-host-runtime/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19512,7 +19554,8 @@
         ],
         "status": "partial",
         "evidence": [
-          "openspec/changes/olocal-settings/result.md"
+          "openspec/changes/olocal-settings/result.md",
+          "openspec/changes/pi-host-runtime/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -20328,8 +20371,10 @@
           "TASK-ALIGN",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。"
       }
     },
@@ -20555,8 +20600,10 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
       }
     },
@@ -21063,8 +21110,10 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
       }
     },
@@ -22844,8 +22893,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -22867,8 +22918,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -22890,8 +22943,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -22913,8 +22968,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -22936,8 +22993,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -22959,8 +23018,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -22982,8 +23043,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23141,8 +23204,10 @@
         "packages": [
           "PI0"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23363,8 +23428,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23389,10 +23456,11 @@
           "I03T",
           "PI0"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i03-task-management/acceptance-map.md",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160",
+          "openspec/changes/pi-host-runtime/source-matrix.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -23576,8 +23644,10 @@
         "packages": [
           "PI0"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -24022,8 +24092,10 @@
         "packages": [
           "PI0"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -24768,9 +24840,10 @@
           "OLOCAL",
           "PI0"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/olocal-settings/result.md"
+          "openspec/changes/olocal-settings/result.md",
+          "openspec/changes/pi-host-runtime/source-matrix.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -24991,7 +25064,8 @@
           "openspec/changes/accurate-material-references/result.md",
           "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688",
+          "openspec/changes/pi-host-runtime/source-matrix.md"
         ],
         "note": "原独立战略讨论owner/专业执行结构由CA覆盖，Case-S轻编辑/准确版/来源本地接缝已核。管理讨论统一官方Pi仍由PI0/PIA继续，未安装/调用Pi，不声明Runtime复用已交付；原旧验证及访问粒度保留。 REFS本地材料消费已交付；整行仍partial，市场或统一Pi消费者按原责任继续。"
       }
@@ -25154,8 +25228,10 @@
           "PI0",
           "CLOUD0"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -25200,8 +25276,10 @@
         "packages": [
           "PI0"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -25296,8 +25374,10 @@
         "packages": [
           "PI0"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -25318,8 +25398,10 @@
         "packages": [
           "PI0"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -25340,8 +25422,10 @@
         "packages": [
           "PI0"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/pi-host-runtime/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -25444,7 +25528,8 @@
         ],
         "status": "partial",
         "evidence": [
-          "openspec/changes/semantic-index/source-matrix.md"
+          "openspec/changes/semantic-index/source-matrix.md",
+          "openspec/changes/pi-host-runtime/source-matrix.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -25802,7 +25887,8 @@
         ],
         "status": "partial",
         "evidence": [
-          "openspec/changes/semantic-index/source-matrix.md"
+          "openspec/changes/semantic-index/source-matrix.md",
+          "openspec/changes/pi-host-runtime/source-matrix.md"
         ]
       },
       {

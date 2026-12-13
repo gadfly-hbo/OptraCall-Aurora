@@ -1,0 +1,20 @@
+/** Aurora's management subset of Interface v3. Only the Host can mint a reference. */
+export const AGENT_SESSION_INTERFACE_VERSION=3 as const;
+declare const authority:unique symbol;
+export type SessionRef<Owner>={readonly [authority]:Owner};
+export type Progress={type:'tool';name:string}|{type:'text';text:string}|{type:'preparing'|'closing'};
+export interface SessionEvent {requestId:string;progress:Progress}
+export interface TurnResult {text:string;usage?:{input:number;output:number;cacheRead:number;cacheWrite:number}}
+export interface ModelSnapshot {readonly provider:string;readonly model:string;readonly revision:number}
+export interface SessionLease {
+ readonly configuration:ModelSnapshot;
+ isCurrent():boolean;
+ turn(text:string):Promise<TurnResult>;
+}
+export interface AgentSessionPort<Owner>{
+ start(ref:SessionRef<Owner>,requestId:string,text:string):Promise<TurnResult>;
+ withSession<T>(ref:SessionRef<Owner>,requestId:string,action:(lease:SessionLease)=>Promise<T>):Promise<T>;
+ busy(ref:SessionRef<Owner>):boolean;
+ subscribe(ref:SessionRef<Owner>,listener:(event:SessionEvent)=>void):()=>void;
+ stop(ref:SessionRef<Owner>,requestId:string):Promise<boolean>;
+}

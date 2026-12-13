@@ -177,7 +177,7 @@ export function createManagementClient(fetchRequest: typeof fetch = globalThis.f
     }
     if (!validate(value)) throw new ManagementClientError(payload ? 'OUTCOME_UNKNOWN' : 'INVALID_RESPONSE', response.status);
     const receipt=record(value)&&value.contract==='aurora.operation/1'?value.item:value;
-    const privateWrite=record(receipt)&&(receipt.contract==='aurora.brief-draft-mutation/1'||receipt.contract==='aurora.local-settings/1');
+    const privateWrite=path.startsWith('/api/workspace/model')||record(receipt)&&(receipt.contract==='aurora.model-settings/1'||receipt.contract==='aurora.model-check/1'||receipt.contract==='aurora.brief-draft-mutation/1'||receipt.contract==='aurora.local-settings/1');
     if(!privateWrite&&record(value)&&record(payload)&&str(payload.workspaceId)&&id(payload.operationId)&&(value.operationId===payload.operationId||['aurora.mutation/1','aurora.task-mutation/1'].includes(String(value.contract))))announceLocalChange(payload.workspaceId);
     else if(!privateWrite&&record(value)&&value.contract==='aurora.operation/1'&&value.state==='committed'&&str(value.workspaceId))announceLocalChange(value.workspaceId);
     return value;

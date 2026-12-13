@@ -1,3 +1,4 @@
+import {ModelSettings} from './model-settings.tsx';
 import {SemanticStatus} from './semantic-search.tsx';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {validValues,type LocalSettings,type LocalValues,type SaveSettings} from '../shared/local-settings.ts';
@@ -189,16 +190,11 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
    <div className="ol-body">{recovery}
    {!base&&!error&&<p role="status">正在读取本地偏好…</p>}
    {section===0&&<>
-    <Card title="管理辅助配置" intro="个人默认配置用于下一次请求，在途请求保留原配置。" status="模型未连接">
+    <Card title="管理辅助配置" intro="个人默认配置用于下一次请求，在途请求保留原配置。">
      {base&&<form onSubmit={e=>{e.preventDefault();void save('save');}}>
-      <div className="ol-grid">
+      <ModelSettings w={w} a={a} nameActions={dirty||base.savedAt?actions:null}>
        <label className="field"><span>助手显示名称</span><input value={draft.assistant} disabled={disabled} maxLength={80} placeholder="管理助手" onChange={e=>change({assistant:e.target.value})}/><small>选填，仅改变名称。提供方和模型单独配置。</small></label>
-       <label className="field"><span>模型提供方</span><select disabled><option>暂未配置</option></select></label>
-       <label className="field"><span>模型标识</span><input disabled value="尚未选择" readOnly/></label>
-       <label className="field"><span>凭据状态</span><input disabled value="未配置" readOnly/></label>
-      </div>
-      <details><summary>高级连接选项</summary><p>兼容服务地址与连接校验尚未开放。此处不收集密钥，也不会发起模型请求。</p></details>
-      {actions}
+      </ModelSettings>
      </form>}
     </Card>
     <Card title="同一个管理助手" intro="本地任务和知识管理无需先配置模型。" status="尚未接入">

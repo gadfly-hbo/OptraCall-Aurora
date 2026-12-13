@@ -1,0 +1,161 @@
+import {join} from 'node:path';
+import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import type {Context,Runtime} from './domain.ts';
+import type {Route} from './routes.ts';
+import type {ModelSnapshot,TurnResult} from './port.ts';
+import type {ModelRoute} from '../../shared/model-settings.ts';
+
+export interface BoundModel extends ModelSnapshot {connection:Route;credential:string}
+type Pi=typeof import('@earendil-works/pi-coding-agent');
+type Tools=NonNullable<Parameters<Pi['createAgentSession']>[0]>['customTools'];
+export interface NativeSession {
+ manager:ReturnType<Pi['SessionManager']['create']>;
+ systemPrompt:string;
+ tools?:Tools;
+}
+async function load(dir:string){
+ const pi=await import('@earendil-works/pi-coding-agent');
+ if(pi.VERSION!=='1.10.0')throw Error('VERSION');
+ const models=await pi.ModelRuntime.create({authPath:join(dir,'auth.json'),modelsStorePath:join(dir,'models'),
+  modelsPath:null,refreshOnCreate:false,allowModelNetwork:false});
+ return {pi,models};
+}
+let catalog:Promise<ModelRoute['models']>|undefined;
+async function officialModels(){
+ const dir=mkdtempSync(join(tmpdir(),'aurora-catalog-'));
+ try{
+  const {models}=await load(dir);
+  return models.getModels('openai').filter(m=>m.baseUrl==='https://api.openai.com/v1'&&m.input.includes('text')&&
+   ['openai-responses','openai-completions'].includes(m.api)).map(({id,name})=>({id,name}));
+ }finally{rmSync(dir,{recursive:true,force:true});}
+}
+export async function listRoutes(routes:Route[]):Promise<ModelRoute[]>{
+ const official=await (catalog??=officialModels().catch(error=>{catalog=undefined;throw error;}));
+ return routes.map(({provider,label,baseUrl,route,customModel,credential})=>({provider,label,baseUrl,route,
+  available:credential.available(),models:customModel?[{id:customModel,name:customModel}]:official}));
+}
+function failure(status:number,detail=''){
+ if(/insufficient_quota|billing quota|current quota|run out of credits/i.test(detail))return Error('BALANCE');
+ if(/organization must be verified|verify your organization/i.test(detail))return Error('ORGANIZATION');
+ if(/model_not_found|does not have access to model|model .+ does not exist/i.test(detail))return Error('MODEL');
+ if(/reasoning.summary|reasoning summaries/i.test(detail))return Error('SUMMARY');
+ if(/unsupported_parameter|unsupported_value|unknown parameter|invalid_request_error/i.test(detail))return Error('PARAMETER');
+ if(status===401||status===403)return Error('AUTH');
+ if(status===429||status===402)return Error('QUOTA');
+ if(status===400||status===404||status===422)return Error('MODEL');
+ return Error(status===0||status>=500||status===408?'NETWORK':'FAILED');
+}
+
+/** Only Host constructs sessions. Never load interactive Pi resources, user defaults or shell tools. */
+export async function openRuntime(config:BoundModel,ctx:Context,native?:NativeSession):Promise<Runtime>{
+ const dir=mkdtempSync(join(tmpdir(),'aurora-model-'));
+ const {provider,model:id,connection}=config;
+ let session:Awaited<ReturnType<Pi['createAgentSession']>>['session']|undefined;
+ let unsubscribe:(()=>void)|undefined,aborting:Promise<void>|undefined,status=0;
+ const abort=()=>{if(session&&!aborting){aborting=session.abort();void aborting.catch(()=>{});}};
+ async function close(){
+  ctx.signal.removeEventListener('abort',abort);
+  if(session){
+   if(session.isStreaming)abort();
+   await aborting;await session.waitForIdle();
+   unsubscribe?.();session.dispose();session=undefined;
+  }
+  rmSync(dir,{recursive:true,force:true});
+ }
+ try{
+  const {pi,models}=await load(dir);
+  ctx.signal.throwIfAborted();
+  if(connection.customModel){
+   models.registerProvider(provider,{baseUrl:connection.baseUrl,api:'openai-completions',apiKey:'runtime-only',
+    models:[{id:connection.customModel,name:connection.customModel,reasoning:false,input:['text'],
+     contextWindow:8192,maxTokens:1024,cost:{input:0,output:0,cacheRead:0,cacheWrite:0}}]});
+  }
+  const model=models.getModel(provider,id);
+  if(!model||model.provider!==connection.provider||model.baseUrl!==connection.baseUrl||model.id!==id)throw Error('MODEL');
+  await models.setRuntimeApiKey(provider,config.credential);
+  const auth=(await models.getAuth(model))?.auth;
+  if(auth?.apiKey!==config.credential||(auth.baseUrl&&auth.baseUrl!==connection.baseUrl))throw Error('CREDENTIAL');
+  const cwd=native?.manager.getCwd()??dir;
+  const settingsManager=pi.SettingsManager.inMemory({cacheWarming:'off',defaultProjectTrust:'never',
+   retry:{enabled:false,provider:{maxRetries:0,timeoutMs:45000}},compaction:{enabled:!!native}});
+  let providerFailure:Error|undefined;
+  const systemPrompt=native?.systemPrompt??'Reply only OK. Connection check. No tools.';
+  const resourceLoader=new pi.DefaultResourceLoader({cwd,agentDir:dir,settingsManager,
+   noExtensions:true,disabledBuiltinExtensions:['mcp'],noSkills:true,noPromptTemplates:true,noThemes:true,noContextFiles:true,
+   systemPrompt,
+   appendSystemPromptOverride:()=>[],
+   extensionFactories:[api=>{
+    api.on('before_agent_start',()=>({systemPrompt}));
+    api.on('message_end',({message})=>{
+     if(message.role!=='assistant'||!message.errorMessage)return;
+     providerFailure=failure(status,message.errorMessage);
+     return {message:{...message,errorMessage:providerFailure.message}};
+    });
+    api.on('after_provider_response',event=>{status=event.status;});
+    api.on('before_provider_request',event=>{
+     if(model.api==='openai-responses'&&event.payload&&typeof event.payload==='object')
+      return {...event.payload,max_output_tokens:native?1536:160,store:false};
+     return event.payload;
+    });
+   }]});
+  await resourceLoader.reload();
+  ctx.signal.throwIfAborted();
+  const customTools=native?.tools??[],tools=customTools.map(t=>t.name);
+  if(tools.some(name=>!/^aurora_[a-z0-9_]+$/u.test(name)))throw Error('FORBIDDEN');
+  const opened=await pi.createAgentSession({cwd,agentDir:dir,modelRuntime:models,model,settingsManager,resourceLoader,
+   sessionManager:native?.manager??pi.SessionManager.inMemory(cwd),thinkingLevel:model.reasoning&&model.thinkingLevelMap?.off===null?'minimal':'off',
+   noTools:tools.length?'builtin':'all',tools,customTools});
+  session=opened.session;
+  if(opened.modelFallbackMessage||session.model?.id!==id||session.model?.provider!==provider||
+   session.getActiveToolNames().sort().join()!==tools.sort().join())throw Error('MODEL');
+  unsubscribe=session.subscribe(e=>{
+   if(e.type==='message_update'&&e.assistantMessageEvent.type==='text_delta')ctx.emit({type:'text',text:e.assistantMessageEvent.delta});
+   if(e.type==='tool_execution_start')ctx.emit({type:'tool',name:e.toolName});
+  });
+  ctx.signal.addEventListener('abort',abort,{once:true});ctx.signal.throwIfAborted();
+  return {close,async turn(text):Promise<TurnResult>{
+   if(!session||!ctx.isCurrent())throw Error('CANCELLED');
+   status=0;providerFailure=undefined;
+   const before=session.messages.at(-1);
+   try{await session.prompt(text,{expandPromptTemplates:false});await session.waitForIdle();}
+   catch{throw failure(status);}
+   const last=session.messages.at(-1);
+   if(!last||last===before||last.role!=='assistant'||last.stopReason!=='stop'||!ctx.isCurrent())throw providerFailure??failure(status);
+   const response=last.content.flatMap(part=>part.type==='text'?[part.text]:[]).join('');
+   if(!response.trim())throw Error('FAILED');
+   const {input,output,cacheRead,cacheWrite}=last.usage;
+   return {text:response,usage:{input,output,cacheRead,cacheWrite}};
+  }};
+ }catch(error){
+  await close();
+  throw Error(error instanceof Error&&['CREDENTIAL','MODEL','VERSION','FORBIDDEN'].includes(error.message)?error.message:'FAILED');
+ }
+}
+
+export async function nativeManager(dir:string,conversation:string,file?:string){
+ const {SessionManager,parseSessionEntries,CURRENT_SESSION_VERSION}=await import('@earendil-works/pi-coding-agent');
+ if(!file)return SessionManager.create(dir,dir,{id:conversation});
+ // Pi can skip malformed JSONL or rewrite older headers on open. Establish eligibility first.
+ const raw=readFileSync(file,'utf8'),entries=parseSessionEntries(raw),header=entries[0];
+ if(!raw.endsWith('\n')||entries.length!==raw.split('\n').length-1||header?.type!=='session'||
+    header.version!==CURRENT_SESSION_VERSION||header.id!==conversation||header.cwd!==dir||header.parentSession)throw Error('HISTORY');
+ const ids=new Set<string>();
+ for(const entry of entries.slice(1)){
+  if(entry.type==='session'||!entry.id||ids.has(entry.id)||entry.parentId!==null&&!ids.has(entry.parentId))throw Error('HISTORY');
+  ids.add(entry.id);
+ }
+ return SessionManager.open(file,dir,dir);
+}
+
+export function contextTool(read:()=>Promise<string>,ctx:Context):NonNullable<Tools>[number]{
+ return {name:'aurora_read_context',label:'读取当前资料',description:'读取当前对话已选定且仍获准的管理资料。',
+  parameters:{type:'object',properties:{},additionalProperties:false} as NonNullable<Tools>[number]['parameters'],
+  async execute(_call,_params,signal){
+   if(!ctx.isCurrent()||signal?.aborted)throw Error('CANCELLED');
+   let text:string;
+   try{text=await read();}catch{throw Error('资料不可用');}
+   if(!ctx.isCurrent()||signal?.aborted)throw Error('CANCELLED');
+   return {content:[{type:'text',text}],details:{}};
+  }};
+}

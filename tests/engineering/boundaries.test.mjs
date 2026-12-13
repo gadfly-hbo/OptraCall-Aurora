@@ -62,3 +62,34 @@ test('I03B: only the reviewed Markdown leaf can import Marked/CJK; arbitrary cli
  await writeFile(join(root,'src/client/other.ts'),'');await writeFile(leaf,"import x from 'marked/internal';");assert((await inspectBoundaries(root)).some(p=>p.includes('marked/internal')));
  }finally{await rm(root,{recursive:true,force:true});}
 });
+
+test('IN07 exact SDK may load only in the Host adapter, credentials and registration stay inside the Host',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'aurora-in07-'));
+  try{
+    const dir=join(root,'src/server/pi'),feature=join(root,'src/server/feature.ts');
+    await mkdir(dir,{recursive:true});
+    for(const name of ['sdk','credentials','domain','host','port'])await writeFile(join(dir,name+'.ts'),'export {};');
+    await writeFile(join(dir,'sdk.ts'),"export const load=()=>import('@earendil-works/pi-coding-agent');");
+    await writeFile(feature,"import type { SessionRef } from './pi/port.ts';");
+    assert.deepEqual(await inspectBoundaries(root),[]);
+    for(const code of [
+      "import {createAgentSession} from '@earendil-works/pi-coding-agent';",
+      "export * from '@earendil-works/pi-agent-core';",
+      "import('@earendil-works/pi-ai');",
+      "const pi=require('@earendil-works/pi-coding-agent/dist/core/sdk.js');",
+      "import * as sdk from './pi/sdk.ts';",
+      "import './pi/credentials.ts';",
+      "import './pi/host.ts';",
+      "import './pi/domain.ts';",
+      "import {createRequire} from 'node:module';",
+      "import '/tmp/pi-test.mjs';",
+    ]){
+      await writeFile(feature,code);
+      assert.ok((await inspectBoundaries(root)).length>0,code);
+    }
+    await writeFile(feature,"import type { SessionRef } from './pi/port.ts';");
+    assert.deepEqual(await inspectBoundaries(root),[]);
+    await writeFile(join(dir,'sdk.ts'),"import '@earendil-works/pi-ai';");
+    assert.ok((await inspectBoundaries(root)).length>0);
+  }finally{await rm(root,{recursive:true,force:true});}
+});

@@ -43,3 +43,6 @@
  .ol-card>header,.ol-card>div {padding:17px}
  .ol-card>header {flex-wrap:wrap}
 }
+.ol-card details[open] .ol-grid {margin-top:16px}
+.ol-model-state {display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 14px;border-top:1px solid var(--line);padding-top:14px;margin-top:17px}
+.ol-model-state>div {min-width:0}

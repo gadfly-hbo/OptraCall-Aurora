@@ -1,0 +1,63 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {DatabaseSync} from 'node:sqlite';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {openWorkspaceStore} from '../../src/server/storage.ts';
+import {hasExpectedSchema} from '../../src/server/root-schema.ts';
+
+const actor={kind:'local' as const,id:'local:9876',name:'离线验证'};
+test('O01/06 config CAS, isolated receipt and versioned check intent survive reopen without resending',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'aurora-model-'));
+ let store=openWorkspaceStore(dir);
+ t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});
+ const w=store.workspace.id,a=store.forActor(actor),settings=a.modelSettings;
+ const input={workspaceId:w,actorId:actor.id,operationId:randomUUID(),expectedRevision:0,provider:'openai',model:'gpt-5-mini',route:'official'};
+ assert.equal(settings.read(),null);
+ for(const bad of [{actorId:'local:0'},{model:''},{credential:'invalid'},{baseUrl:'https://invalid.test'},{route:'../path'},{workspaceId:randomUUID()}])
+  assert.throws(()=>settings.save({...input,...bad}));
+ const saved=settings.save(input);
+ assert.equal(saved.revision,1);assert.deepEqual(a.operationResult(w,input.operationId),saved);
+ assert.throws(()=>settings.save({...input,operationId:randomUUID()}),/REVISION_CONFLICT/);
+ assert.throws(()=>settings.save({...input,model:'other'}),/OPERATION_CONFLICT/);
+ const begin={operationId:randomUUID(),workspaceId:w,actorId:actor.id,expectedRevision:1};
+ assert.equal(settings.begin(begin).dispatch,true);assert.equal(settings.begin(begin).dispatch,false);
+ assert.equal(settings.latest(1)?.state,'unknown');
+ const b=store.forActor({...actor,id:'local:9877'});
+ assert.equal(b.modelSettings.read(),null);assert.equal(b.modelSettings.attempt(begin.operationId),null);
+ assert.throws(()=>b.modelSettings.finish(begin.operationId,'verified'));
+ const latest=settings.save({...input,model:'new',operationId:randomUUID(),expectedRevision:1});
+ settings.finish(begin.operationId,'verified');
+ assert.equal(settings.latest(2),null);assert.equal(settings.latest(1)?.state,'verified');
+ assert.throws(()=>settings.finish(begin.operationId,'network'));
+ const unknown={...begin,expectedRevision:2,operationId:randomUUID()};settings.begin(unknown);
+ store.close();store=openWorkspaceStore(dir);
+ const again=store.forActor(actor).modelSettings;
+ assert.equal(again.begin(unknown).dispatch,false);assert.equal(again.latest(2)?.state,'unknown');
+ assert.equal(again.begin(begin).dispatch,false);assert.equal(again.attempt(begin.operationId)?.state,'verified');
+ assert.deepEqual(again.save(input),saved);assert.deepEqual(again.read(),latest);
+ const db=new DatabaseSync(join(dir,'aurora.sqlite'));t.after(()=>db.close());
+ db.exec("CREATE TRIGGER fail BEFORE INSERT ON model_settings BEGIN SELECT RAISE(ABORT,'write failed');END;");
+ const failed={...input,operationId:randomUUID(),expectedRevision:2};
+ assert.throws(()=>again.save(failed));assert.deepEqual(again.read(),latest);
+ assert.equal(store.forActor(actor).operationResult(w,failed.operationId),null);
+});
+
+test('O06 v26 with saved preferences and receipt migrates additively',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'aurora-model26-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const s=openWorkspaceStore(dir),w=s.workspace.id,op=randomUUID();
+ const saved=s.forActor(actor).localSettings.save({workspaceId:w,actorId:actor.id,expectedRevision:0,operationId:op,assistant:'小助手',recipient:'',channel:'manual'});
+ s.close();
+ const db=new DatabaseSync(join(dir,'aurora.sqlite'));
+ db.exec('DROP TABLE IF EXISTS model_checks;DROP TABLE IF EXISTS model_settings;PRAGMA user_version=26');
+ assert(hasExpectedSchema(db,26));db.close();
+ const next=openWorkspaceStore(dir);t.after(()=>next.close());
+ const a=next.forActor(actor);
+ assert.deepEqual(a.operationResult(w,op),saved);assert.equal(a.localSettings.read(w).assistant,saved.assistant);
+ assert.equal(a.modelSettings.read(),null);
+ const check=new DatabaseSync(join(dir,'aurora.sqlite'),{readOnly:true});t.after(()=>check.close());
+ assert(hasExpectedSchema(check,27));assert.deepEqual(check.prepare('PRAGMA foreign_key_check').all(),[]);
+});

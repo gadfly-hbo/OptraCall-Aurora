@@ -24,6 +24,10 @@ export async function inspectBoundaries(root) {
     const imports = [];
     const visit = (node) => {
       if (['ImportDeclaration', 'ExportNamedDeclaration', 'ExportAllDeclaration'].includes(node.type) && node.source) imports.push(node.source);
+      if (node.type === 'TSExternalModuleReference') imports.push(node.expression);
+      if (node.type === 'MemberExpression' && ['getBuiltinModule','createRequire'].includes(node.property?.name ?? node.property?.value)) {
+        problems.push(`${path}: alternate module loading is outside the Host contract`);
+      }
       if (node.type === 'ImportExpression' || node.type === 'TSImportType') {
         const source = node.source ?? node.argument;
         if (source?.type !== 'StringLiteral') problems.push(`${path}: computed module loading is not checked`);
@@ -46,15 +50,20 @@ export async function inspectBoundaries(root) {
         problems.push(`${path}: absolute or URL module imports are outside the checked source boundary: ${specifier}`);
         continue;
       }
-      if (specifier.startsWith('@mariozechner/pi-') || specifier === 'semantica') {
-        problems.push(`${path}: ${specifier} requires the future approved unified integration contract`);
+      if (path === 'server/pi/sdk.ts' && specifier === '@earendil-works/pi-coding-agent') continue;
+      if (/^@(mariozechner|earendil-works)\/pi-/i.test(specifier) || ['node:module','module','semantica'].includes(specifier)) {
+        problems.push(`${path}: ${specifier} is outside the approved integration contract`);
         continue;
       }
       if (specifier.startsWith('.')) {
         const target = resolve(dirname(file), specifier);
         const targetPath = relative(sourceRoot, target).split(sep).join('/');
         const targetLayer = targetPath.split('/')[0];
-        if (targetPath.startsWith('../') || targetPath === '..' || !['client', 'server', 'shared'].includes(targetLayer) || (targetLayer !== layer && targetLayer !== 'shared')) {
+        const privatePi = targetPath.startsWith('server/pi/') && targetPath !== 'server/pi/port.ts';
+        const hostEntry = path === 'server/local-host.ts' && targetPath === 'server/pi/host.ts';
+        if (privatePi && !hostEntry && !path.startsWith('server/pi/')) {
+          problems.push(`${path}: only Host can bind Pi resources: ${specifier}`);
+        } else if (targetPath.startsWith('../') || targetPath === '..' || !['client', 'server', 'shared'].includes(targetLayer) || (targetLayer !== layer && targetLayer !== 'shared')) {
           problems.push(`${path}: forbidden relative import ${specifier}`);
         } else {
           try { if (!(await stat(target)).isFile()) throw new Error(); }
