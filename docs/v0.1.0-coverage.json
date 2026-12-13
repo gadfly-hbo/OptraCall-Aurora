@@ -367,9 +367,12 @@
         "MAIL",
         "I06F"
       ],
-      "status": "pending",
+      "status": "delivered",
       "acceptance": "四分区真实设置、协作偏好仅未选新稿预填、设备主题、保存/空间不足/权限失败状态、诊断与生产隔离；无正式清空、无多人/多设备同步扩张。模型/云/渠道子项分别等 PI0/CLOUD0/MARKET。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/olocal-settings/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/78"
+      ]
     },
     {
       "id": "PI0",
@@ -18064,8 +18067,10 @@
           "PI0",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -18093,8 +18098,10 @@
           "PI0",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -18178,8 +18185,10 @@
           "PI0",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -18207,8 +18216,10 @@
           "PI0",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -18236,8 +18247,10 @@
           "PI0",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -18294,8 +18307,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -18405,8 +18420,10 @@
           "OLOCAL",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -18434,8 +18451,10 @@
           "I04H",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -18463,8 +18482,10 @@
           "MARKET",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -18492,8 +18513,10 @@
           "OLOCAL",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -18519,8 +18542,10 @@
           "OLOCAL",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -18548,8 +18573,10 @@
           "MARKET",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -18578,8 +18605,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -18816,8 +18845,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -19043,8 +19074,10 @@
           "PI0",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -19074,8 +19107,10 @@
           "PI0",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -19132,8 +19167,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -19219,8 +19256,10 @@
           "PI0",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -19250,8 +19289,10 @@
           "PI0",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -19281,8 +19322,10 @@
           "PI0",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -19310,8 +19353,10 @@
           "RELEASE",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -24429,7 +24474,7 @@
       ],
       "status": "pending",
       "evidence": [],
-      "source_access": "report_included; implementation_not_yet_checked_for_this_slice",
+      "source_access": "ModelSettings.tsx verified at 418a8f8a2d6c627cd1984a4e87924b1349228bb2; PI0 integration pending",
       "current": {
         "disposition": "retained",
         "clauses": [],
@@ -24437,8 +24482,10 @@
           "OLOCAL",
           "PI0"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/olocal-settings/result.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -25439,10 +25486,11 @@
           "STAR",
           "OLOCAL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/star/result.md",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/44#issuecomment-7589353702"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/44#issuecomment-7589353702",
+          "openspec/changes/olocal-settings/result.md"
         ]
       },
       {

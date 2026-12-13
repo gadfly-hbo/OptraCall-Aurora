@@ -52,8 +52,15 @@ export type CollaborationController=ReturnType<typeof useCollaboration>;
 /** Ordinary drafts are never dispatched by loading them. A new baseline requires an explicit review. */
 export function useCollaborationDraft<T extends CollaborationInput>(actorId:string,scope:string,initial:T){
  const [tab]=useState(()=>{try{const key='aurora.collaboration.tab';let id=sessionStorage.getItem(key);if(!id){id=crypto.randomUUID();sessionStorage.setItem(key,id);}return id;}catch{return null;}}),key=`aurora.collaboration.${initial.workspaceId}.${initial.id}.${actorId}.${tab??'unavailable'}.${scope}.draft`;
- const [bad,setBad]=useState(!tab),[draft,setDraft]=useState<T>(()=>{try{const raw=localStorage.getItem(key);if(raw===null)return initial;const x:unknown=JSON.parse(raw);if(!v.record(x)||Object.keys(x).sort().join()!==Object.keys(initial).sort().join()||Object.keys(initial).some(k=>{const a=initial[k as keyof T],b=x[k];return a===null?b!==null&&(k==='occurredAt'?!v.str(b):!v.id(b)):Array.isArray(a)?!Array.isArray(b)||b.some(y=>!v.str(y)):typeof a!==typeof b;})||x.workspaceId!==initial.workspaceId||x.id!==initial.id||!v.id(x.operationId))throw Error();return {...x,...('requirementsConfirmed' in x?{requirementsConfirmed:false}:{})} as unknown as T;}catch{queueMicrotask(()=>setBad(true));return initial;}});
+ const restored=useRef(false);
+ const [bad,setBad]=useState(!tab),[draft,setDraft]=useState<T>(()=>{try{const raw=localStorage.getItem(key);if(raw===null)return initial;restored.current=true;const x:unknown=JSON.parse(raw);
+ // Old preparation drafts predate the local channel hint. Keep their original manual path.
+ if('localChannel' in initial&&v.record(x)){
+  if(!('localChannel' in x))x.localChannel='manual';
+  if(x.localChannel!=='manual'&&x.localChannel!=='copy')throw Error();
+ }
+ if(!v.record(x)||Object.keys(x).sort().join()!==Object.keys(initial).sort().join()||Object.keys(initial).some(k=>{const a=initial[k as keyof T],b=x[k];return a===null?b!==null&&(k==='occurredAt'?!v.str(b):!v.id(b)):Array.isArray(a)?!Array.isArray(b)||b.some(y=>!v.str(y)):typeof a!==typeof b;})||x.workspaceId!==initial.workspaceId||x.id!==initial.id||!v.id(x.operationId))throw Error();return {...x,...('requirementsConfirmed' in x?{requirementsConfirmed:false}:{})} as unknown as T;}catch{queueMicrotask(()=>setBad(true));return initial;}});
  function change(patch:Partial<T>){setDraft(old=>{const next={...old,...patch};try{if(bad||!tab)throw Error();localStorage.setItem(key,JSON.stringify(next));}catch{setBad(true);}return next;});}
  function clear(){try{localStorage.removeItem(key);}catch{setBad(true);}}
- return {draft,change,clear,bad};
+ return {draft,change,clear,bad,restored:restored.current};
 }

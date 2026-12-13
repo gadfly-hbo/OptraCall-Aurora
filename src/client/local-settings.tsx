@@ -1,0 +1,193 @@
+import {useEffect,useState,type ReactNode} from 'react';
+import {validValues,type LocalSettings,type LocalValues,type SaveSettings} from '../shared/local-settings.ts';
+import {checkSettings,readSettings,saveSettings,validInput} from './local-settings-api.ts';
+import {ManagementClientError} from './management-api.ts';
+import type {Theme} from './device-preferences.ts';
+import {Icon} from './ui.tsx';
+
+const sections=['AI 辅助','外部协作','知识云连接','本地数据'] as const;
+const icons=['sparkle','send','globe','archive'] as const;
+const channels={manual:'人工交接',copy:'复制任务说明书 / 本地导出'};
+const date=(s:string)=>new Intl.DateTimeFormat('zh-CN',{dateStyle:'long',timeStyle:'long'}).format(new Date(s));
+type Props={workspace:{id:string;name:string};actor:{id:string;name:string};theme:Theme;appearance():void};
+function Card({title,intro,status,children}:{title:string;intro:string;status?:string;children:ReactNode}){
+ return <section className="ol-card"><header><div><h2>{title}</h2><p>{intro}</p></div>{status&&<span className="badge subtle">{status}</span>}</header><div>{children}</div></section>;
+}
+function Row({name,text,state}:{name:string;text:string;state:ReactNode}){
+ return <div className="ol-row"><div><strong>{name}</strong><p>{text}</p></div><div>{state}</div></div>;
+}
+function exportText(values:LocalValues){
+ const text=['当前偏好输入 · 仅供本人留存','助手显示名称：'+values.assistant,'默认协作者提示：'+values.recipient,'默认交接方式：'+channels[values.channel]].join('\n');
+ const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='本地偏好输入.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+
+export function SettingsPage({workspace,actor,theme,appearance}:Props){
+ const w=workspace.id,a=actor.id,key='aurora.settings.'+w+'.'+a;
+ const [section,select]=useState(0),[base,setBase]=useState<LocalSettings|null>(null);
+ const [draft,edit]=useState<LocalValues>({assistant:'',recipient:'',channel:'copy'});
+ const [error,fail]=useState(''),[busy,working]=useState(false),[pending,track]=useState<SaveSettings|null>(null);
+ const [conflict,compare]=useState<LocalSettings|null>(null),[reload,retry]=useState(0),[missing,setMissing]=useState(false);
+ const [storageError,setStorageError]=useState(false);
+ const prefix=key+'.pending.';
+ function original(){
+  for(const k of Object.keys(localStorage)){
+   if(!k.startsWith(prefix))continue;
+   const x:unknown=JSON.parse(localStorage.getItem(k)??'null');
+   if(!validInput(x,w,a)||k!==prefix+x.operationId)throw Error();
+   return x;
+  }
+  return null;
+ }
+ useEffect(()=>{
+  const ctl=new AbortController();
+  void readSettings(w,a,ctl.signal).then(value=>{
+   if(ctl.signal.aborted)return;
+   setBase(value);edit(value);fail('');
+   try{
+    setStorageError(false);
+    const raw=sessionStorage.getItem(key+'.draft');
+    if(raw){
+     const x=JSON.parse(raw);
+     if(!x||typeof x.assistant!=='string'||x.assistant.length>80||typeof x.recipient!=='string'||x.recipient.length>200||
+       !['copy','manual'].includes(x.channel)||!Number.isSafeInteger(x.revision))throw Error();
+     edit({assistant:x.changedAssistant?x.assistant:value.assistant,recipient:x.changedRecipient?x.recipient:value.recipient,channel:x.changedChannel?x.channel:value.channel});
+     if(x.revision!==value.revision)compare(value);
+    }
+    const input=original();
+    track(input);
+    if(input){
+     if(!raw)edit(input);
+     compare(null);
+    }
+   }catch{setStorageError(true);}
+  }).catch(()=>{if(!ctl.signal.aborted)fail('暂时读不到本地偏好，未用默认值覆盖。');});
+  return ()=>ctl.abort();
+ },[w,a,reload]);
+ function remember(next:LocalValues,current:LocalSettings){
+  edit(next);
+  try{
+   if(next.assistant===current.assistant&&next.recipient===current.recipient&&next.channel===current.channel)sessionStorage.removeItem(key+'.draft');
+   else sessionStorage.setItem(key+'.draft',JSON.stringify({assistant:next.assistant,recipient:next.recipient,channel:next.channel,revision:current.revision,
+     changedAssistant:next.assistant!==current.assistant,changedRecipient:next.recipient!==current.recipient,changedChannel:next.channel!==current.channel}));
+  }catch{setStorageError(true);}
+ }
+ function change(patch:Partial<LocalValues>){if(base){remember({...draft,...patch},base);if(!conflict)fail('');}}
+ function release(input:SaveSettings){
+  try{
+   localStorage.removeItem(prefix+input.operationId);
+   const other=original();track(other);setMissing(false);
+   if(other)retry(n=>n+1);
+  }
+  catch{setStorageError(true);}
+ }
+ async function save(mode:'save'|'check'|'retry'){
+  if(!base||busy||conflict||mode==='save'&&(pending||storageError))return;
+  const input=pending??{workspaceId:w,actorId:a,operationId:crypto.randomUUID(),expectedRevision:base.revision,
+   assistant:section===0?draft.assistant.trim():base.assistant,recipient:section===1?draft.recipient.trim():base.recipient,channel:section===1?draft.channel:base.channel};
+  if(!validValues(input)){fail('请检查显示名称或协作者提示，使用不含控制字符的单行文字。');return;}
+  try{
+   const item=prefix+input.operationId,stored=localStorage.getItem(item);
+   if(stored!==null&&stored!==JSON.stringify(input))throw Error();
+   localStorage.setItem(item,JSON.stringify(input));
+  }catch{setStorageError(true);return;}
+  track(input);working(true);fail('');setMissing(false);
+  try{
+   const result=mode==='check'?await checkSettings(input):await saveSettings(input);
+   if(!result){setMissing(true);return;}
+   const current=mode==='save'?result:await readSettings(w,a);
+   const next={assistant:draft.assistant.trim()===result.assistant?current.assistant:draft.assistant,
+    recipient:draft.recipient.trim()===result.recipient?current.recipient:draft.recipient,channel:draft.channel===result.channel?current.channel:draft.channel};
+   setBase(current);remember(next,current);release(input);
+   if(current.revision!==result.revision)fail('原操作已经保存，此后又有更新。当前显示最新保存值和保留的输入。');
+  }catch(e){
+   if(mode==='check'||!(e instanceof ManagementClientError)||e.code==='OUTCOME_UNKNOWN'||(mode==='retry'&&e.code!=='REVISION_CONFLICT')){
+    fail('保存结果待核对。请检查本地空间和写入权限，恢复连接后核对原操作。');return;
+   }
+   release(input);
+   if(e.code==='REVISION_CONFLICT'){
+    try{compare(await readSettings(w,a));}
+    catch{fail('偏好版本已变化，暂时读不到最新值。请恢复连接后重试。');}
+   }else fail('未能保存。请检查本地可用空间和写入权限，修复后重试。');
+  }finally{working(false);}
+ }
+ const disabled=busy||!!pending||!base;
+ const dirty=base&&(section===0?draft.assistant!==base.assistant:draft.recipient!==base.recipient||draft.channel!==base.channel);
+ const status=busy?'正在保存或核对…':pending?'保存结果待核对':conflict?'当前输入待核对':dirty?'当前输入尚未保存':base?.savedAt?'已保存到本地 · '+date(base.savedAt):'尚未保存个人偏好';
+ const actions=<div className="ol-actions"><button type="submit" className="btn primary" disabled={disabled||!!conflict||storageError||!dirty}>{section===0?'保存辅助配置':'保存协作偏好'}</button><span role="status">{status}</span></div>;
+ const recovery=(error||pending||conflict||storageError)&&<div className="callout warning ol-recovery" role="alert">
+  {error&&<p>{error}</p>}
+  {!base&&error&&<button className="text-link" onClick={()=>retry(n=>n+1)}>重试读取</button>}
+  {storageError&&<p>当前标签页的偏好草稿或待核记录不可用。请导出当前输入，恢复浏览器存储后重新读取。<button className="text-link" onClick={()=>retry(n=>n+1)}>重新读取本地偏好</button></p>}
+  {conflict&&<><p>另一窗口已更新偏好。请核对最新内容后继续。助手显示名称为「{conflict.assistant||'空'}」，协作者提示为「{conflict.recipient||'空'}」，交接方式为「{channels[conflict.channel]}」。</p>
+   <button className="text-link" onClick={()=>{
+    const next={assistant:draft.assistant===base?.assistant?conflict.assistant:draft.assistant,
+     recipient:draft.recipient===base?.recipient?conflict.recipient:draft.recipient,
+     channel:draft.channel===base?.channel?conflict.channel:draft.channel};
+    setBase(conflict);remember(next,conflict);compare(null);fail('');
+   }}>保留输入并按最新版本编辑</button>
+   <button className="text-link" onClick={()=>{setBase(conflict);remember(conflict,conflict);compare(null);fail('');}}>放弃输入并采用最新值</button></>}
+  {pending&&!busy&&<><p>原偏好保存待核对 · 助手「{pending.assistant||'空'}」 · 协作者「{pending.recipient||'空'}」 · {channels[pending.channel]}</p><button className="text-link" onClick={()=>void save('check')}>核对原保存结果</button>
+   {missing&&<><p>暂未找到原回执。可用相同操作重新提交，不会重复保存。</p><button className="text-link" onClick={()=>void save('retry')}>重试原保存</button></>}</>}
+  {base&&!busy&&<button className="text-link" onClick={()=>exportText(draft)}>导出当前输入</button>}
+ </div>;
+ return <section className="ol-page">
+  <header><p className="eyebrow">WORKSPACE SETTINGS</p><h1>设置</h1><p>配置辅助环境、交接偏好与知识云连接，管理本地资料。</p></header>
+  <div className="ol-layout"><nav aria-label="设置分区">{sections.map((name,n)=><button key={name} aria-current={section===n?'page':undefined} onClick={()=>select(n)}><Icon name={icons[n]!}/>{name}</button>)}</nav>
+   <div className="ol-body">{recovery}
+   {!base&&!error&&<p role="status">正在读取本地偏好…</p>}
+   {section===0&&<>
+    <Card title="管理辅助配置" intro="个人默认配置用于下一次请求，在途请求保留原配置。" status="模型未连接">
+     {base&&<form onSubmit={e=>{e.preventDefault();void save('save');}}>
+      <div className="ol-grid">
+       <label className="field"><span>助手显示名称</span><input value={draft.assistant} disabled={disabled} maxLength={80} placeholder="管理助手" onChange={e=>change({assistant:e.target.value})}/><small>选填，仅改变名称。提供方和模型单独配置。</small></label>
+       <label className="field"><span>模型提供方</span><select disabled><option>暂未配置</option></select></label>
+       <label className="field"><span>模型标识</span><input disabled value="尚未选择" readOnly/></label>
+       <label className="field"><span>凭据状态</span><input disabled value="未配置" readOnly/></label>
+      </div>
+      <details><summary>高级连接选项</summary><p>兼容服务地址与连接校验尚未开放。此处不收集密钥，也不会发起模型请求。</p></details>
+      {actions}
+     </form>}
+    </Card>
+    <Card title="同一个管理助手" intro="本地任务和知识管理无需先配置模型。" status="尚未接入">
+     <p>管理助手用于梳理背景、写清要求和准备草稿。研究、分析与交付由外部协作者完成。</p>
+    </Card></>}
+   {section===1&&<>
+    <Card title="外部协作偏好" intro="协作者自选执行工具，Aurora 管理交接、交付与验收。">
+     {base&&<form onSubmit={e=>{e.preventDefault();void save('save');}}>
+      <div className="ol-grid">
+       <label className="field"><span>默认协作者提示</span><input disabled={disabled} value={draft.recipient} placeholder="团队、外部 Agent 或人工名称" maxLength={200} onChange={e=>change({recipient:e.target.value})}/><small>提示文字不代表身份或授权。</small></label>
+       <label className="field"><span>默认交接方式</span><select disabled={disabled} value={draft.channel} onChange={e=>change({channel:e.target.value==='copy'?'copy':'manual'})}><option value="copy">{channels.copy}</option><option value="manual">{channels.manual}</option><option disabled>GitHub 任务市场 · 未连接</option></select></label>
+      </div>
+      <p className="callout">只预填新交接草稿中尚未选择的字段。你可以修改，已有稿件和准确交接保持原样。</p>
+      {actions}
+      <p>仅用于你在「{workspace.name}」中的交接。保存不会发送任务、领取、改派、启动外部 Agent 或授予知识访问。</p>
+     </form>}
+    </Card>
+    <Card title="交接渠道与身份" intro="渠道连接与默认偏好分开，离线也能准备交接。">
+     <Row name={channels.copy} text="复制准确要求或导出 Markdown 材料。" state="本地可用"/>
+     <Row name="人工交接" text="在任务内核对接收对象、材料范围和实际提供情况。" state="本地可用"/>
+     <Row name="GitHub 任务市场" text="尚未连接账号和目标仓库。" state="未连接"/>
+    </Card></>}
+   {section===2&&<>
+    <Card title="知识云连接" intro="本地管理、云端供给和执行渠道分别配置。" status="未连接">
+     <Row name="云端账号与空间" text="未连接服务，尚无校验时间。" state="未配置"/>
+     <Row name="知识同步" text="可继续在本地整理知识。不会自动上传或重发。" state="尚未接入"/>
+    </Card>
+    <Card title="连接校验与外部读取" intro="云端身份、正文可读、调用资格和索引就绪分别核对。">
+     <Row name="正文与索引服务" text="发布范围与生效版本以各条知识的提供记录为准。" state="未校验"/>
+     <Row name="只读 MCP" text="未配置读取地址。连接本身不授予资料访问权限。" state="未连接"/>
+    </Card></>}
+   {section===3&&<>
+    <Card title="本地保存与范围" intro={'当前工作空间 · '+workspace.name}>
+     <Row name="本机应用数据目录" text="业务记录、准确版本和关系保存在本机 aurora.sqlite，已接收的原件由本机 contents 文件目录管理。" state="本地存储"/>
+     <Row name="个人偏好" text={base?.savedAt?'最近成功保存偏好 · '+date(base.savedAt):base?'尚未保存个人偏好':'保存时间待核对'} state={pending?'结果待核对':base?'本空间本人':'暂不可读'}/>
+     <Row name="设备外观" text={'当前主题 · '+({system:'跟随系统',light:'浅色',dark:'深色'})[theme]+'。仅保存在当前浏览器。'} state={<button className="btn secondary small" onClick={appearance}>调整外观</button>}/>
+    </Card>
+    <Card title="本地业务备份" intro="业务记录、准确版本、关系和原件需一起核对。" status="尚未接入">
+     <p>导出偏好输入只保留文字。知识云不会自动备份整个工作空间。当前没有整库恢复或清空入口。</p>
+    </Card></>}
+   </div>
+  </div>
+ </section>;
+}

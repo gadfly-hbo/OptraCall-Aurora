@@ -1,0 +1,144 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync,existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {chromium} from 'playwright';
+import {mailHost} from './mail-host.mjs';
+
+async function fixture(t){
+ const dir=mkdtempSync(join(tmpdir(),'aurora-local-settings-')),host=await mailHost(dir);
+ let browser;
+ t.after(async()=>{try{await browser?.close();}finally{await host.close();rmSync(dir,{recursive:true,force:true});}});
+ const executablePath=process.env.AURORA_BROWSER_EXECUTABLE??(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined);
+ browser=await chromium.launch({headless:true,...(executablePath?{executablePath}:{})});
+ const context=await browser.newContext({viewport:{width:1440,height:1000},timezoneId:'Asia/Shanghai'});const page=await context.newPage();
+ page.setDefaultTimeout(8000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));t.after(()=>assert.deepEqual(errors,[]));
+ const button=name=>page.getByRole('button',{name,exact:true});
+ await page.goto(host.origin+'/tasks');
+ await button('设置').click();
+ await page.getByRole('heading',{name:'设置',exact:true}).waitFor();
+ return {page,button,origin:host.origin};
+}
+
+test('O01/03 initial handoff uses personal hints once, preserves intentionally cleared draft and returns to Task',async t=>{
+ const {page,button,origin}=await fixture(t);
+ assert.equal(await button('AI 辅助').getAttribute('aria-current'),'page');
+ await page.getByLabel('助手显示名').fill('晴空');await button('保存辅助配置').click();
+ await page.getByText(/已保存到本地 ·/).waitFor();
+ await button('外部协作').click();await page.getByLabel('默认协作者提示').fill('资料组');
+ await page.getByLabel('默认交接方式').selectOption('manual');
+ await button('保存协作偏好').click();await page.getByText(/已保存到本地 ·/).waitFor();
+ await page.reload();assert.equal(await page.getByLabel('助手显示名').inputValue(),'晴空');
+ await button('返回上个位置').click();await page.waitForURL(origin+'/tasks');
+ const m=await page.request.get(origin+'/api/management').then(r=>r.json());
+ const task=await page.request.post(origin+'/api/tasks',{headers:{Origin:origin,'X-Aurora-Request':'1'},data:{
+  workspaceId:m.workspace.id,operationId:crypto.randomUUID(),name:'整理访谈记录',initialBrief:{body:'汇总本次调研',references:[],providedBy:''}}}).then(r=>r.json());
+ const open=async()=>{await page.goto(origin+'/tasks/'+task.item.id);await button('外发与进展').click();await button('外发任务').click();};
+ await open();
+ const name=page.locator('[name=handoffRecipient]'),channel=page.locator('[name=handoffChannel]');
+ await page.waitForFunction(()=>document.querySelector('[name=handoffRecipient]')?.value==='资料组');
+ assert.equal(await channel.inputValue(),'manual');assert.equal(await page.locator('[name=handoffVisibility]').inputValue(),'restricted');
+ await name.fill('');await channel.selectOption('copy');await page.keyboard.press('Escape');
+ await button('设置').click();await button('外部协作').click();await page.getByLabel('默认协作者提示').fill('其他组');
+ await button('保存协作偏好').click();await page.getByText(/已保存到本地 ·/).waitFor();
+ await open();assert.equal(await name.inputValue(),'');assert.equal(await channel.inputValue(),'copy');
+});
+
+test('O06 unknown result survives reopen and checks original, conflict and storage failure keep editable input',async t=>{
+ const {page,button,origin}=await fixture(t);
+ const url='**/api/workspace/local-settings',input=page.getByLabel('助手显示名');
+ let sent=0;
+ await page.route(url,async route=>{
+  if(route.request().method()==='POST'){sent++;await route.fetch();return route.abort();}
+  return route.continue();
+ });
+ await input.fill('已提交待核');await button('保存辅助配置').click();await button('核对原保存结果').waitFor();
+ await page.reload();await button('核对原保存结果').click();await page.getByText(/已保存到本地 ·/).waitFor();
+ assert.equal(sent,1);assert.equal(await input.inputValue(),'已提交待核');
+ await page.unroute(url);
+ const prefs=await page.request.get(origin+'/api/workspace/local-settings').then(r=>r.json());
+ const {actorId,workspaceId,recipient,channel}=prefs;
+ const other=await page.request.post(origin+'/api/workspace/local-settings',{headers:{Origin:origin,'X-Aurora-Request':'1'},data:{actorId,workspaceId,recipient,channel,assistant:'另一窗口',expectedRevision:prefs.revision,operationId:crypto.randomUUID()}});
+ assert.ok(other.ok());await input.fill('仍在编辑');await button('保存辅助配置').click();
+ await page.getByText(/另一窗口/).first().waitFor();assert.equal(await input.inputValue(),'仍在编辑');
+ await button('保留输入并按最新版本编辑').click();
+ await page.route(url,route=>route.fulfill({status:403,json:{error:{code:'FORBIDDEN'}}}));
+ await button('保存辅助配置').click();await button('导出当前输入').waitFor();
+ assert.equal(await input.inputValue(),'仍在编辑');
+ const file=page.waitForEvent('download');await button('导出当前输入').click();assert.match((await file).suggestedFilename(),/\.txt$/);
+ await page.unroute(url);await button('保存辅助配置').click();await page.getByText(/已保存到本地 ·/).waitFor();
+ await page.setViewportSize({width:390,height:844});
+ for(const section of ['知识云连接','本地数据','外部协作','AI 辅助']){
+  await button(section).click();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ }
+});
+
+test('O03 slow preferences do not overwrite input, old drafts stay manual and offline preparation remains usable',async t=>{
+ const {page,button,origin}=await fixture(t);
+ await button('外部协作').click();
+ await page.getByLabel('默认协作者提示').fill('迟到的偏好');
+ await button('保存协作偏好').click();await page.getByText(/已保存到本地 ·/).waitFor();
+ const m=await page.request.get(origin+'/api/management').then(r=>r.json());
+ async function create(name){
+  const response=await page.request.post(origin+'/api/tasks',{headers:{Origin:origin,'X-Aurora-Request':'1'},data:{
+   workspaceId:m.workspace.id,operationId:crypto.randomUUID(),name,initialBrief:{body:'确认任务范围',references:[],providedBy:''}}});
+  return (await response.json()).item.id;
+ }
+ const first=await create('核对旧稿'),second=await create('离线准备');
+ const open=async id=>{await page.goto(origin+'/tasks/'+id);await button('外发与进展').click();await button('外发任务').click();};
+ const name=page.locator('[name=handoffRecipient]'),channel=page.locator('[name=handoffChannel]');
+ let release;
+ const gate=new Promise(r=>release=r),url='**/api/workspace/local-settings';
+ await page.route(url,async route=>{const r=await route.fetch();await gate;await route.fulfill({response:r});});
+ try{await open(first);await name.fill('用户输入');}finally{release();}
+ await page.waitForFunction(()=>document.querySelector('[name=handoffChannel]')?.value==='copy');
+ assert.equal(await name.inputValue(),'用户输入');
+ await page.keyboard.press('Escape');
+ await page.evaluate(()=>{
+  const k=Object.keys(localStorage).find(k=>k.endsWith('.prepare-initial-first.draft'));
+  const d=JSON.parse(localStorage.getItem(k));delete d.localChannel;d.recipient='';localStorage.setItem(k,JSON.stringify(d));
+ });
+ await page.unroute(url);
+ await page.route(url,route=>route.abort());
+ await open(first);assert.equal(await name.inputValue(),'');assert.equal(await channel.inputValue(),'manual');
+ await open(second);await page.getByText(/暂时读不到协作偏好/).waitFor();await name.fill('手工指定');
+ assert.equal(await name.inputValue(),'手工指定');
+});
+
+test('O06 a closed tab cannot lose a missing receipt, recheck before retrying original save',async t=>{
+ const {page,button,origin}=await fixture(t);
+ let initial;
+ await page.route('**/api/workspace/local-settings',async route=>{
+  if(route.request().method()==='POST'){initial=route.request().postDataJSON();return route.abort();}
+  return route.continue();
+ });
+ await page.getByLabel('助手显示名').fill('重开后原稿');
+ await button('保存辅助配置').click();await button('核对原保存结果').waitFor();
+ const next=await page.context().newPage();next.setDefaultTimeout(5000);await page.close();
+ await next.goto(origin+'/settings');
+ const b=name=>next.getByRole('button',{name,exact:true});
+ await b('核对原保存结果').click();
+ assert.equal(await next.getByLabel('助手显示名').inputValue(),'重开后原稿');
+ const req=next.waitForRequest(r=>r.method()==='POST'&&r.url().endsWith('/api/workspace/local-settings'));
+ await b('重试原保存').click();assert.deepEqual((await req).postDataJSON(),initial);
+ await next.getByText(/已保存到本地 ·/).waitFor();
+});
+
+test('CA22 collapsed settings keeps its name, keyboard access and merged device preferences',async t=>{
+ const {page,button}=await fixture(t);
+ await page.evaluate(()=>localStorage.setItem('aurora.device',JSON.stringify({language:'zh',future:{retained:true}})));
+ await button('收起左侧栏').click();
+ await button('设置').press('Enter');
+ await button('本地数据').press('Enter');await button('调整外观').click();
+ await page.locator('[name=theme]').selectOption('system');await button('应用外观').click();
+ await page.reload();await button('展开左侧栏').waitFor();
+ assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('aurora.device'))),{language:'zh',future:{retained:true},collapsed:true,theme:'system'});
+ await page.setViewportSize({width:390,height:844});await button('打开导航').click();await button('设置').click();
+ await button('本地数据').click();await button('调整外观').click();
+ await page.evaluate(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='aurora.device')throw Error('synthetic');return set.call(this,k,v);};});
+ await page.locator('[name=theme]').selectOption('dark');await button('应用外观').click();
+ await page.getByText('外观已应用，但设备偏好暂未保存。').waitFor();
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('aurora.device')).theme),'system');
+});
