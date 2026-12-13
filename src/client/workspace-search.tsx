@@ -16,9 +16,10 @@ export function WorkspaceSearchDialog({workspaceId:w,name,onClose,navigate}:{wor
  const [visible,setVisible]=useState<{key:string;items:WorkspaceSearchItem[]}>({key:'',items:[]});
  const [q,setQ]=useState<WorkspaceSearchQuery>({q:'',type:'all',body:false,history:false,offset:0,limit:10}),[data,setData]=useState<WorkspaceSearchResult|null>(null),[failed,setFailed]=useState(false),[loading,setLoading]=useState(false),[tick,setTick]=useState(0),[reader,setReader]=useState<MaterialRef|null>(null);const latest=useRef('');
  const [scope,choose]=useState('当前空间本地'),[opened,open]=useState<ReadRow>();
- const c=useProvision(w),cloud=useSnapshot(c),local=scope!=='云端已发布';
+ const baseKey=JSON.stringify([q.q,q.type,q.body,q.history]);
+ const c=useProvision(w),cloud=useSnapshot(c,JSON.stringify([w,scope,baseKey])),local=scope!=='云端已发布';
  const remote=scope!=='当前空间本地'&&(q.type==='all'||q.type==='knowledge');
- const baseKey=JSON.stringify([q.q,q.type,q.body,q.history]);const signature=JSON.stringify(q);latest.current=signature;
+ const signature=JSON.stringify(q);latest.current=signature;
  useEffect(()=>{const abort=new AbortController();setLoading(true);setFailed(false);void api.search(w,q,abort.signal).then(value=>{if(abort.signal.aborted||latest.current!==signature)return;setData(value);setVisible(old=>({key:baseKey,items:q.offset>0&&old.key===baseKey?[...old.items,...value.items.filter(i=>!old.items.some(p=>p.kind===i.kind&&p.id===i.id))]:value.items}));setLoading(false);}).catch(()=>{if(abort.signal.aborted||latest.current!==signature)return;setFailed(true);setLoading(false);});return()=>abort.abort();},[w,signature,tick]);
  const search={action:'search' as const,query:q.q,body:q.body,history:q.history};
  useEffect(()=>{

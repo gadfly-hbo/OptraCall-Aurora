@@ -15,10 +15,12 @@ const messages={
 };
 type Exact=Pick<ReadRow,'assetId'|'version'|'publicationId'>&Pick<ReadQuery,'taskId'|'handoffId'>;
 type Ask={query:ReadQuery;subject:string|null};
-export function useSnapshot(c:ProvisionController){
- const [page,show]=useState<ReadPage>(),[busy,wait]=useState(false),[error,fail]=useState('');
+export function useSnapshot(c:ProvisionController,selection=''){
+ const [response,show]=useState<{key:string;page:ReadPage}>(),[busy,wait]=useState(false),[error,fail]=useState('');
  const request=useRef<AbortController|undefined>(undefined);
  const v=c.view,route=v?.route,verified=v?.verified;
+ const key=JSON.stringify([v?.workspaceId,route,v?.catalogue?.checkedAt,selection]);
+ const page=response?.key===key?response.page:undefined;
  function clear(){
   request.current?.abort();show(undefined);fail('');wait(false);
  }
@@ -29,7 +31,7 @@ export function useSnapshot(c:ProvisionController){
   const abort=new AbortController();request.current=abort;wait(true);
   try{
    const result=await api.request('/api/workspace/preview',isPage,{workspaceId:v.workspaceId,actorId:v.actorId,route,query,subject},abort.signal);
-   if(!abort.signal.aborted)show(result);
+   if(!abort.signal.aborted)show({key,page:result});
   }catch{if(!abort.signal.aborted){fail('云端暂不可读，请刷新记录或重新校验连接。');void c.load();}}
   finally{if(!abort.signal.aborted)wait(false);}
  }

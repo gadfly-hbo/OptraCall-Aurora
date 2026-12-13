@@ -60,8 +60,19 @@ test('CLOUDK real K and O05 share exact publication, recipient withdrawal, versi
  await button('本地＋云发布').click();
  await page.getByRole('searchbox').last().fill('云端回归口径');
  await page.locator('.wh-search-result').filter({hasText:'知识 v2'}).getByText('云端 v1 · 获准节选',{exact:true}).waitFor();
+ // During the switch, a merged response must not be painted as the new cloud-only result.
+ await page.evaluate(()=>{
+  window.cloudTransitions=[];
+  new MutationObserver(()=>{
+   if(document.querySelector('.wh-search-scope .active')?.textContent==='云端已发布'){
+    const visible=!!document.querySelector('.wh-search-result');
+    if(window.cloudTransitions.at(-1)!==visible)window.cloudTransitions.push(visible);
+   }
+  }).observe(document.querySelector('.wh-search-dialog'),{childList:true,attributes:true,subtree:true});
+ });
  await button('云端已发布').click();
  await page.locator('.wh-search-result').filter({hasText:'云端知识'}).getByText('云端 v1 · 获准节选',{exact:true}).waitFor();
+ assert.deepEqual(await page.evaluate(()=>window.cloudTransitions),[false,true]);
  const cloudHit=page.locator('.wh-search-result-row').filter({hasText:'云端 v1 · 获准节选'});
  assert.equal(await cloudHit.locator('.wh-search-symbol svg').count(),1);
  assert.equal(await cloudHit.locator('h3 mark').textContent(),'云端回归口径');
