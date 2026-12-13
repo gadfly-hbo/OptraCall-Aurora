@@ -3,7 +3,7 @@ async function fixture(t){
  const dir=mkdtempSync(join(tmpdir(),'aurora-reception-browser-')),errors=[];let host,browser,context,page;
  // Register before initialization: launch/newContext/newPage failures must still close the Host.
  t.after(async()=>{try{if(page&&process.env.AURORA_KC4_EVIDENCE_DIR){mkdirSync(process.env.AURORA_KC4_EVIDENCE_DIR,{recursive:true});await page.screenshot({path:join(process.env.AURORA_KC4_EVIDENCE_DIR,t.name.replace(/[^a-zA-Z0-9-]/g,'-')+'.png')});}}finally{try{await browser?.close();}finally{await host?.close();rmSync(dir,{recursive:true,force:true});}}assert.deepEqual(errors,[]);});
- host=await mailHost(dir);browser=await chromium.launch({headless:true,...(process.env.AURORA_BROWSER_EXECUTABLE||existsSync('/usr/bin/chromium')?{executablePath:process.env.AURORA_BROWSER_EXECUTABLE??'/usr/bin/chromium'}:{})});context=await browser.newContext({viewport:{width:1440,height:1000},timezoneId:'Asia/Shanghai'});page=await context.newPage();page.setDefaultTimeout(6000);page.on('pageerror',e=>errors.push(e.message));return {page,host,context};
+ host=await mailHost(dir);browser=await chromium.launch({headless:true,...(process.env.AURORA_BROWSER_EXECUTABLE||existsSync('/usr/bin/chromium')?{executablePath:process.env.AURORA_BROWSER_EXECUTABLE??'/usr/bin/chromium'}:{})});context=await browser.newContext({viewport:{width:1440,height:1000},timezoneId:'Asia/Shanghai'});page=await context.newPage();page.setDefaultTimeout(6000);page.on('pageerror',e=>errors.push(e.message));return {page,host,context,dir};
 }
 async function select(page,origin,file='normal-minimal'){await page.goto(origin+'/knowledge');await page.getByRole('button',{name:'接收规范包',exact:true}).click();await page.getByLabel('选择规范知识 ZIP',{exact:true}).setInputFiles(new URL(`../fixtures/knowledge-delivery-packages/archives/${file}.zip`,import.meta.url).pathname);await page.getByText('规范包预检完成',{exact:true}).waitFor();await page.getByRole('button',{name:'接收所选知识',exact:true}).click();await page.getByRole('heading',{name:'接收所选知识',exact:true}).waitFor();}
 test('KR01/09/11 one explicit real receive confirms exact knowledge, reloads receipt and reads exact local body plus original source',{timeout:60000},async t=>{const {page,host}=await fixture(t);await select(page,host.origin);assert.equal((await page.request.get(host.origin+'/api/knowledge').then(r=>r.json())).totalReadable,0);await page.getByRole('button',{name:'确认接收 1 项知识',exact:true}).click();await page.waitForURL(/reception=/);await page.getByText('已形成逐项接收回执。材料、知识与语义分别记实。',{exact:true}).waitFor();const url=page.url(),op=new URL(url).searchParams.get('reception'),r=await page.request.get(host.origin+`/api/knowledge-packages/receptions/${op}`).then(r=>r.json());assert.equal(r.receipt.items[0].knowledge.state,'accepted');assert.equal(r.receipt.items[0].semantics.state,'not_requested');await page.reload();await page.getByRole('button',{name:'打开准确知识 v1',exact:true}).click();await page.getByText('准确来源与原件',{exact:true}).click();await page.getByRole('button',{name:'查看原准确来源',exact:true}).click();await page.getByRole('heading',{name:'知识依据 · 原准确来源',exact:true}).waitFor();await page.getByText('规范包来源',{exact:true}).waitFor();assert.equal((await page.request.get(host.origin+'/api/knowledge').then(r=>r.json())).totalReadable,1);});
@@ -124,4 +124,44 @@ test('KC5 saved brief and manual handoff recheck only explicitly full knowledge 
  assert.equal(await check.count(),1);await check.click();
  await page.locator('.knowledge-declared').getByText(/COUNT\(synthetic_record/).first().waitFor();
  assert.equal(await outbound(),before);
+});
+
+import {DatabaseSync} from 'node:sqlite';
+test('KC6 interrupted real batch shows committed child after reload; only explicit resume completes the rest',{timeout:60000},async t=>{
+ const {page,host,dir}=await fixture(t);
+ await select(page,host.origin,'normal-three');
+ const db=new DatabaseSync(join(dir,'aurora.sqlite'));
+ let id;
+ try{
+  db.exec(`CREATE TRIGGER kc6_cut BEFORE INSERT ON root_operations WHEN
+   json_extract(NEW.result_json,'$.contract')='aurora.knowledge-reception-item-receipt/1'
+   BEGIN SELECT RAISE(ABORT,'KC6 interruption'); END`);
+  const sent=page.waitForResponse(r=>r.url().endsWith('/receptions')&&r.request().method()==='POST');
+  await page.getByRole('button',{name:'确认接收 3 项知识'}).click();
+  assert.equal((await sent).ok(),false);
+  id=db.prepare('SELECT operation_id FROM knowledge_reception_intents').get().operation_id;
+  assert.equal(db.prepare('SELECT count(*) n FROM knowledge_assets').get().n,1);
+  db.exec('DROP TRIGGER kc6_cut');
+ }finally{db.close();}
+ let writes=0;
+ page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/receptions'))writes++;});
+ await page.goto(host.origin+'/knowledge?reception='+id);
+ await page.getByText('合成有效记录定义',{exact:true}).first().waitFor();
+ await page.setViewportSize({width:390,height:844});await page.reload();
+ const dialog=page.getByRole('dialog');
+ await dialog.getByText('第1项 · 已接收',{exact:true}).waitFor();
+ assert.equal(await dialog.getByText(/结果待核对，未自动续办/).count(),2);
+ assert.equal(await dialog.getByRole('button',{name:'打开准确知识 v1'}).count(),1);
+ assert.equal(writes,0);
+ await dialog.getByRole('button',{name:'核对并续办原知识接收'}).click();
+ await dialog.getByText(/已形成逐项接收回执/).waitFor();
+ assert.equal(writes,1);
+ assert.equal(await dialog.getByRole('button',{name:'打开准确知识 v1'}).count(),3);
+ assert.match(await dialog.innerText(),/专业质量未评估/);
+ assert.match(await dialog.innerText(),/GMT\+8/);
+ const details=dialog.getByText('接收凭据与材料明细',{exact:true});
+ await details.click();
+ const tech=await details.locator('..').locator('pre').innerText();
+ assert(tech.includes(id)&&tech.includes('receiptId')&&tech.includes('requestDigest')&&tech.includes('sha256')&&tech.includes('sizeBytes'));
+ assert(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1));
 });

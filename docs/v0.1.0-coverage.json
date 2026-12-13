@@ -494,9 +494,12 @@
         "PIA",
         "CLOUDMCP"
       ],
-      "status": "pending",
+      "status": "delivered",
       "acceptance": "幂等/同 ID 异请求/UNKNOWN/取消、真实备份覆盖、权限/版本/三维状态及所有 KCT-V01–08 反例；机制/语义/专业质量/真实收益分列。真实领域试点按既定未选状态具体落实，不以合成样例代效果。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/knowledge-reliability/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/100"
+      ]
     },
     {
       "id": "RELEASE",
@@ -23000,8 +23003,10 @@
           "KC4",
           "KC6"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-reliability/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23023,8 +23028,10 @@
           "KC4",
           "KC6"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-reliability/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23046,8 +23053,10 @@
           "KC4",
           "KC6"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-reliability/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23069,8 +23078,10 @@
           "KC4",
           "KC6"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-reliability/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23092,8 +23103,10 @@
           "KC4",
           "KC6"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-reliability/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23115,9 +23128,10 @@
           "BACKUP",
           "KC6"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/workspace-backup/source-matrix.md"
+          "openspec/changes/workspace-backup/source-matrix.md",
+          "openspec/changes/knowledge-reliability/source-matrix.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -23140,8 +23154,10 @@
           "KC2",
           "KC6"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-reliability/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23163,8 +23179,10 @@
           "KC3",
           "KC6"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-reliability/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23184,8 +23202,10 @@
         "packages": [
           "KC6"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-reliability/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23205,8 +23225,10 @@
         "packages": [
           "KC6"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-reliability/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23226,8 +23248,10 @@
         "packages": [
           "KC6"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-reliability/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23247,8 +23271,10 @@
         "packages": [
           "KC6"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-reliability/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23268,8 +23294,10 @@
         "packages": [
           "KC6"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-reliability/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23289,8 +23317,10 @@
         "packages": [
           "KC6"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-reliability/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23310,8 +23340,10 @@
         "packages": [
           "KC6"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-reliability/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23331,8 +23363,10 @@
         "packages": [
           "KC6"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-reliability/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -24653,8 +24687,10 @@
           "KC2",
           "KC6"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-reliability/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -26311,9 +26347,10 @@
           "KC6",
           "BACKUP"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/workspace-backup/source-matrix.md"
+          "openspec/changes/workspace-backup/source-matrix.md",
+          "openspec/changes/knowledge-reliability/source-matrix.md"
         ]
       },
       {

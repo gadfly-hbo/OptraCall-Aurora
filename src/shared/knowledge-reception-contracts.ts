@@ -34,6 +34,7 @@ status:'pending'|'completed';
 input:KnowledgeReceptionInput;
 materials:PackageMaterialOperation|null;
 receipt:KnowledgeReceptionReceipt|null;
+progress:{actor:KnowledgeReceptionReceipt['actor'];requestDigest:string;items:KnowledgeReceptionItemResult[]}|null;
 startedAt:string
 }
 

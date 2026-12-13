@@ -2,6 +2,12 @@ import {knowledgeTextLength} from './knowledge-input.ts';
 import {emptyKnowledgeSnapshot} from './knowledge-contracts.ts';
 import type {KnowledgeDraftSnapshot} from './knowledge-contracts.ts';
 import type {KnowledgeDeliveryItem} from './knowledge-delivery-contracts.ts';
+import type {KnowledgeReceptionSelection} from './knowledge-reception-contracts.ts';
+
+export function receptionScope(scope:KnowledgeReceptionSelection['scope'],semantics:boolean,verification:boolean){
+ return scope==='body'?['body','exact_source']:['body','declared_metadata','exact_source',
+  ...(semantics?['declared_semantics']:[]),...(verification?['declared_verification']:[])];
+}
 const category:Record<string,KnowledgeDraftSnapshot['category']>={business_context:'业务背景',
 metric_definition:'指标口径',
 business_rule:'业务规则',

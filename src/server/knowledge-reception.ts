@@ -1,7 +1,7 @@
 import {declaredSource,readDeclarations} from './knowledge-declarations.ts';
 import type {KnowledgeVersion} from '../shared/knowledge-contracts.ts';
 import {parseKnowledgeWrite} from '../shared/knowledge-input.ts';
-import {projectKnowledgeDelivery} from '../shared/knowledge-reception-projection.ts';
+import {projectKnowledgeDelivery,receptionScope} from '../shared/knowledge-reception-projection.ts';
 import {qualifyReceptionDependencies} from './knowledge-reception-dependencies.ts';
 import {createHash,randomUUID} from 'node:crypto';
 import type {DatabaseSync,SQLOutputValue} from 'node:sqlite';
@@ -60,16 +60,40 @@ const result=JSON.parse(String(o.result_json)) as KnowledgeReceptionReceipt;
 if(result.contract!=='aurora.knowledge-reception-receipt/1')fail('STORAGE_UNKNOWN');
 return result;
 }
+ function savedItem(input:KnowledgeReceptionInput,selected:KnowledgeReceptionSelection,owner:LocalActor){
+  const id=child(input.operationId,'result',selected.index);
+  const prev=db.prepare('SELECT * FROM root_operations WHERE id=?').get(id);
+  if(!prev)return null;
+  const digest=requestDigest(w,owner,{action:'knowledge-package.item-result',parent:input.operationId,index:selected.index});
+  if(prev.workspace_id!==w||prev.actor_id!==owner.id||prev.request_digest!==digest)fail('STORAGE_UNKNOWN');
+  const saved=JSON.parse(String(prev.result_json)) as KnowledgeReceptionItemReceipt;
+  if(saved.contract!=='aurora.knowledge-reception-item-receipt/1'||saved.workspaceId!==w||saved.operationId!==id||
+    saved.parentOperationId!==input.operationId||saved.result.index!==selected.index)fail('STORAGE_UNKNOWN');
+  return saved.result;
+ }
  function operation(space:string,id:string){
 const r=row(space,id);
 if(!r)return null;
 const input=JSON.parse(String(r.input_json)) as KnowledgeReceptionInput,receipt=original(r);
+const owner={...actor,name:String(r.actor_name)},digest=requestDigest(w,owner,request(input));
+if(input.workspaceId!==w||input.operationId!==id||digest!==r.request_digest)fail('STORAGE_UNKNOWN');
+const material=materials.operation(w,input.material.operationId);
+if(material&&canonicalJson(material.input)!==canonicalJson(input.material))fail('OPERATION_CONFLICT');
+// The child write and its outcome are separate commits. Query both without sealing or replaying either.
+const items:KnowledgeReceptionItemResult[]=[];
+if(!receipt&&material?.receipt){
+ for(const selected of input.items){
+  const result=savedItem(input,selected,owner)??committedItem(input,selected,material.receipt);
+  if(result)items.push(result);
+ }
+}
 return {contract:'aurora.knowledge-reception-operation/1' as const,
 workspaceId:w,
 operationId:id,
 status:receipt?'completed' as const:'pending' as const,
 input,
-materials:materials.operation(w,input.material.operationId),
+materials:material,
+progress:receipt?null:{actor:owner,requestDigest:digest,items},
 receipt,
 startedAt:String(r.started_at)};
 }
@@ -139,7 +163,7 @@ ignoreBOM:true}).decode(bytes);
 result.reason='原正文不是有效UTF-8。';
 return result;
 }
-  const scopeList=selected.scope==='body'?['body','exact_source']:['body','declared_metadata','exact_source',...(item.snapshot.semantics?.length?['declared_semantics']:[]),...(item.snapshot.verification?.length?['declared_verification']:[])];
+  const scopeList=receptionScope(selected.scope,!!item.snapshot.semantics?.length,!!item.snapshot.verification?.length);
   const existing=db.prepare(`SELECT s.snapshot_json,m.knowledge_id,m.version,m.fingerprint FROM knowledge_reception_mappings m JOIN knowledge_package_sources s ON s.id=m.source_id WHERE m.workspace_id=? AND json_extract(s.snapshot_json,'$.origin.originId')=? AND json_extract(s.snapshot_json,'$.origin.declaration.namespace')=? AND json_extract(s.snapshot_json,'$.origin.declaration.item_id')=? AND json_extract(s.snapshot_json,'$.reference.version')=? AND json_extract(s.snapshot_json,'$.reference.fingerprint')=? AND m.scope_json=? AND m.relation=? ORDER BY m.rowid LIMIT 1`).get(w,originId,external.namespace,external.item_id,external.item_version,external.fingerprint,JSON.stringify(scopeList),selected.relation);
   const packageConflict=db.prepare(`SELECT 1 FROM knowledge_package_sources s JOIN knowledge_reception_mappings m ON m.source_id=s.id WHERE s.workspace_id=? AND json_extract(s.snapshot_json,'$.origin.originId')=? AND json_extract(s.snapshot_json,'$.origin.package.producer_id')=? AND json_extract(s.snapshot_json,'$.origin.package.package_id')=? AND json_extract(s.snapshot_json,'$.origin.package.package_version')=? AND json_extract(s.snapshot_json,'$.origin.package.manifestDigest')<>? LIMIT 1`).get(w,originId,header.producer_id,header.package_id,header.package_version,material.inspection.declaration!.manifestDigest!);
 const materialConflict=db.prepare(`SELECT 1 FROM knowledge_package_intents p JOIN root_operations o ON o.id=p.operation_id AND o.workspace_id=p.workspace_id AND o.actor_id=p.actor_id WHERE p.workspace_id=? AND p.actor_id=? AND json_extract(p.plan_json,'$.origin.id')=? AND json_extract(o.result_json,'$.contract')='aurora.knowledge-package-material-receipt/1' AND json_extract(p.plan_json,'$.inspection.declaration.header.producer_id')=? AND json_extract(p.plan_json,'$.inspection.declaration.header.package_id')=? AND json_extract(p.plan_json,'$.inspection.declaration.header.package_version')=? AND json_extract(p.plan_json,'$.inspection.declaration.manifestDigest')<>? LIMIT 1`).get(w,actor.id,originId,header.producer_id,header.package_id,header.package_version,material.inspection.declaration!.manifestDigest!);
@@ -337,6 +361,7 @@ return committedItem(input,selected,material)??fail('STORAGE_UNKNOWN');
  async function finish(r:Row,bytes:PackageMaterialBytes,signal?:AbortSignal){
 const input=JSON.parse(String(r.input_json)) as KnowledgeReceptionInput,done=original(r);
 if(done)return done;
+if(requestDigest(w,actor,request(input))!==r.request_digest)fail('OPERATION_CONFLICT');
 signal?.throwIfAborted();
 scope(w);
 const prior=materials.operation(w,input.material.operationId);
@@ -352,11 +377,9 @@ originId=related!.receipt!.origin.id;
 for(const selected of input.items){
 signal?.throwIfAborted();
 scope(w);
-const resultId=child(input.operationId,'result',selected.index),prev=db.prepare('SELECT result_json FROM root_operations WHERE id=?').get(resultId);
-if(prev){
-const saved=JSON.parse(String(prev.result_json)) as KnowledgeReceptionItemReceipt;
-if(saved.contract!=='aurora.knowledge-reception-item-receipt/1'||saved.workspaceId!==w||saved.operationId!==resultId||saved.parentOperationId!==input.operationId||saved.result.index!==selected.index)fail('STORAGE_UNKNOWN');
-items.push(saved.result);
+const resultId=child(input.operationId,'result',selected.index),saved=savedItem(input,selected,actor);
+if(saved){
+items.push(saved);
 continue;
 }let result:KnowledgeReceptionItemResult;
 try{
