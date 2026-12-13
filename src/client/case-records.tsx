@@ -68,33 +68,38 @@ export function RecordPendingRecovery({ workspaceId, navigate }: { workspaceId: 
     {!!saved.drafts.length && <section className="callout warning" aria-label="待核记录保存"><p>有 {saved.drafts.length} 项决定或观察保存结果待核对，原操作身份仍保留。</p><ul className="pending-saves">{saved.drafts.map(d => <li key={d.pending!.operationId}><button className="text-link" onClick={() => navigate(`/cases/${d.caseId}?recordRecovery=${d.pending!.operationId}&open=${crypto.randomUUID()}`)}>核对记录保存结果 · {d.kind === 'decision' ? '决定' : '观察'}{d.fields.content ? `：${d.fields.content.slice(0, 45)}` : ''}</button></li>)}</ul></section>}</>;
 }
 
-export function useCaseRecordUI(item: CaseRoot | null, actorName: string, changed: () => void, recoveryKey: string,prepareTask?: (record:CaseRecord)=>void) {
-  const [view, setView] = useState<CaseRecordsView | null>(null), [error, setError] = useState<ManagementClientError | null>(null);
+// Supply the same observed Case to planning and records before the outer read catches up.
+export function useCaseRecordSnapshot(item: CaseRoot | null) {
+  const [view, setView] = useState<CaseRecordsView | null>(null);
+  const current = item ? view && view.item.id === item.id && view.item.workspaceId === item.workspaceId && view.item.revision > item.revision ? view.item : item : null;
+  return {view, setView, current};
+}
+
+export function useCaseRecordUI({view, setView}: ReturnType<typeof useCaseRecordSnapshot>, current: CaseRoot | null, actorName: string, changed: () => void, recoveryKey: string,prepareTask?: (record:CaseRecord)=>void) {
+  const [error, setError] = useState<ManagementClientError | null>(null);
   const [reload, setReload] = useState(0), [request, setRequest] = useState<Request | null>(null);
   const [reader, setReader] = useState<{ id: string; version?: number } | null>(null);
   const [notice, setNotice] = useState('');
   const lastRecovery = useRef('');
-  useEffect(()=>{const query=new URLSearchParams(recoveryKey),id=query.get('caseRecord'),number=Number(query.get('version'));if(item&&id&&uuid(id)&&Number.isSafeInteger(number)&&number>0){setRequest(null);setReader({id,version:number});}},[item?.id,recoveryKey]);
+  useEffect(()=>{const query=new URLSearchParams(recoveryKey),id=query.get('caseRecord'),number=Number(query.get('version'));if(current&&id&&uuid(id)&&Number.isSafeInteger(number)&&number>0){setRequest(null);setReader({id,version:number});}},[current?.id,recoveryKey]);
   useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(''), 3500); return () => clearTimeout(timer); }, [notice]);
   useEffect(() => {
-    if (!item) return;
+    if (!current) return;
     const abort = new AbortController(); let active = true;
-    void api.records(item.workspaceId, item.id, abort.signal).then(value => { if (!active) return; setView(value); setError(null); if (value.item.revision > item.revision) changed(); })
+    void api.records(current.workspaceId, current.id, abort.signal).then(value => { if (!active) return; setView(value); setError(null); if (value.item.revision > current.revision) changed(); })
       .catch(e => { if (active && e.code !== 'ABORTED') setError(e); });
     return () => { active = false; abort.abort(); };
-  }, [item?.id, item?.revision, reload]);
+  }, [current?.id, current?.revision, reload]);
   useEffect(() => {
-    if (!item || !recoveryKey || recoveryKey === lastRecovery.current) return;
+    if (!current || !recoveryKey || recoveryKey === lastRecovery.current) return;
     const operationId = new URLSearchParams(recoveryKey).get('recordRecovery'); if (!operationId) return;
-    const draft = pendingRecords(item.workspaceId).drafts.find(d => d.caseId === item.id && d.pending!.operationId === operationId);
+    const draft = pendingRecords(current.workspaceId).drafts.find(d => d.caseId === current.id && d.pending!.operationId === operationId);
     if (draft) { lastRecovery.current = recoveryKey; setReader(null); setRequest({ action: draft.action, kind: draft.kind, recovery: draft }); }
-  }, [item?.id, recoveryKey]);
+  }, [current?.id, recoveryKey]);
   const retry = () => setReload(n => n + 1);
   const open = (next: Request) => { setReader(null); setRequest(next); setNotice(''); };
   const read = (id: string, version?: number) => { setRequest(null); setReader(version === undefined ? { id } : { id, version }); };
   function close() { setRequest(null); setReader(null); requestAnimationFrame(() => { if (document.activeElement === document.body) document.getElementById('main-content')?.focus({ preventScroll: true }); }); }
-  // A later root read must immediately govern permissions, even while records refresh.
-  const current = item ? view && view.item.id === item.id && view.item.workspaceId === item.workspaceId && view.item.revision > item.revision ? view.item : item : null;
   const dialogs = current && <>{request && <RecordForm key={`${request.action}.${request.record?.id ?? request.recovery?.pending?.operationId ?? request.kind}`} item={current} actorName={actorName} request={request} onClose={close} onContextChanged={changed} onSaved={() => { close(); retry(); changed(); setNotice('记录已实际保存。'); }}/>} {reader && <RecordReader key={`${reader.id}.${reader.version ?? 'history'}`} workspaceId={current.workspaceId} caseId={current.id} recordId={reader.id} version={reader.version} onClose={close} onRead={read} onSelect={selected => {
     const latest = view?.records.find(r => r.id === selected.id);
     if (latest) open({ action: 'select_summary', kind: 'feedback', record: latest, preview: selected, selectedVersion: selected.version });

@@ -41,7 +41,7 @@ import type { ManagementDirectory, ManagementDetail } from '../shared/management
 import { createManagementClient, ManagementClientError } from './management-api.ts';
 import { ManagementForm, readPendingSaves } from './forms.tsx';
 import type { FormRequest, PendingSave } from './forms.tsx';
-import { ActiveDecisions, CaseRecordSections, RecordPendingRecovery, RecordReadState, RecordSummary, useCaseRecordUI } from './case-records.tsx';
+import { ActiveDecisions, CaseRecordSections, RecordPendingRecovery, RecordReadState, RecordSummary, useCaseRecordSnapshot, useCaseRecordUI } from './case-records.tsx';
 import { Dialog, Empty, Icon, Panel, Person, Status, errorText, readPreference, savePreference } from './ui.tsx';
 import './app.css';
 import './tasks.css';
@@ -169,13 +169,12 @@ function HistoryView({ detail, navigate, readRecord, eventId }: { detail: Manage
   </div>;
 }
 
-function DetailPage({ detail, navigate, form, pinned, togglePin, status, busy, recordsChanged, actorName, recoveryKey,taskForm,refresh }: { detail: ManagementDetail; navigate: Navigate; form(request: FormRequest): void; pinned: boolean; togglePin(): void; status(value: 'active' | 'observing'): void; busy: boolean; recordsChanged(): void; actorName: string; recoveryKey: string;taskForm(request:TaskFormRequest):void;refresh:number }) {
+function DetailPage({ detail, navigate, form, pinned, togglePin, status, busy, recordsChanged, actorName, recoveryKey,taskForm,refresh }: { detail: ManagementDetail; navigate: Navigate; form(request: FormRequest): void; pinned: boolean; togglePin(): void; status(value: 'active' | 'observing', revision: number): void; busy: boolean; recordsChanged(): void; actorName: string; recoveryKey: string;taskForm(request:TaskFormRequest):void;refresh:number }) {
   const projectRecords = useProjectRecordUI(detail.item.kind === 'project' ? detail.item : null, recordsChanged, recoveryKey);
-  const planning=useCasePlanningUI(detail.item.kind==='case'?detail.item:null,recordsChanged,recoveryKey);
-  const projected = planning.current ?? projectRecords.current ?? detail.item;
-  const records = useCaseRecordUI(projected.kind === 'case' ? projected : null, actorName, recordsChanged, recoveryKey,record=>taskForm({mode:'create',caseId:record.caseId,name:`落实决定：${record.content}`.slice(0,200).replace(/[\uD800-\uDBFF]$/u,''),reference:{kind:'decision',workspaceId:record.workspaceId,caseId:record.caseId,recordId:record.id,version:record.version}}));
-  // The records response may already include a saved fact while the outer detail is refreshing.
-  const item = records.item ?? projected;
+  const snapshot = useCaseRecordSnapshot(detail.item.kind === 'case' ? detail.item : null);
+  const planning = useCasePlanningUI(snapshot.current, recordsChanged, recoveryKey);
+  const item = planning.current ?? projectRecords.current ?? detail.item;
+  const records = useCaseRecordUI(snapshot, planning.current, actorName, recordsChanged, recoveryKey,record=>taskForm({mode:'create',caseId:record.caseId,name:`落实决定：${record.content}`.slice(0,200).replace(/[\uD800-\uDBFF]$/u,''),reference:{kind:'decision',workspaceId:record.workspaceId,caseId:record.caseId,recordId:record.id,version:record.version}}));
   const key = `aurora.tab.${item.workspaceId}.${item.id}`;
   const [tab, setTab] = useState(() => (new URLSearchParams(recoveryKey).has('casePlanRecord')||new URLSearchParams(recoveryKey).has('casePlanRecovery')?'planning':new URLSearchParams(recoveryKey).get('tab')==='planning'?'planning':readPreference(key, 'overview', (value): value is string => typeof value === 'string' && Object.hasOwn(tabLabels, value))));
   useEffect(()=>{const p=new URLSearchParams(recoveryKey),t=p.get('tab');if(t&&Object.hasOwn(tabLabels,t)&&t!=='tasks')setTab(t);else if(tab==='tasks')setTab('overview');},[recoveryKey]);
@@ -185,6 +184,9 @@ function DetailPage({ detail, navigate, form, pinned, togglePin, status, busy, r
   function changeStrategyAddress(n:number|null){const q=new URLSearchParams(recoveryKey);if(n===null){q.delete('strategyId');q.delete('strategyVersion');}else q.set('strategyVersion',String(n));navigate(`/cases/${item.id}${q.size?'?'+q.toString():''}`,{focus:false,...(n===null?{replace:true}:{})});if(n===null)requestAnimationFrame(()=>{if(document.activeElement===document.body)document.getElementById('main-content')?.focus({preventScroll:true});});}
   const [projectHistory, setProjectHistory] = useState(false);
   const closed = item.status === 'closed';
+  const closure = closed ? detail.closures.find(entry =>
+    entry.workspaceId === item.workspaceId && entry.kind === item.kind && entry.rootId === item.id &&
+    entry.round === item.round && entry.revision <= item.revision && entry.reopen === null) : undefined;
   const parentClosed = (projectRecords.parentStatus ?? detail.parent?.status) === 'closed';
   const editable = !closed && !parentClosed && (item.kind === 'case' || projectRecords.canNew);
   // A node receipt/full record read can lead the outer detail projection. The
@@ -208,11 +210,11 @@ function DetailPage({ detail, navigate, form, pinned, togglePin, status, busy, r
     {strategyRequested&&!strategyAddressValid&&<p className="callout warning" role="alert">原准确策略定位无效，未用当前版替换。</p>}{strategyAddressValid&&<CaseStrategyReader w={item.workspaceId} caseId={item.id} id={strategyId!} number={strategyVersion} close={()=>changeStrategyAddress(null)} readVersion={n=>changeStrategyAddress(n)}/>}
     <div className="breadcrumbs"><button onClick={() => navigate(item.kind === 'case' ? '/cases' : '/cases?type=projects')}>{item.kind === 'case' ? 'Decision Case' : '全部项目'}</button><Icon name="chevron" size={12}/>{detail.parent && <><button onClick={() => navigate(`/cases/${detail.parent!.id}`)}>{detail.parent.name}</button><Icon name="chevron" size={12}/></>}<span>{item.code}</span></div>
     <header className="detail-heading"><div><div className="detail-labels"><Status item={item}/><span className={`priority priority-${item.priority}`}><i/>{priorityLabels[item.priority]}</span><span className="code">{item.code}</span><span className="round-label">第 {item.round} 轮推进</span></div><h1>{item.name}</h1><div className="detail-meta"><Person name={item.owner?.name}/><time title={item.updatedAt}>最近变化 {formatTime(item.updatedAt)}</time><button className="text-link small" disabled={planning.stale||planning.saving} onClick={edit}>{editable?'编辑事项':'名称纠错'}</button></div></div><div className="heading-actions"><button className="btn secondary" title={unavailable} disabled><Icon name="sparkle"/>Case助手</button><button className="btn primary" disabled={!editable} onClick={()=>taskForm({mode:'create',caseId:item.id})}><Icon name="plus"/>新建任务</button></div></header>
-    {closed && <div className="closed-banner"><Icon name="case" size={19}/><div><strong>已结束 · {detail.closures[0]?.outcome === 'terminated' ? '终止' : detail.closures[0]?.outcome === 'completed' ? '完成' : '结束类型待核对'}</strong><p>{detail.closures[0]?.reason ?? '结束依据暂不可得。'} 既有工作和历史继续保留。</p></div><button className="btn secondary small" disabled={!!parentClosed || projectRecords.parentUnavailable || projectRecords.stale || projectRecords.saving} title={parentClosed ? '先重新推进所属 Case' : projectRecords.parentUnavailable ? '先核对所属 Case 状态' : undefined} onClick={() => lifecycle('reopen')}>{item.kind === 'case' ? '重新推进 Case' : '恢复项目'}</button></div>}
+    {closed && <div className="closed-banner"><Icon name="case" size={19}/><div><strong>已结束 · {closure?.outcome === 'terminated' ? '终止' : closure?.outcome === 'completed' ? '完成' : '结束类型待核对'}</strong><p>{closure?.reason ?? '结束依据暂不可得。'} 既有工作和历史继续保留。</p></div><button className="btn secondary small" disabled={!closure || !!parentClosed || projectRecords.parentUnavailable || projectRecords.stale || projectRecords.saving} title={parentClosed ? '先重新推进所属 Case' : projectRecords.parentUnavailable ? '先核对所属 Case 状态' : undefined} onClick={() => lifecycle('reopen')}>{item.kind === 'case' ? '重新推进 Case' : '恢复项目'}</button></div>}
 
     <>
       <RecordReadState control={records}/>
-      {!closed && <div className="status-tools"><span>推进状态</span>{(['active', 'observing'] as const).map(value => <button key={value} disabled={busy || item.status === value} className={item.status === value ? 'active' : ''} onClick={() => status(value)}>{value === 'active' ? '推进中' : '待观察'}</button>)}<small>调整状态不强制填写反馈</small></div>}
+      {!closed && <div className="status-tools"><span>推进状态</span>{(['active', 'observing'] as const).map(value => <button key={value} disabled={busy || item.status === value} className={item.status === value ? 'active' : ''} onClick={() => status(value, item.revision)}>{value === 'active' ? '推进中' : '待观察'}</button>)}<small>调整状态不强制填写反馈</small></div>}
       <div className="case-main-goal"><CaseGoalPanel item={item} navigate={navigate} changed={recordsChanged}/><CaseMaterials item={item} onChanged={recordsChanged} query={recoveryKey}/></div>
       <nav className="tabs detail-tabs" aria-label="Case 页签">{Object.entries(tabLabels).filter(([value])=>value!=='tasks').map(([value, label]) => <button key={value} className={tab === value ? 'active' : ''} aria-current={tab === value ? 'page' : undefined} onClick={() => pickTab(value)}>{label}{value === 'tasks' ? ` ${detail.taskSummary.total}` : ''}</button>)}{!closed && closeButton}</nav>
       {tab === 'overview' && <div className="case-gsa-layout"><CaseGSA item={item} navigate={navigate} form={taskForm} changed={recordsChanged} refresh={refresh} query={recoveryKey}/><aside className="stack">{summary}{pending}<Panel title="本 Case 工作" action={<button className="text-link small" onClick={()=>navigate(taskQuery(item))}>查看任务中心</button>}>{work}<p className="work-boundary">任务完成是工作事实，目标结果继续按真实观察核对。</p></Panel><RecordSummary control={records}/><ActiveDecisions control={records} all={()=>pickTab('decisions')}/></aside></div>}
@@ -338,13 +340,16 @@ function App() {
     finally { setBusy(false); }
   }
   const nav: Navigate = (target,options) => { setMenu(false); setNotice(''); navigate(target,options); };
-  async function setStatus(value: 'active' | 'observing', resolve = false) {
-    if (!directory || (!current && !quickPending) || busy) return;
-    const operation = resolve && quickPending ? quickPending : { path: `/api/cases/${current!.item.id}/status`, payload: { workspaceId: directory.workspace.id, operationId: crypto.randomUUID(), expectedRevision: current!.item.revision, status: value } };
+  async function setStatus(change?: {value: 'active' | 'observing'; revision: number}) {
+    if (!directory || busy) return;
+    const operation = change
+      ? current && !quickPending && { path: `/api/cases/${current.item.id}/status`, payload: { workspaceId: directory.workspace.id, operationId: crypto.randomUUID(), expectedRevision: change.revision, status: change.value } }
+      : quickPending;
+    if (!operation) return;
     if (!savePreference(`aurora.pending.status.${directory.workspace.id}`, operation)) { setNotice('当前设备无法保全待保存请求，状态没有改变。请恢复浏览器存储后再保存。'); return; }
     setBusy(true);
     try {
-      if (resolve) await api.resolve(operation.path, operation.payload); else await api.write(operation.path, operation.payload);
+      if (change) await api.write(operation.path, operation.payload); else await api.resolve(operation.path, operation.payload);
       try { localStorage.removeItem(`aurora.pending.status.${directory.workspace.id}`); } catch { /* Keep the exact receipt; a preference cleanup failure does not undo a committed status. */ }
       setQuickPending(null); setNotice('推进状态已保存。'); setRefresh(n => n + 1);
     } catch (error) {
@@ -382,7 +387,7 @@ function App() {
         {notice && <div className={acknowledged ? 'notice-toast' : `callout ${quickPending ? 'warning' : ''}`} role="status">{notice}</div>}
         {hub.personalError&&<p className="callout warning" role="status">{hub.personalError}<button className="text-link" onClick={hub.retry}>重试个人偏好</button></p>}
         {directoryError && <ErrorNotice error={directoryError} retry={() => setRefresh(n => n + 1)}/>}
-        {quickPending && <section className="callout warning" role="status"><p>推进状态的保存结果尚待核对。页面导航不会取消原请求。</p><button className="btn secondary small" disabled={busy} onClick={() => { void setStatus('active', true); }}>核对原推进状态结果</button></section>}
+        {quickPending && <section className="callout warning" role="status"><p>推进状态的保存结果尚待核对。页面导航不会取消原请求。</p><button className="btn secondary small" disabled={busy} onClick={() => { void setStatus(); }}>核对原推进状态结果</button></section>}
         {pendingSaves.unavailable && <p className="callout warning" role="alert">当前设备的待核保存信息暂不可读。请恢复浏览器存储后重试，未自动重放操作。</p>}
         {!!pendingSaves.pending.length && <section className="callout warning" aria-label="待核保存结果"><p>有 {pendingSaves.pending.length} 项保存结果尚待核对。请核对原结果，无需重新执行结束、重开或创建。</p><ul className="pending-saves">{pendingSaves.pending.map(saved => <li key={saved.operationId}><button className="text-link" disabled={busy} onClick={() => { void recoverSaved(saved); }}>{pendingLabel(saved)}{pendingName(saved) ? ` · ${saved.mode === 'create' && saved.kind === 'project' ? '所属 Case：' : ''}${pendingName(saved)}` : ''}</button></li>)}</ul></section>}
         {directory && <><WorkspaceRenameRecovery w={directory.workspace.id} actor={directory.actor} onRecover={entry=>setWorkspaceDialog({recover:entry})}/><KnowledgePendingRecovery workspaceId={directory.workspace.id} verified={!directoryError} navigate={nav} changed={()=>setRefresh(n=>n+1)}/><AcceptancePendingRecovery workspaceId={directory.workspace.id} navigate={nav} changed={()=>setRefresh(n=>n+1)}/><DeliveryPendingRecovery workspaceId={directory.workspace.id} navigate={nav} changed={()=>setRefresh(n=>n+1)}/><SelfPendingRecovery workspaceId={directory.workspace.id} navigate={nav} changed={()=>setRefresh(n=>n+1)}/><CaseSPendingRecovery workspaceId={directory.workspace.id} changed={()=>setRefresh(n=>n+1)}/><GcorePendingRecovery workspaceId={directory.workspace.id} changed={()=>setRefresh(n=>n+1)}/><RecordPendingRecovery workspaceId={directory.workspace.id} navigate={nav}/><CasePlanningPendingRecovery workspaceId={directory.workspace.id} navigate={nav}/><ProjectPendingRecovery workspaceId={directory.workspace.id} navigate={nav}/></>}
@@ -397,7 +402,7 @@ function App() {
         {taskRoute&&<TaskRoute path={path} refresh={refresh} receipts={taskReceipts} management={taskFormDirectory} navigate={nav} form={setTaskForm} onMetadata={setTaskMetadata} onChanged={mailbox.retry}/>}
         {!helpRoute && !knowledgeRoute && !starRoute && !goalRoute && !taskRoute && !mailRoute && !directory && !directoryError && <p role="status" className="loading">正在读取本地工作空间…</p>}
         {directory && !helpRoute && !knowledgeRoute && !starRoute && !goalRoute && !taskRoute && !mailRoute && !route && <Directory key={type} data={directory} type={type} path={path} navigate={nav} pinned={pinned} createTask={()=>setTaskForm({mode:'create'})} create={() => setForm({ kind: 'case', mode: 'create' })}/>}
-        {directory && route && <>{detailError && <ErrorNotice error={detailError} retry={() => setRefresh(n => n + 1)}/>}{current ? <DetailPage key={current.item.id} detail={current} navigate={nav} form={setForm} pinned={pinned.includes(current.item.id)} togglePin={togglePin} status={value => { void setStatus(value); }} busy={busy || !!quickPending} actorName={directory.actor.name} taskForm={setTaskForm} refresh={refresh} recoveryKey={path.split('?')[1] ?? ''} recordsChanged={() => setRefresh(n => n + 1)}/> : !detailError && <p role="status" className="loading">正在读取详情…</p>}</>}
+        {directory && route && <>{detailError && <ErrorNotice error={detailError} retry={() => setRefresh(n => n + 1)}/>}{current ? <DetailPage key={current.item.id} detail={current} navigate={nav} form={setForm} pinned={pinned.includes(current.item.id)} togglePin={togglePin} status={(value, revision) => { void setStatus({value, revision}); }} busy={busy || !!quickPending} actorName={directory.actor.name} taskForm={setTaskForm} refresh={refresh} recoveryKey={path.split('?')[1] ?? ''} recordsChanged={() => setRefresh(n => n + 1)}/> : !detailError && <p role="status" className="loading">正在读取详情…</p>}</>}
       </main>
     </div><button className="ai-fab" disabled title={unavailable}><Icon name="sparkle"/>AI 助手</button>
   </div>
