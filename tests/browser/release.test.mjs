@@ -47,6 +47,29 @@ test('RELEASE offline restart keeps the original goal and exact knowledge in a s
   await plus.click();
   assert.equal(await p.locator('.sg-zoom span').textContent(),'120%');
   assert.equal(await p.locator('.ai-fab').isVisible(),false);
+  if(width===390){
+   await p.getByRole('button',{name:'全屏',exact:true}).click();
+   await p.waitForFunction(()=>!!document.fullscreenElement);
+   const separated=await p.locator('.sg-stage').evaluate(stage=>{
+    const box=q=>stage.querySelector(q).getBoundingClientRect();
+    const canvas=box('.sg-canvas');
+    return canvas.height>0&&canvas.top>=box('.sg-stage-top').bottom&&
+     canvas.bottom<=Math.min(box('.sg-zoom').top,box('.sg-stage-caption').top);
+   });
+   assert(separated,'full screen graph must leave space for counts and zoom');
+   await p.setViewportSize({width:320,height:568});
+   const row=p.locator('.sg-object-list button').filter({hasText:solo.name});
+   await row.scrollIntoViewIfNeeded();
+   assert(await row.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   }));
+   await p.keyboard.press('Escape');
+   await p.waitForFunction(()=>!document.fullscreenElement);
+   await p.locator('.sg-page-full').waitFor({state:'detached'});
+   assert.equal(await p.locator('.sg-zoom span').textContent(),'120%');
+   await p.setViewportSize({width,height:844});
+  }
   await node.focus();await p.keyboard.press('Enter');
   await p.getByRole('heading',{name:task.name,exact:true}).waitFor();
   assert.match(await p.locator('.sg-page').innerText(),/提升新客首次体验/);
