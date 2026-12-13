@@ -66,8 +66,11 @@ try {
   const product = await fetch(first.origin + '/mail');
   assert.equal(product.status, 200);
   assert.match(product.headers.get('content-security-policy'), /frame-ancestors 'none'/);
-  assert.match(await product.text(), /\/assets\/app\.js/);
+  const html = await product.text();
+  assert.match(html, /\/assets\/app\.js/);
   const manifest = JSON.parse(await readFile('dist/build.json', 'utf8'));
+  assert.equal(health.runtime.commit, manifest.commit);
+  assert.equal(createHash('sha256').update(html).digest('hex'), manifest.client['index.html']);
   for (const [file, url] of [['app.js', '/assets/app.js'], ['app.css', '/assets/app.css']]) {
     const response = await fetch(first.origin + url); assert.equal(response.status, 200);
     const bytes = Buffer.from(await response.arrayBuffer());
