@@ -1,6 +1,6 @@
 # OptraCall-Aurora 工程规范
 
-开发前准备版 v0.1 · 2026-12-05 · 用户已确认；现进入[工程骨架阶段](engineering-foundation.md)，原批准状态见[确认记录](preparation-acceptance.md)
+v0.1 准备基线于 2026-12-05 确认。见[工程骨架](engineering-foundation.md)与[确认记录](preparation-acceptance.md)。当期工作以现行工单和已授权范围为准。
 
 本文继承旧 OptraCall 工程规范 v1.18 的核心治理，并按新产品范围调整。继承差异见[规则继承说明](rule-inheritance.md)，原文保存在[参考工程规范](../reference/optracall/docs/engineering-workflow.md)和[历史索引](../reference/optracall/docs/engineering-workflow-history.md)。这些原文是来源证据，不是新仓并行规则。
 
@@ -10,11 +10,11 @@
 
 执行依据为当前用户明确决定、对应已确认规格和本文。冲突以最新明确用户决定为准；PM 记录决定、适用候选及影响范围，在受影响实施前同步规格。已有授权和已确认设计继续有效，普通技术选择、诊断、读取和范围内修复不逐次索取确认。确需新的产品决定、权限或不可替代的业务取舍时，先形成具体、可审阅的选项或候选；继续不依赖该决定的工作。
 
-**用户现已授权工程骨架初始化及推送。** 当前已建立 `src/server/client/shared`、精确依赖/锁、npm检查与构建入口、SQLite/workspace及CI定义，实际执行结果见[骨架任务](../openspec/changes/engineering-skeleton/tasks.md)。产品业务、正式UI、统一Pi和Semantica接线、云/市场及设备采用仍按后续切片；配置定义不等于检查通过。原准备阶段文字不限制当前已授权工程，原批准字节及核心治理保持；后续顺序见[开发计划](development-plan.md)及[设备计划](initialization-and-devices.md)。
+**骨架阶段记录，授权仅对应当时任务。** 当前已建立 `src/server/client/shared`、精确依赖/锁、npm检查与构建入口、SQLite/workspace及CI定义，实际执行结果见[骨架任务](../openspec/changes/engineering-skeleton/tasks.md)。产品业务、正式UI、统一Pi和Semantica接线、云/市场及设备采用仍按后续切片；配置定义不等于检查通过。原准备阶段文字不限制当前已授权工程，原批准字节及核心治理保持；后续顺序见[开发计划](development-plan.md)及[设备计划](initialization-and-devices.md)。
 
 已确认业务基线为 12 组、112 主条目、542 子决定；CPT38 的 38 项工程决定与 KC48 的 48 项知识交付合同分别计数。确认规格、离线原型、工程产物和生产实施分别报告，不将原 `tasks/result` 的 DONE 当作新仓实现完成。
 
-当前UI为**用户已确认候选04＋Case／GSA正式增量**，唯一当前指针及覆盖见[UI基准](ui-baseline.md)和[CA01–24](../openspec/changes/case-gsa-alignment/spec.md)；蓝色、默认亮色与三主题沿[品牌增量](brand-visual-delta.md)。原12组／112／542是保留的批准来源，新关系与P／S职责逐项覆盖，不作简单减法；新旧冻结文件保持原字节。工单30第一步已交付；用户现授权TASK-ALIGN（工单32）按NA01–07实施独立Task整链及最小真实UI，适用真实产品截图门禁不变。完整MAIL／Case-S／I04D及设备采用不在本包。后续次序见[总计划](v0.1.0-execution-plan.md)，产品及来源见[产品与品牌](product-and-brand.md)和[参考索引](reference-index.md)。
+当前UI为**用户已确认候选04＋Case／GSA正式增量**，唯一当前指针及覆盖见[UI基准](ui-baseline.md)和[CA01–24](../openspec/changes/case-gsa-alignment/spec.md)；蓝色、默认亮色与三主题沿[品牌增量](brand-visual-delta.md)。原12组／112／542是保留的批准来源，新关系与P／S职责逐项覆盖，不作简单减法；新旧冻结文件保持原字节。历史记录中，工单30第一步已交付，当时授权 TASK-ALIGN（工单32）按NA01–07实施独立Task整链及最小真实UI，适用真实产品截图门禁不变。完整MAIL／Case-S／I04D及设备采用不在本包。后续次序见[总计划](v0.1.0-execution-plan.md)，产品及来源见[产品与品牌](product-and-brand.md)和[参考索引](reference-index.md)。
 
 新仓不承担旧 JSON／旧 Task／旧业务会话指针迁移，也不保留 legacy 模式。旧项目内任务、三目录、专业分析／核算消费者、旧命令和兼容开关只按历史身份阅读；不因继承工程规则重新引入旧业务链。原材料、源码和历史证据保留在参考来源，不要求清空旧仓。
 
