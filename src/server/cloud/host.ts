@@ -91,7 +91,7 @@ export function cloudHost(commands:RootCommands,workspaceId:string,actorId:strin
  }catch{allowed.clear();}
  const checked:CheckRelease=(route,{scope,excerpt,fingerprint,access})=>allowed.has(canonicalJson({
   actorId,route,fingerprint,scope,access,excerptSha256:createHash('sha256').update(excerpt).digest('hex')}));
- const provision=provisionHost(commands.provision,workspaceId,actorId,view,checked,async(key,path,payload)=>{
+ const provision=provisionHost(commands.provision,workspaceId,actorId,view,checked,async(key,path,payload,signal)=>{
   const route=routes.get(key);
   if(!route)throw new RequestError(409,'REVISION_CONFLICT');
   const {address}=route.public;
@@ -108,7 +108,7 @@ export function cloudHost(commands:RootCommands,workspaceId:string,actorId:strin
    secret=route.credential.read(key,address);
    if(!/^[0-9a-f]{64}$/u.test(secret))throw Error();
   }catch{invalidate();throw new RequestError(403,'FORBIDDEN');}
-  const response=await fetch(address+path,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000),
+  const response=await fetch(address+path,{redirect:'error',cache:'no-store',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(10000)]):AbortSignal.timeout(10000),
    headers:{Authorization:'Bearer '+secret,Accept:'application/json','Content-Type':'application/json'},
    ...(payload?{method:'POST',body:JSON.stringify(payload)}:{})});
   if(response.status===401||!payload&&response.status===403)invalidate();
@@ -118,7 +118,7 @@ export function cloudHost(commands:RootCommands,workspaceId:string,actorId:strin
   return {status:response.status,data:parseStrictJson(Buffer.concat(parts))};
  });
  async function handle(req:IncomingMessage,res:ServerResponse){
-  if(req.url==='/api/workspace/provision')return provision.handle(req,res);
+  if(req.url==='/api/workspace/provision'||req.url==='/api/workspace/preview')return provision.handle(req,res);
   if(req.url!=='/api/workspace/cloud')return false;
   try{
    if(req.method==='GET')json(res,200,view());

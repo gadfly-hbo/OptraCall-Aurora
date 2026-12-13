@@ -1,3 +1,5 @@
+import {isPage,isQuery} from '../../shared/cloud-read.ts';
+import {identifier} from '../../shared/cloud.ts';
 import {runSemanticWorker} from '../semantic-worker.ts';
 import type {IncomingMessage,ServerResponse} from 'node:http';
 import {RequestError,body,json} from '../collaboration-http.ts';
@@ -7,7 +9,7 @@ import {exact,record,uuid,isAck,isCatalogue,validPlan,type ProvisionView,type Pr
 import {checksum} from './publications.ts';
 
 import type {CheckRelease} from './provision-store.ts';
-type Remote=(key:string,path:string,payload?:object)=>Promise<{status:number;data:unknown}>;
+type Remote=(key:string,path:string,payload?:object,signal?:AbortSignal)=>Promise<{status:number;data:unknown}>;
 const conflict=()=>new RequestError(409,'REVISION_CONFLICT');
 const invalid=()=>new RequestError(400,'INVALID_INPUT');
 export function provisionHost(store:RootCommands['provision'],w:string,a:string,connection:()=>CloudView,checked:CheckRelease,remote:Remote){
@@ -147,6 +149,25 @@ export function provisionHost(store:RootCommands['provision'],w:string,a:string,
  }
  async function handle(req:IncomingMessage,res:ServerResponse){
   try{
+   if(req.url==='/api/workspace/preview'){
+    if(req.method!=='POST')throw new RequestError(405,'INVALID_METHOD');
+    const input=await body(req,32768);
+    if(input.workspaceId!==w||input.actorId!==a||typeof input.route!=='string'||!isQuery(input.query)||
+       input.subject!==null&&!identifier(input.subject))throw invalid();
+    const {route,query,subject}=input,first=authorize(route);
+    const signal=new AbortController();
+    res.once('close',()=>signal.abort());
+    const {status,data}=await remote(route,'/v1/preview',{workspaceId:w,subject,query},signal.signal);
+    if(authorize(route).revision!==first.revision)throw conflict();
+    if(status!==200||!record(data)||checksum(data.identity)!==checksum(first.identity)||!isPage(data.page)||
+       data.page.workspaceId!==w||data.page.subject!==subject||!Array.isArray(data.tools)||
+       data.tools.join(',')!=='knowledge_search,knowledge_resolve,knowledge_read,knowledge_relations')throw new RequestError(503,'UNAVAILABLE');
+    const known=store.catalogue(route);
+    if(data.page.rows.some(row=>!known?.publications.some(p=>p.id===row.publicationId&&p.assetId===row.assetId&&p.version===row.version&&
+     p.scope===row.scope&&p.digest===row.watermark&&(subject===null||p.access.subjects.includes(subject))&&
+     (!query.assetId||query.assetId===p.assetId)&&(!query.publicationId||query.publicationId===p.id&&query.version===p.version))))throw conflict();
+    json(res,200,data.page);return;
+   }
    if(req.method==='POST')await act(await body(req,2097152));
    else if(req.method!=='GET')throw new RequestError(405,'INVALID_METHOD');
    json(res,200,view());

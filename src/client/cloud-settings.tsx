@@ -35,6 +35,7 @@ function pendingAt(prefix:string,w:string,a:string){
  }
 }
 type Draft={name:string;target:string;revision:number};
+import {useSnapshot} from './cloud-read.tsx';
 import {ProvisionBar} from './cloud-provision.tsx';
 import {useProvision} from './provision-api.ts';
 export function CloudSettings({w,a}:{w:string;a:string}){
@@ -79,6 +80,7 @@ export function CloudSettings({w,a}:{w:string;a:string}){
    notify('');void reload();
   }
  },[provision.view]);
+ const probe=useSnapshot(provision);
  const known=!provision.error&&!provision.view?.stale&&provision.view?.catalogue;
  const uncertain=reading||busy||!!pending||!!error;
  const bound=!uncertain&&current&&current.state!=='disconnected'?current:null;
@@ -158,8 +160,14 @@ export function CloudSettings({w,a}:{w:string;a:string}){
   </Card>
   <Card title="连接校验与外部读取" intro="身份校验只核对服务、账号、空间与授权。知识提供状态按各自回执判断。">
    <Row name={bound?'身份服务 · '+bound.route.account+' / '+bound.route.space:'身份服务'} text={uncertain?'请核对后查看当前连接。':bound&&bound.state!=='saved'?'最近校验 · '+date(bound.recordedAt):'当前连接尚无校验时间。'} state={status}/>
-   <Row name="正文服务" text="仅管理已明确选择的知识范围和具体主体。" state={!uncertain&&known?"已同步记录":"待核对"}/>
-   <Row name="只读 MCP" text="尚未开通外部读取入口。不要把个人凭据交给外部执行者。" state="未连接"/>
+   <Row name="正文服务" text="可见目录不保证准确正文可读，请在知识资产按发布实例核对。" state={!uncertain&&probe.page?.state==='ok'?"已核对目录":!uncertain&&known?"已同步记录":"待核对"}/>
+   <Row name="只读 MCP" text={bound?bound.route.address+'/mcp':'校验连接后查看外部读取入口。'} state={probe.page&&!uncertain?'已核对四个只读工具':'待核对'}/>
+   <div className="ol-actions">
+    <button className="btn secondary small" disabled={!known||uncertain||probe.busy} onClick={()=>void probe.ask({query:{action:'search'},subject:null})}>核对读取服务</button>
+    {probe.error&&<span role="alert">{probe.error}</span>}
+    {!uncertain&&probe.page&&<span>核对时间 · {date(probe.page.at)} · 服务声明，外部调用须另验</span>}
+   </div>
+   <p className="small muted">外部应用使用上述地址和单独签发的主体凭据，以 Streamable HTTP 连接。请勿分享个人凭据。请在下方记录核对主体、范围和撤回回执。</p>
    <Row name="索引服务" text="本机语义索引与云端索引分别管理。" state={!uncertain&&known?known.publications.filter(p=>p.index==='ready').length+' 项就绪':"未校验"}/>
    <details><summary>外部读取与撤回</summary><p>通用知识需单独授权，任务专属资料还须核对准确委托。断开仅解除本机认证关联。远端仍可能按原授权提供内容，撤回须在知识资产中取得云端回执。</p></details>
   </Card>

@@ -15,6 +15,8 @@ async function main(){
  }
  try{
   if(command==='grant')service.grant(JSON.parse(readFileSync(0,'utf8')));
+  else if(command==='reader')service.reader(JSON.parse(readFileSync(0,'utf8')));
+  else if(command==='revoke-reader'&&process.argv[3])service.revokeReader(process.argv[3]);
   else if(command==='subject')service.subject(JSON.parse(readFileSync(0,'utf8')));
   else if(command==='revoke'&&process.argv[3])service.revoke(process.argv[3]);
   else throw Error();

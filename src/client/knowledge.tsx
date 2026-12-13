@@ -1,3 +1,4 @@
+import {ReadButton} from './cloud-read.tsx';
 import {useDestination,type Preparation} from './assistant-destinations.ts';
 import {SemanticSearch} from './semantic-search.tsx';
 import {KnowledgeReceptions} from './knowledge-receptions.tsx';
@@ -59,7 +60,7 @@ export function KnowledgePage({workspaceId,path,navigate,refresh,verified}:{work
   return !!open(d,s);
  });
  return <section className="knowledge-page">
-  <header className="knowledge-page-heading"><div><span className="eyebrow">KNOWLEDGE &amp; CONTEXT</span><h1>知识资产</h1><p>保存已确认的业务上下文，让协作者按准确版本理解背景、口径与适用条件。</p></div><div className="knowledge-heading-actions"><button className="btn secondary" onClick={()=>navigate("/settings")}>知识云设置</button><button className="btn primary" disabled={!verified} onClick={()=>open()}><Icon name="plus"/>接收知识</button></div></header>
+  <header className="knowledge-page-heading"><div><span className="eyebrow">KNOWLEDGE &amp; CONTEXT</span><h1>知识资产</h1><p>保存已确认的业务上下文，让协作者按准确版本理解背景、口径与适用条件。</p></div><div className="knowledge-heading-actions"><ReadButton c={cloud}/><button className="btn secondary" onClick={()=>navigate("/settings")}>知识云设置</button><button className="btn primary" disabled={!verified} onClick={()=>open()}><Icon name="plus"/>接收知识</button></div></header>
   <section className="knowledge-local-banner"><Icon name="book" size={25}/><div><strong>本地保存完整知识，云端仅提供选定范围</strong><p>普通接收与准确阅读可离线使用；本地修订不会自动发布。</p><ProvisionBar key={parsed.value?.provisionOp??''} c={cloud} focus={parsed.value?.provisionOp??undefined}/></div></section>
   {preparedDraftError&&<div className="callout warning" role="alert"><p>原接收稿和准确定位保持，未使用空稿替代。</p><button className="text-link" onClick={()=>setPreparedDraftRetry(n=>n+1)}>重读原接收稿</button></div>}
   <KnowledgeReceptions onConfirmed={()=>setTick(n=>n+1)} workspaceId={workspaceId} verified={verified} id={parsed.value?.receptionId??null} draft={receptionDraft} onDraftClose={()=>setReceptionDraft(null)} onNavigate={id=>{const q=new URLSearchParams(path.split('?')[1]);q.delete('asset');q.delete('version');q.delete('package');if(id)q.set('reception',id);else q.delete('reception');navigate('/knowledge'+(q.size?'?'+q:''));}} navigate={navigate}/>

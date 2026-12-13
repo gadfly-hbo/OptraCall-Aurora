@@ -1,3 +1,5 @@
+import {readers} from './reader.ts';
+import {readTransport} from './mcp.ts';
 import {publications,ServiceError} from './publications.ts';
 import {parseStrictJson} from '../json-input.ts';
 import {createHash} from 'node:crypto';
@@ -29,7 +31,8 @@ export function openCloud(directory:string){
   if(!identifier(id)||!db.prepare('UPDATE grants SET revoked_at=COALESCE(revoked_at,?) WHERE id=?').run(new Date().toISOString(),id).changes)throw Error('UNKNOWN_GRANT');
  }
  const find=db.prepare('SELECT account,space,id AS "grant" FROM grants JOIN memberships USING(account,space) WHERE hash=? AND revoked_at IS NULL');
- const knowledge=publications(db);
+ const knowledge=publications(db),reads=readers(db);
+ const handleRead=readTransport(reads);
  const server=createServer({maxHeaderSize:8192,requestTimeout:10000,headersTimeout:8000},async(req,res)=>{
   req.on('error',()=>{});
   res.setHeader('Cache-Control','no-store');
@@ -38,6 +41,8 @@ export function openCloud(directory:string){
   try{
    const token=req.headersDistinct.authorization?.length===1&&req.headers.authorization?.match(/^Bearer ([0-9a-f]{64})$/u)?.[1];
    const authorize=()=>token?find.get(createHash('sha256').update(token).digest('hex')) as unknown as CloudIdentity|undefined:undefined;
+   if(req.url==='/v1/read'||req.url==='/v1/preview'||req.url==='/mcp')
+    return await handleRead(req,res,token?createHash('sha256').update(token).digest('hex'):'',authorize);
    const principal=authorize();
    if(!principal)return send(401,{error:'UNAUTHORIZED'});
    if(req.method==='GET'&&req.url==='/v1/identity')return send(200,{contract:'aurora.cloud-identity/1',...principal});
@@ -62,7 +67,7 @@ export function openCloud(directory:string){
   }catch(e){return e instanceof ServiceError?send(e.status,{error:'REJECTED'}):send(503,{error:'UNAVAILABLE'});}finally{req.resume();}
  });
  server.maxConnections=48;
- return {grant,revoke,subject:knowledge.subject,
+ return {grant,revoke,reader:reads.reader,revokeReader:reads.revokeReader,subject:knowledge.subject,
   async listen(port:number){
    await new Promise<void>((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',()=>{server.off('error',reject);resolve();});});
    const a=server.address();if(!a||typeof a==='string')throw Error('LISTEN');
