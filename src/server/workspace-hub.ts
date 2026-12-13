@@ -24,7 +24,10 @@ export function readWorkspaceHub(db:DatabaseSync,w:string,actor:LocalActor,p:Por
     for(const request of v.requests)if(request.kind==='clarification'&&applicable.has(request.handoffId)&&request.waitingFor==='local'&&['prepared','sent'].includes(request.state))attention.push({...base,id:'request:'+request.id,type:'clarification',title:'有待本地答复的澄清',reason:request.message,nextStep:'阅读原交接并答复',path:`/tasks/${task.id}?tab=dispatch&request=${request.id}`,recordedAt:request.updatedAt,factAt:null,actor:request.actor,source:{kind:'collaboration_request',id:request.id}});
     for(const handoff of relevant){
      const terminal=['declined','expired','stopped','withdrawn','superseded'].includes(handoff.state.external),blocked=!terminal&&handoff.state.blocked,failure=['declined','expired'].includes(handoff.state.external);
-     if(!blocked&&!failure)continue;const fact=v.facts.findLast(f=>f.handoffId===handoff.id&&f.applied&&(blocked?f.kind==='blocked':['declined','expired'].includes(f.kind)));if(!fact){failed('collaboration-fact',task.id);continue;}
+     if(!blocked&&!failure)continue;
+     const origin=new Set([handoff.id]);
+     if(blocked)for(const f of v.facts.slice().reverse())if(origin.has(f.handoffId)&&f.github?.inheritedFrom)origin.add(f.github.inheritedFrom);
+     const fact=v.facts.findLast(f=>origin.has(f.handoffId)&&f.applied&&(blocked?f.kind==='blocked':['declined','expired'].includes(f.kind)));if(!fact){failed('collaboration-fact',task.id);continue;}
      attention.push({...base,id:'collaboration:'+fact.id,type:'blocked',title:blocked?'协作存在已登记阻塞':'协作承接未完成',reason:fact.evidence||'已登记的人工协作事实；不推定外部当前在线状态。',nextStep:'核对原协作事实与下一步',path:`/tasks/${task.id}?tab=dispatch&fact=${fact.id}`,recordedAt:fact.recordedAt,factAt:fact.occurredAt,actor:fact.actor,source:{kind:'collaboration_fact',id:fact.id}});
     }
    }catch{failed('collaboration',task.id);}

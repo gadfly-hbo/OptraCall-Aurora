@@ -39,7 +39,8 @@ export function marketHost(m:RootCommands['market'],workspace:string,actor:strin
      const input=x.input as PrepareHandoffInput;
      ensure(input?.id===id&&input.operationId===op&&input.workspaceId===workspace);
      json(res,200,await m.publish(channel,input,x.mode as 'open'|'directed'));
-    }else if(x.action==='send'&&uuid(op))json(res,200,await m.send(channel,id,op));
+    }else if(x.action==='abandon'&&uuid(op))json(res,200,await m.abandon(channel,id,op));
+    else if(x.action==='send'&&uuid(op))json(res,200,await m.send(channel,id,op));
     else if(x.action==='receive'&&uuid(op))json(res,200,await m.receive(channel,id,op));
     else if(uuid(op))json(res,200,await m.action(channel,id,op,String(x.head),x.action as MarketAction,x.message as string,x.replyTo));
     else throw new RequestError(400,'INVALID_INPUT');

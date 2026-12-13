@@ -1009,12 +1009,23 @@ test('browser MARKET: no configured channel never publishes or blocks local prep
  assert.equal(await select.locator('option[value=directed]').count(),1);
  assert.equal(await select.locator('option[value=open]').evaluate(el=>el.disabled),true,await select.innerHTML());
  await page.locator('[name=handoffRecipient]').fill('只在本机核对');
+ const ready=page.locator('dialog button.btn.primary:enabled');
+ await ready.waitFor();
+ for(const choice of ['copy','manual']){
+  await select.selectOption(choice);
+  await ready.waitFor();
+  assert.equal(await page.locator('[name=handoffRecipient]').inputValue(),'只在本机核对');
+ }
  await page.getByRole('button',{name:'准备手工交接材料'}).click();
  await page.getByRole('heading',{name:'准确工作要求与资料'}).waitFor();
  await page.goto(new URL('/settings',page.url()).href);
  await page.getByText('外部协作',{exact:true}).first().click();
  await page.getByRole('button',{name:'检查市场连接'}).click();
  await page.getByText('未配置市场连接，可继续手工交接。',{exact:true}).waitFor();
+ await page.goto(new URL('/tasks',page.url()).href);
+ await page.locator('.task-center-tabs button').nth(1).click();
+ assert.match(await page.locator('.task-center').innerText(),/不代表已发布、获授权或已被承接/);
+ assert.doesNotMatch(await page.locator('.task-center').innerText(),/外部协作尚未接线/);
 });
 
 test('browser I04H: real confirmation, original file, manual stages, reopen and exact screenshot matrix',async t=>{

@@ -10,13 +10,13 @@ interface Connection{contract:'aurora.market-connection/1';route:Route|null;stat
 interface Ticket{
  contract:'aurora.market-view/1';taskId:string;route:Route|null;revision:number;
  current:null|{questions:{operation:string;actor:number;handoff:string;message:string}[];active:string|null;worker:number|null;target:number|null;attempt:number;started:boolean;stopping:boolean;offer:string|null;head:string;until:number};
- intent:null|{state:string;operation:string;event:{kind:string;message:string}};
+ intent:null|{state:string;operation:string;cancelling:boolean;event:{kind:string;message:string}};
  events:{login:string;actor:number;at:string;sha:string;event:{handoff:string;operation:string;kind:string;message:string}}[];
  received:{operation_id:string;delivery_id:string}[];
- ops:{handoff_id:string;operation:string;checked_at:string|null;state:string}[];
+ ops:{handoff_id:string;operation:string;kind:string;message:string;checked_at:string|null;state:string}[];
 }
 const api=createManagementClient(),collaboration=createCollaborationClient();
-const labels:Record<string,string>={publish:'发布',replace:'替换未领要求',propose:'提出新要求',resend:'补发',withdraw:'撤回',stop:'请求停止',clarify:'请求澄清',reply:'答复',claim:'已承接',decline:'已拒绝',adopt:'已采用',start:'已开始',progress:'进展',blocked:'遇到阻塞',unblocked:'解除阻塞',paused:'暂停反馈',resumed:'恢复反馈',renew:'续租',deliver:'提交交付',stopped:'已确认停止'};
+const labels:Record<string,string>={cancel:'已取消未确认操作',publish:'发布',replace:'替换未领要求',propose:'提出新要求',resend:'补发',withdraw:'撤回',stop:'请求停止',clarify:'请求澄清',reply:'答复',claim:'已承接',decline:'已拒绝',adopt:'已采用',start:'已开始',progress:'进展',blocked:'遇到阻塞',unblocked:'解除阻塞',paused:'暂停反馈',resumed:'恢复反馈',renew:'续租',deliver:'提交交付',stopped:'已确认停止'};
 function validRoute(x:Route|null){return x===null||!!x&&typeof x.repo==='string'&&typeof x.login==='string'&&Number.isSafeInteger(x.publisher)&&typeof x.anchor==='string'&&typeof x.repositoryId==='string';}
 function connection(value:unknown):value is Connection{
  const x=value as Connection;
@@ -78,6 +78,9 @@ export function useMarket(c:CollaborationController){
     if(n!==generation.current)return false;
     c.acceptMarket(latest);announceLocalChange(w);
    }
+   if('operationId' in extra&&result.ops.some(o=>o.operation===extra.operationId&&o.state==='conflict')){
+    fail('原版本已变化，输入已保留，请核对后再操作。');return false;
+   }
    return true;
   }catch{
    if(n!==generation.current)return false;
@@ -108,11 +111,18 @@ export function MarketProgress({market:m}:{market:MarketController}){
   {!match&&<p className="callout warning">请切回原账号与市场仓库。原操作不会迁移。</p>}
   {m.notice&&<p role="status">{m.notice}</p>}
   {m.error&&<p role="alert" className="callout warning">{m.error}</p>}
-  {v.ops.at(-1)?.state==='conflict'&&<p className="callout warning">发布或领取已变化，原请求没有覆盖新结果，请重新核对。</p>}
-  {i&&<p role="status">{labels[i.event.kind]} · {i.state==='unknown'?'结果待核，不自动重发':'请求已保留，待联网核对后发送'} · {i.event.message}</p>}
+  {v.ops.filter(o=>o.state==='conflict').map(o=><details key={o.operation} className="callout warning">
+   <summary>{labels[o.kind]}时版本已变化，原请求未覆盖新结果。查看原说明</summary>
+   <p>{o.message}</p>
+   {['reply','clarify','stop','resend','withdraw'].includes(o.kind)&&!message&&c.active&&<button className="text-link small" onClick={()=>edit(o.message)}>填入协作说明</button>}
+  </details>)}
+  {v.events.at(-1)?.event.kind==='cancel'&&<p role="status">已核对取消回执，原操作不会生效。</p>}
+  {i&&<p role="status">{labels[i.event.kind]} · {i.cancelling?'正在核对取消结果，不重发原请求':i.state==='unknown'?'结果待核，不自动重发':'请求已保留，待联网核对后发送'} · {i.event.message}</p>}
   <div className="collaboration-actions">
    <button className="btn secondary small" disabled={m.busy||!match} onClick={()=>m.run('refresh')}>{m.busy?'正在核对…':i?.state==='unknown'?'核对原操作':'更新市场进展'}</button>
-   {i?.state==='unknown'&&at&&<button className="btn secondary small" disabled={!match||m.busy} onClick={()=>m.run('send',{operationId:i.operation})}>原版本未见写入，按原请求重试</button>}
+   {i?.state==='unknown'&&at&&<>{!i.cancelling&&<button className="btn secondary small" disabled={!match||m.busy} onClick={()=>m.run('send',{operationId:i.operation})}>原版本未见写入，按原请求重试</button>}
+   <button className="btn secondary small" disabled={!match||m.busy} onClick={()=>m.run('abandon',{operationId:i.operation})}>{i.cancelling?'续办原取消':'尝试取消未确认操作'}</button>
+   <small>只在原版本未变化时取消。若原操作先完成，以实际回执为准。</small></>}
    {i?.state==='pending'&&<><button className="btn primary small" disabled={m.busy||!match} onClick={()=>m.run('send',{operationId:i.operation})}>续办原请求</button>
    <button className="text-link small" disabled={m.busy} onClick={()=>m.run('cancel',{operationId:i.operation})}>取消待发送</button></>}
   </div>

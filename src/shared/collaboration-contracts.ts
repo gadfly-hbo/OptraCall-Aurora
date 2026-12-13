@@ -24,7 +24,7 @@ export type ManualFactKind='copied'|'exported'|'sent'|'resend'|'received'|'accep
 export interface ManualFact {
  id:string;workspaceId:string;taskId:string;handoffId:string;kind:ManualFactKind;revision:number;
  actor:LocalActor;source:'manual'|'local-preparation'|'github';supersedes?:string;
- github?:{actor:number;login:string;sha:string;kind:string;continued:boolean};evidence:string;occurredAt:string|null;recordedAt:string;
+ github?:{actor:number;login:string;sha:string;kind:string;continued:boolean;inheritedFrom?:string};evidence:string;occurredAt:string|null;recordedAt:string;
  materialsProvided:boolean;rightsDisposition:string;priorStateBasis:string;applied:boolean;
 }
 export interface HandoffState {

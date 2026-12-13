@@ -140,7 +140,7 @@ test('market unknown with no write requires original read before explicit safe r
 test('market active adoption retains verified executor, running and exact version through reopen',async t=>{
  const f=fixture(t),{id,workspaceId:w}=f.input,m=f.r.market;
  const a=await m.publish(f.channel,{...f.input,recipient:'开放领取'},'open'),h=a.current!.active!;
- for(const k of ['claim','start'] as const)f.push({...make(k,2,h,1).event,job:id});
+ for(const k of ['claim','start','blocked','paused'] as const)f.push({...make(k,2,h,1).event,job:id});
  await m.refresh(f.channel,id);
  assert.equal(f.r.tasks.detail(w,id).executor,'account-2');
  updateBrief(f);
@@ -152,7 +152,7 @@ test('market active adoption retains verified executor, running and exact versio
  await m.refresh(f.channel,id);
  const r=f.reopen(),v=r.collaboration.view(w,id);
  assert.equal(v.item.status,'running');assert.equal(v.adoptedHandoffId,b.current!.offer);
- assert.equal(v.handoffs[1]!.state.started,true);assert.equal(v.handoffs[0]!.state.external,'superseded');
+ assert.equal(v.handoffs[1]!.state.started,true);assert(v.handoffs[1]!.state.blocked&&v.handoffs[1]!.state.paused);assert.equal(v.handoffs[0]!.state.external,'superseded');
  assert.equal(r.tasks.detail(w,id).executor,'account-2');
 });
 
@@ -184,7 +184,7 @@ test('market rejects forged publisher actions, observes lost race without blind 
  const claim={...make('claim',2,h,1).event,job:id};
  f.push(claim);
  const op=randomUUID(),b=await m.action(f.channel,id,op,a.current!.head,'withdraw','退回');
- assert.equal(b.current!.worker,2);assert.equal(b.ops.at(-1)?.state,'conflict');
+ assert.equal(b.current!.worker,2);assert.equal(b.ops.at(-1)?.state,'conflict');assert.equal(b.ops.at(-1)?.message,'退回');
  await assert.rejects(m.action(f.channel,id,op,a.current!.head,'withdraw','变更内容'));
  assert.equal(f.rows.length,2);
  f.push({...make('stop',1,h,1).event,job:id},1);
@@ -197,4 +197,54 @@ test('market clarification binds each answer to one request and opposite party',
  assert.throws(()=>state(publish,claim,ask,{...linked,actor:2}));
  assert.equal(state(publish,claim,ask,linked).questions.length,0);
  assert.throws(()=>state(publish,claim,ask,linked,{...linked,event:{...linked.event,operation:randomUUID()}}));
+});
+
+test('market unknown with changed brief is resolved only by a signed cancellation at the original head',async t=>{
+ const f=fixture(t),{id,operationId:op,workspaceId:w}=f.input,m=f.r.market;
+ const append=f.channel.append;f.channel.append=async()=>{throw Error('lost');};
+ await m.publish(f.channel,f.input,'directed');updateBrief(f);
+ await m.refresh(f.channel,id);
+ await assert.rejects(m.send(f.channel,id,op));
+ const read=f.channel.read;
+ f.channel.append=async(...args)=>{await append(...args);f.channel.read=async()=>{throw Error('offline');};throw Error('lost cancellation');};
+ const unknown=await m.abandon(f.channel,id,op);assert.equal(unknown.intent?.state,'unknown');
+ assert.equal(f.rows.length,1);assert.equal(f.rows[0]!.event.kind,'cancel');
+ f.channel.append=append;f.channel.read=read;
+ const r=f.reopen(),resolved=await r.market.refresh(f.channel,id);
+ assert.equal(resolved.intent,null);assert.equal(resolved.current?.active,null);
+ assert.equal(resolved.ops[0]!.state,'cancelled');
+ const v=r.collaboration.view(w,id);assert.equal(v.facts.length,0);
+ const next=await r.market.publish(f.channel,{...f.input,operationId:randomUUID(),expectedRevision:v.item.revision,
+  expectedCollaborationRevision:v.revision,expectedBriefVersion:2,kind:'reassign',predecessorId:v.handoffs[0]!.id},'directed');
+ assert.equal(next.events.at(-1)?.event.kind,'publish');assert.equal(f.rows.length,2);
+});
+test('market cancellation cannot reverse a delayed success',async t=>{
+ const f=fixture(t),{id,operationId:op}=f.input,m=f.r.market;
+ let original:MarketEvent|undefined;
+ f.channel.append=async e=>{original=e;throw Error('pending');};
+ await m.publish(f.channel,f.input,'directed');await m.refresh(f.channel,id);
+ assert.ok(original);f.push(original,1);
+ const v=await m.abandon(f.channel,id,op);
+ assert.equal(v.events.length,1);assert.equal(v.ops[0]!.state,'confirmed');assert.equal(v.current?.active,original.handoff);
+});
+test('market new round after stopped final review does not inherit the past review state',async t=>{
+ const f=fixture(t),m=f.r.market,{id,workspaceId:w}=f.input;
+ const h=(await m.publish(f.channel,f.input,'directed')).current!.active!;
+ for(const k of ['claim','start'] as const)f.push({...make(k,2,h,1).event,job:id});
+ const event={...make('deliver',2,h,1).event,job:id};
+ const data=JSON.stringify({title:'第一轮',kind:'final',summary:'待审',body:'合成',files:[]});
+ event.digest=digest(data);f.payload.set(event.operation,data);f.push(event);
+ const a=await m.collect(f.channel,id);
+ assert.equal(f.r.tasks.detail(w,id).item.status,'review');
+ await m.action(f.channel,id,randomUUID(),a.current!.head,'stop','停止');
+ f.push({...make('stopped',2,h,1).event,job:id});await m.refresh(f.channel,id);
+ const v=f.r.collaboration.view(w,id);
+ const b=await m.publish(f.channel,{...f.input,recipient:'开放领取',kind:'reassign',predecessorId:h,operationId:randomUUID(),
+  expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision},'open');
+ assert.equal(f.r.tasks.detail(w,id).item.status,'queued');
+ const h2=b.current!.active!;
+ for(const k of ['claim','start'] as const)f.push({...make(k,3,h2,2).event,job:id},3);
+ await m.refresh(f.channel,id);
+ assert.equal(f.r.tasks.detail(w,id).item.status,'running');assert.equal(f.r.tasks.detail(w,id).executor,'account-3');
+ assert.equal(f.r.deliveries.list(w,id).deliveries[0]?.handoffId,h);
 });

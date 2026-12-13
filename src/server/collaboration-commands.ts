@@ -79,6 +79,10 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
    if(f.kind==='sent'||f.kind==='resend')s.send='sent';
    const stage=f.kind==='sent'||f.kind==='resend'?'sent':f.kind==='received'?'received':f.kind==='accepted'||f.kind==='adopted'?'accepted':f.kind==='started'?'running':null;
    if(stage&&!terminal(s)&&(rank[stage]??0)>(rank[s.external]??0))s.external=stage;
+   if(f.github?.inheritedFrom){
+    const previous=map.get(f.github.inheritedFrom);
+    if(previous){s.paused=previous.paused;s.blocked=previous.blocked;}
+   }
    if(f.github?.continued){s.external='running';s.started=true;}
    if(f.kind==='accepted'||f.kind==='adopted')s.accepted=true;if(f.kind==='started')s.started=true;
    if(['declined','expired','stopped','withdrawn'].includes(f.kind))s.external=f.kind as HandoffState['external'];
@@ -260,7 +264,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
    change(i,'fact',(t,current,revision,at)=>{
     const {operationId}=i;
     const record:ManualFact={id:randomUUID(),workspaceId:w,taskId:id,handoffId:h.id,kind,revision,actor:p.actor,source:'github',recordedAt:at,occurredAt:row.at,
-     github:{actor:row.actor,login:row.login,sha:row.sha,kind:e.kind,continued:e.kind==='adopt'&&current.handoffs.some(x=>x.id===current.adoptedHandoffId&&x.state.started)},
+     github:{actor:row.actor,login:row.login,sha:row.sha,kind:e.kind,...(e.kind==='adopt'&&current.adoptedHandoffId?{inheritedFrom:current.adoptedHandoffId}:{}),continued:e.kind==='adopt'&&current.handoffs.some(x=>x.id===current.adoptedHandoffId&&x.state.started)},
      evidence:i.evidence,materialsProvided:i.materialsProvided,rightsDisposition:['stopped','withdraw','decline'].includes(e.kind)?'本轮执行权已结束，原仓成员仍可读取历史资料':'',priorStateBasis:'',applied:true,
      ...(e.kind==='replace'&&current.currentHandoffId?{supersedes:current.currentHandoffId}:offer?{supersedes:offer.id}:{})};
     db.prepare('INSERT INTO collaboration_facts VALUES(?,?,?,?,?,?,?,?)').run(record.id,w,id,h.id,revision,kind,JSON.stringify(record),operationId);
@@ -269,7 +273,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
     if(ended||adopt||['publish','replace'].includes(e.kind)){
      db.prepare('UPDATE collaboration_heads SET current_handoff_id=?,adopted_handoff_id=? WHERE workspace_id=? AND task_id=?').run(ended?null:h.id,adopt?h.id:null,w,id);
     }
-    if(!['done','terminated','review','changes'].includes(t.status)){
+    if(!['done','terminated'].includes(t.status)&&(!['review','changes'].includes(t.status)||e.kind==='publish'||e.kind==='adopt')){
      if(ended)fields.status='ready';
      else if(record.github?.continued)fields.status='running';
      else if(['publish','replace','claim','adopt'].includes(e.kind))fields.status='queued';

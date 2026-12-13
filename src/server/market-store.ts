@@ -17,7 +17,7 @@ export function marketStore(db:DatabaseSync,p:Port){
  const {workspaceId:w,actor,collaboration:c,contents}=p;
  const history=(id:string)=>db.prepare('SELECT payload FROM market_receipts WHERE workspace_id=? AND task_id=? ORDER BY rowid').all(w,id).map(x=>JSON.parse(String(x.payload)) as SignedEvent);
  const pending=(id:string)=>db.prepare("SELECT * FROM market_intents WHERE workspace_id=? AND task_id=? AND state IN ('pending','unknown')").get(w,id) as Intent|undefined;
- const first=(id:string)=>db.prepare("SELECT * FROM market_intents WHERE workspace_id=? AND task_id=? AND state NOT IN ('cancelled','conflict') ORDER BY rowid LIMIT 1").get(w,id) as Intent|undefined;
+ const first=(id:string)=>db.prepare("SELECT * FROM market_intents WHERE workspace_id=? AND task_id=? AND (state NOT IN ('cancelled','conflict') OR EXISTS(SELECT 1 FROM market_receipts r WHERE r.operation=market_intents.operation AND r.workspace_id=market_intents.workspace_id AND r.task_id=market_intents.task_id)) ORDER BY rowid LIMIT 1").get(w,id) as Intent|undefined;
  const original=(id:string,operation:string)=>db.prepare('SELECT * FROM market_intents WHERE workspace_id=? AND task_id=? AND operation=?').get(w,id,operation) as Intent|undefined;
  function check(ch:Channel,id:string){
   c.view(w,id);
@@ -31,17 +31,22 @@ export function marketStore(db:DatabaseSync,p:Port){
   const h=digest(canonical([w,row.event.job,row.sha,part]));
   return [h.slice(0,8),h.slice(8,12),'4'+h.slice(13,16),'8'+h.slice(17,20),h.slice(20,32)].join('-');
  }
+ function decode(op:Intent){
+  const {cancelling,...event}=JSON.parse(op.event) as MarketEvent&{cancelling?:number};
+  const cancellation:MarketEvent={...event,kind:'cancel',target:null,digest:null,message:'取消未确认的原操作'};
+  return {event,cancellation,cancelling:cancelling===1};
+ }
  function view(id:string){
   const v=c.view(w,id),bound=first(id),intent=pending(id),events=history(id);
   const route=bound?JSON.parse(bound.connection) as MarketConnection:null;
-  const ops=db.prepare('SELECT operation,handoff_id,state,checked_at FROM market_intents WHERE workspace_id=? AND task_id=? ORDER BY rowid').all(w,id);
+  const ops=db.prepare("SELECT operation,handoff_id,state,checked_at,json_extract(event,'$.message') AS message,json_extract(event,'$.kind') AS kind FROM market_intents WHERE workspace_id=? AND task_id=? ORDER BY rowid").all(w,id);
   const local=new Map(db.prepare('SELECT operation_id,delivery_id FROM delivery_versions WHERE workspace_id=? AND task_id=?').all(w,id).map(r=>[r.operation_id,r.delivery_id]));
   const received=events.flatMap(row=>{
    const delivery_id=local.get(receiptId(row,'delivery'));
    return row.event.kind==='deliver'&&delivery_id?[{operation_id:row.event.operation,delivery_id}]:[];
   });
   return {contract:'aurora.market-view/1' as const,taskId:id,revision:v.item.revision,route,events,ops,received,
-   current:route?replay(id,route,events):null,intent:intent?{state:intent.state,operation:intent.operation,event:JSON.parse(intent.event) as MarketEvent}:null};
+   current:route?replay(id,route,events):null,intent:intent?{state:intent.state,operation:intent.operation,event:decode(intent).event,cancelling:decode(intent).cancelling}:null};
  }
  function enqueue(ch:Channel,e:MarketEvent,parent:string,hash:string){
   check(ch,e.job);
@@ -50,18 +55,22 @@ export function marketStore(db:DatabaseSync,p:Port){
  }
  function record(row:SignedEvent){
   const e=row.event;
-  c.projectMarket(row,at=>{
+  const commit=(at:string)=>{
    const local=history(e.job);
    const bound=first(e.job);ensure(bound);
    const route=JSON.parse(bound.connection) as MarketConnection;
    replay(e.job,route,[...local,row]);
    const op=original(e.job,e.operation);
    if(op){
-    ensure(row.actor===route.publisher&&row.parent===op.parent&&op.state==='unknown'&&canonical(e)===canonical(JSON.parse(op.event)));
-    db.prepare("UPDATE market_intents SET state='confirmed',checked_at=? WHERE operation=?").run(at,e.operation);
-   }else ensure(!['publish','replace','propose','stop','withdraw','resend'].includes(e.kind));
+    const {event,cancelling,cancellation}=decode(op);
+    ensure(row.actor===route.publisher&&row.parent===op.parent&&op.state==='unknown');
+    ensure(canonical(e)===canonical(event)||cancelling&&canonical(e)===canonical(cancellation));
+    db.prepare("UPDATE market_intents SET state=?,checked_at=? WHERE operation=?").run(e.kind==='cancel'?'cancelled':'confirmed',at,e.operation);
+   }else ensure(!['publish','replace','propose','stop','withdraw','resend','cancel'].includes(e.kind));
    db.prepare('INSERT INTO market_receipts VALUES(?,?,?,?,?,?,?)').run(w,e.job,e.handoff,e.operation,row.sha,JSON.stringify(row),at);
-  });
+  };
+  if(e.kind==='cancel')runTransaction(db,()=>commit(new Date().toISOString()),p.fail);
+  else c.projectMarket(row,commit);
  }
  async function refresh(ch:Channel,id:string){
   const route=check(ch,id);
@@ -95,7 +104,7 @@ export function marketStore(db:DatabaseSync,p:Port){
   const route=check(ch,id),op=original(id,operation);
   ensure(op&&op.actor_id===actor.id&&op.connection===canonical(route));
   if(op.state==='confirmed'||op.state==='cancelled'||op.state==='conflict')return view(id);
-  const e=JSON.parse(op.event) as MarketEvent;
+  const {event:e,cancelling}=decode(op);ensure(!cancelling);
   if(op.state==='unknown'&&!op.checked_at)return refresh(ch,id);
   const h=c.handoff(w,id,e.handoff).handoff;
   const data=e.digest?await packageData(h.snapshot):undefined;
@@ -148,6 +157,17 @@ export function marketStore(db:DatabaseSync,p:Port){
   c.view(w,id);
   ensure(db.prepare("UPDATE market_intents SET state='cancelled' WHERE workspace_id=? AND task_id=? AND actor_id=? AND operation=? AND state='pending'").run(w,id,actor.id,operation).changes===1);
   return view(id);
+ }
+ async function abandon(ch:Channel,id:string,operation:string){
+  const route=check(ch,id),op=original(id,operation);
+  ensure(op&&op.actor_id===actor.id&&op.connection===canonical(route)&&op.state==='unknown'&&op.checked_at);
+  // First read might already reveal a late success. A read alone never proves non-delivery.
+  await refresh(ch,id);
+  if(pending(id)?.operation!==operation)return view(id);
+  const {cancellation}=decode(op);
+  ensure(db.prepare("UPDATE market_intents SET event=json_set(event,'$.cancelling',1),checked_at=NULL WHERE operation=? AND state='unknown'").run(operation).changes===1);
+  try{await ch.append(cancellation,op.parent);}catch{/* Resolve both possible winners from the original chain. */}
+  try{return await refresh(ch,id);}catch{return view(id);}
  }
  async function action(ch:Channel,id:string,operation:string,head:string,kind:MarketAction,message:string,replyTo?:unknown){
   ensure(uuid(operation)&&['stop','withdraw','resend','clarify','reply'].includes(kind)&&typeof message==='string'&&message.trim()&&message.length<=3500);
@@ -207,5 +227,5 @@ export function marketStore(db:DatabaseSync,p:Port){
   ensure(!failed);
   return view(id);
  }
- return {view,publish,refresh,receive,collect,send,cancel,action};
+ return {view,publish,refresh,receive,collect,send,cancel,abandon,action};
 }

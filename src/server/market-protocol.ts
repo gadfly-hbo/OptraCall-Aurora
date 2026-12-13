@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 export const contract='aurora.market/1';
 export const uuid=(s:unknown):s is string=>typeof s==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(s);
 export const digest=(data:string|Uint8Array)=>createHash('sha256').update(data).digest('hex');
-const actions=['publish','replace','propose','resend','withdraw','stop','clarify','reply','claim','decline','adopt','start','progress','blocked','unblocked','paused','resumed','renew','deliver','stopped'] as const;
+const actions=['publish','replace','propose','cancel','resend','withdraw','stop','clarify','reply','claim','decline','adopt','start','progress','blocked','unblocked','paused','resumed','renew','deliver','stopped'] as const;
 export interface MarketEvent{
  contract:typeof contract;job:string;operation:string;handoff:string;kind:typeof actions[number];
  attempt:number;target:number|null;message:string;digest:string|null;replyTo?:string;
@@ -34,6 +34,8 @@ export function replayMarket(job:string,publisher:number,base:string,rows:Signed
   ensure(e.target===null||publishing&&positive(e.target));
   ensure(e.attempt===(e.kind==='claim'?attempt+1:attempt));
   operations.add(e.operation);head=row.sha;last=now;
+  // A publisher can close an uncertain operation by winning the same conditional write.
+  if(e.kind==='cancel'){ensure(actor===publisher);continue;}
   if(publishing){
    ensure(actor===publisher&&!handoffs.has(e.handoff)&&!stopping);
    handoffs.add(e.handoff);
