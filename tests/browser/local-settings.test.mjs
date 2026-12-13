@@ -269,6 +269,8 @@ test('BACKUP 04 download, inspect, cancel, replace, preserve device and continue
  assert.ok(path);
  const stale=await page.context().newPage();await stale.goto(origin+'/settings');
  await button('AI 辅助').click();await page.getByLabel('助手显示名称').fill('仅当前');
+ await button('本地数据').click();assert.ok(await file.isDisabled());
+ await button('AI 辅助').click();assert.equal(await page.getByLabel('助手显示名称').inputValue(),'仅当前');
  await button('保存辅助配置').click();await page.getByText(/已保存到本地 ·/).waitFor();
  await button('本地数据').click();await file.setInputFiles(path);
  const dialog=page.getByRole('dialog',{name:'恢复本地业务备份'});
@@ -288,4 +290,29 @@ test('BACKUP 04 download, inspect, cancel, replace, preserve device and continue
  await page.getByLabel('助手显示名称').fill('恢复后');
  await button('保存辅助配置').click();await page.getByText(/已保存到本地 ·/).waitFor();
  await page.reload();assert.equal(await page.getByLabel('助手显示名称').inputValue(),'恢复后');
+});
+
+test('BACKUP lost confirmation and failed status survive switching section and reload without a second restore',async t=>{
+ const {page,button}=await fixture(t);
+ await button('本地数据').click();
+ const waiting=page.waitForEvent('download');await button('下载本地业务备份').click();
+ const file=page.getByLabel('选择备份文件');
+ await file.setInputFiles(await (await waiting).path());
+ await page.getByRole('dialog').getByRole('checkbox').check();
+ let calls=0;
+ await page.route('**/api/workspace/backup/restore',async route=>{
+  calls++;const response=await route.fetch();assert.equal(response.status(),200);await route.abort();
+ });
+ await page.route('**/api/workspace/backup/status',route=>route.abort());
+ await button('确认恢复本地快照').click();
+ const query=button('核对恢复结果');
+ await query.waitFor();assert.ok(await file.isDisabled());
+ await button('AI 辅助').click();await button('本地数据').click();
+ assert.ok(await query.isVisible());assert.ok(await file.isDisabled());
+ await page.reload();await button('本地数据').click();
+ await query.waitFor();assert.ok(await file.isDisabled());
+ await page.unroute('**/api/workspace/backup/status');
+ await Promise.all([page.waitForNavigation(),query.click()]);
+ await button('本地数据').click();await page.getByText(/当前空间已从本地备份恢复/).waitFor();
+ assert.equal(await query.count(),0);assert.equal(calls,1);
 });

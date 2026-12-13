@@ -30,7 +30,13 @@ async function request(action:string,data:File|WorkspacePersonal,headers:Record<
 export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean}){
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
  const [review,setReview]=useState<Review>(),[agreed,setAgreed]=useState(false);
- const [last,setLast]=useState<BackupCounts>(),[unknown,setUnknown]=useState('');
+ const pendingKey='aurora.restore.'+w+'.'+a;
+ function pending(){try{return localStorage.getItem(pendingKey)??'';}catch{return '';}}
+ const [last,setLast]=useState<BackupCounts>(),[unknown,setUnknown]=useState(pending);
+ function settle(token:string){
+  if(localStorage.getItem(pendingKey)===token)localStorage.removeItem(pendingKey);
+  setUnknown('');
+ }
  async function run(fn:()=>Promise<void>){
   setBusy(true);setMessage('');setError('');
   try{await fn();}
@@ -39,6 +45,7 @@ export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean
    setError(code==='OPERATIONS_CHANGED'?'有不同的外部记录或待核操作。请先按原操作核对，当前资料已保留。':
     code==='STALE'?'资料、文件或预览已变化，请重新选择备份。':
     code==='BUSY'?'本机还有操作正在进行，完成后请重试。':
+    code==='HOLD'?'无法保留恢复操作标识，尚未提交。请检查浏览器存储后重试。':
     code==='EXPORT'?'无法生成完整备份。请检查原件、会话、个人状态和磁盘空间后重试。':
     '备份未通过检查。请核对格式、版本、空间、本人和文件完整性。当前资料未替换。');
   }finally{setBusy(false);}
@@ -72,15 +79,20 @@ export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean
    const r=await fetch(backupBase+'status',{cache:'no-store'});
    if(!r.ok)throw Error();
    const status=await r.json();
-   if(status.token===token){location.replace('/settings');return;}
+   if(status.token===token){settle(token);location.replace('/settings');return;}
    if(status.token!==generation)throw Error();
-   setUnknown('');setError('当前仍是原资料。请重新选择备份。');
+   settle(token);setError('当前仍是原资料。请重新选择备份。');
   }catch{setUnknown(token);setMessage('恢复结果待核对。请勿再次提交。');}
  }
  function confirm(item:Review){void run(async()=>{
   try{
    await locked(async now=>{
     if(JSON.stringify(item.personal)!==JSON.stringify(now))throw Error('STALE');
+    if(pending()){setUnknown(pending());return;}
+    try{
+     localStorage.setItem(pendingKey,item.token);
+     if(pending()!==item.token)throw Error();
+    }catch{throw Error('HOLD');}
     try{
      const r=await request('restore',item.file,{'X-Aurora-Confirm':'replace','X-Aurora-Preview':item.token});
      const state=await r.json();
@@ -88,9 +100,9 @@ export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean
      if(!state.durable){
       setUnknown(item.token);setMessage('已切换，但磁盘持久化待核对。保留备份，请检查磁盘后再重开。');return;
      }
-     location.replace('/settings');
+     settle(item.token);location.replace('/settings');
     }catch(e){
-     if(e instanceof Error&&['STALE','BUSY','OPERATIONS_CHANGED'].includes(e.message))throw e;
+     if(e instanceof Error&&['STALE','BUSY','OPERATIONS_CHANGED'].includes(e.message)){settle(item.token);throw e;}
      await query(item.token);
     }
    });
@@ -106,8 +118,9 @@ export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean
    <p>选择同一空间、本人的备份，只做本机检查。确认后才替换当前快照。</p>
    <label className="field"><span>选择备份文件</span><input type="file" accept=".aurora" disabled={busy||blocked||!!unknown}
     onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file)select(file);}}/></label>
-   {blocked&&<small>请先核对当前设置的保存结果。</small>}
+   {blocked&&<small>请先保存或核对尚未处理的设置。</small>}
    {message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
+   {unknown&&!message&&<p role="status">上次恢复结果仍待核对。请勿再次提交。</p>}
    {unknown&&<button className="btn secondary" disabled={busy} onClick={()=>void run(()=>query(unknown))}>核对恢复结果</button>}
   </div>
   {review&&<Dialog title="恢复本地业务备份" description="先核对替换范围。取消保持现有资料，恢复不触发外发或重新授权。" wide focusClose busy={busy} className="backup-modal" onClose={()=>setReview(undefined)}>

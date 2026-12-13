@@ -112,12 +112,14 @@ export async function inspect(dir:string,db:DatabaseSync,w:string,actor:LocalAct
  }
  for(const [key,id] of sessions){
   const base=join(dir,'pi-sessions',key);
-  if(!lstatSync(base,{throwIfNoEntry:false})){
+  const exists=lstatSync(base,{throwIfNoEntry:false});
+  if(exists)checkedDir(base);
+  const names=exists?readdirSync(base):[];
+  if(!names.length){
    if(db.prepare('SELECT 1 FROM assistant_turns WHERE conversation=?').get(id))stats.unavailable++;
    continue;
   }
-  checkedDir(base);
-  const names=readdirSync(base),name=names[0];
+  const name=names[0];
   ensure(names.length===1&&name?.endsWith('_'+id+'.jsonl'));
   const path=join(base,name!);
   ensure(regular(path).size<=128*1024*1024);
@@ -129,15 +131,18 @@ export async function inspect(dir:string,db:DatabaseSync,w:string,actor:LocalAct
 
 // Replace local records only. A newer external receipt, dispatch or unresolved operation must stay queryable.
 export function protectOperations(current:DatabaseSync,incoming:DatabaseSync){
- function retain(table:string,where='',key='operation_id'){
-  const lookup=incoming.prepare('SELECT * FROM '+table+' WHERE '+key+'=?');
+ function retain(table:string,where=''){
+  // The two executable schemas have been checked. Use the complete key, including version and owner.
+  const keys=current.prepare('SELECT name FROM pragma_table_info(?) WHERE pk>0 ORDER BY pk').all(table).map(r=>String(r.name));
+  ensure(keys.length);
+  const lookup=incoming.prepare('SELECT * FROM '+table+' WHERE '+keys.map(key=>key+'=?').join(' AND '));
   for(const row of current.prepare('SELECT * FROM '+table+' '+where).iterate()){
-   if(JSON.stringify(row)!==JSON.stringify(lookup.get(row[key]!)))throw new RequestError(409,'OPERATIONS_CHANGED');
+   if(JSON.stringify(row)!==JSON.stringify(lookup.get(...keys.map(k=>row[k]!))))throw new RequestError(409,'OPERATIONS_CHANGED');
   }
  }
- retain('cloud_knowledge');retain('market_intents','','operation');retain('market_receipts','','operation');
- retain('cloud_connections');
- for(const table of ['collaboration_facts','collaboration_requests','collaboration_request_events'])retain(table,'','id');
+ for(const table of ['cloud_knowledge','market_intents','market_receipts','cloud_connections',
+  'collaboration_facts','collaboration_requests','collaboration_request_events','delivery_versions','delivery_materials',
+  'delivery_material_receipts','gap_communications','gap_responses','review_opinions','professional_review_sources'])retain(table);
  retain('model_checks',"WHERE state='unknown'");
  retain('assistant_turns',"WHERE state='unknown' OR EXISTS (SELECT 1 FROM json_each(activity) WHERE json_extract(value,'$.state')='unknown') OR EXISTS (SELECT 1 FROM json_each(suggestions) WHERE json_extract(value,'$.state')='unknown')");
  for(const table of ['content_intents','knowledge_package_intents','knowledge_reception_intents','knowledge_reception_writes','knowledge_reception_steps']){

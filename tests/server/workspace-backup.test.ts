@@ -126,7 +126,8 @@ test('BACKUP actual SDK native messages and drafts reopen in the new generation,
  manager.appendMessage({role:'assistant',content:[{type:'text',text:'原回答'}],timestamp:Date.now(),api:'openai-completions',
   provider:'synthetic',model:'synthetic',stopReason:'stop',usage:{input:1,output:1,cacheRead:0,cacheWrite:0,totalTokens:2,cost:{input:0,output:0,cacheRead:0,cacheWrite:0,total:0}}});
  const bytes=await f.download();
- const check=await f.preview(bytes);assert.equal(check.incoming.sessions,1);assert.equal(check.incoming.unavailable,1);
+ unlinkSync(manager.getSessionFile()!);
+ const check=await f.preview(bytes);assert.equal(check.current.unavailable,2);assert.equal(check.incoming.sessions,1);assert.equal(check.incoming.unavailable,1);
  assert.equal((await f.confirm(bytes,check.token)).status,200);
  await f.reopen();
  assert.equal(f.host.management.assistant.read(conversation).input,'下一轮问题');
@@ -197,4 +198,31 @@ test('BACKUP lost payload blocks unsafe export but intact backup repairs it; sec
  assert.equal(check.current.damaged,1);
  assert.equal((await f.confirm(file,check.token)).status,200);
  assert.deepEqual(Buffer.from((await f.host.contents.read(f.w,saved.content.id)).bytes),bytes);
+});
+
+test('BACKUP refuses to erase delivery history or later communication on an existing acceptance gap',async t=>{
+ const f=await fixture(t),root=f.host.management;
+ const op=()=>({workspaceId:f.w,operationId:randomUUID()});
+ const task=root.createTask({...op(),name:'核对访谈',initialBrief:{body:'核对',references:[],providedBy:''}});
+ const data=Buffer.from('原件');
+ const {content}=await f.host.contents.save({...op(),name:'记录.md',sizeBytes:data.length,sha256:createHash('sha256').update(data).digest('hex'),
+  mediaType:'text/markdown',representation:{kind:'text',coverage:'full'}},data);
+ const before=await f.download();
+ const {item,delivery}=await root.deliveries.receive({...op(),taskId:task.id,expectedRevision:task.revision,expectedCollaborationRevision:0,
+  title:'访谈记录',kind:'final',summary:'',done:'',notDone:'',evidence:'',limits:'',source:{author:'外部提交人',occurredAt:null},
+  basis:{kind:'local-assessment',briefVersion:1},materials:[{kind:'body',contentId:content.id,required:true}],replaces:null});
+ const older=await f.post('preview',before);
+ const review=await root.acceptance.write({...op(),taskId:task.id,deliveryId:delivery.id,version:1,expectedRevision:item.revision,
+  expectedCollaborationRevision:0,decision:'supplement',note:'缺少范围',completeTask:false,previousReviewId:null,correctionReason:null,
+  stateEffect:'keep',supplementAndSend:false,opinions:[]});
+ const prior=await f.download();
+ const target={taskId:task.id,gapId:review.gap!.id,occurredAt:null};
+ const sent=root.acceptance.communicate({...op(),...target,expectedRevision:review.item.revision,kind:'sent',evidence:'已人工通知补交'});
+ root.acceptance.communicate({...op(),...target,expectedRevision:sent.item.revision,kind:'reply',evidence:'已答复'});
+ assert.deepEqual([older.status,(await f.post('preview',prior)).status],[409,409]);
+ const latest=await f.download(),check=await f.preview(latest);
+ assert.equal((await f.confirm(latest,check.token)).status,200);
+ await f.reopen();
+ assert.deepEqual(f.host.management.acceptance.view(f.w,task.id,delivery.id,1).communications.map(c=>c.kind),['sent','reply']);
+ assert.deepEqual(f.host.management.operationResult(f.w,sent.operationId),sent);
 });
