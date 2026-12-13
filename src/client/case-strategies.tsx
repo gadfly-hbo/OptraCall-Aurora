@@ -1,5 +1,5 @@
 import {AssistantEntry} from './assistant.tsx';
-import {useDestination,type Preparation} from './assistant-destinations.ts';
+import {requireDraft,useDestination,type Preparation} from './assistant-destinations.ts';
 import {queryTaskWork,cleanTaskWork} from './workspace-work.ts';import type {TaskDirectory} from '../shared/task-contracts.ts';
 import {otherTaskWrites} from './self-completion-storage.ts';
 import {SelfCaseAction} from './self-completions.tsx';
@@ -36,6 +36,7 @@ function drafts(key:string){const all:{key:string;draft:Draft}[]=[];for(let i=0;
 const titles:Record<FormKind,string>={create:'添加策略',edit:'编辑策略',correct:'更正策略记录',deactivate:'停用策略',restore:'恢复策略',add_ref:'引用已有任务',remove_ref:'撤销任务引用',assign:'调整任务策略'};
 function StrategyForm({request:r,close,changed}:{request:FormRequest;close():void;changed():void}){const w=r.item.workspaceId,key=`aurora.case-s.draft.${w}.${r.item.id}.${r.kind}.${r.strategy?.id??r.task?.id??r.taskId??'new'}${r.proposal?'.pi.'+r.proposal.id:''}`;
  const [copyKey]=useState(()=>key+'.copy.'+crypto.randomUUID()),[otherDrafts]=useState(()=>{try{return drafts(key);}catch{return [];}}),[draft,setDraft]=useState<Draft>(()=>{try{const raw=localStorage.getItem(key);if(raw){const x:unknown=JSON.parse(raw);if(!parsedDraft(x,w))throw Error();return x;}return {fields:{...blank,name:r.strategy?.name??r.proposal?.title??'',body:r.proposal?.text??r.strategy?.body??'',taskId:r.task?.id??r.taskId??'',strategyId:r.strategy?.id??''},caseRevision:r.item.revision,strategyRevision:r.strategy?.revision??0,taskRevision:r.task?.revision??0,pending:null};}catch{return {fields:blank,caseRevision:-1,strategyRevision:0,taskRevision:0,pending:null};}}),[error,setError]=useState(''),[storageError,setStorageError]=useState(false),[busy,setBusy]=useState(false),[tasks,setTasks]=useState<TaskRoot[]|null>(null);
+ useEffect(()=>{if(r.proposal?.state==='pending'&&draft.caseRevision>=0)persist(draft);},[]);
  const strategyAction=['create','edit','correct','deactivate','restore'].includes(r.kind),textAction=['create','edit','correct'].includes(r.kind),revisionChanged=draft.caseRevision!==r.item.revision||!!r.strategy&&draft.strategyRevision!==r.strategy.revision||r.kind==='assign'&&!!r.task&&draft.taskRevision!==r.task.revision;
  useEffect(()=>{if(r.kind!=='add_ref')return;const a=new AbortController();void createTaskClient().directory(a.signal).then(d=>setTasks(d.tasks.map(x=>x.item).filter(t=>t.caseId!==r.item.id))).catch(e=>{if(!a.signal.aborted)setError(explain(e));});return()=>a.abort();},[r.kind,r.item.id]);
  function persist(next:Draft){setDraft(next);try{localStorage.setItem(copyKey,JSON.stringify(next));localStorage.setItem(key,JSON.stringify(next));if(storageError)setError('');setStorageError(false);return true;}catch{setStorageError(true);setError('当前设备不能保全原稿，尚未发送新的写入。请恢复存储后重试。');return false;}}
@@ -52,6 +53,7 @@ export function CaseGSA({item,navigate,form,changed,refresh=0,query='',compact=f
   if(t.kind!=='case'||t.object!==item.id||s.kind!=='strategy'||!ready||!view||view.item.status==='closed'||request)return false;
   const strategy=view.strategies.find(x=>x.id===t.record&&x.version===t.version);
   if(t.part==='strategy'?!strategy:t.version!==view.item.revision)return false;
+  requireDraft(s,`aurora.case-s.draft.${item.workspaceId}.${item.id}.${strategy?'edit':'create'}.${strategy?.id??'new'}`);
   setRequest({kind:strategy?'edit':'create',item:view.item,strategy,proposal:s});return true;
  });
  const parameters=new URLSearchParams(query),filter={query:(parameters.get('gsaQ')??'').slice(0,200),person:(parameters.get('gsaPerson')??'').slice(0,200),status:parameters.get('gsaStatus')??'all'},[taskMetadata,setTaskMetadata]=useState<TaskDirectory|null>(null),[metadataFailed,setMetadataFailed]=useState(false),[metadataReady,setMetadataReady]=useState(false);

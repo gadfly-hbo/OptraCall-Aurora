@@ -1,4 +1,5 @@
-import {useDestination,type Preparation} from './assistant-destinations.ts';
+import {goalDefinitionDraftKey} from './goal-definition-drafts.ts';
+import {requireDraft,useDestination,type Preparation} from './assistant-destinations.ts';
 import {AssistantEntry} from './assistant.tsx';
 import {readCaseGoal} from './case-goal-api.ts';
 import {materialTaskPreparation} from './material-preparation.ts';
@@ -27,10 +28,12 @@ export function GoalsPage({workspaceId:w,navigate,path,revision,form,caseForm}:{
  const [proposal,receive]=useState<Preparation|null>(null);
  useDestination((t,s)=>{
   if(t.kind==='workspace'&&s.kind==='goal'&&!editing&&directory){
+   requireDraft(s,goalDefinitionDraftKey(w));
    receive(s);setPrior(undefined);setEditing('new');return true;
   }
   if(t.kind!=='goal'||s.kind!=='goal'||editing||!read||read.item.tracking==='ended'||t.object!==read.definition.id||
      read.definition.version!==t.version||read.item.currentVersion!==t.version)return false;
+  requireDraft(s,goalDefinitionDraftKey(w,t.object));
   receive(s);setPrior(undefined);setEditing(read.definition);return true;
  });
  function filters(next:Partial<GoalDirectoryQuery>){setQuery({...query,...next,offset:0});}

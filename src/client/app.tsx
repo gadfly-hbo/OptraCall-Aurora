@@ -1,4 +1,4 @@
-import {AssistantDestinations,useDestination,prepareAt} from './assistant-destinations.ts';
+import {AssistantDestinations,useDestination,prepareAt,requireDraft} from './assistant-destinations.ts';
 import {Assistant,AssistantEntry,OpenAssistant,type Start} from './assistant.tsx';
 import {formatWorkspaceTime as formatTime} from './workspace-time.ts';
 import {caseWorkOrder} from './workspace-case-work.ts';
@@ -204,13 +204,18 @@ function DetailPage({ detail, navigate, form, pinned, togglePin, status, busy, r
   useDestination((t,s)=>{
     if(item.kind!=='case'||t.kind!=='case'||item.id!==t.object||t.part||item.revision!==t.version||!editable)return false;
     if((s.kind==='decision'||s.kind==='feedback')&&records.view&&!records.error){
+      requireDraft(s,`aurora.record-draft.${item.workspaceId}.${item.id}.${s.kind}.create.new.v0.selected0.round${item.round}`);
       records.open({action:'create',kind:s.kind,proposal:s});return true;
     }
     if((s.kind==='agreement'||s.kind==='milestone')&&planning.writable){
-      const record=planning.view?.agreement;
-      planning.open({action:s.kind==='agreement'?'save_agreement':'create_node',...(record&&s.kind==='agreement'?{record}:{}),proposal:s});return true;
+      const record=s.kind==='agreement'?planning.view?.agreement:undefined;
+      const action=s.kind==='agreement'?'save_agreement':'create_node';
+      requireDraft(s,`aurora.case-plan-draft.${item.workspaceId}.${item.id}.${action}.${record?.id??'new'}.v${record?.version??0}.round${item.round}`);
+      planning.open({action,...(record?{record}:{}),proposal:s});return true;
     }
-    if(s.kind==='case'){form({kind:'case',mode:'edit',item,detail:formDetail,proposal:s});return true;}
+    if(s.kind==='case'){
+      requireDraft(s,`aurora.draft.${item.workspaceId}.case.edit.${item.id}.round.${item.round}:0`);
+      form({kind:'case',mode:'edit',item,detail:formDetail,proposal:s});return true;}
     return false;
   });
   function pickTab(value: string) { if(value==='tasks'){navigate(taskQuery(item));return;}setTab(value); savePreference(key, value); }

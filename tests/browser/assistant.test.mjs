@@ -61,6 +61,17 @@ test('A01–08 one real panel, previous input, provider scope, history and narro
  const goal=page.getByRole('dialog',{name:'新建目标'});
  assert.equal(await goal.getByLabel('目标名称',{exact:true}).inputValue(),'回访口径');
  assert.equal(new URL(page.url()).pathname,'/goals');assert.equal(seen.length,3);
+ await goal.getByLabel('目标名称',{exact:true}).fill('再次编辑目标');
+ await page.keyboard.press('Escape');await goal.waitFor({state:'hidden'});
+ await page.goto(host.origin+'/mail');await page.locator('.ai-fab').click();
+ await button('继续编辑原稿').click();
+ assert.equal(await goal.getByLabel('目标名称',{exact:true}).inputValue(),'再次编辑目标');
+ await page.keyboard.press('Escape');await goal.waitFor({state:'hidden'});
+ await page.evaluate(()=>{for(const key of Object.keys(localStorage))if(key.startsWith('aurora.goal-draft.')&&key.includes('.pi.'))localStorage.removeItem(key);});
+ await page.goto(host.origin+'/mail');await page.locator('.ai-fab').click();
+ await button('继续编辑原稿').click();
+ await page.getByText(/未新建原稿/).waitFor();assert.equal(await goal.count(),0);
+ assert.deepEqual(errors,[]);
  await page.goto(host.origin+'/help?guide=guide-concepts&version=1.0');
  await page.locator('[data-guide-id=guide-concepts]').waitFor();
  assert(!(await page.locator('body').innerText()).includes('助手尚未连接'));
@@ -72,8 +83,9 @@ test('A05 B02 exact selection goes only into the originating editor; subsequent 
  const provider=createServer(async(req,res)=>{
   const parts=[];for await(const part of req)parts.push(part);seen.push(Buffer.concat(parts).toString());
   res.writeHead(200,{'Content-Type':'text/event-stream'});
-  const tool=seen.length===1||seen.length===3||seen.length===5;
-  const args=seen.length===5?{}:seen.length===3?{kind:'task',title:'回访草稿',text:'仅核对合成门店'}:{kind:'selection',title:'核对范围',text:'确认门店范围'};
+  const kinds=['decision','feedback','agreement','milestone','case','strategy'];
+  const tool=seen.length%2===1;
+  const args=seen.length>6?{kind:kinds[Math.floor((seen.length-7)/2)],title:'待确认',text:'本周访谈'}:seen.length===5?{}:seen.length===3?{kind:'task',title:'回访草稿',text:'仅核对合成门店'}:{kind:'selection',title:'核对范围',text:'确认门店范围'};
   const delta=tool?{tool_calls:[{index:0,id:'call_pi',type:'function',function:{name:seen.length===5?'aurora_update_attribute':'aurora_prepare_draft',arguments:JSON.stringify(args)}}]}:{content:'建议已准备。'};
   for(const [chunk,finish_reason] of [[{role:'assistant',...delta},null],[{},tool?'tool_calls':'stop']])
    res.write('data: '+JSON.stringify({id:'message',object:'chat.completion.chunk',model:'sample',choices:[{index:0,delta:chunk,finish_reason}]})+'\n\n');
@@ -157,4 +169,19 @@ test('A05 B02 exact selection goes only into the originating editor; subsequent 
  await page.goto(host.origin+'/tasks/'+v.id+'?tab=brief&version=1');
  await page.getByRole('dialog').getByText('已展示旧版',{exact:true}).waitFor();
  assert(!(await page.getByRole('dialog').innerText()).includes('未展示新版'));
+ for(const kind of ['decision','feedback','agreement','milestone','case','strategy']){
+  const {item:origin}=await post('/api/cases',{name:'回访'+kind});
+  await page.goto(host.origin+'/cases/'+origin.id);
+  await button('Case助手').click();await box.fill('准备'+kind);await button('发送').click();
+  await button('确认范围并发送').click();await button('预览拟改内容').click();
+  await button('采用到编辑稿').click();
+  const field=page.locator('dialog[open] textarea:visible').first();
+  await page.locator('.aa-panel').waitFor({state:'hidden'});
+  await field.fill('我的改动'+kind);await page.keyboard.press('Escape');await field.waitFor({state:'hidden'});
+  await page.reload();await button('Case助手').click();
+  await button('继续编辑原稿').click();await page.locator('.aa-panel').waitFor({state:'hidden'});
+  assert.equal(await field.inputValue(),'我的改动'+kind);
+  const after=await (await page.request.get(host.origin+'/api/cases/'+origin.id)).json();
+  assert.equal(after.item.revision,origin.revision);
+ }
 });

@@ -1,6 +1,10 @@
 import {createContext,useContext,useLayoutEffect} from 'react';
 import type {Suggestion,Topic} from '../shared/assistant.ts';
-export type Preparation=Pick<Suggestion,'id'|'kind'|'title'|'text'>;
+export type Preparation=Pick<Suggestion,'id'|'kind'|'title'|'text'|'state'>;
+// A consumed suggestion may only reopen the original editor's existing slot.
+export function requireDraft(s:Preparation,base:string){
+ if(s.state==='prepared'&&!localStorage.getItem(base+'.pi.'+s.id))throw Error('DRAFT_GONE');
+}
 export type Destination=(t:Topic,s:Preparation)=>boolean|Promise<boolean>;
 export interface Destinations {forms:Set<Destination>;mounted?:((receive:Destination)=>void)|undefined}
 export const AssistantDestinations=createContext<Destinations|null>(null);
@@ -14,7 +18,7 @@ export async function prepareAt(forms:Destinations,target:Topic,s:Preparation,go
   const timeout=setTimeout(()=>{forms.mounted=undefined;reject(Error('INVALID_STATE'));},10000);
   forms.mounted=receive=>{
    if(location.pathname!==path)return;
-   void Promise.resolve(receive(target,s)).then(done=>{
+   void Promise.resolve().then(()=>receive(target,s)).then(done=>{
     if(done){clearTimeout(timeout);forms.mounted=undefined;resolve();}
    },e=>{clearTimeout(timeout);forms.mounted=undefined;reject(e);});
   };

@@ -176,7 +176,7 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
  async function resume(item:Suggestion){
   if(!thread)return;
   try{await prepare(thread.target,item,item.text);exit();}
-  catch{notify('本机原稿未找到或已提交，请核对原模块。没有新建任务。');}
+  catch{notify('请在原对象页核对原稿，可能已保存、版本已变化或本机原稿不可读。未新建原稿。');}
  }
  async function discard(op:string,id:string){
   if(!c)return;
@@ -243,7 +243,7 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
    {t.suggestions.map(item=><section className="aa-suggestion" key={item.id}>
     <small>{label} · {item.state==='prepared'?'已带入原表单，请在原处核对保存状态':item.state==='applied'?'已进入原稿':item.state==='discarded'?'已放弃':item.state==='unknown'?'待核对':'待核对采用'}</small>
     <h3>{item.title}</h3><small>{{brief:'替换说明书编辑稿全文',selection:'替换所选片段',case:'编辑事项',decision:'记录决定',feedback:'记录反馈',agreement:'编辑工作约定',milestone:'新增节点',review:'验收意见',strategy:'Case 内策略',goal:'目标定义',task:'新建任务',knowledge:'知识编辑'}[item.kind]} · 尚需原模块确认</small><div className="aa-preview"><MarkdownDocument text={item.text} prefix={item.id}/></div>
-    {item.state==='prepared'&&(item.kind==='task'?<button className="text-link" onClick={()=>void resume(item)}>继续编辑原稿</button>:<small>如已保存，请查看原业务记录。</small>)}
+    {item.state==='prepared'&&<button className="text-link" onClick={()=>void resume(item)}>继续编辑原稿</button>}
     {item.state==='pending'&&item.text&&<div className="aa-actions">
      <button onClick={()=>showCandidate({op:t.operationId,item,edit:false})}>预览拟改内容</button>
      <button className="btn secondary small" onClick={()=>showCandidate({op:t.operationId,item,edit:true})}>修改后采用</button>
