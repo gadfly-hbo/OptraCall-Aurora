@@ -129,13 +129,14 @@ test('KC5 saved brief and manual handoff recheck only explicitly full knowledge 
 import {DatabaseSync} from 'node:sqlite';
 test('KC6 interrupted real batch shows committed child after reload; only explicit resume completes the rest',{timeout:60000},async t=>{
  const {page,host,dir}=await fixture(t);
- await select(page,host.origin,'normal-three');
- const db=new DatabaseSync(join(dir,'aurora.sqlite'));
+ // Install before navigation starts draft writes. Bound contention on teardown as in the Host.
+ const db=new DatabaseSync(join(dir,'aurora.sqlite'),{timeout:5000});
  let id;
  try{
   db.exec(`CREATE TRIGGER kc6_cut BEFORE INSERT ON root_operations WHEN
    json_extract(NEW.result_json,'$.contract')='aurora.knowledge-reception-item-receipt/1'
    BEGIN SELECT RAISE(ABORT,'KC6 interruption'); END`);
+  await select(page,host.origin,'normal-three');
   const sent=page.waitForResponse(r=>r.url().endsWith('/receptions')&&r.request().method()==='POST');
   await page.getByRole('button',{name:'确认接收 3 项知识'}).click();
   assert.equal((await sent).ok(),false);
