@@ -1,7 +1,7 @@
 import type {KnowledgeSemanticDeclaration} from './knowledge-delivery-contracts.ts';
 export interface SemanticDeclaration {
  state:'not_requested'|'pending'|'blocked'|'unsupported'|'failed'|'retired'|'ready';
- files:KnowledgeSemanticDeclaration[];reason:string;warnings:string[];
+ omitted?:string[];files:KnowledgeSemanticDeclaration[];reason:string;warnings:string[];
 }
 export const semanticBases={declarations:'已接收声明',concepts:'概念',aliases:'别名',entities:'业务实体',tags:'业务标签',name:'名称',scope:'适用范围',conditions:'适用条件',summary:'摘要',source:'所引知识'} as const;
 export type SemanticBasis=keyof typeof semanticBases;

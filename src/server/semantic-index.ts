@@ -159,10 +159,13 @@ export function createSemanticIndex(options:Options){
    if(target&&!view.entries.has(target)&&!view.retired.has(target))throw new RootCommandError('REVISION_CONFLICT');
    const missing=(state:SemanticDeclaration['state'],reason:string):SemanticDeclaration=>({state,reason,files:[],warnings:[]});
    const {watermark,declarations}=await project(view,options,signal);
+   // Even an offline or uncached status can return source text after asynchronous reads.
+   if(view.bindings.size&&collect(options,query,history).watermark!==view.watermark)return status('stale');
    function describe(result:SemanticResult){
     if(!target)return result;
     const declaration=declarations.get(target)?.detail??(view.retired.has(target)?missing('retired','此知识已停用。'):missing('not_requested','本版没有直接接收可用的包声明。'));
-    if(result.state==='ready'&&declaration.state==='pending')return {...result,declaration:{...declaration,state:'ready' as const,reason:'本版声明已纳入当前本地索引。'}};
+    if(result.state==='ready'&&declaration.state==='pending')return {...result,declaration:{...declaration,state:'ready' as const,
+     reason:declaration.omitted?.length?'已纳入可用对象，部分可选关系未纳入索引。':'本版声明已纳入当前本地索引。'}};
     return {...result,declaration};
    }
    if(!python)return describe(status('not_connected'));
@@ -182,7 +185,7 @@ export function createSemanticIndex(options:Options){
    if(signal.aborted)throw new ContentError('ABORTED');
    const builtAt=rebuild?commit(path,watermark,response.snapshot as string):cache!.builtAt;
    connected=true;
-   const incomplete=[...declarations].some(([key,{detail}])=>(input.check||fresh.allowed.includes(key))&&['blocked','failed','unsupported'].includes(detail.state));
+   const incomplete=[...declarations].some(([key,{detail}])=>(input.check||fresh.allowed.includes(key))&&(!!detail.omitted?.length||['blocked','failed','unsupported'].includes(detail.state)));
    const ready={...status('ready'),incomplete,builtAt,builtBy:actor,version:'0.7.0' as const};
    if(input.check)return describe(ready);
    return {...ready,totalReadable:fresh.totalReadable,watermark:cursor,total:items.length,items:items.slice(query.offset,end),nextOffset:end<items.length?end:null};

@@ -74,6 +74,7 @@ export function KnowledgeDeclarations({workspaceId,id,version,fingerprint}:Targe
     </article>)}
     {file.statements?.map(s=><article key={s.statement_id}>
      <h4>{kinds[s.assertion_kind]} · {s.statement_id}</h4>
+     {d.omitted?.includes(s.statement_id)&&<p>仅原声明 · 可选关联未核实，未用于索引</p>}
      <p>{endpoint(s.subject)} → {s.predicate} → {endpoint(s.object)}</p><Basis item={s}/>
     </article>)}
    </section>)}

@@ -86,3 +86,42 @@ test('KC5 cancellation and a subsequent refusal clear old declaration details wi
  await check.click();await area.getByText(/推断关系 · /).waitFor();
  assert.deepEqual(await page.request.get(endpoint).then(r=>r.json()),receipt);
 });
+
+test('KC5 saved brief and manual handoff recheck only explicitly full knowledge and never append declarations to an export',{timeout:90000},async t=>{
+ const {page,host}=await fixture(t);
+ await select(page,host.origin,'normal-three');
+ await page.getByRole('button',{name:'确认接收 3 项知识'}).click();
+ await page.waitForURL(/reception=/);
+ const url=host.origin+'/api/knowledge-packages/receptions/'+new URL(page.url()).searchParams.get('reception');
+ const {receipt}=await page.request.get(url).then(r=>r.json());
+ const {workspaceId,id,version,fingerprint}=receipt.items[0].knowledge.local,reference={kind:'knowledge',workspaceId,id,version,fingerprint};
+ const post=async(path,input)=>{
+  const r=await page.request.post(host.origin+path,{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{workspaceId,operationId:crypto.randomUUID(),...input}});
+  assert(r.ok(),await r.text());return r.json();
+ };
+ const materials=['full','metadata'].map(kind=>({reference,range:{kind}}));
+ const {item}=await post('/api/tasks',{name:'核对定义',initialBrief:{body:'逐项核对所选定义',references:[],providedBy:'',materials}});
+ const task='/api/tasks/'+item.id;
+ const {current}=await page.request.get(host.origin+task+'/brief').then(r=>r.json());
+ const {handoff}=await post(task+'/collaboration/prepare',{expectedRevision:item.revision,expectedCollaborationRevision:0,expectedBriefVersion:1,
+  kind:'initial',predecessorId:null,recipient:'核对组',visibility:'restricted',publicSummary:'',referenceKeys:current.materials.map(x=>x.key),contentIds:[],requirementsConfirmed:true,note:''});
+ const exportPath=host.origin+task+'/collaboration/handoffs/'+handoff.id+'/export';
+ const outbound=async()=>{const r=await page.request.get(exportPath);assert(r.ok());return r.text();};
+ const before=await outbound();assert(!before.includes('COUNT(synthetic_record'));
+ await page.goto(host.origin+'/tasks/'+item.id);
+ const read=page.locator('.material-reference').getByRole('button',{name:'查看准确版'});
+ const check=page.getByRole('button',{name:'核对本版声明',exact:true});
+ await read.nth(1).click();await page.getByText(/本次只保留元数据定位/).waitFor();assert.equal(await check.count(),0);
+ await page.keyboard.press('Escape');await read.first().click();await check.click();
+ await page.locator('.knowledge-declared').getByText(/COUNT\(synthetic_record/).first().waitFor();
+ for(const width of [1024,390]){
+  await page.setViewportSize({width,height:844});
+  const formula=page.locator('.knowledge-declared article p').filter({hasText:'公式原文'});
+  assert(await formula.evaluate(n=>parseFloat(getComputedStyle(n).fontSize)>=12&&n.scrollWidth<=n.clientWidth+1));
+ }
+ await page.goto(host.origin+'/tasks/'+item.id+'?handoff='+handoff.id);
+ await page.locator('dialog .material-provided-text').nth(1).waitFor();
+ assert.equal(await check.count(),1);await check.click();
+ await page.locator('.knowledge-declared').getByText(/COUNT\(synthetic_record/).first().waitFor();
+ assert.equal(await outbound(),before);
+});

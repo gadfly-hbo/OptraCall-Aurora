@@ -32,3 +32,4 @@
 .knowledge-declared article{margin-block:12px;border-top:1px solid var(--line);padding-top:10px}
 .knowledge-declared pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:inherit}
 .knowledge-declared summary{cursor:pointer}
+.material-reader .knowledge-declared p,.material-provided-text .knowledge-declared p{font-size:12px;line-height:1.8}

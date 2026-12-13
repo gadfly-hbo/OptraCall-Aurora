@@ -154,3 +154,58 @@ for(const firstBody of [false,true])test('KC5 separate body-only mapping never m
  const info=await index.run({workspaceId:w,action:'status',target:{id,version,fingerprint}});
  assert.equal(info.declaration?.state,'pending');
 });
+
+test('KC5 retirement during declaration read withholds offline and uncached results',async t=>{
+ for(const python of [undefined,process.env.AURORA_SEMANTICA_PYTHON??'/unused-until-rebuild']){
+  const {s,w,dir,input,bytes}=await fixture(t,'legal-semantic-cycle'),receptions=s.receptionsForActor(actor),knowledge=s.forActor(actor).knowledge;
+  const row=(await receptions.receive(input,{kind:'zip',bytes})).items[0]!;
+  const {id,version,fingerprint}=row.knowledge.local!;
+  const index=createSemanticIndex({w,dir,receptions,knowledge,actor:actor.id,python});t.after(()=>index.close());
+  const request={workspaceId:w,action:'status',target:{id,version,fingerprint}};
+  const inFlight=index.run(request);
+  knowledge.management.write({workspaceId:w,id,operationId:randomUUID(),expectedRevision:1,expectedVersion:1,baseVersion:1,action:'retire',text:'撤回'});
+  const result=await inFlight;
+  assert.equal(result.state,'stale');assert.equal(result.declaration,undefined);
+  assert.equal((await index.run(request)).declaration?.state,'retired');
+ }
+});
+
+for(const mode of ['optional','conflict'])test('KC5 unavailable optional relation and verification dependencies stay separate from contradictory requirements · '+mode,async t=>{
+ const {s,w,dir,input}=await fixture(t,'normal-three'),receptions=s.receptionsForActor(actor),knowledge=s.forActor(actor).knowledge;
+ const base=new URL('../fixtures/knowledge-delivery-packages/normal-three/',import.meta.url);
+ const manifest=JSON.parse(readFileSync(new URL('manifest.json',base),'utf8'));
+ const mapper=manifest.items[2],fields=mapper.snapshot;
+ if(mode==='optional')fields.dependencies[0].strength='optional';
+ else fields.dependencies.push({...fields.dependencies[0],scope:'different explicit scope'});
+ fields.verification[0].dependencies=[{namespace:mapper.namespace,item_id:'unavailable-probe',item_version:1}];
+ delete mapper.declared_fingerprint;
+ const files=new Map([['manifest.json',Buffer.from(JSON.stringify(manifest))]]);
+ for(const f of manifest.files)files.set(f.path,readFileSync(new URL(f.path,base)));
+ const bytes=fixtureZip(files);
+ const source={kind:'zip' as const,name:'optional.zip',sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
+ const pre=await s.packagesForActor(actor).inspect({workspaceId:w,source},{kind:'zip',bytes});
+ const d=pre.inspection.declaration!.items[2]!;
+ input.material={...input.material,source,inspectionDigest:pre.inspectionDigest};
+ input.items[2]!.external!.fingerprint=d.fingerprint!;
+ if(mode==='optional')input.items=[input.items[2]!];
+ else assert(d.issues.some(i=>i.code==='DEPENDENCY_CONFLICT'));
+ const row=(await receptions.receive(input,{kind:'zip',bytes})).items.at(-1)!;
+ assert.equal(row.knowledge.state,'accepted');
+ const {id,version,fingerprint}=row.knowledge.local!,python=process.env.AURORA_SEMANTICA_PYTHON;
+ const index=createSemanticIndex({w,dir,receptions,knowledge,actor:actor.id,python});t.after(()=>index.close());
+ const req={workspaceId:w,action:'status',target:{id,version,fingerprint}};
+ const info=(await index.run(req)).declaration!;
+ if(mode==='conflict'){
+  assert.equal(info.state,'blocked');assert.match(info.reason,/冲突/);
+  if(python)assert.equal((await index.run({...req,action:'rebuild'})).declaration?.state,'blocked');
+  return;
+ }
+ assert.equal(info.state,'pending');
+ assert.deepEqual(info.omitted,['synthetic-field-mapping-relation']);
+ assert.match(info.warnings.join(' '),/可选关联/);
+ assert.match(info.warnings.join(' '),/验证依赖/);
+ if(python){
+  const hit=await index.run({workspaceId:w,action:'rebuild',query:{q:'合成状态字段映射'}});
+  assert.equal(hit.state,'ready');assert.equal(hit.items[0]?.basis,'declarations');assert.equal(hit.items.length,1);
+ }
+});

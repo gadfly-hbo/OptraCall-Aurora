@@ -40,7 +40,14 @@ export async function readDeclarations(w:string,k:KnowledgeCommands,materials:Pa
   if(canonicalJson(current.snapshot)!==canonicalJson(source))return result('blocked','原始来源绑定已变化。');
   const op=materials.operation(w,origin.materialOperationId);
   if(!op?.receipt)return result('blocked','原材料待核对。');
+  const inspected=op.receipt.inspection.declaration?.items.find(x=>x.fingerprint===b.fingerprint&&x.item?.item_id===origin.declaration.item_id);
+  if(!inspected)return result('blocked','未能核实原包声明检查记录。');
   const objects=new Set<string>(),statements=new Set<string>(),warnings=new Set<string>();
+  for(const issue of inspected.issues){
+   if(issue.severity!=='error')continue;
+   if(issue.scope==='semantics')return result('blocked',issue.code==='DEPENDENCY_CONFLICT'?'原声明的语义依赖范围存在冲突。':'原语义声明未通过检查。');
+   if(issue.scope==='verification')warnings.add('验证依赖未核实。');
+  }
   for(const ref of fields.semantics??[]){
    const index=op.receipt.materials.findIndex(x=>x.state==='saved'&&x.content?.sha256===ref.sha256&&origin.materials.some(c=>c.id===x.content?.id));
    if(index<0)return result('blocked','未保全所选声明的准确原件。');
@@ -90,6 +97,14 @@ export type DeclarationEntry={binding:Binding;detail:SemanticDeclaration};
 export function projectDeclarations(entries:Map<string,DeclarationEntry>){
  const graphs=new Map<string,DeclarationGraph>(),edges=new Map<string,Set<string>>();
  const byIdentity=new Map<string,string[]>();
+ const optionalEdges=new Map<DeclarationGraph['edges'][number],{targets:Set<string>;id:string}>();
+ function warn(d:SemanticDeclaration,message:string){
+  if(!d.warnings.includes(message))d.warnings.push(message);
+ }
+ function omit(d:SemanticDeclaration,id:string){
+  (d.omitted??=[]).push(id);
+  warn(d,'可选关联未核实。');
+ }
  const identity=(originId:string,r:ExternalKnowledgeRef)=>JSON.stringify([originId,r.namespace,r.item_id,r.item_version]);
  for(const [key,{binding:b,detail}] of entries){
   if(detail.state!=='pending')continue;
@@ -104,46 +119,60 @@ export function projectDeclarations(entries:Map<string,DeclarationEntry>){
   function resolve(r:ExternalKnowledgeRef){
    return byIdentity.get(identity(b.origin.originId,r))?.find(k=>!r.expected_fingerprint||entries.get(k)!.binding.fingerprint===r.expected_fingerprint);
   }
-  function target(r:ExternalKnowledgeRef){
-   // A relationship can point into a body prerequisite. The target still needs
-   // its own selected declaration, valid projection and matching fingerprint.
-   const dep=dependencies.find(d=>d.required_for!=='verification'&&d.scope&&identity('',d)===identity('',r));
-   if(!dep)return;
-   const other=resolve(dep);
-   if(!other||r.expected_fingerprint&&r.expected_fingerprint!==entries.get(other)!.binding.fingerprint)return;
-   needs.add(other);return other;
-  }
   let blocked=false;
   for(const d of dependencies){
    if(d.required_for==='body'&&d.strength==='required')continue;
    const other=d.scope&&resolve(d);
    if(d.required_for==='semantics'&&d.strength==='required'){
     if(other)needs.add(other);else blocked=true;
-   }else if(!other)detail.warnings.push(d.required_for==='verification'?'验证依赖未核实。':'可选关联未核实。');
+   }else if(!other)warn(detail,d.required_for==='verification'?'验证依赖未核实。':'可选关联未核实。');
+  }
+  for(const v of decl.verification??[]){
+   if(v.dependencies?.some(r=>!resolve(r)))warn(detail,'验证依赖未核实。');
+  }
+  // References into body prerequisites require a separately qualified declaration.
+  // Optional targets never become prerequisites for the entire issuing item.
+  function target(r:ExternalKnowledgeRef,accept:(entry:DeclarationEntry)=>boolean,optional:Set<string>){
+   const dep=dependencies.find(d=>d.required_for!=='verification'&&identity('',d)===identity('',r));
+   const other=dep?.scope?resolve(dep):undefined;
+   const entry=other?entries.get(other):undefined;
+   if(!entry||!other||r.expected_fingerprint&&r.expected_fingerprint!==entry.binding.fingerprint||!accept(entry)){
+    if(dep?.strength==='optional')warn(detail,'可选关联未核实。');
+    else blocked=true;
+    return;
+   }
+   if(dep?.strength==='optional')optional.add(other);else needs.add(other);
+   return other;
   }
   const graph:DeclarationGraph={objects:[],edges:[]};
-  function endpoint(ref:KnowledgeSemanticObjectRef){
+  function endpoint(ref:KnowledgeSemanticObjectRef,optional:Set<string>){
    if(ref.id!==undefined)return digest(key,ref.id);
-   const other=target(ref.external);
-   if(!other||!entries.get(other)!.detail.files.some(f=>f.objects?.some(o=>o.id===ref.object_id)))return;
-   return digest(other,ref.object_id);
+   const other=target(ref.external,e=>e.detail.files.some(f=>f.objects?.some(o=>o.id===ref.object_id)),optional);
+   return other?digest(other,ref.object_id):undefined;
   }
   for(const file of detail.files){
-   for(const o of file.objects??[])graph.objects.push(digest(key,o.id));
    for(const record of [...file.objects??[],...file.statements??[]]){
+    const optional=new Set<string>();
+    let valid=true;
     for(const r of record.source_refs??[]){
      if(typeof r==='string')continue;
-     const other=target(r.dependency);
-     if(!other){blocked=true;continue;}
-     const origin=entries.get(other)!.binding.origin;
-     const evidence=origin.declaration.snapshot.sources?.find(x=>x.source_id===r.source_id);
-     if(r.source_id&&(!evidence||evidence.sha256&&!origin.materials.some(c=>c.sha256===evidence.sha256)))blocked=true;
+     const other=target(r.dependency,({binding:{origin}})=>{
+      if(!r.source_id)return true;
+      const evidence=origin.declaration.snapshot.sources?.find(x=>x.source_id===r.source_id);
+      return !!evidence&&(!evidence.sha256||origin.materials.some(c=>c.sha256===evidence.sha256));
+     },optional);
+     if(!other)valid=false;
     }
-   }
-   for(const st of file.statements??[]){
-    const subject=endpoint(st.subject),object=endpoint(st.object);
-    if(!subject||!object){blocked=true;continue;}
-    graph.edges.push({id:digest(key,'statement',st.statement_id),subject,object,predicate:st.predicate,kind:st.assertion_kind});
+    if('id' in record){
+     graph.objects.push(digest(key,record.id));
+     if(!valid)warn(detail,'对象来源未核实，仅作候选依据。');
+     continue;
+    }
+    const subject=endpoint(record.subject,optional),object=endpoint(record.object,optional);
+    if(!subject||!object||!valid){if(!blocked)omit(detail,record.statement_id);continue;}
+    const edge={id:digest(key,'statement',record.statement_id),subject,object,predicate:record.predicate,kind:record.assertion_kind};
+    graph.edges.push(edge);
+    if(optional.size)optionalEdges.set(edge,{targets:optional,id:record.statement_id});
    }
   }
   if(blocked){detail.state='blocked';detail.reason='语义依赖缺少准确版本、对象或所需范围。';}
@@ -158,6 +187,13 @@ export function projectDeclarations(entries:Map<string,DeclarationEntry>){
    graphs.delete(key);changed=true;
    const d=entries.get(key)!.detail;d.state='blocked';d.reason='所依赖的准确语义版本尚不可用。';
   }
+ }
+ for(const [key,graph] of graphs){
+  graph.edges=graph.edges.filter(edge=>{
+   const refs=optionalEdges.get(edge);
+   if(!refs||[...refs.targets].every(id=>graphs.has(id)))return true;
+   omit(entries.get(key)!.detail,refs.id);return false;
+  });
  }
  return graphs;
 }
