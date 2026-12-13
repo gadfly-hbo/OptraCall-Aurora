@@ -73,7 +73,7 @@ test('CLOUDMCP snapshots, task context, bounded pages, index freshness, delivery
  const call=(q:ReadQuery)=>service.prepare(who,q)(false);
  const publicationId=randomUUID(),version=3,ref={publicationId,version,assetId},context={taskId:randomUUID(),handoffId:randomUUID()};
  const access={subjects:['reader'],resource:'asset',expiresAt:null,note:''};
- const item={version,fingerprint:hash,name:'口径',summary:'',scope:'full',body:'a'.repeat(8191)+'🍏尾页',source:'合成',conditions:'适用门店',terms:['复购率']};
+ const item={version,fingerprint:hash,name:'口径',summary:'',scope:'full',body:'㍿'.repeat(8191)+'🍏尾页ＡＢＣ注意客户',source:'合成',conditions:'适用门店',terms:['复购率']};
  const plan={identity,actorId,workspaceId,assetId,operationId:publicationId,action:'publish',item,access,barrier:0};
  api.apply(identity,plan);
  const task=randomUUID();
@@ -84,8 +84,12 @@ test('CLOUDMCP snapshots, task context, bounded pages, index freshness, delivery
  assert.equal(service.prepare({...who,workspaceId:randomUUID()},{action:'search'})(false).available,0);
  const q={action:'read' as const,...ref};
  const first=call(q);assert(first.next);assert.equal(first.rows[0]?.end,8191);
- assert.equal(call({...q,cursor:first.next}).rows[0]?.text,'🍏尾页');
+ assert.equal(call({...q,cursor:first.next}).rows[0]?.text,'🍏尾页ＡＢＣ注意客户');
+ const snippet=call({action:'search',query:'abc',body:true}).rows[0]!;
+ assert(snippet.text.includes('ＡＢＣ'));assert.equal(snippet.text,item.body.slice(snippet.start,snippet.end));
  assert.equal(call({action:'search',cursor:first.next}).state,'changed');
+ const spaced=call({action:'search',query:' 注意客户 ',body:true}).rows[0]!;
+ assert(spaced.text.includes('🍏尾页ＡＢＣ注意客户'));assert(spaced.start>8100);assert.doesNotMatch(spaced.text,/[\uD800-\uDFFF]/u);
  const search={action:'search' as const,semantic:true,query:'复购率怎么定义？'};
  assert.equal(call(search).state,'not_indexed');
  api.buildIndex(identity,{identity,workspaceId,publicationId,watermark:checksum(item),

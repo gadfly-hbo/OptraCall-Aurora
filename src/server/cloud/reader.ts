@@ -12,6 +12,19 @@ const norm=(s:string)=>s.normalize('NFKC').trim().toLowerCase();
 function cut(s:string,n:number){
  return n>0&&n<s.length&&/[\uDC00-\uDFFF]/u.test(s[n]!)?n-1:n;
 }
+// Search normalized text, but report offsets and slices only in original UTF-16 units.
+function excerptStart(body:string,query:string){
+ const fold=(s:string)=>s.normalize('NFKC').toLowerCase();
+ const offset=fold(body).indexOf(norm(query));
+ if(offset<=0)return 0;
+ let lo=0,hi=body.length;
+ while(lo<hi){
+  const mid=Math.floor((lo+hi)/2);
+  if(fold(body.slice(0,mid)).length>offset)hi=mid;
+  else lo=mid+1;
+ }
+ return cut(body,Math.max(0,lo-51));
+}
 function matches(item:ReleasedItem,asset:string,terms:string[],q:ReadQuery){
  const needle=norm(q.query??'');
  if(q.semantic){
@@ -106,8 +119,8 @@ export function readers(db:DatabaseSync){
     if(offset+concepts.length<terms.length)page.next=more(offset+concepts.length);
     if(index!=='ready')page.state='not_indexed';
    }else if(q.action==='read'||matched==='正文'){
-    start=q.action==='read'?offset:cut(item.body,Math.max(0,item.body.toLowerCase().indexOf(q.query!.toLowerCase())-50));
-    end=cut(item.body,Math.min(item.body.length,start+(q.action==='read'?8192:180)));
+    start=q.action==='read'?offset:excerptStart(item.body,q.query!);
+    end=cut(item.body,Math.min(item.body.length,start+(q.action==='read'?8192:380)));
     text=item.body.slice(start,end);
     if(q.action==='read'&&end<item.body.length)page.next=more(end);
    }

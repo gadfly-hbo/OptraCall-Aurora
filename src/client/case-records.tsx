@@ -70,7 +70,9 @@ export function RecordPendingRecovery({ workspaceId, navigate }: { workspaceId: 
 
 // Supply the same observed Case to planning and records before the outer read catches up.
 export function useCaseRecordSnapshot(item: CaseRoot | null) {
-  const [view, setView] = useState<CaseRecordsView | null>(null);
+  const [view, update] = useState<CaseRecordsView | null>(null);
+  const setView = (next: CaseRecordsView) => update(old => old && old.item.workspaceId === next.item.workspaceId
+    && old.item.id === next.item.id && old.item.revision > next.item.revision ? old : next);
   const current = item ? view && view.item.id === item.id && view.item.workspaceId === item.workspaceId && view.item.revision > item.revision ? view.item : item : null;
   return {view, setView, current};
 }
@@ -100,7 +102,7 @@ export function useCaseRecordUI({view, setView}: ReturnType<typeof useCaseRecord
   const open = (next: Request) => { setReader(null); setRequest(next); setNotice(''); };
   const read = (id: string, version?: number) => { setRequest(null); setReader(version === undefined ? { id } : { id, version }); };
   function close() { setRequest(null); setReader(null); requestAnimationFrame(() => { if (document.activeElement === document.body) document.getElementById('main-content')?.focus({ preventScroll: true }); }); }
-  const dialogs = current && <>{request && <RecordForm key={`${request.action}.${request.record?.id ?? request.recovery?.pending?.operationId ?? request.kind}`} item={current} actorName={actorName} request={request} onClose={close} onContextChanged={changed} onSaved={() => { close(); retry(); changed(); setNotice('记录已实际保存。'); }}/>} {reader && <RecordReader key={`${reader.id}.${reader.version ?? 'history'}`} workspaceId={current.workspaceId} caseId={current.id} recordId={reader.id} version={reader.version} onClose={close} onRead={read} onSelect={selected => {
+  const dialogs = current && <>{request && <RecordForm key={`${request.action}.${request.record?.id ?? request.recovery?.pending?.operationId ?? request.kind}`} item={current} actorName={actorName} request={request} onClose={close} onContextChanged={fresh => { setView(fresh); changed(); }} onSaved={() => { close(); retry(); changed(); setNotice('记录已实际保存。'); }}/>} {reader && <RecordReader key={`${reader.id}.${reader.version ?? 'history'}`} workspaceId={current.workspaceId} caseId={current.id} recordId={reader.id} version={reader.version} onClose={close} onRead={read} onSelect={selected => {
     const latest = view?.records.find(r => r.id === selected.id);
     if (latest) open({ action: 'select_summary', kind: 'feedback', record: latest, preview: selected, selectedVersion: selected.version });
   }}/>}</>;
@@ -154,7 +156,7 @@ export function CaseRecordSections({ control }: { control: Controller }) {
   })}</div><aside className="stack side-column"><RecordSummary control={control}/><Panel title="记录、采纳和执行分开"><div className="card-body small muted">更正、替代或撤回保留原文和关系。准备任务草稿不会自动创建任务、外发或改变业务结果。</div></Panel></aside></div>;
 }
 
-function RecordForm({ item, actorName, request: req, onClose, onSaved, onContextChanged }: { item: CaseRoot; actorName: string; request: Request; onClose(): void; onSaved(): void; onContextChanged(): void }) {
+function RecordForm({ item, actorName, request: req, onClose, onSaved, onContextChanged }: { item: CaseRoot; actorName: string; request: Request; onClose(): void; onSaved(): void; onContextChanged(fresh: CaseRecordsView): void }) {
   const [initial] = useState<Draft>(() => {
     if (req.recovery) return req.recovery;
     const prefix = `${item.workspaceId}.${item.id}.${req.kind}.${req.action}.${req.record?.id ?? 'new'}`;
@@ -248,7 +250,7 @@ function RecordForm({ item, actorName, request: req, onClose, onSaved, onContext
       if (initial.recordId) {
         current = fresh.records.find(r => r.id === initial.recordId) ?? null; if (!current) throw new ManagementClientError('NOT_FOUND');
       }
-      setComparison({ item: fresh.item, record: current }); onContextChanged();
+      setComparison({ item: fresh.item, record: current }); onContextChanged(fresh);
     } catch (e) { setFailure(e as ManagementClientError); } finally { setBusy(false); }
   }
   const submitLabel = unknown ? '核对原操作' : initial.action === 'create' ? decision ? '保存决定' : '保存观察'

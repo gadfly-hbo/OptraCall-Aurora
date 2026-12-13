@@ -43,8 +43,14 @@ export function WorkspaceSearchDialog({workspaceId:w,name,onClose,navigate}:{wor
    <p className="wh-search-note" role="status">{cloud.error||(!c.view?.verified||!c.view.catalogue?'云端范围未核实，请在知识云设置校验连接并刷新记录。':
     cloud.page?cloud.page.state==='ok'||cloud.page.state==='empty'?'匹配云端发布 '+cloud.page.total+' 项 · '+formatTime(cloud.page.at):'范围已变或查询未完成，请重查。':'正在查询云端…')}</p>
    {[...groups].map(([id,rows])=>local&&same&&visible.items.some(item=>item.kind==='knowledge'&&item.id===id)?null:
-    <article className="wh-search-result" key={id}><strong>{rows[0]!.name}</strong><p className="wh-search-snippet">{rows[0]!.text||rows[0]!.summary}</p>
-    <div className="wh-search-versions">{badges(id)}</div></article>)}
+    <article className="wh-search-result" key={id}><div className="wh-search-result-row">
+     <span className="wh-search-symbol"><Icon name="book"/></span>
+     <div><p className="small muted">云端知识　<span className="code" title={id}>{id.slice(0,8)}</span></p>
+      <h3><button type="button" onClick={()=>open(rows[0]!)}>{highlight(rows[0]!.name,q.q)}</button></h3>
+      <p className="wh-search-snippet">{highlight(rows[0]!.text||rows[0]!.summary,q.q)}</p>
+      <div className="wh-search-versions">{badges(id)}</div>
+     </div><Icon name="chevron"/>
+    </div></article>)}
    {cloud.page?.next&&<button className="btn secondary small" onClick={()=>void cloud.ask({query:{...search,cursor:cloud.page!.next!},subject:null})}>下一页云端发布</button>}
    {(cloud.error||cloud.page)&&<button className="text-link small" onClick={()=>void cloud.ask({query:search,subject:null})}>重新查云端</button>}
   </div>}

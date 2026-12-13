@@ -293,12 +293,24 @@ test('browser I02B: concurrent correction shows both texts, rebased draft surviv
     factAt: '2026-12-03T12:00:00+08:00', reason: '另一个窗口的更正',
   } }); assert.equal(external.status(), 201);
   await page.getByRole('button', { name: '保存更正版本', exact: true }).click();
+  // Reopen before any background refresh can replace the compared record.
+  let comparisonRead = false;
+  const gate = Promise.withResolvers();
+  t.after(() => gate.resolve());
+  await page.route(path, async route => {
+    if (route.request().method() === 'GET') {
+      if (comparisonRead) await gate.promise;
+      comparisonRead = true;
+    }
+    await route.continue();
+  });
   await page.getByRole('button', { name: '读取当前基准与差异', exact: true }).click();
   await page.locator('dialog').getByText('其他窗口先保存的版本', { exact: true }).waitFor();
   assert.equal(await page.locator('dialog [name=content]').inputValue(), '我的尚未提交更正'); await shot('i02b-conflict-preserves-both');
   await page.getByRole('button', { name: '已核对，继续使用我的稿件', exact: true }).click(); await page.keyboard.press('Escape');
   await card.getByRole('button', { name: '更正', exact: true }).click();
   assert.equal(await page.locator('dialog [name=content]').inputValue(), '我的尚未提交更正');
+  gate.resolve();
   assert.equal(await page.locator('dialog [name=detail]').inputValue(), '我的来源');
   await page.getByRole('button', { name: '保存更正版本', exact: true }).click();
   await card.getByText('我的尚未提交更正', { exact: true }).waitFor();
