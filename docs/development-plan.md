@@ -1,5 +1,7 @@
 # 前端＋后端整套开发计划
 
+**MARKET 测试候选（2026-12-13）。** CLOUDMCP 经 [PR #95](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/95) 合入 568770f。[工单 96](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/96) 在私有 GitHub 仓按[市场责任](../openspec/changes/task-market/source-matrix.md)核对合成任务。工程状态待合并及 main CI 证实，备份、KC6 和 RELEASE 另验。
+
 **CLOUDMCP 测试候选（2026-12-13）。** CLOUDK 经 [PR #93](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/93) 合入 932d9b2。[工单 94](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/94) 仅在隔离环境核对[云端只读责任](../openspec/changes/cloud-mcp/source-matrix.md)。候选记录待合并及 main CI 确认。市场、备份、KC6 和 RELEASE 分别验收。
 
 **CLOUDK 测试候选（2026-12-13）。** CLOUD0 由 [PR #91](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/91) 合入 2396a4f。[工单 92](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/92) 使用同一隔离服务，按[逐项矩阵](../openspec/changes/cloud-knowledge/source-matrix.md)核对准确提供、主体授权、撤回、索引、原操作和同源提醒。限合成知识。外部只读 MCP/API、市场、备份、KC6 与 RELEASE 单独验收。

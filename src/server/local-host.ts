@@ -1,3 +1,4 @@
+import {marketHost} from './market-http.ts';
 import {cloudHost} from './cloud/host.ts';
 import {createPiHost} from './pi/host.ts';
 import {createSemanticIndex} from './semantic-index.ts';
@@ -77,6 +78,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   const actor = { kind: 'local' as const, id: `local:${localUser.uid}`, name: localUser.username };
   const store = openWorkspaceStore(dataDir);
   const management = store.forActor(actor);
+  const market=marketHost(management.market,store.workspace.id,actor.id,options.cloudEnvironment??process.env);
   const cloud=cloudHost(management,store.workspace.id,actor.id,options.cloudEnvironment??process.env);
   const pi=createPiHost(dataDir,store.workspace.id,actor.id,management.modelSettings,options.modelEnvironment??process.env,management);
   const receptions=store.receptionsForActor(actor);
@@ -99,6 +101,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
         request.resume();
         return;
       }
+      if(await market(request,response))return;
       if(await cloud.handle(request,response))return;
       if(await pi.handle(request,response))return;
       if(await handleSemanticRequest(request,response,semantic))return;

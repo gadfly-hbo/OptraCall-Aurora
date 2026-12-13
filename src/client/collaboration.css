@@ -6,3 +6,10 @@
 .dialog.collaboration-dialog[open]{display:flex;flex-direction:column;overflow:hidden}.collaboration-dialog>form{display:flex;flex-direction:column;min-height:0}.collaboration-dialog .dialog-body{overflow:auto;min-height:0}.collaboration-dialog .field{margin-bottom:18px}.collaboration-dialog .checkbox-row{margin-block:14px}
 
 .handoff-comparison pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:250px;overflow:auto;background:var(--subtle);padding:12px;border:1px solid var(--line);border-radius:6px;font-size:11px}
+.market-block{display:grid;gap:10px;padding:16px 20px;min-width:0;font-size:12px;line-height:1.7;overflow-wrap:anywhere;border-top:1px solid var(--line)}
+.market-block p,.market-block small{margin:0;color:var(--muted)}
+.market-block>button{justify-self:start}
+.market-block summary{color:var(--accent);cursor:pointer}
+.market-controls{border:0;margin:0;padding:0;min-width:0}
+.market-block .collaboration-actions{padding:0;flex-wrap:wrap}
+@media(max-width:620px){.market-block{padding:14px}}

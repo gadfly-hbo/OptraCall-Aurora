@@ -1,3 +1,4 @@
+import {MarketSettings} from './task-market.tsx';
 import {Card,Row} from './settings-card.tsx';
 import {CloudSettings} from './cloud-settings.tsx';
 import {AssistantEntry} from './assistant.tsx';
@@ -213,7 +214,7 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
     <Card title="交接渠道与身份" intro="渠道连接与默认偏好分开，离线也能准备交接。">
      <Row name={channels.copy} text="复制准确要求或导出 Markdown 材料。" state="本地可用"/>
      <Row name="人工交接" text="在任务内核对接收对象、材料范围和实际提供情况。" state="本地可用"/>
-     <Row name="GitHub 任务市场" text="尚未连接账号和目标仓库。" state="未连接"/>
+     <MarketSettings w={w} a={a}/>
     </Card></>}
    {section===2&&<CloudSettings key={w+a} w={w} a={a}/>}
    {section===3&&<>

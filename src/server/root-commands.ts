@@ -1,3 +1,4 @@
+import {marketStore} from './market-store.ts';
 import {provisionStore} from './cloud/provision-store.ts';
 import type {Enqueued} from '../shared/cloud-knowledge.ts';
 import {cloudConnections} from './cloud/connections.ts';
@@ -178,6 +179,7 @@ export interface RootCommands {
   mailbox(workspaceId:string):MailDirectory;
   workspaceHub(workspaceId:string):WorkspaceHub;
   workspaceSearch(workspaceId:string,query:Partial<WorkspaceSearchQuery>):WorkspaceSearchResult;
+  readonly market:ReturnType<typeof marketStore>;
   readonly provision:ReturnType<typeof provisionStore>;
   readonly cloud:ReturnType<typeof cloudConnections>;
   readonly assistant:ReturnType<typeof createAssistantIndex>;
@@ -391,6 +393,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     workspaceHub(space){scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});},
     mailbox(space){scope(space);return readMailbox({list:(_kind,space)=>{scope(space);return repos.task.list();},fail,tasks:taskManagement,deliveries,collaboration,workspaceHub:space=>{scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});}},createWorkspaceSettings(db,{workspaceId,scope,uuid,text,fail,operation}).read(space).workspace,actor,db);},
     workspaceSearch(space,query){scope(space);return readWorkspaceSearch(db,workspaceId,query,fail);},
+    market:marketStore(db,{workspaceId,actor,collaboration,contents,deliveries,fail}),
     provision:provisionStore(db,{workspaceId,actor,scope,operation,fail,knowledge,collaboration}),
     cloud:cloudConnections(db,{workspaceId,scope,actor,fail,operation}),
     assistant:createAssistantIndex(db,{workspaceId,scope,actor,fail,operation}),
