@@ -36,6 +36,6 @@ export interface MaterialCommands {
 /** Exact source metadata bound to a consumer; source body is re-read only when selected. */
 export type MaterialReference=Omit<MaterialSnapshot,'body'>&{key:string};
 
-export interface MaterialUse {slot:'case_material'|'case_record'|'case_planning'|'case_main_goal'|'task_brief'|'task_origin'|'knowledge'|'goal_definition'|'goal_record';recordId:string|null;version:number|null;current:boolean;currentState:string|null;sourceRef:MaterialRef|null}
+export interface MaterialUse {slot:'case_material'|'case_record'|'case_planning'|'case_main_goal'|'task_brief'|'task_handoff'|'task_origin'|'knowledge'|'goal_definition'|'goal_record';recordId:string|null;version:number|null;current:boolean;currentState:string|null;sourceRef:MaterialRef|null}
 export interface MaterialUsageItem {kind:'case'|'task'|'knowledge'|'goal';id:string;title:string;uses:MaterialUse[]}
 export interface MaterialUsage {contract:'aurora.material-usage/1';workspaceId:string;reference:MaterialRef;scope:'local_saved_references';counts:{cases:number;mainGoalCases:number;materialCases:number;tasks:number;knowledge:number;goals:number};items:MaterialUsageItem[];excluded:string[]}

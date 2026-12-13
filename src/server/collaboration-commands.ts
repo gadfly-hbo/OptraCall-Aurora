@@ -43,7 +43,7 @@ export function hasCollaborationTrace(db:DatabaseSync,w:string,id:string):boolea
  return !!db.prepare("SELECT 1 FROM collaboration_facts WHERE workspace_id=? AND task_id=? AND kind NOT IN ('copied','exported','local_terminated') LIMIT 1").get(w,id)
   ||!!db.prepare("SELECT 1 FROM collaboration_requests WHERE workspace_id=? AND task_id=? LIMIT 1").get(w,id);
 }
-export function createCollaborationCommands(db:DatabaseSync,p:Port):CollaborationCommands {
+export function createCollaborationCommands(db:DatabaseSync,p:Port):CollaborationCommands & {checkHandoffAccess(taskId:string,id:string):void} {
  const w=p.workspaceId;
  function error(code:CollaborationError['code']):never{throw new CollaborationError(code);}
  function keys(value:unknown,allowed:string[]){if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!allowed.includes(k)))p.fail('INVALID_INPUT');}
@@ -219,6 +219,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
   });
  }
  return {view,preview,prepare,fact,request,updateRequest,
+  checkHandoffAccess(taskId,id){getHandoff(scope(w,taskId),id);},
   accepted(workspace,id){const t=scope(workspace,id),h=head(t.id);return h?h.adopted_handoff_id!==null:null;},
   handoff(workspace,id,handoffId){const item=scope(workspace,id),h=getHandoff(item,handoffId),v=view(workspace,id);return {contract:'aurora.handoff/1',item,handoff:h,state:currentState(v,h)};},
   async inspect(workspace,id,handoffId,options={}){const t=scope(workspace,id),h=getHandoff(t,handoffId),result:{contentId:string;state:'ready'|'unavailable'}[]=[];for(const c of h.snapshot.contents){checkContentSignal(options.signal);try{await checkedContents([c.id],options.signal);result.push({contentId:c.id,state:'ready'});}catch(e){if(options.signal?.aborted)throw e;result.push({contentId:c.id,state:'unavailable'});}}return result;},

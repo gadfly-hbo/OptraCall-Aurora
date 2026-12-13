@@ -39,6 +39,15 @@ function goalView(x:unknown,w:string,id:string,n:number,query?:GoalGSAQuery):x i
  if(!v.record(x)||x.contract!=='aurora.goal-gsa/1'||x.workspaceId!==w||x.goalId!==id||x.version!==n||!Array.isArray(x.cases)||!v.record(x.counts))return false;
  if(query?(!v.record(x.query)||x.query.versions!==query.versions||x.query.status!==query.status):x.query!==undefined)return false;
  if(!x.cases.every(c=>v.record(c)&&v.root(c.item)&&gsaView(c,w,c.item.id)&&v.record(c.goal)&&v.id(c.goal.id)&&c.goal.caseId===c.item.id&&c.goal.goalId===id&&v.integer(c.goal.version)&&c.goal.version>0&&(query?.versions==='all'||c.goal.version===n)&&(!query||query.status==='all'||(query.status==='closed')===(c.item.status==='closed'))&&v.integer(c.goal.caseRevision)&&c.goal.caseRevision>0&&c.goal.caseRevision<=c.item.revision&&v.instant(c.goal.recordedAt)&&v.record(c.goal.actor)&&c.goal.actor.kind==='local'&&v.owner(c.goal.actor)))return false;
+ if(!Array.isArray(x.supplemental))return false;
+ const seen=new Set<string>();
+ for(const s of x.supplemental){
+  if(!v.record(s)||!v.root(s.item)||s.item.kind!=='case'||s.item.workspaceId!==w||seen.has(s.item.id)
+   ||(query&&query.status!=='all'&&(query.status==='closed')!==(s.item.status==='closed'))
+   ||!v.integer(s.materialVersion)||s.materialVersion<1||!Array.isArray(s.versions)||!s.versions.length
+   ||!s.versions.every(ver=>v.integer(ver)&&ver>0&&(query?.versions==='all'||ver===n))||new Set(s.versions).size!==s.versions.length)return false;
+  seen.add(s.item.id);
+ }
  const cases=x.cases as (CaseStrategyView&{goal:unknown})[],primary=cases.flatMap(c=>c.tasks),direct=new Set(primary.map(t=>t.item.id)),refs=cases.flatMap(c=>c.references),extra=new Set(refs.filter(r=>r.task.state==='ready'&&!direct.has(r.reference.taskId)).map(r=>r.reference.taskId));
  return new Set(cases.map(c=>c.item.id)).size===cases.length&&direct.size===primary.length&&x.counts.direct===direct.size&&x.counts.done===primary.filter(t=>t.item.status==='done').length&&(refs.some(r=>r.task.state!=='ready')?x.counts.references===null:x.counts.references===extra.size);
 }
