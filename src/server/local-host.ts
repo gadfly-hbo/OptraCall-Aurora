@@ -1,3 +1,5 @@
+import {createSemanticIndex} from './semantic-index.ts';
+import {handleSemanticRequest} from './semantic-http.ts';
 import {handleKnowledgeManagementRequest} from './knowledge-management-http.ts';
 import {createKnowledgePackageHttp} from './knowledge-package-http.ts';
 import {handleAcceptanceRequest} from './acceptance-http.ts';
@@ -73,6 +75,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   const actor = { kind: 'local' as const, id: `local:${localUser.uid}`, name: localUser.username };
   const store = openWorkspaceStore(dataDir);
   const management = store.forActor(actor);
+  const semantic=createSemanticIndex({dir:dataDir,w:store.workspace.id,actor:actor.id,knowledge:management.knowledge,python:process.env.AURORA_SEMANTICA_PYTHON});
   const contents=store.contentsForActor(actor);
   const packages=store.packagesForActor(actor),handlePackages=createKnowledgePackageHttp(packages,store.workspace.id,store.receptionsForActor(actor));
   const allowedHosts = new Set<string>();
@@ -91,6 +94,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
         request.resume();
         return;
       }
+      if(await handleSemanticRequest(request,response,semantic))return;
       if(await handleContentRequest(request,response,{contents,workspace:store.workspace}))return;
       if(await handlePackages(request,response))return;
       if(await handleAcceptanceRequest(request,response,management,store.workspace.id))return;
@@ -107,7 +111,9 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
       }
       const pathname = request.url?.split('?', 1)[0];
       if (pathname === API_ROUTES.health) {
-        if (store.available) sendJson(response, 200, health);
+        if (store.available) sendJson(response, 200, semantic.connected ? {
+          ...health, integrations: {...health.integrations, semantica:{targetVersion:'0.7.0',state:'verified'}}
+        } : health);
         else sendError(response, 503, 'INTERNAL_ERROR', 'The local storage is not available.');
       } else if (pathname === API_ROUTES.workspace) {
         sendJson(response, 200, { contract: 'aurora.workspace/1', workspace: store.workspace });
@@ -168,9 +174,11 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
           for (const socket of sockets) socket.destroy();
         }, 1_000);
         timeout.unref();
-        server.close((error) => {
+        const drained=semantic.close();
+        server.close(async (error) => {
           clearTimeout(timeout);
           try {
+            await drained;
             store.close();
             if (error) reject(error);
             else resolve();

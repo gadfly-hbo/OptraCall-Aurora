@@ -15,7 +15,7 @@ export interface HealthResponse {
   storage: { state: 'ready'; schemaVersion: 26 };
   integrations: {
     pi: { targetVersion: '1.4.0'; state: 'not_connected' };
-    semantica: { targetVersion: '0.7.0'; state: 'not_connected' };
+    semantica: { targetVersion: '0.7.0'; state: 'not_connected' | 'verified' };
     cloudKnowledge: { state: 'not_configured' };
     externalExecution: { state: 'not_configured' };
   };
