@@ -220,13 +220,15 @@
         "KBASE",
         "I04D"
       ],
-      "status": "partial",
+      "status": "delivered",
       "acceptance": "本地确认知识/材料/业务对象分开；七分类+未分类、标签条件、文本/MD/TXT/原件、轻接收、不可变正式版本/来源/声明、准确旧版 reader/比较/导出/修订/归档停用/影响、CAS/no-op/UNKNOWN；无云/Task/Pi前置。",
       "evidence": [
         "openspec/changes/klocal-accurate-sources/result.md",
         "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/56",
         "openspec/changes/klocal-management/result.md",
-        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/58"
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/58",
+        "openspec/changes/klocal-consumers/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/80"
       ]
     },
     {
@@ -249,14 +251,16 @@
         "CASE-S",
         "KBASE"
       ],
-      "status": "partial",
+      "status": "delivered",
       "acceptance": "完成原G48未被覆盖的定义／观察／口径／判断／跟踪／历史及新版关系消费者；不依赖独立战略。GCORE最小持久关系不代全G48，实绩锁准确定义版，Task完成不等于达成。",
       "evidence": [
         "openspec/changes/goal-management/spec.md",
         "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68",
         "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
         "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
-        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001",
+        "openspec/changes/klocal-consumers/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/80"
       ]
     },
     {
@@ -1197,7 +1201,8 @@
         ],
         "status": "partial",
         "evidence": [
-          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md"
+          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md",
+          "openspec/changes/klocal-consumers/source-matrix.md"
         ],
         "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。 WH 本地已核，仍待CLOUDMCP 云发布检索。"
       }
@@ -3681,8 +3686,10 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
       }
     },
@@ -8850,8 +8857,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8888,8 +8897,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8924,11 +8935,14 @@
           "KLOCAL",
           "TASK-ALIGN",
           "CASE-TRANSFER",
-          "MAIL"
+          "MAIL",
+          "CLOUDK"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
+        "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。 #80 本地当前优先且可明确选旧版，云端可读范围待核。"
       }
     },
     {
@@ -8964,8 +8978,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -9002,8 +9018,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -9038,11 +9056,14 @@
           "KLOCAL",
           "TASK-ALIGN",
           "CASE-TRANSFER",
-          "MAIL"
+          "MAIL",
+          "CLOUDK"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
+        "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。 #80 原身份重试，停用不抹除，云端撤回待核。"
       }
     },
     {
@@ -9076,11 +9097,14 @@
           "KLOCAL",
           "TASK-ALIGN",
           "CASE-TRANSFER",
-          "MAIL"
+          "MAIL",
+          "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
+        "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。 #80 本地变化不改原交接，助手提示冲突待核。"
       }
     },
     {
@@ -9316,8 +9340,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -9354,8 +9380,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -9392,8 +9420,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -13008,8 +13038,10 @@
           "G",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "独立战略活跃流程退役；单一正文／准确版／来源／权利／失败／UNKNOWN治理在新域适用；原战略资料／引用只读，不当作新Case-S。"
       }
     },
@@ -13254,8 +13286,10 @@
           "G",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "独立战略活跃流程退役；单一正文／准确版／来源／权利／失败／UNKNOWN治理在新域适用；原战略资料／引用只读，不当作新Case-S。"
       }
     },
@@ -13283,8 +13317,10 @@
           "G",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "独立战略活跃流程退役；单一正文／准确版／来源／权利／失败／UNKNOWN治理在新域适用；原战略资料／引用只读，不当作新Case-S。"
       }
     },
@@ -13312,8 +13348,10 @@
           "G",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "独立战略活跃流程退役；单一正文／准确版／来源／权利／失败／UNKNOWN治理在新域适用；原战略资料／引用只读，不当作新Case-S。"
       }
     },
@@ -13341,8 +13379,10 @@
           "G",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "独立战略活跃流程退役；单一正文／准确版／来源／权利／失败／UNKNOWN治理在新域适用；原战略资料／引用只读，不当作新Case-S。"
       }
     },
@@ -13370,8 +13410,10 @@
           "G",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "独立战略活跃流程退役；单一正文／准确版／来源／权利／失败／UNKNOWN治理在新域适用；原战略资料／引用只读，不当作新Case-S。"
       }
     },
@@ -13399,8 +13441,10 @@
           "G",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "独立战略活跃流程退役；单一正文／准确版／来源／权利／失败／UNKNOWN治理在新域适用；原战略资料／引用只读，不当作新Case-S。"
       }
     },
@@ -13614,8 +13658,10 @@
           "G",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "独立战略活跃流程退役；单一正文／准确版／来源／权利／失败／UNKNOWN治理在新域适用；原战略资料／引用只读，不当作新Case-S。"
       }
     },
@@ -13643,8 +13689,10 @@
           "G",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "独立战略活跃流程退役；单一正文／准确版／来源／权利／失败／UNKNOWN治理在新域适用；原战略资料／引用只读，不当作新Case-S。"
       }
     },
@@ -13704,8 +13752,10 @@
           "G",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "独立战略活跃流程退役；单一正文／准确版／来源／权利／失败／UNKNOWN治理在新域适用；原战略资料／引用只读，不当作新Case-S。"
       }
     },
@@ -13733,8 +13783,10 @@
           "G",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "独立战略活跃流程退役；单一正文／准确版／来源／权利／失败／UNKNOWN治理在新域适用；原战略资料／引用只读，不当作新Case-S。"
       }
     },
@@ -13792,8 +13844,10 @@
           "G",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "原独立战略关系页退役；新G／Case-S／Task同源关系与去重承接治理，旧战略准确版／未知来源保真，不重写新关系或生成达成率。"
       }
     },
@@ -13822,8 +13876,10 @@
           "G",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "原独立战略关系页退役；新G／Case-S／Task同源关系与去重承接治理，旧战略准确版／未知来源保真，不重写新关系或生成达成率。"
       }
     },
@@ -13852,8 +13908,10 @@
           "G",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "原独立战略关系页退役；新G／Case-S／Task同源关系与去重承接治理，旧战略准确版／未知来源保真，不重写新关系或生成达成率。"
       }
     },
@@ -13882,8 +13940,10 @@
           "G",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "原独立战略关系页退役；新G／Case-S／Task同源关系与去重承接治理，旧战略准确版／未知来源保真，不重写新关系或生成达成率。"
       }
     },
@@ -13912,8 +13972,10 @@
           "G",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "原独立战略关系页退役；新G／Case-S／Task同源关系与去重承接治理，旧战略准确版／未知来源保真，不重写新关系或生成达成率。"
       }
     },
@@ -13942,8 +14004,10 @@
           "G",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "原独立战略关系页退役；新G／Case-S／Task同源关系与去重承接治理，旧战略准确版／未知来源保真，不重写新关系或生成达成率。"
       }
     },
@@ -14037,11 +14101,12 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001",
+          "openspec/changes/klocal-consumers/source-matrix.md"
         ],
         "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
@@ -14381,11 +14446,12 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
+        "status": "partial",
         "evidence": [
           "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001",
+          "openspec/changes/klocal-consumers/source-matrix.md"
         ],
         "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
@@ -15295,11 +15361,12 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001",
+          "openspec/changes/klocal-consumers/source-matrix.md"
         ],
         "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
@@ -15371,11 +15438,12 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001",
+          "openspec/changes/klocal-consumers/source-matrix.md"
         ],
         "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
@@ -15412,11 +15480,12 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001",
+          "openspec/changes/klocal-consumers/source-matrix.md"
         ],
         "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
@@ -15453,11 +15522,12 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001",
+          "openspec/changes/klocal-consumers/source-matrix.md"
         ],
         "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
@@ -15494,11 +15564,12 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001",
+          "openspec/changes/klocal-consumers/source-matrix.md"
         ],
         "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
@@ -15576,11 +15647,12 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "pending",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001",
+          "openspec/changes/klocal-consumers/source-matrix.md"
         ],
         "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
@@ -15653,8 +15725,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -15685,8 +15759,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -15717,8 +15793,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -15749,8 +15827,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -15779,8 +15859,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -15811,8 +15893,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -15843,8 +15927,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -15873,8 +15959,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -15903,8 +15991,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -15933,8 +16023,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -15963,8 +16055,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -15993,8 +16087,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16089,8 +16185,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16121,8 +16219,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16183,8 +16283,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16215,8 +16317,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16247,8 +16351,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16279,8 +16385,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16311,8 +16419,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16343,8 +16453,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16375,8 +16487,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16407,8 +16521,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16437,8 +16553,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16497,8 +16615,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16526,8 +16646,10 @@
           "REFS",
           "KBASE"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16555,8 +16677,10 @@
           "REFS",
           "KBASE"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16584,8 +16708,10 @@
           "REFS",
           "KBASE"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16613,8 +16739,10 @@
           "REFS",
           "KBASE"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16642,8 +16770,10 @@
           "REFS",
           "KBASE"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16671,8 +16801,10 @@
           "REFS",
           "KBASE"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16702,8 +16834,10 @@
           "KBASE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16733,8 +16867,10 @@
           "KBASE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16764,8 +16900,10 @@
           "KBASE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16795,8 +16933,10 @@
           "KBASE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16826,8 +16966,10 @@
           "KBASE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16857,8 +16999,10 @@
           "KBASE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16888,8 +17032,10 @@
           "KBASE",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16920,8 +17066,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16952,8 +17100,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16984,8 +17134,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -17016,8 +17168,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -17048,8 +17202,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -17080,8 +17236,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -19442,8 +19600,10 @@
           "TASK-ALIGN",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。"
       }
     },
@@ -20214,8 +20374,10 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
       }
     },
@@ -20619,8 +20781,10 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
       }
     },
@@ -21464,8 +21628,10 @@
           "KLOCAL",
           "KC4"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -21489,8 +21655,10 @@
           "KLOCAL",
           "KC4"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -21514,8 +21682,10 @@
           "KLOCAL",
           "KC4"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -21539,8 +21709,10 @@
           "KLOCAL",
           "KC4"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -21564,8 +21736,10 @@
           "KLOCAL",
           "KC4"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -21589,8 +21763,10 @@
           "KLOCAL",
           "KC4"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -21612,11 +21788,15 @@
         "packages": [
           "KC1",
           "KLOCAL",
-          "KC4"
+          "KC4",
+          "PIA",
+          "CLOUDK"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 #80 声明不授权，模型与云再提供资格另核。"
       }
     },
     {
@@ -21639,8 +21819,10 @@
           "KLOCAL",
           "KC4"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -22859,8 +23041,10 @@
         "packages": [
           "G"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -22997,11 +23181,15 @@
         "disposition": "retained",
         "clauses": [],
         "packages": [
-          "KLOCAL"
+          "KLOCAL",
+          "SEM",
+          "CLOUDK"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 #80 旧 Studio 执行退役，本地知识确认保留，发布与语义另核。"
       }
     },
     {
@@ -23071,16 +23259,18 @@
           "I02B",
           "I03T",
           "I04D",
-          "KLOCAL"
+          "KLOCAL",
+          "PIA"
         ],
         "status": "partial",
         "evidence": [
           "openspec/changes/cpt-i02b-case-records/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11#issuecomment-7440633530",
           "openspec/changes/cpt-i03-task-management/acceptance-map.md",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160",
+          "openspec/changes/klocal-consumers/source-matrix.md"
         ],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 #80 本地决定反馈成果保留，助手待采纳写入另核。"
       }
     },
     {
@@ -23483,8 +23673,10 @@
           "KLOCAL",
           "KC4"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23531,8 +23723,10 @@
           "KLOCAL",
           "KC4"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -24436,8 +24630,10 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -24458,8 +24654,10 @@
         "packages": [
           "KLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -24727,8 +24925,10 @@
         "packages": [
           "G"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -25207,8 +25407,10 @@
           "CASE-S",
           "G"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ]
       },
       {
         "id": "CA04",
@@ -25275,8 +25477,10 @@
           "G",
           "STAR"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ]
       },
       {
         "id": "CA09",
@@ -25352,11 +25556,12 @@
           "I04A",
           "G"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i04a-acceptance/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180",
+          "openspec/changes/klocal-consumers/source-matrix.md"
         ],
         "note": " 本地manual已交付；G及剩余跨域消费者仍独立核定，不以本包代全域验证。"
       },
@@ -25461,8 +25666,10 @@
           "CASE-S",
           "G"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/klocal-consumers/source-matrix.md"
+        ]
       },
       {
         "id": "CA21",

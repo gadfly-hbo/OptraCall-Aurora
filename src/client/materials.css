@@ -10,3 +10,9 @@
 
 .material-usage{margin:18px 0;border-top:1px solid var(--line);padding-top:14px;font-size:12px;overflow-wrap:anywhere}.material-usage>summary{cursor:pointer;color:var(--muted)}.material-usage-item{margin-top:16px}.material-usage-item ul{padding-left:18px}.material-usage-item li{margin:8px 0}.material-usage-item .text-link{margin-left:8px}
 .material-work-action{margin:10px 0}.goal-actions>.material-work-action{margin:0}.material-work-action .callout{margin-top:10px}
+.knowledge-reader .material-usage-item.knowledge-history-card{padding:12px 14px;margin:12px 0}
+.knowledge-reader .material-usage-item ul{list-style:none;padding:0}
+.knowledge-reader .material-usage-item li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;color:var(--muted)}
+.knowledge-reader .material-usage-item .text-link{margin-left:0}
+.knowledge-reader .material-usage-item summary{cursor:pointer}
+@media(max-width:650px){.knowledge-reader .knowledge-reader-body:has(.material-usage){padding:18px}}
