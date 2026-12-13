@@ -8,7 +8,7 @@ import {RequestError,body,json} from '../collaboration-http.ts';
 
 interface Route {public:CloudRoute;credential:ReturnType<typeof hostCredential>}
 function directory(env:NodeJS.ProcessEnv){
- const routes=new Map<string,Route>();
+ const routes=new Map<string,Route>(),files=new Set<string>();
  try{
   const list:unknown=parseStrictJson(Buffer.from(env.AURORA_CLOUD_CONNECTIONS??'[]'));
   if(!Array.isArray(list)||list.length>32)throw Error();
@@ -23,7 +23,8 @@ function directory(env:NodeJS.ProcessEnv){
    const base=u.href.replace(/\/$/u,'');
    if(base!==address.replace(/\/$/u,''))throw Error();
    const key=createHash('sha256').update(JSON.stringify([base,account,space,grant])).digest('hex');
-   if(routes.has(key))throw Error();
+   if(routes.has(key)||files.has(file))throw Error();
+   files.add(file);
    routes.set(key,{public:{account,space,grant,address:base,key},credential:hostCredential(file,key,base)});
   }
  }catch{routes.clear();}

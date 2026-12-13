@@ -30,6 +30,21 @@ test('CLOUD0 authenticates an exact scoped identity independently, persists memb
  assert.throws(()=>service.grant(grant));
 });
 
+test('CLOUD0 rejects a credential reference shared across addresses or identities',async t=>{
+ const dir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-cloud-scopes-')));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const ref={account:'demo',space:'one',grant:'example',address:'https://a.invalid',file:join(dir,'test')};
+ writeFileSync(ref.file,randomBytes(32).toString('hex'),{mode:0o600});
+ for(const changed of [{address:'https://b.invalid'},{space:'two',grant:'second'}]){
+  const host=await startLocalHost({dataDir:join(dir,'workspace'),port:0,cloudEnvironment:{
+   AURORA_CLOUD_CONNECTIONS:JSON.stringify([ref,{...ref,...changed}])}});
+  try{
+   const view=await (await fetch(host.origin+'/api/workspace/cloud')).json();
+   assert.equal(view.routes.length,0);
+  }finally{await host.close();}
+ }
+});
+
 test('CLOUD0 save offline, verify, replay exact ACK, protect owner and revision, fail closed on restart/wrong space and disconnect',async t=>{
  const dir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-cloud-host-')));
  const cloud=openCloud(dir),address=await cloud.listen(0),file=join(dir,'reference');
@@ -37,9 +52,12 @@ test('CLOUD0 save offline, verify, replay exact ACK, protect owner and revision,
  writeFileSync(file,secret,{mode:0o600});
  const first={account:'synthetic',space:'east',grant:'first'};
  cloud.grant({...first,hash:createHash('sha256').update(secret).digest('hex')});
+ const separate=join(dir,'separate'),other=randomBytes(32).toString('hex');
+ writeFileSync(separate,other,{mode:0o600});
+ cloud.grant({...first,grant:'second',hash:createHash('sha256').update(other).digest('hex')});
  const dataDir=join(dir,'workspace');
  const opts={dataDir,port:0,cloudEnvironment:{AURORA_CLOUD_CONNECTIONS:JSON.stringify([
-  {...first,address,file},{...first,space:'west',address,file}])}};
+  {...first,address,file},{...first,space:'west',grant:'second',address,file:separate}])}};
  let host=await startLocalHost(opts);
  t.after(async()=>{await host.close();await cloud.close();rmSync(dir,{recursive:true,force:true});});
  const read=async()=>{const r=await fetch(host.origin+'/api/workspace/cloud');const body=await r.text();

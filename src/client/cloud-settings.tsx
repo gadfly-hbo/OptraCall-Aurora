@@ -42,41 +42,63 @@ export function CloudSettings({w,a}:{w:string;a:string}){
  const [confirmation,confirm]=useState<CloudRequest>(),[busy,lock]=useState(false);
  const [error,fail]=useState(''),[note,notify]=useState('');
  const generation=useRef(0);
- async function reload(){
+ const [reading,setReading]=useState(false);
+ async function reload(ack?:CloudReceipt){
   const id=++generation.current;
+  setReading(true);
   try{
    const next=await read(w,a),held=pendingAt(prefix,w,a);
    if(id!==generation.current)return;
    setView(next);hold(held);allowRetry(false);fail('');confirm(undefined);
-  }catch{if(id===generation.current)fail('暂时读不到连接或原操作。已保留当前输入，请重试。');}
+   const saved=next.current;
+   if(saved?.state==='saved')setDraft(d=>d&&d.revision+1===saved.revision&&
+    d.target===saved.route.key&&d.name.trim()===saved.name?undefined:d);
+  }catch{
+   if(id!==generation.current)return;
+   if(ack)notify('操作回执 · '+(ack.state==='verified'?'该次校验通过':labels[ack.state]));
+   fail('暂时读不到连接或原操作。已保留当前输入，请重试。');
+  }finally{if(id===generation.current)setReading(false);}
  }
  useEffect(()=>{void reload();return ()=>{generation.current++;};},[w,a]);
+ useEffect(()=>{
+  if(busy)return;
+  function changed(e:StorageEvent){
+   if(e.storageArea===localStorage&&e.key?.startsWith(prefix)){
+    notify('');confirm(undefined);void reload();
+   }
+  }
+  window.addEventListener('storage',changed);
+  return ()=>window.removeEventListener('storage',changed);
+ },[prefix,busy]);
  const current=view?.current,revision=current?.revision??0;
- const bound=current&&current.state!=='disconnected'?current:null;
+ const uncertain=reading||busy||!!pending||!!error;
+ const bound=!uncertain&&current&&current.state!=='disconnected'?current:null;
  const target=draft?.target??current?.route.key??view?.routes[0]?.key??'';
  const name=draft?.name??current?.name??'知识云';
  const selected=view?.routes.find(r=>r.key===target);
  const dirty=!bound||target!==bound.route.key||name.trim()!==bound.name;
  const conflict=draft&&draft.revision!==revision;
- const status=!view?'待读取':!current?'未配置':current.state==='verified'&&!view.verifiedNow?'上次已核实，本次待校验':labels[current.state];
- const disabled=busy||!!pending||!!error||!view||!!confirmation;
+ const status=uncertain?'当前状态待核对':!view?'待读取':!current?'未配置':current.state==='verified'&&!view.verifiedNow?'上次已核实，本次待校验':labels[current.state];
+ const disabled=uncertain||!view||!!confirmation;
  async function execute(input:CloudRequest,recover=false){
   if(busy)return;
-  lock(true);notify('');allowRetry(false);generation.current++;
+  setReading(false);lock(true);notify('');allowRetry(false);generation.current++;
   const k=prefix+input.operationId;
   try{
+   let ack:CloudReceipt;
    if(recover){
     const r=await request('/api/operations/'+input.operationId,(x):x is {item:CloudReceipt|null}=>
      v.record(x)&&x.contract==='aurora.operation/1'&&x.workspaceId===w&&x.operationId===input.operationId&&
      (x.item===null&&x.state==='not_found'||x.state==='committed'&&matches(x.item,input)));
     if(!r.item){allowRetry(true);notify('尚未查到回执。可按同一操作、原目标重试。');return;}
+    ack=r.item;
    }else{
     localStorage.setItem(k,JSON.stringify(input));hold(input);
-    await request(path,(x):x is CloudReceipt=>matches(x,input),input);
+    ack=await request(path,(x):x is CloudReceipt=>matches(x,input),input);
    }
-   localStorage.removeItem(k);hold(undefined);setDraft(undefined);
+   localStorage.removeItem(k);hold(undefined);
    notify(recover?'已核对原操作。下方显示当前连接。':input.action==='save'?'已保存配置，没有发布知识。':input.action==='disconnect'?'已停止本机使用。远端授权未改变。':'已记录本次校验结果。');
-   await reload();
+   await reload(ack);
   }catch(e){
    if(!recover&&e instanceof ManagementClientError&&[400,403,409].includes(e.status??0)){
     try{localStorage.removeItem(k);}catch{fail('本机原请求暂不可读。');return;}
@@ -93,7 +115,7 @@ export function CloudSettings({w,a}:{w:string;a:string}){
   else void execute(input);
  }
  return <>
-  <Card title="知识云连接" intro="连接当前工作空间。保存配置不会上传知识，也不会自动重发操作。" status={draft&&draft.target!==current?.route.key?'目标待保存':status}>
+  <Card title="知识云连接" intro="连接当前工作空间。保存配置不会上传知识，也不会自动重发操作。" status={!uncertain&&draft&&draft.target!==current?.route.key?'目标待保存':status}>
    <div className="ol-grid">
     <label className="field"><span>连接名称</span><input value={name} maxLength={80} disabled={disabled} onChange={e=>setDraft({name:e.target.value,target,revision:draft?.revision??revision})}/></label>
     <label className="field"><span>连接目标</span><select aria-label="连接目标" value={target} disabled={disabled||!view?.routes.length} onChange={e=>setDraft({target:e.target.value,name,revision:draft?.revision??revision})}>
@@ -117,7 +139,7 @@ export function CloudSettings({w,a}:{w:string;a:string}){
    {pending&&!busy&&<div className="callout warning">有一项连接操作结果待核对。<button className="text-link" onClick={()=>void execute(pending,true)}>核对原操作</button>
     {retry&&<button className="text-link" onClick={()=>void execute(pending)}>重试原操作</button>}</div>}
    {conflict&&<p className="callout warning">已有其他窗口更新，原输入保留。<button className="text-link" onClick={()=>setDraft(undefined)}>使用当前配置</button></p>}
-   {error&&<p role="alert">{error}<button disabled={busy} className="text-link" onClick={()=>void reload()}>重新读取</button></p>}
+   {error&&<p role="alert">{error}<button disabled={busy} className="text-link" onClick={()=>{notify('');void reload();}}>重新读取</button></p>}
    <div className="ol-actions">
     <button className="btn primary" disabled={disabled||!!conflict||!dirty||!selected||!name.trim()} onClick={()=>begin('save')}>保存云连接</button>
     <button className="btn secondary" disabled={disabled||!!conflict||dirty||!bound} onClick={()=>begin('verify')}>校验已保存连接</button>
@@ -126,7 +148,7 @@ export function CloudSettings({w,a}:{w:string;a:string}){
    <p role="status">{busy?'正在核对…':note||'凭据只由本机管理。仅主动校验时才请求云端身份。'}</p>
   </Card>
   <Card title="连接校验与外部读取" intro="身份校验只核对服务、账号、空间与授权。知识提供状态按各自回执判断。">
-   <Row name={bound?'身份服务 · '+bound.route.account+' / '+bound.route.space:'身份服务'} text={bound&&bound.state!=='saved'?'最近校验 · '+date(bound.recordedAt):'当前连接尚无校验时间。'} state={status}/>
+   <Row name={bound?'身份服务 · '+bound.route.account+' / '+bound.route.space:'身份服务'} text={uncertain?'请核对后查看当前连接。':bound&&bound.state!=='saved'?'最近校验 · '+date(bound.recordedAt):'当前连接尚无校验时间。'} state={status}/>
    <Row name="正文服务" text="本地知识可独立管理，尚未接入云端发布。" state="尚未接入"/>
    <Row name="只读 MCP" text="尚未开通外部读取入口。不要把个人凭据交给外部执行者。" state="未连接"/>
    <Row name="索引服务" text="本机语义索引与云端索引分别管理。" state="未校验"/>

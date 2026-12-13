@@ -960,7 +960,7 @@
           "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md",
           "openspec/changes/cloud-identity/source-matrix.md"
         ],
-        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。 WH 本地已核，仍待CLOUD0 服务认证。"
+        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。 WH 已核本地操作者，CLOUD0 已核独立服务账号、空间及授权。"
       }
     },
     {
