@@ -1,7 +1,7 @@
 import {declaredSource,readDeclarations} from './knowledge-declarations.ts';
 import type {KnowledgeVersion} from '../shared/knowledge-contracts.ts';
 import {parseKnowledgeWrite} from '../shared/knowledge-input.ts';
-import {projectKnowledgeDelivery} from '../shared/knowledge-reception-projection.ts';
+import {projectKnowledgeDelivery,receptionScope} from '../shared/knowledge-reception-projection.ts';
 import {qualifyReceptionDependencies} from './knowledge-reception-dependencies.ts';
 import {createHash,randomUUID} from 'node:crypto';
 import type {DatabaseSync,SQLOutputValue} from 'node:sqlite';
@@ -163,7 +163,7 @@ ignoreBOM:true}).decode(bytes);
 result.reason='原正文不是有效UTF-8。';
 return result;
 }
-  const scopeList=selected.scope==='body'?['body','exact_source']:['body','declared_metadata','exact_source',...(item.snapshot.semantics?.length?['declared_semantics']:[]),...(item.snapshot.verification?.length?['declared_verification']:[])];
+  const scopeList=receptionScope(selected.scope,!!item.snapshot.semantics?.length,!!item.snapshot.verification?.length);
   const existing=db.prepare(`SELECT s.snapshot_json,m.knowledge_id,m.version,m.fingerprint FROM knowledge_reception_mappings m JOIN knowledge_package_sources s ON s.id=m.source_id WHERE m.workspace_id=? AND json_extract(s.snapshot_json,'$.origin.originId')=? AND json_extract(s.snapshot_json,'$.origin.declaration.namespace')=? AND json_extract(s.snapshot_json,'$.origin.declaration.item_id')=? AND json_extract(s.snapshot_json,'$.reference.version')=? AND json_extract(s.snapshot_json,'$.reference.fingerprint')=? AND m.scope_json=? AND m.relation=? ORDER BY m.rowid LIMIT 1`).get(w,originId,external.namespace,external.item_id,external.item_version,external.fingerprint,JSON.stringify(scopeList),selected.relation);
   const packageConflict=db.prepare(`SELECT 1 FROM knowledge_package_sources s JOIN knowledge_reception_mappings m ON m.source_id=s.id WHERE s.workspace_id=? AND json_extract(s.snapshot_json,'$.origin.originId')=? AND json_extract(s.snapshot_json,'$.origin.package.producer_id')=? AND json_extract(s.snapshot_json,'$.origin.package.package_id')=? AND json_extract(s.snapshot_json,'$.origin.package.package_version')=? AND json_extract(s.snapshot_json,'$.origin.package.manifestDigest')<>? LIMIT 1`).get(w,originId,header.producer_id,header.package_id,header.package_version,material.inspection.declaration!.manifestDigest!);
 const materialConflict=db.prepare(`SELECT 1 FROM knowledge_package_intents p JOIN root_operations o ON o.id=p.operation_id AND o.workspace_id=p.workspace_id AND o.actor_id=p.actor_id WHERE p.workspace_id=? AND p.actor_id=? AND json_extract(p.plan_json,'$.origin.id')=? AND json_extract(o.result_json,'$.contract')='aurora.knowledge-package-material-receipt/1' AND json_extract(p.plan_json,'$.inspection.declaration.header.producer_id')=? AND json_extract(p.plan_json,'$.inspection.declaration.header.package_id')=? AND json_extract(p.plan_json,'$.inspection.declaration.header.package_version')=? AND json_extract(p.plan_json,'$.inspection.declaration.manifestDigest')<>? LIMIT 1`).get(w,actor.id,originId,header.producer_id,header.package_id,header.package_version,material.inspection.declaration!.manifestDigest!);

@@ -250,7 +250,24 @@ test('KC6 cancelled batch restores partial exact progress without replay, then r
   await assert.rejects(command.receive({...input,items:input.items.slice(1)},null),/OPERATION_CONFLICT/);
  }finally{db.close();store.close();}
  const read=()=>createKnowledgeReceptionClient((path,init)=>fetch(f.host.origin+path,init)).operation(w,input.operationId);
+ async function rejectMismatches(original:Awaited<ReturnType<typeof read>>){
+  for(const field of ['version','scope','drop declarations']){
+   const copy=structuredClone(original);
+   const item=(copy.receipt??copy.progress)!.items[0]!;
+   if(field==='version'){
+    item.knowledge.local!.version=7;
+    item.sourceMapping!.local.version=7;
+   }else item.actualScope=field==='scope'?['body']:['body','declared_metadata','exact_source'];
+   const client=createKnowledgeReceptionClient(async()=>Response.json(copy));
+   await assert.rejects(client.operation(w,input.operationId),/INVALID_RESPONSE/);
+   if(copy.receipt&&field!=='drop declarations'){
+    const post=createKnowledgeReceptionClient(async()=>Response.json(copy.receipt));
+    await assert.rejects(post.receive(input,null),/OUTCOME_UNKNOWN/);
+   }
+  }
+ }
  const before=await read();
+ await rejectMismatches(before);
  assert.equal(before.receipt,null);
  assert.equal(before.progress?.items.length,1);
  const first=before.progress!.items[0]!;
@@ -277,7 +294,9 @@ test('KC6 cancelled batch restores partial exact progress without replay, then r
   const r=await restored.receptionsForActor(actor).resume(w,input.operationId);
   assert.deepEqual(r.items.map(i=>i.knowledge.state),['accepted','accepted','accepted']);
   assert.deepEqual(r.items[0],first);
-  assert.deepEqual((await read()).receipt,r);
+  const complete=await read();
+  assert.deepEqual(complete.receipt,r);
+  await rejectMismatches(complete);
   assert.equal(f.host.management.knowledge.directory(w).totalReadable,3);
  }finally{restored.close();}
 });

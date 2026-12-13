@@ -1,6 +1,7 @@
 import {parseKnowledgeSourceRef} from '../shared/knowledge-input.ts';
 import {canonical} from '../shared/reliable-request-json.ts';
-import type {KnowledgeReceptionInput,KnowledgeReceptionOperation,KnowledgeReceptionDirectory} from '../shared/knowledge-reception-contracts.ts';
+import {receptionScope} from '../shared/knowledge-reception-projection.ts';
+import type {KnowledgeReceptionSelection,KnowledgeReceptionInput,KnowledgeReceptionOperation,KnowledgeReceptionDirectory} from '../shared/knowledge-reception-contracts.ts';
 import type {KnowledgeReceptionReceipt,KnowledgeReceptionItemResult} from '../shared/knowledge-delivery-contracts.ts';
 import {parseKnowledgeReception} from '../shared/knowledge-reception-input.ts';
 import {canonicalJson} from '../shared/canonical-json.ts';
@@ -19,6 +20,18 @@ return Array.isArray(items)&&items.length<=2000&&items.every(i=>v.record(i)&&v.i
  v.record(i.sourceMapping.sourceReference)&&i.sourceMapping.sourceReference.kind==='package'&&i.sourceMapping.sourceReference.workspaceId===w&&v.id(i.sourceMapping.sourceReference.id)&&
  v.record(i.external)&&i.sourceMapping.sourceReference.version===i.external.item_version&&i.sourceMapping.sourceReference.fingerprint===i.external.fingerprint:['blocked','conflict','failed','unknown'].includes(String(i.knowledge.state))&&i.knowledge.local===null&&i.sourceMapping===null)&&
  v.record(i.semantics)&&['not_requested','pending','unsupported','blocked','failed'].includes(String(i.semantics.state))&&(i.semantics.reason===null||v.str(i.semantics.reason))&&(i.reason===null||v.str(i.reason))&&(i.nextStep===null||v.str(i.nextStep))&&Array.isArray(i.actualScope)&&i.actualScope.every(v.str)&&Array.isArray(i.materials)&&i.materials.every(c=>storedContent(c,w)))&&new Set(items.map(i=>i.index)).size===items.length;
+}
+function matchesSelection(result:KnowledgeReceptionItemResult,selection:KnowledgeReceptionSelection){
+ if(result.index!==selection.index)return false;
+ if(!result.knowledge.local)return !result.actualScope.length;
+ if(!result.sourceMapping||result.sourceMapping.relation!==selection.relation||
+    canonicalJson(selection.external)!==canonicalJson(result.external))return false;
+ const {local,state}=result.knowledge,base=selection.baseline;
+ if(state==='accepted'&&(local.id!==selection.id||local.version!==(base?.version??0)+1))return false;
+ // Unchanged new selections may point at a different, already adopted exact local version.
+ if(state==='unchanged'&&base&&(local.id!==selection.id||local.version!==base.version||local.fingerprint!==base.fingerprint))return false;
+ const actual=result.actualScope;
+ return canonicalJson(actual)===canonicalJson(receptionScope(selection.scope,actual.includes('declared_semantics'),actual.includes('declared_verification')));
 }
 function receptionOperation(x:unknown,w:string,id:string):x is KnowledgeReceptionOperation{
 try{
@@ -49,18 +62,15 @@ let cursor=0;
 return items.every(result=>{
 while(pending&&cursor<input.items.length&&input.items[cursor]?.index!==result.index)cursor++;
 const selection=input.items[cursor++];
-if(!selection||result.index!==selection.index)return false;
+if(!selection||!matchesSelection(result,selection))return false;
 if(result.materials.some(m=>canonicalJson(m)!==saved.get(m.id)))return false;
-if(result.sourceMapping){
- parseKnowledgeSourceRef(result.sourceMapping.sourceReference);
- if(result.sourceMapping.relation!==selection.relation||canonicalJson(selection.external)!==canonicalJson(result.external)||
-    (result.knowledge.state==='accepted'&&result.knowledge.local.id!==selection.id))return false;
-}
+if(result.sourceMapping)parseKnowledgeSourceRef(result.sourceMapping.sourceReference);
 const declaration=inspection.declaration?.items[result.index],item=declaration?.item,external=item&&declaration.fingerprint?{namespace:item.namespace,
 item_id:item.item_id,
 item_version:item.item_version,
 fingerprint:declaration.fingerprint}:null;
-if(result.knowledge.local&&(!item||!result.materials.some(m=>m.sha256===item.snapshot.body.sha256)))return false;
+if(result.knowledge.local&&(!item||!result.materials.some(m=>m.sha256===item.snapshot.body.sha256)||
+ canonicalJson(result.actualScope)!==canonicalJson(receptionScope(selection.scope,!!item.snapshot.semantics?.length,!!item.snapshot.verification?.length))))return false;
 return canonicalJson(result.external)===canonicalJson(external)&&canonicalJson(result.externalConfirmation)===canonicalJson(item?.snapshot.external_confirmation??null);
 });
 }catch{
@@ -96,7 +106,7 @@ if(digest!==r.requestDigest)throw new ManagementClientError('OUTCOME_UNKNOWN');
 }
  async function bound(r:KnowledgeReceptionReceipt,input:KnowledgeReceptionInput){
 await verifyDigest(r,input);
-if(r.items.length!==input.items.length||r.items.some((i,n)=>i.index!==input.items[n]?.index||['accepted','unchanged'].includes(i.knowledge.state)&&canonicalJson(i.external)!==canonicalJson(input.items[n]?.external)))throw new ManagementClientError('OUTCOME_UNKNOWN');
+if(r.items.length!==input.items.length||r.items.some((i,n)=>!matchesSelection(i,input.items[n]!)))throw new ManagementClientError('OUTCOME_UNKNOWN');
 for(const i of r.items)if(i.sourceMapping)try{
 parseKnowledgeSourceRef(i.sourceMapping.sourceReference);
 }catch{
