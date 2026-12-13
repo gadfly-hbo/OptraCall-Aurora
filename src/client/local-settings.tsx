@@ -12,7 +12,7 @@ type Pending=SaveSettings&Fields;
 function changes(values:LocalValues,base:LocalSettings):Fields{
  return {changedAssistant:values.assistant!==base.assistant,changedRecipient:values.recipient!==base.recipient,changedChannel:values.channel!==base.channel};
 }
-function restore(x:LocalValues&Fields,base:LocalSettings):LocalValues{
+function restore(x:LocalValues&Fields,base:LocalValues):LocalValues{
  return {assistant:x.changedAssistant?x.assistant:base.assistant,recipient:x.changedRecipient?x.recipient:base.recipient,channel:x.changedChannel?x.channel:base.channel};
 }
 function requestOf(x:Pending):SaveSettings{
@@ -40,6 +40,7 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
  const [draft,edit]=useState<LocalValues>({assistant:'',recipient:'',channel:'copy'});
  const [error,fail]=useState(''),[busy,working]=useState(false),[pending,track]=useState<Pending|null>(null);
  const [conflict,compare]=useState<LocalSettings|null>(null),[reload,retry]=useState(0),[missing,setMissing]=useState(false);
+ const [choice,setChoice]=useState<LocalSettings|null>(null);
  const [storageError,setStorageError]=useState(false);
  const prefix=key+'.pending.';
  // Navigation leaves the operation on disk for explicit reconciliation by the next page.
@@ -60,22 +61,21 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
   const ctl=new AbortController();
   void readSettings(w,a,ctl.signal).then(value=>{
    if(ctl.signal.aborted)return;
-   setBase(value);edit(value);fail('');compare(null);
+   setBase(value);edit(value);fail('');compare(null);setChoice(null);
    try{
     setStorageError(false);
+    const input=original();
+    track(input);
+    const recovered=input?restore(input,value):value;
+    edit(recovered);
     const raw=sessionStorage.getItem(key+'.draft');
     if(raw){
      const x=JSON.parse(raw);
      if(!x||typeof x.assistant!=='string'||x.assistant.length>80||typeof x.recipient!=='string'||x.recipient.length>200||
        !['copy','manual'].includes(x.channel)||!Number.isSafeInteger(x.revision))throw Error();
-     edit(restore(x,value));
-     if(x.revision!==value.revision)compare(value);
-    }
-    const input=original();
-    track(input);
-    if(input){
-     if(!raw)edit(restore(input,value));
-     compare(null);
+     // Other windows can have unrelated unsaved edits. Layer only their explicitly edited fields.
+     edit(restore(x,recovered));
+     if(!input&&x.revision!==value.revision)compare(value);
     }
    }catch{setStorageError(true);}
   }).catch(()=>{if(!ctl.signal.aborted)fail('暂时读不到本地偏好，未用默认值覆盖。');})
@@ -106,8 +106,14 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
   }
   catch{setStorageError(true);}
  }
+ function resolveDraft(useOriginal:boolean){
+  if(!choice||!pending||!base)return;
+  const next=useOriginal?restore(pending,draft):draft;
+  if(!remember(next,base))return;
+  compare(choice);setChoice(null);release(pending);
+ }
  async function save(mode:'save'|'check'|'retry'){
-  if(!base||busy||conflict||mode==='save'&&(pending||storageError))return;
+  if(!base||busy||conflict||choice||mode==='save'&&(pending||storageError))return;
   const input=pending?requestOf(pending):{workspaceId:w,actorId:a,operationId:crypto.randomUUID(),expectedRevision:base.revision,
    assistant:section===0?draft.assistant.trim():base.assistant,recipient:section===1?draft.recipient.trim():base.recipient,channel:section===1?draft.channel:base.channel};
   if(!validValues(input)){fail('请检查显示名称或协作者提示，使用不含控制字符的单行文字。');return;}
@@ -135,6 +141,14 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
    if(mode==='check'||!(e instanceof ManagementClientError)||e.code==='OUTCOME_UNKNOWN'||(mode==='retry'&&e.code!=='REVISION_CONFLICT')){
     fail('保存结果待核对。请检查本地空间和写入权限，恢复连接后核对原操作。');return;
    }
+   if(mode==='retry'&&e.code==='REVISION_CONFLICT'&&(
+      entry.changedAssistant&&entry.assistant!==draft.assistant.trim()||
+      entry.changedRecipient&&entry.recipient!==draft.recipient.trim()||
+      entry.changedChannel&&entry.channel!==draft.channel)){
+    try{setChoice(await readSettings(w,a));}
+    catch{fail('无法核对最新版本。请恢复连接，原操作和当前输入均已保留。');}
+    return;
+   }
    // A reopened tab can have only the original operation. Preserve its unsaved fields before releasing it.
    if(!remember(draft,base))return;
    release(input);
@@ -159,7 +173,12 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
     setBase(conflict);remember(next,conflict);compare(null);fail('');
    }}>保留输入并按最新版本编辑</button>
    <button className="text-link" onClick={()=>{setBase(conflict);remember(conflict,conflict);compare(null);fail('');}}>放弃输入并采用最新值</button></>}
-  {pending&&!busy&&<><p>原偏好保存待核对 · 助手「{pending.assistant||'空'}」 · 协作者「{pending.recipient||'空'}」 · {channels[pending.channel]}</p><button className="text-link" onClick={()=>void save('check')}>核对原保存结果</button>
+  {pending&&!busy&&<><p>原偏好保存待核对 · 助手「{pending.assistant||'空'}」 · 协作者「{pending.recipient||'空'}」 · {channels[pending.channel]}</p>
+   {choice?<><p>本窗口与原操作编辑了相同字段，内容不同。请先核对并选择要保留的输入。选择后仍需另行保存。</p>
+    <button className="text-link" onClick={()=>exportText(pending)}>导出原操作输入</button>
+    <button className="text-link" onClick={()=>resolveDraft(false)}>保留本窗口的冲突字段</button>
+    <button className="text-link" onClick={()=>resolveDraft(true)}>使用原操作的冲突字段</button></>:
+    <button className="text-link" onClick={()=>void save('check')}>核对原保存结果</button>}
    {missing&&<><p>暂未找到原回执。可用相同操作重新提交，不会重复保存。</p><button className="text-link" onClick={()=>void save('retry')}>重试原保存</button></>}</>}
   {base&&!busy&&<button className="text-link" onClick={()=>exportText(draft)}>导出当前输入</button>}
  </div>;

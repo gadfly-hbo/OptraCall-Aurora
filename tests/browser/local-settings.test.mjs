@@ -205,3 +205,54 @@ test('O06 restoring browser storage saves the most recent in-memory input before
  await page.reload();assert.equal(await input.inputValue(),'最近输入');
  await button('保存辅助配置').click();await page.getByText(/已保存到本地 ·/).waitFor();
 });
+
+test('O06 original save and another tab’s draft retain distinct edits and require a choice for competing names',async t=>{
+ const {page,button,origin}=await fixture(t);
+ const context=page.context(),url=origin+'/api/workspace/local-settings';
+ const {workspaceId,actorId}=await page.request.get(url).then(r=>r.json());
+ for(const collision of [false,true]){
+  const q=await context.newPage();q.setDefaultTimeout(5000);
+  const b=name=>q.getByRole('button',{name,exact:true});
+  await q.goto(origin+'/settings');
+  if(collision)await q.getByLabel('助手显示名').fill('乙的助手');
+  await b('外部协作').click();await q.getByLabel('默认协作者提示').fill('乙的协作者');
+  await b('返回上个位置').click();
+  const p=collision?await context.newPage():page;
+  if(collision)await p.goto(origin+'/settings');
+  await p.route(url,r=>r.request().method()==='POST'?r.abort():r.continue());
+  await p.getByLabel('助手显示名').fill('甲的助手');
+  await p.getByRole('button',{name:'保存辅助配置'}).click();
+  await p.getByRole('button',{name:'核对原保存结果'}).waitFor();await p.close();
+  const r=await context.request.post(url,{headers:{Origin:origin,'X-Aurora-Request':'1'},data:{workspaceId,actorId,expectedRevision:Number(collision),recipient:'新协作者',channel:collision?'copy':'manual',assistant:'已保存名字',operationId:crypto.randomUUID()}});
+  assert.ok(r.ok());
+  await q.goto(origin+'/settings');await b('核对原保存结果').click();await b('重试原保存').click();
+  if(collision){
+   await b('使用原操作的冲突字段').waitFor();
+   assert.equal(await q.getByLabel('助手显示名').inputValue(),'乙的助手');
+   const download=q.waitForEvent('download');await b('导出原操作输入').click();await download;
+   await b('使用原操作的冲突字段').click();
+  }
+  await b('保留输入并按最新版本编辑').waitFor();
+  await b('返回上个位置').click();await b('设置').click();
+  assert.equal(await q.getByLabel('助手显示名').inputValue(),'甲的助手');
+  await b('外部协作').click();assert.equal(await q.getByLabel('默认协作者提示').inputValue(),'乙的协作者');
+  assert.equal(await q.getByLabel('默认交接方式').inputValue(),collision?'copy':'manual');
+  await q.close();
+ }
+});
+
+test('O06 successful retry from a second tab leaves its other draft intact and shows the committed assistant',async t=>{
+ const {page,button,origin}=await fixture(t);
+ const q=await page.context().newPage();q.setDefaultTimeout(5000);
+ const b=name=>q.getByRole('button',{name,exact:true});
+ await q.goto(origin+'/settings');await b('外部协作').click();
+ await q.getByLabel('默认协作者提示').fill('乙未保存的协作者');await b('返回上个位置').click();
+ await page.route('**/api/workspace/local-settings',r=>r.request().method()==='POST'?r.abort():r.continue());
+ await page.getByLabel('助手显示名').fill('甲助手');await button('保存辅助配置').click();await button('核对原保存结果').waitFor();await page.close();
+ await q.goto(origin+'/settings');await b('核对原保存结果').click();await b('重试原保存').click();
+ await b('核对原保存结果').waitFor({state:'hidden'});
+ assert.equal(await q.getByLabel('助手显示名').inputValue(),'甲助手');
+ assert.ok(await b('保存辅助配置').isDisabled());
+ await q.reload();await b('外部协作').click();
+ assert.equal(await q.getByLabel('默认协作者提示').inputValue(),'乙未保存的协作者');
+});
