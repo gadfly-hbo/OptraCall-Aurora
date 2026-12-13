@@ -99,7 +99,9 @@ test('CLOUDK real K and O05 share exact publication, recipient withdrawal, versi
  await button('登记上游撤回通知').click();
  await page.locator('[name=knowledgeManagementText]').press('End');
  await page.locator('[name=knowledgeManagementText]').pressSequentially('sample-provider 2026-12');
- await button('保存说明').click();await button('保存说明').waitFor({state:'hidden'});
+ await button('保存说明').click();
+ // The save button disappears while its operation is pending. Wait for settlement, not the label change.
+ await page.locator('.knowledge-management-form').waitFor({state:'detached'});
  await page.reload();await button('版本与记录').click();
  await modal.locator('.knowledge-management-history [data-knowledge-management-event] .body-copy').filter({hasText:/上游撤回通知.*sample-provider/}).waitFor();
  assert.equal((await get('workspace/provision')).operations.length,batch.operations.length);
