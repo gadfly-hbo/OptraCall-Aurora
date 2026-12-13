@@ -51,8 +51,8 @@ export function Panel({ title, action, children, className = '' }: { title: Reac
 export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return <div className="empty"><span className="empty-icon"><Icon name="folder" size={24}/></span><h3>{title}</h3><p>{children}</p>{action}</div>;
 }
-export function Dialog({ title, description, children, onClose, busy = false, wide = false, drawer = false, className='',isolateCancel=false }: {
-  title: ReactNode; description?: string | undefined; children: ReactNode; onClose(): void; busy?: boolean; wide?: boolean; drawer?: boolean;className?:string;isolateCancel?:boolean;
+export function Dialog({ title, description, children, onClose, busy = false, wide = false, drawer = false, className='',isolateCancel=false,focusClose=false }: {
+  title: ReactNode; description?: string | undefined; children: ReactNode; onClose(): void; busy?: boolean; wide?: boolean; drawer?: boolean;className?:string;isolateCancel?:boolean;focusClose?:boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<Element | null>(null);
@@ -60,7 +60,7 @@ export function Dialog({ title, description, children, onClose, busy = false, wi
   useEffect(() => {
     returnFocus.current = document.activeElement;
     dialog.current?.showModal();
-    dialog.current?.querySelector<HTMLElement>('input,select,textarea')?.focus();
+    dialog.current?.querySelector<HTMLElement>(focusClose?'.dialog-header button':'input,select,textarea')?.focus();
     return () => { if ((returnFocus.current instanceof HTMLElement || returnFocus.current instanceof SVGElement) && returnFocus.current.isConnected && 'focus' in returnFocus.current && typeof returnFocus.current.focus === 'function') returnFocus.current.focus({ preventScroll: true }); else document.getElementById('main-content')?.focus({preventScroll:true}); };
   }, []);
   return <dialog ref={dialog} className={`dialog ${wide ? 'dialog-wide' : ''} ${drawer ? 'detail-drawer' : ''} ${className}`} aria-labelledby={titleId}

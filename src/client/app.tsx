@@ -1,3 +1,4 @@
+import './workspace-generation.ts';
 import {createAcceptanceClient} from './acceptance-api.ts';
 import {AssistantDestinations,useDestination,prepareAt,requireDraft} from './assistant-destinations.ts';
 import {Assistant,AssistantEntry,OpenAssistant,type Start} from './assistant.tsx';

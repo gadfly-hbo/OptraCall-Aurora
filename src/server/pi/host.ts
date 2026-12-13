@@ -1,12 +1,12 @@
 import {assistantHandler} from './assistant.ts';
-import {createManagementSessions} from './management.ts';
+import {createManagementSessions,sessionKey} from './management.ts';
 import type {IncomingMessage,ServerResponse} from 'node:http';
 import {body,json,RequestError} from '../collaboration-http.ts';
 import {RootCommandError,type RootCommands} from '../root-commands.ts';
 import type {CheckState,ModelAttempt,ModelOperation,ModelView,SaveModel} from '../../shared/model-settings.ts';
 import {createDomain} from './domain.ts';
 import {hostRoutes} from './routes.ts';
-import {listRoutes,openRuntime,type BoundModel} from './sdk.ts';
+import {nativeManager,listRoutes,openRuntime,type BoundModel} from './sdk.ts';
 
 const states:Record<string,Exclude<CheckState,'unknown'>>={
  BALANCE:'balance',ORGANIZATION:'organization',SUMMARY:'summary',PARAMETER:'parameter',AUTH:'auth',MODEL:'model',CREDENTIAL:'credential',NETWORK:'network',QUOTA:'quota',CANCELLED:'cancelled'
@@ -87,7 +87,7 @@ export function createPiHost(dataDir:string,workspaceId:string,actorId:string,se
   }
   return true;
  }
- return {handle,management,async close(){
+ return {handle,management,backup:{sessionKey,async validate(dir:string,id:string,file:string){await nativeManager(dir,id,file);}},async close(){
   const result=await Promise.allSettled([checks.close(),management.close()]);
   if(result.some(r=>r.status==='rejected'))throw Error('CLEANUP_FAILED');
  },get connected(){

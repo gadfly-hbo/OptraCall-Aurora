@@ -1,3 +1,8 @@
+import {backupHttp,backupRoute} from './backup-http.ts';
+import {activate,generation,regular} from './workspace-generation.ts';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import {lstatSync} from 'node:fs';
 import {marketHost} from './market-http.ts';
 import {cloudHost} from './cloud/host.ts';
 import {createPiHost} from './pi/host.ts';
@@ -76,17 +81,57 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   if (options.host !== undefined && options.host !== '127.0.0.1') throw new Error('Aurora local host must bind to 127.0.0.1.');
   const localUser = userInfo();
   const actor = { kind: 'local' as const, id: `local:${localUser.uid}`, name: localUser.username };
-  const store = openWorkspaceStore(dataDir);
-  const management = store.forActor(actor);
-  const market=marketHost(management.market,store.workspace.id,actor.id,options.cloudEnvironment??process.env);
-  const cloud=cloudHost(management,store.workspace.id,actor.id,options.cloudEnvironment??process.env);
-  const pi=createPiHost(dataDir,store.workspace.id,actor.id,management.modelSettings,options.modelEnvironment??process.env,management);
-  const receptions=store.receptionsForActor(actor);
-  const semantic=createSemanticIndex({receptions,dir:dataDir,w:store.workspace.id,actor:actor.id,knowledge:management.knowledge,python:process.env.AURORA_SEMANTICA_PYTHON});
-  const contents=store.contentsForActor(actor);
-  const packages=store.packagesForActor(actor),handlePackages=createKnowledgePackageHttp(packages,store.workspace.id,receptions);
+  function mount(path:string){
+   const store=openWorkspaceStore(path);
+   try{
+    const dataDir=store.dataDir;
+    const management = store.forActor(actor);
+    const market=marketHost(management.market,store.workspace.id,actor.id,options.cloudEnvironment??process.env);
+    const cloud=cloudHost(management,store.workspace.id,actor.id,options.cloudEnvironment??process.env);
+    const pi=createPiHost(dataDir,store.workspace.id,actor.id,management.modelSettings,options.modelEnvironment??process.env,management);
+    const receptions=store.receptionsForActor(actor);
+    const semantic=createSemanticIndex({receptions,dir:dataDir,w:store.workspace.id,actor:actor.id,knowledge:management.knowledge,python:process.env.AURORA_SEMANTICA_PYTHON});
+    const contents=store.contentsForActor(actor);
+    const packages=store.packagesForActor(actor),handlePackages=createKnowledgePackageHttp(packages,store.workspace.id,receptions);
+    return {store,management,market,cloud,pi,semantic,contents,handlePackages};
+   }catch(error){store.close();throw error;}
+  }
+  let runtime=mount(dataDir);
+  const root=runtime.store.rootDir;
+  // Different ports must not keep competing writable Hosts across a restore.
+  function leaseRoot(){
+   const path=join(root,'host-lease.sqlite');
+   if(lstatSync(path,{throwIfNoEntry:false}))regular(path);
+   const lease=new DatabaseSync(path);
+   try{
+    lease.exec('BEGIN IMMEDIATE');
+    if(generation(root).dir!==runtime.store.dataDir)throw Error('Reload the restored workspace');
+    return lease;
+   }catch(error){lease.close();throw error;}
+  }
+  let lease:DatabaseSync;
+  try{lease=leaseRoot();}catch(error){runtime.store.close();throw error;}
+  const backup=backupHttp(root);
+  let requests=0,exclusive=false,stopping=false;
+  let token=generation(root).token;
+  function switchTo(path:string,id:string){
+   if(stopping||requests!==1)throw Error('Busy');
+   const next=mount(path),old=runtime;
+   let durable:boolean;
+   try{
+    if(next.store.workspace.id!==old.store.workspace.id)throw Error('Workspace changed');
+    durable=activate(root,old.store.dataDir,id);
+   }catch(error){next.store.close();throw error;}
+   runtime=next;token=id;
+   void Promise.allSettled([old.semantic.close(),old.pi.close()]).then(results=>{
+    if(results.some(r=>r.status==='rejected'))console.warn('Prior workspace cleanup incomplete.');
+   });
+   try{old.store.close();}catch{console.warn('Prior workspace handle retained.');}
+   return durable;
+  }
   const allowedHosts = new Set<string>();
   const server = createServer(async (request, response) => {
+    let entered=false,ownsBackup=false;
     request.on('error', () => { /* A cancelled read owns no business operation to retry. */ });
     try {
       const host = request.headers.host;
@@ -99,6 +144,21 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
       if (headerCount(request, 'origin') > 1 || (origin !== undefined && origin !== `http://${host}`)) {
         sendError(response, 403, 'INVALID_ORIGIN', 'This origin is not allowed.');
         request.resume();
+        return;
+      }
+      const {store,management,market,cloud,pi,semantic,contents,handlePackages}=runtime;
+      const isBackup=request.url?.startsWith(backupRoute);
+      if(stopping||exclusive||isBackup&&requests>0){
+        sendError(response,503,'INTERNAL_ERROR','Workspace busy.');request.resume();return;
+      }
+      if(request.method!=='GET'&&(request.headers['x-aurora-generation']??'')!==token){
+        sendError(response,409,'INTERNAL_ERROR','Reload the restored workspace.');request.resume();return;
+      }
+      entered=true;requests++;
+      if(isBackup){
+        ownsBackup=exclusive=true;
+        if(!store.available)throw Error('Storage unavailable');
+        await backup(request,response,{dir:store.dataDir,actor,w:store.workspace.id,pi:pi.backup,switchTo});
         return;
       }
       if(await market(request,response))return;
@@ -130,7 +190,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
         else sendError(response, 503, 'INTERNAL_ERROR', 'The local storage is not available.');
       } else if (pathname === API_ROUTES.workspace) {
         sendJson(response, 200, { contract: 'aurora.workspace/1', workspace: store.workspace });
-      } else if (serveProductUi(request, response)) {
+      } else if (serveProductUi(request, response,token)) {
         return;
       } else {
         sendError(response, 404, 'NOT_FOUND', 'This endpoint is not available.');
@@ -138,10 +198,14 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
     } catch {
       if (!response.headersSent) sendError(response, 500, 'INTERNAL_ERROR', 'The local service could not complete this read.');
       else response.destroy();
+    } finally {
+      if(entered)requests--;
+      if(ownsBackup)exclusive=false;
     }
   });
   server.headersTimeout = 10_000;
-  server.requestTimeout = 10_000;
+  // Large local archives may outlive the default small JSON upload window.
+  server.requestTimeout = 120_000;
   server.keepAliveTimeout = 1_000;
   server.maxHeadersCount = 100;
   const sockets = new Set<Socket>();
@@ -163,13 +227,13 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
       });
     });
   } catch (error) {
-    store.close();
+    runtime.store.close();lease.close();
     throw error;
   }
   const address = server.address();
   if (!address || typeof address === 'string') {
     server.close();
-    store.close();
+    runtime.store.close();lease.close();
     throw new Error('Aurora local host did not bind.');
   }
   allowedHosts.add(`127.0.0.1:${address.port}`);
@@ -177,10 +241,12 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   let closing: Promise<void> | undefined;
   return {
     origin: `http://127.0.0.1:${address.port}`,
-    get workspace() {return store.workspace;},
-    management,
-    contents,
+    get workspace() {return runtime.store.workspace;},
+    get management(){return runtime.management;},
+    get contents(){return runtime.contents;},
     close() {
+      stopping=true;
+      const {store,semantic,pi}=runtime;
       closing ??= new Promise<void>((resolve, reject) => {
         // Normal responses drain first; incomplete/cancelled clients cannot pin shutdown.
         const timeout = setTimeout(() => {
@@ -192,7 +258,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
           clearTimeout(timeout);
           try {
             const results=await drained;
-            store.close();
+            try{store.close();}finally{lease.close();}
             if(results.some(r=>r.status==='rejected'))reject(Error('Host cleanup failed.'));
             else if (error) reject(error);
             else resolve();

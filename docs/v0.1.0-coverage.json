@@ -478,9 +478,12 @@
         "MARKET",
         "KC4"
       ],
-      "status": "pending",
+      "status": "delivered",
       "acceptance": "一致 DB 快照+实际文件 manifest/bytes+准确关系/回执/未明身份；Pi 可移植覆盖/缺项明示，无凭据；格式/版本/空间/完整性预检、替换影响确认、原子恢复失败保当前，不重发/复权。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/workspace-backup/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/98"
+      ]
     },
     {
       "id": "KC6",
@@ -19712,10 +19715,11 @@
           "PI0",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/olocal-settings/result.md",
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/workspace-backup/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19746,10 +19750,11 @@
           "PI0",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/olocal-settings/result.md",
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/workspace-backup/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19810,9 +19815,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/olocal-settings/result.md"
+          "openspec/changes/olocal-settings/result.md",
+          "openspec/changes/workspace-backup/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19840,8 +19846,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/workspace-backup/source-matrix.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -19868,8 +19876,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/workspace-backup/source-matrix.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -19899,10 +19909,11 @@
           "PI0",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/olocal-settings/result.md",
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/workspace-backup/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19933,10 +19944,11 @@
           "PI0",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/olocal-settings/result.md",
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/workspace-backup/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19967,10 +19979,11 @@
           "PI0",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/olocal-settings/result.md",
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/workspace-backup/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -21591,8 +21604,10 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/workspace-backup/source-matrix.md"
+        ],
         "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
       }
     },
@@ -23100,8 +23115,10 @@
           "BACKUP",
           "KC6"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/workspace-backup/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -24131,8 +24148,10 @@
         "packages": [
           "BACKUP"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/workspace-backup/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -25685,8 +25704,10 @@
         "packages": [
           "BACKUP"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/workspace-backup/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -26290,8 +26311,10 @@
           "KC6",
           "BACKUP"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/workspace-backup/source-matrix.md"
+        ]
       },
       {
         "id": "CA18",

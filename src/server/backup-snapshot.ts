@@ -1,0 +1,151 @@
+import {createHash} from 'node:crypto';
+import {closeSync,constants,lstatSync,openSync,readSync,readdirSync,realpathSync} from 'node:fs';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import {uuid} from '../shared/cloud-knowledge.ts';
+import type {BackupCounts,WorkspacePersonal} from '../shared/backup.ts';
+import type {LocalActor} from '../shared/root-contracts.ts';
+import {SCHEMA_VERSION} from './root-schema.ts';
+import {validateDatabase} from './storage.ts';
+import {createRootCommands} from './root-commands.ts';
+export interface SessionBackup {
+ sessionKey(w:string,actor:string,identity:import('../shared/assistant.ts').Topic&{conversation:string}):string;
+ validate(dir:string,id:string,file:string):Promise<void>;
+}
+import {regular} from './workspace-generation.ts';
+import {RequestError} from './collaboration-http.ts';
+
+export function ensure(value:unknown):asserts value {
+ if(!value)throw new RequestError(422,'INVALID_BACKUP');
+}
+export function* chunks(path:string){
+ const size=regular(path).size;
+ const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW);
+ try{
+  for(let left=size;left>0;){
+   const b=Buffer.allocUnsafe(Math.min(512*1024,left));
+   const n=readSync(fd,b);ensure(n);left-=n;yield b.subarray(0,n);
+  }
+ }finally{closeSync(fd);}
+}
+export function digest(path:string){
+ const h=createHash('sha256');
+ for(const b of chunks(path))h.update(b);
+ return h.digest('hex');
+}
+export interface Part {key:string;size:number;sha:string}
+export function part(path:string,key:string):Part{return {key,size:regular(path).size,sha:digest(path)};}
+function checkedDir(dir:string){
+ ensure(lstatSync(dir).isDirectory()&&realpathSync(dir)===dir);
+}
+export function counts(db:DatabaseSync,personal?:WorkspacePersonal):BackupCounts{
+ const count=(table:string)=>Number(db.prepare('SELECT count(*) n FROM '+table).get()!.n);
+ return {cases:count('cases'),tasks:count('tasks'),goals:count('goals'),knowledge:count('knowledge_assets'),
+  versions:count('knowledge_versions'),operations:count('root_operations'),drafts:count('brief_drafts'),
+  contents:count('stored_contents'),bytes:Number(db.prepare('SELECT coalesce(sum(size_bytes),0) n FROM stored_contents').get()!.n),
+  threads:count('assistant_threads WHERE target IS NOT NULL'),sessions:0,unavailable:0,
+  damaged:0,pendingFiles:count('content_intents')-count('stored_contents'),receipts:count('knowledge_reception_mappings'),
+  pending:count("market_intents WHERE state IN ('pending','unknown')")+count("cloud_knowledge WHERE phase IN ('unknown','queued','retry')")+
+   count("assistant_turns WHERE state='unknown'")+count("model_checks WHERE state='unknown'"),
+  pins:personal?.pins.length??0,reminders:Object.keys(personal?.notifications??{}).length};
+}
+export function verifyDatabase(db:DatabaseSync,w:string,actor:LocalActor){
+ const {version,workspace}=validateDatabase(db);
+ ensure(version===SCHEMA_VERSION&&workspace.id===w&&db.prepare('PRAGMA integrity_check(1)').get()?.integrity_check==='ok');
+ // A local archive may not give the importing operator another user's history.
+ for(const table of ['root_operations','content_intents','assistant_threads','local_settings','cloud_knowledge','market_intents']){
+  ensure(!db.prepare('SELECT 1 FROM '+table+' WHERE workspace_id<>? OR actor_id<>? LIMIT 1').get(w,actor.id));
+ }
+ ensure(!db.prepare('SELECT 1 FROM knowledge_assets a WHERE NOT EXISTS (SELECT 1 FROM knowledge_versions v WHERE v.knowledge_id=a.id AND v.version=a.current_version)').get());
+ const knowledge=createRootCommands(db,w,actor).knowledge;
+ const related=db.prepare('SELECT content_id,sha256,size_bytes FROM knowledge_version_files f JOIN stored_contents c ON c.id=f.content_id WHERE knowledge_id=? AND version=? ORDER BY ordinal');
+ for(const r of db.prepare('SELECT knowledge_id,version FROM knowledge_versions').iterate()){
+  const id=String(r.knowledge_id),n=Number(r.version);
+  const {originals}=knowledge.version(w,id,n).version.snapshot;
+  const rows=related.all(id,n);
+  ensure(rows.length===originals.length&&rows.every((row,i)=>row.content_id===originals[i]!.id&&row.sha256===originals[i]!.sha256&&row.size_bytes===originals[i]!.sizeBytes));
+ }
+ return workspace;
+}
+export function resources(db:DatabaseSync,w:string,actor:LocalActor,pi:SessionBackup){
+ const contents=new Map<string,{size:number;sha:string;required:boolean}>();
+ for(const row of db.prepare('SELECT i.*,s.id,s.sha256,s.size_bytes,r.result_json FROM content_intents i LEFT JOIN stored_contents s ON i.content_id=s.id LEFT JOIN root_operations r ON r.id=i.operation_id ORDER BY i.content_id').iterate()){
+  const input=JSON.parse(String(row.input_json));
+  ensure(uuid(row.content_id)&&input.operationId===row.operation_id&&input.workspaceId===w);
+  const required=row.id!==null;
+  ensure(required===(row.result_json!==null));
+  if(required){
+   const receipt=JSON.parse(String(row.result_json));
+   ensure(row.sha256===input.sha256&&row.size_bytes===input.sizeBytes&&receipt.operationId===input.operationId&&
+    receipt.content.id===row.id&&receipt.content.sha256===row.sha256&&receipt.content.sizeBytes===row.size_bytes);
+  }
+  contents.set(row.content_id,{size:input.sizeBytes,sha:input.sha256,required});
+ }
+ const sessions=new Map<string,string>();
+ for(const row of db.prepare('SELECT conversation,target FROM assistant_threads WHERE target IS NOT NULL ORDER BY conversation').iterate()){
+  const conversation=row.conversation;ensure(uuid(conversation));
+  const key=pi.sessionKey(w,actor.id,{...JSON.parse(String(row.target)),conversation});
+  sessions.set(key,conversation);
+ }
+ return {contents,sessions};
+}
+export async function inspect(dir:string,db:DatabaseSync,w:string,actor:LocalActor,pi:SessionBackup,personal?:WorkspacePersonal,current=false){
+ const {contents,sessions}=resources(db,w,actor,pi);
+ for(const name of ['contents','pi-sessions']){
+  const path=join(dir,name);if(lstatSync(path,{throwIfNoEntry:false}))checkedDir(path);
+ }
+ const stats=counts(db,personal),files:{path:string;entry:Part}[]=[];
+ for(const [id,expected] of contents){
+  const base=join(dir,'contents',id),path=join(base,'payload');
+  const present=lstatSync(base,{throwIfNoEntry:false});
+  if(present)checkedDir(base);
+  if(!present||!lstatSync(path,{throwIfNoEntry:false})){
+   if(!expected.required)continue;
+   ensure(current);stats.damaged++;stats.contents--;stats.bytes-=expected.size;continue;
+  }
+  const entry=part(path,id);
+  if(entry.sha!==expected.sha||entry.size!==expected.size){
+   ensure(current);stats.damaged++;
+   if(expected.required){stats.contents--;stats.bytes-=expected.size;}
+  }
+  files.push({path,entry});
+ }
+ for(const [key,id] of sessions){
+  const base=join(dir,'pi-sessions',key);
+  if(!lstatSync(base,{throwIfNoEntry:false})){
+   if(db.prepare('SELECT 1 FROM assistant_turns WHERE conversation=?').get(id))stats.unavailable++;
+   continue;
+  }
+  checkedDir(base);
+  const names=readdirSync(base),name=names[0];
+  ensure(names.length===1&&name?.endsWith('_'+id+'.jsonl'));
+  const path=join(base,name!);
+  ensure(regular(path).size<=128*1024*1024);
+  await pi.validate(base,id,path);
+  files.push({path,entry:part(path,key)});stats.sessions++;
+ }
+ return {stats,files};
+}
+
+// Replace local records only. A newer external receipt, dispatch or unresolved operation must stay queryable.
+export function protectOperations(current:DatabaseSync,incoming:DatabaseSync){
+ function retain(table:string,where='',key='operation_id'){
+  const lookup=incoming.prepare('SELECT * FROM '+table+' WHERE '+key+'=?');
+  for(const row of current.prepare('SELECT * FROM '+table+' '+where).iterate()){
+   if(JSON.stringify(row)!==JSON.stringify(lookup.get(row[key]!)))throw new RequestError(409,'OPERATIONS_CHANGED');
+  }
+ }
+ retain('cloud_knowledge');retain('market_intents','','operation');retain('market_receipts','','operation');
+ retain('cloud_connections');
+ for(const table of ['collaboration_facts','collaboration_requests','collaboration_request_events'])retain(table,'','id');
+ retain('model_checks',"WHERE state='unknown'");
+ retain('assistant_turns',"WHERE state='unknown' OR EXISTS (SELECT 1 FROM json_each(activity) WHERE json_extract(value,'$.state')='unknown') OR EXISTS (SELECT 1 FROM json_each(suggestions) WHERE json_extract(value,'$.state')='unknown')");
+ for(const table of ['content_intents','knowledge_package_intents','knowledge_reception_intents','knowledge_reception_writes','knowledge_reception_steps']){
+  retain(table,'WHERE NOT EXISTS (SELECT 1 FROM root_operations WHERE id='+table+'.operation_id)');
+ }
+ const check=incoming.prepare('SELECT request_digest,result_json FROM root_operations WHERE id=?');
+ for(const r of current.prepare('SELECT id,request_digest,result_json FROM root_operations').iterate()){
+  const old=check.get(r.id!);
+  if(old&&(old.request_digest!==r.request_digest||old.result_json!==r.result_json))throw new RequestError(409,'OPERATIONS_CHANGED');
+ }
+}

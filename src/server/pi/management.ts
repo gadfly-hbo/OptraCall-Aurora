@@ -14,10 +14,11 @@ function privateDirectory(path:string,create:boolean){
  const stat=lstatSync(path);
  if(!stat.isDirectory()||stat.uid!==process.getuid?.()||(stat.mode&0o077)||realpathSync(path)!==path)throw Error('HISTORY');
 }
+export function sessionKey(workspaceId:string,actorId:string,{conversation,kind,object,version}:Identity){
+ return createHash('sha256').update(JSON.stringify([workspaceId,actorId,kind,object,version,conversation])).digest('hex');
+}
 export function createManagementSessions(dataDir:string,workspaceId:string,actorId:string,capture:()=>BoundModel){
- function keyOf({conversation,kind,object,version}:Identity){
-  return createHash('sha256').update(JSON.stringify([workspaceId,actorId,kind,object,version,conversation])).digest('hex');
- }
+ const keyOf=(identity:Identity)=>sessionKey(workspaceId,actorId,identity);
  function locate(key:string,conversation:string){
   const root=join(realpathSync(dataDir),'pi-sessions');
   const dir=join(root,key);

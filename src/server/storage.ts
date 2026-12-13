@@ -42,7 +42,10 @@ import type { RootCommands } from './root-commands.ts';
 import type { LocalActor } from '../shared/root-contracts.ts';
 import {migrateTaskAlignmentSchema} from './task-alignment-schema.ts';
 
+import {generation} from './workspace-generation.ts';
 export interface WorkspaceStore {
+  readonly dataDir:string;
+  readonly rootDir:string;
   readonly workspace: WorkspaceInfo;
   readonly available: boolean;
   /** Trusted Host composition only; never populated from HTTP request fields. */
@@ -119,7 +122,7 @@ function readWorkspace(database: DatabaseSync): WorkspaceInfo {
   return Object.freeze({ id: row.id, name: row.name, createdAt: row.created_at });
 }
 
-function validateDatabase(database: DatabaseSync): { version: number; workspace: WorkspaceInfo } {
+export function validateDatabase(database: DatabaseSync): { version: number; workspace: WorkspaceInfo } {
   const version = Number(database.prepare('PRAGMA user_version').get()?.user_version);
   if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
   if (database.prepare('PRAGMA application_id').get()?.application_id !== APPLICATION_ID) {
@@ -138,6 +141,8 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
   try {
     dataDir = checkStorageDirectoryPath(validateDataDirectory(dataDir));
     mkdirSync(dataDir, { recursive: true, mode: 0o700 });
+    const rootDir=dataDir;
+    dataDir=generation(rootDir).dir;
     for (const name of FILE_DIRECTORIES) checkDirectory(join(dataDir, name));
 
     const databasePath = join(dataDir, 'aurora.sqlite');
@@ -234,6 +239,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
     let lastWorkspace = workspace;
     const openedDatabase = database;
     return {
+      rootDir,dataDir,
       get workspace() { if(!closed&&openedDatabase.isOpen)lastWorkspace=readWorkspace(openedDatabase);return lastWorkspace; },
       get available() { return !closed && rootStorageAvailable(openedDatabase); },
       forActor(actor) {

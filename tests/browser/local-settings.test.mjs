@@ -256,3 +256,36 @@ test('O06 successful retry from a second tab leaves its other draft intact and s
  await q.reload();await b('外部协作').click();
  assert.equal(await q.getByLabel('默认协作者提示').inputValue(),'乙未保存的协作者');
 });
+
+test('BACKUP 04 download, inspect, cancel, replace, preserve device and continue writing across reload',async t=>{
+ const {page,button,origin}=await fixture(t);
+ await button('本地数据').click();
+ const file=page.getByLabel('选择备份文件');
+ await file.setInputFiles({name:'bad.aurora',mimeType:'application/octet-stream',buffer:Buffer.from('{}')});
+ await page.getByText(/备份未通过检查/).waitFor();
+ const download=page.waitForEvent('download');
+ await button('下载本地业务备份').click();
+ const path=await (await download).path();
+ assert.ok(path);
+ const stale=await page.context().newPage();await stale.goto(origin+'/settings');
+ await button('AI 辅助').click();await page.getByLabel('助手显示名称').fill('仅当前');
+ await button('保存辅助配置').click();await page.getByText(/已保存到本地 ·/).waitFor();
+ await button('本地数据').click();await file.setInputFiles(path);
+ const dialog=page.getByRole('dialog',{name:'恢复本地业务备份'});
+ await dialog.waitFor();assert.ok(await button('确认恢复本地快照').isDisabled());
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+ await button('AI 辅助').click();assert.equal(await page.getByLabel('助手显示名称').inputValue(),'仅当前');
+ await page.setViewportSize({width:390,height:844});
+ await button('本地数据').click();await file.setInputFiles(path);await dialog.waitFor();
+ await dialog.locator('summary').click();
+ assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ await dialog.getByRole('checkbox').check();
+ await page.evaluate(()=>localStorage.setItem('aurora.device',JSON.stringify({theme:'dark'})));
+ await Promise.all([page.waitForNavigation(),button('确认恢复本地快照').click()]);
+ assert.equal(await page.getByLabel('助手显示名称').inputValue(),'');
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('aurora.device')).theme),'dark');
+ assert.equal(await stale.evaluate(async()=>(await fetch('/api/workspace/backup/export',{method:'POST'})).status),409);
+ await page.getByLabel('助手显示名称').fill('恢复后');
+ await button('保存辅助配置').click();await page.getByText(/已保存到本地 ·/).waitFor();
+ await page.reload();assert.equal(await page.getByLabel('助手显示名称').inputValue(),'恢复后');
+});

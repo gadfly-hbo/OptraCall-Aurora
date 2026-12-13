@@ -1,0 +1,131 @@
+import {useState} from 'react';
+import {Dialog} from './ui.tsx';
+import {Card} from './settings-card.tsx';
+import {formatWorkspaceTime} from './workspace-time.ts';
+import {loadWorkspacePersonal,personalKey} from './workspace-personal.ts';
+import {backupBase,generation} from './workspace-generation.ts';
+import type {BackupCounts,BackupPreview,WorkspacePersonal} from '../shared/backup.ts';
+
+const labels:Record<keyof BackupCounts,string>={
+ cases:'Case',tasks:'任务',goals:'目标',knowledge:'知识',versions:'知识版本',operations:'操作记录',drafts:'说明书草稿',
+ contents:'已保存文件',bytes:'文件字节',threads:'助手会话',sessions:'Pi 原生记录',unavailable:'缺原生记录',
+ damaged:'缺失或损坏文件',pendingFiles:'待核文件操作',receipts:'接收映射',pending:'待核请求',pins:'个人关注',reminders:'提醒偏好'
+};
+function Counts({value}:{value:BackupCounts}){
+ return <dl className="backup-counts">{(Object.keys(labels) as (keyof BackupCounts)[]).map(k=>
+  <div key={k}><dt>{labels[k]}</dt><dd>{value[k].toLocaleString()}</dd></div>)}</dl>;
+}
+type Review=BackupPreview&{file:File;personal:WorkspacePersonal};
+const omitted='不含凭据、设备外观、浏览器未提交的输入和派生索引。只收录已保存的 Pi 原生记录，未落盘的会话内容无法还原。';
+async function request(action:string,data:File|WorkspacePersonal,headers:Record<string,string>={}){
+ const response=await fetch(backupBase+action,{method:'POST',headers:{'X-Aurora-Request':'1',
+  'Content-Type':data instanceof File?'application/octet-stream':'application/json',...headers},body:data instanceof File?data:JSON.stringify(data)});
+ if(!response.ok){
+  const error=await response.json().catch(()=>null);
+  if(error?.error==='OPERATIONS_CHANGED')throw Error('OPERATIONS_CHANGED');
+  throw Error(response.status===409?'STALE':response.status===503?'BUSY':'FAILED');
+ }
+ return response;
+}
+export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean}){
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
+ const [review,setReview]=useState<Review>(),[agreed,setAgreed]=useState(false);
+ const [last,setLast]=useState<BackupCounts>(),[unknown,setUnknown]=useState('');
+ async function run(fn:()=>Promise<void>){
+  setBusy(true);setMessage('');setError('');
+  try{await fn();}
+  catch(e){
+   const code=e instanceof Error?e.message:'';
+   setError(code==='OPERATIONS_CHANGED'?'有不同的外部记录或待核操作。请先按原操作核对，当前资料已保留。':
+    code==='STALE'?'资料、文件或预览已变化，请重新选择备份。':
+    code==='BUSY'?'本机还有操作正在进行，完成后请重试。':
+    code==='EXPORT'?'无法生成完整备份。请检查原件、会话、个人状态和磁盘空间后重试。':
+    '备份未通过检查。请核对格式、版本、空间、本人和文件完整性。当前资料未替换。');
+  }finally{setBusy(false);}
+ }
+ const locked=(fn:(value:WorkspacePersonal)=>Promise<void>)=>navigator.locks.request(personalKey(w,a),async()=>fn(await loadWorkspacePersonal(w,a)));
+ function download(){void run(async()=>{
+  try{
+   setMessage('正在核对本机资料并生成备份…');
+   await locked(async value=>{
+    const response=await request('export',value),blob=await response.blob();
+    const time=response.headers.get('X-Aurora-Time')!;
+    if(!blob.size||blob.size!==Number(response.headers.get('Content-Length')))throw Error();
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download='Aurora-'+time.slice(0,10)+'.aurora';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),60_000);
+    setLast(JSON.parse(response.headers.get('X-Aurora-Counts')!));
+    setMessage('已生成 · '+formatWorkspaceTime(time)+'。请在浏览器下载记录中确认保存。');
+   });
+  }catch{setMessage('');throw Error('EXPORT');}
+ });}
+ function select(file:File){void run(async()=>{
+  setMessage('正在检查备份，尚未替换…');
+  try{
+   const data:BackupPreview=await (await request('preview',file)).json(),personal=await loadWorkspacePersonal(w,a);
+   data.current.pins=personal.pins.length;data.current.reminders=Object.keys(personal.notifications).length;
+   setReview({...data,file,personal});setAgreed(false);
+  }finally{setMessage('');}
+ });}
+ async function query(token:string){
+  try{
+   const r=await fetch(backupBase+'status',{cache:'no-store'});
+   if(!r.ok)throw Error();
+   const status=await r.json();
+   if(status.token===token){location.replace('/settings');return;}
+   if(status.token!==generation)throw Error();
+   setUnknown('');setError('当前仍是原资料。请重新选择备份。');
+  }catch{setUnknown(token);setMessage('恢复结果待核对。请勿再次提交。');}
+ }
+ function confirm(item:Review){void run(async()=>{
+  try{
+   await locked(async now=>{
+    if(JSON.stringify(item.personal)!==JSON.stringify(now))throw Error('STALE');
+    try{
+     const r=await request('restore',item.file,{'X-Aurora-Confirm':'replace','X-Aurora-Preview':item.token});
+     const state=await r.json();
+     if(state.token!==item.token)throw Error('UNKNOWN');
+     if(!state.durable){
+      setUnknown(item.token);setMessage('已切换，但磁盘持久化待核对。保留备份，请检查磁盘后再重开。');return;
+     }
+     location.replace('/settings');
+    }catch(e){
+     if(e instanceof Error&&['STALE','BUSY','OPERATIONS_CHANGED'].includes(e.message))throw e;
+     await query(item.token);
+    }
+   });
+  }finally{setReview(undefined);}
+ });}
+ return <Card title="本地业务备份" intro="本机实际导出，恢复前先检查和预览。">
+  <div className="backup-actions">
+   {generation&&<p className="callout">当前空间已从本地备份恢复。原操作和授权请在对应服务核对。</p>}
+   <p>包括业务记录、准确版本和关系、实际文件、个人设置及本浏览器的关注与提醒。备份未加密，上限 2 GiB，请妥善保管。不会上传知识云。</p>
+   <button className="btn primary" disabled={busy||!!unknown} onClick={download}>下载本地业务备份</button>
+   {last&&<details><summary>查看本次备份范围</summary><Counts value={last}/></details>}
+   <h3>检查并恢复备份</h3>
+   <p>选择同一空间、本人的备份，只做本机检查。确认后才替换当前快照。</p>
+   <label className="field"><span>选择备份文件</span><input type="file" accept=".aurora" disabled={busy||blocked||!!unknown}
+    onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file)select(file);}}/></label>
+   {blocked&&<small>请先核对当前设置的保存结果。</small>}
+   {message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
+   {unknown&&<button className="btn secondary" disabled={busy} onClick={()=>void run(()=>query(unknown))}>核对恢复结果</button>}
+  </div>
+  {review&&<Dialog title="恢复本地业务备份" description="先核对替换范围。取消保持现有资料，恢复不触发外发或重新授权。" wide focusClose busy={busy} className="backup-modal" onClose={()=>setReview(undefined)}>
+   <div className="dialog-body">
+    <dl className="backup-meta"><dt>来源空间</dt><dd>{review.workspace.name} · {review.workspace.id}</dd>
+     <dt>备份时间</dt><dd>{formatWorkspaceTime(review.createdAt)}</dd><dt>来源版本</dt><dd>Aurora · 数据库 {review.schema}</dd>
+     <dt>文件字节</dt><dd>{review.incoming.bytes.toLocaleString()} bytes</dd></dl>
+    {review.current.damaged>0&&<p role="alert">当前有 {review.current.damaged} 份文件缺失或损坏，已从当前可读文件数扣除。</p>}
+    <h3>将恢复的范围</h3><Counts value={review.incoming}/>
+    <details><summary>查看当前本地范围</summary><Counts value={review.current}/></details>
+    <p className="callout warning">本地业务快照将被替换。备份后新增的记录与已保存草稿将不再显示，不做合并。请先下载当前资料。</p>
+    <h3>未覆盖及需另行核对</h3><p>{omitted}</p>
+    <p className="callout warning">发送、发布与授权回执只作历史。不会自动重发或恢复权限，请按原操作核对远端状态。其他页面需刷新。</p>
+    <label><input type="checkbox" checked={agreed} disabled={busy} onChange={event=>setAgreed(event.target.checked)}/> 已核对范围，明确恢复此本地快照，远端状态另行核对。</label>
+   </div>
+   <footer className="dialog-footer"><button className="btn secondary" disabled={busy} onClick={()=>setReview(undefined)}>取消</button>
+    <button className="btn primary" disabled={busy||!agreed||blocked} onClick={()=>confirm(review)}>{busy?'正在恢复…':'确认恢复本地快照'}</button></footer>
+  </Dialog>}
+ </Card>;
+}
+export function HistoryBoundary(){return <p>{omitted}</p>;}
