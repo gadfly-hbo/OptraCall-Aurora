@@ -24,7 +24,7 @@ function Form({c,asset,title,description,selection,close,done,children}:Props&{t
  const send=!!c.view?.verified&&!c.view.stale;
  const [locked,lock]=useState(false);
  return <KnowledgeDialogPortal><Dialog wide isolateCancel className="knowledge-form pk-form" title={title} description={description} busy={locked} onClose={close}>
-  <form onSubmit={e=>{e.preventDefault();if(locked||!selection||!route||route!==c.view?.route)return;
+  <form onSubmit={e=>{e.preventDefault();if(locked||c.readError||!selection||!route||route!==c.view?.route)return;
    lock(true);void c.submit(asset,selection,operation,send).then(ok=>{if(ok)done();}).finally(()=>lock(false));}}>
    <div className="dialog-body knowledge-form-body">
     {c.error&&<p role="alert" className="callout warning">{c.error}</p>}
@@ -32,7 +32,7 @@ function Form({c,asset,title,description,selection,close,done,children}:Props&{t
     {!locked?children:<p role="status">正在保存原操作并核对结果…</p>}
    </div>
    <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={locked} onClick={close}>取消</button>
-    <button className="btn primary" disabled={locked||!selection||!route||route!==c.view?.route}>{send?(selection?.action==='withdraw'||title.startsWith('撤回')?'撤回并核对回执':'发布并核对回执'):'保存待发送意图'}</button></footer>
+    <button className="btn primary" disabled={locked||!!c.readError||!selection||!route||route!==c.view?.route}>{send?(selection?.action==='withdraw'||title.startsWith('撤回')?'撤回并核对回执':'发布并核对回执'):'保存待发送意图'}</button></footer>
   </form>
  </Dialog></KnowledgeDialogPortal>;
 }

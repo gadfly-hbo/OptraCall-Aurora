@@ -19,13 +19,13 @@ function valid(x:unknown,w:string):x is ProvisionView{
    (o.phase==='confirmed'?isAck(o.receipt)&&o.receipt.digest===o.digest&&o.receipt.operationId===o.operationId:o.receipt===null));
 }
 export function useProvision(w:string,refresh=0){
- const [view,setView]=useState<ProvisionView>(),[busy,setBusy]=useState(false),[error,fail]=useState(''),[notice,tell]=useState('');
+ const [view,setView]=useState<ProvisionView>(),[busy,setBusy]=useState(false),[error,fail]=useState(''),[readError,readFailed]=useState(''),[notice,tell]=useState('');
  const generation=useRef(0),sending=useRef(false);
  const checked=(x:unknown):x is ProvisionView=>valid(x,w);
  async function load(){
   const id=++generation.current;
-  try{const r=await api.request(endpoint,checked);if(id===generation.current){setView(r);fail('');}return r;}
-  catch{if(id===generation.current)fail('暂时读不到提供与同步记录，未将上次结果视为当前授权。');}
+  try{const r=await api.request(endpoint,checked);if(id===generation.current){setView(r);readFailed('');}return r;}
+  catch{if(id===generation.current)readFailed('暂时读不到提供与同步记录，未将上次结果视为当前授权。');}
  }
  useEffect(()=>{
   if(!w)return;
@@ -48,7 +48,7 @@ export function useProvision(w:string,refresh=0){
    for(const action of actions){
     try{
      result=await api.request(endpoint,checked,{workspaceId:w,actorId:view.actorId,route:view.route,...action});
-     setView(result);
+     setView(result);readFailed('');
     }catch(e){
      problem=e instanceof ManagementClientError&&e.status===403?'没有对应范围的提供权限，请核对来源、主体和交接。':
       e instanceof ManagementClientError&&e.status===409?'原连接、授权顺序或操作已变化，请重读后核对。':
@@ -82,7 +82,7 @@ export function useProvision(w:string,refresh=0){
   else tell('本地已记录，请到提供与同步记录核对结果。');
   return true;
  }
- return {view,busy,error,notice,load,submit,run,sync:()=>run([{action:'sync'}],'已核对云端记录')};
+ return {view,busy,error:readError||error,readError,notice,clearFeedback:()=>{fail('');tell('');},load,submit,run,sync:()=>run([{action:'sync'}],'已核对云端记录')};
 }
 export type ProvisionController=ReturnType<typeof useProvision>;
 export function cloudSummary(c:ProvisionController,id:string,version?:number){

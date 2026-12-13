@@ -7,7 +7,7 @@ import {Publish,Withdraw,resourceLabel} from './provision-form.tsx';
 import type {Publication,ProvisionOperation,Access} from '../shared/cloud-knowledge.ts';
 
 function Feedback({c}:{c:ProvisionController}){
- return <>{c.error&&<p className="callout warning" role="alert">{c.error} <button className="text-link" onClick={()=>void c.load()}>重新读取</button></p>}
+ return <>{c.error&&<p className="callout warning" role="alert">{c.error} <button className="text-link" onClick={()=>{c.clearFeedback();void c.load();}}>重新读取</button></p>}
   <span role="status">{c.busy?'正在核对…':c.notice}</span></>;
 }
 function Refresh({c}:{c:ProvisionController}){
@@ -89,14 +89,14 @@ function History({c,asset,close,focus}:{c:ProvisionController;asset?:string|unde
    <h3>云端发布与授权</h3>
    {focus&&!ops.length&&<p role="alert">原操作暂不可读，请核对当前工作空间和身份。</p>}
    {!v.catalogue?<p>尚未核对云端记录。</p>:!instances.length?<p>上次同步未找到相应发布。</p>:instances.slice(0,count).map(p=>
-    <Instance p={p} c={c} key={p.id} withdraw={()=>set(p)}/>)}
+    <Instance p={p} c={c} key={p.id} withdraw={()=>{c.clearFeedback();set(p);}}/>)}
    <h3>本地操作 · {ops.length} 项</h3>
    {batch.length>1&&<button type="button" disabled={!v.verified||c.busy} className="btn secondary small" onClick={()=>void runBatch()}>批量核对并继续（{batch.length}）</button>}
    {report&&<p role="status">{report}</p>}
    {ops.slice(0,count).map(op=><Operation key={op.operationId} op={op} c={c}/>)}
    {Math.max(ops.length,instances.length)>count&&<button className="text-link" onClick={()=>more(n=>n+10)}>更早记录</button>}
   </div>
- </Dialog>{withdraw&&v.catalogue&&<Withdraw c={c} asset={withdraw.assetId} row={withdraw} close={()=>set(undefined)} done={()=>set(undefined)}/>}</KnowledgeDialogPortal>;
+ </Dialog>{withdraw&&v.catalogue&&<Withdraw c={c} asset={withdraw.assetId} row={withdraw} close={()=>{c.clearFeedback();set(undefined);}} done={()=>set(undefined)}/>}</KnowledgeDialogPortal>;
 }
 export function ProvisionBar({c,asset,focus}:{c:ProvisionController;asset?:string|undefined;focus?:string|undefined}){
  const [open,toggle]=useState(!!focus);
@@ -129,8 +129,8 @@ export function ProvisionVersions({c,id}:{c:ProvisionController;id:string}){
 export function PublishButton({c,id,version,enabled,label='发布'}:{c:ProvisionController;id:string;version:number;enabled:boolean;label?:string}){
  const [open,set]=useState(false);
  return <><button className="btn secondary small" disabled={!enabled||!c.view?.catalogue||c.busy}
-  title={c.view?.catalogue?'核对准确版本及授权范围':'请先核实知识云连接并刷新云端记录'} onClick={()=>set(true)}>{label}</button>
-  {open&&c.view?.catalogue&&<Publish c={c} asset={id} version={version} close={()=>set(false)} done={()=>set(false)}/>}</>;
+  title={c.view?.catalogue?'核对准确版本及授权范围':'请先核实知识云连接并刷新云端记录'} onClick={()=>{c.clearFeedback();set(true);}}>{label}</button>
+  {open&&c.view?.catalogue&&<Publish c={c} asset={id} version={version} close={()=>{c.clearFeedback();set(false);}} done={()=>set(false)}/>}</>;
 }
 export function ReaderProvision({w,id,n,enabled=false}:{w:string;id:string;n?:number;enabled?:boolean}){
  const c=useProvision(w);

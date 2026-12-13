@@ -164,6 +164,11 @@ test('CLOUDK real K and O05 share exact publication, recipient withdrawal, versi
  assert.equal(await modal.getByLabel('范围说明').inputValue(),'保留输入');
  assert(await modal.getByLabel(/合成研究应用/).isChecked());
  assert(!(await get('workspace/provision')).operations.some(o=>o.assetId===sourced));
+ await button('取消').click();
+ await page.getByText('筛选与排序',{exact:true}).click();await button('清除筛选').click();
+ await page.locator('.knowledge-directory tr').filter({hasText:'独立条目'}).getByRole('button',{name:'发布',exact:true}).click();
+ await modal.getByLabel('准确确认版').waitFor();
+ assert.equal(await modal.getByText(/没有对应范围的提供权限/).count(),0,'A different asset does not inherit the last denied submission');
  await page.goto(host.origin+'/settings');await button('知识云连接').click();
  cloud.revoke('manager');await button('刷新云端记录').click();
  await page.getByText(/连接未核实或已失权/).first().waitFor();
