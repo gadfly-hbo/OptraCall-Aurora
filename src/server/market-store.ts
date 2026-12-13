@@ -5,7 +5,7 @@ import type {ContentCommands} from '../shared/content-contracts.ts';
 import type {DeliveryCommands,DeliveryMaterialInput} from '../shared/delivery-contracts.ts';
 import type {createCollaborationCommands} from './collaboration-commands.ts';
 import type {Channel,MarketConnection} from './market-github.ts';
-import {contract,digest,ensure,replayMarket,uuid,type MarketEvent,type SignedEvent} from './market-protocol.ts';
+import {contract,digest,ensure,replayMarket,uuid,validateEvent,type MarketEvent,type SignedEvent} from './market-protocol.ts';
 import {canonical,runTransaction} from './reliable-operations.ts';
 import {parseStrictJson} from './json-input.ts';
 
@@ -33,7 +33,8 @@ export function marketStore(db:DatabaseSync,p:Port){
  }
  function decode(op:Intent){
   const {cancelling,...event}=JSON.parse(op.event) as MarketEvent&{cancelling?:number};
-  const cancellation:MarketEvent={...event,kind:'cancel',target:null,digest:null,message:'取消未确认的原操作'};
+  const {job,operation,handoff,attempt}=event;
+  const cancellation:MarketEvent={contract,job,operation,handoff,attempt,kind:'cancel',target:null,digest:null,message:'取消未确认的原操作'};
   return {event,cancellation,cancelling:cancelling===1};
  }
  function view(id:string){
@@ -49,7 +50,7 @@ export function marketStore(db:DatabaseSync,p:Port){
    current:route?replay(id,route,events):null,intent:intent?{state:intent.state,operation:intent.operation,event:decode(intent).event,cancelling:decode(intent).cancelling}:null};
  }
  function enqueue(ch:Channel,e:MarketEvent,parent:string,hash:string){
-  check(ch,e.job);
+  validateEvent(e);check(ch,e.job);
   ensure(!pending(e.job));
   db.prepare("INSERT INTO market_intents VALUES(?,?,?,?,?,?,?,?,?,'pending',?,NULL)").run(e.operation,w,e.job,e.handoff,actor.id,canonical(ch.connection),hash,parent,JSON.stringify(e),new Date().toISOString());
  }
@@ -164,7 +165,7 @@ export function marketStore(db:DatabaseSync,p:Port){
   // First read might already reveal a late success. A read alone never proves non-delivery.
   await refresh(ch,id);
   if(pending(id)?.operation!==operation)return view(id);
-  const {cancellation}=decode(op);
+  const {cancellation}=decode(op);validateEvent(cancellation);
   ensure(db.prepare("UPDATE market_intents SET event=json_set(event,'$.cancelling',1),checked_at=NULL WHERE operation=? AND state='unknown'").run(operation).changes===1);
   try{await ch.append(cancellation,op.parent);}catch{/* Resolve both possible winners from the original chain. */}
   try{return await refresh(ch,id);}catch{return view(id);}

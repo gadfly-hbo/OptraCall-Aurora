@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import type {CollaborationController} from './collaboration-state.ts';
-import {createManagementClient} from './management-api.ts';
+import {createManagementClient,ManagementClientError} from './management-api.ts';
 import {announceLocalChange} from './local-change.ts';
 import {formatWorkspaceTime as time} from './workspace-time.ts';
 import {createCollaborationClient} from './collaboration-api.ts';
@@ -82,9 +82,10 @@ export function useMarket(c:CollaborationController){
     fail('原版本已变化，输入已保留，请核对后再操作。');return false;
    }
    return true;
-  }catch{
+  }catch(error){
    if(n!==generation.current)return false;
-   fail(action==='collect'?'接收未完全成功，已收到的内容保留。请核对网络与原交付后重试。':action==='refresh'?'市场暂不可读，请核对网络和原账号。保留上次已知进展。':'未确认市场结果，请核对原账号、接收者、材料与当前记录。保留上次已知进展。');
+   const offline=!navigator.onLine||error instanceof ManagementClientError&&error.code==='MARKET_NETWORK';
+   fail(offline?'无法连接市场，请联网后核对原操作。已有快照和接收内容保留。':action==='collect'?'接收未完全成功，已收到的内容保留。请核对网络与原交付后重试。':action==='refresh'?'市场暂不可读，请核对网络和原账号。保留上次已知进展。':'未确认市场结果，请核对原账号、接收者、材料与当前记录。保留上次已知进展。');
    c.refresh();
    try{const latest=await api.request(path+'/'+id,ticket(id));if(n===generation.current)set(latest);}catch{/* keep last snapshot */}
    return false;

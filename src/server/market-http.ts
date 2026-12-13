@@ -1,5 +1,5 @@
 import type {IncomingMessage,ServerResponse} from 'node:http';
-import {connectionFrom,githubChannel} from './market-github.ts';
+import {connectionFrom,githubChannel,MarketNetworkError} from './market-github.ts';
 import {body,json,RequestError} from './collaboration-http.ts';
 import {ensure,uuid} from './market-protocol.ts';
 import type {RootCommands} from './root-commands.ts';
@@ -47,7 +47,7 @@ export function marketHost(m:RootCommands['market'],workspace:string,actor:strin
    }finally{busy.delete(id);}
   }catch(err){
    const known=err instanceof RequestError;
-   json(res,known?err.status:409,{error:{code:known?err.code:'MARKET_CONFLICT',message:'未确认市场结果，请保留原请求并核对。'}});
+   json(res,known?err.status:409,{error:{code:known?err.code:err instanceof MarketNetworkError?'MARKET_NETWORK':'MARKET_CONFLICT',message:'未确认市场结果，请保留原请求并核对。'}});
   }
   return true;
  };

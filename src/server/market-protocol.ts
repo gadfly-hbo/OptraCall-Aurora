@@ -15,6 +15,17 @@ export function ensure(ok:unknown):asserts ok{if(!ok)throw Error('MARKET_CONFLIC
 const positive=(n:unknown)=>Number.isSafeInteger(n)&&Number(n)>0;
 const sha=(v:string)=>typeof v==='string'&&/^[0-9a-f]{40}$/.test(v);
 const lease=86400000;
+export function validateEvent(e:MarketEvent){
+  ensure(e&&e.contract===contract&&uuid(e.job)&&uuid(e.operation)&&uuid(e.handoff));
+  ensure(Object.keys(e).sort().join(',')==='attempt,contract,digest,handoff,job,kind,message,operation,'+(e.kind==='reply'?'replyTo,':'')+'target');
+  ensure(actions.includes(e.kind)&&typeof e.message==='string'&&e.message.length<=3500);
+  const publishing=['publish','replace','propose'].includes(e.kind);
+  ensure(publishing||e.kind==='deliver'?typeof e.digest==='string'&&/^[a-f0-9]{64}$/.test(e.digest):e.digest===null);
+  ensure(e.target===null||publishing&&positive(e.target));
+  ensure(Number.isSafeInteger(e.attempt)&&e.attempt>=0);
+  if(e.kind==='reply')ensure(uuid(e.replyTo));
+  return publishing;
+}
 // Each receipt is replayed in parent order. No action derives identity from the submitted document.
 export function replayMarket(job:string,publisher:number,base:string,rows:SignedEvent[]){
  ensure(uuid(job)&&positive(publisher)&&sha(base));
@@ -26,12 +37,8 @@ export function replayMarket(job:string,publisher:number,base:string,rows:Signed
   const {event:e,actor}=row,now=Date.parse(row.at);
   ensure(row.verified===true&&positive(actor)&&typeof row.login==='string'&&row.login.length>0&&row.login.length<=100);
   ensure(sha(row.sha)&&row.parent===head&&row.sha!==head&&Number.isFinite(now)&&now>=last);
-  ensure(e&&e.contract===contract&&e.job===job&&uuid(e.operation)&&uuid(e.handoff)&&!operations.has(e.operation));
-  ensure(Object.keys(e).sort().join(',')==='attempt,contract,digest,handoff,job,kind,message,operation,'+(e.kind==='reply'?'replyTo,':'')+'target');
-  ensure(actions.includes(e.kind)&&typeof e.message==='string'&&e.message.length<=3500);
-  const publishing=['publish','replace','propose'].includes(e.kind);
-  ensure(publishing||e.kind==='deliver'?typeof e.digest==='string'&&/^[a-f0-9]{64}$/.test(e.digest):e.digest===null);
-  ensure(e.target===null||publishing&&positive(e.target));
+  const publishing=validateEvent(e);
+  ensure(e.job===job&&!operations.has(e.operation));
   ensure(e.attempt===(e.kind==='claim'?attempt+1:attempt));
   operations.add(e.operation);head=row.sha;last=now;
   // A publisher can close an uncertain operation by winning the same conditional write.

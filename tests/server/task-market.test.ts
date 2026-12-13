@@ -248,3 +248,24 @@ test('market new round after stopped final review does not inherit the past revi
  assert.equal(f.r.tasks.detail(w,id).item.status,'running');assert.equal(f.r.tasks.detail(w,id).executor,'account-3');
  assert.equal(f.r.deliveries.list(w,id).deliveries[0]?.handoffId,h);
 });
+
+test('market cancelling an uncertain answer preserves the question and signs no reply-only metadata',async t=>{
+ const f=fixture(t),m=f.r.market,{id}=f.input;
+ const h=(await m.publish(f.channel,f.input,'directed')).current!.active!;
+ f.push({...make('claim',2,h,1).event,job:id});
+ const question={...make('clarify',2,h,1).event,job:id};
+ f.push(question);const v=await m.refresh(f.channel,id),op=randomUUID();
+ const append=f.channel.append;f.channel.append=async()=>{throw Error('offline');};
+ const unknown=await m.action(f.channel,id,op,v.current!.head,'reply','原答复',question.operation);
+ assert.equal(unknown.intent?.state,'unknown');
+ await m.refresh(f.channel,id);f.channel.append=append;
+ const resolved=await m.abandon(f.channel,id,op);
+ assert.equal(f.rows.at(-1)!.event.kind,'cancel');
+ assert.equal(Object.hasOwn(f.rows.at(-1)!.event,'replyTo'),false);
+ assert.equal(resolved.intent,null);
+ const restored=f.reopen();
+ const original=await restored.market.refresh(f.channel,id);
+ assert.equal(original.current!.questions[0]?.operation,question.operation);
+ const answered=await restored.market.action(f.channel,id,randomUUID(),original.current!.head,'reply','重新核实',question.operation);
+ assert.equal(answered.current!.questions.length,0);
+});

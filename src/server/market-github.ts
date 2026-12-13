@@ -1,9 +1,10 @@
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {parseStrictJson} from './json-input.ts';
-import {contract,digest,ensure,replayMarket,uuid,type MarketEvent,type SignedEvent} from './market-protocol.ts';
+import {contract,digest,ensure,replayMarket,uuid,validateEvent,type MarketEvent,type SignedEvent} from './market-protocol.ts';
 
 export interface MarketConnection{repo:string;publisher:number;login:string;repositoryId:string;anchor:string}
+export class MarketNetworkError extends Error {}
 export interface Channel {
  connection:MarketConnection;
  verify():Promise<void>;
@@ -39,7 +40,7 @@ export function githubChannel(connection:MarketConnection):Channel{
   }).catch(()=>{throw Error('MARKET_ACCOUNT');});
   const response=await fetch('https://api.github.com/'+path,{redirect:'error',signal:AbortSignal.timeout(15000),
    headers:{Authorization:'Bearer '+stdout.trim(),Accept:'application/vnd.github+json','Content-Type':'application/json'},
-   ...(body?{method:'POST',body:JSON.stringify(body)}:{})});
+   ...(body?{method:'POST',body:JSON.stringify(body)}:{})}).catch(()=>{throw new MarketNetworkError();});
   if(!response.ok)throw Error('MARKET_UNAVAILABLE');
   const result=await response.json();
   if(result.errors){
@@ -104,6 +105,7 @@ export function githubChannel(connection:MarketConnection):Channel{
    return u.id;
   },
   async append(event,head,data){
+   validateEvent(event);
    const ref=branch(event.job);
    ensure(uuid(event.operation)&&event.digest===(data?digest(data):null));
    const r=await query('$ref:String!','ref(qualifiedName:$ref){id target{oid}}',{ref});
