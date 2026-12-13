@@ -405,9 +405,12 @@
         "I04A",
         "KC5"
       ],
-      "status": "pending",
-      "acceptance": "一个助手、自由多轮/明确对象版本/获准检索/来源范围、全文选段检查/多候选入原稿、明确Case／Task／G及Case-S轻属性同 command 回显；native 历史+轻索引、输入恢复、停止/失败/UNKNOWN/配置变化、窄屏焦点；实际选定模型验证与费用授权另核。",
-      "evidence": []
+      "status": "delivered",
+      "acceptance": "一个助手、自由多轮/明确对象版本/获准检索/来源范围、全文选段检查/多候选入原稿、明确 Case／Task 轻属性复用原 command 并回显，G 与 Case-S 候选按 CA23 进入原表单，经原 command 确认；native 历史+轻索引、输入恢复、停止/失败/UNKNOWN/配置变化、窄屏焦点；实际选定模型验证与费用授权另核。",
+      "evidence": [
+        "openspec/changes/management-assistant/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/88"
+      ]
     },
     {
       "id": "CLOUD0",
@@ -1609,7 +1612,8 @@
         ],
         "status": "delivered",
         "evidence": [
-          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md"
+          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。"
       }
@@ -1640,7 +1644,8 @@
         ],
         "status": "delivered",
         "evidence": [
-          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md"
+          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。"
       }
@@ -1669,8 +1674,10 @@
           "PIA",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。"
       }
     },
@@ -2349,8 +2356,10 @@
           "MAIL",
           "WH"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "原指标／推荐／待办／持续推进Case／动态在信箱／Case／提醒／往来承接，不整体删除H范围。"
       }
     },
@@ -2376,8 +2385,10 @@
           "MAIL",
           "WH"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "原指标／推荐／待办／持续推进Case／动态在信箱／Case／提醒／往来承接，不整体删除H范围。"
       }
     },
@@ -2403,8 +2414,10 @@
           "MAIL",
           "WH"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "原指标／推荐／待办／持续推进Case／动态在信箱／Case／提醒／往来承接，不整体删除H范围。"
       }
     },
@@ -4254,8 +4267,10 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
       }
     },
@@ -4286,8 +4301,10 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
       }
     },
@@ -4318,8 +4335,10 @@
           "CASE-S",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。"
       }
     },
@@ -7601,8 +7620,10 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
       }
     },
@@ -7649,8 +7670,10 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
       }
     },
@@ -7697,8 +7720,10 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
       }
     },
@@ -8120,8 +8145,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8156,8 +8183,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8192,8 +8221,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8228,8 +8259,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8264,8 +8297,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8300,8 +8335,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8336,8 +8373,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8372,8 +8411,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8410,8 +8451,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8448,8 +8491,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8486,8 +8531,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8524,8 +8571,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8562,8 +8611,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8600,8 +8651,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -8630,8 +8683,10 @@
           "CASE-TRANSFER",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。"
       }
     },
@@ -9106,9 +9161,10 @@
           "MAIL",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/klocal-consumers/source-matrix.md"
+          "openspec/changes/klocal-consumers/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "保旧Brief／稿／准确版，适配可空父与Case约定；组织和新保存不自动改已交接／采用要求。 #80 本地变化不改原交接，助手提示冲突待核。"
       }
@@ -9532,8 +9588,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -9566,8 +9624,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -11030,11 +11090,12 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i04a-acceptance/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
@@ -11066,11 +11127,12 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i04a-acceptance/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
@@ -11102,11 +11164,12 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i04a-acceptance/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
@@ -11138,11 +11201,12 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i04a-acceptance/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
@@ -11174,11 +11238,12 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i04a-acceptance/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
@@ -11689,8 +11754,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -11716,8 +11783,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -11743,8 +11812,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -11770,8 +11841,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -11799,8 +11872,10 @@
           "PIA",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -11828,8 +11903,10 @@
           "PIA",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -11857,8 +11934,10 @@
           "PIA",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -11886,8 +11965,10 @@
           "PIA",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -11915,8 +11996,10 @@
           "PIA",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -11944,8 +12027,10 @@
           "PIA",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -11973,8 +12058,10 @@
           "PIA",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12000,8 +12087,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12027,8 +12116,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12054,8 +12145,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12081,8 +12174,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12110,9 +12205,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
@@ -12141,9 +12237,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
@@ -12172,9 +12269,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
@@ -12203,9 +12301,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
@@ -12234,9 +12333,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
@@ -12265,9 +12365,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
@@ -12294,8 +12395,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12321,8 +12424,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12348,8 +12453,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12375,8 +12482,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12402,8 +12511,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12429,8 +12540,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12456,8 +12569,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12483,8 +12598,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12510,8 +12627,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12537,8 +12656,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12564,8 +12685,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12591,8 +12714,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12618,8 +12743,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12645,8 +12772,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12672,8 +12801,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12699,8 +12830,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
     },
@@ -12728,9 +12861,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
@@ -12759,9 +12893,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
@@ -12790,9 +12925,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
@@ -12821,9 +12957,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
@@ -12852,9 +12989,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
@@ -12883,9 +13021,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "A43管理助手不因GSA的A=Task退役；改真实owner／profile／ref，统一Pi且正式写权不扩张。"
       }
@@ -13844,8 +13983,10 @@
           "CASE-S",
           "TASK-ALIGN"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "辅助能力转新Case-S／G与独立Task，候选入稿；取消独立战略接收／采用与外发先选Case条件。"
       }
     },
@@ -14270,7 +14411,8 @@
         "evidence": [
           "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
@@ -14305,7 +14447,8 @@
         "evidence": [
           "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
@@ -14340,7 +14483,8 @@
         "evidence": [
           "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
@@ -14375,7 +14519,8 @@
         "evidence": [
           "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
@@ -14410,7 +14555,8 @@
         "evidence": [
           "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
@@ -14445,7 +14591,8 @@
         "evidence": [
           "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域本条有效合同由PR69及最终冷复核矩阵实证，原独立战略要求按CA覆盖，不据此称整G48已交付。"
       }
@@ -14476,12 +14623,13 @@
           "GCORE",
           "CASE-S"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/goal-management/evidence/final-delivery/final-review-matrix-10.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/69",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/68#issuecomment-7644658001",
-          "openspec/changes/klocal-consumers/source-matrix.md"
+          "openspec/changes/klocal-consumers/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "G独立／准确定义版与实绩判断保留；独立战略关系退役，同源Case-S／Task汇总，不增第二行动权威。 G本域PR69/工单68已交付；逐行依据最终冷复核矩阵，不把REFS/WH/PIA消费者计完成。"
       }
@@ -16192,7 +16340,8 @@
         ],
         "status": "partial",
         "evidence": [
-          "openspec/changes/semantic-index/source-matrix.md"
+          "openspec/changes/semantic-index/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -16396,9 +16545,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/klocal-consumers/source-matrix.md"
+          "openspec/changes/klocal-consumers/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -16430,9 +16580,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/klocal-consumers/source-matrix.md"
+          "openspec/changes/klocal-consumers/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -16464,9 +16615,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/klocal-consumers/source-matrix.md"
+          "openspec/changes/klocal-consumers/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -16498,9 +16650,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/klocal-consumers/source-matrix.md"
+          "openspec/changes/klocal-consumers/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -16532,9 +16685,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/klocal-consumers/source-matrix.md"
+          "openspec/changes/klocal-consumers/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -16566,9 +16720,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/klocal-consumers/source-matrix.md"
+          "openspec/changes/klocal-consumers/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -16629,8 +16784,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -16661,9 +16818,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/klocal-consumers/source-matrix.md"
+          "openspec/changes/klocal-consumers/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -18531,9 +18689,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/olocal-settings/result.md"
+          "openspec/changes/olocal-settings/result.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -18561,8 +18720,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -18589,8 +18750,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -18617,8 +18780,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -19365,9 +19530,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -20055,8 +20221,10 @@
           "TASK-ALIGN",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。"
       }
     },
@@ -20640,8 +20808,10 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
       }
     },
@@ -21072,8 +21242,10 @@
           "CASE-TRANSFER",
           "CASE-S"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
       }
     },
@@ -21110,9 +21282,10 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
       }
@@ -21873,7 +22046,8 @@
         ],
         "status": "partial",
         "evidence": [
-          "openspec/changes/klocal-consumers/source-matrix.md"
+          "openspec/changes/klocal-consumers/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 #80 声明不授权，模型与云再提供资格另核。"
       }
@@ -22893,9 +23067,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -22918,9 +23093,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -22943,9 +23119,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -22968,9 +23145,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -22993,9 +23171,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -23018,9 +23197,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -23043,9 +23223,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -23179,11 +23360,12 @@
           "PIA",
           "I03B"
         ],
-        "status": "pending",
+        "status": "delivered",
         "evidence": [
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941",
-          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md"
+          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -23378,13 +23560,14 @@
           "KLOCAL",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i02b-case-records/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11#issuecomment-7440633530",
           "openspec/changes/cpt-i03-task-management/acceptance-map.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160",
-          "openspec/changes/klocal-consumers/source-matrix.md"
+          "openspec/changes/klocal-consumers/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。 #80 本地决定反馈成果保留，助手待采纳写入另核。"
       }
@@ -23428,9 +23611,10 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -23550,11 +23734,12 @@
           "I03B",
           "PIA"
         ],
-        "status": "pending",
+        "status": "delivered",
         "evidence": [
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941",
-          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md"
+          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -23919,8 +24104,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -24533,8 +24720,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -24585,11 +24774,12 @@
           "I03B",
           "PIA"
         ],
-        "status": "pending",
+        "status": "delivered",
         "evidence": [
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941",
-          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md"
+          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -24671,8 +24861,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -24693,8 +24885,10 @@
         "packages": [
           "PIA"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -25058,14 +25252,15 @@
           "PI0",
           "PIA"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/accurate-material-references/evidence/final-product-849/final-review-849.md",
           "openspec/changes/accurate-material-references/result.md",
           "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688",
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ],
         "note": "原独立战略讨论owner/专业执行结构由CA覆盖，Case-S轻编辑/准确版/来源本地接缝已核。管理讨论统一官方Pi仍由PI0/PIA继续，未安装/调用Pi，不声明Runtime复用已交付；原旧验证及访问粒度保留。 REFS本地材料消费已交付；整行仍partial，市场或统一Pi消费者按原责任继续。"
       }
@@ -25254,8 +25449,10 @@
           "PIA",
           "CLOUDMCP"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -25554,8 +25751,10 @@
           "MAIL",
           "PIA"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/management-assistant/result.md"
+        ]
       },
       {
         "id": "CA02",
@@ -25885,10 +26084,11 @@
           "SEM",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/semantic-index/source-matrix.md",
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/management-assistant/result.md"
         ]
       },
       {

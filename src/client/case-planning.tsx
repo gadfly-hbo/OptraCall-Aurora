@@ -21,7 +21,7 @@ const states = { pending:'待核对',done:'已人工确认完成',cancelled:'已
 type Fields = { name:string;dueDate:string;note:string;content:string;reason:string;basis:string };
 type Payload = Record<string,unknown> & {operationId:string};
 type Draft = {materials?:MaterialSelection[];version:1;workspaceId:string;caseId:string;action:CasePlanningAction;recordId:string|null;recordVersion:number;revision:number;round:number;fields:Fields;baseFields?:Fields;readError?:true;editorId?:string;sourceKey:string;pending:Payload|null};
-type Request = {action:CasePlanningAction;record?:CasePlanningRecord;useTemplate?:boolean;immediate?:boolean;recovery?:Draft};
+type Request = {proposal?:import('./assistant-destinations.ts').Preparation;action:CasePlanningAction;record?:CasePlanningRecord;useTemplate?:boolean;immediate?:boolean;recovery?:Draft};
 const actions:CasePlanningAction[]=['create_node','edit_node','correct_node','complete_node','uncomplete_node','cancel_node','restore_node','save_agreement'];
 const newWork=(action:CasePlanningAction)=>['create_node','edit_node','restore_node','save_agreement'].includes(action);
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u.test(v);
@@ -93,9 +93,9 @@ function CasePlanningForm({item,request:req,canNew,onClose,onSaved,onContextChan
   const editorId=useRef(crypto.randomUUID());
   const[initial]=useState<Draft>(()=>{
     if(req.recovery)return req.recovery;
-    const r=req.record,sourceKey=`aurora.case-plan-draft.${item.workspaceId}.${item.id}.${req.action}.${r?.id??'new'}.v${r?.version??0}.round${item.round}`;
+    const r=req.record,sourceKey=`aurora.case-plan-draft.${item.workspaceId}.${item.id}.${req.action}.${r?.id??'new'}.v${r?.version??0}.round${item.round}${req.proposal?'.pi.'+req.proposal.id:''}`;
     const fallback:Draft={version:1,workspaceId:item.workspaceId,caseId:item.id,action:req.action,recordId:r?.id??null,recordVersion:r?.version??0,revision:item.revision,round:item.round,sourceKey,pending:null,...(r?.materials?.length?{materials:r.materials.map(m=>({reference:m.reference,range:m.range}))}:{}),
-      fields:{name:r?.name??'',dueDate:r?.dueDate??'',note:r?.content??'',content:req.useTemplate?template:r?.content??'',reason:'',basis:''}};
+      fields:{name:req.proposal?.title??r?.name??'',dueDate:r?.dueDate??'',note:req.proposal?.text??r?.content??'',content:req.proposal?.text??(req.useTemplate?template:r?.content??''),reason:'',basis:''}};
     try{const pending=pendingDrafts(item.workspaceId).drafts.find(d=>d.caseId===item.id&&d.action===req.action&&d.recordId===fallback.recordId);if(pending)return pending;
       const raw=localStorage.getItem(sourceKey);if(raw!==null){const draft=parseDraft(JSON.parse(raw),item.workspaceId);if(draft&&draft.caseId===item.id&&draft.action===req.action&&draft.recordId===fallback.recordId&&draft.round===item.round&&draft.recordVersion===fallback.recordVersion)return draft;return {...fallback,readError:true};}
     }catch{return {...fallback,readError:true};}return fallback;

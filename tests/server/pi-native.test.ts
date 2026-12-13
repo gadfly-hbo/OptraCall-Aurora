@@ -77,3 +77,40 @@ test('DM20/IN03 native conversation resumes its own messages and tools, refuses 
  assert.deepEqual(readFileSync(file),Buffer.concat([original,Buffer.from('{')]));
  assert.equal(calls.length,4);
 });
+
+test('A02/A08 scoped native replay isolates old tools; read and forget validate the bound owner',async t=>{
+ const dir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-native-')));
+ const calls:string[]=[],credentialFile=join(dir,'test-ref');
+ writeFileSync(credentialFile,randomUUID(),{mode:0o600});
+ const provider=createServer(async(req,res)=>{
+  const parts=[];for await(const part of req)parts.push(part);
+  calls.push(Buffer.concat(parts).toString());
+  res.writeHead(200,{'Content-Type':'text/event-stream'});
+  for(const [delta,finish_reason] of [[{role:'assistant',content:'自然回复'+calls.length},null],[{},'stop']])
+   res.write('data: '+JSON.stringify({id:'message',object:'chat.completion.chunk',model:'sample',choices:[{index:0,delta,finish_reason}]})+'\n\n');
+  res.end('data: [DONE]\n\n');
+ });
+ await new Promise<void>(resolve=>provider.listen(0,'127.0.0.1',resolve));
+ const address=provider.address();assert(address&&typeof address!=='string');
+ const connection=hostRoutes({AURORA_COMPATIBLE_BASE_URL:'http://127.0.0.1:'+address.port+'/v1',AURORA_COMPATIBLE_MODEL:'sample',AURORA_COMPATIBLE_CREDENTIAL_FILE:credentialFile})[1]!;
+ const api=createManagementSessions(dir,randomUUID(),'local:815',()=>({provider:connection.provider,model:'sample',revision:1,connection,credential:connection.credential.read(connection.provider,connection.baseUrl)}));
+ t.after(async()=>{await api.close();provider.closeAllConnections();provider.close();rmSync(dir,{recursive:true,force:true});});
+ const identity={kind:'goal' as const,object:randomUUID(),conversation:randomUUID(),version:2};
+ const first=randomUUID(),second=randomUUID();
+ await api.port.start(api.bind(identity,false,{systemPrompt:'test',range:'first'}),first,'甲方未授权旧内容');
+ const token=api.bind(identity,true,{systemPrompt:'test',range:'second'});
+ await api.port.start(token,second,'新范围');
+ assert(!calls[1]!.includes('甲方未授权旧内容'));
+ assert(!calls[1]!.includes('自然回复1'));
+ assert.deepEqual(await api.history(identity),[
+  {operationId:first,question:'甲方未授权旧内容',answer:'自然回复1'},
+  {operationId:second,question:'新范围',answer:'自然回复2'}]);
+ assert.deepEqual(await api.history({...identity,version:1}),[]);
+ const file=join(dir,readdirSync(dir,{recursive:true,encoding:'utf8'}).find(x=>x.endsWith('.jsonl'))!);
+ linkSync(file,file+'.alias');
+ assert.throws(()=>api.forget(identity),/HISTORY/);
+ rmSync(file+'.alias');
+ api.forget(identity);
+ assert.deepEqual(await api.history(identity),[]);
+ assert.equal(calls.length,2);
+});

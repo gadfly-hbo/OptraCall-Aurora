@@ -1,0 +1,56 @@
+import type {Activity,AssistantView,Thread,Topic} from '../shared/assistant.ts';
+export function assistantClient(workspaceId:string,actorId:string){
+ async function post(conversation:string,action:string,data:object={}){
+  const response=await fetch('/api/assistant/'+action,{method:'POST',headers:{'X-Aurora-Request':'1','Content-Type':'application/json'},
+   body:JSON.stringify({workspaceId,actorId,conversation,...data})});
+  const result=await response.json();
+  if(!response.ok)throw Error(result?.error?.code??'UNKNOWN');
+  return result;
+ }
+ return {
+  async headlines(ids:string[]):Promise<Record<string,string>>{
+   const result=await post('','headlines',{ids});
+   if(!Array.isArray(result.items))throw Error('UNKNOWN');
+   return Object.fromEntries(result.items.map(({id,title}:{id:string;title:string})=>[id,title]));
+  },
+  async list():Promise<Pick<Thread,'conversation'|'target'|'updatedAt'>[]>{
+   const result=await post('','list');
+   if(!Array.isArray(result.threads))throw Error('UNKNOWN');
+   return result.threads;
+  },
+  async activity(c:string,operationId:string):Promise<Activity[]>{
+   const result=await post(c,'activity',{operationId});
+   if(result.operationId!==operationId||!Array.isArray(result.activity))throw Error('UNKNOWN');
+   return result.activity;
+  },
+  async open(target:Topic,fresh=false){
+   const match=!fresh&&(await this.list()).find(t=>sameTopic(t.target,target));
+   return match?this.request(match.conversation):this.request(crypto.randomUUID(),'create',{target});
+  },
+  async request(c:string,action='view',data:object={}):Promise<AssistantView>{
+   const value=await post(c,action,data);
+   if(value?.contract!=='aurora.assistant/1'||value.thread?.conversation!==c||!Array.isArray(value.turns)||
+      !Array.isArray(value.exchanges)||!Array.isArray(value.catalog))throw Error('UNKNOWN');
+   return value;
+  },
+  async forget(view:AssistantView){
+   if(!(await post(view.thread.conversation,'forget',{revision:view.thread.revision})).forgotten)throw Error('UNKNOWN');
+  }
+ };
+}
+export function sameTopic(x:Topic,y:Topic){
+ return x.kind===y.kind&&x.object===y.object&&x.version===y.version&&x.part===y.part&&x.record===y.record&&x.revision===y.revision;
+}
+export const topics={workspace:'工作空间',case:'Case',task:'任务',goal:'目标',knowledge:'知识'};
+export const levels={metadata:'仅元数据',full:'全文',excerpt:'节选',summary:'摘要',missing:'准确版缺失',denied:'提供权待核对',unavailable:'暂不可读'};
+export function assistantError(e:unknown){
+ const code=e instanceof Error?e.message:String(e);
+ const messages:Record<string,string>={
+  STORAGE_UNKNOWN:'写入结果待核对，请重新读取原操作。',REVISION_CONFLICT:'内容、配置或资料范围已变化。原输入已保留，请重新核对。',
+  INVALID_INPUT:'请核对输入、选段及当前对象。',FORBIDDEN:'当前没有读取或操作权限。',HISTORY:'原生历史暂不可用，已保留原记录。',
+  AUTH:'认证失败，请检查凭据。',MODEL:'请核对已保存的模型。',CREDENTIAL:'Host 无法读取专用凭据。',NETWORK:'网络未连通，请检查连接。',
+  QUOTA:'模型服务限额。',BALANCE:'模型服务余额不足。',CANCELLED:'本轮已停止。已完成的修改仍保留，外部任务不受影响。',
+  SOURCE_CHANGED:'来源已变化或不可读，保留原记录。',INVALID_STATE:'原操作待核对，暂不能继续。',NOT_FOUND:'当前对象或准确版本未找到。'
+ };
+ return messages[code]??'本轮结果未能核实，已保留输入。请重读记录，避免重复提交。';
+}

@@ -159,3 +159,20 @@ export function contextTool(read:()=>Promise<string>,ctx:Context):NonNullable<To
    return {content:[{type:'text',text}],details:{}};
   }};
 }
+
+/** Only registered management tools, with server-supplied descriptors. No provider or file capability. */
+export function managementTool(tool:import('./port.ts').ManagementTool,ctx:Context):NonNullable<Tools>[number]{
+ const fields=Object.keys(tool.fields).sort();
+ const properties=Object.fromEntries(fields.map(name=>[name,{type:'string',description:tool.fields[name]}]));
+ return {name:tool.name,label:tool.name,description:tool.description,
+  parameters:{type:'object',properties,required:fields,additionalProperties:false} as unknown as NonNullable<Tools>[number]['parameters'],
+  async execute(_call,params,signal){
+   if(!ctx.isCurrent()||signal?.aborted)throw Error('CANCELLED');
+   const data=params as Record<string,string>;
+   if(!data||Object.keys(data).sort().join()!==fields.join()||fields.some(k=>typeof data[k]!=='string'))throw Error('参数错误');
+   let text:string;
+   try{text=await tool.run(data,signal??ctx.signal);}catch{throw Error('操作未确认，来源、权限或基准可能变化。请核对实际回执，不要重复发起。');}
+   if(!ctx.isCurrent()||signal?.aborted)throw Error('CANCELLED');
+   return {content:[{type:'text',text}],details:{}};
+  }};
+}

@@ -1,3 +1,4 @@
+import {createAssistantIndex,type TurnReceipt} from './assistant-index.ts';
 import type {SavedModel,CheckReceipt} from '../shared/model-settings.ts';
 import {createModelSettings} from './model-settings.ts';
 import {readMailbox} from './mail.ts';
@@ -66,7 +67,7 @@ import type {
   EditRootInput, LifecycleInput, CloseRootInput, CaseStatusInput, RootClosure,
 } from '../shared/root-contracts.ts';
 
-export type RootStoredResult = SavedModel | CheckReceipt | SettingsReceipt | WorkspaceRenameReceipt | CaseMaterialReceipt | GoalManagementReceipt | KnowledgeReceptionReceipt | KnowledgeReceptionItemReceipt | PackageMaterialReceipt | KnowledgeManagementReceipt | KnowledgeReceipt | AcceptanceReceipt | GapCommunicationReceipt | DeliveryReceipt | SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
+export type RootStoredResult = TurnReceipt | SavedModel | CheckReceipt | SettingsReceipt | WorkspaceRenameReceipt | CaseMaterialReceipt | GoalManagementReceipt | KnowledgeReceptionReceipt | KnowledgeReceptionItemReceipt | PackageMaterialReceipt | KnowledgeManagementReceipt | KnowledgeReceipt | AcceptanceReceipt | GapCommunicationReceipt | DeliveryReceipt | SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
 export type RootErrorCode = 'PROJECT_RETIRED' | 'INVALID_INPUT' | 'FORBIDDEN' | 'NOT_FOUND' | 'PARENT_CLOSED'
   | 'REVISION_CONFLICT' | 'OPERATION_CONFLICT' | 'STORAGE_UNKNOWN' | 'INVALID_STATE';
 export class RootCommandError extends Error {
@@ -173,6 +174,7 @@ export interface RootCommands {
   mailbox(workspaceId:string):MailDirectory;
   workspaceHub(workspaceId:string):WorkspaceHub;
   workspaceSearch(workspaceId:string,query:Partial<WorkspaceSearchQuery>):WorkspaceSearchResult;
+  readonly assistant:ReturnType<typeof createAssistantIndex>;
   readonly modelSettings:ReturnType<typeof createModelSettings>;
   readonly localSettings:ReturnType<typeof createLocalSettings>;
   readonly workspaceSettings:WorkspaceSettingsCommands;
@@ -383,6 +385,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     workspaceHub(space){scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});},
     mailbox(space){scope(space);return readMailbox({list:(_kind,space)=>{scope(space);return repos.task.list();},fail,tasks:taskManagement,deliveries,collaboration,workspaceHub:space=>{scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});}},createWorkspaceSettings(db,{workspaceId,scope,uuid,text,fail,operation}).read(space).workspace,actor,db);},
     workspaceSearch(space,query){scope(space);return readWorkspaceSearch(db,workspaceId,query,fail);},
+    assistant:createAssistantIndex(db,{workspaceId,scope,actor,fail,operation}),
     modelSettings:createModelSettings(db,{workspaceId,scope,actor,fail,operation}),
     localSettings:createLocalSettings(db,{scope,actor,fail,operation}),
     workspaceSettings:createWorkspaceSettings(db,{workspaceId,scope,uuid,text,fail,operation}),

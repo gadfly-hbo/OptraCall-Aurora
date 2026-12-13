@@ -31,7 +31,7 @@ export interface BriefCommands {
   history(workspaceId:string,id:string,before?:number):BriefHistory;
   caseAgreementUsage(workspaceId:string,caseId:string,recordId:string,version:number):BriefCaseAgreementUsage;
   agreementUsage(workspaceId:string,projectId:string,recordId:string,version:number):BriefAgreementUsage;
-  saveMaterialDraft(input:BriefDraftInput,options?:{signal?:AbortSignal}):Promise<BriefReceipt>;
+  saveMaterialDraft(input:BriefDraftInput,options?:{signal?:AbortSignal;checkCurrent?:boolean}):Promise<BriefReceipt>;
   saveMaterialVersion(input:BriefSaveInput,options?:{signal?:AbortSignal}):Promise<BriefReceipt>;
   saveDraft(input:BriefDraftInput):BriefReceipt;
   save(input:BriefSaveInput):BriefReceipt;
@@ -41,3 +41,5 @@ export interface BriefHistory {contract:'aurora.brief-history/1';item:TaskRoot;v
 export interface BriefAgreementUsage {contract:'aurora.brief-agreement-usage/1';workspaceId:string;projectId:string;recordId:string;version:number;tasks:{task:TaskRoot;versions:number[]}[]}
 
 export interface BriefCaseAgreementUsage {contract:'aurora.brief-case-agreement-usage/1';workspaceId:string;caseId:string;recordId:string;version:number;tasks:{task:TaskRoot;versions:number[]}[]}
+
+export function briefSelection(r:BriefSelection|BriefReference):BriefSelection{return r.kind==='input'?{kind:r.kind,workspaceId:r.workspaceId,id:r.id,title:r.title,note:r.note,url:r.url}:{kind:r.kind,workspaceId:r.workspaceId,caseId:r.caseId,recordId:r.recordId,version:r.version,...(r.kind==='agreement'?{projectId:r.projectId}:{})} as BriefSelection;}

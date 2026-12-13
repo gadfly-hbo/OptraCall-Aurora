@@ -1,0 +1,83 @@
+[
+  {
+    "path": "src/host/personal-source-governance.ts",
+    "sha256": "1db4185ae3dbfe6132fe70d9cb0802c89ad9c249dd3bf53218be1d5c3041b925",
+    "expected": "1db4185ae3dbfe6132fe70d9cb0802c89ad9c249dd3bf53218be1d5c3041b925",
+    "ok": true,
+    "blob": "a77d8a2052ca914dd324a7c42416181538aa40a2",
+    "size": 6069,
+    "head": "418a8f8a2d6c627cd1984a4e87924b1349228bb2"
+  },
+  {
+    "path": "src/host/ui/ConversationDrawer.tsx",
+    "sha256": "24f77ab152899cf0a53e3a34ccd0ecb0bcc94e6b6dc97e394b352eafe6e4303e",
+    "expected": "24f77ab152899cf0a53e3a34ccd0ecb0bcc94e6b6dc97e394b352eafe6e4303e",
+    "ok": true,
+    "blob": "6ccbf38eb319e654a319cb06f284cba3ed7c2c6a",
+    "size": 4360,
+    "head": "418a8f8a2d6c627cd1984a4e87924b1349228bb2"
+  },
+  {
+    "path": "src/host/ui/StrategyDiscussionReply.tsx",
+    "sha256": "2feb23474f8447335d0740574c0c23a2bf284292d8e3e7f39876e72b95e3066f",
+    "expected": "2feb23474f8447335d0740574c0c23a2bf284292d8e3e7f39876e72b95e3066f",
+    "ok": true,
+    "blob": "d334a89cb36c745f57dc81fc94cc95a24d454724",
+    "size": 6205,
+    "head": "418a8f8a2d6c627cd1984a4e87924b1349228bb2"
+  },
+  {
+    "path": "src/host/ui/conversation-collapse.tsx",
+    "sha256": "a48b4bdee660c8354d1974dec6de1540ab2f66c82e77f2d46f950387c10ffd32",
+    "expected": "a48b4bdee660c8354d1974dec6de1540ab2f66c82e77f2d46f950387c10ffd32",
+    "ok": true,
+    "blob": "90c3c6b4acaad681505a348b59685fa1b036cc6e",
+    "size": 14240,
+    "head": "418a8f8a2d6c627cd1984a4e87924b1349228bb2"
+  },
+  {
+    "path": "src/host/ui/runtime-client.ts",
+    "sha256": "67d3f38133b95a3ed2fa7fd29fe8c8b8d4cbd5033c884ea4722c16850297761a",
+    "expected": "67d3f38133b95a3ed2fa7fd29fe8c8b8d4cbd5033c884ea4722c16850297761a",
+    "ok": true,
+    "blob": "4e8f334a67562103d1766a09bca17cc6b41e69b4",
+    "size": 28118,
+    "head": "418a8f8a2d6c627cd1984a4e87924b1349228bb2"
+  },
+  {
+    "path": "src/host/strategy-discussion-store.ts",
+    "sha256": "cdccca8a6c0e4ac903b6bfd5d07fb0b1de768a5349d0b5d4a9c6edd425597c58",
+    "expected": "cdccca8a6c0e4ac903b6bfd5d07fb0b1de768a5349d0b5d4a9c6edd425597c58",
+    "ok": true,
+    "blob": "bef0d8b82956bf1ee7e4f67f14bc85c4c1b293b3",
+    "size": 7011,
+    "head": "418a8f8a2d6c627cd1984a4e87924b1349228bb2"
+  },
+  {
+    "path": "src/host/strategy-map-store.ts",
+    "sha256": "b6cd271fe10bdeb2e137ac243cb14baadd66b69cbba683070cd97651f6cdcabd",
+    "expected": "b6cd271fe10bdeb2e137ac243cb14baadd66b69cbba683070cd97651f6cdcabd",
+    "ok": true,
+    "blob": "6bb88d4e6915ebd8c1858be44c98d1c7252fc960",
+    "size": 14070,
+    "head": "418a8f8a2d6c627cd1984a4e87924b1349228bb2"
+  },
+  {
+    "path": "src/agent/events.ts",
+    "sha256": "51f7df714af9e65d364d7c7266d4b4fb24e25d5a4a58e064341f8f045a09feb2",
+    "expected": "51f7df714af9e65d364d7c7266d4b4fb24e25d5a4a58e064341f8f045a09feb2",
+    "ok": true,
+    "blob": "da8b2efc607fd7e4107c21f70e7acd7aef68e0df",
+    "size": 372,
+    "head": "418a8f8a2d6c627cd1984a4e87924b1349228bb2"
+  },
+  {
+    "path": "src/agent/sdk.ts",
+    "sha256": "3707010ce40099bba80a64232699211a64ac1d389d5d4d5c688d5032553abc8d",
+    "expected": "3707010ce40099bba80a64232699211a64ac1d389d5d4d5c688d5032553abc8d",
+    "ok": true,
+    "blob": "090e6f302fadb2332637093d329ba2f073394dd9",
+    "size": 2090,
+    "head": "418a8f8a2d6c627cd1984a4e87924b1349228bb2"
+  }
+]

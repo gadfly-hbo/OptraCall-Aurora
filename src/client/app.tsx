@@ -1,3 +1,6 @@
+import {createAcceptanceClient} from './acceptance-api.ts';
+import {AssistantDestinations,useDestination,prepareAt,requireDraft} from './assistant-destinations.ts';
+import {Assistant,AssistantEntry,OpenAssistant,type Start} from './assistant.tsx';
 import {formatWorkspaceTime as formatTime} from './workspace-time.ts';
 import {caseWorkOrder} from './workspace-case-work.ts';
 import {WorkspaceCaseWork} from './workspace-case-overview.tsx';
@@ -35,7 +38,7 @@ import { createRoot } from 'react-dom/client';
 import type { CaseRoot, ProjectRoot, RootEvent, TaskRoot } from '../shared/root-contracts.ts';
 import type { TaskDirectory } from '../shared/task-contracts.ts';
 import {TaskRoute,TaskPanel} from './tasks.tsx';
-import {TaskForm,TaskPendingRecovery,readTaskPending} from './task-forms.tsx';
+import {TaskForm,TaskPendingRecovery,readTaskPending,hasCandidateDraft} from './task-forms.tsx';
 import type {TaskFormRequest} from './task-forms.tsx';
 import type { ManagementDirectory, ManagementDetail } from '../shared/management-contracts.ts';
 import { createManagementClient, ManagementClientError } from './management-api.ts';
@@ -199,6 +202,23 @@ function DetailPage({ detail, navigate, form, pinned, togglePin, status, busy, r
       ? { total: nodeView.milestones.length, unfinished: nodeView.milestones.filter(n => n.state === 'pending').length }
       : detail.item.revision === item.revision ? detail.milestoneSummary ?? null : null,
   } : {...detail,item,milestoneSummary:planning.view&&!planning.error&&planning.view.item.revision===item.revision?{total:planning.view.milestones.length,unfinished:planning.view.milestones.filter(n=>n.state==='pending').length}:null};
+  useDestination((t,s)=>{
+    if(item.kind!=='case'||t.kind!=='case'||item.id!==t.object||t.part||item.revision!==t.version||!editable)return false;
+    if((s.kind==='decision'||s.kind==='feedback')&&records.view&&!records.error){
+      requireDraft(s,`aurora.record-draft.${item.workspaceId}.${item.id}.${s.kind}.create.new.v0.selected0.round${item.round}`);
+      records.open({action:'create',kind:s.kind,proposal:s});return true;
+    }
+    if((s.kind==='agreement'||s.kind==='milestone')&&planning.writable){
+      const record=s.kind==='agreement'?planning.view?.agreement:undefined;
+      const action=s.kind==='agreement'?'save_agreement':'create_node';
+      requireDraft(s,`aurora.case-plan-draft.${item.workspaceId}.${item.id}.${action}.${record?.id??'new'}.v${record?.version??0}.round${item.round}`);
+      planning.open({action,...(record?{record}:{}),proposal:s});return true;
+    }
+    if(s.kind==='case'){
+      requireDraft(s,`aurora.draft.${item.workspaceId}.case.edit.${item.id}.round.${item.round}:0`);
+      form({kind:'case',mode:'edit',item,detail:formDetail,proposal:s});return true;}
+    return false;
+  });
   function pickTab(value: string) { if(value==='tasks'){navigate(taskQuery(item));return;}setTab(value); savePreference(key, value); }
   const edit = () => form({ kind: item.kind, mode: editable ? 'edit' : 'correct', item, detail: formDetail });
   const lifecycle = (mode: 'close' | 'reopen') => form({ kind: item.kind, mode, item, detail: formDetail });
@@ -211,7 +231,7 @@ function DetailPage({ detail, navigate, form, pinned, togglePin, status, busy, r
   return <>
     {strategyRequested&&!strategyAddressValid&&<p className="callout warning" role="alert">原准确策略定位无效，未用当前版替换。</p>}{strategyAddressValid&&<CaseStrategyReader w={item.workspaceId} caseId={item.id} id={strategyId!} number={strategyVersion} close={()=>changeStrategyAddress(null)} readVersion={n=>changeStrategyAddress(n)}/>}
     <div className="breadcrumbs"><button onClick={() => navigate(item.kind === 'case' ? '/cases' : '/cases?type=projects')}>{item.kind === 'case' ? 'Decision Case' : '全部项目'}</button><Icon name="chevron" size={12}/>{detail.parent && <><button onClick={() => navigate(`/cases/${detail.parent!.id}`)}>{detail.parent.name}</button><Icon name="chevron" size={12}/></>}<span>{item.code}</span></div>
-    <header className="detail-heading"><div><div className="detail-labels"><Status item={item}/><span className={`priority priority-${item.priority}`}><i/>{priorityLabels[item.priority]}</span><span className="code">{item.code}</span><span className="round-label">第 {item.round} 轮推进</span></div><h1>{item.name}</h1><div className="detail-meta"><Person name={item.owner?.name}/><time title={item.updatedAt}>最近变化 {formatTime(item.updatedAt)}</time><button className="text-link small" disabled={planning.stale||planning.saving} onClick={edit}>{editable?'编辑事项':'名称纠错'}</button></div></div><div className="heading-actions"><button className="btn secondary" title={unavailable} disabled><Icon name="sparkle"/>Case助手</button><button className="btn primary" disabled={!editable} onClick={()=>taskForm({mode:'create',caseId:item.id})}><Icon name="plus"/>新建任务</button></div></header>
+    <header className="detail-heading"><div><div className="detail-labels"><Status item={item}/><span className={`priority priority-${item.priority}`}><i/>{priorityLabels[item.priority]}</span><span className="code">{item.code}</span><span className="round-label">第 {item.round} 轮推进</span></div><h1>{item.name}</h1><div className="detail-meta"><Person name={item.owner?.name}/><time title={item.updatedAt}>最近变化 {formatTime(item.updatedAt)}</time><button className="text-link small" disabled={planning.stale||planning.saving} onClick={edit}>{editable?'编辑事项':'名称纠错'}</button></div></div><div className="heading-actions"><AssistantEntry target={{kind:'case',object:item.id,version:item.revision}}>Case助手</AssistantEntry><button className="btn primary" disabled={!editable} onClick={()=>taskForm({mode:'create',caseId:item.id})}><Icon name="plus"/>新建任务</button></div></header>
     {closed && <div className="closed-banner"><Icon name="case" size={19}/><div><strong>已结束 · {closure?.outcome === 'terminated' ? '终止' : closure?.outcome === 'completed' ? '完成' : '结束类型待核对'}</strong><p>{closure?.reason ?? '结束依据暂不可得。'} 既有工作和历史继续保留。</p></div><button className="btn secondary small" disabled={!closure || !!parentClosed || projectRecords.parentUnavailable || projectRecords.stale || projectRecords.saving} title={parentClosed ? '先重新推进所属 Case' : projectRecords.parentUnavailable ? '先核对所属 Case 状态' : undefined} onClick={() => lifecycle('reopen')}>{item.kind === 'case' ? '重新推进 Case' : '恢复项目'}</button></div>}
 
     <>
@@ -252,6 +272,9 @@ function App() {
   const locationRestored=useRef(false);
   const mailRoute=path.startsWith('/mail');
   const [form, setForm] = useState<FormRequest | null>(null);
+  const [destinations]=useState<import('./assistant-destinations.ts').Destinations>(()=>({forms:new Set()}));
+  const [assistant,launch]=useState<Start|null>(null);
+  const [panelId,replacePanel]=useState(0);
   const [taskForm,setTaskForm]=useState<TaskFormRequest|null>(null);
   const [taskReceipts,setTaskReceipts]=useState<Record<string,TaskRoot>>({});
   const [taskMetadata,setTaskMetadata]=useState<TaskDirectory|null>(null);
@@ -380,7 +403,14 @@ function App() {
     history.replaceState({from:path},'','/settings');
   }
   const goBack = () => nav(settingsRoute ? (typeof history.state?.from==='string'&&validProductLocation(history.state.from)?history.state.from:'/mail') : taskRoute?'/tasks':current?.item.kind === 'project' && current.parent ? `/cases/${current.parent.id}` : '/cases');
-  return <WorkspaceHubContext.Provider value={{...hub,open:query=>{setReminders(query??{});hub.retry();}}}><ProductNavigation.Provider value={target=>nav(target,{focus:false})}><a className="skip-link" href="#main-content">跳到主要内容</a><div className={`app-shell mail-app ${collapsed?'sidebar-collapsed':''}`}>
+  const selectedTask=taskMetadata?.tasks.find(x=>path.split('?')[0]==='/tasks/'+x.item.id)?.item;
+  const activeObject=current?.item.kind==='case'?current.item:selectedTask;
+  const assistantQuery=new URLSearchParams(path.split('?')[1]);
+  const topicId=knowledgeRoute?assistantQuery.get('asset'):goalRoute?assistantQuery.get('goal'):null;
+  const topicVersion=Number(assistantQuery.get('version'));
+  const exactTopic:import('../shared/assistant.ts').Topic|null=topicId&&Number.isSafeInteger(topicVersion)&&topicVersion>0?
+   {kind:knowledgeRoute?'knowledge':'goal',object:topicId,version:topicVersion}:null;
+  return <AssistantDestinations.Provider value={destinations}><OpenAssistant.Provider value={options=>{replacePanel(n=>n+1);launch(options);}}><WorkspaceHubContext.Provider value={{...hub,open:query=>{setReminders(query??{});hub.retry();}}}><ProductNavigation.Provider value={target=>nav(target,{focus:false})}><a className="skip-link" href="#main-content">跳到主要内容</a><div className={`app-shell mail-app ${collapsed?'sidebar-collapsed':''}`}>
     {menu && <button className="sidebar-scrim" aria-label="关闭导航背景" onClick={() => setMenu(false)}/>}
     <aside className={`sidebar ${menu ? 'is-open' : ''}`} aria-label="主要导航"><div className="brand"><span className="brand-mark"><span/><i/></span><div><strong>OptraCall <em>Aurora</em></strong><span>持续做出更好的决策</span></div><button className="icon-btn sidebar-close" aria-label="关闭导航" onClick={() => setMenu(false)}><Icon name="close"/></button></div>
       <button type="button" className="workspace-switcher" aria-label="本地工作空间资料" disabled={!directory} onClick={()=>setWorkspaceDialog({})}><span className="workspace-avatar">{directory?.workspace.name.slice(0,1)??'A'}</span><span><strong>{directory?.workspace.name??'本地工作空间'}</strong><small>本地工作空间</small></span></button>
@@ -403,7 +433,7 @@ function App() {
         {taskFormDirectory&&<BriefPendingRecovery workspaceId={taskFormDirectory.workspace.id} actorId={taskFormDirectory.actor.id} onRecover={(id,op)=>nav(`/tasks/${id}?briefRecovery=${op}`)}/>}
         {taskFormDirectory&&<CollaborationPendingRecovery workspaceId={taskFormDirectory.workspace.id} actorId={taskFormDirectory.actor.id} onRecover={(id,op)=>nav(`/tasks/${id}?handoffRecovery=${op}`)}/>}
         {settingsRoute&&directory&&<SettingsPage key={directory.workspace.id+directory.actor.id} workspace={directory.workspace} actor={directory.actor} theme={theme} appearance={()=>{setThemeDraft(theme);setThemeDialog(true);}}/>}
-        {helpRoute&&directory&&<WorkspaceHelp navigate={nav} createTask={()=>setTaskForm({mode:'create'})} createCase={()=>setForm({kind:'case',mode:'create'})}/>}
+        {helpRoute&&directory&&<WorkspaceHelp key={path} navigate={nav} createTask={()=>setTaskForm({mode:'create'})} createCase={()=>setForm({kind:'case',mode:'create'})}/>}
         {knowledgeRoute&&directory&&<KnowledgePage key={directory.workspace.id} workspaceId={directory.workspace.id} path={path} navigate={nav} refresh={refresh} verified={!directoryError}/>}
         {starRoute&&directory&&<DecisionMapPage key={directory.workspace.id} workspaceId={directory.workspace.id} refresh={refresh} navigate={nav} appearance={()=>{setThemeDraft(theme);setThemeDialog(true);}}/>}
         {goalRoute&&directory&&<GoalsPage workspaceId={directory.workspace.id} navigate={nav} path={path} revision={refresh} form={setTaskForm} caseForm={setForm}/>}
@@ -413,7 +443,7 @@ function App() {
         {directory && !settingsRoute && !helpRoute && !knowledgeRoute && !starRoute && !goalRoute && !taskRoute && !mailRoute && !route && <Directory key={type} data={directory} type={type} path={path} navigate={nav} pinned={pinned} createTask={()=>setTaskForm({mode:'create'})} create={() => setForm({ kind: 'case', mode: 'create' })}/>}
         {directory && route && <>{detailError && <ErrorNotice error={detailError} retry={() => setRefresh(n => n + 1)}/>}{current ? <DetailPage key={current.item.id} detail={current} navigate={nav} form={setForm} pinned={pinned.includes(current.item.id)} togglePin={togglePin} status={(value, revision) => { void setStatus({value, revision}); }} busy={busy || !!quickPending} actorName={directory.actor.name} taskForm={setTaskForm} refresh={refresh} recoveryKey={path.split('?')[1] ?? ''} recordsChanged={() => setRefresh(n => n + 1)}/> : !detailError && <p role="status" className="loading">正在读取详情…</p>}</>}
       </main>
-    </div>{!settingsRoute&&<button className="ai-fab" disabled title={unavailable}><Icon name="sparkle"/>AI 助手</button>}
+    </div>{!settingsRoute&&directory&&<AssistantEntry className="ai-fab aa-open"/>}
   </div>
     {form && directory && <ManagementForm key={`${form.kind}:${form.mode}:${form.item?.id??form.parent?.id??'new'}:${form.goalOrigin?.goalId??''}:${form.goalOrigin?.version??''}:${form.pendingOperationId??''}`} request={form} directory={directory} onClose={() => setForm(null)} onSaved={(item, message) => { setForm(null); setRefresh(n => n + 1); nav(routeFor(item)); setNotice(message ?? '已保存到本地。'); }}/>
     }
@@ -423,7 +453,28 @@ function App() {
     {searchOpen&&directory&&<WorkspaceSearchDialog workspaceId={directory.workspace.id} name={directory.workspace.name} onClose={()=>setSearchOpen(false)} navigate={nav}/>}
     {workspaceDialog&&directory&&<WorkspaceRenameDialog key={workspaceDialog.recover?.input.operationId??'new'} w={directory.workspace.id} actor={directory.actor} {...(workspaceDialog.recover?{recover:workspaceDialog.recover}:{})} onClose={()=>setWorkspaceDialog(null)} onSaved={()=>{setWorkspaceDialog(null);setRefresh(n=>n+1);setNotice('空间名称已保存，本地记录保持。');}}/>}
     {themeDialog && <Dialog title="外观" description="保存在当前设备，不改变业务记录。" onClose={() => setThemeDialog(false)}><form onSubmit={event => { event.preventDefault(); const saved = saveDevicePreferences({theme:themeDraft}); setTheme(themeDraft); setThemeDialog(false); if (!saved) setNotice('外观已应用，但设备偏好暂未保存。'); }}><div className="dialog-body"><label className="field"><span>主题偏好</span><select name="theme" value={themeDraft} onChange={event => setThemeDraft(event.target.value as typeof themeDraft)}><option value="light">浅色</option><option value="dark">深色</option><option value="system">跟随系统</option></select></label></div><footer className="dialog-footer"><button className="btn secondary" type="button" onClick={() => setThemeDialog(false)}>取消</button><button className="btn primary" type="submit">应用外观</button></footer></form></Dialog>}
-  </ProductNavigation.Provider></WorkspaceHubContext.Provider>;
+    {directory&&assistant&&<Assistant start={assistant} key={directory.workspace.id+directory.actor.id+panelId} pins={pinned.flatMap(id=>{
+      const item=directory.cases.find(x=>x.id===id);
+      return item?[{id,name:item.name}]:[];
+     })} w={directory.workspace.id} workspace={directory.workspace.name} actor={directory.actor.id}
+     page={exactTopic??(activeObject?{kind:activeObject.kind,object:activeObject.id,version:activeObject.revision}:{kind:'workspace',object:directory.workspace.id,version:1})}
+     close={()=>launch(null)} navigate={nav} changed={()=>setRefresh(n=>n+1)}
+     prepare={async(t,s,text)=>{
+      if(s.kind!=='task'&&s.kind!=='reviewTask'){
+       return prepareAt(destinations,t,{...s,text},nav);
+      }
+      const request:TaskFormRequest={mode:'create',candidateId:s.id,name:s.title,initialBody:text,...(t.kind==='case'?{caseId:t.object}:{}),...(t.part==='strategy'&&t.record?{strategyId:t.record}:{})};
+      if(s.kind==='reviewTask'){
+       if(t.kind!=='task'||t.part!=='delivery'||!t.record)throw Error('INVALID_STATE');
+       if(s.state!=='prepared'){
+        const original=await createAcceptanceClient().prepare(directory.workspace.id,{taskId:t.object,deliveryId:t.record,version:t.version});
+        request.reviewOf={...original.source,expectedRevision:original.sourceRevision};
+       }
+      }
+      if(s.state==='prepared'&&!hasCandidateDraft(directory.workspace.id,request))throw Error('DRAFT_GONE');
+      setTaskForm(request);
+     }}/>}
+  </ProductNavigation.Provider></WorkspaceHubContext.Provider></OpenAssistant.Provider></AssistantDestinations.Provider>;
 }
 
 const initialTheme = devicePreferences().theme;

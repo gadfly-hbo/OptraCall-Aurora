@@ -1,3 +1,4 @@
+import {AssistantEntry} from './assistant.tsx';
 import {ModelSettings} from './model-settings.tsx';
 import {SemanticStatus} from './semantic-search.tsx';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
@@ -197,7 +198,8 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
       </ModelSettings>
      </form>}
     </Card>
-    <Card title="同一个管理助手" intro="本地任务和知识管理无需先配置模型。" status="尚未接入">
+    <Card title="同一个管理助手" intro="本地任务和知识管理无需先配置模型。" status="管理辅助">
+     <AssistantEntry target={{kind:'workspace',object:workspace.id,version:1}}>打开管理助手</AssistantEntry>
      <p>管理助手用于梳理背景、写清要求和准备草稿。研究、分析与交付由外部协作者完成。</p>
     </Card></>}
    {section===1&&<>

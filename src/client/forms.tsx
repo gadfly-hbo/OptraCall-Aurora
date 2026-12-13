@@ -13,7 +13,7 @@ import type { ManagementDetail, ManagementDirectory } from '../shared/management
 import { createManagementClient, ManagementClientError } from './management-api.ts';
 import { Dialog, errorText, savePreference } from './ui.tsx';
 
-export type FormRequest = { kind: 'case' | 'project'; mode: 'create' | 'edit' | 'correct' | 'close' | 'reopen'; item?: CaseRoot | ProjectRoot; parent?: CaseRoot; detail?: ManagementDetail;goalOrigin?:CaseGoalOrigin;pendingOperationId?:string };
+export type FormRequest = { proposal?:import('./assistant-destinations.ts').Preparation; kind: 'case' | 'project'; mode: 'create' | 'edit' | 'correct' | 'close' | 'reopen'; item?: CaseRoot | ProjectRoot; parent?: CaseRoot; detail?: ManagementDetail;goalOrigin?:CaseGoalOrigin;pendingOperationId?:string };
 type Fields = { name: string; background: string; expectedOutcome: string; scope: string; expectedDelivery: string; owner: string; dueDate: string; priority: string; reason: string; outcome: string;mainGoal?:string };
 type Pending = { path: string; payload: Record<string, unknown> & { operationId: string } };
 const api = createManagementClient();
@@ -36,12 +36,12 @@ export function ManagementForm({ request, directory, onClose, onSaved }: {
   const { mode, kind, item } = request;const navigate=useContext(ProductNavigation);
   const baseKey = `aurora.draft.${directory.workspace.id}.${kind}.${mode}.${item?.id ?? request.parent?.id ?? 'new'}${request.goalOrigin?`.goal.${request.goalOrigin.goalId}.v${request.goalOrigin.version}`:''}`;
   const context = `${item?.round ?? request.parent?.round ?? 0}:${kind === 'project' ? (request.parent ?? request.detail?.parent)?.round ?? 0 : 0}`;
-  const draftKey = `${baseKey}.round.${context}`;
+  const draftKey = `${baseKey}.round.${context}${request.proposal?'.pi.'+request.proposal.id:''}`;
   // A stable pending slot survives round changes; ordinary drafts stay in their exact round.
   const pendingKey = `${baseKey}.pending`;
   const [copyKey]=useState(()=>draftKey+'.copy.'+crypto.randomUUID());
   const [initial] = useState(() => {
-    const fallback = { initial: defaults(request, directory), values: defaults(request, directory), revision: item?.revision ?? 0, pending: null as Pending | null, context,sourceKey:draftKey,rawSource:null as string|null,unreadable:false};
+    const fallback = { initial: defaults(request, directory), values: {...defaults(request, directory),...(request.proposal?{background:request.proposal.text}:{})}, revision: item?.revision ?? 0, pending: null as Pending | null, context,sourceKey:draftKey,rawSource:null as string|null,unreadable:false};
     try {
       for (const storageKey of [...(request.pendingOperationId?[pendingKey+'.'+request.pendingOperationId]:[]),pendingKey,draftKey,baseKey]) {
         const rawSource=localStorage.getItem(storageKey);const draft:unknown=JSON.parse(rawSource??'null');

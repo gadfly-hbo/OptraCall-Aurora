@@ -18,3 +18,10 @@ export interface AgentSessionPort<Owner>{
  subscribe(ref:SessionRef<Owner>,listener:(event:SessionEvent)=>void):()=>void;
  stop(ref:SessionRef<Owner>,requestId:string):Promise<boolean>;
 }
+
+export interface ManagementTool {
+ name:'aurora_search_sources'|'aurora_prepare_draft'|'aurora_update_attribute';
+ description:string;
+ fields:Record<string,string>;
+ run(input:Record<string,string>,signal?:AbortSignal):Promise<string>;
+}
