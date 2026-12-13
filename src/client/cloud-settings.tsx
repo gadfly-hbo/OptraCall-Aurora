@@ -61,7 +61,7 @@ export function CloudSettings({w,a}:{w:string;a:string}){
  }
  useEffect(()=>{void reload();return ()=>{generation.current++;};},[w,a]);
  useEffect(()=>{
-  if(busy)return;
+  // Keep listening while a command is refreshing. A newer read supersedes its delayed snapshot.
   function changed(e:StorageEvent){
    if(e.storageArea===localStorage&&e.key?.startsWith(prefix)){
     notify('');confirm(undefined);void reload();
@@ -69,7 +69,7 @@ export function CloudSettings({w,a}:{w:string;a:string}){
   }
   window.addEventListener('storage',changed);
   return ()=>window.removeEventListener('storage',changed);
- },[prefix,busy]);
+ },[prefix]);
  const current=view?.current,revision=current?.revision??0;
  const uncertain=reading||busy||!!pending||!!error;
  const bound=!uncertain&&current&&current.state!=='disconnected'?current:null;
@@ -136,7 +136,7 @@ export function CloudSettings({w,a}:{w:string;a:string}){
     <div className="ol-actions"><button className="btn secondary" disabled={busy} onClick={()=>confirm(undefined)}>取消</button>
     <button className="btn primary" disabled={busy} onClick={()=>void execute(confirmation)}>{confirmation.action==='save'?'确认切换':'确认断开'}</button></div>
    </div>}
-   {pending&&!busy&&<div className="callout warning">有一项连接操作结果待核对。<button className="text-link" onClick={()=>void execute(pending,true)}>核对原操作</button>
+   {pending&&!busy&&!reading&&<div className="callout warning">有一项连接操作结果待核对。<button className="text-link" onClick={()=>void execute(pending,true)}>核对原操作</button>
     {retry&&<button className="text-link" onClick={()=>void execute(pending)}>重试原操作</button>}</div>}
    {conflict&&<p className="callout warning">已有其他窗口更新，原输入保留。<button className="text-link" onClick={()=>setDraft(undefined)}>使用当前配置</button></p>}
    {error&&<p role="alert">{error}<button disabled={busy} className="text-link" onClick={()=>{notify('');void reload();}}>重新读取</button></p>}

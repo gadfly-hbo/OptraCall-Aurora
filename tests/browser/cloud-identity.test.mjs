@@ -8,7 +8,7 @@ import {chromium} from 'playwright';
 import {mailHost} from './mail-host.mjs';
 import {openCloud} from '../../src/server/cloud/service.ts';
 
-test('CLOUD0 O04 real local Host, lost ACK, reverify, switch confirmation, revoked identity and disconnect',async t=>{
+test('CLOUD0 O04 real local Host, lost ACK, reverify, switch confirmation, revoked identity and disconnect',{timeout:60000},async t=>{
  const dir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-cloud-ui-')));
  const cloud=openCloud(dir),address=await cloud.listen(0);
  const routes=['east','west'].map(space=>{
@@ -81,6 +81,40 @@ test('CLOUD0 O04 real local Host, lost ACK, reverify, switch confirmation, revok
  await page.getByLabel('连接目标',{exact:true}).selectOption({index:0});
  await button('保存云连接').click();await button('确认切换').click();
  await text('已保存，尚未校验').first().waitFor();
+ await button('校验已保存连接').click();await text('身份已核实').first().waitFor();
+ // A late GET captured before another tab disconnects must not restore verification.
+ const peer=await context.newPage();
+ await peer.goto(host.origin+'/settings');
+ const peerButton=name=>peer.getByRole('button',{name,exact:true});
+ await peerButton('知识云连接').click();
+ await peer.getByText('身份已核实',{exact:true}).first().waitFor();
+ const held=Promise.withResolvers(),release=Promise.withResolvers(),delivered=Promise.withResolvers();
+ let intercepted=false;
+ await page.route('**/api/workspace/cloud',async r=>{
+  if(r.request().method()!=='GET'||intercepted)return r.continue();
+  intercepted=true;
+  const response=await r.fetch();
+  held.resolve(await response.json());await release.promise;
+  await r.fulfill({response});delivered.resolve();
+ });
+ await button('校验已保存连接').click();
+ try{
+  const old=await held.promise;
+  assert(old.verifiedNow);
+  await peerButton('断开本机连接').click();await peerButton('确认断开').click();
+  await peer.getByText('本机已断开',{exact:true}).first().waitFor();
+  const fresh=await state();
+  assert.equal(fresh.current.state,'disconnected');
+  assert.equal(fresh.current.revision,old.current.revision+1);
+ }finally{release.resolve();}
+ await delivered.promise;
+ await page.getByText('正在核对…',{exact:true}).waitFor({state:'hidden'});
+ await text('本机已断开').first().waitFor();
+ assert.equal(await text('身份已核实').count(),0);
+ assert(await button('校验已保存连接').isDisabled());
+ await page.unroute('**/api/workspace/cloud');
+ await peer.close();
+ await button('保存云连接').click();await text('已保存，尚未校验').first().waitFor();
  await button('校验已保存连接').click();await text('身份已核实').first().waitFor();
  await page.setViewportSize({width:390,height:844});
  await button('断开本机连接').click();await button('确认断开').waitFor();
