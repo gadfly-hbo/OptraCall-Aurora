@@ -142,3 +142,66 @@ test('CA22 collapsed settings keeps its name, keyboard access and merged device 
  await page.getByText('外观已应用，但设备偏好暂未保存。').waitFor();
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('aurora.device')).theme),'system');
 });
+
+test('O06 a late committed response from a previous Settings page cannot erase the newer draft',async t=>{
+ const {page,button}=await fixture(t);
+ let release,committed;
+ const gate=new Promise(resolve=>release=resolve),saved=new Promise(resolve=>committed=resolve);
+ await page.route('**/api/workspace/local-settings',async route=>{
+  if(route.request().method()!=='POST')return route.continue();
+  const response=await route.fetch();committed();await gate;await route.fulfill({response});
+ });
+ const input=page.getByLabel('助手显示名');
+ const late=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/api/workspace/local-settings'));
+ try{
+  await input.fill('第一稿');await button('保存辅助配置').click();await saved;
+  await button('返回上个位置').click();await button('设置').click();
+  await button('核对原保存结果').click();await page.getByText(/已保存到本地 ·/).waitFor();
+  await input.fill('第二稿');
+ }finally{release();}
+ await (await late).finished();
+ await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+ await page.reload();assert.equal(await input.inputValue(),'第二稿');
+});
+
+test('O06 reopened undelivered save retains only its edited fields across retry conflict and navigation',async t=>{
+ const {page,button,origin}=await fixture(t),url=origin+'/api/workspace/local-settings';
+ const context=page.context(),{workspaceId,actorId}=await page.request.get(url).then(r=>r.json());
+ const other=async (expectedRevision,recipient,channel)=>{
+  const r=await context.request.post(url,{headers:{Origin:origin,'X-Aurora-Request':'1'},data:{workspaceId,actorId,expectedRevision,recipient,channel,assistant:'原助手',operationId:crypto.randomUUID()}});
+  assert.ok(r.ok());
+ };
+ await other(0,'原组','copy');await page.reload();
+ await page.route(url,r=>r.request().method()==='POST'?r.abort():r.continue());
+ await page.getByLabel('助手显示名').fill('未送达的名字');
+ await button('保存辅助配置').click();await button('核对原保存结果').waitFor();await page.close();
+ await other(1,'新组','manual');
+ const q=await context.newPage();q.setDefaultTimeout(5000);
+ const b=name=>q.getByRole('button',{name,exact:true});
+ await q.goto(origin+'/settings');await b('核对原保存结果').click();await b('重试原保存').click();
+ await b('保留输入并按最新版本编辑').waitFor();
+ await b('返回上个位置').click();await b('设置').click();
+ assert.equal(await q.getByLabel('助手显示名').inputValue(),'未送达的名字');
+ await b('外部协作').click();assert.equal(await q.getByLabel('默认协作者提示').inputValue(),'新组');
+ assert.equal(await q.getByLabel('默认交接方式').inputValue(),'manual');
+});
+
+test('O06 restoring browser storage saves the most recent in-memory input before reading an older draft',async t=>{
+ const {page,button}=await fixture(t);
+ const input=page.getByLabel('助手显示名');
+ await input.fill('此前本地输入');
+ await page.evaluate(()=>{
+  const write=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(k,v){
+   if(this===sessionStorage&&k.endsWith('.draft'))throw new DOMException('synthetic','QuotaExceededError');
+   return write.call(this,k,v);
+  };
+  window.restoreWrite=()=>{Storage.prototype.setItem=write;};
+ });
+ await input.fill('最近输入');
+ await button('重新读取本地偏好').waitFor();await page.evaluate(()=>window.restoreWrite());
+ await button('重新读取本地偏好').click();await button('重新读取本地偏好').waitFor({state:'hidden'});
+ assert.equal(await input.inputValue(),'最近输入');
+ await page.reload();assert.equal(await input.inputValue(),'最近输入');
+ await button('保存辅助配置').click();await page.getByText(/已保存到本地 ·/).waitFor();
+});

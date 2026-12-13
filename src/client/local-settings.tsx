@@ -1,4 +1,4 @@
-import {useEffect,useState,type ReactNode} from 'react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {validValues,type LocalSettings,type LocalValues,type SaveSettings} from '../shared/local-settings.ts';
 import {checkSettings,readSettings,saveSettings,validInput} from './local-settings-api.ts';
 import {ManagementClientError} from './management-api.ts';
@@ -7,6 +7,18 @@ import {Icon} from './ui.tsx';
 
 const sections=['AI 辅助','外部协作','知识云连接','本地数据'] as const;
 const icons=['sparkle','send','globe','archive'] as const;
+type Fields={changedAssistant:boolean;changedRecipient:boolean;changedChannel:boolean};
+type Pending=SaveSettings&Fields;
+function changes(values:LocalValues,base:LocalSettings):Fields{
+ return {changedAssistant:values.assistant!==base.assistant,changedRecipient:values.recipient!==base.recipient,changedChannel:values.channel!==base.channel};
+}
+function restore(x:LocalValues&Fields,base:LocalSettings):LocalValues{
+ return {assistant:x.changedAssistant?x.assistant:base.assistant,recipient:x.changedRecipient?x.recipient:base.recipient,channel:x.changedChannel?x.channel:base.channel};
+}
+function requestOf(x:Pending):SaveSettings{
+ const {workspaceId,actorId,operationId,expectedRevision,assistant,recipient,channel}=x;
+ return {workspaceId,actorId,operationId,expectedRevision,assistant,recipient,channel};
+}
 const channels={manual:'人工交接',copy:'复制任务说明书 / 本地导出'};
 const date=(s:string)=>new Intl.DateTimeFormat('zh-CN',{dateStyle:'long',timeStyle:'long'}).format(new Date(s));
 type Props={workspace:{id:string;name:string};actor:{id:string;name:string};theme:Theme;appearance():void};
@@ -26,15 +38,20 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
  const w=workspace.id,a=actor.id,key='aurora.settings.'+w+'.'+a;
  const [section,select]=useState(0),[base,setBase]=useState<LocalSettings|null>(null);
  const [draft,edit]=useState<LocalValues>({assistant:'',recipient:'',channel:'copy'});
- const [error,fail]=useState(''),[busy,working]=useState(false),[pending,track]=useState<SaveSettings|null>(null);
+ const [error,fail]=useState(''),[busy,working]=useState(false),[pending,track]=useState<Pending|null>(null);
  const [conflict,compare]=useState<LocalSettings|null>(null),[reload,retry]=useState(0),[missing,setMissing]=useState(false);
  const [storageError,setStorageError]=useState(false);
  const prefix=key+'.pending.';
+ // Navigation leaves the operation on disk for explicit reconciliation by the next page.
+ const active=useRef(false),unwritten=useRef(false);
+ const [rereading,setRereading]=useState(false);
+ useEffect(()=>{active.current=true;return ()=>{active.current=false;};},[]);
  function original(){
   for(const k of Object.keys(localStorage)){
    if(!k.startsWith(prefix))continue;
-   const x:unknown=JSON.parse(localStorage.getItem(k)??'null');
-   if(!validInput(x,w,a)||k!==prefix+x.operationId)throw Error();
+   const x:Pending=JSON.parse(localStorage.getItem(k)??'null');
+   if(!x||Object.keys(x).length!==10||![x.changedAssistant,x.changedRecipient,x.changedChannel].every(v=>typeof v==='boolean')||
+     !validInput(requestOf(x),w,a)||k!==prefix+x.operationId)throw Error();
    return x;
   }
   return null;
@@ -43,7 +60,7 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
   const ctl=new AbortController();
   void readSettings(w,a,ctl.signal).then(value=>{
    if(ctl.signal.aborted)return;
-   setBase(value);edit(value);fail('');
+   setBase(value);edit(value);fail('');compare(null);
    try{
     setStorageError(false);
     const raw=sessionStorage.getItem(key+'.draft');
@@ -51,17 +68,18 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
      const x=JSON.parse(raw);
      if(!x||typeof x.assistant!=='string'||x.assistant.length>80||typeof x.recipient!=='string'||x.recipient.length>200||
        !['copy','manual'].includes(x.channel)||!Number.isSafeInteger(x.revision))throw Error();
-     edit({assistant:x.changedAssistant?x.assistant:value.assistant,recipient:x.changedRecipient?x.recipient:value.recipient,channel:x.changedChannel?x.channel:value.channel});
+     edit(restore(x,value));
      if(x.revision!==value.revision)compare(value);
     }
     const input=original();
     track(input);
     if(input){
-     if(!raw)edit(input);
+     if(!raw)edit(restore(input,value));
      compare(null);
     }
    }catch{setStorageError(true);}
-  }).catch(()=>{if(!ctl.signal.aborted)fail('暂时读不到本地偏好，未用默认值覆盖。');});
+  }).catch(()=>{if(!ctl.signal.aborted)fail('暂时读不到本地偏好，未用默认值覆盖。');})
+    .finally(()=>{if(!ctl.signal.aborted)setRereading(false);});
   return ()=>ctl.abort();
  },[w,a,reload]);
  function remember(next:LocalValues,current:LocalSettings){
@@ -69,8 +87,15 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
   try{
    if(next.assistant===current.assistant&&next.recipient===current.recipient&&next.channel===current.channel)sessionStorage.removeItem(key+'.draft');
    else sessionStorage.setItem(key+'.draft',JSON.stringify({assistant:next.assistant,recipient:next.recipient,channel:next.channel,revision:current.revision,
-     changedAssistant:next.assistant!==current.assistant,changedRecipient:next.recipient!==current.recipient,changedChannel:next.channel!==current.channel}));
-  }catch{setStorageError(true);}
+     ...changes(next,current)}));
+   unwritten.current=false;
+   return true;
+  }catch{unwritten.current=true;setStorageError(true);return false;}
+ }
+ function recoverStorage(){
+  if(rereading||busy)return;
+  if(unwritten.current&&base&&!remember(draft,base))return;
+  setRereading(true);retry(n=>n+1);
  }
  function change(patch:Partial<LocalValues>){if(base){remember({...draft,...patch},base);if(!conflict)fail('');}}
  function release(input:SaveSettings){
@@ -83,47 +108,54 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
  }
  async function save(mode:'save'|'check'|'retry'){
   if(!base||busy||conflict||mode==='save'&&(pending||storageError))return;
-  const input=pending??{workspaceId:w,actorId:a,operationId:crypto.randomUUID(),expectedRevision:base.revision,
+  const input=pending?requestOf(pending):{workspaceId:w,actorId:a,operationId:crypto.randomUUID(),expectedRevision:base.revision,
    assistant:section===0?draft.assistant.trim():base.assistant,recipient:section===1?draft.recipient.trim():base.recipient,channel:section===1?draft.channel:base.channel};
   if(!validValues(input)){fail('请检查显示名称或协作者提示，使用不含控制字符的单行文字。');return;}
+  const entry=pending??{...input,...changes(input,base)};
   try{
    const item=prefix+input.operationId,stored=localStorage.getItem(item);
-   if(stored!==null&&stored!==JSON.stringify(input))throw Error();
-   localStorage.setItem(item,JSON.stringify(input));
+   if(stored!==null&&stored!==JSON.stringify(entry))throw Error();
+   localStorage.setItem(item,JSON.stringify(entry));
   }catch{setStorageError(true);return;}
-  track(input);working(true);fail('');setMissing(false);
+  track(entry);working(true);fail('');setMissing(false);
   try{
    const result=mode==='check'?await checkSettings(input):await saveSettings(input);
+   if(!active.current)return;
    if(!result){setMissing(true);return;}
    const current=mode==='save'?result:await readSettings(w,a);
+   if(!active.current)return;
    const next={assistant:draft.assistant.trim()===result.assistant?current.assistant:draft.assistant,
     recipient:draft.recipient.trim()===result.recipient?current.recipient:draft.recipient,channel:draft.channel===result.channel?current.channel:draft.channel};
-   setBase(current);remember(next,current);release(input);
+   setBase(current);
+   if(!remember(next,current))return;
+   release(input);
    if(current.revision!==result.revision)fail('原操作已经保存，此后又有更新。当前显示最新保存值和保留的输入。');
   }catch(e){
+   if(!active.current)return;
    if(mode==='check'||!(e instanceof ManagementClientError)||e.code==='OUTCOME_UNKNOWN'||(mode==='retry'&&e.code!=='REVISION_CONFLICT')){
     fail('保存结果待核对。请检查本地空间和写入权限，恢复连接后核对原操作。');return;
    }
+   // A reopened tab can have only the original operation. Preserve its unsaved fields before releasing it.
+   if(!remember(draft,base))return;
    release(input);
    if(e.code==='REVISION_CONFLICT'){
     try{compare(await readSettings(w,a));}
     catch{fail('偏好版本已变化，暂时读不到最新值。请恢复连接后重试。');}
    }else fail('未能保存。请检查本地可用空间和写入权限，修复后重试。');
-  }finally{working(false);}
+  }finally{if(active.current)working(false);}
  }
- const disabled=busy||!!pending||!base;
+ const disabled=rereading||busy||!!pending||!base;
  const dirty=base&&(section===0?draft.assistant!==base.assistant:draft.recipient!==base.recipient||draft.channel!==base.channel);
  const status=busy?'正在保存或核对…':pending?'保存结果待核对':conflict?'当前输入待核对':dirty?'当前输入尚未保存':base?.savedAt?'已保存到本地 · '+date(base.savedAt):'尚未保存个人偏好';
  const actions=<div className="ol-actions"><button type="submit" className="btn primary" disabled={disabled||!!conflict||storageError||!dirty}>{section===0?'保存辅助配置':'保存协作偏好'}</button><span role="status">{status}</span></div>;
  const recovery=(error||pending||conflict||storageError)&&<div className="callout warning ol-recovery" role="alert">
   {error&&<p>{error}</p>}
   {!base&&error&&<button className="text-link" onClick={()=>retry(n=>n+1)}>重试读取</button>}
-  {storageError&&<p>当前标签页的偏好草稿或待核记录不可用。请导出当前输入，恢复浏览器存储后重新读取。<button className="text-link" onClick={()=>retry(n=>n+1)}>重新读取本地偏好</button></p>}
+  {storageError&&<p>当前标签页的偏好草稿或待核记录不可用。当前输入可导出。恢复浏览器存储后重试。<button className="text-link" disabled={rereading||busy} onClick={recoverStorage}>重新读取本地偏好</button></p>}
   {conflict&&<><p>另一窗口已更新偏好。请核对最新内容后继续。助手显示名称为「{conflict.assistant||'空'}」，协作者提示为「{conflict.recipient||'空'}」，交接方式为「{channels[conflict.channel]}」。</p>
    <button className="text-link" onClick={()=>{
-    const next={assistant:draft.assistant===base?.assistant?conflict.assistant:draft.assistant,
-     recipient:draft.recipient===base?.recipient?conflict.recipient:draft.recipient,
-     channel:draft.channel===base?.channel?conflict.channel:draft.channel};
+    if(!base)return;
+    const next=restore({...draft,...changes(draft,base)},conflict);
     setBase(conflict);remember(next,conflict);compare(null);fail('');
    }}>保留输入并按最新版本编辑</button>
    <button className="text-link" onClick={()=>{setBase(conflict);remember(conflict,conflict);compare(null);fail('');}}>放弃输入并采用最新值</button></>}
