@@ -26,17 +26,35 @@ function matches(x:unknown,input:SaveModel):x is SavedModel{
  return saved(x,input.workspaceId,input.actorId)&&x.operationId===input.operationId&&x.revision===input.expectedRevision+1&&
   input.route===x.route&&input.provider===x.provider&&input.model===x.model;
 }
+async function original(input:SaveModel){
+ const row=await request('/api/operations/'+input.operationId,(x):x is {item:SavedModel|null}=>
+  v.record(x)&&x.contract==='aurora.operation/1'&&x.operationId===input.operationId&&x.workspaceId===input.workspaceId&&
+  (x.state==='not_found'&&x.item===null||x.state==='committed'&&matches(x.item,input)));
+ return row.item;
+}
 type Props={w:string;a:string;children:ReactNode;nameActions:ReactNode};
 export function ModelSettings({w,a,children,nameActions}:Props){
  const [data,setData]=useState<ModelView>(),[error,fail]=useState('');
  const [draft,edit]=useState<{route:string;model:string;revision:number}>();
  const [pending,remember]=useState<SaveModel>(),[saving,saveBusy]=useState(false);
  const [running,track]=useState<ModelOperation>(),[stopping,stopBusy]=useState(false);
- const generation=useRef(0);
+ const generation=useRef(0),unresolved=useRef<SaveModel|undefined>(undefined);
+ const [notice,notify]=useState('');
+ function settle(){unresolved.current=undefined;remember(undefined);}
  async function reload(){
   const id=++generation.current;
   try{
    const view=await read(w,a);
+   const input=unresolved.current;
+   if(input&&view.saved&&view.saved.revision>input.expectedRevision){
+    const committed=matches(view.saved,input)?view.saved:await original(input);
+    if(id!==generation.current||unresolved.current!==input)return;
+    settle();
+    if(committed){
+     edit(undefined);
+     notify(view.saved.operationId===input.operationId?'已核对原操作，模型配置已保存。':'原操作已保存，之后又有更新。下方显示最新配置。');
+    }
+   }
    if(generation.current===id){setData(view);fail('');}
   }catch{if(generation.current===id)fail('暂时无法读取模型配置。当前选择已保留。');}
  }
@@ -49,23 +67,23 @@ export function ModelSettings({w,a,children,nameActions}:Props){
  const current=data?.saved,revision=current?.revision??0;
  const route=draft?.route??current?.route??'',model=draft?.model??current?.model??'';
  const selected=data?.routes.find(r=>r.route===route);
- const conflict=draft&&draft.revision!==revision;
+ const conflict=!pending&&draft&&draft.revision!==revision;
  const dirty=!!draft&&(route!==current?.route||model!==current?.model);
  const active=running??(data?.active?{workspaceId:w,actorId:a,operationId:data.active.operationId,expectedRevision:data.active.revision}:null);
  const disabled=!data||saving||!!pending;
  async function save(){
   if(!selected||!model||conflict||saving)return;
   const input=pending??{workspaceId:w,actorId:a,expectedRevision:revision,operationId:crypto.randomUUID(),route,provider:selected.provider,model};
-  saveBusy(true);remember(input);fail('');
+  generation.current++;saveBusy(true);remember(input);fail('');notify('');
   try{
    const result=await request(path+'/save',(x):x is SavedModel=>matches(x,input),input);
    generation.current++;
-   setData(d=>d&&({...d,saved:result,latest:null}));edit(undefined);remember(undefined);
+   setData(d=>d&&({...d,saved:result,latest:null}));edit(undefined);settle();
    await reload();
   }catch(e){
-   if(e instanceof ManagementClientError&&e.code==='REVISION_CONFLICT'){remember(undefined);await reload();}
-   else if(e instanceof ManagementClientError&&e.code==='OUTCOME_UNKNOWN')fail('本地保存结果待核对。检查权限与可用空间后，可用原操作核对并重试。');
-   else{remember(undefined);fail('保存未完成。请核对提供方和模型后重试。');}
+   if(e instanceof ManagementClientError&&e.code==='REVISION_CONFLICT'){settle();await reload();}
+   else if(e instanceof ManagementClientError&&e.code==='OUTCOME_UNKNOWN'){unresolved.current=input;fail('本地保存结果待核对。检查权限与可用空间后，可用原操作核对并重试。');}
+   else{settle();fail('保存未完成。请核对提供方和模型后重试。');}
   }finally{saveBusy(false);}
  }
  async function run(stop:boolean){
@@ -112,6 +130,7 @@ export function ModelSettings({w,a,children,nameActions}:Props){
   {conflict&&<div role="alert" className="callout warning ol-recovery"><p>另一窗口已保存 {current?.provider} / {current?.model}。请核对当前选择。</p>
    <button className="text-link" type="button" onClick={()=>edit({...draft,revision})}>保留选择并按最新版本编辑</button>
    <button className="text-link" type="button" onClick={()=>edit(undefined)}>采用最新配置</button></div>}
+  {notice&&<p role="status">{notice}</p>}
   {error&&<div role="alert" className="callout warning ol-recovery">{error} <button className="text-link" type="button" onClick={()=>void reload()}>刷新状态</button></div>}
   <div className="ol-actions">
    <button type="button" className="btn primary" disabled={saving||!!conflict||!dirty||!selected?.models.some(m=>m.id===model)} onClick={()=>void save()}>

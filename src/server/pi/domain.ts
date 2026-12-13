@@ -114,14 +114,16 @@ export function createDomain<Owner,Config extends ModelSnapshot>(profile:Profile
  let shutdown:Promise<void>|undefined;
  function close(){
   closing=true;
-  return shutdown??=Promise.resolve().then(drain).catch(error=>{shutdown=undefined;throw error;});
+  if(shutdown)return shutdown;
+  const retries=[...slots.values()].flatMap(s=>s.retry?[s.retry]:[]);
+  return shutdown=Promise.resolve().then(()=>drain(retries)).catch(error=>{shutdown=undefined;throw error;});
  }
- async function drain(){
+ async function drain(retries:Array<()=>Promise<void>>){
   const active=[...slots.values()];
   for(const slot of active)slot.abort.abort();
   await Promise.all(active.map(s=>s.done));
-  const result=await Promise.allSettled(active.map(s=>s.retry?.()));
-  if(result.some(r=>r.status==='rejected'))throw Error('CLEANUP_FAILED');
+  const result=await Promise.allSettled(retries.map(retry=>retry()));
+  if(slots.size||result.some(r=>r.status==='rejected'))throw Error('CLEANUP_FAILED');
   listeners.clear();
  }
  return {port:Object.freeze(port),ref,close,active:(token:SessionRef<Owner>)=>slots.get(resolve(token).key)?.requestId};

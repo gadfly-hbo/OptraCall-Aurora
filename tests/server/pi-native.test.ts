@@ -36,6 +36,14 @@ test('DM20/IN03 native conversation resumes its own messages and tools, refuses 
  const token=first.bind(owner,false,scope);
  t.after(async()=>{await first.close();provider.closeAllConnections();provider.close();rmSync(dir,{recursive:true,force:true});});
  const events:string[]=[];first.port.subscribe(token,e=>events.push(e.progress.type));
+ const randomUUIDForStop=randomUUID();
+ const interrupted=first.port.start(token,randomUUIDForStop,'停止打开');
+ await Promise.all([assert.rejects(interrupted,/CANCELLED/),first.port.stop(token,randomUUIDForStop)]);
+ assert.equal(calls.length,0);
+ const fresh={...owner,conversation:randomUUID()},freshRef=first.bind(fresh,false,scope);
+ const second=first.port.start(freshRef,'stop','重新打开');
+ await Promise.all([assert.rejects(second,/CANCELLED/),first.port.stop(freshRef,'stop')]);
+ await assert.rejects(first.port.start(first.bind(fresh,true,scope),'missing','不得伪造旧历史'),/HISTORY/);
  const result=await first.port.start(token,randomUUID(),'第一次合成请求');
  assert.equal(result.text,'回复2');assert.equal(read,1);assert(events.includes('tool'));assert(events.includes('text'));
  assert.equal(calls.length,2);assert(calls[1]!.includes('合成上下文'));

@@ -151,3 +151,15 @@ test('IN03 parent cancellation revokes next dispatch and drains owned nested ope
  assert.deepEqual(f.closed,['free','owned','top']);
  await Promise.all([parent.close(),child.close()]);
 });
+
+test('IN03 shutdown reports first drain failure and never retries it until a separate close',async()=>{
+ const ready=deferred(),f=fixture();let closes=0;
+ const domain=createDomain({...f.profile,async open(_owner,_config,ctx){
+  return {async turn(){ready.resolve();await new Promise<void>(r=>ctx.signal.addEventListener('abort',()=>r(),{once:true}));return {text:'late'};},
+   async close(){if(++closes===1)throw Error('first');}};
+ }});
+ const ref=domain.ref('one'),work=domain.port.start(ref,'stop','run');
+ await ready.promise;
+ await Promise.all([assert.rejects(domain.close(),/CLEANUP_FAILED/),assert.rejects(work,/CLEANUP_FAILED/)]);
+ assert.equal(closes,1);assert(domain.port.busy(ref));await domain.close();assert.equal(closes,2);assert(!domain.port.busy(ref));
+});
