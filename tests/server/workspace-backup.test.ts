@@ -136,20 +136,7 @@ test('BACKUP actual SDK native messages and drafts reopen in the new generation,
 });
 
 test('BACKUP KC46 package transport, body, exact versions, mapping and receipts survive restore',async t=>{
- const f=await fixture(t),workspaceId=f.w,actor={kind:'local' as const,id:'local:'+userInfo().uid,name:userInfo().username};
- const bytes=readFileSync(new URL('../fixtures/knowledge-delivery-packages/archives/normal-minimal.zip',import.meta.url));
- const source={kind:'zip' as const,name:'normal.zip',sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
- const store=openWorkspaceStore(f.dataDir);
- const pre=await store.packagesForActor(actor).inspect({workspaceId,source},{kind:'zip',bytes});
- const input:import('../../src/shared/knowledge-reception-contracts.ts').KnowledgeReceptionInput={
-  workspaceId,operationId:randomUUID(),intent:'receive_knowledge',originOperationId:null,
-  material:{workspaceId,operationId:randomUUID(),intent:'save_materials',source,inspectionDigest:pre.inspectionDigest,selectedPaths:['manifest.json',...pre.inspection.files.map(f=>f.path)]},
-  items:pre.inspection.items.map(({index})=>{
-   const d=pre.inspection.declaration!.items[index]!;
-   return {index,external:{namespace:d.item!.namespace,item_id:d.item!.item_id,item_version:d.item!.item_version,fingerprint:d.fingerprint!},
-    action:'new',id:randomUUID(),baseline:null,scope:'body_declarations',relation:'original',snapshot:null,reason:''};
-  })
- };
+ const {f,workspaceId,actor,store,input,bytes,source}=await receptionFixture(t,'normal-minimal');
  const r=await store.receptionsForActor(actor).receive(input,{kind:'zip',bytes});
  store.close();
  const local=r.items[0]!.knowledge.local!,v=f.host.management.knowledge.version(workspaceId,local.id,1);
@@ -225,4 +212,72 @@ test('BACKUP refuses to erase delivery history or later communication on an exis
  await f.reopen();
  assert.deepEqual(f.host.management.acceptance.view(f.w,task.id,delivery.id,1).communications.map(c=>c.kind),['sent','reply']);
  assert.deepEqual(f.host.management.operationResult(f.w,sent.operationId),sent);
+});
+
+async function receptionFixture(t:TestContext,name:string){
+ const f=await fixture(t),workspaceId=f.w,actor={kind:'local' as const,id:'local:'+userInfo().uid,name:userInfo().username};
+ const bytes=readFileSync(new URL(`../fixtures/knowledge-delivery-packages/archives/${name}.zip`,import.meta.url));
+ const source={kind:'zip' as const,name:'normal.zip',sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
+ const store=openWorkspaceStore(f.dataDir);
+ const pre=await store.packagesForActor(actor).inspect({workspaceId,source},{kind:'zip',bytes});
+ const input:import('../../src/shared/knowledge-reception-contracts.ts').KnowledgeReceptionInput={
+  workspaceId,operationId:randomUUID(),intent:'receive_knowledge',originOperationId:null,
+  material:{workspaceId,operationId:randomUUID(),intent:'save_materials',source,inspectionDigest:pre.inspectionDigest,selectedPaths:['manifest.json',...pre.inspection.files.map(f=>f.path)]},
+  items:pre.inspection.items.map(({index})=>{
+   const d=pre.inspection.declaration!.items[index]!;
+   return {index,external:{namespace:d.item!.namespace,item_id:d.item!.item_id,item_version:d.item!.item_version,fingerprint:d.fingerprint!},
+    action:'new',id:randomUUID(),baseline:null,scope:'body_declarations',relation:'original',snapshot:null,reason:''};
+  })
+ };
+ return {f,workspaceId,actor,store,input,bytes,source};
+}
+
+import {createKnowledgeReception} from '../../src/server/knowledge-reception.ts';
+import {createKnowledgeReceptionClient} from '../../src/client/knowledge-reception-api.ts';
+test('KC6 cancelled batch restores partial exact progress without replay, then resumes only on request',async t=>{
+ const {f,workspaceId:w,actor,store,input,bytes}=await receptionFixture(t,'normal-three');
+ const db=new DatabaseSync(join(store.dataDir,'aurora.sqlite')),stop=new AbortController();
+ const knowledge=store.forActor(actor).knowledge;
+ const command=createKnowledgeReception(db,w,actor,store.packagesForActor(actor),{...knowledge,async confirm(value,signal){
+  const saved=await knowledge.confirm(value,signal);
+  stop.abort();
+  return saved;
+ }});
+ try{
+  await assert.rejects(command.receive(input,{kind:'zip',bytes},stop.signal),{name:'AbortError'});
+  assert.equal(knowledge.directory(w).totalReadable,1);
+  assert.throws(()=>store.receptionsForActor({...actor,id:'other'}).operation(w,input.operationId),/FORBIDDEN/);
+  await assert.rejects(command.receive({...input,items:input.items.slice(1)},null),/OPERATION_CONFLICT/);
+ }finally{db.close();store.close();}
+ const read=()=>createKnowledgeReceptionClient((path,init)=>fetch(f.host.origin+path,init)).operation(w,input.operationId);
+ const before=await read();
+ assert.equal(before.receipt,null);
+ assert.equal(before.progress?.items.length,1);
+ const first=before.progress!.items[0]!;
+ assert.equal(first.knowledge.local?.id,input.items[0]!.id);
+ assert.equal(first.knowledge.state,'accepted');
+ assert.equal(before.materials?.status,'completed');
+ for(const change of ['wrong request','foreign index','wrong local','wrong material','duplicate']){
+  const bad=structuredClone(before),item=bad.progress!.items[0]!;
+  if(change==='wrong request')bad.input.items[1]!.id=randomUUID();
+  if(change==='foreign index')item.index=2;
+  if(change==='wrong local')item.knowledge.local!.id=randomUUID();
+  if(change==='wrong material')item.materials=[];
+  if(change==='duplicate')bad.progress!.items.push(item);
+  await assert.rejects(createKnowledgeReceptionClient(async()=>Response.json(bad)).operation(w,input.operationId));
+ }
+ const file=await f.download(),check=await f.preview(file);
+ assert(file.includes(bytes));
+ assert.equal((await f.confirm(file,check.token)).status,200);
+ await f.reopen();
+ assert.deepEqual(await read(),before);
+ assert.equal(f.host.management.knowledge.directory(w).totalReadable,1);
+ const restored=openWorkspaceStore(f.dataDir);
+ try{
+  const r=await restored.receptionsForActor(actor).resume(w,input.operationId);
+  assert.deepEqual(r.items.map(i=>i.knowledge.state),['accepted','accepted','accepted']);
+  assert.deepEqual(r.items[0],first);
+  assert.deepEqual((await read()).receipt,r);
+  assert.equal(f.host.management.knowledge.directory(w).totalReadable,3);
+ }finally{restored.close();}
 });

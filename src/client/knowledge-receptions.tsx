@@ -18,7 +18,7 @@ import type {KnowledgeDetail} from '../shared/knowledge-contracts.ts';
 import {holdReception,pendingReceptions,settleReception,receptionEditors,saveReceptionEditor,removeReceptionEditor} from './knowledge-reception-storage.ts';
 import type {ReceptionPending,ReceptionEditorRecord} from './knowledge-reception-storage.ts';
 import {MarkdownDocument} from './markdown.tsx';
-import {formatTime} from './ui.tsx';
+import {formatWorkspaceTime as formatTime} from './workspace-time.ts';
 const api=createKnowledgeReceptionClient(),packages=createKnowledgePackageClient(),knowledge=createKnowledgeClient();
 export interface ReceptionDraft {
 material:PackageMaterialInput;
@@ -320,11 +320,48 @@ if(!c.current.signal.aborted)setError('原结果仍待核对；已成功项保�
 }finally{
 if(!c.current.signal.aborted)setBusy(false);
 }
-}return <KnowledgeDialogPortal><Dialog title="知识接收 · 准确回执" drawer className="knowledge-reader" onClose={onClose}><div className="dialog-body knowledge-reader-body">{error&&<p role="alert" className="callout warning">{error}<button className="text-link" onClick={()=>setTick(n=>n+1)}>重试原回执</button></p>}{!data&&!error&&<p role="status">正在核对原知识接收…</p>}{data&&<><p className="callout" role="status">{data.status==='completed'?'已形成逐项接收回执。材料、知识与语义分别记实。':'原接收仍待核对；查不到不代表从未执行。'}</p><p>材料：{data.materials?.receipt?data.materials.materials.some(m=>m.state!=='saved')?'部分材料受阻，逐项事实保持':'所选材料已可靠保存':'原材料结果待核对'} · 语义：接收时未启用，当前状态见准确版本</p>{data.receipt?.items.map(i=><article className="package-item" key={i.index}><h2>第{i.index+1}项 · {stateName[i.knowledge.state]}</h2><p>{i.reason??'准确本地版本已保留。'}</p><p>语义：{i.semantics.state==='not_requested'?'未请求启用':i.semantics.state==='unsupported'?'声明未支持，未启用':'该范围尚未启用'}</p>{i.knowledge.local&&<button className="btn secondary small" onClick={()=>navigate(`/knowledge?asset=${i.knowledge.local!.id}&version=${i.knowledge.local!.version}`)}>打开准确知识 v{i.knowledge.local.version}</button>}{i.nextStep&&<p>{i.nextStep}</p>}<details><summary>准确映射、范围与声明</summary><pre>{JSON.stringify({external:i.external,
-local:i.knowledge.local,
-sourceMapping:i.sourceMapping,
-actualScope:i.actualScope,
-externalConfirmation:i.externalConfirmation},null,2)}</pre></details></article>)}{data.receipt&&<p>实际接收：{data.receipt.actor.name} · {formatTime(data.receipt.recordedAt)}</p>}{data.status==='pending'&&<button className="btn secondary" disabled={busy} onClick={()=>void resume()}>核对并续办原知识接收</button>}</>}</div></Dialog></KnowledgeDialogPortal>;
+}const receipt=data?.receipt,material=data?.materials,inspection=material?.inspection;
+const outcomes=new Map((receipt?.items??data?.progress?.items??[]).map(item=>[item.index,item]));
+const source=material&&({current:'原交付版本仍匹配',changed:'原交付已变更',unavailable:'原交付当前不可读',not_applicable:'本地选取'}[material.sourceQualification]);
+return <KnowledgeDialogPortal><Dialog title="知识接收 · 准确回执" drawer className="knowledge-reader" onClose={onClose}>
+ <div className="dialog-body knowledge-reader-body">
+ {error&&<p role="alert" className="callout warning">{error}<button className="text-link" onClick={()=>setTick(n=>n+1)}>重试原回执</button></p>}
+ {!data&&!error&&<p role="status">正在核对原知识接收…</p>}
+ {data&&<>
+  <p className="callout" role="status">{receipt?'已形成逐项接收回执。材料、知识与语义分别记实。':'原接收仍待核对；查不到不代表从未执行。'}</p>
+  <p>材料：{material?.receipt?material.materials.some(m=>m.state!=='saved')?'部分材料受阻，逐项事实保持':'所选材料已可靠保存':'原材料结果待核对'} · 完整性：{!inspection?'待核对':inspection.structure==='valid'&&inspection.files.every(f=>f.state==='verified')?'包结构与文件摘要已核对':'包结构或文件未全部通过'}</p>
+  <p>来源：{source??'待核对'}，外部声明未经独立验证。专业质量未评估，企业效力未确认。云提供需另核授权。</p>
+  {receipt?<p>实际接收：{receipt.actor.name} · {formatTime(receipt.recordedAt)}</p>:<>
+   <p>已查到 {outcomes.size} / {data.input.items.length} 项结果，整批回执尚未形成。续办将继续原选择。</p>
+   <button className="btn secondary" disabled={busy} onClick={()=>void resume()}>核对并续办原知识接收</button>
+  </>}
+  {data.input.items.map(({index})=>{
+   const i=outcomes.get(index),name=inspection?.declaration?.items[index]?.item?.snapshot.name;
+   const sources=inspection?.items[index]?.sources??[];
+   return <article className="package-item" key={index}>
+    <h2>第{index+1}项 · {i?stateName[i.knowledge.state]:'待核对'}</h2>
+    {name&&<strong>{name}</strong>}
+    {!i?<p>结果待核对，未自动续办。</p>:<>
+     <p>{i.reason??'准确本地版本已保留。'}{sources.some(s=>s.material==='missing')?'来源材料缺失。':''}{sources.some(s=>s.rights==='unknown')?'来源许可未知。':sources.length?'许可仅据外部声明。':'未提供来源许可依据。'}</p>
+     <p>接收时语义：{i.semantics.state==='not_requested'?'未请求启用':i.semantics.state==='unsupported'?'声明未支持，未启用':i.semantics.reason??'该范围尚未启用'}{i.knowledge.local?' · 当前状态见准确版本':''}</p>
+     {i.knowledge.local&&<button className="btn secondary small" onClick={()=>navigate(`/knowledge?asset=${i.knowledge.local!.id}&version=${i.knowledge.local!.version}`)}>打开准确知识 v{i.knowledge.local.version}</button>}
+     {i.nextStep&&<p>{i.nextStep}</p>}
+     <details><summary>准确映射、范围与声明</summary><pre>{JSON.stringify({external:i.external,local:i.knowledge.local,
+      sourceMapping:i.sourceMapping,actualScope:i.actualScope,externalConfirmation:i.externalConfirmation,
+      materials:i.materials.map(m=>m.id),semantics:i.semantics},null,2)}</pre></details>
+    </>}
+   </article>;
+  })}
+  <details><summary>接收凭据与材料明细</summary><pre>{JSON.stringify({
+   receiptId:receipt?.receiptId??null,operationId:data.operationId,requestDigest:receipt?.requestDigest??data.progress?.requestDigest,
+   workspaceRef:data.workspaceId,package:receipt?.package??null,actor:receipt?.actor??data.progress?.actor,
+   startedAt:data.startedAt,recordedAt:receipt?.recordedAt??null,materialOperationId:data.input.material.operationId,
+   materialReceiptId:material?.receipt?.receiptId??null,materials:material?.materials.map(({path,state,reason,content})=>({
+    path,state,reason,id:content?.id,sizeBytes:content?.sizeBytes,sha256:content?.sha256
+   }))},null,2)}</pre></details>
+ </>}
+ </div>
+</Dialog></KnowledgeDialogPortal>;
 }
 export function KnowledgeReceptions({workspaceId,verified,id,draft,onDraftClose,onNavigate,navigate,onConfirmed}:{
 workspaceId:string;
