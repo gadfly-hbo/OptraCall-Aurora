@@ -12,7 +12,7 @@ export interface HealthResponse {
   service: 'optracall-aurora-local';
   status: 'ok';
   runtime?: { commit: string };
-  storage: { state: 'ready'; schemaVersion: 25 };
+  storage: { state: 'ready'; schemaVersion: 26 };
   integrations: {
     pi: { targetVersion: '1.4.0'; state: 'not_connected' };
     semantica: { targetVersion: '0.7.0'; state: 'not_connected' };

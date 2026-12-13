@@ -4,6 +4,8 @@ import {readWorkspaceHub} from './workspace-hub.ts';
 import type {WorkspaceHub} from '../shared/workspace-hub-contracts.ts';
 import {readWorkspaceSearch} from './workspace-search.ts';
 import type {WorkspaceSearchQuery,WorkspaceSearchResult} from '../shared/workspace-hub-contracts.ts';
+import {createLocalSettings} from './local-settings.ts';
+import type {SettingsReceipt} from '../shared/local-settings.ts';
 import {createWorkspaceSettings} from './workspace-settings.ts';
 import type {WorkspaceSettingsCommands,WorkspaceRenameReceipt} from '../shared/workspace-hub-contracts.ts';
 import {readMaterialUsage} from './material-usage.ts';
@@ -62,7 +64,7 @@ import type {
   EditRootInput, LifecycleInput, CloseRootInput, CaseStatusInput, RootClosure,
 } from '../shared/root-contracts.ts';
 
-export type RootStoredResult = WorkspaceRenameReceipt | CaseMaterialReceipt | GoalManagementReceipt | KnowledgeReceptionReceipt | KnowledgeReceptionItemReceipt | PackageMaterialReceipt | KnowledgeManagementReceipt | KnowledgeReceipt | AcceptanceReceipt | GapCommunicationReceipt | DeliveryReceipt | SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
+export type RootStoredResult = SettingsReceipt | WorkspaceRenameReceipt | CaseMaterialReceipt | GoalManagementReceipt | KnowledgeReceptionReceipt | KnowledgeReceptionItemReceipt | PackageMaterialReceipt | KnowledgeManagementReceipt | KnowledgeReceipt | AcceptanceReceipt | GapCommunicationReceipt | DeliveryReceipt | SelfCompletionReceipt | StrategyReceipt | TaskStrategyReceipt | CaseReferenceReceipt | GoalReceipt | GoalLinkReceipt | CasePlanningReceipt | ManagementRoot | CaseRecordReceipt | ProjectRecordReceipt | BriefReceipt | ContentReceipt | CollaborationReceipt;
 export type RootErrorCode = 'PROJECT_RETIRED' | 'INVALID_INPUT' | 'FORBIDDEN' | 'NOT_FOUND' | 'PARENT_CLOSED'
   | 'REVISION_CONFLICT' | 'OPERATION_CONFLICT' | 'STORAGE_UNKNOWN' | 'INVALID_STATE';
 export class RootCommandError extends Error {
@@ -169,6 +171,7 @@ export interface RootCommands {
   mailbox(workspaceId:string):MailDirectory;
   workspaceHub(workspaceId:string):WorkspaceHub;
   workspaceSearch(workspaceId:string,query:Partial<WorkspaceSearchQuery>):WorkspaceSearchResult;
+  readonly localSettings:ReturnType<typeof createLocalSettings>;
   readonly workspaceSettings:WorkspaceSettingsCommands;
   readonly materials:MaterialCommands;
   readonly knowledge:KnowledgeCommands;
@@ -374,6 +377,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     workspaceHub(space){scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});},
     mailbox(space){scope(space);return readMailbox({list:(_kind,space)=>{scope(space);return repos.task.list();},fail,tasks:taskManagement,deliveries,collaboration,workspaceHub:space=>{scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});}},createWorkspaceSettings(db,{workspaceId,scope,uuid,text,fail,operation}).read(space).workspace,actor,db);},
     workspaceSearch(space,query){scope(space);return readWorkspaceSearch(db,workspaceId,query,fail);},
+    localSettings:createLocalSettings(db,{scope,actor,fail,operation}),
     workspaceSettings:createWorkspaceSettings(db,{workspaceId,scope,uuid,text,fail,operation}),
     caseMaterials,materials,knowledge,acceptance,deliveries,
     decisionMap(space){scope(space);const own=!db.isTransaction;if(own)db.exec('BEGIN');try{const result=readDecisionMap({workspaceId,cases:()=>repos.case.list(),tasks:()=>repos.task.list(),goals:()=>goals.list(workspaceId),caseGoal:id=>goals.caseView(workspaceId,id),caseGSA:id=>strategies.view(workspaceId,id),accepted:id=>collaboration.accepted(workspaceId,id)});if(own)db.exec('COMMIT');return result;}catch(e){if(own&&db.isTransaction){try{db.exec('ROLLBACK');}catch{try{db.close();}catch{}fail('STORAGE_UNKNOWN');}}throw e;}},

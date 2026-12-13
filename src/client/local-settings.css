@@ -1,0 +1,45 @@
+.ol-page {overflow-wrap:anywhere}
+.ol-page p {margin:0;color:var(--muted)}
+.ol-page>header {margin:15px 0 24px}
+.ol-page>header .eyebrow {color:var(--accent)}
+.ol-page h1 {margin:3px 0 5px;font-size:27px;line-height:1.35}
+.ol-layout {display:grid;grid-template-columns:168px minmax(0,1fr);gap:26px;align-items:start}
+.ol-layout nav {display:flex;flex-direction:column;gap:5px}
+.ol-layout nav button {display:flex;align-items:center;gap:9px;padding:12px 13px;border-radius:7px;text-align:left;color:var(--muted);white-space:nowrap}
+.ol-layout nav button:focus-visible {outline-offset:-2px}
+.ol-layout nav button:hover {background:var(--subtle)}
+.ol-layout nav button[aria-current] {background:var(--accent-soft);color:var(--accent);font-weight:650}
+.ol-body {min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-bottom:60px}
+.ol-card {background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.ol-card>header,.ol-row {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ol-card>header {padding:20px 23px;border-bottom:1px solid var(--line)}
+.ol-card h2 {font-size:17px;margin:0 0 3px}
+.ol-card>div {padding:22px 23px}
+.ol-card p,.ol-card small,.ol-actions span {color:var(--muted);font-size:12px}
+.ol-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.ol-grid .field {min-width:0;margin:0}
+.ol-grid :is(input,select) {width:100%;min-width:0}
+.ol-grid :disabled {background:var(--subtle);color:var(--muted)}
+.ol-card details {border:1px solid var(--line);border-radius:7px;padding:11px 13px}
+.ol-card details,.ol-card .callout {margin:18px 0 0}
+.ol-card summary {cursor:pointer;font-weight:600}
+.ol-actions {display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:20px 0 10px}
+.ol-row>div:last-child {flex-shrink:0;padding-right:6px;color:var(--muted);font-size:12px}
+.ol-row+.ol-row {margin-top:15px;padding-top:15px;border-top:1px solid var(--line)}
+.ol-recovery .text-link {margin:6px 14px 0 0}
+@media(min-width:761px) and (max-width:1100px){
+ .mail-app .content.ol-content {padding-inline:24px}
+}
+@media(max-width:1100px){
+ .ol-layout {grid-template-columns:148px minmax(0,1fr);gap:19px}
+ .ol-grid {gap:14px}
+ .ol-card>header,.ol-card>div {padding:19px 20px}
+}
+@media(max-width:760px){
+ .ol-page h1 {font-size:25px}
+ .ol-layout,.ol-grid {grid-template-columns:minmax(0,1fr);gap:15px}
+ .ol-layout nav {flex-direction:row;overflow-x:auto;padding-bottom:4px;gap:4px}
+ .ol-layout nav button {padding:9px 10px}
+ .ol-card>header,.ol-card>div {padding:17px}
+ .ol-card>header {flex-wrap:wrap}
+}
