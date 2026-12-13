@@ -23,6 +23,11 @@ SHAPES = """
 @prefix a: <urn:aurora:semantic:> .
 a:TermShape a sh:NodeShape ; sh:targetClass a:Term ;
  sh:property [ sh:path a:describes ; sh:class a:Knowledge ; sh:minCount 1 ; sh:maxCount 1 ] .
+a:ObjectShape a sh:NodeShape ; sh:targetClass a:DeclaredObject ;
+ sh:property [ sh:path a:declared_in ; sh:class a:Knowledge ; sh:minCount 1 ; sh:maxCount 1 ] .
+a:StatementShape a sh:NodeShape ; sh:targetClass a:Statement ;
+ sh:property [ sh:path a:subject ; sh:class a:DeclaredObject ; sh:minCount 1 ; sh:maxCount 1 ] ;
+ sh:property [ sh:path a:object ; sh:class a:DeclaredObject ; sh:minCount 1 ; sh:maxCount 1 ] .
 a:SourceShape a sh:NodeShape ; sh:targetClass a:Knowledge ;
  sh:property [ sh:path a:cites ; sh:class a:Knowledge ] .
 """
@@ -60,6 +65,17 @@ def project(rows):
                 terms[tid] = (key,field,word,value)
                 nodes.append({'id':tid,'type':'Term'})
                 edges.append({'id':digest(tid+key),'source':tid,'target':key,'type':'describes'})
+        claims=r.get('graph')
+        if claims:
+            for oid in claims['objects']:
+                nodes.append({'id':oid,'type':'DeclaredObject'})
+                edges.append({'id':digest(oid+key),'source':oid,'target':key,'type':'declared_in'})
+            for st in claims['edges']:
+                # Separate statement identity preserves parallel and contradictory claims.
+                sid=digest(st['id']+'\0'+st['predicate']+'\0'+st['kind'])
+                nodes.append({'id':sid,'type':'Statement'})
+                for role in ('subject','object'):
+                    edges.append({'id':digest(sid+role),'source':sid,'target':st[role],'type':role})
         for target in sorted(set(r['sources']) & keys):
             edges.append({'id':digest(key+target),'source':key,'target':target,'type':'cites'})
         if len(edges)>4096 or len(nodes)>4096:

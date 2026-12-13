@@ -81,7 +81,8 @@ scope:d.scope??null}));
 }
   for(const dependency of dependencies){
    if(++edges>100000)return blocked('准确依赖闭包超过当前有界上限；未截断或猜测可用。');
-   if(dependency.strength!=='required'||selected.scope==='body'&&dependency.requiredFor!=='body')continue;
+   // Only body prerequisites can prevent confirmation. Derived consumers qualify their own dependencies.
+   if(dependency.strength!=='required'||dependency.requiredFor!=='body')continue;
    if(!dependency.scope)return blocked('必要依赖的实际范围未知，未猜测或联网补料。');
    const ref=dependency.reference,target=declarations.findIndex(r=>r.item&&identity(r.item)===identity(ref));
    if(target>=0&&ownBody(target)&&(!ref.expected_fingerprint||declarations[target]!.fingerprint===ref.expected_fingerprint)){

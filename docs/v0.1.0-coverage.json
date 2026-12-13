@@ -362,9 +362,11 @@
         "SEM",
         "I03B"
       ],
-      "status": "pending",
+      "status": "delivered",
       "acceptance": "声明固定已支持集合，正文必要/语义必要/可选依赖分开；unsupported/blocked/ready 不串；准确声明/来源/范围在真实消费者接通，Pi 接缝随 PIA 完成；不运行交付规则。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/knowledge-semantic-consumers/result.md"
+      ]
     },
     {
       "id": "OLOCAL",
@@ -15934,10 +15936,11 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/klocal-consumers/source-matrix.md",
-          "openspec/changes/semantic-index/source-matrix.md"
+          "openspec/changes/semantic-index/source-matrix.md",
+          "openspec/changes/knowledge-semantic-consumers/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -16569,9 +16572,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/klocal-consumers/source-matrix.md"
+          "openspec/changes/klocal-consumers/source-matrix.md",
+          "openspec/changes/knowledge-semantic-consumers/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -21872,8 +21876,10 @@
           "KC5",
           "SEM"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-semantic-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -21897,8 +21903,10 @@
           "KC5",
           "SEM"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-semantic-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -21922,8 +21930,10 @@
           "KC5",
           "SEM"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-semantic-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -21947,8 +21957,10 @@
           "KC5",
           "SEM"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-semantic-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -21972,8 +21984,10 @@
           "KC5",
           "SEM"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-semantic-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -21997,8 +22011,10 @@
           "KC5",
           "SEM"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-semantic-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -22022,8 +22038,10 @@
           "KC5",
           "SEM"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-semantic-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -22047,8 +22065,10 @@
           "KC5",
           "SEM"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-semantic-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23235,8 +23255,10 @@
         "packages": [
           "KC5"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-semantic-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23678,8 +23700,10 @@
         "packages": [
           "KC5"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-semantic-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -23949,9 +23973,10 @@
           "SEM",
           "KC5"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/semantic-index/source-matrix.md"
+          "openspec/changes/semantic-index/source-matrix.md",
+          "openspec/changes/knowledge-semantic-consumers/source-matrix.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -23973,8 +23998,10 @@
         "packages": [
           "KC5"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/knowledge-semantic-consumers/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },

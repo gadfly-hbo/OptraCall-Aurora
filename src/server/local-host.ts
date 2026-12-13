@@ -75,9 +75,10 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   const actor = { kind: 'local' as const, id: `local:${localUser.uid}`, name: localUser.username };
   const store = openWorkspaceStore(dataDir);
   const management = store.forActor(actor);
-  const semantic=createSemanticIndex({dir:dataDir,w:store.workspace.id,actor:actor.id,knowledge:management.knowledge,python:process.env.AURORA_SEMANTICA_PYTHON});
+  const receptions=store.receptionsForActor(actor);
+  const semantic=createSemanticIndex({receptions,dir:dataDir,w:store.workspace.id,actor:actor.id,knowledge:management.knowledge,python:process.env.AURORA_SEMANTICA_PYTHON});
   const contents=store.contentsForActor(actor);
-  const packages=store.packagesForActor(actor),handlePackages=createKnowledgePackageHttp(packages,store.workspace.id,store.receptionsForActor(actor));
+  const packages=store.packagesForActor(actor),handlePackages=createKnowledgePackageHttp(packages,store.workspace.id,receptions);
   const allowedHosts = new Set<string>();
   const server = createServer(async (request, response) => {
     request.on('error', () => { /* A cancelled read owns no business operation to retry. */ });

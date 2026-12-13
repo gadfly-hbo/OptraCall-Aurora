@@ -1,3 +1,5 @@
+import {declaredSource,readDeclarations} from './knowledge-declarations.ts';
+import type {KnowledgeVersion} from '../shared/knowledge-contracts.ts';
 import {parseKnowledgeWrite} from '../shared/knowledge-input.ts';
 import {projectKnowledgeDelivery} from '../shared/knowledge-reception-projection.ts';
 import {qualifyReceptionDependencies} from './knowledge-reception-dependencies.ts';
@@ -30,6 +32,8 @@ return `${s.slice(0,8)}-${s.slice(8,12)}-${s.slice(12,16)}-${s.slice(16,20)}-${s
 const request=(input:KnowledgeReceptionInput)=>({action:'knowledge-package.receive',
 input});
 export interface KnowledgeReceptionCommands {
+declaredSource(version:KnowledgeVersion):ReturnType<typeof declaredSource>;
+readDeclarations(binding:NonNullable<ReturnType<typeof declaredSource>>,signal:AbortSignal):ReturnType<typeof readDeclarations>;
 directory(w:string,offset?:number):KnowledgeReceptionDirectory;
 receive(input:KnowledgeReceptionInput,bytes:PackageMaterialBytes,signal?:AbortSignal):Promise<KnowledgeReceptionReceipt>;
 resume(w:string,id:string,signal?:AbortSignal):Promise<KnowledgeReceptionReceipt>;
@@ -123,7 +127,7 @@ if(!d)continue;hashes.add(d.snapshot.body.sha256);
 if(n===selected.index&&selected.scope==='body_declarations'){
 for(const ref of [...d.snapshot.semantics??[],...d.snapshot.verification??[]])hashes.add(ref.sha256);for(const source of d.snapshot.sources??[])if(source.sha256)hashes.add(source.sha256);
 }for(const dep of d.snapshot.dependencies??[]){
-if(dep.required_for!=='body'&&selected.scope==='body')continue;const idx=declarations.findIndex(x=>x.item?.namespace===dep.namespace&&x.item.item_id===dep.item_id&&x.item.item_version===dep.item_version&&(!dep.expected_fingerprint||x.fingerprint===dep.expected_fingerprint));
+if(dep.required_for!=='body'||dep.strength!=='required')continue;const idx=declarations.findIndex(x=>x.item?.namespace===dep.namespace&&x.item.item_id===dep.item_id&&x.item.item_version===dep.item_version&&(!dep.expected_fingerprint||x.fingerprint===dep.expected_fingerprint));
 if(idx>=0&&!visited.has(idx))queue.push(idx);
 }
 }const itemMaterials=material.materials.flatMap(m=>m.content&&(m.role==='manifest'||hashes.has(m.content.sha256))?[m.content]:[]),index=material.materials.indexOf(bodyFile),{bytes}=await materials.readMaterial(w,material.operationId,index,signal);
@@ -412,6 +416,8 @@ recordedAt:new Date().toISOString()} as KnowledgeReceptionReceipt),fail);
 
 }
  return {operation,
+ declaredSource(version){scope(version.workspaceId);return declaredSource(db,w,actor.id,version);},
+ readDeclarations(binding,signal){scope(binding.source.reference.workspaceId);return readDeclarations(w,knowledge,materials,binding,signal);},
 directory(space,offset=0){
 scope(space);
 if(!Number.isSafeInteger(offset)||offset<0||offset>1000000)fail('INVALID_INPUT');
