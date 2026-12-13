@@ -36,8 +36,8 @@ test('real HTTP reads initialized metadata and honestly reports disconnected int
   const health = await rawRequest(host.origin, '/api/health');
   assert.equal(health.status, 200);
   const body = JSON.parse(health.body);
-  assert.deepEqual(body.storage, { state: 'ready', schemaVersion: 26 });
-  assert.deepEqual(body.integrations.pi, { targetVersion: '1.4.0', state: 'not_connected' });
+  assert.deepEqual(body.storage, { state: 'ready', schemaVersion: 27 });
+  assert.deepEqual(body.integrations.pi, { targetVersion: '1.10.0', state: 'not_connected' });
   assert.deepEqual(body.integrations.semantica, { targetVersion: '0.7.0', state: 'not_connected' });
   const workspace = await rawRequest(host.origin, '/api/workspace');
   assert.deepEqual(JSON.parse(workspace.body), { contract: 'aurora.workspace/1', workspace: host.workspace });
@@ -67,7 +67,7 @@ test('Host composes trusted roots, persists them across restart and protects HTT
   t.after(() => reopened.close());
   assert.equal(reopened.workspace.id, workspaceId);
   assert.deepEqual(reopened.management.get('task', workspaceId, task.id), task);
-  assert.equal(JSON.parse((await rawRequest(reopened.origin, '/api/health')).body).storage.schemaVersion, 26);
+  assert.equal(JSON.parse((await rawRequest(reopened.origin, '/api/health')).body).storage.schemaVersion, 27);
 });
 
 test('health never reports storage ready after a committed operation becomes UNKNOWN and quarantines storage', async t => {

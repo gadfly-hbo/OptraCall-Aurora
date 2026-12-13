@@ -1,3 +1,4 @@
+import {createPiHost} from './pi/host.ts';
 import {createSemanticIndex} from './semantic-index.ts';
 import {handleSemanticRequest} from './semantic-http.ts';
 import {handleKnowledgeManagementRequest} from './knowledge-management-http.ts';
@@ -39,7 +40,7 @@ const health: HealthResponse = {
   runtime: { commit: typeof __AURORA_BUILD_COMMIT__ === 'string' ? __AURORA_BUILD_COMMIT__ : 'development' },
   storage: { state: 'ready', schemaVersion: SCHEMA_VERSION },
   integrations: {
-    pi: { targetVersion: '1.4.0', state: 'not_connected' },
+    pi: { targetVersion: '1.10.0', state: 'not_connected' },
     semantica: { targetVersion: '0.7.0', state: 'not_connected' },
     cloudKnowledge: { state: 'not_configured' },
     externalExecution: { state: 'not_configured' },
@@ -67,7 +68,7 @@ function headerCount(request: IncomingMessage, name: string): number {
   return count;
 }
 
-export async function startLocalHost(options: { dataDir: string; port?: number; host?: '127.0.0.1' }): Promise<LocalHost> {
+export async function startLocalHost(options: { dataDir: string; port?: number; host?: '127.0.0.1'; modelEnvironment?:NodeJS.ProcessEnv }): Promise<LocalHost> {
   const dataDir = validateDataDirectory(options.dataDir);
   const port = validatePort(options.port ?? 4319);
   if (options.host !== undefined && options.host !== '127.0.0.1') throw new Error('Aurora local host must bind to 127.0.0.1.');
@@ -75,6 +76,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   const actor = { kind: 'local' as const, id: `local:${localUser.uid}`, name: localUser.username };
   const store = openWorkspaceStore(dataDir);
   const management = store.forActor(actor);
+  const pi=createPiHost(dataDir,store.workspace.id,actor.id,management.modelSettings,options.modelEnvironment??process.env);
   const receptions=store.receptionsForActor(actor);
   const semantic=createSemanticIndex({receptions,dir:dataDir,w:store.workspace.id,actor:actor.id,knowledge:management.knowledge,python:process.env.AURORA_SEMANTICA_PYTHON});
   const contents=store.contentsForActor(actor);
@@ -95,6 +97,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
         request.resume();
         return;
       }
+      if(await pi.handle(request,response))return;
       if(await handleSemanticRequest(request,response,semantic))return;
       if(await handleContentRequest(request,response,{contents,workspace:store.workspace}))return;
       if(await handlePackages(request,response))return;
@@ -112,9 +115,11 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
       }
       const pathname = request.url?.split('?', 1)[0];
       if (pathname === API_ROUTES.health) {
-        if (store.available) sendJson(response, 200, semantic.connected ? {
-          ...health, integrations: {...health.integrations, semantica:{targetVersion:'0.7.0',state:'verified'}}
-        } : health);
+        if (store.available) sendJson(response, 200, {
+          ...health, integrations: {...health.integrations,
+           pi:{targetVersion:'1.10.0',state:pi.connected?'verified':'not_connected'},
+           semantica:{targetVersion:'0.7.0',state:semantic.connected?'verified':'not_connected'}}
+        });
         else sendError(response, 503, 'INTERNAL_ERROR', 'The local storage is not available.');
       } else if (pathname === API_ROUTES.workspace) {
         sendJson(response, 200, { contract: 'aurora.workspace/1', workspace: store.workspace });
@@ -175,13 +180,14 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
           for (const socket of sockets) socket.destroy();
         }, 1_000);
         timeout.unref();
-        const drained=semantic.close();
+        const drained=Promise.allSettled([semantic.close(),pi.close()]);
         server.close(async (error) => {
           clearTimeout(timeout);
           try {
-            await drained;
+            const results=await drained;
             store.close();
-            if (error) reject(error);
+            if(results.some(r=>r.status==='rejected'))reject(Error('Host cleanup failed.'));
+            else if (error) reject(error);
             else resolve();
           } catch (storageError) {
             reject(storageError);
