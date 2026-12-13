@@ -24,6 +24,8 @@ test('A02/07 precise current task, excluded saved version, missing reference and
  const thread=api.assistant.create(randomUUID(),{kind:'task',object:task.id,version:task.revision});
  const source=await collectSources(api,w,thread);
  assert.equal(source.title,task.name);
+ const progress=source.allowed.find(x=>x.key==='progress:'+task.id);
+ assert(progress&&JSON.parse(progress.text).remote==='未请求外部服务'&&JSON.parse(progress.text).current===null);
  assert(!JSON.stringify(source.allowed).includes('未明确选择'));
  const brief=source.allowed.find(x=>x.text.includes('保存版唯一文本'));assert(brief);
  const next=await collectSources(api,w,{...thread,scope:{exclude:[brief.key],include:['knowledge:'+randomUUID()+':4'],temporary:'仅本对话'}});
@@ -38,6 +40,20 @@ test('A02/07 precise current task, excluded saved version, missing reference and
  const after=await collectSources(api,w,thread);
  assert.notEqual(after.digest,source.digest);
  assert.equal(after.stale,true);
+ const collab=api.collaboration;
+ const sent=await collab.prepare({...base(),id:task.id,expectedRevision:newly.revision,
+  expectedCollaborationRevision:collab.view(w,task.id).revision,expectedBriefVersion:1,
+  kind:'initial',predecessorId:null,recipient:'合成接收人',visibility:'restricted',publicSummary:'',
+  referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''});
+ const before=collab.view(w,task.id);
+ await collab.fact({...base(),id:task.id,handoffId:sent.handoff!.id,expectedRevision:before.item.revision,
+  expectedCollaborationRevision:before.revision,kind:'sent',evidence:'仅人工登记',occurredAt:null,
+  materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+ const latest=await collectSources(api,w,{...thread,target:{...thread.target,version:collab.view(w,task.id).item.revision}});
+ const recorded=JSON.parse(latest.allowed.find(x=>x.key===progress.key)!.text);
+ assert.equal(recorded.current.external,'sent');
+ assert.equal(recorded.current.handoffId,sent.handoff!.id);
+ assert(recorded.current.lastRecordedAt);assert.equal(recorded.remote,'未请求外部服务');
  await assert.rejects(collectSources(api,w,{...thread,target:{kind:'workspace',object:randomUUID(),version:1}}));
  await assert.rejects(collectSources(api,w,{...thread,target:{kind:'task',object:task.id,version:1,part:'delivery'}}));
 });

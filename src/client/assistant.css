@@ -19,6 +19,7 @@
 .aa-context .aa-line strong{font-size:12px}
 .aa-context .aa-model{padding:8px 0;border-top:1px solid var(--line)}
 .aa-panel .aa-model button{color:var(--accent)}
+.aa-progress{max-height:20vh;overflow:auto;overflow-wrap:anywhere;flex-shrink:0}
 .aa-switch,.aa-progress,.aa-warning{padding:9px 14px;font-size:11px;background:var(--subtle)}
 .aa-switch{border:1px solid var(--line);border-radius:7px;margin-bottom:8px}
 .aa-warning{background:var(--amber-soft);color:var(--amber)}

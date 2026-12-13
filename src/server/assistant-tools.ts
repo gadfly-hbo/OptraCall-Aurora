@@ -28,7 +28,7 @@ export function explicitAttribute(t:Topic,input:string){
 }
 function kinds(t:Topic,selection?:TextSelection):Suggestion['kind'][]{
  switch(t.kind){
-  case 'task':return t.part==='delivery'?['review','task']:t.part==='handoff'?['task']:['brief',...(selection?['selection' as const]:[]),'task'];
+  case 'task':return t.part==='delivery'?['review','reviewTask','task']:t.part==='handoff'?['task']:['brief',...(selection?['selection' as const]:[]),'task'];
   case 'case':if(t.part==='strategy')return ['strategy','task'];return ['case','task','strategy','decision','feedback','agreement','milestone'];
   case 'knowledge':return ['knowledge','task'];
   case 'goal':return ['goal','task'];
@@ -76,7 +76,7 @@ export function turnTools(api:RootCommands,w:string,thread:Thread,op:string,scop
     });
     return JSON.stringify(result);
    }},
-  {name:'aurora_prepare_draft',description:'用户要求准备管理建议时逐条添加候选。不会正式保存。仅可使用 '+options.join('、')+'。selection 只写替换片段，brief 写完整 Markdown。',
+  {name:'aurora_prepare_draft',description:'用户要求准备管理建议时逐条添加候选。不会正式保存。仅可使用 '+options.join('、')+(t.part==='delivery'?'。专业审阅任务用 reviewTask，验收意见用 review，普通新建用 task':'')+'。selection 只写替换片段，brief 写完整 Markdown。',
    fields:{kind:'候选类型',title:'简短标题',text:'建议正文'},
    async run({kind,title,text},signal){
     if(!options.includes(kind as Suggestion['kind'])||!title?.trim()||title.length>160||!text?.trim()||text.length>100000)invalid();

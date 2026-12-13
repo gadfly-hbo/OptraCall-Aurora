@@ -124,6 +124,13 @@ export async function collectSources(api:RootCommands,w:string,thread:Thread){
   baseline=[x.revision,current,b.draft?.revision??0,parent?.revision??0];
   add('task:'+id,title+' · r'+x.revision,link,'metadata',
    {name:title,code:x.code,priority:x.priority,status:x.status,dueDate:x.dueDate,summary:x.summary,purpose:x.purpose,currentSaved:current});
+  try{
+   const facts=api.collaboration.view(w,id);
+   const handoff=facts.handoffs.find(h=>h.id===(t.part==='handoff'?t.record:facts.currentHandoffId));
+   add('progress:'+id,'本地交接进展 · 未请求外部服务',link+'?tab=dispatch'+(handoff?'&handoff='+handoff.id:''),'metadata',
+    {remote:'未请求外部服务',priorHistoryUnknown:facts.priorHistoryUnknown,
+     current:handoff?{sequence:handoff.sequence,briefVersion:handoff.briefVersion,...handoff.state}:null});
+  }catch(e){unavailable('progress:'+id,'本地交接进展',e);}
   if(t.part==='delivery'){
    const d=api.deliveries.metadata(w,id,t.record!,v);
    add('delivery:'+d.id+':'+v,d.title+' v'+v,link+'?tab=delivery&delivery='+d.id+'&version='+v,'summary',

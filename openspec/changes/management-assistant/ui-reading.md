@@ -9,3 +9,5 @@
 - domain-case 从 Case 进入，不带默认任务；domain-goal 在目标页默认仍为空间，G02-7 需要明示定义版，生产从明确选择进入。knowledge-drawer 模态会挡浮钮，实际点击超时保留在 domains.log，Esc 退回后 domain-knowledge 提醒原会话与当前知识差异，生产在准确版另接同一面板。domain-settings 保持空间讨论，沿个人配置原页修复。以上均亲自操作并阅读原图，保持标题层次、滚动区、圆角、左侧对象徽标、上方上下文差异条、建议按钮、底部可恢复输入。模板中的假账、演示配置、模拟切换器不接入。
 
 - a7bc5a1 后作者另在 04 点击 demo-help→ai-fab，实读 help-entry / help-open。1440 下四卡 .card.ct-pad 宽 554、padding 22、圆角 10，右下浮钮开同一空间面板。04 实际页面没有旧 help-open-guide 元素，定位超时保留。生产保留 WH 正式指南和 GuideDialog，模型可选，来源指向原 id 与版本。
+
+16:49–50 补读原冻结 04 交付路径。全部任务 t03 → 待验收 → 查看这些成果 → 明确核对原依据 → 原交接 1 → 全部已接收 → 准备专业审阅任务草稿。核对前无入口，原定位失败留存。1440×1000 实读 review-bound / review-draft，.e-delivery-card 宽 804、内边距 18、圆角 9，.modal.wide 宽 740、flex，表单 738。示例进入通用新建、未填审阅说明。生产沿原交付核准、TaskForm 与 reviewOf 关系，专业审阅候选与普通新建、验收意见分开。

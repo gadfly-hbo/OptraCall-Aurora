@@ -11,9 +11,12 @@ import {mailHost} from './mail-host.mjs';
 test('A01–08 one real panel, previous input, provider scope, history and narrow modal focus',async t=>{
  const dir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-pia-'))),path=join(dir,'ref'),seen=[];
  writeFileSync(path,randomUUID(),{mode:0o600});
+ let release;
+ const finished=new Promise(resolve=>{release=resolve;});
  const provider=createServer(async(req,res)=>{
   const parts=[];for await(const part of req)parts.push(part);seen.push(Buffer.concat(parts).toString());
   res.writeHead(200,{'Content-Type':'text/event-stream'});
+  if(seen.length===3)await finished;
   const tool=seen.length===2;
   const suggestion=tool?{tool_calls:[{index:0,id:'call_goal',type:'function',function:{name:'aurora_prepare_draft',arguments:JSON.stringify({kind:'goal',title:'回访口径',text:'整理门店留存目标'})}}]}:{content:'**下一步**：请核对任务范围。'};
   for(const [delta,finish_reason] of [[{role:'assistant',...suggestion},null],[{},tool?'tool_calls':'stop']])
@@ -56,6 +59,12 @@ test('A01–08 one real panel, previous input, provider scope, history and narro
  await page.goto(host.origin+'/mail');await page.locator('.ai-fab').click();
  await box.fill('帮我准备目标记录');await button('发送').click();
  await button('确认范围并发送').click();
+ const ongoing=page.locator('.aa-progress');
+ try{
+  await ongoing.getByText(/本轮活动/).click();
+  await ongoing.getByText(/准备候选 · 回访口径/).waitFor();
+  assert.equal(await button('停止本轮').count(),1);
+ }finally{release();}
  await button('预览拟改内容').click();
  await button('采用到编辑稿').click();
  const goal=page.getByRole('dialog',{name:'新建目标'});
@@ -83,7 +92,7 @@ test('A05 B02 exact selection goes only into the originating editor; subsequent 
  const provider=createServer(async(req,res)=>{
   const parts=[];for await(const part of req)parts.push(part);seen.push(Buffer.concat(parts).toString());
   res.writeHead(200,{'Content-Type':'text/event-stream'});
-  const kinds=['decision','feedback','agreement','milestone','case','strategy'];
+  const kinds=['decision','feedback','agreement','milestone','case','strategy','reviewTask'];
   const tool=seen.length%2===1;
   const args=seen.length>6?{kind:kinds[Math.floor((seen.length-7)/2)],title:'待确认',text:'本周访谈'}:seen.length===5?{}:seen.length===3?{kind:'task',title:'回访草稿',text:'仅核对合成门店'}:{kind:'selection',title:'核对范围',text:'确认门店范围'};
   const delta=tool?{tool_calls:[{index:0,id:'call_pi',type:'function',function:{name:seen.length===5?'aurora_update_attribute':'aurora_prepare_draft',arguments:JSON.stringify(args)}}]}:{content:'建议已准备。'};
@@ -184,4 +193,29 @@ test('A05 B02 exact selection goes only into the originating editor; subsequent 
   const after=await (await page.request.get(host.origin+'/api/cases/'+origin.id)).json();
   assert.equal(after.item.revision,origin.revision);
  }
+ const {item:work}=await post('/api/tasks',{name:'原交付核对',initialBrief:{body:'审阅原要求',references:[],providedBy:''}});
+ await page.goto(host.origin+'/tasks/'+work.id);
+ await button('交付与验收').click();await button('＋ 导入已有成果').click();
+ await page.getByLabel('核对依据',{exact:true}).selectOption('local:1');
+ await page.getByLabel('交付名称',{exact:true}).fill('原交付');
+ await page.getByLabel('成果摘要',{exact:true}).fill('合成范围');
+ await page.getByLabel('成果正文',{exact:true}).fill('合成演示说明');
+ await button('导入并校验本地材料').click();
+ await page.getByRole('dialog').waitFor({state:'hidden'});
+ await page.goto(host.origin+'/tasks/'+work.id+'?tab=delivery');
+ await button('查看这些成果').click();await button('讨论这份交付').click();
+ await box.fill('请准备外部专业审阅任务草稿');await button('发送').click();
+ await button('确认范围并发送').click();await button('预览拟改内容').click();await button('采用到编辑稿').click();
+ const review=page.getByRole('dialog',{name:'准备专业审阅任务'});
+ await review.getByText('准确来源：原交付 v1').waitFor();
+ assert((await review.locator('a[href*="delivery="]').first().getAttribute('href')).includes('/tasks/'+work.id+'?'));
+ await review.locator('[name=initialBriefBody]').fill('核对准确范围');
+ await page.keyboard.press('Escape');await review.waitFor({state:'hidden'});
+ await page.reload();await button('查看这些成果').click();await button('讨论这份交付').click();await button('继续编辑原稿').click();
+ assert.equal(await review.locator('[name=initialBriefBody]').inputValue(),'核对准确范围');
+ const payload=page.waitForRequest(r=>r.method()==='POST'&&r.url()===host.origin+'/api/tasks');
+ await review.getByRole('button',{name:'创建任务',exact:true}).click();
+ const original=(await payload).postDataJSON().reviewOf;
+ assert.equal(original.taskId,work.id);assert.equal(original.version,1);
+ await review.waitFor({state:'hidden'});
 });

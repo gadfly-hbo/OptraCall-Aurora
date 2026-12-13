@@ -1,3 +1,4 @@
+import {createAcceptanceClient} from './acceptance-api.ts';
 import {AssistantDestinations,useDestination,prepareAt,requireDraft} from './assistant-destinations.ts';
 import {Assistant,AssistantEntry,OpenAssistant,type Start} from './assistant.tsx';
 import {formatWorkspaceTime as formatTime} from './workspace-time.ts';
@@ -459,10 +460,17 @@ function App() {
      page={exactTopic??(activeObject?{kind:activeObject.kind,object:activeObject.id,version:activeObject.revision}:{kind:'workspace',object:directory.workspace.id,version:1})}
      close={()=>launch(null)} navigate={nav} changed={()=>setRefresh(n=>n+1)}
      prepare={async(t,s,text)=>{
-      if(s.kind!=='task'){
+      if(s.kind!=='task'&&s.kind!=='reviewTask'){
        return prepareAt(destinations,t,{...s,text},nav);
       }
       const request:TaskFormRequest={mode:'create',candidateId:s.id,name:s.title,initialBody:text,...(t.kind==='case'?{caseId:t.object}:{}),...(t.part==='strategy'&&t.record?{strategyId:t.record}:{})};
+      if(s.kind==='reviewTask'){
+       if(t.kind!=='task'||t.part!=='delivery'||!t.record)throw Error('INVALID_STATE');
+       if(s.state!=='prepared'){
+        const original=await createAcceptanceClient().prepare(directory.workspace.id,{taskId:t.object,deliveryId:t.record,version:t.version});
+        request.reviewOf={...original.source,expectedRevision:original.sourceRevision};
+       }
+      }
       if(s.state==='prepared'&&!hasCandidateDraft(directory.workspace.id,request))throw Error('DRAFT_GONE');
       setTaskForm(request);
      }}/>}

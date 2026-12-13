@@ -1,4 +1,4 @@
-import type {AssistantView,Thread,Topic} from '../shared/assistant.ts';
+import type {Activity,AssistantView,Thread,Topic} from '../shared/assistant.ts';
 export function assistantClient(workspaceId:string,actorId:string){
  async function post(conversation:string,action:string,data:object={}){
   const response=await fetch('/api/assistant/'+action,{method:'POST',headers:{'X-Aurora-Request':'1','Content-Type':'application/json'},
@@ -17,6 +17,11 @@ export function assistantClient(workspaceId:string,actorId:string){
    const result=await post('','list');
    if(!Array.isArray(result.threads))throw Error('UNKNOWN');
    return result.threads;
+  },
+  async activity(c:string,operationId:string):Promise<Activity[]>{
+   const result=await post(c,'activity',{operationId});
+   if(result.operationId!==operationId||!Array.isArray(result.activity))throw Error('UNKNOWN');
+   return result.activity;
   },
   async open(target:Topic,fresh=false){
    const match=!fresh&&(await this.list()).find(t=>sameTopic(t.target,target));

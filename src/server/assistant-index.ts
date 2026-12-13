@@ -68,6 +68,11 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
   read(id);
   return db.prepare('SELECT * FROM assistant_turns WHERE conversation=? ORDER BY sequence').all(id).map(asTurn);
  }
+ function activity(id:string,operationId:string):Turn['activity']{
+  read(id);
+  const row=db.prepare('SELECT activity FROM assistant_turns WHERE conversation=? AND operation_id=?').get(id,operationId);
+  return row?JSON.parse(String(row.activity)):[];
+ }
  function begin(id:string,revision:number,operationId:string,saved:Pick<SavedModel,'provider'|'route'|'model'|'revision'>,range='',intent:object={}){
   check(id);
   const model={provider:saved.provider,route:saved.route,model:saved.model,revision:saved.revision};
@@ -115,5 +120,5 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
    db.prepare("UPDATE assistant_threads SET target=NULL,input='',scope='{}',revision=revision+1 WHERE conversation=?").run(id);
   },fail);
  }
- return {create,edit,list,read,turns,begin,amend,finish,forget};
+ return {create,edit,list,read,turns,activity,begin,amend,finish,forget};
 }

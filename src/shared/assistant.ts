@@ -14,7 +14,7 @@ export interface Thread {
 }
 export interface Source {key:string;title:string;level:'metadata'|'full'|'excerpt'|'summary'|'missing'|'denied'|'unavailable';digest:string;link:string}
 export interface Suggestion {
- id:string;kind:'brief'|'selection'|'task'|'decision'|'feedback'|'agreement'|'milestone'|'strategy'|'goal'|'knowledge'|'review'|'case';
+ id:string;kind:'brief'|'selection'|'task'|'decision'|'feedback'|'agreement'|'milestone'|'strategy'|'goal'|'knowledge'|'review'|'reviewTask'|'case';
  title:string;text:string;state:'pending'|'prepared'|'discarded'|'applied'|'unknown';baseline:string;operationId?:string;selection?:TextSelection;appliedDigest?:string;
 }
 export interface Activity {

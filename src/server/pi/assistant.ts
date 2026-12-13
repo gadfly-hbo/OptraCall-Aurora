@@ -114,6 +114,13 @@ export function assistantHandler(api:RootCommands,w:string,actorId:string,sessio
    }
    return {items};
   }
+  if(action==='activity'){
+   keys('operationId');
+   if(typeof x.operationId!=='string')reject();
+   const thread=index.read(c);
+   const activity=sessions.active(reference(thread))===x.operationId?index.activity(c,x.operationId):[];
+   return {operationId:x.operationId,activity};
+  }
   if(action==='create'){
    keys('target');
    const target=x.target as Topic;

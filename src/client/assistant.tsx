@@ -31,6 +31,7 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
  const [titles,headlines]=useState<Record<string,string>>({});
  const [limit,more]=useState(12);
  const [history,setHistory]=useState<Awaited<ReturnType<typeof client.list>>|null>(null);
+ const [events,updateEvents]=useState<Turn['activity']>([]);
  const [sending,wait]=useState<string|null>(null),[selection,select]=useState(start.selection);
  const [different,ack]=useState(true),[stopping,stoppingNow]=useState(false);
  const area=useRef<HTMLTextAreaElement>(null),panel=useRef<HTMLDialogElement>(null),scroll=useRef<HTMLDivElement>(null);
@@ -89,6 +90,20 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
  const thread=view?.thread,c=thread?.conversation,active=sending??view?.active;
  useEffect(()=>{if(!range&&!history)area.current?.focus({preventScroll:true});},[c,range,history]);
  useEffect(()=>{if(scroll.current&&!history)scroll.current.scrollTop=scroll.current.scrollHeight;},[c,view?.turns.length,view?.active,history]);
+ useEffect(()=>{
+  updateEvents([]);
+  if(!sending||!c)return;
+  let ended=false,timer:number;
+  async function refresh(id:string,op:string){
+   try{
+    const activity=await client.activity(id,op);
+    if(!ended)updateEvents(activity);
+   }catch{/* The send response still owns the final outcome. */}
+   if(!ended)timer=window.setTimeout(()=>void refresh(id,op),1000);
+  }
+  timer=window.setTimeout(()=>void refresh(c,sending),800);
+  return ()=>{ended=true;clearTimeout(timer);};
+ },[client,c,sending]);
  useEffect(()=>{
   if(!view?.active||!c||sending)return;
   let ended=false;
@@ -242,7 +257,7 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
    <div className="aa-tags">{t.sources.map(s=><button key={s.key} disabled={!s.link} onClick={()=>go(s.link)}><Icon name="book" size={12}/>{s.title} · {levels[s.level]}</button>)}</div>
    {t.suggestions.map(item=><section className="aa-suggestion" key={item.id}>
     <small>{label} · {item.state==='prepared'?'已带入原表单，请在原处核对保存状态':item.state==='applied'?'已进入原稿':item.state==='discarded'?'已放弃':item.state==='unknown'?'待核对':'待核对采用'}</small>
-    <h3>{item.title}</h3><small>{{brief:'替换说明书编辑稿全文',selection:'替换所选片段',case:'编辑事项',decision:'记录决定',feedback:'记录反馈',agreement:'编辑工作约定',milestone:'新增节点',review:'验收意见',strategy:'Case 内策略',goal:'目标定义',task:'新建任务',knowledge:'知识编辑'}[item.kind]} · 尚需原模块确认</small><div className="aa-preview"><MarkdownDocument text={item.text} prefix={item.id}/></div>
+    <h3>{item.title}</h3><small>{{brief:'替换说明书编辑稿全文',selection:'替换所选片段',case:'编辑事项',decision:'记录决定',feedback:'记录反馈',agreement:'编辑工作约定',milestone:'新增节点',review:'验收意见',reviewTask:'准备专业审阅任务',strategy:'Case 内策略',goal:'目标定义',task:'新建任务',knowledge:'知识编辑'}[item.kind]} · 尚需原模块确认</small><div className="aa-preview"><MarkdownDocument text={item.text} prefix={item.id}/></div>
     {item.state==='prepared'&&<button className="text-link" onClick={()=>void resume(item)}>继续编辑原稿</button>}
     {item.state==='pending'&&item.text&&<div className="aa-actions">
      <button onClick={()=>showCandidate({op:t.operationId,item,edit:false})}>预览拟改内容</button>
@@ -268,7 +283,8 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
     <button className="text-link" onClick={()=>go('/settings')}>{view.model?'模型与提供范围':'配置模型'}</button></div>
   </div>}
   {(note||view?.historyUnavailable||unknown)&&<div className="aa-warning" role="status">{note||(view?.historyUnavailable?'原记录暂不可用。':'原操作结果待核对。')} <button className="text-link" onClick={()=>void reload()}>重新读取</button></div>}
-  {active&&<div role="status" className="aa-progress">{stopping?'正在请求停止':'正在准备回答，可关闭面板继续工作'}</div>}
+  {active&&<div role="status" className="aa-progress">{stopping?'正在请求停止':'正在准备回答，可关闭面板继续工作'}
+   {sending&&events.length>0&&<details><summary>本轮活动 · {events.length}</summary>{events.map((a,i)=><p key={i}>{a.label} · {a.state==='saved'?'已保存':a.state==='unknown'?'待核对':a.state} · {time(a.at)}</p>)}</details>}</div>}
   <div className="aa-scroll-region" ref={scroll}>
    {history?<><div className="aa-line"><div><strong>对话历史</strong><small>按原对象继续，准确来源会重新核对</small></div>
     <button className="text-link" onClick={()=>setHistory(null)}>返回对话</button></div>
