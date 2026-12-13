@@ -3,7 +3,30 @@ import {Dialog} from './ui.tsx';import {KnowledgeDialogPortal} from './knowledge
 import {knowledgeWindow,knowledgeManagementDraftPrefix,copyKnowledgeManagementDraft,discardKnowledgeManagementDraft,readKnowledgeManagementDraft,saveKnowledgeManagementDraft,readKnowledgeManagementDrafts,knowledgeManagementRequest,holdKnowledgeManagement,settleKnowledgeManagement,readAllKnowledgeRequests} from './knowledge-storage.ts';
 import type {KnowledgeManagementDraft,KnowledgeManagementPending} from './knowledge-storage.ts';
 import {parseKnowledgeManagement} from '../shared/knowledge-management-contracts.ts';import type {KnowledgeManagementAction,KnowledgeManagementReceipt,KnowledgeManagementView} from '../shared/knowledge-management-contracts.ts';
+import {createKnowledgeClient} from './knowledge-api.ts';
+import {MaterialUsagePanel} from './material-sources.tsx';
+import type {KnowledgeVersion} from '../shared/knowledge-contracts.ts';
 const api=createKnowledgeManagementClient();
+function Upstream({state,disabled,prepare}:{state:KnowledgeManagementDraft;disabled:boolean;prepare:(text:string)=>void}){
+ const [source,show]=useState<KnowledgeVersion>(),[failed,fail]=useState(false);
+ useEffect(()=>{
+  const ac=new AbortController();
+  void createKnowledgeClient().version(state.workspaceId,state.id,state.baseVersion,ac.signal)
+   .then(d=>{if(!ac.signal.aborted)show(d.version);}).catch(()=>{if(!ac.signal.aborted)fail(true);});
+  return ()=>ac.abort();
+ },[state.workspaceId,state.id,state.baseVersion]);
+ const active=/^【上游(撤回|停用)通知】/u.test(state.text);
+ return <section>
+  <div className="pk-actions">{['停用','撤回'].map(kind=><button key={kind} type="button" className="text-link" disabled={disabled||!source||!!state.text}
+   onClick={()=>prepare('【上游'+kind+'通知】来源与依据 · ')}>登记上游{kind}通知</button>)}</div>
+  {failed&&<p role="alert">来源暂不可核实。原说明保留。</p>}
+  {active&&source&&<><p>人工登记 · 请写明具体来源、通知时间和依据。保存后可从准确引用与影响核对。不会自动停用或撤销云端授权。</p>
+   <p>{source.snapshot.source}</p>
+   {source.snapshot.sources?.map((s,i)=><p key={i}>{s.title} · {s.origin.kind==='package'?s.origin.package.package_id+' / '+s.origin.package.package_version:s.origin.kind}</p>)}
+   <MaterialUsagePanel reference={{kind:'knowledge',workspaceId:state.workspaceId,id:state.id,version:state.baseVersion,fingerprint:source.fingerprint}}/>
+  </>}
+ </section>;
+}
 export const knowledgeManagementLabels:Record<KnowledgeManagementAction,string>={note:'记录知识管理说明',archive:'归档收起',unarchive:'取消归档',retire:'停用知识',restore:'恢复使用'};
 const descriptions:Record<KnowledgeManagementAction,string>={note:'只追加管理说明，不修改确认正文或制造新内容版。',archive:'仅从默认目录收起；准确版本、原件与已有引用保持。',unarchive:'重新显示在默认目录；不会恢复云授权或改变停用状态。',retire:'记录不再适用的说明；不删除原文，也不表示云端已撤回。',restore:'恢复本地使用；不恢复任何已撤回的云权限。'};
 const known=(e:unknown)=>e instanceof ManagementClientError&&['INVALID_INPUT','FORBIDDEN','NOT_FOUND','INVALID_STATE','REVISION_CONFLICT','OPERATION_CONFLICT'].includes(e.code);
@@ -33,8 +56,9 @@ export function KnowledgeManagementForm({initial,draftKey,onClose,onSaved,verifi
   {storageFailed&&<button type="button" className="btn secondary small" onClick={()=>persist(ref.current)}>重试保存管理稿</button>}
   {readFailed?<p role="alert" className="callout warning">当前管理状态暂不可核对，原稿保持。<button type="button" className="text-link" onClick={()=>setTick(x=>x+1)}>重试当前管理状态</button></p>:!latest?<p role="status">正在核对当前知识与管理状态…</p>:<p className="muted small">当前{latest.state.archived?'已归档':'未归档'} · {latest.state.retired?'已停用':'未停用'} · 确认版 v{latest.item.currentVersion}</p>}
   {changed&&!pending&&<section className="callout warning" aria-label="管理操作基准变化"><p>当前已有新的内容或管理记录。说明不会自动覆盖或换基准。</p><button type="button" className="btn secondary small" disabled={busy} onClick={()=>{if(persist({...ref.current,expectedRevision:latest!.item.revision,expectedVersion:latest!.item.currentVersion}))setMessage('已明确使用新基准，原说明和所看准确版保持；仍须点击保存。');}}>已核对当前状态，保留说明使用新基准</button></section>}
+  {state.action==='note'&&<Upstream state={state} disabled={busy||pending} prepare={text=>persist({...ref.current,text})}/>}
   <label className="field"><span>管理说明{!['note','retire'].includes(state.action)&&<small>可选</small>}</span><textarea name="knowledgeManagementText" rows={state.action==='note'?5:3} required={['note','retire'].includes(state.action)} maxLength={20000} value={state.text} disabled={busy||pending} onChange={e=>persist({...ref.current,text:e.target.value})}/></label>
- </div><footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={close}>取消</button>{pending?<button type="button" className="btn primary" disabled={busy||!verified} onClick={()=>void submit(true)}>核对知识管理原结果</button>:<button type="submit" className="btn primary" disabled={busy||!verified||storageFailed||!latest||readFailed}>{state.action==='note'?'保存说明':knowledgeManagementLabels[state.action]}</button>}</footer></form></Dialog></KnowledgeDialogPortal>;
+ </div><footer className="dialog-footer"><button type="button" className="btn secondary" disabled={busy} onClick={close}>取消</button>{pending?<button type="button" className="btn primary" disabled={busy||!verified} onClick={()=>void submit(true)}>核对知识管理原结果</button>:<button type="submit" className="btn primary" disabled={busy||!verified||storageFailed||!latest||readFailed||/^【上游(撤回|停用)通知】来源与依据 ·\s*$/u.test(state.text)}>{state.action==='note'?'保存说明':knowledgeManagementLabels[state.action]}</button>}</footer></form></Dialog></KnowledgeDialogPortal>;
 }
 export function KnowledgeManagementDrafts({workspaceId,onOpen}:{workspaceId:string;onOpen(key:string,state:KnowledgeManagementDraft):void}){
  const [rows,setRows]=useState<{key:string;state:KnowledgeManagementDraft;raw:string;own:boolean}[]>([]),[failed,setFailed]=useState(false),[tick,setTick]=useState(0),[notice,setNotice]=useState(''),[limit,setLimit]=useState(10);

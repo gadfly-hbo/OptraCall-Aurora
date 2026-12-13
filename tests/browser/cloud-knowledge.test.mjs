@@ -1,0 +1,108 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
+import {randomBytes,randomUUID,createHash} from 'node:crypto';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {chromium} from 'playwright';
+import {mailHost} from './mail-host.mjs';
+import {openCloud} from '../../src/server/cloud/service.ts';
+import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
+
+test('CLOUDK real K and O05 share exact publication, recipient withdrawal, version and durable queue',async t=>{
+ const dir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-k-ui-'))),file=join(dir,'token');
+ const cloud=openCloud(dir),address=await cloud.listen(0);
+ const identity={account:'owner',space:'sample',grant:'manager'},key=randomBytes(32).toString('hex');
+ writeFileSync(file,key,{mode:0o600});cloud.grant({...identity,hash:createHash('sha256').update(key).digest('hex')});
+ cloud.subject({...identity,id:'app',name:'合成研究应用',kind:'application'});
+ process.env.AURORA_CLOUD_CONNECTIONS=JSON.stringify([{...identity,address,file}]);
+ const host=await mailHost(join(dir,'workspace'));
+ const browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE,headless:true});
+ t.after(async()=>{await browser.close();await host.close();await cloud.close();rmSync(dir,{recursive:true,force:true});});
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});
+ const errors=[];page.on('pageerror',err=>errors.push(err.message));page.setDefaultTimeout(7000);
+ const button=name=>page.getByRole('button',{name,exact:true});
+ const get=path=>page.request.get(host.origin+'/api/'+path).then(r=>r.json());
+ const {workspaceId}=await get('workspace/cloud'),asset=randomUUID();
+ const post=async data=>{
+  const r=await page.request.post(host.origin+'/api/knowledge/'+asset+'/confirm',{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data});
+  assert(r.ok(),await r.text());
+ };
+ for(let n=0;n<2;n++)await post({workspaceId,operationId:randomUUID(),expectedRevision:n,expectedVersion:n,baseVersion:n,
+  snapshot:{...emptyKnowledgeSnapshot(),name:'云端回归口径',body:n?'第二版私有':'第一版可供部分 · 其他文字'},reason:n?'修订':''});
+ await page.goto(host.origin+'/settings');await button('知识云连接').click();
+ await button('保存云连接').click();await button('校验已保存连接').click();
+ await page.getByText('身份已核实',{exact:true}).first().waitFor();
+ await button('刷新云端记录').click();await page.getByText('已核对云端记录',{exact:true}).first().waitFor();
+ await page.goto(host.origin+'/knowledge');await button('发布').click();
+ const modal=page.getByRole('dialog').last();
+ await modal.getByLabel('准确确认版').selectOption('1');
+ await modal.getByLabel('提供内容').selectOption('excerpt');
+ await modal.getByRole('textbox',{name:'获准节选',exact:true}).fill('第一版可供部分');
+ await modal.getByLabel(/合成研究应用/).check();
+ await modal.getByText('第一版可供部分',{exact:true}).last().waitFor();
+ await button('发布并核对回执').click();
+ await page.getByText('云端已提供',{exact:true}).first().waitFor();
+ let state=await get('workspace/provision');
+ assert.equal(state.catalogue.publications[0].version,1);
+ assert(!JSON.stringify(state).includes('第二版私有'));
+ await page.reload();
+ await button('查看提供与同步记录').click();
+ await button('撤回').click();
+ await page.setViewportSize({width:390,height:844});
+ await modal.getByLabel('撤回粒度').selectOption('grant');
+ await modal.getByLabel(/合成研究应用/).check();
+ assert(await modal.evaluate(el=>el.scrollWidth<=el.clientWidth));
+ await button('撤回并核对回执').click();
+ await page.getByText('已撤回',{exact:true}).first().waitFor();
+ await page.goto(host.origin+'/settings');await button('知识云连接').click();await button('查看提供与同步记录').click();
+ await page.getByText('已撤回',{exact:true}).first().waitFor();
+ state=await get('workspace/provision');
+ assert.equal(state.operations.length,2);assert.deepEqual(state.catalogue.publications[0].active,[]);
+ // Offline planning is durable. The bell returns to the same intent and does not send it.
+ await page.setViewportSize({width:1440,height:1000});
+ await page.goto(host.origin+'/knowledge');
+ const stage=async (version,fingerprint,assetId=asset)=>{
+  const r=await page.request.post(host.origin+'/api/workspace/provision',{headers:{Origin:host.origin,'X-Aurora-Request':'1'},
+   data:{workspaceId,actorId:state.actorId,route:state.route,assetId,operationId:randomUUID(),action:'publish',
+    scope:'metadata',excerpt:'',version,fingerprint,access:{resource:'asset',subjects:['app'],note:'',expiresAt:null}}});
+  assert(r.ok(),await r.text());
+ };
+ await stage(1,state.catalogue.publications[0].fingerprint);
+ await page.reload();await button('查看待处理事项').click();await button('待同步').click();
+ await button('查看原提供操作').click();
+ await modal.getByText('待发送',{exact:true}).first().waitFor();
+ await button('取消未发意图').click();
+ await modal.getByText('已取消',{exact:true}).first().waitFor();
+ await page.goto(host.origin+'/knowledge');await page.getByText('筛选与排序',{exact:true}).click();
+ await page.getByLabel('提供与同步筛选').selectOption('queued');
+ await page.getByText('本次没有匹配的知识',{exact:true}).waitFor();
+ await page.goto(host.origin+'/knowledge');await page.getByText('本次没有匹配的知识',{exact:true}).waitFor();
+ assert.equal((await get('workspace/provision')).catalogue.publications.length,1);
+ const other=randomUUID(),headers={Origin:host.origin,'X-Aurora-Request':'1'};
+ const second=await page.request.post(host.origin+'/api/knowledge/'+other+'/confirm',{headers,data:{workspaceId,operationId:randomUUID(),expectedRevision:0,expectedVersion:0,baseVersion:0,
+  snapshot:{...emptyKnowledgeSnapshot(),name:'独立条目',body:'合成正文'},reason:''}});
+ assert.equal(second.status(),201);
+ await stage(1,state.catalogue.publications[0].fingerprint);
+ await stage(1,(await second.json()).version.fingerprint,other);
+ const stop=await page.request.post(host.origin+'/api/knowledge/'+asset+'/manage',{headers,data:{workspaceId,operationId:randomUUID(),expectedRevision:2,expectedVersion:2,baseVersion:2,action:'retire',text:'原范围停用'}});
+ assert(stop.ok());
+ await page.reload();await button('查看提供与同步记录').click();
+ await button('批量核对并继续（2）').click();
+ await page.getByText(/服务已确认 1 .*暂被阻止 1/).waitFor();
+ const batch=await get('workspace/provision');
+ assert.deepEqual(batch.operations.slice(0,2).map(o=>o.phase),['confirmed','blocked']);
+ assert.deepEqual(batch.catalogue.publications.filter(p=>p.active.length).map(p=>p.assetId),[other]);
+ await page.goto(host.origin+'/knowledge?asset='+other+'&version=1');
+ await page.getByText('更多管理',{exact:true}).click();
+ await button('记录管理说明').click();
+ await button('登记上游撤回通知').click();
+ await page.locator('[name=knowledgeManagementText]').press('End');
+ await page.locator('[name=knowledgeManagementText]').pressSequentially('sample-provider 2026-12');
+ await button('保存说明').click();await button('保存说明').waitFor({state:'hidden'});
+ await page.reload();await button('版本与记录').click();
+ await page.getByText(/上游撤回通知.*sample-provider/).first().waitFor();
+ assert.equal((await get('workspace/provision')).operations.length,batch.operations.length);
+ assert.deepEqual((await get('workspace/provision')).catalogue.publications.find(x=>x.assetId===other).active,['app']);
+ assert.deepEqual(errors,[]);
+});

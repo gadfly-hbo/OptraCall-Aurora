@@ -2,6 +2,7 @@ import type {DatabaseSync} from 'node:sqlite';
 import type {LocalActor,CaseRoot,TaskRoot} from '../shared/root-contracts.ts';import type {WorkspaceHub,AttentionItem} from '../shared/workspace-hub-contracts.ts';
 import type {CollaborationCommands} from '../shared/collaboration-contracts.ts';import type {DeliveryCommands} from '../shared/delivery-contracts.ts';import type {AcceptanceCommands} from '../shared/acceptance-contracts.ts';
 import {workspaceMaterialChanges} from './workspace-material-changes.ts';import {readWorkspaceActivity} from './workspace-activity.ts';
+import {projectProvision} from './cloud/provision-projection.ts';
 interface Port {cases():CaseRoot[];tasks():TaskRoot[];collaboration:CollaborationCommands;deliveries:DeliveryCommands;acceptance:AcceptanceCommands;fail(code:'STORAGE_UNKNOWN'):never}
 /** One synchronous SQLite read snapshot; only metadata is projected, never incoming body reception. */
 export function readWorkspaceHub(db:DatabaseSync,w:string,actor:LocalActor,p:Port):WorkspaceHub {
@@ -39,6 +40,11 @@ export function readWorkspaceHub(db:DatabaseSync,w:string,actor:LocalActor,p:Por
   try{for(const row of db.prepare("SELECT r.case_id,r.task_id FROM case_task_reference_events r WHERE r.workspace_id=? AND r.action='add' AND NOT EXISTS(SELECT 1 FROM case_task_reference_events x WHERE x.workspace_id=r.workspace_id AND x.case_id=r.case_id AND x.task_id=r.task_id AND x.case_revision>r.case_revision) ORDER BY r.case_id,r.task_id").all(w)){const link=links.get(String(row.case_id));if(!link)continue;const taskId=String(row.task_id);link.taskIds.push(taskId);if(!taskIds.has(taskId)){link.complete=false;failed('case-links',link.caseId);}}}catch{caseLinks.forEach(c=>{c.complete=false;});failed('case-links',null);}
   try{attention.push(...workspaceMaterialChanges(db,w,actor,cases,tasks,(scope,id)=>failed(scope,id)));}catch{failed('material-changes',null);}
   let activity:WorkspaceHub['activity']=[];try{activity=readWorkspaceActivity(db,w);}catch{failed('activity',null);}
+  try{
+   const {reminders,events}=projectProvision(db,w,actor);
+   attention.push(...reminders);
+   if(events.length)activity=[...activity,...events].sort((a,b)=>b.recordedAt.localeCompare(a.recordedAt)||a.id.localeCompare(b.id)).slice(0,5);
+  }catch{failed('provision',null);failed('activity',null);}
   attention.sort((a,b)=>Number(b.urgent)-Number(a.urgent)||b.recordedAt.localeCompare(a.recordedAt)||a.id.localeCompare(b.id));
   const attentionComplete=!incomplete.some(i=>!['activity','case-links'].includes(i.scope));
   const value:WorkspaceHub={contract:'aurora.workspace-hub/1',workspaceId:w,actor,readAt,cases,tasks,caseLinks,attention,attentionComplete,activity,incomplete,remote:{state:'not_connected',lastRefresh:null},metrics:{unfinishedCases:cases.filter(c=>c.status!=='closed').length,toSendTasks:tasks.filter(t=>t.status==='ready').length,externalTasks:tasks.filter(t=>['queued','running'].includes(t.status)).length,needsMine:attentionComplete?attention.filter(i=>i.mine).length:null,unitNeeds:'reminders',personalPreferences:'not_applied'}};

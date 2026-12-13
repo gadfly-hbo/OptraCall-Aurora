@@ -6,6 +6,7 @@ export interface WorkspaceHubRead {value:WorkspaceHub;retainedActivity?:{items:W
 function unreadable(item:AttentionItem,next:WorkspaceHub):boolean{return next.incomplete.some(f=>{
  if(f.scope==='activity'||f.scope==='case-links')return false;
  if(f.objectId!==null&&f.objectId!==item.objectId&&f.objectId!==item.taskId)return false;
+ if(f.scope==='provision')return item.type==='sync';
  if(f.scope.startsWith('material'))return item.type==='knowledge';
  if(f.scope==='deliveries'||f.scope==='acceptance')return item.source.kind==='delivery'||item.source.kind==='delivery_gap';
  if(f.scope.startsWith('collaboration'))return item.source.kind==='collaboration_request'||item.source.kind==='collaboration_fact';
