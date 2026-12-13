@@ -521,9 +521,12 @@
         "STAR",
         "G"
       ],
-      "status": "pending",
+      "status": "delivered",
       "acceptance": "542 子决定逐项有效证据，CPT-V01–09/KCT-V01–08/IN07/四原则/复用/退役边界收口；真实 SDK/模型/云/市场+本地离线全链、故障恢复/安全/容量/响应式主题键盘/locale/TZ 回归；完整候选独立复核、实物 UI 确认、版本/安装文档/回退/适用 PR 与 main CI、发布说明。设备采用和最终用户验收分别记录，不自动操作 Mac。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/release-candidate/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/102"
+      ]
     },
     {
       "id": "SPEC-ALIGN",
@@ -1547,9 +1550,10 @@
         ],
         "status": "delivered",
         "evidence": [
-          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md"
+          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。"
+        "note": "390 窄窗保留单栏和抽屉，不开手机远程。U"
       }
     },
     {
@@ -1578,9 +1582,10 @@
         ],
         "status": "delivered",
         "evidence": [
-          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md"
+          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。"
+        "note": "信箱阅读、说明书、交付和验收核内部可达与返回。M A"
       }
     },
     {
@@ -1609,9 +1614,10 @@
         ],
         "status": "delivered",
         "evidence": [
-          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md"
+          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。"
+        "note": "搜索键盘、焦点、Esc 和星图放大；窄屏遮挡已补。W U"
       }
     },
     {
@@ -2572,15 +2578,16 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
           "openspec/changes/cpt-i02-case-project/result.md",
           "openspec/changes/cpt-i03-task-management/acceptance-map.md",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "按空间核总量、筛选和原关系；二级 Project 目录依 CA10 退役。C X"
       }
     },
     {
@@ -2613,13 +2620,14 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
-          "openspec/changes/cpt-i02-case-project/result.md"
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "局部目录与 W 历史全文分开核对。C W"
       }
     },
     {
@@ -2652,13 +2660,14 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
-          "openspec/changes/cpt-i02-case-project/result.md"
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "仅 Case 目录保留业务视图；不恢复第二个活跃目录。C X"
       }
     },
     {
@@ -2691,13 +2700,14 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
-          "openspec/changes/cpt-i02-case-project/result.md"
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "三业务状态、未结束和恢复筛选。C W"
       }
     },
     {
@@ -2730,13 +2740,14 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
-          "openspec/changes/cpt-i02-case-project/result.md"
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "待观察与结束为不同动作，记录反馈非切换前置。C"
       }
     },
     {
@@ -2769,13 +2780,14 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
-          "openspec/changes/cpt-i02-case-project/result.md"
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "本人、关注、状态和搜索交集，关注不授权。C W"
       }
     },
     {
@@ -2934,13 +2946,14 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
-          "openspec/changes/cpt-i02-case-project/result.md"
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "名称、归属与渐进补充。C"
       }
     },
     {
@@ -2973,13 +2986,14 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
-          "openspec/changes/cpt-i02-case-project/result.md"
+          "openspec/changes/cpt-i02-case-project/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "稳定编号、同名提醒和幂等创建。C"
       }
     },
     {
@@ -3110,16 +3124,17 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
           "openspec/changes/cpt-i02-case-project/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941",
-          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md"
+          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "轻编辑和三档优先级。C"
       }
     },
     {
@@ -3159,16 +3174,17 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
           "openspec/changes/cpt-i02-case-project/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941",
-          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md"
+          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "历史原值、操作者和时间。C W"
       }
     },
     {
@@ -3208,16 +3224,17 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
           "openspec/changes/cpt-i02-case-project/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/22",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/19#issuecomment-7480250941",
-          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md"
+          "openspec/changes/cpt-i03-brief-versions/evidence/independent/30ef680/report.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "修订不改既有要求、引用和已发版。B A"
       }
     },
     {
@@ -3523,15 +3540,16 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
           "openspec/changes/cpt-i02-case-project/result.md",
           "openspec/changes/cpt-i03-task-management/acceptance-map.md",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "直属行动、策略和历史承接，不显示活跃项目卡。X G"
       }
     },
     {
@@ -3568,15 +3586,16 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
           "openspec/changes/cpt-i02-case-project/result.md",
           "openspec/changes/cpt-i03-task-management/acceptance-map.md",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "新建项目路径退役，原主 Case 归属保全。X"
       }
     },
     {
@@ -3651,14 +3670,15 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
           "openspec/changes/cpt-i02b-case-records/result.md",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11#issuecomment-7440633530"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11#issuecomment-7440633530",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "多条有效决定与更正、替代、撤回。C"
       }
     },
     {
@@ -3694,14 +3714,15 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
           "openspec/changes/cpt-i03-task-management/acceptance-map.md",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "决定只准备可编辑稿，确认后创建。T C"
       }
     },
     {
@@ -3776,14 +3797,15 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
           "openspec/changes/cpt-i02b-case-records/result.md",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11#issuecomment-7440633530"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11#issuecomment-7440633530",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "普通追加与明确设置当前摘要。C W"
       }
     },
     {
@@ -3817,14 +3839,15 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
           "openspec/changes/cpt-i02b-case-records/result.md",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11#issuecomment-7440633530"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11#issuecomment-7440633530",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "旧反馈与历史引用保留，不自动发布。C B"
       }
     },
     {
@@ -3858,14 +3881,15 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
           "openspec/changes/cpt-i02b-case-records/result.md",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11#issuecomment-7440633530"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/11#issuecomment-7440633530",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "人工判断、准确观察和任务计数分列。C W"
       }
     },
     {
@@ -4412,16 +4436,17 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/case-s/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/40#issuecomment-7585404808",
           "openspec/changes/cpt-i02-case-project/result.md",
           "openspec/changes/cpt-i02b-case-records/result.md",
           "openspec/changes/cpt-i03-task-management/acceptance-map.md",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/17#issuecomment-7451525160",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Case原记录机制与交付保留，去活跃P／独立战略，补主G／Case-S／直属和参考Task及Case承接。 CASE-S关系与实际页面已交付；原行既有模块证据沿用，整行在新方案的完整组合验收由既有RELEASE包逐项核定，不从单包完成推导整行PASS。"
+        "note": "空态按权限和上下文提供入口，项目创建已退役。C X"
       }
     },
     {
@@ -5132,7 +5157,8 @@
         "status": "delivered",
         "evidence": [
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/35",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/34#issuecomment-7537618892"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/34#issuecomment-7537618892",
+          "openspec/changes/case-transfer/test-mapping.md"
         ],
         "note": "节点移至Case，稳定ID／人工状态／准确依据与原历史继续；旧Project上下文保真。"
       }
@@ -5163,7 +5189,8 @@
         "status": "delivered",
         "evidence": [
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/35",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/34#issuecomment-7537618892"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/34#issuecomment-7537618892",
+          "openspec/changes/case-transfer/test-mapping.md"
         ],
         "note": "节点移至Case，稳定ID／人工状态／准确依据与原历史继续；旧Project上下文保真。"
       }
@@ -5194,7 +5221,8 @@
         "status": "delivered",
         "evidence": [
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/35",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/34#issuecomment-7537618892"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/34#issuecomment-7537618892",
+          "openspec/changes/case-transfer/test-mapping.md"
         ],
         "note": "节点移至Case，稳定ID／人工状态／准确依据与原历史继续；旧Project上下文保真。"
       }
@@ -6242,11 +6270,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "任务中心与市场协作共用 Task，市场仅承接外发。T M E"
       }
     },
     {
@@ -6452,11 +6481,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "编辑稿与已保存 Task 分开，ready 不代替渠道资格。T M"
       }
     },
     {
@@ -6539,11 +6569,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "无外发终止要理由，历史继续可读。T A"
       }
     },
     {
@@ -6876,11 +6907,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "中心列表和看板同筛选，邮箱另有文件夹。T M"
       }
     },
     {
@@ -6916,11 +6948,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "编号、管理优先级、负责人、执行者及到期分开。T M"
       }
     },
     {
@@ -6956,11 +6989,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "看板列不改真实状态或靠拖动变更。T"
       }
     },
     {
@@ -7001,11 +7035,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "依 CA05 独立 Task 只需名称，说明书另存。T U"
       }
     },
     {
@@ -7046,11 +7081,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "显式清空不回填，Case 与本地操作者顺序；Project 默认退役。T X"
       }
     },
     {
@@ -7091,11 +7127,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "完整期望日期与外发约定独立。T A"
       }
     },
     {
@@ -7138,11 +7175,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "编号、同名提示、同一 Task 多轮回执。T A"
       }
     },
     {
@@ -7185,11 +7223,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "恢复稿保原选择，发送重核准确依据。B M A"
       }
     },
     {
@@ -7277,11 +7316,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "仅显式 Case 预填，不取第一项。T"
       }
     },
     {
@@ -7317,11 +7357,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "独立创建与首次关联沿 CA05–06，不建兜底 Case。T U"
       }
     },
     {
@@ -7359,11 +7400,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "关联后主 Case 固定，Case 内策略与只读参考分开。X G"
       }
     },
     {
@@ -7399,11 +7441,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "历史失读保原身份，不能伪装直属。X W"
       }
     },
     {
@@ -7441,11 +7484,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "属性和状态动作分离。T"
       }
     },
     {
@@ -7483,11 +7527,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "三档管理优先级不修改外部约定。T A"
       }
     },
     {
@@ -7525,11 +7570,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "交接执行者与本地负责人分域。A E"
       }
     },
     {
@@ -7567,11 +7613,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "属性修订保前值与操作者，结束纠错不改原回执。T A"
       }
     },
     {
@@ -7609,11 +7656,12 @@
           "MAIL",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/self/result.md"
+          "openspec/changes/self/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。 SELF专项已交付；整条源需求组合验收由RELEASE继续核定，不由自办专项PASS推导全条完成。"
+        "note": "用途不引入新执行工作流。T P"
       }
     },
     {
@@ -20015,11 +20063,12 @@
           "RELEASE",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/olocal-settings/result.md"
+          "openspec/changes/olocal-settings/result.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
+        "note": "同空间手动备份与明确替换，无跨端协同或永久删除。D"
       }
     },
     {
@@ -21645,9 +21694,11 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "空库、空间标识、编号唯一性和引用约束。C X"
       }
     },
     {
@@ -21681,9 +21732,11 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "Case、独立或直属 Task 及历史 Project 准确承接。T X U"
       }
     },
     {
@@ -21717,9 +21770,11 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "条件更新、冲突保稿、旧版引用和失读。B M"
       }
     },
     {
@@ -21753,9 +21808,11 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "决定、节点、约定及结束与重开，历史不级联。C X"
       }
     },
     {
@@ -21789,9 +21846,11 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "人工交接、补交、验收、本人完成和任务结束独立。A"
       }
     },
     {
@@ -21825,9 +21884,11 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "同域命令、权限、父级变化及提交时复核。T A P"
       }
     },
     {
@@ -21861,9 +21922,11 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "幂等、未知回执、云与市场分权、不盲重试。E D"
       }
     },
     {
@@ -21897,9 +21960,11 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "原件字节、原生会话和备份恢复。B D P"
       }
     },
     {
@@ -21933,9 +21998,11 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "同源事件、历史语境、数量失读和 04 当前增量。W M U"
       }
     },
     {
@@ -23755,9 +23822,11 @@
         "packages": [
           "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "PPT、SimLab、专业预测不进 Host 或助手工具。P V"
       }
     },
     {
@@ -23776,9 +23845,11 @@
         "packages": [
           "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "无旧自动五节点总控，外部行动按显式交接。A P"
       }
     },
     {
@@ -23910,9 +23981,11 @@
         "packages": [
           "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "无独立战略管理、规划入口或 36 格占位。X G U"
       }
     },
     {
@@ -24641,9 +24714,11 @@
         "packages": [
           "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "外部计算、提炼与推理不作为接收动作，不引入旧脚本。K P"
       }
     },
     {
@@ -24663,9 +24738,11 @@
         "packages": [
           "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "不以旧启发式做准确身份，不搬旧 Studio 路由、治理链或业务库。K X"
       }
     },
     {
@@ -24761,11 +24838,12 @@
           "SEM",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/semantic-index/source-matrix.md"
+          "openspec/changes/semantic-index/source-matrix.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "note": "声明与确认知识分层；本地查询不启动专业抽取。K P"
       }
     },
     {
@@ -24907,11 +24985,12 @@
           "SEM",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/semantic-index/source-matrix.md"
+          "openspec/changes/semantic-index/source-matrix.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "note": "只核已支持声明、引用和查询；不承诺完整 OWL 验证。K"
       }
     },
     {
@@ -25401,9 +25480,11 @@
           "I01",
           "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "新 local-host 按域装配，核回环、Origin、内容类型和权限。V"
       }
     },
     {
@@ -25846,9 +25927,11 @@
           "I02A",
           "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "使用本仓 esbuild 入口和资源路径，真实入口 GET。V U"
       }
     },
     {
@@ -25870,9 +25953,11 @@
           "I02A",
           "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "构建身份、五文件字节、错误提交和篡改反例。V"
       }
     },
     {
@@ -25894,9 +25979,11 @@
           "BASE-HOST",
           "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "只读 CI、固定 Action 引用、双 Node 和实际事件结果。V"
       }
     },
     {
@@ -25988,9 +26075,11 @@
         "packages": [
           "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "真实浏览器含 CSS；新库、迁移与故障回归。U X D"
       }
     },
     {
@@ -26042,9 +26131,11 @@
           "BASE-MAC",
           "RELEASE"
         ],
-        "status": "pending",
-        "evidence": [],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ],
+        "note": "只核启动、停止、更新守卫与构建，不接管日常实例。V"
       }
     },
     {
@@ -26068,12 +26159,13 @@
           "SEM",
           "RELEASE"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/semantic-index/source-matrix.md",
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/release-candidate/source-matrix.md"
         ],
-        "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
+        "note": "Node、官方 Pi 和 Semantica 分别核锁与实跑，参考不进生产。V P K"
       }
     }
   ],
@@ -26450,8 +26542,10 @@
           "SPEC-ALIGN",
           "RELEASE"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/release-candidate/source-matrix.md"
+        ]
       }
     ]
   }
