@@ -1,3 +1,4 @@
+import {assistantHandler} from './assistant.ts';
 import {createManagementSessions} from './management.ts';
 import type {IncomingMessage,ServerResponse} from 'node:http';
 import {body,json,RequestError} from '../collaboration-http.ts';
@@ -10,7 +11,7 @@ import {listRoutes,openRuntime,type BoundModel} from './sdk.ts';
 const states:Record<string,Exclude<CheckState,'unknown'>>={
  BALANCE:'balance',ORGANIZATION:'organization',SUMMARY:'summary',PARAMETER:'parameter',AUTH:'auth',MODEL:'model',CREDENTIAL:'credential',NETWORK:'network',QUOTA:'quota',CANCELLED:'cancelled'
 };
-export function createPiHost(dataDir:string,workspaceId:string,actorId:string,settings:RootCommands['modelSettings'],env:NodeJS.ProcessEnv){
+export function createPiHost(dataDir:string,workspaceId:string,actorId:string,settings:RootCommands['modelSettings'],env:NodeJS.ProcessEnv,commands?:RootCommands){
  const routes=hostRoutes(env);
  function capture():BoundModel{
   const saved=settings.read();
@@ -20,6 +21,7 @@ export function createPiHost(dataDir:string,workspaceId:string,actorId:string,se
   return {provider,model,revision,connection,credential:connection.credential.read(provider,connection.baseUrl)};
  }
  const management=createManagementSessions(dataDir,workspaceId,actorId,capture);
+ const assistant=commands&&assistantHandler(commands,workspaceId,actorId,management);
  const checks=createDomain<string,BoundModel>({key:x=>x,capture,open:(_owner,config,ctx)=>openRuntime(config,ctx)});
  const ref=checks.ref(JSON.stringify([workspaceId,actorId]));
  let verified:string|undefined;
@@ -50,6 +52,7 @@ export function createPiHost(dataDir:string,workspaceId:string,actorId:string,se
   return result;
  }
  async function handle(req:IncomingMessage,res:ServerResponse){
+  if(assistant&&await assistant(req,res))return true;
   const path='/api/workspace/model';
   if(!req.url?.startsWith(path))return false;
   const action=req.url.slice(path.length);

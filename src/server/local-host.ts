@@ -76,7 +76,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   const actor = { kind: 'local' as const, id: `local:${localUser.uid}`, name: localUser.username };
   const store = openWorkspaceStore(dataDir);
   const management = store.forActor(actor);
-  const pi=createPiHost(dataDir,store.workspace.id,actor.id,management.modelSettings,options.modelEnvironment??process.env);
+  const pi=createPiHost(dataDir,store.workspace.id,actor.id,management.modelSettings,options.modelEnvironment??process.env,management);
   const receptions=store.receptionsForActor(actor);
   const semantic=createSemanticIndex({receptions,dir:dataDir,w:store.workspace.id,actor:actor.id,knowledge:management.knowledge,python:process.env.AURORA_SEMANTICA_PYTHON});
   const contents=store.contentsForActor(actor);

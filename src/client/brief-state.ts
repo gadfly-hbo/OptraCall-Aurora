@@ -102,8 +102,26 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
   }catch{if(!live(life)||g.cancelled)return false;backup('暂不可核时保留的未采用候选 · '+label,candidate);setReadFailure(true);return false;}
   finally{started.current=false;if(live(life))setBusy(false);}
  }
+ async function assistantBaseline(){
+  if(started.current||pendingRef.current||stale||readFailure||storageFailure||!viewRef.current)return null;
+  const life=lifetime.current;
+  started.current=true;setBusy(true);
+  try{
+   if(editing)await upload();
+   const seen=guard(),v=viewRef.current;
+   if(!live(life)||!seen||editing&&editorRef.current&&needsUpload(editorRef.current))return null;
+   function unchanged(){return live(life)&&!pendingRef.current&&!started.current&&generation.current===seen!.generation;}
+   async function adopted(){
+    if(!unchanged())return;
+    const next=await refresh();
+    if(!unchanged()||!next.draft||next.item.id!==v.item.id||next.draft.revision!==seen!.draftRevision+1)return;
+    if(backup('采用管理助手建议前的原稿')&&put(editorFrom(next)))setEditing(true);
+   }
+   return {view:v,unchanged,adopted};
+  }catch{return null;}finally{started.current=false;if(live(life))setBusy(false);}
+ }
  const dirty=!!editor&&(!view?.current||editor.body!==view.current.body||JSON.stringify(editor.references.map(briefSelection))!==JSON.stringify(view.current.references.map(briefSelection))||!sameMaterialSelections(editor.materials,view.current.materials));
  const conflict=!!editor&&!!view&&(editor.baseVersion!==(view.current?.version??0)||editor.baseTaskRevision!==view.item.revision||editor.draftRevision!==(view.draft?.revision??0));
- return {view,editor,editing,edit,change,setEditing,pending,busy,failure,readFailure,storageFailure,dirty,conflict,backups,backup,guard,replace,save,rebase,refresh:()=>{setEpoch(n=>n+1);},canRecover:!!view&&!stale&&!readFailure&&!storageFailure&&!busy,canWrite:!!view&&view.item.revision>=detail.item.revision&&!stale&&!readFailure&&!storageFailure&&!pending&&!busy};
+ return {view,editor,editing,assistantBaseline,edit,change,setEditing,pending,busy,failure,readFailure,storageFailure,dirty,conflict,backups,backup,guard,replace,save,rebase,refresh:()=>{setEpoch(n=>n+1);},canRecover:!!view&&!stale&&!readFailure&&!storageFailure&&!busy,canWrite:!!view&&view.item.revision>=detail.item.revision&&!stale&&!readFailure&&!storageFailure&&!pending&&!busy};
 }
 export type BriefController=ReturnType<typeof useBrief>;

@@ -1,5 +1,8 @@
 # 前端＋后端整套开发计划
 
+**PIA 本地候选（2026-12-13）。** PI0 随 [PR #87](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/87) 合入 87ec153。[工单 88](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/88) 接入统一管理助手、原生对话、准确来源及原模块采用，见[逐项责任](../openspec/changes/management-assistant/source-matrix.md)。固定候选和交付按该单后续回执。云、市场、备份、KC6 与 RELEASE 另核。
+
+
 **当前实施：** REFS已由[PR71](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71)/main `19845ffdecfd50da583a3449c46b3a0b228b6bae`及[工单70最终7649447688](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688)结案；最终head/PR/main各两Node465核心、Node26正常246浏览器通过，原三P2/P3/REQUEST_CHANGES/FAIL/UNKNOWN保留。现按连续阶段3/4授权实施[WH工单72](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/72)，同源搜索/本人待处理/入口收口仅在研，不逐包等待。248共同归属仅按独立closure闭83+R02当前适配，BE04/07保partial、其余162逐行保后续；KLOCAL及SEM/KC5/PI0/PIA仍按原责任，不称整阶段或0.1完成，不操作两Mac。以下旧文字保历史身份。
 
 

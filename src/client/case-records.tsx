@@ -20,7 +20,7 @@ type Draft = { version: 1; workspaceId: string; caseId: string; kind: CaseRecord
   recordVersion: number; selectedVersion: number; round: number; revision: number; sourceKey: string; pendingKey: string;
   materials?:MaterialSelection[];readError?:true;
   fields: Fields; originalFactAt: string | null; initialFactInput: string; pending: Payload | null };
-type Request = { action: Action; kind: CaseRecord['kind']; record?: CaseRecord; preview?: CaseRecord; selectedVersion?: number; recovery?: Draft };
+type Request = { proposal?:import('./assistant-destinations.ts').Preparation; action: Action; kind: CaseRecord['kind']; record?: CaseRecord; preview?: CaseRecord; selectedVersion?: number; recovery?: Draft };
 const actions: Action[] = ['create', 'correct', 'replace', 'withdraw', 'inactivate', 'select_summary'];
 const uuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u.test(v);
 const obj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -158,9 +158,9 @@ function RecordForm({ item, actorName, request: req, onClose, onSaved, onContext
   const [initial] = useState<Draft>(() => {
     if (req.recovery) return req.recovery;
     const prefix = `${item.workspaceId}.${item.id}.${req.kind}.${req.action}.${req.record?.id ?? 'new'}`;
-    const sourceKey = `aurora.record-draft.${prefix}.v${req.record?.version ?? 0}.selected${req.selectedVersion ?? 0}.round${item.round}`, pendingKey = `aurora.record-pending.${prefix}`;
+    const sourceKey = `aurora.record-draft.${prefix}.v${req.record?.version ?? 0}.selected${req.selectedVersion ?? 0}.round${item.round}${req.proposal?'.pi.'+req.proposal.id:''}`, pendingKey = `aurora.record-pending.${prefix}`;
     const target = req.action === 'correct' || req.action === 'select_summary' ? req.preview ?? req.record : null;
-    const fields: Fields = { content: target?.content ?? '', detail: target?.detail ?? '', person: target?.person ?? actorName,
+    const fields: Fields = { content: req.proposal?.text ?? target?.content ?? '', detail: target?.detail ?? '', person: target?.person ?? actorName,
       factAt: target ? localTime(target.factAt) : req.kind === 'decision' ? localTime(new Date().toISOString()) : '', reason: '' };
     const fallback: Draft = { version: 1, workspaceId: item.workspaceId, caseId: item.id, kind: req.kind, action: req.action,
       recordId: req.record?.id ?? null, recordVersion: req.record?.version ?? 0, selectedVersion: req.selectedVersion ?? 0,

@@ -1,11 +1,13 @@
+import type {ManagementTool} from './port.ts';
+import type {Exchange} from '../../shared/assistant.ts';
 import {createHash} from 'node:crypto';
-import {lstatSync,mkdirSync,readdirSync,realpathSync,rmdirSync} from 'node:fs';
+import {lstatSync,existsSync,unlinkSync,mkdirSync,readdirSync,realpathSync,rmdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {createDomain} from './domain.ts';
-import {contextTool,nativeManager,openRuntime,type BoundModel} from './sdk.ts';
+import {contextTool,managementTool,nativeManager,openRuntime,type BoundModel} from './sdk.ts';
 
 interface Identity {conversation:string;kind:'case'|'task'|'knowledge'|'goal'|'workspace';object:string;version:number}
-interface Scope {systemPrompt:string;readContext?():Promise<string>}
+interface Scope {systemPrompt:string;range?:string;tools?:ManagementTool[];readContext?():Promise<string>}
 interface Binding {key:string;conversation:string;resume:boolean;scope:Scope}
 function privateDirectory(path:string,create:boolean){
  if(create)mkdirSync(path,{mode:0o700,recursive:true});
@@ -13,6 +15,51 @@ function privateDirectory(path:string,create:boolean){
  if(!stat.isDirectory()||stat.uid!==process.getuid?.()||(stat.mode&0o077)||realpathSync(path)!==path)throw Error('HISTORY');
 }
 export function createManagementSessions(dataDir:string,workspaceId:string,actorId:string,capture:()=>BoundModel){
+ function keyOf({conversation,kind,object,version}:Identity){
+  return createHash('sha256').update(JSON.stringify([workspaceId,actorId,kind,object,version,conversation])).digest('hex');
+ }
+ function locate(key:string,conversation:string){
+  const root=join(realpathSync(dataDir),'pi-sessions');
+  const dir=join(root,key);
+  if(!existsSync(root))return;
+  privateDirectory(root,false);
+  if(!existsSync(dir))return;
+  privateDirectory(dir,false);
+  const files=readdirSync(dir);
+  if(files.length!==1||!files[0]!.endsWith('_'+conversation+'.jsonl'))throw Error('HISTORY');
+  const file=join(dir,files[0]!);
+  const stat=lstatSync(file);
+  if(!stat.isFile()||stat.nlink!==1||!stat.size||stat.uid!==process.getuid?.()||stat.size>128*1024*1024)throw Error('HISTORY');
+  return {dir,file};
+ }
+ async function history(identity:Identity,outcomes?:Map<string,string>){
+  const found=locate(keyOf(identity),identity.conversation);
+  const exchanges:Exchange[]=[];
+  if(!found)return exchanges;
+  const manager=await nativeManager(found.dir,identity.conversation,found.file);
+  let current:Exchange|undefined;
+  for(const e of manager.getEntries()){
+   if(e.type==='custom'&&e.customType==='aurora.request'){
+    const data=e.data as {operation?:unknown};
+    if(typeof data?.operation!=='string')throw Error('HISTORY');
+    current={operationId:data.operation,question:'',answer:''};
+    exchanges.push(current);
+   }
+   if(!current||e.type!=='message')continue;
+   const m=e.message;
+   if(m.role==='user')current.question+=typeof m.content==='string'?m.content:m.content.flatMap(x=>x.type==='text'?[x.text]:[]).join('');
+   if(m.role==='assistant'){
+    current.answer+=m.content.flatMap(x=>x.type==='text'?[x.text]:[]).join('');
+    outcomes?.set(current.operationId,m.stopReason);
+   }
+  }
+  return exchanges;
+ }
+ function forget(identity:Identity){
+  if(domain.port.busy(bind(identity,true,{systemPrompt:'history'})))throw Error('BUSY');
+  const found=locate(keyOf(identity),identity.conversation);
+  if(found){unlinkSync(found.file);rmdirSync(found.dir);}
+ }
  const domain=createDomain<Binding,BoundModel>({key:o=>o.key,capture,
   async open(owner,config,ctx){
    let manager,created:{dir:string;ino:number;dev:number}|undefined;
@@ -36,23 +83,25 @@ export function createManagementSessions(dataDir:string,workspaceId:string,actor
      const {ino,dev}=lstatSync(dir);created={dir,ino,dev};
     }
     privateDirectory(dir,false);
-    const files=readdirSync(dir).filter(x=>x.endsWith('.jsonl'));
-    let file:string|undefined;
-    if(owner.resume){
-     if(files.length!==1||!files[0]!.endsWith('_'+owner.conversation+'.jsonl'))throw Error();
-     file=join(dir,files[0]!);
-     const stat=lstatSync(file);
-     if(!stat.isFile()||stat.nlink!==1||!stat.size||stat.uid!==process.getuid?.()||stat.size>128*1024*1024)throw Error();
-    }
+    const file=owner.resume?locate(owner.key,owner.conversation)?.file:undefined;
+    if(owner.resume&&!file)throw Error('HISTORY');
     manager=await nativeManager(dir,owner.conversation,file);
     owner.resume=true;
    }catch{releaseEmpty();throw Error('HISTORY');}
    try{
     ctx.signal.throwIfAborted();
-    const {systemPrompt,readContext}=owner.scope;
-    manager.appendCustomEntry('aurora.request',{operation:ctx.requestId,provider:config.provider,
+    const {systemPrompt,readContext,range}=owner.scope;
+    if(range){
+     const prior=manager.getEntries().findLast(e=>e.type==='custom'&&e.customType==='aurora.request');
+     // Preserve the complete local history. Previous messages, summaries and tool results
+     // cannot cross a change in authorized source scope or provider.
+     if(prior?.type==='custom'&&(prior.data as {range?:string})?.range!==range)manager.resetLeaf();
+    }
+    manager.appendCustomEntry('aurora.request',{operation:ctx.requestId,range,provider:config.provider,
      model:config.model,revision:config.revision,route:config.connection.route});
-    const runtime=await openRuntime(config,ctx,{manager,systemPrompt,tools:readContext?[contextTool(readContext,ctx)]:[]});
+    const tools=(owner.scope.tools??[]).map(tool=>managementTool(tool,ctx));
+    if(readContext)tools.push(contextTool(readContext,ctx));
+    const runtime=await openRuntime(config,ctx,{manager,systemPrompt,tools});
     return {turn:runtime.turn,async close(){await runtime.close();releaseEmpty();}};
    }catch(error){releaseEmpty();throw error;}
   }});
@@ -60,8 +109,8 @@ export function createManagementSessions(dataDir:string,workspaceId:string,actor
   const {kind,conversation,object,version}=identity;
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u.test(conversation)||
     !object||!Number.isSafeInteger(version)||version<1||!scope.systemPrompt.trim())throw Error('INVALID_INPUT');
-  const key=createHash('sha256').update(JSON.stringify([workspaceId,actorId,kind,object,version,conversation])).digest('hex');
+  const key=keyOf(identity);
   return domain.ref({key,conversation,resume,scope:{...scope}});
  }
- return {port:domain.port,bind,close:domain.close};
+ return {port:domain.port,bind,history,forget,active:domain.active,close:domain.close};
 }

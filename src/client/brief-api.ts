@@ -3,7 +3,7 @@ import type {BriefVersion,BriefDraft,BriefView,BriefReceipt,BriefSelection,Brief
 import {taskRoot} from './task-api.ts';
 import {createManagementClient,ManagementClientError,managementValidation as v} from './management-api.ts';
 
-export function briefSelection(r:BriefSelection|BriefReference):BriefSelection{return r.kind==='input'?{kind:r.kind,workspaceId:r.workspaceId,id:r.id,title:r.title,note:r.note,url:r.url}:{kind:r.kind,workspaceId:r.workspaceId,caseId:r.caseId,recordId:r.recordId,version:r.version,...(r.kind==='agreement'?{projectId:r.projectId}:{})} as BriefSelection;}
+export {briefSelection} from '../shared/brief-contracts.ts';
 export function briefReference(value:unknown,w:string,c:string|null):value is BriefReference{
  if(!v.record(value)||value.workspaceId!==w)return false;
  if(value.kind==='input')return v.id(value.id)&&v.str(value.title)&&!!value.title.trim()&&v.str(value.note)&&v.str(value.url)&&value.role==='input'&&['metadata','link'].includes(String(value.coverage));
