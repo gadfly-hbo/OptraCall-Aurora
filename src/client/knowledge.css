@@ -51,3 +51,19 @@
 .pk-list .field>*{display:block;width:100%;min-width:0}
 .pk-form .knowledge-field-grid>*{min-width:0}
 @media(max-width:620px){.pk-people,.pk-list .knowledge-field-grid,.pk-form .knowledge-field-grid{grid-template-columns:minmax(0,1fr)}.pk-actions{gap:8px}.pk-form input{max-width:100%}}
+
+.cr-body,.cr-body .pk-row{overflow-wrap:anywhere}
+.cr-body form,.cr-body label{display:grid;gap:10px;min-width:0}
+.cr-body form{gap:16px;padding:16px 0 22px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.cr-body form .field{margin:0;font-weight:550}
+.cr-body .callout{background:var(--surface-soft,var(--accent-soft));padding:12px 16px}
+.cr-body .cr-text{background:var(--accent-soft);border-radius:8px;padding:14px;color:inherit;line-height:1.9}
+.cr-body.pk-list h3{font-size:18px;margin:6px 0 12px}
+.cr-body .pk-row .pk-actions{margin-top:14px}
+.cr-body form button{justify-self:start}
+.cr-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cr-body :is(input,select){width:100%;min-width:0;min-height:40px;font-size:12px;font-weight:400}
+.cr-text{white-space:pre-wrap}
+.cr-material{display:block;min-width:0;overflow-wrap:anywhere}
+.cr-material :is(button,a){display:block;text-align:start;margin-top:6px;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:620px){.cr-pair{grid-template-columns:minmax(0,1fr)}}

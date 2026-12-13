@@ -447,9 +447,12 @@
       "depends_on": [
         "CLOUDK"
       ],
-      "status": "pending",
+      "status": "delivered",
       "acceptance": "按当前主体过滤目录/计数/关键词/语义/准确正文/关系/来源/缓存，通用知识无 Task、本地不在线可读；准确解析回执/范围分页/取消/撤权在途边界/无本地兜底，标准 MCP 外部真实调用；不开放官方写删工具。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/cloud-mcp/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/94"
+      ]
     },
     {
       "id": "MARKET",
@@ -1151,7 +1154,8 @@
         ],
         "status": "delivered",
         "evidence": [
-          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md"
+          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。"
       }
@@ -1184,7 +1188,8 @@
         ],
         "status": "delivered",
         "evidence": [
-          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md"
+          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。"
       }
@@ -1215,12 +1220,13 @@
           "CLOUDMCP",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md",
-          "openspec/changes/klocal-consumers/source-matrix.md"
+          "openspec/changes/klocal-consumers/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
-        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。 WH 本地已核，仍待CLOUDMCP 云发布检索。"
+        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。 WH 本地已核，CLOUDMCP 补云发布检索。"
       }
     },
     {
@@ -1251,7 +1257,8 @@
         ],
         "status": "delivered",
         "evidence": [
-          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md"
+          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。"
       }
@@ -9646,9 +9653,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/management-assistant/result.md"
+          "openspec/changes/management-assistant/result.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
@@ -16067,9 +16075,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/klocal-consumers/source-matrix.md"
+          "openspec/changes/klocal-consumers/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -16370,10 +16379,11 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/semantic-index/source-matrix.md",
-          "openspec/changes/management-assistant/result.md"
+          "openspec/changes/management-assistant/result.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -16405,10 +16415,11 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/klocal-consumers/source-matrix.md",
-          "openspec/changes/semantic-index/source-matrix.md"
+          "openspec/changes/semantic-index/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -16440,10 +16451,11 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/klocal-consumers/source-matrix.md",
-          "openspec/changes/semantic-index/source-matrix.md"
+          "openspec/changes/semantic-index/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -16473,9 +16485,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/semantic-index/source-matrix.md"
+          "openspec/changes/semantic-index/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -16507,10 +16520,11 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/klocal-consumers/source-matrix.md",
-          "openspec/changes/semantic-index/source-matrix.md"
+          "openspec/changes/semantic-index/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -16542,10 +16556,11 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/klocal-consumers/source-matrix.md",
-          "openspec/changes/semantic-index/source-matrix.md"
+          "openspec/changes/semantic-index/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -17516,9 +17531,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -17548,9 +17564,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -17580,9 +17597,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -17612,9 +17630,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -17644,9 +17663,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -17676,9 +17696,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -17741,9 +17762,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -17773,9 +17795,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -18043,8 +18066,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cloud-mcp/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -18071,8 +18096,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cloud-mcp/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -18099,8 +18126,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cloud-mcp/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -18127,8 +18156,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cloud-mcp/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -18155,8 +18186,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cloud-mcp/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -18183,8 +18216,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cloud-mcp/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -18211,8 +18246,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cloud-mcp/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -18239,8 +18276,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cloud-mcp/source-matrix.md"
+        ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
     },
@@ -18269,9 +18308,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -18301,9 +18341,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -18333,9 +18374,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -18365,9 +18407,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -18397,9 +18440,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -18429,9 +18473,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -18461,9 +18506,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -18493,9 +18539,10 @@
           "KBASE",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "知识治理／KC48范围保留，去活跃P／独立战略依赖或路由，准确旧来源只读；新Case-S不借知识写权。"
       }
@@ -19081,10 +19128,11 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/olocal-settings/result.md",
-          "openspec/changes/cloud-identity/source-matrix.md"
+          "openspec/changes/cloud-identity/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19116,7 +19164,8 @@
         ],
         "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-identity/source-matrix.md"
+          "openspec/changes/cloud-identity/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19146,9 +19195,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-identity/source-matrix.md"
+          "openspec/changes/cloud-identity/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19180,7 +19230,8 @@
         ],
         "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-identity/source-matrix.md"
+          "openspec/changes/cloud-identity/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19210,9 +19261,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-identity/source-matrix.md"
+          "openspec/changes/cloud-identity/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19242,9 +19294,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-identity/source-matrix.md"
+          "openspec/changes/cloud-identity/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19274,9 +19327,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-identity/source-matrix.md"
+          "openspec/changes/cloud-identity/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19306,9 +19360,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-identity/source-matrix.md"
+          "openspec/changes/cloud-identity/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19956,9 +20011,10 @@
           "TASK-ALIGN",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/klocal-consumers/source-matrix.md"
+          "openspec/changes/klocal-consumers/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。"
       }
@@ -21367,9 +21423,10 @@
           "CASE-TRANSFER",
           "CASE-S"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/management-assistant/result.md"
+          "openspec/changes/management-assistant/result.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
       }
@@ -23894,10 +23951,11 @@
           "CLOUDMCP",
           "SEM"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cloud-identity/source-matrix.md",
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -24217,8 +24275,10 @@
           "REFS",
           "CLOUDMCP"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cloud-mcp/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -24313,9 +24373,10 @@
           "SEM",
           "CLOUDMCP"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/semantic-index/source-matrix.md"
+          "openspec/changes/semantic-index/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -24339,9 +24400,10 @@
           "SEM",
           "CLOUDMCP"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/semantic-index/source-matrix.md"
+          "openspec/changes/semantic-index/source-matrix.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
@@ -25585,9 +25647,10 @@
           "PIA",
           "CLOUDMCP"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/management-assistant/result.md"
+          "openspec/changes/management-assistant/result.md",
+          "openspec/changes/cloud-mcp/source-matrix.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }

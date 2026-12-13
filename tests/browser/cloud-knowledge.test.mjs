@@ -34,6 +34,8 @@ test('CLOUDK real K and O05 share exact publication, recipient withdrawal, versi
  await button('保存云连接').click();await button('校验已保存连接').click();
  await page.getByText('身份已核实',{exact:true}).first().waitFor();
  await button('刷新云端记录').click();await page.getByText('已核对云端记录',{exact:true}).first().waitFor();
+ await button('核对读取服务').click();
+ await page.getByText('已核对四个只读工具',{exact:true}).waitFor();
  await page.goto(host.origin+'/knowledge');await button('发布').click();
  const modal=page.getByRole('dialog').last();
  await modal.getByLabel('准确确认版').selectOption('1');
@@ -46,6 +48,37 @@ test('CLOUDK real K and O05 share exact publication, recipient withdrawal, versi
  let state=await get('workspace/provision');
  assert.equal(state.catalogue.publications[0].version,1);
  assert(!JSON.stringify(state).includes('第二版私有'));
+ await button('云端读取').click();
+ await modal.getByLabel('核对主体').selectOption('app');
+ await modal.getByLabel('需要了解什么背景').fill('第一版');
+ await button('查询获准知识').click();
+ await button('读取这份准确版').click();
+ await modal.getByText('第一版可供部分',{exact:true}).waitFor();
+ assert.doesNotMatch(await modal.innerText(),/第二版私有|其他文字/);
+ await page.keyboard.press('Escape');
+ await page.locator('.global-search').click();
+ await button('本地＋云发布').click();
+ await page.getByRole('searchbox').last().fill('云端回归口径');
+ await page.locator('.wh-search-result').filter({hasText:'知识 v2'}).getByText('云端 v1 · 获准节选',{exact:true}).waitFor();
+ // During the switch, a merged response must not be painted as the new cloud-only result.
+ await page.evaluate(()=>{
+  window.cloudTransitions=[];
+  new MutationObserver(()=>{
+   if(document.querySelector('.wh-search-scope .active')?.textContent==='云端已发布'){
+    const visible=!!document.querySelector('.wh-search-result');
+    if(window.cloudTransitions.at(-1)!==visible)window.cloudTransitions.push(visible);
+   }
+  }).observe(document.querySelector('.wh-search-dialog'),{childList:true,attributes:true,subtree:true});
+ });
+ await button('云端已发布').click();
+ await page.locator('.wh-search-result').filter({hasText:'云端知识'}).getByText('云端 v1 · 获准节选',{exact:true}).waitFor();
+ assert.deepEqual(await page.evaluate(()=>window.cloudTransitions),[false,true]);
+ const cloudHit=page.locator('.wh-search-result-row').filter({hasText:'云端 v1 · 获准节选'});
+ assert.equal(await cloudHit.locator('.wh-search-symbol svg').count(),1);
+ assert.equal(await cloudHit.locator('h3 mark').textContent(),'云端回归口径');
+ assert.match(await cloudHit.locator('.code').textContent(),/^[0-9a-f]{8}/);
+ await button('云端 v1 · 获准节选').click();
+ await modal.getByText('第一版可供部分',{exact:true}).waitFor();
  await page.reload();
  await button('查看提供与同步记录').click();
  await button('撤回').click();
