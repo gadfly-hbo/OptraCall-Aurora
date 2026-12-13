@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test,mock} from 'node:test';
-import {mkdtempSync,rmSync,readdirSync,readFileSync,writeFileSync,linkSync,unlinkSync,symlinkSync,renameSync,watch,mkdirSync,constants,realpathSync} from 'node:fs';
+import {mkdtempSync,rmSync,readdirSync,readFileSync,writeFileSync,linkSync,unlinkSync,symlinkSync,renameSync,mkdirSync,constants,realpathSync} from 'node:fs';
 import fs from 'node:fs/promises';
 import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
@@ -38,7 +38,18 @@ test('F02/03: SQL failure leaves reliable bytes and frozen input, restart resume
 test('F02/06: cancellation before start, partial stream and after atomic publication never fabricate a completed receipt',async t=>{
  const {c,w,dir}=fixture(t),b=Buffer.alloc(65536,7),early=new AbortController();early.abort();const i=input(w,b);await assert.rejects(c.save(i,b,{signal:early.signal}),code('ABORTED'));assert.equal(c.operation(w,i.operationId),null);
  const partial=input(w,b),stop=new AbortController();async function* chunks(){yield b.subarray(0,100);stop.abort();yield b.subarray(100);}await assert.rejects(c.save(partial,chunks(),{signal:stop.signal}),code('ABORTED'));assert.equal(c.operation(w,partial.operationId)!.status,'pending');await assert.rejects(c.resume(w,partial.operationId),code('CONTENT_NOT_READY'));assert.ok(readdirSync(join(dir,'staging')).length>0);
- const late=input(w,b),lateAbort=new AbortController();const watcher=watch(join(dir,'contents'),()=>lateAbort.abort());t.after(()=>watcher.close());await assert.rejects(c.save(late,b,{signal:lateAbort.signal}),code('ABORTED'));watcher.close();const op=c.operation(w,late.operationId)!;assert.equal(op.status,'pending');assert.deepEqual(readFileSync(join(dir,'contents',op.contentId,'payload')),b);const saved=await c.resume(w,late.operationId);assert.equal(saved.content.id,op.contentId);
+ const late=input(w,b),lateAbort=new AbortController();
+ // fs.watch can report the rename after COMMIT. Abort at the real post-rename directory sync.
+ const contents=join(dir,'contents'),open=fs.open.bind(fs);
+ const published=mock.method(fs,'open',async(...args:Parameters<typeof fs.open>)=>{
+  const handle=await open(...args);
+  if(args[0]===contents)lateAbort.abort();
+  return handle;
+ });
+ try{await assert.rejects(c.save(late,b,{signal:lateAbort.signal}),code('ABORTED'));}
+ finally{published.mock.restore();}
+ assert.equal(lateAbort.signal.aborted,true);
+ const op=c.operation(w,late.operationId)!;assert.equal(op.status,'pending');assert.deepEqual(readFileSync(join(dir,'contents',op.contentId,'payload')),b);const saved=await c.resume(w,late.operationId);assert.equal(saved.content.id,op.contentId);
 });
 
 test('F02/03: concurrent identical attempts publish one stable immutable target and share the exact first receipt',async t=>{

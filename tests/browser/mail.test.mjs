@@ -102,11 +102,29 @@ test('browser MAIL ML04: refreshing new incoming metadata cannot replace the rea
  assert.equal(await page.locator('.mail-envelope h2').innerText(),'正在阅读的原任务');assert.equal(await page.locator('[name=briefBody]').inputValue(),'当前正在编辑的新稿');
 });
 
+// Draft upload also shows a pending button. Only reload after the committed save lost its ACK.
+async function loseFormalBriefAck(page,id){
+ const path=`/api/tasks/${id}/brief/save`;
+ let committed;
+ await page.route(`**${path}`,async route=>{
+  const response=await route.fetch();
+  committed=response.ok()&&(await response.json()).operationId;
+  await route.abort('failed');
+ },{times:1});
+ const lost=page.waitForEvent('requestfailed',r=>r.method()==='POST'&&new URL(r.url()).pathname===path);
+ return async()=>{
+  const request=await lost;
+  assert.ok(committed);
+  assert.equal(committed,request.postDataJSON().operationId);
+  await page.getByRole('alert').getByText(/上次保存结果待核对/).waitFor();
+ };
+}
+
 test('browser MAIL ML04: lost Brief save ACK resolves its original committed operation after reload without another save',async t=>{
  const {page,host}=await fixture(t);await page.goto(host.origin+'/mail');await page.getByRole('button',{name:'撰写任务',exact:true}).first().click();await page.locator('dialog [name=name]').fill('信箱原键恢复');await page.getByRole('button',{name:'创建任务',exact:true}).click();await page.waitForURL(/task=/);const id=new URL(page.url()).searchParams.get('task');
  const before=await page.request.get(host.origin+`/api/tasks/${id}/brief/versions`).then(r=>r.json());await page.getByRole('button',{name:'编辑说明书',exact:true}).click();await page.locator('[name=briefBody]').fill('# 保全的完整原文\n\n丢失响应也不重复造版。');
  let saves=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith(`/api/tasks/${id}/brief/save`))saves++;});
- await page.route(`**/api/tasks/${id}/brief/save`,async r=>{await r.fetch();await r.abort('failed');},{times:1});await page.getByRole('button',{name:'保存新版本',exact:true}).click();await page.getByRole('button',{name:'核对说明书原结果',exact:true}).waitFor();await page.reload();await page.getByRole('button',{name:'核对说明书原结果',exact:true}).click();try{await page.locator('.brief-document').getByText('保全的完整原文',{exact:true}).waitFor();}catch(error){console.log('G-old-MAIL-recovery-diagnostic '+JSON.stringify({url:page.url(),saves,document:await page.locator('.mail-document').allTextContents(),versions:await page.request.get(host.origin+`/api/tasks/${id}/brief/versions`).then(r=>r.json())}));await browserEvidence(page,'product-mail-original-recovery-failure',{identity:'existing ML04 regression; synthetic real Host; diagnostic failure only',sourceCommit:process.env.GITHUB_SHA??null});throw error;}
+ const lost=await loseFormalBriefAck(page,id);await page.getByRole('button',{name:'保存新版本',exact:true}).click();await lost();await page.getByRole('button',{name:'核对说明书原结果',exact:true}).waitFor();await page.reload();await page.getByRole('button',{name:'核对说明书原结果',exact:true}).click();try{await page.locator('.brief-document').getByText('保全的完整原文',{exact:true}).waitFor();}catch(error){console.log('G-old-MAIL-recovery-diagnostic '+JSON.stringify({url:page.url(),saves,document:await page.locator('.mail-document').allTextContents(),versions:await page.request.get(host.origin+`/api/tasks/${id}/brief/versions`).then(r=>r.json())}));await browserEvidence(page,'product-mail-original-recovery-failure',{identity:'existing ML04 regression; synthetic real Host; diagnostic failure only',sourceCommit:process.env.GITHUB_SHA??null});throw error;}
  assert.equal(saves,1);const history=await page.request.get(host.origin+`/api/tasks/${id}/brief/versions`).then(r=>r.json());assert.deepEqual(history.versions.map(x=>x.version),[(before.versions[0]?.version??0)+1,...before.versions.map(x=>x.version)]);
 });
 
@@ -117,8 +135,8 @@ test('browser MAIL ML04: original save recovery waits for the current Task read 
  const isCurrentTask=url=>new URL(url).pathname===`/api/tasks/${id}`;page.on('request',r=>{if(isCurrentTask(r.url()))console.log('G-MAIL-gate-request '+JSON.stringify({phase,method:r.method(),url:r.url(),resourceType:r.resourceType(),totalElapsedMs:Date.now()-setupStarted}));});page.on('response',r=>{if(isCurrentTask(r.url()))console.log('G-MAIL-gate-response '+JSON.stringify({phase,status:r.status(),url:r.url(),totalElapsedMs:Date.now()-setupStarted}));});page.on('requestfailed',r=>{if(isCurrentTask(r.url()))console.log('G-MAIL-gate-request-failed '+JSON.stringify({phase,url:r.url(),failure:r.failure(),totalElapsedMs:Date.now()-setupStarted}));});
  await page.getByRole('button',{name:'编辑说明书',exact:true}).click();await page.locator('[name=briefBody]').fill('# 仍按原操作核对\n\n读取就绪后保留完整正文。');
  stage('body-filled');let saves=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith(`/api/tasks/${id}/brief/save`))saves++;});
- await page.route(`**/api/tasks/${id}/brief/save`,async route=>{await route.fetch();await route.abort('failed');},{times:1});
- stage('before-save-click');await page.getByRole('button',{name:'保存新版本',exact:true}).click();stage('save-click-returned');await page.getByRole('button',{name:'核对说明书原结果',exact:true}).waitFor();stage('original-pending-visible');
+ const lost=await loseFormalBriefAck(page,id);
+ stage('before-save-click');await page.getByRole('button',{name:'保存新版本',exact:true}).click();stage('save-click-returned');await lost();await page.getByRole('button',{name:'核对说明书原结果',exact:true}).waitFor();stage('original-pending-visible');
  let heldHits=0;let release,observed;const heldRequests=[],held=new Promise(resolve=>release=resolve),currentRead=new Promise(resolve=>observed=resolve);t.after(()=>release());
  const holdCurrentTask=scope=>async route=>{const request=route.request();assert.equal(request.method(),'GET');heldHits++;heldRequests.push(request);stage('route-held');console.log('G-MAIL-gate-route '+JSON.stringify({scope,url:request.url(),frame:request.frame().url(),startTimeAtHold:request.timing().startTime}));observed();await held;await route.continue();};
  await page.context().route(`**/api/tasks/${id}`,holdCurrentTask('context'));await page.route(`**/api/tasks/${id}`,holdCurrentTask('page'));console.log('G-MAIL-gate-control-installed '+JSON.stringify({id,pattern:`**/api/tasks/${id}`,scopes:['page','context']}));

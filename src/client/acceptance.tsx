@@ -1,10 +1,11 @@
+import {formatWorkspaceTime as formatTime} from './workspace-time.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {TaskRoot} from '../shared/root-contracts.ts';import type {AcceptanceView,AcceptanceContext,GapRecord,ReviewSource,ReviewOpinion,ProfessionalReviewDraft} from '../shared/acceptance-contracts.ts';
 import {createAcceptanceClient,opinion} from './acceptance-api.ts';import type {AcceptanceWrite} from './acceptance-api.ts';
 import {createDeliveryClient} from './delivery-api.ts';import {createSelfCompletionClient} from './self-completion-api.ts';
 import {readAcceptancePending,validAcceptancePending,holdAcceptance,settleAcceptance,notifyAcceptance} from './acceptance-storage.ts';import type {AcceptancePending} from './acceptance-storage.ts';
 import {otherTaskWrites} from './self-completion-storage.ts';import {ManagementClientError,managementValidation as v} from './management-api.ts';
-import {Dialog,formatTime,errorText} from './ui.tsx';import {MarkdownDocument} from './markdown.tsx';import {ExactReferenceReader} from './brief-sources.tsx';import type {BriefReference} from '../shared/brief-contracts.ts';import './acceptance.css';
+import {Dialog,errorText} from './ui.tsx';import {MarkdownDocument} from './markdown.tsx';import {ExactReferenceReader} from './brief-sources.tsx';import type {BriefReference} from '../shared/brief-contracts.ts';import './acceptance.css';
 const api=createAcceptanceClient(),delivery=createDeliveryClient(),self=createSelfCompletionClient();
 const labels={accepted:'通过本份',supplement:'要求补充',rejected:'不接受'},communications={copied:'已复制',sent:'已人工传达',reply:'收到人工回复'};
 const original=(s:ReviewSource)=>`/tasks/${s.taskId}?tab=delivery&delivery=${s.deliveryId}&version=${s.version}`;

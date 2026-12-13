@@ -332,10 +332,22 @@ test('browser I02B: closed fact entry and round-isolated drafts remain usable wi
   await page.unroute(recordsPattern); await page.getByRole('button', { name: '核对记录更新', exact: true }).click();
   await page.getByRole('button', { name: '补录反馈', exact: true }).first().click();
   await page.locator('dialog [name=content]').fill('结束后的原要求事实补录'); await page.locator('dialog [name=factAt]').fill('2026-12-03T09:10');
+  // Hold the outer detail after the feedback write. Its records already expose the new revision.
+  let releaseDetail;
+  const heldDetail = new Promise(resolve => { releaseDetail = resolve; });
+  t.after(() => releaseDetail());
+  const detailUrl = host.origin + '/api/cases/' + caseId;
+  await page.route(detailUrl, async route => { await heldDetail; await route.continue().catch(() => {}); });
   await page.locator('dialog [name=detail]').fill('旧轮观察记录'); await page.getByRole('button', { name: '保存观察', exact: true }).click();
   await page.locator('.case-record[data-kind=feedback]').getByText('结束后的原要求事实补录', { exact: true }).waitFor();
   await page.getByRole('button', { name: '重新推进 Case', exact: true }).click(); await page.locator('dialog [name=reason]').fill('开启新的推进轮');
-  await page.getByRole('button', { name: '确认重开新一轮', exact: true }).click(); await page.getByText('第 2 轮推进', { exact: true }).waitFor();
+  const latest = await (await page.request.get(detailUrl + '/records')).json();
+  const reopening = page.waitForRequest(detailUrl + '/reopen');
+  await page.getByRole('button', { name: '确认重开新一轮', exact: true }).click();
+  const request = await reopening;
+  releaseDetail();
+  assert.equal(request.postDataJSON().expectedRevision, latest.item.revision);
+  await page.getByText('第 2 轮推进', { exact: true }).waitFor();
   await page.getByRole('button', { name: '记录决定', exact: true }).click(); assert.equal(await page.locator('dialog [name=content]').inputValue(), '');
   const view = await (await page.request.get(`${host.origin}/api/cases/${caseId}/records`)).json();
   assert.equal(view.item.round, 2); assert.equal(view.records.length, 1); assert.equal(view.records[0].round, 1);

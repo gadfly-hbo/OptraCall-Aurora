@@ -24,3 +24,7 @@ UI落位细化（沿CA19/MU03/H原合同，不重开业务方案）：Case入口
 ## 接续范围（2026-12-13）
 
 原云作者与基线见首段。按用户当前决定由本 chat Codex / Mac mini root 在 codex/wh-mini-continuation 独占续写，接收完整 bd85 历史并整合 main 3408b82，归属见[工单回读](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/72#issuecomment-7663953998)。仅使用隔离开发数据和端口，不动日常服务或 MacBook。WH09 的准确定位包括知识原始管理事件及其当时所看内容版，缺失、版本不符和读取失败须明确区分。后续包按现行授权和依赖独立交付。
+
+WH12 非作者复核发现两处会使真实回归失真的时序。范围限定在 tests/browser/mail.test.mjs 的 ML04 两例和 tests/server/content-store.test.ts 的 F02/06。前者必须在正式保存提交且页面确知丢回执后才重载，仍要求只写一次、原版和原文准确。后者必须在真实原子公布后、业务回执前触发取消，保留可恢复原字节，禁止以调长超时或重跑代替断言。不改业务和存储路径。
+
+WH09/12 的消费一致性还覆盖补录事实后的 Case 重开。记录已读到新版本而外层详情延迟时，使用同一空间、同一 Case 的已核新版本，不能以旧版发起错误冲突，真正的并发变化仍由原 CAS 拒绝。限 app.tsx 与 case-project 回归。DM19 在待处理直达的交付/验收页也要给出完整年月日和时区，限 deliveries、acceptance 及其原浏览器回归，无新接口或权限。

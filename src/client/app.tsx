@@ -172,8 +172,10 @@ function HistoryView({ detail, navigate, readRecord, eventId }: { detail: Manage
 function DetailPage({ detail, navigate, form, pinned, togglePin, status, busy, recordsChanged, actorName, recoveryKey,taskForm,refresh }: { detail: ManagementDetail; navigate: Navigate; form(request: FormRequest): void; pinned: boolean; togglePin(): void; status(value: 'active' | 'observing'): void; busy: boolean; recordsChanged(): void; actorName: string; recoveryKey: string;taskForm(request:TaskFormRequest):void;refresh:number }) {
   const projectRecords = useProjectRecordUI(detail.item.kind === 'project' ? detail.item : null, recordsChanged, recoveryKey);
   const planning=useCasePlanningUI(detail.item.kind==='case'?detail.item:null,recordsChanged,recoveryKey);
-  const item = planning.current??projectRecords.current ?? detail.item;
-  const records = useCaseRecordUI(item.kind === 'case' ? item : null, actorName, recordsChanged, recoveryKey,record=>taskForm({mode:'create',caseId:record.caseId,name:`落实决定：${record.content}`.slice(0,200).replace(/[\uD800-\uDBFF]$/u,''),reference:{kind:'decision',workspaceId:record.workspaceId,caseId:record.caseId,recordId:record.id,version:record.version}}));
+  const projected = planning.current ?? projectRecords.current ?? detail.item;
+  const records = useCaseRecordUI(projected.kind === 'case' ? projected : null, actorName, recordsChanged, recoveryKey,record=>taskForm({mode:'create',caseId:record.caseId,name:`落实决定：${record.content}`.slice(0,200).replace(/[\uD800-\uDBFF]$/u,''),reference:{kind:'decision',workspaceId:record.workspaceId,caseId:record.caseId,recordId:record.id,version:record.version}}));
+  // The records response may already include a saved fact while the outer detail is refreshing.
+  const item = records.item ?? projected;
   const key = `aurora.tab.${item.workspaceId}.${item.id}`;
   const [tab, setTab] = useState(() => (new URLSearchParams(recoveryKey).has('casePlanRecord')||new URLSearchParams(recoveryKey).has('casePlanRecovery')?'planning':new URLSearchParams(recoveryKey).get('tab')==='planning'?'planning':readPreference(key, 'overview', (value): value is string => typeof value === 'string' && Object.hasOwn(tabLabels, value))));
   useEffect(()=>{const p=new URLSearchParams(recoveryKey),t=p.get('tab');if(t&&Object.hasOwn(tabLabels,t)&&t!=='tasks')setTab(t);else if(tab==='tasks')setTab('overview');},[recoveryKey]);
