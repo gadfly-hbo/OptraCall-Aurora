@@ -62,7 +62,7 @@ import type {ReadQuery} from '../../src/shared/cloud-read.ts';
 
 test('CLOUDMCP snapshots, task context, bounded pages, index freshness, delivery race and cancellation',async t=>{
  const dir=mkdtempSync(join(tmpdir(),'aurora-mcp-race-')),cloud=openCloud(dir);
- const identity={account:'example',space:'sample',grant:'manager'},actorId=randomUUID(),workspaceId=randomUUID(),assetId=randomUUID();
+ const identity={account:'example',space:'sample',grant:'manager'},actorId=randomUUID(),workspaceId=randomUUID(),assetId='01234567-1234-4678-9012-345678901234';
  const hash=randomBytes(32).toString('hex');
  const who={account:identity.account,space:identity.space,workspaceId,subject:'reader'};
  cloud.grant({...identity,hash});cloud.subject({...identity,id:'reader',name:'合成',kind:'person'});
@@ -76,7 +76,8 @@ test('CLOUDMCP snapshots, task context, bounded pages, index freshness, delivery
  const item={version,fingerprint:hash,name:'口径',summary:'',scope:'full',body:'㍿'.repeat(8191)+'🍏尾页ＡＢＣ注意客户',source:'合成',conditions:'适用门店',terms:['复购率']};
  const plan={identity,actorId,workspaceId,assetId,operationId:publicationId,action:'publish',item,access,barrier:0};
  api.apply(identity,plan);
- const task=randomUUID();
+ // Only the task-scoped ID also matches the normalized body query.
+ const task='01234567-1234-4678-9012-345678901abc';
  api.apply(identity,{...plan,assetId:task,operationId:randomUUID(),access:{...access,resource:'task',...context,expiresAt:'2099-05-01T00:00:00.000Z'}});
  assert.equal(call({action:'search'}).total,1);
  assert.equal(call({action:'search',...context}).total,2);
@@ -86,7 +87,11 @@ test('CLOUDMCP snapshots, task context, bounded pages, index freshness, delivery
  const first=call(q);assert(first.next);assert.equal(first.rows[0]?.end,8191);
  assert.equal(call({...q,cursor:first.next}).rows[0]?.text,'🍏尾页ＡＢＣ注意客户');
  const snippet=call({action:'search',query:'abc',body:true}).rows[0]!;
+ assert.equal(snippet.matched,'正文');
  assert(snippet.text.includes('ＡＢＣ'));assert.equal(snippet.text,item.body.slice(snippet.start,snippet.end));
+ const collision=call({action:'search',query:'abc',body:true,...context}).rows;
+ assert.deepEqual(collision.map(row=>[row.assetId,row.matched]),[[task,'编号'],[assetId,'正文']]);
+ assert.equal(collision[0]?.text,'');assert.equal(collision[1]?.text,snippet.text);
  assert.equal(call({action:'search',cursor:first.next}).state,'changed');
  const spaced=call({action:'search',query:' 注意客户 ',body:true}).rows[0]!;
  assert(spaced.text.includes('🍏尾页ＡＢＣ注意客户'));assert(spaced.start>8100);assert.doesNotMatch(spaced.text,/[\uD800-\uDFFF]/u);
