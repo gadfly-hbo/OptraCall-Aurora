@@ -1,3 +1,4 @@
+import {WorkspaceBackup,HistoryBoundary} from './workspace-backup.tsx';
 import {MarketSettings} from './task-market.tsx';
 import {Card,Row} from './settings-card.tsx';
 import {CloudSettings} from './cloud-settings.tsx';
@@ -166,7 +167,7 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
   {error&&<p>{error}</p>}
   {!base&&error&&<button className="text-link" onClick={()=>retry(n=>n+1)}>重试读取</button>}
   {storageError&&<p>当前标签页的偏好草稿或待核记录不可用。当前输入可导出。恢复浏览器存储后重试。<button className="text-link" disabled={rereading||busy} onClick={recoverStorage}>重新读取本地偏好</button></p>}
-  {conflict&&<><p>另一窗口已更新偏好。请核对最新内容后继续。助手显示名称为「{conflict.assistant||'空'}」，协作者提示为「{conflict.recipient||'空'}」，交接方式为「{channels[conflict.channel]}」。</p>
+  {conflict&&<><p>已保存偏好与原稿的基准不同。请核对最新内容后继续。助手显示名称为「{conflict.assistant||'空'}」，协作者提示为「{conflict.recipient||'空'}」，交接方式为「{channels[conflict.channel]}」。</p>
    <button className="text-link" onClick={()=>{
     if(!base)return;
     const next=restore({...draft,...changes(draft,base)},conflict);
@@ -224,8 +225,10 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
      <Row name="个人偏好" text={base?.savedAt?'最近成功保存偏好 · '+date(base.savedAt):base?'尚未保存个人偏好':'保存时间待核对'} state={pending?'结果待核对':base?'本空间本人':'暂不可读'}/>
      <Row name="设备外观" text={'当前主题 · '+({system:'跟随系统',light:'浅色',dark:'深色'})[theme]+'。仅保存在当前浏览器。'} state={<button className="btn secondary small" onClick={appearance}>调整外观</button>}/>
     </Card>
-    <Card title="本地业务备份" intro="业务记录、准确版本、关系和原件需一起核对。" status="尚未接入">
-     <p>导出偏好输入只保留文字。知识云不会自动备份整个工作空间。当前没有整库恢复或清空入口。</p>
+    <WorkspaceBackup w={w} a={a} blocked={disabled||!!conflict||!!(base&&Object.values(changes(draft,base)).some(Boolean))}/>
+    <Card title="助手历史与数据边界" intro="会话沿用统一管理助手。">
+     <HistoryBoundary/>
+     <AssistantEntry target={{kind:'workspace',object:w,version:1}}>查看统一管理助手</AssistantEntry>
     </Card></>}
    </div>
   </div>

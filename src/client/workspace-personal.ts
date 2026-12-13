@@ -1,21 +1,23 @@
+import {backupBase,generation} from './workspace-generation.ts';
 import {managementValidation as v} from './management-api.ts';
-export interface ReminderPreference {readAt:string|null;hidden:boolean;snoozedUntil:string|null}
-export interface WorkspacePersonal {contract:'aurora.personal/1';workspaceId:string;actorId:string;revision:number;pins:string[];notifications:Record<string,ReminderPreference>;recommendation:{collapsed:boolean;hiddenUntil:string|null;hiddenCases?:Record<string,string>};intro:'new'|'skipped'|'seen'}
+import {reminder,validPersonal as valid,type WorkspacePersonal,type ReminderPreference} from '../shared/backup.ts';
+export type {WorkspacePersonal,ReminderPreference} from '../shared/backup.ts';
 export type PersonalAction={kind:'pin';id:string;pinned:boolean}|{kind:'move_pin';id:string;direction:-1|1}|{kind:'reminder';id:string;patch:Partial<ReminderPreference>}|{kind:'read_many';ids:string[];at:string}|{kind:'recommendation';patch:Partial<Pick<WorkspacePersonal['recommendation'],'collapsed'|'hiddenUntil'>>}|{kind:'recommendation_hide';id:string;until:string}|{kind:'recommendation_restore'}|{kind:'intro';value:WorkspacePersonal['intro']};
 export type PersonalLock=<T>(name:string,action:()=>T|Promise<T>)=>Promise<T>;
-export const personalKey=(w:string,a:string)=>`aurora.wh.personal:${w}:${encodeURIComponent(a)}`;
+export const personalKey=(w:string,a:string)=>`aurora.wh.personal:${w}:${encodeURIComponent(a)}`+(generation?':'+generation:'');
 const ownerKey=(w:string)=>'aurora.wh.legacy-pin-owner:'+w;
 const empty=(w:string,a:string):WorkspacePersonal=>({contract:'aurora.personal/1',workspaceId:w,actorId:a,revision:0,pins:[],notifications:{},recommendation:{collapsed:false,hiddenUntil:null,hiddenCases:{}},intro:'new'});
 export const emptyReminder=():ReminderPreference=>({readAt:null,hidden:false,snoozedUntil:null});
-const nullableTime=(x:unknown)=>x===null||v.instant(x);
-function reminder(x:unknown):x is ReminderPreference{return v.record(x)&&Object.keys(x).length===3&&nullableTime(x.readAt)&&typeof x.hidden==='boolean'&&nullableTime(x.snoozedUntil);}
-function recommendation(x:unknown):boolean{return v.record(x)&&Object.keys(x).every(k=>['collapsed','hiddenUntil','hiddenCases'].includes(k))&&typeof x.collapsed==='boolean'&&nullableTime(x.hiddenUntil)&&(x.hiddenCases===undefined||v.record(x.hiddenCases)&&Object.entries(x.hiddenCases).every(([id,at])=>v.id(id)&&v.instant(at)));}
-function valid(x:unknown,w:string,a:string):x is WorkspacePersonal{return v.record(x)&&Object.keys(x).length===8&&x.contract==='aurora.personal/1'&&x.workspaceId===w&&x.actorId===a&&v.integer(x.revision)&&Array.isArray(x.pins)&&x.pins.every(v.id)&&new Set(x.pins).size===x.pins.length&&v.record(x.notifications)&&Object.entries(x.notifications).every(([id,p])=>id.length>0&&id.length<1000&&reminder(p))&&recommendation(x.recommendation)&&['new','skipped','seen'].includes(String(x.intro));}
 const nativeLock:PersonalLock=(name,action)=>{if(typeof navigator==='undefined'||!navigator.locks)return Promise.reject(Error('Concurrent preference preservation unavailable'));return navigator.locks.request(name,action);};
 function scope(w:string,a:string){if(!v.id(w)||typeof a!=='string'||!a||a.length>500)throw Error('Invalid personal scope');}
 function read(w:string,a:string,storage:Storage):WorkspacePersonal|null {const raw=storage.getItem(personalKey(w,a));if(raw===null)return null;const x:unknown=JSON.parse(raw);if(!valid(x,w,a))throw Error('Original personal preferences unreadable and preserved');return x;}
 /** One-time provenance for the former single-operator workspace-only pin slot. Original bytes are retained. */
 export async function loadWorkspacePersonal(w:string,a:string,storage:Storage=localStorage,lock:PersonalLock=nativeLock):Promise<WorkspacePersonal>{scope(w,a);const current=read(w,a,storage);if(current)return current;
+ if(generation){
+  const result=await fetch(backupBase+'status',{cache:'no-store'}),state=await result.json();
+  if(!result.ok||state.token!==generation||!valid(state.personal,w,a))throw Error('Restored preferences unavailable');
+  return read(w,a,storage)??state.personal;
+ }
  return lock('aurora.wh.legacy-pins:'+w,()=>{const latest=read(w,a,storage);if(latest)return latest;const state=empty(w,a),rawOwner=storage.getItem(ownerKey(w));let owner:string|null=null;if(rawOwner!==null){const o:unknown=JSON.parse(rawOwner);if(!v.record(o)||Object.keys(o).length!==1||!v.str(o.actorId)||!o.actorId)throw Error('Legacy owner scope unreadable and preserved');owner=o.actorId;}if(owner!==null&&owner!==a)return state;const old=storage.getItem('aurora.pins.'+w);if(old===null)return state;const pins:unknown=JSON.parse(old);if(!Array.isArray(pins)||!pins.every(v.id)||new Set(pins).size!==pins.length)throw Error('Original legacy pins unreadable and preserved');if(owner===null)storage.setItem(ownerKey(w),JSON.stringify({actorId:a}));return {...state,pins:[...pins]};});
 }
 function apply(state:WorkspacePersonal,action:PersonalAction):WorkspacePersonal {

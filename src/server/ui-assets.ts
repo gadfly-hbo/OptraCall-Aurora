@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 /** Fixed product routes and build assets only; never resolves a client-supplied filesystem path. */
-export function serveProductUi(request: IncomingMessage, response: ServerResponse): boolean {
+export function serveProductUi(request: IncomingMessage, response: ServerResponse,token=''): boolean {
   if (request.method !== 'GET') return false;
   const path = request.url?.split('?', 1)[0] ?? '';
   const isPage = path === '/' || path === '/settings' || path === '/help' || path === '/knowledge' || path === '/starmap' || path === '/goals' || path === '/mail' || path === '/cases' || path === '/tasks' || /^\/(cases|projects|tasks)\/[0-9a-f-]{36}$/u.test(path);
@@ -16,7 +16,7 @@ export function serveProductUi(request: IncomingMessage, response: ServerRespons
       'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
       'Referrer-Policy': 'no-referrer',
     });
-    response.end(bytes);
+    response.end(isPage&&token?bytes.toString().replace('<head>','<head><meta name="aurora-generation" content="'+token+'">'):bytes);
   } catch {
     response.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     response.end(JSON.stringify({ contract: 'aurora.error/1', error: { code: 'UI_UNAVAILABLE', message: 'The product build is not available.' } }));
