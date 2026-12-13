@@ -45,7 +45,7 @@ export function useCollaboration(task:TaskRoot,stale:boolean,onSaved:(item:TaskR
  async function recover(p:PendingCollaboration){if(p.kind==='command')return command(p.input,true);const n=life.current;if(!alive(n)||running.current||storageFailure)return null;running.current=true;setBusy(true);
   try{const receipt=await content.resolve(p.input);if(!alive(n))return null;forget(p);setUploads(old=>old.some(x=>x.id===receipt.content.id)?old:[...old,receipt.content]);setFailure(null);return null;}catch(e){if(alive(n))setFailure(e instanceof ManagementClientError?e.code:'OUTCOME_UNKNOWN');return null;}finally{running.current=false;if(alive(n))setBusy(false);}
  }
- return {view,failed,failure,pending,storageFailure,busy,uploading,uploads,command,upload,recover,cancelUpload:()=>uploadAbort.current?.abort(),refresh:()=>setEpoch(x=>x+1),canWrite:!!view&&!stale&&!failed&&!busy&&!storageFailure&&!pending.length&&view.item.revision>=task.revision&&view.revision>=awaiting};
+ return {acceptMarket:(next:CollaborationView)=>{if(mounted.current&&next.item.id===t){accept(next);onSaved(next.item);}},view,failed,failure,pending,storageFailure,busy,uploading,uploads,command,upload,recover,cancelUpload:()=>uploadAbort.current?.abort(),refresh:()=>setEpoch(x=>x+1),canWrite:!!view&&!stale&&!failed&&!busy&&!storageFailure&&!pending.length&&view.item.revision>=task.revision&&view.revision>=awaiting};
 }
 export type CollaborationController=ReturnType<typeof useCollaboration>;
 
@@ -57,7 +57,7 @@ export function useCollaborationDraft<T extends CollaborationInput>(actorId:stri
  // Old preparation drafts predate the local channel hint. Keep their original manual path.
  if('localChannel' in initial&&v.record(x)){
   if(!('localChannel' in x))x.localChannel='manual';
-  if(x.localChannel!=='manual'&&x.localChannel!=='copy')throw Error();
+  if(!['manual','copy','open','directed'].includes(String(x.localChannel)))throw Error();
  }
  if(!v.record(x)||Object.keys(x).sort().join()!==Object.keys(initial).sort().join()||Object.keys(initial).some(k=>{const a=initial[k as keyof T],b=x[k];return a===null?b!==null&&(k==='occurredAt'?!v.str(b):!v.id(b)):Array.isArray(a)?!Array.isArray(b)||b.some(y=>!v.str(y)):typeof a!==typeof b;})||x.workspaceId!==initial.workspaceId||x.id!==initial.id||!v.id(x.operationId))throw Error();return {...x,...('requirementsConfirmed' in x?{requirementsConfirmed:false}:{})} as unknown as T;}catch{queueMicrotask(()=>setBad(true));return initial;}});
  function change(patch:Partial<T>){setDraft(old=>{const next={...old,...patch};try{if(bad||!tab)throw Error();localStorage.setItem(key,JSON.stringify(next));}catch{setBad(true);}return next;});}

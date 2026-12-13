@@ -14,7 +14,7 @@ export function readMailbox(c:Pick<RootCommands,'tasks'|'deliveries'|'collaborat
   try {
    const v=c.collaboration.view(workspace.id,item.id);
    const current=v.handoffs.find(h=>h.id===v.currentHandoffId)??v.handoffs.find(h=>h.id===v.adoptedHandoffId)??v.handoffs.at(-1);
-   return {task,deliveries,acceptance,attention,collaboration:v.priorHistoryUnknown?'unknown':'ready',recipient:current?.recipient??null,blocked:items.some(i=>i.source.kind==='collaboration_fact'&&i.type==='blocked'&&v.facts.some(f=>f.id===i.source.id&&f.kind==='blocked')),
+   return {task,deliveries,acceptance,attention,collaboration:v.priorHistoryUnknown?'unknown':'ready',recipient:task.executor??current?.recipient??null,blocked:items.some(i=>i.source.kind==='collaboration_fact'&&i.type==='blocked'&&v.facts.some(f=>f.id===i.source.id&&f.kind==='blocked')),
     waitingLocal:items.some(i=>i.source.kind==='collaboration_request')};
   }catch {
    return {task,deliveries,acceptance,attention,collaboration:'unavailable',recipient:null,blocked:false,waitingLocal:false};

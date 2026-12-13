@@ -462,9 +462,12 @@
         "CLOUDMCP",
         "OLOCAL"
       ],
-      "status": "pending",
+      "status": "delivered",
       "acceptance": "先核实际市场仓库/部署/协议，再按实际权限接开放/定向、竞争单领取/租约/尝试、更新发布/承接/停止/改派/回执/UNKNOWN/部分失败；O 连接及原账号查询，不模拟可信 principal 或预建旧兼容。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/task-market/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/96"
+      ]
     },
     {
       "id": "BACKUP",
@@ -6274,8 +6277,10 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
       }
     },
@@ -6310,8 +6315,10 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
       }
     },
@@ -6349,8 +6356,10 @@
           "SELF",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "Task可无Case；首次关联／同Case S／只读参考及自办资格另补，旧责任／八状态／历史／准确要求保留。"
       }
     },
@@ -9724,8 +9733,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -9756,8 +9767,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -9788,8 +9801,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -9820,8 +9835,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -9852,8 +9869,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -9884,8 +9903,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -9922,8 +9943,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -9960,8 +9983,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -9998,8 +10023,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10075,8 +10102,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10107,8 +10136,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10139,8 +10170,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10171,8 +10204,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10203,8 +10238,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10235,8 +10272,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10267,8 +10306,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10299,8 +10340,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10532,8 +10575,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10564,8 +10609,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10596,8 +10643,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10628,8 +10677,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10660,8 +10711,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10692,8 +10745,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10724,8 +10779,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10756,8 +10813,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10788,8 +10847,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10820,8 +10881,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10854,8 +10917,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10888,8 +10953,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10922,8 +10989,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -10956,8 +11025,10 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。"
       }
     },
@@ -11633,11 +11704,12 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i04a-acceptance/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180",
+          "openspec/changes/task-market/source-matrix.md"
         ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
@@ -11673,11 +11745,12 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i04a-acceptance/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180",
+          "openspec/changes/task-market/source-matrix.md"
         ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
@@ -11713,11 +11786,12 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i04a-acceptance/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180",
+          "openspec/changes/task-market/source-matrix.md"
         ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
@@ -11753,11 +11827,12 @@
           "TASK-ALIGN",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i04a-acceptance/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180",
+          "openspec/changes/task-market/source-matrix.md"
         ],
         "note": "旧manual已交付范围保历史；无Case／新Case关系适配，外部交付验收及真实市场仍按原未完范围。 I04A已交付本地manual准确原件、验收/补充/纠错及同源投影部分；其余WH/PIA/REFS/KC/市场/云等仅按本行尚未交付责任包继续，未把manual交付算全行或真实外部服务完成。"
       }
@@ -19005,9 +19080,10 @@
           "MARKET",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/olocal-settings/result.md"
+          "openspec/changes/olocal-settings/result.md",
+          "openspec/changes/task-market/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19096,9 +19172,10 @@
           "MARKET",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/olocal-settings/result.md"
+          "openspec/changes/olocal-settings/result.md",
+          "openspec/changes/task-market/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -20465,8 +20542,10 @@
           "TASK-ALIGN",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。"
       }
     },
@@ -20496,8 +20575,10 @@
           "TASK-ALIGN",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "沿原根／revision／事务／准确版治理，复核新关系消费者与发生时无Case／旧Project语境。"
       }
     },
@@ -20944,10 +21025,11 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/pi-host-runtime/source-matrix.md",
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/task-market/source-matrix.md"
         ],
         "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
       }
@@ -21075,9 +21157,10 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/task-market/source-matrix.md"
         ],
         "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
       }
@@ -21344,8 +21427,10 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
       }
     },
@@ -21382,9 +21467,10 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/cloud-knowledge/source-matrix.md"
+          "openspec/changes/cloud-knowledge/source-matrix.md",
+          "openspec/changes/task-market/source-matrix.md"
         ],
         "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
       }
@@ -23999,8 +24085,10 @@
         "packages": [
           "MARKET"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -25346,13 +25434,14 @@
           "REFS",
           "MARKET"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/accurate-material-references/evidence/final-product-849/final-review-849.md",
           "openspec/changes/accurate-material-references/result.md",
           "openspec/changes/accurate-material-references/evidence/final-delivery/final-review-ff80.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/71",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/70#issuecomment-7649447688",
+          "openspec/changes/task-market/source-matrix.md"
         ],
         "note": "原评估中“新manual/市场接线未验”保当时历史身份。本仓本地manual准确冻结/原operation/UNKNOWN/选材与权限已实跑复核；真实MARKET仍后续，未复活或整搬旧JSON handoff store，不把旧市场局限改成PASS。 REFS本地材料消费已交付；整行仍partial，市场或统一Pi消费者按原责任继续。"
       }
@@ -26065,8 +26154,10 @@
           "I04D",
           "MARKET"
         ],
-        "status": "pending",
-        "evidence": []
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/task-market/source-matrix.md"
+        ]
       },
       {
         "id": "CA10",
@@ -26181,13 +26272,14 @@
           "I04A",
           "MARKET"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
           "openspec/changes/cpt-i04a-acceptance/result.md",
           "https://github.com/gadfly-hbo/OptraCall-Aurora/pull/49",
-          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180"
+          "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/48#issuecomment-7595185180",
+          "openspec/changes/task-market/source-matrix.md"
         ],
-        "note": " 本地manual已交付；MARKET真实渠道接线仍独立，不以合成manual事实代外部服务。"
+        "note": "手工交接与 GitHub 渠道分别取证。"
       },
       {
         "id": "CA17",

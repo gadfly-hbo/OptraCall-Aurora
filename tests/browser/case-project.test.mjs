@@ -1002,6 +1002,21 @@ async function prepareHandoff(f,{file=false,kind='initial',recipient='周宁 · 
 }
 async function manualFact(f,kind,hIndex=0){const {page}=f;await page.locator('.handoff-card').nth(hIndex).getByRole('button',{name:'登记手工交接与进展',exact:true}).click();await page.locator('[name=manualFactKind]').selectOption(kind);await page.locator('[name=manualFactEvidence]').fill(`合成事实核验：${kind}；仅人工登记，不代表真实渠道。`);if(kind==='sent'||kind==='resend')await page.locator('[name=materialsProvided]').check();await page.getByRole('button',{name:'记录这一事实',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});await page.waitForFunction(()=>!document.querySelector('.collaboration-panel .handoff-card button[disabled]'));}
 
+test('browser MARKET: no configured channel never publishes or blocks local preparation',async t=>{
+ const {page}=await handoffFixture(t);
+ await page.getByRole('button',{name:'外发任务',exact:true}).click();
+ const select=page.locator('[name=handoffChannel]');
+ assert.equal(await select.locator('option[value=directed]').count(),1);
+ assert.equal(await select.locator('option[value=open]').evaluate(el=>el.disabled),true,await select.innerHTML());
+ await page.locator('[name=handoffRecipient]').fill('只在本机核对');
+ await page.getByRole('button',{name:'准备手工交接材料'}).click();
+ await page.getByRole('heading',{name:'准确工作要求与资料'}).waitFor();
+ await page.goto(new URL('/settings',page.url()).href);
+ await page.getByText('外部协作',{exact:true}).first().click();
+ await page.getByRole('button',{name:'检查市场连接'}).click();
+ await page.getByText('未配置市场连接，可继续手工交接。',{exact:true}).waitFor();
+});
+
 test('browser I04H: real confirmation, original file, manual stages, reopen and exact screenshot matrix',async t=>{
  const f=await handoffFixture(t),{page,host,id,shot}=f;assert.equal(await page.locator('.task-side-column .card-header h2').first().innerText(),'任务管理信息');await shot('h01-dispatch-empty-1440-light');await prepareHandoff(f,{file:true});await page.locator('dialog .dialog-body').evaluate(el=>el.scrollTo(0,0));await shot('h02-confirmation-1440-light',{fullPage:false});await page.getByRole('button',{name:'准备手工交接材料',exact:true}).click();await page.getByRole('heading',{name:'准确工作要求与资料',exact:true}).waitFor();await page.getByRole('link',{name:'下载准确原件',exact:true}).waitFor();const originalDownload=page.waitForEvent('download');await page.getByRole('link',{name:'下载准确原件',exact:true}).click();assert.deepEqual(readFileSync(await(await originalDownload).path()),Buffer.from([0,255,13,10,1,2]));await shot('h03-exact-materials-drawer',{fullPage:false});
  const view=()=>page.request.get(host.origin+`/api/tasks/${id}/collaboration`).then(r=>r.json()),before=await view();assert.equal(before.handoffs.length,1);assert.equal(before.currentHandoffId,null);assert.equal(before.facts.length,0);

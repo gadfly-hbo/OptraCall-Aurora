@@ -17,7 +17,7 @@ export interface MailThread {
 export interface MailDirectory {
  contract:'aurora.mail/1';workspace:WorkspaceInfo;actor:LocalActor;threads:MailThread[];
 }
-export interface MailQuery {folder:MailFolder;caseId:string;query:string;needs:boolean}
+export interface MailQuery {folder:MailFolder;caseId:string;query:string;needs:boolean;delivered?:boolean}
 export function inMailFolder(t:MailThread,folder:MailFolder):boolean {
  const s=t.task.item.status;
  return folder==='all'||folder==='drafts'&&['draft','ready'].includes(s)
@@ -31,7 +31,7 @@ export function queryMail(threads:MailThread[],q:MailQuery):{rows:MailThread[];c
  const all=[...new Map(threads.map(t=>[t.task.item.id,t])).values()];
  const scope=all.filter(t=>(!q.caseId||(q.caseId==='none'?t.task.item.caseId===null:t.task.item.caseId===q.caseId))
   &&(!needle||[t.task.item.code,t.task.item.name,t.task.item.summary,t.task.item.owner?.name,t.recipient,t.task.parent.state==='ready'?t.task.parent.item.name:''].join(' ').toLocaleLowerCase().includes(needle)));
- const complete=(q.folder!=='inbox'||!scope.some(t=>t.collaboration!=='ready'&&!['done','terminated'].includes(t.task.item.status)))&&(!q.needs||!scope.some(t=>t.attention?t.attention.state!=='ready':t.collaboration!=='ready'&&!['done','terminated'].includes(t.task.item.status)));
- return {rows:scope.filter(t=>inMailFolder(t,q.folder)&&(!q.needs||needsMail(t)))
+ const complete=(!q.delivered||!scope.some(t=>inMailFolder(t,q.folder)&&t.deliveries?.state!=='ready'))&&(q.folder!=='inbox'||!scope.some(t=>t.collaboration!=='ready'&&!['done','terminated'].includes(t.task.item.status)))&&(!q.needs||!scope.some(t=>t.attention?t.attention.state!=='ready':t.collaboration!=='ready'&&!['done','terminated'].includes(t.task.item.status)));
+ return {rows:scope.filter(t=>inMailFolder(t,q.folder)&&(!q.delivered||!!t.deliveries?.count)&&(!q.needs||needsMail(t)))
   .sort((a,b)=>b.task.item.updatedAt.localeCompare(a.task.item.updatedAt)||a.task.item.id.localeCompare(b.task.item.id)),complete};
 }

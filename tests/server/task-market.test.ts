@@ -1,0 +1,200 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID,createHash} from 'node:crypto';
+import {replayMarket,type SignedEvent,type MarketEvent} from '../../src/server/market-protocol.ts';
+
+const job=randomUUID(),first=randomUUID(),next=randomUUID(),base='0'.repeat(40);
+const make=(kind:MarketEvent['kind'],by:number,handoff:string=first,attempt=0,target:number|null=null):SignedEvent=>{
+ const bytes=['publish','propose','deliver','replace'].includes(kind);
+ return {actor:by,login:'account-'+by,at:new Date(0).toISOString(),parent:base,sha:'',verified:true,
+  event:{contract:'aurora.market/1',job,operation:randomUUID(),handoff,kind,attempt,target,message:'synthetic',
+   digest:bytes?'d'.repeat(64):null}};
+};
+function chain(...xs:SignedEvent[]){
+ let parent=base;
+ return xs.map(x=>{const sha=createHash('sha1').update(x.event.operation).digest('hex');const row={...x,parent,sha};parent=sha;return row;});
+}
+const publish=make('publish',1,first,0,2),claim=make('claim',2,first,1),start=make('start',2,first,1);
+const state=(...xs:SignedEvent[])=>replayMarket(job,1,base,chain(...xs));
+test('market trusts exact chain, single verified recipient, attempts and explicit adoption',()=>{
+ assert.throws(()=>state({...publish,verified:false}));
+ assert.throws(()=>state({...publish,actor:4}));
+ assert.throws(()=>state(publish,{...claim,actor:3}));
+ assert.throws(()=>state(publish,claim,make('claim',2,first,2)));
+ assert.throws(()=>state(publish,claim,make('start',2,first,2)));
+ assert.throws(()=>state(publish,claim,claim));
+ assert.throws(()=>state(publish,claim,make('withdraw',1,first,1)));
+ const offer=make('propose',1,next,1,2);
+ assert.equal(state(publish,claim,start,offer).active,first);
+ assert.equal(state(publish,claim,start,offer,make('adopt',2,next,1)).active,next);
+ assert.throws(()=>state(publish,claim,start,offer,make('adopt',3,next,1)));
+ const stop=make('stop',1,first,1);
+ assert.equal(state(publish,claim,stop).worker,2);
+ assert.throws(()=>state(publish,claim,stop,make('publish',1,next,1)));
+ const released=[publish,claim,stop,make('stopped',2,first,1),make('publish',1,next,1)];
+ assert.equal(state(...released,make('claim',3,next,2)).worker,3);
+ assert.throws(()=>state(...released,make('start',2,first,1)));
+ assert.throws(()=>replayMarket(job,1,base,[{...chain(publish)[0]!,parent:'e'.repeat(40)}]));
+});
+test('market freezes pending updates and lease expiry never releases a second executor',()=>{
+ const open=make('publish',1),update=make('replace',1,next);
+ assert.equal(state(open,update).active,next);
+ assert.throws(()=>state(open,update,claim));
+ const late={...start,at:new Date(172800000).toISOString()};
+ assert.throws(()=>state(open,claim,late));
+ assert.throws(()=>state(open,claim,{...make('claim',3,first,2),at:late.at}));
+ assert.equal(state(open,claim,{...make('stop',1,first,1),at:late.at},{...make('stopped',2,first,1),at:late.at}).worker,null);
+});
+
+import {openWorkspaceStore} from '../../src/server/storage.ts';
+import {DatabaseSync} from 'node:sqlite';
+import {mkdtempSync,realpathSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import type {Channel} from '../../src/server/market-github.ts';
+import {digest} from '../../src/server/market-protocol.ts';
+import type {TestContext} from 'node:test';
+
+function fixture(t:TestContext){
+ const dir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-market-'))),actor={kind:'local' as const,id:'synthetic:publisher',name:'发布人'};
+ let store=openWorkspaceStore(dir);
+ t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});
+ const r=store.forActor(actor),workspaceId=store.workspace.id;
+ const task=r.createTask({workspaceId,operationId:randomUUID(),caseId:null,name:'验证回执',initialBrief:{body:'核验市场回执。交付要求：提供说明。',references:[],providedBy:'合成'}});
+ const input={workspaceId,id:task.id,expectedRevision:task.revision,expectedCollaborationRevision:0,expectedBriefVersion:1,operationId:randomUUID(),kind:'initial' as const,predecessorId:null,recipient:'tester',visibility:'restricted' as const,publicSummary:'',referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''};
+ const connection={repo:'owner/project',publisher:1,login:'owner',repositoryId:'ID',anchor:base};
+ const rows:SignedEvent[]=[],payload=new Map<string,string>();
+ function push(event:MarketEvent,by=2){
+  const current=chain(...rows,{...make(event.kind,by),event,at:new Date().toISOString()});
+  rows.push(current.at(-1)!);return rows.at(-1)!.sha;
+ }
+ const channel:Channel={connection,async verify(){},async lookup(){return 2;},async read(){return structuredClone(rows);},
+  async append(e,h,data){assert.equal(h,rows.at(-1)?.sha??base);if(data)payload.set(e.operation,data);return push(e,1);},
+  async download(row){return payload.get(row.event.operation)!;}};
+ return {channel,input,r,rows,payload,push,dir,reopen(){store.close();store=openWorkspaceStore(dir);return store.forActor(actor);}};
+}
+test('market unknown persists an exact publication, recovers by reading original, preserves delivery and single worker',async t=>{
+ const f=fixture(t),id=f.input.id,m=f.r.market;
+ const append=f.channel.append;f.channel.append=async(...a)=>{await append(...a);throw Error('lost');};
+ const pending=await m.publish(f.channel,f.input,'directed');
+ assert.equal(pending.intent?.state,'unknown');assert.equal(f.rows.length,1);
+ const r=f.reopen();
+ const seen=await r.market.refresh(f.channel,id);
+ assert.equal(seen.intent,null);assert.equal(f.rows.length,1);
+ const h=f.rows[0]!.event.handoff;
+ const emit=(kind:MarketEvent['kind'],data?:string)=>{
+  const event={...make(kind,2,h,1).event,job:id,digest:data?digest(data):null};
+  if(data)f.payload.set(event.operation,data);f.push(event);return event.operation;
+ };
+ emit('claim');emit('start');
+ const op=emit('deliver',JSON.stringify({title:'合成交付',kind:'final',body:'原文',summary:'摘要',files:[]}));
+ await r.market.refresh(f.channel,id);
+ const v=r.collaboration.view(f.input.workspaceId,id);
+ assert.equal(v.item.status,'running');assert.equal(v.adoptedHandoffId,h);assert(v.facts.every(x=>x.source==='github'));
+ assert.equal(r.deliveries.list(f.input.workspaceId,id).deliveries.length,0);
+ await r.market.receive(f.channel,id,op);
+ await r.market.receive(f.channel,id,op);
+ const deliveries=r.deliveries.list(f.input.workspaceId,id).deliveries;
+ assert.equal(deliveries.length,1);
+ assert.equal((await r.deliveries.detail(f.input.workspaceId,id,deliveries[0]!.id,1)).body?.text,'原文');
+});
+test('market migrates exact schema 30 without replacing the existing task',t=>{
+ const f=fixture(t),db=new DatabaseSync(join(f.dir,'aurora.sqlite'));
+ db.exec('DROP TABLE market_receipts;DROP TABLE market_intents;PRAGMA user_version=30');db.close();
+ const r=f.reopen();
+ assert.equal(r.collaboration.view(f.input.workspaceId,f.input.id).item.name,'验证回执');
+ assert.deepEqual(r.market.view(f.input.id).events,[]);
+});
+
+function updateBrief(f:ReturnType<typeof fixture>){
+ const {workspaceId,id}=f.input,b=f.r.briefs.view(workspaceId,id);
+ const d=f.r.briefs.saveDraft({workspaceId,id,operationId:randomUUID(),expectedDraftRevision:b.draft?.revision??0,baseVersion:b.current!.version,
+  baseTaskRevision:b.item.revision,body:'变更后的准确要求与验收标准',references:[],reason:'合成新要求',providedBy:''});
+ return f.r.briefs.save({workspaceId,id,operationId:randomUUID(),expectedRevision:d.item.revision,expectedVersion:d.current!.version,draftRevision:d.draft!.revision});
+}
+test('market reopens disconnection, cancels only unsent, refuses manual conversion and stale requirements',async t=>{
+ const f=fixture(t),{id,workspaceId:w,operationId:op}=f.input;
+ f.channel.verify=async()=>{throw Error('offline');};
+ const v=await f.r.market.publish(f.channel,f.input,'directed');
+ assert.equal(v.intent?.state,'pending');
+ updateBrief(f);
+ f.channel.verify=async()=>{};
+ await assert.rejects(f.r.market.send(f.channel,id,op));
+ const r=f.reopen(),c=r.collaboration.view(w,id);
+ assert.equal(r.market.cancel(id,op).intent,null);
+ await r.market.send(f.channel,id,op);assert.equal(f.rows.length,0);
+ await assert.rejects(r.collaboration.fact({workspaceId:w,id,operationId:randomUUID(),expectedRevision:c.item.revision,expectedCollaborationRevision:c.revision,
+  kind:'sent',handoffId:c.handoffs[0]!.id,occurredAt:null,evidence:'local',materialsProvided:true,rightsDisposition:'',priorStateBasis:''}));
+});
+test('market unknown with no write requires original read before explicit safe retry and refuses changed route',async t=>{
+ const f=fixture(t),{id,operationId:op}=f.input,m=f.r.market;
+ const append=f.channel.append;f.channel.append=async()=>{throw Error('timeout');};
+ assert.equal((await m.publish(f.channel,f.input,'directed')).intent?.state,'unknown');
+ assert.throws(()=>m.cancel(id,op));
+ f.channel.append=append;
+ await assert.rejects(m.refresh({...f.channel,connection:{...f.channel.connection,publisher:4}},id));
+ assert.equal((await m.refresh(f.channel,id)).intent?.state,'unknown');assert.equal(f.rows.length,0);
+ await m.send(f.channel,id,op);await m.send(f.channel,id,op);
+ assert.equal(f.rows.length,1);assert.equal(m.view(id).intent,null);
+});
+test('market active adoption retains verified executor, running and exact version through reopen',async t=>{
+ const f=fixture(t),{id,workspaceId:w}=f.input,m=f.r.market;
+ const a=await m.publish(f.channel,{...f.input,recipient:'开放领取'},'open'),h=a.current!.active!;
+ for(const k of ['claim','start'] as const)f.push({...make(k,2,h,1).event,job:id});
+ await m.refresh(f.channel,id);
+ assert.equal(f.r.tasks.detail(w,id).executor,'account-2');
+ updateBrief(f);
+ const c=f.r.collaboration.view(w,id);
+ const b=await m.publish(f.channel,{...f.input,operationId:randomUUID(),expectedRevision:c.item.revision,expectedCollaborationRevision:c.revision,
+  expectedBriefVersion:2,recipient:'开放领取',kind:'update',predecessorId:h},'open');
+ assert.equal(b.current!.active,h);assert.ok(b.current!.offer);
+ f.push({...make('adopt',2,b.current!.offer,1).event,job:id});
+ await m.refresh(f.channel,id);
+ const r=f.reopen(),v=r.collaboration.view(w,id);
+ assert.equal(v.item.status,'running');assert.equal(v.adoptedHandoffId,b.current!.offer);
+ assert.equal(v.handoffs[1]!.state.started,true);assert.equal(v.handoffs[0]!.state.external,'superseded');
+ assert.equal(r.tasks.detail(w,id).executor,'account-2');
+});
+
+test('market collects each signed delivery independently, keeps valid bytes, retries only failed items',async t=>{
+ const f=fixture(t),{workspaceId:w,id}=f.input,m=f.r.market;
+ const h=(await m.publish(f.channel,f.input,'directed')).current!.active!;
+ for(const k of ['claim','start'] as const)f.push({...make(k,2,h,1).event,job:id});
+ const upload=(files:unknown[],operation:string)=>{
+  const raw=JSON.stringify({title:'合成结果',summary:'验收',body:'正文',kind:'stage',files});
+  f.payload.set(operation,raw);f.push({...make('deliver',2,h,1).event,job:id,digest:digest(raw),operation});
+ };
+ const firstId=randomUUID(),secondId=randomUUID();
+ upload([{name:'报告.txt',sizeBytes:8,base64:'YQ==',sha256:digest('12345678')}],firstId);
+ upload([],secondId);
+ const download=f.channel.download;
+ f.channel.download=async row=>row.event.operation===secondId?'lost':download(row);
+ await assert.rejects(m.collect(f.channel,id));
+ const v=m.view(id);assert.equal(v.received.length,1);
+ const d=await f.r.deliveries.detail(w,id,String(v.received[0]!.delivery_id),1);
+ assert.equal(d.integrity,'partial');assert.equal(d.body?.text,'正文');assert.equal(d.materials[1]!.material.expected?.sizeBytes,8);
+ assert.notEqual(d.delivery.operationId,firstId);
+ f.channel.download=async row=>{assert.equal(row.event.operation,secondId);return download(row);};
+ assert.equal((await m.collect(f.channel,id)).received.length,2);
+ assert.equal((await f.reopen().market.collect(f.channel,id)).received.length,2);
+});
+test('market rejects forged publisher actions, observes lost race without blind retry',async t=>{
+ const f=fixture(t),{id}=f.input,m=f.r.market;
+ const a=await m.publish(f.channel,f.input,'directed'),h=a.current!.active!;
+ const claim={...make('claim',2,h,1).event,job:id};
+ f.push(claim);
+ const op=randomUUID(),b=await m.action(f.channel,id,op,a.current!.head,'withdraw','退回');
+ assert.equal(b.current!.worker,2);assert.equal(b.ops.at(-1)?.state,'conflict');
+ await assert.rejects(m.action(f.channel,id,op,a.current!.head,'withdraw','变更内容'));
+ assert.equal(f.rows.length,2);
+ f.push({...make('stop',1,h,1).event,job:id},1);
+ await assert.rejects(m.refresh(f.channel,id));assert.equal(m.view(id).current!.stopping,false);
+});
+test('market clarification binds each answer to one request and opposite party',()=>{
+ const ask=make('clarify',2,first,1),reply=make('reply',1,first,1);
+ assert.throws(()=>state(publish,claim,ask,reply));
+ const linked={...reply,event:{...reply.event,replyTo:ask.event.operation}};
+ assert.throws(()=>state(publish,claim,ask,{...linked,actor:2}));
+ assert.equal(state(publish,claim,ask,linked).questions.length,0);
+ assert.throws(()=>state(publish,claim,ask,linked,{...linked,event:{...linked.event,operation:randomUUID()}}));
+});

@@ -39,3 +39,11 @@ test('ML06: stored positions cannot navigate to external, script, filesystem or 
  for(const p of ['https://evil.test/mail','//evil.test/mail','javascript:alert(1)','/aurora.sqlite','/unknown','/mail-pretender'])assert.equal(validProductLocation(p),false,p);
  for(const p of ['/mail?folder=drafts','/cases','/tasks/12345678-1234-1234-1234-123456789012?tab=dispatch'])assert.equal(validProductLocation(p),true,p);
 });
+
+test('market mail delivery filter keeps unreadable counts explicit and respects scope',()=>{
+ const delivered=thread('delivered','ready',{deliveries:{state:'ready',count:1}});
+ const unknown=thread('unknown','queued',{deliveries:{state:'unavailable',count:null}});
+ const found=queryMail([delivered,unknown],{...query,delivered:true});
+ assert.deepEqual(found.rows,[delivered]);assert.equal(found.complete,false);
+ assert.equal(queryMail([delivered,unknown],{...query,delivered:true,folder:'drafts'}).complete,true);
+});

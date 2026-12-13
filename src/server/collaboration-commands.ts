@@ -1,3 +1,4 @@
+import type {SignedEvent} from './market-protocol.ts';
 import type {MaterialWritePort} from './material-source-types.ts';
 import type {MaterialSnapshot} from '../shared/material-contracts.ts';
 import type {BriefVersion} from '../shared/brief-contracts.ts';
@@ -40,11 +41,20 @@ export function hasCollaborationTrace(db:DatabaseSync,w:string,id:string):boolea
  if(deliveryTableExists(db)&&db.prepare('SELECT 1 FROM delivery_versions WHERE workspace_id=? AND task_id=? LIMIT 1').get(w,id))return true;
  if(!deliveryTableExists(db)&&Number(db.prepare('PRAGMA user_version').get()?.user_version)>=15)throw Error('Delivery history unavailable');
  if(!collaborationTableExists(db))return false;
+ if(Number(db.prepare('PRAGMA user_version').get()?.user_version)>=31&&db.prepare("SELECT 1 FROM market_intents WHERE workspace_id=? AND task_id=? AND state IN ('pending','unknown','confirmed')").get(w,id))return true;
  return !!db.prepare("SELECT 1 FROM collaboration_facts WHERE workspace_id=? AND task_id=? AND kind NOT IN ('copied','exported','local_terminated') LIMIT 1").get(w,id)
   ||!!db.prepare("SELECT 1 FROM collaboration_requests WHERE workspace_id=? AND task_id=? LIMIT 1").get(w,id);
 }
-export function createCollaborationCommands(db:DatabaseSync,p:Port):CollaborationCommands & {checkHandoffAccess(taskId:string,id:string):void} {
+export function createCollaborationCommands(db:DatabaseSync,p:Port):CollaborationCommands & {
+ checkHandoffAccess(taskId:string,id:string):void;
+ prepareMarket(value:PrepareHandoffInput,options:object,enqueue:(h:Handoff,v:CollaborationView)=>void):Promise<CollaborationReceipt>;
+ projectMarket(row:SignedEvent,commit:(at:string)=>void):void;
+ verifyMarket(h:Handoff):Promise<()=>void>;
+} {
  const w=p.workspaceId;
+ function market(id:string,h:string){
+  return Number(db.prepare('PRAGMA user_version').get()?.user_version)>=31&&!!db.prepare("SELECT 1 FROM market_intents WHERE workspace_id=? AND task_id=? AND (handoff_id=? OR state IN ('pending','unknown'))").get(w,id,h);
+ }
  function error(code:CollaborationError['code']):never{throw new CollaborationError(code);}
  function keys(value:unknown,allowed:string[]){if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!allowed.includes(k)))p.fail('INVALID_INPUT');}
  function integer(value:unknown,min=0){if(!Number.isSafeInteger(value)||Number(value)<min)p.fail('INVALID_INPUT');return Number(value);}
@@ -65,9 +75,11 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
   const map=new Map<string,HandoffState>(handoffs.map(h=>[h.id,{handoffId:h.id,send:'unrecorded',external:'prepared',accepted:false,started:false,blocked:false,paused:false,lastOccurredAt:null,lastRecordedAt:null}]));
   const rank:Record<string,number>={prepared:0,sent:1,received:2,accepted:3,running:4};
   for(const f of rows){const s=map.get(f.handoffId);if(!s||!f.applied)continue;if(externalKinds.includes(f.kind)){s.lastRecordedAt=f.recordedAt;if(f.occurredAt)s.lastOccurredAt=f.occurredAt;}
+   if(f.supersedes){const old=map.get(f.supersedes);if(old)old.external='superseded';}
    if(f.kind==='sent'||f.kind==='resend')s.send='sent';
    const stage=f.kind==='sent'||f.kind==='resend'?'sent':f.kind==='received'?'received':f.kind==='accepted'||f.kind==='adopted'?'accepted':f.kind==='started'?'running':null;
    if(stage&&!terminal(s)&&(rank[stage]??0)>(rank[s.external]??0))s.external=stage;
+   if(f.github?.continued){s.external='running';s.started=true;}
    if(f.kind==='accepted'||f.kind==='adopted')s.accepted=true;if(f.kind==='started')s.started=true;
    if(['declined','expired','stopped','withdrawn'].includes(f.kind))s.external=f.kind as HandoffState['external'];
    if(f.kind==='blocked')s.blocked=true;if(f.kind==='unblocked')s.blocked=false;if(f.kind==='paused')s.paused=true;if(f.kind==='resumed')s.paused=false;
@@ -131,7 +143,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
   return {preflight:{contract:'aurora.handoff-preflight/1' as const,item:t,revision:i.expectedCollaborationRevision,snapshot:{task:{id:t.id,code:t.code,name:t.name,caseId:t.caseId,projectId:t.projectId},brief:outboundBrief(b),...(materials.selected.length?{materials:materials.selected}:{}),references,contents},warnings:[...semanticWarnings(b.body),...materials.warnings]},verify:materials.verify};
  }
  async function preview(value:PrepareHandoffInput,options:{signal?:AbortSignal}={}){return (await checkedPreview(value,options)).preflight;}
- async function prepare(value:PrepareHandoffInput,options:{signal?:AbortSignal}={}){
+ async function prepare(value:PrepareHandoffInput,options:{signal?:AbortSignal}={},enqueue?:(h:Handoff,v:CollaborationView)=>void){
   const i=prepareInput(value),previous=replay(i,'prepare');if(previous)return previous;
   let checked;try{checked=await checkedPreview(i,options);}catch(e){const original=replay(i,'prepare');if(original)return original;throw e;}const ready=checked.preflight;if(ready.warnings.length&&!i.requirementsConfirmed)error('REQUIREMENTS_CONFIRMATION');checkContentSignal(options.signal);
   return change(i,'prepare',(t,v,_revision,at)=>{
@@ -147,7 +159,8 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
    const h:Handoff={id:randomUUID(),workspaceId:w,taskId:t.id,caseId:t.caseId,projectId:t.projectId,sequence:v.handoffs.length+1,kind:i.kind,predecessorId:i.predecessorId,recipient:i.recipient.trim(),visibility:i.visibility,publicSummary:i.publicSummary,note:i.note,snapshot:ready.snapshot,actor:p.actor,preparedAt:at};
    db.prepare('INSERT INTO handoffs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(h.id,w,t.id,t.caseId,t.projectId,h.sequence,h.kind,h.predecessorId,b!.id,b!.version,h.recipient,h.visibility,h.publicSummary,h.note,JSON.stringify(h.snapshot),p.actor.id,p.actor.name,at,i.operationId);
    for(const content of h.snapshot.contents)db.prepare('INSERT INTO handoff_contents VALUES(?,?,?)').run(w,h.id,content.id);
-   return {recordId:h.id,handoff:h,description:'准备手工交接准确材料，尚未登记发送'};
+   enqueue?.(h,v);
+   return {recordId:h.id,handoff:h,description:enqueue?'已冻结市场请求，尚未核对发布回执':'准备手工交接准确材料，尚未登记发送'};
   });
  }
  function currentState(v:CollaborationView,h:Handoff){const s=v.handoffs.find(r=>r.id===h.id);if(!s)p.fail('NOT_FOUND');return s.state;}
@@ -166,6 +179,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
   return change(i,'fact',(t,v,revision,at)=>{
    checkContentSignal(options.signal);for(const verify of materialChecks)verify();const h=getHandoff(t,i.handoffId),state=currentState(v,h),isExternal=externalKinds.includes(i.kind),local=['copied','exported','local_terminated'].includes(i.kind);
    const late=!!(i.occurredAt&&state.lastOccurredAt&&i.occurredAt<state.lastOccurredAt),ended=terminal(state),progression=['sent','received','accepted','started','adopted'].includes(i.kind),historical=late||ended&&progression;
+   if(!local&&(market(t.id,h.id)||h.predecessorId&&h.kind==='update'&&market(t.id,h.predecessorId)))error('HANDOFF_CONFLICT');
    if(!local&&!i.evidence.trim())p.fail('INVALID_INPUT');
    if(['stopped','withdrawn'].includes(i.kind)&&!i.rightsDisposition.trim())p.fail('INVALID_INPUT');
    if(['declined','expired','withdrawn'].includes(i.kind)&&state.accepted&&!historical)error('HANDOFF_CONFLICT');
@@ -197,7 +211,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
  function request(value:CollaborationRequestInput){
   keys(value,[...commonKeys,'handoffId','kind','message','waitingFor','sent']);choice(value.kind,['stop','withdraw','clarification']);choice(value.waitingFor,['local','external']);p.uuid(value.handoffId);p.text(value.message,5000);bool(value.sent);const i=structuredClone(value);
   return change(i,'request',(t,v,revision,at)=>{
-   const h=getHandoff(t,i.handoffId),state=currentState(v,h);if(terminal(state))error('HANDOFF_CONFLICT');
+   const h=getHandoff(t,i.handoffId),state=currentState(v,h);if(terminal(state)||market(t.id,h.id))error('HANDOFF_CONFLICT');
    if(i.kind==='stop'&&!state.accepted&&!state.started||i.kind==='withdraw'&&(state.accepted||state.started))error('HANDOFF_CONFLICT');
    if(!v.facts.some(f=>f.handoffId===h.id&&externalKinds.includes(f.kind)))error('HANDOFF_CONFLICT');
    if(i.kind!=='clarification'&&v.requests.some(r=>r.handoffId===h.id&&r.kind===i.kind&&r.state!=='answered'&&r.state!=='cancelled'))error('HANDOFF_CONFLICT');
@@ -219,6 +233,52 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
   });
  }
  return {view,preview,prepare,fact,request,updateRequest,
+  prepareMarket:prepare,
+  async verifyMarket(h){
+   const t=scope(h.workspaceId,h.taskId);newWork(t);
+   const checks:(()=>void)[]=[];
+   for(const m of h.snapshot.materials??[]){
+    const q=await p.materialSources().qualify(w,m.reference,m.range);
+    if(q.preview.state!=='ready'||q.preview.snapshot.sourceFingerprint!==m.sourceFingerprint||q.preview.snapshot.bodySha256!==m.bodySha256)error('MATERIAL_UNAVAILABLE');
+    checks.push(q.verify);
+   }
+   const verify=()=>{
+    newWork(scope(w,t.id));
+    const current=p.briefs.view(w,t.id).current;
+    if(!current||current.version!==h.snapshot.brief.version||p.canonical(resolveReferences(t,current.references,h.snapshot.references.map(r=>r.key)))!==p.canonical(h.snapshot.references))p.fail('REVISION_CONFLICT',t);
+    for(const check of checks)check();};
+   verify();return verify;
+  },
+  projectMarket(row,commit){
+   const e=row.event,id=e.job,v=view(w,id),h=getHandoff(v.item,e.handoff);
+   const types:Partial<Record<typeof e.kind,ManualFactKind>>={publish:'sent',replace:'sent',propose:'sent',resend:'resend',claim:h.kind==='update'?'adopted':'accepted',adopt:'adopted',start:'started',withdraw:'withdrawn',stopped:'stopped',decline:'declined',blocked:'blocked',unblocked:'unblocked',paused:'paused',resumed:'resumed'};
+   const kind=types[e.kind]??'progress';
+   const offer=e.kind==='stopped'?v.handoffs.findLast(x=>x.kind==='update'&&x.predecessorId===h.id&&x.state.external==='sent'):null;
+   const i:ManualFactInput={workspaceId:w,id,operationId:randomUUID(),expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,
+    handoffId:h.id,kind,evidence:'GitHub · '+row.login+' (#'+row.actor+') · '+e.kind+' · '+e.message+' · '+row.sha,
+    occurredAt:row.at,materialsProvided:kind==='sent',rightsDisposition:'',priorStateBasis:''};
+   change(i,'fact',(t,current,revision,at)=>{
+    const {operationId}=i;
+    const record:ManualFact={id:randomUUID(),workspaceId:w,taskId:id,handoffId:h.id,kind,revision,actor:p.actor,source:'github',recordedAt:at,occurredAt:row.at,
+     github:{actor:row.actor,login:row.login,sha:row.sha,kind:e.kind,continued:e.kind==='adopt'&&current.handoffs.some(x=>x.id===current.adoptedHandoffId&&x.state.started)},
+     evidence:i.evidence,materialsProvided:i.materialsProvided,rightsDisposition:['stopped','withdraw','decline'].includes(e.kind)?'本轮执行权已结束，原仓成员仍可读取历史资料':'',priorStateBasis:'',applied:true,
+     ...(e.kind==='replace'&&current.currentHandoffId?{supersedes:current.currentHandoffId}:offer?{supersedes:offer.id}:{})};
+    db.prepare('INSERT INTO collaboration_facts VALUES(?,?,?,?,?,?,?,?)').run(record.id,w,id,h.id,revision,kind,JSON.stringify(record),operationId);
+    const ended=['withdraw','stopped','decline'].includes(e.kind),adopt=['claim','adopt'].includes(e.kind);
+    const fields:Record<string,SQLInputValue>={};
+    if(ended||adopt||['publish','replace'].includes(e.kind)){
+     db.prepare('UPDATE collaboration_heads SET current_handoff_id=?,adopted_handoff_id=? WHERE workspace_id=? AND task_id=?').run(ended?null:h.id,adopt?h.id:null,w,id);
+    }
+    if(!['done','terminated','review','changes'].includes(t.status)){
+     if(ended)fields.status='ready';
+     else if(record.github?.continued)fields.status='running';
+     else if(['publish','replace','claim','adopt'].includes(e.kind))fields.status='queued';
+     else if(e.kind==='start')fields.status='running';
+    }
+    commit(at);
+    return {recordId:record.id,handoff:h,fields,description:'GitHub 任务市场 · '+e.kind+' · '+row.login};
+   });
+  },
   checkHandoffAccess(taskId,id){getHandoff(scope(w,taskId),id);},
   accepted(workspace,id){const t=scope(workspace,id),h=head(t.id);return h?h.adopted_handoff_id!==null:null;},
   handoff(workspace,id,handoffId){const item=scope(workspace,id),h=getHandoff(item,handoffId),v=view(workspace,id);return {contract:'aurora.handoff/1',item,handoff:h,state:currentState(v,h)};},

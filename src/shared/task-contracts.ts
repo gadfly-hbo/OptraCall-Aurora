@@ -15,7 +15,7 @@ export interface TaskDetail {
  parent:TaskParent<CaseRoot>;project:TaskParent<ProjectRoot>|null;
  references:TaskSourceView[];followupOf:string|null;
  executor?:string|null;
- externalHistory:'never'|'unknown'|'recorded';externalConnection:'not_connected';
+ externalHistory:'never'|'unknown'|'recorded';externalConnection:'not_connected'|'market_snapshot';
 }
 export interface TaskDirectory {
  contract:'aurora.tasks/1';workspace:WorkspaceInfo;actor:LocalActor;tasks:TaskDetail[];

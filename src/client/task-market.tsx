@@ -1,0 +1,146 @@
+import {useEffect,useRef,useState} from 'react';
+import type {CollaborationController} from './collaboration-state.ts';
+import {createManagementClient} from './management-api.ts';
+import {announceLocalChange} from './local-change.ts';
+import {formatWorkspaceTime as time} from './workspace-time.ts';
+import {createCollaborationClient} from './collaboration-api.ts';
+
+interface Route{repo:string;login:string;publisher:number;repositoryId:string;anchor:string}
+interface Connection{contract:'aurora.market-connection/1';route:Route|null;state:'configured'|'absent'|'invalid'|'unavailable'|'verified'}
+interface Ticket{
+ contract:'aurora.market-view/1';taskId:string;route:Route|null;revision:number;
+ current:null|{questions:{operation:string;actor:number;handoff:string;message:string}[];active:string|null;worker:number|null;target:number|null;attempt:number;started:boolean;stopping:boolean;offer:string|null;head:string;until:number};
+ intent:null|{state:string;operation:string;event:{kind:string;message:string}};
+ events:{login:string;actor:number;at:string;sha:string;event:{handoff:string;operation:string;kind:string;message:string}}[];
+ received:{operation_id:string;delivery_id:string}[];
+ ops:{handoff_id:string;operation:string;checked_at:string|null;state:string}[];
+}
+const api=createManagementClient(),collaboration=createCollaborationClient();
+const labels:Record<string,string>={publish:'发布',replace:'替换未领要求',propose:'提出新要求',resend:'补发',withdraw:'撤回',stop:'请求停止',clarify:'请求澄清',reply:'答复',claim:'已承接',decline:'已拒绝',adopt:'已采用',start:'已开始',progress:'进展',blocked:'遇到阻塞',unblocked:'解除阻塞',paused:'暂停反馈',resumed:'恢复反馈',renew:'续租',deliver:'提交交付',stopped:'已确认停止'};
+function validRoute(x:Route|null){return x===null||!!x&&typeof x.repo==='string'&&typeof x.login==='string'&&Number.isSafeInteger(x.publisher)&&typeof x.anchor==='string'&&typeof x.repositoryId==='string';}
+function connection(value:unknown):value is Connection{
+ const x=value as Connection;
+ return x?.contract==='aurora.market-connection/1'&&validRoute(x.route)&&['configured','absent','invalid','unavailable','verified'].includes(x.state);
+}
+function ticket(id:string){
+ return (value:unknown):value is Ticket=>{
+  const x=value as Ticket;
+  return x?.contract==='aurora.market-view/1'&&x.taskId===id&&validRoute(x.route)&&Array.isArray(x.ops)&&Array.isArray(x.received)&&Array.isArray(x.events)&&
+   x.events.every(r=>typeof r.login==='string'&&typeof r.event?.message==='string'&&!!labels[r.event.kind]&&Number.isFinite(Date.parse(r.at)));
+ };
+}
+const path='/api/market';
+function useChannel(){
+ const [data,set]=useState<Connection>(),[error,fail]=useState(false);
+ useEffect(()=>{const a=new AbortController();void api.request(path,connection,undefined,a.signal).then(x=>{if(!a.signal.aborted)set(x);}).catch(()=>{if(!a.signal.aborted)fail(true);});return()=>a.abort();},[]);
+ return {data,set,error,fail};
+}
+export function MarketSettings({w,a}:{w:string;a:string}){
+ const {data,set,error,fail}=useChannel(),[busy,wait]=useState(false),[checked,stamp]=useState('');
+ async function check(){
+  wait(true);fail(false);
+  try{set(await api.request(path,connection,{workspaceId:w,actorId:a,action:'check'}));stamp(new Date().toISOString());}
+  catch{fail(true);}finally{wait(false);}
+ }
+ const route=data?.route;
+ return <div className="market-block"><strong>GitHub 任务市场</strong>
+  <p>{route?route.login+' · '+route.repo+' · 私有仓成员可读':'尚未连接账号和目标仓库。'}</p>
+  <p role="status">{error?'连接状态暂不可读':data?({absent:'未配置市场连接，可继续手工交接。',configured:'已配置，尚未检查',verified:'已核对账号、私有仓写入权限与协议',invalid:'配置失效，请核对 Host 连接',unavailable:'账号或仓库不可用，原请求仍保留'})[data.state]:'正在读取配置…'}</p>
+  <button className="btn secondary small" onClick={check} disabled={busy}>{busy?'正在检查…':'检查市场连接'}</button>
+  <small>{checked&&time(checked)+' · '}只核对权限，不发送任务或领取。旧请求仍须使用原账号和目标。</small>
+ </div>;
+}
+export function useMarket(c:CollaborationController){
+ const {data}=useChannel(),v=c.view,id=v?.item.id,w=v?.item.workspaceId;
+ const [saved,set]=useState<Ticket>(),[notice,note]=useState(''),[error,fail]=useState(''),[busy,wait]=useState(false);
+ const generation=useRef(0),sending=useRef(false);
+ const value=saved?.taskId===id?saved:undefined;
+ useEffect(()=>{
+  if(!id)return;
+  const n=++generation.current,a=new AbortController();
+  if(!value){fail('');note('');}
+  void api.request(path+'/'+id,ticket(id),undefined,a.signal).then(x=>{if(!a.signal.aborted&&n===generation.current)set(x);})
+   .catch(()=>{if(!a.signal.aborted)fail('市场记录暂不可读，请重开任务核对。');});
+  return ()=>a.abort();
+ },[id,v?.revision]);
+ async function run(action:string,extra:object={}){
+  if(!id||!v||!w||sending.current)return false;
+  sending.current=true;wait(true);fail('');note('');const n=++generation.current;
+  const route=data?.route;
+  try{
+   const result=await api.request(path+'/'+id,ticket(id),{workspaceId:w,actorId:v.actor.id,action,
+    repositoryId:route?.repositoryId,publisher:route?.publisher,anchor:route?.anchor,...extra});
+   if(n!==generation.current)return false;
+   set(result);
+   if(action==='refresh'||action==='collect')note(result.events.length===(value?.events.length??0)&&result.received.length===(value?.received.length??0)?'核对完成，暂无新记录。':'已更新市场记录。');
+   if(result.revision!==v.item.revision){
+    const latest=await collaboration.view(w,id,new AbortController().signal);
+    if(n!==generation.current)return false;
+    c.acceptMarket(latest);announceLocalChange(w);
+   }
+   return true;
+  }catch{
+   if(n!==generation.current)return false;
+   fail(action==='collect'?'接收未完全成功，已收到的内容保留。请核对网络与原交付后重试。':action==='refresh'?'市场暂不可读，请核对网络和原账号。保留上次已知进展。':'未确认市场结果，请核对原账号、接收者、材料与当前记录。保留上次已知进展。');
+   c.refresh();
+   try{const latest=await api.request(path+'/'+id,ticket(id));if(n===generation.current)set(latest);}catch{/* keep last snapshot */}
+   return false;
+  }finally{sending.current=false;wait(false);}
+ }
+ const linked=(h:string)=>!!value?.ops.some(o=>o.handoff_id===h)||!!v?.facts.some(f=>f.handoffId===h&&f.source==='github');
+ const match=!!value?.route&&!!data?.route&&value.route.login===data.route.login&&value.route.repo===data.route.repo&&value.route.repositoryId===data.route.repositoryId&&value.route.publisher===data.route.publisher&&value.route.anchor===data.route.anchor;
+ return {value,route:data?.route,run,error,busy,linked,match,notice};
+}
+export type MarketController=ReturnType<typeof useMarket>;
+export function MarketProgress({market:m}:{market:MarketController}){
+ const [message,edit]=useState('');
+ const v=m.value,c=v?.current,route=v?.route,i=v?.intent;
+ if(!v||!route||!c)return v?.ops.length&&!m.error?<p className="callout">原市场请求已取消或冲突，未产生发布回执。</p>:m.error?<p role="alert" className="callout warning">{m.error}</p>:null;
+ const match=m.match;
+ const worker=v.events.findLast(r=>r.event.kind==='claim')?.login;
+ const at=v.ops.at(-1)?.checked_at;
+ const last=at??v.ops.findLast(o=>!!o.checked_at)?.checked_at;
+ const command=(action:string,replyTo?:string)=>void m.run(action,{replyTo,operationId:crypto.randomUUID(),head:c.head,message:message.trim()||labels[action]}).then(ok=>{if(ok)edit('');});
+ return <div className="market-block" aria-label="市场记录">
+  <strong>GitHub 任务市场 · {route.repo}</strong>
+  <p>原账号 {route.login} · {last?'最近核对 '+time(last):'尚未核对'} · {c.worker?'执行者 '+worker+' · 第 '+c.attempt+' 次承接':c.active?'待承接':'无有效承接'}</p>
+  {c.worker&&<p>{c.stopping?'已请求停止，等待对方确认':c.until<=Date.now()?'租约已到期，先核对旧委托，不可直接改派':'租约至 '+time(new Date(c.until).toISOString())}{c.offer?' · 新要求待采用':''}</p>}
+  {!match&&<p className="callout warning">请切回原账号与市场仓库。原操作不会迁移。</p>}
+  {m.notice&&<p role="status">{m.notice}</p>}
+  {m.error&&<p role="alert" className="callout warning">{m.error}</p>}
+  {v.ops.at(-1)?.state==='conflict'&&<p className="callout warning">发布或领取已变化，原请求没有覆盖新结果，请重新核对。</p>}
+  {i&&<p role="status">{labels[i.event.kind]} · {i.state==='unknown'?'结果待核，不自动重发':'请求已保留，待联网核对后发送'} · {i.event.message}</p>}
+  <div className="collaboration-actions">
+   <button className="btn secondary small" disabled={m.busy||!match} onClick={()=>m.run('refresh')}>{m.busy?'正在核对…':i?.state==='unknown'?'核对原操作':'更新市场进展'}</button>
+   {i?.state==='unknown'&&at&&<button className="btn secondary small" disabled={!match||m.busy} onClick={()=>m.run('send',{operationId:i.operation})}>原版本未见写入，按原请求重试</button>}
+   {i?.state==='pending'&&<><button className="btn primary small" disabled={m.busy||!match} onClick={()=>m.run('send',{operationId:i.operation})}>续办原请求</button>
+   <button className="text-link small" disabled={m.busy} onClick={()=>m.run('cancel',{operationId:i.operation})}>取消待发送</button></>}
+  </div>
+  {v.events.filter(r=>r.event.kind==='deliver').map(r=><div key={r.sha}>
+   <strong>{r.login} · {r.event.message}</strong>　{v.received.some(x=>x.operation_id===r.event.operation)?'已接收，完整性见交付与验收':
+    '已发现，请到交付与验收接收'}
+  </div>)}
+  {!c.active&&v.events.length>0&&<small>已结束的委托不能继续执行，原仓成员仍可读取历史资料。</small>}
+  {match&&c.active&&!i&&<fieldset disabled={m.busy} className="market-controls">
+   <label className="field">协作说明<input value={message} maxLength={3500} onChange={e=>edit(e.target.value)}/></label>
+   {c.questions.map(q=><p key={q.operation}>{q.actor===route.publisher?'等待对方答复':'待我答复'} · {q.message}
+    {q.actor!==route.publisher&&<button className="text-link small" disabled={!message.trim()} onClick={()=>command('reply',q.operation)}>用协作说明答复此项</button>}</p>)}
+   <div className="collaboration-actions">{['clarify',...c.stopping?[]:['resend',c.worker?'stop':'withdraw']].map(k=>
+    <button key={k} disabled={!message.trim()&&['clarify','reply'].includes(k)} className="btn secondary small" onClick={()=>command(k)}>{labels[k]}{k==='withdraw'?'未领发布':''}</button>)}</div>
+  </fieldset>}
+  <details><summary>市场回执 · {v.events.length}</summary>{v.events.slice().reverse().map(r=><p key={r.sha}>{time(r.at)} · {r.login} · {labels[r.event.kind]} · {r.event.message} · <code>{r.sha}</code></p>)}</details>
+ </div>;
+}
+
+export function MarketInbox({c,blocked,received}:{c:CollaborationController;blocked:boolean;received():void}){
+ const m=useMarket(c),v=m.value,deliveries=v?.events.filter(r=>r.event.kind==='deliver')??[];
+ return <div className="delivery-receive-strip">
+  <strong>进展按需接收到本地</strong>
+  <p className="small muted">{v?.route?
+   'GitHub · 已发现 '+deliveries.length+' 份，已接收 '+v.received.length+' 份。接收时核对原件，保全情况见各份交付。'+(m.match?'':'请核对原账号和仓库。'):
+   v?'本任务尚无市场委托，可导入已有成果。':'正在核对市场记录…'}</p>
+  <button className="btn secondary small" disabled={blocked||!m.match||m.busy}
+   onClick={()=>void m.run('collect').then(ok=>{if(ok)received();})}>{m.busy?'正在接收…':'接收最新进展'}</button>
+  {m.error&&<p role="alert">{m.error}</p>}{m.notice&&<p role="status">{m.notice}</p>}
+ </div>;
+}
