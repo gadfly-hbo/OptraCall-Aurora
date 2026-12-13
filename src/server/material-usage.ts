@@ -14,18 +14,27 @@ function snapshotUsage(db:DatabaseSync,w:string,reference:MaterialRef,canRead:Ca
    (c.current_handoff_id=h.id) current,json_extract(m.value,'$.reference') reference_json
    FROM handoffs h JOIN tasks t ON t.workspace_id=h.workspace_id AND t.id=h.task_id
    LEFT JOIN collaboration_heads c ON c.workspace_id=h.workspace_id AND c.task_id=h.task_id
-   JOIN json_each(h.snapshot_json,'$.materials') m
+   JOIN json_each(h.snapshot_json,?) m
    WHERE h.workspace_id=? AND json_extract(m.value,'$.reference.kind')=?
    ORDER BY h.task_id,h.sequence`);
- for(const row of prepared.all(w,reference.kind)){
-  if(!matched(row))continue;
+ const checked=new Set<string>();
+ function addPreparation(row:Row){
   const taskId=String(row.task_id),recordId=String(row.id);
+  if(checked.has(recordId))return;
+  checked.add(recordId);
   if(canRead(taskId,recordId))add('task',taskId,sqlText(row.title),{slot:'task_handoff',recordId,version:Number(row.sequence),current:row.current===1,currentState:null,sourceRef:null});
  }
+ for(const row of prepared.all('$.materials',w,reference.kind))if(matched(row))addPreparation(row);
  for(const row of materialRows('knowledge_version_business_materials',"JOIN knowledge_assets a ON a.workspace_id=m.workspace_id AND a.id=m.knowledge_id JOIN knowledge_versions v ON v.workspace_id=a.workspace_id AND v.knowledge_id=a.id AND v.version=a.current_version JOIN knowledge_versions exact ON exact.workspace_id=m.workspace_id AND exact.knowledge_id=m.knowledge_id AND exact.version=m.version","m.knowledge_id,m.version,CAST(json_extract(v.metadata_json,'$.name') AS BLOB) title,exact.fingerprint,(m.version=a.current_version) current"))if(matched(row))add('knowledge',String(row.knowledge_id),sqlText(row.title),{slot:'knowledge',recordId:null,version:Number(row.version),current:row.current===1,currentState:null,sourceRef:{kind:'knowledge',workspaceId:w,id:String(row.knowledge_id),version:Number(row.version),fingerprint:String(row.fingerprint)}});
  // Original accurate Brief references remain meaningful beside the new materials relation.
  if(reference.kind==='case_record'||reference.kind==='case_planning'){
-  const legacy=reference.kind==='case_record'?'decision':'case_agreement';for(const row of db.prepare("SELECT d.task_id,b.version,CAST(t.name AS BLOB) title,t.status,(b.version=d.current_version) current,j.value FROM brief_versions b JOIN brief_documents d ON d.workspace_id=b.workspace_id AND d.id=b.document_id JOIN tasks t ON t.workspace_id=d.workspace_id AND t.id=d.task_id JOIN json_each(b.references_json) j WHERE b.workspace_id=? AND json_extract(j.value,'$.kind')=? AND json_extract(j.value,'$.caseId')=? AND json_extract(j.value,'$.recordId')=? AND json_extract(j.value,'$.version')=?").all(w,legacy,reference.caseId,reference.recordId,reference.version))add('task',String(row.task_id),sqlText(row.title),{slot:'task_brief',recordId:null,version:Number(row.version),current:row.current===1,currentState:String(row.status),sourceRef:{kind:'task_brief',workspaceId:w,taskId:String(row.task_id),version:Number(row.version)}});
+  const legacy=reference.kind==='case_record'?'decision':'case_agreement';
+  // Selected original Brief sources carry display metadata alongside the frozen identity.
+  for(const row of prepared.all('$.references',w,legacy)){
+   const ref=JSON.parse(String(row.reference_json));
+   if(ref.workspaceId===w&&ref.caseId===reference.caseId&&ref.recordId===reference.recordId&&ref.version===reference.version)addPreparation(row);
+  }
+  for(const row of db.prepare("SELECT d.task_id,b.version,CAST(t.name AS BLOB) title,t.status,(b.version=d.current_version) current,j.value FROM brief_versions b JOIN brief_documents d ON d.workspace_id=b.workspace_id AND d.id=b.document_id JOIN tasks t ON t.workspace_id=d.workspace_id AND t.id=d.task_id JOIN json_each(b.references_json) j WHERE b.workspace_id=? AND json_extract(j.value,'$.kind')=? AND json_extract(j.value,'$.caseId')=? AND json_extract(j.value,'$.recordId')=? AND json_extract(j.value,'$.version')=?").all(w,legacy,reference.caseId,reference.recordId,reference.version))add('task',String(row.task_id),sqlText(row.title),{slot:'task_brief',recordId:null,version:Number(row.version),current:row.current===1,currentState:String(row.status),sourceRef:{kind:'task_brief',workspaceId:w,taskId:String(row.task_id),version:Number(row.version)}});
   const table=reference.kind==='case_record'?'task_decision_refs':'task_case_agreement_refs';for(const row of db.prepare(`SELECT r.task_id,CAST(t.name AS BLOB) title,t.status FROM ${table} r JOIN tasks t ON t.workspace_id=r.workspace_id AND t.id=r.task_id WHERE r.workspace_id=? AND r.case_id=? AND r.record_id=? AND r.version=?`).all(w,reference.caseId,reference.recordId,reference.version))add('task',String(row.task_id),sqlText(row.title),{slot:'task_origin',recordId:null,version:null,current:true,currentState:String(row.status),sourceRef:null});
  }
  if(reference.kind==='goal_definition')for(const row of db.prepare('SELECT r.case_id,r.case_revision,CAST(c.name AS BLOB) title,c.status,(r.case_revision=(SELECT max(h.case_revision) FROM case_goal_relations h WHERE h.workspace_id=r.workspace_id AND h.case_id=r.case_id)) current FROM case_goal_relations r JOIN cases c ON c.workspace_id=r.workspace_id AND c.id=r.case_id WHERE r.workspace_id=? AND r.goal_id=? AND r.version=?').all(w,reference.goalId,reference.version))add('case',String(row.case_id),sqlText(row.title),{slot:'case_main_goal',recordId:null,version:Number(row.case_revision),current:row.current===1,currentState:String(row.status),sourceRef:null});

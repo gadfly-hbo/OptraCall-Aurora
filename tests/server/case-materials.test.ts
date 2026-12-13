@@ -31,3 +31,24 @@ test('G07-1 current supplemental definitions follow the Goal filters without bec
  assert.equal(read().supplemental.length,0);
  assert.equal(r.materials.usage(w,selection.reference).items[0]!.uses[0]!.current,false);
 });
+
+test('CA12 both selected Brief reference channels resolve exact preparations once, including decisions and agreements',async t=>{
+ const {r,w,c,base}=setup(t),decision=r.caseRecords.write({...base(),action:'create',kind:'decision',content:'合成决定',detail:'',person:'合成决定人',factAt:'2026-12-01T00:00:00.000Z'}).records[0]!;
+ const agreement=r.casePlanning.write({...base(),expectedRound:1,action:'save_agreement',expectedVersion:0,content:'交接约定'}).record;
+ const common={workspaceId:w,caseId:c.id,version:1};
+ const refs=[{...common,kind:'decision' as const,recordId:decision.id},{...common,kind:'case_agreement' as const,recordId:agreement.id}];
+ const input={...common,kind:'case_planning' as const,recordId:agreement.id};
+ const {handoffReferenceKey}=await import('../../src/shared/collaboration-contracts.ts');
+ for(const mode of ['references','both','none']){
+  const task=await r.createTaskWithMaterials({workspaceId:w,operationId:randomUUID(),name:'核对两类来源 '+mode,caseId:c.id,initialBrief:{body:'交付核对报告，验收原始证据。',providedBy:'',references:refs,materials:[{reference:input,range:{kind:'full'}}]}});
+  const brief=r.briefs.view(w,task.id).current!,keys=mode==='none'?[]:brief.references.map(handoffReferenceKey);
+  if(mode==='both')keys.push(brief.materials![0]!.key);
+  const h=(await r.collaboration.prepare({workspaceId:w,operationId:randomUUID(),id:task.id,expectedRevision:task.revision,expectedCollaborationRevision:0,expectedBriefVersion:1,kind:'initial',predecessorId:null,recipient:'接收人',visibility:'restricted',publicSummary:'',referenceKeys:keys,contentIds:[],requirementsConfirmed:true,note:''})).handoff!;
+  assert.equal(h.snapshot.references.length,mode==='none'?0:2);
+  for(const ref of [input,{...common,kind:'case_record' as const,recordId:decision.id}]){
+   const uses=r.materials.usage(w,ref).items.find(i=>i.id===task.id)!.uses;
+   assert.deepEqual(uses.filter(x=>x.slot==='task_handoff').map(x=>x.recordId),mode==='none'?[]:[h.id]);
+   assert.equal(r.materials.usage(w,{...ref,version:2}).counts.tasks,0);
+  }
+ }
+});
