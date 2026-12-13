@@ -1,5 +1,7 @@
 # 前端＋后端整套开发计划
 
+**CLOUD0 测试候选（2026-12-13）。** PIA 由 [PR #89](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/89) 合入 1ee3959。[工单 90](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/90) 按用户本轮另行授权接入独立隔离服务，只核合成账号、空间与凭据。按照[逐项责任](../openspec/changes/cloud-identity/source-matrix.md)保留后续云知识、MCP、市场、备份、KC6 和 RELEASE。阶段 3/4 连续执行例外不延伸至本包。候选台账为拟合入状态，须完成明确截图确认、合并和 main 实际 CI 后按工单认定交付。
+
 **PIA 本地候选（2026-12-13）。** PI0 随 [PR #87](https://github.com/gadfly-hbo/OptraCall-Aurora/pull/87) 合入 87ec153。[工单 88](https://github.com/gadfly-hbo/OptraCall-Aurora/issues/88) 接入统一管理助手、原生对话、准确来源及原模块采用，见[逐项责任](../openspec/changes/management-assistant/source-matrix.md)。固定候选和交付按该单后续回执。云、市场、备份、KC6 与 RELEASE 另核。
 
 

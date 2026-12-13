@@ -1,3 +1,4 @@
+import {cloudHost} from './cloud/host.ts';
 import {createPiHost} from './pi/host.ts';
 import {createSemanticIndex} from './semantic-index.ts';
 import {handleSemanticRequest} from './semantic-http.ts';
@@ -68,7 +69,7 @@ function headerCount(request: IncomingMessage, name: string): number {
   return count;
 }
 
-export async function startLocalHost(options: { dataDir: string; port?: number; host?: '127.0.0.1'; modelEnvironment?:NodeJS.ProcessEnv }): Promise<LocalHost> {
+export async function startLocalHost(options: { dataDir: string; port?: number; host?: '127.0.0.1'; cloudEnvironment?:NodeJS.ProcessEnv; modelEnvironment?:NodeJS.ProcessEnv }): Promise<LocalHost> {
   const dataDir = validateDataDirectory(options.dataDir);
   const port = validatePort(options.port ?? 4319);
   if (options.host !== undefined && options.host !== '127.0.0.1') throw new Error('Aurora local host must bind to 127.0.0.1.');
@@ -76,6 +77,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   const actor = { kind: 'local' as const, id: `local:${localUser.uid}`, name: localUser.username };
   const store = openWorkspaceStore(dataDir);
   const management = store.forActor(actor);
+  const cloud=cloudHost(management,store.workspace.id,actor.id,options.cloudEnvironment??process.env);
   const pi=createPiHost(dataDir,store.workspace.id,actor.id,management.modelSettings,options.modelEnvironment??process.env,management);
   const receptions=store.receptionsForActor(actor);
   const semantic=createSemanticIndex({receptions,dir:dataDir,w:store.workspace.id,actor:actor.id,knowledge:management.knowledge,python:process.env.AURORA_SEMANTICA_PYTHON});
@@ -97,6 +99,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
         request.resume();
         return;
       }
+      if(await cloud.handle(request,response))return;
       if(await pi.handle(request,response))return;
       if(await handleSemanticRequest(request,response,semantic))return;
       if(await handleContentRequest(request,response,{contents,workspace:store.workspace}))return;
@@ -117,6 +120,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
       if (pathname === API_ROUTES.health) {
         if (store.available) sendJson(response, 200, {
           ...health, integrations: {...health.integrations,
+           cloudKnowledge:{state:cloud.state()},
            pi:{targetVersion:'1.10.0',state:pi.connected?'verified':'not_connected'},
            semantica:{targetVersion:'0.7.0',state:semantic.connected?'verified':'not_connected'}}
         });

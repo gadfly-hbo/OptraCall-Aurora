@@ -419,9 +419,12 @@
         "KC5",
         "OLOCAL"
       ],
-      "status": "pending",
+      "status": "delivered",
       "acceptance": "落实已批准独立云服务的提供方/部署/存储/鉴权及真实账号空间、凭据由 Host 管理、连接各服务分态/切换保护；在选择涉及新增费用/权限前提出具体候选；不先假定服务已选。",
-      "evidence": []
+      "evidence": [
+        "openspec/changes/cloud-identity/result.md",
+        "https://github.com/gadfly-hbo/OptraCall-Aurora/issues/90"
+      ]
     },
     {
       "id": "CLOUDK",
@@ -952,11 +955,12 @@
           "CLOUD0",
           "MAIL"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md"
+          "openspec/changes/workspace-hub/evidence/review-7ae4206/matrix.md",
+          "openspec/changes/cloud-identity/source-matrix.md"
         ],
-        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。 WH 本地已核，仍待CLOUD0 服务认证。"
+        "note": "默认信箱／新导航／设备偏好按04，原全局治理与未覆盖能力继续，当前适配单列。 WH 已核本地操作者，CLOUD0 已核独立服务账号、空间及授权。"
       }
     },
     {
@@ -18996,7 +19000,8 @@
         ],
         "status": "partial",
         "evidence": [
-          "openspec/changes/olocal-settings/result.md"
+          "openspec/changes/olocal-settings/result.md",
+          "openspec/changes/cloud-identity/source-matrix.md"
         ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
@@ -19026,8 +19031,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cloud-identity/source-matrix.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -19056,8 +19063,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cloud-identity/source-matrix.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -19086,8 +19095,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cloud-identity/source-matrix.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -19116,8 +19127,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cloud-identity/source-matrix.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -19146,8 +19159,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cloud-identity/source-matrix.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -19176,8 +19191,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cloud-identity/source-matrix.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -19206,8 +19223,10 @@
           "MAIL",
           "OLOCAL"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cloud-identity/source-matrix.md"
+        ],
         "note": "设置／数据状态／权限原范围继续，布局偏好随壳接入，备份含新关系及退役历史，不提前安装SDK或扩大连接。"
       }
     },
@@ -20579,8 +20598,10 @@
           "CASE-S",
           "REFS"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "delivered",
+        "evidence": [
+          "openspec/changes/cloud-identity/source-matrix.md"
+        ],
         "note": "CPT关系／owner／父资格和验收按新根增量覆盖；保原可靠操作、文件、历史与权限。"
       }
     },
@@ -23766,8 +23787,10 @@
           "CLOUDMCP",
           "SEM"
         ],
-        "status": "pending",
-        "evidence": [],
+        "status": "partial",
+        "evidence": [
+          "openspec/changes/cloud-identity/source-matrix.md"
+        ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }
     },
@@ -25423,9 +25446,10 @@
           "PI0",
           "CLOUD0"
         ],
-        "status": "partial",
+        "status": "delivered",
         "evidence": [
-          "openspec/changes/pi-host-runtime/source-matrix.md"
+          "openspec/changes/pi-host-runtime/source-matrix.md",
+          "openspec/changes/cloud-identity/source-matrix.md"
         ],
         "note": "未被明确覆盖的原要求继续；历史交付／缺口按原证据，不由本包补算实现。"
       }

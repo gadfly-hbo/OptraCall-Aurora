@@ -1,7 +1,9 @@
+import {Card,Row} from './settings-card.tsx';
+import {CloudSettings} from './cloud-settings.tsx';
 import {AssistantEntry} from './assistant.tsx';
 import {ModelSettings} from './model-settings.tsx';
 import {SemanticStatus} from './semantic-search.tsx';
-import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {validValues,type LocalSettings,type LocalValues,type SaveSettings} from '../shared/local-settings.ts';
 import {checkSettings,readSettings,saveSettings,validInput} from './local-settings-api.ts';
 import {ManagementClientError} from './management-api.ts';
@@ -25,12 +27,6 @@ function requestOf(x:Pending):SaveSettings{
 const channels={manual:'人工交接',copy:'复制任务说明书 / 本地导出'};
 const date=(s:string)=>new Intl.DateTimeFormat('zh-CN',{dateStyle:'long',timeStyle:'long'}).format(new Date(s));
 type Props={workspace:{id:string;name:string};actor:{id:string;name:string};theme:Theme;appearance():void};
-function Card({title,intro,status,children}:{title:string;intro:string;status?:string;children:ReactNode}){
- return <section className="ol-card"><header><div><h2>{title}</h2><p>{intro}</p></div>{status&&<span className="badge subtle">{status}</span>}</header><div>{children}</div></section>;
-}
-function Row({name,text,state}:{name:string;text:string;state:ReactNode}){
- return <div className="ol-row"><div><strong>{name}</strong><p>{text}</p></div><div>{state}</div></div>;
-}
 function exportText(values:LocalValues){
  const text=['当前偏好输入 · 仅供本人留存','助手显示名称：'+values.assistant,'默认协作者提示：'+values.recipient,'默认交接方式：'+channels[values.channel]].join('\n');
  const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
@@ -219,15 +215,7 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
      <Row name="人工交接" text="在任务内核对接收对象、材料范围和实际提供情况。" state="本地可用"/>
      <Row name="GitHub 任务市场" text="尚未连接账号和目标仓库。" state="未连接"/>
     </Card></>}
-   {section===2&&<>
-    <Card title="知识云连接" intro="本地管理、云端供给和执行渠道分别配置。" status="未连接">
-     <Row name="云端账号与空间" text="未连接服务，尚无校验时间。" state="未配置"/>
-     <Row name="知识同步" text="可继续在本地整理知识。不会自动上传或重发。" state="尚未接入"/>
-    </Card>
-    <Card title="连接校验与外部读取" intro="云端身份、正文可读、调用资格和索引就绪分别核对。">
-     <Row name="正文与索引服务" text="发布范围与生效版本以各条知识的提供记录为准。" state="未校验"/>
-     <Row name="只读 MCP" text="未配置读取地址。连接本身不授予资料访问权限。" state="未连接"/>
-    </Card></>}
+   {section===2&&<CloudSettings key={w+a} w={w} a={a}/>}
    {section===3&&<>
     <Card title="本地保存与范围" intro={'当前工作空间 · '+workspace.name}>
      <p>本地语义索引只用于当前工作空间。重建不发布知识，也不授予云端读取权。</p><SemanticStatus key={workspace.id} workspaceId={workspace.id}/>

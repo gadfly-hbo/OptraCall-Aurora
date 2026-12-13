@@ -1,0 +1,158 @@
+import {useEffect,useRef,useState} from 'react';
+import {createManagementClient,ManagementClientError,managementValidation as v} from './management-api.ts';
+import {Card,Row} from './settings-card.tsx';
+import {isIdentity,type CloudRequest,type CloudReceipt,type CloudRoute,type CloudState,type CloudView} from '../shared/cloud.ts';
+
+const {request}=createManagementClient();
+const path='/api/workspace/cloud';
+const labels:Record<CloudState,string>={saved:'已保存，尚未校验',verified:'身份已核实',denied:'认证未通过',
+ credential:'本机凭据不可用',mismatch:'账号或空间不匹配',unavailable:'服务暂不可用',disconnected:'本机已断开'};
+const key=(x:unknown):x is string=>typeof x==='string'&&/^[a-f0-9]{64}$/u.test(x);
+const date=(s:string)=>new Intl.DateTimeFormat('zh-CN',{dateStyle:'long',timeStyle:'long'}).format(new Date(s));
+function route(x:unknown):x is CloudRoute{
+ return v.record(x)&&key(x.key)&&v.str(x.address)&&isIdentity(x);
+}
+function receipt(x:unknown,w:string,a:string):x is CloudReceipt{
+ return v.record(x)&&x.contract==='aurora.cloud-receipt/1'&&x.workspaceId===w&&x.actorId===a&&v.id(x.operationId)&&
+  v.integer(x.revision)&&x.revision>0&&v.str(x.name)&&route(x.route)&&v.instant(x.recordedAt)&&v.str(x.state)&&Object.hasOwn(labels,x.state);
+}
+function matches(x:unknown,i:CloudRequest):x is CloudReceipt{
+ return receipt(x,i.workspaceId,i.actorId)&&x.operationId===i.operationId&&x.revision===i.expectedRevision+1&&x.route.key===i.target&&
+  (i.action==='save'?x.name===i.name&&x.state==='saved':i.action==='disconnect'?x.state==='disconnected':!['saved','disconnected'].includes(x.state));
+}
+function read(w:string,a:string){
+ return request(path,(x):x is CloudView=>v.record(x)&&x.contract==='aurora.cloud-view/1'&&x.workspaceId===w&&x.actorId===a&&
+  Array.isArray(x.routes)&&x.routes.every(route)&&(x.current===null||receipt(x.current,w,a))&&
+  typeof x.verifiedNow==='boolean'&&(!x.verifiedNow||x.current?.state==='verified'));
+}
+function pendingAt(prefix:string,w:string,a:string){
+ for(const k of Object.keys(localStorage)){
+  if(!k.startsWith(prefix))continue;
+  const x=JSON.parse(localStorage.getItem(k)??'null');
+  if(!v.record(x)||x.workspaceId!==w||x.actorId!==a||!v.id(x.operationId)||prefix+x.operationId!==k||
+    !key(x.target)||!v.integer(x.expectedRevision)||!['save','verify','disconnect'].includes(String(x.action)))throw Error();
+  return x as unknown as CloudRequest;
+ }
+}
+type Draft={name:string;target:string;revision:number};
+export function CloudSettings({w,a}:{w:string;a:string}){
+ const prefix='aurora.cloud.pending.'+w+'.'+a+'.';
+ const [view,setView]=useState<CloudView>(),[draft,setDraft]=useState<Draft>();
+ const [pending,hold]=useState<CloudRequest>(),[retry,allowRetry]=useState(false);
+ const [confirmation,confirm]=useState<CloudRequest>(),[busy,lock]=useState(false);
+ const [error,fail]=useState(''),[note,notify]=useState('');
+ const generation=useRef(0);
+ const [reading,setReading]=useState(false);
+ async function reload(ack?:CloudReceipt){
+  const id=++generation.current;
+  setReading(true);
+  try{
+   const next=await read(w,a),held=pendingAt(prefix,w,a);
+   if(id!==generation.current)return;
+   setView(next);hold(held);allowRetry(false);fail('');confirm(undefined);
+   const saved=next.current;
+   if(saved?.state==='saved')setDraft(d=>d&&d.revision+1===saved.revision&&
+    d.target===saved.route.key&&d.name.trim()===saved.name?undefined:d);
+  }catch{
+   if(id!==generation.current)return;
+   if(ack)notify('操作回执 · '+(ack.state==='verified'?'该次校验通过':labels[ack.state]));
+   fail('暂时读不到连接或原操作。已保留当前输入，请重试。');
+  }finally{if(id===generation.current)setReading(false);}
+ }
+ useEffect(()=>{void reload();return ()=>{generation.current++;};},[w,a]);
+ useEffect(()=>{
+  // Keep listening while a command is refreshing. A newer read supersedes its delayed snapshot.
+  function changed(e:StorageEvent){
+   if(e.storageArea===localStorage&&e.key?.startsWith(prefix)){
+    notify('');confirm(undefined);void reload();
+   }
+  }
+  window.addEventListener('storage',changed);
+  return ()=>window.removeEventListener('storage',changed);
+ },[prefix]);
+ const current=view?.current,revision=current?.revision??0;
+ const uncertain=reading||busy||!!pending||!!error;
+ const bound=!uncertain&&current&&current.state!=='disconnected'?current:null;
+ const target=draft?.target??current?.route.key??view?.routes[0]?.key??'';
+ const name=draft?.name??current?.name??'知识云';
+ const selected=view?.routes.find(r=>r.key===target);
+ const dirty=!bound||target!==bound.route.key||name.trim()!==bound.name;
+ const conflict=draft&&draft.revision!==revision;
+ const status=uncertain?'当前状态待核对':!view?'待读取':!current?'未配置':current.state==='verified'&&!view.verifiedNow?'上次已核实，本次待校验':labels[current.state];
+ const disabled=uncertain||!view||!!confirmation;
+ async function execute(input:CloudRequest,recover=false){
+  if(busy)return;
+  setReading(false);lock(true);notify('');allowRetry(false);generation.current++;
+  const k=prefix+input.operationId;
+  try{
+   let ack:CloudReceipt;
+   if(recover){
+    const r=await request('/api/operations/'+input.operationId,(x):x is {item:CloudReceipt|null}=>
+     v.record(x)&&x.contract==='aurora.operation/1'&&x.workspaceId===w&&x.operationId===input.operationId&&
+     (x.item===null&&x.state==='not_found'||x.state==='committed'&&matches(x.item,input)));
+    if(!r.item){allowRetry(true);notify('尚未查到回执。可按同一操作、原目标重试。');return;}
+    ack=r.item;
+   }else{
+    localStorage.setItem(k,JSON.stringify(input));hold(input);
+    ack=await request(path,(x):x is CloudReceipt=>matches(x,input),input);
+   }
+   localStorage.removeItem(k);hold(undefined);
+   notify(recover?'已核对原操作。下方显示当前连接。':input.action==='save'?'已保存配置，没有发布知识。':input.action==='disconnect'?'已停止本机使用。远端授权未改变。':'已记录本次校验结果。');
+   await reload(ack);
+  }catch(e){
+   if(!recover&&e instanceof ManagementClientError&&[400,403,409].includes(e.status??0)){
+    try{localStorage.removeItem(k);}catch{fail('本机原请求暂不可读。');return;}
+    hold(undefined);notify('配置或原连接已变化，未覆盖当前版本。请核对后再操作。');await reload();
+   }else if(e instanceof ManagementClientError)notify('未取得准确回执，请核对原操作。');
+   else fail('无法保全本机请求。请恢复浏览器存储并重新读取。');
+  }finally{lock(false);confirm(undefined);}
+ }
+ function begin(action:CloudRequest['action']){
+  if(disabled||conflict)return;
+  const input:CloudRequest={workspaceId:w,actorId:a,action,expectedRevision:revision,operationId:crypto.randomUUID(),
+   target:action==='save'?target:bound!.route.key,...(action==='save'?{name:name.trim()}:{})};
+  if(bound&&(action==='disconnect'||action==='save'&&bound.route.key!==target))confirm({...input,previous:bound.route.key});
+  else void execute(input);
+ }
+ return <>
+  <Card title="知识云连接" intro="连接当前工作空间。保存配置不会上传知识，也不会自动重发操作。" status={!uncertain&&draft&&draft.target!==current?.route.key?'目标待保存':status}>
+   <div className="ol-grid">
+    <label className="field"><span>连接名称</span><input value={name} maxLength={80} disabled={disabled} onChange={e=>setDraft({name:e.target.value,target,revision:draft?.revision??revision})}/></label>
+    <label className="field"><span>连接目标</span><select aria-label="连接目标" value={target} disabled={disabled||!view?.routes.length} onChange={e=>setDraft({target:e.target.value,name,revision:draft?.revision??revision})}>
+     {!selected&&<option value={target} disabled>{target?'原连接暂不可用':'尚无核准服务'}</option>}
+     {view?.routes.map(r=><option key={r.key} value={r.key}>{r.account} / {r.space} · {r.grant}</option>)}
+    </select></label>
+   </div>
+   <details><summary>服务地址与连接身份</summary>
+    <div className="ol-grid"><div><strong>知识服务地址</strong><p>{selected?.address??'尚无可用地址'}</p></div>
+    <div><strong>云端账号与空间</strong><p>{selected?selected.account+' / '+selected.space:'未配置'}</p></div></div>
+    <p>本机服务管理地址和专用凭据。自定义地址需先在本机配置中添加。</p>
+   </details>
+   {bound&&<div className="ol-model-state"><strong>已保存目标</strong><div>{bound.route.account} / {bound.route.space} · {bound.route.address}</div></div>}
+   {!view?.routes.length&&view&&<p className="callout">本机尚未配置可用连接。请配置知识云地址、账号、空间和专用凭据引用后重新打开应用。本地管理仍可使用。</p>}
+   {confirmation&&<div className="callout warning" role="alert">
+    <strong>{confirmation.action==='save'?'切换至 '+selected?.address+' · '+selected?.account+' / '+selected?.space:'停止本机使用当前连接'}</strong>
+    <p>原操作仍须回到原账号和空间核对，不会迁移或自动重发。断开本机不会撤回云端已生效的授权。</p>
+    <div className="ol-actions"><button className="btn secondary" disabled={busy} onClick={()=>confirm(undefined)}>取消</button>
+    <button className="btn primary" disabled={busy} onClick={()=>void execute(confirmation)}>{confirmation.action==='save'?'确认切换':'确认断开'}</button></div>
+   </div>}
+   {pending&&!busy&&!reading&&<div className="callout warning">有一项连接操作结果待核对。<button className="text-link" onClick={()=>void execute(pending,true)}>核对原操作</button>
+    {retry&&<button className="text-link" onClick={()=>void execute(pending)}>重试原操作</button>}</div>}
+   {conflict&&<p className="callout warning">已有其他窗口更新，原输入保留。<button className="text-link" onClick={()=>setDraft(undefined)}>使用当前配置</button></p>}
+   {error&&<p role="alert">{error}<button disabled={busy} className="text-link" onClick={()=>{notify('');void reload();}}>重新读取</button></p>}
+   <div className="ol-actions">
+    <button className="btn primary" disabled={disabled||!!conflict||!dirty||!selected||!name.trim()} onClick={()=>begin('save')}>保存云连接</button>
+    <button className="btn secondary" disabled={disabled||!!conflict||dirty||!bound} onClick={()=>begin('verify')}>校验已保存连接</button>
+    <button className="text-link" disabled={disabled||!!conflict||!bound||dirty} onClick={()=>begin('disconnect')}>断开本机连接</button>
+   </div>
+   <p role="status">{busy?'正在核对…':note||'凭据只由本机管理。仅主动校验时才请求云端身份。'}</p>
+  </Card>
+  <Card title="连接校验与外部读取" intro="身份校验只核对服务、账号、空间与授权。知识提供状态按各自回执判断。">
+   <Row name={bound?'身份服务 · '+bound.route.account+' / '+bound.route.space:'身份服务'} text={uncertain?'请核对后查看当前连接。':bound&&bound.state!=='saved'?'最近校验 · '+date(bound.recordedAt):'当前连接尚无校验时间。'} state={status}/>
+   <Row name="正文服务" text="本地知识可独立管理，尚未接入云端发布。" state="尚未接入"/>
+   <Row name="只读 MCP" text="尚未开通外部读取入口。不要把个人凭据交给外部执行者。" state="未连接"/>
+   <Row name="索引服务" text="本机语义索引与云端索引分别管理。" state="未校验"/>
+   <details><summary>外部读取与撤回</summary><p>通用知识需单独授权，任务专属资料还须核对准确委托。断开仅解除本机认证关联。远端仍可能按原授权提供内容，撤回须在知识资产中取得云端回执。</p></details>
+  </Card>
+ </>;
+}

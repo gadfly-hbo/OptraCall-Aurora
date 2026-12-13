@@ -4,7 +4,7 @@ import {chmodSync,linkSync,mkdirSync,mkdtempSync,realpathSync,rmSync,symlinkSync
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {randomUUID} from 'node:crypto';
-import {hostCredential} from '../../src/server/pi/credential.ts';
+import {hostCredential} from '../../src/server/host-credential.ts';
 
 test('O01/IN05 Host credential binds provider and origin, rejects link, unsafe permissions and malformed data without disclosure',t=>{
  const dir=realpathSync(mkdtempSync(join(tmpdir(),'pi-access-')));

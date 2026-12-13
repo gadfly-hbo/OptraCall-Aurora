@@ -1,3 +1,4 @@
+import {CLOUD_SCHEMA} from './cloud/connections.ts';
 import {ASSISTANT_SCHEMA} from './assistant-schema.ts';
 import {WORKSPACE_HUB_SCHEMA,LOCAL_SETTINGS_SCHEMA,MODEL_SETTINGS_SCHEMA} from './workspace-hub-schema.ts';
 import {BUSINESS_MATERIAL_SCHEMA} from './business-material-schema.ts';
@@ -23,7 +24,7 @@ import { CASE_RECORD_SCHEMA } from './case-record-schema.ts';
 import { TASK_SCHEMA } from './task-schema.ts';
 import {migrateTaskAlignmentSchema} from './task-alignment-schema.ts';
 
-export const SCHEMA_VERSION = 28;
+export const SCHEMA_VERSION = 29;
 export const WORKSPACE_SCHEMA = `CREATE TABLE workspaces (
   singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
   id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),
@@ -209,6 +210,7 @@ export function hasExpectedSchema(db: DatabaseSync, version: number): boolean {
       if(version>=26)reference.exec(LOCAL_SETTINGS_SCHEMA);
       if(version>=27)reference.exec(MODEL_SETTINGS_SCHEMA);
       if(version>=28)reference.exec(ASSISTANT_SCHEMA);
+      if(version>=29)reference.exec(CLOUD_SCHEMA);
       expected.set(version, signature(reference));
     } finally { reference.close(); }
   }
