@@ -16,3 +16,14 @@
 
 .dialog.knowledge-management-form{width:560px;max-width:calc(100vw - 24px);border-radius:14px}.dialog.knowledge-management-form[open]{display:flex;flex-direction:column;max-height:calc(100dvh - 32px)}.knowledge-management-form>form{display:flex;flex-direction:column;overflow:hidden;min-height:0}.knowledge-management-form .dialog-body{padding:24px;overflow:auto;min-height:0}.knowledge-management-form .dialog-footer{flex:none}.knowledge-management-form textarea{min-height:90px;resize:vertical}.knowledge-diff-field{border:1px solid var(--line);border-radius:9px;margin:18px 0;overflow:hidden}.knowledge-diff-field>header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--subtle);gap:10px}.knowledge-diff-field.is-changed>header{color:var(--accent)}.knowledge-diff-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.knowledge-diff-columns>div{padding:14px;min-width:0}.knowledge-diff-columns>div+div{border-left:1px solid var(--line)}.knowledge-diff-columns pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;max-height:60vh;overflow:auto}.knowledge-search-results{padding:0 22px}.knowledge-search-results blockquote{margin:12px 0;border-left:2px solid var(--line);padding-left:12px;white-space:pre-wrap;overflow-wrap:anywhere}.knowledge-management-history .body-copy{white-space:pre-wrap;color:var(--ink)}
 @media(max-width:650px){.knowledge-management-form .dialog-body{padding:18px}.knowledge-diff-columns{grid-template-columns:minmax(0,1fr)}.knowledge-diff-columns>div+div{border-left:0;border-top:1px solid var(--line)}.knowledge-search-results{padding:0 15px}}
+.semantic-results{overflow-wrap:anywhere}
+.semantic-results .knowledge-list-heading{margin:0}
+.semantic-results .text-link{flex-shrink:0}
+.semantic-state{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 22px}
+.semantic-state p{flex:1 1 240px;margin:0}
+.knowledge-search-line>select{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit;font-size:13px}
+.semantic-match{border-left:3px solid var(--accent);border-radius:0 6px 6px 0;background:var(--subtle);padding:10px 12px;margin-top:12px}
+.semantic-match header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.semantic-match strong{color:var(--accent)}
+.semantic-match p{font-size:12px;margin:6px 0;line-height:1.65;color:var(--muted)}
+@media(max-width:650px){.semantic-state{padding:14px 15px}.semantic-state p{flex-basis:100%}}

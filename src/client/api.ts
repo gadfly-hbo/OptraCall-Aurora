@@ -43,7 +43,7 @@ function healthResponse(value: unknown): value is HealthResponse {
   const integrations = value.integrations;
   if (!record(integrations)) return false;
   return record(integrations.pi) && integrations.pi.targetVersion === '1.4.0' && integrations.pi.state === 'not_connected'
-    && record(integrations.semantica) && integrations.semantica.targetVersion === '0.7.0' && integrations.semantica.state === 'not_connected'
+    && record(integrations.semantica) && integrations.semantica.targetVersion === '0.7.0' && (integrations.semantica.state === 'not_connected' || integrations.semantica.state === 'verified')
     && record(integrations.cloudKnowledge) && integrations.cloudKnowledge.state === 'not_configured'
     && record(integrations.externalExecution) && integrations.externalExecution.state === 'not_configured';
 }

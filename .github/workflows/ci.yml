@@ -17,7 +17,7 @@ jobs:
     name: check (Node ${{ matrix.node }})
     # Playwright 1.57.0 supports Ubuntu 24.04; latest moved to unsupported 26.04.
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -29,6 +29,11 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
+      - if: matrix.node == '26.14.0'
+        name: Verify private CPython and locked Semantica 0.7.0
+        run: |
+          bash scripts/semantica/setup.sh "$RUNNER_TEMP/aurora-sem"
+          echo "AURORA_SEMANTICA_PYTHON=$RUNNER_TEMP/aurora-sem/venv/bin/python" >> "$GITHUB_ENV"
       - run: npm run check
       - run: npm audit --audit-level=high
       - if: matrix.node == '26.14.0'
