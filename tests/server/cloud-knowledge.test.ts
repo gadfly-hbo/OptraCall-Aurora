@@ -68,7 +68,7 @@ test('CLOUDK local intent binds original version and realm, survives restart and
  cloud.grant({...identity,hash:createHash('sha256').update(key).digest('hex')});
  cloud.subject({...identity,id:'ally',kind:'person',name:'协作者'});
  const {createServer}=await import('node:http');
- let drop=false,lost=false,requests=0;
+ let drop=false,lost=false,staleGrant=false,requests=0;
  const relay=createServer(async(req,res)=>{
   const chunks:Buffer[]=[];for await(const chunk of req)chunks.push(chunk);
   const mutate=req.method==='POST';
@@ -77,7 +77,15 @@ test('CLOUDK local intent binds original version and realm, survives restart and
    ...(mutate?{body:Buffer.concat(chunks)}:{})});
   const bytes=Buffer.from(await reply.arrayBuffer());
   if(mutate&&req.url==='/v1/knowledge'){requests++;if(lost){res.destroy();return;}}
-  res.writeHead(reply.status,{'Content-Type':'application/json'});res.end(bytes);
+  res.writeHead(reply.status,{'Content-Type':'application/json'});
+  if(staleGrant&&!mutate){
+   const d=JSON.parse(bytes.toString());
+   if(d.publications?.length){
+    const p=d.publications[0];p.withdrawn=[];p.active=p.access.subjects;p.index='ready';
+    res.end(JSON.stringify(d));return;
+   }
+  }
+  res.end(bytes);
  });
  await new Promise<void>(resolve=>relay.listen(0,'127.0.0.1',resolve));
  const addr=relay.address();assert(addr&&typeof addr==='object');
@@ -152,6 +160,11 @@ test('CLOUDK local intent binds original version and realm, survives restart and
  assert.deepEqual((await read()).catalogue.publications[0].active,[]);
  assert.equal((await post(rebuild)).status,409);
  assert.equal((await read()).catalogue.publications[0].index,'retired');
+ staleGrant=true;
+ assert.equal((await post({action:'sync'})).status,409);
+ assert.equal((await read()).stale,true);
+ assert.deepEqual((await read()).catalogue.publications[0].active,[]);
+ staleGrant=false;assert.equal((await post({action:'sync'})).status,200);
  const op=randomUUID(),resume={...send,operationId:op};
  assert.equal((await post({...plan,operationId:op})).status,200);
  drop=true;assert.equal((await post(resume)).status,503);drop=false;

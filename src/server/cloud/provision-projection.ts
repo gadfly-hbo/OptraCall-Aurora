@@ -33,7 +33,7 @@ export function provisionFilter(db:DatabaseSync,w:string,a:string,filter:NonNull
  const ids=new Set<string>();
  if(!['provided','partial','local'].includes(filter)){
   for(const op of local){
-   if(filter===op.phase||filter==='unknown'&&op.phase==='retry'||filter==='pending'&&!['cancelled','confirmed'].includes(String(op.phase)))ids.add(String(op.asset_id));
+   if(filter===op.phase||filter==='unknown'&&op.phase==='retry'||filter==='pending'&&!['cancelled','confirmed','failed'].includes(String(op.phase)))ids.add(String(op.asset_id));
   }
   return ids;
  }

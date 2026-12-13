@@ -74,6 +74,11 @@ export function CloudSettings({w,a}:{w:string;a:string}){
  },[prefix]);
  const current=view?.current,revision=current?.revision??0;
  const provision=useProvision(w,current?.revision);
+ useEffect(()=>{
+  if(view?.verifiedNow&&provision.view?.route===current?.route.key&&provision.view&&!provision.view.verified&&!busy){
+   notify('');void reload();
+  }
+ },[provision.view]);
  const known=!provision.error&&!provision.view?.stale&&provision.view?.catalogue;
  const uncertain=reading||busy||!!pending||!!error;
  const bound=!uncertain&&current&&current.state!=='disconnected'?current:null;

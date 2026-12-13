@@ -7,7 +7,7 @@ import {isAck,isCatalogue,record,uuid,instant,digest,validPlan,type ProvisionVie
 const endpoint='/api/workspace/provision',api=createManagementClient();
 export const scopeLabel={full:'完整确认正文',metadata:'仅元数据',excerpt:'获准节选'};
 export const phaseLabel={queued:'待发送',retry:'可核对原请求并重试',unknown:'结果待核对',confirmed:'服务已确认',cancelled:'已取消',blocked:'暂被阻止',failed:'未成功'};
-export const pending=(op:ProvisionOperation)=>!['confirmed','cancelled'].includes(op.phase);
+export const pending=(op:ProvisionOperation)=>!['confirmed','cancelled','failed'].includes(op.phase);
 function valid(x:unknown,w:string):x is ProvisionView{
  return record(x)&&x.contract==='aurora.provision/1'&&x.workspaceId===w&&typeof x.actorId==='string'&&
   (x.route===null||digest(x.route))&&typeof x.verified==='boolean'&&typeof x.stale==='boolean'&&
@@ -58,8 +58,14 @@ export function useProvision(w:string,refresh=0){
     }
    }
    if(problem)fail(problem);else tell(message);
-   window.dispatchEvent(new Event('aurora:provision'));
-   announceLocalChange(w);
+   const changed=result&&(result.route!==view.route||result.verified!==view.verified||
+    result.catalogue?.checkedAt!==view.catalogue?.checkedAt||result.operations.length!==view.operations.length||
+    result.operations.some((o,i)=>o.phase!==view.operations[i]?.phase));
+   // Re-reading a rejected request is not a local mutation. Keep the mounted form and its original choices.
+   if(changed){
+    window.dispatchEvent(new Event('aurora:provision'));
+    announceLocalChange(w);
+   }
    return result;
   }finally{sending.current=false;setBusy(false);}
  }
@@ -84,8 +90,9 @@ export function cloudSummary(c:ProvisionController,id:string,version?:number){
  if(!v||c.error)return '云端待核对';
  const local=v.operations.filter(o=>o.assetId===id&&(!version||o.selection.action==='withdraw'||o.selection.version===version));
  if(local.some(o=>v.inFlight.includes(o.operationId)))return '处理中';
- const outstanding=local.find(o=>pending(o)&&o.phase!=='failed');
+ const outstanding=local.find(pending);
  if(outstanding)return phaseLabel[outstanding.phase];
+ if(local[0]?.phase==='failed')return '上次操作未成功';
  const rows=v.catalogue?.publications.filter(p=>p.assetId===id&&(!version||p.version===version))??[];
  const active=rows.filter(p=>p.active.length);
  if(active.some(p=>p.access.expiresAt&&Date.parse(p.access.expiresAt)<=Date.now()))return '授权到期待核对';

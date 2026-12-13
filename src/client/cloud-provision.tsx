@@ -17,9 +17,10 @@ function Summary({c}:{c:ProvisionController}){
  const v=c.view,d=v?.catalogue;
  if(!v)return <p>提供记录待读取</p>;
  const outstanding=v.operations.filter(pending);
- return <p>{d?d.identity.account+' / '+d.identity.space+' · 上次同步 '+time(d.checkedAt):v.route?'尚未同步，请校验连接并刷新云端记录。':'请在设置中配置知识云连接。'}
+ return <p>{d?d.identity.account+' / '+d.identity.space+' · 上次同步 '+time(d.checkedAt):v.route?v.verified?'尚未同步，请刷新云端记录。':'连接未核实或已失权，请到设置重新校验。':'请在设置中配置知识云连接。'}
   {d&&(c.error||v.stale?' · 上次快照，当前权限待核对':' · '+d.publications.filter(p=>p.active.length).length+' 次提供有效')}
-  {' · 待处理 '+outstanding.length+' 项，涉及 '+new Set(outstanding.map(o=>o.assetId)).size+' 份知识'}</p>;
+  {' · 待处理 '+outstanding.length+' 项，涉及 '+new Set(outstanding.map(o=>o.assetId)).size+' 份知识'}
+  {v.operations.some(o=>o.phase==='failed')&&' · 已拒绝 '+v.operations.filter(o=>o.phase==='failed').length+' 项'}</p>;
 }
 function Terms({access:a}:{access:Access}){
  return <><p>{resourceLabel(a)} · {a.expiresAt?'到期 '+time(a.expiresAt):'未设到期'}</p>{a.note&&<p>范围说明 · {a.note}</p>}</>;
@@ -67,7 +68,7 @@ function History({c,asset,close,focus}:{c:ProvisionController;asset?:string|unde
  const v=c.view!,rows=v.catalogue?.publications??[];
  const matches=(p:{assetId:string;name:string})=>(!asset||asset===p.assetId)&&p.name.includes(name.trim());
  const ops=v.operations.filter(o=>matches(o)&&(!focus||o.operationId===focus)&&(!filter||(filter==='pending'?pending(o):filter===o.phase)));
- const instances=rows.filter(p=>matches(p)&&(!focus||p.id===focus||ops.some(o=>o.receipt?.affected.includes(p.id))));
+ const instances=rows.filter(p=>matches(p)&&(!focus||p.id===focus||ops.some(o=>o.route===v.route&&o.assetId===p.assetId&&(o.receipt?.affected.includes(p.id)||o.selection.action==='withdraw'&&o.selection.expected.some(e=>e.id===p.id)))));
  const batch=ops.filter(o=>v.route===o.route&&!v.inFlight.includes(o.operationId)&&canContinue(o)).reverse();
  const [report,show]=useState('');
  async function runBatch(){
@@ -90,7 +91,7 @@ function History({c,asset,close,focus}:{c:ProvisionController;asset?:string|unde
    {!v.catalogue?<p>尚未核对云端记录。</p>:!instances.length?<p>上次同步未找到相应发布。</p>:instances.slice(0,count).map(p=>
     <Instance p={p} c={c} key={p.id} withdraw={()=>set(p)}/>)}
    <h3>本地操作 · {ops.length} 项</h3>
-   {!!batch.length&&<button type="button" disabled={!v.verified||c.busy} className="btn secondary small" onClick={()=>void runBatch()}>批量核对并继续（{batch.length}）</button>}
+   {batch.length>1&&<button type="button" disabled={!v.verified||c.busy} className="btn secondary small" onClick={()=>void runBatch()}>批量核对并继续（{batch.length}）</button>}
    {report&&<p role="status">{report}</p>}
    {ops.slice(0,count).map(op=><Operation key={op.operationId} op={op} c={c}/>)}
    {Math.max(ops.length,instances.length)>count&&<button className="text-link" onClick={()=>more(n=>n+10)}>更早记录</button>}
@@ -106,6 +107,24 @@ export function ProvisionBar({c,asset,focus}:{c:ProvisionController;asset?:strin
   </div>
   {open&&c.view&&<History c={c} asset={asset} focus={focus} close={()=>toggle(false)}/>}
  </div>;
+}
+export function FailedOperation({c,id,enabled}:{c:ProvisionController;id:string;enabled:boolean}){
+ const op=c.view?.operations.find(o=>o.phase==='failed'&&o.assetId===id);
+ if(!op)return null;
+ return <><small>{op.selection.action==='publish'?'发布 v'+op.selection.version:'撤回'} · {op.reason}</small>
+  {op.selection.action==='publish'&&op.route===c.view?.route?
+   <PublishButton id={id} c={c} enabled={enabled} version={op.selection.version} label="重新准备发布"/>:
+   <small>请在原连接的提供记录中重新核对当前范围。</small>}</>;
+}
+export function ProvisionVersions({c,id}:{c:ProvisionController;id:string}){
+ const v=c.view;
+ if(!v?.catalogue||c.error||v.stale)return null;
+ const rows=v.catalogue.publications.filter(p=>p.assetId===id&&p.active.length);
+ const versions=new Set(rows.map(p=>p.version));
+ if(!versions.size)return null;
+ const labels=[...new Set(rows.map(p=>'v'+p.version+' · '+scopeLabel[p.scope]))];
+ if(versions.size===1)return <small>{labels.join('、')}</small>;
+ return <details><summary>{versions.size} 个有效版本</summary>{labels.map(s=><small key={s}>{s}</small>)}</details>;
 }
 export function PublishButton({c,id,version,enabled,label='发布'}:{c:ProvisionController;id:string;version:number;enabled:boolean;label?:string}){
  const [open,set]=useState(false);
