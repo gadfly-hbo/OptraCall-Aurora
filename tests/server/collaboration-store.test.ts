@@ -132,7 +132,7 @@ test('H01/08: exact schema8 rows, operation receipts and original file bytes sur
  const oldDir=mkdtempSync(join(tmpdir(),'aurora-handoff-exact-v8-'));t.after(()=>rmSync(oldDir,{recursive:true,force:true}));const source=new DatabaseSync(join(f.dir,'aurora.sqlite')),old=new DatabaseSync(join(oldDir,'aurora.sqlite'));old.exec([WORKSPACE_SCHEMA,ROOT_SCHEMA,CASE_PROJECT_SCHEMA,CASE_RECORD_SCHEMA,PROJECT_RECORD_SCHEMA,TASK_SCHEMA,BRIEF_SCHEMA,CONTENT_SCHEMA].join(';'));
  const tables=old.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*'").all().map(x=>String(x.name)),rows:Record<string,unknown>={};tables.sort((a,b)=>Number(a==='root_operations')-Number(b==='root_operations'));old.exec('BEGIN IMMEDIATE');try{for(const name of tables){const values=source.prepare(`SELECT * FROM ${name}`).all();rows[name]=values;for(const row of values){const keys=Object.keys(row);old.prepare(`INSERT INTO ${name} (${keys.join(',')}) VALUES (${keys.map(()=>'?').join(',')})`).run(...Object.values(row));}}old.exec('COMMIT;PRAGMA application_id=1096110657;PRAGMA user_version=8');}finally{source.close();old.close();}cpSync(join(f.dir,'contents'),join(oldDir,'contents'),{recursive:true});
  const next=openWorkspaceStore(oldDir),r=next.forActor(actor);assert.equal(next.workspace.id,f.w);assert.deepEqual(r.tasks.detail(f.w,f.task.id),beforeTask);assert.deepEqual(r.operationResult(f.w,file.operationId),originalReceipt);assert.deepEqual(Buffer.from((await next.contentsForActor(actor).read(f.w,file.content.id)).bytes),Buffer.from('原件\r\n'));
- const check=new DatabaseSync(join(oldDir,'aurora.sqlite'));try{for(const name of tables)assert.deepEqual(check.prepare(`SELECT * FROM ${name}`).all(),rows[name],name);for(const name of ['handoffs','handoff_contents','collaboration_heads','collaboration_facts','collaboration_requests','collaboration_request_events','collaboration_events'])assert.equal(check.prepare(`SELECT count(*) n FROM ${name}`).get()!.n,0);assert.equal(check.prepare('PRAGMA user_version').get()!.user_version,29);}finally{check.close();next.close();}
+ const check=new DatabaseSync(join(oldDir,'aurora.sqlite'));try{for(const name of tables)assert.deepEqual(check.prepare(`SELECT * FROM ${name}`).all(),rows[name],name);for(const name of ['handoffs','handoff_contents','collaboration_heads','collaboration_facts','collaboration_requests','collaboration_request_events','collaboration_events'])assert.equal(check.prepare(`SELECT count(*) n FROM ${name}`).get()!.n,0);assert.equal(check.prepare('PRAGMA user_version').get()!.user_version,30);}finally{check.close();next.close();}
  const bytes=readFileSync(join(oldDir,'aurora.sqlite'));openWorkspaceStore(oldDir).close();assert.deepEqual(readFileSync(join(oldDir,'aurora.sqlite')),bytes);
 });
 
@@ -180,4 +180,29 @@ test('WH05 only actionable clarifications follow the applicable handoff, without
  await f.h.fact(fact(f,three.id,'sent'));
  assert.deepEqual(pending(),[],'a new assignment does not inherit older questions');
  assert.equal(f.h.view(f.w,f.task.id).requests.length,3);
+});
+
+test('CLOUDK task-only authorization needs the exact accepted handoff, explicit expiry and continued mandate',async t=>{
+ const f=fixture(t),h=(await f.h.prepare(prepare(f))).handoff!.id;
+ const {emptyKnowledgeSnapshot}=await import('../../src/shared/knowledge-contracts.ts');
+ const id=randomUUID(),{version}=await f.r.knowledge.confirm({workspaceId:f.w,operationId:randomUUID(),id,expectedRevision:0,expectedVersion:0,baseVersion:0,
+  snapshot:{...emptyKnowledgeSnapshot(),name:'交接说明',body:'合成测试'},reason:''});
+ const store=f.r.provision,identity={account:'account',space:'space',grant:'grant'},route={...identity,address:'https://service.invalid',key:'a'.repeat(64)};
+ store.update(route.key,{contract:'aurora.cloud-knowledge/1',workspaceId:f.w,identity,checkedAt:new Date().toISOString(),barriers:{},publications:[],sequence:0,
+  subjects:[{id:'test',kind:'application',name:'测试对象'}]});
+ const access={resource:'task' as const,taskId:f.task.id,handoffId:h,subjects:['test'],expiresAt:new Date(Date.now()+3600000).toISOString(),note:''};
+ const publish={workspaceId:f.w,actorId:actor.id,assetId:id,operationId:randomUUID(),route:route.key,action:'publish' as const,version:1,fingerprint:version.fingerprint,
+  scope:'full' as const,excerpt:'',access};
+ const deny=()=>false;
+ assert.throws(()=>store.enqueue(publish,route,deny),code('FORBIDDEN'));
+ await f.h.fact(fact(f,h,'sent'));await f.h.fact(fact(f,h,'accepted'));
+ assert.throws(()=>store.enqueue({...publish,access:{...access,handoffId:randomUUID()}},route,deny),code('FORBIDDEN'));
+ assert.throws(()=>store.enqueue({...publish,access:{...access,expiresAt:null}},route,deny),code('FORBIDDEN'));
+ store.enqueue(publish,route,deny);const op=store.get(publish.operationId);
+ assert.equal(store.prepare(op,deny).action,'publish');
+ await f.h.fact(fact(f,h,'started'));
+ f.h.request(request(f,h,'stop'));
+ await f.h.fact(fact(f,h,'stopped',{rightsDisposition:'单独核对云端授权'}));
+ assert.throws(()=>store.prepare(op,deny),code('FORBIDDEN'));
+ assert.equal(store.get(op.operationId).phase,'queued');
 });

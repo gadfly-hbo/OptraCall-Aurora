@@ -143,6 +143,11 @@ def run(request):
     with tempfile.TemporaryDirectory() as directory:
         path=Path(directory)/'native.json'
         loaded=reopen(path,nodes,edges,request['snapshot'])
+        if request.get('release') is True:
+            # Only materialize verified native edges. Do not ship the workspace graph.
+            return {'version':'0.7.0','edges':[
+                {'term':terms[e['source']][3],'node':e['source'],'publication':e['target']}
+                for e in loaded.find_edges() if e['type']=='describes']}
         return {'version':'0.7.0','matches':matches(loaded,terms,request),
                 'snapshot':path.read_text(encoding='utf8') if request['snapshot'] is None else None}
 

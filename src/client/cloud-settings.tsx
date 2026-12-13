@@ -35,6 +35,8 @@ function pendingAt(prefix:string,w:string,a:string){
  }
 }
 type Draft={name:string;target:string;revision:number};
+import {ProvisionBar} from './cloud-provision.tsx';
+import {useProvision} from './provision-api.ts';
 export function CloudSettings({w,a}:{w:string;a:string}){
  const prefix='aurora.cloud.pending.'+w+'.'+a+'.';
  const [view,setView]=useState<CloudView>(),[draft,setDraft]=useState<Draft>();
@@ -71,6 +73,13 @@ export function CloudSettings({w,a}:{w:string;a:string}){
   return ()=>window.removeEventListener('storage',changed);
  },[prefix]);
  const current=view?.current,revision=current?.revision??0;
+ const provision=useProvision(w,current?.revision);
+ useEffect(()=>{
+  if(view?.verifiedNow&&provision.view?.route===current?.route.key&&provision.view&&!provision.view.verified&&!busy){
+   notify('');void reload();
+  }
+ },[provision.view]);
+ const known=!provision.error&&!provision.view?.stale&&provision.view?.catalogue;
  const uncertain=reading||busy||!!pending||!!error;
  const bound=!uncertain&&current&&current.state!=='disconnected'?current:null;
  const target=draft?.target??current?.route.key??view?.routes[0]?.key??'';
@@ -149,10 +158,13 @@ export function CloudSettings({w,a}:{w:string;a:string}){
   </Card>
   <Card title="连接校验与外部读取" intro="身份校验只核对服务、账号、空间与授权。知识提供状态按各自回执判断。">
    <Row name={bound?'身份服务 · '+bound.route.account+' / '+bound.route.space:'身份服务'} text={uncertain?'请核对后查看当前连接。':bound&&bound.state!=='saved'?'最近校验 · '+date(bound.recordedAt):'当前连接尚无校验时间。'} state={status}/>
-   <Row name="正文服务" text="本地知识可独立管理，尚未接入云端发布。" state="尚未接入"/>
+   <Row name="正文服务" text="仅管理已明确选择的知识范围和具体主体。" state={!uncertain&&known?"已同步记录":"待核对"}/>
    <Row name="只读 MCP" text="尚未开通外部读取入口。不要把个人凭据交给外部执行者。" state="未连接"/>
-   <Row name="索引服务" text="本机语义索引与云端索引分别管理。" state="未校验"/>
+   <Row name="索引服务" text="本机语义索引与云端索引分别管理。" state={!uncertain&&known?known.publications.filter(p=>p.index==='ready').length+' 项就绪':"未校验"}/>
    <details><summary>外部读取与撤回</summary><p>通用知识需单独授权，任务专属资料还须核对准确委托。断开仅解除本机认证关联。远端仍可能按原授权提供内容，撤回须在知识资产中取得云端回执。</p></details>
+  </Card>
+  <Card title="提供与同步记录" intro="仅处理知识发布、授权及撤回，连接恢复不会自动提交未发意图。">
+   {!uncertain?<ProvisionBar c={provision}/>:<p>请先核对当前连接。</p>}
   </Card>
  </>;
 }
