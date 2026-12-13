@@ -16,7 +16,7 @@ async function fixture(t,options={},prepareData){
  const dir=mkdtempSync(join(tmpdir(),'aurora-mail-browser-'));
  if(prepareData){try{await prepareData(dir);}catch(error){rmSync(dir,{recursive:true,force:true});throw error;}}
  const host=await mailHost(dir);
- const browser=await chromium.launch({...(existsSync('/usr/bin/chromium')?{executablePath:'/usr/bin/chromium'}:{}),headless:true});
+ const browser=await chromium.launch({...(process.env.AURORA_BROWSER_EXECUTABLE?{executablePath:process.env.AURORA_BROWSER_EXECUTABLE}:existsSync('/usr/bin/chromium')?{executablePath:'/usr/bin/chromium'}:{}),headless:true});
  const context=await browser.newContext({viewport:{width:1440,height:1000},timezoneId:'Asia/Shanghai',colorScheme:'dark',...options}),page=await context.newPage();page.setDefaultTimeout(5000);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  t.after(async()=>{await browser.close();await host.close();rmSync(dir,{recursive:true,force:true});assert.deepEqual(errors,[]);});

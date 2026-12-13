@@ -1,0 +1,48 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync,existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {chromium} from 'playwright';
+import {mailHost} from './mail-host.mjs';
+import {refsReadingEvidence} from './refs-reading-evidence.mjs';
+
+test('WH09 knowledge activity opens the exact original management event across pages; missing, wrong-version and failed reads never substitute recent history',{timeout:90000},async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'aurora-wh-knowledge-event-')),host=await mailHost(dir);let browser;
+ t.after(async()=>{try{await browser?.close();}finally{await host.close();rmSync(dir,{recursive:true,force:true});}});
+ const executablePath=process.env.AURORA_BROWSER_EXECUTABLE??(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined);
+ browser=await chromium.launch({headless:true,...(executablePath?{executablePath}:{})});
+ const page=await browser.newPage({viewport:{width:1440,height:1000},timezoneId:'Asia/Shanghai'});page.setDefaultTimeout(8000);
+ const w=(await page.request.get(host.origin+'/api/workspace').then(r=>r.json())).workspace.id;
+ const post=async(path,input)=>{const r=await page.request.post(host.origin+path,{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{workspaceId:w,operationId:crypto.randomUUID(),...input}});assert(r.ok(),await r.text());return r.json();};
+ const id=crypto.randomUUID(),snapshot={name:'原管理事件对应知识',body:'原 v1 独立确认正文',category:'未分类',summary:'原摘要',owner:null,tags:[],scope:'',conditions:'',validFrom:null,validUntil:null,source:'合成公开测试',externalConfirmation:{by:null,at:null},semantics:{concepts:'',aliases:'',entities:'',mappings:'',relations:'',note:'',rawJson:null},originals:[]};
+ await post('/api/knowledge/'+id+'/confirm',{expectedRevision:0,expectedVersion:0,baseVersion:0,snapshot,reason:''});
+ const original=await post('/api/knowledge/'+id+'/manage',{expectedRevision:1,expectedVersion:1,baseVersion:1,action:'note',text:'必须准确定位的原管理说明'});
+ const activity=(await page.request.get(host.origin+'/api/workspace/hub').then(r=>r.json())).activity.find(e=>e.id===original.event.id);
+ assert(activity);assert.equal(new URL(activity.path,host.origin).searchParams.get('managementEvent'),original.event.id);
+ let revision=2;
+ for(let n=0;n<23;n++){await post('/api/knowledge/'+id+'/manage',{expectedRevision:revision++,expectedVersion:1,baseVersion:1,action:'note',text:'后来管理说明 '+n});}
+ await post('/api/knowledge/'+id+'/confirm',{expectedRevision:revision,expectedVersion:1,baseVersion:1,snapshot:{...snapshot,name:'后来 v2 名称',body:'后来 v2 正文'},reason:'新确认不替换原事件'});
+ const final=(await page.request.get(host.origin+'/api/knowledge/'+id+'/management').then(r=>r.json())).item;
+ await page.goto(host.origin+activity.path);
+ const history=page.getByRole('dialog',{name:'知识版本与提供历史',exact:true}),row=history.locator(`[data-knowledge-management-event="${original.event.id}"]`);
+ await row.getByText('必须准确定位的原管理说明',{exact:true}).waitFor();
+ await page.getByLabel('知识准确 v1 正文',{exact:true}).getByText('原 v1 独立确认正文',{exact:true}).waitFor();
+ assert.equal(new URL(page.url()).searchParams.get('version'),'1');
+ assert.equal(await row.evaluate(e=>e===document.activeElement),true);
+ await refsReadingEvidence(page,'wh-product-original-knowledge-management-event-1440',{sourceCommit:process.env.GITHUB_SHA??null,browser:browser.version(),identity:'actual original management event after more than 20 later records; exact v1 retained'});
+ await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+ await refsReadingEvidence(page,'wh-product-original-knowledge-management-event-390',{sourceCommit:process.env.GITHUB_SHA??null,browser:browser.version(),identity:'actual original event, narrow viewport'});
+ const missing=crypto.randomUUID(),url=new URL(activity.path,host.origin);url.searchParams.set('managementEvent',missing);await page.goto(url.href);
+ await history.getByText('原定位管理事件未在此知识的完整记录找到，原地址保留，未改读最近记录。',{exact:true}).waitFor();
+ assert.equal(new URL(page.url()).searchParams.get('managementEvent'),missing);
+ url.searchParams.set('managementEvent',original.event.id);url.searchParams.set('version','2');await page.goto(url.href);
+ await history.getByText('原定位管理事件与请求的准确版本不一致，未改读其他版本。',{exact:true}).waitFor();
+ assert.equal(new URL(page.url()).searchParams.get('version'),'2');
+ await page.route('**/api/knowledge/*/management/events*',r=>r.abort('connectionreset'));await page.goto(host.origin+activity.path);
+ await history.getByRole('alert').filter({hasText:'原定位管理事件暂不可读，原地址保留，未替换为最近记录。'}).waitFor();
+ await page.unroute('**/api/knowledge/*/management/events*');await history.getByRole('button',{name:'重试知识管理记录',exact:true}).click();
+ await row.getByText('必须准确定位的原管理说明',{exact:true}).waitFor();
+ assert.equal((await page.request.get(host.origin+'/api/knowledge/'+id+'/management').then(r=>r.json())).item.revision,final.revision);
+ url.searchParams.set('managementEvent','invalid');await page.goto(url.href);await page.getByText('知识定位或查询参数无效，未改读其他内容。',{exact:false}).waitFor();
+});

@@ -61,3 +61,11 @@ Task近期动态原historyEvent接完整原分页，只定位指定原事件，�
 本地一次未受限node --check因进程资源卡住；只Ctrl-C该自启session74099（exit130），原现场保全。紧随native tsc出现newosproc/EAGAIN为环境失败，原shared-snooze-type.log保留，非产品RED；受限语法检查与native type重试通过。不清理全局/PID1，不改CI或超时。
 
 原fb窄屏原图的显示时间只有月日/时分，未达DM19完整年月日/明确时区；WH新投影与受影响Case/Task/搜索消费者改用共用完整年份+浏览器实际GMT偏移，原ISO来源不改、未知不补时间。跨年和非整小时区的回归已补。当前本地运行受线程资源再次阻塞（Node uv_thread_create、native tsc newosproc；19289僵尸/56存活，live清单无本任务遗留Node），两日志保留，记环境NOT_RUN而非产品RED或GREEN；后续远端正常检查核定。未清理系统进程或其他chat。
+
+## Mac mini 接任与恢复
+
+2026-12-13。[源码抢救说明](../../../docs/recovery/wh-c301f05-source-rescue.md)中的十项原 blob 已逐一核定，二十份旧诊断材料仍缺失。暂停现场 34a4675 的 19 项文件 SHA-256 一致。主线 #74、#76 仅变更治理，冲突的入口沿 #76，原进度留历史和工单。覆盖台账同步当前工程规范原文摘要，IN01–07 未改。
+
+[原 3ef Node26 工作日志](https://github.com/gadfly-hbo/OptraCall-Aurora/actions/runs/48973350734/job/150629014701) 实读 500 核心通过，Browser 252/253，BF08 和关闭稿重开通过。失败源为 feedback fixture 携带不允许的 person。另纠正目标零值样本期间与口径，保留产品可比性限制。推荐收起待保存可观察后重开。macOS ICU 日期、时间与时区顺序不同，三者仍按实际跨年和偏移逐项断言。旧 11 个浏览器入口优先尊重现有 Chrome 路径配置。此前浏览器缺失、安装未完成和用户暂停的两次全量均未算通过。
+
+实际缺口及回归为知识近期动态缺少原事件定位、显式筛选首帧残留旧范围。保留原失败。知识用原记录和分页，不建第二事实源，核跨页、旧版、缺版、失读、重试与无业务写入。恢复后 Node 26.14.0 check 501/501、构建、隔离 smoke、audit 和覆盖结构通过；完整浏览器及非作者结论另记。
