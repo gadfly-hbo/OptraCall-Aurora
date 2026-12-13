@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {hostCredential} from './credential.ts';
+import {hostCredential} from '../host-credential.ts';
 
 export interface Route {
  provider:string;label:string;route:string;baseUrl:string;customModel?:string;

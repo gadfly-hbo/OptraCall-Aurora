@@ -39,12 +39,12 @@ function nonempty(value: unknown): value is string {
 
 function healthResponse(value: unknown): value is HealthResponse {
   if (!record(value) || value.contract !== 'aurora.health/1' || value.service !== 'optracall-aurora-local' || value.status !== 'ok') return false;
-  if (!record(value.storage) || value.storage.state !== 'ready' || value.storage.schemaVersion !== 28) return false;
+  if (!record(value.storage) || value.storage.state !== 'ready' || value.storage.schemaVersion !== 29) return false;
   const integrations = value.integrations;
   if (!record(integrations)) return false;
   return record(integrations.pi) && integrations.pi.targetVersion === '1.10.0' && (integrations.pi.state === 'not_connected'||integrations.pi.state==='verified')
     && record(integrations.semantica) && integrations.semantica.targetVersion === '0.7.0' && (integrations.semantica.state === 'not_connected' || integrations.semantica.state === 'verified')
-    && record(integrations.cloudKnowledge) && integrations.cloudKnowledge.state === 'not_configured'
+    && record(integrations.cloudKnowledge) && (integrations.cloudKnowledge.state === 'not_configured'||integrations.cloudKnowledge.state === 'configured'||integrations.cloudKnowledge.state === 'identity_verified')
     && record(integrations.externalExecution) && integrations.externalExecution.state === 'not_configured';
 }
 

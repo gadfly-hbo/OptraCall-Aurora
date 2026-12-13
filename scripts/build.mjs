@@ -8,6 +8,7 @@ const dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=a
 
 await mkdir('dist/server', { recursive: true });
 await mkdir('dist/client', { recursive: true });
+await build({entryPoints:['src/server/cloud/main.ts'],outfile:'dist/cloud/main.mjs',bundle:true,platform:'node',target:'node24',format:'esm'});
 await build({
   entryPoints: ['src/server/main.ts'],
   outfile: 'dist/server/main.mjs',
@@ -35,6 +36,7 @@ await build({ entryPoints: ['src/client/app.tsx'], outfile: 'dist/client/app.js'
 await copyFile('src/client/index.html', 'dist/client/index.html');
 console.log('Built local host, typed client module and Case/Project React product UI.');
 await writeFile('dist/build.json', JSON.stringify({ commit, dirty,
+  cloudSha256:createHash('sha256').update(await readFile('dist/cloud/main.mjs')).digest('hex'),
   hostSha256: createHash('sha256').update(await readFile('dist/server/main.mjs')).digest('hex'),
   client: Object.fromEntries(await Promise.all(['app.js', 'app.css', 'index.html'].map(async file => [file, createHash('sha256').update(await readFile(`dist/client/${file}`)).digest('hex')]))),
 }));
