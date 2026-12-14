@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import type {Thread,Topic,Source} from '../shared/assistant.ts';
+import {knowledgeCode} from '../shared/knowledge-identity.ts';
 import {productGuides} from '../shared/product-guides.ts';
 import {RootCommandError,type RootCommands} from './root-commands.ts';
 import {canonical} from './reliable-operations.ts';
@@ -26,6 +27,7 @@ export async function collectSources(api:RootCommands,w:string,thread:Thread){
  const {workspace}=api.workspaceSettings.read(w);
  const allowed:ReadSource[]=[],catalog:Source[]=[];
  let title=workspace.name,stale=false,baseline:unknown=null;
+ let reviewedBaseline:string|undefined,mirrorsSaved=false;
  const seen=new Set<string>();
  function add(key:string,title:string,link:string,level:Source['level'],data:unknown,optional=false){
   if(seen.has(key))return;
@@ -72,7 +74,7 @@ export async function collectSources(api:RootCommands,w:string,thread:Thread){
    // Imported rights and retention grant no implicit permission to send the material to a model.
    const denied=!localOnly(object,version);
    if(denied)add(key,'知识 v'+version,link,'denied','材料提供权待核对，未提供正文。');
-   else add(key,s.name+' · v'+version,link,'full',{name:s.name,body:s.body,scope:s.scope,conditions:s.conditions,
+   else add(key,s.name+' · v'+version+' · '+knowledgeCode(object)+' · '+s.category,link,'full',{name:s.name,body:s.body,scope:s.scope,conditions:s.conditions,
     version,currentVersion:d.item.currentVersion,fingerprint:d.version.fingerprint});
    return d;
   }catch(e){unavailable(key,'准确知识 v'+version,e);}
@@ -123,6 +125,15 @@ export async function collectSources(api:RootCommands,w:string,thread:Thread){
   const parent=x.caseId?api.get('case',w,x.caseId):null;
   const b=api.briefs.view(w,id),current=b.current?.version??0;
   baseline=[x.revision,current,b.draft?.revision??0,parent?.revision??0];
+  // A saved mirror can outlive a change to the task alone. Allow only the
+  // next explicitly reviewed revision of that same unchanged mirror.
+  const d=b.draft,saved=b.current;
+  if(!t.part&&d&&saved&&d.baseVersion===current&&d.body===saved.body&&!d.reason&&
+     d.providedBy===saved.providedBy&&canonical(d.references)===canonical(saved.references)&&
+     canonical(d.materials??[])===canonical(saved.materials??[])){
+   mirrorsSaved=true;
+   if(d.baseTaskRevision<x.revision)reviewedBaseline=digest([t,[x.revision,current,d.revision+1,parent?.revision??0]]);
+  }
   add('task:'+id,title+' · r'+x.revision,link,'metadata',
    {name:title,code:x.code,priority:x.priority,status:x.status,dueDate:x.dueDate,summary:x.summary,purpose:x.purpose,currentSaved:current});
   try{
@@ -194,9 +205,18 @@ export async function collectSources(api:RootCommands,w:string,thread:Thread){
       {name:x.name,revision:x.revision,status:x.status,priority:x.priority,outcome:x.expectedOutcome,updatedAt:x.updatedAt});
    }catch(e){unavailable(key,'指定的 Case',e);}
   }else if(key.startsWith('knowledge:')&&object&&idPattern.test(object)&&positive(Number(version))&&key==='knowledge:'+object+':'+Number(version))knowledge(object,Number(version));
+  else if(key.startsWith('goal:')&&object&&idPattern.test(object)&&positive(Number(version))&&key==='goal:'+object+':'+Number(version)){
+   try{
+    const {definition:g}=await api.goals.detail(w,object,Number(version));
+    if(g.version!==Number(version))throw new RootCommandError('NOT_FOUND');
+    add(key,g.name+' · v'+g.version+' · '+g.code,'/goals?goal='+object+'&version='+g.version,'summary',
+     {version:g.version,name:g.name,purpose:g.purpose,criterion:g.criterion,scope:g.scope,period:g.period,
+      target:g.details?.target,unit:g.details?.unit,direction:g.details?.direction});
+   }catch(e){unavailable(key,'指定目标准确版',e);}
+  }
   else add(key,'原指定资料不可用','','missing','未获得准确资料');
  }
  if(scope.temporary)add('temporary','本对话补充材料','','full',scope.temporary);
  for(const g of productGuides)add('guide:'+g.id,g.title+' · '+g.version,'/help?guide='+g.id+'&version='+g.version,'full',{title:g.title,summary:g.summary,steps:g.steps});
- return {title,stale,catalog,allowed,baseline:digest([t,baseline]),digest:digest([t,scope,allowed.map(x=>[x.key,x.digest])])};
+ return {title,stale,catalog,allowed,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:digest([t,scope,allowed.map(x=>[x.key,x.digest])])};
 }

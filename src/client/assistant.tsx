@@ -4,6 +4,7 @@ import type {AssistantView,Topic,Range,TextSelection,Suggestion,Turn} from '../s
 import {assistantClient,assistantError,sameTopic,levels,topics} from './assistant-api.ts';
 import {RangeDialog,CandidateDialog} from './assistant-dialogs.tsx';
 import {Icon,Dialog} from './ui.tsx';
+import {AssistantDestinations} from './assistant-destinations.ts';
 import {MarkdownDocument} from './markdown.tsx';
 import {formatWorkspaceTime as time} from './workspace-time.ts';
 import './assistant.css';
@@ -23,6 +24,7 @@ const stamp=(w:string,actor:string)=>'aurora.assistant.'+w+'.'+actor;
 function read(key:string){try{return sessionStorage.getItem(key);}catch{return null;}}
 function keep(k:string,v:string|null){try{if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);return true;}catch{return false;}}
 export function Assistant({pins,w,actor,workspace,page,start,close,navigate,changed,prepare}:Props){
+ const destinations=useContext(AssistantDestinations);
  const client=useMemo(()=>assistantClient(w,actor),[w,actor]);
  const [view,display]=useState<AssistantView|null>(null);
  const [input,setInput]=useState(''),[note,notify]=useState(''),[busy,lock]=useState(false);
@@ -47,8 +49,13 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
   const sent=read(pending(c));
   if(sent&&value.turns.some(x=>x.operationId===sent&&x.state!=='unknown')){
    keep(pending(c),null);
-   if(value.turns.some(x=>x.operationId===sent&&x.state==='done')&&read(key+'.input.'+c)===null){
-    text.current=value.thread.input;setInput(value.thread.input);
+   const question=value.exchanges.find(x=>x.operationId===sent)?.question;
+   if(value.turns.some(x=>x.operationId===sent&&x.state==='done')){
+    const local=read(key+'.input.'+c);
+    if(local===question)keep(key+'.input.'+c,null);
+    if(!reset&&(text.current===question||local===null)){
+     text.current=value.thread.input;setInput(value.thread.input);
+    }
    }
   }
   display(value);current.current=value;
@@ -119,14 +126,23 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
   close();
  }
  function go(path:string){exit();navigate(path);}
+ const pendingId=c&&read(pending(c));
+ const missingTurn=!!pendingId&&!active&&!view?.turns.some(t=>t.operationId===pendingId);
  async function reload(){
   if(!c)return;
-  try{const next=await client.request(c);if(current.current?.thread.conversation===c){accept(next);notify('已重新读取原操作。');}}
+  try{
+   const next=await client.request(c);
+   if(current.current?.thread.conversation!==c)return;
+   accept(next);
+   const matched=pendingId&&next.turns.find(t=>t.operationId===pendingId);
+   notify(matched?'已重新读取原操作。':text.current!==next.thread.input?'输入尚未提交，请核对本机稿。':'已刷新对话记录。');
+  }
   catch(e){notify(assistantError(e));}
  }
  async function save(scope:Range,send:boolean){
   if(!view||!thread||!c)return;
   const g=generation.current,question=text.current,op=crypto.randomUUID();
+  let dispatched=false;
   lock(true);notify('');
   try{
    const fresh=await client.request(c,'edit',{input:question,scope,revision:thread.revision});
@@ -141,7 +157,8 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
       fresh.range!==view.range&&JSON.stringify(scope)===JSON.stringify(thread.scope)){
     notify('模型或资料范围已变化，请重新核对后发送。');return;
    }
-   keep(key+'.input.'+c,null);keep(pending(c),op);
+   if(!keep(pending(c),op)){notify('无法保留本次操作编号，输入尚未提交。请恢复浏览器存储。');return;}
+   dispatched=true;
    wait(op);lock(false);
    const next=await client.request(c,'send',{operationId:op,revision:fresh.thread.revision,modelRevision:fresh.model.revision,
     range:fresh.range,...(selection?{selection}:{})});
@@ -156,13 +173,20 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
   }catch(e){
    if(g===generation.current){
     setRange(null);
-    try{const latest=await client.request(c);if(g===generation.current)accept(latest);}catch{/* Keep the existing projection. */}
-    notify(assistantError(e));
+    let matched=false;
+    try{
+     const latest=await client.request(c);
+     if(g!==generation.current)return;
+     accept(latest);
+     matched=latest.turns.some(t=>t.operationId===op);
+     if(latest.turns.some(t=>t.operationId===op&&t.activity.some(x=>x.state==='saved')))changed();
+    }catch{/* Keep the existing projection. */}
+    if(g===generation.current)notify(matched?'已按本轮操作重新读取记录。':send&&!dispatched?'输入尚未提交，请核对本机稿。':assistantError(e));
    }
   }finally{if(g===generation.current){lock(false);wait(null);stoppingNow(false);}}
  }
  function submit(){
-  if(!view?.model||!c||active||busy||unknown||view.historyUnavailable||!text.current.trim())return;
+  if(!view?.model||!c||active||busy||unknown||missingTurn||view.historyUnavailable||!text.current.trim())return;
   if(read(key+'.permit.'+c)!==view.range+':'+view.model.revision)setRange('send');
   else void save(view.thread.scope,true);
  }
@@ -178,9 +202,11 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
   const {item,op}=candidate;
   if(item.kind==='brief'||item.kind==='selection'){
    const fromEditor=start.target&&sameTopic(thread.target,start.target);
+   const mounted=destinations?.brief;
    if(fromEditor&&start.beforeDraft&&!start.beforeDraft())throw Error('REVISION_CONFLICT');
+   const adopted=fromEditor&&start.afterDraft?start.afterDraft:mounted?.id===thread.target.object?await mounted.capture():undefined;
    accept(await client.request(c,'apply',{operationId:op,candidate:item.id,text:value}));
-   if(fromEditor)await start.afterDraft?.();changed();showCandidate(null);notify('建议已进入原说明书编辑稿，保存版未改动。');
+   await adopted?.();changed();showCandidate(null);notify('建议已进入原说明书编辑稿，保存版未改动。');
   }else{
    await client.request(c,'prepare',{operationId:op,candidate:item.id});
    await prepare(thread.target,item,value);
@@ -282,7 +308,13 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
    <div className="aa-line aa-model"><div>{view.model?.model??'尚未配置模型'}<small>{view.model?view.model.provider+' · 提供方处理':'普通管理可以继续'}</small></div>
     <button className="text-link" onClick={()=>go('/settings')}>{view.model?'模型与提供范围':'配置模型'}</button></div>
   </div>}
-  {(note||view?.historyUnavailable||unknown)&&<div className="aa-warning" role="status">{note||(view?.historyUnavailable?'原记录暂不可用。':'原操作结果待核对。')} <button className="text-link" onClick={()=>void reload()}>重新读取</button></div>}
+  {(missingTurn||note||view?.historyUnavailable||unknown)&&<div className="aa-warning" role="status">{missingTurn?
+   <>未找到本轮提交记录，无法确认是否送达。请重读记录，避免重复提交。
+    <button className="text-link" disabled={busy} onClick={()=>{
+     if(c&&read(pending(c))===pendingId&&keep(pending(c),null)){
+      keep(key+'.permit.'+c,null);notify('已保留输入，未重发。再次发送前请核对范围。');
+     }
+    }}>保留为未发送稿</button></>:note||(view?.historyUnavailable?'原记录暂不可用。':'原操作结果待核对。')} <button className="text-link" onClick={()=>void reload()}>重新读取</button></div>}
   {active&&<div role="status" className="aa-progress">{stopping?'正在请求停止':'正在准备回答，可关闭面板继续工作'}
    {sending&&events.length>0&&<details><summary>本轮活动 · {events.length}</summary>{events.map((a,i)=><p key={i}>{a.label} · {a.state==='saved'?'已保存':a.state==='unknown'?'待核对':a.state} · {time(a.at)}</p>)}</details>}</div>}
   <div className="aa-scroll-region" ref={scroll}>
@@ -302,7 +334,7 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
     <div className="aa-actions"><button onClick={()=>setRange('edit')} disabled={!view||!!active||busy}><Icon name="book" size={13}/>资料</button>
      <button disabled={busy} onClick={()=>void open(target??page,'new')}><Icon name="plus" size={13}/>新对话</button>
      {active?<button className="btn secondary small" disabled={stopping} onClick={()=>void stop()}>停止本轮</button>:
-      <button className="btn primary small" disabled={!input.trim()||!view?.model||busy||unknown||view.historyUnavailable} onClick={submit}><Icon name="send" size={13}/>发送</button>}</div>
+      <button className="btn primary small" disabled={!input.trim()||!view?.model||busy||unknown||missingTurn||view.historyUnavailable} onClick={submit}><Icon name="send" size={13}/>发送</button>}</div>
    </div><small>未发送输入保留在当前对话 · {selection?'已选中说明书片段':'⌘ / Ctrl + Enter 发送'}</small>
   </footer>}
   {range&&view&&<RangeDialog pins={pins} w={w} view={view} confirm={range==='send'} onClose={()=>setRange(null)} save={s=>save(s,range==='send')}/>}

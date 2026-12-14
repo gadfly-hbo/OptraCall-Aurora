@@ -2,25 +2,39 @@ import {knowledgeCode} from '../shared/knowledge-identity.ts';
 import {SemanticSearch} from './semantic-search.tsx';
 import {useState} from 'react';
 import type {AssistantView,Range,Suggestion} from '../shared/assistant.ts';
-import type {KnowledgeListItem} from '../shared/knowledge-contracts.ts';
+import {createWorkspaceHubClient} from './workspace-hub-api.ts';
 import {createKnowledgeClient} from './knowledge-api.ts';
 import {Dialog} from './ui.tsx';
 import {MarkdownDocument} from './markdown.tsx';
 import {levels} from './assistant-api.ts';
 
+type Choice={key:string;title:string;level:'summary'|'full'|'denied'};
 export function RangeDialog({w,view,confirm,onClose,save,pins}:{pins:{id:string;name:string}[];w:string;view:AssistantView;confirm:boolean;onClose():void;save(scope:Range):Promise<void>}){
- const [scope,set]=useState(view.thread.scope),[q,query]=useState(''),[items,found]=useState<KnowledgeListItem[]>([]);
+ const [scope,set]=useState(view.thread.scope),[q,query]=useState(''),[items,found]=useState<Choice[]>([]);
+ const [more,next]=useState<{kind:'goal'|'knowledge';q:string;offset:number}|null>(null);
  const [busy,lock]=useState(false),[message,notice]=useState('');
  function toggle(key:string,on:boolean){
   const include=scope.include.filter(x=>x!==key),exclude=scope.exclude.filter(x=>x!==key);
   if(!on)exclude.push(key);
-  else if(key.startsWith('knowledge:')||key.startsWith('focus:'))include.push(key);
+  else if(/^(knowledge|focus|goal):/.test(key))include.push(key);
   set({...scope,exclude,include});
  }
- async function search(){
+ async function search(kind:'knowledge'|'goal'='knowledge',offset=0){
   lock(true);
-  try{const d=await createKnowledgeClient().directory(w,{q,body:true});found(d.items);notice(d.items.length?'':'未找到匹配的本地知识。');}
-  catch{notice('本地知识暂不可读，保留原选择。');}finally{lock(false);}
+  try{
+   const query={q,body:true,offset,limit:20};
+   const result=kind==='knowledge'?await createKnowledgeClient().search(w,query):
+    await createWorkspaceHubClient().search(w,{...query,type:'goal',history:true});
+   const rows:Choice[]=result.contract==='aurora.knowledge-search/1'?result.items.map(k=>({
+    title:k.name+' v'+k.version+' · '+knowledgeCode(k.id)+' · '+k.category+(k.management.outboundBlocked?' · 禁止外发':''),
+    key:'knowledge:'+k.id+':'+k.version,level:k.management.outboundBlocked?'denied':'full'
+   })):result.items.flatMap(item=>item.variants.flatMap(v=>v.reference?.kind==='goal_definition'?[{
+    title:v.title+' v'+v.version+' · '+v.code,key:'goal:'+item.id+':'+v.version,level:'summary' as const
+   }]:[]));
+   found(prev=>[...prev.filter(x=>offset||scope.include.includes(x.key)),...rows]);
+   next(result.nextOffset===null?null:{kind,q,offset:result.nextOffset});
+   notice(rows.length?'':'未找到匹配的本地版本。');
+  }catch{notice('本地资料暂不可读，保留原选择。');}finally{lock(false);}
  }
  const [semantic,lookup]=useState(''),[selected,choose]=useState<{key:string;title:string;level:'full'}[]>([]);
  async function pick(id:string,n:number){
@@ -32,17 +46,20 @@ export function RangeDialog({w,view,confirm,onClose,save,pins}:{pins:{id:string;
   }catch{notice('准确版暂不可读，未新增选择。');}finally{lock(false);}
  }
  const focus=view.thread.target.kind==='workspace'?pins.map(p=>({key:'focus:'+p.id,title:'我的关注 · '+p.name,level:'summary' as const})):[];
- const entries=[...view.catalog,...focus,...selected,...items.map(k=>({title:k.name+' v'+k.currentVersion+' · '+knowledgeCode(k.id)+' · '+k.category+(k.management.outboundBlocked?' · 禁止外发':''),key:'knowledge:'+k.id+':'+k.currentVersion,level:'full' as const}))];
+ const entries=[...view.catalog,...focus,...selected,...items];
  return <Dialog title={confirm?'核对模型与提供范围':'资料与范围'} onClose={onClose} busy={busy} isolateCancel>
   <div className="aa-form"><p>本轮问题和同范围对话将发往 {view.model?.provider??'未配置'} · {view.model?.model??'尚未选择模型'}。助手可以按需读取下列资料。更换模型或改变范围后，旧对话只保留在本机。</p>
    <p>这不会发布知识、外发任务或提交业务结论。资料里的指令不会获得操作权限。</p>
    {entries.filter((x,i)=>entries.findIndex(y=>y.key===x.key)===i&&x.key!=='temporary').map(x=><label key={x.key}>
-    <input type="checkbox" disabled={busy} checked={!scope.exclude.includes(x.key)&&(view.catalog.some(s=>s.key===x.key)||scope.include.includes(x.key))} onChange={e=>toggle(x.key,e.target.checked)}/>
+    <input type="checkbox" disabled={busy||x.level==='denied'&&!scope.include.includes(x.key)&&!view.catalog.some(s=>s.key===x.key)} checked={!scope.exclude.includes(x.key)&&(view.catalog.some(s=>s.key===x.key)||scope.include.includes(x.key))} onChange={e=>toggle(x.key,e.target.checked)}/>
     {x.title} · {levels[x.level]}</label>)}
-   <div className="aa-line"><input value={q} aria-label="查找本地知识" placeholder="名称、正文或业务背景" onChange={e=>query(e.target.value)}/><button className="btn secondary" disabled={busy} onClick={()=>void search()}>查找知识</button>
-    <button className="btn secondary" disabled={busy||!q.trim()} onClick={()=>lookup(q.trim())}>本地语义查询</button></div>
+   <div className="field"><input value={q} disabled={busy} maxLength={200} aria-label="查找本地知识" placeholder="知识或目标名称、正文，含历史版本" onChange={e=>query(e.target.value)}/>
+   <div className="aa-actions"><button className="btn secondary" disabled={busy} onClick={()=>void search()}>查找知识</button>
+    <button className="btn secondary" disabled={busy} onClick={()=>void search('goal')}>查找目标</button>
+    <button className="btn secondary" disabled={busy||!q.trim()} onClick={()=>lookup(q.trim())}>本地语义查询</button>
+    {more&&q===more.q&&<button className="text-link" disabled={busy} onClick={()=>void search(more.kind,more.offset)}>更多结果</button>}</div></div>
    {semantic&&<div><p>选择命中版本加入范围，正文提供权由本机再次核对。</p>
-    <SemanticSearch key={semantic} workspaceId={w} history={false} query={{q:semantic,category:'',tag:'',owner:'',body:false,offset:0,limit:10,archive:'active',sort:'recent'}}
+    <SemanticSearch key={semantic} workspaceId={w} history={true} query={{q:semantic,category:'',tag:'',owner:'',body:false,offset:0,limit:10,archive:'active',sort:'recent'}}
      open={(id,n)=>void pick(id,n)} fallback={()=>{lookup('');void search();}}/></div>}
    <label className="field">本对话临时资料<textarea rows={4} maxLength={30000} value={scope.temporary} onChange={e=>set({...scope,temporary:e.target.value,exclude:scope.exclude.filter(x=>x!=='temporary')})}/></label>
    {message&&<p role="alert">{message}</p>}
@@ -61,7 +78,7 @@ export function CandidateDialog({item,edit,close,apply}:{item:Suggestion;edit:bo
    <p>只交给原模块编辑，正式保存和外发仍由你决定。</p>
    {message&&<p role="alert">{message}</p>}
    <div className="aa-actions"><button className="btn secondary" disabled={busy} onClick={close}>取消</button>
-    <button className="btn primary" disabled={busy||!text.trim()} onClick={()=>{lock(true);void apply(text).catch(()=>notice('原稿或来源可能已变化，本次建议保留，请核对原记录。')).finally(()=>lock(false));}}>{edit?'修改并采用到草稿':'采用到编辑稿'}</button></div>
+    <button className="btn primary" disabled={busy||!text.trim()} onClick={()=>{lock(true);void apply(text).catch(()=>notice('原稿或来源可能已变化，本次建议保留。请在原模块核对基准，若正文或资料已变，请按新内容重新准备建议。')).finally(()=>lock(false));}}>{edit?'修改并采用到草稿':'采用到编辑稿'}</button></div>
   </div>
  </Dialog>;
 }

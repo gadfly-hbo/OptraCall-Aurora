@@ -109,6 +109,7 @@ export function assistantHandler(api:RootCommands,w:string,actorId:string,sessio
     try{
      const first=(await sessions.history(identity(thread))).find(x=>x.question.trim());
      title=Array.from((first?.question??thread.input).trim()).slice(0,40).join('')||'新对话';
+     if(!first&&thread.input.trim())title='输入稿 · '+title;
     }catch{title='原生历史暂不可读';}
     items.push({id,title});
    }

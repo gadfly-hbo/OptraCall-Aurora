@@ -86,6 +86,7 @@ export function turnTools(api:RootCommands,w:string,thread:Thread,op:string,scop
     store.amend(c,op,turn=>{
      requirePending(turn);
      turn.suggestions.push({id,kind:kind as Suggestion['kind'],title,text,state:'pending',baseline:scope.baseline,
+      ...(kind==='brief'&&scope.reviewedBaseline?{reviewedBaseline:scope.reviewedBaseline}:{}),
       ...(kind==='selection'&&selection?{selection}:{})});
      turn.activity.push({label:'准备候选 · '+title,state:'待核对',at:now()});
     });
@@ -139,8 +140,12 @@ export async function applyBrief(api:RootCommands,w:string,c:string,op:string,id
   return receipt;
  }
  const scope=await collectSources(api,w,thread);
- if(scope.stale||scope.baseline!==s.baseline||turn.range!==scope.digest)conflict();
+ const reviewed=scope.mirrorsSaved&&scope.baseline===s.reviewedBaseline;
+ if(scope.stale||(!reviewed&&scope.baseline!==s.baseline)||turn.range!==scope.digest)conflict();
  const b=api.briefs.view(w,target.object),base=b.draft??b.current;
+ // Source resolution can yield while reading supplemental material.
+ const parent=b.item.caseId?api.get('case',w,b.item.caseId):null;
+ if(digest([target,[b.item.revision,b.current?.version??0,b.draft?.revision??0,parent?.revision??0]])!==scope.baseline)conflict();
  if(b.draft&&(b.draft.baseVersion!==(b.current?.version??0)||b.draft.baseTaskRevision!==b.item.revision))conflict();
  if(target.part==='brief'&&b.current?.version!==target.version)conflict();
  if(target.part!=='draft'&&b.draft&&b.draft.body!==(b.current?.body??''))conflict();

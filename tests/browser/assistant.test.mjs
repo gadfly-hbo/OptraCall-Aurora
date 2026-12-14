@@ -219,3 +219,68 @@ test('A05 B02 exact selection goes only into the originating editor; subsequent 
  assert.equal(original.taskId,work.id);assert.equal(original.version,1);
  await review.waitFor({state:'hidden'});
 });
+
+test('A04 A07 global adoption reaches the mounted editor after review; lost send response reads the original only',async t=>{
+ const dir=realpathSync(mkdtempSync(join(tmpdir(),'aurora-pia-review-'))),path=join(dir,'ref');
+ writeFileSync(path,randomUUID(),{mode:0o600});
+ let calls=0;
+ const provider=createServer(async(req,res)=>{
+  for await(const _ of req){/* drain input */}
+  const tool=++calls===1;
+  const delta=tool?{tool_calls:[{index:0,id:'call_draft',type:'function',function:{name:'aurora_prepare_draft',
+   arguments:JSON.stringify({kind:'brief',title:'合成建议',text:'新草稿'})}}]}:{content:'已备好建议'};
+  res.writeHead(200,{'Content-Type':'text/event-stream'});
+  for(const [chunk,finish_reason] of [[{role:'assistant',...delta},null],[{},tool?'tool_calls':'stop']])
+   res.write('data: '+JSON.stringify({id:'message',object:'chat.completion.chunk',model:'sample',choices:[{index:0,delta:chunk,finish_reason}]})+'\n\n');
+  res.end('data: [DONE]\n\n');
+ });
+ await new Promise(resolve=>provider.listen(0,'127.0.0.1',resolve));
+ Object.assign(process.env,{AURORA_COMPATIBLE_BASE_URL:'http://127.0.0.1:'+provider.address().port+'/v1',AURORA_COMPATIBLE_MODEL:'sample',AURORA_COMPATIBLE_CREDENTIAL_FILE:path});
+ const host=await mailHost(join(dir,'workspace'));
+ const browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE,headless:true});
+ t.after(async()=>{await browser.close();await host.close();provider.closeAllConnections();provider.close();rmSync(dir,{recursive:true,force:true});});
+ const page=await browser.newPage();page.setDefaultTimeout(5500);
+ const {workspace,actor}=await (await page.request.get(host.origin+'/api/management')).json();
+ const post=async(url,input)=>{
+  const r=await page.request.post(host.origin+url,{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{workspaceId:workspace.id,operationId:randomUUID(),...input}});
+  assert(r.ok(),await r.text());return r.json();
+ };
+ const route=(await (await page.request.get(host.origin+'/api/workspace/model')).json()).routes.find(x=>x.provider==='aurora-compatible');
+ await post('/api/workspace/model/save',{actorId:actor.id,expectedRevision:0,provider:route.provider,route:route.route,model:'sample'});
+ const {item}=await post('/api/tasks',{name:'回访',initialBrief:{body:'初稿',references:[],providedBy:''}});
+ const task='/api/tasks/'+item.id,brief=task+'/brief';
+ await post(brief+'/draft',{baseVersion:1,expectedDraftRevision:0,baseTaskRevision:item.revision,body:'保存正文',references:[],providedBy:'',reason:''});
+ const saved=await post(brief+'/save',{expectedRevision:item.revision,expectedVersion:1,draftRevision:1});
+ await post(task+'/update',{expectedRevision:saved.item.revision,priority:'high'});
+ const button=name=>page.getByRole('button',{name,exact:true}),box=page.getByLabel('向管理助手提问');
+ let dispatches=0;
+ await page.route('**/api/assistant/send',async route=>{
+  dispatches++;await route.fetch();await route.abort();
+ });
+ await page.goto(host.origin+'/tasks/'+item.id);
+ await page.locator('.ai-fab').click();await box.fill('给修改建议');await button('发送').click();
+ await page.getByRole('checkbox',{name:/保存版 v2/}).uncheck();
+ await page.getByLabel('本对话临时资料').fill('选段样本');
+ await button('确认范围并发送').click();
+ await button('预览拟改内容').click();
+ assert.equal(await box.inputValue(),'');
+ await button('采用到编辑稿').click();
+ await page.getByText(/原稿或来源可能已变化/).waitFor();
+ await page.keyboard.press('Escape');await button('关闭管理助手').click();
+ await page.locator('.brief-conflict summary').click();
+ await button('已核对，以当前基准继续我的稿件').click();
+ const read=async()=> (await page.request.get(host.origin+brief)).json();
+ await page.locator('.brief-conflict').waitFor({state:'detached'});
+ await page.locator('.ai-fab').click();await button('修改后采用').click();
+ await page.getByLabel('建议内容').fill('已编辑建议');
+ await button('修改并采用到草稿').click();
+ await page.getByText(/建议已进入原说明书编辑稿/).waitFor();
+ await button('关闭管理助手').click();
+ const editor=page.getByLabel('Markdown 说明书全文');
+ assert.equal(await editor.inputValue(),'已编辑建议');
+ await page.reload();await button('编辑正文').click();
+ assert.equal(await editor.inputValue(),'已编辑建议');
+ const data=await read();
+ assert.equal(data.current.version,2);assert.equal(data.current.body,'保存正文');
+ assert.equal(data.draft.body,'已编辑建议');assert.equal(dispatches,1);assert.equal(calls,2);
+});

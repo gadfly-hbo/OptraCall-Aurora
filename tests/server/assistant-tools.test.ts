@@ -54,3 +54,41 @@ test('A05–06 Pi only receives user-directed local changes and original draft C
  assert.equal(activity.filter(x=>x.state==='saved').length,1);
  assert(api.operationResult(w,activity.at(-1)!.operationId!));
 });
+
+test('A04 task suggestion survives one exact baseline review, never a competing draft',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'aurora-review-')),store=openWorkspaceStore(dir);
+ t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});
+ const actor={kind:'local' as const,id:'local:118',name:'本机'},w=store.workspace.id;
+ const api=store.forActor(actor),base=()=>({workspaceId:w,operationId:randomUUID()});
+ const model=api.modelSettings.save({...base(),actorId:actor.id,expectedRevision:0,model:'sample',provider:'openai',route:'official'});
+ for(const changed of ['body','reason','task','scope','none']){
+  const task=api.createTask({...base(),name:'回访'+changed,initialBrief:{body:'已确认',references:[],providedBy:''}});
+  const id=task.id,body='说明书第二版';
+  const write=(expectedDraftRevision:number,baseTaskRevision:number,baseVersion:number,value=body,reason='')=>
+   api.briefs.saveDraft({...base(),id,baseVersion,baseTaskRevision,expectedDraftRevision,body:value,reason,references:[],providedBy:''});
+  write(0,task.revision,1);
+  const saved=api.briefs.save({...base(),id,expectedRevision:task.revision,expectedVersion:1,draftRevision:1});
+  const now=api.tasks.update({...base(),id,expectedRevision:saved.item.revision,priority:'high'});
+  const c=randomUUID(),op=randomUUID();
+  const thread=api.assistant.create(c,{kind:'task',object:id,version:now.revision});
+  const scope={...thread.scope,exclude:['brief:'+id+':2'],temporary:'仅给一段'};
+  const edited=api.assistant.edit(c,1,{input:'给说明书建议',scope});
+  const context=await collectSources(api,w,edited);
+  api.assistant.begin(c,edited.revision,op,model,context.digest);
+  const tool=turnTools(api,w,edited,op,context).find(x=>x.name==='aurora_prepare_draft')!;
+  await tool.run({kind:'brief',title:'建议',text:'仅为编辑稿'});
+  api.assistant.finish(c,op,'done');
+  const suggestion=api.assistant.turns(c)[0]!.suggestions[0]!;
+  const apply=()=>applyBrief(api,w,c,op,suggestion.id,suggestion.text);
+  await assert.rejects(apply());
+  write(saved.draft!.revision,now.revision,2,changed==='body'?'保留另一稿':body,changed==='reason'?'含说明':'');
+  if(changed==='task')api.tasks.update({...base(),id,expectedRevision:now.revision,priority:'low'});
+  if(changed==='scope')api.assistant.edit(c,api.assistant.read(c).revision,{input:'',scope:thread.scope});
+  if(changed==='none'){await apply();await apply();}
+  else await assert.rejects(apply());
+  const b=api.briefs.view(w,id);
+  assert.equal(b.current?.version,2);assert.equal(b.current?.body,body);
+  assert.equal(b.draft?.body,changed==='none'?'仅为编辑稿':changed==='body'?'保留另一稿':body);
+  assert.equal(b.draft?.revision,saved.draft!.revision+(changed==='none'?2:1));
+ }
+});

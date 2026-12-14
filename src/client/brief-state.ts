@@ -4,7 +4,8 @@ import type {BriefEditorState} from './brief-editor-model.ts';
 export type {BriefEditorState} from './brief-editor-model.ts';
 export {validEditor} from './brief-editor-model.ts';
 import {validEditor} from './brief-editor-model.ts';
-import {useEffect,useRef,useState} from 'react';
+import {useContext,useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {AssistantDestinations} from './assistant-destinations.ts';
 import type {BriefDraftInput,BriefSaveInput,BriefSelection,BriefView,BriefVersion,BriefReceipt} from '../shared/brief-contracts.ts';
 import type {TaskDetail} from '../shared/task-contracts.ts';
 import type {TaskRoot} from '../shared/root-contracts.ts';
@@ -104,22 +105,43 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
   }catch{if(!live(life)||g.cancelled)return false;backup('暂不可核时保留的未采用候选 · '+label,candidate);setReadFailure(true);return false;}
   finally{started.current=false;if(live(life))setBusy(false);}
  }
- async function assistantBaseline(){
+ function adoption(seen:BriefGuard){
+  const life=lifetime.current;
+  function unchanged(){return live(life)&&!pendingRef.current&&!started.current&&generation.current===seen.generation;}
+  async function adopted(){
+   if(!unchanged())return;
+   const next=await refresh();
+   if(!unchanged()||!next.draft||next.item.id!==id||next.item.revision!==seen.taskRevision||
+      next.draft.revision!==seen.draftRevision+1)return;
+   if(backup('采用管理助手建议前的原稿')&&put(editorFrom(next)))setEditing(true);
+  }
+  return {unchanged,adopted};
+ }
+ // The global panel can adopt into a mounted editor too. Preserve local edits.
+ const destinations=useContext(AssistantDestinations);
+ useLayoutEffect(()=>{
+  if(!destinations)return;
+  const binding={id,async capture(){
+   const v=viewRef.current,e=editorRef.current;
+   if(!v||conflict||e&&!same(e,editorFrom(v)))throw Error('REVISION_CONFLICT');
+   // The user may have reviewed the baseline while the editor was collapsed.
+   const reviewed=!!(v.draft&&e&&e.baseTaskRevision!==v.draft.baseTaskRevision);
+   const ready=await assistantBaseline(reviewed);
+   if(!ready||!ready.unchanged())throw Error('REVISION_CONFLICT');
+   return ready.adopted;
+  }};
+  destinations.brief=binding;
+  return ()=>{if(destinations.brief===binding)delete destinations.brief;};
+ });
+ async function assistantBaseline(reviewed=false){
   if(started.current||pendingRef.current||stale||readFailure||storageFailure||!viewRef.current)return null;
   const life=lifetime.current;
   started.current=true;setBusy(true);
   try{
-   if(editing)await upload();
+   if(editing||reviewed)await upload();
    const seen=guard(),v=viewRef.current;
-   if(!live(life)||!seen||editing&&editorRef.current&&needsUpload(editorRef.current))return null;
-   function unchanged(){return live(life)&&!pendingRef.current&&!started.current&&generation.current===seen!.generation;}
-   async function adopted(){
-    if(!unchanged())return;
-    const next=await refresh();
-    if(!unchanged()||!next.draft||next.item.id!==v.item.id||next.draft.revision!==seen!.draftRevision+1)return;
-    if(backup('采用管理助手建议前的原稿')&&put(editorFrom(next)))setEditing(true);
-   }
-   return {view:v,unchanged,adopted};
+   if(!live(life)||!seen||(editing||reviewed)&&editorRef.current&&needsUpload(editorRef.current))return null;
+   return {view:v,...adoption(seen)};
   }catch{return null;}finally{started.current=false;if(live(life))setBusy(false);}
  }
  const dirty=!!editor&&(!view?.current||editor.body!==view.current.body||JSON.stringify(editor.references.map(briefSelection))!==JSON.stringify(view.current.references.map(briefSelection))||!sameMaterialSelections(editor.materials,view.current.materials));
