@@ -62,7 +62,7 @@ export function MailView({path,box,management,navigate,form,createCase,onChanged
    {box.failed&&<div role="alert" className="callout warning"><p>信箱读取暂时失败，已有内容和选择保留，数量未重新核定。</p><button className="text-link" onClick={box.retry}>重试信箱读取</button></div>}
    {result&&!result.complete&&<p className="callout warning">部分协作元数据暂不可读；以下仅为已核实匹配项，未把未知算作零。</p>}
    {result?.rows.map(t=><ThreadRow key={t.task.item.id} thread={t} active={selected?.task.item.id===t.task.item.id} onClick={()=>navigate(mailPath({...q,selected:t.task.item.id}))}/>)}
-   {result&&!result.rows.length&&!box.failed&&<Empty title={result.complete?"当前信箱没有匹配任务":"协作信息尚未核全"}>{result.complete?<>可切换分类或撰写任务。独立任务无需先建立 Case。<button className="btn primary small" onClick={()=>form({mode:'create'})}>撰写任务</button></>:<>不能据此判断收件箱为空。<button className="text-link" onClick={box.retry}>重试读取</button><button className="btn secondary small" onClick={()=>change({folder:'all',needs:false})}>查看全部任务</button></>}</Empty>}
+   {result&&!result.rows.length&&!box.failed&&<Empty title={result.complete?"当前信箱没有匹配任务":"协作信息尚未核全"}>{result.complete?<>{q.needs?'按本人可见的待处理事项筛选，负责人身份不决定是否列入。':q.delivered?'仅显示已登记交付的任务，发送要求不算交付。':''}可切换分类或撰写任务。独立任务无需先建立 Case。<button className="btn primary small" onClick={()=>form({mode:'create'})}>撰写任务</button></>:<>不能据此判断收件箱为空。<button className="text-link" onClick={box.retry}>重试读取</button><button className="btn secondary small" onClick={()=>change({folder:'all',needs:false})}>查看全部任务</button></>}</Empty>}
    {!box.data&&!box.failed&&<p role="status" className="card-body">正在读取真实任务…</p>}
   </div></aside>
   <div className="mail-reading-pane" aria-label="任务阅读区">
