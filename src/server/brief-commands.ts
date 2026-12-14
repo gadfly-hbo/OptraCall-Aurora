@@ -86,7 +86,21 @@ export function createBriefCommands(db:DatabaseSync,p:Port):BriefCommands & {cre
   for(const ref of selected){const key=refKey(ref);if(seen.has(key))p.fail('INVALID_INPUT');seen.add(key);}
   return selected;
  }
- function receipt(contract:BriefReceipt['contract'],t:TaskRoot,operationId:string,changed:boolean):BriefReceipt{return {contract,workspaceId:w,taskId:t.id,operationId,item:t,current:current(t),draft:draft(t),changed};}
+ // Display projection only. Do not rewrite frozen material labels, fingerprints or handoffs.
+ function currentDisplay(t:TaskRoot){
+  const version=current(t),knowledgeCategories:Record<string,string>={};
+  const items=version?.materials?.filter(m=>m.reference.kind==='knowledge');
+  if(items?.length){
+   const category=db.prepare("SELECT json_extract(metadata_json,'$.category') category FROM knowledge_versions WHERE workspace_id=? AND knowledge_id=? AND version=? AND fingerprint=?");
+   for(const {key,reference:ref} of items){
+    if(ref.kind!=='knowledge'||ref.workspaceId!==w)continue;
+    const label=category.get(w,ref.id,ref.version,ref.fingerprint)?.category;
+    if(typeof label==='string')knowledgeCategories[key]=label;
+   }
+  }
+  return {current:version,...(items?.length?{knowledgeCategories}:{})};
+ }
+ function receipt(contract:BriefReceipt['contract'],t:TaskRoot,operationId:string,changed:boolean):BriefReceipt{return {contract,workspaceId:w,taskId:t.id,operationId,item:t,...currentDisplay(t),draft:draft(t),changed};}
  function event(t:TaskRoot,operationId:string,before:number,after:number,documentId:string,reason:string,previousTask?:TaskRoot){
   db.prepare('INSERT INTO brief_events VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(randomUUID(),w,'task',t.id,t.caseId,t.projectId,t.id,t.revision,'brief_saved',p.actor.id,p.actor.name,operationId,JSON.stringify({brief:{before:before?{id:documentId,version:before}:null,after:{id:documentId,version:after}},...(previousTask&&previousTask.status!==t.status?{status:{before:previousTask.status,after:t.status}}:{})}),t.updatedAt,reason||null);
  }
@@ -133,7 +147,7 @@ export function createBriefCommands(db:DatabaseSync,p:Port):BriefCommands & {cre
    if(initial!==undefined)keys(initial,['body','references','providedBy','materials']);
    append(t,operationId,p.text(initial?.body??'',200000,true),references(t,initial?.references??p.creationReferences(t.id)),'',p.text(initial?.providedBy??'',200,true),undefined,materials);
   },
-  view(workspace,id){const t=task(workspace,id);return {contract:'aurora.brief/1',item:t,actor:p.actor,current:current(t),draft:draft(t)};},
+  view(workspace,id){const t=task(workspace,id);return {contract:'aurora.brief/1',item:t,actor:p.actor,...currentDisplay(t),draft:draft(t)};},
   version(workspace,id,number){const t=task(workspace,id);return {contract:'aurora.brief-version/1',item:t,version:readVersion(t,integer(number,1))};},
   history(workspace,id,before){
    const t=task(workspace,id),doc=document(t.id);if(before!==undefined)integer(before,1);

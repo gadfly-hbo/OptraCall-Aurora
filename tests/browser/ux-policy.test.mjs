@@ -189,3 +189,36 @@ test('T02 existing preparation prevents first association even on a still indepe
  assert.equal(view.item.caseId,null);
  assert.equal(view.canAssociate,false);
 });
+
+test('B03 W01 narrow and desktop handoff choices separate same-title assets with exact historical categories',async t=>{
+ const {page,origin,post,snap,button}=await trial(t);
+ const {workspaceId}=await releaseScenario(origin),materials=[];
+ for(const category of ['指标口径','业务背景']){
+  const id=crypto.randomUUID(),path='/api/knowledge/'+id+'/confirm';
+  const snapshot={...emptyKnowledgeSnapshot(),name:'同名回访口径',body:'合成口径',category};
+  const saved=await post(path,{workspaceId,snapshot,expectedRevision:0,expectedVersion:0,baseVersion:0,reason:''});
+  materials.push({reference:{kind:'knowledge',workspaceId,id,version:1,fingerprint:saved.version.fingerprint},range:{kind:'full'}});
+  await post(path,{workspaceId,snapshot:{...snapshot,category:'历史经验'},expectedRevision:1,expectedVersion:1,baseVersion:1,reason:'分类变更'});
+ }
+ const task=(await post('/api/tasks',{workspaceId,name:'多份同名材料',initialBrief:{body:'只交付所选内容，核对后验收。',references:[],providedBy:'',materials}})).item;
+ await page.goto(origin+'/tasks/'+task.id);
+ await button('外发与进展').click();
+ await button('外发任务').click();
+ const rows=page.locator('.handoff-choice').filter({has:page.locator('[name=handoffMaterial]')});
+ await rows.nth(1).waitFor();
+ for(const width of [390,1024,1440]){
+  await page.setViewportSize({width,height:width===390?844:900});
+  await rows.nth(1).scrollIntoViewIfNeeded();
+  const [a,b]=await rows.evaluateAll(items=>items.map(item=>{
+   const r=item.getBoundingClientRect();
+   return {top:r.top,bottom:r.bottom,overflow:item.scrollWidth-item.clientWidth};
+  }));
+  await snap('B03-choices-'+width,page.locator('.collaboration-dialog'));
+  assert(a.bottom<=b.top&&a.overflow<=1&&b.overflow<=1,'Each checkbox owns its row at '+width);
+ }
+ assert.match(await rows.first().innerText(),/指标口径/);
+ assert.match(await rows.nth(1).innerText(),/业务背景/);
+ await rows.nth(1).click();
+ assert(await rows.nth(1).locator('input').isChecked());
+ assert(!await rows.first().locator('input').isChecked());
+});

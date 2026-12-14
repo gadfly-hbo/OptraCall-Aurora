@@ -14,6 +14,7 @@ export interface BriefDraft {
   body:string;references:BriefReference[];materials?:MaterialReference[];reason:string;providedBy:string;updatedAt:string;
 }
 export interface BriefView {
+  knowledgeCategories?:Record<string,string>;
   contract:'aurora.brief/1';item:TaskRoot;actor:LocalActor;current:BriefVersion|null;draft:BriefDraft|null;
 }
 export interface BriefDraftInput {
@@ -22,6 +23,7 @@ export interface BriefDraftInput {
 }
 export interface BriefSaveInput {workspaceId:string;operationId:string;id:string;expectedRevision:number;expectedVersion:number;draftRevision:number}
 export interface BriefReceipt {
+  knowledgeCategories?:Record<string,string>;
   contract:'aurora.brief-draft-mutation/1'|'aurora.brief-mutation/1';workspaceId:string;taskId:string;operationId:string;
   item:TaskRoot;current:BriefVersion|null;draft:BriefDraft|null;changed:boolean;
 }
