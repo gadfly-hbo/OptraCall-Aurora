@@ -29,6 +29,7 @@ test('A05–06 Pi only receives user-directed local changes and original draft C
  const tools=turnTools(api,w,current,op,scope,{start:3,end:6,text:'请说明'});
  assert(!tools.some(x=>x.name==='aurora_update_attribute'));
  const draft=tools.find(x=>x.name==='aurora_prepare_draft')!;
+ assert(!draft.description.includes('temporary'));
  await draft.run({kind:'selection',title:'甲',text:'请说明范围'});
  await draft.run({kind:'selection',title:'乙',text:'请说明期限'});
  api.assistant.finish(c,op,'done');
@@ -102,7 +103,11 @@ test('A04 task suggestion survives one exact baseline review, never a competing 
   assert.equal(b.current?.version,2);assert.equal(b.current?.body,body);
   assert.equal(b.draft?.body,changed==='none'?'仅为编辑稿':changed==='body'?'保留另一稿':body);
   assert.equal(b.draft?.revision,saved.draft!.revision+(changed==='none'?2:1));
-  if(changed==='none')assert.match(tool.description,/brief.*当前任务.*task.*新建任务/u);
+  if(changed==='none'){
+   assert.match(tool.description,/brief.*当前任务.*task.*新建任务/u);
+   assert.match(tool.description,/temporary.*读取/u);
+   assert(!tool.description.includes(scope.temporary));
+  }
  }
 });
 

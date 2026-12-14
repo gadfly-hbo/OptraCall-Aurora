@@ -85,15 +85,24 @@ export function Assistant({pins,w,actor,workspace,page,start,close,navigate,chan
  }
  useEffect(()=>{
   void open(start.target??page,'auto');
-  const element=panel.current!,previous=document.activeElement,media=matchMedia('(max-width:600px)');
+  const element=panel.current!,previous=document.activeElement;
+  return ()=>{generation.current++;element.close();if(previous instanceof HTMLElement&&previous.isConnected)previous.focus({preventScroll:true});};
+ },[]);
+ const nested=!!(range||candidate||forget);
+ useEffect(()=>{
+  // Reopening the parent as modal would cover the active child dialog.
+  if(nested)return;
+  const element=panel.current!,media=matchMedia('(max-width:600px)');
   function layout(){
+   const modal=media.matches||!!start.modal;
+   if(element.open&&element.matches(':modal')===modal)return;
    if(element.open)element.close();
-   if(media.matches||start.modal)element.showModal();else element.show();
+   if(modal)element.showModal();else element.show();
    area.current?.focus();
   }
   layout();media.addEventListener('change',layout);
-  return ()=>{generation.current++;media.removeEventListener('change',layout);element.close();if(previous instanceof HTMLElement&&previous.isConnected)previous.focus({preventScroll:true});};
- },[]);
+  return ()=>media.removeEventListener('change',layout);
+ },[nested,start.modal]);
  const thread=view?.thread,c=thread?.conversation,active=sending??view?.active;
  useEffect(()=>{if(!range&&!history)area.current?.focus({preventScroll:true});},[c,range,history]);
  useEffect(()=>{if(scroll.current&&!history)scroll.current.scrollTop=scroll.current.scrollHeight;},[c,view?.turns.length,view?.active,history]);

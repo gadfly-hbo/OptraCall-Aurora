@@ -38,7 +38,13 @@ test('A03 exact historical knowledge and goal can be picked independently, retai
  await q.fill('提升新客首次体验');await button('查找目标').click();
  const goal=page.getByRole('checkbox',{name:/提升新客首次体验 v1/});
  await goal.check();assert(await old.isChecked());
+ await page.setViewportSize({width:390,height:844});
+ await button('保存范围').click({trial:true});
+ assert(await old.isChecked()&&await goal.isChecked());
  await button('保存范围').click();await q.waitFor({state:'hidden'});
+ await page.locator('.aa-panel:modal').waitFor();
+ await page.setViewportSize({width:1440,height:960});
+ await page.locator('.aa-panel:not(:modal)').waitFor();
  const thread=(await post('/api/assistant/list',{conversation:''})).threads[0];
  const read=()=>post('/api/assistant/view',{conversation:thread.conversation});
  const v=await read(),k='knowledge:'+reference.id+':1';
