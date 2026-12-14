@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { once } from 'node:events';
+import { createInterface } from 'node:readline';
 import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createServer } from 'node:net';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { openProductPage } from '../../scripts/macos/open-product.mjs';
 const source = fileURLToPath(new URL('../../', import.meta.url));
 const run = (cmd,args,options={}) => spawnSync(cmd,args,{encoding:'utf8',timeout:30_000,...options});
@@ -32,6 +34,12 @@ const original=childProcess.execFile;childProcess.execFile=(file,args,options,ca
 if(file==='/usr/bin/open'){appendFileSync(${JSON.stringify(nativeOpenLog)},JSON.stringify({file,args})+'\\n');callback(null,'','');return {};}
 return original(file,args,options,callback);};syncBuiltinESMExports();`);
   const env={...process.env,PATH:'/usr/bin:/bin',AURORA_DATA_DIR:data,AURORA_PORT:String(port),NODE_OPTIONS:`--import=${pathToFileURL(nativeOpen).href}`};
+  env.HOME=root;
+  delete env.AURORA_OPENAI_CREDENTIAL_FILE;
+  const credentials=join(root,'.config','optracall-aurora','credentials');
+  mkdirSync(credentials,{recursive:true,mode:0o700});
+  const sample=randomUUID();
+  writeFileSync(join(credentials,'openai.key'),sample,{mode:0o600});
   const entry=(name,extra={})=>run('/bin/bash',[join(repo,`${name} OptraCall-Aurora.command`)],{cwd:root,env,...extra});
   const receipt=()=>JSON.parse(readFileSync(join(data,'launcher/instance.json'),'utf8'));
   let initialInstance;
@@ -48,10 +56,51 @@ return original(file,args,options,callback);};syncBuiltinESMExports();`);
   const instance=receipt(); assert.equal(instance.repo,repo); assert.equal(instance.port,port);
   initialInstance=instance;
   const workspace=JSON.parse(first.stdout.trim()).workspace;
+  const model=await (await fetch(`http://127.0.0.1:${port}/api/workspace/model`)).json();
+  assert.equal(model.routes.find(r=>r.route==='official').available,true,'product Host discovers the dedicated reference');
+  assert.equal(model.saved,null);
+  assert.equal(model.latest,null);
+  assert.ok(!JSON.stringify(model).includes(sample)&&!JSON.stringify(model).includes(credentials));
   assert.equal(JSON.parse(first.stdout.trim()).url,`http://127.0.0.1:${port}/mail`);
   for(let attempt=0;attempt<120&&!readFileSync(join(data,'launcher/host.log'),'utf8').includes('"event":"product_page"');attempt++) await new Promise(r=>setTimeout(r,50));
   const pageEvents=()=>readFileSync(join(data,'launcher/host.log'),'utf8').split('\n').filter(line=>line.includes('"event":"product_page"')).map(JSON.parse);
   assert.equal(pageEvents().length,1);assert.equal(pageEvents()[0].url,`http://127.0.0.1:${port}/mail`);
+  const runProfile=async (args,overrides,available)=>{
+    const child=spawn(process.execPath,['dist/server/main.mjs',...args],{cwd:repo,env:{
+      ...env,TMPDIR:root,AURORA_DATA_DIR:join(root,'standard'),AURORA_PORT:'0',...overrides,
+    },stdio:['ignore','pipe','ignore']});
+    const exit=once(child,'exit');
+    const lines=createInterface({input:child.stdout});
+    const timer=setTimeout(()=>child.kill('SIGTERM'),20000);
+    try{
+      const {value}=await lines[Symbol.asyncIterator]().next();
+      const {origin}=JSON.parse(value);
+      assert.match(origin,/^http:\/\/127\.0\.0\.1:\d+$/u);
+      assert.notEqual(origin,`http://127.0.0.1:${port}`);
+      const view=await (await fetch(origin+'/api/workspace/model')).json();
+      assert.equal(view.routes.length,1);
+      assert.equal(view.routes[0].available,available);
+      assert.equal(view.saved,null);
+      assert.equal(view.latest,null);
+      assert.notEqual(view.workspaceId,workspace);
+      assert.equal((await (await fetch(origin+'/api/market')).json()).state,'absent');
+      return view.workspaceId;
+    }finally{
+      clearTimeout(timer);
+      child.kill('SIGTERM');
+      await exit;
+    }
+  };
+  const standard=await runProfile([],{AURORA_MARKET_CONNECTION:'',AURORA_COMPATIBLE_BASE_URL:''},false);
+  const trial=()=>runProfile(['--model-trial'],{
+    AURORA_DATA_DIR:data,AURORA_PORT:String(port),AURORA_OPENAI_CREDENTIAL_FILE:'',
+    AURORA_MARKET_CONNECTION:'invalid',AURORA_COMPATIBLE_MODEL:'sample',
+    AURORA_COMPATIBLE_BASE_URL:'https://example.invalid',AURORA_COMPATIBLE_CREDENTIAL_FILE:join(root,'other'),
+  },true);
+  const fresh=await trial();
+  assert.notEqual(fresh,standard);
+  assert.notEqual(fresh,await trial());
+  assert.equal(receipt().pid,instance.pid);
   const otherPort=await freePort();
   const actualPort=entry('启动',{env:{...env,AURORA_PORT:String(otherPort)}});
   assert.equal(actualPort.status,0,actualPort.stdout);assert.equal(JSON.parse(actualPort.stdout.trim()).browser.url,`http://127.0.0.1:${port}/mail`);
@@ -88,6 +137,15 @@ syncBuiltinESMExports();`);
   const reopened=entry('启动',{env:localizedEnv}); assert.equal(reopened.status,0,reopened.stdout); assert.equal(JSON.parse(reopened.stdout.trim()).workspace,workspace);
   assert.equal(entry('启动').status,0); // a Chinese/UTC creator must match a C/default observer
   {const stopped=entry('停止');assert.equal(stopped.status,0,stopped.stdout+stopped.stderr);}
+  for(const ref of ['',join(root,'missing')]){
+    const overridden=entry('启动',{env:{...env,AURORA_OPENAI_CREDENTIAL_FILE:ref,
+      AURORA_COMPATIBLE_MODEL:'sample',AURORA_COMPATIBLE_BASE_URL:'https://example.invalid',
+      AURORA_COMPATIBLE_CREDENTIAL_FILE:join(credentials,'openai.key')}});
+    assert.equal(overridden.status,0);
+    const view=await (await fetch(`http://127.0.0.1:${port}/api/workspace/model`)).json();
+    assert.deepEqual(view.routes.map(r=>r.available),[false,false]);
+    assert.equal(entry('停止').status,0);
+  }
   // Occupied port is not ours and must remain alive after all failed operations.
   const unrelated=spawn(process.execPath,['-e',`require('net').createServer().listen(${port},'127.0.0.1',()=>console.log('ready'))`],{stdio:['ignore','pipe','pipe']});
   t.after(()=>unrelated.kill('SIGTERM'));
@@ -161,6 +219,8 @@ test('first update from the actual old launcher opens through the new worker wit
   const port=await freePort(),data=join(root,'data');
   const stub=join(root,'native-open.mjs');writeFileSync(stub,`import cp from 'node:child_process';import{syncBuiltinESMExports}from'node:module';const original=cp.execFile;cp.execFile=(file,args,options,callback)=>{if(file==='/usr/bin/open'){callback(null,'','');return {};}return original(file,args,options,callback);};syncBuiltinESMExports();`);
   const env={...process.env,PATH:'/usr/bin:/bin',AURORA_DATA_DIR:data,AURORA_PORT:String(port),NODE_OPTIONS:`--import=${pathToFileURL(stub).href}`};
+  env.HOME=root;
+  delete env.AURORA_OPENAI_CREDENTIAL_FILE;
   const entry=name=>run('/bin/bash',[join(repo,`${name} OptraCall-Aurora.command`)],{cwd:root,env});
   t.after(()=>{entry('停止');rmSync(root,{recursive:true,force:true});});
   for(const args of [['init','-b','main'],['add','.'],['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','old API launcher']]) assert.equal(run('git',args,{cwd:repo}).status,0);
