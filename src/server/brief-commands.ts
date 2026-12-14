@@ -177,6 +177,7 @@ export function createBriefCommands(db:DatabaseSync,p:Port):BriefCommands & {cre
   save(input){const previous=replay(input,'brief-save');if(previous)return previous;if(draft(task(input.workspaceId,input.id))?.materials?.length)p.fail('INVALID_INPUT');return saveCore(input);},
   async saveMaterialDraft(value,options={}){const input=structuredClone(value),previous=replay(input,'brief-draft');if(previous)return previous;const t=task(input.workspaceId,input.id),selected=input.materials??(draft(t)?.materials??current(t)?.materials??[]).map(m=>({reference:m.reference,range:m.range})),qualified=await qualifyMaterialSelections(w,selected,knownMaterials(t),p.materialSources(),p.fail,options.signal);return saveDraftCore(input,qualified.materials,()=>{
    qualified.verify();
+   options.verify?.();
    if(options.checkCurrent){
     const latest=task(input.workspaceId,input.id);
     if(latest.revision!==input.baseTaskRevision||(current(latest)?.version??0)!==input.baseVersion)p.fail('REVISION_CONFLICT');

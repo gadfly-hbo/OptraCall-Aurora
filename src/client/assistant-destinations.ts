@@ -6,7 +6,7 @@ export function requireDraft(s:Preparation,base:string){
  if(s.state==='prepared'&&!localStorage.getItem(base+'.pi.'+s.id))throw Error('DRAFT_GONE');
 }
 export type Destination=(t:Topic,s:Preparation)=>boolean|Promise<boolean>;
-export interface Destinations {forms:Set<Destination>;mounted?:((receive:Destination)=>void)|undefined}
+export interface Destinations {brief?:{id:string;capture():Promise<()=>Promise<void>>};forms:Set<Destination>;mounted?:((receive:Destination)=>void)|undefined}
 export const AssistantDestinations=createContext<Destinations|null>(null);
 export async function prepareAt(forms:Destinations,target:Topic,s:Preparation,go:(path:string)=>void){
  for(const receive of [...forms.forms])if(await receive(target,s))return;
