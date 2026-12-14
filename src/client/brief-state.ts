@@ -77,7 +77,9 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
    await upload(true);if(!live(life))return;const e=editorRef.current!;await perform({input:{workspaceId:w,id,operationId:crypto.randomUUID(),expectedRevision:e.baseTaskRevision,expectedVersion:e.baseVersion,draftRevision:e.draftRevision},thenSave:false});if(live(life))setEditing(false);
   }catch{/* State retains the exact request and all text. */}finally{started.current=false;if(live(life))setBusy(false);}
  }
- useEffect(()=>{if(!editing||!editor||!view||pending||failure||busy||stale||storageFailure||readFailure||!needsUpload(editor))return;const life=lifetime.current,timer=setTimeout(()=>{if(!live(life)||started.current)return;started.current=true;setBusy(true);void upload().catch(()=>{}).finally(()=>{started.current=false;if(live(life))setBusy(false);});},650);return()=>clearTimeout(timer);},[editing,editor,view,pending,failure,busy,stale,storageFailure,readFailure]);
+ // put() keeps the local editor durable. Do not replace the Host copy under review.
+ const conflict=!!editor&&!!view&&(editor.baseVersion!==(view.current?.version??0)||editor.baseTaskRevision!==view.item.revision||editor.draftRevision!==(view.draft?.revision??0));
+ useEffect(()=>{if(!editing||!editor||!view||conflict||pending||failure||busy||stale||storageFailure||readFailure||!needsUpload(editor))return;const life=lifetime.current,timer=setTimeout(()=>{if(!live(life)||started.current)return;started.current=true;setBusy(true);void upload().catch(()=>{}).finally(()=>{started.current=false;if(live(life))setBusy(false);});},650);return()=>clearTimeout(timer);},[editing,editor,view,conflict,pending,failure,busy,stale,storageFailure,readFailure]);
  async function rebase(){
   const life=lifetime.current,seen=guard();if(!seen||pendingRef.current||started.current||!editorRef.current)return;started.current=true;setBusy(true);
   try{const fresh=await api.view(w,id,seen.abort.signal);if(!live(life)||seen.cancelled)return;const current=viewRef.current!,e=editorRef.current;accept(fresh);setReadFailure(false);
@@ -121,7 +123,6 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
   }catch{return null;}finally{started.current=false;if(live(life))setBusy(false);}
  }
  const dirty=!!editor&&(!view?.current||editor.body!==view.current.body||JSON.stringify(editor.references.map(briefSelection))!==JSON.stringify(view.current.references.map(briefSelection))||!sameMaterialSelections(editor.materials,view.current.materials));
- const conflict=!!editor&&!!view&&(editor.baseVersion!==(view.current?.version??0)||editor.baseTaskRevision!==view.item.revision||editor.draftRevision!==(view.draft?.revision??0));
  return {view,editor,editing,assistantBaseline,edit,change,setEditing,pending,busy,failure,readFailure,storageFailure,dirty,conflict,backups,backup,guard,replace,save,rebase,refresh:()=>{setEpoch(n=>n+1);},canRecover:!!view&&!stale&&!readFailure&&!storageFailure&&!busy,canWrite:!!view&&view.item.revision>=detail.item.revision&&!stale&&!readFailure&&!storageFailure&&!pending&&!busy};
 }
 export type BriefController=ReturnType<typeof useBrief>;

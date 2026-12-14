@@ -194,6 +194,17 @@ test('B01 B05 X05 a handoff between draft and save shows the way to compare with
  assert(await button('保存新版本').isDisabled());
  assert.match(await page.locator('.brief-save-footer').innerText(),/核对保存版/);
  await snap('B01',page.locator('.brief-save-footer'));
+ const drafts=[];
+ page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/brief/draft'))drafts.push(r.method());});
+ await button('核对保存版与草稿').click();
+ // Stay in the comparison beyond the editor's 650 ms autosave debounce.
+ await page.waitForTimeout(900);
+ assert.deepEqual(drafts,[],'an already stale draft must stay local until reviewed');
+ assert(await page.locator('details.brief-conflict[open] summary:focus').isVisible());
+ await snap('B05');
+ await page.reload();
+ await button('编辑正文').click();
+ assert.equal(await page.locator('[name=briefBody]').inputValue(),'明确回访新客范围');
  await button('核对保存版与草稿').click();
  await button('已核对，以当前基准继续我的稿件').click();
  await button('保存新版本').click();
