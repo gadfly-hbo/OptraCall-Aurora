@@ -139,11 +139,14 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
  }
  function checkOutbound(snapshot:Pick<HandoffSnapshot,'materials'|'contents'>){
   const check=(id:string)=>{if(outboundBlocked(db,w,id))error('OUTBOUND_BLOCKED');};
+  // A received delivery and a knowledge original may point to the same stored bytes.
+  const files=new Set(snapshot.contents.map(file=>file.id));
   for(const m of snapshot.materials??[]){
    if(m.reference.kind==='knowledge')check(m.reference.id);
+   if(m.reference.kind==='delivery')files.add(m.reference.contentId);
   }
-  for(const file of snapshot.contents){
-   const rows=db.prepare('SELECT DISTINCT knowledge_id FROM knowledge_version_files WHERE workspace_id=? AND content_id=?').all(w,file.id);
+  for(const id of files){
+   const rows=db.prepare('SELECT DISTINCT knowledge_id FROM knowledge_version_files WHERE workspace_id=? AND content_id=?').all(w,id);
    for(const row of rows)check(String(row.knowledge_id));
   }
  }

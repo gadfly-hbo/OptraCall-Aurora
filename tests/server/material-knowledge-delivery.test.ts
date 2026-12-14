@@ -45,3 +45,31 @@ test('B03 Host checks current rights on selection, stale preparation, old handof
  change('unrestrict');
  assert(c.markdown(w,task.id,h.id).includes(body));
 });
+
+test('B03 a knowledge original received as delivery text cannot bypass a later restriction',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'aurora-b03-file-')),store=openWorkspaceStore(dir);
+ t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});
+ const w=store.workspace.id,r=store.forActor(actor),op=()=>({workspaceId:w,operationId:randomUUID()});
+ const bytes=Buffer.from('同一份准确原件。');
+ const file=(await store.contentsForActor(actor).save({...op(),name:'核对记录.md',sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),mediaType:'text/markdown',representation:{kind:'text',coverage:'full'}},bytes)).content;
+ const task=r.createTask({...op(),name:'接收原件',initialBrief:{body:'交付验收记录。',references:[],providedBy:''}});
+ await r.deliveries.receive({...op(),taskId:task.id,expectedRevision:task.revision,expectedCollaborationRevision:0,title:'原件',kind:'stage',summary:'',done:'',notDone:'',evidence:'',limits:'',source:{author:null,occurredAt:null},basis:{kind:'local-assessment',briefVersion:1},materials:[{kind:'body',contentId:file.id,required:false}],replaces:null});
+ const reference=r.knowledge.sources.directory(w,{kind:'delivery'}).items[0]!.reference;
+ assert(reference.kind==='delivery'&&reference.contentId===file.id);
+ const target=await r.createTaskWithMaterials({...op(),name:'复用交付',initialBrief:{body:'交付结果并验收。',references:[],providedBy:'',materials:[{reference,range:{kind:'full'}}]}});
+ const key=r.briefs.view(w,target.id).current!.materials![0]!.key,c=r.collaboration;
+ const select=()=>({...op(),id:target.id,expectedRevision:r.get('task',w,target.id).revision,expectedCollaborationRevision:c.view(w,target.id).revision,expectedBriefVersion:1,kind:'initial' as const,predecessorId:null,recipient:'合成接收方',visibility:'restricted' as const,publicSummary:'',referenceKeys:[key],contentIds:[],requirementsConfirmed:true,note:''});
+ const original=(await c.prepare(select())).handoff!,id=randomUUID();
+ assert(c.markdown(w,target.id,original.id).includes(bytes.toString()));
+ await r.knowledge.confirm({...op(),id,expectedRevision:0,expectedVersion:0,baseVersion:0,snapshot:{...emptyKnowledgeSnapshot(),name:'核对知识',body:'独立正文',originals:[file.id]},reason:''});
+ const policy=(action:'restrict'|'unrestrict')=>r.knowledge.management.write({...op(),id,expectedRevision:r.knowledge.get(w,id).revision,expectedVersion:1,baseVersion:1,action,text:''});
+ policy('restrict');
+ const denied={code:'OUTBOUND_BLOCKED'};
+ await assert.rejects(c.preview({...select(),referenceKeys:[],contentIds:[file.id]}),denied);
+ await assert.rejects(c.preview(select()),denied);
+ await assert.rejects(c.prepare(select()),denied);
+ assert.throws(()=>c.markdown(w,target.id,original.id),denied);
+ assert.equal((await c.preview({...select(),referenceKeys:[]})).snapshot.materials,undefined);
+ policy('unrestrict');
+ assert(c.markdown(w,target.id,original.id).includes(bytes.toString()));
+});
