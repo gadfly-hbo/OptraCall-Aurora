@@ -162,7 +162,17 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
  const disabled=rereading||busy||!!pending||!base;
  const dirty=base&&(section===0?draft.assistant!==base.assistant:draft.recipient!==base.recipient||draft.channel!==base.channel);
  const status=busy?'正在保存或核对…':pending?'保存结果待核对':conflict?'当前输入待核对':dirty?'当前输入尚未保存':base?.savedAt?'已保存到本地 · '+date(base.savedAt):'尚未保存个人偏好';
- const actions=<div className="ol-actions"><button type="submit" className="btn primary" disabled={disabled||!!conflict||storageError||!dirty}>{section===0?'保存辅助配置':'保存协作偏好'}</button><span role="status">{status}</span></div>;
+ const locked=disabled||!!conflict||storageError;
+ const actions=<div className="ol-actions">
+  <button type="submit" className="btn primary" disabled={locked||!dirty}>{section===0?'保存助手名称':'保存协作偏好'}</button>
+  {dirty&&<button type="button" className="btn secondary" disabled={locked} onClick={()=>{
+   if(!base)return;
+   const next=section===0?{...draft,assistant:base.assistant}:{...draft,recipient:base.recipient,channel:base.channel};
+   if(remember(next,base))fail('');
+   else edit(draft);
+  }}>{section===0?'取消名称修改':'取消协作修改'}</button>}
+  <span role="status">{status}</span>
+ </div>;
  const recovery=(error||pending||conflict||storageError)&&<div className="callout warning ol-recovery" role="alert">
   {error&&<p>{error}</p>}
   {!base&&error&&<button className="text-link" onClick={()=>retry(n=>n+1)}>重试读取</button>}
@@ -192,7 +202,7 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
     <Card title="管理辅助配置" intro="个人默认配置用于下一次请求，在途请求保留原配置。">
      {base&&<form onSubmit={e=>{e.preventDefault();void save('save');}}>
       <ModelSettings w={w} a={a} nameActions={dirty||base.savedAt?actions:null}>
-       <label className="field"><span>助手显示名称</span><input value={draft.assistant} disabled={disabled} maxLength={80} placeholder="管理助手" onChange={e=>change({assistant:e.target.value})}/><small>选填，仅改变名称。提供方和模型单独配置。</small></label>
+       <label className="field"><span>助手显示名称</span><input value={draft.assistant} disabled={disabled} maxLength={80} placeholder="管理助手" onChange={e=>change({assistant:e.target.value})}/><small>选填。名称单独保存，切换页面会保留草稿。</small></label>
       </ModelSettings>
      </form>}
     </Card>
