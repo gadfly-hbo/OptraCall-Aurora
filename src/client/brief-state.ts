@@ -56,7 +56,7 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
   try{const receipt=recover?await api.resolve(p.input):await api.write(p.input),old=viewRef.current!;
    // A dispatched write may have committed. Leave its exact pending input for receipt recovery.
    if(!live(life))return receipt;
-   accept({...old,item:receipt.item,current:receipt.current,draft:receipt.draft});
+   accept({...old,item:receipt.item,current:receipt.current,knowledgeCategories:receipt.knowledgeCategories??{},draft:receipt.draft});
    const e=editorRef.current;
    if(e&&receipt.draft){if('body' in p.input){if(e.draftRevision===p.input.expectedDraftRevision)put({...e,draftRevision:receipt.draft.revision});}
     else if(e.draftRevision===p.input.draftRevision&&same(e,receipt.draft)){put({...e,draftRevision:receipt.draft.revision,baseVersion:receipt.current?.version??0,baseTaskRevision:receipt.item.revision,reason:''});}

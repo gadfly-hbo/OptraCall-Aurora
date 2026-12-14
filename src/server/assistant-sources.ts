@@ -57,6 +57,7 @@ export async function collectSources(api:RootCommands,w:string,thread:Thread){
   if(rights.has(key))return rights.get(key)!;
   if(rights.size>=256)return false;
   rights.set(key,false);
+  if(api.knowledge.management.view(w,object).state.outboundBlocked)return false;
   const s=api.knowledge.version(w,object,version).version.snapshot;
   const ok=(s.sources??[]).every(x=>x.reference.kind==='knowledge'&&x.origin.kind==='knowledge'&&localOnly(x.reference.id,x.reference.version))&&
     (s.materials??[]).every(x=>x.origin?.kind!=='package'&&x.reference.kind!=='delivery'&&

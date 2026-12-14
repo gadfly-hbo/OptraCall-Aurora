@@ -57,6 +57,12 @@ export function verifyDatabase(db:DatabaseSync,w:string,actor:LocalActor){
   ensure(!db.prepare('SELECT 1 FROM '+table+' WHERE workspace_id<>? OR actor_id<>? LIMIT 1').get(w,actor.id));
  }
  ensure(!db.prepare('SELECT 1 FROM knowledge_assets a WHERE NOT EXISTS (SELECT 1 FROM knowledge_versions v WHERE v.knowledge_id=a.id AND v.version=a.current_version)').get());
+ // A management note alone must never grant, remove, or silently lose an outbound decision.
+ ensure(!db.prepare(`SELECT 1 FROM knowledge_management_events e
+  JOIN root_operations r ON r.workspace_id=e.workspace_id AND r.id=e.operation_id
+  LEFT JOIN knowledge_outbound_events o ON o.event_id=e.id
+  WHERE o.blocked IS NOT CASE json_extract(r.result_json,'$.action') WHEN 'restrict' THEN 1 WHEN 'unrestrict' THEN 0 END
+  OR (o.blocked IS NOT NULL AND (e.action<>'note' OR json_extract(r.result_json,'$.event.id') IS NOT e.id)) LIMIT 1`).get());
  const knowledge=createRootCommands(db,w,actor).knowledge;
  const related=db.prepare('SELECT content_id,sha256,size_bytes FROM knowledge_version_files f JOIN stored_contents c ON c.id=f.content_id WHERE knowledge_id=? AND version=? ORDER BY ordinal');
  for(const r of db.prepare('SELECT knowledge_id,version FROM knowledge_versions').iterate()){
@@ -140,6 +146,8 @@ export function protectOperations(current:DatabaseSync,incoming:DatabaseSync){
    if(JSON.stringify(row)!==JSON.stringify(lookup.get(...keys.map(k=>row[k]!))))throw new RequestError(409,'OPERATIONS_CHANGED');
   }
  }
+ retain('knowledge_outbound_events');
+ retain('knowledge_management_events','WHERE id IN (SELECT event_id FROM knowledge_outbound_events)');
  for(const table of ['cloud_knowledge','market_intents','market_receipts','cloud_connections',
   'collaboration_facts','collaboration_requests','collaboration_request_events','delivery_versions','delivery_materials',
   'delivery_material_receipts','gap_communications','gap_responses','review_opinions','professional_review_sources'])retain(table);

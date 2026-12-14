@@ -7,12 +7,12 @@ import {canonicalJson} from '../shared/canonical-json.ts';
 const hash=(x:unknown)=>v.str(x)&&/^[a-f0-9]{64}$/u.test(x);
 function validEvent(x:unknown,w:string,id:string):x is KnowledgeManagementEvent{
  if(!v.record(x)||!v.id(x.id)||x.workspaceId!==w||x.knowledgeId!==id||!v.integer(x.revision)||x.revision<2||!v.integer(x.version)||x.version<1||x.version>x.revision||!KNOWLEDGE_MANAGEMENT_ACTIONS.includes(x.action as never)||!v.str(x.text)||x.text.length>20000||x.text!==x.text.trim()||['note','retire'].includes(String(x.action))&&!x.text.trim()||!isKnowledgeManagementState(x.state)||!v.record(x.actor)||x.actor.kind!=='local'||!v.str(x.actor.id)||!x.actor.id.trim()||!v.str(x.actor.name)||!x.actor.name.trim()||!v.instant(x.recordedAt)||!v.id(x.operationId))return false;
- if(x.action==='archive'&&!x.state.archived||x.action==='unarchive'&&x.state.archived||x.action==='retire'&&(!x.state.retired||x.state.retirementNote!==x.text)||x.action==='restore'&&x.state.retired)return false;
+ if(x.action==='restrict'&&!x.state.outboundBlocked||x.action==='unrestrict'&&x.state.outboundBlocked||x.action==='archive'&&!x.state.archived||x.action==='unarchive'&&x.state.archived||x.action==='retire'&&(!x.state.retired||x.state.retirementNote!==x.text)||x.action==='restore'&&x.state.retired)return false;
  try{canonicalJson(x);return true;}catch{return false;}
 }
 export function knowledgeManagementReceipt(x:unknown,i:KnowledgeManagementInput):x is KnowledgeManagementReceipt{
  if(!v.record(x)||x.contract!=='aurora.knowledge-management-receipt/1'||x.workspaceId!==i.workspaceId||x.id!==i.id||x.operationId!==i.operationId||x.action!==i.action||x.text!==i.text||x.expectedRevision!==i.expectedRevision||x.expectedVersion!==i.expectedVersion||x.baseVersion!==i.baseVersion||typeof x.changed!=='boolean'||!knowledgeAsset(x.item,i.workspaceId,i.id)||x.item.currentVersion!==i.expectedVersion||x.item.revision!==i.expectedRevision+(x.changed?1:0)||!isKnowledgeManagementState(x.state))return false;
- if(i.action==='archive'&&!x.state.archived||i.action==='unarchive'&&x.state.archived||i.action==='retire'&&(!x.state.retired||x.state.retirementNote!==i.text)||i.action==='restore'&&x.state.retired)return false;
+ if(i.action==='restrict'&&!x.state.outboundBlocked||i.action==='unrestrict'&&x.state.outboundBlocked||i.action==='archive'&&!x.state.archived||i.action==='unarchive'&&x.state.archived||i.action==='retire'&&(!x.state.retired||x.state.retirementNote!==i.text)||i.action==='restore'&&x.state.retired)return false;
  if(!x.changed)return !i.text&&x.event===null;
  return validEvent(x.event,i.workspaceId,i.id)&&x.event.operationId===i.operationId&&x.event.revision===x.item.revision&&x.event.version===i.baseVersion&&x.event.action===i.action&&x.event.text===i.text&&x.event.recordedAt===x.item.updatedAt&&canonicalJson(x.event.state)===canonicalJson(x.state);
 }

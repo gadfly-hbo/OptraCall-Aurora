@@ -20,13 +20,16 @@ export function briefVersion(value:unknown,w:string,t:string,c:string|null):valu
 function draft(value:unknown,w:string,t:string,c:string|null):value is BriefDraft{
  return v.record(value)&&v.id(value.id)&&value.workspaceId===w&&value.taskId===t&&actor(value.actor)&&v.integer(value.revision)&&value.revision>0&&v.integer(value.baseVersion)&&value.baseVersion>=0&&v.integer(value.baseTaskRevision)&&value.baseTaskRevision>0&&v.str(value.body)&&v.str(value.reason)&&v.str(value.providedBy)&&v.instant(value.updatedAt)&&references(value.references,w,c)&&(value.materials===undefined||materialReferences(value.materials,w));
 }
+function categories(value:unknown){
+ return value===undefined||v.record(value)&&Object.values(value).every(x=>v.str(x)&&!!x.trim()&&x.length<=64);
+}
 export function briefView(value:unknown,w:string,id:string):value is BriefView{
- return v.record(value)&&value.contract==='aurora.brief/1'&&taskRoot(value.item)&&value.item.workspaceId===w&&value.item.id===id&&actor(value.actor)&&(value.current===null||briefVersion(value.current,w,id,value.item.caseId))&&(value.draft===null||draft(value.draft,w,id,value.item.caseId)&&v.record(value.actor)&&value.draft.actor.id===value.actor.id);
+ return v.record(value)&&value.contract==='aurora.brief/1'&&categories(value.knowledgeCategories)&&taskRoot(value.item)&&value.item.workspaceId===w&&value.item.id===id&&actor(value.actor)&&(value.current===null||briefVersion(value.current,w,id,value.item.caseId))&&(value.draft===null||draft(value.draft,w,id,value.item.caseId)&&v.record(value.actor)&&value.draft.actor.id===value.actor.id);
 }
 export function createBriefClient(fetchRequest:typeof fetch=globalThis.fetch){
  const request=createManagementClient(fetchRequest).request;
  function receipt(value:unknown,input:BriefDraftInput|BriefSaveInput):value is BriefReceipt{
-  return v.record(value)&&value.contract===('body' in input?'aurora.brief-draft-mutation/1':'aurora.brief-mutation/1')&&value.workspaceId===input.workspaceId&&value.taskId===input.id&&value.operationId===input.operationId&&typeof value.changed==='boolean'&&taskRoot(value.item)&&value.item.workspaceId===input.workspaceId&&value.item.id===input.id&&(value.current===null||briefVersion(value.current,input.workspaceId,input.id,value.item.caseId))&&draft(value.draft,input.workspaceId,input.id,value.item.caseId)
+  return v.record(value)&&value.contract===('body' in input?'aurora.brief-draft-mutation/1':'aurora.brief-mutation/1')&&value.workspaceId===input.workspaceId&&value.taskId===input.id&&value.operationId===input.operationId&&categories(value.knowledgeCategories)&&typeof value.changed==='boolean'&&taskRoot(value.item)&&value.item.workspaceId===input.workspaceId&&value.item.id===input.id&&(value.current===null||briefVersion(value.current,input.workspaceId,input.id,value.item.caseId))&&draft(value.draft,input.workspaceId,input.id,value.item.caseId)
    &&('body' in input?value.draft.revision===input.expectedDraftRevision+(value.changed?1:0):value.current!==null&&v.record(value.current)&&value.current.version===input.expectedVersion+(value.changed?1:0)&&value.item.revision===input.expectedRevision+(value.changed?1:0)&&value.draft.revision===input.draftRevision+(value.changed?1:0));
  }
  function route(input:BriefDraftInput|BriefSaveInput){if(!v.id(input.id)||!v.id(input.workspaceId)||!v.id(input.operationId))throw new ManagementClientError('INVALID_INPUT');return `/api/tasks/${input.id}/brief/${'body' in input?'draft':'save'}`;}

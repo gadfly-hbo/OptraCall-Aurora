@@ -18,3 +18,13 @@ CREATE TRIGGER knowledge_management_revision BEFORE INSERT ON knowledge_manageme
 CREATE TRIGGER knowledge_management_immutable BEFORE UPDATE ON knowledge_management_events BEGIN SELECT RAISE(ABORT,'immutable knowledge management');END;
 CREATE TRIGGER knowledge_management_no_delete BEFORE DELETE ON knowledge_management_events BEGIN SELECT RAISE(ABORT,'immutable knowledge management');END;
 `;
+
+// Typed extension of an immutable management entry. No backfill of old notes.
+export const KNOWLEDGE_OUTBOUND_SCHEMA=`
+CREATE TABLE knowledge_outbound_events (
+ event_id TEXT PRIMARY KEY REFERENCES knowledge_management_events(id),
+ blocked INTEGER NOT NULL CHECK(blocked IN (0,1))
+) STRICT;
+CREATE TRIGGER knowledge_outbound_immutable BEFORE UPDATE ON knowledge_outbound_events BEGIN SELECT RAISE(ABORT,'immutable knowledge outbound');END;
+CREATE TRIGGER knowledge_outbound_no_delete BEFORE DELETE ON knowledge_outbound_events BEGIN SELECT RAISE(ABORT,'immutable knowledge outbound');END;
+`;

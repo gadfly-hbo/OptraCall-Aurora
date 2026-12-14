@@ -28,7 +28,7 @@ export function createKnowledgeSourcesClient(fetchRequest:typeof fetch=globalThi
   directory(w:string,options:Partial<KnowledgeSourceQuery>={},signal?:AbortSignal){const q=parseKnowledgeSourceQuery(options),params=new URLSearchParams({kind:q.kind,q:q.q,offset:String(q.offset),limit:String(q.limit)});
    return request('/api/knowledge/sources?'+params,(x):x is KnowledgeSourceDirectory=>{
     if(!v.record(x)||x.contract!=='aurora.knowledge-sources/1'||x.workspaceId!==w||!v.record(x.query)||canonicalJson(x.query)!==canonicalJson(q)||!v.integer(x.totalReadable)||!v.integer(x.matched)||x.matched>x.totalReadable||!Array.isArray(x.items)||x.items.length>q.limit||x.items.length>Math.max(0,x.matched-q.offset))return false;
-    try{if(!x.items.every(item=>v.record(item)&&v.str(item.name)&&!!item.name.trim()&&knowledgeTextLength(item.name)<=255&&v.str(item.label)&&item.label.length<=1000&&parseKnowledgeSourceRef(item.reference).workspaceId===w&&parseKnowledgeSourceRef(item.reference).kind===q.kind)||new Set(x.items.map(item=>canonicalJson(item.reference))).size!==x.items.length)return false;}catch{return false;}
+    try{if(!x.items.every(item=>v.record(item)&&v.str(item.name)&&!!item.name.trim()&&knowledgeTextLength(item.name)<=255&&(item.category===undefined||v.str(item.category))&&v.str(item.label)&&item.label.length<=1000&&parseKnowledgeSourceRef(item.reference).workspaceId===w&&parseKnowledgeSourceRef(item.reference).kind===q.kind)||new Set(x.items.map(item=>canonicalJson(item.reference))).size!==x.items.length)return false;}catch{return false;}
     return x.nextOffset===(q.offset+x.items.length<x.matched?q.offset+x.items.length:null);
    },undefined,signal);
   },

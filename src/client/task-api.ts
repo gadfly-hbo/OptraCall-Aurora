@@ -9,7 +9,7 @@ function reference(value:unknown,w:string,c:string|null):value is TaskReference{
  return c!==null&&v.record(value)&&value.workspaceId===w&&value.caseId===c&&v.id(value.recordId)&&v.integer(value.version)&&value.version>0&&(value.kind==='decision'||value.kind==='case_agreement'||value.kind==='agreement'&&v.id(value.projectId));
 }
 export function taskDetail(value:unknown,w:string,id?:string):value is TaskDetail{
- if(!v.record(value)||value.contract!=='aurora.task-detail/1'||!taskRoot(value.item)||value.item.workspaceId!==w||id&&value.item.id!==id)return false;const item=value.item;
+ if(!v.record(value)||value.contract!=='aurora.task-detail/1'||value.canAssociate!==undefined&&typeof value.canAssociate!=='boolean'||!taskRoot(value.item)||value.item.workspaceId!==w||id&&value.item.id!==id)return false;const item=value.item;
  const parent=(value:unknown,kind:'case'|'project',id:string)=>v.record(value)&&(value.state==='ready'?v.root(value.item)&&value.item.kind===kind&&value.item.workspaceId===w&&value.item.id===id&&(value.item.kind==='case'||value.item.caseId===item.caseId):['missing','unavailable'].includes(String(value.state))&&value.item===null);
  return (item.caseId===null?v.record(value.parent)&&value.parent.state==='none'&&value.parent.item===null:parent(value.parent,'case',item.caseId))&&(item.projectId===null?value.project===null:parent(value.project,'project',item.projectId))
   &&(value.professionalReviewOf===undefined||v.record(value.professionalReviewOf)&&v.id(value.professionalReviewOf.taskId)&&value.professionalReviewOf.taskId!==item.id&&v.id(value.professionalReviewOf.deliveryId)&&v.integer(value.professionalReviewOf.version)&&value.professionalReviewOf.version>0)

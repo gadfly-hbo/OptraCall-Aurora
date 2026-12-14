@@ -16,7 +16,7 @@ export interface KnowledgeSourceSnapshot {
 }
 export interface KnowledgeSourcePreview {contract:'aurora.knowledge-source/1';workspaceId:string;snapshot:KnowledgeSourceSnapshot;body:string|null}
 export interface KnowledgeSourceQuery {kind:'knowledge'|'delivery';q:string;offset:number;limit:number}
-export interface KnowledgeSourceCandidate {reference:KnowledgeSourceRef;name:string;label:string}
+export interface KnowledgeSourceCandidate {category?:string;reference:KnowledgeSourceRef;name:string;label:string}
 export interface KnowledgeSourceDirectory {contract:'aurora.knowledge-sources/1';workspaceId:string;query:KnowledgeSourceQuery;totalReadable:number;matched:number;items:KnowledgeSourceCandidate[];nextOffset:number|null}
 export interface KnowledgeSources {
  directory(workspaceId:string,query?:Partial<KnowledgeSourceQuery>):KnowledgeSourceDirectory;
