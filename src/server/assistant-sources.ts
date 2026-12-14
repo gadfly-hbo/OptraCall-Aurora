@@ -53,7 +53,13 @@ export async function collectSources(api:RootCommands,w:string,thread:Thread){
    for(const a of activity.slice(0,15))add('activity:'+a.id,a.title,a.path,'metadata',{action:a.action,at:a.recordedAt});
   }catch(e){unavailable('summary','本人待处理与近期记录',e);}
  }
- const rights=new Map<string,boolean>();
+ const rights=new Map<string,boolean>(),provided=new Set<string>();
+ // Material and goal resolution can yield. Recheck transitive restrictions
+ // synchronously at the point of use, including inside the draft transaction.
+ function verifyAccess(){
+  if(canonical(api.assistant.read(thread.conversation).scope)!==canonical(scope))throw new RootCommandError('REVISION_CONFLICT');
+  for(const object of provided)if(api.knowledge.management.view(w,object).state.outboundBlocked)throw new RootCommandError('REVISION_CONFLICT');
+ }
  function localOnly(object:string,version:number):boolean{
   const key=object+':'+version;
   if(rights.has(key))return rights.get(key)!;
@@ -64,6 +70,7 @@ export async function collectSources(api:RootCommands,w:string,thread:Thread){
   const ok=(s.sources??[]).every(x=>x.reference.kind==='knowledge'&&x.origin.kind==='knowledge'&&localOnly(x.reference.id,x.reference.version))&&
     (s.materials??[]).every(x=>x.origin?.kind!=='package'&&x.reference.kind!=='delivery'&&
       (x.reference.kind!=='knowledge'||localOnly(x.reference.id,x.reference.version)));
+  if(ok)provided.add(object);
   rights.set(key,ok);return ok;
  }
  function knowledge(object:string,version:number){
@@ -218,5 +225,5 @@ export async function collectSources(api:RootCommands,w:string,thread:Thread){
  }
  if(scope.temporary)add('temporary','本对话补充材料','','full',scope.temporary);
  for(const g of productGuides)add('guide:'+g.id,g.title+' · '+g.version,'/help?guide='+g.id+'&version='+g.version,'full',{title:g.title,summary:g.summary,steps:g.steps});
- return {title,stale,catalog,allowed,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:digest([t,scope,allowed.map(x=>[x.key,x.digest])])};
+ return {title,stale,catalog,allowed,verifyAccess,reviewedBaseline,mirrorsSaved,baseline:digest([t,baseline]),digest:digest([t,scope,allowed.map(x=>[x.key,x.digest])])};
 }

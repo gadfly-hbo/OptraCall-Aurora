@@ -5,6 +5,7 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {openWorkspaceStore} from '../../src/server/storage.ts';
+import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';
 import {collectSources} from '../../src/server/assistant-sources.ts';
 import {turnTools,applyBrief,explicitAttribute} from '../../src/server/assistant-tools.ts';
 
@@ -61,7 +62,7 @@ test('A04 task suggestion survives one exact baseline review, never a competing 
  const actor={kind:'local' as const,id:'local:118',name:'本机'},w=store.workspace.id;
  const api=store.forActor(actor),base=()=>({workspaceId:w,operationId:randomUUID()});
  const model=api.modelSettings.save({...base(),actorId:actor.id,expectedRevision:0,model:'sample',provider:'openai',route:'official'});
- for(const changed of ['body','reason','task','scope','none']){
+ for(const changed of ['body','reason','task','scope','during','commit','none']){
   const task=api.createTask({...base(),name:'回访'+changed,initialBrief:{body:'已确认',references:[],providedBy:''}});
   const id=task.id,body='说明书第二版';
   const write=(expectedDraftRevision:number,baseTaskRevision:number,baseVersion:number,value=body,reason='')=>
@@ -85,10 +86,43 @@ test('A04 task suggestion survives one exact baseline review, never a competing 
   if(changed==='task')api.tasks.update({...base(),id,expectedRevision:now.revision,priority:'low'});
   if(changed==='scope')api.assistant.edit(c,api.assistant.read(c).revision,{input:'',scope:thread.scope});
   if(changed==='none'){await apply();await apply();}
-  else await assert.rejects(apply());
+  else if(changed==='during'){
+   const inflight=apply();
+   api.assistant.edit(c,api.assistant.read(c).revision,{input:'',scope:thread.scope});
+   await assert.rejects(inflight,{code:'REVISION_CONFLICT'});
+  }else if(changed==='commit'){
+   const writer:typeof api.briefs={...api.briefs,saveMaterialDraft(input,options){
+    api.assistant.edit(c,api.assistant.read(c).revision,{input:'',scope:thread.scope});
+    return api.briefs.saveMaterialDraft(input,options);
+   }};
+   await assert.rejects(applyBrief({...api,briefs:writer},w,c,op,suggestion.id,suggestion.text),{code:'REVISION_CONFLICT'});
+   assert.equal(api.assistant.turns(c)[0]!.suggestions[0]!.state,'pending');
+  }else await assert.rejects(apply());
   const b=api.briefs.view(w,id);
   assert.equal(b.current?.version,2);assert.equal(b.current?.body,body);
   assert.equal(b.draft?.body,changed==='none'?'仅为编辑稿':changed==='body'?'保留另一稿':body);
   assert.equal(b.draft?.revision,saved.draft!.revision+(changed==='none'?2:1));
+  if(changed==='none')assert.match(tool.description,/brief.*当前任务.*task.*新建任务/u);
  }
+});
+
+test('A03 withdrawal while resolving a supplemental goal prevents returning earlier knowledge',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'aurora-rights-')),store=openWorkspaceStore(dir);
+ t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});
+ const actor={kind:'local' as const,id:'local:118',name:'本机'},w=store.workspace.id;
+ const api=store.forActor(actor),base=()=>({workspaceId:w,operationId:randomUUID()});
+ const model=api.modelSettings.save({...base(),actorId:actor.id,expectedRevision:0,model:'sample',provider:'openai',route:'official'});
+ const g=api.goals.write({...base(),action:'create',name:'复购',purpose:'目标用途',criterion:'合成目标',scope:'',period:''}).definition;
+ const id=randomUUID(),c=randomUUID(),op=randomUUID();
+ await api.knowledge.confirm({...base(),id,baseVersion:0,expectedRevision:0,expectedVersion:0,
+  snapshot:{...emptyKnowledgeSnapshot(),name:'口径',body:'仅用于已授权读取',source:'合成'},reason:''});
+ const initial=api.assistant.create(c,{kind:'knowledge',object:id,version:1});
+ const thread=api.assistant.edit(c,1,{input:'核对',scope:{...initial.scope,include:['goal:'+g.id+':1']}});
+ const context=await collectSources(api,w,thread);
+ api.assistant.begin(c,thread.revision,op,model,context.digest);
+ const tool=turnTools(api,w,thread,op,context).find(x=>x.name==='aurora_search_sources')!;
+ const inflight=tool.run({query:'knowledge:'+id+':1',offset:'0'});
+ api.knowledge.management.write({...base(),id,action:'restrict',expectedRevision:1,expectedVersion:1,baseVersion:1,text:''});
+ await assert.rejects(inflight,{code:'REVISION_CONFLICT'});
+ assert.equal(api.assistant.turns(c)[0]!.sources.length,0);
 });

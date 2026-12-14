@@ -72,6 +72,7 @@ export function assistantHandler(api:RootCommands,w:string,actorId:string,sessio
   if(previous.some(x=>x.state==='done'&&!history.some(y=>y.operationId===x.operationId)))reject(409,'HISTORY');
   const saved=api.modelSettings.read();
   if(!saved||saved.revision!==modelRevision)reject(409,'MODEL');
+  context.verifyAccess();
   const tools=turnTools(api,w,thread,operationId,context,selection);
   const systemPrompt=prompt+'\n当前对象类型 '+thread.target.kind+'，讨论版本 '+thread.target.version+
    '，上下文 '+(thread.target.part??'本地记录')+'。记录截至 '+new Date().toISOString()+
@@ -184,6 +185,7 @@ export function assistantHandler(api:RootCommands,w:string,actorId:string,sessio
    const item=turn?.suggestions.find(s=>s.id===x.candidate);
    if(!turn||!item||item.state!=='pending'||['brief','selection'].includes(item.kind))return clash();
    const context=await collectSources(api,w,thread);
+   context.verifyAccess();
    if(context.stale||context.digest!==turn.range||context.baseline!==item.baseline)clash();
   }else if(action==='prepared'){
    keys('operationId','candidate');

@@ -33,7 +33,7 @@ export interface BriefCommands {
   history(workspaceId:string,id:string,before?:number):BriefHistory;
   caseAgreementUsage(workspaceId:string,caseId:string,recordId:string,version:number):BriefCaseAgreementUsage;
   agreementUsage(workspaceId:string,projectId:string,recordId:string,version:number):BriefAgreementUsage;
-  saveMaterialDraft(input:BriefDraftInput,options?:{signal?:AbortSignal;checkCurrent?:boolean}):Promise<BriefReceipt>;
+  saveMaterialDraft(input:BriefDraftInput,options?:{signal?:AbortSignal;checkCurrent?:boolean;verify?:()=>void}):Promise<BriefReceipt>;
   saveMaterialVersion(input:BriefSaveInput,options?:{signal?:AbortSignal}):Promise<BriefReceipt>;
   saveDraft(input:BriefDraftInput):BriefReceipt;
   save(input:BriefSaveInput):BriefReceipt;
