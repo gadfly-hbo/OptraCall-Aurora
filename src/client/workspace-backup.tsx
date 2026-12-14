@@ -8,7 +8,7 @@ import type {BackupCounts,BackupPreview,WorkspacePersonal} from '../shared/backu
 
 const labels:Record<keyof BackupCounts,string>={
  cases:'Case',tasks:'任务',goals:'目标',knowledge:'知识',versions:'知识版本',operations:'操作记录',drafts:'说明书草稿',
- contents:'已保存文件',bytes:'文件字节',threads:'助手会话',sessions:'Pi 原生记录',unavailable:'缺原生记录',
+ contents:'已保存文件',bytes:'已存文件总字节',threads:'助手会话',sessions:'Pi 原生记录',unavailable:'缺原生记录',
  damaged:'缺失或损坏文件',pendingFiles:'待核文件操作',receipts:'接收映射',pending:'待核请求',pins:'个人关注',reminders:'提醒偏好'
 };
 function Counts({value}:{value:BackupCounts}){
@@ -127,7 +127,9 @@ export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean
    <div className="dialog-body">
     <dl className="backup-meta"><dt>来源空间</dt><dd>{review.workspace.name} · {review.workspace.id}</dd>
      <dt>备份时间</dt><dd>{formatWorkspaceTime(review.createdAt)}</dd><dt>来源版本</dt><dd>Aurora · 数据库 {review.schema}</dd>
-     <dt>文件字节</dt><dd>{review.incoming.bytes.toLocaleString()} bytes</dd></dl>
+     <dt>备份包大小</dt><dd>{review.file.size.toLocaleString()} bytes</dd>
+     <dt>已存文件总字节</dt><dd>{review.incoming.bytes.toLocaleString()} bytes</dd></dl>
+    <p className="small muted">备份包还包含数据库和清单。已存文件只统计本地保存的文件内容。</p>
     {review.current.damaged>0&&<p role="alert">当前有 {review.current.damaged} 份文件缺失或损坏，已从当前可读文件数扣除。</p>}
     <h3>将恢复的范围</h3><Counts value={review.incoming}/>
     <details><summary>查看当前本地范围</summary><Counts value={review.current}/></details>

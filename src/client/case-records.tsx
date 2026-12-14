@@ -73,11 +73,15 @@ export function useCaseRecordSnapshot(item: CaseRoot | null) {
   const [view, update] = useState<CaseRecordsView | null>(null);
   const setView = (next: CaseRecordsView) => update(old => old && old.item.workspaceId === next.item.workspaceId
     && old.item.id === next.item.id && old.item.revision > next.item.revision ? old : next);
-  const current = item ? view && view.item.id === item.id && view.item.workspaceId === item.workspaceId && view.item.revision > item.revision ? view.item : item : null;
-  return {view, setView, current};
+  // A second form can open before the directory or records have reloaded.
+  // Carry only the confirmed root forward. Never rebase an already open draft.
+  const [committed, setCommitted] = useState<CaseRoot | null>(null);
+  const current = [item, view?.item, committed].reduce<CaseRoot | null>((latest, root) =>
+    root && root.id === item?.id && root.workspaceId === item.workspaceId && (!latest || root.revision > latest.revision) ? root : latest, null);
+  return {view, setView, current, setCommitted};
 }
 
-export function useCaseRecordUI({view, setView}: ReturnType<typeof useCaseRecordSnapshot>, current: CaseRoot | null, actorName: string, changed: () => void, recoveryKey: string,prepareTask?: (record:CaseRecord)=>void) {
+export function useCaseRecordUI({view, setView, setCommitted}: ReturnType<typeof useCaseRecordSnapshot>, current: CaseRoot | null, actorName: string, changed: () => void, recoveryKey: string,prepareTask?: (record:CaseRecord)=>void) {
   const [error, setError] = useState<ManagementClientError | null>(null);
   const [reload, setReload] = useState(0), [request, setRequest] = useState<Request | null>(null);
   const [reader, setReader] = useState<{ id: string; version?: number } | null>(null);
@@ -102,7 +106,7 @@ export function useCaseRecordUI({view, setView}: ReturnType<typeof useCaseRecord
   const open = (next: Request) => { setReader(null); setRequest(next); setNotice(''); };
   const read = (id: string, version?: number) => { setRequest(null); setReader(version === undefined ? { id } : { id, version }); };
   function close() { setRequest(null); setReader(null); requestAnimationFrame(() => { if (document.activeElement === document.body) document.getElementById('main-content')?.focus({ preventScroll: true }); }); }
-  const dialogs = current && <>{request && <RecordForm key={`${request.action}.${request.record?.id ?? request.recovery?.pending?.operationId ?? request.kind}`} item={current} actorName={actorName} request={request} onClose={close} onContextChanged={fresh => { setView(fresh); changed(); }} onSaved={() => { close(); retry(); changed(); setNotice('记录已实际保存。'); }}/>} {reader && <RecordReader key={`${reader.id}.${reader.version ?? 'history'}`} workspaceId={current.workspaceId} caseId={current.id} recordId={reader.id} version={reader.version} onClose={close} onRead={read} onSelect={selected => {
+  const dialogs = current && <>{request && <RecordForm key={`${request.action}.${request.record?.id ?? request.recovery?.pending?.operationId ?? request.kind}`} item={current} actorName={actorName} request={request} onClose={close} onContextChanged={fresh => { setView(fresh); changed(); }} onSaved={root => { setCommitted(old => old && old.id===root.id && old.workspaceId===root.workspaceId && old.revision>root.revision ? old : root); close(); retry(); changed(); setNotice('记录已实际保存。'); }}/>} {reader && <RecordReader key={`${reader.id}.${reader.version ?? 'history'}`} workspaceId={current.workspaceId} caseId={current.id} recordId={reader.id} version={reader.version} onClose={close} onRead={read} onSelect={selected => {
     const latest = view?.records.find(r => r.id === selected.id);
     if (latest) open({ action: 'select_summary', kind: 'feedback', record: latest, preview: selected, selectedVersion: selected.version });
   }}/>}</>;
@@ -156,7 +160,7 @@ export function CaseRecordSections({ control }: { control: Controller }) {
   })}</div><aside className="stack side-column"><RecordSummary control={control}/><Panel title="记录、采纳和执行分开"><div className="card-body small muted">更正、替代或撤回保留原文和关系。准备任务草稿不会自动创建任务、外发或改变业务结果。</div></Panel></aside></div>;
 }
 
-function RecordForm({ item, actorName, request: req, onClose, onSaved, onContextChanged }: { item: CaseRoot; actorName: string; request: Request; onClose(): void; onSaved(): void; onContextChanged(fresh: CaseRecordsView): void }) {
+function RecordForm({ item, actorName, request: req, onClose, onSaved, onContextChanged }: { item: CaseRoot; actorName: string; request: Request; onClose(): void; onSaved(root: CaseRoot): void; onContextChanged(fresh: CaseRecordsView): void }) {
   const [initial] = useState<Draft>(() => {
     if (req.recovery) return req.recovery;
     const prefix = `${item.workspaceId}.${item.id}.${req.kind}.${req.action}.${req.record?.id ?? 'new'}`;
@@ -230,10 +234,10 @@ function RecordForm({ item, actorName, request: req, onClose, onSaved, onContext
     if (!operation) return;
     setBusy(true); setFailure(null);
     try {
-      if (unknown) await api.resolveRecord(item.workspaceId, item.id, operation);
-      else await api.writeRecord(item.workspaceId, item.id, operation);
+      const receipt = unknown ? await api.resolveRecord(item.workspaceId, item.id, operation)
+        : await api.writeRecord(item.workspaceId, item.id, operation);
       clearPending(operation); try { localStorage.removeItem(sourceKey); } catch { /* Saved business receipt is authoritative. */ }
-      onSaved();
+      onSaved(receipt.item);
     } catch (e) {
       const error = e instanceof ManagementClientError ? e : new ManagementClientError('OUTCOME_UNKNOWN');
       const unresolved = error.code === 'OUTCOME_UNKNOWN' || (unknown && !error.knownUnapplied);

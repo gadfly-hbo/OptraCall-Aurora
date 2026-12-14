@@ -128,6 +128,7 @@ if(alive.current)setBusy(false);
 }
 }
  const locked=busy||!!attempted.current,originalFrozen=!!pending||dispatched.current;
+ const missing=selections.find(s=>selected.includes(s.index)&&s.action==='revise'&&(!s.baseline||!s.reason.trim()));
 function change(index:number,patch:Partial<KnowledgeReceptionSelection>){
 if(!locked)setSelections(rows=>rows.map(s=>s.index===index?{...s,
 ...patch}:s));
@@ -241,7 +242,9 @@ change(s.index,{action,
 id:crypto.randomUUID(),
 baseline:null,
 relation:action==='derive'?'derived':s.snapshot?'adapted':'original'});
-}}><option value="new">建立新本地知识</option><option value="revise">修订已有准确本地版</option><option value="derive">明确另建派生知识</option></select></label>{s.action==='revise'&&<><button type="button" className="btn secondary small" disabled={locked} onClick={()=>setPicker(s.index)}>选择待修订的准确知识版</button>{s.baseline&&<p className="muted small">原所选基准：{s.id} · v{s.baseline.version} · revision {s.baseline.revision} · {s.baseline.fingerprint}</p>}{s.baseline&&basisState==='loading'&&<p role="status">正在读取原准确修订基准…</p>}{s.baseline&&basisState==='failed'&&<p role="alert" className="callout warning"><span>{originalFrozen?'原准确修订基准暂不可核对；原请求与可能已提交的结果保持，请先核对原接收结果。':'原准确修订基准暂不可核对；原选择保持，未派发接收。'}</span><button className="text-link" onClick={()=>setBasisRetry(n=>n+1)}>重试读取准确基准</button></p>}{s.baseline&&basisState==='changed'&&<p role="alert" className="callout warning">{originalFrozen?'原准确修订基准已有后续变化；原请求保持，请先核对原接收结果，不换版或重发。':'原准确修订基准已发生变化；保留所选旧版比较，请明确重新选择当前基准。'}</p>}{base&&<p>本地基准：{base.version.snapshot.name} · v{base.version.version} · revision {s.baseline?.revision}。{originalFrozen?'原版保持；本次实际保存结果请核对原回执。':'原版保持，本次明确确认才追加。'}</p>}</>}
+}}><option value="new">建立新本地知识</option><option value="revise">修订已有准确本地版</option><option value="derive">明确另建派生知识</option></select></label>{s.action==='revise'&&<><button type="button" className="btn secondary small" disabled={locked} onClick={()=>setPicker(s.index)}>选择待修订的准确知识版</button>
+ {selected.includes(s.index)&&!locked&&origin&&<p className="small muted">同一来路的同一版本若内容不同，接收时将保留冲突，不会覆盖原知识。</p>}
+ {s.baseline&&<p className="muted small">原所选基准：{s.id} · v{s.baseline.version} · revision {s.baseline.revision} · {s.baseline.fingerprint}</p>}{s.baseline&&basisState==='loading'&&<p role="status">正在读取原准确修订基准…</p>}{s.baseline&&basisState==='failed'&&<p role="alert" className="callout warning"><span>{originalFrozen?'原准确修订基准暂不可核对；原请求与可能已提交的结果保持，请先核对原接收结果。':'原准确修订基准暂不可核对；原选择保持，未派发接收。'}</span><button className="text-link" onClick={()=>setBasisRetry(n=>n+1)}>重试读取准确基准</button></p>}{s.baseline&&basisState==='changed'&&<p role="alert" className="callout warning">{originalFrozen?'原准确修订基准已有后续变化；原请求保持，请先核对原接收结果，不换版或重发。':'原准确修订基准已发生变化；保留所选旧版比较，请明确重新选择当前基准。'}</p>}{base&&<p>本地基准：{base.version.snapshot.name} · v{base.version.version} · revision {s.baseline?.revision}。{originalFrozen?'原版保持；本次实际保存结果请核对原回执。':'原版保持，本次明确确认才追加。'}</p>}</>}
  {s.action==='derive'?<button type="button" className="btn secondary small" disabled={locked} onClick={()=>void prepareAdaptation(s.index,'derived')}>编辑派生内容</button>:<label>接收关系<select aria-label={`第${s.index+1}项接收关系`} disabled={locked} value={s.relation} onChange={e=>{
 if(e.target.value==='adapted')void prepareAdaptation(s.index,'adapted');
 else change(s.index,{relation:'original',
@@ -258,7 +261,9 @@ summary:e.target.value}})}/></label></section>}
  {(preview?.bodyPreview!==null&&preview?.bodyPreview!==undefined||base)&&<details><summary>核对原准确版与本次内容</summary>{base&&<><h3>原本地准确版（只读）</h3><MarkdownDocument text={base.version.snapshot.body} prefix={`reception-base-${s.index}`}/></>}<h3>本次外部正文预览</h3><MarkdownDocument text={preview?.bodyPreview??'原准确正文当前暂不可预览。'} prefix={`reception-next-${s.index}`}/><p className="muted small">片段仅供预览；保存使用已核对的完整原始字节，外部内容版不作为本地版号。</p></details>}{base&&item&&<ReceptionMetadataComparison before={base.version.snapshot} after={s.snapshot??{...projectKnowledgeDelivery(item,preview?.bodyPreview??''),
 owner:base.version.snapshot.owner}}/>}{item&&<details><summary>原声明与精度（完整保留）</summary><pre>{JSON.stringify(item.snapshot,null,2)}</pre><p>维护者、外部确认、未知分类及精度有效期按原声明保留，不自动成为本地负责人、制度或今日生效。</p></details>}</section>;
 })}
- <p className="knowledge-local-note">本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。</p></div><footer className="dialog-footer"><button className="btn secondary" onClick={close}>{busy?'取消后续并保留原操作':'取消'}</button>{pending&&<button className="btn secondary" disabled={busy||!verified} onClick={()=>void submit(true)}>核对知识原结果</button>}<button className="btn primary" disabled={busy||editorFailed||!verified||!selected.length||selections.some(s=>selected.includes(s.index)&&(s.action==='revise'&&(!s.baseline||!s.reason.trim()||!pending&&!basisReady(s))||s.snapshot&&(!s.snapshot.name.trim()||!s.snapshot.body.trim())))} onClick={()=>void submit(false)}>{pending?'续办原知识接收':`确认接收 ${selected.length} 项知识`}</button></footer>
+ <p className="knowledge-local-note">本次只接收勾选知识；坏项单独回执，好项可继续。所选材料范围沿预检清单；未选择知识不会自动建立。</p></div><footer className="dialog-footer">
+ {!locked&&missing&&<small role="status">第{missing.index+1}项 · {missing.baseline?'请填写本次说明，说明修订原因。':'请选择待修订的准确知识版。'}</small>}
+ <button className="btn secondary" onClick={close}>{busy?'取消后续并保留原操作':'取消'}</button>{pending&&<button className="btn secondary" disabled={busy||!verified} onClick={()=>void submit(true)}>核对知识原结果</button>}<button className="btn primary" disabled={busy||editorFailed||!verified||!selected.length||selections.some(s=>selected.includes(s.index)&&(s.action==='revise'&&(!s.baseline||!s.reason.trim()||!pending&&!basisReady(s))||s.snapshot&&(!s.snapshot.name.trim()||!s.snapshot.body.trim())))} onClick={()=>void submit(false)}>{pending?'续办原知识接收':`确认接收 ${selected.length} 项知识`}</button></footer>
  {picker!==null&&<KnowledgeSourcePicker workspaceId={workspaceId} initial={[]} single onClose={()=>{
 picking.current++;
 setPicker(null);
