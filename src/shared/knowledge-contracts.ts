@@ -26,7 +26,7 @@ export interface KnowledgeDirectory {contract:'aurora.knowledge-directory/1';wor
 export interface KnowledgeSearchHit {id:string;version:number;name:string;category:KnowledgeCategory;summary:string;owner:string|null;tags:string[];fingerprint:string;management:KnowledgeManagementState;snippet:{text:string;start:number;end:number;unit:'unicode-code-points'}|null}
 export interface KnowledgeSearch {contract:'aurora.knowledge-search/1';workspaceId:string;query:KnowledgeQuery;totalReadable:number;matchedAssets:number;matchedVersions:number;items:KnowledgeSearchHit[];nextOffset:number|null}
 export interface KnowledgeDetail {contract:'aurora.knowledge-version/1';item:KnowledgeAsset;version:KnowledgeVersion}
-export type KnowledgeVersionSummary=Omit<KnowledgeVersion,'snapshot'> & {name:string};
+export type KnowledgeVersionSummary=Omit<KnowledgeVersion,'snapshot'> & {name:string;category:string};
 export interface KnowledgeHistory {contract:'aurora.knowledge-history/1';item:KnowledgeAsset;versions:KnowledgeVersionSummary[];next:number|null}
 export interface KnowledgeNameCheck {contract:'aurora.knowledge-name-check/1';workspaceId:string;name:string;excludeId:string;matched:number}
 export interface KnowledgeCommands {

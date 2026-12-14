@@ -1,3 +1,4 @@
+import {outboundBlocked} from './knowledge-outbound.ts';
 import {randomUUID} from 'node:crypto';import type {DatabaseSync,SQLOutputValue} from 'node:sqlite';
 import type {KnowledgeAsset,KnowledgeDetail} from '../shared/knowledge-contracts.ts';
 import {parseKnowledgeManagement} from '../shared/knowledge-management-contracts.ts';
@@ -7,25 +8,29 @@ import type {LocalActor} from '../shared/root-contracts.ts';import type {RootErr
 type Row=Record<string,SQLOutputValue>;
 // Node25 text reads terminate at embedded NUL; decode stored UTF-8 bytes explicitly.
 const text=(value:SQLOutputValue|undefined)=>value instanceof Uint8Array?Buffer.from(value).toString('utf8'):String(value);
-const eventColumns='id,workspace_id,knowledge_id,asset_revision,base_version,action,CAST(text AS BLOB) text,archived,retired,CAST(retirement_note AS BLOB) retirement_note,actor_id,actor_name,recorded_at,operation_id';
+const eventColumns='id,workspace_id,knowledge_id,asset_revision,base_version,action,CAST(text AS BLOB) text,archived,retired,CAST(retirement_note AS BLOB) retirement_note,actor_id,actor_name,recorded_at,operation_id,(SELECT blocked FROM knowledge_outbound_events WHERE event_id=knowledge_management_events.id) outbound_change';
 interface Port {workspaceId:string;actor:LocalActor;scope(w:unknown):void;uuid(x:unknown):string;fail(code:RootErrorCode):never;operation<T extends RootStoredResult>(id:string,input:object,fn:()=>T):T;get(w:string,id:string):KnowledgeAsset;version(w:string,id:string,n:number):KnowledgeDetail}
 export function createKnowledgeManagement(db:DatabaseSync,p:Port):KnowledgeManagementCommands{
  const w=p.workspaceId;
  function read<T>(fn:()=>T):T{const own=!db.isTransaction;if(own)db.exec('BEGIN');try{const result=fn();if(own)db.exec('COMMIT');return result;}catch(e){if(own&&db.isTransaction)try{db.exec('ROLLBACK');}catch{try{db.close();}catch{}p.fail('STORAGE_UNKNOWN');}throw e;}}
- const state=(row:Row|undefined):KnowledgeManagementState=>({archived:row?.archived===1,retired:row?.retired===1,retirementNote:row?.retirement_note===undefined||row.retirement_note===null?null:text(row.retirement_note)});
- function current(id:string){return state(db.prepare('SELECT archived,retired,CAST(retirement_note AS BLOB) retirement_note FROM knowledge_management_events WHERE workspace_id=? AND knowledge_id=? ORDER BY asset_revision DESC LIMIT 1').get(w,id));}
- function event(row:Row):KnowledgeManagementEvent{return {id:String(row.id),workspaceId:w,knowledgeId:String(row.knowledge_id),revision:Number(row.asset_revision),version:Number(row.base_version),action:row.action as KnowledgeManagementEvent['action'],text:text(row.text),state:state(row),actor:{kind:'local',id:String(row.actor_id),name:String(row.actor_name)},recordedAt:String(row.recorded_at),operationId:String(row.operation_id)};}
+ const state=(row:Row|undefined):KnowledgeManagementState=>({...(row&&outboundBlocked(db,w,String(row.knowledge_id),Number(row.asset_revision))?{outboundBlocked:true}:{}),archived:row?.archived===1,retired:row?.retired===1,retirementNote:row?.retirement_note===undefined||row.retirement_note===null?null:text(row.retirement_note)});
+ function current(id:string){return state(db.prepare('SELECT knowledge_id,asset_revision,archived,retired,CAST(retirement_note AS BLOB) retirement_note FROM knowledge_management_events WHERE workspace_id=? AND knowledge_id=? ORDER BY asset_revision DESC LIMIT 1').get(w,id));}
+ function event(row:Row):KnowledgeManagementEvent{return {id:String(row.id),workspaceId:w,knowledgeId:String(row.knowledge_id),revision:Number(row.asset_revision),version:Number(row.base_version),action:row.outbound_change===1?'restrict':row.outbound_change===0?'unrestrict':row.action as KnowledgeManagementEvent['action'],text:text(row.text),state:state(row),actor:{kind:'local',id:String(row.actor_id),name:String(row.actor_name)},recordedAt:String(row.recorded_at),operationId:String(row.operation_id)};}
  return {
   view(space,id){p.scope(space);return read(()=>({contract:'aurora.knowledge-management/1',workspaceId:w,id,item:p.get(w,id),state:current(id)}));},
   write(value,signal){p.scope(value?.workspaceId);let input;try{input=parseKnowledgeManagement(value);}catch(e){if(e instanceof KnowledgeInputError)p.fail('INVALID_INPUT');throw e;}
    return p.operation(input.operationId,{action:'knowledge-management',input},()=>{
     signal?.throwIfAborted();const before=p.get(w,input.id);if(before.revision!==input.expectedRevision||before.currentVersion!==input.expectedVersion)p.fail('REVISION_CONFLICT');p.version(w,input.id,input.baseVersion);
     const prior=current(input.id),next={...prior};if(input.action==='archive')next.archived=true;if(input.action==='unarchive')next.archived=false;if(input.action==='retire'){next.retired=true;next.retirementNote=input.text;}if(input.action==='restore'){next.retired=false;next.retirementNote=null;}
+    const policy=input.action==='restrict'||input.action==='unrestrict';
+    if(input.action==='restrict')next.outboundBlocked=true;
+    if(input.action==='unrestrict')delete next.outboundBlocked;
     const changed=!!input.text||next.archived!==prior.archived||next.retired!==prior.retired||next.retirementNote!==prior.retirementNote;
     const receipt=(item:KnowledgeAsset,event:KnowledgeManagementEvent|null):KnowledgeManagementReceipt=>({contract:'aurora.knowledge-management-receipt/1',workspaceId:w,id:input.id,operationId:input.operationId,action:input.action,expectedRevision:input.expectedRevision,expectedVersion:input.expectedVersion,baseVersion:input.baseVersion,text:input.text,changed,item,state:next,event});
     if(!changed)return receipt(before,null);if(before.revision===Number.MAX_SAFE_INTEGER)p.fail('INVALID_STATE');const at=new Date().toISOString(),revision=before.revision+1,id=randomUUID();
     if(db.prepare('UPDATE knowledge_assets SET revision=?,updated_at=? WHERE workspace_id=? AND id=? AND revision=?').run(revision,at,w,input.id,before.revision).changes!==1)p.fail('REVISION_CONFLICT');
-    db.prepare('INSERT INTO knowledge_management_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(id,w,input.id,revision,input.baseVersion,input.action,input.text,Number(next.archived),Number(next.retired),next.retirementNote,p.actor.id,p.actor.name,at,input.operationId);
+    db.prepare('INSERT INTO knowledge_management_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(id,w,input.id,revision,input.baseVersion,policy?'note':input.action,input.text,Number(next.archived),Number(next.retired),next.retirementNote,p.actor.id,p.actor.name,at,input.operationId);
+    if(policy)db.prepare('INSERT INTO knowledge_outbound_events(event_id,blocked) VALUES(?,?)').run(id,Number(!!next.outboundBlocked));
     return receipt(p.get(w,input.id),event(db.prepare('SELECT '+eventColumns+' FROM knowledge_management_events WHERE id=?').get(id)!));
    });
   },

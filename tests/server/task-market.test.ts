@@ -100,7 +100,7 @@ test('market unknown persists an exact publication, recovers by reading original
 });
 test('market migrates exact schema 30 without replacing the existing task',t=>{
  const f=fixture(t),db=new DatabaseSync(join(f.dir,'aurora.sqlite'));
- db.exec('DROP TABLE market_receipts;DROP TABLE market_intents;PRAGMA user_version=30');db.close();
+ db.exec('DROP TABLE knowledge_outbound_events;DROP TABLE market_receipts;DROP TABLE market_intents;PRAGMA user_version=30');db.close();
  const r=f.reopen();
  assert.equal(r.collaboration.view(f.input.workspaceId,f.input.id).item.name,'验证回执');
  assert.deepEqual(r.market.view(f.input.id).events,[]);

@@ -49,7 +49,8 @@ export function provisionStore(db:DatabaseSync,p:Port){
  function item(asset:string,s:Extract<Selection,{action:'publish'}>,route:string,checked:CheckRelease):ReleasedItem{
   const {version:v}=p.knowledge.version(w,asset,s.version);
   if(v.fingerprint!==s.fingerprint)p.fail('REVISION_CONFLICT');
-  if(p.knowledge.management.view(w,asset).state.retired)p.fail('FORBIDDEN');
+  const policy=p.knowledge.management.view(w,asset).state;
+  if(policy.retired||policy.outboundBlocked)p.fail('FORBIDDEN');
   const k=v.snapshot;
   // No implied permission to redistribute linked files, third-party declarations or handoff originals.
   if((k.originals.length||k.source.trim()||k.sources?.length||k.materials?.length)&&!checked(route,s))p.fail('FORBIDDEN');

@@ -93,7 +93,7 @@ test('CLOUD0 save offline, verify, replay exact ACK, protect owner and revision,
  assert.equal((await (await issue(make('verify',7))).json()).state,'denied');
  assert.equal((await read()).verifiedNow,false);
  const db=new DatabaseSync(join(dataDir,'aurora.sqlite'),{readOnly:true});
- try{assert(hasExpectedSchema(db,31));for(const row of db.prepare('SELECT * FROM root_operations').all()){
+ try{assert(hasExpectedSchema(db,32));for(const row of db.prepare('SELECT * FROM root_operations').all()){
   const s=JSON.stringify(row);assert(!s.includes(secret)&&!s.includes(file));
  }}finally{db.close();}
 });
@@ -143,7 +143,7 @@ test('CLOUD0 migration 28 preserves existing workspace, original requests and as
  const c=store.forActor(actor).createCase({workspaceId,operationId,name:'保留原件'});
  store.close();
  const db=new DatabaseSync(join(dir,'aurora.sqlite'));
- db.exec('DROP TABLE market_receipts;DROP TABLE market_intents;DROP TABLE cloud_catalogues;DROP TABLE cloud_knowledge;DROP TABLE cloud_connections;PRAGMA user_version=28');
+ db.exec('DROP TABLE knowledge_outbound_events;DROP TABLE market_receipts;DROP TABLE market_intents;DROP TABLE cloud_catalogues;DROP TABLE cloud_knowledge;DROP TABLE cloud_connections;PRAGMA user_version=28');
  assert(hasExpectedSchema(db,28));db.close();
  store=openWorkspaceStore(dir);
  const api=store.forActor(actor);assert.deepEqual(api.operationResult(workspaceId,operationId),c);

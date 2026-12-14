@@ -28,3 +28,54 @@ test('KM08 invalid scope, forged actor/time/unknown fields, blank required notes
 test('KM08 schema refuses null retirement reason and Unicode notes retain embedded NUL without truncating bytes',async t=>{
  const {r,w,dir,input,command}=await fixture(t),note=r.knowledge.management.write(command('note','\u0000明确说明😀'));assert.equal(note.text,'\u0000明确说明😀');assert.equal(r.knowledge.management.history(w,input.id).events[0]!.text,note.text);const reason='\u0000停用完整原因😀',retired=r.knowledge.management.write(command('retire',reason));assert.equal(retired.event!.text,reason);assert.equal(retired.state.retirementNote,reason);assert.equal(r.knowledge.management.view(w,input.id).state.retirementNote,reason);assert.equal(r.knowledge.directory(w).items[0]!.management.retirementNote,reason);const db=new DatabaseSync(join(dir,'aurora.sqlite'));t.after(()=>db.close());db.exec('PRAGMA foreign_keys=ON;BEGIN');try{db.prepare('UPDATE knowledge_assets SET revision=4 WHERE workspace_id=? AND id=?').run(w,input.id);assert.throws(()=>db.prepare('INSERT INTO knowledge_management_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(randomUUID(),w,input.id,4,1,'retire','停用说明',0,1,null,actor.id,actor.name,new Date().toISOString(),randomUUID()),/CHECK constraint/);}finally{db.exec('ROLLBACK');}assert.equal(r.knowledge.get(w,input.id).revision,3);
 });
+
+test('B03 explicit asset policy survives management and content revisions, replay, conflict and reopen',async t=>{
+ const {r,w,input,command,dir,s,first}=await fixture(t),m=r.knowledge.management;
+ const stale=command('unrestrict'),request=command('restrict'),receipt=m.write(request);
+ assert.equal(receipt.state.outboundBlocked,true);
+ assert.throws(()=>m.write(stale),{code:'REVISION_CONFLICT'});
+ m.write(command('archive'));
+ await r.knowledge.confirm({...input,operationId:randomUUID(),expectedRevision:3,expectedVersion:1,baseVersion:1,snapshot:{...input.snapshot,body:'新版'},reason:'新增'});
+ assert.equal(m.view(w,input.id).state.outboundBlocked,true);
+ assert.deepEqual(r.knowledge.version(w,input.id,1).version,first.version);
+ assert.equal(r.knowledge.directory(w,{archive:'all'}).items[0]?.management.outboundBlocked,true);
+ const release=command('unrestrict');s.close();
+ const again=openWorkspaceStore(dir);try{
+  const api=again.forActor(actor).knowledge.management;
+  assert.equal(api.view(w,input.id).state.outboundBlocked,true);
+  assert.equal(api.write(release).state.outboundBlocked,undefined);
+  assert.deepEqual(api.write(request),receipt);
+  assert.deepEqual(api.history(w,input.id).events.map(e=>[e.action,!!e.state.outboundBlocked]),[['unrestrict',false],['archive',true],['restrict',true]]);
+ }finally{again.close();}
+});
+
+test('B03 genuine schema 31 shape upgrades without reinterpreting old notes and refuses rollback of policy',async t=>{
+ const {r,s,dir,w,input,command}=await fixture(t);
+ const note=r.knowledge.management.write(command('note','内部标记-不外发'));
+ s.close();
+ const file=join(dir,'aurora.sqlite'),db=new DatabaseSync(file);
+ const {hasExpectedSchema}=await import('../../src/server/root-schema.ts');
+ db.exec('DROP TABLE knowledge_outbound_events;PRAGMA user_version=31');
+ assert(hasExpectedSchema(db,31));db.close();
+ const upgraded=openWorkspaceStore(dir);t.after(()=>upgraded.close());
+ const api=upgraded.forActor(actor),m=api.knowledge.management;
+ assert.deepEqual(m.view(w,input.id).item,note.item);
+ assert.equal(m.view(w,input.id).state.outboundBlocked,undefined);
+ const current=new DatabaseSync(file),old=join(dir,'prior.sqlite');
+ t.after(()=>current.close());
+ assert(hasExpectedSchema(current,32));
+ current.prepare('VACUUM INTO ?').run(old);
+ const prior=new DatabaseSync(old);t.after(()=>prior.close());
+ const {protectOperations}=await import('../../src/server/backup-snapshot.ts');
+ protectOperations(current,prior);
+ const request={...input,expectedRevision:2,expectedVersion:1,baseVersion:1,action:'restrict' as const,text:'',operationId:randomUUID()};
+ const {snapshot,reason,...policy}=request;
+ current.exec("CREATE TRIGGER reject_policy BEFORE INSERT ON knowledge_outbound_events BEGIN SELECT RAISE(ABORT,'test rollback');END;");
+ assert.throws(()=>m.write(policy),/test rollback/);
+ assert.equal(api.operationResult(w,policy.operationId),null);
+ assert.deepEqual(m.view(w,input.id).item,note.item);
+ current.exec('DROP TRIGGER reject_policy');
+ m.write(policy);
+ assert.throws(()=>protectOperations(current,prior),{code:'OPERATIONS_CHANGED'});
+ assert.throws(()=>current.exec('DELETE FROM knowledge_outbound_events'),/immutable/);
+});

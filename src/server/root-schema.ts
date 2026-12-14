@@ -7,7 +7,7 @@ import {BUSINESS_MATERIAL_SCHEMA} from './business-material-schema.ts';
 import {MATERIAL_SCHEMA} from './material-schema.ts';
 import {GOAL_MANAGEMENT_SCHEMA} from './goal-management-schema.ts';
 import {KNOWLEDGE_RECEPTION_SCHEMA} from './knowledge-reception-schema.ts';
-import {KNOWLEDGE_MANAGEMENT_SCHEMA} from './knowledge-management-schema.ts';
+import {KNOWLEDGE_MANAGEMENT_SCHEMA,KNOWLEDGE_OUTBOUND_SCHEMA} from './knowledge-management-schema.ts';
 import {migrateKnowledgePackageSchema} from './knowledge-package-schema.ts';
 import {KNOWLEDGE_SCHEMA} from './knowledge-schema.ts';
 import {KNOWLEDGE_SOURCE_SCHEMA} from './knowledge-source-schema.ts';
@@ -26,7 +26,7 @@ import { CASE_RECORD_SCHEMA } from './case-record-schema.ts';
 import { TASK_SCHEMA } from './task-schema.ts';
 import {migrateTaskAlignmentSchema} from './task-alignment-schema.ts';
 
-export const SCHEMA_VERSION = 31;
+export const SCHEMA_VERSION = 32;
 export const WORKSPACE_SCHEMA = `CREATE TABLE workspaces (
   singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
   id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),
@@ -215,6 +215,7 @@ export function hasExpectedSchema(db: DatabaseSync, version: number): boolean {
       if(version>=29)reference.exec(CLOUD_SCHEMA);
       if(version>=30)reference.exec(PROVISION_SCHEMA);
       if(version>=31)reference.exec(MARKET_SCHEMA);
+      if(version>=32)reference.exec(KNOWLEDGE_OUTBOUND_SCHEMA);
       expected.set(version, signature(reference));
     } finally { reference.close(); }
   }

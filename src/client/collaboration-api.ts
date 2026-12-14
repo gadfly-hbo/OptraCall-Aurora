@@ -54,7 +54,7 @@ export function createCollaborationClient(fetchRequest:typeof fetch=globalThis.f
   materials:(w:string,t:string,h:string,ids:string[],signal?:AbortSignal)=>request(`/api/tasks/${t}/collaboration/handoffs/${h}/materials`,(x):x is {items:{contentId:string;state:'ready'|'unavailable'}[]}=>v.record(x)&&x.contract==='aurora.handoff-materials/1'&&Array.isArray(x.items)&&x.items.length===ids.length&&new Set(x.items.map(r=>v.record(r)?r.contentId:null)).size===ids.length&&x.items.every(r=>v.record(r)&&ids.includes(String(r.contentId))&&['ready','unavailable'].includes(String(r.state))),undefined,signal),
   write,
   async resolve(i:CollaborationInput){route(i);const found=await request(`/api/operations/${i.operationId}`,(x):x is {state:'committed'|'not_found';item:CollaborationReceipt|null}=>v.record(x)&&x.contract==='aurora.operation/1'&&(x.state==='committed'&&receipt(x.item,i)||x.state==='not_found'&&x.item===null));if(found.item)return found.item;
-   try{return await write(i);}catch(e){if(e instanceof ManagementClientError&&['INVALID_INPUT','FORBIDDEN','NOT_FOUND','PARENT_CLOSED','INVALID_STATE','REVISION_CONFLICT','OPERATION_CONFLICT','MATERIAL_UNAVAILABLE','REQUIREMENTS_CONFIRMATION','ACTIVE_EXECUTOR','INVALID_REFERENCE','HANDOFF_CONFLICT'].includes(e.code))e.knownUnapplied=true;throw e;}
+   try{return await write(i);}catch(e){if(e instanceof ManagementClientError&&['INVALID_INPUT','FORBIDDEN','NOT_FOUND','PARENT_CLOSED','INVALID_STATE','REVISION_CONFLICT','OPERATION_CONFLICT','OUTBOUND_BLOCKED','MATERIAL_UNAVAILABLE','REQUIREMENTS_CONFIRMATION','ACTIVE_EXECUTOR','INVALID_REFERENCE','HANDOFF_CONFLICT'].includes(e.code))e.knownUnapplied=true;throw e;}
   },
  };
 }

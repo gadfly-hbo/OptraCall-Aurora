@@ -27,8 +27,8 @@ function Upstream({state,disabled,prepare}:{state:KnowledgeManagementDraft;disab
   </>}
  </section>;
 }
-export const knowledgeManagementLabels:Record<KnowledgeManagementAction,string>={note:'记录知识管理说明',archive:'归档收起',unarchive:'取消归档',retire:'停用知识',restore:'恢复使用'};
-const descriptions:Record<KnowledgeManagementAction,string>={note:'只追加管理说明，不修改确认正文或制造新内容版。',archive:'仅从默认目录收起；准确版本、原件与已有引用保持。',unarchive:'重新显示在默认目录；不会恢复云授权或改变停用状态。',retire:'记录不再适用的说明；不删除原文，也不表示云端已撤回。',restore:'恢复本地使用；不恢复任何已撤回的云权限。'};
+export const knowledgeManagementLabels:Record<KnowledgeManagementAction,string>={restrict:'禁止外发',unrestrict:'解除禁止外发',note:'记录知识管理说明',archive:'归档收起',unarchive:'取消归档',retire:'停用知识',restore:'恢复使用'};
+const descriptions:Record<KnowledgeManagementAction,string>={restrict:'对这条知识的所有版本生效，包括以后确认的版本。保留本地阅读与历史，已发副本不会收回，已有云授权须另行撤回。',unrestrict:'允许所有版本重新参加外发核对，不会自动发送、发布或恢复授权。',note:'只追加管理说明，不修改确认正文或制造新内容版。',archive:'仅从默认目录收起；准确版本、原件与已有引用保持。',unarchive:'重新显示在默认目录；不会恢复云授权或改变停用状态。',retire:'记录不再适用的说明；不删除原文，也不表示云端已撤回。',restore:'恢复本地使用；不恢复任何已撤回的云权限。'};
 const known=(e:unknown)=>e instanceof ManagementClientError&&['INVALID_INPUT','FORBIDDEN','NOT_FOUND','INVALID_STATE','REVISION_CONFLICT','OPERATION_CONFLICT'].includes(e.code);
 export function KnowledgeManagementForm({initial,draftKey,onClose,onSaved,verified}:{initial:KnowledgeManagementDraft;draftKey:string;onClose():void;onSaved(receipt:KnowledgeManagementReceipt):void;verified:boolean}){
  const [state,setState]=useState(initial),ref=useRef(state),alive=useRef(true),abort=useRef(new AbortController()),[latest,setLatest]=useState<KnowledgeManagementView|null>(null),[readFailed,setReadFailed]=useState(false),[tick,setTick]=useState(0),[storageFailed,setStorageFailed]=useState(false),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);const pending=state.pendingOperation!==null;
@@ -54,7 +54,7 @@ export function KnowledgeManagementForm({initial,draftKey,onClose,onSaved,verifi
   <strong>{state.name}</strong><p className="muted small">所看准确 v{state.baseVersion}；本稿提交基准 v{state.expectedVersion}。操作管理整份知识，保留所有原内容版。</p>
   {message&&<p role="alert" className="callout warning">{message}</p>}
   {storageFailed&&<button type="button" className="btn secondary small" onClick={()=>persist(ref.current)}>重试保存管理稿</button>}
-  {readFailed?<p role="alert" className="callout warning">当前管理状态暂不可核对，原稿保持。<button type="button" className="text-link" onClick={()=>setTick(x=>x+1)}>重试当前管理状态</button></p>:!latest?<p role="status">正在核对当前知识与管理状态…</p>:<p className="muted small">当前{latest.state.archived?'已归档':'未归档'} · {latest.state.retired?'已停用':'未停用'} · 确认版 v{latest.item.currentVersion}</p>}
+  {readFailed?<p role="alert" className="callout warning">当前管理状态暂不可核对，原稿保持。<button type="button" className="text-link" onClick={()=>setTick(x=>x+1)}>重试当前管理状态</button></p>:!latest?<p role="status">正在核对当前知识与管理状态…</p>:<p className="muted small">当前{latest.state.archived?'已归档':'未归档'} · {latest.state.retired?'已停用':'未停用'}{latest.state.outboundBlocked?' · 禁止外发':''} · 确认版 v{latest.item.currentVersion}</p>}
   {changed&&!pending&&<section className="callout warning" aria-label="管理操作基准变化"><p>当前已有新的内容或管理记录。说明不会自动覆盖或换基准。</p><button type="button" className="btn secondary small" disabled={busy} onClick={()=>{if(persist({...ref.current,expectedRevision:latest!.item.revision,expectedVersion:latest!.item.currentVersion}))setMessage('已明确使用新基准，原说明和所看准确版保持；仍须点击保存。');}}>已核对当前状态，保留说明使用新基准</button></section>}
   {state.action==='note'&&<Upstream state={state} disabled={busy||pending} prepare={text=>persist({...ref.current,text})}/>}
   <label className="field"><span>管理说明{!['note','retire'].includes(state.action)&&<small>可选</small>}</span><textarea name="knowledgeManagementText" rows={state.action==='note'?5:3} required={['note','retire'].includes(state.action)} maxLength={20000} value={state.text} disabled={busy||pending} onChange={e=>persist({...ref.current,text:e.target.value})}/></label>

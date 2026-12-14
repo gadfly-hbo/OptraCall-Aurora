@@ -70,7 +70,7 @@ function candidateKey(w:string,r:TaskFormRequest){
 export function hasCandidateDraft(w:string,r:TaskFormRequest){
  return !!r.candidateId&&readTaskDraft(candidateKey(w,r),(v):v is Draft=>draft(v,w)).state!=='absent';
 }
-export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onChooseTask}:{request:TaskFormRequest;directory:ManagementDirectory;onClose():void;onSaved(item:TaskRoot):void;refreshDirectory():void;onChooseTask?(task:TaskDetail):void}){
+export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onChooseTask,onAssociate}:{request:TaskFormRequest;directory:ManagementDirectory;onClose():void;onSaved(item:TaskRoot):void;refreshDirectory():void;onChooseTask?(task:TaskDetail):void;onAssociate?(task:TaskDetail):void}){
  const w=directory.workspace.id,mode=request.mode;
  const editorId=useRef(crypto.randomUUID());
  const [pending,setPending]=useState<Pending|null>(()=>request.pendingId?readTaskPending(w).items.find(p=>p.payload.operationId===request.pendingId)??null:null);
@@ -154,7 +154,21 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onC
  const originalProject=root?.projectId?directory.projects.find(p=>p.id===root.projectId):null;
  const newWork=(mode==='create'||mode==='associate'||mode==='restore')&&(!!values.caseId&&(!currentCase||currentCase.status==='closed')||mode==='associate'&&!values.caseId);
  const field=(key:keyof Fields,label:string,kind='text')=><label className="field"><span>{label}</span>{kind==='textarea'?<textarea name={key} value={values[key]} rows={key==='reason'?4:3} onChange={e=>change(key,e.target.value)} required={key==='reason'&&(mode==='terminate'||mode==='restore'||correction)}/>:<input name={key} type={kind} value={values[key]} onChange={e=>change(key,e.target.value)} maxLength={key==='name'?200:undefined} required={key==='name'}/>}</label>;
- return <Dialog title={title} wide={mode==='create'||mode==='edit'} onClose={onClose} busy={saving} description={mode==='create'?'名称即可保存正式独立任务，Case 可稍后关联。未提交草稿不等于正式 Task，也不会外发。':mode==='associate'?'仅为可核无外部痕迹的独立任务首次关联主 Case，保留原身份和准确要求。':mode==='edit'?'只调整本地管理属性，不改状态、执行者或外部约定。主 Case 已固定；原Project只保留历史来源。':mode==='terminate'?'保留 Task 与全部历史，此动作不表示任何外部执行已经停止。':'恢复到待完善阶段，重新核对要求；不会自动外发或生成外部承接。'}>
+ const associationHint=root?.caseId?'主 Case 已固定，不能改挂。':!request.task?.canAssociate?
+  (root&&!['draft','ready'].includes(root.status)?'当前状态不允许关联。仅待完善或待外发的独立任务可首次关联。':'仅可首次关联来源可核、未准备交接且无协作记录的独立任务。'):
+  conflict||revision!==root?.revision?'任务已有变化，请核对后重新打开。':
+  storageFailed||ordinaryUnreadable?'草稿未核对，请先恢复本机存储。':
+  ownerEdited||referenceEdited||JSON.stringify(values)!==JSON.stringify(basis)?'请先保存任务信息，再关联 Case。':'';
+ function associate(){
+  if(associationHint||!request.task||!onAssociate)return;
+  // Only discard this window's untouched edit placeholder, never another editor's draft.
+  try{
+   if(localStorage.getItem(ordinaryKey)!==ordinaryRaw.current)throw Error();
+   localStorage.removeItem(ordinaryKey);
+  }catch{setStorageFailed(true);return;}
+  onAssociate(request.task);
+ }
+ return <Dialog title={title} wide={mode==='create'||mode==='edit'} onClose={onClose} busy={saving} description={mode==='create'?'名称即可保存正式独立任务，Case 可稍后关联。未提交草稿不等于正式 Task，也不会外发。':mode==='associate'?'仅为可核无外部痕迹的独立任务首次关联主 Case，保留原身份和准确要求。':mode==='edit'?'只调整本地管理属性，不改状态、执行者或外部约定。历史项目仅保留来源。':mode==='terminate'?'保留 Task 与全部历史，此动作不表示任何外部执行已经停止。':'恢复到待完善阶段，重新核对要求；不会自动外发或生成外部承接。'}>
   <form onSubmit={e=>{void submit(e);}}><div className={`dialog-body task-form ${mode==='associate'?'task-association-form':''}`}>
    {request.origin&&ordinaryRead.state==='ready'&&!pending&&<p className="callout">已恢复此准确来源的本机原草稿；本次准备内容没有覆盖已有输入。</p>}
    {ordinaryUnreadable&&!pending&&<p role="alert" className="callout warning">原草稿暂不可读，原始记录保持，未用空表单覆盖。当前输入可复制保留，恢复浏览器存储后再继续。</p>}
@@ -163,6 +177,7 @@ export function TaskForm({request,directory,onClose,onSaved,refreshDirectory,onC
    {pending&&<div className="callout warning"><p>原请求已保全。请核对该原操作，不必重新填写或提交。</p><button type="button" className="btn secondary" disabled={saving} onClick={()=>{void submit();}}>核对原保存结果</button></div>}
    {conflict&&<section className="callout warning"><h3>{mode==='associate'?'任务或主 Case 已有变化':'任务已有变化'}</h3>{mode==='associate'&&currentCase&&<p>当前主 Case：{currentCase.name} · {currentCase.status==='closed'?'已结束':'未结束'}。{currentCase.background} {currentCase.expectedOutcome} 请核对后再选择当前基准。</p>}<div className="task-conflict-copy">{[{title:'当前已保存',name:conflict.name,owner:conflict.owner?.name??'待指定',dueDate:conflict.dueDate??'未指定日期',priority:conflict.priority,purpose:conflict.purpose,summary:conflict.summary},{title:'我的输入',...values}].map(side=><section key={side.title}><h4>{side.title}</h4><dl>{(['name','owner','dueDate','priority','purpose','summary'] as const).map(key=><div key={key}><dt>{{name:'名称',owner:'负责人',dueDate:'期望日期',priority:'优先级',purpose:'用途',summary:'摘要'}[key]}</dt><dd>{side[key]||'未填写'}</dd></div>)}</dl></section>)}</div><button type="button" className="btn secondary small" onClick={rebase}>以当前基准继续编辑</button></section>}
    <fieldset disabled={saving||!!pending} className="task-form-fields">
+    {mode==='edit'&&root&&<p className="field-hint">{associationHint||'当前为独立任务，关联后主 Case 将固定。'} {!root.caseId&&onAssociate&&<button type="button" className="btn secondary small" disabled={!!associationHint} onClick={associate}>前往关联 Case</button>}</p>}
     {mode==='create'&&<>{field('name','任务名称')}{duplicate}<div className="form-grid"><label className="field"><span>主 Case · 可选</span><select name="caseId" value={values.caseId} onChange={e=>change('caseId',e.target.value)}><option value="">独立任务 · 暂不关联 Case</option>{values.caseId&&!currentCase&&<option value={values.caseId}>原 Case 暂不可读 · {values.caseId}</option>}{cases.map(c=><option key={c.id} value={c.id}>{c.name}{c.status==='closed'?' · 已结束':''}</option>)}</select></label>{strategyField}</div><p className="field-hint">未指定策略也可推进；独立任务不要求 Case 先存在。关联后主 Case 固定。</p><button type="button" className="text-link" onClick={()=>setCreateCase(true)}>没有合适的 Case？轻建一个 Case</button>{initial.followupOf&&<p className="callout">关联后续草稿。原任务及完成记录继续保留，不复制交接、交付、验收或日期。</p>}</>}
     {mode==='create'&&<>{decisionWarning&&<p className="callout warning">{decisionWarning}</p>}{agreement&&agreement.kind==='agreement'&&agreement.projectId!==values.projectId&&<p className="callout warning">项目归属已变化，原项目约定的准确选择仍保留。请核对或明确移除，不会自动替换。</p>}{sourceError&&<p className="callout warning">Case共同约定暂不可读，不自动补入或替换。原准确选择和草稿保留。</p>}</>}
     {mode==='create'&&<>{reviewOf&&<div className="callout"><strong>准确来源：原交付 v{reviewOf.version}</strong><p>打开草稿不创建任务或执行审阅；正式保存才建立关联。原件权限及人工验收分别管理。</p><a className="text-link" href={`/tasks/${reviewOf.taskId}?tab=delivery&delivery=${reviewOf.deliveryId}&version=${reviewOf.version}`}>阅读原准确交付</a>{reviewFailed&&<p role="alert">审阅来源暂不可核，原稿保留；关闭后可从原交付重新打开。</p>}{reviewCheck&&reviewCheck.revision!==reviewOf.expectedRevision&&<><p>原 Task 已变化，请核对后继续。</p><button type="button" className="text-link" disabled={saving||!!pending} onClick={()=>setReviewOf({...reviewOf,expectedRevision:reviewCheck.revision})}>已核对审阅来源，保留本稿继续</button></>}</div>}{field('owner','负责人 · 可选')}<label className="field"><span>行动说明／Brief · 可稍后补充</span><textarea name="initialBriefBody" rows={3} value={initialBody} maxLength={200000} onChange={e=>setInitialBody(e.target.value)}/><small>可直接粘贴完整 Markdown，不自动复制 Case 背景；首存 v1 不代表外发合格。</small></label></>}

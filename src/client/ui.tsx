@@ -78,6 +78,7 @@ export function savePreference(key: string, value: unknown): boolean {
 export const errorText: Record<string, string> = {
   INVALID_INPUT:'请核对必填内容、完整日期和所选范围。当前输入已保留。',
   PROJECT_RETIRED: 'Project活跃写入已退役，请在Case中继续；原历史与操作定位已保留。',
+  OUTBOUND_BLOCKED:'所选知识或原件已禁止外发。请取消勾选受限材料，或在知识管理中核对限制后重新选择。',
   MATERIAL_UNAVAILABLE:'所选准确材料暂不可读，当前选择与原件保留；核对后再准备或登记提供。',
   REQUIREMENTS_CONFIRMATION:'请核对说明书的交付与验收表达，并由负责人明确判断可理解性。',
   ACTIVE_EXECUTOR:'原有效委托仍在继续；改派须先核对原委托结束及旧资格处置。',
