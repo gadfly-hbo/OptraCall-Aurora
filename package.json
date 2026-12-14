@@ -11,6 +11,7 @@
     "preinstall": "node scripts/check-node.mjs",
     "dev": "node --watch src/server/main.ts",
     "start": "node dist/server/main.mjs",
+    "start:model-trial": "node dist/server/main.mjs --model-trial",
     "typecheck": "tsc --noEmit",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "test": "node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs",

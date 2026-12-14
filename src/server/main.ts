@@ -1,10 +1,32 @@
-import { resolve } from 'node:path';
+import { mkdtempSync, realpathSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { dedicatedOpenAIFile } from './host-credential.ts';
 import { fileURLToPath } from 'node:url';
 import { loadConfig } from './config.ts';
 import { startLocalHost } from './local-host.ts';
 
-export async function runLocalHost(): Promise<void> {
-  const host = await startLocalHost(loadConfig());
+type LaunchProfile = 'standard' | 'product' | 'model-trial';
+
+function launchOptions(profile: LaunchProfile): Parameters<typeof startLocalHost>[0] {
+  if (profile === 'standard') return loadConfig();
+  if (profile === 'model-trial') {
+    return {
+      dataDir: mkdtempSync(join(realpathSync(tmpdir()), 'aurora-model-trial-')),
+      host: '127.0.0.1', port: 0,
+      modelEnvironment: { AURORA_OPENAI_CREDENTIAL_FILE: dedicatedOpenAIFile() },
+      cloudEnvironment: {},
+    };
+  }
+  const environment = {
+    ...process.env,
+    AURORA_OPENAI_CREDENTIAL_FILE: process.env.AURORA_OPENAI_CREDENTIAL_FILE ?? dedicatedOpenAIFile(),
+  };
+  return { ...loadConfig(), modelEnvironment: environment, cloudEnvironment: environment };
+}
+
+export async function runLocalHost(profile: LaunchProfile = 'standard'): Promise<void> {
+  const host = await startLocalHost(launchOptions(profile));
   let stopping = false;
   const stop = (): void => {
     if (stopping) return;
@@ -24,7 +46,13 @@ export async function runLocalHost(): Promise<void> {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  void runLocalHost().catch(() => {
+  const args = process.argv.slice(2);
+  const start = async (): Promise<void> => {
+    if (!args.length) return runLocalHost();
+    if (args.length === 1 && args[0] === '--model-trial') return runLocalHost('model-trial');
+    throw new Error('Unsupported launch arguments.');
+  };
+  void start().catch(() => {
     process.stderr.write(`${JSON.stringify({ event: 'error', code: 'HOST_START_FAILED', message: 'Aurora local host could not start. Check configuration, storage, and port availability.' })}\n`);
     process.exitCode = 1;
   });
