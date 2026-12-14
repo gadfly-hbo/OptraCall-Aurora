@@ -137,10 +137,12 @@ syncBuiltinESMExports();`);
   const reopened=entry('启动',{env:localizedEnv}); assert.equal(reopened.status,0,reopened.stdout); assert.equal(JSON.parse(reopened.stdout.trim()).workspace,workspace);
   assert.equal(entry('启动').status,0); // a Chinese/UTC creator must match a C/default observer
   {const stopped=entry('停止');assert.equal(stopped.status,0,stopped.stdout+stopped.stderr);}
-  for(const ref of ['',join(root,'missing')]){
+  const dedicated=join(credentials,'openai.key');
+  const alternate=join(credentials,'OpenAI.key');
+  for(const [ref,compatible] of [['',dedicated],[join(root,'missing'),existsSync(alternate)?alternate:dedicated]]){
     const overridden=entry('启动',{env:{...env,AURORA_OPENAI_CREDENTIAL_FILE:ref,
       AURORA_COMPATIBLE_MODEL:'sample',AURORA_COMPATIBLE_BASE_URL:'https://example.invalid',
-      AURORA_COMPATIBLE_CREDENTIAL_FILE:join(credentials,'openai.key')}});
+      AURORA_COMPATIBLE_CREDENTIAL_FILE:compatible}});
     assert.equal(overridden.status,0);
     const view=await (await fetch(`http://127.0.0.1:${port}/api/workspace/model`)).json();
     assert.deepEqual(view.routes.map(r=>r.available),[false,false]);
