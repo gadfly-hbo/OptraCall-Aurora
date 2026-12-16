@@ -7,6 +7,8 @@ import {contract,digest,ensure,replayMarket,uuid,type MarketEvent,type SignedEve
 
 export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
  const {publisher,anchor}=ch.connection;
+ // Leave time for GitHub to sign after local validation. Never treat expiry as a release.
+ const margin=120000;
  async function gate(){
   await ch.verify();
   return ch.activation();
@@ -83,7 +85,7 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
   ensure(rows.length&&(!state.active||eligible));
   const dir=folder(job),pending=entry(dir,state.head);
   const owned=state.worker===publisher&&owns(dir,agent,rows);
-  const usable=owned&&!state.stopping&&clock()<state.until&&current;
+  const usable=owned&&!state.stopping&&clock()+margin<state.until&&current;
   return {input:usable?await input(dir,usable):null,output:usable?directory(dir,'output-'+usable.sha):null,
    job,title:current?.event.message,head:state.head,owned,started:state.started,
    until:state.until,stopping:state.stopping,offer:state.offer,
@@ -100,6 +102,9 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
   else if(saved)throw Error('PENDING');
   const kind=action==='retry'?saved!.event.kind:action;
   ensure(actions.some(a=>a===kind));
+  const beforeCommit=()=>{
+   if(kind!=='claim'&&kind!=='stopped'&&clock()+margin>=state.until)throw Error('LEASE_ENDING');
+  };
   let data:string|undefined;
   let handoff=state.active;
   if(kind==='claim'){
@@ -109,7 +114,7 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
    ensure(state.worker===publisher&&owns(dir,agent,rows));
    if(kind==='stopped')ensure(state.stopping);
    else{
-    ensure(!state.stopping&&clock()<state.until);
+    ensure(!state.stopping);beforeCommit();
     if(kind==='start')ensure(!state.started);
     else if(kind==='adopt'){
      const offer=rows.find(r=>r.event.kind==='propose'&&r.event.handoff===state.offer);
@@ -132,13 +137,17 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
   // Validate the proposed transition before reserving this exact parent.
   const at=new Date(clock()).toISOString();
   replayMarket(job,publisher,anchor,[...rows,{actor:publisher,login:ch.connection.login,sha:digest(event.operation).slice(0,40),parent:head,verified:true,at,event}]);
+  beforeCommit();
   if(!saved)store(join(dir,head+'.json'),JSON.stringify({agent,event,data}));
   try{
-   const sha=await ch.append(event,head,data);
+   const sha=await ch.append(event,head,data,beforeCommit);
    const after=await status(agent,job);
    ensure(after.events.some(e=>e.sha===sha&&e.operation===event.operation));
    return after;
-  }catch{throw Error('UNKNOWN');}
+  }catch(error){
+   if(error instanceof Error&&error.message==='LEASE_ENDING')throw error;
+   throw Error('UNKNOWN');
+  }
  }
  return {list,status,act};
 }
@@ -178,11 +187,12 @@ function delivery(dir:string){
  const {title,summary,kind,body}=spec;
  ensure(typeof title==='string'&&title.trim()&&title.length<=200&&typeof summary==='string'&&summary.length<=20000);
  ensure(typeof body==='string'&&body.trim()&&['stage','final'].includes(kind));
+ ensure(!body.startsWith('\uFEFF')&&[title,body,summary].every(s=>!/[\u0000\uD800-\uDFFF]/u.test(s)));
  ensure(Array.isArray(spec.files)&&spec.files.length<=64);
  const names=new Set<string>();
  let total=0;
  const files=spec.files.map(name=>{
-  ensure(typeof name==='string'&&name.trim()===name&&name.length>0&&name.length<=255&&!/^[.]|[/\\:\x00-\x1f]/.test(name));
+  ensure(typeof name==='string'&&name.trim()===name&&name.length>0&&name.length<=255&&!/^[.]|[/\\:\x00-\x1f\x7f\uD800-\uDFFF]/u.test(name));
   const key=name.normalize('NFC').toLowerCase();
   ensure(!names.has(key)&&key!=='delivery.json');names.add(key);
   const buf=bytes(join(dir,name),700000-total);

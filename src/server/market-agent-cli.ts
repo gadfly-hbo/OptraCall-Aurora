@@ -26,6 +26,6 @@ try{
  console.log(JSON.stringify(await run()));
 }catch(error){
  const code=error instanceof Error?error.message:'';
- console.error(['UNKNOWN','PENDING','USAGE','NOT_CONFIGURED','MARKET_CONFLICT','MARKET_ACCOUNT','MARKET_UNAVAILABLE'].includes(code)?code:'CHECK_CONNECTION_AND_ORIGINAL');
+ console.error(['LEASE_ENDING','UNKNOWN','PENDING','USAGE','NOT_CONFIGURED','MARKET_CONFLICT','MARKET_ACCOUNT','MARKET_UNAVAILABLE'].includes(code)?code:'CHECK_CONNECTION_AND_ORIGINAL');
  process.exitCode=1;
 }

@@ -12,10 +12,10 @@ function fixture(t:import('node:test').TestContext){
  const job=randomUUID(),anchor='1'.repeat(40),handoff=randomUUID();
  const rows:SignedEvent[]=[],payloads=new Map<string,string>();
  let now=Date.now();
- const time=()=>now;
+ const time=()=>now,since=now-60000;
  const ch={
   connection:{publisher:31,repositoryId:'R_abc',repo:'test/market',anchor,login:'example'},
-  async verify(){},async activation(){return now-60000;},async jobs(){return [job];},
+  async verify(){},async activation(){return since;},async jobs(){return [job];},
   async read(){return structuredClone(rows);},async download(r:SignedEvent){return payloads.get(r.sha)!;},
   async append(event:MarketEvent,parent:string,data?:string){
    assert.equal(parent,rows.at(-1)?.sha??anchor);
@@ -29,7 +29,7 @@ function fixture(t:import('node:test').TestContext){
   files:[{name:'input.txt',sizeBytes:1,base64:'NQ==',sha256:digest('5')}]});
  const publish=(target:number|null=null)=>ch.append({contract,job,operation:randomUUID(),handoff,kind:'publish',attempt:0,target,message:'sample',digest:digest(source)},anchor,source);
  const agent=(name='one')=>marketAgent(ch,join(root,name),time);
- return {job,rows,agent,ch,publish,payloads,source,advance:()=>{now+=86400001;}};
+ return {job,rows,agent,ch,publish,payloads,source,advance:(ms=86400001)=>{now+=ms;}};
 }
 test('agent discovery checks activation, active target and signature',async t=>{
  const f=fixture(t),a=f.agent();const head=await f.publish(31);
@@ -112,7 +112,7 @@ test('agent uploads only nominated originals, protects unknown delivery and refu
  const done=await a.act('codex','retry',f.job,start,pending.operation);
  const sent=JSON.parse(f.payloads.get(done.head)!);
  assert.deepEqual(sent.files,[{name:'ok.txt',sha256:digest('5'),base64:'NQ==',sizeBytes:1}]);
- await writeFileSync(file,'5'); assert.rejects(a.act('codex','deliver',f.job,done.head));
+ writeFileSync(file,'5'); await assert.rejects(a.act('codex','deliver',f.job,done.head));
 });
 test('agent explicitly adopts new requirements in a fresh folder',async t=>{
  const f=fixture(t),a=f.agent(),head=await f.publish();
@@ -147,4 +147,44 @@ test('near-limit escaped delivery survives unknown write and reopens from the jo
  f.ch.append=async()=>{throw Error('unconfirmed');};
  await assert.rejects(a.act('codex','deliver',f.job,start.head),/UNKNOWN/);
  assert.equal((await a.status('codex',f.job)).pending?.kind,'deliver');
+});
+
+test('agent reserves time before signed expiry, even for a pending renew',async t=>{
+ const f=fixture(t),a=f.agent(),head=await f.publish();
+ const v=await a.act('codex','claim',f.job,head);
+ f.ch.append=async()=>{throw Error('offline');};
+ await assert.rejects(a.act('codex','renew',f.job,v.head),/UNKNOWN/);
+ f.advance(86400000-500);
+ const pending=(await a.status('codex',f.job)).pending!;
+ await assert.rejects(a.act('codex','retry',f.job,v.head,pending.operation),/LEASE_ENDING/);
+ assert.equal(f.rows.length,2);
+});
+test('late validation rejects a write after slow material retrieval',async t=>{
+ const f=fixture(t),a=f.agent(),head=await f.publish();
+ const v=await a.act('codex','claim',f.job,head),download=f.ch.download;
+ f.ch.download=async r=>{f.advance(86400000-500);return download(r);};
+ await assert.rejects(a.act('codex','start',f.job,v.head),/LEASE_ENDING/);
+ assert.equal(f.rows.length,2);
+});
+test('agent refuses delivery content the publisher could reject or decode differently',async t=>{
+ const f=fixture(t),a=f.agent(),head=await f.publish();
+ const v=await a.act('codex','claim',f.job,head);
+ const s=await a.act('codex','start',f.job,v.head);
+ const bad='bad\x7f.txt';writeFileSync(join(s.output!,bad),'ok');
+ for(const invalid of [{body:'\ufeffbody'},{body:'\ud800'},{summary:'\udfff'},{title:'\udfff'},{title:'\0x'},{files:[bad]}]){
+  writeFileSync(join(s.output!,'delivery.json'),JSON.stringify({title:'ok',kind:'final',body:'ok',summary:'ok',files:[],...invalid}));
+  await assert.rejects(a.act('codex','deliver',f.job,s.head),/MARKET_CONFLICT/);
+  assert.equal(f.rows.length,3);
+ }
+});
+
+test('agent rechecks lease after the channel resolves its exact ref',async t=>{
+ const f=fixture(t),a=f.agent(),head=await f.publish();
+ const v=await a.act('codex','claim',f.job,head);
+ const channel:import('../../src/server/market-github.ts').AgentChannel=f.ch;
+ channel.append=async(_event,_parent,_data,guard)=>{
+  f.advance(86400000-500);guard?.();throw Error('would have sent');
+ };
+ await assert.rejects(a.act('codex','renew',f.job,v.head),/LEASE_ENDING/);
+ assert.equal(f.rows.length,2);
 });

@@ -12,7 +12,7 @@ export interface Channel {
  verify():Promise<void>;
  lookup(login:string):Promise<number>;
  read(job:string):Promise<SignedEvent[]>;
- append(event:MarketEvent,head:string,data?:string):Promise<string>;
+ append(event:MarketEvent,head:string,data?:string,beforeCommit?:()=>void):Promise<string>;
  download(row:SignedEvent):Promise<string>;
 }
 // Product-only instance metadata. Keys stay with the logged-in GitHub CLI user.
@@ -154,7 +154,7 @@ export function githubChannel(connection:MarketConnection):Channel & AgentChanne
    ensure(u.login.toLowerCase()===account.toLowerCase()&&Number.isSafeInteger(u.id)&&['User','Bot'].includes(u.type));
    return u.id;
   },
-  async append(event,head,data){
+  async append(event,head,data,beforeCommit){
    validateEvent(event);
    const ref=branch(event.job);
    ensure(uuid(event.operation)&&event.digest===(data?digest(data):null));
@@ -167,6 +167,7 @@ export function githubChannel(connection:MarketConnection):Channel & AgentChanne
    }else ensure(head===r.ref.target.oid);
    const additions=[{path:'event.json',contents:encode(JSON.stringify(event))}];
    if(data)additions.push({path:'data/'+event.operation,contents:encode(data)});
+   beforeCommit?.();
    const result=await request('graphql',{query:mutation,variables:{input:{branch:{id},expectedHeadOid:head,message:{headline:'Aurora '+event.kind+' '+event.operation},fileChanges:{additions}}}});
    const v:Commit=result.data.createCommitOnBranch.commit;
    ensure(v.signature?.isValid&&v.signature.wasSignedByGitHub&&v.author.user?.databaseId===publisher);
