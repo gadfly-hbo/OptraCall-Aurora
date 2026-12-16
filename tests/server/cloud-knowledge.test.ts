@@ -1,3 +1,4 @@
+import {useLegacyPreferences} from './pre-market-preferences.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,realpathSync} from 'node:fs';
@@ -220,6 +221,7 @@ test('CLOUDK v29 migration preserves the same cloud identity and no invented ope
  const saved=conn.record({workspaceId:w,actorId:actor.id,operationId:randomUUID(),action:'save',name:'sample',target:route.key,expectedRevision:0},route,'saved');
  store.close();
  const db=new DatabaseSync(join(dir,'aurora.sqlite'));
+ useLegacyPreferences(db);
  db.exec('DROP TABLE cloud_knowledge; DROP TABLE knowledge_outbound_events;DROP TABLE market_receipts;DROP TABLE market_intents;DROP TABLE cloud_catalogues; PRAGMA user_version=29');db.close();
  store=openWorkspaceStore(dir);
  try{

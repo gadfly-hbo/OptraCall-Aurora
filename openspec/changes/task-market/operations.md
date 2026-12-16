@@ -1,6 +1,6 @@
 # 受限任务市场
 
-仅为单一隔离开发 Host 配置 AURORA_MARKET_CONNECTION。JSON 仅含 repo（owner/repo）、repositoryId（GitHub node ID）、login、publisher（数值用户 ID）、anchor（市场协议根完整提交）。不得放令牌。Host 使用本机已登录的 gh 指定账号，校验私有仓、账号、写权限及签名根。断开在独立 Host 启动前移除配置，历史不删除。切换账号、仓库或根不迁移原委托，需要恢复原连接才能核验。测试只用独立端口与合成资料。
+正式实例按[日常服务配置](../../../docs/macos-launchers.md#github-任务市场)连接。独立开发 Host 仅在明确授权时配置 AURORA_MARKET_CONNECTION。JSON 仅含 repo（owner/repo）、repositoryId（GitHub node ID）、login、publisher（数值用户 ID）、anchor（市场协议根完整提交）。不得放令牌。Host 使用本机已登录的 gh 指定账号，校验私有仓、账号、写权限及签名根。断开在对应 Host 启动前移除配置，历史不删除。切换账号、仓库或根不迁移原委托，需要恢复原连接才能核验。测试只用独立端口与合成资料。
 
 私有市场仓 PROTOCOL.md 约定每个 jobs/<Task UUID> 分支自协议根开始，event.json 为当前事件，载荷取该签名提交 data/<操作 UUID>，按 SHA-256 校验。每次写入须精确匹配父版本，先验证完整线性签名链。仓库成员必须可信，协议拒绝接受不合法事件，但仓库写入者仍有能力破坏分支可用性。祖先改变、资格异常及无法核实的外部操作须保留原记录并人工排查。没有用工单文本授权。机器人为单独手动触发的合成试验，无自动派单。
 

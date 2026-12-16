@@ -1,3 +1,4 @@
+import {useLegacyPreferences} from './pre-market-preferences.ts';
 import {test,type TestContext} from 'node:test';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import {mkdtempSync,rmSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os';import {randomUUID} from 'node:crypto';
 import {openWorkspaceStore} from '../../src/server/storage.ts';import {emptyKnowledgeSnapshot} from '../../src/shared/knowledge-contracts.ts';import type {KnowledgeManagementAction,KnowledgeManagementInput} from '../../src/shared/knowledge-management-contracts.ts';
 const actor={kind:'local' as const,id:'synthetic:management-owner',name:'合成实际管理人'};
@@ -55,6 +56,7 @@ test('B03 genuine schema 31 shape upgrades without reinterpreting old notes and 
  s.close();
  const file=join(dir,'aurora.sqlite'),db=new DatabaseSync(file);
  const {hasExpectedSchema}=await import('../../src/server/root-schema.ts');
+ useLegacyPreferences(db);
  db.exec('DROP TABLE knowledge_outbound_events;PRAGMA user_version=31');
  assert(hasExpectedSchema(db,31));db.close();
  const upgraded=openWorkspaceStore(dir);t.after(()=>upgraded.close());
@@ -63,7 +65,7 @@ test('B03 genuine schema 31 shape upgrades without reinterpreting old notes and 
  assert.equal(m.view(w,input.id).state.outboundBlocked,undefined);
  const current=new DatabaseSync(file),old=join(dir,'prior.sqlite');
  t.after(()=>current.close());
- assert(hasExpectedSchema(current,32));
+ assert(hasExpectedSchema(current,33));
  current.prepare('VACUUM INTO ?').run(old);
  const prior=new DatabaseSync(old);t.after(()=>prior.close());
  const {protectOperations}=await import('../../src/server/backup-snapshot.ts');

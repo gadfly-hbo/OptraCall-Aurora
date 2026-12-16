@@ -85,6 +85,7 @@ function PrepareDialog({market,c,b,kind,predecessor,onClose,onPrepared,onEditBri
  const blocked=market.busy||remote&&(!market.value||!market.route||kind==='reassign'&&!!v.currentHandoffId||!!market.value?.intent||d.visibility!=='restricted');
  function pick(value:typeof localChannel){
   chosen.current.channel=true;
+  if(value==='open'||localChannel==='open')chosen.current.recipient=true;
   change({localChannel:value});
   patch({recipient:value==='open'?'开放领取':localChannel==='open'?'':d.recipient,visibility:'restricted',publicSummary:''});
  }
@@ -94,6 +95,12 @@ function PrepareDialog({market,c,b,kind,predecessor,onClose,onPrepared,onEditBri
   const ctl=new AbortController();
   void readSettings(v.item.workspaceId,v.actor.id,ctl.signal).then(p=>{
    if(ctl.signal.aborted||!p.revision)return;
+   // A late preference must never turn a manual draft into a publication.
+   if(p.channel==='open'||p.channel==='directed'){
+    if(chosen.current.channel||chosen.current.recipient||generation.current!==0)return;
+    change({localChannel:p.channel,recipient:p.channel==='open'?'开放领取':p.recipient,visibility:'restricted',publicSummary:''});
+    return;
+   }
    const hint=!chosen.current.recipient&&p.recipient;
    if(hint||!chosen.current.channel)change({...(hint?{recipient:hint}:{}),...(!chosen.current.channel?{localChannel:p.channel}:{})});
   }).catch(()=>{if(!ctl.signal.aborted)setPreferenceError(true);});

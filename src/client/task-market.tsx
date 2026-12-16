@@ -20,7 +20,7 @@ const labels:Record<string,string>={cancel:'已取消未确认操作',publish:'�
 function validRoute(x:Route|null){return x===null||!!x&&typeof x.repo==='string'&&typeof x.login==='string'&&Number.isSafeInteger(x.publisher)&&typeof x.anchor==='string'&&typeof x.repositoryId==='string';}
 function connection(value:unknown):value is Connection{
  const x=value as Connection;
- return x?.contract==='aurora.market-connection/1'&&validRoute(x.route)&&['configured','absent','invalid','unavailable','verified'].includes(x.state);
+ return x?.contract==='aurora.market-connection/1'&&validRoute(x.route)&&(x.route===null?['absent','invalid']:['configured','unavailable','verified']).includes(x.state);
 }
 function ticket(id:string){
  return (value:unknown):value is Ticket=>{
@@ -30,13 +30,13 @@ function ticket(id:string){
  };
 }
 const path='/api/market';
-function useChannel(){
+export function useChannel(){
  const [data,set]=useState<Connection>(),[error,fail]=useState(false);
  useEffect(()=>{const a=new AbortController();void api.request(path,connection,undefined,a.signal).then(x=>{if(!a.signal.aborted)set(x);}).catch(()=>{if(!a.signal.aborted)fail(true);});return()=>a.abort();},[]);
  return {data,set,error,fail};
 }
-export function MarketSettings({w,a}:{w:string;a:string}){
- const {data,set,error,fail}=useChannel(),[busy,wait]=useState(false),[checked,stamp]=useState('');
+export function MarketSettings({w,a,channel}:{w:string;a:string;channel:ReturnType<typeof useChannel>}){
+ const {data,set,error,fail}=channel,[busy,wait]=useState(false),[checked,stamp]=useState('');
  async function check(){
   wait(true);fail(false);
   try{set(await api.request(path,connection,{workspaceId:w,actorId:a,action:'check'}));stamp(new Date().toISOString());}
@@ -45,8 +45,8 @@ export function MarketSettings({w,a}:{w:string;a:string}){
  const route=data?.route;
  return <div className="market-block"><strong>GitHub 任务市场</strong>
   <p>{route?route.login+' · '+route.repo+' · 私有仓成员可读':'尚未连接账号和目标仓库。'}</p>
-  <p role="status">{error?'连接状态暂不可读':data?({absent:'未配置市场连接，可继续手工交接。',configured:'已配置，尚未检查',verified:'已核对账号、私有仓写入权限与协议',invalid:'配置失效，请核对 Host 连接',unavailable:'账号或仓库不可用，原请求仍保留'})[data.state]:'正在读取配置…'}</p>
-  <button className="btn secondary small" onClick={check} disabled={busy}>{busy?'正在检查…':'检查市场连接'}</button>
+  <p role="status">{error?'连接状态暂不可读':data?({absent:'未配置市场连接，请在本机配置市场并重启服务。仍可手工交接。',configured:'已配置，尚未检查',verified:'已核对账号、私有仓写入权限与协议',invalid:'配置失效，请核对 Host 连接',unavailable:'账号或仓库不可用，请检查本机 GitHub 登录、仓库权限和网络。原请求仍保留'})[data.state]:'正在读取配置…'}</p>
+  <button className="btn secondary small" onClick={check} disabled={busy||!data&&!error}>{busy?'正在检查…':'检查市场连接'}</button>
   <small>{checked&&time(checked)+' · '}只核对权限，不发送任务或领取。旧请求仍须使用原账号和目标。</small>
  </div>;
 }

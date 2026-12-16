@@ -49,9 +49,9 @@ export function counts(db:DatabaseSync,personal?:WorkspacePersonal):BackupCounts
    count("assistant_turns WHERE state='unknown'")+count("model_checks WHERE state='unknown'"),
   pins:personal?.pins.length??0,reminders:Object.keys(personal?.notifications??{}).length};
 }
-export function verifyDatabase(db:DatabaseSync,w:string,actor:LocalActor){
+export function verifyDatabase(db:DatabaseSync,w:string,actor:LocalActor,expected=SCHEMA_VERSION){
  const {version,workspace}=validateDatabase(db);
- ensure(version===SCHEMA_VERSION&&workspace.id===w&&db.prepare('PRAGMA integrity_check(1)').get()?.integrity_check==='ok');
+ ensure((expected===32||expected===SCHEMA_VERSION)&&version===expected&&workspace.id===w&&db.prepare('PRAGMA integrity_check(1)').get()?.integrity_check==='ok');
  // A local archive may not give the importing operator another user's history.
  for(const table of ['root_operations','content_intents','assistant_threads','local_settings','cloud_knowledge','market_intents']){
   ensure(!db.prepare('SELECT 1 FROM '+table+' WHERE workspace_id<>? OR actor_id<>? LIMIT 1').get(w,actor.id));
