@@ -188,3 +188,22 @@ test('agent rechecks lease after the channel resolves its exact ref',async t=>{
  await assert.rejects(a.act('codex','renew',f.job,v.head),/LEASE_ENDING/);
  assert.equal(f.rows.length,2);
 });
+
+test('worker identity is independent of the signed publisher and cannot steal a directed ticket',async t=>{
+ const f=fixture(t),head=await f.publish(72);
+ const external=(id:number)=>{
+  const worker={...f.ch,actor:{id,login:'worker-'+id},async append(...args:Parameters<typeof f.ch.append>){
+   const sha=await f.ch.append(...args);const row=f.rows.at(-1)!;row.actor=id;row.login='worker-'+id;return sha;
+  }};
+  return marketAgent(worker,join(tRoot,'external'));
+ };
+ const tRoot=realpathSync(mkdtempSync(join(tmpdir(),'market-identity-')));
+ t.after(()=>rmSync(tRoot,{recursive:true,force:true}));
+ assert.deepEqual(await external(71).list(),[]);
+ await assert.rejects(external(71).act('codex','claim',f.job,head));
+ const a=external(72);assert.equal((await a.list()).length,1);
+ const claim=await a.act('codex','claim',f.job,head);
+ assert.equal(claim.owned,true);assert.equal(f.rows[1]!.actor,72);
+ await assert.rejects(external(71).act('codex','start',f.job,claim.head));
+ await a.act('codex','start',f.job,claim.head);
+});

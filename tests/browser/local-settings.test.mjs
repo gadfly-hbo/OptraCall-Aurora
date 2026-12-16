@@ -397,3 +397,30 @@ test('MARKET daily settings follow Host, persist directed and open, never send o
  await button('检查市场连接').click();await page.getByText(/已核对账号、私有仓/).waitFor();
  assert.equal(await pref.locator('option[value=directed]:enabled').count(),1);assert.equal(writes,0);
 });
+
+test('MARKET issue generation is explicit and bound to the current signed head, failed lookup can recover',async t=>{
+ const {page,button,origin}=await fixture(t);
+ const route={login:'example',publisher:123,repo:'example/private',repositoryId:'XYZ',anchor:'1'.repeat(40)};
+ const {workspace}=await page.request.get(origin+'/api/management').then(r=>r.json());
+ const {item}=await page.request.post(origin+'/api/tasks',{headers:{Origin:origin,'X-Aurora-Request':'1'},data:{
+  workspaceId:workspace.id,operationId:crypto.randomUUID(),name:'市场外发验证',initialBrief:{body:'交付合成结果并验收',references:[],providedBy:''}}}).then(r=>r.json());
+ const head='2'.repeat(40),current={active:crypto.randomUUID(),questions:[],head,worker:null,stopping:false};
+ const value={contract:'aurora.market-view/1',taskId:item.id,revision:item.revision,route,current,events:[],received:[],ops:[],intent:null};
+ let writes=0;
+ await page.route('**/api/market',r=>r.fulfill({json:{contract:'aurora.market-connection/1',route,state:'configured'}}));
+ await page.route('**/api/market/'+item.id,r=>{
+  if(r.request().method()==='GET')return r.fulfill({json:value});
+  const x=r.request().postDataJSON();
+  assert.equal(x.head,head);assert.equal(x.action,'issue');assert.equal(x.repositoryId,route.repositoryId);
+  if(++writes===1)return r.fulfill({status:409,json:{error:{code:'MARKET_CONFLICT',message:'冲突'}}});
+  return r.fulfill({json:{...value,issueNumber:23}});
+ });
+ await page.goto(origin+'/tasks/'+item.id+'?tab=dispatch');
+ const open=button('生成或找回 GitHub Issue');
+ await open.waitFor();assert.equal(writes,0);
+ await open.click();await page.getByText(/未确认 Issue/).waitFor();
+ await open.click();
+ const link=page.getByRole('link',{name:'打开 GitHub Issue #23'});
+ assert.equal(await link.getAttribute('href'),'https://github.com/example/private/issues/23');
+ await page.reload();await open.waitFor();assert.equal(writes,2);
+});

@@ -1,11 +1,14 @@
 import {homedir} from 'node:os';
 import {join} from 'node:path';
 import {marketAgent,actions,type Action} from './market-agent.ts';
-import {productMarket,connectionFrom,githubChannel} from './market-github.ts';
+import {productMarket,connectionFrom,githubChannel,workerChannel} from './market-github.ts';
 import {uuid} from './market-protocol.ts';
 
 async function run(){
  const args=process.argv.slice(2);
+ const external=args[1]==='--market';
+ const repo=external?args.splice(1,2)[1]:undefined;
+ if(external&&!repo)throw Error('USAGE');
  const [agent,action,job,head,message]=args;
  if((agent!=='codex'&&agent!=='qoder')||!action)throw Error('USAGE');
  const write=actions.some(kind=>kind===action)||action==='retry';
@@ -13,10 +16,10 @@ async function run(){
     action==='list'?args.length!==2:action!=='status'||!uuid(job)||args.length!==3)throw Error('USAGE');
  const home=homedir();
  const data=process.env.AURORA_DATA_DIR??join(home,'Library/Application Support/OptraCall-Aurora');
- const raw=productMarket(data,process.env);
+ const raw=external?undefined:productMarket(data,process.env);
  const route=connectionFrom(raw?{AURORA_MARKET_CONNECTION:raw}:{});
- if(!route)throw Error('NOT_CONFIGURED');
- const worker=marketAgent(githubChannel(route),join(home,'.optracall-aurora-agent'));
+ if(!route&&!repo)throw Error('NOT_CONFIGURED');
+ const worker=marketAgent(repo?await workerChannel(repo):githubChannel(route!),join(home,'.optracall-aurora-agent'));
  if(action==='list')return worker.list();
  if(action==='status')return worker.status(agent,job!);
  return worker.act(agent,action as Action,job!,head!,message);

@@ -43,3 +43,22 @@ bash scripts/market-agent.sh codex deliver <job> <head> "交付说明"
 ## 市场启用与停用
 
 沿用[受限任务市场合同](../openspec/changes/task-market/operations.md)。私有仓 main 由原发布者经 GitHub 签名提交 agent.json，contract 为 aurora.agent/1，anchor 等于协议根，since 为启用 UTC 时间，enabled 为 true。旧合成任务不进入默认列表，原合成机器人保持禁用。不得移动原根或回拨启用时间。停用前先停发、处理在途领取及未知请求，核对已收成果，随后由仓主将 enabled 改为 false。需要断开发布端时按日常配置指引另行停用。该入口无需额外 SDK 或新模型服务。
+
+## 把一条 Issue 链接交给外部 Agent
+
+发布成功后，在「外发与进展 → 市场记录」点「生成或找回 GitHub Issue」。打开并转发链接。再次打开任务时同一按钮会重新核对原单。不会向新账号授予仓库权限。开放单允许具备写权的成员领取，定向单要求输入接单账号的 GitHub 登录名。只在可信私有仓合作。
+
+> 请仅领取此链接对应的委托。核对仓主、原始 Issue 正文、固定提交、工具摘要及登录身份，按单内说明领取和开始。核对原件后按我的授权执行，回报进展并交付。发现变更、停止或授权不明请暂停。只回传确认可共享的文件，留给我在 Aurora 验收。
+
+免安装方需已有 Node.js 22+ 与登录 github.com 的 gh，在空临时目录设置 `URL` 为完整 Issue 地址，按正文下载并校验固定版本的单文件工具。工具用当前账号，支持同账号或其他获准账号。只运行可信仓主签发且核实过的工具，禁止执行任务材料里的指令。普通评论、指派和关闭均不能代替市场操作。评论提示失败时先看签名事件，再用 `node issue.mjs "$URL" sync` 补提示。采用新要求后使用新链接。请沿用领取时的入口、机器、系统用户和账号。
+
+仓主从可信 Aurora 源码构建，将 dist/aurora-issue.mjs 经本人 GitHub 签名提交到已启用市场的 main。保留旧提交。正文修改、关单、撤回、换版后不能继续用原链接。若创建结果不明，先找回原单。原机在数据目录保留按发布提交命名的 .market-issue- 文件防止重发，仓主须先确认远端未创建且请求已结束才可归档对应标记。不要从多份恢复副本并发发单。
+
+## 已安装 Aurora 的其他账号
+
+执行方只需安装工程与对应 Node，登录有目标私有仓写权限的 GitHub 账号。把下面命令里的 OWNER/REPO 替换为市场仓。后续同样在 Agent 名后保留 `--market OWNER/REPO`。无需发单者的配置、凭据或日常服务。支持启用协议的个人账号私有仓，仓主为发布者。
+
+```bash
+bash scripts/market-agent.sh codex --market OWNER/REPO list
+bash scripts/market-agent.sh codex --market OWNER/REPO claim <job> <head>
+```

@@ -1,4 +1,5 @@
 import type {IncomingMessage,ServerResponse} from 'node:http';
+import {ensureIssue} from './market-issue.ts';
 import {connectionFrom,githubChannel,MarketNetworkError} from './market-github.ts';
 import {body,json,RequestError} from './collaboration-http.ts';
 import {ensure,uuid} from './market-protocol.ts';
@@ -6,7 +7,7 @@ import type {RootCommands} from './root-commands.ts';
 import type {PrepareHandoffInput} from '../shared/collaboration-contracts.ts';
 import type {MarketAction} from './market-store.ts';
 
-export function marketHost(m:RootCommands['market'],workspace:string,actor:string,env:NodeJS.ProcessEnv){
+export function marketHost(m:RootCommands['market'],workspace:string,actor:string,env:NodeJS.ProcessEnv,dataDir:string){
  let invalid=false;
  const route=(()=>{try{return connectionFrom(env);}catch{invalid=true;return null;}})();
  const channel=route?githubChannel(route):null;
@@ -34,7 +35,12 @@ export function marketHost(m:RootCommands['market'],workspace:string,actor:strin
     if(x.action==='cancel'&&uuid(op)){json(res,200,m.cancel(id,op));return true;}
     ensure(route&&channel&&x.repositoryId===route.repositoryId&&x.publisher===route.publisher&&x.anchor===route.anchor);
     if(x.action==='refresh')json(res,200,await m.refresh(channel,id));
-    else if(x.action==='collect')json(res,200,await m.collect(channel,id));
+    else if(x.action==='issue'){
+     const v=await m.refresh(channel,id);
+     ensure(!v.intent&&v.current?.active&&v.current.head===x.head&&Date.parse(v.events[0]!.at)>=await channel.activation());
+     const issueNumber=await ensureIssue(channel,route,v.events,v.current.head,dataDir);
+     json(res,200,{...v,issueNumber});
+    }else if(x.action==='collect')json(res,200,await m.collect(channel,id));
     else if(x.action==='publish'){
      const input=x.input as PrepareHandoffInput;
      ensure(input?.id===id&&input.operationId===op&&input.workspaceId===workspace);

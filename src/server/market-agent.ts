@@ -7,6 +7,8 @@ import {contract,digest,ensure,replayMarket,uuid,type MarketEvent,type SignedEve
 
 export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
  const {publisher,anchor}=ch.connection;
+ const actor=ch.actor??{id:publisher,login:ch.connection.login};
+ const identity=actor.id===publisher?ch.connection:{...ch.connection,worker:actor.id};
  // Leave time for GitHub to sign after local validation. Never treat expiry as a release.
  const margin=120000;
  async function gate(){
@@ -26,7 +28,7 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
   }
   ensure(!lstatSync(join(history,String(rows.length)),{throwIfNoEntry:false}));
   const current=rows.find(r=>r.event.handoff===state.active&&['publish','replace','propose'].includes(r.event.kind));
-  const eligible=!!current&&Date.parse(rows[0]!.at)>=since&&(!state.target||state.target===publisher);
+  const eligible=!!current&&Date.parse(rows[0]!.at)>=since&&(!state.target||state.target===actor.id);
   return {rows,state,current,eligible};
  }
  async function list(){
@@ -38,7 +40,7 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
   return items;
  }
  function folder(job:string){
-  return directory(directory(directory(root),digest(JSON.stringify(ch.connection))),job);
+  return directory(directory(directory(root),digest(JSON.stringify(identity))),job);
  }
  function entry(dir:string,head:string){
   ensure(/^[a-f0-9]{40}$/.test(head));
@@ -49,7 +51,7 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
  }
  function owns(dir:string,agent:Agent,rows:SignedEvent[]){
   const claim=rows.findLast(r=>r.event.kind==='claim');
-  if(!claim||claim.actor!==publisher)return false;
+  if(!claim||claim.actor!==actor.id)return false;
   const saved=entry(dir,claim.parent);
   return saved?.agent===agent&&same(saved.event,claim.event);
  }
@@ -84,7 +86,7 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
   const {eligible,state,rows,current}=await read(job,await gate());
   ensure(rows.length&&(!state.active||eligible));
   const dir=folder(job),pending=entry(dir,state.head);
-  const owned=state.worker===publisher&&owns(dir,agent,rows);
+  const owned=state.worker===actor.id&&owns(dir,agent,rows);
   const usable=owned&&!state.stopping&&clock()+margin<state.until&&current;
   return {input:usable?await input(dir,usable):null,output:usable?directory(dir,'output-'+usable.sha):null,
    job,title:current?.event.message,head:state.head,owned,started:state.started,
@@ -111,7 +113,7 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
    ensure(!state.worker&&!state.stopping);
    await input(dir,current);
   }else{
-   ensure(state.worker===publisher&&owns(dir,agent,rows));
+   ensure(state.worker===actor.id&&owns(dir,agent,rows));
    if(kind==='stopped')ensure(state.stopping);
    else{
     ensure(!state.stopping);beforeCommit();
@@ -136,7 +138,7 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
   if(saved)ensure(same(saved.event,event));
   // Validate the proposed transition before reserving this exact parent.
   const at=new Date(clock()).toISOString();
-  replayMarket(job,publisher,anchor,[...rows,{actor:publisher,login:ch.connection.login,sha:digest(event.operation).slice(0,40),parent:head,verified:true,at,event}]);
+  replayMarket(job,publisher,anchor,[...rows,{actor:actor.id,login:actor.login,sha:digest(event.operation).slice(0,40),parent:head,verified:true,at,event}]);
   beforeCommit();
   if(!saved)store(join(dir,head+'.json'),JSON.stringify({agent,event,data}));
   try{
@@ -152,7 +154,7 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
  return {list,status,act};
 }
 
-export type Agent='codex'|'qoder';
+export type Agent='codex'|'qoder'|'external';
 export const actions=['claim','start','progress','blocked','unblocked','paused','resumed','renew','stopped','deliver','adopt'] as const;
 export type Action=typeof actions[number]|'retry';
 type Intent={agent:Agent;event:MarketEvent;data?:string};
