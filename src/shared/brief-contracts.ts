@@ -38,7 +38,7 @@ export interface BriefCommands {
   saveDraft(input:BriefDraftInput):BriefReceipt;
   save(input:BriefSaveInput):BriefReceipt;
 }
-export type BriefSummary=Omit<BriefVersion,'body'|'references'|'materials'>&{referenceCount:number};
+export type BriefSummary=Omit<BriefVersion,'body'|'references'|'materials'>&{referenceCount:number;hasBody:boolean};
 export interface BriefHistory {contract:'aurora.brief-history/1';item:TaskRoot;versions:BriefSummary[];next:number|null}
 export interface BriefAgreementUsage {contract:'aurora.brief-agreement-usage/1';workspaceId:string;projectId:string;recordId:string;version:number;tasks:{task:TaskRoot;versions:number[]}[]}
 
