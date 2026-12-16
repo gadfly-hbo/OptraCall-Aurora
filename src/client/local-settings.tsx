@@ -1,5 +1,5 @@
 import {WorkspaceBackup,HistoryBoundary} from './workspace-backup.tsx';
-import {MarketSettings} from './task-market.tsx';
+import {MarketSettings,useChannel} from './task-market.tsx';
 import {Card,Row} from './settings-card.tsx';
 import {CloudSettings} from './cloud-settings.tsx';
 import {AssistantEntry} from './assistant.tsx';
@@ -26,7 +26,7 @@ function requestOf(x:Pending):SaveSettings{
  const {workspaceId,actorId,operationId,expectedRevision,assistant,recipient,channel}=x;
  return {workspaceId,actorId,operationId,expectedRevision,assistant,recipient,channel};
 }
-const channels={manual:'人工交接',copy:'复制任务说明书 / 本地导出'};
+const channels={manual:'人工交接',copy:'复制任务说明书 / 本地导出',directed:'GitHub 任务市场 · 定向安排',open:'GitHub 任务市场 · 开放领取'};
 const date=(s:string)=>new Intl.DateTimeFormat('zh-CN',{dateStyle:'long',timeStyle:'long'}).format(new Date(s));
 type Props={workspace:{id:string;name:string};actor:{id:string;name:string};theme:Theme;appearance():void};
 function exportText(values:LocalValues){
@@ -37,6 +37,8 @@ function exportText(values:LocalValues){
 
 export function SettingsPage({workspace,actor,theme,appearance}:Props){
  const w=workspace.id,a=actor.id,key='aurora.settings.'+w+'.'+a;
+ const market=useChannel();
+ const marketAvailable=!!market.data?.route&&!market.error&&!['unavailable','invalid'].includes(market.data.state);
  const [section,select]=useState(0),[base,setBase]=useState<LocalSettings|null>(null);
  const [draft,edit]=useState<LocalValues>({assistant:'',recipient:'',channel:'copy'});
  const [error,fail]=useState(''),[busy,working]=useState(false),[pending,track]=useState<Pending|null>(null);
@@ -73,7 +75,7 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
     if(raw){
      const x=JSON.parse(raw);
      if(!x||typeof x.assistant!=='string'||x.assistant.length>80||typeof x.recipient!=='string'||x.recipient.length>200||
-       !['copy','manual'].includes(x.channel)||!Number.isSafeInteger(x.revision))throw Error();
+       typeof x.channel!=='string'||!Object.hasOwn(channels,x.channel)||!Number.isSafeInteger(x.revision))throw Error();
      // Other windows can have unrelated unsaved edits. Layer only their explicitly edited fields.
      edit(restore(x,recovered));
      if(!input&&x.revision!==value.revision)compare(value);
@@ -215,7 +217,11 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
      {base&&<form onSubmit={e=>{e.preventDefault();void save('save');}}>
       <div className="ol-grid">
        <label className="field"><span>默认协作者提示</span><input disabled={disabled} value={draft.recipient} placeholder="团队、外部 Agent 或人工名称" maxLength={200} onChange={e=>change({recipient:e.target.value})}/><small>提示文字不代表身份或授权。</small></label>
-       <label className="field"><span>默认交接方式</span><select disabled={disabled} value={draft.channel} onChange={e=>change({channel:e.target.value==='copy'?'copy':'manual'})}><option value="copy">{channels.copy}</option><option value="manual">{channels.manual}</option><option disabled>GitHub 任务市场 · 未连接</option></select></label>
+       <label className="field"><span>默认交接方式</span><select disabled={disabled} value={draft.channel} onChange={e=>change({channel:e.target.value as LocalValues['channel']})}>
+        <option value="copy">{channels.copy}</option><option value="manual">{channels.manual}</option>
+        <option value="directed" disabled={!marketAvailable}>{channels.directed}</option>
+        <option value="open" disabled={!marketAvailable}>{channels.open}</option>
+       </select>{!marketAvailable&&<small>市场暂不可选，可在下方检查市场连接。原有偏好保留。</small>}</label>
       </div>
       <p className="callout">只预填新交接草稿中尚未选择的字段。你可以修改，已有稿件和准确交接保持原样。</p>
       {actions}
@@ -225,7 +231,7 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
     <Card title="交接渠道与身份" intro="渠道连接与默认偏好分开，离线也能准备交接。">
      <Row name={channels.copy} text="复制准确要求或导出 Markdown 材料。" state="本地可用"/>
      <Row name="人工交接" text="在任务内核对接收对象、材料范围和实际提供情况。" state="本地可用"/>
-     <MarketSettings w={w} a={a}/>
+     <MarketSettings w={w} a={a} channel={market}/>
     </Card></>}
    {section===2&&<CloudSettings key={w+a} w={w} a={a}/>}
    {section===3&&<>

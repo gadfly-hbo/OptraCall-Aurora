@@ -52,10 +52,16 @@ return original(file,args,options,callback);};syncBuiltinESMExports();`);
     }
     rmSync(root,{recursive:true,force:true});
   });
+  const market={repo:'example/private',publisher:123,login:'example',repositoryId:'XYZ',anchor:'1'.repeat(40)};
+  delete env.AURORA_MARKET_CONNECTION;
+  mkdirSync(join(data,'launcher'),{recursive:true,mode:0o700});
+  writeFileSync(join(data,'launcher/market.json'),JSON.stringify(market),{mode:0o600});
   const first=entry('启动'); assert.equal(first.status,0,first.stdout+first.stderr+(existsSync(join(data,'launcher/host.log'))?readFileSync(join(data,'launcher/host.log'),'utf8'):''));
   const instance=receipt(); assert.equal(instance.repo,repo); assert.equal(instance.port,port);
   initialInstance=instance;
   const workspace=JSON.parse(first.stdout.trim()).workspace;
+  const readMarket=async()=>fetch('http://127.0.0.1:'+port+'/api/market').then(r=>r.json());
+  assert.deepEqual((await readMarket()).route,market);
   const model=await (await fetch(`http://127.0.0.1:${port}/api/workspace/model`)).json();
   assert.equal(model.routes.find(r=>r.route==='official').available,true,'product Host discovers the dedicated reference');
   assert.equal(model.saved,null);

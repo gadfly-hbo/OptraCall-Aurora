@@ -356,3 +356,44 @@ test('R7 O02 failed cancellation keeps the visible draft for storage recovery',a
  await page.reload();await assistant.waitFor();
  assert.equal(await assistant.inputValue(),'保留输入');
 });
+
+test('MARKET daily settings follow Host, persist directed and open, never send on prefill',async t=>{
+ const {page,button,origin}=await fixture(t);
+ const route={login:'example',publisher:123,repo:'example/private',repositoryId:'XYZ',anchor:'1'.repeat(40)};
+ let state='configured',checks=0,writes=0;
+ await page.route('**/api/market',r=>{
+  if(r.request().method()==='POST'){assert.equal(r.request().postDataJSON().action,'check');checks++;state='verified';}
+  return r.fulfill({json:{contract:'aurora.market-connection/1',route:state==='absent'?null:route,state}});
+ });
+ page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/api/market/'))writes++;});
+ await page.reload();await button('外部协作').click();
+ await page.getByText('已配置，尚未检查',{exact:true}).waitFor();
+ const pref=page.getByLabel('默认交接方式');
+ assert.equal(await pref.locator('option[value=directed]:enabled').count(),1);
+ await button('检查市场连接').click();await page.getByText(/已核对账号、私有仓/).waitFor();
+ assert.equal(checks,1);
+ const {workspace}=await page.request.get(origin+'/api/management').then(r=>r.json());
+ const select=page.locator('[name=handoffChannel]');
+ for(const channel of ['directed','open']){
+  await pref.selectOption(channel);await page.getByLabel('默认协作者提示').fill('example-member');
+  await button('保存协作偏好').click();await page.getByText(/已保存到本地 ·/).waitFor();
+  await page.reload();await button('外部协作').click();await page.getByText(/已核对账号、私有仓/).waitFor();
+  assert.equal(await pref.inputValue(),channel);
+  const {item}=await page.request.post(origin+'/api/tasks',{headers:{Origin:origin,'X-Aurora-Request':'1'},data:{
+   workspaceId:workspace.id,operationId:crypto.randomUUID(),name:'市场交接验证',initialBrief:{body:'交付合成结果并验收',references:[],providedBy:''}}}).then(r=>r.json());
+  const open=async()=>{await page.goto(origin+'/tasks/'+item.id+'?tab=dispatch');await button('外发任务').click();};
+  await open();await page.waitForFunction(c=>document.querySelector('[name=handoffChannel]')?.value===c,channel);
+  if(channel==='directed')assert.equal(await page.locator('[name=handoffRecipient]').inputValue(),'example-member');
+  else assert.equal(await page.locator('[name=handoffRecipient]').count(),0);
+  await page.getByText(/准确正文、.*项资料与.*个文件已核对/).waitFor();
+  await select.selectOption('manual');await page.keyboard.press('Escape');await open();assert.equal(await select.inputValue(),'manual');
+  await page.keyboard.press('Escape');await button('设置').click();await button('外部协作').click();
+ }
+ state='absent';await page.reload();await button('外部协作').click();await page.getByText(/未配置市场连接/).waitFor();
+ assert.equal(await pref.inputValue(),'open');assert.equal(await pref.locator('option[value=open]:disabled').count(),1);
+ await pref.selectOption('manual');assert.equal(writes,0);
+ state='unavailable';await page.reload();await button('外部协作').click();await page.getByText(/账号或仓库不可用/).waitFor();
+ assert.equal(await pref.locator('option[value=directed]:disabled').count(),1);
+ await button('检查市场连接').click();await page.getByText(/已核对账号、私有仓/).waitFor();
+ assert.equal(await pref.locator('option[value=directed]:enabled').count(),1);assert.equal(writes,0);
+});

@@ -1,3 +1,4 @@
+import {useLegacyPreferences} from './pre-market-preferences.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -52,6 +53,7 @@ test('O06 v26 with saved preferences and receipt migrates additively',t=>{
  const saved=s.forActor(actor).localSettings.save({workspaceId:w,actorId:actor.id,expectedRevision:0,operationId:op,assistant:'小助手',recipient:'',channel:'manual'});
  s.close();
  const db=new DatabaseSync(join(dir,'aurora.sqlite'));
+ useLegacyPreferences(db);
  db.exec('DROP TABLE knowledge_outbound_events;DROP TABLE market_receipts;DROP TABLE market_intents;DROP TABLE cloud_catalogues;DROP TABLE cloud_knowledge;DROP TABLE cloud_connections;DROP TABLE assistant_turns;DROP TABLE assistant_threads;DROP TABLE IF EXISTS model_checks;DROP TABLE IF EXISTS model_settings;PRAGMA user_version=26');
  assert(hasExpectedSchema(db,26));db.close();
  const next=openWorkspaceStore(dir);t.after(()=>next.close());
@@ -59,5 +61,5 @@ test('O06 v26 with saved preferences and receipt migrates additively',t=>{
  assert.deepEqual(a.operationResult(w,op),saved);assert.equal(a.localSettings.read(w).assistant,saved.assistant);
  assert.equal(a.modelSettings.read(),null);
  const check=new DatabaseSync(join(dir,'aurora.sqlite'),{readOnly:true});t.after(()=>check.close());
- assert(hasExpectedSchema(check,32));assert.deepEqual(check.prepare('PRAGMA foreign_key_check').all(),[]);
+ assert(hasExpectedSchema(check,33));assert.deepEqual(check.prepare('PRAGMA foreign_key_check').all(),[]);
 });

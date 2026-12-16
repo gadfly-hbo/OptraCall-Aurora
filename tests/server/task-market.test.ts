@@ -1,3 +1,4 @@
+import {useLegacyPreferences} from './pre-market-preferences.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID,createHash} from 'node:crypto';
@@ -100,6 +101,7 @@ test('market unknown persists an exact publication, recovers by reading original
 });
 test('market migrates exact schema 30 without replacing the existing task',t=>{
  const f=fixture(t),db=new DatabaseSync(join(f.dir,'aurora.sqlite'));
+ useLegacyPreferences(db);
  db.exec('DROP TABLE knowledge_outbound_events;DROP TABLE market_receipts;DROP TABLE market_intents;PRAGMA user_version=30');db.close();
  const r=f.reopen();
  assert.equal(r.collaboration.view(f.input.workspaceId,f.input.id).item.name,'验证回执');
@@ -268,4 +270,26 @@ test('market cancelling an uncertain answer preserves the question and signs no 
  assert.equal(original.current!.questions[0]?.operation,question.operation);
  const answered=await restored.market.action(f.channel,id,randomUUID(),original.current!.head,'reply','重新核实',question.operation);
  assert.equal(answered.current!.questions.length,0);
+});
+
+test('product market metadata is local to the instance, explicitly overridable and never a credential file',async t=>{
+ const {productMarket,connectionFrom}=await import('../../src/server/market-github.ts');
+ const {mkdirSync,writeFileSync,symlinkSync,unlinkSync,chmodSync}=await import('node:fs');
+ const dir=realpathSync(mkdtempSync(join(tmpdir(),'market-config-')));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const root=join(dir,'launcher'),file=join(root,'market.json');
+ mkdirSync(root,{mode:0o700});
+ const route={repo:'example/test',login:'example',publisher:1,repositoryId:'XYZ',anchor:'a'.repeat(40)};
+ const read=(env:NodeJS.ProcessEnv={})=>connectionFrom({AURORA_MARKET_CONNECTION:productMarket(dir,env)});
+ assert.equal(read(),null);
+ writeFileSync(file,JSON.stringify(route),{mode:0o600});
+ assert.deepEqual(read(),route);
+ assert.equal(read({AURORA_MARKET_CONNECTION:''}),null);
+ assert.throws(()=>read({AURORA_MARKET_CONNECTION:'invalid'}));
+ chmodSync(file,0o644);assert.throws(()=>read());chmodSync(file,0o600);
+ for(const text of ['',JSON.stringify({...route,token:'reject'}),JSON.stringify({...route,repositoryId:null}),JSON.stringify(route).replace('{','{"publisher":1,')]){
+  writeFileSync(file,text);assert.throws(()=>read());
+ }
+ unlinkSync(file);writeFileSync(join(root,'other'),JSON.stringify(route),{mode:0o600});
+ symlinkSync(join(root,'other'),file);assert.throws(()=>read());
 });

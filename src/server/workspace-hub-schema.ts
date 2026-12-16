@@ -6,17 +6,24 @@ CREATE TRIGGER workspace_settings_identity BEFORE UPDATE OF workspace_id ON work
 CREATE TRIGGER workspace_settings_no_delete BEFORE DELETE ON workspace_settings BEGIN SELECT RAISE(ABORT,'workspace settings');END;
 `;
 
-export const LOCAL_SETTINGS_SCHEMA=`
+function localSettingsSchema(channels:string){return `
 CREATE TABLE local_settings (
   workspace_id TEXT NOT NULL REFERENCES workspaces(id),
   actor_id TEXT NOT NULL,
   assistant TEXT NOT NULL,
   recipient TEXT NOT NULL,
-  channel TEXT NOT NULL CHECK(channel IN ('copy','manual')),
+  channel TEXT NOT NULL CHECK(channel IN (${channels})),
   revision INTEGER NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740991),
   saved_at TEXT NOT NULL,
   PRIMARY KEY(workspace_id,actor_id)
 ) STRICT;
+`;}
+export const LOCAL_SETTINGS_SCHEMA=localSettingsSchema("'copy','manual'");
+export const MARKET_SETTINGS_SCHEMA=`
+ALTER TABLE local_settings RENAME TO previous_local_settings;
+${localSettingsSchema("'copy','manual','directed','open'")}
+INSERT INTO local_settings SELECT * FROM previous_local_settings;
+DROP TABLE previous_local_settings;
 `;
 
 export const MODEL_SETTINGS_SCHEMA=`

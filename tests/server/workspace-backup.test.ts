@@ -1,3 +1,4 @@
+import {useLegacyPreferences} from './pre-market-preferences.ts';
 import {test,type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,randomUUID} from 'node:crypto';
@@ -299,4 +300,35 @@ test('KC6 cancelled batch restores partial exact progress without replay, then r
   await rejectMismatches(complete);
   assert.equal(f.host.management.knowledge.directory(w).totalReadable,3);
  }finally{restored.close();}
+});
+
+test('MARKET restores an exact schema 32 backup with original preferences and receipt before migration',async t=>{
+ const f=await fixture(t);
+ const actorId='local:'+userInfo().uid;
+ const request={workspaceId:f.w,actorId,operationId:randomUUID(),expectedRevision:0,assistant:'本地',recipient:'资料组',channel:'manual'};
+ const save=()=>fetch(f.host.origin+'/api/workspace/local-settings',{method:'POST',headers:{Origin:f.host.origin,'X-Aurora-Request':'1','Content-Type':'application/json'},body:JSON.stringify(request)});
+ const original=await (await save()).json();assert.equal(original.channel,'manual');
+ const file=await f.download(),offset=44+file.readUInt32BE(8);
+ const manifest=JSON.parse(file.subarray(44,offset).toString());
+ const end=offset+manifest.files[0].size,path=join(f.dataDir,'old.sqlite');
+ writeFileSync(path,file.subarray(offset,end));
+ const db=new DatabaseSync(path);
+ useLegacyPreferences(db);
+ db.exec('PRAGMA user_version=32;');
+ db.close();
+ const data=readFileSync(path);
+ manifest.files[0].size=data.length;manifest.files[0].sha=createHash('sha256').update(data).digest('hex');
+ const archive=(schema:number)=>{
+  const header=Buffer.from(file.subarray(0,44)),m=Buffer.from(JSON.stringify({...manifest,schema}));
+  header.writeUInt32BE(m.length,8);createHash('sha256').update(m).digest().copy(header,12);
+  return Buffer.concat([header,m,data,file.subarray(end)]);
+ };
+ assert.equal((await f.post('preview',archive(33))).ok,false);
+ const prior=archive(32),preview=await f.preview(prior);
+ assert.equal(preview.schema,32);assert.equal((await f.confirm(prior,preview.token)).status,200);
+ await f.reopen();
+ assert.deepEqual((await fetch(f.host.origin+'/api/operations/'+request.operationId).then(r=>r.json())).item,original);
+ const value=await fetch(f.host.origin+'/api/workspace/local-settings').then(r=>r.json());
+ assert.equal(value.channel,'manual');assert.equal(value.revision,1);
+ assert.equal((await fetch(f.host.origin+'/api/health').then(r=>r.json())).storage.schemaVersion,33);
 });

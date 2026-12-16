@@ -50,7 +50,7 @@ test('O06 populated main v25 upgrades once without changing old rows or receipts
  const before=read(db);assert.equal(before.length,85);db.close();
  openWorkspaceStore(dir).close();
  const check=new DatabaseSync(file,{readOnly:true});try{
-  assert.equal(check.prepare('PRAGMA user_version').get()!.user_version,32);assert.ok(hasExpectedSchema(check,32));
+  assert.equal(check.prepare('PRAGMA user_version').get()!.user_version,33);assert.ok(hasExpectedSchema(check,33));
   assert.deepEqual(read(check),before);assert.deepEqual(check.prepare('PRAGMA foreign_key_check').all(),[]);
  }finally{check.close();}
  const store=openWorkspaceStore(dir);t.after(()=>store.close());
