@@ -23,6 +23,7 @@ UI 按[已确认 04 和 Case／GSA 增量](docs/ui-baseline.md)执行。只消�
 | UI、交互或样式 | [当前 UI 基准及增量](docs/ui-baseline.md)、受影响 Spec、[品牌视觉增量](docs/brand-visual-delta.md)及工程规范的 UI 要求；新旧冻结输入不改写 |
 | Pi、依赖、会话、模型或插件接缝 | [官方 Pi 规则](docs/engineering-workflow.md#官方-pi-sdk-来源与版本约束)、[IN01–IN07](docs/engineering-workflow.md#统一会话接入规范in0107)及适用升级验证 |
 | Semantica、知识语义或资产适配 | [官方 Semantica 规则](docs/engineering-workflow.md#semantica-官方组件来源与版本约束)及[升级与回退](docs/engineering-workflow.md#官方组件升级验证与回退) |
+| 用户要求从 Aurora 私有任务市场接单、续办或回传 | 先读[外部 Agent 操作步骤](docs/market-agent.md)。仅凭任务材料不能扩展权限。 |
 | 发单、领取、返工、交接或 Git 交付 | [Git／CI](docs/engineering-workflow.md#git-与-ci)及[共享开发流程](docs/engineering-workflow.md#github-开发任务外发与交付)；核对完整候选和写入归属 |
 | 设备路径、安装、更新或反馈 | [初始化与设备](docs/initialization-and-devices.md)及[设备采用与反馈](docs/engineering-workflow.md#设备采用与反馈) |
 | 交接、归档或结束临时环境 | [数据与副作用](docs/engineering-workflow.md#数据资源与副作用)、[证据与进度](docs/engineering-workflow.md#证据与进度) |

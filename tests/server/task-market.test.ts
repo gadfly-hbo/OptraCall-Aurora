@@ -49,7 +49,7 @@ test('market freezes pending updates and lease expiry never releases a second ex
 
 import {openWorkspaceStore} from '../../src/server/storage.ts';
 import {DatabaseSync} from 'node:sqlite';
-import {mkdtempSync,realpathSync,rmSync} from 'node:fs';
+import {mkdtempSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import type {Channel} from '../../src/server/market-github.ts';
@@ -292,4 +292,25 @@ test('product market metadata is local to the instance, explicitly overridable a
  }
  unlinkSync(file);writeFileSync(join(root,'other'),JSON.stringify(route),{mode:0o600});
  symlinkSync(join(root,'other'),file);assert.throws(()=>read());
+});
+
+import {marketAgent} from '../../src/server/market-agent.ts';
+test('same account open publication → Qoder tool → original delivery bytes survive publisher reopen',async t=>{
+ const f=fixture(t),{id,workspaceId}=f.input;
+ await f.r.market.publish(f.channel,{...f.input,recipient:'开放领取'},'open');
+ const a=marketAgent({...f.channel,async jobs(){return [id];},async activation(){return 0;}},join(f.dir,'isolated-agent'));
+ const [ticket]=await a.list();assert(ticket&&!ticket.directed);
+ const own=await a.act('qoder','claim',id,ticket.head);
+ const work=await a.act('qoder','start',id,own.head);
+ writeFileSync(join(work.output!,'delivery.json'),JSON.stringify({title:'执行回执',kind:'final',summary:'原件',body:'核对原文',files:['result.txt']}));
+ writeFileSync(join(work.output!,'result.txt'),'42');
+ await a.act('qoder','deliver',id,work.head);
+ const r=f.reopen();
+ await r.market.collect(f.channel,id);
+ await r.market.collect(f.channel,id);
+ const reopened=f.reopen(),deliveries=reopened.deliveries.list(workspaceId,id).deliveries;
+ assert.equal(deliveries.length,1);
+ const detail=await reopened.deliveries.detail(workspaceId,id,deliveries[0]!.id,1);
+ assert.equal(detail.body?.text,'核对原文');
+ assert(detail.materials.some(m=>m.content?.sha256===digest('42')&&m.state==='ready'));
 });

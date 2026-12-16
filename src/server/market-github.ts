@@ -12,7 +12,7 @@ export interface Channel {
  verify():Promise<void>;
  lookup(login:string):Promise<number>;
  read(job:string):Promise<SignedEvent[]>;
- append(event:MarketEvent,head:string,data?:string):Promise<string>;
+ append(event:MarketEvent,head:string,data?:string,beforeCommit?:()=>void):Promise<string>;
  download(row:SignedEvent):Promise<string>;
 }
 // Product-only instance metadata. Keys stay with the logged-in GitHub CLI user.
@@ -54,7 +54,11 @@ const repoFields='id isPrivate viewerPermission';
 const file='object{...on Blob{text isTruncated}}';
 const mutation='mutation($input:CreateCommitOnBranchInput!){createCommitOnBranch(input:$input){commit{oid committedDate signature{isValid wasSignedByGitHub} author{user{login databaseId}}}}}';
 const encode=(s:string)=>Buffer.from(s).toString('base64');
-export function githubChannel(connection:MarketConnection):Channel{
+export interface AgentChannel extends Pick<Channel,'connection'|'verify'|'read'|'download'|'append'>{
+ activation():Promise<number>;
+ jobs(since:number):Promise<string[]>;
+}
+export function githubChannel(connection:MarketConnection):Channel & AgentChannel{
  const {repo,login,publisher,repositoryId,anchor}=connection,[owner,name]=repo.split('/');
  // The configured local gh account is pinned by name and verified again by numeric identity.
  async function request(path:string,body?:object){
@@ -121,13 +125,36 @@ export function githubChannel(connection:MarketConnection):Channel{
    const p=JSON.parse(v.file.object.text);
    ensure(p.protocol===contract&&p.publisher===publisher&&p.visibility==='private'&&p.branch==='jobs/'&&p.file==='event.json');
   },
+  async activation(){
+   const r=await query('$ref:String!','ref(qualifiedName:$ref){target{...on Commit{'+fields+' file(path:"agent.json"){'+file+'}}}}',{ref:'refs/heads/main'});
+   const v:Commit=r.ref.target;
+   ensure(v.signature?.isValid&&v.signature.wasSignedByGitHub&&v.author.user?.databaseId===publisher&&v.file?.object.text&&!v.file.object.isTruncated);
+   const gate=parseStrictJson(Buffer.from(v.file.object.text)) as {contract:string;anchor:string;since:string;enabled:boolean};
+   ensure(gate.contract==='aurora.agent/1'&&gate.enabled===true&&gate.anchor===anchor&&typeof gate.since==='string'&&Number.isFinite(Date.parse(gate.since)));
+   return Date.parse(gate.since);
+  },
+  async jobs(since){
+   const jobs=new Set<string>();
+   let cursor:string|null=null;
+   for(;;){
+    const r=await query('$after:String','refs(refPrefix:"refs/heads/jobs/",first:100,after:$after){nodes{name target{...on Commit{committedDate}}} pageInfo{endCursor hasNextPage}}',{after:cursor});
+    for(const ref of r.refs.nodes){
+     const id=ref.name.replace(/^jobs\//,'');
+     if(uuid(id)&&Date.parse(ref.target.committedDate)>=since)jobs.add(id);
+    }
+    const page=r.refs.pageInfo;
+    if(!page.hasNextPage)return [...jobs];
+    ensure(page.endCursor&&page.endCursor!==cursor);
+    cursor=page.endCursor;
+   }
+  },
   async lookup(account){
    ensure(/^[\w-]+(?:\[bot\])?$/i.test(account));
    const u=await request('users/'+encodeURIComponent(account));
    ensure(u.login.toLowerCase()===account.toLowerCase()&&Number.isSafeInteger(u.id)&&['User','Bot'].includes(u.type));
    return u.id;
   },
-  async append(event,head,data){
+  async append(event,head,data,beforeCommit){
    validateEvent(event);
    const ref=branch(event.job);
    ensure(uuid(event.operation)&&event.digest===(data?digest(data):null));
@@ -140,6 +167,7 @@ export function githubChannel(connection:MarketConnection):Channel{
    }else ensure(head===r.ref.target.oid);
    const additions=[{path:'event.json',contents:encode(JSON.stringify(event))}];
    if(data)additions.push({path:'data/'+event.operation,contents:encode(data)});
+   beforeCommit?.();
    const result=await request('graphql',{query:mutation,variables:{input:{branch:{id},expectedHeadOid:head,message:{headline:'Aurora '+event.kind+' '+event.operation},fileChanges:{additions}}}});
    const v:Commit=result.data.createCommitOnBranch.commit;
    ensure(v.signature?.isValid&&v.signature.wasSignedByGitHub&&v.author.user?.databaseId===publisher);
