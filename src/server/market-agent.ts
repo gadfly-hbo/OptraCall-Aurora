@@ -28,7 +28,8 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
   }
   ensure(!lstatSync(join(history,String(rows.length)),{throwIfNoEntry:false}));
   const current=rows.find(r=>r.event.handoff===state.active&&['publish','replace','propose'].includes(r.event.kind));
-  const eligible=!!current&&Date.parse(rows[0]!.at)>=since&&(!state.target||state.target===actor.id);
+  const eligible=!!current&&Date.parse(rows[0]!.at)>=since&&
+   (ch.scopedJob?ch.scopedJob===job&&state.target===actor.id:!state.target||state.target===actor.id);
   return {rows,state,current,eligible};
  }
  async function list(){

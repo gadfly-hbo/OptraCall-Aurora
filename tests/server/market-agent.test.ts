@@ -215,3 +215,17 @@ test('worker identity is independent of the signed publisher and cannot steal a 
  await assert.rejects(external(71).act('codex','start',f.job,claim.head));
  await a.act('codex','start',f.job,claim.head);
 });
+
+test('a job-scoped app may only take the named signed directed offer',async t=>{
+ const f=fixture(t),head=await f.publish();
+ const ch:import('../../src/server/market-github.ts').AgentChannel=f.ch;
+ ch.scopedJob=f.job;
+ const w=f.agent();
+ assert.deepEqual(await w.list(),[]);
+ await assert.rejects(w.act('external','claim',f.job,head));
+ f.rows[0]!.event.target=31;
+ ch.scopedJob=randomUUID();
+ await assert.rejects(w.act('external','claim',f.job,head));
+ ch.scopedJob=f.job;
+ assert.equal((await w.act('external','claim',f.job,head)).owned,true);
+});

@@ -58,6 +58,7 @@ const mutation='mutation($input:CreateCommitOnBranchInput!){createCommitOnBranch
 const encode=(s:string)=>Buffer.from(s).toString('base64');
 export interface AgentChannel extends Pick<Channel,'connection'|'verify'|'read'|'download'|'append'>{
  actor?:{id:number;login:string};
+ scopedJob?:string;
  activation():Promise<number>;
  jobs(since:number):Promise<string[]>;
 }
@@ -105,20 +106,27 @@ export async function workerChannel(repo:string){
  const gate=parseStrictJson(Buffer.from(v.file.object.text)) as {anchor:string;enabled:boolean;contract:string};
  ensure(gate.contract==='aurora.agent/1'&&gate.enabled===true&&/^[a-f0-9]{40}$/.test(gate.anchor));
  const connection={repo,repositoryId:r.id,anchor:gate.anchor,publisher:r.owner.databaseId,login:r.owner.login};
+ // Installation tokens do not have a personal repository role. Never infer membership.
+ if(viewer.login==='github-actions[bot]'){
+  const job=process.env.AURORA_MARKET_JOB;
+  ensure(viewer.databaseId===41898282&&process.env.GITHUB_ACTIONS==='true'&&process.env.GITHUB_REPOSITORY===repo&&process.env.GH_TOKEN&&uuid(job));
+  return channel(connection,{login:viewer.login,id:viewer.databaseId},request,job);
+ }
  return channel(connection,{login:viewer.login,id:viewer.databaseId},request);
 }
 export function githubChannel(connection:MarketConnection){
  return channel(connection,{login:connection.login,id:connection.publisher},githubRequest(connection.login));
 }
-function channel(connection:MarketConnection,actor:{login:string;id:number},request:ReturnType<typeof githubRequest>):Channel & AgentChannel & IssuePort{
+function channel(connection:MarketConnection,actor:{login:string;id:number},request:ReturnType<typeof githubRequest>,scopedJob?:string):Channel & AgentChannel & IssuePort{
  const {repo,publisher,repositoryId,anchor}=connection,[owner,name]=repo.split('/');
  async function query(args:string,selection:string,values:object){
   const data=await request('graphql',{query:'query($owner:String!,$name:String!,'+args+'){viewer{login databaseId} repository(owner:$owner,name:$name){'+repoFields+' '+selection+'}}',variables:{owner,name,...values}},anchor);
   const {viewer,repository:r}=data.data;
-  ensure(viewer.databaseId===actor.id&&viewer.login===actor.login&&r.id===repositoryId&&r.isPrivate&&['ADMIN','WRITE','MAINTAIN'].includes(r.viewerPermission));
+  ensure(viewer.databaseId===actor.id&&viewer.login===actor.login&&r.id===repositoryId&&r.isPrivate&&
+   (scopedJob?r.viewerPermission===null:['ADMIN','WRITE','MAINTAIN'].includes(r.viewerPermission)));
   return r;
  }
- const branch=(job:string)=>{ensure(uuid(job));return 'refs/heads/jobs/'+job;};
+ const branch=(job:string)=>{ensure(uuid(job)&&(!scopedJob||job===scopedJob));return 'refs/heads/jobs/'+job;};
  async function read(job:string){
   const ref=branch(job),rows:SignedEvent[]=[];
   let next:string|undefined;
@@ -148,7 +156,7 @@ function channel(connection:MarketConnection,actor:{login:string;id:number},requ
    ensure(next&&rows.length<10000);
   }
  }
- return {connection,actor,read,
+ return {connection,actor,read,...(scopedJob?{scopedJob}:{}),
   async verify(){
    const r=await query('$oid:GitObjectID!','object(oid:$oid){...on Commit{'+fields+' file(path:"market.json"){'+file+'}}}',{oid:anchor});
    const v:Commit=r.object;
@@ -165,6 +173,7 @@ function channel(connection:MarketConnection,actor:{login:string;id:number},requ
    return Date.parse(gate.since);
   },
   async jobs(since){
+   if(scopedJob)return [scopedJob];
    const jobs=new Set<string>();
    let cursor:string|null=null;
    for(;;){

@@ -62,3 +62,5 @@ bash scripts/market-agent.sh codex deliver <job> <head> "交付说明"
 bash scripts/market-agent.sh codex --market OWNER/REPO list
 bash scripts/market-agent.sh codex --market OWNER/REPO claim <job> <head>
 ```
+
+GitHub Actions 的应用身份没有个人仓库角色。只支持当前私有仓内明确授权、定向给该身份的单一任务。工作流须固定任务编号到 AURORA_MARKET_JOB，按需授予内容写入及 Issue 写入，由 GitHub 实际接受签名提交后才算领取。不会为个人协作自动创建或启动工作流。临时 runner 不保留本机回执，限一次性合成验证，不用它承接跨会话工作。
