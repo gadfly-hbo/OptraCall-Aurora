@@ -82,9 +82,27 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
   files.forEach((file,i)=>exact('file-'+(i+1),file));
   return path;
  }
- async function status(agent:Agent,job:string){
+ // Adoption acknowledges the previous Issue, even though the event carries the next handoff.
+ async function issueHistory(agent:Agent,job:string,handoff:string){
+  const since=await gate();
+  const {rows,state}=await read(job,since);
+  ensure(rows[0]&&Date.parse(rows[0].at)>=since);
+  const dir=folder(job),receipts:SignedEvent[]=[];
+  let active:string|null=null;
+  for(const row of rows){
+   const {event:e}=row;
+   if(active===handoff&&row.actor===actor.id&&actions.some(k=>k===e.kind)){
+    const saved=entry(dir,row.parent);
+    if(saved?.agent===agent&&same(saved.event,e))receipts.push(row);
+   }
+   if(['publish','replace','adopt'].includes(e.kind))active=e.handoff;
+   if(['withdraw','decline','stopped'].includes(e.kind))active=null;
+  }
+  return {active:state.active===handoff,receipts};
+ }
+ async function status(agent:Agent,job:string,handoff?:string){
   const {eligible,state,rows,current}=await read(job,await gate());
-  ensure(rows.length&&(!state.active||eligible));
+  ensure(rows.length&&(!state.active||eligible)&&(!handoff||state.active===handoff));
   const dir=folder(job),pending=entry(dir,state.head);
   const owned=state.worker===actor.id&&owns(dir,agent,rows);
   const usable=owned&&!state.stopping&&clock()+margin<state.until&&current;
@@ -151,7 +169,7 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
    throw Error('UNKNOWN');
   }
  }
- return {list,status,act};
+ return {list,status,act,issueHistory};
 }
 
 export type Agent='codex'|'qoder'|'external';

@@ -20,6 +20,7 @@ test('market issue permits only original publisher, active signed handoff and ca
   assert.throws(()=>verifiedPublication(bad,route,[row]));
  const replacement={...row,sha:'3'.repeat(40),parent:row.sha,event:{...row.event,kind:'replace' as const,operation:randomUUID(),handoff:randomUUID()}};
  assert.throws(()=>verifiedPublication(issue,route,[row,replacement]));
+ assert.equal(verifiedPublication(issue,route,[row,replacement],true).sha,row.sha);
  assert.throws(()=>verifiedPublication(issue,route,[{...row,verified:false}]));
 });
 

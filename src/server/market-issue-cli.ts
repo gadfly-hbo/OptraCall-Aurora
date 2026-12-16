@@ -15,19 +15,22 @@ async function run(){
  const issue=await ch.issue(number);
  const {job}=binding(issue);
  const rows=await ch.read(job);
- const publication=verifiedPublication(issue,ch.connection,rows);
+ const publication=verifiedPublication(issue,ch.connection,rows,read);
+ const {handoff}=publication.event;
  const worker=marketAgent(ch,join(homedir(),'.optracall-aurora-agent'));
  if(!read)ensure(rows.at(-1)?.sha===head);
- const result=read?await worker.status('external',job):await worker.act('external',action as Action,job,head!,message);
+ const inspect=()=>worker.issueHistory('external',job,handoff);
+ const original=read?await inspect():null;
+ const result=!original?await worker.act('external',action as Action,job,head!,message):
+  original.active?await worker.status('external',job,handoff):
+  {job,archived:true,owned:false,input:null,output:null,events:original.receipts.map(({event:e,sha,at})=>({sha,at,kind:e.kind,operation:e.operation,message:e.message}))};
  if(action==='status')return result;
- if(action==='sync')ensure(result.owned);
  // A failed comment never rolls back a signed receipt or asks for a second delivery.
  try{
-  const latest=await ch.read(job);
+  const latest=original??await inspect();
   const fresh=await ch.issue(number);
   ensure(fresh.body===issue.body&&fresh.state==='OPEN'&&fresh.lastEditedAt===null&&fresh.author?.databaseId===ch.connection.publisher);
-  const receipts=latest.filter(r=>r.actor===ch.actor?.id&&r.event.handoff===publication.event.handoff&&
-    actions.some(k=>k===r.event.kind)&&(read||r.parent===head));
+  const receipts=latest.receipts.filter(r=>read||r.parent===head);
   for(const row of receipts)await ch.comment(number,row);
   return {...result,comment:receipts.length?'confirmed':'no_current_receipt'};
  }catch{return {...result,comment:'pending'};}

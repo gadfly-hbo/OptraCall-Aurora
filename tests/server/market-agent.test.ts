@@ -73,6 +73,9 @@ test('agent confirms pinned input and explicit original files, tracks execution,
  await assert.rejects(a.act('qoder','progress',f.job,stop,'late'));
  const stopped=await a.act('qoder','stopped',f.job,stop,'stopped');
  assert.equal(stopped.owned,false);assert(!stopped.input);
+ const history=await a.issueHistory('qoder',f.job,f.rows[0]!.event.handoff);
+ assert.equal(history.active,false);assert.equal(history.receipts.at(-1)?.event.kind,'stopped');
+ assert.equal((await a.issueHistory('codex',f.job,f.rows[0]!.event.handoff)).receipts.length,0);
 });
 test('agent refuses expired lease and corrupted file within a signed package',async t=>{
  const f=fixture(t),a=f.agent(),head=await f.publish();
@@ -122,6 +125,11 @@ test('agent explicitly adopts new requirements in a fresh folder',async t=>{
  const offer=await f.ch.append({...f.rows[0]!.event,attempt:1,target:31,handoff:randomUUID(),kind:'propose',operation:randomUUID(),digest:digest(next)},s.head,next);
  await assert.rejects(a.act('codex','deliver',f.job,offer));
  const adopted=await a.act('codex','adopt',f.job,offer);
+ await a.act('codex','progress',f.job,adopted.head,'new version only');
+ const history=await a.issueHistory('codex',f.job,f.rows[0]!.event.handoff);
+ assert.equal(history.active,false);
+ assert.deepEqual(history.receipts.map(r=>r.event.kind),['claim','start','adopt']);
+ assert.deepEqual((await a.issueHistory('codex',f.job,f.rows.at(-1)!.event.handoff)).receipts.map(r=>r.event.kind),['progress']);
  assert.notEqual(adopted.output,s.output);assert.equal(readFileSync(join(adopted.input!,'request.json'),'utf8'),next);
 });
 test('agent will not continue on rolled-back history or race a changed head',async t=>{
