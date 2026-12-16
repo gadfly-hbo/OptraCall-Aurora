@@ -152,7 +152,7 @@ export function createBriefCommands(db:DatabaseSync,p:Port):BriefCommands & {cre
   history(workspace,id,before){
    const t=task(workspace,id),doc=document(t.id);if(before!==undefined)integer(before,1);
    const rows=doc?db.prepare('SELECT *,CAST(body AS BLOB) body_bytes,CAST(reason AS BLOB) reason_bytes,CAST(provided_by AS BLOB) provided_by_bytes,CAST(actor_name AS BLOB) actor_name_bytes FROM brief_versions WHERE workspace_id=? AND document_id=? AND version<? ORDER BY version DESC LIMIT 21').all(w,String(doc.id),before??Number.MAX_SAFE_INTEGER):[];
-   const versions=rows.slice(0,20).map(row=>{const {body,references,materials,...metadata}=versionValue(t,doc!,row);return {...metadata,referenceCount:references.length+(materials?.length??0)};});
+   const versions=rows.slice(0,20).map(row=>{const {body,references,materials,...metadata}=versionValue(t,doc!,row);return {...metadata,hasBody:!!body.trim(),referenceCount:references.length+(materials?.length??0)};});
    return {contract:'aurora.brief-history/1',item:t,versions,next:rows.length>20?versions.at(-1)!.version:null};
   },
   caseAgreementUsage(workspace,caseId,recordId,number){
