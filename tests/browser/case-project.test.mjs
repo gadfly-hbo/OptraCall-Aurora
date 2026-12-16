@@ -1008,6 +1008,12 @@ test('browser MARKET: no configured channel never publishes or blocks local prep
  const select=page.locator('[name=handoffChannel]');
  assert.equal(await select.locator('option[value=directed]').count(),1);
  assert.equal(await select.locator('option[value=open]').evaluate(el=>el.disabled),true,await select.innerHTML());
+ const recipient=page.locator('[name=handoffRecipient]');
+ const desktop=page.viewportSize();
+ assert.equal((await select.boundingBox()).y,(await recipient.boundingBox()).y);
+ await page.setViewportSize({width:390,height:844});
+ assert.ok((await select.boundingBox()).y<(await recipient.boundingBox()).y);
+ await page.setViewportSize(desktop);
  await page.locator('[name=handoffRecipient]').fill('只在本机核对');
  const ready=page.locator('dialog button.btn.primary:enabled');
  await ready.waitFor();
@@ -1021,7 +1027,7 @@ test('browser MARKET: no configured channel never publishes or blocks local prep
  await page.goto(new URL('/settings',page.url()).href);
  await page.getByText('外部协作',{exact:true}).first().click();
  await page.getByRole('button',{name:'检查市场连接'}).click();
- await page.getByText('未配置市场连接，可继续手工交接。',{exact:true}).waitFor();
+ await page.getByText('未配置市场连接，请在本机配置市场并重启服务。仍可手工交接。',{exact:true}).waitFor();
  await page.goto(new URL('/tasks',page.url()).href);
  await page.locator('.task-center-tabs button').nth(1).click();
  assert.match(await page.locator('.task-center').innerText(),/不代表已发布、获授权或已被承接/);
