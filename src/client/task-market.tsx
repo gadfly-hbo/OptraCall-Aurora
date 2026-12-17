@@ -8,6 +8,7 @@ import {createCollaborationClient} from './collaboration-api.ts';
 interface Route{repo:string;login:string;publisher:number;repositoryId:string;anchor:string}
 interface Connection{contract:'aurora.market-connection/1';route:Route|null;state:'configured'|'absent'|'invalid'|'unavailable'|'verified'}
 interface Ticket{
+ issueNumber?:number;
  contract:'aurora.market-view/1';taskId:string;route:Route|null;revision:number;
  current:null|{questions:{operation:string;actor:number;handoff:string;message:string}[];active:string|null;worker:number|null;target:number|null;attempt:number;started:boolean;stopping:boolean;offer:string|null;head:string;until:number};
  intent:null|{state:string;operation:string;cancelling:boolean;event:{kind:string;message:string}};
@@ -25,7 +26,7 @@ function connection(value:unknown):value is Connection{
 function ticket(id:string){
  return (value:unknown):value is Ticket=>{
   const x=value as Ticket;
-  return x?.contract==='aurora.market-view/1'&&x.taskId===id&&validRoute(x.route)&&Array.isArray(x.ops)&&Array.isArray(x.received)&&Array.isArray(x.events)&&
+  return x?.contract==='aurora.market-view/1'&&x.taskId===id&&(x.issueNumber===undefined||Number.isSafeInteger(x.issueNumber)&&x.issueNumber>0)&&validRoute(x.route)&&Array.isArray(x.ops)&&Array.isArray(x.received)&&Array.isArray(x.events)&&
    x.events.every(r=>typeof r.login==='string'&&typeof r.event?.message==='string'&&!!labels[r.event.kind]&&Number.isFinite(Date.parse(r.at)));
  };
 }
@@ -85,7 +86,7 @@ export function useMarket(c:CollaborationController){
   }catch(error){
    if(n!==generation.current)return false;
    const offline=!navigator.onLine||error instanceof ManagementClientError&&error.code==='MARKET_NETWORK';
-   fail(offline?'无法连接市场，请联网后核对原操作。已有快照和接收内容保留。':action==='collect'?'接收未完全成功，已收到的内容保留。请核对网络与原交付后重试。':action==='refresh'?'市场暂不可读，请核对网络和原账号。保留上次已知进展。':'未确认市场结果，请核对原账号、接收者、材料与当前记录。保留上次已知进展。');
+   fail(offline?'无法连接市场，请联网后核对原操作。已有快照和接收内容保留。':action==='issue'?'未确认 Issue，请先更新市场进展，再找回原链接。若仍失败，请联系仓主核对原单，勿重复新建。':action==='collect'?'接收未完全成功，已收到的内容保留。请核对网络与原交付后重试。':action==='refresh'?'市场暂不可读，请核对网络和原账号。保留上次已知进展。':'未确认市场结果，请核对原账号、接收者、材料与当前记录。保留上次已知进展。');
    c.refresh();
    try{const latest=await api.request(path+'/'+id,ticket(id));if(n===generation.current)set(latest);}catch{/* keep last snapshot */}
    return false;
@@ -121,6 +122,9 @@ export function MarketProgress({market:m}:{market:MarketController}){
   {i&&<p role="status">{labels[i.event.kind]} · {i.cancelling?'正在核对取消结果，不重发原请求':i.state==='unknown'?'结果待核，不自动重发':'请求已保留，待联网核对后发送'} · {i.event.message}</p>}
   <div className="collaboration-actions">
    <button className="btn secondary small" disabled={m.busy||!match} onClick={()=>m.run('refresh')}>{m.busy?'正在核对…':i?.state==='unknown'?'核对原操作':'更新市场进展'}</button>
+   {c.active&&!c.stopping&&!i&&(match&&v.issueNumber?
+    <a className="text-link small" target="_blank" rel="noreferrer" href={'https://github.com/'+route.repo+'/issues/'+v.issueNumber}>打开 GitHub Issue #{v.issueNumber}</a>:
+    <button className="btn secondary small" disabled={m.busy||!match} onClick={()=>m.run('issue',{head:c.head})}>生成或找回 GitHub Issue</button>)}
    {i?.state==='unknown'&&at&&<>{!i.cancelling&&<button className="btn secondary small" disabled={!match||m.busy} onClick={()=>m.run('send',{operationId:i.operation})}>原版本未见写入，按原请求重试</button>}
    <button className="btn secondary small" disabled={!match||m.busy} onClick={()=>m.run('abandon',{operationId:i.operation})}>{i.cancelling?'续办原取消':'尝试取消未确认操作'}</button>
    <small>只在原版本未变化时取消。若原操作先完成，以实际回执为准。</small></>}

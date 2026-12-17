@@ -73,6 +73,9 @@ test('agent confirms pinned input and explicit original files, tracks execution,
  await assert.rejects(a.act('qoder','progress',f.job,stop,'late'));
  const stopped=await a.act('qoder','stopped',f.job,stop,'stopped');
  assert.equal(stopped.owned,false);assert(!stopped.input);
+ const history=await a.issueHistory('qoder',f.job,f.rows[0]!.event.handoff);
+ assert.equal(history.active,false);assert.equal(history.receipts.at(-1)?.event.kind,'stopped');
+ assert.equal((await a.issueHistory('codex',f.job,f.rows[0]!.event.handoff)).receipts.length,0);
 });
 test('agent refuses expired lease and corrupted file within a signed package',async t=>{
  const f=fixture(t),a=f.agent(),head=await f.publish();
@@ -122,6 +125,11 @@ test('agent explicitly adopts new requirements in a fresh folder',async t=>{
  const offer=await f.ch.append({...f.rows[0]!.event,attempt:1,target:31,handoff:randomUUID(),kind:'propose',operation:randomUUID(),digest:digest(next)},s.head,next);
  await assert.rejects(a.act('codex','deliver',f.job,offer));
  const adopted=await a.act('codex','adopt',f.job,offer);
+ await a.act('codex','progress',f.job,adopted.head,'new version only');
+ const history=await a.issueHistory('codex',f.job,f.rows[0]!.event.handoff);
+ assert.equal(history.active,false);
+ assert.deepEqual(history.receipts.map(r=>r.event.kind),['claim','start','adopt']);
+ assert.deepEqual((await a.issueHistory('codex',f.job,f.rows.at(-1)!.event.handoff)).receipts.map(r=>r.event.kind),['progress']);
  assert.notEqual(adopted.output,s.output);assert.equal(readFileSync(join(adopted.input!,'request.json'),'utf8'),next);
 });
 test('agent will not continue on rolled-back history or race a changed head',async t=>{
@@ -187,4 +195,37 @@ test('agent rechecks lease after the channel resolves its exact ref',async t=>{
  };
  await assert.rejects(a.act('codex','renew',f.job,v.head),/LEASE_ENDING/);
  assert.equal(f.rows.length,2);
+});
+
+test('worker identity is independent of the signed publisher and cannot steal a directed ticket',async t=>{
+ const f=fixture(t),head=await f.publish(72);
+ const external=(id:number)=>{
+  const worker={...f.ch,actor:{id,login:'worker-'+id},async append(...args:Parameters<typeof f.ch.append>){
+   const sha=await f.ch.append(...args);const row=f.rows.at(-1)!;row.actor=id;row.login='worker-'+id;return sha;
+  }};
+  return marketAgent(worker,join(tRoot,'external'));
+ };
+ const tRoot=realpathSync(mkdtempSync(join(tmpdir(),'market-identity-')));
+ t.after(()=>rmSync(tRoot,{recursive:true,force:true}));
+ assert.deepEqual(await external(71).list(),[]);
+ await assert.rejects(external(71).act('codex','claim',f.job,head));
+ const a=external(72);assert.equal((await a.list()).length,1);
+ const claim=await a.act('codex','claim',f.job,head);
+ assert.equal(claim.owned,true);assert.equal(f.rows[1]!.actor,72);
+ await assert.rejects(external(71).act('codex','start',f.job,claim.head));
+ await a.act('codex','start',f.job,claim.head);
+});
+
+test('a job-scoped app may only take the named signed directed offer',async t=>{
+ const f=fixture(t),head=await f.publish();
+ const ch:import('../../src/server/market-github.ts').AgentChannel=f.ch;
+ ch.scopedJob=f.job;
+ const w=f.agent();
+ assert.deepEqual(await w.list(),[]);
+ await assert.rejects(w.act('external','claim',f.job,head));
+ f.rows[0]!.event.target=31;
+ ch.scopedJob=randomUUID();
+ await assert.rejects(w.act('external','claim',f.job,head));
+ ch.scopedJob=f.job;
+ assert.equal((await w.act('external','claim',f.job,head)).owned,true);
 });

@@ -86,7 +86,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
    try{
     const dataDir=store.dataDir;
     const management = store.forActor(actor);
-    const market=marketHost(management.market,store.workspace.id,actor.id,options.cloudEnvironment??process.env);
+    const market=marketHost(management.market,store.workspace.id,actor.id,options.cloudEnvironment??process.env,dataDir);
     const cloud=cloudHost(management,store.workspace.id,actor.id,options.cloudEnvironment??process.env);
     const pi=createPiHost(dataDir,store.workspace.id,actor.id,management.modelSettings,options.modelEnvironment??process.env,management);
     const receptions=store.receptionsForActor(actor);

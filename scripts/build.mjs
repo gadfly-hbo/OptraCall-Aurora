@@ -8,6 +8,7 @@ const dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=a
 
 await mkdir('dist/server', { recursive: true });
 await mkdir('dist/client', { recursive: true });
+await build({entryPoints:['src/server/market-issue-cli.ts'],outfile:'dist/aurora-issue.mjs',bundle:true,platform:'node',target:'node22',format:'esm'});
 await build({entryPoints:['src/server/cloud/main.ts'],outfile:'dist/cloud/main.mjs',bundle:true,platform:'node',target:'node24',format:'esm'});
 await build({
   entryPoints: ['src/server/main.ts'],
