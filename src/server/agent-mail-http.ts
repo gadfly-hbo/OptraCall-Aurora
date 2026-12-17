@@ -247,6 +247,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
    else{
     if(req.method!=='POST')throw new RequestError(405,'METHOD_NOT_ALLOWED');
     const raw=await body(req);requireMail(raw.workspaceId===w&&uuid(raw.operationId));
+    if(devices&&raw.action==='draft'){json(res,200,device.draft(raw.id));return true;}
     if(devices){await exclusive(()=>device.configure(raw));json(res,200,device.view());return true;}
     const result=await exclusive(()=>command(task,raw as unknown as MailCommand));
     json(res,200,result??view(task));

@@ -6,7 +6,8 @@ const tools={codex:'Codex',qoder:'Qoder'} as const;
 type Tool=keyof typeof tools;
 const roles={book:'MacBook · 发单端',mini:'Mac mini · 接单端'} as const;
 type Role=keyof typeof roles;
-interface Device{
+import {MiniQueue,useSchedule,type QueueView} from './agent-mail-queue.tsx';
+interface Device extends QueueView{
  self:string;peer:string|null;role:Role|null;peerLogin:string|null;email:string|null;login:string;
  enabled:Record<Tool,boolean>;paused:boolean;last:string|null;notice:string;failed?:boolean;
 }
@@ -89,6 +90,7 @@ export function MailDeviceSettings({workspaceId,mail}:{workspaceId:string;mail:A
      <button className="btn secondary small" disabled={busy||!d.enabled[tool]&&!approved}
       onClick={()=>apply({action:'enable',tool,enabled:!d.enabled[tool],confirmedBudget:approved})}>{d.enabled[tool]?'关闭':'启用'} {tools[tool]}</button>
     </div>)}</div>
+    <MiniQueue workspaceId={workspaceId} device={d} busy={busy} connected={connected} refresh={()=>void run()}/>
    </>}
    <div className="am-row">
     <div role="status">
@@ -105,17 +107,19 @@ export function MailDeviceSettings({workspaceId,mail}:{workspaceId:string;mail:A
 }
 
 interface Target{key:string;rev:number;tool:Tool|null;email:string;github:string;name:string}
-export function useMarketNotice(workspaceId:string|undefined,mail:AgentMail,recipient:string,fixed:boolean){
+export function useMarketNotice(workspaceId:string|undefined,mail:AgentMail,recipient:string,fixed:boolean,priority:string){
  const {device,error}=useDevice(workspaceId);
  const [selected,select]=useState(''),[notify,remind]=useState(false),[execute,allow]=useState(false),[receive,accept]=useState(false);
+ const timing=useSchedule(()=>{allow(false);accept(false);});
  const targets:Target[]=(mail.view?.contacts??[]).filter(c=>c.enabled&&c.github).map(c=>({...c,tool:null}));
  if(device?.role==='book'&&device.peer&&device.peerLogin&&device.email){
   for(const tool of ['codex','qoder'] as const)targets.push({key:'mini:'+tool,rev:0,tool,name:'Mac mini · '+tools[tool],email:device.email,github:device.peerLogin});
  }
  const target=targets.find(t=>t.key===selected&&t.github.toLowerCase()===recipient.toLowerCase());
- function reset(key?:string){if(key!==undefined)select(key);remind(false);allow(false);accept(false);}
- const invalid=notify&&(!workspaceId||!target||!mail.view?.from);
- const request=notify&&target&&!invalid?{...(target.tool?{self:device?.self,peer:device?.peer}:{}),contact:target.tool?'mini':target.key,rev:target.rev,tool:target.tool,execute:!!target.tool&&execute,receive:!!target.tool&&execute&&receive}:undefined;
+ function reset(key?:string){if(key!==undefined){select(key);timing.reset();}remind(false);allow(false);accept(false);}
+ const badTime=notify&&!!target?.tool&&timing.invalid;
+ const invalid=badTime||notify&&(!workspaceId||!target||!mail.view?.from);
+ const request=notify&&target&&!invalid?{...(target.tool?{self:device?.self,peer:device?.peer,...execute?{schedule:timing.request}:{}}:{}),contact:target.tool?'mini':target.key,rev:target.rev,tool:target.tool,execute:!!target.tool&&execute,receive:!!target.tool&&execute&&receive}:undefined;
  function address(change:(login:string)=>void){
   return <label className="field am-market-address"><span>市场协作对象</span>
    <select aria-label="市场协作对象" value={target?.key??''} onChange={e=>{
@@ -132,16 +136,18 @@ export function useMarketNotice(workspaceId:string|undefined,mail:AgentMail,reci
  const panel=<div className="am-notice">
   <div className="am-row"><strong>腾讯 Agent Mail</strong><span className="badge subtle">{mail.view?.from?'已绑定':'未绑定发件邮箱'}</span></div>
   <label className="checkbox-row"><input type="checkbox" aria-label="发布成功后发送邮件提醒" disabled={!notify&&(!target||!mail.view?.from)} checked={notify} onChange={e=>{reset();remind(e.target.checked);}}/>发布成功后发送邮件提醒</label>
-  {invalid&&<p role="alert">当前对象或邮箱已变化，请重新选择或取消提醒。</p>}
+  {invalid&&!badTime&&<p role="alert">当前对象或邮箱已变化，请重新选择或取消提醒。</p>}
   {target?<p className="small muted">{mail.view?.from||'请绑定发件邮箱'} → {target.email}</p>:<p className="small muted">仅发布无需邮箱。若需提醒，请先选择市场协作对象。</p>}
   {notify&&<details><summary>预览对方将收到的通知</summary>
    <p>请到已绑定的私有市场核对委托。通知含协议版本、通知号、委托、交接、发布提交、目标和截止时间。准确编号与提交在发布后生成，不带任务正文或附件。</p>
   </details>}
   {target?.tool?<div>
    <div className="am-row"><strong>仅授权本次交接</strong><span className="badge subtle">{target.name}</span></div>
+   {notify&&timing.panel}
+   {badTime?<p role="alert">请选择未来 24 小时内明确且不重复的本机时间。</p>:notify&&timing.changed&&!execute&&<p role="status">时限已变更，如需自动执行请重新勾选授权。</p>}
    <label className="checkbox-row"><input type="checkbox" checked={execute} disabled={!notify} onChange={e=>{allow(e.target.checked);accept(false);}}/>允许 Mac mini 自动领取并用 {tools[target.tool]} 执行</label>
    <label className="checkbox-row"><input type="checkbox" checked={receive} disabled={!execute} onChange={e=>accept(e.target.checked)}/>自动接收本轮交付</label>
-   <p className="small muted">确认外发后 2 小时内须领取并启动，限 1 单，含等待最多 30 分钟。只读本单输入，仅用已获准额度，不新增付费。成果经原市场交付，由你验收。对端离线、暂停或未启用工具时可能无法领取。</p>
+   <p className="small muted">按任务优先级（{priority==='high'?'高':priority==='low'?'低':'普通'}）排队，一次执行一单。只读本单输入，仅用已获准额度，不新增付费。成果经原市场交付，由你验收。对端离线、暂停或未启用工具时可能无法领取。</p>
   </div>:null}
   <p className="small muted">{!notify?'仅发布，不提醒。':execute?receive?'本版自动执行并接收本轮交付。':'本版自动执行，交付由你接收。':'只发提醒，由对方核对后人工接单。'}</p>
  </div>;

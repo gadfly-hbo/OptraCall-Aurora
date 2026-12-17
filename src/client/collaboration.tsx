@@ -99,7 +99,7 @@ function PrepareDialog({market,mail,c,b,kind,predecessor,onClose,onPrepared,onEd
  const invalidLine=inviting&&(Array.from(inviteLine).length>80||/[\r\n]/u.test(inviteLine));
  const remote=localChannel==='open'||localChannel==='directed';
  const canNotify=localChannel==='directed'&&!(kind==='update'&&market.value?.current?.worker);
- const notice=useMarketNotice(canNotify?v.item.workspaceId:undefined,mail,d.recipient,kind==='update');
+ const notice=useMarketNotice(canNotify?v.item.workspaceId:undefined,mail,d.recipient,kind==='update',v.item.priority);
  const blocked=canNotify&&notice.invalid||market.busy||mail.busy||byMail&&(!contact||!mail.view?.from||invalidLine||!inviting&&(!!file||readFailure))||remote&&(!market.value||!market.route||kind==='reassign'&&!!v.currentHandoffId||!!market.value?.intent||d.visibility!=='restricted');
  function pick(value:typeof localChannel){
   chosen.current.channel=true;

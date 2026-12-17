@@ -56,7 +56,7 @@ export async function manualMini(ch:AgentChannel,root:string,tool:'codex'|'qoder
   const slot=directory(runner,digest(authorizationId));
   const record=(name:string)=>parseStrictJson(bytes(join(slot,name+'.json'),4096)) as Record<string,unknown>;
   const {confirmedAt,expiresAt}=seal;
-  ensure(same(record('reserved'),{job,tool,authorizationId,confirmedAt,expiresAt}));
+  ensure(same(record('reserved'),{job,tool,authorizationId,confirmedAt,expiresAt,...(seal.plan?{plan:seal.plan}:{})}));
   const release=record('released'),{at}=release;
   ensure(typeof at==='number'&&Number.isSafeInteger(at)&&at>=confirmedAt&&at<=Date.now()&&
    !present(join(runner,'active'))&&!present(join(slot,'work')));

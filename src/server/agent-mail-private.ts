@@ -15,7 +15,9 @@ export function deviceFile<T>(root:string,name:string){
   },
   set(value:T){
    const tmp=path+'.'+randomUUID();
-   writeFileSync(tmp,JSON.stringify(value),{flag:'wx',mode:0o600,flush:true});
+   const bytes=JSON.stringify(value);
+   requireMail(Buffer.byteLength(bytes)<1048576,'设备记录已满，请保留现场并检查记录。');
+   writeFileSync(tmp,bytes,{flag:'wx',mode:0o600,flush:true});
    renameSync(tmp,path);syncPath(root);
   }
  };

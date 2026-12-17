@@ -359,7 +359,7 @@ for(const mode of ['none','ordinary','codex','qoder'])test('M03/A02 市场定向
  assert.equal(published.length,1);assert.equal(published[0].mode,'directed');
  assert.equal(published[0].input.recipient,['none','ordinary'].includes(mode)?'member':'worker');
  if(mode==='none')assert.equal(Object.hasOwn(published[0],'mail'),false);
- else assert.deepEqual(published[0].mail,mode==='ordinary'?{contact:'ordinary',rev:7,tool:null,execute:false,receive:false}:{contact:'mini',rev:0,tool:mode,execute:true,receive:mode==='codex',self:'public-demo-book',peer:'public-demo-mini'});
+ else assert.deepEqual(published[0].mail,mode==='ordinary'?{contact:'ordinary',rev:7,tool:null,execute:false,receive:false}:{contact:'mini',rev:0,tool:mode,schedule:{hours:24,runMinutes:120},execute:true,receive:mode==='codex',self:'public-demo-book',peer:'public-demo-mini'});
 });
 
 test('EM04 仅可取消明确未提交且可撤销的原委托与邀请，保留取消依据（合成邮件接口）',async t=>{
@@ -531,4 +531,58 @@ test('EM03 勾选必需文件后清除上次预览错误，按新选材生成预
  assert.deepEqual(writes.map(x=>x.action),['preview','preview']);
  assert.deepEqual(writes[0].draft.input.contentIds,[]);
  assert.deepEqual(writes[1].draft.input.contentIds,[content.id]);
+});
+
+test('Q01 定向时限改选须重授权，指定过期时间阻止外发',async t=>{
+ const {page,open,button,published}=await marketFixture(t);
+ await open();
+ await page.locator('[name=handoffChannel]').selectOption('directed');
+ await page.getByLabel('市场协作对象',{exact:true}).selectOption('mini:codex');
+ const execute=page.getByLabel(/允许 Mac mini 自动领取并用/),receive=page.getByLabel('自动接收本轮交付',{exact:true});
+ await page.getByLabel('发布成功后发送邮件提醒').check();await execute.check();await receive.check();
+ const details=page.locator('.am-schedule');assert.equal(await details.count(),1);
+ assert.equal(await details.getAttribute('open'),null);
+ await details.locator('summary').click();
+ const duration=page.getByLabel('执行时长上限',{exact:true}),ttl=page.getByLabel('领取有效期',{exact:true});
+ assert.equal(await duration.inputValue(),'120');assert.equal(await ttl.inputValue(),'24');
+ await ttl.selectOption('custom');await page.getByLabel(/最晚启动时间/).fill('2024-01-01T10:00');
+ assert(await button('发送 / 发布到市场').isDisabled());
+ assert(!await execute.isChecked()&&!await receive.isChecked());
+ await ttl.selectOption('12');await execute.check();await duration.selectOption('480');
+ assert(!await execute.isChecked());await execute.check();
+ await page.getByText(/准确正文、/).first().waitFor();
+ const warn=page.locator('[name=requirementsConfirmed]');if(await warn.count())await warn.check();
+ await button('发送 / 发布到市场').click();await page.getByRole('dialog').waitFor({state:'hidden'});
+ assert.deepEqual(published[0].mail.schedule,{hours:12,runMinutes:480});
+});
+test('Q04 Mini 已核队列、当前执行和超时分开，刷新不启用或派发',async t=>{
+ const {page,origin,button,state,deviceWrites}=await marketFixture(t);
+ const entry={tool:'codex',title:'核对门店费用',id:'test',priority:'normal',confirmedAt:Date.now()-1000,expiresAt:Date.now()+60000,minutes:240};
+ Object.assign(state,{role:'mini',enabled:{qoder:true,codex:true},queue:[entry],current:{...entry,id:'run',title:'七日回访'},timeouts:[{...entry,id:'late',title:'上次交付',draft:false}],last:new Date().toISOString()});
+ await page.goto(origin+'/mail');await button('设置').click();await button('外部协作').click();
+ const list=page.locator('.am-queue');await list.waitFor();
+ assert.match(await list.innerText(),/七日回访/);assert.match(await list.innerText(),/核对门店费用/);
+ assert.match(await list.innerText(),/没有可保留/);
+ await page.setViewportSize({width:390,height:844});
+ assert(await list.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+ await button('刷新队列').click();assert.deepEqual(deviceWrites,[]);
+});
+
+test('Q02 本机时区拒绝夏令时跳过和重复的分钟，接受明确的未来时刻',async t=>{
+ const {page,open}=await marketFixture(t);
+ const session=await page.context().newCDPSession(page);
+ await session.send('Emulation.setTimezoneOverride',{timezoneId:'America/New_York'});
+ for(const [day,hour] of [['2027-03-14','02:15'],['2027-11-07','01:15']]){
+  await page.clock.setFixedTime(new Date(day+'T05:00:00Z'));
+  await open();await page.locator('[name=handoffChannel]').selectOption('directed');
+  await page.getByLabel('市场协作对象',{exact:true}).selectOption('mini:codex');
+  await page.getByLabel('发布成功后发送邮件提醒').check();
+  await page.locator('.am-schedule summary').click();
+  await page.getByLabel('领取有效期',{exact:true}).selectOption('custom');
+  const date=page.getByLabel(/最晚启动时间/),warning=page.getByText(/请选择未来 24/);
+  await date.fill(day+'T'+hour);await warning.waitFor();
+  await date.fill(day+'T06:30');await warning.waitFor({state:'hidden'});
+  assert.match(await page.locator('.am-schedule').innerText(),/GMT-/);
+  await page.keyboard.press('Escape');
+ }
 });

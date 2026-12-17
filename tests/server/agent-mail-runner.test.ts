@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test,type TestContext} from 'node:test';
 import {randomUUID,createHash} from 'node:crypto';
-import {mkdtempSync,realpathSync,mkdirSync,writeFileSync,rmSync,readFileSync,lstatSync,renameSync} from 'node:fs';
+import {existsSync,mkdtempSync,realpathSync,mkdirSync,writeFileSync,rmSync,readFileSync,lstatSync,renameSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {miniRunner} from '../../src/server/agent-mail-runner.ts';
@@ -154,6 +154,41 @@ test('A10 both CLI processes receive the Host output contract with the unchanged
    '第一行仅写【提问】','第二行仅写要转达给发单人的问题','单行','最多 500 字','勿含凭据或附件']){
    assert(data.outputContract?.includes(token),token);
   }
+  slot.release();
+ }
+});
+
+test('Q02–04 queue order and budget follow the approved schedule',async()=>{
+ const {schedule,compareJobs}=await import('../../src/server/agent-mail-schedule.ts');
+ const at=Date.now(),s=schedule({hours:24,runMinutes:120},at,'normal');
+ assert.equal(s.expiresAt,at+86400000);
+ assert.equal(schedule({until:at+60000,runMinutes:30},at,'low').expiresAt,at+60000);
+ for(const x of [{hours:1,runMinutes:120},{hours:24,runMinutes:1},{hours:24,until:at+1,runMinutes:30},{until:at-1,runMinutes:30},{until:at+86400001,runMinutes:30}]){
+  assert.throws(()=>schedule(x,at,'high'));
+ }
+ const tasks=(['normal','low','high','normal'] as const).map((priority,i)=>({plan:{priority,runMinutes:30},confirmedAt:at-i,authorizationId:String(i)}));
+ assert.deepEqual(tasks.sort(compareJobs).map(t=>t.authorizationId),['2','3','0','1']);
+});
+
+test('Q07 timed-out process retains only complete declared stage output, never a delivery',async t=>{
+ const {root,grant,start,signal,watch}=fixture(t);
+ t.mock.timers.enable({apis:['Date'],now:grant.confirmedAt});
+ const stage=JSON.stringify({contract:'aurora.delivery/1',kind:'stage',title:'阶段记录',summary:'已核对',body:'第一组 20 人，已核对原表。',files:[]});
+ for(const text of [stage,stage.slice(0,-1),stage.replace('"stage"','"final"'),'【阶段交付】\n截断的结论','']){
+  const ready=join(root,randomUUID());
+  const tool=synthetic('process.stdout.write('+JSON.stringify(text)+',()=>require("fs").writeFileSync('+JSON.stringify(ready)+',"ready"));setTimeout(()=>{},8000)');
+  const id=randomUUID(),at=Date.now(),plan={runMinutes:480,priority:'low' as const};
+  const slot=miniRunner(root,{codex:tool}).reserve({...grant,authorizationId:id,plan,confirmedAt:at,expiresAt:at+86400000});
+  const until=at+86400000;
+  const run=slot.run({...start,until},async()=>until,signal);
+  for(let i=0;i<200&&!existsSync(ready);i++)await new Promise(r=>setTimeout(r,20));
+  assert(existsSync(ready));
+  t.mock.timers.tick(480*60000);
+  const result=await run;
+  assert.equal(result.reason,'timeout');assert.equal(result.status,'stopped');assert.equal(result.text,undefined);
+  const draft=join(root,createHash('sha256').update(id).digest('hex'),'stage.json');
+  assert.equal(existsSync(draft),text===stage);
+  if(existsSync(draft))assert.equal(JSON.parse(readFileSync(draft,'utf8')).body,JSON.parse(stage).body);
   slot.release();
  }
 });

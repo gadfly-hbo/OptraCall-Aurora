@@ -3,14 +3,16 @@ import {createHash,randomUUID} from 'node:crypto';
 import {lstatSync,realpathSync,mkdirSync,rmdirSync,readdirSync,renameSync,writeFileSync,constants,openSync,fstatSync,closeSync,readSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 
+import {stageDraft} from './agent-mail-execute.ts';
+import {budget,validWindow,type Plan} from './agent-mail-schedule.ts';
 export type MiniAuthorization=Readonly<{
- job:string;tool:'codex'|'qoder';authorizationId:string;confirmedAt:number;expiresAt:number;
+ job:string;tool:'codex'|'qoder';authorizationId:string;confirmedAt:number;expiresAt:number;plan?:Plan;
 }>;
 export type MiniStart=Readonly<{job:string;head:string;until:number;input:string;digest:string}>;
 export type MiniCommand={
  executable:string;args:string[];proxy?:string;close:()=>Promise<void>;
 };
-export type MiniResult={status:'exited'|'stopped'|'unknown';startedAt:number;endedAt:number;text?:string;reason?:string};
+export type MiniResult={status:'exited'|'stopped'|'unknown';startedAt:number;endedAt:number;text?:string;reason?:string;draft?:string};
 export type MiniTool={
  open:(work:string)=>Promise<MiniCommand>;
  verify:(grant:MiniAuthorization)=>void;
@@ -34,14 +36,14 @@ function record(dir:string,name:string,value:object){
 function windowOpen(a:MiniAuthorization){
  const now=Date.now();
  return Number.isSafeInteger(a.confirmedAt)&&a.confirmedAt>0&&a.confirmedAt<=now&&
-  a.expiresAt===a.confirmedAt+7200000&&now<a.expiresAt;
+  validWindow(a.confirmedAt,a.expiresAt,a.plan)&&now<a.expiresAt;
 }
 
 // One private, local, non-restored directory per Mini. A crashed owner blocks both tools.
 export function miniRunner(root:string,tools:Partial<Record<MiniAuthorization['tool'],MiniTool>>={}){
  function reserve(grant:MiniAuthorization){
   const {job,tool,authorizationId,confirmedAt,expiresAt}=grant;
-  const auth=Object.freeze({job,tool,authorizationId,confirmedAt,expiresAt});
+  const auth=Object.freeze({job,tool,authorizationId,confirmedAt,expiresAt,...(grant.plan?{plan:Object.freeze({...grant.plan})}:{})});
   const adapter=(tool==='codex'||tool==='qoder')&&Object.hasOwn(tools,tool)?tools[tool]:undefined;
   if(!adapter||!job||!authorizationId)throw Error('MINI_DISABLED');
   function verify(){
@@ -88,7 +90,7 @@ export function miniRunner(root:string,tools:Partial<Record<MiniAuthorization['t
     settled=false;
     const result=await supervise(command,dir,work,raw,signal,current,watch,auth,()=>adapter!.verify(auth));
     const {status,startedAt,endedAt}=result;
-    record(dir,'exit',{status,startedAt,endedAt,reason:result.reason});
+    record(dir,'exit',{status,startedAt,endedAt,reason:result.reason,...(result.draft?{draft:result.draft}:{})});
     settled=status!=='unknown';
     return result;
    }finally{
@@ -158,8 +160,8 @@ async function supervise(command:MiniCommand,dir:string,work:string,raw:Buffer,s
  const pid=child.pid;
  const chunks:Buffer[]=[];
  let stopped=false,bytes=0,closed=false,exit:number|null=null;
- const live=()=>lease(until)&&!signal.aborted&&Date.now()>=startedAt&&
-  Date.now()-startedAt<1800000&&performance.now()-tick<1800000;
+ const timedOut=()=>Date.now()-startedAt>=budget(auth.plan)||performance.now()-tick>=budget(auth.plan);
+ const live=()=>lease(until)&&!signal.aborted&&Date.now()>=startedAt&&!timedOut();
  let finish!:()=>void,killTimeout:NodeJS.Timeout|undefined;
  const done=new Promise<void>(resolve=>{finish=resolve;});
  function stop(){
@@ -205,6 +207,11 @@ async function supervise(command:MiniCommand,dir:string,work:string,raw:Buffer,s
    const text=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));
    if(text.trim()&&!text.includes('\0'))return {status:'exited',startedAt,endedAt,text};
   }catch{/* An invalid response is never a delivery. */}
+ }
+ if(timedOut()&&!signal.aborted&&!revoked&&lease(until)&&endedAt>=startedAt){
+  const draft=bytes<980000?stageDraft(Buffer.concat(chunks)):undefined;
+  if(draft)record(dir,'stage',draft);
+  return {status:'stopped',startedAt,endedAt,reason:'timeout',...(draft?{draft:digest(JSON.stringify(draft))}:{})};
  }
  return {status:'stopped',startedAt,endedAt,reason:revoked?'lease':stopped?'cancelled':reason};
 }

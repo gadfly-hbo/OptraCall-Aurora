@@ -1,4 +1,5 @@
 import {createPrivateKey,createPublicKey,generateKeyPairSync,sign,verify} from 'node:crypto';
+import {budget,type Plan,type Schedule} from './agent-mail-schedule.ts';
 import type {MiniAuthorization} from './agent-mail-runner.ts';
 import type {MarketConnection} from './market-github.ts';
 import {digest,ensure,replayMarket,uuid,validateEvent,type MarketEvent,type SignedEvent} from './market-protocol.ts';
@@ -70,7 +71,7 @@ function checkBase(p:RecordData,e:MarketEvent,parent:string,route:MarketConnecti
  return fileList(p.files);
 }
 export function sealGrant(key:DeviceKey,receiver:string,route:MarketConnection,tool:MiniAuthorization['tool'],
- confirmedAt:number,authorizationId:string):MarketMail{
+ confirmedAt:number,authorizationId:string,schedule?:Schedule):MarketMail{
  const issuer=fingerprint(key.publicKey),device=fingerprint(receiver);
  ensure(issuer!==device);
  return {seal(h,base,event,parent){
@@ -81,9 +82,9 @@ export function sealGrant(key:DeviceKey,receiver:string,route:MarketConnection,t
    materials:(s.materials??[]).map(({title,versionLabel,range,sourceFingerprint,body,bodySha256})=>({title,versionLabel,range,sourceFingerprint,body,bodySha256})),
    files:s.contents.map(({name,sha256,sizeBytes})=>({name,sha256,sizeBytes}))};
   ensure(canonical({...data,files})===canonical(expected));
-  const grant={v:1,root:route.anchor,repositoryId:route.repositoryId,publisher:route.publisher,target:event.target,
+  const grant={v:schedule?2:1,...(schedule?{plan:schedule.plan}:{}),root:route.anchor,repositoryId:route.repositoryId,publisher:route.publisher,target:event.target,
    job:event.job,handoff:h.id,operation:event.operation,parent,digest:event.digest,authorizationId,device,issuer,tool,
-   confirmedAt,expiresAt:confirmedAt+7_200_000};
+   confirmedAt,expiresAt:schedule?schedule.expiresAt:confirmedAt+7_200_000};
   const mailAuthorization={...grant,signature:signed(key,proof('grant',{grant,event}))};
   validateMarketSeal({key:event.operation,task:event.job,mailAuthorization},event,parent,route);
   const result=JSON.stringify({...data,mailAuthorization});
@@ -105,7 +106,7 @@ export function verifyGrant(data:string,row:SignedEvent,route:MarketConnection,i
   typeof signature==='string'&&verify(null,proof('grant',{grant,event:{...event,digest:hash}}),publicPart(issuer),decode(signature,64)));
  ensure((grant.tool==='codex'||grant.tool==='qoder')&&uuid(grant.authorizationId));
  return Object.freeze({job:event.job,tool:grant.tool,authorizationId:grant.authorizationId,confirmedAt:checked.confirmedAt,
-  expiresAt:checked.expiresAt,head:row.sha,handoff:event.handoff,digest:event.digest,device,publisher:row.actor,root:route.anchor});
+  expiresAt:checked.expiresAt,...(checked.plan?{plan:checked.plan}:{}),head:row.sha,handoff:event.handoff,digest:event.digest,device,publisher:row.actor,root:route.anchor});
 }
 
 function checkDelivery(d:RecordData){
@@ -115,15 +116,15 @@ function checkDelivery(d:RecordData){
   [d.title,d.summary,d.body].every(s=>!/[\0\p{Cs}]/u.test(s)));
  fileList(d.files);
 }
-function interval(startedAt:number,endedAt:number){
+function interval(startedAt:number,endedAt:number,plan?:Plan){
  ensure(Number.isSafeInteger(startedAt)&&Number.isSafeInteger(endedAt)&&startedAt>0&&
-  endedAt>=startedAt&&endedAt-startedAt<=1_800_000);
+  endedAt>=startedAt&&endedAt-startedAt<=budget(plan));
 }
 
 export function sealResult(key:DeviceKey,authorizationId:string,handoff:string,raw:string,claim:string,
- startedAt:number,endedAt:number):string{
+ startedAt:number,endedAt:number,plan?:Plan):string{
  const data=packet(raw);
- checkDelivery(data);interval(startedAt,endedAt);
+ checkDelivery(data);interval(startedAt,endedAt,plan);
  ensure(uuid(authorizationId)&&uuid(handoff)&&sha(claim));
  const result={v:1,authorizationId,handoff,claim,startedAt,endedAt,digest:digest(raw),device:fingerprint(key.publicKey)};
  const mailResult={...result,signature:signed(key,proof('result',result))};
@@ -145,7 +146,7 @@ export function verifyResult(data:string,row:SignedEvent,rows:SignedEvent[],gran
  const {startedAt,endedAt}=result;
  ensure(Object.keys(result).sort().join(',')==='authorizationId,claim,device,digest,endedAt,handoff,startedAt,v'&&
   typeof startedAt==='number'&&typeof endedAt==='number'&&typeof signature==='string');
- interval(startedAt,endedAt);
+ interval(startedAt,endedAt,grant.plan);
  ensure(result.v===1&&result.authorizationId===grant.authorizationId&&result.handoff===grant.handoff&&
   result.digest===digest(JSON.stringify(body))&&result.device===grant.device&&grant.device===fingerprint(receiver));
  ensure(verify(null,proof('result',result),publicPart(receiver),decode(signature,64)));
