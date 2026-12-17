@@ -12,7 +12,7 @@ import {MailTransportError,type MailTransport} from './agent-mail-transport.ts';
 import {deviceKey,fingerprint,sealGrant,verifyGrant,sealResult,verifyResult,type DeviceKey} from './agent-mail-signature.ts';
 import {miniRunner} from './agent-mail-runner.ts';
 import {macMiniDefaults,macMiniIdentity} from './agent-mail-runner-mac.ts';
-import {recoverMini,type MiniRecoveryRef} from './agent-mail-recovery.ts';
+import {recoverMini,releaseRecoveredMini,type MiniRecoveryRef} from './agent-mail-recovery.ts';
 import {runAuthorized} from './agent-mail-execute.ts';
 import type {RootCommands} from './root-commands.ts';
 
@@ -224,7 +224,8 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
   const result=await recoverMini(ch,root,ref,p.peer.key,key.publicKey);
   ensure(!running.signal.aborted&&p===active()&&state.key===key&&ref===state.recovery);
   state.message=result.message;
-  if(result.status==='unknown'){
+  if(result.status==='unknown'||!releaseRecoveredMini(result)){
+   if(result.status!=='unknown')state.message='已核实原任务状态，本机占用归属或释放回执待核对，保留占用。';
    state.failed=true;save();
    return false;
   }
@@ -314,7 +315,24 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
   }catch{state.failed=true;state.message='本次检查未完成，保留原授权与历史，恢复连接后补查。';save();}
   finally{checking=false;}
  }
- function threads(task:string){return state.out.flatMap(o=>o.job===task&&o.thread?[o.thread]:[]);}
+ function threads(task:string):MailThread[]{
+  const candidates=state.out.filter(o=>o.job===task);
+  if(!candidates.length)return [];
+  const {events,current,intent}=m.view(task);
+  return candidates.map(o=>{
+   const row=events.find(x=>x.event.operation===o.operation);
+   const maySend=eligible(o)&&Date.now()<o.confirmed+lifetime;
+   const pending=!row&&(intent?.operation===o.operation||publishing);
+   const valid=maySend&&(pending||!!row&&['publish','replace'].includes(row.event.kind)&&current?.active===row.event.handoff&&
+    current.head===row.sha&&!current.worker&&!current.stopping);
+   const t=o.thread;
+   if(!t)return {key:o.notice,contact:o.contact,mode:'notice',handoffId:row?.event.handoff??null,code:o.notice,sync:false,
+    lastSync:null,status:!valid?'提醒已失效 · 未提交':pending?'待核发布结果 · 未发送':'提醒待发送',entries:[]};
+   const e=t.entries[0];
+   if(e?.status==='failed'&&!valid)return {...t,status:'提醒已失效 · 未提交',entries:[{...e,actions:[]}]};
+   return t;
+  });
+ }
  return {view,configure,tick,connect,monitorEnabled,publish,authorizeSeal,disconnect,threads,close:()=>running.abort(),
   reserved:()=>state.pair?[state.pair.peer.email]:[],
   async action(task:string,id:string,action:string){

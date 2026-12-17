@@ -5,7 +5,7 @@ import type {ManualFactKind} from '../shared/collaboration-contracts.ts';
 import type {DeliveryMaterialInput} from '../shared/delivery-contracts.ts';
 import type {MailTransport,MailMessage} from './agent-mail-transport.ts';
 import type {Thread,Entry,MailRecords} from './agent-mail-store.ts';
-import {containsResult,classify,file,hash,messageText,now,requireMail,safeName,same} from './agent-mail-message.ts';
+import {mailSubject,containsResult,classify,file,hash,messageText,now,requireMail,safeName,same} from './agent-mail-message.ts';
 
 export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,records:MailRecords,transport:MailTransport){
  const c=r.collaboration;
@@ -21,7 +21,8 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
  async function fact(t:Thread,e:Entry,kind:ManualFactKind,reason:string){
   const dispatched=kind==='sent';
   const input={...base(t,e.key),kind,evidence:(t.code+' · '+e.kind+' · '+reason).slice(0,4900),materialsProvided:dispatched,occurredAt:e.at||null,rightsDisposition:'',priorStateBasis:''};
-  if(dispatched)await r.mailCollaboration.mailFact(input);else await c.fact(input);
+  const receipt=await (dispatched?r.mailCollaboration.mailFact(input):c.fact(input));
+  requireMail(c.view(w,t.task).facts.some(f=>f.id===receipt.recordId&&f.applied),'仅登记为历史，当前进度没有改变。请核对原记录。');
  }
  function gap(t:Thread,e:Entry){
   requireMail(e.deliveryId&&e.version);
@@ -67,6 +68,13 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
    previous.reason='相同邮件标识的内容不一致，已隔离。';previous.actions=[];records.put(t);return;
   }
   if(previous&&!repair)return;
+  if(mailSubject(m.subject,t.entries[0]!.subject)==='bounce'){
+   requireMail(!repair);
+   t.entries.push({key:randomUUID(),sourceId:m.id,...(m.messageId?{rfc:m.messageId}:{}),fingerprint,
+    kind:'疑似退信',at,registered:now(),from:m.from,subject:m.subject,body:'',files:[],status:'check',
+    reason:'请在原邮箱核实退信与送达情况。保留原提交，不自动重发。',actions:['exclude']});
+   records.put(t);return;
+  }
   const ambiguous=/^(?:>+|-- $|On .*wrote:|发件人[：:]|-----Original Message-----)/mi.test(text??'');
   const kind=ambiguous?'引文待核':classify(text??''),deliver=['交付','阶段交付','补交'].includes(kind);
   const e:Entry=repair??{key:randomUUID(),sourceId:m.id,...(m.messageId?{rfc:m.messageId}:{}),fingerprint,kind,at,registered:now(),from:m.from,subject:m.subject,body:text??'',files:[],status:'check',reason:'',actions:[]};
@@ -99,7 +107,7 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
    }
    const after=Date.parse(t.lastSync??t.entries[0]!.at)-300000;
    const rows=await transport.list('inbox',Math.max(0,after));
-   const matches=rows.filter(x=>x.subject.replace(/^(?:(?:re|回复)\s*[:：]\s*)+/iu,'')===t.entries[0]!.subject);
+   const matches=rows.filter(x=>mailSubject(x.subject,t.entries[0]!.subject));
    requireMail(matches.length<=150,'往来数量超过本次上限，请核对邮箱。');
    for(const row of matches.reverse()){
     const m=await transport.read(row.id);
@@ -118,7 +126,7 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
   const state=adopting?h.state:current(t);
   const key=e.key;
   requireMail(e.status==='check'&&e.actions.includes('confirm')&&why.trim()&&why.length<=1000);
-  requireMail(!e.at||!state.lastOccurredAt||Date.parse(e.at)>=Date.parse(state.lastOccurredAt)-1000,'事件早于当前进度，请核对原信后按历史登记。');
+  requireMail(!e.at||!state.lastOccurredAt||e.at>=state.lastOccurredAt,'事件早于当前进度，请核对原信后按历史登记。');
   const body=e.body.slice(e.kind.length+2).trim(),evidence=why+'\n'+body;
   if(e.kind==='承接'||e.kind==='婉拒'){
    requireMail(!state.accepted&&!state.started,'该轮已承接，停止须单独核实。');

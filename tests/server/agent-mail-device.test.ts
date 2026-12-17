@@ -67,3 +67,29 @@ test('A04 malformed mail cannot starve later notices, mark their grant as seen o
  const state=deviceFile<{seen:object}>(root,'devices').get()!;
  assert.deepEqual(state.seen,{});
 });
+
+test('M06–07 show pending and expired reminders, preserve unknown reconciliation without reviving send',t=>{
+ const root=realpathSync(mkdtempSync(join(tmpdir(),'aurora-notice-')));
+ t.after(()=>rmSync(root,{recursive:true,force:true}));
+ const sender='book@example.org',scope='test',job=randomUUID(),operation=randomUUID(),handoff=randomUUID();
+ const contact={key:randomUUID(),rev:1,type:'person',enabled:true,email:'mate@example.org'};
+ const event={operation,handoff,kind:'publish'},sha='a'.repeat(40);
+ const current={head:sha,active:handoff,worker:0,stopping:false};
+ const m={view:()=>({current,events:[{event,sha}]})};
+ function read(status?:'unknown'|'failed'|'sent'){
+  const thread=status?{status:'原始状态',entries:[{status,actions:status==='unknown'?['resolve']:status==='failed'?['retry']:[]}]}:undefined;
+  const out=[{job,sender,contact,notice:randomUUID(),operation,confirmed:Date.now(),thread}];
+  deviceFile(root,'devices').set({scope,out,enabled:{codex:0,qoder:0},paused:false,message:'',last:null,seen:{}});
+  const host=mailDevice(root,scope,{},m as unknown as Parameters<typeof mailDevice>[3],
+   {contacts:()=>[contact]} as unknown as Parameters<typeof mailDevice>[4],{} as Parameters<typeof mailDevice>[5],()=>sender,async()=>sender);
+  assert.equal(host.threads(randomUUID()).length,0);
+  return host.threads(job)[0]!;
+ }
+ assert.match(read().status,/待发送/);
+ assert.deepEqual(read('failed').entries[0]!.actions,['retry']);
+ current.worker=7;
+ assert.match(read().status,/失效/);
+ assert.deepEqual(read('failed').entries[0]!.actions,[]);
+ assert.deepEqual(read('unknown').entries[0]!.actions,['resolve']);
+ assert.equal(read('sent').entries[0]!.status,'sent');
+});

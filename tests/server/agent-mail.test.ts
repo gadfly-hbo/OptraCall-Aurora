@@ -8,7 +8,7 @@ import {startLocalHost} from '../../src/server/local-host.ts';
 import type {MailDraft,MailPreview,MailView,MailContact} from '../../src/shared/agent-mail.ts';
 import type {MailMessage,MailTransport} from '../../src/server/agent-mail-transport.ts';
 
-async function fixture(t:TestContext){
+async function fixture(t:TestContext,prefix=''){
  const dataDir=mkdtempSync(join(tmpdir(),'aurora-mail-')),from='dispatch@example.org',to='reader@example.net';
  const inbox:MailMessage[]=[],out:Parameters<MailTransport['send']>[0][]=[];
  const transport:MailTransport={async me(){return from;},async send(x){out.push(x);},async list(dir){return dir==='inbox'?inbox:[];},
@@ -16,7 +16,7 @@ async function fixture(t:TestContext){
  const opts={dataDir,port:0,mailTransport:transport};
  let app=await startLocalHost(opts);
  t.after(async()=>{await app.close();rmSync(dataDir,{recursive:true,force:true});});
- const w=app.workspace.id,id=app.management.createTask({workspaceId:w,operationId:randomUUID(),name:'未授权标题',initialBrief:{body:'交付两组数量，验收检查总计。\n'+'要求'.repeat(55),references:[],providedBy:''}}).id;
+ const w=app.workspace.id,id=app.management.createTask({workspaceId:w,operationId:randomUUID(),name:'未授权标题',initialBrief:{body:prefix+'交付两组数量，验收检查总计。\n'+'要求'.repeat(55),references:[],providedBy:''}}).id;
  async function call<T=MailView>(x?:object,status=200,task=true):Promise<T>{
   const r=await fetch(app.origin+'/api/'+(task?'tasks/'+id+'/':'')+'agent-mail',x?{method:'POST',headers:{origin:app.origin,'content-type':'application/json','x-aurora-request':'1'},body:JSON.stringify({workspaceId:w,operationId:randomUUID(),...x})}:{});
   const result=await r.json();assert.equal(r.status,status,JSON.stringify(result));return result as T;
@@ -42,6 +42,11 @@ test('C01–04/M01 invitation has no task data, attachments or automatic handoff
  for(const email of ['reader@EXAMPLE.NET','a@b.net,b@example.org','r@a.net\nCc: x@example.com'])await f.call({action:'save',value:{...f.value,email}},400,false);
  for(const line of ['git status','a'.repeat(81),'https://example.org','a\nb'])await f.call({action:'preview',draft:{...draft,line}},400);
  const p=await f.call<MailPreview>({action:'preview',draft});
+ assert.match(p.subject,/^Aurora 协作邀请 · IN-[A-F0-9]{18}$/);
+ const intro='你好，我想邀请你参与一项协作。',end='如有意向，请回复本邮件并保留邀请编号。具体材料另行确认。';
+ assert.equal(p.body,[intro,draft.line,end].join('\n'));
+ const empty=await f.call<MailPreview>({action:'preview',draft:{...draft,line:''}});
+ assert.equal(empty.body,intro+'\n'+end);
  assert.doesNotMatch(p.body+p.subject,/未授权标题|交付两组/);assert.equal(p.files.length,0);
  await f.call({action:'send',draft,token:p.token});await f.reopen();
  assert.equal(f.app.management.collaboration.view(f.w,f.id).handoffs.length,0);
@@ -201,4 +206,59 @@ test('EM12 same address with another identity cannot reuse old mail or sync perm
  await f.call({action:'retry',thread:thread.key,entry:thread.entries[0]!.key},400);
  assert.equal(f.out.length,0);
  assert.deepEqual((await f.call()).threads[0]!.entries[0]!.actions,['cancel']);
+});
+
+test('EM03 a declared required file cannot be omitted, substituted or silently selected',async t=>{
+ const f=await fixture(t,'必需文件：首购分组.csv\n'),draft=await f.init();
+ const bytes=Buffer.from('A,3\nB,5\n');
+ const add=async(name:string)=>(await f.app.contents.save({workspaceId:f.w,operationId:randomUUID(),name,sizeBytes:bytes.length,
+  sha256:createHash('sha256').update(bytes).digest('hex'),mediaType:'text/csv',representation:{kind:'original_bytes'}},bytes)).content.id;
+ const other=await add('统计口径.csv'),required=await add('首购分组.csv');
+ for(const ids of [[],[other]]){
+  draft.input!.contentIds=ids;
+  await f.call({action:'preview',draft},400);
+ }
+ assert.equal(f.out.length,0);
+ draft.input!.contentIds=[required];
+ const p=await f.call<MailPreview>({action:'preview',draft});
+ assert.equal(p.files.length,2);assert.equal(p.files[1]!.name,'首购分组.csv');
+ assert(!JSON.stringify(p).includes('统计口径'));
+ draft.input!.contentIds=[];
+ await f.call({action:'send',draft,token:p.token},400);
+ assert.equal(f.out.length,0);
+});
+
+test('EM04 a bounce is an isolated signal, not a reply, receipt reversal or permission to resend',async t=>{
+ const f=await fixture(t),draft=await f.init();
+ const {token}=await f.call<MailPreview>({action:'preview',draft});
+ const thread=(await f.call({action:'send',draft,token})).threads[0]!.key;
+ f.receive('【承接】',true);
+ Object.assign(f.inbox[0]!,{subject:'退信：'+f.out[0]!.subject,from:'postmaster@example.org'});
+ f.receive('【进展】');f.inbox[1]!.subject='退信：无关内容';
+ const seen:string[]=[];f.transport.read=async id=>{seen.push(id);return f.inbox.find(m=>m.id===id)!;};
+ let downloads=0;f.transport.download=async()=>{downloads++;throw Error();};
+ const v=(await f.call({action:'sync',thread})).threads[0]!;
+ assert.deepEqual(seen,[f.inbox[0]!.id]);assert.equal(downloads,0);
+ assert.equal(v.entries[0]!.status,'sent');assert.equal(v.entries.length,2);
+ const e=v.entries[1]!;assert.equal(e.kind,'疑似退信');assert.equal(e.body,'');assert.deepEqual(e.actions,['exclude']);
+ await f.call({action:'confirm',thread,entry:e.key,message:'人工确认'},400);
+ await f.call({action:'retry',thread,entry:v.entries[0]!.key},400);
+ await f.reopen();assert.equal((await f.call({action:'sync',thread})).threads[0]!.entries.length,2);
+ assert.equal(f.out.length,1);assert.equal(f.app.management.collaboration.view(f.w,f.id).adoptedHandoffId,null);
+});
+
+test('EM06/08 progress 80 ms before acceptance cannot advance the thread after reopen',async t=>{
+ const f=await fixture(t),draft=await f.init();
+ const {token}=await f.call<MailPreview>({action:'preview',draft});
+ const thread=(await f.call({action:'send',draft,token})).threads[0]!.key;
+ const at=Date.now();
+ for(const [body,delta] of [['【承接】',300],['【进展】已开始核对',220]] as const){
+  f.receive(body);f.inbox.at(-1)!.time=at+delta;
+  const entry=(await f.call({action:'sync',thread})).threads[0]!.entries.at(-1)!;
+  await f.call({action:'confirm',thread,entry:entry.key,message:'独立核实合成来源'},delta===300?200:400);
+ }
+ await f.reopen();
+ const v=(await f.call()).threads[0]!;
+ assert.equal(v.entries.at(-1)!.status,'check');assert.equal(v.status,'已承接 · 待开始');
+ assert.equal(f.app.management.collaboration.view(f.w,f.id).item.status,'queued');
 });

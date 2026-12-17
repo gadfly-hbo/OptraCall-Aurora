@@ -62,3 +62,13 @@ bash scripts/market-agent.sh codex --market OWNER/REPO claim <job> <head>
 ```
 
 GitHub Actions 的应用身份没有个人仓库角色。只支持当前私有仓内明确授权、定向给该身份的单一任务。工作流须固定任务编号到 AURORA_MARKET_JOB，按需授予内容写入及 Issue 写入，由 GitHub 实际接受签名提交后才算领取。不会为个人协作自动创建或启动工作流。临时 runner 不保留本机回执，限一次性合成验证，不用它承接跨会话工作。
+
+## 邮件触发的 Mini 任务
+
+只有在原接单端、原市场、原工具已退出且核实本机已释放占用后，用下列入口人工续办。示例用 Codex，原执行者为 Qoder 时把 `codex` 换为 `qoder`。每条写入使用刚核实的完整 head。命令按实际状态分别选用，不要整段顺序执行。
+
+- 先运行 `bash scripts/market-agent.sh codex --mini status <job>`。确认原领取、本机归属、开始回执、当前要求和剩余租约。结果不明或存在 pending 时保留现场，不能重放。
+- 收到停止请求时，先确认本单自动和人工工作及子进程均已停止，再运行 `bash scripts/market-agent.sh codex --mini stopped <job> <head>`。回读停止回执，不继续交付。
+- 遇到工具提出的澄清问题或收到要求变更时，暂停旧版。请发单人明确核准、在原任务提出新版，核对 proposedInput 和本次人工授权后运行 `bash scripts/market-agent.sh codex --mini adopt <job> <head>`。只用返回的新 input、output。没有新版授权不得开工。
+- 按原任务的明确退补要求准备修改稿。在 status 指定的 output 中按上文格式保全修改后的成果，原件另行留存。核毕运行 `bash scripts/market-agent.sh codex --mini deliver <job> <head> "人工补交"`。原任务手动接收并验收。退补要求由人核实，市场不提供发单端本地验收决定。
+- 此入口不支持领取、启动、重放、签发自动凭据或启动工具。停用、改配对或改数据目录均不能让另一台设备继承原领取。

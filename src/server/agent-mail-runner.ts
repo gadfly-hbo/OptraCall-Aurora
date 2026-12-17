@@ -1,6 +1,6 @@
 import {spawn} from 'node:child_process';
-import {createHash} from 'node:crypto';
-import {lstatSync,realpathSync,mkdirSync,rmdirSync,writeFileSync,constants,openSync,fstatSync,closeSync,readSync,rmSync} from 'node:fs';
+import {createHash,randomUUID} from 'node:crypto';
+import {lstatSync,realpathSync,mkdirSync,rmdirSync,readdirSync,renameSync,writeFileSync,constants,openSync,fstatSync,closeSync,readSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 
 export type MiniAuthorization=Readonly<{
@@ -51,13 +51,20 @@ export function miniRunner(root:string,tools:Partial<Record<MiniAuthorization['t
   verify();privateDir(root);
   const lock=join(root,'active'),dir=join(root,digest(authorizationId));
   fresh(lock,'MINI_BUSY');
-  const owner=privateDir(lock);
+  const {dev,ino}=privateDir(lock),marker=randomUUID();
   try{fresh(dir,'MINI_REPLAY');}catch(error){rmdirSync(lock);throw error;}
+  fresh(join(lock,marker),'MINI_BUSY');
+  record(dir,'owner',{job,authorizationId,dev,ino,marker});
   record(dir,'reserved',auth);
   let state:'ready'|'running'|'done'|'unknown'|'released'='ready';
   function release(){
-   if((state!=='ready'&&state!=='done')||owner.ino!==privateDir(lock).ino)throw Error('MINI_BUSY');
-   record(dir,'released',{at:Date.now()});rmdirSync(lock);state='released';
+   if(state!=='ready'&&state!=='done')throw Error('MINI_BUSY');
+   const current=privateDir(lock);
+   if(dev!==current.dev||ino!==current.ino||readdirSync(lock).join()!==marker)throw Error('MINI_BUSY');
+   privateDir(join(lock,marker));
+   // This nonempty destination prevents a racing recovery from renaming a successor.
+   record(dir,'released',{at:Date.now()});
+   renameSync(lock,join(dir,'released-lock'));state='released';
   }
   async function run(start:MiniStart,watch:()=>Promise<number>,signal:AbortSignal):Promise<MiniResult>{
    if(state!=='ready')throw Error('MINI_REPLAY');
@@ -101,7 +108,8 @@ const lease=(until:number)=>Number.isSafeInteger(until)&&until>Date.now()+120000
 const outputContract='仅在有真实成果时声明交付。纯文本第一行仅写【交付】或【阶段交付】，下一行起给出完整成果正文，标记只写一次。'+
  '带文件时只输出一个完整 JSON 对象，不加标记、代码围栏或说明。contract 固定为 aurora.delivery/1，kind 为 stage 或 final，'+
  '另含 title、summary、body 和 files 数组，每件仅含 name、base64、sha256、sizeBytes。'+
- '进度、澄清、拒绝或无法完成时只说明情况，不使用交付标记或交付对象。';
+ '需要澄清时第一行仅写【提问】，第二行仅写要转达给发单人的问题，限单行，最多 500 字，勿含凭据或附件。'+
+ '其他无法完成情形只说明情况，不使用交付标记或交付对象。';
 function readRequest(path:string,sha:string){
  const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
  try{

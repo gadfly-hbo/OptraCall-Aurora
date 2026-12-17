@@ -4,7 +4,7 @@ import type {LocalActor} from '../shared/root-contracts.ts';
 import type {HandoffSnapshot} from '../shared/collaboration-contracts.ts';
 import type {MailContact} from '../shared/agent-mail.ts';
 import type {Entry,Thread} from './agent-mail-store.ts';
-import {address,containsResult,bundle,classify,contact,file,invitation,requireMail as ensure,safeName,same} from './agent-mail-message.ts';
+import {address,mailSubject,containsResult,bundle,classify,contact,file,invitation,requireMail as ensure,safeName,same} from './agent-mail-message.ts';
 import {createContentCommands} from './content-commands.ts';
 import {parseStrictJson} from './json-input.ts';
 import {marketPackageData,validateMarketSeal} from './market-store.ts';
@@ -59,8 +59,12 @@ function verifyEntry(db:DatabaseSync,w:string,actor:string,t:Thread,e:Entry,prev
  ensure(t.mode==='direct'&&first.recorded&&first.status==='sent'&&e.recorded===undefined&&e.replyFor===undefined&&
   typeof e.sourceId==='string'&&/^[\w-]{1,512}$/.test(e.sourceId)&&hash(e.fingerprint)&&timestamp(e.registered)&&
   (e.rfc===undefined||typeof e.rfc==='string'&&!/[\p{Cc}\p{Cs}]/u.test(e.rfc))&&
-  e.subject.replace(/^(?:(?:re|回复)\s*[:：]\s*)+/iu,'')===first.subject);
+  mailSubject(e.subject,first.subject));
  address(e.from);
+ if(mailSubject(e.subject,first.subject)==='bounce'||e.kind==='疑似退信'){
+  ensure(mailSubject(e.subject,first.subject)==='bounce'&&e.kind==='疑似退信'&&!e.files.length&&e.body===''&&
+   (e.status==='check'||e.status==='excluded')&&e.actions.every(a=>a==='exclude'));
+ }
  const deliver=['交付','阶段交付','补交'].includes(e.kind);
  ensure(!e.files.length||deliver);
  if(e.status==='applied'||e.status==='partial'||e.actions.includes('confirm')){
@@ -148,10 +152,11 @@ export function verifyMailRecords(db:DatabaseSync,w:string,actor:LocalActor){
   // A confirmed pre-submit cancellation can be followed by the same invitation.
   if(first.status!=='excluded'){ensure(!used.has(t.code));used.add(t.code);}
   if(t.mode==='invite'){
-   const segments=first.body.split('\n\n');
+   const legacy=first.subject==='协作邀请 · '+t.code;
+   const segments=first.body.split(legacy?'\n\n':'\n');
    ensure(/^IN-[A-F0-9]{18}$/.test(t.code)&&t.handoffId===null&&!t.sync&&!t.lastSync&&t.entries.length===1&&
-    first.kind==='仅邀请'&&!first.files.length&&first.subject==='协作邀请 · '+t.code&&
-    first.body===invitation(segments.length===4?segments[1]!:'',t.code));
+    first.kind==='仅邀请'&&!first.files.length&&(legacy||first.subject==='Aurora 协作邀请 · '+t.code)&&
+    first.body===invitation(segments.length===(legacy?4:3)?segments[1]!:'',legacy?t.code:undefined));
   }else{
    ensure(t.mode==='direct'&&/^EM-[A-F0-9]{18}$/.test(t.code)&&uuid(t.handoffId)&&!used.has(t.handoffId));
    used.add(t.handoffId);
@@ -205,7 +210,7 @@ export async function verifyMailFiles(dir:string,db:DatabaseSync,w:string,actor:
   const t=parse(row.payload) as Thread;
   if(t.mode!=='direct')continue;
   const snapshot=selected(t.task,t.handoffId!,t.contact.email);
-  const original=await bundle(w,contents,snapshot,t.code),first=t.entries[0]!;
+  const original=await bundle(w,contents,snapshot,t.code,true),first=t.entries[0]!;
   ensure(first.body===original.body&&equal(first.files,original.files));
   for(const e of t.entries.slice(1))for(const item of e.files){
    const {bytes}=await contents.read(w,item.contentId!);

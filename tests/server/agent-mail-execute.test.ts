@@ -268,3 +268,29 @@ test('A08 disabling the selected tool while the conditional write is waiting pre
   assert(!f.rows.some(x=>x.event.kind===boundary));
  }
 });
+
+test('A07 forward only an explicitly addressed single question in a blocked receipt, never as a delivery',async t=>{
+ for(const body of ['请确认统计截止日？','a'.repeat(501),'请确认\n其他内容','【交付】不是问题','\u202e请确认']){
+  const f=fixture(t,'【提问】\n'+body);
+  const result=await runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>{},f.signal,f.sign);
+  assert.equal(result.status,'blocked');assert.equal(f.sent.length,0);
+  const last=f.rows.at(-1)!.event;
+  assert.equal(last.kind,'blocked');
+  assert.equal(last.message.includes(body),body==='请确认统计截止日？');
+  assert(!f.rows.some(r=>r.event.kind==='reply'));
+ }
+});
+test('A07 a newly proposed version ends the old run without downloading or adopting the new request',async t=>{
+ const f=fixture(t),open=f.tool.open;
+ f.tool.open=async()=>{
+  const p=await open(),last=f.rows.at(-1)!;
+  await f.ch.append({...last.event,kind:'propose',target:31,handoff:randomUUID(),
+   operation:randomUUID(),digest:'a'.repeat(64),message:'新版本'},last.sha);
+  return p;
+ };
+ const result=await runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>{},f.signal,f.sign);
+ assert.equal(result.status,'blocked');assert.equal(f.sent.length,0);
+ assert.equal(f.rows.at(-1)!.event.handoff,f.a.handoff);
+ assert.match(f.rows.at(-1)!.event.message,/新版/);
+ assert(!f.rows.some(r=>r.event.kind==='adopt'));
+});

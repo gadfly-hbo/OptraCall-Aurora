@@ -75,7 +75,7 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
   const original=JSON.parse(raw),sealed=parseStrictJson(Buffer.from(signed)) as Record<string,unknown>;
   ensure(Object.keys(original).every(k=>JSON.stringify(original[k])===JSON.stringify(sealed[k])));
   return signed;
- });
+ },false); // A new offer requires separate, manual adoption. Never fetch it with this grant.
  try{
   const own=await agent.act(tool,'claim',job,head);
   ensure(own.owned&&!own.pending&&own.events[rows.length]?.kind==='claim');
@@ -95,6 +95,7 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
   if(result.status==='unknown')throw Error('MINI_UNKNOWN');
   if(result.status!=='exited'||!result.text)throw Error('MINI_STOPPED');
   await watch();
+  if(result.text.startsWith('【提问】'))throw Error('MINI_QUESTION');
   const progress=await agent.act(tool,'progress',job,start.head,'执行已结束，正在核对交付');
   ensure(progress.owned&&!progress.stopping&&!progress.offer&&!progress.pending&&progress.output===start.output&&
    progress.events.at(-1)?.kind==='progress');
@@ -112,13 +113,16 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
   if(!claim||pending||!slot.settled()||error instanceof Error&&error.message==='UNKNOWN')throw error;
   await current();
   const latest=await agent.status(tool,job,handoff);
-  if(!latest.owned||latest.pending||latest.offer||latest.events.findLast(e=>e.kind==='claim')?.sha!==claim||
+  if(!latest.owned||latest.pending||latest.events.findLast(e=>e.kind==='claim')?.sha!==claim||
    !latest.stopping&&(!latest.started||latest.until<=Date.now()+120000))throw error;
   const status=latest.stopping?'stopped':'blocked';
   const control=latest.events.findLast(e=>['claim','paused','resumed'].includes(e.kind));
+  const question=result?.status==='exited'&&result.text?.match(/^【提问】\r?\n([^\p{C}\u2028\u2029【】]{1,500})\r?\n?$/u)?.[1]?.trim();
   const message=status==='stopped'?'已确认本机执行停止':
+   latest.offer?'要求已变更，旧版已暂停。请人工核对并采用新版，旧授权不能续跑。':
    observed.head===latest.head&&observed.questions.length?'有要求待澄清，已暂停自动执行，请在原任务核对。':
    control?.kind==='paused'?'已按暂停请求停止本次执行，未自动交付。':
+   question?'请发单人澄清：'+question:
    result?.status==='exited'?'交付未通过核对，请检查正文、附件清单、大小、摘要和签名。':'自动执行或交付受阻，请核对。';
   const response=await agent.act(tool,status,job,latest.head,message);
   const receipt=response.events.at(-1)!;

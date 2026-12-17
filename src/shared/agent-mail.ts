@@ -1,4 +1,9 @@
 import type {PrepareHandoffInput} from './collaboration-contracts.ts';
+// Only explicit, standalone declarations in the saved brief constrain mail selection.
+export function requiredMailItems(body:string){
+ return [...body.matchAll(/^[ \t]*(?:[-*][ \t]+)?必需(文件|材料)[ \t]*[:：]([^\r\n]*)$/gmu)]
+  .map(([,kind,name])=>({file:kind==='文件',name:name!.trim().normalize('NFC')}));
+}
 export function sameMailRecipient(a:MailContact,b:MailContact){
  return a.key===b.key&&a.type===b.type&&a.email===b.email&&a.github.toLowerCase()===b.github.toLowerCase();
 }

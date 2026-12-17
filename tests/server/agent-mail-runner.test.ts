@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test,type TestContext} from 'node:test';
 import {randomUUID,createHash} from 'node:crypto';
-import {mkdtempSync,realpathSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
+import {mkdtempSync,realpathSync,mkdirSync,writeFileSync,rmSync,readFileSync,lstatSync,renameSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {miniRunner} from '../../src/server/agent-mail-runner.ts';
@@ -116,6 +116,19 @@ test('A08 a short lease and oversized output never yield a usable response',asyn
  }
 });
 
+test('A09 normal release retains its exact nonempty owner directory and refuses a substituted slot',t=>{
+ const {root,grant}=fixture(t),active=join(root,'active'),dir=join(root,createHash('sha256').update(grant.authorizationId).digest('hex'));
+ const slot=miniRunner(root,{codex:synthetic()}).reserve(grant);
+ const {ino,dev,marker}=JSON.parse(readFileSync(join(dir,'owner.json'),'utf8'));
+ assert.equal(lstatSync(active).ino,ino);assert.equal(lstatSync(active).dev,dev);
+ const token=lstatSync(join(active,marker)).ino;
+ renameSync(join(active,marker),join(active,'other'));
+ assert.throws(()=>slot.release(),/BUSY/);
+ renameSync(join(active,'other'),join(active,marker));
+ slot.release();
+ assert.equal(lstatSync(join(dir,'released-lock',marker)).ino,token);
+});
+
 test('A09 cleanup failure pins both tools and never replays',async t=>{
  const {root,grant,start,signal,watch}=fixture(t);
  const codex={...synthetic(),async open(){return {...await synthetic().open(),async close(){throw Error('cleanup');}};}};
@@ -137,7 +150,8 @@ test('A10 both CLI processes receive the Host output contract with the unchanged
   const data=JSON.parse(result.text!);
   assert.equal(data.body,'sum');assert.deepEqual(data.files,[]);
   assert(!result.text!.includes('private')&&!result.text!.includes('injected'));
-  for(const token of ['第一行','【交付】','【阶段交付】','aurora.delivery/1','stage','final','sha256','base64']){
+  for(const token of ['第一行','【交付】','【阶段交付】','aurora.delivery/1','stage','final','sha256','base64',
+   '第一行仅写【提问】','第二行仅写要转达给发单人的问题','单行','最多 500 字','勿含凭据或附件']){
    assert(data.outputContract?.includes(token),token);
   }
   slot.release();

@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import type {MailContact,MailFile} from '../shared/agent-mail.ts';
+import {requiredMailItems,type MailContact,type MailFile} from '../shared/agent-mail.ts';
 import type {HandoffSnapshot} from '../shared/collaboration-contracts.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
 import type {MailMessage} from './agent-mail-transport.ts';
@@ -24,9 +24,10 @@ export function contact(v:MailContact){
   &&['person','agent'].includes(v.type)&&typeof v.enabled==='boolean'&&typeof v.preferred==='boolean','请核对名称、身份与 GitHub 登录名。');
  return {name:v.name.trim(),email:address(v.email),enabled:v.enabled,preferred:v.enabled&&v.preferred,type:v.type,github:v.github};
 }
-export function invitation(line:string,code:string){
+export function invitation(line:string,legacyCode?:string){
  requireMail(typeof line==='string'&&Array.from(line).length<=80&&!/[\p{C}\u2028\u2029]|(?:[a-z][\w+-]*:|www\.|[\w-]+\.[a-z]{2,}\b)|(?:^|\s)(?:git|ssh|bash|sh|curl|wget|sudo|python3?|npm|npx|rm|cd|ls|node\s+-)\s*[\s-]|[|;&`$<>]/iu.test(line),'邀请可留空，或填写 80 字以内、不含链接和命令的单行短句。');
- return ['您好，邀请您参与协作。',line.trim(),'请直接回复本邮件联系发件人。此信仅为邀请，未委托任务。','通知号 '+code].filter(Boolean).join('\n\n');
+ if(legacyCode)return ['您好，邀请您参与协作。',line.trim(),'请直接回复本邮件联系发件人。此信仅为邀请，未委托任务。','通知号 '+legacyCode].filter(Boolean).join('\n\n');
+ return ['你好，我想邀请你参与一项协作。',line,'如有意向，请回复本邮件并保留邀请编号。具体材料另行确认。'].filter(Boolean).join('\n');
 }
 // A locator or upload notice is not an artifact. Keep the original message
 // for inspection, but don't let confirmation alone make it a delivery.
@@ -54,7 +55,20 @@ export function withinLimit(body:string,files:MailFile[]){
  const size=files.reduce((n,f)=>n+4*Math.ceil(f.size/3)+2*Math.ceil(f.size/57)+4096,65536+4*Math.ceil(Buffer.byteLength(body)/3));
  requireMail(files.length<=50&&size<=20*1024**2&&Buffer.byteLength(body)<=1024**2,'附件数量或含编码的邮件大小超过安全上限，请减少选材。');
 }
-export async function bundle(w:string,contents:ContentCommands,s:HandoffSnapshot,code:string){
+export function mailSubject(subject:string,original:string){
+ if(subject.replace(/^(?:(?:re|回复)\s*[:：]\s*)+/iu,'')===original)return 'reply';
+ const bounce=/^(?:退信|退件|投递失败|undeliverable|delivery status notification \(failure\)|returned mail)\s*[:：]\s*/iu;
+ return bounce.test(subject)&&subject.replace(bounce,'')===original?'bounce':null;
+}
+export async function bundle(w:string,contents:ContentCommands,s:HandoffSnapshot,code:string,archived=false){
+ if(!archived){
+  for(const item of requiredMailItems(s.brief.body)){
+   const names=s.contents.map(f=>f.name);
+   if(!item.file)names.push(...(s.materials??[]).map(m=>m.title));
+   requireMail(item.name&&names.filter(n=>n.normalize('NFC')===item.name).length===1,
+    '请勾选说明书中每项必需材料的唯一原件或准确正文，每行声明一项。缺失或重名的项目：'+(item.name||'名称为空'));
+  }
+ }
  const files:MailFile[]=[],data:{name:string;bytes:Buffer}[]=[];
  function add(name:string,bytes:Buffer,id:string|null=null){
   files.push(file(name,bytes,id));data.push({name,bytes});

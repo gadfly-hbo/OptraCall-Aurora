@@ -39,6 +39,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
    if(current?.decision==='rejected')return '验收未通过';
    if(current?.decision==='supplement'&&t.status==='待验收')return '要求补充 · 待通知';
   }
+  if(t.mode==='invite'&&!valid(t)&&t.entries[0]?.status==='failed')return '邀请已失效 · 未提交';
   return t.status;
  }
  function verifyFollowup(t:Thread,e:Entry){
@@ -100,7 +101,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
    env={to,from,subject:`【任务委托 · ${code} · v${version}】`,body:b.body,files:b.files,warnings:pre.warnings};
   }else{
    requireMail(!d.input&&!d.sync);
-   env={to,from,subject:'协作邀请 · '+code,body:invitation(d.line,code),files:[],warnings:[]};
+   env={to,from,subject:'Aurora 协作邀请 · '+code,body:invitation(d.line),files:[],warnings:[]};
   }
   const token=sign([id,d,v.item.revision,v.revision,version,env]);
   return {version,code,person,preview:{...env,token},data};

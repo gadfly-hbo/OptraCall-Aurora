@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {lstatSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
+import {lstatSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,realpathSync,renameSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test,type TestContext} from 'node:test';
-import {recoverMini} from '../../src/server/agent-mail-recovery.ts';
+import {recoverMini,releaseRecoveredMini} from '../../src/server/agent-mail-recovery.ts';
+import {miniRunner} from '../../src/server/agent-mail-runner.ts';
 import {deviceKey,sealGrant,sealResult} from '../../src/server/agent-mail-signature.ts';
 import {marketAgent} from '../../src/server/market-agent.ts';
 import {contract,digest,type MarketEvent,type SignedEvent} from '../../src/server/market-protocol.ts';
@@ -17,7 +18,7 @@ function snapshot(root:string){
   return [path,s.ino,s.mtimeMs,s.isFile()?digest(readFileSync(name)):null];
  });
 }
-async function fixture(t:TestContext,end:'deliver'|'blocked'|'stopped'='deliver'){
+async function fixture(t:TestContext,end:'deliver'|'blocked'|'stopped'='deliver',owned=false){
  const root=mkdtempSync(join(realpathSync(tmpdir()),'recovery-'));
  t.after(()=>rmSync(root,{force:true,recursive:true}));
  const book=deviceKey(),mini=deviceKey(),job=randomUUID(),authorizationId=randomUUID(),handoff=randomUUID();
@@ -52,8 +53,17 @@ async function fixture(t:TestContext,end:'deliver'|'blocked'|'stopped'='deliver'
  now+=1000;
  const start=await agent.act(tool,'start',job,claim.head);
  const runner=join(root,'agent-mail-runner'),slot=join(runner,digest(authorizationId));
- for(const d of [runner,slot,join(runner,'active')])mkdirSync(d,{mode:0o700});
- write(join(slot,'reserved.json'),{job,tool,authorizationId,confirmedAt,expiresAt:confirmedAt+7200000});
+ mkdirSync(runner,{mode:0o700});
+ const grant={job,tool,authorizationId,confirmedAt,expiresAt:confirmedAt+7200000} as const;
+ const stub={verify(){},async open():Promise<never>{throw Error('unexpected launch');}};
+ const local=miniRunner(runner,{codex:stub,qoder:stub});
+ if(owned){
+  const clock=t.mock.method(Date,'now',()=>confirmedAt);
+  try{local.reserve(grant);}finally{clock.mock.restore();}
+ }else{
+  for(const d of [slot,join(runner,'active')])mkdirSync(d,{mode:0o700});
+  write(join(slot,'reserved.json'),grant);
+ }
  write(join(slot,'launch.json'),{job,head:start.head,digest:digest(request),at:startedAt-1});
  write(join(slot,'started.json'),{startedAt,pid:process.pid});
  write(join(slot,'exit.json'),{status:end==='deliver'?'exited':'stopped',startedAt,endedAt});
@@ -66,7 +76,7 @@ async function fixture(t:TestContext,end:'deliver'|'blocked'|'stopped'='deliver'
  }
  await assert.rejects(agent.act(tool,end,job,rows.at(-1)!.sha),/UNKNOWN/);
  const recover=()=>recoverMini(read,root,ref,book.publicKey,mini.publicKey);
- return {root,ref,dir,slot,read,rows,recover};
+ return {root,ref,dir,slot,read,rows,recover,local,grant,active:join(runner,'active')};
 }
 
 test('A09 lost deliver acknowledgement resolves from signed stage and original local receipts without changing any files',async t=>{
@@ -137,4 +147,65 @@ test('A09 delivery matching the local intent and market digest still needs the p
  write(join(f.dir,row.parent+'.json'),{agent:'codex',event:row.event,data:forged});
  f.read.download=async r=>r.sha===row.sha?forged:download(r);
  assert.equal((await f.recover()).status,'unknown');
+});
+
+test('A09 explicit release after a lost acknowledgement frees only this slot and keeps replay and receipt evidence',async t=>{
+ for(const end of ['deliver','blocked','stopped'] as const){
+  const f=await fixture(t,end,true),before=snapshot(f.root),original=lstatSync(f.active);
+  const result=await f.recover();assert.deepEqual(snapshot(f.root),before);
+  const confirmedAt=Date.now(),fresh={...f.grant,confirmedAt,expiresAt:confirmedAt+7200000};
+  const other={...fresh,job:randomUUID(),authorizationId:randomUUID()};
+  assert.throws(()=>f.local.reserve(other),/BUSY/);
+  assert(!releaseRecoveredMini({...result}));
+  assert(releaseRecoveredMini(result));
+  assert.equal(lstatSync(join(f.slot,'released-lock')).ino,original.ino);
+  const receipt=JSON.parse(readFileSync(join(f.slot,'released.json'),'utf8'));
+  assert.equal(receipt.head,f.rows.at(-1)!.sha);assert.equal(receipt.status,result.status);
+  assert.throws(()=>f.local.reserve(fresh),/REPLAY/);
+  const successor=f.local.reserve(other),owner=snapshot(f.root);
+  assert(!releaseRecoveredMini(result));
+  assert(releaseRecoveredMini(await f.recover()));
+  assert.deepEqual(snapshot(f.root),owner);
+  successor.release();
+ }
+});
+test('A09 unverifiable legacy ownership, changed exit, a replaced owner and unknown outcomes never unlock',async t=>{
+ const old=await fixture(t),before=snapshot(old.root);
+ assert(!releaseRecoveredMini(await old.recover()));assert.deepEqual(snapshot(old.root),before);
+ const f=await fixture(t,'blocked',true),verified=await f.recover();
+ const exit=join(f.slot,'exit.json'),data=JSON.parse(readFileSync(exit,'utf8'));
+ write(exit,{...data,status:'unknown'});
+ const pending=snapshot(f.root);
+ assert(!releaseRecoveredMini(verified));assert(!releaseRecoveredMini(await f.recover()));
+ assert.deepEqual(snapshot(f.root),pending);
+ write(exit,data);
+ const verifiedAgain=await f.recover();
+ renameSync(f.active,join(f.root,'previous'));
+ const confirmedAt=Date.now();
+ const next=f.local.reserve({...f.grant,authorizationId:randomUUID(),confirmedAt,expiresAt:confirmedAt+7200000});
+ const current=snapshot(f.root);
+ assert(!releaseRecoveredMini(verifiedAgain));assert(!releaseRecoveredMini(await f.recover()));
+ assert.deepEqual(snapshot(f.root),current);next.release();
+});
+test('A09 racing reconciliations and a crash after writing release evidence cannot move a new owner',async t=>{
+ const f=await fixture(t,'deliver',true);
+ const receipt=join(f.slot,'released.json');
+ write(receipt,{at:Date.now()});
+ const proof=readFileSync(receipt);
+ const [first,second]=await Promise.all([f.recover(),f.recover()]);
+ assert(releaseRecoveredMini(first));
+ assert.deepEqual(readFileSync(receipt),proof);
+ const confirmedAt=Date.now();
+ const next=f.local.reserve({...f.grant,authorizationId:randomUUID(),confirmedAt,expiresAt:confirmedAt+7200000});
+ const before=snapshot(f.root);
+ assert(releaseRecoveredMini(second));
+ assert.deepEqual(snapshot(f.root),before);next.release();
+});
+test('A09 stale read-back or conflicting durable release proof fails closed without replacing evidence',async t=>{
+ const f=await fixture(t,'stopped',true),result=await f.recover();
+ await new Promise<void>(resolve=>setImmediate(resolve));
+ assert(!releaseRecoveredMini(result));
+ write(join(f.slot,'released.json'),{at:Date.now(),head:'b'.repeat(40),status:'blocked'});
+ const before=snapshot(f.root);
+ assert(!releaseRecoveredMini(await f.recover()));assert.deepEqual(snapshot(f.root),before);
 });
