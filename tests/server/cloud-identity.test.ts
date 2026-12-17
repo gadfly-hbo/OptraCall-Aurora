@@ -94,7 +94,7 @@ test('CLOUD0 save offline, verify, replay exact ACK, protect owner and revision,
  assert.equal((await (await issue(make('verify',7))).json()).state,'denied');
  assert.equal((await read()).verifiedNow,false);
  const db=new DatabaseSync(join(dataDir,'aurora.sqlite'),{readOnly:true});
- try{assert(hasExpectedSchema(db,33));for(const row of db.prepare('SELECT * FROM root_operations').all()){
+ try{assert(hasExpectedSchema(db,34));for(const row of db.prepare('SELECT * FROM root_operations').all()){
   const s=JSON.stringify(row);assert(!s.includes(secret)&&!s.includes(file));
  }}finally{db.close();}
 });

@@ -5,9 +5,10 @@ import {body,json,RequestError} from './collaboration-http.ts';
 import {ensure,uuid} from './market-protocol.ts';
 import type {RootCommands} from './root-commands.ts';
 import type {PrepareHandoffInput} from '../shared/collaboration-contracts.ts';
+import type {agentMailHost} from './agent-mail-http.ts';
 import type {MarketAction} from './market-store.ts';
 
-export function marketHost(m:RootCommands['market'],workspace:string,actor:string,env:NodeJS.ProcessEnv,dataDir:string){
+export function marketHost(m:RootCommands['market'],workspace:string,actor:string,env:NodeJS.ProcessEnv,dataDir:string,mail?:ReturnType<typeof agentMailHost>){
  let invalid=false;
  const route=(()=>{try{return connectionFrom(env);}catch{invalid=true;return null;}})();
  const channel=route?githubChannel(route):null;
@@ -48,7 +49,10 @@ export function marketHost(m:RootCommands['market'],workspace:string,actor:strin
     else if(x.action==='publish'){
      const input=x.input as PrepareHandoffInput;
      ensure(input?.id===id&&input.operationId===op&&input.workspaceId===workspace);
-     json(res,200,await m.publish(channel,input,x.mode as 'open'|'directed'));
+     if(x.mail!==undefined){
+      ensure(mail&&x.mode==='directed');
+      json(res,200,await mail.publish(input,'directed',x.mail as Parameters<typeof mail.publish>[2]));
+     }else json(res,200,await m.publish(channel,input,x.mode as 'open'|'directed'));
     }else if(x.action==='abandon'&&uuid(op))json(res,200,await m.abandon(channel,id,op));
     else if(x.action==='send'&&uuid(op))json(res,200,await m.send(channel,id,op));
     else if(x.action==='receive'&&uuid(op))json(res,200,await m.receive(channel,id,op));

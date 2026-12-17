@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict';
+import {test,type TestContext} from 'node:test';
+import {randomUUID,createHash} from 'node:crypto';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {startLocalHost} from '../../src/server/local-host.ts';
+import type {MailDraft,MailPreview,MailView,MailContact} from '../../src/shared/agent-mail.ts';
+import type {MailMessage,MailTransport} from '../../src/server/agent-mail-transport.ts';
+
+async function fixture(t:TestContext){
+ const dataDir=mkdtempSync(join(tmpdir(),'aurora-mail-')),from='dispatch@example.org',to='reader@example.net';
+ const inbox:MailMessage[]=[],out:Parameters<MailTransport['send']>[0][]=[];
+ const transport:MailTransport={async me(){return from;},async send(x){out.push(x);},async list(dir){return dir==='inbox'?inbox:[];},
+  async read(id){return inbox.find(m=>m.id===id)!;},async download(){return Buffer.from('成果一');}};
+ const opts={dataDir,port:0,mailTransport:transport};
+ let app=await startLocalHost(opts);
+ t.after(async()=>{await app.close();rmSync(dataDir,{recursive:true,force:true});});
+ const w=app.workspace.id,id=app.management.createTask({workspaceId:w,operationId:randomUUID(),name:'未授权标题',initialBrief:{body:'交付两组数量，验收检查总计。\n'+'要求'.repeat(55),references:[],providedBy:''}}).id;
+ async function call<T=MailView>(x?:object,status=200,task=true):Promise<T>{
+  const r=await fetch(app.origin+'/api/'+(task?'tasks/'+id+'/':'')+'agent-mail',x?{method:'POST',headers:{origin:app.origin,'content-type':'application/json','x-aurora-request':'1'},body:JSON.stringify({workspaceId:w,operationId:randomUUID(),...x})}:{});
+  const result=await r.json();assert.equal(r.status,status,JSON.stringify(result));return result as T;
+ }
+ const value:MailContact={key:'',rev:0,enabled:true,preferred:true,name:'合作伙伴',email:to,github:'',type:'agent'};
+ async function init(){
+  const v=await call({action:'save',value},200,false);
+  assert.equal(v.from,null);assert.equal(out.length,0);
+  assert.equal((await call({action:'check'},200,false)).from,from);
+  const c=v.contacts[0]!,view=app.management.collaboration.view(w,id);
+  const draft:MailDraft={mode:'direct',contact:c.key,rev:c.rev,sync:false,line:'',input:{workspaceId:w,operationId:randomUUID(),id,expectedRevision:view.item.revision,expectedCollaborationRevision:view.revision,expectedBriefVersion:1,kind:'initial',predecessorId:null,recipient:to,visibility:'restricted',publicSummary:'',note:'',referenceKeys:[],contentIds:[],requirementsConfirmed:true}};
+  return draft;
+ }
+ const receive=(body:string,files=false)=>inbox.push({id:randomUUID(),messageId:randomUUID(),from:to,to:[from],subject:'Re: '+out[0]!.subject,body,time:Date.now(),attachments:files?[{id:'file',name:'明细.csv',size:9}]:[],references:[],replyTo:null});
+ return {get app(){return app;},call,w,id,out,to,from,transport,inbox,receive,value,init,async reopen(){await app.close();app=await startLocalHost(opts);}};
+}
+
+test('C01–04/M01 invitation has no task data, attachments or automatic handoff',async t=>{
+ const f=await fixture(t);
+ assert.deepEqual((await f.call()).contacts,[]);
+ const draft={...await f.init(),mode:'invite',line:'欢迎用 Node 协作'};
+ delete draft.input;
+ for(const email of ['reader@EXAMPLE.NET','a@b.net,b@example.org','r@a.net\nCc: x@example.com'])await f.call({action:'save',value:{...f.value,email}},400,false);
+ for(const line of ['git status','a'.repeat(81),'https://example.org','a\nb'])await f.call({action:'preview',draft:{...draft,line}},400);
+ const p=await f.call<MailPreview>({action:'preview',draft});
+ assert.doesNotMatch(p.body+p.subject,/未授权标题|交付两组/);assert.equal(p.files.length,0);
+ await f.call({action:'send',draft,token:p.token});await f.reopen();
+ assert.equal(f.app.management.collaboration.view(f.w,f.id).handoffs.length,0);
+ assert.equal((await f.call()).threads.length,1);assert.equal(f.out.length,1);
+});
+
+test('EM01–10 real store, selected bytes only, explicit review before state changes, restart and delivery',async t=>{
+ const f=await fixture(t),draft=await f.init();
+ const bytes=Buffer.from('A,3\nB,5\n');
+ const {content}=await f.app.contents.save({workspaceId:f.w,operationId:randomUUID(),name:'分组.csv',sizeBytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),mediaType:'text/csv',representation:{kind:'original_bytes'}},bytes);
+ const p=await f.call<MailPreview>({action:'preview',draft});assert.equal(p.files.length,1);
+ draft.input!.contentIds=[content.id];await f.call({action:'send',draft,token:p.token},400);assert.equal(f.out.length,0);
+ const q=await f.call<MailPreview>({action:'preview',draft});assert.equal(q.files.length,2);assert(q.body.length>100);
+ const v=await f.call({action:'send',draft,token:q.token});assert.deepEqual(f.out[0]!.files[1]!.bytes,bytes);
+ const thread=v.threads[0]!.key;
+ const view=()=>f.app.management.collaboration.view(f.w,f.id);
+ assert(view().currentHandoffId);assert.equal(view().adoptedHandoffId,null);
+ await f.reopen();
+ async function incoming(body:string,file=false){
+  f.receive(body,file);
+  const u=await f.call({action:'sync',thread}),entry=u.threads[0]!.entries.at(-1)!;
+  assert.equal(entry.status,'check');assert(entry.actions.includes('confirm'));
+  if(body==='【承接】')assert.equal(view().adoptedHandoffId,null);
+  await f.call({action:'confirm',thread,entry:entry.key,message:'已线下独立核对合成执行身份与编号'});
+ }
+ await incoming('【承接】');assert(view().adoptedHandoffId);
+ await incoming('【进展】已开始计算');assert.equal(view().item.status,'running');
+ await incoming('【交付】两组总计八',true);assert.equal(view().item.status,'review');
+ await f.reopen();assert.equal((await f.call({action:'sync',thread})).threads[0]!.entries.length,4);assert.equal(f.out.length,1);
+});
+
+test('A01 pairing stays local and disabled, unknown peer, empty login and enable before proof are rejected',async t=>{
+ const f=await fixture(t);
+ async function status(x?:object){
+  const r=await fetch(f.app.origin+'/api/agent-mail/device',x?{method:'POST',headers:{origin:f.app.origin,'content-type':'application/json','x-aurora-request':'1'},body:JSON.stringify({workspaceId:f.w,operationId:randomUUID(),...x})}:{});
+  return {value:await r.json(),status:r.status};
+ }
+ const d=await status();assert.equal(d.status,200);assert.equal(d.value.peer,null);
+ assert.deepEqual(d.value.enabled,{codex:false,qoder:false});assert.equal(d.value.self,'');
+ assert.equal((await status({action:'pair',role:'mini',peer:'invalid'})).status,400);
+ assert.equal((await status({action:'enable',tool:'codex',enabled:true,confirmedBudget:false})).status,400);
+ assert.equal(f.out.length,0);
+});
+
+test('EM04/06 uncertain receipt never authorizes retry and unverified mail never launches',async t=>{
+ const f=await fixture(t),draft=await f.init();
+ const {token}=await f.call<MailPreview>({action:'preview',draft});
+ f.transport.send=async item=>{f.out.push(item);throw Error('lost');};
+ const v=await f.call({action:'send',draft,token});
+ const t1=v.threads[0]!,e=t1.entries[0]!;
+ assert.equal(e.status,'unknown');assert.deepEqual(e.actions,['resolve']);
+ await f.call({action:'retry',thread:t1.key,entry:e.key},400);
+ await f.call({action:'resolve',thread:t1.key,entry:e.key},400);
+ await f.reopen();
+ assert.equal(f.out.length,1);assert.equal(f.app.management.collaboration.view(f.w,f.id).currentHandoffId,null);
+});
+
+test('EM04 definite refusal can be cancelled without forcing the obsolete version to send',async t=>{
+ const f=await fixture(t),draft=await f.init();
+ const {MailTransportError}=await import('../../src/server/agent-mail-transport.ts');
+ f.transport.send=async()=>{throw new MailTransportError('auth',true);};
+ const {token}=await f.call<MailPreview>({action:'preview',draft});
+ const v=await f.call({action:'send',draft,token});
+ const t1=v.threads[0]!,e=t1.entries[0]!;
+ assert.equal(e.status,'failed');assert(e.actions.includes('cancel'));
+ const cancelled=await f.call({action:'cancel',thread:t1.key,entry:e.key,message:'尚未提交，不再发原版'});
+ assert.equal(cancelled.threads[0]!.entries[0]!.status,'excluded');
+ assert.equal(f.app.management.collaboration.view(f.w,f.id).currentHandoffId,null);
+ assert.equal(f.out.length,0);
+});
+
+test('EM06/09 all quoted content survives and duplicate internet message IDs are not two deliveries',async t=>{
+ const f=await fixture(t),draft=await f.init();
+ const {token}=await f.call<MailPreview>({action:'preview',draft});
+ const thread=(await f.call({action:'send',draft,token})).threads[0]!.key;
+ const full='【交付】记录\n> 引文内容\n结论';
+ f.receive(full);f.inbox.push({...f.inbox[0]!,id:randomUUID()});
+ const t1=(await f.call({action:'sync',thread})).threads[0]!;
+ assert.equal(t1.entries.length,2);assert.equal(t1.entries[1]!.body,full);
+ assert(!t1.entries[1]!.actions.includes('confirm'));
+});
+
+test('EM09/10 a stage artifact is ineligible even without task completion',async t=>{
+ const f=await fixture(t),draft=await f.init();
+ const {token}=await f.call<MailPreview>({action:'preview',draft});
+ const thread=(await f.call({action:'send',draft,token})).threads[0]!.key;
+ for(const body of ['【承接】','【阶段交付】当前实际样本 2 条']){
+  f.receive(body);
+  const entry=(await f.call({action:'sync',thread})).threads[0]!.entries.at(-1)!;
+  await f.call({action:'confirm',thread,entry:entry.key,message:'独立身份已核实'});
+ }
+ const e=(await f.call()).threads[0]!.entries.at(-1)!;
+ assert(e.deliveryId&&e.version);
+ const c=f.app.management.collaboration.view(f.w,f.id),a=f.app.management.acceptance;
+ assert.equal((await a.context(f.w,f.id,e.deliveryId,e.version)).canAccept,false);
+ await assert.rejects(a.write({taskId:f.id,deliveryId:e.deliveryId,version:e.version,workspaceId:f.w,operationId:randomUUID(),
+  expectedRevision:c.item.revision,expectedCollaborationRevision:c.revision,decision:'accepted',note:'',completeTask:false,previousReviewId:null,correctionReason:null,stateEffect:'keep',supplementAndSend:false,opinions:[]}));
+});

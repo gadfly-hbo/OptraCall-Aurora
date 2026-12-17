@@ -18,7 +18,7 @@ test('A04/A08 migration, owner CAS, replay identity, interrupted turn and indepe
  const model=store.forActor(actor).modelSettings.save(selection);
  store.close();
  const db=new DatabaseSync(join(dir,'aurora.sqlite'));
- assert(hasExpectedSchema(db,33));
+ assert(hasExpectedSchema(db,34));
  useLegacyPreferences(db);
  db.exec('DROP TABLE knowledge_outbound_events;DROP TABLE market_receipts;DROP TABLE market_intents;DROP TABLE cloud_catalogues;DROP TABLE cloud_knowledge;DROP TABLE cloud_connections;DROP TABLE assistant_turns; DROP TABLE assistant_threads; PRAGMA user_version=27;');
  assert(hasExpectedSchema(db,27));db.close();

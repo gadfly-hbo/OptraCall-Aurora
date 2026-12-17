@@ -1,0 +1,83 @@
+import {createHash} from 'node:crypto';
+import type {MailContact,MailFile} from '../shared/agent-mail.ts';
+import type {HandoffSnapshot} from '../shared/collaboration-contracts.ts';
+import type {ContentCommands} from '../shared/content-contracts.ts';
+import type {MailMessage} from './agent-mail-transport.ts';
+
+export class MailError extends Error {}
+export function requireMail(test:unknown,reason='请核对邮箱、当前任务及操作范围。'):asserts test{
+ if(!test)throw new MailError(reason);
+}
+export const hash=(data:string|Buffer)=>createHash('sha256').update(data).digest('hex');
+export const now=()=>new Date().toISOString();
+export const same=(a:string,b:string)=>a.toLowerCase()===b.toLowerCase();
+export function address(raw:string){
+ requireMail(typeof raw==='string'&&!/[\p{Cc}\p{Cf}\p{Cs}]/u.test(raw));
+ const trimmed=raw.trim(),[user,domain]=trimmed.split('@');
+ requireMail(trimmed.length<=254&&user&&domain&&/^[\w.!#$%&'*+/=?^_|~-]{1,64}@[a-z0-9.-]+$/i.test(trimmed)
+  &&!/^\.|\.\.|\.$/.test(user)&&domain.includes('.')&&domain.split('.').every(x=>x&&x.length<=63&&!/^-|-$/.test(x)),'请输入一个有效邮箱地址。');
+ return user+'@'+domain.toLowerCase();
+}
+export function contact(v:MailContact){
+ requireMail(v&&typeof v.name==='string'&&v.name.trim()&&v.name.length<=80&&!/[\p{C}\u2028\u2029]/u.test(v.name)
+  &&typeof v.github==='string'&&(!v.github||/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(v.github))
+  &&['person','agent'].includes(v.type)&&typeof v.enabled==='boolean'&&typeof v.preferred==='boolean','请核对名称、身份与 GitHub 登录名。');
+ return {name:v.name.trim(),email:address(v.email),enabled:v.enabled,preferred:v.enabled&&v.preferred,type:v.type,github:v.github};
+}
+export function invitation(line:string,code:string){
+ requireMail(typeof line==='string'&&Array.from(line).length<=80&&!/[\p{C}\u2028\u2029]|(?:[a-z][\w+-]*:|www\.|[\w-]+\.[a-z]{2,}\b)|(?:^|\s)(?:git|ssh|bash|sh|curl|wget|sudo|python3?|npm|npx|rm|cd|ls|node\s+-)\s*[\s-]|[|;&`$<>]/iu.test(line),'邀请可留空，或填写 80 字以内、不含链接和命令的单行短句。');
+ return ['您好，邀请您参与协作。',line.trim(),'请直接回复本邮件联系发件人。此信仅为邀请，未委托任务。','通知号 '+code].filter(Boolean).join('\n\n');
+}
+export function safeName(name:string){
+ return name===name.trim()&&Buffer.byteLength(name)<=240&&!/^[.-]|[\\/:*\p{C}]|\.\./u.test(name)&&
+  /\.(?:md|txt|csv|tsv|json|pdf|png|jpe?g|webp|xlsx|docx|pptx)$/i.test(name);
+}
+export function file(name:string,bytes:Buffer,contentId:string|null):MailFile{
+ requireMail(safeName(name)&&bytes.length>0&&bytes.length<=20*1024**2,'文件为空、过大或类型不受支持，请改用安全原件。');
+ requireMail(!/^(?:MZ|\x7fELF|#!)|^.{0,24}<(?:html|script|!doctype html)\b/i.test(bytes.subarray(0,80).toString('latin1')),'文件可能包含可执行内容。');
+ const text=/\.(?:txt|csv|tsv|json|md)$/i.test(name)&&bytes.length<=1024**2?bytes.toString('utf8'):null;
+ return {name,size:bytes.length,sha256:hash(bytes),contentId,text:text!==null&&Buffer.from(text).equals(bytes)?text:null};
+}
+export function withinLimit(body:string,files:MailFile[]){
+ const size=files.reduce((n,f)=>n+4*Math.ceil(f.size/3)+2*Math.ceil(f.size/57)+4096,65536+4*Math.ceil(Buffer.byteLength(body)/3));
+ requireMail(files.length<=50&&size<=20*1024**2&&Buffer.byteLength(body)<=1024**2,'附件数量或含编码的邮件大小超过安全上限，请减少选材。');
+}
+export async function bundle(w:string,contents:ContentCommands,s:HandoffSnapshot,code:string){
+ const files:MailFile[]=[],data:{name:string;bytes:Buffer}[]=[];
+ function add(name:string,bytes:Buffer,id:string|null=null){
+  files.push(file(name,bytes,id));data.push({name,bytes});
+ }
+ add(`任务说明书-v${s.brief.version}.md`,Buffer.from(s.brief.body));
+ for(const item of s.contents){
+  requireMail(!item.purpose);
+  const bytes=Buffer.from((await contents.read(w,item.id)).bytes);
+  requireMail(hash(bytes)===item.sha256&&bytes.length===item.sizeBytes,'原件核对失败，请重新选材。');
+  add(item.name,bytes,item.id);
+ }
+ for(const m of s.materials??[]){
+  requireMail(m.body&&m.bodySha256===hash(m.body),'无法取得选定范围的正文，请改选可核对原件。');
+  add(`选材-${files.length}.md`,Buffer.from(m.body));
+ }
+ // References can contain unrelated record metadata. Never serialise their internal objects into mail.
+ requireMail(!s.references.length,'来源指针不能作为邮件附件，请改选原件或经授权的原文范围。');
+ const body=[`任务委托 · ${code} · 说明书 v${s.brief.version}`,s.brief.body,
+  '请直接回复此邮件，保留原主题。首行以【承接】【婉拒】【进展】【提问】【阶段交付】【交付】或【补交】之一开头。开工请写「【进展】已开始」。交付请附正文或成果原件。无需 GitHub 账号。'].join('\n\n');
+ withinLimit(body,files);
+ return {body,data,files};
+}
+// Tencent wraps even plain text in an HTML envelope with signed footer URLs.
+// Extract the text node only. No HTML rendering, resource loads or quoted history.
+export function messageText(m:MailMessage){
+ let s=m.body;
+ if(m.bodyFormat?.toUpperCase()==='HTML'){
+  const box=/<div class="agentbox"[^>]*>\s*<div [^>]*white-space:\s*pre-wrap[^>]*>([\s\S]*?)<\/div>/i.exec(s);
+  if(!box)return null;
+  s=box[1]!.replace(/<br\s*\/?>/gi,'\n');if(/[<>]/.test(s))return null;
+  s=s.replace(/&(amp|lt|gt|quot|#39|#34|#x27|nbsp);/g,(_,x:string)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'",'#34':'"','#x27':"'",nbsp:' '}[x]!));
+ }
+ return s.replace(/\r\n?/g,'\n');
+}
+export function classify(text:string){
+ const marks=text.match(/【(?:承接|婉拒|进展|提问|阶段交付|交付|补交)】/gu);
+ return marks?.length===1&&text.startsWith(marks[0]!)?marks[0]!.slice(1,-1):'未分类';
+}

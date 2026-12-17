@@ -5,7 +5,7 @@ import { AuroraClientError, createAuroraClient } from '../../src/client/api.ts';
 function health() {
   return {
     contract: 'aurora.health/1', service: 'optracall-aurora-local', status: 'ok',
-    storage: { state: 'ready', schemaVersion: 33 },
+    storage: { state: 'ready', schemaVersion: 34 },
     integrations: {
       pi: { targetVersion: '1.10.0', state: 'not_connected' },
       semantica: { targetVersion: '0.7.0', state: 'not_connected' },
@@ -52,6 +52,7 @@ test('rejects incompatible health contracts and misleading integration readiness
     { ...health(), storage: { state: 'error', schemaVersion: 1 } },
     { ...health(), storage: { state: 'ready', schemaVersion: 1 } },
     { ...health(), storage: { state: 'ready', schemaVersion: 7 } },
+    { ...health(), storage: { state: 'ready', schemaVersion: 33 } },
     { ...health(), integrations: { ...health().integrations, pi: { targetVersion: '1.10.0', state: 'ready' } } },
     { ...health(), integrations: { ...health().integrations, semantica: { targetVersion: '0.8.0', state: 'not_connected' } } },
     { ...health(), integrations: { ...health().integrations, cloudKnowledge: { state: 'ready' } } },

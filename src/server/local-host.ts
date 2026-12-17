@@ -1,4 +1,7 @@
 import {backupHttp,backupRoute} from './backup-http.ts';
+import {mailWake} from './agent-mail-launch.ts';
+import {agentMailHost} from './agent-mail-http.ts';
+import type {MailTransport} from './agent-mail-transport.ts';
 import {activate,generation,regular} from './workspace-generation.ts';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
@@ -75,7 +78,7 @@ function headerCount(request: IncomingMessage, name: string): number {
   return count;
 }
 
-export async function startLocalHost(options: { dataDir: string; port?: number; host?: '127.0.0.1'; cloudEnvironment?:NodeJS.ProcessEnv; modelEnvironment?:NodeJS.ProcessEnv }): Promise<LocalHost> {
+export async function startLocalHost(options: { dataDir: string; port?: number; mailTransport?:MailTransport; host?: '127.0.0.1'; cloudEnvironment?:NodeJS.ProcessEnv; modelEnvironment?:NodeJS.ProcessEnv }): Promise<LocalHost> {
   const dataDir = validateDataDirectory(options.dataDir);
   const port = validatePort(options.port ?? 4319);
   if (options.host !== undefined && options.host !== '127.0.0.1') throw new Error('Aurora local host must bind to 127.0.0.1.');
@@ -86,14 +89,15 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
    try{
     const dataDir=store.dataDir;
     const management = store.forActor(actor);
-    const market=marketHost(management.market,store.workspace.id,actor.id,options.cloudEnvironment??process.env,dataDir);
     const cloud=cloudHost(management,store.workspace.id,actor.id,options.cloudEnvironment??process.env);
     const pi=createPiHost(dataDir,store.workspace.id,actor.id,management.modelSettings,options.modelEnvironment??process.env,management);
     const receptions=store.receptionsForActor(actor);
     const semantic=createSemanticIndex({receptions,dir:dataDir,w:store.workspace.id,actor:actor.id,knowledge:management.knowledge,python:process.env.AURORA_SEMANTICA_PYTHON});
     const contents=store.contentsForActor(actor);
     const packages=store.packagesForActor(actor),handlePackages=createKnowledgePackageHttp(packages,store.workspace.id,receptions);
-    return {store,management,market,cloud,pi,semantic,contents,handlePackages};
+    const mail=agentMailHost(management,contents,store.mailForActor(actor),store.workspace.id,actor.id,store.rootDir,store.dataDir,options.cloudEnvironment??process.env,options.mailTransport);
+    const market=marketHost(management.market,store.workspace.id,actor.id,options.cloudEnvironment??process.env,dataDir,mail);
+    return {store,management,mail,market,cloud,pi,semantic,contents,handlePackages};
    }catch(error){store.close();throw error;}
   }
   let runtime=mount(dataDir);
@@ -122,7 +126,8 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
     if(next.store.workspace.id!==old.store.workspace.id)throw Error('Workspace changed');
     durable=activate(root,old.store.dataDir,id);
    }catch(error){next.store.close();throw error;}
-   runtime=next;token=id;
+   old.mail.close();runtime=next;token=id;
+   void runtime.mail.connect(schedule);
    void Promise.allSettled([old.semantic.close(),old.pi.close()]).then(results=>{
     if(results.some(r=>r.status==='rejected'))console.warn('Prior workspace cleanup incomplete.');
    });
@@ -161,6 +166,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
         await backup(request,response,{dir:store.dataDir,actor,w:store.workspace.id,pi:pi.backup,switchTo});
         return;
       }
+      if(await runtime.mail.handle(request,response))return;
       if(await market(request,response))return;
       if(await cloud.handle(request,response))return;
       if(await pi.handle(request,response))return;
@@ -238,6 +244,21 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   }
   allowedHosts.add(`127.0.0.1:${address.port}`);
   allowedHosts.add(`localhost:${address.port}`);
+  let background=Promise.resolve();
+  let lastWake=0;
+  function wake(){
+    if(stopping||requests||exclusive||performance.now()-lastWake<30000&&lastWake>0)return;
+    lastWake=performance.now();
+    requests++;
+    background=runtime.mail.tick().catch(()=>{}).finally(()=>{requests--;});
+  }
+  const agent=mailWake(root,wake);
+  async function schedule(enabled:boolean){
+    if(enabled&&!stopping)await agent.start();else await agent.close();
+  }
+  await runtime.mail.connect(schedule);
+  const mailTimer=setInterval(()=>{if(!runtime.mail.monitorEnabled())wake();},60000);
+  mailTimer.unref();
   let closing: Promise<void> | undefined;
   return {
     origin: `http://127.0.0.1:${address.port}`,
@@ -245,7 +266,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
     get management(){return runtime.management;},
     get contents(){return runtime.contents;},
     close() {
-      stopping=true;
+      stopping=true;clearInterval(mailTimer);runtime.mail.close();
       const {store,semantic,pi}=runtime;
       closing ??= new Promise<void>((resolve, reject) => {
         // Normal responses drain first; incomplete/cancelled clients cannot pin shutdown.
@@ -253,7 +274,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
           for (const socket of sockets) socket.destroy();
         }, 1_000);
         timeout.unref();
-        const drained=Promise.allSettled([semantic.close(),pi.close()]);
+        const drained=Promise.allSettled([semantic.close(),pi.close(),background,agent.close()]);
         server.close(async (error) => {
           clearTimeout(timeout);
           try {

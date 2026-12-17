@@ -1,0 +1,502 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {mkdtempSync,rmSync,existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {chromium} from 'playwright';
+import {mailHost} from './mail-host.mjs';
+
+async function fixture(t){
+ const dir=mkdtempSync(join(tmpdir(),'aurora-agent-mail-ui-'));
+ const host=await mailHost(dir);
+ t.after(async()=>{await host.close();rmSync(dir,{recursive:true,force:true});});
+ const executablePath=process.env.AURORA_BROWSER_EXECUTABLE||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined);
+ const browser=await chromium.launch({executablePath,headless:true}),errors=[];
+ t.after(async()=>{await browser.close();assert.deepEqual(errors,[]);});
+ const page=await browser.newPage({viewport:{width:1440,height:940}}),button=name=>page.getByRole('button',{name,exact:true});
+ page.setDefaultTimeout(6000);
+ page.on('pageerror',e=>errors.push(e.message));
+ const {workspace}=await page.request.get(host.origin+'/api/management').then(r=>r.json());
+ const r=await page.request.post(host.origin+'/api/tasks',{headers:{Origin:host.origin,'X-Aurora-Request':'1'},data:{
+  operationId:crypto.randomUUID(),workspaceId:workspace.id,name:'首购回访效果',initialBrief:{body:'交付回访概要和明细，验收时核对样本合计。',references:[],providedBy:''}
+ }});
+ assert.ok(r.ok(),await r.text());
+ const {item}=await r.json();
+ const open=async()=>{await page.goto(host.origin+'/tasks/'+item.id+'?tab=dispatch');await button('外发任务').first().click();};
+ return {page,button,open,origin:host.origin,item,workspace};
+}
+
+test('C01/C02 在原设置管理本机对象，停用、恢复、默认和快捷添加回原任务均不发送',async t=>{
+ const {page,button,open,origin}=await fixture(t);
+ const writes=[];
+ page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/agent-mail'))writes.push(r.postDataJSON().action);});
+ await page.goto(origin+'/mail');await button('设置').click();await button('外部协作').click();
+ const channels=page.locator('section').filter({has:page.getByRole('heading',{name:'交接渠道与身份'})}).last();
+ await channels.waitFor();
+ assert.match(await channels.innerText(),/邮箱协作对象/);
+ await button('添加协作对象').click();
+ await page.getByLabel('名称',{exact:true}).fill('林岚');
+ await page.getByLabel('邮箱',{exact:true}).fill('lan@EXAMPLE.org');
+ await button('保存对象').click();
+ await page.getByText('lan@example.org',{exact:true}).waitFor();
+ await button('停用').click();await button('恢复').click();await button('设为默认').click();
+ await page.getByText('默认对象',{exact:true}).waitFor();
+ await open();
+ const channel=page.locator('[name=handoffChannel]');
+ await page.waitForFunction(()=>document.querySelector('[name=handoffChannel]')?.value==='direct');
+ await channel.selectOption('invite');await page.getByLabel('邀请短句',{exact:true}).fill('请问本周可以安排吗？');
+ await button('添加对象').click();await page.keyboard.press('Escape');
+ assert.equal(await channel.inputValue(),'invite');
+ assert.equal(await page.getByLabel('邀请短句',{exact:true}).inputValue(),'请问本周可以安排吗？');
+ await button('添加对象').click();
+ await page.getByLabel('名称',{exact:true}).fill('林岚');
+ await page.getByLabel('邮箱',{exact:true}).fill('other@example.net');
+ await button('保存并选用').click();
+ await page.getByText('other@example.net',{exact:true}).waitFor();
+ assert.equal(await channel.inputValue(),'direct');
+ await channel.selectOption('invite');
+ assert.equal(await page.getByLabel('邀请短句',{exact:true}).inputValue(),'');
+ assert.deepEqual(writes,['save','save','save','save','save']);
+});
+
+test('EM01–EM04 外发确认单提供直发和仅邀请，换渠道清选材，预览绑定同一版本和请求（合成邮件接口）',async t=>{
+ const {page,button,open}=await fixture(t);
+ const contact={key:'lan',rev:1,name:'林岚',email:'lan@example.org',github:'',type:'person',enabled:true,preferred:false};
+ const view={from:'sender@example.org',notice:'',contacts:[contact],threads:[]},writes=[];
+ await page.route('**/agent-mail',async route=>{
+  const r=route.request();if(r.method()==='GET')return route.fulfill({json:view});
+  const data=r.postDataJSON();writes.push(data);
+  if(data.action==='preview')return route.fulfill({json:{to:contact.email,from:view.from,body:'完整要求与回复说明',subject:'任务委托 · EM-41 · v1',token:'preview-1',warnings:[],files:[{name:'任务说明书.md',contentId:null,size:12,sha256:'0'.repeat(64),text:'完整要求'}]}});
+  return route.fulfill({json:view});
+ });
+ await open();
+ const channel=page.locator('[name=handoffChannel]');
+ assert.match(await channel.innerText(),/邮件直发/);assert.match(await channel.innerText(),/仅邀请/);
+ await channel.selectOption('direct');
+ const recipient=page.getByLabel('协作对象',{exact:true});
+ await recipient.selectOption('lan');
+ await page.locator('[name=handoffFile]').setInputFiles({name:'触达明细.csv',mimeType:'text/csv',buffer:Buffer.from('汇总,120')});
+ await button('保全所选原文件').click();
+ const file=page.locator('[name=handoffContent]');await file.waitFor();
+ assert.ok(await file.isChecked());
+ await channel.selectOption('invite');assert.equal(await file.count(),0);
+ await channel.selectOption('direct');assert.ok(!await file.isChecked());
+ const warnings=page.locator('[name=requirementsConfirmed]');
+ await page.locator('dialog').getByText(/准确正文、/).waitFor();
+ if(await warnings.count())await warnings.check();
+ await button('预览邮件').click();await page.getByRole('heading',{name:'发送前核对'}).waitFor();
+ assert.equal(writes.length,1);assert.equal(writes[0].draft.input.expectedBriefVersion,1);
+ assert.deepEqual(writes[0].draft.input.contentIds,[]);assert.equal(writes[0].draft.input.recipient,contact.email);
+ const dialog=page.getByRole('dialog',{name:'发送前核对'});
+ assert.match(await dialog.innerText(),/sender@example.org/);assert.match(await dialog.innerText(),/完整要求与回复说明/);
+ await dialog.locator('summary').filter({hasText:'任务说明书.md'}).click();
+ await dialog.getByText('完整要求',{exact:true}).waitFor();
+ await page.setViewportSize({width:390,height:844});
+ assert.equal(await dialog.evaluate(el=>el.scrollWidth>el.clientWidth),false);
+ await button('返回修改').click();assert.equal(writes.length,1);
+ await button('预览邮件').click();await button('发送任务邮件').click();
+ await dialog.waitFor({state:'hidden'});await page.getByRole('dialog',{name:'确认外发任务'}).waitFor({state:'hidden'});
+ assert.deepEqual(writes.map(x=>x.action),['preview','preview','send']);
+ assert.deepEqual(writes[1].draft,writes[2].draft);assert.equal(writes[2].token,'preview-1');
+});
+
+test('EM05–08 本机读取不收信，待核须有依据，未知仅可核对，原文不执行（合成邮件接口）',async t=>{
+ const {page,button,open}=await fixture(t);
+ const contact={key:'lan',rev:1,name:'林岚',email:'lan@example.org',github:'',type:'person',enabled:true,preferred:false};
+ const writes=[],requests=[];
+ const entry={from:contact.email,subject:'任务委托 · EM-41 · v1',at:new Date().toISOString(),files:[],reason:'待核实发件身份',kind:'承接',status:'check',actions:['confirm','exclude'],key:'1',body:'<img src="/fetch-never">【承接】'};
+ const thread={contact,key:'one',mode:'direct',code:'EM-41',handoffId:null,sync:false,lastSync:null,status:'待核',entries:[entry,{...entry,key:'2',from:'sender@example.org',status:'unknown',kind:'澄清',reason:'待核对提交结果',actions:['resolve']}]};
+ page.on('request',r=>{if(r.url().includes('/fetch-never'))requests.push(r.url());});
+ await page.route('**/agent-mail',async route=>{
+  if(route.request().method()==='POST')writes.push(route.request().postDataJSON());
+  return route.fulfill({json:{contacts:[contact],from:'sender@example.org',notice:'',threads:[thread]}});
+ });
+ await open();await page.keyboard.press('Escape');
+ const dispatch=page.locator('.collaboration-panel');await dispatch.waitFor();await dispatch.getByText('邮件往来',{exact:true}).waitFor();
+ assert.match(await dispatch.innerText(),/邮件往来/);
+ assert.deepEqual(writes,[]);
+ assert.equal(await button('补发原邮件').count(),0);
+ await button('核对回信').click();
+ const dialog=page.getByRole('dialog');
+ assert.match(await dialog.innerText(),/<img src/);
+ const confirm=button('按人工核对登记');
+ assert.ok(await confirm.isDisabled());
+ await page.getByLabel('核对依据或排除原因',{exact:true}).fill('已电话确认本人承接本版');
+ assert.ok(await confirm.isDisabled());
+ await page.getByLabel(/已在其他可信渠道/).check();
+ await confirm.click();await dialog.waitFor({state:'hidden'});
+ assert.equal(writes[0].message,'已电话确认本人承接本版');
+ await button('收取回信').click();await button('开启回信同步').click();
+ await page.waitForFunction(()=>!document.querySelector('.am-history button:disabled'));
+ assert.deepEqual(writes.map(x=>x.action),['confirm','sync','toggle']);
+ assert.ok(writes.every(x=>x.thread==='one'));assert.equal(writes[2].enabled,true);
+ assert.deepEqual(requests,[]);
+});
+
+async function acceptedHandoff(t){
+ const {page,button,origin,item,workspace}=await fixture(t);
+ const root=origin+'/api/tasks/'+item.id;
+ async function post(path,fields){
+  const r=await page.request.post(root+path,{headers:{Origin:origin,'X-Aurora-Request':'1'},data:{workspaceId:workspace.id,operationId:crypto.randomUUID(),...fields}});
+  assert.ok(r.ok(),await r.text());return r.json();
+ }
+ const prepare=await post('/collaboration/prepare',{expectedRevision:item.revision,expectedCollaborationRevision:0,expectedBriefVersion:1,kind:'initial',predecessorId:null,recipient:'lan@example.org',visibility:'restricted',publicSummary:'',referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''});
+ const handoffId=prepare.handoff.id;
+ for(const kind of ['sent','accepted','started']){
+  const v=await page.request.get(root+'/collaboration').then(r=>r.json());
+  await post('/collaboration/facts',{expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,handoffId,kind,evidence:'核验人工事实 '+kind,occurredAt:null,materialsProvided:true,rightsDisposition:'',priorStateBasis:''});
+ }
+ return {page,button,origin,item,root,handoffId};
+}
+
+async function changedMailContact(t,change){
+ const {page,button,origin,item,handoffId}=await acceptedHandoff(t);
+ const contact={key:'lan',rev:1,name:'林岚',email:'lan@example.org',github:'',type:'person',enabled:true,preferred:false};
+ const from='sender@example.org',writes=[],current={...contact,rev:2,...change};
+ const entry={key:'first',kind:'邮件委托',status:'sent',subject:'原要求',at:new Date().toISOString(),body:'原说明书',from,reason:'',actions:[],files:[]};
+ const thread={contact,key:'one',mode:'direct',code:'EM-41',handoffId,sync:false,lastSync:null,status:'执行中',entries:[entry]};
+ await page.route('**/agent-mail',r=>{
+  if(r.request().method()==='POST'){
+   writes.push(r.request().postDataJSON());
+   return r.fulfill({json:{to:contact.email,from,body:'新版要求',subject:'任务委托 · EM-42 · v2',token:'preview-2',warnings:[],files:[]}});
+  }
+  return r.fulfill({json:{contacts:[current],from,notice:'',threads:[thread]}});
+ });
+ await page.goto(origin+'/tasks/'+item.id);await button('编辑正文').click();
+ await page.locator('[name=briefBody]').fill('# 新版要求\n\n补充两组回访明细。');
+ await button('保存新版本').click();await page.getByTestId('brief-saved-body').getByRole('heading',{name:'新版要求'}).waitFor();
+ await button('外发与进展').click();await page.locator('.am-history').waitFor();
+ return {page,button,writes};
+}
+
+test('EM12 同一联系人仅修改名称，可核对原邮箱并以当前联系人版本交接新版（合成邮件接口）',async t=>{
+ const {page,button,writes}=await changedMailContact(t,{name:'林岚新称'});
+ await button('核对并交接新版要求').click();
+ const dialog=page.getByRole('dialog');await page.getByLabel('协作对象',{exact:true}).waitFor();
+ assert.equal(await button('预览邮件').isDisabled(),true);
+ assert.equal(await button('重新核对原对象').count(),1);
+ assert.match(await dialog.innerText(),/林岚新称 · lan@example.org/);
+ await button('重新核对原对象').click();
+ await dialog.getByText(/准确正文、/).waitFor();
+ const warn=page.locator('[name=requirementsConfirmed]');if(await warn.count())await warn.check();
+ await button('预览邮件').click();await page.getByRole('heading',{name:'发送前核对'}).waitFor();
+ assert.deepEqual(writes.map(x=>[x.action,x.draft.contact,x.draft.rev,x.draft.input.recipient,x.draft.input.expectedBriefVersion]),[['preview','lan',2,'lan@example.org',2]]);
+});
+
+for(const change of [{enabled:false},{email:'other@example.org'},{key:'different'}]){
+ test('EM12 变更原对象后保留历史，禁止原信收发与新版沿用 '+Object.keys(change)[0]+'（合成邮件接口）',async t=>{
+  const {page,button,writes}=await changedMailContact(t,change);
+  const history=page.locator('.am-history');
+  assert.equal(await history.getByRole('button',{name:/收取回信|开启回信同步|请求停止/}).count(),0);
+  assert.equal(await history.getByRole('button',{name:'查看邮件与附件',exact:true}).count(),1);
+  assert.equal(await history.getByRole('link',{name:'前往交付与验收'}).count(),1);
+  await button('核对并交接新版要求').click();await page.getByLabel('协作对象',{exact:true}).waitFor();
+  assert.equal(await button('重新核对原对象').count(),0);
+  assert.equal(await button('预览邮件').isDisabled(),true);assert.deepEqual(writes,[]);
+ });
+}
+
+test('EM11 准确交付原要求内补充，先记本地结论再回原线程，发送失败仍保留缺口（合成邮件接口）',async t=>{
+ const {page,button,origin,item,root,handoffId}=await acceptedHandoff(t);
+ await page.goto(origin+'/tasks/'+item.id+'?tab=delivery');
+ await button('＋ 导入已有成果').click();await page.getByLabel('核对依据',{exact:true}).selectOption('handoff:'+handoffId);
+ await page.getByLabel('交付名称',{exact:true}).fill('回访概要');
+ await page.getByLabel('成果正文',{exact:true}).fill('合成汇总原件');
+ await button('导入并校验本地材料').click();await page.getByRole('dialog').waitFor({state:'hidden'});
+ const [delivery]=(await page.request.get(root+'/deliveries').then(r=>r.json())).deliveries;
+ const writes=[],entry={key:'final',status:'applied',kind:'交付',from:'lan@example.org',subject:'回访概要',body:'合成汇总原件',files:[],at:new Date().toISOString(),reason:'',actions:['reply'],deliveryId:delivery.id,version:delivery.version};
+ const contact={key:'lan',rev:1,name:'林岚',email:entry.from,github:'',type:'person',enabled:true,preferred:false};
+ const thread={contact,key:'one',mode:'direct',code:'EM-41',handoffId,sync:false,lastSync:null,status:'已交付',entries:[entry]};
+ await page.route('**/agent-mail',async route=>{
+  if(route.request().method()==='POST'){
+   writes.push(route.request().postDataJSON());
+   return route.fulfill({status:409,json:{error:{message:'邮箱暂不可达'}}});
+  }
+  return route.fulfill({json:{contacts:[contact],from:'sender@example.org',notice:'',threads:[thread]}});
+ });
+ await button('验收此份交付').click();
+ await page.getByLabel('本份结论',{exact:true}).selectOption('supplement');
+ const dialog=page.getByRole('dialog');
+ await dialog.getByText(/必要原件与准确依据可核/).waitFor();
+ const note='请补齐样本明细。';
+ await page.getByLabel('验收说明',{exact:true}).fill('测'.repeat(4001));
+ await button('记录并发送补充要求').waitFor();
+ assert.equal(await button('记录并发送补充要求').isDisabled(),true);
+ await page.getByLabel('验收说明',{exact:true}).fill(note);
+ assert.match(await dialog.innerText(),/请按原要求补充，回复请以【补交】开头。/);
+ await button('记录并发送补充要求').waitFor();assert.match(await dialog.innerText(),/记录并发送补充要求/);
+ assert.match(await dialog.innerText(),/lan@example.org/);
+ assert.deepEqual(writes,[]);
+ await button('记录并发送补充要求').click();
+ await dialog.waitFor({state:'hidden'});
+ await page.locator('.acceptance-gap').getByText(note,{exact:true}).waitFor();
+ await page.getByText(/邮箱暂不可达/).waitFor();
+ assert.deepEqual(writes.map(x=>[x.action,x.thread,x.entry,x.message]),[['reply','one','final',note]]);
+ assert.equal(await page.locator('.acceptance-gap').count(),1);
+ entry.actions=['gap'];
+ thread.entries.push({...entry,key:'accepted',deliveryId:crypto.randomUUID(),subject:'其他已验收',actions:['reply']},
+  {...entry,key:'question',kind:'提问',deliveryId:undefined,version:undefined,subject:'待澄清问题',actions:['reply']});
+ await page.getByRole('link',{name:'核对邮件往来',exact:true}).click();
+ const card=page.locator('.am-history');await card.waitFor();
+ const pending=card.locator('article').filter({hasText:'回访概要'}),accepted=card.locator('article').filter({hasText:'其他已验收'});
+ assert.equal(await accepted.getByRole('button',{name:'发送已记录的补充要求'}).count(),0);
+ assert.equal(await button('回复原邮件').count(),1);
+ await pending.getByRole('button',{name:'发送已记录的补充要求'}).click();
+ await page.getByLabel('请填入本份验收中已记录的补充要求原文').fill(note);
+ await button('返回').click();await dialog.waitFor({state:'hidden'});
+ thread.handoffId=crypto.randomUUID();thread.status='原委托已失效';
+ await button('刷新本地往来').click();await card.getByText('原委托已失效').waitFor();
+ assert.equal(await button('发送已记录的补充要求').count(),0);
+ assert.equal(await button('回复原邮件').count(),0);
+ assert.equal(await card.getByRole('link',{name:/阅读交付/}).count(),2);
+ // A stale mail projection cannot reopen a reply on a completed task.
+ const collaboration=await page.request.get(root+'/collaboration').then(r=>r.json());
+ collaboration.item.status='done';
+ await page.route(root+'/collaboration',r=>r.fulfill({json:collaboration}));
+ thread.handoffId=handoffId;thread.status='验收通过 · 已完成';
+ await page.reload();
+ await card.getByText('验收通过 · 已完成').waitFor();
+ assert.equal(await button('发送已记录的补充要求').count(),0);
+ assert.equal(await button('回复原邮件').count(),0);
+ assert.equal(writes.length,1);
+});
+
+async function marketFixture(t){
+ const f=await fixture(t),{page,item}=f;
+ const route={login:'owner',publisher:123,repo:'owner/private',repositoryId:'X',anchor:'1'.repeat(40)};
+ const state={self:'public-demo-book',peer:'public-demo-mini',role:'book',enabled:{codex:false,qoder:false},paused:false,last:null,notice:'',login:'owner',email:'worker@example.org',peerLogin:'worker'};
+ const contact={key:'ordinary',rev:7,name:'林岚',email:'lan@example.org',type:'agent',github:'member',preferred:false,enabled:true};
+ const deviceWrites=[],published=[],threads=[];
+ const ticket={contract:'aurora.market-view/1',route,current:null,intent:null,ops:[],events:[],received:[],taskId:item.id,revision:item.revision};
+ await page.route('**/api/market',r=>r.fulfill({json:{contract:'aurora.market-connection/1',route,state:'verified'}}));
+ await page.route('**/api/market/'+item.id,async r=>{
+  if(r.request().method()==='POST'){
+   const body=r.request().postDataJSON();published.push(body);
+   if(body.mail?.contact==='ordinary'){
+    // Simulate a market receipt by recording the corresponding handoff in this temporary Host.
+    const {id,...data}=body.input;
+    const response=await page.request.post(f.origin+'/api/tasks/'+id+'/collaboration/prepare',{headers:{Origin:f.origin,'X-Aurora-Request':'1'},data});
+    assert.ok(response.ok(),await response.text());
+    const receipt=await response.json(),key=receipt.handoff.id,now=new Date().toISOString();
+    ticket.revision=receipt.item.revision;
+    ticket.current={questions:[],active:key,worker:null,target:321,attempt:0,started:false,stopping:false,offer:null,head:'2'.repeat(40),until:0};
+    ticket.ops.push({handoff_id:key,operation:body.operationId,kind:'publish',message:'已发布',checked_at:now,state:'applied'});
+    threads.push({contact,mode:'notice',key:'notice-1',code:'NB-01',handoffId:key,sync:false,lastSync:null,status:'市场已发布，提醒待核',entries:[]});
+   }
+  }
+  return r.fulfill({json:ticket});
+ });
+ await page.route('**/agent-mail',r=>r.fulfill({json:{contacts:[contact],threads,from:'sender@example.org',notice:''}}));
+ await page.route('**/agent-mail/device',r=>{
+  if(r.request().method()==='POST'){
+   const x=r.request().postDataJSON();deviceWrites.push(x);
+   if(x.action==='pair')Object.assign(state,{role:x.role,peer:x.peer});
+   if(x.action==='unpair')Object.assign(state,{role:null,peer:null});
+   if(x.action==='enable')state.enabled[x.tool]=x.enabled;
+   if(x.action==='pause')state.paused=x.enabled;
+  }
+  return r.fulfill({json:state});
+ });
+ return {...f,state,deviceWrites,published};
+}
+test('A01 默认关闭，配对后明确启用单一工具、暂停和解除（合成设备接口）',async t=>{
+ const {page,button,origin,state,deviceWrites}=await marketFixture(t);
+ Object.assign(state,{peer:null,role:null,email:null,peerLogin:null});
+ await page.goto(origin+'/mail');await button('设置').click();await button('外部协作').click();
+ await page.getByRole('heading',{name:'交接渠道与身份'}).waitFor();
+ assert.match(await page.locator('main').innerText(),/设备配对/);
+ await button('Mac mini · 接单端').click();
+ assert.deepEqual(deviceWrites,[]);
+ await page.getByLabel('对端配对码',{exact:true}).fill('public-demo-peer');
+ await button('确认配对').click();
+ await button('启用 Codex').waitFor();assert.ok(await button('启用 Codex').isDisabled());
+ await page.getByLabel(/已核对工具权限与可用额度/).check();await button('启用 Codex').click();
+ await button('关闭 Codex').waitFor();
+ assert.equal(state.enabled.qoder,false);
+ await button('暂停接单').click();await button('恢复接单').waitFor();
+ await button('解除配对').click();await button('确认配对').waitFor();
+ assert.deepEqual(deviceWrites.map(x=>x.action),['pair','enable','pause','unpair']);
+ assert.equal(deviceWrites[1].confirmedBudget,true);
+});
+for(const mode of ['none','ordinary','codex','qoder'])test('M03/A02 市场定向与本次提醒范围 '+mode+'（合成设备与市场接口）',async t=>{
+ const {page,open,button,published}=await marketFixture(t);
+ await open();
+ const channels=page.locator('[name=handoffChannel]');
+ await page.waitForFunction(()=>!document.querySelector('[name=handoffChannel] option[value=directed]')?.disabled);
+ await channels.selectOption('directed');
+ const dialog=page.getByRole('dialog');
+ assert.match(await dialog.innerText(),/发布成功后发送邮件提醒/);
+ const recipient=page.getByLabel('市场协作对象',{exact:true}),notice=page.getByLabel('发布成功后发送邮件提醒',{exact:true});
+ await recipient.selectOption('mini:codex');
+ assert.equal(await notice.isChecked(),false);
+ await notice.check();await page.getByLabel(/允许 Mac mini 自动领取并用 Codex/).check();await page.getByLabel('自动接收本轮交付',{exact:true}).check();
+ if(mode==='none'){
+  await dialog.locator('[name=handoffNote]').fill('更新选材说明');
+  assert.equal(await notice.isChecked(),false);assert.equal(await page.getByLabel(/允许 Mac mini 自动领取并用 Codex/).isChecked(),false);
+  assert.equal(await page.getByLabel('自动接收本轮交付',{exact:true}).isChecked(),false);
+  await notice.check();
+ }
+ await notice.uncheck();assert.equal(await page.getByLabel(/允许 Mac mini 自动领取并用 Codex/).isChecked(),false);assert.equal(await page.getByLabel('自动接收本轮交付',{exact:true}).isChecked(),false);
+ await notice.check();await recipient.selectOption('ordinary');
+ assert.equal(await notice.isChecked(),false);assert.equal(await page.getByLabel(/允许 Mac mini/).count(),0);
+ if(mode==='codex'||mode==='qoder')await recipient.selectOption('mini:'+mode);
+ if(mode!=='none')await notice.check();
+ if(mode==='codex'||mode==='qoder')await page.getByLabel(/允许 Mac mini 自动领取并用/).check();
+ if(mode==='codex')await page.getByLabel('自动接收本轮交付',{exact:true}).check();
+ await dialog.getByText(/准确正文、/).waitFor();
+ const warn=page.locator('[name=requirementsConfirmed]');if(await warn.count())await warn.check();
+ assert.deepEqual(published,[]);
+ await button('发送 / 发布到市场').click();await dialog.waitFor({state:'hidden'});
+ if(mode==='ordinary'){
+  for(const reload of [false,true]){
+   if(reload)await page.reload();
+   await page.getByText('市场已发布，提醒待核',{exact:true}).waitFor();
+   await page.locator('[aria-label="市场记录"]').getByText(/待承接/).waitFor();
+   assert.match(await page.locator('.collaboration-history-select').innerText(),/member/);
+   assert.equal(await page.getByRole('dialog').count(),0);
+  }
+ }
+ assert.equal(published.length,1);assert.equal(published[0].mode,'directed');
+ assert.equal(published[0].input.recipient,['none','ordinary'].includes(mode)?'member':'worker');
+ if(mode==='none')assert.equal(Object.hasOwn(published[0],'mail'),false);
+ else assert.deepEqual(published[0].mail,mode==='ordinary'?{contact:'ordinary',rev:7,tool:null,execute:false,receive:false}:{contact:'mini',rev:0,tool:mode,execute:true,receive:mode==='codex',self:'public-demo-book',peer:'public-demo-mini'});
+});
+
+test('EM04 仅可取消明确未提交且可撤销的原委托与邀请，保留取消依据（合成邮件接口）',async t=>{
+ const {page,button,origin,item}=await fixture(t),writes=[];
+ const contact={key:'lan',rev:1,name:'林岚',email:'lan@example.org',github:'',type:'person',enabled:true,preferred:false};
+ const entry={from:'sender@example.org',at:new Date().toISOString(),subject:'原委托',kind:'委托',body:'原要求',files:[],status:'failed',reason:'未提交',actions:['retry','cancel']};
+ const threads=['direct','invite','notice','direct','direct'].map((mode,i)=>({
+  contact,mode,key:'thread-'+i,code:'EM-'+i,handoffId:null,sync:false,lastSync:null,status:'待核',
+  entries:[{...entry,key:'entry-'+i,kind:mode==='invite'?'邀请':'委托',status:i===3?'unknown':'failed',actions:i===4?['retry']:entry.actions}]
+ }));
+ await page.route('**/agent-mail',async r=>{
+  if(r.request().method()==='POST'){
+   const x=r.request().postDataJSON();writes.push(x);
+   const thread=threads.find(y=>y.key===x.thread);
+   thread.status='已取消 · 未发出';
+   Object.assign(thread.entries[0],{reason:x.message,status:'excluded',actions:[]});
+  }
+  return r.fulfill({json:{contacts:[contact],from:entry.from,threads,notice:''}});
+ });
+ await page.goto(origin+'/tasks/'+item.id+'?tab=dispatch');
+ await page.locator('.am-history').last().waitFor();
+ const cancel=button('取消本次发送'),dialog=page.getByRole('dialog');
+ assert.equal(await cancel.count(),2);
+ await cancel.first().click();await button('返回').click();await dialog.waitFor({state:'hidden'});
+ assert.deepEqual(writes,[]);
+ for(const i of [0,1]){
+  const why='不再向原对象发送 '+i;
+  await cancel.first().click();
+  assert.match(await dialog.innerText(),/lan@example.org/);
+  const confirm=button('确认取消发送');
+  await page.getByLabel('取消原因',{exact:true}).fill('  ');
+  assert.equal(await confirm.isDisabled(),true);
+  await page.getByLabel('取消原因',{exact:true}).fill(why);
+  await confirm.click();await dialog.waitFor({state:'hidden'});
+  await page.locator('.am-history').nth(i).getByText(why,{exact:true}).waitFor();
+  assert.equal(await cancel.count(),1-i);
+  assert.deepEqual(writes.map(x=>[x.action,x.entry,x.thread,x.message]),[0,1].slice(0,i+1).map(n=>['cancel','entry-'+n,'thread-'+n,'不再向原对象发送 '+n]));
+ }
+});
+
+test('M03 换市场对象同时清除已选与待保全材料、执行授权，重开不复用选项（合成设备与市场接口）',async t=>{
+ const {page,open,button,published}=await marketFixture(t);
+ await open();
+ await page.waitForFunction(()=>!document.querySelector('[name=handoffChannel] option[value=directed]')?.disabled);
+ await page.locator('[name=handoffChannel]').selectOption('directed');
+ const target=page.getByLabel('市场协作对象',{exact:true}),notice=page.getByLabel('发布成功后发送邮件提醒',{exact:true});
+ await target.selectOption('mini:codex');
+ const file=page.locator('[name=handoffFile]'),picked=page.locator('[name=handoffContent]');
+ await file.setInputFiles({name:'原明细.csv',mimeType:'text/csv',buffer:Buffer.from('汇总,120')});
+ await button('保全所选原文件').click();await picked.waitFor();
+ await file.setInputFiles({name:'未保存资料.csv',mimeType:'text/csv',buffer:Buffer.from('汇总,123')});
+ await notice.check();await page.getByLabel(/允许 Mac mini 自动领取并用 Codex/).check();
+ await target.selectOption('ordinary');
+ assert.equal(await notice.isChecked(),false);
+ assert.equal(await picked.isChecked(),false);
+ assert.equal(await file.inputValue(),'');
+ assert.equal(await button('保全所选原文件').isDisabled(),true);
+ await notice.check();
+ await button('取消并保留草稿').click();await open();
+ assert.equal(await target.inputValue(),'');assert.equal(await notice.isChecked(),false);
+ assert.deepEqual(published,[]);
+});
+
+test('M01 检查失败保留原邮箱，重新绑定、解除和恢复同步更新配对信息，切换设置不写入',async t=>{
+ const {page,origin,button,state,deviceWrites}=await marketFixture(t);
+ const writes=[],profile={contacts:[],threads:[],from:'before@example.org',notice:''};
+ await page.route('**/agent-mail',r=>{
+  if(r.request().method()==='POST'){
+   const {action}=r.request().postDataJSON();writes.push(action);
+   if(writes.length===1)return r.fulfill({status:400,json:{error:{message:'邮箱授权失效，请重新登录。'}}});
+   if(action==='disconnect'){
+    Object.assign(profile,{from:null,notice:'本机已断开，自动同步已停。'});
+    Object.assign(state,{self:'',peer:null,peerLogin:null,email:null,role:null});
+   }else if(action==='check')Object.assign(profile,{from:'before@example.org',notice:'已核对发件身份，送达需另行确认。'});
+  }
+  return r.fulfill({json:profile});
+ });
+ await page.goto(origin+'/mail');await button('设置').click();await button('外部协作').click();
+ const mail=page.locator('.agent-mail-settings'),device=page.locator('.am-device');
+ await mail.getByText('before@example.org').waitFor();await device.getByText('已配对',{exact:true}).waitFor();
+ assert.match(await mail.innerText(),/已绑定 · 待检查/);
+ await button('检查连接').click();
+ await mail.getByText(/邮箱授权失效/).waitFor();
+ assert.match(await mail.innerText(),/检查失败/);assert.match(await mail.innerText(),/before@example.org/);
+ await button('重新检查连接').click();
+ await mail.getByText('本机身份已核对',{exact:true}).waitFor();
+ assert.match(await mail.innerText(),/回信收取/);
+ await button('解除绑定').click();
+ await mail.getByText('未连接',{exact:true}).waitFor();
+ await device.getByText('未配对',{exact:true}).waitFor();
+ await button('检查连接').click();await mail.getByText('本机身份已核对',{exact:true}).waitFor();
+ await button('AI 辅助').click();await button('外部协作').click();
+ await mail.getByText('before@example.org').waitFor();await device.getByText('未配对',{exact:true}).waitFor();
+ assert.deepEqual(writes,['check','check','disconnect','check']);assert.deepEqual(deviceWrites,[]);
+});
+
+test('A01 配对独立于本机连接，失败后和超过五分钟的旧证据均为未知，检查刷新邮箱不发信',async t=>{
+ const {page,origin,button,state}=await marketFixture(t);
+ const start=new Date();await page.clock.install({time:start});
+ const writes=[],profile={contacts:[],threads:[],from:'sender@example.org',notice:''};
+ Object.assign(state,{last:new Date(start.getTime()-301000).toISOString()});
+ await page.route('**/agent-mail',r=>{
+  if(r.request().method()==='POST')writes.push('mail');
+  return r.fulfill({json:profile});
+ });
+ await page.route('**/agent-mail/device',r=>{
+  if(r.request().method()==='POST'){
+   writes.push(r.request().postDataJSON().action);
+   if(writes.length===2)return r.fulfill({status:400,json:{error:{message:'设备检查未完成'}}});
+   profile.notice='邮箱上下文已刷新 '+writes.length;
+   state.last=start.toISOString();
+  }
+  return r.fulfill({json:state});
+ });
+ await page.goto(origin+'/mail');await button('设置').click();await button('外部协作').click();
+ const device=page.locator('.am-device'),mail=page.locator('.agent-mail-settings');
+ await device.getByText('已配对',{exact:true}).waitFor();
+ assert.match(await device.innerText(),/连接状态未知/);
+ assert.match(await device.innerText(),/超过 5 分钟/);
+ assert.match(await device.innerText(),/不证明对方在线/);
+ assert.deepEqual(writes,[]);
+ await button('检查设备').click();
+ await device.getByText('本机已连接',{exact:true}).waitFor();
+ await mail.getByText(/邮箱上下文已刷新 1/).waitFor();
+ await button('检查设备').click();await device.getByText(/设备检查未完成/).waitFor();
+ assert.match(await device.innerText(),/连接状态未知/);
+ await device.getByRole('button',{name:'重新读取'}).click();
+ await page.waitForFunction(()=>!document.querySelector('.am-device button.text-link:disabled'));
+ assert.match(await device.innerText(),/连接状态未知/);
+ await button('检查设备').click();await device.getByText('本机已连接',{exact:true}).waitFor();
+ await mail.getByText(/邮箱上下文已刷新 3/).waitFor();
+ await page.clock.fastForward(301000);
+ await device.getByText(/超过 5 分钟/).waitFor();
+ assert.match(await device.innerText(),/连接状态未知/);
+ Object.assign(state,{failed:true,last:new Date(start.getTime()+301000).toISOString()});
+ await button('AI 辅助').click();await button('外部协作').click();
+ await device.getByText(/最近检查失败/).waitFor();
+ assert.match(await device.innerText(),/连接状态未知/);
+ assert.deepEqual(writes,['check','check','check']);
+});

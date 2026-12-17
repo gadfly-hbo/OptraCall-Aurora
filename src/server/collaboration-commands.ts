@@ -1,4 +1,5 @@
 import type {SignedEvent} from './market-protocol.ts';
+import {guardMailDispatch} from './agent-mail-store.ts';
 import {outboundBlocked} from './knowledge-outbound.ts';
 import type {MaterialWritePort} from './material-source-types.ts';
 import type {MaterialSnapshot} from '../shared/material-contracts.ts';
@@ -47,6 +48,8 @@ export function hasCollaborationTrace(db:DatabaseSync,w:string,id:string):boolea
   ||!!db.prepare("SELECT 1 FROM collaboration_requests WHERE workspace_id=? AND task_id=? LIMIT 1").get(w,id);
 }
 export function createCollaborationCommands(db:DatabaseSync,p:Port):CollaborationCommands & {
+ prepareMail(value:PrepareHandoffInput,enqueue:(h:Handoff,v:CollaborationView)=>void):Promise<CollaborationReceipt>;
+ mailFact(value:ManualFactInput):Promise<CollaborationReceipt>;
  checkHandoffAccess(taskId:string,id:string):void;
  prepareMarket(value:PrepareHandoffInput,options:object,enqueue:(h:Handoff,v:CollaborationView)=>void):Promise<CollaborationReceipt>;
  projectMarket(row:SignedEvent,commit:(at:string)=>void):void;
@@ -167,7 +170,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
   return {preflight:{contract:'aurora.handoff-preflight/1' as const,item:t,revision:i.expectedCollaborationRevision,snapshot:{task:{id:t.id,code:t.code,name:t.name,caseId:t.caseId,projectId:t.projectId},brief:outboundBrief(b),...(materials.selected.length?{materials:materials.selected}:{}),references,contents},warnings:[...semanticWarnings(b.body),...wordingWarnings([b.body,i.publicSummary,...materials.selected.flatMap(m=>[m.title,m.body??''])]),...materials.warnings]},verify};
  }
  async function preview(value:PrepareHandoffInput,options:{signal?:AbortSignal}={}){return (await checkedPreview(value,options)).preflight;}
- async function prepare(value:PrepareHandoffInput,options:{signal?:AbortSignal}={},enqueue?:(h:Handoff,v:CollaborationView)=>void){
+ async function prepare(value:PrepareHandoffInput,options:{signal?:AbortSignal}={},enqueue?:(h:Handoff,v:CollaborationView)=>void,mail=false){
   const i=prepareInput(value),previous=replay(i,'prepare');if(previous)return previous;
   let checked;try{checked=await checkedPreview(i,options);}catch(e){const original=replay(i,'prepare');if(original)return original;throw e;}const ready=checked.preflight;if(ready.warnings.length&&!i.requirementsConfirmed)error('REQUIREMENTS_CONFIRMATION');checkContentSignal(options.signal);
   return change(i,'prepare',(t,v,_revision,at)=>{
@@ -183,8 +186,10 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
    const h:Handoff={id:randomUUID(),workspaceId:w,taskId:t.id,caseId:t.caseId,projectId:t.projectId,sequence:v.handoffs.length+1,kind:i.kind,predecessorId:i.predecessorId,recipient:i.recipient.trim(),visibility:i.visibility,publicSummary:i.publicSummary,note:i.note,snapshot:ready.snapshot,actor:p.actor,preparedAt:at};
    db.prepare('INSERT INTO handoffs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(h.id,w,t.id,t.caseId,t.projectId,h.sequence,h.kind,h.predecessorId,b!.id,b!.version,h.recipient,h.visibility,h.publicSummary,h.note,JSON.stringify(h.snapshot),p.actor.id,p.actor.name,at,i.operationId);
    for(const content of h.snapshot.contents)db.prepare('INSERT INTO handoff_contents VALUES(?,?,?)').run(w,h.id,content.id);
+   guardMailDispatch(db,w,t.id);
+   if(mail&&(prospective(t,v,h)||market(t.id,h.id)||h.predecessorId&&i.kind==='update'&&market(t.id,h.predecessorId)))error('HANDOFF_CONFLICT');
    enqueue?.(h,v);
-   return {recordId:h.id,handoff:h,description:enqueue?'已冻结市场请求，尚未核对发布回执':'准备手工交接准确材料，尚未登记发送'};
+   return {recordId:h.id,handoff:h,description:mail?'已冻结邮件委托，待核提交':enqueue?'已冻结市场请求，尚未核对发布回执':'准备手工交接准确材料，尚未登记发送'};
   });
  }
  function currentState(v:CollaborationView,h:Handoff){const s=v.handoffs.find(r=>r.id===h.id);if(!s)p.fail('NOT_FOUND');return s.state;}
@@ -196,7 +201,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
   if(h.kind==='reassign'&&h.predecessorId){const old=v.handoffs.find(r=>r.id===h.predecessorId);if(!old||!terminal(old.state)&&(old.state.send==='sent'||v.facts.some(f=>f.handoffId===old.id&&externalKinds.includes(f.kind))))error('ACTIVE_EXECUTOR');}
   if(v.priorHistoryUnknown&&!v.facts.some(f=>f.applied&&externalKinds.includes(f.kind)&&f.priorStateBasis.trim()))return true;return false;
  }
- async function fact(value:ManualFactInput,options:{signal?:AbortSignal}={}){
+ async function fact(value:ManualFactInput,options:{signal?:AbortSignal}={},mail=false){
   keys(value,[...commonKeys,'handoffId','kind','evidence','occurredAt','materialsProvided','rightsDisposition','priorStateBasis']);choice(value.kind,facts);p.uuid(value.handoffId);p.text(value.evidence,5000,true);p.text(value.rightsDisposition,5000,true);p.text(value.priorStateBasis,5000,true);time(value.occurredAt);bool(value.materialsProvided);const i=structuredClone(value);
   const old=replay(i,'fact');if(old)return old;const task=baseline(i),h=getHandoff(task,i.handoffId);checkContentSignal(options.signal);
   const materialChecks:(()=>void)[]=[];if(['sent','resend'].includes(i.kind)){if(!i.materialsProvided)p.fail('INVALID_INPUT');await checkedContents(h.snapshot.contents.map(c=>c.id),options.signal);for(const m of h.snapshot.materials??[]){const q=await p.materialSources().qualify(w,m.reference,m.range,options.signal);if(q.preview.snapshot.sourceFingerprint!==m.sourceFingerprint||q.preview.snapshot.bodySha256!==m.bodySha256)error('MATERIAL_UNAVAILABLE');materialChecks.push(q.verify);}}
@@ -204,6 +209,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
    checkContentSignal(options.signal);for(const verify of materialChecks)verify();const h=getHandoff(t,i.handoffId),state=currentState(v,h),isExternal=externalKinds.includes(i.kind),local=['copied','exported','local_terminated'].includes(i.kind);
    if(['sent','resend','copied','exported'].includes(i.kind))checkOutbound(h.snapshot);
    const late=!!(i.occurredAt&&state.lastOccurredAt&&i.occurredAt<state.lastOccurredAt),ended=terminal(state),progression=['sent','received','accepted','started','adopted'].includes(i.kind),historical=late||ended&&progression;
+   if(!local)guardMailDispatch(db,w,t.id,mail?i.operationId:undefined);
    if(!local&&(market(t.id,h.id)||h.predecessorId&&h.kind==='update'&&market(t.id,h.predecessorId)))error('HANDOFF_CONFLICT');
    if(!local&&!i.evidence.trim())p.fail('INVALID_INPUT');
    if(['stopped','withdrawn'].includes(i.kind)&&!i.rightsDisposition.trim())p.fail('INVALID_INPUT');
@@ -259,6 +265,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
  }
  return {view,preview,prepare,fact,request,updateRequest,
   prepareMarket:prepare,
+  prepareMail:(v,f)=>prepare(v,{},f,true),mailFact:v=>fact(v,{},true),
   async verifyMarket(h){
    const t=scope(h.workspaceId,h.taskId);newWork(t);
    const checks:(()=>void)[]=[];

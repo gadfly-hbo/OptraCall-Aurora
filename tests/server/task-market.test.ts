@@ -314,3 +314,100 @@ test('same account open publication → Qoder tool → original delivery bytes s
  assert.equal(detail.body?.text,'核对原文');
  assert(detail.materials.some(m=>m.content?.sha256===digest('42')&&m.state==='ready'));
 });
+
+import type {Handoff} from '../../src/shared/collaboration-contracts.ts';
+import {verifyDatabase} from '../../src/server/backup-snapshot.ts';
+
+function syntheticSeal(h:Handoff,data:string,event:MarketEvent,parent:string){
+ const confirmedAt=Date.now(),mailAuthorization={
+  v:1,root:base,repositoryId:'ID',publisher:1,target:2,job:h.taskId,handoff:h.id,operation:event.operation,
+  parent,digest:digest(data),authorizationId:randomUUID(),device:'a'.repeat(64),issuer:'b'.repeat(64),tool:'codex',
+  confirmedAt,expiresAt:confirmedAt+7_200_000,signature:Buffer.alloc(64,1).toString('base64url'),
+ };
+ return JSON.stringify({...JSON.parse(data),mailAuthorization});
+}
+
+test('market binds the exact authorization to one pending operation and reuses it after restart',async t=>{
+ const f=fixture(t),{workspaceId,id,operationId}=f.input;
+ let calls=0,sealed='';
+ f.channel.verify=async()=>{throw Error('offline');};
+ const v=await f.r.market.publish(f.channel,f.input,'directed',{seal(h,data,event,parent){
+  calls++;
+  assert.equal(h.taskId,id);assert.equal(event.handoff,h.id);assert.equal(event.job,id);
+  assert.equal(event.digest,digest(data));assert.equal(event.operation,operationId);assert.equal(parent,base);
+  sealed=syntheticSeal(h,data,event,parent);return sealed;
+ }});
+ assert.equal(calls,1);assert.equal(v.intent?.state,'pending');
+ assert.equal(v.intent?.event.digest,digest(sealed));assert.equal(f.rows.length,0);
+ const db=new DatabaseSync(join(f.dir,'aurora.sqlite'),{readOnly:true});
+ try{
+  const saved=db.prepare("SELECT * FROM agent_mail_records WHERE kind='seal'").get()!;
+  assert.equal(saved.actor,'synthetic:publisher');assert.equal(saved.workspace_id,workspaceId);
+  assert.equal(saved.id,operationId);assert.equal(saved.task_id,id);
+  assert.deepEqual(JSON.parse(String(saved.payload)),{key:operationId,task:id,mailAuthorization:JSON.parse(sealed).mailAuthorization});
+  verifyDatabase(db,workspaceId,{kind:'local',id:'synthetic:publisher',name:'发布人'});
+ }finally{db.close();}
+ const market=f.reopen().market;
+ f.channel.verify=async()=>{};
+ await market.publish(f.channel,f.input,'directed',{seal(){throw Error('unexpected re-sign');}});
+ await market.send(f.channel,id,operationId);
+ await market.send(f.channel,id,operationId);
+ assert.equal(f.rows.length,1);assert.equal(f.rows[0]!.event.digest,digest(sealed));
+ assert.equal(f.payload.get(operationId),sealed);
+});
+
+test('market refuses to authorize an open job or a live proposal and rolls back malformed packages',async t=>{
+ const f=fixture(t),m=f.r.market,{id,workspaceId:w}=f.input;
+ await assert.rejects(m.publish(f.channel,{...f.input,recipient:'开放领取'},'open',{seal:syntheticSeal}));
+ const change=(edit:(packet:Record<string,unknown>,authorization:Record<string,unknown>)=>void)=>({
+  seal(...args:Parameters<typeof syntheticSeal>){
+   const packet=JSON.parse(syntheticSeal(...args)); edit(packet,packet.mailAuthorization);return JSON.stringify(packet);
+  },
+ });
+ for(const mail of [
+  change(p=>{p.body='altered';}),change(p=>{p.extra=true;}),change(p=>{p.body='x'.repeat(980000);}),
+  ...[{email:'synthetic@example.org'},{privateKey:'synthetic'},{autoReceive:true},{target:3},{tool:'unsupported'},
+   {parent:'1'.repeat(40)},{digest:'f'.repeat(64)},{operation:randomUUID()},{confirmedAt:1,expiresAt:7_200_001},
+  ].map(fields=>change((_,a)=>Object.assign(a,fields))),
+ ]) {
+  await assert.rejects(m.publish(f.channel,f.input,'directed',mail));
+  assert.equal(f.r.collaboration.view(w,id).handoffs.length,0);
+  assert.equal(m.view(id).intent,null);assert.equal(f.rows.length,0);
+ }
+ const h=(await m.publish(f.channel,f.input,'directed',{seal:syntheticSeal})).current!.active!;
+ f.push({...make('claim',2,h,1).event,job:id});
+ await m.refresh(f.channel,id);updateBrief(f);
+ const c=f.r.collaboration.view(w,id);
+ await assert.rejects(m.publish(f.channel,{...f.input,operationId:randomUUID(),expectedRevision:c.item.revision,
+  expectedCollaborationRevision:c.revision,expectedBriefVersion:2,kind:'update',predecessorId:h},'directed',{seal:syntheticSeal}));
+ assert.equal(f.rows.length,2);
+});
+
+test('market rechecks the original recipient on sealed replacement and rejects altered proof on restart and backup',async t=>{
+ const f=fixture(t),m=f.r.market,{id,workspaceId:w}=f.input;
+ const h=(await m.publish(f.channel,f.input,'directed')).current!.active!;
+ assert.equal(Object.hasOwn(JSON.parse(f.payload.get(f.input.operationId)!),'mailAuthorization'),false);
+ updateBrief(f);
+ const c=f.r.collaboration.view(w,id),operationId=randomUUID();
+ const input={...f.input,operationId,expectedRevision:c.item.revision,expectedCollaborationRevision:c.revision,
+  expectedBriefVersion:2,kind:'update' as const,predecessorId:h};
+ f.channel.lookup=async()=>3;
+ await assert.rejects(m.publish(f.channel,input,'directed',{seal:syntheticSeal}));
+ assert.equal(f.rows.length,1);
+ f.channel.lookup=async()=>2;
+ f.channel.verify=async()=>{throw Error('offline');};
+ const proposal=await m.publish(f.channel,input,'directed',{seal:syntheticSeal});
+ assert.equal(proposal.intent?.event.kind,'replace');
+ const db=new DatabaseSync(join(f.dir,'aurora.sqlite'));
+ try{
+  const row=db.prepare("SELECT payload FROM agent_mail_records WHERE kind='seal' AND id=?").get(operationId)!;
+  const stored=JSON.parse(String(row.payload));
+  assert.equal(stored.mailAuthorization.parent,f.rows[0]!.sha);
+  stored.mailAuthorization.autoReceive=true;
+  db.prepare("UPDATE agent_mail_records SET payload=? WHERE kind='seal' AND id=?").run(JSON.stringify(stored),operationId);
+  assert.throws(()=>verifyDatabase(db,w,{kind:'local',id:'synthetic:publisher',name:'发布人'}));
+ }finally{db.close();}
+ f.channel.verify=async()=>{};
+ await assert.rejects(f.reopen().market.send(f.channel,id,operationId));
+ assert.equal(f.rows.length,1);
+});

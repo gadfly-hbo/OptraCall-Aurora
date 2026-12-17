@@ -51,7 +51,7 @@ export function MarketSettings({w,a,channel}:{w:string;a:string;channel:ReturnTy
   <small>{checked&&time(checked)+' · '}只核对权限，不发送任务或领取。旧请求仍须使用原账号和目标。</small>
  </div>;
 }
-export function useMarket(c:CollaborationController){
+export function useMarket(c:CollaborationController,onChanged?:()=>void){
  const {data}=useChannel(),v=c.view,id=v?.item.id,w=v?.item.workspaceId;
  const [saved,set]=useState<Ticket>(),[notice,note]=useState(''),[error,fail]=useState(''),[busy,wait]=useState(false);
  const generation=useRef(0),sending=useRef(false);
@@ -93,7 +93,7 @@ export function useMarket(c:CollaborationController){
    c.refresh();
    try{const latest=await api.request(path+'/'+id,ticket(id));if(n===generation.current)set(latest);}catch{/* keep last snapshot */}
    return false;
-  }finally{sending.current=false;wait(false);}
+  }finally{sending.current=false;wait(false);if(!('prompt' in extra)&&action!=='issue')onChanged?.();}
  }
  const linked=(h:string)=>!!value?.ops.some(o=>o.handoff_id===h)||!!v?.facts.some(f=>f.handoffId===h&&f.source==='github');
  const match=!!value?.route&&!!data?.route&&value.route.login===data.route.login&&value.route.repo===data.route.repo&&value.route.repositoryId===data.route.repositoryId&&value.route.publisher===data.route.publisher&&value.route.anchor===data.route.anchor;

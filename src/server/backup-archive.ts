@@ -79,7 +79,7 @@ export async function unpack(path:string,dir:string,current:DatabaseSync,owner:O
   const bytes=input.take(size);
   ensure(hash(bytes).equals(header.subarray(12)));
   const m=parseStrictJson(bytes) as {schema:number;workspace:unknown;createdAt:string;personal:unknown;stats:unknown;files:Part[]};
-  ensure((m.schema===32||m.schema===SCHEMA_VERSION)&&validPersonal(m.personal,w,actor.id)&&new Date(m.createdAt).toISOString()===m.createdAt);
+  ensure((m.schema===32||m.schema===33||m.schema===SCHEMA_VERSION)&&validPersonal(m.personal,w,actor.id)&&new Date(m.createdAt).toISOString()===m.createdAt);
   ensure(Array.isArray(m.files)&&m.files[0]?.key==='db');
   const database=join(dir,'aurora.sqlite');
   input.extract(database,m.files[0]);

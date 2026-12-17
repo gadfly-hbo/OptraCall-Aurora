@@ -1,3 +1,5 @@
+import {MailDeviceSettings} from './agent-mail-device.tsx';
+import {MailSettings,useAgentMail} from './agent-mail.tsx';
 import {WorkspaceBackup,HistoryBoundary} from './workspace-backup.tsx';
 import {MarketSettings,useChannel} from './task-market.tsx';
 import {Card,Row} from './settings-card.tsx';
@@ -40,6 +42,7 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
  const market=useChannel();
  const marketAvailable=!!market.data?.route&&!market.error&&!['unavailable','invalid'].includes(market.data.state);
  const [section,select]=useState(0),[base,setBase]=useState<LocalSettings|null>(null);
+ const mail=useAgentMail(section===1?w:undefined);
  const [draft,edit]=useState<LocalValues>({assistant:'',recipient:'',channel:'copy'});
  const [error,fail]=useState(''),[busy,working]=useState(false),[pending,track]=useState<Pending|null>(null);
  const [conflict,compare]=useState<LocalSettings|null>(null),[reload,retry]=useState(0),[missing,setMissing]=useState(false);
@@ -231,7 +234,9 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
     <Card title="交接渠道与身份" intro="渠道连接与默认偏好分开，离线也能准备交接。">
      <Row name={channels.copy} text="复制准确要求或导出 Markdown 材料。" state="本地可用"/>
      <Row name="人工交接" text="在任务内核对接收对象、材料范围和实际提供情况。" state="本地可用"/>
+     <MailSettings key={w+a} mail={mail}/>
      <MarketSettings w={w} a={a} channel={market}/>
+     <MailDeviceSettings key={w+a+'device'+(mail.view?.from??'')} workspaceId={w} mail={mail}/>
     </Card></>}
    {section===2&&<CloudSettings key={w+a} w={w} a={a}/>}
    {section===3&&<>

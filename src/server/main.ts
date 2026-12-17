@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { dedicatedOpenAIFile } from './host-credential.ts';
 import { fileURLToPath } from 'node:url';
+import { productMailWorkspace } from './agent-mail-transport.ts';
 import { productMarket } from './market-github.ts';
 import { loadConfig } from './config.ts';
 import { startLocalHost } from './local-host.ts';
@@ -22,6 +23,7 @@ function launchOptions(profile: LaunchProfile): Parameters<typeof startLocalHost
   const config=loadConfig();
   const environment = {
     ...process.env,
+    AURORA_MAIL_WORKSPACE: productMailWorkspace(config.dataDir,process.env),
     AURORA_MARKET_CONNECTION: productMarket(config.dataDir,process.env),
     AURORA_OPENAI_CREDENTIAL_FILE: process.env.AURORA_OPENAI_CREDENTIAL_FILE ?? dedicatedOpenAIFile(),
   };
