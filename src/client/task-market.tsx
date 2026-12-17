@@ -73,7 +73,10 @@ export function useMarket(c:CollaborationController){
     repositoryId:route?.repositoryId,publisher:route?.publisher,anchor:route?.anchor,...extra});
    if(n!==generation.current)return false;
    set(result);
-   if(action==='refresh'||action==='collect')note(result.events.length===(value?.events.length??0)&&result.received.length===(value?.received.length??0)?'核对完成，暂无新记录。':'已更新市场记录。');
+   if('prompt' in extra){
+    if(result.current?.head!==value?.current?.head||result.intent||result.current?.worker||result.current?.stopping)
+     note('市场状态已变化，未复制。请核对最新记录。');
+   }else if(action==='refresh'||action==='collect')note(result.events.length===(value?.events.length??0)&&result.received.length===(value?.received.length??0)?'核对完成，暂无新记录。':'已更新市场记录。');
    if(result.revision!==v.item.revision){
     const latest=await collaboration.view(w,id,new AbortController().signal);
     if(n!==generation.current)return false;
@@ -82,7 +85,7 @@ export function useMarket(c:CollaborationController){
    if('operationId' in extra&&result.ops.some(o=>o.operation===extra.operationId&&o.state==='conflict')){
     fail('原版本已变化，输入已保留，请核对后再操作。');return false;
    }
-   return true;
+   return result;
   }catch(error){
    if(n!==generation.current)return false;
    const offline=!navigator.onLine||error instanceof ManagementClientError&&error.code==='MARKET_NETWORK';
@@ -97,6 +100,62 @@ export function useMarket(c:CollaborationController){
  return {value,route:data?.route,run,error,busy,linked,match,notice};
 }
 export type MarketController=ReturnType<typeof useMarket>;
+// Start the write in the click gesture even when GitHub still needs to verify the publication.
+async function copyVerified(text:Promise<string|null>){
+ try{
+  if(navigator.clipboard?.write&&typeof ClipboardItem!=='undefined'){
+   const blob=text.then(value=>{
+    if(!value)throw new Error('No verified prompt');
+    return new Blob([value],{type:'text/plain'});
+   });
+   // A denied clipboard may reject before consuming the item.
+   void blob.catch(()=>{});
+   await navigator.clipboard.write([new ClipboardItem({'text/plain':blob})]);
+  }else{
+   const value=await text;
+   if(!value)return false;
+   await navigator.clipboard.writeText(value);
+  }
+  return true;
+ }catch{return false;}
+}
+
+function ClaimPrompts({market:m,value:v}:{market:MarketController;value:Ticket}){
+ const [pending,start]=useState(false),[copied,success]=useState(false),[manual,show]=useState('');
+ const area=useRef<HTMLDivElement>(null);
+ async function copy(issue:boolean){
+  const node=area.current,c=v.current;
+  if(!node||!c?.active||pending||m.busy)return;
+  start(true);success(false);show('');
+  const text=m.run(issue?'issue':'refresh',{head:c.head,prompt:true}).then(result=>{
+   if(!result||!node.isConnected||result.intent||result.current?.head!==c.head||
+    result.current.active!==c.active||result.current.worker||result.current.stopping||!result.route)return null;
+   const repo=result.route.repo;
+   if(issue)return result.issueNumber?
+    '请按以下 GitHub Issue 的接单规范，仅领取这一单，自主执行、反馈进展并交付，留给我验收。\nhttps://github.com/'+repo+'/issues/'+result.issueNumber:null;
+   const title=result.events.find(r=>r.event.handoff===c.active&&['publish','replace','propose'].includes(r.event.kind))?.event.message;
+   if(!title)return null;
+   return '请按 Aurora 的 docs/market-agent.md，仅领取 '+repo+' 的任务 '+JSON.stringify(title.replace(/\p{Bidi_Control}/gu,''))+
+    '（job '+result.taskId+'，head 前缀 '+c.head.slice(0,12)+'）。版本变化先暂停，否则自主执行、反馈进展并交付，留给我验收。';
+  });
+  const ok=await copyVerified(text),value=await text;
+  if(!node.isConnected)return;
+  start(false);
+  if(value){if(ok)success(true);else show(value);}
+ }
+ return <div ref={area}>
+  <div className="collaboration-actions">
+   <button className="btn secondary small" disabled={m.busy||pending} onClick={()=>copy(false)}>复制接单 Prompt</button>
+   <button className="btn secondary small" disabled={m.busy||pending} onClick={()=>copy(true)}>复制 Issue 接单 Prompt</button>
+  </div>
+  <small>已安装 Aurora 的 Agent 用第一条。免安装用第二条，点击会创建或找回 GitHub Issue。</small>
+  {pending?<p role="status">正在核对接单信息…</p>:copied?<p role="status">已复制，可直接发送给 Agent</p>:manual&&
+   <label className="field"><span role="status">无法写入剪贴板，请手动复制以下全文。</span>
+    <textarea aria-label="接单 Prompt 全文" readOnly rows={4} value={manual} onFocus={e=>e.currentTarget.select()}/>
+   </label>}
+ </div>;
+}
+
 export function MarketProgress({market:m}:{market:MarketController}){
  const [message,edit]=useState('');
  const v=m.value,c=v?.current,route=v?.route,i=v?.intent;
@@ -113,6 +172,7 @@ export function MarketProgress({market:m}:{market:MarketController}){
   {!match&&<p className="callout warning">请切回原账号与市场仓库。原操作不会迁移。</p>}
   {m.notice&&<p role="status">{m.notice}</p>}
   {m.error&&<p role="alert" className="callout warning">{m.error}</p>}
+  {match&&c.active&&!c.worker&&!c.stopping&&!i&&<ClaimPrompts key={v.taskId+c.head} market={m} value={v}/>}
   {v.ops.filter(o=>o.state==='conflict').map(o=><details key={o.operation} className="callout warning">
    <summary>{labels[o.kind]}时版本已变化，原请求未覆盖新结果。查看原说明</summary>
    <p>{o.message}</p>
