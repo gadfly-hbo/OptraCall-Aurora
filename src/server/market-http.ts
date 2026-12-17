@@ -37,9 +37,13 @@ export function marketHost(m:RootCommands['market'],workspace:string,actor:strin
     if(x.action==='refresh')json(res,200,await m.refresh(channel,id));
     else if(x.action==='issue'){
      const v=await m.refresh(channel,id);
+     if(x.prompt===true&&(v.intent||!v.current?.active||v.current.worker||v.current.stopping||v.current.head!==x.head)){
+      json(res,200,v);return true;
+     }
      ensure(!v.intent&&v.current?.active&&v.current.head===x.head&&Date.parse(v.events[0]!.at)>=await channel.activation());
      const issueNumber=await ensureIssue(channel,route,v.events,v.current.head,dataDir);
-     json(res,200,{...v,issueNumber});
+     const latest=x.prompt===true?await m.refresh(channel,id):v;
+     json(res,200,latest.current?.head===x.head?{...latest,issueNumber}:latest);
     }else if(x.action==='collect')json(res,200,await m.collect(channel,id));
     else if(x.action==='publish'){
      const input=x.input as PrepareHandoffInput;

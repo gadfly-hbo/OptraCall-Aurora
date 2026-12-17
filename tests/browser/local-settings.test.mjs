@@ -424,3 +424,61 @@ test('MARKET issue generation is explicit and bound to the current signed head, 
  assert.equal(await link.getAttribute('href'),'https://github.com/example/private/issues/23');
  await page.reload();await open.waitFor();assert.equal(writes,2);
 });
+
+test('MARKET prompts use the published version, recheck before copying and preserve manual recovery',async t=>{
+ const {page,button,origin}=await fixture(t);
+ const route={login:'example',publisher:123,repo:'example/private',repositoryId:'XYZ',anchor:'1'.repeat(40)};
+ const {workspace}=await page.request.get(origin+'/api/management').then(r=>r.json());
+ const {item}=await page.request.post(origin+'/api/tasks',{headers:{Origin:origin,'X-Aurora-Request':'1'},data:{
+  workspaceId:workspace.id,operationId:crypto.randomUUID(),name:'本地改名',initialBrief:{body:'不应复制的正文',references:[],providedBy:''}}}).then(r=>r.json());
+ const current={active:crypto.randomUUID(),questions:[],head:'2'.repeat(40),worker:null,stopping:false};
+ const event=(kind,handoff,message)=>({login:route.login,actor:123,at:new Date().toISOString(),sha:crypto.randomUUID(),
+  event:{kind,handoff,message,operation:crypto.randomUUID()}});
+ const events=[event('publish',crypto.randomUUID(),'旧版标题'),event('replace',current.active,'市场任务甲'),event('resend',current.active,'补发说明')];
+ const value={contract:'aurora.market-view/1',taskId:item.id,revision:item.revision,route,current,events,received:[],ops:[],intent:null};
+ const actions=[];
+ let fail=false;
+ await page.route('**/api/market',r=>r.fulfill({json:{contract:'aurora.market-connection/1',route,state:'configured'}}));
+ await page.route('**/api/market/'+item.id,r=>{
+  if(r.request().method()==='GET')return r.fulfill({json:value});
+  const x=r.request().postDataJSON();
+  actions.push(x.action);
+  if(fail)return r.fulfill({status:409,json:{error:{code:'MARKET_CONFLICT',message:'冲突'}}});
+  if(x.action==='issue'){
+   assert.equal(x.head,current.head);assert.equal(x.prompt,true);
+   return r.fulfill({json:{...value,issueNumber:23}});
+  }
+  return r.fulfill({json:value});
+ });
+ await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin});
+ const read=()=>page.evaluate(()=>navigator.clipboard.readText());
+ await page.goto(origin+'/tasks/'+item.id+'?tab=dispatch');
+ const installed=button('复制接单 Prompt'),issue=button('复制 Issue 接单 Prompt');
+ const copied=page.getByText('已复制，可直接发送给 Agent',{exact:true});
+ await installed.waitFor();await issue.waitFor();assert.deepEqual(actions,[]);
+ await installed.click();await copied.waitFor();
+ const text=await read();
+ for(const part of ['市场任务甲',item.id,route.repo,current.head.slice(0,12),'docs/market-agent.md','交付'])assert(text.includes(part));
+ assert.doesNotMatch(text,/本地改名|旧版标题|补发说明|不应复制|issues\//);
+ assert.deepEqual(actions,['refresh']);
+ fail=true;await issue.click();await page.getByText(/未确认 Issue/).waitFor();
+ assert.equal(await copied.count(),0);assert.equal(await read(),text);
+ fail=false;await issue.click();await copied.waitFor();
+ const external=await read();
+ assert(external.includes('https://github.com/example/private/issues/23'));assert.doesNotMatch(external,/市场任务甲|不应复制/);
+ await page.reload();
+ await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{write:()=>Promise.reject(new Error('denied')),writeText:()=>Promise.reject(new Error('denied'))}}));
+ await issue.click();
+ const manual=page.getByRole('textbox',{name:'接单 Prompt 全文'});
+ assert.equal(await manual.inputValue(),external);
+ assert.equal(await copied.count(),0);
+ assert.deepEqual(actions,['refresh','issue','issue','issue']);
+ current.worker=456;current.attempt=1;current.until=Date.now()+60000;current.head='3'.repeat(40);
+ await installed.click();await installed.waitFor({state:'detached'});
+ assert.equal(await manual.count(),0);assert.equal(await issue.count(),0);assert.equal(await copied.count(),0);
+ assert.equal(actions.at(-1),'refresh');
+ await page.getByText(/市场状态已变化，未复制/).waitFor();
+ current.worker=null;current.stopping=false;current.active=null;
+ await page.reload();await page.getByText(/无有效承接/).waitFor();
+ assert.equal(await installed.count(),0);assert.equal(await issue.count(),0);
+});
