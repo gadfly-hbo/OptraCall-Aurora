@@ -314,15 +314,21 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
     (raw,claim,start,end)=>sealResult(key,notice,grant.handoff,raw,claim,start,end,grant.plan),kind=>{
      if(kind==='claim')ensure(!state.paused);
      policy();
-    },reserve,()=>{
-     delete state.recovery;delete state.current;
-     state.seen[notice]='未领取';
+    },reserve,claimed=>{
+     if(state.recovery){
+      delete state.recovery;delete state.current;
+      state.seen[notice]=claimed?'blocked':'未领取';
+     }
     });
    if('timeout'in result&&result.timeout)rememberTimeout(entry,result.draft??null);
    delete state.recovery;delete state.current;
    state.seen[notice]=result.status;state.message=result.status==='delivered'?(result.kind==='stage'?'阶段成果已提交，尚无最终交付。':'已通过市场交付，等待发单人验收。'):result.message;
   }catch{
    if(!state.recovery){
+    if(state.seen[notice]==='blocked'){
+     state.message='已领取，未启动。请发单人请求停止并核实回执。';
+     return;
+    }
     if(state.seen[notice]==='未领取'){
      state.message='领取前条件变化，未提交领取。请核对原任务，必要时重新授权。';
      return;
@@ -375,6 +381,7 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
    const last=events.findLast(x=>x.event.handoff===handoffId);
    const timed=last?.event.kind==='blocked'&&last.event.message.includes('执行超时，进程已退出');
    const stage=timed?last.event.message:!row?'等待核对市场发布回执':last?.event.kind==='deliver'?'已交付，请核对接收与验收记录':!activeRound?'原交接已结束或替换':current?.stopping?'等待停妥回执，暂不能重新外发':
+    current?.worker&&!current.started&&Date.now()>=deadline(o)?'已领取但未启动，已过启动期限，请请求停止并核实回执。':
     current?.worker?'已领取，请核对市场进展':Date.now()>=deadline(o)?'启动有效期已过，请先更新市场进展，确认未领取再撤回重发。':'尚无领取回执';
    const hosting=o.execute?{hosting:{expiresAt:deadline(o),minutes:o.schedule?.plan.runMinutes??30,priority:o.schedule?.plan.priority??'normal',stage,timed}}:{};
    if(!t)return {key:o.notice,contact:o.contact,mode:'notice',handoffId,code:o.notice,sync:false,...hosting,

@@ -265,7 +265,7 @@ test('A08 disabling the selected tool while the conditional write is waiting pre
   };
   const guard=()=>{if(disabled)throw Error('revoked');};
   let unclaimed=false;
-  await assert.rejects(runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>guard(),f.signal,f.sign,guard,undefined,()=>{unclaimed=true;}));
+  await assert.rejects(runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>guard(),f.signal,f.sign,guard,undefined,claimed=>{unclaimed=!claimed;}));
   assert.equal(unclaimed,boundary==='claim');
   assert(!f.rows.some(x=>x.event.kind===boundary));
  }
@@ -336,4 +336,23 @@ test('Q07 Q08 timeout produces a block, no signed delivery or draft upload and n
  assert.deepEqual(f.rows.map(x=>x.event.kind),['publish','claim','start','blocked']);
  assert.deepEqual(f.sent,[]);
  await assert.rejects(go());assert.equal(f.opens(),1);
+});
+
+test('Q05 losing a verified head race frees the slot, a pause before claim leaves the original available',async t=>{
+ for(const pause of [false,true]){
+  const f=fixture(t),append=f.ch.append;
+  f.ch.append=async(...args)=>{
+   if(!pause&&args[0].kind==='claim'){
+    args[3]?.();
+    await append({...args[0],operation:randomUUID()},args[1]);throw Error('conflict');
+   }
+   return append(...args);
+  };
+  await assert.rejects(runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>{},f.signal,f.sign,()=>{
+   if(pause)throw Error('paused');
+  }));
+  assert.equal(f.opens(),0);
+  f.runner.reserve({...f.a,authorizationId:randomUUID()}).release();
+  if(pause)assert.equal((await runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>{},f.signal,f.sign)).status,'delivered');
+ }
 });

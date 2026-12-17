@@ -143,10 +143,10 @@ export function useMarketNotice(workspaceId:string|undefined,mail:AgentMail,reci
   </details>}
   {target?.tool?<div>
    <div className="am-row"><strong>仅授权本次交接</strong><span className="badge subtle">{target.name}</span></div>
-   {notify&&timing.panel}
-   {badTime?<p role="alert">请选择未来 24 小时内明确且不重复的本机时间。</p>:notify&&timing.changed&&!execute&&<p role="status">时限已变更，如需自动执行请重新勾选授权。</p>}
    <label className="checkbox-row"><input type="checkbox" checked={execute} disabled={!notify} onChange={e=>{allow(e.target.checked);accept(false);}}/>允许 Mac mini 自动领取并用 {tools[target.tool]} 执行</label>
    <label className="checkbox-row"><input type="checkbox" checked={receive} disabled={!execute} onChange={e=>accept(e.target.checked)}/>自动接收本轮交付</label>
+   {timing.panel}
+   {badTime?<p role="alert">请选择未来 24 小时内明确且不重复的本机时间。</p>:notify&&timing.changed&&!execute&&<p role="status">时限已变更，如需自动执行请重新勾选授权。</p>}
    <p className="small muted">按任务优先级（{priority==='high'?'高':priority==='low'?'低':'普通'}）排队，一次执行一单。只读本单输入，仅用已获准额度，不新增付费。成果经原市场交付，由你验收。对端离线、暂停或未启用工具时可能无法领取。</p>
   </div>:null}
   <p className="small muted">{!notify?'仅发布，不提醒。':execute?receive?'本版自动执行并接收本轮交付。':'本版自动执行，交付由你接收。':'只发提醒，由对方核对后人工接单。'}</p>

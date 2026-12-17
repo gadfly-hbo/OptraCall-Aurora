@@ -43,9 +43,8 @@ export async function manualMini(ch:AgentChannel,root:string,tool:'codex'|'qoder
  }
  function released(rows:SignedEvent[],i:number){
   const source=rows[i-1],claim=rows[i],start=rows[i+1];
-  ensure(source&&claim&&start&&source.event.target===publisher&&source.event.handoff===claim.event.handoff&&
-   start.event.kind==='start'&&start.event.handoff===claim.event.handoff);
-  receipt(claim);receipt(start);
+  ensure(source&&claim&&source.event.target===publisher&&source.event.handoff===claim.event.handoff);
+  receipt(claim);
   for(const row of rows.slice(i+2))if(row.event.kind==='adopt')receipt(row);
   const request=bytes(join(directory(dir,'input-'+source.sha),'request.json'),980000);
   ensure(digest(request)===source.event.digest);
@@ -61,6 +60,14 @@ export async function manualMini(ch:AgentChannel,root:string,tool:'codex'|'qoder
   ensure(typeof at==='number'&&Number.isSafeInteger(at)&&at>=confirmedAt&&at<=Date.now()&&
    !present(join(runner,'active'))&&!present(join(slot,'work')));
   const local=parseStrictJson(bytes(join(root,'agent-mail-devices'),1048576)) as {seen:Record<string,string>;recovery?:unknown};
+  if(release.unstartedClaim===claim.sha){
+   ensure(!local.recovery&&local.seen[authorizationId]==='blocked'&&same(release,{at,unstartedClaim:claim.sha})&&
+    (action==='status'||action==='stopped')&&!rows.slice(i+1).some(r=>r.event.kind==='start')&&
+    !['launch','started','exit'].some(name=>present(join(slot,name+'.json'))));
+   return;
+  }
+  ensure(start&&start.event.kind==='start'&&start.event.handoff===claim.event.handoff);
+  receipt(start);
   const outcome=rows.slice(i+2).find(r=>r.event.kind==='blocked'||r.event.kind==='deliver');
   ensure(!local.recovery&&outcome);
   const status=outcome.event.kind==='deliver'?'delivered':'blocked';
@@ -93,7 +100,7 @@ export async function manualMini(ch:AgentChannel,root:string,tool:'codex'|'qoder
    }else{
     const last=rows.at(-1)!;
     if(action==='status'&&last.event.kind==='stopped')receipt(last);
-    else ensure(state.worker===publisher&&state.started&&state.target===publisher&&
+    else ensure(state.worker===publisher&&(state.started||action==='status'||action==='stopped')&&state.target===publisher&&
      (action==='status'||state.head===head));
     const clarification=rows.some(r=>r.event.handoff===state.active&&r.event.kind==='blocked'&&
      r.event.message.startsWith(tool+' · 请发单人澄清：'));

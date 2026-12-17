@@ -13,7 +13,7 @@ type Seal=(data:string,claim:string,startedAt:number,endedAt:number)=>string;
 // The Host has already verified the device signature, exact grant, mailbox and local policy.
 // Check again against the signed job, including immediately before each conditional write.
 export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnType<typeof miniRunner>,
- grant:Authorization,check:()=>Promise<void>,signal:AbortSignal,sign:Seal,beforeWrite?:(kind:string)=>void,beforeReserve?:()=>void,unclaimed?:()=>void){
+ grant:Authorization,check:()=>Promise<void>,signal:AbortSignal,sign:Seal,beforeWrite?:(kind:string)=>void,beforeReserve?:()=>void,unclaimed?:(claimed?:boolean)=>void){
  const a=Object.freeze({...grant});
  const {job,tool,handoff,head}=a,{publisher,anchor}=ch.connection,actor=ch.actor?.id??publisher;
  const current=async(starting=false)=>{
@@ -33,10 +33,10 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
  const since=await ch.activation(),rows=await ch.read(job),before=verify(rows);
  ensure(before.head===head&&before.active===handoff&&!before.worker&&Date.parse(rows[0]!.at)>=since);
  await current(true);
- beforeReserve?.();
- const slot=runner.reserve(a);
+ let slot:ReturnType<typeof runner.reserve>|undefined;
+ let claimOperation='',startSubmitted=false;
  let claim='',result:MiniResult|undefined,delivery='',signed='';
- let attempted=false,denied=false,pending=false,observed=before;
+ let pending=false,observed=before;
  let expected:Pick<SignedEvent,'sha'|'parent'|'event'>|undefined;
  const channel:AgentChannel={
   ...ch,
@@ -62,14 +62,20 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
    const starting=event.kind==='claim'||event.kind==='start';
    await current(starting);
    ensure(event.job===job&&event.handoff===handoff);
-   attempted=pending=true;
+   pending=true;
    const sha=await ch.append(event,parent,data,()=>{
     try{
-     ensure(!signal.aborted&&(!starting||Date.now()<a.expiresAt));beforeCommit?.();beforeWrite?.(event.kind);
+     ensure(!signal.aborted&&(!starting||Date.now()<a.expiresAt));beforeWrite?.(event.kind);
     }catch(error){
-     if(event.kind==='claim')denied=true;
+     if(event.kind==='claim')unclaimed?.();
      throw error;
     }
+    if(event.kind==='claim'){
+     ensure(!slot);beforeReserve?.();
+     slot=runner.reserve(a);claimOperation=event.operation;
+    }
+    beforeCommit?.();
+    if(event.kind==='start')startSubmitted=true;
    });
    expected={sha,parent,event};pending=false;
    return sha;
@@ -82,10 +88,10 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
   const original=JSON.parse(raw),sealed=parseStrictJson(Buffer.from(signed)) as Record<string,unknown>;
   ensure(Object.keys(original).every(k=>JSON.stringify(original[k])===JSON.stringify(sealed[k])));
   return signed;
- },false); // A new offer requires separate, manual adoption. Never fetch it with this grant.
+ },false,true); // A new offer requires separate, manual adoption. Never fetch it with this grant.
  try{
   const own=await agent.act(tool,'claim',job,head);
-  ensure(own.owned&&!own.pending&&own.events[rows.length]?.kind==='claim');
+  ensure(slot&&own.owned&&!own.pending&&own.events[rows.length]?.kind==='claim');
   claim=own.events[rows.length]!.sha;
   ensure(!own.stopping&&!own.offer&&own.head===claim);
   const start=await agent.act(tool,'start',job,claim);
@@ -115,9 +121,22 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
   return {status:'delivered',kind:output.kind,claim,head:receipt.sha,operation:receipt.operation,digest:digest(signed),
    startedAt:result.startedAt,endedAt:result.endedAt} as const;
  }catch(error){
-  if(!attempted||denied){
-   // No remote claim was possible. Retain the one-shot reservation without blocking other jobs.
-   slot.release();unclaimed?.();throw error;
+  if(!slot)throw error;
+  if(!claim&&claimOperation){
+   // Only a different signed successor of this exact parent proves a lost race.
+   const fresh=await ch.read(job);verify(fresh);
+   const winner=fresh.find(r=>r.parent===head);
+   if(winner&&winner.event.operation!==claimOperation&&!fresh.some(r=>r.event.operation===claimOperation)){
+    slot.release();unclaimed?.();
+   }
+   throw error;
+  }
+  if(claim&&!startSubmitted&&slot.settled()){
+   const fresh=await ch.read(job),state=verify(fresh);
+   ensure(!state.started&&state.worker===actor&&state.active===handoff&&fresh.findLast(r=>r.event.kind==='claim')?.sha===claim);
+   slot.release(claim);
+   if(Date.now()<a.expiresAt){unclaimed?.(true);throw error;}
+   return {status:'blocked',claim,message:'已领取但未启动，请发单人请求停止，核实停妥后再授权。'} as const;
   }
   // Ambiguous writes, disconnection and unconfirmed shutdown retain the durable slot.
   if(!claim||pending||!slot.settled()||error instanceof Error&&error.message==='UNKNOWN')throw error;

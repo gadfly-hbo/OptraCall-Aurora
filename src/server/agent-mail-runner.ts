@@ -59,13 +59,14 @@ export function miniRunner(root:string,tools:Partial<Record<MiniAuthorization['t
   record(dir,'owner',{job,authorizationId,dev,ino,marker});
   record(dir,'reserved',auth);
   let state:'ready'|'running'|'done'|'unknown'|'released'='ready';
-  function release(){
+  function release(unstartedClaim?:string){
+   if(unstartedClaim&&state!=='ready')throw Error('MINI_BUSY');
    if(state!=='ready'&&state!=='done')throw Error('MINI_BUSY');
    const current=privateDir(lock);
    if(dev!==current.dev||ino!==current.ino||readdirSync(lock).join()!==marker)throw Error('MINI_BUSY');
    privateDir(join(lock,marker));
    // This nonempty destination prevents a racing recovery from renaming a successor.
-   record(dir,'released',{at:Date.now()});
+   record(dir,'released',{at:Date.now(),...(unstartedClaim?{unstartedClaim}:{})});
    renameSync(lock,join(dir,'released-lock'));state='released';
   }
   async function run(start:MiniStart,watch:()=>Promise<number>,signal:AbortSignal):Promise<MiniResult>{
@@ -190,7 +191,7 @@ async function supervise(command:MiniCommand,dir:string,work:string,raw:Buffer,s
   if(!live())return stop();
   if(refreshing||stopped||performance.now()<next)return;
   refreshing=checkLease(watch).then(freshUntil=>{
-   if(!live()||!lease(freshUntil)||check()!==undefined)throw Error('MINI_LEASE');
+   if(!lease(freshUntil)||check()!==undefined)throw Error('MINI_LEASE');
    until=freshUntil;
   }).catch(()=>{revoked=true;stop();}).finally(()=>{next=performance.now()+5000;refreshing=undefined;});
  },200);

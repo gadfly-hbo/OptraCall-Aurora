@@ -539,8 +539,10 @@ test('Q01 定向时限改选须重授权，指定过期时间阻止外发',async
  await page.locator('[name=handoffChannel]').selectOption('directed');
  await page.getByLabel('市场协作对象',{exact:true}).selectOption('mini:codex');
  const execute=page.getByLabel(/允许 Mac mini 自动领取并用/),receive=page.getByLabel('自动接收本轮交付',{exact:true});
+ const details=page.locator('.am-schedule');
+ await details.waitFor();
  await page.getByLabel('发布成功后发送邮件提醒').check();await execute.check();await receive.check();
- const details=page.locator('.am-schedule');assert.equal(await details.count(),1);
+ assert.equal(await details.count(),1);
  assert.equal(await details.getAttribute('open'),null);
  await details.locator('summary').click();
  const duration=page.getByLabel('执行时长上限',{exact:true}),ttl=page.getByLabel('领取有效期',{exact:true});

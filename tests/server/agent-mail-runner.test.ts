@@ -68,7 +68,8 @@ test('A08 cancellation and death of the process group must precede release',asyn
  const slot=miniRunner(root,{codex:synthetic(`
   const {spawn}=require('node:child_process');
   const child=spawn(process.execPath,['-e','setTimeout(()=>{},2200)'],{stdio:'ignore'});
-  require('fs').writeFileSync('pid',String(child.pid));
+  require('fs').writeFileSync('pid.tmp',String(child.pid));
+  require('fs').renameSync('pid.tmp','pid');
   setTimeout(()=>process.stdout.write('late'),1200);
  `)}).reserve(grant);
  const controller=new AbortController();
@@ -77,6 +78,7 @@ test('A08 cancellation and death of the process group must precede release',asyn
  const pidPath=join(root,createHash('sha256').update(grant.authorizationId).digest('hex'),'work/pid');
  for(let i=0;i<100&&!existsSync(pidPath);i++)await new Promise(r=>setTimeout(r,10));
  const pid=Number(readFileSync(pidPath,'utf8'));
+ assert(Number.isInteger(pid)&&pid>0);
  controller.abort();
  const result=await pending;
  assert.equal(result.status,'stopped');assert.equal(result.text,undefined);
@@ -191,4 +193,17 @@ test('Q07 timed-out process retains only complete declared stage output, never a
   if(existsSync(draft))assert.equal(JSON.parse(readFileSync(draft,'utf8')).body,JSON.parse(stage).body);
   slot.release();
  }
+});
+
+test('Q07 a valid lease read overlapping timeout must not erase the stage draft',async t=>{
+ const {root,grant,start,signal}=fixture(t);
+ t.mock.timers.enable({apis:['Date'],now:grant.confirmedAt});
+ let watches=0;
+ const tool=synthetic("process.stdin.resume();process.stdout.write('【阶段交付】\\n合计 8 人\\n');setTimeout(()=>{},15000)");
+ const slot=miniRunner(root,{codex:tool}).reserve(grant);
+ const result=await slot.run(start,async()=>{
+  if(++watches===2){t.mock.timers.tick(1801000);await new Promise(r=>setTimeout(r,450));}
+  return start.until;
+ },signal);
+ assert.equal(result.reason,'timeout');assert(result.draft);slot.release();
 });

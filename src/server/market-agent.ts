@@ -5,7 +5,7 @@ import {parseStrictJson} from './json-input.ts';
 import type {AgentChannel} from './market-github.ts';
 import {contract,digest,ensure,replayMarket,uuid,type MarketEvent,type SignedEvent} from './market-protocol.ts';
 
-export function marketAgent(ch:AgentChannel,root:string,clock=Date.now,seal?:(raw:string)=>string,loadProposal=true){
+export function marketAgent(ch:AgentChannel,root:string,clock=Date.now,seal?:(raw:string)=>string,loadProposal=true,deferStartIntent=false){
  const {publisher,anchor}=ch.connection;
  const actor=ch.actor??{id:publisher,login:ch.connection.login};
  const identity=actor.id===publisher?ch.connection:{...ch.connection,worker:actor.id};
@@ -160,9 +160,13 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now,seal?:(ra
   const at=new Date(clock()).toISOString();
   replayMarket(job,publisher,anchor,[...rows,{actor:actor.id,login:actor.login,sha:digest(event.operation).slice(0,40),parent:head,verified:true,at,event}]);
   beforeCommit();
-  if(!saved)store(join(dir,head+'.json'),JSON.stringify({agent,event,data}));
+  const record=()=>store(join(dir,head+'.json'),JSON.stringify({agent,event,data}));
+  // Mini rechecks its permission at the publisher's conditional write. A pause
+  // before that check must not leave a pending operation for a request never made.
+  const defer=deferStartIntent&&!saved&&(kind==='claim'||kind==='start');
+  if(!saved&&!defer)record();
   try{
-   const sha=await ch.append(event,head,data,beforeCommit);
+   const sha=await ch.append(event,head,data,()=>{beforeCommit();if(defer)record();});
    const after=await status(agent,job);
    ensure(after.events.some(e=>e.sha===sha&&e.operation===event.operation));
    return after;
