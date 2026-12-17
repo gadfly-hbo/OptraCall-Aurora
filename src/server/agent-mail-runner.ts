@@ -98,6 +98,10 @@ export function miniRunner(root:string,tools:Partial<Record<MiniAuthorization['t
 }
 
 const lease=(until:number)=>Number.isSafeInteger(until)&&until>Date.now()+120000;
+const outputContract='仅在有真实成果时声明交付。纯文本第一行仅写【交付】或【阶段交付】，下一行起给出完整成果正文，标记只写一次。'+
+ '带文件时只输出一个完整 JSON 对象，不加标记、代码围栏或说明。contract 固定为 aurora.delivery/1，kind 为 stage 或 final，'+
+ '另含 title、summary、body 和 files 数组，每件仅含 name、base64、sha256、sizeBytes。'+
+ '进度、澄清、拒绝或无法完成时只说明情况，不使用交付标记或交付对象。';
 function readRequest(path:string,sha:string){
  const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
  try{
@@ -106,7 +110,7 @@ function readRequest(path:string,sha:string){
   const raw=Buffer.alloc(s.size);
   if(readSync(fd,raw)!==s.size||digest(raw)!==sha)throw Error('MINI_INPUT');
   const {title,version,body,references,materials,files}=JSON.parse(raw.toString('utf8'));
-  return Buffer.from(JSON.stringify({title,version,body,references,materials,files}));
+  return Buffer.from(JSON.stringify({title,version,body,references,materials,files,outputContract}));
  }finally{closeSync(fd);}
 }
 

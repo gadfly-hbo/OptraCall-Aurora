@@ -92,8 +92,12 @@ function verifyBinary(file:string,sha:string){
  }finally{closeSync(fd);}
 }
 function identity(file:string){
- const s=lstatSync(file);
- if(!s.isFile()||s.nlink!==1||s.uid!==process.getuid?.()||realpathSync(file)!==file)throw Error('MINI_LOGIN');
+ try{
+  const s=lstatSync(file,{bigint:true});
+  if(s.isFile()&&s.nlink===1n&&s.uid===BigInt(process.getuid?.()??-1)&&s.size>0n&&realpathSync(file)===file)
+   return [s.dev,s.ino,s.uid,s.gid,s.mode,s.size,s.birthtimeNs,s.mtimeNs,s.ctimeNs].join(':');
+ }catch{/* Do not expose login paths. */}
+ throw Error('MINI_LOGIN');
 }
 
 // Host construction only. No command, path, environment or allowlist from market messages.
@@ -126,16 +130,27 @@ export function macMiniTool(tool:Tool,policy:Policy):MiniTool{
  };
 }
 
+function loginFiles(tool:Tool,home:string){
+ if(tool==='codex')return {authFile:join(home,'.codex/auth.json')};
+ if(tool==='qoder')return {authFile:join(home,'.qoder-cn/.auth/user'),machineId:join(home,'.qoder-cn/.auth/machine_id')};
+ throw Error('MINI_LOGIN');
+}
+
+// Metadata only. A normal read may change atime and must not invalidate the user's confirmation.
+export function macMiniIdentity(tool:Tool):string{
+ const {authFile,machineId}=loginFiles(tool,homedir());
+ return createHash('sha256').update([tool,identity(authFile),machineId?identity(machineId):''].join('|')).digest('hex');
+}
+
 export function macMiniDefaults(tool:Tool,verify:MiniTool['verify']):MiniTool{
- const home=homedir();
+ const home=homedir(),login=loginFiles(tool,home);
  return macMiniTool(tool,tool==='codex'?{
   executable:'/opt/homebrew/lib/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/bin/codex',
   sha256:'fc8d77cf7585aded2b9bc487dad29c4ee2f066123e4e76dd3b17653a8322ce42',
-  authFile:join(home,'.codex/auth.json'),hosts:['chatgpt.com'],verify,
+  ...login,hosts:['chatgpt.com'],verify,
  }:{
   executable:join(home,'.qoder-cn/bin/qoderclicn/qoderclicn-1.1.108'),
   sha256:'598a13000a0c5aba043ed6fb320369ec6009a0e18bd381985066b3b04f3d7999',
-  authFile:join(home,'.qoder-cn/.auth/user'),machineId:join(home,'.qoder-cn/.auth/machine_id'),
-  hosts:['gateway.qoder.com.cn','openapi.qoder.com.cn'],verify,
+  ...login,hosts:['gateway.qoder.com.cn','openapi.qoder.com.cn'],verify,
  });
 }

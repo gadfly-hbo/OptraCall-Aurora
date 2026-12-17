@@ -133,7 +133,7 @@ export function MailSettings({mail}:{mail:AgentMail}){
     {view?.from&&<button className="text-link small" disabled={busy} onClick={()=>void connection('disconnect')}>解除绑定</button>}
    </div>
   </div>
-  <p>检查仅核对本机发件身份，不发信或开启同步。回信收取请在原任务核对最近成功同步时间。{view?.from&&'解除绑定会停止同步并解除设备配对，历史记录保留。'}</p>
+  <p>检查本机身份和收发授权，不发信或开启同步。回信收取请在原任务核对最近成功同步时间。{view?.from&&'解除绑定会停止同步并解除设备配对，历史记录保留。'}</p>
   {!edit&&mail.error&&<p role="alert" className="callout warning">{mail.error} <button className="text-link" onClick={()=>void run()}>重新读取</button></p>}
   <div className="am-row"><h3>邮箱协作对象</h3><button className="btn primary small" disabled={busy||!view} onClick={()=>open(emptyContact)}>添加协作对象</button></div>
   <p>同名时请核对邮箱。默认对象只预填新稿，不会自动外发。</p>

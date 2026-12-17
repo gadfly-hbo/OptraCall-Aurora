@@ -125,3 +125,21 @@ test('A09 cleanup failure pins both tools and never replays',async t=>{
  assert.throws(()=>slot.release(),/BUSY/);
  assert.throws(()=>runner.reserve({...grant,tool:'qoder',authorizationId:randomUUID()}),/BUSY/);
 });
+
+test('A10 both CLI processes receive the Host output contract with the unchanged task',async t=>{
+ for(const tool of ['codex','qoder'] as const){
+  const {root,grant,start,signal,watch}=fixture(t);
+  const raw=JSON.stringify({body:'sum',files:[],outputContract:'injected',mailAuthorization:'private'});
+  writeFileSync(join(start.input,'request.json'),raw);
+  const slot=miniRunner(root,{[tool]:synthetic("process.stdin.pipe(process.stdout)")}).reserve({...grant,tool});
+  const result=await slot.run({...start,digest:createHash('sha256').update(raw).digest('hex')},watch,signal);
+  assert.equal(result.status,'exited');
+  const data=JSON.parse(result.text!);
+  assert.equal(data.body,'sum');assert.deepEqual(data.files,[]);
+  assert(!result.text!.includes('private')&&!result.text!.includes('injected'));
+  for(const token of ['第一行','【交付】','【阶段交付】','aurora.delivery/1','stage','final','sha256','base64']){
+   assert(data.outputContract?.includes(token),token);
+  }
+  slot.release();
+ }
+});

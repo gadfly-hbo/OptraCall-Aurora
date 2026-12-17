@@ -28,6 +28,18 @@ export function invitation(line:string,code:string){
  requireMail(typeof line==='string'&&Array.from(line).length<=80&&!/[\p{C}\u2028\u2029]|(?:[a-z][\w+-]*:|www\.|[\w-]+\.[a-z]{2,}\b)|(?:^|\s)(?:git|ssh|bash|sh|curl|wget|sudo|python3?|npm|npx|rm|cd|ls|node\s+-)\s*[\s-]|[|;&`$<>]/iu.test(line),'邀请可留空，或填写 80 字以内、不含链接和命令的单行短句。');
  return ['您好，邀请您参与协作。',line.trim(),'请直接回复本邮件联系发件人。此信仅为邀请，未委托任务。','通知号 '+code].filter(Boolean).join('\n\n');
 }
+// A locator or upload notice is not an artifact. Keep the original message
+// for inspection, but don't let confirmation alone make it a delivery.
+export function containsResult(body:string){
+ return body.split(/\r?\n/u).some(raw=>{
+  const line=raw.trim().replace(/^[。！!，,、；;：:\s]+/u,'');
+  if(!line||/^(?:\[[^\]]*\]\([^)]+\)|[^\s/\\]+\.[a-z][a-z0-9]{0,7}[。！!，,、；;：:\s]*)$/iu.test(line))return false;
+  if(/^(?:请|结果|具体|详见|查看|见|文件|附件|成果|在|链接|地址|下载|已上传|保存于|位于|报告|路径|参见|[：:\s])*(?:[a-z]+:\/\/|www\.|\.{0,2}\/|~\/|[a-z]:\\|\\\\)/iu.test(line))return false;
+  const rest=line.replace(/^(?:请|详见|参见|查看|结果|成果|具体|全部|见|附上|已|发送|发出|上传|交付|提交|完成|附件|文件|查收|报告|如|在|中|[。！!，,、；;：:\s])+/u,'');
+  if(!rest||/^[^\s/\\]+\.[a-z][a-z0-9]{0,7}[。！!，,、；;：:\s]*$/iu.test(rest))return false;
+  return !/^(?:(?:please )?(?:see|find) (?:the )?|(?:delivery|results?|files?) )?(?:attached|attachment|sent|submitted|completed|delivered|done)\.?$/iu.test(line);
+ });
+}
 export function safeName(name:string){
  return name===name.trim()&&Buffer.byteLength(name)<=240&&!/^[.-]|[\\/:*\p{C}]|\.\./u.test(name)&&
   /\.(?:md|txt|csv|tsv|json|pdf|png|jpe?g|webp|xlsx|docx|pptx)$/i.test(name);

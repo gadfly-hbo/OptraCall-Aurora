@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {test} from 'node:test';
-import {mkdtempSync,realpathSync,mkdirSync,writeFileSync,rmSync,readFileSync} from 'node:fs';
+import {test,type TestContext} from 'node:test';
+import {mkdtempSync,realpathSync,mkdirSync,writeFileSync,rmSync,readFileSync,symlinkSync,linkSync,renameSync,utimesSync} from 'node:fs';
 import {join} from 'node:path';
-import {tmpdir} from 'node:os';
+import {homedir,tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {macMiniTool} from '../../src/server/agent-mail-runner-mac.ts';
+import {macMiniIdentity,macMiniTool} from '../../src/server/agent-mail-runner-mac.ts';
 
 test('macOS default deny isolates synthetic login, stdin, child commands and sibling files',{skip:process.platform!=='darwin'},async t=>{
  const root=mkdtempSync(join(realpathSync(tmpdir()),'mini-mac-'));
@@ -95,4 +95,55 @@ test('macOS CLI presets lock out extra tools and keep Codex preferences isolated
    }
   }finally{await command.close();}
  }
+});
+
+function syntheticLogin(t:TestContext){
+ const home=mkdtempSync(join(realpathSync(tmpdir()),'mini-login-')),previous=process.env.HOME;
+ t.after(()=>{
+  if(previous===undefined)delete process.env.HOME;else process.env.HOME=previous;
+  rmSync(home,{recursive:true,force:true});
+ });
+ process.env.HOME=home;
+ assert.equal(homedir(),home);
+ mkdirSync(join(home,'.codex'));mkdirSync(join(home,'.qoder-cn/.auth'),{recursive:true});
+ const codex=join(home,'.codex/auth.json'),user=join(home,'.qoder-cn/.auth/user'),machine=join(home,'.qoder-cn/.auth/machine_id');
+ for(const file of [codex,user,machine])writeFileSync(file,'synthetic',{mode:0o600});
+ return {home,codex,user,machine};
+}
+
+test('A06 empty login files disable the tool before launch',{skip:process.platform!=='darwin'},t=>{
+ const {home,codex}=syntheticLogin(t);
+ writeFileSync(codex,'');
+ const executable=join(home,'dummy');
+ writeFileSync(executable,'fixture',{mode:0o600});
+ const sha256=createHash('sha256').update('fixture').digest('hex');
+ const tool=macMiniTool('codex',{executable,sha256,authFile:codex,hosts:['example.invalid'],verify(){}});
+ assert.throws(()=>tool.verify({tool:'codex',job:'fixture',authorizationId:'fixture',confirmedAt:1,expiresAt:7200001}),/MINI_LOGIN/);
+});
+
+test('A06 identity detects replacement and same-size changes independently for both tools',t=>{
+ const {codex,user,machine}=syntheticLogin(t);
+ const c=macMiniIdentity('codex'),q=macMiniIdentity('qoder');
+ assert.match(c,/^[0-9a-f]{64}$/);assert.match(q,/^[0-9a-f]{64}$/);
+ assert.equal(macMiniIdentity('codex'),c);assert.equal(macMiniIdentity('qoder'),q);
+ writeFileSync(codex+'.new','synthetic',{mode:0o600});renameSync(codex+'.new',codex);
+ assert.notEqual(macMiniIdentity('codex'),c);assert.equal(macMiniIdentity('qoder'),q);
+ writeFileSync(user,'different');utimesSync(user,1,1);
+ const changed=macMiniIdentity('qoder');assert.notEqual(changed,q);
+ writeFileSync(machine+'.new','synthetic',{mode:0o600});renameSync(machine+'.new',machine);
+ assert.notEqual(macMiniIdentity('qoder'),changed);
+});
+
+test('A06 identity fails closed for missing, empty, foreign, linked and non-file inputs',t=>{
+ const {home,codex,user,machine}=syntheticLogin(t);
+ rmSync(machine);assert.throws(()=>macMiniIdentity('qoder'),/MINI_LOGIN/);
+ writeFileSync(machine,'');assert.throws(()=>macMiniIdentity('qoder'),/MINI_LOGIN/);
+ writeFileSync(machine,'fixture');linkSync(user,join(home,'alias'));
+ assert.throws(()=>macMiniIdentity('qoder'),/MINI_LOGIN/);
+ rmSync(codex);symlinkSync(machine,codex);assert.throws(()=>macMiniIdentity('codex'),/MINI_LOGIN/);
+ rmSync(codex);mkdirSync(codex);assert.throws(()=>macMiniIdentity('codex'),/MINI_LOGIN/);
+ rmSync(codex,{recursive:true});writeFileSync(codex,'fixture');
+ const posix=process as {getuid:()=>number},uid=posix.getuid();
+ t.mock.method(posix,'getuid',()=>uid+1);
+ assert.throws(()=>macMiniIdentity('codex'),/MINI_LOGIN/);
 });

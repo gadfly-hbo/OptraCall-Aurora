@@ -4,7 +4,7 @@ import type {LocalActor} from '../shared/root-contracts.ts';
 import type {HandoffSnapshot} from '../shared/collaboration-contracts.ts';
 import type {MailContact} from '../shared/agent-mail.ts';
 import type {Entry,Thread} from './agent-mail-store.ts';
-import {address,bundle,classify,contact,file,invitation,requireMail as ensure,safeName,same} from './agent-mail-message.ts';
+import {address,containsResult,bundle,classify,contact,file,invitation,requireMail as ensure,safeName,same} from './agent-mail-message.ts';
 import {createContentCommands} from './content-commands.ts';
 import {parseStrictJson} from './json-input.ts';
 import {marketPackageData,validateMarketSeal} from './market-store.ts';
@@ -76,6 +76,7 @@ function verifyEntry(db:DatabaseSync,w:string,actor:string,t:Thread,e:Entry,prev
  ensure(timestamp(e.disposition)&&e.actions.every(a=>a==='reply'&&(e.kind==='提问'||deliver&&e.kind!=='阶段交付')));
  const body=e.body.slice(e.kind.length+2).trim();
  if(deliver){
+  ensure(e.files.length||containsResult(body));
   ensure(uuid(e.deliveryId)&&e.version&&!e.requestId&&db.prepare(
    'SELECT 1 FROM delivery_versions WHERE workspace_id=? AND task_id=? AND delivery_id=? AND version=? AND handoff_id=? AND operation_id=? AND actor_id=? AND kind=?')
    .get(w,t.task,e.deliveryId,e.version,t.handoffId,e.key,actor,e.kind==='阶段交付'?'stage':'final'));

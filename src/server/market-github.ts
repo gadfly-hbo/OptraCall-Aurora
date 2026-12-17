@@ -233,6 +233,7 @@ function channel(connection:MarketConnection,actor:{login:string;id:number},requ
    let id=r.ref?.id;
    if(!id){
     ensure(head===anchor&&(event.kind==='publish'||event.kind==='cancel'));
+    beforeCommit?.();
     const created=await request('graphql',{query:'mutation($input:CreateRefInput!){createRef(input:$input){ref{id}}}',variables:{input:{repositoryId,name:ref,oid:anchor}}});
     id=created.data.createRef.ref.id;
    }else ensure(head===r.ref.target.oid);

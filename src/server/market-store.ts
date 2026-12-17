@@ -13,6 +13,8 @@ type Port={workspaceId:string;actor:LocalActor;collaboration:ReturnType<typeof c
  contents:ContentCommands|undefined;fail(code:'INVALID_INPUT'|'OPERATION_CONFLICT'|'STORAGE_UNKNOWN'):never};
 type Intent={checked_at:string|null;actor_id:string;task_id:string;operation:string;connection:string;request_hash:string;parent:string;event:string;state:string};
 export type MarketMail={seal:(h:Handoff,base:string,event:MarketEvent,parent:string)=>string};
+type AuthorizeSeal=(authorization:Record<string,unknown>)=>boolean;
+type Intake={head:string;valid:()=>boolean};
 type Seal={key:string;task:string;mailAuthorization:Record<string,unknown>};
 
 // Storage checks the exact signed envelope. The paired recipient verifies the device signature.
@@ -129,7 +131,7 @@ export function marketStore(db:DatabaseSync,p:Port){
   db.prepare('UPDATE market_intents SET checked_at=? WHERE workspace_id=? AND task_id=?').run(now,w,id);
   return view(id);
  }
- async function send(ch:Channel,id:string,operation:string){
+ async function send(ch:Channel,id:string,operation:string,authorizeSeal?:AuthorizeSeal){
   const route=check(ch,id),op=original(id,operation);
   ensure(op&&op.actor_id===actor.id&&op.connection===canonical(route));
   if(op.state==='confirmed'||op.state==='cancelled'||op.state==='conflict')return view(id);
@@ -150,9 +152,12 @@ export function marketStore(db:DatabaseSync,p:Port){
   if(pending(id)?.operation!==operation)return view(id);
   if((e.kind==='publish'||seal)&&e.target!==null)ensure(await ch.lookup(h.recipient)===e.target);
   const verify=e.digest?await c.verifyMarket(h):null;
+  const beforeCommit=()=>{
+   if(seal)ensure(seal.confirmedAt<=Date.now()&&Date.now()<seal.expiresAt&&authorizeSeal?.(seal.mailAuthorization)===true);
+  };
   runTransaction(db,()=>{
    verify?.();
-   if(seal)ensure(seal.confirmedAt<=Date.now()&&Date.now()<seal.expiresAt);
+   beforeCommit();
    const v=c.view(w,id);
    if(data)ensure(v.handoffs.at(-1)?.id===h.id&&v.item.name===h.snapshot.task.name);
    const s=replay(id,route,history(id));
@@ -162,9 +167,9 @@ export function marketStore(db:DatabaseSync,p:Port){
    if(e.kind==='resend')ensure(!s.stopping);
    ensure(db.prepare("UPDATE market_intents SET state='unknown',checked_at=NULL WHERE operation=? AND state=?").run(operation,op.state).changes===1);
   },p.fail);
-  try{await ch.append(e,op.parent,data);return await refresh(ch,id);}catch{return view(id);}
+  try{await ch.append(e,op.parent,data,beforeCommit);return await refresh(ch,id);}catch{return view(id);}
  }
- async function publish(ch:Channel,input:PrepareHandoffInput,mode:'open'|'directed',mail?:MarketMail){
+ async function publish(ch:Channel,input:PrepareHandoffInput,mode:'open'|'directed',mail?:MarketMail,authorizeSeal?:AuthorizeSeal){
   const {id,operationId:operation}=input;
   ensure(uuid(id)&&uuid(operation)&&input.workspaceId===w&&['open','directed'].includes(mode)&&input.visibility==='restricted');
   const route=check(ch,id),hash=digest(canonical(mail?{input,mode,mail:true}:{input,mode})),prior=original(id,operation);
@@ -201,7 +206,7 @@ export function marketStore(db:DatabaseSync,p:Port){
    enqueue(ch,event,state.head,hash);
   });
   ensure(original(id,operation)?.request_hash===hash);
-  return send(ch,id,operation);
+  return send(ch,id,operation,authorizeSeal);
  }
  function cancel(id:string,operation:string){
   c.view(w,id);
@@ -232,21 +237,36 @@ export function marketStore(db:DatabaseSync,p:Port){
   enqueue(ch,{contract,job:id,operation,handoff:s.active,kind,attempt:s.attempt,target:null,message,digest:null,...response},head,hash);
   return send(ch,id,operation);
  }
- async function receive(ch:Channel,id:string,operation:string){
-  check(ch,id);
+ async function receive(ch:Channel,id:string,operation:string,intake?:Intake){
+  const route=check(ch,id);
   const row=history(id).find(r=>r.event.operation===operation);
   ensure(contents&&row?.event.kind==='deliver');
   const localId=receiptId(row,'delivery');
   const saved=()=>db.prepare('SELECT delivery_id FROM delivery_versions WHERE workspace_id=? AND task_id=? AND operation_id=?').get(w,id,localId);
   if(saved())return view(id);
+  const beforeCommit=()=>{
+   if(!intake)return;
+   ensure(intake.valid()&&!pending(id));
+   const state=replay(id,route,history(id)),v=c.view(w,id),handoff=row.event.handoff;
+   ensure(state.head===intake.head&&state.active===handoff&&state.worker===row.actor&&state.started&&!state.offer&&!state.stopping&&
+    v.adoptedHandoffId===handoff&&v.currentHandoffId===handoff&&!['done','terminated'].includes(v.item.status));
+   ensure(!db.prepare(`SELECT 1 FROM delivery_gaps g JOIN delivery_versions d USING(workspace_id,task_id,delivery_id,version)
+    WHERE g.workspace_id=? AND g.task_id=? AND d.handoff_id=? LIMIT 1`).get(w,id,handoff));
+  };
+  beforeCommit();
   await ch.verify();
   const data=await ch.download(row);ensure(digest(data)===row.event.digest&&Buffer.byteLength(data)<980000);
   const info=parseStrictJson(Buffer.from(data)) as {title:string;summary:string;kind:'stage'|'final';body:string;files:{name:string;sha256:string;sizeBytes:number;base64:string}[]};
   ensure(typeof info.title==='string'&&info.title.trim()&&info.title.length<=200&&typeof info.summary==='string'&&info.summary.length<=20000&&['stage','final'].includes(info.kind));
   ensure(typeof info.body==='string'&&info.body.trim()&&Array.isArray(info.files)&&info.files.length<=64);
+  if(intake){
+   ensure(intake.valid());
+   await refresh(ch,id);
+   beforeCommit();
+  }
   const materials:DeliveryMaterialInput[]=[];
   const save=async(name:string,bytes:Buffer,body:boolean)=>{
-   ensure(contents);
+   ensure(contents&&(!intake||intake.valid()));
    const result=await contents.save({workspaceId:w,operationId:receiptId(row,'material-'+materials.length),name,sha256:digest(bytes),sizeBytes:bytes.length,
     mediaType:body?'text/plain':'application/octet-stream',representation:body?{kind:'text',coverage:'full'}:{kind:'original_bytes'}},bytes);
    materials.push({kind:body?'body':'file',contentId:result.content.id,required:true});
@@ -264,7 +284,7 @@ export function marketStore(db:DatabaseSync,p:Port){
   const v=c.view(w,id);
   await p.deliveries.receive({workspaceId:w,taskId:id,operationId:localId,expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,
    title:info.title,kind:info.kind,summary:info.summary,done:'',notDone:'',limits:'',evidence:'GitHub '+row.sha,source:{author:row.login+' (#'+row.actor+')',occurredAt:row.at},
-   basis:{kind:'handoff',handoffId:row.event.handoff},materials,replaces:null});
+   basis:{kind:'handoff',handoffId:row.event.handoff},materials,replaces:null},intake?{beforeCommit}:undefined);
   return view(id);
  }
  async function collect(ch:Channel,id:string){

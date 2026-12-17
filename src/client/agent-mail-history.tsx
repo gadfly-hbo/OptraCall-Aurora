@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import type {MailThread,MailEntry} from '../shared/agent-mail.ts';
+import {sameMailRecipient,type MailThread,type MailEntry} from '../shared/agent-mail.ts';
 import type {CollaborationView} from '../shared/collaboration-contracts.ts';
 import {Dialog} from './ui.tsx';
 import {gapIntro,MailEnvelope,type AgentMail} from './agent-mail.tsx';
@@ -70,7 +70,7 @@ export function MailHistory({mail,collaboration:v,disabled}:{mail:AgentMail;coll
   {view?.threads.map(thread=>{
    const first=thread.entries[0],pending=thread.entries.filter(e=>['check','unknown','partial'].includes(e.status)).length;
    const h=v.handoffs.find(x=>x.id===thread.handoffId),direct=thread.mode==='direct';
-   const reachable=view.contacts.some(x=>x.enabled&&x.key===thread.contact.key&&x.email===thread.contact.email);
+   const reachable=view.contacts.some(x=>x.enabled&&sameMailRecipient(x,thread.contact));
    const current=direct&&reachable&&h&&h.id===v.currentHandoffId&&!['done','terminated'].includes(v.item.status);
    function open(entry:MailEntry,action:Detail['action']){mail.clearError();show({thread,entry,action});}
    return <section className="am-history" key={thread.key}>

@@ -5,7 +5,7 @@ import type {ManualFactKind} from '../shared/collaboration-contracts.ts';
 import type {DeliveryMaterialInput} from '../shared/delivery-contracts.ts';
 import type {MailTransport,MailMessage} from './agent-mail-transport.ts';
 import type {Thread,Entry,MailRecords} from './agent-mail-store.ts';
-import {classify,file,hash,messageText,now,requireMail,safeName,same} from './agent-mail-message.ts';
+import {containsResult,classify,file,hash,messageText,now,requireMail,safeName,same} from './agent-mail-message.ts';
 
 export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,records:MailRecords,transport:MailTransport){
  const c=r.collaboration;
@@ -134,7 +134,7 @@ export function mailInbox(w:string,r:RootCommands,contents:ContentCommands,recor
    await fact(t,e,started?'started':'progress',evidence);t.status=started||state.started?'执行中':'已有进展';
   }else{
    requireMail(state.accepted&&['交付','补交','阶段交付'].includes(e.kind)&&c.view(w,t.task).adoptedHandoffId===t.handoffId,'请先核实承接及采用版本。');
-   requireMail(e.files.length||body&&!/^(?:[a-z]+:\/\/|\/|\.{1,2}\/|[a-z]:\\|(?:已交付|见附件|已完成|请查收|已发送)[。！!]*$|[^\s]+\.[a-z0-9]{1,8}$)/iu.test(body),'需要实际成果正文或原件。');
+   requireMail(e.files.length||containsResult(body),'只有通知、路径或链接，请补充实际成果正文或原件。');
    const materials:DeliveryMaterialInput[]=[];
    if(body)materials.push({kind:'body',contentId:await save('交付正文.txt',Buffer.from(body),true),required:true});
    for(const item of e.files)materials.push({kind:'file',contentId:item.contentId!,required:true});

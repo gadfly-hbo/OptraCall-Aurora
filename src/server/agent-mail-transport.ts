@@ -19,7 +19,7 @@ export interface MailMessage {
 
 export interface MailTransport {
  me():Promise<string>;
- send(x:{to:string; subject:string; body:string; files:{name:string;bytes:Uint8Array}[]; replyTo?:string},beforeSend?:()=>void):Promise<void>;
+ send(x:{to:string; subject:string; body:string; files:{name:string;bytes:Uint8Array}[]; replyTo?:string},beforeSend?:()=>void|Promise<void>):Promise<void>;
  list(dir:'inbox'|'sent', after:number):Promise<{id:string;subject:string}[]>;
  read(id:string):Promise<MailMessage>;
  download(id:string, attachmentId:string):Promise<Uint8Array>;
@@ -29,9 +29,11 @@ type Failure = 'unconfigured'|'auth'|'offline'|'incomplete'|'unsafe'|'limit'|'un
 export class MailTransportError extends Error {
  readonly code: Failure;
  readonly notSubmitted: boolean;
- constructor(code: Failure, notSubmitted = false) {
+ readonly missing:'send'|'read'|'both'|undefined;
+ constructor(code: Failure, notSubmitted = false,missing?:'send'|'read'|'both') {
   super(code);
   this.code = code;
+  this.missing=missing;
   this.notSubmitted = notSubmitted;
  }
 }
@@ -121,7 +123,9 @@ export function createMailTransport(workspace='default'):MailTransport {
  }
  async function account(cwd:string) {
   const {aliases,constraints,scopes} = await data(cwd,['+me']);
-  ensure(Array.isArray(scopes) && scopes.includes('mail:send') && scopes.includes('mail:read'),'auth');
+  const sends=Array.isArray(scopes)&&scopes.includes('mail:send');
+  const reads=Array.isArray(scopes)&&scopes.includes('mail:read');
+  if(!sends||!reads)throw new MailTransportError('auth',true,sends?'read':reads?'send':'both');
   ensure(Array.isArray(aliases));
   const senders = aliases.map(row).filter(a => a.is_primary === true);
   ensure(senders.length === 1,'unconfigured');
@@ -188,7 +192,8 @@ export function createMailTransport(workspace='default'):MailTransport {
       await writeFile(join(cwd,dir,file.name),file.bytes,privateFile);
       args.push('--attachment','./'+dir+'/'+file.name);
      }
-     beforeSend?.();
+     const ready=beforeSend?.();
+     if(ready)await ready;
      called = true;
      const response = row(JSON.parse(await run(cwd,args)));
      const receipt = response.data === undefined ? response : row(response.data);
@@ -198,7 +203,7 @@ export function createMailTransport(workspace='default'):MailTransport {
     });
    } catch (err) {
     if (called) throw new MailTransportError('unknown');
-    throw new MailTransportError(err instanceof MailTransportError ? err.code : 'unsafe',true);
+    throw err instanceof MailTransportError ? new MailTransportError(err.code,true,err.missing) : new MailTransportError('unsafe',true);
    }
   },
   list(dir,after) {

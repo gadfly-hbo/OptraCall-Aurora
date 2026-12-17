@@ -1,6 +1,6 @@
 import type {DatabaseSync} from 'node:sqlite';
 import {randomUUID} from 'node:crypto';
-import type {MailContact,MailThread,MailEntry} from '../shared/agent-mail.ts';
+import {sameMailRecipient,type MailContact,type MailThread,type MailEntry} from '../shared/agent-mail.ts';
 import {contact,requireMail,same} from './agent-mail-message.ts';
 import {uuid} from './market-protocol.ts';
 import {runTransaction} from './reliable-operations.ts';
@@ -28,7 +28,7 @@ export function mailRecords(db:DatabaseSync,w:string,actor:string){
    requireMail(!list.some(c=>c.key!==v.key&&same(c.email,fields.email)),'该邮箱已添加，请选择或恢复原联系人。');
    if(fields.preferred)for(const c of list)if(c.key!==v.key&&c.preferred)write('contact',{...c,preferred:false,rev:c.rev+1},null);
    write('contact',{...fields,key:prev?.key??randomUUID(),rev:v.rev+1},null);
-   if(prev&&(!fields.enabled||!same(prev.email,fields.email))){
+   if(prev&&(!fields.enabled||!sameMailRecipient(prev,{...v,...fields}))){
     for(const x of threads())if(x.contact.key===v.key&&x.sync)write('thread',{...x,sync:false},x.task);
    }
   },()=>{throw Error('STORAGE_UNKNOWN');});

@@ -140,3 +140,65 @@ test('EM09/10 a stage artifact is ineligible even without task completion',async
  await assert.rejects(a.write({taskId:f.id,deliveryId:e.deliveryId,version:e.version,workspaceId:f.w,operationId:randomUUID(),
   expectedRevision:c.item.revision,expectedCollaborationRevision:c.revision,decision:'accepted',note:'',completeTask:false,previousReviewId:null,correctionReason:null,stateEffect:'keep',supplementAndSend:false,opinions:[]}));
 });
+
+async function acceptedMail(t:TestContext){
+ const f=await fixture(t),draft=await f.init();
+ const {token}=await f.call<MailPreview>({action:'preview',draft});
+ const thread=(await f.call({action:'send',draft,token})).threads[0]!.key;
+ async function confirm(body:string,expected=200){
+  f.receive(body);
+  const e=(await f.call({action:'sync',thread})).threads[0]!.entries.at(-1)!;
+  await f.call({action:'confirm',thread,entry:e.key,message:'已核对原发件人与来信'},expected);
+ }
+ await confirm('【承接】原版');await confirm('【进展】已开始');
+ return {...f,thread,confirm};
+}
+
+test('EM09 a missing file notice, path or link alone cannot enter acceptance',async t=>{
+ const f=await acceptedMail(t);
+ for(const text of ['结果见附件。','成果已发送，请查收。','请查看 https://example.org/result','[验收报告](https://example.org/r)','文件在 /tmp/result.csv','详见附件 明细.csv','delivery attached']){
+  await f.confirm('【交付】'+text,400);
+  assert.equal(f.app.management.collaboration.view(f.w,f.id).item.status,'running');
+ }
+ await f.confirm('【交付】核对完毕，数量合计 42。');
+ assert.equal(f.app.management.collaboration.view(f.w,f.id).item.status,'review');
+});
+
+test('EM11 a corrected decision invalidates a previously unsent supplement',async t=>{
+ const f=await acceptedMail(t);
+ await f.confirm('【交付】两组总计 42');
+ const {thread,w,id,app}=f;
+ const e=(await f.call()).threads[0]!.entries.at(-1)!;
+ const a=app.management.acceptance;
+ const review=async(decision:'supplement'|'rejected',previousReviewId:string|null)=>{
+  const c=app.management.collaboration.view(w,id);
+  await a.write({taskId:id,deliveryId:e.deliveryId!,version:e.version!,workspaceId:w,operationId:randomUUID(),
+   expectedRevision:c.item.revision,expectedCollaborationRevision:c.revision,decision,note:'补齐分组',completeTask:false,
+   previousReviewId,correctionReason:previousReviewId?'原补充要求撤销':null,stateEffect:'keep',supplementAndSend:false,opinions:[]});
+ };
+ await review('supplement',null);
+ const {MailTransportError}=await import('../../src/server/agent-mail-transport.ts');
+ const send=f.transport.send;
+ f.transport.send=async()=>{throw new MailTransportError('offline',true);};
+ const item=(await f.call({action:'reply',thread,entry:e.key,message:'补齐分组'})).threads[0]!.entries.at(-1)!;
+ assert(item.actions.includes('retry'));
+ f.transport.send=send;
+ await review('rejected',a.view(w,id,e.deliveryId!,e.version!).current!.id);
+ await f.call({action:'retry',thread,entry:item.key},400);
+ assert.equal(f.out.length,1);
+ assert.deepEqual((await f.call()).threads[0]!.entries.at(-1)!.actions,[]);
+});
+
+test('EM12 same address with another identity cannot reuse old mail or sync permission',async t=>{
+ const f=await fixture(t),draft=await f.init();
+ const {MailTransportError}=await import('../../src/server/agent-mail-transport.ts');
+ const {token}=await f.call<MailPreview>({action:'preview',draft});
+ const send=f.transport.send;
+ f.transport.send=async()=>{throw new MailTransportError('offline',true);};
+ const v=await f.call({action:'send',draft,token}),thread=v.threads[0]!;
+ f.transport.send=send;
+ await f.call({action:'save',value:{...v.contacts[0],type:'person',github:'different'}},200,false);
+ await f.call({action:'retry',thread:thread.key,entry:thread.entries[0]!.key},400);
+ assert.equal(f.out.length,0);
+ assert.deepEqual((await f.call()).threads[0]!.entries[0]!.actions,['cancel']);
+});

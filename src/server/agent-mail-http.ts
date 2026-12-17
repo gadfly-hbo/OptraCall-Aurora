@@ -3,7 +3,7 @@ import {deviceFile} from './agent-mail-private.ts';
 import type {IncomingMessage,ServerResponse} from 'node:http';
 import type {RootCommands} from './root-commands.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
-import type {MailCommand,MailDraft,MailView,MailPreview} from '../shared/agent-mail.ts';
+import {sameMailRecipient,type MailCommand,type MailDraft,type MailView,type MailPreview} from '../shared/agent-mail.ts';
 import type {Entry,MailRecords,Thread} from './agent-mail-store.ts';
 import {body,json,RequestError} from './collaboration-http.ts';
 import {createMailTransport,MailTransportError,type MailTransport} from './agent-mail-transport.ts';
@@ -24,7 +24,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
  let busy=false,notice='';
  function valid(t:Thread){
   const person=records.contacts().find(q=>q.key===t.contact.key);
-  return t.generation===scope&&from===t.sender&&person?.enabled&&same(person.email,t.contact.email);
+  return t.generation===scope&&from===t.sender&&person?.enabled&&sameMailRecipient(person,t.contact);
  }
  async function account(){
   requireMail(from&&await transport.me()===from,'邮箱未连接或身份已变化，请在外部协作中重新检查。');
@@ -41,8 +41,23 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
   }
   return t.status;
  }
+ function verifyFollowup(t:Thread,e:Entry){
+  inbox.current(t);
+  if(!e.replyFor)return;
+  const source=t.entries.find(x=>x.key===e.replyFor);
+  requireMail(source);
+  if(e.gap){
+   const gap=inbox.gap(t,source);
+   requireMail(gap.id===e.gap&&gap.note.trim()&&e.body==='请按原要求补充，回复请以【补交】开头。\n'+gap.note.trim(),
+    '原补充要求已变化，请核对当前结论。');
+  }else{
+   const q=c.view(w,t.task).requests.find(x=>x.id===source.requestId);
+   requireMail(q&&q.handoffId===t.handoffId&&q.kind==='clarification'&&q.waitingFor==='local'&&q.state==='sent','原问题已处理，请核对最新记录。');
+  }
+ }
  function actions(t:Thread,e:Entry):Entry['actions']{
   if(!valid(t))return e.actions.filter(a=>a==='exclude'||a==='cancel'||a==='resolve'&&from===t.sender);
+  if(e.replyFor&&e.actions.includes('retry'))try{verifyFollowup(t,e);}catch{return [];}
   if(e.deliveryId&&e.actions.includes('reply')){
    const v=c.view(w,t.task);
    if(['done','terminated'].includes(v.item.status)||t.handoffId!==v.adoptedHandoffId)return [];
@@ -76,6 +91,10 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
   if(direct){
    const i=d.input;
    requireMail(i&&i.id===id&&i.workspaceId===w&&i.visibility==='restricted'&&i.recipient===to&&!d.line);
+   if(i.kind==='update'){
+    const prior=records.threads(id).find(t=>t.mode==='direct'&&t.handoffId===i.predecessorId);
+    requireMail(prior&&valid(prior)&&sameMailRecipient(prior.contact,person),'新版要求只能交给原协作对象。');
+   }
    const pre=await c.preview(i),b=await bundle(w,contents,pre.snapshot,code);
    data=b.data;
    env={to,from,subject:`【任务委托 · ${code} · v${version}】`,body:b.body,files:b.files,warnings:pre.warnings};
@@ -146,7 +165,7 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
    if(from&&from!==next)await device.disconnect();
    if(from!==next)for(const t of records.threads())if(t.sync)records.put({...t,sync:false});
    binding.set({scope,workspace,email:next});from=next;
-   notice=from?'已核对发件身份，送达需另行确认。':'本机已断开，自动同步已停。';return;
+   notice=from?'已核对本机身份、发信和收信授权，实际送达与回信格式需另行确认。':'本机已断开，自动同步已停。';return;
   }
   if(x.action==='save'){records.save(x.value,device.reserved());return;}
   requireMail(id);
@@ -190,7 +209,10 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
     requireMail(b.body===e.body&&JSON.stringify(b.files)===JSON.stringify(e.files));
     return submit(t,e,b.data,await r.mailCollaboration.verifyMarket(h));
    }
-   if(t.handoffId)inbox.current(t);
+   if(t.handoffId){
+    verifyFollowup(t,e);
+    return submit(t,e,[],()=>verifyFollowup(t,e));
+   }
    return submit(t,e,[]);
   }
   requireMail((x.action==='reply'||x.action==='stop')&&why&&why.length<=4000&&t.mode==='direct','请填写实际回复或停止原因。');
@@ -207,7 +229,8 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
    }
    e.actions=[];
   }
-  t.entries.push(reply);return submit(t,reply,[]);
+  verifyFollowup(t,reply);
+  t.entries.push(reply);return submit(t,reply,[],()=>verifyFollowup(t,reply));
  }
  async function exclusive<T>(fn:()=>Promise<T>){
   requireMail(!busy,'邮箱正在处理另一项操作，请稍后重试。');
@@ -228,7 +251,13 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
     json(res,200,result??view(task));
    }
   }catch(err){
-   const message=err instanceof MailError?err.message:err instanceof MailTransportError?'无法核对腾讯专用邮箱，请检查登录、网络与授权。':'当前操作未完成，请重新读取原记录，检查保存版本与选材。';
+   const message=err instanceof MailError?err.message:err instanceof MailTransportError?
+    err.missing==='send'?'已确认收信授权，缺少发信授权。请重新授权后检查。':
+    err.missing==='read'?'已确认发信授权，缺少收信授权。请重新授权后检查。':
+    err.code==='auth'?'无法确认发信与收信授权，请重新登录专用邮箱后检查。':
+    err.code==='unconfigured'?'未配置受支持的腾讯专用邮箱工具或工作区。请核对配置后重新检查。':
+    '暂时无法核对腾讯专用邮箱，请检查网络和登录状态后重试。':
+    '当前操作未完成，请重新读取原记录，检查保存版本与选材。';
    json(res,err instanceof RequestError?err.status:400,{error:{code:err instanceof RequestError?err.code:'MAIL_UNAVAILABLE',message}});
   }
   return true;
@@ -242,5 +271,5 @@ export function agentMailHost(r:RootCommands,contents:ContentCommands,records:Ma
    }
   });
  }
- return {handle,tick,connect:device.connect,monitorEnabled:device.monitorEnabled,close:device.close,publish:(...args:Parameters<typeof device.publish>)=>exclusive(()=>device.publish(...args))};
+ return {handle,tick,authorizeSeal:device.authorizeSeal,connect:device.connect,monitorEnabled:device.monitorEnabled,close:device.close,publish:(...args:Parameters<typeof device.publish>)=>exclusive(()=>device.publish(...args))};
 }

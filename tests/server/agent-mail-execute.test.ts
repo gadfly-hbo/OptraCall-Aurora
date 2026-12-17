@@ -9,7 +9,7 @@ import {contract,digest,type MarketEvent,type SignedEvent} from '../../src/serve
 import {deviceKey,fingerprint,sealResult,verifyResult} from '../../src/server/agent-mail-signature.ts';
 import {runAuthorized} from '../../src/server/agent-mail-execute.ts';
 
-function fixture(t:TestContext,text='结果是 5'){
+function fixture(t:TestContext,text='【交付】\n结果是 5'){
  const root=mkdtempSync(join(realpathSync(tmpdir()),'execute-'));
  t.after(()=>rmSync(root,{recursive:true,force:true}));
  const work=join(root,'mini');mkdirSync(work,{mode:0o700});
@@ -134,7 +134,7 @@ test('A10 explicit stage and final packages sign the original bytes in manifest 
 });
 test('A10 other plain text and JSON remain byte-for-byte final text',async t=>{
  for(const text of ['说明中提到 aurora.delivery/1 和暂停。\r\n','{"contract":"other/1","answer":42}\n']){
-  const f=fixture(t,text);
+  const f=fixture(t,'【交付】\n'+text);
   const result=await runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>{},f.signal,f.sign);
   assert.equal(result.status,'delivered');
   const sent=JSON.parse(f.sent[0]!);assert.equal(sent.kind,'final');assert.equal(sent.body,text);assert.deepEqual(sent.files,[]);
@@ -227,5 +227,44 @@ test('A10 declared files cannot overwrite links and signed packages must stay be
   });
   assert.equal(result.status,'blocked');assert.equal(f.sent.length,0);assert.equal(signs,Number(mode==='limit'));
   assert.equal(readFileSync(target,'utf8'),'retained');
+ }
+});
+
+test('A10 only the first explicit delivery line is stripped, preserving all body bytes',async t=>{
+ const body='  第一点\r\n\r\n第二点  \n';
+ for(const [line,kind] of [['【阶段交付】\r\n','stage'],['【交付】\n','final']] as const){
+  const f=fixture(t,line+body);
+  const result=await runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>{},f.signal,f.sign);
+  assert.equal(result.status,'delivered');assert.equal(result.kind,kind);
+  const data=JSON.parse(f.sent[0]!);
+  assert.equal(data.body,body);assert.equal(data.kind,kind);
+ }
+});
+test('A10 unmarked output, progress, questions, refusal and mixed markers cannot be signed',async t=>{
+ for(const text of ['已开始处理，稍后提交。','需要澄清。','无法完成。','{"answer":5}',
+  '【进展】\n核对中','【提问】\n哪个版本？','【婉拒】\n超出范围','说明\n【交付】\n结果',
+  '【交付】结果','【阶段交付】\n \r\n','【交付】\n【进展】核对中',
+  '【交付】\n正文\n【交付】\n重复','【阶段交付】\n【交付】\n正文',
+  '【交付】\n结果见附件。','【交付】\nhttps://example.org/file',
+  '【交付】\n进度：核对中',JSON.stringify({...packet,body:'【提问】哪个版本？'})]){
+  const f=fixture(t,text);
+  let signs=0;
+  const result=await runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>{},f.signal,(...args)=>{signs++;return f.sign(...args);});
+  assert.equal(result.status,'blocked',text);assert.equal(signs,0);
+  assert.equal(f.sent.length,0);assert.deepEqual(readdirSync(outputOf(f)),[]);
+ }
+});
+
+test('A08 disabling the selected tool while the conditional write is waiting prevents commit',async t=>{
+ for(const boundary of ['claim','start','deliver']){
+  const f=fixture(t),append=f.ch.append;
+  let disabled=false;
+  f.ch.append=async (...args)=>{
+   if(args[0].kind===boundary)disabled=true;
+   return append(...args);
+  };
+  const guard=()=>{if(disabled)throw Error('revoked');};
+  await assert.rejects(runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>guard(),f.signal,f.sign,guard));
+  assert(!f.rows.some(x=>x.event.kind===boundary));
  }
 });

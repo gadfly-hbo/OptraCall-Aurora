@@ -1,4 +1,7 @@
 import type {PrepareHandoffInput} from './collaboration-contracts.ts';
+export function sameMailRecipient(a:MailContact,b:MailContact){
+ return a.key===b.key&&a.type===b.type&&a.email===b.email&&a.github.toLowerCase()===b.github.toLowerCase();
+}
 export type MailContact={key:string;name:string;email:string;github:string;type:'person'|'agent';enabled:boolean;preferred:boolean;rev:number};
 export type MailFile={name:string;size:number;sha256:string;contentId:string|null;text:string|null};
 export type MailPreview={token:string;to:string;from:string;subject:string;body:string;files:MailFile[];warnings:string[]};

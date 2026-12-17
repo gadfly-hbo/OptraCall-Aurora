@@ -211,7 +211,7 @@ test('download binds the named attachment to its recorded size without following
 test('insufficient scopes and unverifiable reply routes are never sent',async t => {
  for (const scope of ['mail:read','mail:send']) {
   const {mail,calls} = mailbox(t,`ok({scopes:['${scope}'],aliases:[{is_primary:true,email:'owner@example.org'}]})`);
-  await assert.rejects(mail.me(),{code:'auth'});
+  await assert.rejects(mail.me(),{code:'auth',missing:scope==='mail:read'?'send':'read'});
   await assert.rejects(mail.send({...letter,files:[]}),{code:'auth',notSubmitted:true});
   assert.ok(calls().every(c=>c.args[0] === '+me'));
  }
@@ -237,4 +237,17 @@ test('M01 product reads only private local mail workspace selection and blocks i
  writeFileSync(file,'other');
  assert.equal(productMailWorkspace(root,{}),'invalid');
  await assert.rejects(createMailTransport('invalid').me(),new MailTransportError('unconfigured'));
+});
+
+test('M05 wait for the last market check before submitting any bytes',async t=>{
+ const {mail,calls}=mailbox(t,account+`else ok({queued:true});`);
+ await mail.me();
+ let finished=false;
+ const check=async()=>{
+  await new Promise(resolve=>setTimeout(resolve,25));
+  finished=true;throw Error('withdrawn');
+ };
+ await assert.rejects(mail.send(letter,check),blocked);
+ assert(finished);
+ assert.equal(calls().filter(x=>x.args.includes('+send')).length,0);
 });

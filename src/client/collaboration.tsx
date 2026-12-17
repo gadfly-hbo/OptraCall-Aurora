@@ -1,4 +1,4 @@
-import type {MailContact,MailDraft,MailPreview} from '../shared/agent-mail.ts';
+import {sameMailRecipient,type MailContact,type MailDraft,type MailPreview} from '../shared/agent-mail.ts';
 import {ContactDialog,MailReview,useAgentMail,type AgentMail} from './agent-mail.tsx';
 import {useMarketNotice} from './agent-mail-device.tsx';
 import {MailHistory} from './agent-mail-history.tsx';
@@ -92,7 +92,7 @@ function PrepareDialog({market,mail,c,b,kind,predecessor,onClose,onPrepared,onEd
  const [adding,setAdding]=useState(false),[review,setReview]=useState<{draft:MailDraft;preview:MailPreview}>(),[sync,setSync]=useState(!restored);
  const byMail=localChannel==='direct'||localChannel==='invite',inviting=localChannel==='invite';
  const contacts=mail.view?.contacts.filter(x=>x.enabled)??[];
- const original=priorMail&&contacts.find(x=>x.key===priorMail.key&&x.email===priorMail.email);
+ const original=priorMail&&contacts.find(x=>sameMailRecipient(x,priorMail));
  const contact=contacts.find(x=>x.key===mailKey&&x.rev===mailRevision&&(kind!=='update'||x===original));
  const invalidLine=inviting&&(Array.from(inviteLine).length>80||/[\r\n]/u.test(inviteLine));
  const remote=localChannel==='open'||localChannel==='directed';

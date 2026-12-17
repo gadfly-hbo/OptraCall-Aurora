@@ -33,7 +33,7 @@ export function createAcceptanceCommands(db:DatabaseSync,p:Port):AcceptanceComma
  function mailEligible(d:DeliveryDetail,t:TaskRoot){
   const h=d.delivery.basis.handoffId;
   if(!h||!db.prepare("SELECT 1 FROM sqlite_master WHERE name='agent_mail_records'").get())return true;
-  const assigned=db.prepare("SELECT 1 FROM agent_mail_records WHERE workspace_id=? AND task_id=? AND kind='thread' AND json_extract(payload,'$.handoffId')=?").get(w,t.id,h);
+  const assigned=db.prepare("SELECT 1 FROM agent_mail_records WHERE workspace_id=? AND task_id=? AND ((kind='thread' AND json_extract(payload,'$.handoffId')=?) OR (kind='seal' AND json_extract(payload,'$.mailAuthorization.handoff')=?))").get(w,t.id,h,h);
   return !assigned||!d.supersededBy&&d.delivery.kind==='final'&&p.collaboration.view(w,t.id).adoptedHandoffId===h&&
    !!db.prepare('SELECT 1 FROM task_origins WHERE workspace_id=? AND task_id=?').get(w,t.id);
  }

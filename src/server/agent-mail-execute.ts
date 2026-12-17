@@ -1,3 +1,4 @@
+import {containsResult} from './agent-mail-message.ts';
 import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {parseStrictJson} from './json-input.ts';
@@ -12,7 +13,7 @@ type Seal=(data:string,claim:string,startedAt:number,endedAt:number)=>string;
 // The Host has already verified the device signature, exact grant, mailbox and local policy.
 // Check again against the signed job, including immediately before each conditional write.
 export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnType<typeof miniRunner>,
- grant:Authorization,check:()=>Promise<void>,signal:AbortSignal,sign:Seal){
+ grant:Authorization,check:()=>Promise<void>,signal:AbortSignal,sign:Seal,beforeWrite?:()=>void){
  const a=Object.freeze({...grant});
  const {job,tool,handoff,head}=a,{publisher,anchor}=ch.connection,actor=ch.actor?.id??publisher;
  const current=async(starting=false)=>{
@@ -61,7 +62,7 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
    ensure(event.job===job&&event.handoff===handoff);
    attempted=pending=true;
    const sha=await ch.append(event,parent,data,()=>{
-    ensure(!signal.aborted&&(!starting||Date.now()<a.expiresAt));beforeCommit?.();
+    ensure(!signal.aborted&&(!starting||Date.now()<a.expiresAt));beforeCommit?.();beforeWrite?.();
    });
    expected={sha,parent,event};pending=false;
    return sha;
@@ -131,19 +132,28 @@ type Output={contract?:string;title:string;summary:string;kind:'stage'|'final';b
  name:string;sha256:string;sizeBytes:number;base64:string;
 }[]};
 
+function markedText(text:string):Output{
+ const line=/^【(阶段)?交付】\r?\n/u.exec(text);
+ ensure(line);
+ return {title:'任务成果',summary:line[1]?'指定工具返回的阶段正文':'指定工具返回的最终正文',
+  kind:line[1]?'stage':'final',body:text.slice(line[0].length),files:[]};
+}
+
 function saveDelivery(dir:string,text:string){
  // Only a complete, explicit packet can name files. Malformed declarations never fall back to text.
  const marker=text.replace(/\\u([0-9a-f]{4})/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)));
  const structured=/["']contract["']\s*:\s*["']\s*aurora\.delivery\b/i.test(marker)||
   /["']kind["']\s*:\s*["']\s*stage\b/i.test(marker);
  const data:Output=structured?parseStrictJson(Buffer.from(text)) as Output
-  :{title:'任务成果',summary:'指定工具返回的最终正文',kind:'final',body:text,files:[]};
+  :markedText(text);
  if(structured)ensure(data?.contract==='aurora.delivery/1'&&Object.keys(data).length===6);
  const {title,summary,kind,body}=data;
  ensure(typeof title==='string'&&title.trim()&&title.length<=200&&typeof summary==='string'&&summary.length<=20000&&
   (kind==='stage'||kind==='final')&&typeof body==='string'&&body.trim()&&!body.startsWith('\uFEFF')&&
   [title,summary,body].every(s=>!/[\0\p{Cs}]/u.test(s)));
- ensure(Array.isArray(data.files)&&data.files.length<=64);
+ ensure(!/【(?:阶段交付|交付|补交|承接|进展|进度|提问|澄清|暂停|婉拒|拒绝)】/u.test(body)&&
+  !/^\s*(?:进度|进展|提问|澄清|暂停|婉拒|拒绝)\s*[:：]/u.test(body));
+ ensure(Array.isArray(data.files)&&data.files.length<=64&&(data.files.length||containsResult(body)));
  const seen=new Set(['delivery.json']);
  let total=0;
  const files=data.files.map(f=>{
