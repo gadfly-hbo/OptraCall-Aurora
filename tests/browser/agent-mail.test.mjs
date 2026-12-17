@@ -500,3 +500,35 @@ test('A01 配对独立于本机连接，失败后和超过五分钟的旧证据�
  assert.match(await device.innerText(),/连接状态未知/);
  assert.deepEqual(writes,['check','check','check']);
 });
+
+test('EM03 勾选必需文件后清除上次预览错误，按新选材生成预览，不自动发送',async t=>{
+ const {page,button,open}=await fixture(t);
+ const contact={key:'lan',rev:1,name:'林岚',email:'lan@example.org',github:'',type:'person',enabled:true,preferred:false};
+ const view={from:'sender@example.org',notice:'',contacts:[contact],threads:[]},writes=[];
+ await page.route('**/agent-mail',route=>{
+  if(route.request().method()==='GET')return route.fulfill({json:view});
+  const data=route.request().postDataJSON();writes.push(data);
+  if(!data.draft?.input.contentIds.length)return route.fulfill({status:400,json:{error:{message:'请勾选必需文件：触达明细.csv'}}});
+  return route.fulfill({json:{from:view.from,to:contact.email,subject:'任务委托',body:'完整要求',files:[],token:'review',warnings:[]}});
+ });
+ await open();await page.locator('[name=handoffChannel]').selectOption('direct');
+ await page.getByLabel('协作对象',{exact:true}).selectOption('lan');
+ await page.locator('[name=handoffFile]').setInputFiles({name:'触达明细.csv',mimeType:'text/csv',buffer:Buffer.from('合计,120')});
+ const uploaded=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/api/contents');
+ await button('保全所选原文件').click();
+ const {content}=await (await uploaded).json();
+ assert.equal(content.name,'触达明细.csv');
+ const file=page.locator('[name=handoffContent]'),dialog=page.getByRole('dialog',{name:'确认外发任务'});
+ await file.uncheck();
+ await dialog.getByText(/准确正文、/).waitFor();
+ await button('预览邮件').click();
+ const warning=dialog.getByText('请勾选必需文件：触达明细.csv',{exact:true});
+ await warning.waitFor();
+ await file.check();
+ assert.equal(await warning.count(),0);
+ assert.equal(writes.length,1);
+ await button('预览邮件').click();await page.getByRole('heading',{name:'发送前核对'}).waitFor();
+ assert.deepEqual(writes.map(x=>x.action),['preview','preview']);
+ assert.deepEqual(writes[0].draft.input.contentIds,[]);
+ assert.deepEqual(writes[1].draft.input.contentIds,[content.id]);
+});

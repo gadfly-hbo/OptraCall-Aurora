@@ -155,6 +155,7 @@ function PrepareDialog({market,mail,c,b,kind,predecessor,onClose,onPrepared,onEd
  const alive=useRef(true),generation=useRef(0),abort=useRef<AbortController|null>(null);useEffect(()=>()=>{alive.current=false;abort.current?.abort();c.cancelUpload();},[]);
  const conflict=d.expectedRevision!==v.item.revision||d.expectedCollaborationRevision!==v.revision||d.expectedBriefVersion!==(saved?.version??0);
  function patch(p:Partial<PrepareHandoffInput>){
+  if(byMail&&('contentIds' in p||'referenceKeys' in p))mail.clearPreviewError();
   if('recipient' in p||'expectedBriefVersion' in p){
    setFile(null);
    if(fileControl.current)fileControl.current.value='';
