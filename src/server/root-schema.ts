@@ -1,3 +1,4 @@
+import {AGENT_MAIL_SCHEMA} from './agent-mail-schema.ts';
 import {MARKET_SCHEMA} from './market-schema.ts';
 import {PROVISION_SCHEMA} from './cloud/provision-store.ts';
 import {CLOUD_SCHEMA} from './cloud/connections.ts';
@@ -26,7 +27,7 @@ import { CASE_RECORD_SCHEMA } from './case-record-schema.ts';
 import { TASK_SCHEMA } from './task-schema.ts';
 import {migrateTaskAlignmentSchema} from './task-alignment-schema.ts';
 
-export const SCHEMA_VERSION = 33;
+export const SCHEMA_VERSION = 34;
 export const WORKSPACE_SCHEMA = `CREATE TABLE workspaces (
   singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
   id TEXT NOT NULL UNIQUE CHECK (length(id) > 0),
@@ -217,6 +218,7 @@ export function hasExpectedSchema(db: DatabaseSync, version: number): boolean {
       if(version>=31)reference.exec(MARKET_SCHEMA);
       if(version>=32)reference.exec(KNOWLEDGE_OUTBOUND_SCHEMA);
       if(version>=33)reference.exec(MARKET_SETTINGS_SCHEMA);
+      if(version>=34)reference.exec(AGENT_MAIL_SCHEMA);
       expected.set(version, signature(reference));
     } finally { reference.close(); }
   }

@@ -201,6 +201,7 @@ export interface RootCommands {
   readonly tasks: TaskManagementCommands;
   readonly briefs: BriefCommands;
   readonly collaboration:CollaborationCommands;
+  readonly mailCollaboration:Pick<ReturnType<typeof createCollaborationCommands>,'prepareMail'|'mailFact'|'verifyMarket'>;
   newOperationId(): string;
   createCase(input: CreateCaseInput): RootByKind['case'];
   createProject(input: CreateProjectInput): RootByKind['project'];
@@ -393,6 +394,7 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     workspaceHub(space){scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});},
     mailbox(space){scope(space);return readMailbox({list:(_kind,space)=>{scope(space);return repos.task.list();},fail,tasks:taskManagement,deliveries,collaboration,workspaceHub:space=>{scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});}},createWorkspaceSettings(db,{workspaceId,scope,uuid,text,fail,operation}).read(space).workspace,actor,db);},
     workspaceSearch(space,query){scope(space);return readWorkspaceSearch(db,workspaceId,query,fail);},
+    mailCollaboration:collaboration,
     market:marketStore(db,{workspaceId,actor,collaboration,contents,deliveries,fail}),
     provision:provisionStore(db,{workspaceId,actor,scope,operation,fail,knowledge,collaboration}),
     cloud:cloudConnections(db,{workspaceId,scope,actor,fail,operation}),

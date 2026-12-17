@@ -1,3 +1,7 @@
+import {MailTransportError} from '../../src/server/agent-mail-transport.ts';
+import {deviceKey,sealGrant} from '../../src/server/agent-mail-signature.ts';
+import type {MailMessage,MailTransport} from '../../src/server/agent-mail-transport.ts';
+import type {Thread} from '../../src/server/agent-mail-store.ts';
 import {useLegacyPreferences} from './pre-market-preferences.ts';
 import {test,type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,9 +15,9 @@ import {tmpdir,userInfo} from 'node:os';
 import {join} from 'node:path';
 import {startLocalHost} from '../../src/server/local-host.ts';
 
-async function fixture(t:TestContext,cloudEnvironment:NodeJS.ProcessEnv={}){
+async function fixture(t:TestContext,cloudEnvironment:NodeJS.ProcessEnv={},mailTransport?:MailTransport){
  const dataDir=mkdtempSync(join(tmpdir(),'aurora-backup-'));
- const options={dataDir,port:0,cloudEnvironment,modelEnvironment:{}};
+ const options={dataDir,port:0,cloudEnvironment,modelEnvironment:{},...(mailTransport?{mailTransport}:{})};
  let host=await startLocalHost(options);
  t.after(async()=>{await host.close();rmSync(dataDir,{recursive:true,force:true});});
  const w=host.workspace.id;
@@ -330,5 +334,160 @@ test('MARKET restores an exact schema 32 backup with original preferences and re
  assert.deepEqual((await fetch(f.host.origin+'/api/operations/'+request.operationId).then(r=>r.json())).item,original);
  const value=await fetch(f.host.origin+'/api/workspace/local-settings').then(r=>r.json());
  assert.equal(value.channel,'manual');assert.equal(value.revision,1);
- assert.equal((await fetch(f.host.origin+'/api/health').then(r=>r.json())).storage.schemaVersion,33);
+ assert.equal((await fetch(f.host.origin+'/api/health').then(r=>r.json())).storage.schemaVersion,34);
+});
+
+function mailArchive(file:Buffer,path:string,sql:string,schema=34){
+ const offset=44+file.readUInt32BE(8);
+ const manifest=JSON.parse(file.subarray(44,offset).toString());
+ const end=offset+manifest.files[0].size;
+ writeFileSync(path,file.subarray(offset,end));
+ const db=new DatabaseSync(path);
+ try {db.exec(sql);} finally {db.close();}
+ const data=readFileSync(path);
+ manifest.schema=schema;
+ manifest.files[0].size=data.length;manifest.files[0].sha=createHash('sha256').update(data).digest('hex');
+ const header=Buffer.from(file.subarray(0,44)),m=Buffer.from(JSON.stringify(manifest));
+ header.writeUInt32BE(m.length,8);createHash('sha256').update(m).digest().copy(header,12);
+ return Buffer.concat([header,m,data,file.subarray(end)]);
+}
+
+test('Agent Mail restores an exact pre-mail archive and refuses it once mail history exists',async t=>{
+ const f=await fixture(t),item=f.add('迁移前保留的记录');
+ const prior=mailArchive(await f.download(),join(f.dataDir,'pre-mail.sqlite'),'DROP TABLE agent_mail_records;PRAGMA user_version=33;',33);
+ const preview=await f.preview(prior);
+ assert.equal(preview.schema,33);
+ assert.equal((await f.confirm(prior,preview.token)).status,200);
+ await f.reopen();
+ assert.deepEqual(f.host.management.get('case',f.w,item.id),item);
+ const active=new DatabaseSync(join(f.dataDir,'restored-'+preview.token,'aurora.sqlite'));
+ try {
+  assert.equal(active.prepare('PRAGMA user_version').get()!.user_version,34);
+  const key=randomUUID();
+  active.prepare("INSERT INTO agent_mail_records VALUES(?,?,'contact',?,NULL,?)").run(f.w,'local:'+userInfo().uid,key,JSON.stringify({key}));
+ } finally { active.close(); }
+ assert.equal((await f.post('preview',prior)).status,409);
+});
+
+async function mailFixture(t:TestContext,lost=false,cancelledInvite=false){
+ const inbox:MailMessage[]=[],from='host@example.org',to='peer@example.net';
+ let subject='',sends=0;
+ const f=await fixture(t,{},{
+  async me(){return from;},async list(dir){return dir==='inbox'?inbox:[];},
+  async send(x){subject=x.subject;sends++;if(cancelledInvite&&sends===1)throw new MailTransportError('offline',true);if(lost)throw Error('lost');},
+  async read(id){return inbox.find(m=>m.id===id)!;},async download(){return Buffer.from('A,2');}
+ });
+ const {id:task}=f.host.management.createTask({workspaceId:f.w,operationId:randomUUID(),caseId:null,name:'核对回执',initialBrief:{body:'交付数量，核对合成总计。',references:[],providedBy:'合成'}});
+ const before=await f.download();
+ async function mail(x:object){
+  const r=await fetch(f.host.origin+'/api/tasks/'+task+'/agent-mail',{method:'POST',
+   headers:{Origin:f.host.origin,'X-Aurora-Request':'1','Content-Type':'application/json'},
+   body:JSON.stringify({workspaceId:f.w,operationId:randomUUID(),...x})});
+  assert.equal(r.status,200);return r.json();
+ }
+ const value={key:'',name:'收件人',email:to,github:'',enabled:true,preferred:false,type:'person',rev:0};
+ const c=(await mail({action:'save',value})).contacts[0];
+ await mail({action:'check'});
+ const bytes=Buffer.from('核对材料');
+ const {content}=await f.host.contents.save({workspaceId:f.w,operationId:randomUUID(),name:'原件.txt',sizeBytes:bytes.length,
+  sha256:createHash('sha256').update(bytes).digest('hex'),mediaType:'text/plain',representation:{kind:'original_bytes'}},bytes);
+ const v=f.host.management.collaboration.view(f.w,task);
+ const draft={mode:'direct',contact:c.key,rev:c.rev,sync:false,line:'',input:{workspaceId:f.w,id:task,operationId:randomUUID(),
+  expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,expectedBriefVersion:1,kind:'initial',predecessorId:null,
+  recipient:to,visibility:'restricted',publicSummary:'',referenceKeys:[],contentIds:[content.id],requirementsConfirmed:true,note:''}};
+ if(cancelledInvite){
+  const invite={mode:'invite',contact:c.key,rev:c.rev,sync:false,line:'欢迎协作'};
+  const send=async()=>mail({action:'send',draft:invite,token:(await mail({action:'preview',draft:invite})).token});
+  const old=(await send()).threads[0];
+  assert.equal(old.entries[0].status,'failed');
+  await mail({action:'cancel',thread:old.key,entry:old.entries[0].key,message:'确认尚未发出'});
+  const next=await send();assert.equal(next.threads.length,2);
+ }
+ const {token}=await mail({action:'preview',draft});
+ const key=(await mail({action:'send',draft,token})).threads[0].key;
+ async function receive(body:string,attach=false){
+  inbox.push({id:randomUUID(),from:to,to:[from],subject:'Re: '+subject,time:Date.now(),body,messageId:null,references:[],replyTo:null,
+   attachments:attach?[{id:'file',name:'结果.csv',size:3}]:[]});
+  const entry=(await mail({action:'sync',thread:key})).threads[0].entries.at(-1);
+  await mail({action:'confirm',entry:entry.key,thread:key,message:'合成测试独立核对'});
+ }
+ return {f,task,before,key,receive,sends:()=>sends};
+}
+
+test('Agent Mail backup keeps owner and operation history, including pending results',async t=>{
+ const {f,task,before,key}=await mailFixture(t,true);
+ const actor='local:'+userInfo().uid;
+ const db=new DatabaseSync(join(f.dataDir,'aurora.sqlite'));
+ try {
+  const initial=JSON.parse(String(db.prepare("SELECT payload FROM agent_mail_records WHERE kind='thread'").get()!.payload)) as Thread;
+  assert.equal(initial.entries[0]!.status,'unknown');
+  const exact=await f.download();
+  assert.equal((await f.preview(exact)).schema,34);
+  assert.equal((await f.post('preview',before)).status,409);
+  db.prepare("UPDATE agent_mail_records SET payload=? WHERE kind='thread'").run(JSON.stringify({...initial,status:'结果待人工核对'}));
+  assert.equal((await f.post('preview',exact)).status,409);
+  db.exec("UPDATE agent_mail_records SET actor='local:other' WHERE kind='thread'");
+  assert.equal((await f.post('export')).status,422);
+  for(const payload of ['[]','bad',JSON.stringify({key,task:randomUUID()}),JSON.stringify({task,key:randomUUID()})]) {
+   db.prepare("UPDATE agent_mail_records SET actor=?,payload=? WHERE kind='thread'").run(actor,payload);
+   assert.equal((await f.post('export')).status,422);
+  }
+ } finally { db.close(); }
+});
+
+test('Agent Mail validates the original handoff, recipient, applied result, file and allowed actions before restore',async t=>{
+ const {f,receive,sends}=await mailFixture(t);
+ await receive('【承接】');await receive('【交付】合成结果',true);
+ const prior=await f.download();
+ const forged=mailArchive(prior,join(f.dataDir,'forged.sqlite'),"UPDATE agent_mail_records SET payload=json_set(payload,'$.autoReceive',1) WHERE kind='thread'");
+ assert.equal((await f.post('preview',forged)).status,422);
+ const db=new DatabaseSync(join(f.dataDir,'aurora.sqlite'));
+ try {
+  const raw=String(db.prepare("SELECT payload FROM agent_mail_records WHERE kind='thread'").get()!.payload);
+  const write=db.prepare("UPDATE agent_mail_records SET payload=? WHERE kind='thread'");
+  const changes:((v:Thread)=>void)[]=[
+   v=>{Object.assign(v.entries[0]!,{recorded:'confirmed'});},v=>{v.handoffId=randomUUID();},v=>{v.contact.email='other@example.org';},v=>{v.version++;},
+   v=>{v.entries[0]!.files[0]!.text='改稿';},v=>{v.entries[0]!.files.pop();},v=>{v.entries[2]!.deliveryId=randomUUID();},
+   v=>{v.entries[2]!.files[0]!.contentId=randomUUID();},v=>{v.entries[2]!.files[0]!.name='../file';},
+   v=>{v.entries[1]!.kind='婉拒';v.entries[1]!.body='【婉拒】';},v=>{v.entries[2]!.body='【交付】伪造正文';},v=>{v.entries[2]!.files=[];},v=>{v.entries[2]!.actions=['retry'];},
+   v=>{Object.assign(v,{autoReceive:true});},v=>{Object.assign(v.contact,{privateKey:'synthetic'});},
+  ];
+  for(const change of changes){
+   const value=JSON.parse(raw) as Thread;
+   change(value);write.run(JSON.stringify(value));
+   const r=await f.post('export');await r.arrayBuffer();assert.equal(r.status,422);
+  }
+  write.run(raw);
+ } finally {db.close();}
+ const preview=await f.preview(prior);
+ assert.equal((await f.confirm(prior,preview.token)).status,200);
+ await f.reopen();assert.equal(sends(),1);
+});
+
+test('Agent Mail keeps explicitly cancelled unsent invitations alongside the subsequent contact',async t=>{
+ const {f,sends}=await mailFixture(t,false,true);
+ const prior=await f.download();
+ assert.equal((await f.preview(prior)).schema,34);
+ assert.equal(sends(),3);
+});
+
+test('Agent Mail rejects a changed authorization despite a syntactically valid signature and keeps a genuine historical package',async t=>{
+ const f=await fixture(t),r=f.host.management;
+ const task=r.createTask({workspaceId:f.w,operationId:randomUUID(),caseId:null,name:'定向委托',initialBrief:{body:'验收与交付',references:[],providedBy:''}});
+ const route={publisher:1,anchor:'a'.repeat(40),repositoryId:'ID',repo:'owner/private',login:'owner'};
+ const pending=await r.market.publish({
+  connection:route,async verify(){throw Error('offline');},async lookup(){return 1;},async read(){return [];},
+  async append(){throw Error('unexpected');},async download(){throw Error('unexpected');},
+ },{workspaceId:f.w,id:task.id,operationId:randomUUID(),expectedRevision:task.revision,expectedBriefVersion:1,
+  expectedCollaborationRevision:0,kind:'initial',predecessorId:null,recipient:'owner',visibility:'restricted',publicSummary:'',
+  referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''},'directed',
+  sealGrant(deviceKey(),deviceKey().publicKey,route,'codex',Date.now(),randomUUID()));
+ assert.equal(pending.intent?.state,'pending');
+ assert.equal((await f.preview(await f.download())).schema,34);
+ const db=new DatabaseSync(join(f.dataDir,'aurora.sqlite'));
+ try{
+  db.exec("UPDATE agent_mail_records SET payload=json_set(payload,'$.mailAuthorization.tool','qoder') WHERE kind='seal'");
+  const r=await f.post('export');await r.arrayBuffer();
+  assert.equal(r.status,422);
+ }finally{db.close();}
 });

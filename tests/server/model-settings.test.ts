@@ -61,5 +61,5 @@ test('O06 v26 with saved preferences and receipt migrates additively',t=>{
  assert.deepEqual(a.operationResult(w,op),saved);assert.equal(a.localSettings.read(w).assistant,saved.assistant);
  assert.equal(a.modelSettings.read(),null);
  const check=new DatabaseSync(join(dir,'aurora.sqlite'),{readOnly:true});t.after(()=>check.close());
- assert(hasExpectedSchema(check,33));assert.deepEqual(check.prepare('PRAGMA foreign_key_check').all(),[]);
+ assert(hasExpectedSchema(check,34));assert.deepEqual(check.prepare('PRAGMA foreign_key_check').all(),[]);
 });

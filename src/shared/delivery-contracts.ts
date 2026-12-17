@@ -72,6 +72,6 @@ export interface DeliveryCommands {
  caseFacts(workspaceId:string,caseId:string):CaseDeliveries;
  list(workspaceId:string,taskId:string):DeliveryDirectory;
  detail(workspaceId:string,taskId:string,deliveryId:string,version:number,options?:{signal?:AbortSignal}):Promise<DeliveryDetail>;
- receive(input:DeliveryReceiveInput,options?:{signal?:AbortSignal}):Promise<DeliveryReceipt>;
+ receive(input:DeliveryReceiveInput,options?:{signal?:AbortSignal;beforeCommit?:()=>void}):Promise<DeliveryReceipt>;
  repair(input:DeliveryRepairInput,options?:{signal?:AbortSignal}):Promise<DeliveryReceipt>;
 }

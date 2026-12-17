@@ -1,3 +1,5 @@
+import {mailRecords} from './agent-mail-store.ts';
+import {AGENT_MAIL_SCHEMA} from './agent-mail-schema.ts';
 import {MARKET_SCHEMA} from './market-schema.ts';
 import {PROVISION_SCHEMA} from './cloud/provision-store.ts';
 import {CLOUD_SCHEMA} from './cloud/connections.ts';
@@ -49,6 +51,7 @@ export interface WorkspaceStore {
   readonly workspace: WorkspaceInfo;
   readonly available: boolean;
   /** Trusted Host composition only; never populated from HTTP request fields. */
+  mailForActor(actor:LocalActor):ReturnType<typeof mailRecords>;
   forActor(actor: LocalActor): RootCommands;
   contentsForActor(actor:LocalActor):ContentCommands;
   packagesForActor(actor:LocalActor):PackageMaterialCommands;
@@ -124,7 +127,7 @@ function readWorkspace(database: DatabaseSync): WorkspaceInfo {
 
 export function validateDatabase(database: DatabaseSync): { version: number; workspace: WorkspaceInfo } {
   const version = Number(database.prepare('PRAGMA user_version').get()?.user_version);
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, SCHEMA_VERSION].includes(version)) throw new StorageInitializationError('Unsupported Aurora schema version.');
   if (database.prepare('PRAGMA application_id').get()?.application_id !== APPLICATION_ID) {
     throw new StorageInitializationError('Existing database is not an Aurora storage database.');
   }
@@ -223,6 +226,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
           if(version<31)database.exec(MARKET_SCHEMA);
           if(version<32)database.exec(KNOWLEDGE_OUTBOUND_SCHEMA);
           if(version<33)database.exec(MARKET_SETTINGS_SCHEMA);
+          if(version<34)database.exec(AGENT_MAIL_SCHEMA);
           database.exec(`PRAGMA application_id = ${APPLICATION_ID}`);
           database.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
         }
@@ -248,6 +252,7 @@ export function openWorkspaceStore(dataDir: string): WorkspaceStore {
         if (closed) throw new StorageInitializationError('Aurora storage is closed.');
         return createRootCommands(openedDatabase, workspace.id, actor,createContentCommands(openedDatabase,workspace.id,actor,dataDir));
       },
+      mailForActor(actor){return mailRecords(openedDatabase,workspace.id,actor.id);},
       receptionsForActor(actor){if(closed)throw new StorageInitializationError('Workspace store is closed.');const contents=createContentCommands(openedDatabase,workspace.id,actor,dataDir),root=createRootCommands(openedDatabase,workspace.id,actor,contents),materials=createPackageMaterialCommands(openedDatabase,workspace.id,actor,contents,root.knowledge.sources);return createKnowledgeReception(openedDatabase,workspace.id,actor,materials,root.knowledge);},
       packagesForActor(actor){if(closed)throw new StorageInitializationError('Workspace store is closed.');const contents=createContentCommands(openedDatabase,workspace.id,actor,dataDir),root=createRootCommands(openedDatabase,workspace.id,actor,contents);return createPackageMaterialCommands(openedDatabase,workspace.id,actor,contents,root.knowledge.sources);},
       contentsForActor(actor){

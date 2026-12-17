@@ -1,6 +1,5 @@
-import {closeSync,constants,fstatSync,lstatSync,openSync,readSync,realpathSync} from 'node:fs';
+import {launcherSetting} from './launcher-setting.ts';
 import type {Issue,IssuePort} from './market-issue.ts';
-import {join} from 'node:path';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {parseStrictJson} from './json-input.ts';
@@ -19,20 +18,7 @@ export interface Channel {
 // Product-only instance metadata. Keys stay with the logged-in GitHub CLI user.
 export function productMarket(dataDir:string,env:NodeJS.ProcessEnv){
  if(env.AURORA_MARKET_CONNECTION!==undefined)return env.AURORA_MARKET_CONNECTION;
- const dir=join(dataDir,'launcher'),file=join(dir,'market.json');
- try{
-  if(!lstatSync(file,{throwIfNoEntry:false}))return undefined;
-  const parent=lstatSync(dir),uid=process.getuid?.();
-  ensure(realpathSync(dir)===dir&&parent.isDirectory()&&parent.uid===uid&&(parent.mode&0o022)===0);
-  const fd=openSync(file,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
-  try{
-   const stat=fstatSync(fd);
-   ensure(stat.isFile()&&stat.uid===uid&&stat.nlink===1&&(stat.mode&0o777)===0o600&&stat.size>0&&stat.size<=4096);
-   const bytes=Buffer.alloc(stat.size);
-   ensure(readSync(fd,bytes)===stat.size);
-   return bytes.toString('utf8');
-  }finally{closeSync(fd);}
- }catch{return 'invalid';}
+ return launcherSetting(dataDir,'market.json');
 }
 export function connectionFrom(env:NodeJS.ProcessEnv):MarketConnection|null{
  if(!env.AURORA_MARKET_CONNECTION)return null;
@@ -247,6 +233,7 @@ function channel(connection:MarketConnection,actor:{login:string;id:number},requ
    let id=r.ref?.id;
    if(!id){
     ensure(head===anchor&&(event.kind==='publish'||event.kind==='cancel'));
+    beforeCommit?.();
     const created=await request('graphql',{query:'mutation($input:CreateRefInput!){createRef(input:$input){ref{id}}}',variables:{input:{repositoryId,name:ref,oid:anchor}}});
     id=created.data.createRef.ref.id;
    }else ensure(head===r.ref.target.oid);

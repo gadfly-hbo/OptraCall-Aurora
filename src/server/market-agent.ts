@@ -5,7 +5,7 @@ import {parseStrictJson} from './json-input.ts';
 import type {AgentChannel} from './market-github.ts';
 import {contract,digest,ensure,replayMarket,uuid,type MarketEvent,type SignedEvent} from './market-protocol.ts';
 
-export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
+export function marketAgent(ch:AgentChannel,root:string,clock=Date.now,seal?:(raw:string)=>string,loadProposal=true){
  const {publisher,anchor}=ch.connection;
  const actor=ch.actor??{id:publisher,login:ch.connection.login};
  const identity=actor.id===publisher?ch.connection:{...ch.connection,worker:actor.id};
@@ -110,7 +110,7 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
   return {input:usable?await input(dir,usable):null,output:usable?directory(dir,'output-'+usable.sha):null,
    job,title:current?.event.message,head:state.head,owned,started:state.started,
    until:state.until,stopping:state.stopping,offer:state.offer,
-   proposedInput:usable&&state.offer?await input(dir,rows.find(r=>r.event.handoff===state.offer&&r.event.kind==='propose')!):null,
+   proposedInput:loadProposal&&usable&&state.offer?await input(dir,rows.find(r=>r.event.handoff===state.offer&&r.event.kind==='propose')!):null,
    pending:pending?{agent:pending.agent,kind:pending.event.kind,operation:pending.event.operation}:null,
    events:rows.map(({event:e,sha,at})=>({sha,at,kind:e.kind,operation:e.operation,message:e.message}))};
  }
@@ -147,6 +147,7 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now){
     if(kind==='deliver'){
      ensure(!state.offer);
      data=saved?saved.data:delivery(directory(dir,'output-'+current.sha));
+     if(!saved&&seal)data=seal(data!);
      ensure(data&&Buffer.byteLength(data)<980000);
      ensure(!rows.some(r=>r.event.handoff===handoff&&r.event.kind==='deliver'&&r.event.digest===digest(data!)));
     }

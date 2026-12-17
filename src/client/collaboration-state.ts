@@ -57,7 +57,9 @@ export function useCollaborationDraft<T extends CollaborationInput>(actorId:stri
  // Old preparation drafts predate the local channel hint. Keep their original manual path.
  if('localChannel' in initial&&v.record(x)){
   if(!('localChannel' in x))x.localChannel='manual';
-  if(!['manual','copy','open','directed'].includes(String(x.localChannel)))throw Error();
+  if(!['manual','copy','open','directed','direct','invite'].includes(String(x.localChannel)))throw Error();
+  if(!('mailKey' in x))Object.assign(x,{mailKey:'',mailRevision:0,inviteLine:''});
+  if(x.localChannel==='direct'||x.localChannel==='invite')Object.assign(x,{contentIds:[],referenceKeys:[]});
  }
  if(!v.record(x)||Object.keys(x).sort().join()!==Object.keys(initial).sort().join()||Object.keys(initial).some(k=>{const a=initial[k as keyof T],b=x[k];return a===null?b!==null&&(k==='occurredAt'?!v.str(b):!v.id(b)):Array.isArray(a)?!Array.isArray(b)||b.some(y=>!v.str(y)):typeof a!==typeof b;})||x.workspaceId!==initial.workspaceId||x.id!==initial.id||!v.id(x.operationId))throw Error();return {...x,...('requirementsConfirmed' in x?{requirementsConfirmed:false}:{})} as unknown as T;}catch{queueMicrotask(()=>setBad(true));return initial;}});
  function change(patch:Partial<T>){setDraft(old=>{const next={...old,...patch};try{if(bad||!tab)throw Error();localStorage.setItem(key,JSON.stringify(next));}catch{setBad(true);}return next;});}

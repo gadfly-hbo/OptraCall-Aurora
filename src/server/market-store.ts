@@ -1,6 +1,6 @@
 import type {DatabaseSync} from 'node:sqlite';
 import type {LocalActor} from '../shared/root-contracts.ts';
-import type {HandoffSnapshot,PrepareHandoffInput} from '../shared/collaboration-contracts.ts';
+import type {Handoff,HandoffSnapshot,PrepareHandoffInput} from '../shared/collaboration-contracts.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
 import type {DeliveryCommands,DeliveryMaterialInput} from '../shared/delivery-contracts.ts';
 import type {createCollaborationCommands} from './collaboration-commands.ts';
@@ -12,6 +12,48 @@ import {parseStrictJson} from './json-input.ts';
 type Port={workspaceId:string;actor:LocalActor;collaboration:ReturnType<typeof createCollaborationCommands>;deliveries:DeliveryCommands;
  contents:ContentCommands|undefined;fail(code:'INVALID_INPUT'|'OPERATION_CONFLICT'|'STORAGE_UNKNOWN'):never};
 type Intent={checked_at:string|null;actor_id:string;task_id:string;operation:string;connection:string;request_hash:string;parent:string;event:string;state:string};
+export type MarketMail={seal:(h:Handoff,base:string,event:MarketEvent,parent:string)=>string};
+type AuthorizeSeal=(authorization:Record<string,unknown>)=>boolean;
+type Intake={head:string;valid:()=>boolean};
+type Seal={key:string;task:string;mailAuthorization:Record<string,unknown>};
+
+// Storage checks the exact signed envelope. The paired recipient verifies the device signature.
+export function validateMarketSeal(value:unknown,event:MarketEvent,parent:string,route:MarketConnection){
+ const seal=value as Seal;
+ ensure(seal&&Object.keys(seal).sort().join(',')==='key,mailAuthorization,task'&&
+  seal.key===event.operation&&seal.task===event.job&&['publish','replace'].includes(event.kind)&&event.target!==null);
+ const a=seal.mailAuthorization;
+ ensure(a&&Object.keys(a).sort().join(',')==='authorizationId,confirmedAt,device,digest,expiresAt,handoff,issuer,job,operation,parent,publisher,repositoryId,root,signature,target,tool,v');
+ ensure(a.v===1&&a.root===route.anchor&&a.repositoryId===route.repositoryId&&a.publisher===route.publisher&&
+  a.target===event.target&&a.job===event.job&&a.handoff===event.handoff&&a.operation===event.operation&&a.parent===parent);
+ ensure(uuid(a.authorizationId)&&(a.tool==='codex'||a.tool==='qoder')&&
+  [a.digest,a.device,a.issuer].every(s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)));
+ ensure(typeof a.signature==='string'&&/^[\w-]{86}$/.test(a.signature)&&Buffer.from(a.signature,'base64url').toString('base64url')===a.signature);
+ ensure(typeof a.confirmedAt==='number'&&Number.isSafeInteger(a.confirmedAt)&&a.confirmedAt>0&&
+  a.expiresAt===a.confirmedAt+7_200_000&&Number.isSafeInteger(a.expiresAt));
+ return {mailAuthorization:a,confirmedAt:a.confirmedAt,expiresAt:a.expiresAt as number};
+}
+
+function sealedData(data:string,seal:ReturnType<typeof validateMarketSeal>){
+ ensure(seal.mailAuthorization.digest===digest(data));
+ const packet=JSON.stringify({...JSON.parse(data),mailAuthorization:seal.mailAuthorization});
+ ensure(Buffer.byteLength(packet)<980000);
+ return packet;
+}
+
+export async function marketPackageData(w:string,contents:ContentCommands|undefined,snapshot:HandoffSnapshot){
+ const files=[];
+ let total=0;
+ for(const item of snapshot.contents){
+  total+=item.sizeBytes;ensure(total<=700000&&contents);
+  const {bytes}=await contents.read(w,item.id);ensure(digest(bytes)===item.sha256);
+  files.push({name:item.name,sha256:item.sha256,sizeBytes:item.sizeBytes,base64:Buffer.from(bytes).toString('base64')});
+ }
+ const data=JSON.stringify({title:snapshot.task.name,version:snapshot.brief.version,body:snapshot.brief.body,
+  references:snapshot.references,materials:(snapshot.materials??[]).map(({title,versionLabel,range,sourceFingerprint,body,bodySha256})=>({title,versionLabel,range,sourceFingerprint,body,bodySha256})),files});
+ ensure(Buffer.byteLength(data)<980000);return data;
+}
+
 export type MarketAction='stop'|'withdraw'|'resend'|'clarify'|'reply';
 export function marketStore(db:DatabaseSync,p:Port){
  const {workspaceId:w,actor,collaboration:c,contents}=p;
@@ -89,33 +131,33 @@ export function marketStore(db:DatabaseSync,p:Port){
   db.prepare('UPDATE market_intents SET checked_at=? WHERE workspace_id=? AND task_id=?').run(now,w,id);
   return view(id);
  }
- async function packageData(snapshot:HandoffSnapshot){
-  const files=[];
-  let total=0;
-  for(const item of snapshot.contents){
-   total+=item.sizeBytes;ensure(total<=700000&&contents);
-   const {bytes}=await contents.read(w,item.id);ensure(digest(bytes)===item.sha256);
-   files.push({name:item.name,sha256:item.sha256,sizeBytes:item.sizeBytes,base64:Buffer.from(bytes).toString('base64')});
-  }
-  const data=JSON.stringify({title:snapshot.task.name,version:snapshot.brief.version,body:snapshot.brief.body,
-   references:snapshot.references,materials:(snapshot.materials??[]).map(({title,versionLabel,range,sourceFingerprint,body,bodySha256})=>({title,versionLabel,range,sourceFingerprint,body,bodySha256})),files});
-  ensure(Buffer.byteLength(data)<980000);return data;
- }
- async function send(ch:Channel,id:string,operation:string){
+ async function send(ch:Channel,id:string,operation:string,authorizeSeal?:AuthorizeSeal){
   const route=check(ch,id),op=original(id,operation);
   ensure(op&&op.actor_id===actor.id&&op.connection===canonical(route));
   if(op.state==='confirmed'||op.state==='cancelled'||op.state==='conflict')return view(id);
   const {event:e,cancelling}=decode(op);ensure(!cancelling);
   if(op.state==='unknown'&&!op.checked_at)return refresh(ch,id);
   const h=c.handoff(w,id,e.handoff).handoff;
-  const data=e.digest?await packageData(h.snapshot):undefined;
+  let data=e.digest?await marketPackageData(w,contents,h.snapshot):undefined;
+  let seal:ReturnType<typeof validateMarketSeal>|undefined;
+  if(data){
+   const row=db.prepare("SELECT payload FROM agent_mail_records WHERE workspace_id=? AND actor=? AND kind='seal' AND id=? AND task_id=?").get(w,actor.id,operation,id);
+   if(row){
+    seal=validateMarketSeal(parseStrictJson(Buffer.from(String(row.payload))),e,op.parent,route);
+    data=sealedData(data,seal);
+   }
+  }
   ensure(!data||digest(data)===e.digest);
   try{await refresh(ch,id);}catch{return view(id);}
   if(pending(id)?.operation!==operation)return view(id);
-  if(e.kind==='publish'&&e.target!==null)ensure(await ch.lookup(h.recipient)===e.target);
+  if((e.kind==='publish'||seal)&&e.target!==null)ensure(await ch.lookup(h.recipient)===e.target);
   const verify=e.digest?await c.verifyMarket(h):null;
+  const beforeCommit=()=>{
+   if(seal)ensure(seal.confirmedAt<=Date.now()&&Date.now()<seal.expiresAt&&authorizeSeal?.(seal.mailAuthorization)===true);
+  };
   runTransaction(db,()=>{
    verify?.();
+   beforeCommit();
    const v=c.view(w,id);
    if(data)ensure(v.handoffs.at(-1)?.id===h.id&&v.item.name===h.snapshot.task.name);
    const s=replay(id,route,history(id));
@@ -125,34 +167,46 @@ export function marketStore(db:DatabaseSync,p:Port){
    if(e.kind==='resend')ensure(!s.stopping);
    ensure(db.prepare("UPDATE market_intents SET state='unknown',checked_at=NULL WHERE operation=? AND state=?").run(operation,op.state).changes===1);
   },p.fail);
-  try{await ch.append(e,op.parent,data);return await refresh(ch,id);}catch{return view(id);}
+  try{await ch.append(e,op.parent,data,beforeCommit);return await refresh(ch,id);}catch{return view(id);}
  }
- async function publish(ch:Channel,input:PrepareHandoffInput,mode:'open'|'directed'){
+ async function publish(ch:Channel,input:PrepareHandoffInput,mode:'open'|'directed',mail?:MarketMail,authorizeSeal?:AuthorizeSeal){
   const {id,operationId:operation}=input;
   ensure(uuid(id)&&uuid(operation)&&input.workspaceId===w&&['open','directed'].includes(mode)&&input.visibility==='restricted');
-  const route=check(ch,id),hash=digest(canonical({input,mode})),prior=original(id,operation);
+  const route=check(ch,id),hash=digest(canonical(mail?{input,mode,mail:true}:{input,mode})),prior=original(id,operation);
   if(prior){ensure(prior.request_hash===hash);return view(id);}
   ensure(!pending(id));
   const state=replay(id,route,history(id));
   const editing=input.kind==='update';
   const kind=editing?(state.worker?'propose':'replace'):'publish';
+  if(mail)ensure(mode==='directed'&&kind!=='propose');
   if(editing)ensure(state.active===input.predecessorId&&!!state.active&&!state.stopping&&!state.offer&&(!state.worker||Date.now()<state.until));
   else ensure(!state.active);
   let target=editing?state.worker??state.target:null;
   if(!editing&&mode==='directed'){
    target=await ch.lookup(input.recipient.trim());ensure(Number.isSafeInteger(target)&&target>0);
   }
+  if(mail&&editing)ensure(target!==null&&await ch.lookup(input.recipient.trim())===target);
   ensure((mode==='open')===(input.recipient==='开放领取'));
-  const preview=await c.preview(input),data=await packageData(preview.snapshot);
+  const preview=await c.preview(input),data=await marketPackageData(w,contents,preview.snapshot);
   await c.prepareMarket(input,{},(h,v)=>{
    ensure(!v.priorHistoryUnknown&&(!v.currentHandoffId||v.currentHandoffId===state.active));
    ensure(canonical(h.snapshot)===canonical(preview.snapshot));
    const event:MarketEvent={contract,job:id,operation,handoff:h.id,kind,attempt:state.attempt,target,
     message:h.snapshot.task.name.slice(0,200),digest:digest(data)};
+   if(mail){
+    const packet=mail.seal(structuredClone(h),data,{...event},state.head);
+    ensure(typeof packet==='string'&&Buffer.byteLength(packet)<980000);
+    const {mailAuthorization}=parseStrictJson(Buffer.from(packet)) as Seal;
+    const seal={key:operation,task:id,mailAuthorization};
+    const checked=validateMarketSeal(seal,event,state.head,route);
+    ensure(checked.confirmedAt<=Date.now()&&Date.now()<checked.expiresAt&&packet===sealedData(data,checked));
+    db.prepare("INSERT INTO agent_mail_records VALUES(?,?,'seal',?,?,?)").run(w,actor.id,operation,id,JSON.stringify(seal));
+    event.digest=digest(packet);
+   }
    enqueue(ch,event,state.head,hash);
   });
   ensure(original(id,operation)?.request_hash===hash);
-  return send(ch,id,operation);
+  return send(ch,id,operation,authorizeSeal);
  }
  function cancel(id:string,operation:string){
   c.view(w,id);
@@ -183,21 +237,36 @@ export function marketStore(db:DatabaseSync,p:Port){
   enqueue(ch,{contract,job:id,operation,handoff:s.active,kind,attempt:s.attempt,target:null,message,digest:null,...response},head,hash);
   return send(ch,id,operation);
  }
- async function receive(ch:Channel,id:string,operation:string){
-  check(ch,id);
+ async function receive(ch:Channel,id:string,operation:string,intake?:Intake){
+  const route=check(ch,id);
   const row=history(id).find(r=>r.event.operation===operation);
   ensure(contents&&row?.event.kind==='deliver');
   const localId=receiptId(row,'delivery');
   const saved=()=>db.prepare('SELECT delivery_id FROM delivery_versions WHERE workspace_id=? AND task_id=? AND operation_id=?').get(w,id,localId);
   if(saved())return view(id);
+  const beforeCommit=()=>{
+   if(!intake)return;
+   ensure(intake.valid()&&!pending(id));
+   const state=replay(id,route,history(id)),v=c.view(w,id),handoff=row.event.handoff;
+   ensure(state.head===intake.head&&state.active===handoff&&state.worker===row.actor&&state.started&&!state.offer&&!state.stopping&&
+    v.adoptedHandoffId===handoff&&v.currentHandoffId===handoff&&!['done','terminated'].includes(v.item.status));
+   ensure(!db.prepare(`SELECT 1 FROM delivery_gaps g JOIN delivery_versions d USING(workspace_id,task_id,delivery_id,version)
+    WHERE g.workspace_id=? AND g.task_id=? AND d.handoff_id=? LIMIT 1`).get(w,id,handoff));
+  };
+  beforeCommit();
   await ch.verify();
   const data=await ch.download(row);ensure(digest(data)===row.event.digest&&Buffer.byteLength(data)<980000);
   const info=parseStrictJson(Buffer.from(data)) as {title:string;summary:string;kind:'stage'|'final';body:string;files:{name:string;sha256:string;sizeBytes:number;base64:string}[]};
   ensure(typeof info.title==='string'&&info.title.trim()&&info.title.length<=200&&typeof info.summary==='string'&&info.summary.length<=20000&&['stage','final'].includes(info.kind));
   ensure(typeof info.body==='string'&&info.body.trim()&&Array.isArray(info.files)&&info.files.length<=64);
+  if(intake){
+   ensure(intake.valid());
+   await refresh(ch,id);
+   beforeCommit();
+  }
   const materials:DeliveryMaterialInput[]=[];
   const save=async(name:string,bytes:Buffer,body:boolean)=>{
-   ensure(contents);
+   ensure(contents&&(!intake||intake.valid()));
    const result=await contents.save({workspaceId:w,operationId:receiptId(row,'material-'+materials.length),name,sha256:digest(bytes),sizeBytes:bytes.length,
     mediaType:body?'text/plain':'application/octet-stream',representation:body?{kind:'text',coverage:'full'}:{kind:'original_bytes'}},bytes);
    materials.push({kind:body?'body':'file',contentId:result.content.id,required:true});
@@ -215,7 +284,7 @@ export function marketStore(db:DatabaseSync,p:Port){
   const v=c.view(w,id);
   await p.deliveries.receive({workspaceId:w,taskId:id,operationId:localId,expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,
    title:info.title,kind:info.kind,summary:info.summary,done:'',notDone:'',limits:'',evidence:'GitHub '+row.sha,source:{author:row.login+' (#'+row.actor+')',occurredAt:row.at},
-   basis:{kind:'handoff',handoffId:row.event.handoff},materials,replaces:null});
+   basis:{kind:'handoff',handoffId:row.event.handoff},materials,replaces:null},intake?{beforeCommit}:undefined);
   return view(id);
  }
  async function collect(ch:Channel,id:string){

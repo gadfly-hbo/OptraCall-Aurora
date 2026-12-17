@@ -5,6 +5,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {uuid} from '../shared/cloud-knowledge.ts';
 import type {BackupCounts,WorkspacePersonal} from '../shared/backup.ts';
 import type {LocalActor} from '../shared/root-contracts.ts';
+import {verifyMailRecords,verifyMailFiles} from './agent-mail-backup.ts';
 import {SCHEMA_VERSION} from './root-schema.ts';
 import {validateDatabase} from './storage.ts';
 import {createRootCommands} from './root-commands.ts';
@@ -51,11 +52,12 @@ export function counts(db:DatabaseSync,personal?:WorkspacePersonal):BackupCounts
 }
 export function verifyDatabase(db:DatabaseSync,w:string,actor:LocalActor,expected=SCHEMA_VERSION){
  const {version,workspace}=validateDatabase(db);
- ensure((expected===32||expected===SCHEMA_VERSION)&&version===expected&&workspace.id===w&&db.prepare('PRAGMA integrity_check(1)').get()?.integrity_check==='ok');
+ ensure((expected===32||expected===33||expected===SCHEMA_VERSION)&&version===expected&&workspace.id===w&&db.prepare('PRAGMA integrity_check(1)').get()?.integrity_check==='ok');
  // A local archive may not give the importing operator another user's history.
  for(const table of ['root_operations','content_intents','assistant_threads','local_settings','cloud_knowledge','market_intents']){
   ensure(!db.prepare('SELECT 1 FROM '+table+' WHERE workspace_id<>? OR actor_id<>? LIMIT 1').get(w,actor.id));
  }
+ if(version>=34)verifyMailRecords(db,w,actor);
  ensure(!db.prepare('SELECT 1 FROM knowledge_assets a WHERE NOT EXISTS (SELECT 1 FROM knowledge_versions v WHERE v.knowledge_id=a.id AND v.version=a.current_version)').get());
  // A management note alone must never grant, remove, or silently lose an outbound decision.
  ensure(!db.prepare(`SELECT 1 FROM knowledge_management_events e
@@ -116,6 +118,8 @@ export async function inspect(dir:string,db:DatabaseSync,w:string,actor:LocalAct
   }
   files.push({path,entry});
  }
+ // Mail attachments can only be compared to their original bytes once the archive has been extracted.
+ if(!current&&Number(db.prepare('PRAGMA user_version').get()!.user_version)>=34)await verifyMailFiles(dir,db,w,actor);
  for(const [key,id] of sessions){
   const base=join(dir,'pi-sessions',key);
   const exists=lstatSync(base,{throwIfNoEntry:false});
@@ -145,6 +149,11 @@ export function protectOperations(current:DatabaseSync,incoming:DatabaseSync){
   for(const row of current.prepare('SELECT * FROM '+table+' '+where).iterate()){
    if(JSON.stringify(row)!==JSON.stringify(lookup.get(...keys.map(k=>row[k]!))))throw new RequestError(409,'OPERATIONS_CHANGED');
   }
+ }
+ // Schema 32 and 33 archives have no mail ledger. Never discard a newer action or unknown receipt.
+ if(current.prepare('SELECT 1 FROM agent_mail_records LIMIT 1').get()){
+  if(Number(incoming.prepare('PRAGMA user_version').get()!.user_version)<34)throw new RequestError(409,'OPERATIONS_CHANGED');
+  retain('agent_mail_records');
  }
  retain('knowledge_outbound_events');
  retain('knowledge_management_events','WHERE id IN (SELECT event_id FROM knowledge_outbound_events)');
