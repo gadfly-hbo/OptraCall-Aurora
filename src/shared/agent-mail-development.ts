@@ -1,10 +1,10 @@
 export const levels=['read','patch','commit','push','pr'] as const;
 export type Level=typeof levels[number];
-export type Project={repo:string;owner:number;repository:number;issue:number;issueHash:string;base:string;
+export type Project={ref:string;repo:string;owner:number;repository:number;issue:number;issueHash:string;base:string;
  scope:string[];write:string[];max:Level;ci:boolean};
 export type Registration=Pick<Project,'repo'|'issue'|'scope'|'write'|'max'>&{ref:string};
 export type Development={base:string;model:boolean;edit:boolean;native:boolean;commit:boolean;push:boolean;pr:boolean};
-export type Approval={proof:string;reviewer:string;evidence:string;ui:string;native:string};
+export type Approval={proof:string;confirmed:boolean;reviewer:string;evidence:string;ui:string;native:string};
 export type Phase='prepared'|'reviewed'|'committed'|'push?'|'pushed'|'pr?'|'opened'|'delivery?'|'done';
 export type ProjectReceipt={id:string;project:Project;plan:Development;share:boolean;tool:string;branch:string;
  proof:string;phase:Phase;files:string[];checks:string[];commit?:string;ci?:string;pr?:string;message:string;until:number};

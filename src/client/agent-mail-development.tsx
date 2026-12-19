@@ -86,7 +86,7 @@ export function ProjectReview({r,busy,apply,workspaceId}:{r:ProjectReceipt;works
    <label className="checkbox-row"><input type="checkbox" checked={confirmed} onChange={e=>confirm(e.target.checked)}/>已对照候选逐项核实依据、权限与剩余额度，按本单授权办理</label>
   </>}
   {r.phase!=='done'&&<button className="btn secondary small" disabled={busy||first&&(!confirmed||!reviewer||!evidence||!ui||r.plan.native&&!native)}
-   onClick={()=>apply({action:'advanceProject',selection:r.id,proof:r.proof,phase:r.phase,approval:{proof:r.proof,reviewer,evidence,ui,native}})}>
+   onClick={()=>apply({action:'advanceProject',selection:r.id,proof:r.proof,phase:r.phase,approval:{proof:r.proof,confirmed,reviewer,evidence,ui,native}})}>
    {first?'记录复核并继续':r.phase.endsWith('?')?'核实原请求':'核对门禁并继续'}</button>}
  </details>;
 }

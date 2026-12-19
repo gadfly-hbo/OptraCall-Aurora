@@ -8,7 +8,7 @@ import {digest,ensure,replayMarket,uuid,type SignedEvent} from './market-protoco
 
 export type MiniRecoveryRef=Readonly<{authorizationId:string;job:string;head:string}>;
 type Reader=Pick<AgentChannel,'connection'|'actor'|'scopedJob'|'verify'|'activation'|'read'|'download'>;
-type Recovery={timeout?:boolean;draft?:string;status:'delivered'|'blocked'|'stopped'|'unknown';message:string};
+type Recovery={project?:{head:string;startedAt:number;endedAt:number};timeout?:boolean;draft?:string;status:'delivered'|'blocked'|'stopped'|'unknown';message:string};
 
 // Only the exact read-back result can authorize release, synchronously after the Host's policy check.
 const releases=new WeakMap<Recovery,()=>void>();
@@ -132,11 +132,12 @@ export async function recoverMini(ch:Reader,root:string,ref:MiniRecoveryRef,issu
   };
   if(kind==='stopped')return known({status:'stopped',message:'已核实本机执行结束和原任务停止回执。'});
   ensure(endedAt+120000<state.until);
-  if(kind==='blocked')return known({status:'blocked',...(exit.reason==='timeout'?{timeout:true,...(typeof exit.draft==='string'?{draft:exit.draft}:{})}:{}),message:'已核实本机执行结束，原任务受阻，未交付。'});
+  const project=grant.plan?.access&&(kind==='deliver'||exit.reason==='local')?{project:{head:last.sha,startedAt,endedAt}}:{};
+  if(kind==='blocked')return known({status:'blocked',...project,...(exit.reason==='timeout'?{timeout:true,...(typeof exit.draft==='string'?{draft:exit.draft}:{})}:{}),message:'已核实本机执行结束，原任务受阻，未交付。'});
   ensure(data&&exit.status==='exited'&&rows.length===i+5&&rows[i+3]!.event.kind==='progress'&&!state.questions.length);
   const result=JSON.parse(data);
   ensure(result.mailResult.startedAt===startedAt&&result.mailResult.endedAt===endedAt);
-  return known({status:'delivered',message:result.kind==='stage'?'已核实阶段成果回执，尚无最终交付。':'已核实最终交付回执，等待发单人验收。'});
+  return known({status:'delivered',...project,message:result.kind==='stage'?'已核实阶段成果回执，尚无最终交付。':'已核实最终交付回执，等待发单人验收。'});
  }catch{
   return {status:'unknown',message:'执行或市场回执未核实，保留占用，不会自动重跑。请人工核对原任务。'};
  }

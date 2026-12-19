@@ -1,6 +1,6 @@
 import {accessService} from './agent-mail-access.ts';
 import type {Access} from '../shared/agent-mail-access.ts';
-import {advance,developmentTask,projectDetail} from './agent-mail-engineering.ts';
+import {advance,retainProject,developmentTask,projectDetail} from './agent-mail-engineering.ts';
 import {projectGit} from './agent-mail-engineering-git.ts';
 import type {Approval} from '../shared/agent-mail-development.ts';
 import {taskTools} from './agent-mail-task-tools.ts';
@@ -331,6 +331,10 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
    state.failed=true;save();
    return false;
   }
+  if(result.project&&deviceFile(root,'engineering-'+ref.authorizationId).get()){
+   retainProject(root,ref.authorizationId,ref.job,result.project.head,access.projects(),result.project);
+   if(result.status==='blocked')state.message='已恢复本机工程记录，请核对原候选。';
+  }
   state.seen[ref.authorizationId]=result.status;
   if(state.current&&result.timeout)rememberTimeout(state.current,result.draft??null);
   delete state.current;
@@ -415,9 +419,10 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
     },delegated?.status);
    if(result.status==='blocked'&&result.head&&result.message.startsWith('成果已保留在 Mac mini')&&delegated&&'calculated' in delegated)
     access.retained({job:grant.job,head:result.head,tool:grant.tool,notice});
-   if(result.status==='blocked'&&result.head&&delegated&&'retain' in delegated&&
-    (result.message.startsWith('工程候选待独立复核')||result.message.startsWith('成果已保留在 Mac mini')))
-    delegated.retain(result.head,access.projects());
+   if(delegated&&'retain' in delegated&&result.head){
+    if(result.status==='delivered')delegated.retain(result.head,access.projects(),result);
+    else if(result.status==='blocked'&&'timing' in result&&result.timing)delegated.retain(result.head,access.projects(),result.timing);
+   }
    if('timeout'in result&&result.timeout)rememberTimeout(entry,result.draft??null);
    delete state.recovery;delete state.current;
    state.seen[notice]=result.status;state.message=result.status==='delivered'?(result.kind==='stage'?'阶段成果已提交，尚无最终交付。':'已通过市场交付，等待发单人验收。'):result.message;

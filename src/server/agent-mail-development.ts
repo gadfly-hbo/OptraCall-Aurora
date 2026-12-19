@@ -26,7 +26,7 @@ export function candidateFiles(p:Project,base:Files,changes:unknown){
 export const manifest=(files:Files)=>Object.keys(files).sort().map(path=>[path,digest(files[path]!)]);
 export function assertReview(a:Approval,proof:string,tool:string,native:boolean){
  const text=(v:unknown)=>typeof v==='string'&&v.trim().length>=3&&v.length<=300&&!/\p{C}/u.test(v);
- ensure(a&&a.proof===proof&&text(a.reviewer)&&a.reviewer.trim().toLowerCase()!==tool&&text(a.evidence)&&
+ ensure(a&&a.confirmed===true&&a.proof===proof&&text(a.reviewer)&&a.reviewer.trim().toLowerCase()!==tool&&text(a.evidence)&&
   (a.ui==='not-applicable'||text(a.ui)&&a.ui.startsWith('confirmed:')&&a.ui.length>12)&&(!native||text(a.native)));
 }
 export function publicationStep(d:Development,state:Phase,ci:boolean){
@@ -41,4 +41,12 @@ export function publicationStep(d:Development,state:Phase,ci:boolean){
   case 'delivery?':return 'verifyDelivery';
   case 'done':return 'done';
  }
+}
+
+export async function reconcilePublication(phase:'push?'|'pr?',commit:string,lookup:()=>Promise<string>){
+ const actual=await lookup();
+ if(phase==='pr?')return actual?'opened':'pushed';
+ if(!actual)return 'committed';
+ ensure(actual===commit);
+ return 'pushed';
 }

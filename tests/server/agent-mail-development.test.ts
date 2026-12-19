@@ -5,7 +5,7 @@ import {developmentConflict,type Project,type Development} from '../../src/share
 import {candidateFiles,projectPaths,assertReview,publicationStep} from '../../src/server/agent-mail-development.ts';
 
 const base='a'.repeat(40),repo='owner/private',head='b'.repeat(40);
-const profile:Project={repo,base,owner:1,repository:2,issue:7,issueHash:base,scope:['src/a.py','tests/test_a.py'],write:['src/a.py','tests/test_a.py'],max:'pr',ci:true};
+const profile:Project={ref:'main',repo,base,owner:1,repository:2,issue:7,issueHash:base,scope:['src/a.py','tests/test_a.py'],write:['src/a.py','tests/test_a.py'],max:'pr',ci:true};
 const plan:Development={model:true,edit:true,native:false,commit:true,push:true,pr:true,base};
 test('G71 G74 model visibility and action chain are explicit and tied to the exact project',()=>{
  assert.equal(developmentConflict(profile,plan),'');
@@ -22,9 +22,9 @@ test('G72 declarations are exact, no ambiguous, sensitive or executable changes'
   assert.throws(()=>candidateFiles(profile,files,data));
 });
 test('G75 G76 exact review and native evidence, no replay on uncertain publication or failed CI',()=>{
- const proof=randomUUID(),approval={proof,reviewer:'reviewer',evidence:'independent',ui:'not-applicable',native:''};
+ const proof=randomUUID(),approval={proof,confirmed:true,reviewer:'reviewer',evidence:'independent',ui:'not-applicable',native:''};
  assertReview(approval,proof,'codex',false);
- for(const v of [{proof:head},{ui:''},{evidence:''},{reviewer:'codex'}])assert.throws(()=>assertReview({...approval,...v},proof,'codex',false));
+ for(const v of [{confirmed:false},{proof:head},{ui:''},{evidence:''},{reviewer:'codex'}])assert.throws(()=>assertReview({...approval,...v},proof,'codex',false));
  assert.throws(()=>assertReview(approval,proof,'codex',true));
  assert.equal(publicationStep(plan,'push?',false),'verifyPush');
  assert.equal(publicationStep(plan,'pr?',true),'verifyPR');
@@ -73,4 +73,42 @@ test('G71 project access accepted with exact keys from the public dispatch form'
  const input={mode:'development' as const,development:plan,confirmed:true as const,serial:3,query:'',share:true,resources:resources.map(r=>r.id)};
  validateAccess(catalog,input,'codex');
  assert.throws(()=>validateAccess(catalog,{...input,extra:true} as typeof input,'codex'));
+});
+
+test('G76 reconcile only the original branch or PR, never resubmit in the same action',async()=>{
+ const {reconcilePublication}=await import('../../src/server/agent-mail-development.ts');
+ const probes:string[]=[];
+ const check=async()=>{probes.push('lookup');return head;};
+ assert.equal(await reconcilePublication('push?',head,check),'pushed');
+ assert.equal(await reconcilePublication('push?',head,async()=>''),'committed');
+ await assert.rejects(reconcilePublication('push?',base,check));
+ assert.equal(await reconcilePublication('pr?',head,async()=>''),'pushed');
+ assert.equal(await reconcilePublication('pr?',head,async()=>'confirmed'),'opened');
+ await assert.rejects(reconcilePublication('pr?',head,async()=>{throw Error('unknown');}));
+ assert.equal(probes.length,2);
+});
+
+test('G71 refuse snapshots without an executable test suite or with mixed roots',()=>{
+ for(const scope of [['src/a.py'],['tests/test_a.py'],['src/a.py','tests/helper.py'],[...profile.scope,'tests/b/test_b.py']])
+  assert.throws(()=>checkRegistration({...profile,scope,write:[],max:'read'}));
+ checkRegistration({...profile,write:[],max:'read'});
+});
+
+test('G76 restart indexes a staged project only once and binds the actual execution times',async t=>{
+ const {mkdtempSync,rmSync,realpathSync}=await import('node:fs');
+ const {tmpdir}=await import('node:os');
+ const root=realpathSync(mkdtempSync(tmpdir()+'/aurora-stage-'));
+ t.after(()=>rmSync(root,{recursive:true,force:true}));
+ const {deviceFile}=await import('../../src/server/agent-mail-private.ts');
+ const {retainProject}=await import('../../src/server/agent-mail-engineering.ts');
+ const id=randomUUID(),job=randomUUID(),startedAt=Date.now()-5000,endedAt=Date.now();
+ const grant={authorizationId:id,job,tool:'codex',plan:{runMinutes:30}};
+ const file=deviceFile(root,'engineering-'+id);
+ file.set({grant,original:{},files:{},results:[],report:'kept',started:startedAt+500,ended:endedAt-1,project:profile,plan,share:true,head:''});
+ const rows:import('../../src/shared/agent-mail-development.ts').ProjectReceipt[]=[];
+ const store={rows,save(){}};
+ assert.throws(()=>retainProject(root,id,randomUUID(),head,store,{startedAt,endedAt}));
+ for(let i=0;i<2;i++)retainProject(root,id,job,head,store,{startedAt,endedAt});
+ assert.equal(rows.length,1);assert.equal(rows[0]!.until,startedAt+1800000);
+ assert.throws(()=>retainProject(root,id,job,base,store,{startedAt,endedAt}));
 });

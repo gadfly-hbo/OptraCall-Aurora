@@ -1,6 +1,7 @@
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
-import {mkdirSync,lstatSync,realpathSync} from 'node:fs';
+import {randomUUID} from 'node:crypto';
+import {mkdirSync,renameSync,lstatSync,realpathSync} from 'node:fs';
 import {join} from 'node:path';
 import {ensure,digest,uuid} from './market-protocol.ts';
 import {requireMail} from './agent-mail-message.ts';
@@ -21,6 +22,9 @@ export function checkRegistration(x:Registration){
   !/\/(optracall-aurora|optracall-task-market)$/i.test(x.repo)&&Number.isSafeInteger(x.issue)&&x.issue>0&&
   (x.ref==='main'||oid(x.ref))&&levels.includes(x.max));
  ensure(projectPaths(x.scope).length&&projectPaths(x.write).every(s=>x.scope.includes(s)));
+ const tests=x.scope.filter(n=>n.startsWith('tests/'));
+ ensure(x.scope.some(n=>n.startsWith('src/'))&&tests.some(n=>n.split('/').at(-1)!.startsWith('test'))&&
+  new Set(tests.map(n=>n.slice(0,n.lastIndexOf('/')))).size===1);
  ensure(x.max==='read'?!x.write.length:x.write.some(p=>p.startsWith('tests/'))&&x.write.some(p=>p.startsWith('src/')));
 }
 type Entry={type:string;path:string;mode:string;sha:string;size:number};
@@ -66,12 +70,12 @@ export function projectGit(repo:string){
   if(ci)ensure(digest(await blob(files.get(workflow)!))===workflowHash);
   ensure(x.max!=='pr'||ci);
   if(levels.indexOf(x.max)>=3)ensure((await api(path('commits/main'))).sha===base);
-  return {...identity,repo,base,scope:x.scope,write:x.write,max:x.max,issue:x.issue,ci};
+  return {...identity,ref:x.ref,repo,base,scope:x.scope,write:x.write,max:x.max,issue:x.issue,ci};
  }
  async function verify(p:Project){
   const fresh=await identify(p.issue);
   ensure(p.repo===repo&&fresh.owner===p.owner&&fresh.repository===p.repository&&fresh.issueHash===p.issueHash);
-  if(levels.indexOf(p.max)>=3)ensure((await api(path('commits/main'))).sha===p.base);
+  if(p.ref==='main'||levels.indexOf(p.max)>=3)requireMail((await api(path('commits/main'))).sha===p.base,'工程 main 已变化，请重新登记基准。');
  }
  async function read(p:Project){
   await verify(p);
@@ -82,6 +86,10 @@ export function projectGit(repo:string){
   for(const key of ['AGENTS.md','SPEC.md',...p.scope])files[key]=await blob(tree.get(key)!);
   ensure(Buffer.byteLength(JSON.stringify(files))<=80000);
   return files;
+ }
+ async function lookupIdentity(p:Project){
+  const [r,user]=await Promise.all([api(root),api('user')]);
+  ensure(r.full_name===p.repo&&r.id===p.repository&&r.private&&r.owner.id===p.owner&&user.id===p.owner);
  }
  async function branchHead(branch:string){
   const a=await api(path('git/matching-refs/heads/'+branch));
@@ -107,18 +115,22 @@ export function projectGit(repo:string){
   ensure(jobs.length===1&&jobs[0].head_sha===r.commit&&jobs[0].name==='synthetic'&&jobs[0].conclusion==='success');
   return 'https://github.com/'+repo+'/actions/runs/'+run.id;
  }
- async function pull(r:ProjectReceipt,create:boolean){
+ async function pull(r:ProjectReceipt,create:boolean,recheck?:()=>Promise<void>){
   const title='Aurora · '+r.proof;
   const body='Refs #'+r.project.issue+'\n\nCandidate '+r.commit+'\n\n'+r.ci+'\n\nIndependent review recorded on the designated host. No merge or deployment.';
   const rows=await api(path('pulls?state=all&head='+encodeURIComponent(repo.split('/')[0]+':'+r.branch)));
   if(!create&&!rows.length)return '';
   ensure(rows.length===Number(!create));
+  if(create){
+   ensure(recheck);await recheck();
+   requireMail(await branchHead(r.branch)===r.commit,'分支已变化，未开 PR。');
+  }
   const pr=create?await api(path('pulls'),['-f','base=main','-f','head='+r.branch,'-f','title='+title,'-f','body='+body,'-F','draft=true']):rows[0];
   ensure(pr.head.repo.id===r.project.repository&&pr.head.sha===r.commit&&pr.base.sha===r.project.base&&pr.base.ref==='main'&&
-   pr.head.ref===r.branch&&pr.user.id===r.project.owner&&pr.title===title&&pr.body===body&&pr.state==='open');
+   pr.head.ref===r.branch&&pr.user.id===r.project.owner&&pr.title===title&&pr.body?.replace(/\r\n/g,'\n')===body&&pr.state==='open');
   return 'https://github.com/'+repo+'/pull/'+pr.number;
  }
- return {register,verify,read,branchHead,budget,ci,pull};
+ return {register,verify,read,lookupIdentity,branchHead,budget,ci,pull};
 }
 
 // Reconstruct the selected text patch in a private bare repository. Never check out or run hooks.
@@ -136,6 +148,7 @@ export function localProject(root:string,r:ProjectReceipt){
  async function check(files:Files,original:Files){
   ensure(realpathSync(dir)===dir&&lstatSync(dir).isDirectory());
   const head=(await git(['rev-parse',ref])).trim();
+  ensure(oid(head)&&(await git(['show','-s','--format=%B',head])).trim()==='Refs #'+p.issue+' · Aurora '+r.proof);
   ensure(oid(head)&&(!r.commit||head===r.commit)&&(await git(['rev-list','--parents','-1',head])).trim()===head+' '+p.base);
   const changed=Object.keys(files).filter(n=>files[n]!==original[n]).sort();
   const names=(await git(['diff-tree','--no-renames','--no-commit-id','--name-only','-r',p.base,head])).trim().split('\n');
@@ -145,6 +158,14 @@ export function localProject(root:string,r:ProjectReceipt){
   return head;
  }
  async function commit(files:Files,original:Files,guard:()=>Promise<void>){
+  if(lstatSync(dir,{throwIfNoEntry:false})){
+   ensure(realpathSync(dir)===dir&&lstatSync(dir).isDirectory());
+   if(lstatSync(join(dir,'HEAD'),{throwIfNoEntry:false})){
+    const refs=await git(['for-each-ref','--format=%(refname)','refs/heads']);
+    if(refs.trim())return check(files,original);
+   }
+   renameSync(dir,dir+'-incomplete-'+randomUUID());
+  }
   mkdirSync(dir,{mode:0o700});
   await git(['init','--bare','--template=','.']);
   await git(['fetch','--no-tags','--depth=1',url,p.base]);

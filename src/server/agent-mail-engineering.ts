@@ -3,11 +3,12 @@ import type {accessService} from './agent-mail-access.ts';
 import type {Approval,ProjectReceipt} from '../shared/agent-mail-development.ts';
 import {checkGuest,iterate} from './agent-mail-engineering-check.ts';
 import {localProject,projectGit} from './agent-mail-engineering-git.ts';
-import {manifest,assertReview,publicationStep} from './agent-mail-development.ts';
+import {budget} from './agent-mail-schedule.ts';
+import {manifest,assertReview,reconcilePublication,publicationStep} from './agent-mail-development.ts';
 import type {ToolSession} from './agent-mail-tools.ts';
 import {deviceFile} from './agent-mail-private.ts';
 import {digest,ensure,replayMarket,uuid} from './market-protocol.ts';
-import {requireMail} from './agent-mail-message.ts';
+import {MailError,requireMail} from './agent-mail-message.ts';
 import {marketAgent} from './market-agent.ts';
 import type {AgentChannel} from './market-github.ts';
 import {sealResult,verifyGrant,type DeviceKey,type VerifiedGrant} from './agent-mail-signature.ts';
@@ -15,11 +16,29 @@ import {sealResult,verifyGrant,type DeviceKey,type VerifiedGrant} from './agent-
 type Service=ReturnType<typeof accessService>;
 type Rights=ReturnType<Service['resolve']>;
 type Work=ReturnType<ReturnType<typeof iterate>['finish']>;
-type Candidate=Work&{original:Work['files'];grant:VerifiedGrant;started:number;ended:number;report:string};
+type Candidate=Work&{project:ProjectReceipt['project'];plan:ProjectReceipt['plan'];share:boolean;original:Work['files'];grant:VerifiedGrant;started:number;ended:number;report:string};
 type Record=Candidate&{head:string;approval?:Approval;delivery?:{raw:string;operation:string}};
-const proof=(x:Candidate)=>digest(JSON.stringify([x.grant,x.started,x.ended,manifest(x.original),manifest(x.files),x.results,x.report]));
+const proof=(x:Candidate)=>digest(JSON.stringify([x.grant,x.project,x.plan,x.share,x.started,x.ended,manifest(x.original),manifest(x.files),x.results,x.report]));
 function packet(body:string){
  return JSON.stringify({kind:'final',title:'工程核对摘要',summary:'固定基准 · 独立工程记录',body,files:[]});
+}
+
+// Store the candidate before posting a remote status. Recovery only indexes a verified local exit.
+export function retainProject(root:string,id:string,job:string,head:string,records:ReturnType<Service['projects']>,
+ {startedAt,endedAt}:{startedAt:number;endedAt:number}){
+ ensure(uuid(id));
+ const file=deviceFile<Record>(root,'engineering-'+id),v=file.get();
+ ensure(v&&v.grant.authorizationId===id&&v.grant.job===job&&startedAt<=v.started&&endedAt>=startedAt&&
+  endedAt<=startedAt+budget(v.grant.plan)&&(!v.head||v.head===head&&v.started===startedAt&&v.ended===endedAt));
+ const {project,plan,share,grant}=v;
+ v.head=head;v.started=startedAt;v.ended=endedAt;
+ const previous=records.rows.find(x=>x.id===id);
+ if(previous){ensure(previous.proof===proof(v));records.save();return;}
+ file.set(v);
+ records.rows.unshift({id,project,plan,share,tool:grant.tool,branch:'aurora/'+id,
+  proof:proof(v),phase:plan.edit?'prepared':'done',files:manifest(v.files).map(([name,sha])=>name+' · '+sha),
+  checks:v.results.map(r=>r.label+' · '+r.tree),message:plan.edit?'候选已保留，等待独立工程复核。':'只读检查已保留。',until:startedAt+budget(grant.plan)});
+ records.save();
 }
 
 export function projectDetail(root:string,access:Service,id:unknown,expected:unknown){
@@ -61,25 +80,18 @@ export function developmentTask(root:string,g:VerifiedGrant,rights:Rights,policy
  function process(text:string){
   guard();ensure(original&&engine&&!active&&/^【交付】\r?\n\S/u.test(text.trim())&&Buffer.byteLength(text)<=24000);
   const run=engine.finish();
-  candidate={...run,original,started,ended:Date.now(),grant:g,report:text};
+  candidate={...run,project:selected,plan,share:choice.share,original,started,ended:Date.now(),grant:g,report:text};
+  const file=deviceFile<Record>(root,'engineering-'+g.authorizationId);ensure(!file.get());
+  file.set({...candidate,head:''});
   if(!plan.edit&&choice.share){
-   const name='engineering-'+g.authorizationId;
-   deviceFile<Candidate>(root,name).set(candidate);
    return JSON.stringify({contract:'aurora.delivery/1',...JSON.parse(packet('只读检查 · '+selected.base+' · '+run.results.at(-1)!.label+'。未修改或发布工程文件。'))});
   }
   return null;
  }
- function retain(head:string,records:ReturnType<Service['projects']>){
-  ensure(candidate&&candidate.ended>=started);guard();
-  const id=g.authorizationId;
-  const file=deviceFile<Record>(root,'engineering-'+id);ensure(!file.get());
-  file.set({...candidate,head});
-  const receipt:ProjectReceipt={id,project:selected,plan,share:choice.share,tool:g.tool,branch:'aurora/'+id,
-   proof:proof(candidate),phase:plan.edit?'prepared':'done',files:manifest(candidate.files).map(([name,sha])=>name+' · '+sha),
-   checks:candidate.results.map(r=>r.label+' · '+r.tree),message:plan.edit?'候选已保留，等待独立工程复核。':'只读检查已保留。',until:started+86400000};
-  records.rows.unshift(receipt);records.save();
+ function retain(head:string,records:ReturnType<Service['projects']>,actual:{startedAt:number;endedAt:number}){
+  retainProject(root,g.authorizationId,g.job,head,records,actual);
  }
- return {session,process,retain,status:()=>candidate?'工程候选已在 Mini 保留':'工程检查未完成',
+ return {session,process,retain,status:()=>candidate?plan.edit?'工程候选已在 Mini 保留':'只读工程检查':'工程检查未完成',
   instructions:'先调用 read_project 核对 AGENTS.md、SPEC.md 和本单文件。'+
   (plan.edit?'调用 check_project，changes 为 JSON 字符串，第一次只提交测试文件完整正文，观察断言失败。第二次仅提交源码文件完整正文，直到 passing=true。测试会保留，不重发测试。':'只读，调用 check_project，changes 为 "{}"。')+
   '检查为 Python 3.14 compileall 和 unittest。无网，无依赖安装。工程仓写入由 Host 在后续门禁办理。最后用中文，首行只写【交付】，次行起列失败、修改、检查与未测项。'};
@@ -94,12 +106,22 @@ export async function advance(root:string,ch:AgentChannel,access:Service,key:Dev
  ensure(v&&proof(v)===expected&&v.grant.authorizationId===id);
  const {grant:g}=v,{job,tool}=g;
  const p=r.project,git=projectGit(p.repo),local=localProject(root,r);
- const rights=access.resolve(g.plan!.access!,id,job,tool);
- ensure(JSON.stringify(rights.choice.development)===JSON.stringify(r.plan)&&rights.choice.share===r.share&&
-  JSON.stringify(rights.initial.find(x=>x.project)?.project)===JSON.stringify(p));
  function update(message:string){r!.message=message;save();}
+ // Recovery is read-only. A stopped job may still have a remote receipt.
+ if(r.phase==='push?'||r.phase==='pr?'){
+  ensure(r.commit);
+  await git.lookupIdentity(p);
+  let url='';
+  r.phase=await reconcilePublication(r.phase,r.commit,r.phase==='push?'?()=>git.branchHead(r.branch):async()=>url=await git.pull(r,false));
+  if(url)r.pr=url;
+  update(url?'已核实原 PR，请核对后继续。':r.phase==='committed'?'未发现原分支，继续时须重新核对授权。':'已核实任务分支，继续前将重查权限与 CI。');
+  return;
+ }
+ const rights=access.resolve(g.plan!.access!,id,job,tool);
+ ensure(r.branch==='aurora/'+id&&r.tool===tool&&JSON.stringify(rights.choice.development)===JSON.stringify(r.plan)&&rights.choice.share===r.share&&
+  JSON.stringify(rights.initial.find(x=>x.project)?.project)===JSON.stringify(p));
  function guard(){
-  policy(g);rights.check();ensure(Date.now()<r!.until&&proof(file.get()!)===expected);
+  policy(g);rights.check();ensure(Date.now()<Math.min(r!.until,v!.started+budget(g.plan))&&proof(file.get()!)===expected);
  }
  async function current(){
   guard();await ch.verify();
@@ -122,6 +144,7 @@ export async function advance(root:string,ch:AgentChannel,access:Service,key:Dev
   }
   await current();
   const original=await git.read(p);
+  ensure(JSON.stringify(manifest(original))===JSON.stringify(manifest(v.original)));guard();
   if(r.phase==='prepared'){
    assertReview(approval,expected,tool,r.plan.native);
    v.approval=approval;file.set(v);
@@ -140,7 +163,7 @@ export async function advance(root:string,ch:AgentChannel,access:Service,key:Dev
    await current();r.phase='push?';update('推送待核，勿重复提交。');
    await local.push();
   }
-  if(r.phase==='push?'||r.phase==='pushed'||r.phase==='pr?'||r.phase==='opened'){
+  if(r.phase==='push?'||r.phase==='pushed'||r.phase==='opened'){
    requireMail(r.commit&&await git.branchHead(r.branch)===r.commit,'任务分支冲突或未确认，保留原候选，不能重推。');
    if(r.phase==='push?'){r.phase='pushed';update('任务分支已核实。');}
   }
@@ -151,7 +174,7 @@ export async function advance(root:string,ch:AgentChannel,access:Service,key:Dev
   }
   if(publicationStep(r.plan,r.phase,!!r.ci)==='pr'){
    await current();r.phase='pr?';update('PR 请求待核。');
-   await git.pull(r,true);
+   await git.pull(r,true,currentGuard);
   }
   if(r.phase==='pr?'||r.phase==='opened'){
    const url=await git.pull(r,false);ensure(url);r.pr=url;r.phase='opened';update('已核实原工程 PR。');
@@ -174,7 +197,7 @@ export async function advance(root:string,ch:AgentChannel,access:Service,key:Dev
   r.phase='done';update('工程摘要已提交原交接，请在发单端接收和验收。');
  }catch(e){
   update(r.phase==='push?'?'推送待核，请查原分支，勿重推。':r.phase==='pr?'?'PR 待核，请查原请求。':
-   r.phase==='delivery?'?'市场回执待核，勿重发。':r.phase==='pushed'?'分支或 CI 未通过核对，暂停开 PR。':'审核、身份、基线或授权不符，已暂停。');
+   r.phase==='delivery?'?'市场回执待核，勿重发。':e instanceof MailError?e.message:r.phase==='pushed'?'分支或 CI 未通过核对，暂停开 PR。':'审核、身份、基线或授权不符，已暂停。');
   throw e;
  }
 }

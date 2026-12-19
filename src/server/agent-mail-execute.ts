@@ -175,6 +175,7 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
   ensure(receipt.kind===status&&receipt.sha===response.head);
   slot.release();
   return {status,message,claim,head:receipt.sha,operation:receipt.operation,
+   ...(result?.reason==='local'?{timing:{startedAt:result.startedAt,endedAt:result.endedAt}}:{}),
    ...(result?.reason==='timeout'?{timeout:true,draft:result.draft??null}:{})} as const;
  }
 }
