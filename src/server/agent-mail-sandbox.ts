@@ -46,6 +46,20 @@ import type {accessService} from './agent-mail-access.ts';
 import type {ToolSession} from './agent-mail-tools.ts';
 
 type Rights=ReturnType<ReturnType<typeof accessService>['resolve']>;
+// A failed disclosure consumes the attempt without granting either output channel.
+export function totalsGate(raw:string,disclose:(counts:number[])=>void){
+ const rows=rollup(raw);
+ let attempted=false,approved=false;
+ return {
+  read(){
+   ensure(!attempted);attempted=true;
+   disclose(rows.flatMap(row=>[Number(row[1]),Number(row[2])]));
+   approved=true;return rows;
+  },
+  exportRows(){ensure(approved);return rows;}
+ };
+}
+
 export function calculation(root:string,notice:string,rights:Rights,policy:()=>void){
  const {initial,choice}=rights,c=sandboxPlan(choice);
  const vm=initial.find(x=>x.kind==='guest'),out=initial.find(x=>x.kind==='output');
@@ -64,10 +78,10 @@ export function calculation(root:string,notice:string,rights:Rights,policy:()=>v
   return data;
  }
  const data=snapshot(),visible=c.visibility==='model';
- const summary=c.visibility==='aggregate'?rollup(data[0]!):undefined;
+ const summary=c.visibility==='aggregate'?totalsGate(data[0]!,rights.disclose):undefined;
  const machine=guest(vm.location,vm.identity,c.engine,data.map(s=>Buffer.from(s).toString('base64')),guard);
  const audit=(x:string)=>rights.log(notice.slice(0,8)+' · '+x);
- let ran=false,complete=false,seen=false,failed=false;
+ let ran=false,complete=false,failed=false;
  let selected:{name:string;sha256:string;sizeBytes:number;base64:string}|undefined;
  function retain(file:string,b:Buffer,share:boolean){
   snapshot();
@@ -99,9 +113,8 @@ export function calculation(root:string,notice:string,rights:Rights,policy:()=>v
   }
  }]};
  if(summary)session.tools.push({name:'approved_totals',description:'仅取得已审核的门店 A–D 与合计，列为店、访客、首购人数、首购率百分数（两位）。不可更改分组或重复查询。',properties:{},required:[],async run(){
-  snapshot();ensure(!seen);seen=true;
-  rights.disclose(summary.flatMap(row=>[Number(row[1]),Number(row[2])]));
-  audit('核准汇总已读');return JSON.stringify(summary);
+  snapshot();const approved=summary.read();
+  audit('核准汇总已读');return JSON.stringify(approved);
  }});
  const instructions=[
   '本单必须实际调用 aurora MCP 的 run_guest，参数 code 是完整 '+c.engine+' 代码，file 是成果文件名或空字符串。工作目录 /task。输入 /input/1.csv 至 /input/'+data.length+'.csv 只读。客体无网络。可使用 Python xlsxwriter。不得安装新依赖。',
@@ -111,10 +124,11 @@ export function calculation(root:string,notice:string,rights:Rights,policy:()=>v
  ].filter(Boolean).join('\n');
  function process(text:string){
   snapshot();
-  ensure(ran&&(summary?seen:complete&&!failed)&&/^【(?:阶段)?交付】\r?\n\S/u.test(text.trim())&&Buffer.byteLength(text)<=90000);
+  const approved=summary?.exportRows();
+  ensure(ran&&(approved||complete&&!failed)&&/^【(?:阶段)?交付】\r?\n\S/u.test(text.trim())&&Buffer.byteLength(text)<=90000);
   const stage=text.trim().startsWith('【阶段交付】');
   const body=text.trim().slice(text.trim().indexOf('\n')+1)+'\n\n隔离计算 · Alpine 3.25.1 · '+c.engine+' · '+(summary?'仅核准汇总，脚本状态和产物只在接单端核对':visible?'获准模型读取':'仅本机');
-  if(summary)retain('result.csv',Buffer.from(['store,visitors,purchased,percent',...summary.map(row=>row.join(','))].join('\n')+'\n'),choice.share);
+  if(approved)retain('result.csv',Buffer.from(['store,visitors,purchased,percent',...approved.map(row=>row.join(','))].join('\n')+'\n'),choice.share);
   const name=saveArtifact(root,notice,Buffer.from(body),'md',out);
   rights.retain(name,body,stage,out!.id);
   if(!choice.share)return null;

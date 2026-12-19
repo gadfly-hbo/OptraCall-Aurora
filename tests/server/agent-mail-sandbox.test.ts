@@ -74,3 +74,17 @@ test('S65 compare all earlier approved groups and totals for small differences a
   assert.throws(()=>checkDifferences([first,other],[...first.slice(0,9),16+change]));
  }
 });
+
+test('S65 a refused disclosure cannot provide a report to either destination or be retried',async()=>{
+ const {totalsGate}=await import('../../src/server/agent-mail-sandbox.ts');
+ const raw='store,purchased\n'+['A','B','C','D'].map(s=>(s+',0\n').repeat(10)).join('');
+ const refused=totalsGate(raw,()=>{throw Error('denied');});
+ assert.throws(()=>refused.read(),/denied/);
+ assert.throws(()=>refused.read(),/MARKET_CONFLICT/);
+ assert.throws(()=>refused.exportRows());
+ const allowed=totalsGate(raw,()=>{});
+ assert.throws(()=>allowed.exportRows());
+ assert.deepEqual(allowed.read(),rollup(raw));
+ assert.deepEqual(allowed.exportRows(),rollup(raw));
+ assert.throws(()=>allowed.read());
+});

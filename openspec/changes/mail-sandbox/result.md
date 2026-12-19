@@ -33,3 +33,5 @@
 | Qoder | 69caf28d4cf0a90dd1aec913ff9a61b64edc979a49dab041f989d56292d0436a | 同一合成输入，两份文件字节不同，逐格一致 |
 
 私有记录按工具取 pub、run、inspectFile、requestFile、approveFile、sendFile、collect、review、reconcile、accepted、stopped。后续增加的汇总跨版本限制、容量函数提取、提示和测试未额外调用商业工具。七宽、三主题用真实前端及合成配对响应，非真实渠道证据。保留原生 730px 外发窗与固定底部，权限独立展开，Mini 核对放在设置内，Book 审批放在原任务。6 GiB、任意新增依赖、动态查询和主机终端均不开放。工程结案、最终检查和非作者矩阵交叉引用 #129，双端日常采用和用户验收另计。
+
+第三轮非作者在合成通道发现 646f20d 拒绝 1 人差分后，尝试标志仍可让固定汇总进入交付包。未通过真实渠道发送。改为分别记尝试与批准，持久化成功后才可读表及生成交付，失败也消耗尝试。independent/data3.log 保留失败，refused-red → refused-green 和原复现脚本 refused-integration 复核，模型与市场均拒绝。此前实单两份工作簿走原文授权、人工逐件审批路径，未使用自动汇总。
