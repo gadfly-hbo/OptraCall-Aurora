@@ -55,3 +55,22 @@ test('S65 model access never authorizes script outputs for automatic publication
  const x:Access={...access,compute:{engine:'python',visibility:'model',local:true},share:true};
  assert.throws(()=>sandboxPlan(x));
 });
+
+test('S64 guest capacity checks fail closed before allocation',async()=>{
+ const {requireCapacity}=await import('../../src/server/agent-mail-guest.ts');
+ const g=1024**3;
+ requireCapacity(8*g,16*g,38);
+ for(const supplied of [[8*g-1,16*g,50],[8*g,16*g,37],[8*g,4*g,100],[8*g,16*g,NaN],[8*g,16*g,101]] as const)
+  assert.throws(()=>requireCapacity(supplied[0],supplied[1],supplied[2]));
+});
+test('S65 compare all earlier approved groups and totals for small differences across revisions',async()=>{
+ const {checkDifferences}=await import('../../src/server/agent-mail-sandbox.ts');
+ const first=[10,1,15,3,20,5,25,7,70,16];
+ const other=first.map(n=>n+20);
+ checkDifferences([first],other);checkDifferences([first,other],first);
+ for(const change of [1,9,-1,-9]){
+  const next=[...first];next[3]!+=change;
+  assert.throws(()=>checkDifferences([first,other],next));
+  assert.throws(()=>checkDifferences([first,other],[...first.slice(0,9),16+change]));
+ }
+});

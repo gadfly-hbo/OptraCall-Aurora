@@ -7,7 +7,7 @@ import {verifyGuest} from './agent-mail-guest.ts';
 import type {FileRelease,Retained} from '../shared/agent-mail-access.ts';
 import type {AgentChannel} from './market-github.ts';
 import {releaseFile,type Exportable} from './agent-mail-release.ts';
-import {sandboxPlan} from './agent-mail-sandbox.ts';
+import {checkDifferences,sandboxPlan} from './agent-mail-sandbox.ts';
 import {deviceFile} from './agent-mail-private.ts';
 import {digest,ensure,uuid} from './market-protocol.ts';
 import {messageText,requireMail} from './agent-mail-message.ts';
@@ -17,7 +17,7 @@ import type {MailTransport} from './agent-mail-transport.ts';
 
 type Tool='codex'|'qoder';
 type Pair=Link&{role:'book'|'mini';from:string;to:string;since:number};
-type RecordState={epoch?:string;scope:string;pair:DeviceKey;other?:string;catalog:Catalog;sources:Source[];
+type RecordState={counts?:number[][];epoch?:string;scope:string;pair:DeviceKey;other?:string;catalog:Catalog;sources:Source[];
  releases?:FileRelease[];reports?:Exportable[];pending:Extra[];handled:string[];history:string[];message:string;requested:boolean};
 const day=86400000;
 function validate(c:Catalog,choice:Access,tool:Tool){
@@ -176,7 +176,17 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
    const row={id:randomUUID(),name,notice,target,stage,...(choice.compute?{source:'Alpine 3.25.1 · '+choice.compute.engine+' · '+tool+' · r'+serial+' · '+notice.slice(0,8)}:{}),at:new Date().toISOString(),size:Buffer.byteLength(body),sha:digest(body)};
    r.reports=[row,...r.reports??[]].slice(0,100);local().save();
   }
-  return {choice,initial,extra,ask,check,log,retain};
+  function disclose(counts:number[]){
+   check();ensure(choice.compute?.visibility==='aggregate');
+   const history=r.counts??=[];
+   checkDifferences(history,counts);
+   if(!history.some(old=>old.every((n,i)=>n===counts[i]))){
+    ensure(history.length<100);
+    history.push(counts);
+   }
+   local().save();
+  }
+  return {choice,initial,extra,ask,check,log,retain,disclose};
  }
  async function requests(job:string,notice:string,after:number){
   const {link,record:r,guard,save}=local();

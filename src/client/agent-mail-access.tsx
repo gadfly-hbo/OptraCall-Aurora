@@ -87,7 +87,7 @@ export function usePermissions(v:AccessView|undefined,tool:string|undefined,revo
       <option value="local">不含明细或结果</option><option value="aggregate">仅核准门店汇总</option><option value="model">选中原文和计算输出</option></select></label>
     </div>
     <small>独立 Linux · 2 核 / 4 GiB / 临时盘 5 GiB。解释器可启动子进程。无外网、主机命令或新增依赖。</small>
-    {compute.visibility==='aggregate'&&<p>门店 A–D 每组至少 10 人。仅提供访客数、首购人数及首购率（百分数保留两位）和合计。</p>}
+    {compute.visibility==='aggregate'&&<p>门店 A–D 每组至少 10 人。仅提供访客数、首购人数及首购率（百分数保留两位）和合计。同一配对下任一人数与历史相差 1–9 人时暂停披露。</p>}
    </>}
    <strong>本次资源 · 目录 r{c.serial}</strong>
    {!c.resources.length&&<p>请先前往设置 → 外部协作 → 可用资源与权限，收取 Mini 目录。</p>}

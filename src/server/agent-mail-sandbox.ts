@@ -9,6 +9,12 @@ export function sandboxPlan(x:Access){
  return c;
 }
 
+// Reject even small changes to a single published count, including the totals.
+export function checkDifferences(previous:number[][],counts:number[]){
+ ensure(counts.length===10&&counts.every(Number.isSafeInteger));
+ for(const old of previous)ensure(old.length===counts.length&&old.every((n,i)=>n===counts[i]||Math.abs(n-counts[i]!)>=10));
+}
+
 // The only local rollup. No free-form dimensions, filters, labels or overlapping subgroups.
 export function rollup(raw:string){
  const lines=raw.replace(/\r\n/g,'\n').replace(/\n$/,'').split('\n');
@@ -93,12 +99,14 @@ export function calculation(root:string,notice:string,rights:Rights,policy:()=>v
   }
  }]};
  if(summary)session.tools.push({name:'approved_totals',description:'仅取得已审核的门店 A–D 与合计，列为店、访客、首购人数、首购率百分数（两位）。不可更改分组或重复查询。',properties:{},required:[],async run(){
-  snapshot();ensure(!seen);seen=true;audit('核准汇总已读');return JSON.stringify(summary);
+  snapshot();ensure(!seen);seen=true;
+  rights.disclose(summary.flatMap(row=>[Number(row[1]),Number(row[2])]));
+  audit('核准汇总已读');return JSON.stringify(summary);
  }});
  const instructions=[
   '本单必须实际调用 aurora MCP 的 run_guest，参数 code 是完整 '+c.engine+' 代码，file 是成果文件名或空字符串。工作目录 /task。输入 /input/1.csv 至 /input/'+data.length+'.csv 只读。客体无网络。可使用 Python xlsxwriter。不得安装新依赖。',
   visible?'根据工具的输出自行复核、纠错。成果默认只留 Mini，用户核准后才能逐件分享。':'仅可在客体处理本机 CSV。只允许一次脚本提交。模型不能读取行、日志或脚本输出。任何脚本成果仅留 Mini。',
-  summary?'另须调用 approved_totals 获取已核准汇总。CSV 固定字段 store,purchased，A–D 每行一名访客，1 为首购。回传只含你的报告和 Host 汇总 CSV。':'',
+  summary?'另须调用 approved_totals 获取已核准汇总。CSV 固定字段 store,purchased，A–D 每行一名访客，1 为首购。市场自动回传只含固定说明和 Host 汇总 CSV，报告仅留本机。':'',
   '不要在正文中嵌入二进制或交付协议。首行仅写【交付】或【阶段交付】，次行起写核对报告，区分实际证据与未核项。'
  ].filter(Boolean).join('\n');
  function process(text:string){

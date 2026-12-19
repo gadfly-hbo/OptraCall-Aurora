@@ -707,7 +707,7 @@ test('S61 S65 changing data purpose or guest clears authorization, no silent mod
  assert(await exec.isDisabled());
  await page.getByLabel(/允许本轮在隔离环境计算/).check();
  await exec.check();assert(await page.getByLabel(/允许回传核准成果/).isDisabled());
- await visible.selectOption('aggregate');assert(!await exec.isChecked());
+ await visible.selectOption('aggregate');await page.getByText(/相差 1–9 人时暂停披露/).waitFor();assert(!await exec.isChecked());
  await page.getByLabel(/允许本轮在隔离环境计算/).check();await exec.check();
  await page.getByLabel('隔离解释器').selectOption('shell');assert(!await exec.isChecked());
  await visible.selectOption('model');assert(await exec.isDisabled());

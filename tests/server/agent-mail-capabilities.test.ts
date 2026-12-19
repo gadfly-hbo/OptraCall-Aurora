@@ -128,7 +128,7 @@ test('P54–57 no direct URL argument, no fabricated search results, local repor
  const root=mkdtempSync(realpathSync(tmpdir())+'/access-');
  t.after(()=>rmSync(root,{force:true,recursive:true}));
  const handler=taskTools(root,randomUUID(),{choice:{mode:'research',serial:1,resources:[input.id],share:false,confirmed:true,query:'AbortSignal'},
-  retain(){},check(){},initial:[input],extra:[],async ask(){return false;},log(){}},()=>{});
+  retain(){},check(){},initial:[input],extra:[],async ask(){return false;},log(){},disclose(){assert.fail();}},()=>{});
  assert.throws(()=>handler.process('【交付】\n未调用工具'));
  assert.deepEqual(handler.session.tools.map(t=>t.name),['search_public','read_page','save_report']);
  const read=handler.session.tools[1]!;
@@ -167,7 +167,7 @@ test('P55 when sharing is disabled keep only a local report, never return CLI ou
  const log:string[]=[];
  const input={...await registerSource('mdn','样例',''),kind:'output' as const,location:path,identity:inspectDirectory(path)};
  const handler=taskTools(root,id,{choice:{mode:'custom',serial:1,resources:[input.id],share:false,confirmed:true,query:''},
-  retain(){},check(){},initial:[input],extra:[],async ask(){return false;},log(s){log.push(s);}},()=>{});
+  retain(){},check(){},initial:[input],extra:[],async ask(){return false;},log(s){log.push(s);},disclose(){assert.fail();}},()=>{});
  assert.equal(handler.process('【交付】\nLOCAL_ONLY'),null);
  assert(!JSON.stringify(log).includes('LOCAL_ONLY'));
 });
@@ -176,7 +176,7 @@ test('P51/55 unapproved directory and resource aliases stay off the model and ma
  const selected=await registerSource('web','PRIVATE_SELECTED','https://developer.mozilla.org/zh-CN/');
  const extra=await registerSource('web','PRIVATE_EXTRA','https://developer.mozilla.org/en-US/');
  const grant=taskTools('unused',randomUUID(),{choice:{mode:'research',serial:1,resources:[selected.id],share:true,confirmed:true,query:''},
-  check(){},retain(){},initial:[selected],extra:[extra],async ask(){return false;},log(){}},()=>{});
+  check(){},retain(){},initial:[selected],extra:[extra],async ask(){return false;},log(){},disclose(){assert.fail();}},()=>{});
  assert.doesNotMatch(grant.instructions,/PRIVATE_|https:/);
  assert.doesNotMatch(JSON.stringify(grant.session.tools),/PRIVATE_|https:/);
 });

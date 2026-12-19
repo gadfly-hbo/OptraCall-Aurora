@@ -8,6 +8,9 @@ import {inspectDirectory} from './agent-mail-resources.ts';
 import type {Compute} from '../shared/agent-mail-access.ts';
 
 const gib=1024**3;
+export function requireCapacity(freeDisk:number,memory:number,percentage:number){
+ ensure(freeDisk>=8*gib&&percentage<=100&&percentage*memory/100>=6*gib);
+}
 export function verifyGuest(dir:string,expected:string|null){
  ensure(process.platform==='darwin'&&process.arch==='arm64');
  const identity=inspectDirectory(dir);
@@ -57,7 +60,7 @@ export function guest(dir:string,identity:string,engine:Compute['engine'],inputs
   guard();verifyGuest(dir,identity);
   const fs=statfsSync(dir);
   const percentage=Number(execFileSync('/usr/bin/memory_pressure',['-Q'],{encoding:'utf8',timeout:2000,env:{LC_ALL:'C'}}).match(/free percentage: (\d+)%/)?.[1]);
-  ensure(fs.bavail*fs.bsize>=8*gib&&percentage<=100&&percentage*totalmem()/100>=6*gib);
+  requireCapacity(fs.bavail*fs.bsize,totalmem(),percentage);
   const tmp=mkdtempSync(join(dir,'job-')),disk=join(tmp,'task.raw');
   try{
    const fd=openSync(disk,'wx',0o600);
