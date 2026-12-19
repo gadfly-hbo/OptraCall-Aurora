@@ -65,3 +65,12 @@ test('G73 replay failing test before source changes and pin passing evidence',as
  await assert.rejects(ro.check({'src/a.py':'changed'},signal));
  await ro.check({},signal);assert.deepEqual(ro.finish().files,files);
 });
+
+test('G71 project access accepted with exact keys from the public dispatch form',async()=>{
+ const {validateAccess}=await import('../../src/server/agent-mail-access.ts');
+ const resources=(['project','guest'] as const).map(kind=>({kind,label:kind,id:randomUUID(),revision:randomUUID(),enabled:true,...(kind==='project'?{project:profile}:{})}));
+ const catalog={at:Date.now(),serial:3,resources,tools:['codex' as const]};
+ const input={mode:'development' as const,development:plan,confirmed:true as const,serial:3,query:'',share:true,resources:resources.map(r=>r.id)};
+ validateAccess(catalog,input,'codex');
+ assert.throws(()=>validateAccess(catalog,{...input,extra:true} as typeof input,'codex'));
+});

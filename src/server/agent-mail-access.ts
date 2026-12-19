@@ -22,8 +22,8 @@ type Pair=Link&{role:'book'|'mini';from:string;to:string;since:number};
 type RecordState={projects?:ProjectReceipt[];counts?:number[][];epoch?:string;scope:string;pair:DeviceKey;other?:string;catalog:Catalog;sources:Source[];
  releases?:FileRelease[];reports?:Exportable[];pending:Extra[];handled:string[];history:string[];message:string;requested:boolean};
 const day=86400000;
-function validate(c:Catalog,choice:Access,tool:Tool){
- ensure(choice&&Object.keys(choice).sort().join(',')===(choice.compute?'compute,':'')+(choice.development?'development,':'')+'confirmed,mode,query,resources,serial,share'&&
+export function validateAccess(c:Catalog,choice:Access,tool:Tool){
+ ensure(choice&&Object.keys(choice).sort().join(',')===(choice.compute?'compute,':'')+'confirmed,'+(choice.development?'development,':'')+'mode,query,resources,serial,share'&&
   ['research','custom','analysis','development'].includes(choice.mode)&&choice.confirmed===true&&typeof choice.share==='boolean'&&
   typeof choice.query==='string'&&choice.query===choice.query.trim()&&Array.isArray(choice.resources)&&
   choice.resources.length<=12&&choice.resources.every(uuid));
@@ -144,7 +144,7 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
  }
  function issue(choice:Access,notice:string,job:string,tool:Tool){
   const {link,record:r}=local();ensure(link.role==='book'&&r.other);
-  validate(r.catalog,choice,tool);
+  validateAccess(r.catalog,choice,tool);
   return sealLetter(link,r.pair,r.other,'grant/'+notice,{choice,job,tool,at:r.catalog.at});
  }
  function resolve(raw:string,notice:string,job:string,tool:Tool){
@@ -152,7 +152,7 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
   const obj=openLetter(link,r.pair,r.other,'grant/'+notice,raw) as {choice:Access;job:string;tool:Tool;at:number};
   ensure(obj.job===job&&obj.tool===tool&&obj.at===r.catalog.at);
   const {choice}=obj,serial=r.catalog.serial;
-  validate(r.catalog,choice,tool);
+  validateAccess(r.catalog,choice,tool);
   const initial=r.sources.filter(x=>x.enabled&&choice.resources.includes(x.id));
   const canRead=(x:Source)=>choice.mode==='research'||initial.some(q=>['mdn','wiki','web'].includes(q.kind))?
    ['web','mdn','wiki'].includes(x.kind)&&!!(choice.query||x.kind==='web'):['file','folder'].includes(x.kind);
