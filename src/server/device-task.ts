@@ -1,0 +1,86 @@
+import {randomUUID} from 'node:crypto';
+import type {RootCommands} from './root-commands.ts';
+import type {ContentCommands} from '../shared/content-contracts.ts';
+import type {DeliveryMaterialInput} from '../shared/delivery-contracts.ts';
+import type {ManualFactKind,PrepareHandoffInput} from '../shared/collaboration-contracts.ts';
+import {agentNames,type Agent,type DeviceFile} from '../shared/devices.ts';
+import {digest,ensure} from './market-protocol.ts';
+import {schedule} from './agent-mail-schedule.ts';
+import {checkedFiles,deviceResult,packet,type Packet} from './device-transfer.ts';
+
+export type Order={task:string;revision:number;collaboration:number;version:number;tool:Agent;files:DeviceFile[];materials:string[];schedule:unknown;confirmed:boolean};
+export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
+ const c=r.collaboration;
+ async function save(name:string,b:Buffer,operationId:string,body=false){
+  return (await contents.save({workspaceId:w,operationId,name,sizeBytes:b.length,sha256:digest(b),
+   mediaType:body?'text/plain':'application/octet-stream',representation:body?{kind:'text',coverage:'full'}:{kind:'original_bytes'}},b)).content.id;
+ }
+ async function send(o:Order,name:string,commit:(data:Packet)=>void){
+  ensure(o.confirmed===true&&Array.isArray(o.materials)&&o.materials.every(k=>typeof k==='string'&&k.startsWith('material:')));
+  const v=c.view(w,o.task),prior=v.handoffs.at(-1);
+  ensure(!v.currentHandoffId&&!v.priorHistoryUnknown);
+  const confirmedAt=Date.now(),plan=schedule(o.schedule,confirmedAt,v.item.priority);
+  if(!Array.isArray(o.files))throw Error('请检查随单材料。');
+  const bytes=checkedFiles(o.files);
+  const contentIds=[];
+  for(const [i,b] of bytes.entries())contentIds.push(await save(o.files[i]!.name,b,randomUUID()));
+  const input:PrepareHandoffInput={workspaceId:w,operationId:randomUUID(),id:o.task,expectedRevision:o.revision,
+   expectedCollaborationRevision:o.collaboration,expectedBriefVersion:o.version,kind:prior?'reassign':'initial',predecessorId:prior?.id??null,
+   recipient:name+' · '+agentNames[o.tool],visibility:'restricted',publicSummary:'',referenceKeys:o.materials,contentIds,
+   requirementsConfirmed:true,note:'我的设备 · 仅随单材料与隔离计算 · 只回原任务'};
+  await r.mailCollaboration.prepareDirect(input,h=>{
+   const files=o.files.slice();
+   for(const m of h.snapshot.materials??[]){
+    ensure(m.body?.trim());
+    const b=Buffer.from(m.body!);
+    files.push({name:m.title+'.txt',sizeBytes:b.length,base64:b.toString('base64'),sha256:digest(b)});
+   }
+   commit(packet({workspace:w,handoff:h.id,job:randomUUID(),authorizationId:randomUUID(),confirmedAt,...plan,
+    title:h.snapshot.task.name,version:h.snapshot.brief.version,body:h.snapshot.brief.body,tool:o.tool,files},Date.now()));
+  });
+ }
+ function base(id:string){
+  const v=c.view(w,id);
+  return {workspaceId:w,id,operationId:randomUUID(),expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision};
+ }
+ async function fact(id:string,p:Packet,kind:ManualFactKind,evidence:string){
+  if(c.view(w,id).facts.some(f=>f.handoffId===p.handoff&&f.kind===kind&&f.applied))return;
+  await r.mailCollaboration.directFact({...base(id),handoffId:p.handoff,kind,evidence,occurredAt:null,
+   materialsProvided:kind==='sent',rightsDisposition:kind==='stopped'?'本轮不再执行':'',priorStateBasis:''});
+ }
+ function gap(id:string,p:Packet){
+  const v=c.view(w,id);
+  if(v.currentHandoffId!==p.handoff||v.adoptedHandoffId!==p.handoff||['done','terminated'].includes(v.item.status))return;
+  for(const d of r.deliveries.list(w,id).deliveries){
+   if(d.handoffId!==p.handoff||d.supersededBy||d.review?.decision!=='supplement')continue;
+   const a=r.acceptance.view(w,id,d.id,d.version);
+   const g=a.gaps.find(x=>x.reviewId===a.current?.id&&!a.responses.some(y=>y.gapId===x.id));
+   if(g)return {gap:g.id,note:g.note,deliveryId:d.id,version:d.version};
+  }
+ }
+ function follow(id:string,p:Packet,key:string){
+  const g=gap(id,p);
+  ensure(g&&g.gap===key);
+  const now=Date.now();
+  return packet({...p,job:randomUUID(),authorizationId:randomUUID(),follow:g,confirmedAt:now,expiresAt:now+(p.expiresAt-p.confirmedAt)},now);
+ }
+ async function verify(id:string,p:Packet){
+  if(p.follow)ensure(gap(id,p)?.gap===p.follow.gap);
+  const h=c.handoff(w,id,p.handoff).handoff;
+  ensure(h.snapshot.brief.version===p.version&&h.snapshot.brief.body===p.body&&p.workspace===w);
+  return r.mailCollaboration.verifyMarket(h);
+ }
+ async function deliver(id:string,p:Packet,result:string,ops:string[]){
+  const out=deviceResult(result);
+  const author=c.handoff(w,id,p.handoff).handoff.recipient;
+  const d=r.deliveries;
+  if(d.list(w,id).deliveries.some(x=>x.handoffId===p.handoff&&d.metadata(w,id,x.id,x.version).operationId===ops[0]))return;
+  const materials:DeliveryMaterialInput[]=[{kind:'body',contentId:await save('交付正文.txt',Buffer.from(out.body),ops[1]!,true),required:true}];
+  for(const [i,f] of out.files.entries())materials.push({kind:'file',contentId:await save(f.name,Buffer.from(f.base64,'base64'),ops[i+2]!),required:true});
+  const b=base(id);
+  await d.receive({workspaceId:w,taskId:id,expectedRevision:b.expectedRevision,expectedCollaborationRevision:b.expectedCollaborationRevision,
+    operationId:ops[0]!,title:out.title,kind:out.kind,summary:out.summary,done:'',notDone:'',limits:'',source:{author,occurredAt:null},
+    evidence:'我的设备 · 已核对本轮回传正文与原件',basis:{kind:'handoff',handoffId:p.handoff},materials,...(p.follow?{respondsTo:p.follow.gap,replaces:{deliveryId:p.follow.deliveryId,version:p.follow.version}}:{replaces:null})});
+ }
+ return {send,verify,fact,deliver,gap,follow};
+}

@@ -23,7 +23,7 @@ import {runAuthorized} from './agent-mail-execute.ts';
 import type {RootCommands} from './root-commands.ts';
 
 import {scanQueue,reminderTitle as title,eligibleTime,type Reminder,type QueueEntry} from './agent-mail-queue.ts';
-import {schedule,validPlan,legacyWindow,type Schedule} from './agent-mail-schedule.ts';
+import {compareJobs,schedule,validPlan,legacyWindow,type Schedule} from './agent-mail-schedule.ts';
 
 type Tool='codex'|'qoder';
 type Peer={v:1;market:string;login:string;email:string;key:string};
@@ -40,6 +40,12 @@ const summary=({grant:g,title,pending}:QueueEntry)=>({id:g.authorizationId,title
  expiresAt:g.expiresAt,minutes:g.plan?.runMinutes??30,pending:!!pending});
 export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:RootCommands['market'],records:MailRecords,
  transport:MailTransport,from:()=>string|null,account:()=>Promise<string>){
+ type Next=Parameters<typeof compareJobs>[0];
+ let direct:()=>Next|undefined=()=>undefined;
+ function mailNext(){
+  const pair=active();
+  if(pair?.role==='mini'&&!state.paused)return state.queue?.find(x=>!x.pending&&eligibleTime(x.grant,pair.at,state.enabled))?.grant;
+ }
  const file=deviceFile<Local>(root,'devices'),initial=file.get();
  const state:Local=initial?.scope===scope?initial:{scope,enabled:{codex:0,qoder:0},last:null,paused:false,message:'',out:[],seen:{}};
  const save=()=>file.set(state);
@@ -366,6 +372,7 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
   };
   const entry=await scan();
   if(!entry){ensure(!state.failed);return;}
+  const other=direct();if(other&&compareJobs(other,entry.grant)<0)return;
   const {grant}=entry,notice=grant.authorizationId;
   const policy=()=>ensure(active()===p&&state.key===key&&state.enabled[grant.tool]>0&&state.enabled[grant.tool]<=grant.confirmedAt&&
     p.at<=grant.confirmedAt&&!running.signal.aborted&&checkIdentity(grant.tool));
@@ -500,7 +507,7 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
    return {...t,...hosting};
   });
  }
- return {view,projectDetail:(id:unknown,proof:unknown)=>projectDetail(root,access,id,proof),report:access.report,draft,configure,tick,connect,monitorEnabled,publish,authorizeSeal,disconnect,threads,close:()=>running.abort(),
+ return {mailNext,setDirect:(get:typeof direct)=>{direct=get;},view,projectDetail:(id:unknown,proof:unknown)=>projectDetail(root,access,id,proof),report:access.report,draft,configure,tick,connect,monitorEnabled,publish,authorizeSeal,disconnect,threads,close:()=>running.abort(),
   reserved:()=>state.pair?[state.pair.peer.email]:[],
   async action(task:string,id:string,action:string){
    const item=state.out.find(o=>o.job===task&&o.notice===id);

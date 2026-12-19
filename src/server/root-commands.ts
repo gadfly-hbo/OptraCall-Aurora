@@ -201,7 +201,7 @@ export interface RootCommands {
   readonly tasks: TaskManagementCommands;
   readonly briefs: BriefCommands;
   readonly collaboration:CollaborationCommands;
-  readonly mailCollaboration:Pick<ReturnType<typeof createCollaborationCommands>,'prepareMail'|'mailFact'|'verifyMarket'>;
+  readonly mailCollaboration:Pick<ReturnType<typeof createCollaborationCommands>,'prepareDirect'|'directFact'|'bindDirect'|'prepareMail'|'mailFact'|'verifyMarket'>;
   newOperationId(): string;
   createCase(input: CreateCaseInput): RootByKind['case'];
   createProject(input: CreateProjectInput): RootByKind['project'];

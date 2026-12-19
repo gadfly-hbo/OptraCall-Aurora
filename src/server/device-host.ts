@@ -1,0 +1,369 @@
+import {randomUUID} from 'node:crypto';
+import {existsSync,lstatSync,mkdirSync,realpathSync,statfsSync} from 'node:fs';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import type {IncomingMessage,ServerResponse} from 'node:http';
+import {body,json} from './collaboration-http.ts';
+import {regular} from './workspace-generation.ts';
+import type {RootCommands} from './root-commands.ts';
+import type {ContentCommands} from '../shared/content-contracts.ts';
+import type {agentMailHost} from './agent-mail-http.ts';
+import {agentNames,type Agent,type DeviceView} from '../shared/devices.ts';
+import {call,identity,listen,localIP,pin,type Endpoint,type Identity} from './device-link.ts';
+import {deviceTask,type Order} from './device-task.ts';
+import {compareJobs} from './agent-mail-schedule.ts';
+import {execute,permissions,type Permission} from './device-execute.ts';
+import {digest,ensure} from './market-protocol.ts';
+import {packet,part,receive,uuid,width,type Packet} from './device-transfer.ts';
+
+type Peer={key:string;name:string;pin:string;to?:Endpoint;rights?:Permission;agents:Agent[];paused:boolean;last:number;issue:string};
+type Invite={v:1;to:Endpoint;token:string;expires:number};
+type Pending={invite:Invite;key:string;pin:string;confirmed:boolean;name:string;receiver:boolean;rights?:Permission};
+type State={id:Identity;port:number;peers:Peer[];pending?:Pending};
+type Status='waiting'|'partial'|'queued'|'running'|'stopped'|'finished'|'unknown';
+type Job={key:string;peer:string;name:string;task:string;status:Status;sum:string;raw:string;updated:number;detail:string;
+ received?:boolean;attempted?:boolean;stop?:boolean;result?:string;ops?:string[];imported?:boolean;acked?:boolean;started?:boolean};
+const states={waiting:'离线待发',partial:'接收中',queued:'排队中',running:'执行中',stopped:'本轮已停',finished:'成果待取',unknown:'启动或退出待核'};
+const agents=(x:Permission)=>Object.keys(x.accounts) as Agent[];
+const phrase=(p:Pending,client:string)=>digest([p.key,p.invite.token,client,pin(p.invite.to.cert)].join('/'));
+const show=(s:string)=>s.slice(0,4)+' · '+s.slice(4,8)+' · '+s.slice(8,12);
+const reason=(e:unknown)=>e instanceof Error&&/^[\u4e00-\u9fff]/.test(e.message)?e.message:'操作未完成，请核对设备、工具登录和本轮任务版本。';
+const clean=(name:unknown)=>{ensure(typeof name==='string'&&name.trim()&&name.length<=40&&!/\p{C}/u.test(name));return name.trim();};
+const parsed=(j:Job)=>JSON.parse(j.raw) as Packet;
+const live=(j:Job)=>!j.acked;
+type Input=Record<string,unknown>;
+export function deviceHost(root:string,scope:string,w:string,r:RootCommands,contents:ContentCommands,mail:ReturnType<typeof agentMailHost>){
+ const dir=join(root,'my-devices-'+digest(JSON.stringify([scope,w])).slice(0,24)),file=join(dir,'private.sqlite');
+ const tasks=deviceTask(w,r,contents),jobs=new Map<string,Job>();
+ let db:DatabaseSync|undefined,s:State|undefined,issue='',closed=false,mutating=false;
+ let listener:Awaited<ReturnType<typeof listen>>|undefined,timer:NodeJS.Timeout|undefined;
+ let work:Promise<void>|undefined,runner:Promise<void>|undefined,current:{key:string;stop:AbortController}|undefined;
+ const peer=(key:unknown)=>s?.peers.find(p=>p.key===key);
+ const all=()=>Array.from(jobs.values());
+ const outgoing=(task:string)=>all().some(j=>j.task===task&&live(j));
+ r.mailCollaboration.bindDirect(outgoing);
+ function persist(key:string,value:object){
+  ensure(!closed&&db);
+  db.prepare('INSERT OR REPLACE INTO records VALUES(?,?)').run(key,JSON.stringify(value));
+ }
+ function save(){persist('state',s!);}
+ function put(j:Job){persist(j.key,j);jobs.set(j.key,j);}
+ function open(){
+  if(db)return;
+  mkdirSync(dir,{recursive:true,mode:0o700});
+  const st=lstatSync(dir);
+  ensure(realpathSync(dir)===dir&&st.uid===process.getuid?.()&&!(st.mode&0o077));
+  if(existsSync(file))regular(file);
+  db=new DatabaseSync(file);
+  db.exec('PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS records(k TEXT PRIMARY KEY,v TEXT NOT NULL)');
+  for(const row of db.prepare('SELECT k,v FROM records').all()){
+   const value=JSON.parse(String(row.v));
+   if(row.k==='state')s=value;else jobs.set(String(row.k),value);
+  }
+  if(!s){s={id:identity(dir),peers:[],port:0};save();}
+  for(const j of all()){
+   if(!j.task&&j.status==='running'){j.status='unknown';j.detail='接单端曾中断，请先核实进程与现场。';put(j);}
+   if(j.task&&live(j)&&!r.collaboration.view(w,j.task).handoffs.some(h=>h.id===parsed(j).handoff)){
+    j.status='stopped';j.acked=true;j.detail='未完成原任务冻结，未发出。';put(j);
+   }
+  }
+  timer=setInterval(kick,4000);timer.unref();
+ }
+ function match(p:Pending){
+  return show(phrase(p,p.receiver?p.pin:pin(s!.id.cert)));
+ }
+ function pending(){
+  if(s?.pending&&s.pending.invite.expires<=Date.now()){delete s.pending;save();}
+  return s?.pending;
+ }
+ function establish(p:Pending,tools:Agent[]){
+  ensure(p===pending()&&p.confirmed&&tools.length&&tools.every(x=>x==='codex'||x==='qoder')&&!s!.peers.length);
+  s!.peers.push({key:p.key,pin:p.pin,name:p.name,agents:tools,last:Date.now(),paused:false,issue:'',
+   ...(p.receiver?{rights:p.rights!}:{to:p.invite.to})});
+  delete s!.pending;save();
+ }
+ function known(key:string){return !!s?.peers.some(p=>p.rights&&p.pin===key)||pending()?.pin===key;}
+ function incoming(key:string,m:Input){
+  ensure(!closed&&s);
+  const p=pending();
+  if(m.action==='pair'){
+   ensure(p?.receiver&&!p.pin&&m.token===p.invite.token&&typeof m.key==='string'&&uuid(m.key)&&key!==pin(s.id.cert));
+   p.pin=key;p.key=m.key;save();return {ok:true};
+  }
+  if(m.action==='cancel'&&p?.receiver&&key===p.pin&&m.key===p.key){delete s.pending;save();return {};}
+  if(m.action==='confirm'&&p?.receiver&&p.key===m.key&&key===p.pin){
+   ensure(m.phrase===match(p));
+   if(!p.confirmed)return {waiting:true};
+   establish(p,agents(p.rights!));
+  }
+  const a=peer(m.key);
+  ensure(a?.rights&&a.pin===key);
+  a.last=Date.now();
+  if(m.action==='ping'||m.action==='confirm')return {agents:a.agents,paused:a.paused,issue:a.issue};
+  const k=m.job;
+  ensure(uuid(k as string)&&typeof k==='string'&&typeof m.sum==='string'&&/^[a-f0-9]{64}$/.test(m.sum));
+  let j=jobs.get(k);
+  if(j)ensure(!j.task&&j.peer===a.key&&j.sum===m.sum);
+  if(m.action==='stop'&&!j){
+   j={key:k,peer:a.key,name:a.name,task:'',status:'stopped',sum:m.sum,raw:'',detail:'发送已取消',updated:Date.now()};put(j);
+  }
+  if(m.action==='chunk'&&(!j||j.status==='partial')){
+   if(a.paused)throw Error('暂停接单');
+   const fs=statfsSync(dir);
+   if(fs.bavail*fs.bsize<16*1024**2)return {blocked:'接单端磁盘空间不足，请腾出空间。'};
+   const chunk=m.chunk as ReturnType<typeof part>;
+   ensure(chunk.sum===m.sum&&(j||all().filter(j=>live(j)&&!j.task).length<64));
+   const {raw,done}=receive(j?.raw??'',chunk);
+   if(done){
+    const data=packet(JSON.parse(raw),Date.now());
+    ensure(data.job===k&&a.agents.includes(data.tool)&&!all().some(x=>x.key!==k&&x.received&&!x.task&&x.peer===a.key&&
+      parsed(x).workspace===data.workspace&&parsed(x).handoff===data.handoff&&parsed(x).follow?.gap===data.follow?.gap));
+   }
+   j={key:k,peer:a.key,name:a.name,task:'',status:done?'queued':'partial',sum:m.sum,raw,received:done,detail:'',updated:Date.now()};
+   put(j);if(done)setImmediate(dispatch);
+  }
+  if(!j)return {missing:true};
+  if(j.status==='running'&&existsSync(join(root,'agent-mail-runner',digest(parsed(j).authorizationId),'started.json')))j.started=true;
+  if(m.action==='stop')stop(j);
+  if(m.action==='ack'&&['stopped','finished'].includes(j.status)){j.acked=true;put(j);}
+  return {job:k,sum:j.sum,received:j.received,status:j.status,started:j.started,detail:j.detail,updated:j.updated,
+   next:Math.ceil(j.raw.length/width),result:j.result,hash:j.result&&digest(j.result),acked:j.acked};
+ }
+ function stop(j:Job){
+  if(j.acked||['finished','stopped','unknown'].includes(j.status))return;
+  j.stop=true;
+  if(j.task&&!j.attempted){j.status='stopped';j.detail='已取消，未发出';}
+  if(!j.task&&j.status!=='running'){j.status='stopped';j.detail='已停妥，未启动';}
+  put(j);if(current?.key===j.key)current.stop.abort();
+ }
+ function next(){
+  return all().filter(j=>!j.task&&j.status==='queued'&&!j.stop&&peer(j.peer)?.rights)
+   .sort((a,b)=>compareJobs(parsed(a),parsed(b)))[0];
+ }
+ mail.setDirect(()=>{const j=next();return j&&parsed(j);});
+ function dispatch(){
+  if(closed||runner||mutating)return;
+  const j=next();if(!j)return;
+  const data=parsed(j),a=peer(j.peer)!,other=mail.mailNext();
+  if(other&&compareJobs(other,data)<0)return;
+  const control=new AbortController();
+  current={key:j.key,stop:control};
+  runner=(async()=>{
+   try{
+    if(Date.now()>=data.expiresAt){j.status='stopped';j.detail='启动有效期已过';return;}
+    j.status='running';j.updated=Date.now();put(j);
+    const result=await execute(root,data,a.rights!,()=>peer(j.peer)===a&&!j.stop&&a.agents.includes(data.tool),control.signal);
+    Object.assign(j,result);
+   }catch(e){
+    const code=(e as Error).message;
+    if(code==='MINI_BUSY'){j.status='queued';j.detail='共用执行名额正在使用或上次退出待核';return;}
+    j.status=['MINI_UNKNOWN','MINI_REPLAY'].includes(code)?'unknown':'stopped';
+    j.detail='未取得合规交付，请核对工具账号、权限及隔离环境。';
+   }finally{
+    j.updated=Date.now();
+    if(j.status!=='queued')j.started=existsSync(join(root,'agent-mail-runner',digest(data.authorizationId),'started.json'));
+    put(j);
+   }
+  })().catch(()=>{issue='写入异常，请核对接单端现场。';}).finally(()=>{runner=undefined;current=undefined;});
+ }
+ async function bind(){
+  if(!s)return;
+  const needed=pending()?.receiver||s.peers.some(a=>a.rights);
+  let ip='';
+  try{if(needed)ip=localIP();}catch{/* stop the former interface */}
+  if(listener&&listener.ip!==ip){listener.close();listener=undefined;}
+  if(!needed||listener)return;
+  if(!ip)throw Error('请先连接 Tailscale 私网，再重试。');
+  listener=await listen(s.id,ip,s.port,known,incoming);
+  s.port=listener.port;save();issue='';
+ }
+ async function rpc(a:Peer,m:Input){
+  const data=await call(s!.id,a.to!,{...m,key:a.key});
+  ensure(peer(a.key)===a);
+  a.last=Date.now();
+  if(data.blocked)throw Error(String(data.blocked));
+  return data;
+ }
+ async function sync(j:Job,a:Peer){
+  const data=parsed(j);
+  const ask=(action:string,extra:Input={})=>rpc(a,{job:j.key,sum:j.sum,action,...extra});
+  if(!j.attempted&&(Date.now()>=data.expiresAt||j.stop)){
+   if(!data.follow)await tasks.fact(j.task,data,'stopped',j.stop?'本地已取消，未送达':'已过期，未送达');
+   j.acked=true;j.status='stopped';j.detail=j.stop?'已取消，未发送':'已过期，未发送';put(j);return;
+  }
+  let x=await ask(j.stop?'stop':'query');
+  if(x.missing||x.status==='partial'){
+   if(j.received)throw Error('原收件记录不可读，请核对接单端，未重新发送。');
+   if(Date.now()>=data.expiresAt||j.stop)x=await ask('stop');
+   else{
+    if(a.paused||!a.agents.includes(data.tool))throw Error('接单已暂停或原工具未获准。');
+    const verify=await tasks.verify(j.task,data);
+    let i=Number(x.next??0);
+    ensure(Number.isInteger(i)&&i>=0);
+    for(;i*width<j.raw.length;i++){
+     if(j.stop||Date.now()>=data.expiresAt){x=await ask('stop');break;}
+     verify();ensure(peer(a.key)===a&&!a.paused);
+     j.attempted=true;put(j);
+     x=await ask('chunk',{chunk:part(j.raw,i)});
+     if(x.status!=='partial')break;
+    }
+   }
+  }
+  ensure(x.job===j.key&&x.sum===j.sum&&typeof x.status==='string'&&Object.hasOwn(states,x.status));
+  j.status=x.status as Status;j.updated=Number(x.updated);j.detail=String(x.detail??'');
+  if(x.received){
+   j.received=true;put(j);
+   if(!data.follow)await tasks.fact(j.task,data,'sent','已收齐，材料完整性核对通过');
+   await tasks.fact(j.task,data,'accepted','接单端已持久入队');
+   if(x.started||x.status==='finished')await tasks.fact(j.task,data,'started','工具已启动');
+  }
+  if(j.status==='finished'&&!j.imported){
+   ensure(j.received&&typeof x.result==='string'&&digest(x.result)===x.hash);
+   j.ops??=Array.from({length:22},()=>randomUUID());put(j);
+   await tasks.deliver(j.task,data,x.result,j.ops);
+   j.imported=true;put(j);
+  }
+  if(j.status==='stopped'&&!data.follow)await tasks.fact(j.task,data,'stopped',j.detail||'已确认停止');
+  if(j.status==='stopped'||j.imported)j.acked=!!(await ask('ack')).acked;
+  put(j);
+ }
+ async function tick(){
+  if(!s||closed)return;
+  for(const j of all()){
+   if(!j.task&&j.status==='partial'&&Date.now()-j.updated>86400000){
+    j.status='stopped';j.detail='部分材料逾期，未执行';j.raw='';j.acked=true;put(j);
+   }
+  }
+  try{await bind();}catch(e){issue=reason(e);}
+  const p=pending();
+  if(p?.confirmed&&!p.receiver){
+   try{
+    const x=await call(s.id,p.invite.to,{action:'confirm',key:p.key,phrase:match(p)});
+    if(!x.waiting){establish(p,x.agents as Agent[]);issue='';}
+   }catch{issue='尚未得到对端确认，请核对连接或重新配对。';}
+  }
+  for(const a of s.peers){
+   if(!a.to)continue;
+   const pendingJobs=all().filter(j=>j.peer===a.key&&live(j));
+   try{
+    if(pendingJobs.length||Date.now()-a.last>30000){
+     const x=await rpc(a,{action:'ping'});
+     a.paused=!!x.paused;a.agents=x.agents as Agent[];a.issue=String(x.issue??'');save();
+    }
+   }catch{a.issue='连接中断，请核对两端服务和私网。';}
+   for(const j of pendingJobs){
+    try{await sync(j,a);}
+    catch(e){
+     j.detail=j.stop?'停止尚未送达，仍可能执行':j.received?'进展或取回待核，原件保留在接单端':j.attempted?
+      '送达待核，将先查原回执':a.issue?'两端同时在线后自动重试，收到确认前请勿合盖。':reason(e);
+     put(j);
+    }
+   }
+  }
+ }
+ function kick(){
+  if(work||closed||mutating)return;
+  dispatch();
+  work=tick().catch(e=>{issue=reason(e);}).finally(()=>{work=undefined;});
+ }
+ function view():DeviceView{
+  const p=pending();
+  return {issue,peers:(s?.peers??[]).map(a=>({key:a.key,name:a.name,receiver:!!a.rights,agents:a.agents,
+   paused:a.paused,online:a.rights?!!listener:Date.now()-a.last<45000&&!a.issue,last:a.last,issue:a.issue})),
+   ...(p?{pending:{receiver:p.receiver,confirmed:p.confirmed,phrase:p.pin?match(p):'',expires:p.invite.expires,
+    ...(!p.pin?{invite:Buffer.from(JSON.stringify(p.invite)).toString('base64url')}:{})}}:{}),
+   jobs:all().filter(j=>j.task||j.received).reverse().map(j=>{
+    const data=parsed(j);
+    const follow=j.task&&j.acked&&j.imported&&!outgoing(j.task)&&peer(j.peer)?.to?tasks.gap(j.task,data):undefined;
+    return {...(follow&&follow.gap!==data.follow?.gap?{follow}:{}),key:j.key,name:j.name+' · '+agentNames[data.tool],task:j.task,title:data.title,updated:j.updated,received:!!j.received,
+     status:j.stop&&live(j)&&!['stopped','finished'].includes(j.status)?'停止尚未确认，仍可能执行':
+      j.status==='finished'&&(j.imported||j.acked)?'已取回，请在原任务核对':j.status==='waiting'&&j.attempted?'送达待核':states[j.status],
+     canStop:live(j)&&!j.stop&&!['unknown','finished','stopped'].includes(j.status),detail:j.detail};
+   })};
+ }
+ async function action(x:Input){
+  if(x.action==='view')return;
+  open();ensure(s);
+  const a=peer(x.peer),p=pending();
+  issue='';
+  switch(x.action){
+   case 'invite':{
+    ensure(!p&&!s.peers.length);
+    const ip=localIP();
+    const invite:Invite={v:1,token:randomUUID(),expires:Date.now()+300000,to:{ip,port:s.port,cert:s.id.cert}};
+    s.pending={invite,key:'',receiver:true,name:clean(x.name),confirmed:false,pin:''};
+    try{await bind();invite.to.port=s.port;}catch(e){delete s.pending;save();throw e;}
+    break;
+   }
+   case 'join':{
+    ensure(!p&&!s.peers.length&&typeof x.invite==='string'&&x.invite.length<8192);
+    const invite=JSON.parse(Buffer.from(x.invite,'base64url').toString()) as Invite;
+    ensure(invite.v===1&&uuid(invite.token)&&invite.expires>Date.now()&&invite.expires<=Date.now()+310000);
+    const key=randomUUID(),name=clean(x.name);
+    const answer=await call(s.id,invite.to,{action:'pair',token:invite.token,key});
+    ensure(answer.ok);
+    s.pending={invite,key,receiver:false,name,confirmed:false,pin:pin(invite.to.cert)};break;
+   }
+   case 'confirm':{
+    ensure(p&&p.pin&&x.phrase===match(p)&&!p.confirmed);
+    if(p.receiver){
+     try{p.rights=permissions(root,x.agents as Agent[]);}
+     catch{throw Error('请核对所选工具的版本、登录与隔离环境。');}
+    }
+    p.confirmed=true;break;
+   }
+   case 'cancel':
+    ensure(p);
+    if(!p.receiver)await call(s.id,p.invite.to,{action:'cancel',key:p.key}).catch(()=>{});
+    delete s.pending;break;
+   case 'pause':ensure(a?.rights);a.paused=!a.paused;break;
+   case 'remove':
+    ensure(a);
+    if(all().some(j=>j.peer===a.key&&live(j)))throw Error('请先核对在途、待取回或待核的委托。');
+    s.peers=s.peers.filter(other=>other!==a);break;
+   case 'stop':{
+    const j=jobs.get(String(x.job));ensure(j);stop(j);break;
+   }
+   case 'follow':{
+    const prev=jobs.get(String(x.job));ensure(prev?.task&&prev.acked&&prev.imported&&!outgoing(prev.task));
+    const a=peer(prev.peer),data=tasks.follow(prev.task,parsed(prev),String(x.gap));
+    ensure(a?.to&&!a.paused&&a.agents.includes(data.tool));
+    await tasks.verify(prev.task,data);
+    const raw=JSON.stringify(data);
+    put({key:data.job,peer:a.key,task:prev.task,name:a.name,status:'waiting',updated:Date.now(),sum:digest(raw),raw,detail:''});
+    break;
+   }
+   case 'send':{
+    const o=x.order as Order;
+    ensure(a?.to&&!a.paused&&a.agents.includes(o.tool)&&!outgoing(o.task));
+    await tasks.send(o,a.name,data=>{
+     const raw=JSON.stringify(data);
+     put({key:data.job,peer:a.key,task:o.task,name:a.name,status:'waiting',updated:Date.now(),sum:digest(raw),raw,detail:''});
+    });
+    break;
+   }
+   default:throw Error();
+  }
+  save();await bind();
+ }
+ async function handle(q:IncomingMessage,res:ServerResponse){
+  if(q.url!=='/api/my-devices')return false;
+  try{
+   ensure(q.method==='POST');
+   const x=await body(q,800000);
+   if(x.action!=='view'){
+    if(mutating)throw Error('上一操作处理中，请稍后重试。');
+    mutating=true;
+    try{if(x.action!=='stop')await work;await action(x);}finally{mutating=false;kick();}
+   }
+   json(res,200,view());
+  }catch(e){json(res,409,{message:reason(e)});q.resume();}
+  return true;
+ }
+ return {handle,busy:()=>!!(mutating||runner||work||all().some(live)),
+  start(){if(existsSync(file)){open();kick();}},
+  async close(){
+   clearInterval(timer);listener?.close();current?.stop.abort();
+   await Promise.allSettled([work,runner]);closed=true;db?.close();
+  }};
+}
