@@ -123,7 +123,9 @@ export async function advance(root:string,ch:AgentChannel,access:Service,key:Dev
  function guard(){
   policy(g);rights.check();ensure(Date.now()<Math.min(r!.until,v!.started+budget(g.plan))&&proof(file.get()!)===expected);
  }
+ let authorized=false;
  async function current(){
+  authorized=false;
   guard();await ch.verify();
   const history=await ch.read(job);
   const s=replayMarket(job,ch.connection.publisher,ch.connection.anchor,history);
@@ -131,7 +133,7 @@ export async function advance(root:string,ch:AgentChannel,access:Service,key:Dev
   ensure(source&&verifyGrant(await ch.download(source),source,ch.connection,peer,key.publicKey).authorizationId===id);
   requireMail(s.head===v!.head&&s.active===g.handoff&&s.started&&s.worker===g.publisher&&
    !s.offer&&!s.stopping&&!s.questions.length&&s.until>Date.now()+120000,'市场原单已变更、已停止或租约将到期，工程操作暂停。');
-  await git.verify(p);guard();
+  await git.verify(p);guard();authorized=true;
   return history.findLast(x=>x.event.kind==='claim')!.sha;
  }
  try{
@@ -199,5 +201,11 @@ export async function advance(root:string,ch:AgentChannel,access:Service,key:Dev
   update(r.phase==='push?'?'推送待核，请查原分支，勿重推。':r.phase==='pr?'?'PR 待核，请查原请求。':
    r.phase==='delivery?'?'市场回执待核，勿重发。':e instanceof MailError?e.message:r.phase==='pushed'?'分支或 CI 未通过核对，暂停开 PR。':'审核、身份、基线或授权不符，已暂停。');
   throw e;
+ }finally{
+  // This paired snapshot cannot grant permissions, stand in for CI or mark the task delivered.
+  if(authorized&&r.share&&r.phase!=='done'&&r.phase!==phase){
+   try{guard();await access.projectUpdate(id,expected,r.phase,r.message);}
+   catch{update(r.message+' 配对进展未确认，工程操作以本机记录为准。');}
+  }
  }
 }

@@ -23,7 +23,7 @@ function useDevice(workspaceId?:string){
   running.current=true;wait(true);fail('');
   const n=++generation.current;
   try{
-   const response=await fetch('/api/agent-mail/device',{signal:AbortSignal.timeout(30000),...(command?{
+   const response=await fetch('/api/agent-mail/device',{signal:AbortSignal.timeout(command?.action==='advanceProject'?180000:30000),...(command?{
     method:'POST',headers:{'Content-Type':'application/json','X-Aurora-Request':'1'},body:JSON.stringify({...command,...(command.action!=='check'&&command.action!=='pair'?{self:device?.self,peer:device?.peer}:{}),workspaceId,operationId:crypto.randomUUID()})
    }:{})});
    const value=await response.json();
@@ -179,7 +179,7 @@ export function useMarketNotice(workspaceId:string|undefined,mail:AgentMail,reci
  return {request,invalid,reset,address,panel};
 }
 
-export function PermissionRequest({workspaceId,job,notice,disabled,release}:{workspaceId:string;job:string;notice:string;disabled:boolean;release:boolean}){
+export function PermissionRequest({workspaceId,job,notice,disabled,release,project,share}:{project:boolean;share:boolean;workspaceId:string;job:string;notice:string;disabled:boolean;release:boolean}){
  const {device,busy,run,error}=useDevice(workspaceId);
  const pending=device?.access?.pending.find(q=>q.job===job&&q.notice===notice);
  useEffect(()=>{
@@ -188,7 +188,12 @@ export function PermissionRequest({workspaceId,job,notice,disabled,release}:{wor
  },[workspaceId,notice]);
  const row=device?.access?.catalog.resources.find(r=>r.id===pending?.resource);
  return <div className="am-access">
-  {!release&&<button className="text-link" disabled={busy||disabled||!device} onClick={()=>void run({action:'pollAccess',job})}>查看权限申请</button>}
+  {project&&share&&<>
+   <button className="text-link" disabled={busy||disabled||!device} onClick={()=>void run({action:'pollProject',job,notice})}>收取工程进展</button>
+   {device?.access?.updates?.filter(x=>x.id===notice).map(x=><p key={x.id}>配对端记录 · {time(new Date(x.at).toISOString())} · {x.message} 候选 {x.proof}</p>)}
+   {!device?.access?.updates?.some(x=>x.id===notice)&&<small>暂无独立工程进展。交付与验收以原任务为准。</small>}
+  </>}
+  {!project&&!release&&<button className="text-link" disabled={busy||disabled||!device} onClick={()=>void run({action:'pollAccess',job})}>查看权限申请</button>}
   {release&&<>
    <button className="text-link" disabled={busy||disabled||!device} onClick={()=>void run({action:'pollFile',job,notice})}>核对单件申请</button>
    {device?.access?.releases?.filter(r=>r.offer.notice===notice&&r.offer.job===job).map(({offer:q,state})=><div className="callout" key={q.request}>

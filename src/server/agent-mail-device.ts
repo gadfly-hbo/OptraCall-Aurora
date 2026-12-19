@@ -112,9 +112,14 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
   state.message='已解除本机配对，旧授权不再生效。';save();await register?.(false);
  }
  async function configure(x:Record<string,unknown>){
-  if(['advanceProject','inspectFile','requestFile','pollFile','decideFile','sendFile','link','addSource','toggleSource','catalog','refreshAccess','decide','pollAccess'].includes(String(x.action))){
+  if(['advanceProject','pollProject','inspectFile','requestFile','pollFile','decideFile','sendFile','link','addSource','toggleSource','catalog','refreshAccess','decide','pollAccess'].includes(String(x.action))){
    const pair=active();
    requireMail(pair&&x.self===self()&&x.peer===code(pair.peer),'配对已变化，请重读。');
+   if(x.action==='pollProject'){
+    const o=state.out.find(o=>o.notice===x.notice&&o.job===x.job&&o.access?.development&&o.access.share&&o.execute);
+    ensure(pair.role==='book'&&o?.thread&&o.issuer===pair.peer.key&&o.sender===from());
+    await access.pollProject(o.notice);return;
+   }
    if(x.action==='advanceProject'){
     ensure(pair.role==='mini'&&state.key&&ch&&!executing&&!state.recovery);
     await advance(root,ch,access,state.key,pair.peer.key,String(x.selection),String(x.proof),String(x.phase),x.approval as Approval,

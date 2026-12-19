@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {setTimeout as wait} from 'node:timers/promises';
-import {available,conflict,type Access,type AccessView,type Catalog,type Extra,type LocalReport,type ResourceType} from '../shared/agent-mail-access.ts';
+import {available,conflict,type Access,type AccessView,type ProjectUpdate,type Catalog,type Extra,type LocalReport,type ResourceType} from '../shared/agent-mail-access.ts';
 import {announce,exchange,openLetter,resolveKey,sealLetter,type Link} from './agent-mail-link.ts';
 import {join} from 'node:path';
 import {projectGit} from './agent-mail-engineering-git.ts';
@@ -19,7 +19,7 @@ import type {MailTransport} from './agent-mail-transport.ts';
 
 type Tool='codex'|'qoder';
 type Pair=Link&{role:'book'|'mini';from:string;to:string;since:number};
-type RecordState={projects?:ProjectReceipt[];counts?:number[][];epoch?:string;scope:string;pair:DeviceKey;other?:string;catalog:Catalog;sources:Source[];
+type RecordState={updates?:ProjectUpdate[];projects?:ProjectReceipt[];counts?:number[][];epoch?:string;scope:string;pair:DeviceKey;other?:string;catalog:Catalog;sources:Source[];
  releases?:FileRelease[];reports?:Exportable[];pending:Extra[];handled:string[];history:string[];message:string;requested:boolean};
 const day=86400000;
 export function validateAccess(c:Catalog,choice:Access,tool:Tool){
@@ -51,7 +51,7 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
   if(!active())return;
   const {record:r,link}=local();
   const changed=link.role==='mini'&&!!r.catalog.at&&r.epoch!==epoch();
-  return {projects:link.role==='mini'?r.projects??[]:[],releases:r.releases??[],reports:r.reports?.map(({notice,target,retained,...meta})=>({...meta,...(retained?{releasable:true}:{})}))??[],catalog:changed?{...r.catalog,at:0,tools:[]}:r.catalog,ready:!!r.other,requested:r.requested,history:r.history,message:changed?'工具或身份已变化，旧目录失效，请重新发布。':r.message,
+  return {updates:r.updates??[],projects:link.role==='mini'?r.projects??[]:[],releases:r.releases??[],reports:r.reports?.map(({notice,target,retained,...meta})=>({...meta,...(retained?{releasable:true}:{})}))??[],catalog:changed?{...r.catalog,at:0,tools:[]}:r.catalog,ready:!!r.other,requested:r.requested,history:r.history,message:changed?'工具或身份已变化，旧目录失效，请重新发布。':r.message,
    pending:r.pending.filter(x=>x.serial===r.catalog.serial&&x.until>Date.now()&&!r.handled.includes(x.request))};
  }
  const topic=(l:Link,kind:string,id:string)=>'Aurora '+kind+' '+digest([l.route,...[l.peer,l.key.publicKey].sort(),id].join('/')).slice(0,32);
@@ -237,5 +237,19 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
   const {record,save,link}=local();ensure(link.role==='mini');
   return {rows:record.projects??=[],save};
  }
- return {projects,view,command,issue,resolve,requests,report,retained,release};
+ async function projectUpdate(id:string,proof:string,phase:ProjectReceipt['phase'],message:string){
+  const {link}=local();ensure(link.role==='mini'&&uuid(id)&&/^[a-f0-9]{64}$/.test(proof));
+  await send('project',id,{id,proof,phase,message,at:Date.now()});
+ }
+ async function pollProject(id:string){
+  const {link,record,save}=local();ensure(link.role==='book'&&uuid(id));
+  const item=await read<ProjectUpdate>('project',id);
+  if(!item)return;
+  const list=record.updates??=[],old=list.find(x=>x.id===id);
+  ensure(item.id===id&&/^[a-f0-9]{64}$/.test(item.proof)&&typeof item.message==='string'&&item.message.length<=300&&
+   Number.isSafeInteger(item.at)&&item.at>=link.since&&item.at<Date.now()+30000);
+  if(old&&(item.at<=old.at||item.proof!==old.proof))return;
+  record.updates=[item,...list.filter(x=>x.id!==id)].slice(0,100);save();
+ }
+ return {projectUpdate,pollProject,projects,view,command,issue,resolve,requests,report,retained,release};
 }

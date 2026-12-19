@@ -5,7 +5,7 @@ import {type Access,type Compute,type AccessView,type ResourceType,kinds,availab
 import {formatWorkspaceTime as time} from './workspace-time.ts';
 
 export type AccessAction={action:'advanceProject';selection:string;phase:string;proof:string;approval:Approval}|{action:'inspectFile'|'sendFile';selection:string;final?:boolean}|{action:'requestFile';selection:string;confirmed:true}
- |{action:'pollFile';job:string;notice:string}|{action:'decideFile';job:string;notice:string;selection:string;allow:boolean}|{action:'link'|'catalog'|'refreshAccess'}|{action:'addSource';kind:ResourceType;label:string;url:string;project?:Registration}
+ |{action:'pollFile'|'pollProject';job:string;notice:string}|{action:'decideFile';job:string;notice:string;selection:string;allow:boolean}|{action:'link'|'catalog'|'refreshAccess'}|{action:'addSource';kind:ResourceType;label:string;url:string;project?:Registration}
  |{action:'toggleSource';selection:string}|{action:'decide';selection:string;allow:boolean}|{action:'pollAccess';job:string};
 export function AccessDirectory({view:v,mini,busy,apply,workspaceId}:{workspaceId:string;view:AccessView;mini:boolean;busy:boolean;apply:(x:AccessAction)=>void}){
  const [kind,setKind]=useState<ResourceType>('mdn'),[label,rename]=useState(''),[url,type]=useState('');
@@ -109,7 +109,7 @@ export function usePermissions(v:AccessView|undefined,tool:string|undefined,revo
    {search&&<label className="field">公开查询词<input aria-label="公开查询词" maxLength={100} value={value.query} onChange={e=>change({...value,query:e.target.value})}/></label>}
    {compute&&<label className="checkbox-row"><input type="checkbox" checked={compute.local} onChange={e=>setting({local:e.target.checked})}/>允许本轮在隔离环境计算，只读所选 CSV</label>}
    {compute&&compute.visibility!=='aggregate'&&<small>成果留在 Mini，脚本产物须逐件核对并另行放行。</small>}
-   <label className="checkbox-row"><input type="checkbox" disabled={!!compute&&compute.visibility!=='aggregate'} checked={value.share} onChange={e=>change({...value,share:e.target.checked},true)}/>允许回传核准成果至私有市场{dev?'（仅工程摘要、提交与获准链接）':compute?'（仅固定汇总 CSV）':''}</label>
+   <label className="checkbox-row"><input type="checkbox" disabled={!!compute&&compute.visibility!=='aggregate'} checked={value.share} onChange={e=>change({...value,share:e.target.checked},true)}/>允许回传核准成果至私有市场{dev?'（仅工程摘要、提交与获准链接，配对邮箱另收加密进展）':compute?'（仅固定汇总 CSV）':''}</label>
    {issue&&<p role="alert">{issue}</p>}
    <small>只发提醒不授予工具权限。</small>
   </>}

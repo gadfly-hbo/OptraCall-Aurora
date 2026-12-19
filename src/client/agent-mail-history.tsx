@@ -83,7 +83,7 @@ export function MailHistory({mail,collaboration:v,disabled}:{mail:AgentMail;coll
     {direct&&<Progress thread={thread} collaboration={v}/>}
     <div className="am-row"><strong>{thread.status}</strong><span>{thread.code}{h&&' · 说明书 v'+h.briefVersion} · 待核 {pending}</span></div>
     {thread.hosting&&<Hosting value={thread.hosting}/>}
-    {thread.hosting?.authorization&&<PermissionRequest release={!!thread.hosting.access?.compute&&!thread.hosting.access.share} workspaceId={v.item.workspaceId} job={v.item.id} notice={thread.hosting.authorization} disabled={disabled}/>}
+    {thread.hosting?.authorization&&<PermissionRequest project={!!thread.hosting.access?.development} share={!!thread.hosting.access?.share} release={!!thread.hosting.access?.compute&&!thread.hosting.access.share} workspaceId={v.item.workspaceId} job={v.item.id} notice={thread.hosting.authorization} disabled={disabled}/>}
     {direct&&first&&!['failed','unknown','excluded','pending'].includes(first.status)&&<>
     {reachable?<div className="am-row">
      <span>{thread.lastSync?'最近成功同步 '+time(thread.lastSync):'暂无成功同步记录'}</span>
