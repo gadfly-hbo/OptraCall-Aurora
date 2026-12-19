@@ -8,7 +8,7 @@ export type TaskTool={
  run:(input:Record<string,unknown>,signal:AbortSignal)=>Promise<string>;
 };
 type Trace=(event:'已连接'|'已取工具清单'|'请求未通过')=>void;
-export type ToolSession={tools:TaskTool[];guard:()=>void;trace?:Trace};
+export type ToolSession={close?:()=>Promise<void>;tools:TaskTool[];guard:()=>void;trace?:Trace};
 export type ToolEndpoint={url:string;token:string;close:()=>Promise<void>};
 
 // One private, stateless MCP endpoint per execution. No dynamic registration or other APIs.

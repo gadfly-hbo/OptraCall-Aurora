@@ -1,0 +1,47 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {rollup,sandboxPlan,decodeProduct} from '../../src/server/agent-mail-sandbox.ts';
+import {randomUUID} from 'node:crypto';
+import {conflict,type Access,type Catalog} from '../../src/shared/agent-mail-access.ts';
+
+const source=randomUUID(),output=randomUUID(),vm=randomUUID();
+const catalog:Catalog={serial:2,at:Date.now(),tools:['qoder'],resources:([['dataset',source],['output',output],['guest',vm]] as const).map(([kind,id])=>({kind,id,enabled:true,label:kind,revision:randomUUID()}))};
+const access:Access={mode:'analysis',serial:2,resources:[source,output,vm],share:false,confirmed:true,query:'',compute:{engine:'python',visibility:'aggregate',local:true}};
+test('S61 exact scope, environment and output required and no silent upgrade',()=>{
+ assert.equal(conflict(catalog,access,'qoder'),'');
+ for(const resources of [[vm,source],[output,source],[vm,output],[source,source,output,vm]])assert(conflict(catalog,{...access,resources},'qoder'));
+ assert(conflict(catalog,{...access,query:'leak'},'qoder'));
+ assert.throws(()=>sandboxPlan({...access,compute:{...access.compute!,ram:8}} as Access));
+ assert.throws(()=>sandboxPlan({...access,compute:{...access.compute!,engine:'host'}} as unknown as Access));
+ assert.throws(()=>sandboxPlan({...access,compute:{...access.compute!,visibility:'local'},share:true}));
+ assert.throws(()=>sandboxPlan({...access,compute:{...access.compute!,local:false}} as unknown as Access));
+});
+test('S62 missing or changed runtime refuses a job before reading inputs',async()=>{
+ const {verifyGuest}=await import('../../src/server/agent-mail-guest.ts');
+ assert.throws(()=>verifyGuest('/missing/guest',null));
+});
+test('S65 predeclared store counts only, minimum ten per store, no extra fields or identifying labels',()=>{
+ const raw='store,purchased\n'+['A','B','C','D'].map((s,n)=>Array.from({length:10},(_,i)=>s+','+Number(i<=n)).join('\n')).join('\n');
+ assert.deepEqual(rollup(raw),[['A',10,1,10],['B',10,2,20],['C',10,3,30],['D',10,4,40],['total',40,10,25]]);
+ for(const x of [raw.slice(0,-4),raw+',raw',raw.replace('A,','other,'),raw.replace('A,1','A,2'),raw.replace('purchased','name')])assert.throws(()=>rollup(x));
+});
+test('S64 S66 invalid, oversized, executable, partial and ambiguous exports fail',()=>{
+ assert.equal(decodeProduct('report.md','QQ==').toString(),'A');
+ for(const name of ['../report.md','result.xlsm','report.md.exe','/report.md','..','x.html'])assert.throws(()=>decodeProduct(name,'QQ=='));
+ for(const value of ['','Q','QQ=','QQ==\n',Buffer.alloc(600001).toString('base64')])assert.throws(()=>decodeProduct('report.md',value));
+});
+
+import {fileProof,checkRelease} from '../../src/server/agent-mail-release.ts';
+import {digest} from '../../src/server/market-protocol.ts';
+test('S67 only the reviewed file, pair, original destination and audience before expiry',()=>{
+ const q={job:randomUUID(),head:'a'.repeat(40),tool:'codex' as const,notice:randomUUID(),request:randomUUID(),until:Date.now()+90000,
+  sha:digest('A'),size:1,type:'md',audience:'owner/test · @one',sequence:1};
+ const approval={proof:fileProof(q),allow:true};
+ checkRelease(q,approval,q.audience,Buffer.from('A'));
+ for(const bad of [{notice:randomUUID()},{head:'b'.repeat(40)},{job:randomUUID()},{sequence:2},{size:2},{type:'png'},{until:0}]){
+  assert.throws(()=>checkRelease({...q,...bad},approval,q.audience,Buffer.from('A')));
+ }
+ assert.throws(()=>checkRelease(q,{...approval,allow:false},q.audience,Buffer.from('A')));
+ assert.throws(()=>checkRelease(q,approval,'owner/test · @another',Buffer.from('A')));
+ assert.throws(()=>checkRelease(q,approval,q.audience,Buffer.from('B')));
+});

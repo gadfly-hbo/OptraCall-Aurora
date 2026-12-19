@@ -165,7 +165,7 @@ export function macMiniTool(tool:Tool,policy:Policy):MiniTool{
    if(machineId)args.push('-Dmachine='+machineId);
    args.push('-p',profile(gate.port,tool,endpoint),executable,...flags(tool,home,model,endpoint,policy.session?.tools.map(t=>t.name)));
    return {executable:'/usr/bin/sandbox-exec',args,proxy:'http://127.0.0.1:'+gate.port,...(endpoint?{bind:(fn:()=>boolean)=>{current=fn;},session:tool==='codex'?endpoint.token:''}:{}),
-    async close(){await endpoint?.close();await gate.close();}};
+    async close(){try{await endpoint?.close();}finally{try{await session?.close?.();}finally{await gate.close();}}}};
    }catch(error){await endpoint?.close();await gate.close();throw error;}
   }
  };

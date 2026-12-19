@@ -109,9 +109,18 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
   state.message='已解除本机配对，旧授权不再生效。';save();await register?.(false);
  }
  async function configure(x:Record<string,unknown>){
-  if(['link','addSource','toggleSource','catalog','refreshAccess','decide','pollAccess'].includes(String(x.action))){
+  if(['inspectFile','requestFile','pollFile','decideFile','sendFile','link','addSource','toggleSource','catalog','refreshAccess','decide','pollAccess'].includes(String(x.action))){
    const pair=active();
    requireMail(pair&&x.self===self()&&x.peer===code(pair.peer),'配对已变化，请重读。');
+   if(['inspectFile','requestFile','pollFile','decideFile','sendFile'].includes(String(x.action))){
+    ensure(ch);
+    if(pair.role==='book'){
+     const o=state.out.find(o=>o.notice===x.notice&&o.job===x.job&&o.access?.compute&&!o.access.share&&o.issuer===pair.peer.key);
+     ensure(o&&o.thread&&o.sender===from());
+     if(x.action==='decideFile')ensure(access.view()?.releases?.some(r=>r.offer.request===x.selection&&r.offer.notice===o.notice));
+    }else ensure(!executing&&!state.recovery);
+    await access.release(ch,x);return;
+   }
    if(x.action==='catalog'){
     ensure(pair.role==='mini');
     for(const name of ['codex','qoder'] as const)if(state.enabled[name]){
@@ -385,6 +394,8 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
       state.seen[notice]=claimed?'blocked':'未领取';
      }
     },delegated?.status);
+   if(result.status==='blocked'&&result.head&&result.message.startsWith('成果已保留在 Mac mini')&&delegated&&'calculated' in delegated)
+    access.retained({job:grant.job,head:result.head,tool:grant.tool,notice});
    if('timeout'in result&&result.timeout)rememberTimeout(entry,result.draft??null);
    delete state.recovery;delete state.current;
    state.seen[notice]=result.status;state.message=result.status==='delivered'?(result.kind==='stage'?'阶段成果已提交，尚无最终交付。':'已通过市场交付，等待发单人验收。'):result.message;

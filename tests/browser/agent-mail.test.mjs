@@ -689,3 +689,26 @@ test('P56 both choices from the dispatch page reach device authorization through
  }
  assert.equal(deviceWrites.length,2);
 });
+
+test('S61 S65 changing data purpose or guest clears authorization, no silent model access',async t=>{
+ const {page,open,state}=await marketFixture(t);
+ const resources=['dataset','output','guest'].map((kind,i)=>({kind,label:['门店明细','分析成果','离线环境'][i],id:crypto.randomUUID(),enabled:true,revision:crypto.randomUUID()}));
+ state.access={ready:true,requested:true,pending:[],history:[],message:'',catalog:{resources,at:Date.now(),serial:1,tools:['codex','qoder']}};
+ await open();await page.locator('[name=handoffChannel]').selectOption('directed');
+ await page.getByLabel('市场协作对象',{exact:true}).selectOption('mini:codex');
+ await page.locator('.am-schedule summary').click();
+ const mode=page.getByLabel('任务模式',{exact:true});
+ assert.equal(await mode.locator('[value=analysis]').count(),1);
+ await mode.selectOption('analysis');
+ const visible=page.getByLabel('模型读取范围',{exact:true}),exec=page.getByLabel(/允许 Mac mini 自动领取并用/);
+ assert.equal(await visible.inputValue(),'local');
+ await page.getByLabel('发布成功后发送邮件提醒').check();
+ for(const r of resources)await page.getByLabel(new RegExp(r.label+' · ')).check();
+ assert(await exec.isDisabled());
+ await page.getByLabel(/允许本轮在隔离环境计算/).check();
+ await exec.check();assert(await page.getByLabel(/允许回传核准成果/).isDisabled());
+ await visible.selectOption('aggregate');assert(!await exec.isChecked());
+ await page.getByLabel(/允许本轮在隔离环境计算/).check();await exec.check();
+ await page.getByLabel('隔离解释器').selectOption('shell');assert(!await exec.isChecked());
+ await visible.selectOption('model');assert(await exec.isDisabled());
+});

@@ -2,23 +2,30 @@ import {randomUUID} from 'node:crypto';
 import {setTimeout as wait} from 'node:timers/promises';
 import {available,conflict,type Access,type AccessView,type Catalog,type Extra,type LocalReport,type ResourceType} from '../shared/agent-mail-access.ts';
 import {announce,exchange,openLetter,resolveKey,sealLetter,type Link} from './agent-mail-link.ts';
+import {join} from 'node:path';
+import {verifyGuest} from './agent-mail-guest.ts';
+import type {FileRelease,Retained} from '../shared/agent-mail-access.ts';
+import type {AgentChannel} from './market-github.ts';
+import {releaseFile,type Exportable} from './agent-mail-release.ts';
+import {sandboxPlan} from './agent-mail-sandbox.ts';
 import {deviceFile} from './agent-mail-private.ts';
 import {digest,ensure,uuid} from './market-protocol.ts';
 import {messageText,requireMail} from './agent-mail-message.ts';
-import {registerSource,readReport,describe,type Source} from './agent-mail-resources.ts';
+import {artifactBytes,registerSource,readReport,describe,type Source} from './agent-mail-resources.ts';
 import type {DeviceKey} from './agent-mail-signature.ts';
 import type {MailTransport} from './agent-mail-transport.ts';
 
 type Tool='codex'|'qoder';
 type Pair=Link&{role:'book'|'mini';from:string;to:string;since:number};
 type RecordState={epoch?:string;scope:string;pair:DeviceKey;other?:string;catalog:Catalog;sources:Source[];
- reports?:(LocalReport&{notice:string;target:string})[];pending:Extra[];handled:string[];history:string[];message:string;requested:boolean};
+ releases?:FileRelease[];reports?:Exportable[];pending:Extra[];handled:string[];history:string[];message:string;requested:boolean};
 const day=86400000;
 function validate(c:Catalog,choice:Access,tool:Tool){
- ensure(choice&&Object.keys(choice).sort().join(',')==='confirmed,mode,query,resources,serial,share'&&
-  ['research','custom'].includes(choice.mode)&&choice.confirmed===true&&typeof choice.share==='boolean'&&
+ ensure(choice&&Object.keys(choice).sort().join(',')===(choice.compute?'compute,':'')+'confirmed,mode,query,resources,serial,share'&&
+  ['research','custom','analysis'].includes(choice.mode)&&choice.confirmed===true&&typeof choice.share==='boolean'&&
   typeof choice.query==='string'&&choice.query===choice.query.trim()&&Array.isArray(choice.resources)&&
   choice.resources.length<=12&&choice.resources.every(uuid));
+ if(choice.compute)sandboxPlan(choice);
  const issue=conflict(c,choice,tool);requireMail(!issue,issue);
  const selected=available(c,choice);
  ensure(selected.filter(r=>r.kind==='output').length<=1);
@@ -42,7 +49,7 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
   if(!active())return;
   const {record:r,link}=local();
   const changed=link.role==='mini'&&!!r.catalog.at&&r.epoch!==epoch();
-  return {reports:r.reports?.map(({notice,target,...meta})=>meta)??[],catalog:changed?{...r.catalog,at:0,tools:[]}:r.catalog,ready:!!r.other,requested:r.requested,history:r.history,message:changed?'工具或身份已变化，旧目录失效，请重新发布。':r.message,
+  return {releases:r.releases??[],reports:r.reports?.map(({notice,target,retained,...meta})=>({...meta,...(retained?{releasable:true}:{})}))??[],catalog:changed?{...r.catalog,at:0,tools:[]}:r.catalog,ready:!!r.other,requested:r.requested,history:r.history,message:changed?'工具或身份已变化，旧目录失效，请重新发布。':r.message,
    pending:r.pending.filter(x=>x.serial===r.catalog.serial&&x.until>Date.now()&&!r.handled.includes(x.request))};
  }
  const topic=(l:Link,kind:string,id:string)=>'Aurora '+kind+' '+digest([l.route,...[l.peer,l.key.publicKey].sort(),id].join('/')).slice(0,32);
@@ -89,7 +96,11 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
    ensure(!book);
    if(x.action==='addSource'){
     requireMail(r.sources.length<24&&!r.sources.some(q=>q.label===x.label),'别名重复或资源已达 24 项。');
-    const item=await registerSource(x.kind as ResourceType,x.label as string,x.url as string);
+    const item:Source=x.kind==='guest'?await (async()=>{
+     const location=join(root,'agent-mail-guest');
+     const {label,id,revision}=await registerSource('mdn',x.label as string,'');
+     return {label,id,revision,kind:'guest',enabled:true,files:[],identity:verifyGuest(location,null),location};
+    })():await registerSource(x.kind as ResourceType,x.label as string,x.url as string);
     guard();r.sources.push(item);
    }else{
     const item=r.sources.find(q=>q.id===x.selection);ensure(item);
@@ -137,7 +148,7 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
   const initial=r.sources.filter(x=>x.enabled&&choice.resources.includes(x.id));
   const canRead=(x:Source)=>choice.mode==='research'||initial.some(q=>['mdn','wiki','web'].includes(q.kind))?
    ['web','mdn','wiki'].includes(x.kind)&&!!(choice.query||x.kind==='web'):['file','folder'].includes(x.kind);
-  const extra=r.sources.filter(x=>x.enabled&&canRead(x)&&!initial.includes(x));
+  const extra=choice.compute?[]:r.sources.filter(x=>x.enabled&&canRead(x)&&!initial.includes(x));
   function check(){guard();ensure(r.catalog.serial===serial&&r.epoch===epoch()&&enabled().includes(tool)&&Date.now()-r.catalog.at<=day);}
   check();
   const asked=new Set<string>();
@@ -159,7 +170,7 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
    }
    log('追加申请到期，未扩大权限。');return false;
   }
-  function retain(name:string,body:string,stage:boolean,target=''){
+  function retain(name:string,body:string|Buffer,stage:boolean,target=''){
    check();
    const row={id:randomUUID(),name,notice,target,stage,at:new Date().toISOString(),size:Buffer.byteLength(body),sha:digest(body)};
    r.reports=[row,...r.reports??[]].slice(0,100);local().save();
@@ -178,13 +189,31 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
    r.pending=[q,...r.pending.filter(e=>e.until>Date.now()-day)].slice(0,128);save();
   }
  }
+ function retained(value:Retained){
+  const {link,record:r,save}=local();
+  ensure(link.role==='mini');
+  for(const item of r.reports??[])if(item.notice===value.notice&&item.target)item.retained=value;
+  save();
+ }
+ async function release(ch:AgentChannel,x:Record<string,unknown>){
+  const {link,record:r,save,guard}=local();
+  await releaseFile(root,ch,{book:link.role==='book',guard,rows:r.releases??=[],reports:r.reports??[],read,send,
+   save(message){r.message=message;save();},bytes(row){
+    guard();const target=r.sources.find(s=>s.id===row.target);ensure(target);
+    return artifactBytes(target,row.name,row.sha);
+   }},x);
+ }
  function report(id:unknown){
   const {link,record:r}=local();
   const item=r.reports?.find(x=>x.id===id);
   ensure(link.role==='mini'&&item);
   const destination=r.sources.find(x=>x.id===item.target);
   ensure(!item.target||destination?.enabled);
+  if(destination&&!item.name.endsWith('.md')){
+   const b=artifactBytes(destination,item.name,item.sha);
+   return {body:item.name.endsWith('.csv')?b.toString('utf8'):'摘要一致。请在已登记的目录中独立核对文件，勿启用宏或外部链接。'};
+  }
   return {body:readReport(root,item.notice,item.name,item.sha,destination)};
  }
- return {view,command,issue,resolve,requests,report};
+ return {view,command,issue,resolve,requests,report,retained,release};
 }

@@ -35,18 +35,27 @@ export async function registerSource(kind:ResourceType,label:string,url:string):
  const item:Source={id:randomUUID(),revision:randomUUID(),kind,label,enabled:true,location:'',identity:'',files:[]};
  if(kind==='web'){item.location=webTarget(url).href;return item;}
  if(kind==='wiki'||kind==='mdn')return item;
+ requireMail(kind!=='guest','请登记已核实的专用客体。');
+ const single=['file','dataset','privateData'].includes(kind);
  requireMail(process.platform==='darwin','此资源需要在 Mac mini 上选择。');
- const script=kind==='file'?'POSIX path of (choose file with prompt "Aurora · 选择一份允许本单模型读取的文本")':
+ const script=kind==='dataset'||kind==='privateData'?'POSIX path of (choose file with prompt "Aurora · 选择仅在本机计算的 CSV")':single?'POSIX path of (choose file with prompt "Aurora · 选择一份允许本单模型读取的文本")':
   'POSIX path of (choose folder with prompt "Aurora · 选择'+(kind==='folder'?'专用只读资料':'仅新建成果')+'目录")';
  const {stdout}=await promisify(execFile)('/usr/bin/osascript',['-e',script],{timeout:23000,maxBuffer:4096});
+ return selectedPath(item,stdout);
+}
+export function selectedPath(item:Source,stdout:string){
+ const {kind}=item;
+ ensure(['file','folder','dataset','privateData','output'].includes(kind));
+ const single=['file','dataset','privateData'].includes(kind);
  const path=stdout.replace(/\n$/,'').replace(/\/$/,'');
  requireMail(path.startsWith(homedir()+'/')&&!path.includes('/.')&&!path.includes('/Library/')&&!/[\p{C}]/u.test(path)&&
   !path.endsWith('/Library')&&realpathSync(path)===path,'请在本机主目录中选取专用资料或成果目录，不能使用系统、隐藏或链接路径。');
- const dir=kind==='file'?dirname(path):path;
+ const dir=single?dirname(path):path;
  item.location=dir;item.identity=inspectDirectory(dir);
  if(kind==='output')return item;
- const names=kind==='file'?[basename(path)]:readdirSync(dir).filter(n=>n!=='.DS_Store');
+ const names=single?[basename(path)]:readdirSync(dir).filter(n=>n!=='.DS_Store');
  requireMail(names.length>0&&names.length<=20&&names.every(safeName),'仅支持 1–20 份独立 UTF-8 文本（md、txt、csv、tsv），请选专用目录。');
+ if(single&&kind!=='file')requireMail(/\.csv$/i.test(path),'请选择单一 CSV 文件。');
  item.files=names.map(name=>({name,hash:text(join(dir,name)).hash}));
  return item;
 }
@@ -57,13 +66,17 @@ export function readSource(item:Source,n:number){
 }
 export function newReport(root:string,notice:string,body:string,destination?:Source){
  ensure(typeof body==='string'&&body.trim()&&Buffer.byteLength(body)<=120000&&!body.includes('\0'));
+ return saveArtifact(root,notice,Buffer.from(body),'md',destination);
+}
+export function saveArtifact(root:string,notice:string,body:Buffer,ext:string,destination?:Source){
+ ensure(['csv','md','xlsx','png'].includes(ext)&&body.length>0&&body.length<=500000);
  let dir=join(root,'agent-mail-runner',digest(notice));
  if(destination){
   ensure(destination.kind==='output'&&inspectDirectory(destination.location)===destination.identity);
   dir=destination.location;
  }
  const expected=inspectDirectory(dir);
- const name='Aurora-'+randomUUID()+'.md';
+ const name='Aurora-'+randomUUID()+'.'+ext;
  const fd=openSync(join(dir,name),constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);
  try{
   const info=fstatSync(fd),path=join(dir,name),file=lstatSync(path);
@@ -74,6 +87,17 @@ export function newReport(root:string,notice:string,body:string,destination?:Sou
  return name;
 }
 
+export function artifactBytes(destination:Source,name:string,sha:string){
+ ensure(destination.enabled&&destination.kind==='output'&&inspectDirectory(destination.location)===destination.identity&&
+  /^Aurora-[a-f0-9-]{36}\.(?:md|csv|xlsx|png)$/.test(name));
+ const path=join(destination.location,name),fd=openSync(path,constants.O_NOFOLLOW|constants.O_RDONLY|constants.O_NONBLOCK);
+ try{
+  const st=fstatSync(fd);
+  ensure(realpathSync(path)===path&&st.uid===process.getuid?.()&&st.nlink===1&&st.isFile()&&st.size>0&&st.size<=500000);
+  const b=Buffer.alloc(st.size);ensure(readSync(fd,b)===st.size&&digest(b)===sha);
+  return b;
+ }finally{closeSync(fd);}
+}
 export function readReport(root:string,notice:string,name:string,sha:string,destination?:Source){
  ensure(/^Aurora-[a-f0-9-]{36}\.md$/.test(name));
  const dir=destination?.location??join(root,'agent-mail-runner',digest(notice));
