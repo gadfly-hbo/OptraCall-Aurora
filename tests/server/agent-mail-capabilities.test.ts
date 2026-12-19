@@ -98,8 +98,8 @@ test('P51–56 two independent paired mailboxes, exact grant, reopen and revocat
   await book.requests(job,ref,since);
   const pending=book.view()!.pending.find(x=>x.notice===ref)!;
   assert.equal(pending.resource,second);
-  await book.command({action:'decide',id:pending.request,allow});
-  await assert.rejects(book.command({action:'decide',id:pending.request,allow:!allow}));
+  await book.command({action:'decide',selection:pending.request,allow});
+  await assert.rejects(book.command({action:'decide',selection:pending.request,allow:!allow}));
   assert.equal(await decision,allow);
   await assert.rejects(rights.ask(second,'retry',AbortSignal.timeout(1000)));
   const third=catalog.resources[2]!.id;
@@ -109,7 +109,7 @@ test('P51–56 two independent paired mailboxes, exact grant, reopen and revocat
   await book.requests(job,ref,since);
   const follow=book.view()!.pending.find(x=>x.notice===ref)!;
   assert.equal(follow.sequence,2);assert.equal(follow.resource,third);
-  await book.command({action:'decide',id:follow.request,allow:true});
+  await book.command({action:'decide',selection:follow.request,allow:true});
   assert(await later);
  }));
  assert(!JSON.stringify(letters).includes('need another reference'));
@@ -117,7 +117,7 @@ test('P51–56 two independent paired mailboxes, exact grant, reopen and revocat
  assert.throws(()=>makeMini().resolve(access,id,job,'codex'));
  assert.equal(makeMini().view()!.catalog.at,0);
  epoch='one';
- await mini.command({action:'toggleSource',id:input.resources[0]});
+ await mini.command({action:'toggleSource',selection:input.resources[0]});
  assert.throws(()=>makeMini().resolve(access,id,job,'codex'));
 });
 

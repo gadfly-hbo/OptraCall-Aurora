@@ -92,7 +92,7 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
     const item=await registerSource(x.kind as ResourceType,x.label as string,x.url as string);
     guard();r.sources.push(item);
    }else{
-    const item=r.sources.find(q=>q.id===x.id);ensure(item);
+    const item=r.sources.find(q=>q.id===x.selection);ensure(item);
     item.enabled=!item.enabled;item.revision=randomUUID();
    }
    r.catalog={serial:r.catalog.serial+1,at:0,resources:r.sources.map(describe),tools:enabled()};
@@ -115,7 +115,7 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
   }
   if(x.action==='decide'){
    ensure(book&&r.other&&typeof x.allow==='boolean');
-   const req=r.pending.find(e=>e.request===x.id);
+   const req=r.pending.find(e=>e.request===x.selection);
    ensure(req&&req.until>Date.now()&&!r.handled.includes(req.request)&&req.serial===r.catalog.serial);
    r.handled.push(req.request);r.message='决定提交状态待核，不自动重发。';save();
    await send('decision',req.request,{...req,allow:x.allow});

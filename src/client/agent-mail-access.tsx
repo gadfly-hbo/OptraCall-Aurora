@@ -3,7 +3,7 @@ import {type Access,type AccessView,type ResourceType,kinds,available,conflict} 
 import {formatWorkspaceTime as time} from './workspace-time.ts';
 
 export type AccessAction={action:'link'|'catalog'|'refreshAccess'}|{action:'addSource';kind:ResourceType;label:string;url:string}
- |{action:'toggleSource';id:string}|{action:'decide';id:string;allow:boolean}|{action:'pollAccess';job:string};
+ |{action:'toggleSource';selection:string}|{action:'decide';selection:string;allow:boolean}|{action:'pollAccess';job:string};
 export function AccessDirectory({view:v,mini,busy,apply,workspaceId}:{workspaceId:string;view:AccessView;mini:boolean;busy:boolean;apply:(x:AccessAction)=>void}){
  const [kind,setKind]=useState<ResourceType>('mdn'),[label,rename]=useState(''),[url,type]=useState('');
  const [preview,show]=useState<{id:string;body:string}>();
@@ -11,7 +11,7 @@ export function AccessDirectory({view:v,mini,busy,apply,workspaceId}:{workspaceI
   show({id,body:'正在核对原件…'});
   try{
    const response=await fetch('/api/agent-mail/device',{method:'POST',headers:{'content-type':'application/json','x-aurora-request':'1'},
-    body:JSON.stringify({action:'report',workspaceId,operationId:crypto.randomUUID(),id})});
+    body:JSON.stringify({action:'report',workspaceId,operationId:crypto.randomUUID(),selection:id})});
    const value=await response.json();
    if(!response.ok||typeof value.body!=='string')throw Error();
    show(p=>p?.id===id?{id,body:value.body}:p);
@@ -22,7 +22,7 @@ export function AccessDirectory({view:v,mini,busy,apply,workspaceId}:{workspaceI
   <p>只向配对端提供加密目录，别名请勿包含隐私。更换账号、启停工具或更新目录后须重新发布并授权。{mini?'先请 MacBook 请求目录，再在本机发布。':'先请求，再由接单端发布，最后收取。'}</p>
   <p>目录 r{c.serial} · {c.at?time(new Date(c.at).toISOString())+' · 有效 24 小时':'尚未同步'}</p>
   {c.resources.map(r=><div className="am-row" key={r.id}><span>{r.label} · {kinds[r.kind]} · {r.enabled?'可用':'已停用'}</span>
-   {mini&&<button className="text-link" disabled={busy} onClick={()=>apply({action:'toggleSource',id:r.id})}>{r.enabled?'停用':'启用'}</button>}</div>)}
+   {mini&&<button className="text-link" disabled={busy} onClick={()=>apply({action:'toggleSource',selection:r.id})}>{r.enabled?'停用':'启用'}</button>}</div>)}
   {mini?<><div className="am-limits">
    <label className="field">本机资源<select value={kind} onChange={e=>setKind(e.target.value as ResourceType)}>
     {Object.entries(kinds).map(([k,name])=><option key={k} value={k}>{name}</option>)}</select></label>

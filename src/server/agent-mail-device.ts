@@ -123,10 +123,10 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
     }
    }
    if(x.action==='decide'){
-    const q=view().access?.pending.find(e=>e.request===x.id);
+    const q=view().access?.pending.find(e=>e.request===x.selection);
     ensure(q&&ch);
     await m.refresh(ch,q.job);
-    requireMail(view().access?.pending.some(e=>e.request===x.id),'申请已失效，请核对原任务。');
+    requireMail(view().access?.pending.some(e=>e.request===x.selection),'申请已失效，请核对原任务。');
    }
    if(x.action==='pollAccess'){
     const out=state.out.find(o=>o.job===x.job&&o.access&&eligible(o));

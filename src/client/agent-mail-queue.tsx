@@ -83,7 +83,7 @@ function Timeout({workspaceId,entry}:{workspaceId:string;entry:Entry}){
   wait(true);fail(false);
   try{
    const res=await fetch('/api/agent-mail/device',{method:'POST',headers:{'Content-Type':'application/json','X-Aurora-Request':'1'},
-    body:JSON.stringify({action:'draft',id:entry.id,workspaceId,operationId:crypto.randomUUID()}),signal:AbortSignal.timeout(30000)});
+    body:JSON.stringify({action:'draft',selection:entry.id,workspaceId,operationId:crypto.randomUUID()}),signal:AbortSignal.timeout(30000)});
    if(!res.ok)throw Error();
    set(await res.json());
   }catch{fail(true);}finally{wait(false);}

@@ -297,7 +297,7 @@ async function marketFixture(t){
   }
   return r.fulfill({json:state});
  });
- return {...f,state,deviceWrites,published};
+ return {...f,state,deviceWrites,published,threads};
 }
 test('A01 默认关闭，配对后明确启用单一工具、暂停和解除（合成设备接口）',async t=>{
  const {page,button,origin,state,deviceWrites}=await marketFixture(t);
@@ -649,4 +649,43 @@ test('P52 Esc retains non-authorizing choices only and permits a reminder withou
  await button('发送 / 发布到市场').click();await page.getByRole('dialog').waitFor({state:'hidden'});
  assert.equal(published.length,1);assert.equal(published[0].mail.execute,false);
  assert(!('access' in published[0].mail)&&!('schedule' in published[0].mail)&&!('executionDraft' in published[0].input));
+});
+
+test('P51 P55 selected resource and report references pass the real common request parser',async t=>{
+ const {page,state,origin,button,deviceWrites}=await marketFixture(t);
+ const resource={kind:'mdn',label:'技术文档',id:crypto.randomUUID(),enabled:true,revision:crypto.randomUUID()};
+ const report={id:crypto.randomUUID(),name:'测试.md',at:new Date().toISOString(),size:3,sha:'A'.repeat(64),stage:false};
+ Object.assign(state,{role:'mini',access:{reports:[report],ready:true,requested:true,pending:[],history:[],message:'',catalog:{resources:[resource],at:Date.now(),serial:1,tools:['qoder']}}});
+ await page.goto(origin+'/mail');await button('设置').click();await button('外部协作').click();
+ const panel=page.locator('details.am-access');await panel.locator('summary').first().click();
+ await panel.getByRole('button',{name:'停用',exact:true}).click();
+ await panel.locator('details summary').filter({hasText:'本机报告'}).click();
+ await panel.getByRole('button',{name:'在本机核对原文'}).click();
+ await panel.getByText(/原件已变化/).waitFor();
+ assert.deepEqual(deviceWrites.map(x=>x.action),['toggleSource','report']);
+ for(const data of deviceWrites){
+  // The actual trial Host is unpaired. It must reject at device authorization, not request parsing.
+  const response=await page.request.post(origin+'/api/agent-mail/device',{headers:{Origin:origin,'X-Aurora-Request':'1'},data});
+  assert.equal((await response.json()).error.code,'MAIL_UNAVAILABLE');
+  assert.equal(data.selection,data.action==='report'?report.id:resource.id);
+ }
+});
+
+test('P56 both choices from the dispatch page reach device authorization through the real HTTP parser',async t=>{
+ const {page,origin,item,button,state,deviceWrites,threads}=await marketFixture(t);
+ const notice=crypto.randomUUID(),request=crypto.randomUUID();
+ const resources=['mdn','web'].map(kind=>({kind,label:kind,id:crypto.randomUUID(),enabled:true,revision:crypto.randomUUID()}));
+ const pending=[{title:'标准资料调研',tool:'qoder',share:false,sequence:1,notice,job:item.id,request,resource:resources[1].id,reason:'需第二来源',serial:5,until:Date.now()+90000}];
+ state.access={ready:true,requested:true,pending,history:[],message:'',catalog:{resources,at:Date.now(),serial:5,tools:['qoder']}};
+ threads.push({key:notice,code:'校验',entries:[],contact:{type:'agent',key:'mini',rev:0,github:'worker',enabled:true,preferred:false,name:'Mac mini',email:'worker@example.org'},mode:'notice',handoffId:null,status:'已发出',hosting:{authorization:notice,expiresAt:Date.now()+360000,minutes:120,priority:'normal',stage:'已领取',timed:false,access:{mode:'research',serial:5,resources:[resources[0].id],query:'AbortSignal',confirmed:true,share:false}}});
+ await page.goto(origin+'/tasks/'+item.id+'?tab=dispatch');
+ for(const allow of [true,false]){
+  const posted=page.waitForRequest(r=>r.url().endsWith('/agent-mail/device')&&r.method()==='POST');
+  await button(allow?'允许本次':'拒绝').click();
+  const data=(await posted).postDataJSON();
+  assert.deepEqual([data.action,data.selection,data.allow],['decide',request,allow]);
+  const response=await page.request.post(origin+'/api/agent-mail/device',{headers:{Origin:origin,'X-Aurora-Request':'1'},data});
+  assert.equal((await response.json()).error.code,'MAIL_UNAVAILABLE');
+ }
+ assert.equal(deviceWrites.length,2);
 });

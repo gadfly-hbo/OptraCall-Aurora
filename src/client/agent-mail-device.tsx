@@ -193,7 +193,7 @@ export function PermissionRequest({workspaceId,job,notice,disabled}:{workspaceId
    <strong>Mac mini · {pending.tool} 申请增加 · {row.label}</strong><p>{pending.reason}</p>
    <p>允许本轮模型读取，{pending.share?'报告可回传私有市场':'报告只留 Mini'}。拒绝后仅按原范围执行或受阻。截止 {time(new Date(pending.until).toISOString())}，不延长执行时间。</p>
    <div className="am-row">{[true,false].map(allow=><button disabled={disabled||busy} className="btn secondary small" key={String(allow)}
-    onClick={()=>void run({action:'decide',id:pending.request,allow})}>{allow?'允许本次':'拒绝'}</button>)}</div>
+    onClick={()=>void run({action:'decide',selection:pending.request,allow})}>{allow?'允许本次':'拒绝'}</button>)}</div>
   </div>:<small>{device?.access?.message||'暂无待批申请。可通过原市场入口请求停止。'}</small>}
  </div>;
 }
