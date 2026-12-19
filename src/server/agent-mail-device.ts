@@ -27,7 +27,7 @@ type Peer={v:1;market:string;login:string;email:string;key:string};
 type Pair={role:'book'|'mini';peer:Peer;sender:string;at:number};
 type Options={access?:Access;schedule?:unknown;self?:string;peer?:string|null;contact:string;rev:number;tool:Tool|null;execute:boolean;receive:boolean};
 type Timeout={entry:QueueEntry;draft:string|null};
-type Out={access?:Access;schedule?:Schedule;contact:MailContact;tool:Tool|null;execute:boolean;receive:boolean;job:string;operation:string;
+type Out={aliases?:string[];access?:Access;schedule?:Schedule;contact:MailContact;tool:Tool|null;execute:boolean;receive:boolean;job:string;operation:string;
  notice:string;confirmed:number;sender:string;issuer:string;thread?:MailThread;closed?:boolean};
 type Local={checkedAt?:string;queue?:QueueEntry[];current?:QueueEntry;timeouts?:Timeout[];recovery?:MiniRecoveryRef;identity?:Partial<Record<Tool,string>>;failed?:boolean;scope:string;key?:DeviceKey;pair?:Pair;enabled:Record<Tool,number>;paused:boolean;last:string|null;
  message:string;out:Out[];seen:Record<string,string>;deferred?:Record<string,number>};
@@ -67,7 +67,8 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
  const access=accessService(root,transport,()=>{
   const p=active();
   if(p&&state.key&&!running.signal.aborted)return {role:p.role,from:p.sender,to:p.peer.email,since:p.at,key:state.key,peer:p.peer.key,route:identity};
- },()=> (['codex','qoder'] as const).filter(t=>!!state.enabled[t]));
+ },()=> (['codex','qoder'] as const).filter(t=>!!state.enabled[t]),
+  ()=>digest(JSON.stringify(['tools-v3.1',state.enabled,state.identity])));
  const tool=(name:unknown):name is Tool=>name==='codex'||name==='qoder';
  function self():string{
   const email=from();
@@ -111,6 +112,16 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
   if(['link','addSource','toggleSource','catalog','refreshAccess','decide','pollAccess'].includes(String(x.action))){
    const pair=active();
    requireMail(pair&&x.self===self()&&x.peer===code(pair.peer),'配对已变化，请重读。');
+   if(x.action==='catalog'){
+    ensure(pair.role==='mini');
+    for(const name of ['codex','qoder'] as const)if(state.enabled[name]){
+     const at=Date.now();
+     try{
+      ensure(checkIdentity(name));
+      macMiniDefaults(name,()=>{},{guard(){},tools:[]}).verify({job:randomUUID(),authorizationId:randomUUID(),tool:name,confirmedAt:at,expiresAt:at+legacyWindow});
+     }catch{requireMail(false,'请核对工具安装、调度组件与登录身份，或先停用不可用的工具。');}
+    }
+   }
    if(x.action==='decide'){
     const q=view().access?.pending.find(e=>e.request===x.id);
     ensure(q&&ch);
@@ -237,7 +248,8 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
     timing={...timing,plan:{...timing.plan,access:sealed}};
    }
    const grant=opts.execute?sealGrant(state.key!,p!.peer.key,route,opts.tool!,confirmed,notice,timing):undefined;
-   const o:Out={...(opts.access?{access:opts.access}:{}),sender,contact:person,issuer:mini?p!.peer.key:'',tool:opts.tool,execute:opts.execute,receive:opts.receive,
+   const o:Out={...(opts.access?{access:opts.access,aliases:access.view()!.catalog.resources
+     .filter(x=>opts.access!.resources.includes(x.id)).map(x=>x.label)}:{}),sender,contact:person,issuer:mini?p!.peer.key:'',tool:opts.tool,execute:opts.execute,receive:opts.receive,
     job:input.id,operation:input.operationId,confirmed,notice,...(timing?{schedule:timing}:{})};
    state.out.push(o);save();
    const result=await m.publish(ch,input,mode,grant,authorizeSeal);
@@ -372,7 +384,7 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
       delete state.recovery;delete state.current;
       state.seen[notice]=claimed?'blocked':'未领取';
      }
-    });
+    },delegated?.status);
    if('timeout'in result&&result.timeout)rememberTimeout(entry,result.draft??null);
    delete state.recovery;delete state.current;
    state.seen[notice]=result.status;state.message=result.status==='delivered'?(result.kind==='stage'?'阶段成果已提交，尚无最终交付。':'已通过市场交付，等待发单人验收。'):result.message;
@@ -434,10 +446,10 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
    const activeRound=handoffId===current?.active;
    const last=events.findLast(x=>x.event.handoff===handoffId);
    const timed=last?.event.kind==='blocked'&&last.event.message.includes('执行超时，进程已退出');
-   const stage=timed?last.event.message:!row?'等待核对市场发布回执':last?.event.kind==='deliver'?'已交付，请核对接收与验收记录':!activeRound?'原交接已结束或替换':current?.stopping?'等待停妥回执，暂不能重新外发':
+   const stage=timed||o.access&&last?.event.kind==='blocked'?last!.event.message:!row?'等待核对市场发布回执':last?.event.kind==='deliver'?'已交付，请核对接收与验收记录':!activeRound?'原交接已结束或替换':current?.stopping?'等待停妥回执，暂不能重新外发':
     current?.worker&&!current.started&&Date.now()>=deadline(o)?'已领取但未启动，已过启动期限，请请求停止并核实回执。':
     current?.worker?'已领取，请核对市场进展':Date.now()>=deadline(o)?'启动有效期已过，请先更新市场进展，确认未领取再撤回重发。':'尚无领取回执';
-   const hosting=o.execute?{hosting:{...(o.access?{access:o.access,authorization:o.notice}:{}),expiresAt:deadline(o),minutes:o.schedule?.plan.runMinutes??30,priority:o.schedule?.plan.priority??'normal',stage,timed}}:{};
+   const hosting=o.execute?{hosting:{...(o.access?{access:o.access,aliases:o.aliases??[],authorization:o.notice}:{}),expiresAt:deadline(o),minutes:o.schedule?.plan.runMinutes??30,priority:o.schedule?.plan.priority??'normal',stage,timed}}:{};
    if(!t)return {key:o.notice,contact:o.contact,mode:'notice',handoffId,code:o.notice,sync:false,...hosting,
     lastSync:null,status:!valid?'提醒已失效 · 未提交':pending?'待核发布结果 · 未发送':'提醒待发送',entries:[]};
    const e=t.entries[0];

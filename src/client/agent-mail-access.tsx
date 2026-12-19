@@ -19,7 +19,7 @@ export function AccessDirectory({view:v,mini,busy,apply,workspaceId}:{workspaceI
  }
  const c=v.catalog;
  return <details className="am-access"><summary>可用资源与权限 · {c.resources.filter(x=>x.enabled).length} 项可用</summary>
-  <p>只向配对端提供加密目录，别名请勿包含隐私。目录更新后须重新授权。{mini?'先请 MacBook 请求目录，再在本机发布。':'先请求，再由接单端发布，最后收取。'}</p>
+  <p>只向配对端提供加密目录，别名请勿包含隐私。更换账号、启停工具或更新目录后须重新发布并授权。{mini?'先请 MacBook 请求目录，再在本机发布。':'先请求，再由接单端发布，最后收取。'}</p>
   <p>目录 r{c.serial} · {c.at?time(new Date(c.at).toISOString())+' · 有效 24 小时':'尚未同步'}</p>
   {c.resources.map(r=><div className="am-row" key={r.id}><span>{r.label} · {kinds[r.kind]} · {r.enabled?'可用':'已停用'}</span>
    {mini&&<button className="text-link" disabled={busy} onClick={()=>apply({action:'toggleSource',id:r.id})}>{r.enabled?'停用':'启用'}</button>}</div>)}
@@ -47,10 +47,11 @@ export function AccessDirectory({view:v,mini,busy,apply,workspaceId}:{workspaceI
   {!!v.history.length&&<details><summary>近期权限记录</summary>{v.history.map((e,i)=><p key={i}>{e}</p>)}</details>}
  </details>;
 }
-export function usePermissions(v:AccessView|undefined,tool:string|undefined,revoke:()=>void){
- const [value,save]=useState<Access>();
- function change(next?:Access){save(next);revoke();}
- if(!v||!tool)return {reset:()=>save(undefined),issue:value?'权限目录暂不可用。':'',value,panel:null};
+export function usePermissions(v:AccessView|undefined,tool:string|undefined,revoke:()=>void,initial?:Access){
+ const [value,save]=useState<Access|undefined>(initial);
+ function change(next?:Access,sharing=false){save(next&&!sharing?{...next,share:false}:next);revoke();}
+ const revokeShare=()=>save(old=>old?.share?{...old,share:false}:old);
+ if(!v||!tool)return {revokeShare,summary:null,reset:()=>save(undefined),issue:value?'权限目录暂不可用。':'',value,panel:null};
  const c=v.catalog;
  const rows=value?available(c,value):[],search=rows.some(x=>x.kind==='mdn'||x.kind==='wiki');
  const issue=value?conflict(c,value,tool):'';
@@ -69,13 +70,16 @@ export function usePermissions(v:AccessView|undefined,tool:string|undefined,revo
      change({...value,resources,query:c.resources.some(x=>resources.includes(x.id)&&['mdn','wiki'].includes(x.kind))?value.query:''});
     }}/>{r.label} · {kinds[r.kind]}{r.enabled?'':'（已停用）'}</label>)}
    {search&&<label className="field">公开查询词<input aria-label="公开查询词" maxLength={100} value={value.query} onChange={e=>change({...value,query:e.target.value})}/></label>}
-   <label className="checkbox-row"><input type="checkbox" checked={value.share} onChange={e=>change({...value,share:e.target.checked})}/>允许回传核准成果至私有市场</label>
-   <div className="am-access-summary"><p>模型可见　说明书、随单材料和选中来源的正文。{search?'检索仅发送上述查询词。':''}</p>
-    <p>私有市场　成员可读说明书、随单材料与状态。{value.share?'允许回传报告，可能包含选中来源的内容。':'报告只留在 Mini。'}</p>
-    <p>文件　仅在独立目录或所选位置新建，不覆盖原件。</p></div>
+   <label className="checkbox-row"><input type="checkbox" checked={value.share} onChange={e=>change({...value,share:e.target.checked},true)}/>允许回传核准成果至私有市场</label>
    {issue&&<p role="alert">{issue}</p>}
-   <small>勾选下方自动领取即授权本单。若只发提醒，请选基础处理。</small>
+   <small>只发提醒不授予工具权限。</small>
   </>}
  </div>;
- return {reset:()=>save(undefined),issue,value,panel};
+ const summary=value&&<div className="am-access-summary">
+  <p>允许操作　{rows.map(r=>r.label+'（'+kinds[r.kind]+'）').join('、')||'尚未选择'}</p>
+  <p>模型可见　{tool==='codex'?'Codex':'Qoder'} 可读说明书、随单材料和授权正文。{search?'检索仅发送「'+value.query+'」。':''}</p>
+  <p>私有市场　成员可读说明书、选材与状态。{value.share?'允许回传报告，可能包含选中来源的内容。':'报告只留在 Mini。'}</p>
+  <p>写入与限制　仅在独立目录或所选位置新建，不覆盖原件，不执行主机命令。</p>
+ </div>;
+ return {reset:()=>save(undefined),revokeShare,issue,value,panel,summary};
 }

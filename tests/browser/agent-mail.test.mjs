@@ -604,6 +604,7 @@ test('P52 单次授权与市场接收分开，资源、查询和工具变更清�
  await who.selectOption('mini:codex');
  const mode=page.getByLabel('任务模式',{exact:true});
  assert.equal(await mode.inputValue(),'basic');
+ await page.locator('.am-schedule summary').click();
  await mode.selectOption('research');
  const exec=page.getByLabel(/允许 Mac mini 自动领取并用/),recv=page.getByLabel('自动接收本轮交付',{exact:true});
  await page.getByLabel('发布成功后发送邮件提醒').check();
@@ -614,9 +615,38 @@ test('P52 单次授权与市场接收分开，资源、查询和工具变更清�
  const share=page.getByLabel(/允许回传核准成果/);assert(!await share.isChecked());await share.check();
  await exec.check();await recv.check();await query.fill('AbortController');
  assert(!await exec.isChecked()&&!await recv.isChecked());
- await exec.check();await page.getByLabel(/允许回传核准成果/).uncheck();
+ assert(!await share.isChecked());await share.check();await exec.check();await share.uncheck();
  assert(!await exec.isChecked());await exec.check();assert(await recv.isDisabled());
  await who.selectOption('mini:qoder');
  assert(!await exec.isChecked()&&await exec.isDisabled());
  assert.equal(await mode.inputValue(),'basic');
+});
+
+test('P52 Esc retains non-authorizing choices only and permits a reminder without delegated tools',async t=>{
+ const {page,state,open,button,published}=await marketFixture(t);
+ const resource={kind:'mdn',label:'技术文档',id:crypto.randomUUID(),enabled:true,revision:crypto.randomUUID()};
+ state.access={ready:true,requested:true,pending:[],history:[],message:'',catalog:{resources:[resource],at:Date.now(),serial:1,tools:['codex','qoder']}};
+ await open();
+ await page.locator('[name=handoffChannel]').selectOption('directed');
+ const who=page.getByLabel('市场协作对象',{exact:true});
+ await who.selectOption('mini:qoder');
+ const config=page.locator('.am-schedule summary'),mode=page.getByLabel('任务模式',{exact:true});
+ await config.click();
+ await mode.selectOption('research');
+ await page.getByLabel(/技术文档/).check();
+ const query=page.getByLabel('公开查询词',{exact:true}),time=page.getByLabel('执行时长上限',{exact:true});
+ await query.fill('AbortSignal');await time.selectOption('240');
+ const notice=page.getByLabel('发布成功后发送邮件提醒'),share=page.getByLabel(/允许回传核准成果/);
+ const exec=page.getByLabel(/允许 Mac mini 自动领取并用/),receive=page.getByLabel('自动接收本轮交付',{exact:true});
+ await share.check();await notice.check();await exec.check();await receive.check();
+ await page.keyboard.press('Escape');await open();await who.locator('option[value="mini:qoder"]').waitFor({state:'attached'});
+ assert.equal(await who.inputValue(),'mini:qoder');await config.click();
+ assert.equal(await mode.inputValue(),'research');assert.equal(await query.inputValue(),'AbortSignal');assert.equal(await time.inputValue(),'240');
+ for(const x of [notice,share,exec,receive])assert(!await x.isChecked());
+ await notice.check();
+ await page.getByText(/准确正文、/).first().waitFor();
+ const warn=page.locator('[name=requirementsConfirmed]');if(await warn.count())await warn.check();
+ await button('发送 / 发布到市场').click();await page.getByRole('dialog').waitFor({state:'hidden'});
+ assert.equal(published.length,1);assert.equal(published[0].mail.execute,false);
+ assert(!('access' in published[0].mail)&&!('schedule' in published[0].mail)&&!('executionDraft' in published[0].input));
 });

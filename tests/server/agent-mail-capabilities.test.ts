@@ -59,11 +59,13 @@ test('P51–56 two independent paired mailboxes, exact grant, reopen and revocat
  }
  const since=Date.now()-10000,keys=[deviceKey(),deviceKey()],pair=(i:number)=>({role:i?'mini' as const:'book' as const,key:keys[i]!,peer:keys[1-i]!.publicKey,route:'R',to:(1-i)+'@example.org',from:i+'@example.org',since});
  const book=accessService(b,channel('0@example.org'),()=>pair(0),()=>['codex']);
- const makeMini=()=>accessService(m,channel('1@example.org'),()=>pair(1),()=>['codex']);
+ let epoch='one';
+ const makeMini=()=>accessService(m,channel('1@example.org'),()=>pair(1),()=>['codex'],()=>epoch);
  const mini=makeMini();
  await book.command({action:'link'});
  await mini.command({action:'addSource',kind:'mdn',label:'Private alias',url:''});
  await mini.command({action:'addSource',kind:'wiki',label:'Extra public',url:''});
+ await mini.command({action:'addSource',kind:'web',label:'Extra page',url:'https://developer.mozilla.org/en-US/'});
  await mini.command({action:'catalog'});
  await book.command({action:'refreshAccess'});
  const catalog=book.view()!.catalog;
@@ -100,8 +102,21 @@ test('P51–56 two independent paired mailboxes, exact grant, reopen and revocat
   await assert.rejects(book.command({action:'decide',id:pending.request,allow:!allow}));
   assert.equal(await decision,allow);
   await assert.rejects(rights.ask(second,'retry',AbortSignal.timeout(1000)));
+  const third=catalog.resources[2]!.id;
+  if(!allow){await assert.rejects(rights.ask(third,'retry',AbortSignal.timeout(1000)));return;}
+  const later=rights.ask(third,'second reference',AbortSignal.timeout(10000));
+  await new Promise(resolve=>setImmediate(resolve));
+  await book.requests(job,ref,since);
+  const follow=book.view()!.pending.find(x=>x.notice===ref)!;
+  assert.equal(follow.sequence,2);assert.equal(follow.resource,third);
+  await book.command({action:'decide',id:follow.request,allow:true});
+  assert(await later);
  }));
  assert(!JSON.stringify(letters).includes('need another reference'));
+ epoch='two';
+ assert.throws(()=>makeMini().resolve(access,id,job,'codex'));
+ assert.equal(makeMini().view()!.catalog.at,0);
+ epoch='one';
  await mini.command({action:'toggleSource',id:input.resources[0]});
  assert.throws(()=>makeMini().resolve(access,id,job,'codex'));
 });
@@ -155,4 +170,13 @@ test('P55 when sharing is disabled keep only a local report, never return CLI ou
   retain(){},check(){},initial:[input],extra:[],async ask(){return false;},log(s){log.push(s);}},()=>{});
  assert.equal(handler.process('【交付】\nLOCAL_ONLY'),null);
  assert(!JSON.stringify(log).includes('LOCAL_ONLY'));
+});
+
+test('P51/55 unapproved directory and resource aliases stay off the model and market',async()=>{
+ const selected=await registerSource('web','PRIVATE_SELECTED','https://developer.mozilla.org/zh-CN/');
+ const extra=await registerSource('web','PRIVATE_EXTRA','https://developer.mozilla.org/en-US/');
+ const grant=taskTools('unused',randomUUID(),{choice:{mode:'research',serial:1,resources:[selected.id],share:true,confirmed:true,query:''},
+  check(){},retain(){},initial:[selected],extra:[extra],async ask(){return false;},log(){}},()=>{});
+ assert.doesNotMatch(grant.instructions,/PRIVATE_|https:/);
+ assert.doesNotMatch(JSON.stringify(grant.session.tools),/PRIVATE_|https:/);
 });

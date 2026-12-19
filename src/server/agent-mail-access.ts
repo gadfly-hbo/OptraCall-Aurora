@@ -11,7 +11,7 @@ import type {MailTransport} from './agent-mail-transport.ts';
 
 type Tool='codex'|'qoder';
 type Pair=Link&{role:'book'|'mini';from:string;to:string;since:number};
-type RecordState={scope:string;pair:DeviceKey;other?:string;catalog:Catalog;sources:Source[];
+type RecordState={epoch?:string;scope:string;pair:DeviceKey;other?:string;catalog:Catalog;sources:Source[];
  reports?:(LocalReport&{notice:string;target:string})[];pending:Extra[];handled:string[];history:string[];message:string;requested:boolean};
 const day=86400000;
 function validate(c:Catalog,choice:Access,tool:Tool){
@@ -23,7 +23,7 @@ function validate(c:Catalog,choice:Access,tool:Tool){
  const selected=available(c,choice);
  ensure(selected.filter(r=>r.kind==='output').length<=1);
 }
-export function accessService(root:string,transport:MailTransport,active:()=>Pair|undefined,enabled:()=>Tool[]){
+export function accessService(root:string,transport:MailTransport,active:()=>Pair|undefined,enabled:()=>Tool[],epoch=()=>enabled().join('/')){
  const storage=deviceFile<RecordState>(root,'access');
  let state=storage.get();
  function local(){
@@ -40,9 +40,10 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
  }
  function view():AccessView|undefined{
   if(!active())return;
-  const {record:r}=local();
-  return {reports:r.reports?.map(({notice,target,...meta})=>meta)??[],catalog:r.catalog,ready:!!r.other,requested:r.requested,history:r.history,message:r.message,
-   pending:r.pending.filter(x=>x.until>Date.now()&&!r.handled.includes(x.request))};
+  const {record:r,link}=local();
+  const changed=link.role==='mini'&&!!r.catalog.at&&r.epoch!==epoch();
+  return {reports:r.reports?.map(({notice,target,...meta})=>meta)??[],catalog:changed?{...r.catalog,at:0,tools:[]}:r.catalog,ready:!!r.other,requested:r.requested,history:r.history,message:changed?'工具或身份已变化，旧目录失效，请重新发布。':r.message,
+   pending:r.pending.filter(x=>x.serial===r.catalog.serial&&x.until>Date.now()&&!r.handled.includes(x.request))};
  }
  const topic=(l:Link,kind:string,id:string)=>'Aurora '+kind+' '+digest([l.route,...[l.peer,l.key.publicKey].sort(),id].join('/')).slice(0,32);
  async function send(kind:string,id:string,value?:object){
@@ -101,7 +102,7 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
    ensure(!book);
    const other=r.other??await read<string>('hello');
    guard();requireMail(other,'尚未收到配对端签名请求，请先在 MacBook 请求目录。');
-   r.other=other;
+   r.other=other;r.epoch=epoch();
    r.catalog={serial:r.catalog.serial+1,at:Date.now(),resources:r.sources.map(describe),tools:enabled()};
    r.message='发布状态待核。请先在发单端核实目录版本。';save();
    await send('directory','',r.catalog);r.message='加密目录已提交。发单端需收取新版本。';save();return;
@@ -137,20 +138,22 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
   const canRead=(x:Source)=>choice.mode==='research'||initial.some(q=>['mdn','wiki','web'].includes(q.kind))?
    ['web','mdn','wiki'].includes(x.kind)&&!!(choice.query||x.kind==='web'):['file','folder'].includes(x.kind);
   const extra=r.sources.filter(x=>x.enabled&&canRead(x)&&!initial.includes(x));
-  function check(){guard();ensure(r.catalog.serial===serial&&enabled().includes(tool)&&Date.now()-r.catalog.at<=day);}
+  function check(){guard();ensure(r.catalog.serial===serial&&r.epoch===epoch()&&enabled().includes(tool)&&Date.now()-r.catalog.at<=day);}
   check();
-  let asked=false;
+  const asked=new Set<string>();
+  let next=true;
   async function ask(resource:string,reason:string,signal:AbortSignal){
-   check();ensure(!asked&&extra.some(x=>x.id===resource)&&typeof reason==='string'&&reason.length>0&&reason.length<=160);
-   asked=true;
+   check();signal.throwIfAborted();ensure(next&&!asked.has(resource)&&extra.some(x=>x.id===resource)&&typeof reason==='string'&&reason.length>0&&reason.length<=160);
+   next=false;asked.add(resource);
    const request=randomUUID(),until=Date.now()+90000;
-   const req:Extra={job,notice,request,resource,reason,until,serial,sequence:1};
-   await send('request',notice,req);log('已申请扩大范围 · '+resource);
+   const req:Extra={job,notice,request,resource,reason,until,serial,sequence:asked.size};
+   await send('request',notice+'/'+req.sequence,req);log('已申请扩大范围 · '+resource);
    while(Date.now()<until){
     await wait(5000,undefined,{signal});check();
     const d=await read<Extra&{allow:boolean}>('decision',request,until-95000);
     check();signal.throwIfAborted();
-    if(d&&d.sequence===1&&d.request===request&&d.notice===notice&&d.resource===resource&&d.job===job&&d.serial===serial&&d.until===until&&Date.now()<until){
+    if(d&&d.sequence===req.sequence&&d.request===request&&d.notice===notice&&d.resource===resource&&d.job===job&&d.serial===serial&&d.until===until&&Date.now()<until){
+     next=d.allow===true;
      log((d.allow===true?'本轮获准':'已拒绝')+' · '+resource);return d.allow===true;
     }
    }
@@ -166,11 +169,13 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
  async function requests(job:string,notice:string,after:number){
   const {link,record:r,guard,save}=local();
   ensure(link.role==='book');
-  if(r.pending.some(e=>e.notice===notice))return;
-  const q=await read<Extra>('request',notice,after);
+  const previous=r.pending.filter(e=>e.notice===notice);
+  if(previous.some(e=>!r.handled.includes(e.request)))return;
+  const sequence=1+Math.max(0,...previous.map(e=>e.sequence));
+  const q=await read<Extra>('request',notice+'/'+sequence,after);
   guard();
-  if(q&&q.sequence===1&&q.notice===notice&&q.job===job&&uuid(q.request)&&q.serial===r.catalog.serial&&q.until>Date.now()&&r.catalog.resources.some(x=>x.id===q.resource&&x.enabled)){
-   r.pending=[q,...r.pending.filter(e=>e.until>Date.now())].slice(0,32);save();
+  if(q&&q.sequence===sequence&&!r.pending.some(e=>e.request===q.request)&&q.notice===notice&&q.job===job&&uuid(q.request)&&q.serial===r.catalog.serial&&q.until>Date.now()&&r.catalog.resources.some(x=>x.id===q.resource&&x.enabled)){
+   r.pending=[q,...r.pending.filter(e=>e.until>Date.now()-day)].slice(0,128);save();
   }
  }
  function report(id:unknown){

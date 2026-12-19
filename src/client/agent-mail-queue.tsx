@@ -18,8 +18,9 @@ function localDeadline(value:string){
  return ms;
 }
 
-export function useSchedule(revoke:()=>void){
- const [ttl,setTtl]=useState('24'),[minutes,setMinutes]=useState(120),[value,setTime]=useState('');
+export type TimingDraft={ttl:string;minutes:number;value:string};
+export function useSchedule(revoke:()=>void,initial?:TimingDraft){
+ const [ttl,setTtl]=useState(initial?.ttl??'24'),[minutes,setMinutes]=useState(initial?.minutes??120),[value,setTime]=useState(initial?.value??'');
  const [changed,mark]=useState(false),[now,tick]=useState(Date.now);
  const custom=ttl==='custom',until=custom?localDeadline(value):now+Number(ttl)*3600000;
  const invalid=!(until>now&&until<=now+86400000);
@@ -29,8 +30,8 @@ export function useSchedule(revoke:()=>void){
  },[]);
  function reset(){setTtl('24');setMinutes(120);setTime('');mark(false);tick(Date.now());}
  function change(){tick(Date.now());mark(true);revoke();}
- const panel=<details className="am-schedule">
-  <summary>执行设置　{custom?'指定时间前':ttl+' 小时内'}启动 · 最长 {duration(minutes)}</summary>
+ const summary=<>执行设置　{custom?'指定时间前':ttl+' 小时内'}启动 · 最长 {duration(minutes)}</>;
+ const panel=<>
   <div className="am-limits">
    <label className="field"><span>领取有效期</span><select aria-label="领取有效期" value={ttl} onChange={e=>{setTtl(e.target.value);change();}}>
     {['2','12','24'].map(h=><option key={h} value={h}>{h} 小时</option>)}<option value="custom">指定时间</option>
@@ -42,8 +43,8 @@ export function useSchedule(revoke:()=>void){
   {custom&&<label className="field"><span>最晚启动时间 · 本机时区</span><input type="datetime-local" value={value} onChange={e=>{setTime(e.target.value);change();}}/></label>}
   {!invalid&&<p>预计最晚启动时间　{when(until)}{!custom&&'，以确认外发时为准'}。</p>}
   <p>排队和离线计入领取有效期。启动后单独计时，含等待。超时后停止，保留合格的阶段稿，由你决定是否续办。</p>
- </details>;
- return {reset,invalid,panel,changed,request:{...custom?{until}:{hours:Number(ttl)},runMinutes:minutes}};
+ </>;
+ return {reset,invalid,draft:{ttl,minutes,value},summary,panel,changed,request:{...custom?{until}:{hours:Number(ttl)},runMinutes:minutes}};
 }
 
 type Entry={id:string;title:string;tool:'codex'|'qoder';priority:string;confirmedAt:number;expiresAt:number;minutes:number;pending?:boolean;draft?:boolean};
@@ -116,6 +117,8 @@ export function Hosting({value:v}:{value:NonNullable<MailThread['hosting']>}){
   <div className={v.timed?'callout warning':undefined}><strong>{v.stage}</strong></div>
   <p>优先级{priority(v.priority)} · {when(v.expiresAt)} 前启动 · 最长 {duration(v.minutes)}</p>
   {v.access&&<p>{v.access.mode==='research'?'联网调研':'自定义'} · 目录 r{v.access.serial} · {v.access.resources.length} 项资源 · {v.access.share?'允许市场回传':'仅 Mini 留存'}</p>}
+  {v.aliases?.length?<p>原授权资源　{v.aliases.join('、')}</p>:null}
+  {v.access?.query&&<p>本轮公开查询词　{v.access.query}</p>}
   {v.timed&&<Resume/>}
  </div>;
 }

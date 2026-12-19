@@ -88,9 +88,9 @@ function PrepareDialog({market,mail,c,b,kind,predecessor,onClose,onPrepared,onEd
  const v=c.view!,saved=b.view?.current,initial:PrepareHandoffInput={...baseline(c),expectedBriefVersion:saved?.version??0,kind,predecessorId:predecessor?.id??null,recipient:kind==='update'?predecessor?.recipient??'':'',visibility:'restricted',publicSummary:'',referenceKeys:[],contentIds:[],requirementsConfirmed:false,note:''};
  const updatingMarket=kind==='update'&&!!predecessor&&market.linked(predecessor.id);
  const priorMail=kind==='update'&&predecessor?mail.view?.threads.find(t=>t.mode==='direct'&&t.handoffId===predecessor.id)?.contact:undefined;
- const {draft,change,clear,bad,restored}=useCollaborationDraft(v.actor.id,`prepare-${kind}-${predecessor?.id??'first'}`,{...initial,mailKey:priorMail?.key??'',mailRevision:priorMail?.rev??0,inviteLine:'',localChannel:(priorMail?'direct':updatingMarket?(predecessor?.recipient==='开放领取'?'open':'directed'):'manual') as 'manual'|'copy'|'directed'|'open'|'direct'|'invite'}),[preview,setPreview]=useState<Awaited<ReturnType<typeof api.preview>>|null>(null),[checking,setChecking]=useState(false),[error,setError]=useState<string|null>(null),[file,setFile]=useState<File|null>(null),[materials,setMaterials]=useState<Record<string,StoredContent>>({}),[previous,setPrevious]=useState<Handoff|null>(null),[previousFailed,setPreviousFailed]=useState(false),[readFailure,setReadFailure]=useState(false),[readEpoch,setReadEpoch]=useState(0),[useSaved,setUseSaved]=useState(!b.dirty);
+ const {draft,change,clear,bad,restored}=useCollaborationDraft(v.actor.id,`prepare-${kind}-${predecessor?.id??'first'}`,{...initial,executionDraft:'',mailKey:priorMail?.key??'',mailRevision:priorMail?.rev??0,inviteLine:'',localChannel:(priorMail?'direct':updatingMarket?(predecessor?.recipient==='开放领取'?'open':'directed'):'manual') as 'manual'|'copy'|'directed'|'open'|'direct'|'invite'}),[preview,setPreview]=useState<Awaited<ReturnType<typeof api.preview>>|null>(null),[checking,setChecking]=useState(false),[error,setError]=useState<string|null>(null),[file,setFile]=useState<File|null>(null),[materials,setMaterials]=useState<Record<string,StoredContent>>({}),[previous,setPrevious]=useState<Handoff|null>(null),[previousFailed,setPreviousFailed]=useState(false),[readFailure,setReadFailure]=useState(false),[readEpoch,setReadEpoch]=useState(0),[useSaved,setUseSaved]=useState(!b.dirty);
  const fileControl=useRef<HTMLInputElement>(null);
- const {localChannel,mailKey,mailRevision,inviteLine,...d}=draft;
+ const {localChannel,mailKey,mailRevision,inviteLine,executionDraft,...d}=draft;
  const [adding,setAdding]=useState(false),[review,setReview]=useState<{draft:MailDraft;preview:MailPreview}>(),[sync,setSync]=useState(!restored);
  const byMail=localChannel==='direct'||localChannel==='invite',inviting=localChannel==='invite';
  const contacts=mail.view?.contacts.filter(x=>x.enabled)??[];
@@ -99,7 +99,7 @@ function PrepareDialog({market,mail,c,b,kind,predecessor,onClose,onPrepared,onEd
  const invalidLine=inviting&&(Array.from(inviteLine).length>80||/[\r\n]/u.test(inviteLine));
  const remote=localChannel==='open'||localChannel==='directed';
  const canNotify=localChannel==='directed'&&!(kind==='update'&&market.value?.current?.worker);
- const notice=useMarketNotice(canNotify?v.item.workspaceId:undefined,mail,d.recipient,kind==='update',v.item.priority);
+ const notice=useMarketNotice(canNotify?v.item.workspaceId:undefined,mail,d.recipient,kind==='update',v.item.priority,executionDraft,value=>change({executionDraft:value}));
  const blocked=canNotify&&notice.invalid||market.busy||mail.busy||byMail&&(!contact||!mail.view?.from||invalidLine||!inviting&&(!!file||readFailure))||remote&&(!market.value||!market.route||kind==='reassign'&&!!v.currentHandoffId||!!market.value?.intent||d.visibility!=='restricted');
  function pick(value:typeof localChannel){
   chosen.current.channel=true;

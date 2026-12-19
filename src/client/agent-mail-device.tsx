@@ -1,5 +1,5 @@
 import {AccessDirectory,usePermissions,type AccessAction} from './agent-mail-access.tsx';
-import type {AccessView} from '../shared/agent-mail-access.ts';
+import type {Access,AccessView} from '../shared/agent-mail-access.ts';
 import {useEffect,useRef,useState} from 'react';
 import {formatWorkspaceTime as time} from './workspace-time.ts';
 import type {AgentMail} from './agent-mail.tsx';
@@ -8,7 +8,7 @@ const tools={codex:'Codex',qoder:'Qoder'} as const;
 type Tool=keyof typeof tools;
 const roles={book:'MacBook · 发单端',mini:'Mac mini · 接单端'} as const;
 type Role=keyof typeof roles;
-import {MiniQueue,useSchedule,type QueueView} from './agent-mail-queue.tsx';
+import {MiniQueue,useSchedule,type QueueView,type TimingDraft} from './agent-mail-queue.tsx';
 interface Device extends QueueView{
  access?:AccessView;
  self:string;peer:string|null;role:Role|null;peerLogin:string|null;email:string|null;login:string;
@@ -111,19 +111,36 @@ export function MailDeviceSettings({workspaceId,mail}:{workspaceId:string;mail:A
 }
 
 interface Target{key:string;rev:number;tool:Tool|null;email:string;github:string;name:string}
-export function useMarketNotice(workspaceId:string|undefined,mail:AgentMail,recipient:string,fixed:boolean,priority:string){
+function restoredExecution(raw:string){
+ if(!raw)return;
+ try{
+  const {key,timing,choice}=JSON.parse(raw) as {key:string;timing:TimingDraft;choice?:Access};
+  if(!['mini:qoder','mini:codex'].includes(key)||!['2','12','24','custom'].includes(timing.ttl)||
+    ![30,60,120,240,480].includes(timing.minutes)||typeof timing.value!=='string')return;
+  if(choice&&(!['research','custom'].includes(choice.mode)||typeof choice.query!=='string'||!Number.isSafeInteger(choice.serial)||
+    !Array.isArray(choice.resources)||!choice.resources.every(x=>typeof x==='string')))return;
+  return {key,timing,choice:choice?{mode:choice.mode,resources:choice.resources,query:choice.query,serial:choice.serial,confirmed:true as const,share:false}:undefined};
+ }catch{return;}
+}
+export function useMarketNotice(workspaceId:string|undefined,mail:AgentMail,recipient:string,fixed:boolean,priority:string,
+ raw:string,save:(value:string)=>void){
+ const [initial]=useState(()=>restoredExecution(raw));
  const {device,error}=useDevice(workspaceId);
- const [selected,select]=useState(''),[notify,remind]=useState(false),[execute,allow]=useState(false),[receive,accept]=useState(false);
- const timing=useSchedule(()=>{allow(false);accept(false);});
+ const [selected,select]=useState(initial?.key??''),[notify,remind]=useState(false),[execute,allow]=useState(false),[receive,accept]=useState(false);
+ const timing=useSchedule(()=>{allow(false);accept(false);permissions.revokeShare();},initial?.timing);
  const targets:Target[]=(mail.view?.contacts??[]).filter(c=>c.enabled&&c.github).map(c=>({...c,tool:null}));
  if(device?.role==='book'&&device.peer&&device.peerLogin&&device.email){
   for(const tool of ['codex','qoder'] as const)targets.push({key:'mini:'+tool,rev:0,tool,name:'Mac mini · '+tools[tool],email:device.email,github:device.peerLogin});
  }
  const target=targets.find(t=>t.key===selected&&t.github.toLowerCase()===recipient.toLowerCase());
- const permissions=usePermissions(device?.access,target?.tool??undefined,()=>{allow(false);accept(false);});
+ const permissions=usePermissions(device?.access,target?.tool??undefined,()=>{allow(false);accept(false);},initial?.choice);
+ const choice=permissions.value;
+ const snapshot=selected.startsWith('mini:')?JSON.stringify({key:selected,timing:timing.draft,
+  choice:choice?{mode:choice.mode,resources:choice.resources,query:choice.query,serial:choice.serial}:undefined}):'';
+ useEffect(()=>{if(snapshot!==raw)save(snapshot);},[snapshot]);
  function reset(key?:string){if(key!==undefined){permissions.reset();select(key);timing.reset();}remind(false);allow(false);accept(false);}
  const badTime=notify&&!!target?.tool&&timing.invalid;
- const invalid=!!target?.tool&&!!permissions.value&&(!execute||!!permissions.issue)||badTime||notify&&(!workspaceId||!target||!mail.view?.from);
+ const invalid=!!target?.tool&&execute&&!!permissions.issue||badTime||notify&&(!workspaceId||!target||!mail.view?.from);
  const request=notify&&target&&!invalid?{...(target.tool?{self:device?.self,peer:device?.peer,...execute?{schedule:timing.request,...(permissions.value?{access:permissions.value}:{})}:{}}:{}),contact:target.tool?'mini':target.key,rev:target.rev,tool:target.tool,execute:!!target.tool&&execute,receive:!!target.tool&&execute&&receive}:undefined;
  function address(change:(login:string)=>void){
   return <label className="field am-market-address"><span>市场协作对象</span>
@@ -140,8 +157,10 @@ export function useMarketNotice(workspaceId:string|undefined,mail:AgentMail,reci
  }
  const panel=<div className="am-notice">
   <div className="am-row"><strong>腾讯 Agent Mail</strong><span className="badge subtle">{mail.view?.from?'已绑定':'未绑定发件邮箱'}</span></div>
-  {target?.tool&&permissions.panel}
-  <label className="checkbox-row"><input type="checkbox" aria-label="发布成功后发送邮件提醒" disabled={!notify&&(!target||!mail.view?.from)} checked={notify} onChange={e=>{reset();remind(e.target.checked);}}/>发布成功后发送邮件提醒</label>
+  {target?.tool&&<><details className="am-schedule">
+   <summary>{timing.summary}</summary>{permissions.panel}{timing.panel}
+  </details>{permissions.summary}</>}
+  <label className="checkbox-row"><input type="checkbox" aria-label="发布成功后发送邮件提醒" disabled={!notify&&(!target||!mail.view?.from)} checked={notify} onChange={e=>{reset();if(!e.target.checked)permissions.revokeShare();remind(e.target.checked);}}/>发布成功后发送邮件提醒</label>
   {invalid&&!badTime&&!permissions.value&&<p role="alert">当前对象或邮箱已变化，请重新选择或取消提醒。</p>}
   {target?<p className="small muted">{mail.view?.from||'请绑定发件邮箱'} → {target.email}</p>:<p className="small muted">仅发布无需邮箱。若需提醒，请先选择市场协作对象。</p>}
   {notify&&<details><summary>预览对方将收到的通知</summary>
@@ -151,7 +170,6 @@ export function useMarketNotice(workspaceId:string|undefined,mail:AgentMail,reci
    <div className="am-row"><strong>仅授权本次交接</strong><span className="badge subtle">{target.name}</span></div>
    <label className="checkbox-row"><input type="checkbox" checked={execute} disabled={!notify||!!permissions.issue} onChange={e=>{allow(e.target.checked);accept(false);}}/>允许 Mac mini 自动领取并用 {tools[target.tool]} 执行</label>
    <label className="checkbox-row"><input type="checkbox" checked={receive} disabled={!execute||permissions.value?.share===false} onChange={e=>accept(e.target.checked)}/>自动接收本轮交付</label>
-   {timing.panel}
    {badTime?<p role="alert">请选择未来 24 小时内明确且不重复的本机时间。</p>:notify&&timing.changed&&!execute&&<p role="status">时限已变更，如需自动执行请重新勾选授权。</p>}
    <p className="small muted">按任务优先级（{priority==='high'?'高':priority==='low'?'低':'普通'}）排队，一次执行一单。{permissions.value?'仅允许本次所选范围。':'只读本单输入。'}仅用已获准额度，不新增付费。由你验收。对端离线、暂停或未启用工具时可能无法领取。</p>
   </div>:null}
@@ -180,16 +198,18 @@ export function PermissionRequest({workspaceId,job,notice,disabled}:{workspaceId
  </div>;
 }
 
-export function MailApprovals({workspaceId,job,open}:{workspaceId:string;job:string;open:(job:string)=>void}){
+export function MailApprovals({workspaceId,job,open,count}:{count:(value:number)=>void;workspaceId:string;job:string;open:(job:string)=>void}){
  const {device,run,error}=useDevice(workspaceId);
  useEffect(()=>{
   if(device?.role!=='book')return;
   const timer=window.setInterval(()=>{if(!document.hidden)void run();},15000);
   return ()=>clearInterval(timer);
  },[workspaceId,device?.role]);
+ const pending=device?.access?.pending.filter(q=>!job||job===q.job)??[];
+ useEffect(()=>{count(pending.length);return ()=>count(0);},[pending.length,count]);
  if(error)return <p role="status">单次权限申请暂不可读，请到原任务核对。</p>;
- return device?.access?.pending.filter(q=>!job||job===q.job).map(q=><article key={q.request} className="callout warning">
-  <strong>{q.title} · {q.tool} 申请增加 {device.access?.catalog.resources.find(r=>r.id===q.resource)?.label}</strong>
+ return pending.map(q=><article key={q.request} className="callout warning">
+  <strong>{q.title} · {q.tool} 申请增加 {device?.access?.catalog.resources.find(r=>r.id===q.resource)?.label}</strong>
   <p>{q.reason} · 有效至 {time(new Date(q.until).toISOString())}</p>
   <p>{q.share?'模型读取后报告可回传市场':'模型读取后报告只留 Mini'}。未批准则保持原范围，可能受阻。</p>
   <button className="text-link" onClick={()=>open(q.job)}>到原任务核对权限或停止</button>
