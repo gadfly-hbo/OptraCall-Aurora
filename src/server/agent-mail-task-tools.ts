@@ -51,7 +51,7 @@ export function taskTools(root:string,notice:string,rights:Rights,policy:()=>voi
  const output=selected.find(r=>r.kind==='output');
  add('save_report','保存新的 Markdown 阶段稿至本单目录。最后仍需输出交付正文。',{body:string},async({body})=>{
   ensure(saved<10&&typeof body==='string');
-  const name=newReport(root,notice,body,output);saved++;
+  const name=newReport(root,notice,body,output);saved++;rights.retain(name,body,true,output?.id);
   audit('本机新建 '+name);return name;
  });
  if(extra.length)add('request_access','申请本单新增一个指定来源。拒绝、失败或超时不授权。用通用理由，不得输入文件内容。',{index,reason:string},async({index,reason},signal)=>{
@@ -83,6 +83,7 @@ export function taskTools(root:string,notice:string,rights:Rights,policy:()=>voi
   ensure(/^【(?:阶段)?交付】\r?\n\S/u.test(text.trim())&&Buffer.byteLength(text)<=100000);
   const result=text.trim()+'\n\nHost 工具记录 · '+[...actions].join('、')+(docs.length&&!sources.length?' · 仅核对指定网址，未搜索':'')+(evidence.length?'\n\nHost 核对的实际来源\n'+evidence.join('\n'):'');
   const name=newReport(root,notice,result,output);
+  rights.retain(name,result,text.trim().startsWith('【阶段交付】'),output?.id);
   audit('已留存 '+name);
   return choice.share?result:null;
  }

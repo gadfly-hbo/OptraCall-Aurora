@@ -357,7 +357,11 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
     }
    }
    const adapter=macMiniDefaults(grant.tool,()=>{policy();delegated?.session.guard();},delegated?.session);
-   const runner=miniRunner(dir,{[grant.tool]:delegated?{...adapter,instructions:delegated.instructions,process:delegated.process}:adapter});
+   const runner=miniRunner(dir,{[grant.tool]:delegated?{...adapter,instructions:delegated.instructions+
+    (grant.tool==='codex'?'\nCodex 调用方式：在 functions.exec 内通过提供的 tools.mcp__aurora__工具名 调用。'+
+     '仅可用这些工具：'+delegated.session.tools.map(t=>'tools.mcp__aurora__'+t.name).join('、')+
+     (delegated.session.tools.some(t=>t.name==='search_public')?'。首先 text(await tools.mcp__aurora__search_public({})); 然后用 read_page 读取实际结果，参数为 {index:序号}。':''):''),
+    process:delegated.process}:adapter});
    const result=await runAuthorized(ch,join(root,'agent-mail-market'),runner,grant,async()=>policy(),running.signal,
     (raw,claim,start,end)=>sealResult(key,notice,grant.handoff,raw,claim,start,end,grant.plan),kind=>{
      if(kind==='claim')ensure(!state.paused);
@@ -441,7 +445,7 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
    return {...t,...hosting};
   });
  }
- return {view,draft,configure,tick,connect,monitorEnabled,publish,authorizeSeal,disconnect,threads,close:()=>running.abort(),
+ return {view,report:access.report,draft,configure,tick,connect,monitorEnabled,publish,authorizeSeal,disconnect,threads,close:()=>running.abort(),
   reserved:()=>state.pair?[state.pair.peer.email]:[],
   async action(task:string,id:string,action:string){
    const item=state.out.find(o=>o.job===task&&o.notice===id);

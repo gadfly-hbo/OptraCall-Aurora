@@ -107,3 +107,4 @@
 .am-access .am-limits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px}
 .am-access-summary{background:var(--canvas);border-radius:8px;padding:10px 12px}
 .am-access-summary p+p{margin-top:5px}
+.am-access pre{max-height:22rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}

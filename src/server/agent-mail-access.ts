@@ -1,18 +1,18 @@
 import {randomUUID} from 'node:crypto';
 import {setTimeout as wait} from 'node:timers/promises';
-import {available,conflict,type Access,type AccessView,type Catalog,type Extra,type ResourceType} from '../shared/agent-mail-access.ts';
+import {available,conflict,type Access,type AccessView,type Catalog,type Extra,type LocalReport,type ResourceType} from '../shared/agent-mail-access.ts';
 import {announce,exchange,openLetter,resolveKey,sealLetter,type Link} from './agent-mail-link.ts';
 import {deviceFile} from './agent-mail-private.ts';
 import {digest,ensure,uuid} from './market-protocol.ts';
 import {messageText,requireMail} from './agent-mail-message.ts';
-import {registerSource,describe,type Source} from './agent-mail-resources.ts';
+import {registerSource,readReport,describe,type Source} from './agent-mail-resources.ts';
 import type {DeviceKey} from './agent-mail-signature.ts';
 import type {MailTransport} from './agent-mail-transport.ts';
 
 type Tool='codex'|'qoder';
 type Pair=Link&{role:'book'|'mini';from:string;to:string;since:number};
 type RecordState={scope:string;pair:DeviceKey;other?:string;catalog:Catalog;sources:Source[];
- pending:Extra[];handled:string[];history:string[];message:string;requested:boolean};
+ reports?:(LocalReport&{notice:string;target:string})[];pending:Extra[];handled:string[];history:string[];message:string;requested:boolean};
 const day=86400000;
 function validate(c:Catalog,choice:Access,tool:Tool){
  ensure(choice&&Object.keys(choice).sort().join(',')==='confirmed,mode,query,resources,serial,share'&&
@@ -41,7 +41,7 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
  function view():AccessView|undefined{
   if(!active())return;
   const {record:r}=local();
-  return {catalog:r.catalog,ready:!!r.other,requested:r.requested,history:r.history,message:r.message,
+  return {reports:r.reports?.map(({notice,target,...meta})=>meta)??[],catalog:r.catalog,ready:!!r.other,requested:r.requested,history:r.history,message:r.message,
    pending:r.pending.filter(x=>x.until>Date.now()&&!r.handled.includes(x.request))};
  }
  const topic=(l:Link,kind:string,id:string)=>'Aurora '+kind+' '+digest([l.route,...[l.peer,l.key.publicKey].sort(),id].join('/')).slice(0,32);
@@ -156,7 +156,12 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
    }
    log('追加申请到期，未扩大权限。');return false;
   }
-  return {choice,initial,extra,ask,check,log};
+  function retain(name:string,body:string,stage:boolean,target=''){
+   check();
+   const row={id:randomUUID(),name,notice,target,stage,at:new Date().toISOString(),size:Buffer.byteLength(body),sha:digest(body)};
+   r.reports=[row,...r.reports??[]].slice(0,100);local().save();
+  }
+  return {choice,initial,extra,ask,check,log,retain};
  }
  async function requests(job:string,notice:string,after:number){
   const {link,record:r,guard,save}=local();
@@ -168,5 +173,13 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
    r.pending=[q,...r.pending.filter(e=>e.until>Date.now())].slice(0,32);save();
   }
  }
- return {view,command,issue,resolve,requests};
+ function report(id:unknown){
+  const {link,record:r}=local();
+  const item=r.reports?.find(x=>x.id===id);
+  ensure(link.role==='mini'&&item);
+  const destination=r.sources.find(x=>x.id===item.target);
+  ensure(!item.target||destination?.enabled);
+  return {body:readReport(root,item.notice,item.name,item.sha,destination)};
+ }
+ return {view,command,issue,resolve,requests,report};
 }

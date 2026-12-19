@@ -48,6 +48,8 @@ async function tunnel(hosts:readonly string[]){
 function profile(port:number,tool:Tool,endpoint?:ToolEndpoint){
  // Paths are data parameters, never interpolated into policy code.
  // Codex synchronizes macOS managed policy before authentication. No Keychain or preference writes.
+ const helper=tool==='codex'&&endpoint?`(allow process-fork)
+(allow process-exec file-read* file-map-executable (literal (param "helper")))`:'';
  const preferences=tool==='codex'?`(allow mach-lookup (global-name "com.apple.cfprefsd.daemon") (global-name "com.apple.cfprefsd.agent"))
 (allow user-preference-read (preference-domain "com.openai.codex"))
 (allow ipc-posix-shm-read* (ipc-posix-name-prefix "apple.cfprefs."))`:'';
@@ -55,6 +57,7 @@ function profile(port:number,tool:Tool,endpoint?:ToolEndpoint){
 (deny default)
 (import "dyld-support.sb")
 (allow process-exec (literal (param "exe")))
+${helper}
 (allow sysctl-read mach-bootstrap)
 (allow mach-register (local-name-prefix ""))
 (allow file-read* file-map-executable (subpath "/usr/lib") (subpath "/System/Library") (literal (param "exe")))
@@ -87,8 +90,9 @@ function flags(tool:Tool,home:string,model?:string,endpoint?:ToolEndpoint,tools?
   '-c','forced_login_method="chatgpt"',
   ...['apps','plugins','multi_agent','shell_tool','shell_snapshot','view_image','browser_use','computer_use',
    'in_app_browser','in_app_local_automation','hooks','remote_plugin','skill_mcp_dependency_install','skill_search',
-   'tool_suggest','image_generation','multi_agent_v2','code_mode.enabled','code_mode_host','system_proxy_fallback',
+   'tool_suggest','image_generation','multi_agent_v2','code_mode.enabled','system_proxy_fallback',
    'unbounded_connection_retries'].flatMap(f=>['-c','features.'+f+'=false']),
+  '-c','features.code_mode_host='+String(!!endpoint),
   ...(endpoint?['-c','mcp_servers.aurora.url='+JSON.stringify(endpoint.url),'-c','mcp_servers.aurora.bearer_token_env_var="AURORA_TOOL_SESSION"',
    '-c','mcp_servers.aurora.required=true','-c','mcp_servers.aurora.tool_timeout_sec=600','-c','mcp_servers.aurora.enabled_tools='+JSON.stringify(tools),
    ...tools!.flatMap(name=>['-c','mcp_servers.aurora.tools.'+name+'.approval_mode="approve"'])]:[]),
@@ -116,10 +120,22 @@ function identity(file:string){
 // Host construction only. No command, path, environment or allowlist from market messages.
 export function macMiniTool(tool:Tool,policy:Policy):MiniTool{
  const {executable,sha256,authFile,machineId,model,verify}=policy,hosts=[...policy.hosts];
- let checked:string|undefined;
+ // Current Codex models use the official stdio tool dispatcher even for a single MCP tool.
+ // No shell, browser, external plugin or general command executable is added to the sandbox.
+ const helper=tool==='codex'&&policy.session?executable+'-code-mode-host':null;
+ let checked:string|undefined,helperChecked:string|undefined;
+ function checkHelper(){
+  if(!helper)return;
+  const stat=lstatSync(helper,{bigint:true});
+  const version=[stat.dev,stat.ino,stat.size,stat.ctimeNs].join(':');
+  if(version!==helperChecked){
+   verifyBinary(helper,'32c165500689c61b4946197406870fb8f61cff113c7215fe1dbca0d66fd403e2');
+   helperChecked=version;
+  }
+ }
  function ready(){
   if(process.platform!=='darwin'||!hosts.length||tool==='qoder'&&!machineId)throw Error('MINI_DISABLED');
-  identity(authFile);if(machineId)identity(machineId);
+  checkHelper();identity(authFile);if(machineId)identity(machineId);
   const s=lstatSync(executable,{bigint:true});
   const version=[s.dev,s.ino,s.size,s.ctimeNs].join(':');
   if(checked!==version){verifyBinary(executable,sha256);checked=version;}
@@ -130,6 +146,7 @@ export function macMiniTool(tool:Tool,policy:Policy):MiniTool{
    ready();
   },
   async open(work){
+   checkHelper();
    const home=join(work,'home'),config=join(home,tool==='codex'?'.codex':'.qoder-cn/.auth');
    mkdirSync(config,{recursive:true,mode:0o700});
    symlinkSync(authFile,join(config,tool==='codex'?'auth.json':'user'));
@@ -144,6 +161,7 @@ export function macMiniTool(tool:Tool,policy:Policy):MiniTool{
     session.guard();
    },session.trace);
    const args=['-Dexe='+executable,'-Dwork='+work,'-Dhome='+home,'-Dtmp='+join(work,'tmp'),'-Dauth='+authFile];
+   if(helper)args.push('-Dhelper='+helper);
    if(machineId)args.push('-Dmachine='+machineId);
    args.push('-p',profile(gate.port,tool,endpoint),executable,...flags(tool,home,model,endpoint,policy.session?.tools.map(t=>t.name)));
    return {executable:'/usr/bin/sandbox-exec',args,proxy:'http://127.0.0.1:'+gate.port,...(endpoint?{bind:(fn:()=>boolean)=>{current=fn;},session:tool==='codex'?endpoint.token:''}:{}),

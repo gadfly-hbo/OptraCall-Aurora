@@ -4,7 +4,8 @@ export type Resource={id:string;label:string;kind:ResourceType;enabled:boolean;r
 export type Catalog={serial:number;at:number;resources:Resource[];tools:('codex'|'qoder')[]};
 export type Access={mode:'research'|'custom';serial:number;resources:string[];query:string;share:boolean;confirmed:true};
 export type Extra={title?:string;tool?:string;share?:boolean;sequence:1;job:string;notice:string;request:string;resource:string;reason:string;until:number;serial:number};
-export type AccessView={ready:boolean;requested:boolean;catalog:Catalog;pending:Extra[];message:string;history:string[]};
+export type LocalReport={id:string;at:string;name:string;sha:string;size:number;stage:boolean};
+export type AccessView={reports?:LocalReport[];ready:boolean;requested:boolean;catalog:Catalog;pending:Extra[];message:string;history:string[]};
 export const kinds={mdn:'MDN 公开搜索',wiki:'英文维基百科搜索',web:'指定公开网页',file:'只读文本',folder:'只读目录',output:'新建成果目录'};
 export function available(c:Catalog,choice:Access){
  return c.resources.filter(r=>r.enabled&&choice.resources.includes(r.id));

@@ -82,7 +82,7 @@ export function MailDeviceSettings({workspaceId,mail}:{workspaceId:string;mail:A
     <label className="field"><span>对端配对码</span><input autoComplete="off" placeholder="粘贴已核对的对端公钥配对码" value={peer} disabled={busy} onChange={e=>edit(e.target.value)}/></label>
     <button className="btn secondary" disabled={busy||!d.self||!peer.trim()} onClick={()=>apply({action:'pair',role,peer:peer.trim()})}>确认配对</button>
    </div>}
-   {paired&&d.access&&<AccessDirectory view={d.access} mini={paired==='mini'} busy={busy} apply={x=>void apply(x)}/>}
+   {paired&&d.access&&<AccessDirectory workspaceId={workspaceId} view={d.access} mini={paired==='mini'} busy={busy} apply={x=>void apply(x)}/>}
    {paired==='mini'&&<>
     <div className="am-row"><strong>自动接单服务</strong>
      <button className="btn secondary small" disabled={busy} onClick={()=>apply({action:'pause',enabled:!d.paused})}>{d.paused?'恢复接单':'暂停接单'}</button>

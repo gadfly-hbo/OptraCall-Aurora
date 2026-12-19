@@ -4,8 +4,19 @@ import {formatWorkspaceTime as time} from './workspace-time.ts';
 
 export type AccessAction={action:'link'|'catalog'|'refreshAccess'}|{action:'addSource';kind:ResourceType;label:string;url:string}
  |{action:'toggleSource';id:string}|{action:'decide';id:string;allow:boolean}|{action:'pollAccess';job:string};
-export function AccessDirectory({view:v,mini,busy,apply}:{view:AccessView;mini:boolean;busy:boolean;apply:(x:AccessAction)=>void}){
+export function AccessDirectory({view:v,mini,busy,apply,workspaceId}:{workspaceId:string;view:AccessView;mini:boolean;busy:boolean;apply:(x:AccessAction)=>void}){
  const [kind,setKind]=useState<ResourceType>('mdn'),[label,rename]=useState(''),[url,type]=useState('');
+ const [preview,show]=useState<{id:string;body:string}>();
+ async function inspect(id:string){
+  show({id,body:'正在核对原件…'});
+  try{
+   const response=await fetch('/api/agent-mail/device',{method:'POST',headers:{'content-type':'application/json','x-aurora-request':'1'},
+    body:JSON.stringify({action:'report',workspaceId,operationId:crypto.randomUUID(),id})});
+   const value=await response.json();
+   if(!response.ok||typeof value.body!=='string')throw Error();
+   show(p=>p?.id===id?{id,body:value.body}:p);
+  }catch{show(p=>p?.id===id?{id,body:'原件已变化或不可读，请核对本机目录。'}:p);}
+ }
  const c=v.catalog;
  return <details className="am-access"><summary>可用资源与权限 · {c.resources.filter(x=>x.enabled).length} 项可用</summary>
   <p>只向配对端提供加密目录，别名请勿包含隐私。目录更新后须重新授权。{mini?'先请 MacBook 请求目录，再在本机发布。':'先请求，再由接单端发布，最后收取。'}</p>
@@ -26,6 +37,13 @@ export function AccessDirectory({view:v,mini,busy,apply}:{view:AccessView;mini:b
    <button className="btn secondary small" disabled={busy||!v.requested} onClick={()=>apply({action:'refreshAccess'})}>收取目录</button>
   </div>}
   <p role="status">{v.message}</p>
+  {mini&&!!v.reports?.length&&<details><summary>本机报告 · 最近 {v.reports.length} 份</summary>
+   {v.reports.map(r=><section key={r.id}><p>{time(r.at)} · {r.stage?'阶段稿':'报告'} · {r.size} 字节</p>
+    <p>{r.name} · SHA-256 {r.sha}</p>
+    <button className="text-link" disabled={busy} onClick={()=>preview?.id===r.id?show(undefined):void inspect(r.id)}>{preview?.id===r.id?'收起原文':'在本机核对原文'}</button>
+    {preview?.id===r.id&&<pre>{preview.body}</pre>}
+   </section>)}
+  </details>}
   {!!v.history.length&&<details><summary>近期权限记录</summary>{v.history.map((e,i)=><p key={i}>{e}</p>)}</details>}
  </details>;
 }

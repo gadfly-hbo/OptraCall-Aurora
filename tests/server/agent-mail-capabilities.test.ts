@@ -63,6 +63,7 @@ test('P51–56 two independent paired mailboxes, exact grant, reopen and revocat
  const mini=makeMini();
  await book.command({action:'link'});
  await mini.command({action:'addSource',kind:'mdn',label:'Private alias',url:''});
+ await mini.command({action:'addSource',kind:'wiki',label:'Extra public',url:''});
  await mini.command({action:'catalog'});
  await book.command({action:'refreshAccess'});
  const catalog=book.view()!.catalog;
@@ -76,6 +77,31 @@ test('P51–56 two independent paired mailboxes, exact grant, reopen and revocat
  assert.throws(()=>mini.resolve(access,id,job,'qoder'));
  assert.throws(()=>mini.resolve(access,id,randomUUID(),'codex'));
  assert.deepEqual(makeMini().resolve(access,id,job,'codex').choice,input);
+ const privateDir=m+'/agent-mail-runner/'+digest(id);
+ mkdirSync(privateDir,{recursive:true});
+ const name=newReport(m,id,'local trial');
+ mini.resolve(access,id,job,'codex').retain(name,'local trial',false);
+ const report=makeMini().view()!.reports![0]!;
+ assert.deepEqual(makeMini().report(report.id),{body:'local trial'});
+ assert.throws(()=>book.report(report.id));
+ assert(!JSON.stringify(mini.view()).includes('local trial'));
+ writeFileSync(privateDir+'/'+name,'new content');
+ assert.throws(()=>makeMini().report(report.id));
+ const second=catalog.resources[1]!.id;
+ await Promise.all([true,false].map(async allow=>{
+  const ref=randomUUID();
+  const rights=mini.resolve(book.issue(input,ref,job,'codex'),ref,job,'codex');
+  const decision=rights.ask(second,'need another reference',AbortSignal.timeout(10000));
+  await new Promise(resolve=>setImmediate(resolve));
+  await book.requests(job,ref,since);
+  const pending=book.view()!.pending.find(x=>x.notice===ref)!;
+  assert.equal(pending.resource,second);
+  await book.command({action:'decide',id:pending.request,allow});
+  await assert.rejects(book.command({action:'decide',id:pending.request,allow:!allow}));
+  assert.equal(await decision,allow);
+  await assert.rejects(rights.ask(second,'retry',AbortSignal.timeout(1000)));
+ }));
+ assert(!JSON.stringify(letters).includes('need another reference'));
  await mini.command({action:'toggleSource',id:input.resources[0]});
  assert.throws(()=>makeMini().resolve(access,id,job,'codex'));
 });
@@ -87,9 +113,46 @@ test('P54–57 no direct URL argument, no fabricated search results, local repor
  const root=mkdtempSync(realpathSync(tmpdir())+'/access-');
  t.after(()=>rmSync(root,{force:true,recursive:true}));
  const handler=taskTools(root,randomUUID(),{choice:{mode:'research',serial:1,resources:[input.id],share:false,confirmed:true,query:'AbortSignal'},
-  check(){},initial:[input],extra:[],async ask(){return false;},log(){}},()=>{});
+  retain(){},check(){},initial:[input],extra:[],async ask(){return false;},log(){}},()=>{});
  assert.throws(()=>handler.process('【交付】\n未调用工具'));
  assert.deepEqual(handler.session.tools.map(t=>t.name),['search_public','read_page','save_report']);
  const read=handler.session.tools[1]!;
  await assert.rejects(read.run({index:'https://localhost'},new AbortController().signal));
+});
+
+import {writeFileSync,mkdirSync,symlinkSync,readFileSync,linkSync} from 'node:fs';
+import {readSource,newReport,inspectDirectory} from '../../src/server/agent-mail-resources.ts';
+import {digest} from '../../src/server/market-protocol.ts';
+test('P55 a registered input snapshot rejects replacement and links, new reports never overwrite',async t=>{
+ const dir=mkdtempSync(realpathSync(tmpdir())+'/access-');
+ t.after(()=>rmSync(dir,{force:true,recursive:true}));
+ const original=dir+'/source.md',body='SYNTHETIC_PRIVATE';
+ writeFileSync(original,body);
+ const src={...await registerSource('mdn','样例',''),kind:'file' as const,location:dir,identity:inspectDirectory(dir),
+  files:[{name:'source.md',hash:digest(body)}]};
+ assert.equal(readSource(src,0),body);
+ const report={...src,kind:'output' as const};
+ const name=newReport(dir,randomUUID(),'A',report);
+ const second=newReport(dir,randomUUID(),'B',report);
+ assert.notEqual(name,second);
+ assert.equal(readFileSync(dir+'/'+name,'utf8'),'A');
+ assert.throws(()=>newReport(dir,randomUUID(),'A',{...report,identity:'changed'}));
+ writeFileSync(original,'changed');
+ assert.throws(()=>readSource(src,0));
+ writeFileSync(original,body);linkSync(original,dir+'/linked.md');
+ assert.throws(()=>readSource(src,0));
+ rmSync(original);symlinkSync(dir+'/linked.md',original);
+ assert.throws(()=>readSource(src,0));
+});
+test('P55 when sharing is disabled keep only a local report, never return CLI output',async t=>{
+ const root=mkdtempSync(realpathSync(tmpdir())+'/access-'),id=randomUUID();
+ t.after(()=>rmSync(root,{force:true,recursive:true}));
+ const path=root+'/agent-mail-runner/'+digest(id);
+ mkdirSync(path,{recursive:true});
+ const log:string[]=[];
+ const input={...await registerSource('mdn','样例',''),kind:'output' as const,location:path,identity:inspectDirectory(path)};
+ const handler=taskTools(root,id,{choice:{mode:'custom',serial:1,resources:[input.id],share:false,confirmed:true,query:''},
+  retain(){},check(){},initial:[input],extra:[],async ask(){return false;},log(s){log.push(s);}},()=>{});
+ assert.equal(handler.process('【交付】\nLOCAL_ONLY'),null);
+ assert(!JSON.stringify(log).includes('LOCAL_ONLY'));
 });
