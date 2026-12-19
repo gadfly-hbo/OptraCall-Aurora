@@ -52,44 +52,91 @@ export function DeviceProgress({d,task}:{d:Controller;task?:string}){
  </div>)}</>;
 }
 export function DeviceSettings(){
- const [editing,edit]=useState('');
  const d=useDevices(),p=d.data?.pending;
  const [agents,pick]=useState<Agent[]>([]),[invite,paste]=useState(''),[name,rename]=useState(''),[copied,note]=useState(false);
- return <Card title="我的设备" intro="在自己的两台 Mac 之间直传。接单端先创建邀请，发单端粘贴后，两端都要核对。">
+ const [adding,add]=useState(false),[manage,edit]=useState(''),[tail,allowFallback]=useState(false);
+ const [matched,agree]=useState('');
+ const net=d.data?.network,a=d.data?.peers.find(x=>x.key===manage);
+ const reset=()=>{pick([]);rename('');paste('');allowFallback(false);note(false);agree('');edit('');add(false);};
+ const choose=(disabled:boolean)=><div className="dv-actions">{(['codex','qoder'] as const).map(t=><label key={t}>
+  <input type="checkbox" disabled={disabled} checked={agents.includes(t)} onChange={e=>pick(e.target.checked?[...agents,t]:agents.filter(x=>x!==t))}/>{agentNames[t]}</label>)}</div>;
+ function network(value:string){
+  if(!value||confirm('只在当前可信局域网使用。允许此网络上的设备发现与加密直传？发现时仅临时发布随机名称和协议版本。')){
+   void d.run('network',{name:value});
+  }
+ }
+ function start(mode:'invite'|'join',extra:object){
+  note(false);pick([]);agree('');
+  void d.run(mode,{name,tail,...extra}).then(ok=>{if(ok){paste('');add(false);}});
+ }
+ const status=(d.error||d.data?.issue)?<p role="alert">{d.error||d.data?.issue}</p>:null;
+ const close=()=>{if(p)void d.run('cancel').then(ok=>{if(ok)reset();});else reset();};
+ return <Card title="我的设备" status="当前 · 这台 Mac" intro="把任务交给自己的 Mac。说明书和材料直接传递，成果只回到原任务。">
   <div className="dv">
-  {!d.data&&!d.error&&<p role="status">正在读取本机设备…</p>}
-  {d.data?.peers.map(a=><div key={a.key} className="dv-card">
-   <strong>{a.name} · {a.receiver?'允许向我发单':'可以接我的任务'}</strong>
-   <p>{a.agents.map(t=>agentNames[t]).join('、')} · {a.paused?'暂停接新':a.online?'已连接':'离线'} · 上次确认 {date(a.last)}</p>
-   {a.issue&&<p>{a.issue}{a.receiver&&<button className="text-link" type="button" disabled={d.busy} onClick={()=>{if(confirm('已核对原工具的登录、隔离环境、费用与可用额度，重新允许接单？'))void d.run('enable',{peer:a.key,confirmed:true});}}>重新核对并启用</button>}</p>}
-   {a.receiver&&(editing===a.key?<div className="dv-actions">{(['codex','qoder'] as const).map(t=><label key={t}>
-    <input type="checkbox" checked={agents.includes(t)} onChange={e=>pick(e.target.checked?[...agents,t]:agents.filter(x=>x!==t))}/>{agentNames[t]}</label>)}
-    <button className="btn secondary" type="button" disabled={d.busy||!agents.length} onClick={()=>void d.run('tools',{peer:a.key,agents}).then(ok=>{if(ok)edit('');})}>已核对账号与额度，保存</button>
-    <button className="text-link" type="button" onClick={()=>edit('')}>取消</button></div>:
-    <button className="text-link" type="button" onClick={()=>{pick(a.agents);edit(a.key);}}>管理接单工具</button>)}
-   <div className="dv-actions">{a.receiver&&<button className="btn secondary" type="button" disabled={d.busy} onClick={()=>void d.run('pause',{peer:a.key})}>{a.paused?'恢复接单':'暂停接新'}</button>}
-    <button className="text-link" type="button" disabled={d.busy} onClick={()=>{if(confirm('只在本机解除配对，对端状态需单独核对。继续吗？'))void d.run('remove',{peer:a.key});}}>解除配对</button></div>
-  </div>)}
-  {d.data&&!d.data.peers.length&&!p&&<>
-   <label>给对方设备起个名字<input value={name} maxLength={40} placeholder="例如 书房 Mac mini" onChange={e=>rename(e.target.value)}/></label>
-   <div className="dv-card"><strong>用这台 Mac 接单</strong><p>需要 Tailscale 已连接，工具已登录且有可用额度。</p>
-    <button className="btn secondary" type="button" disabled={!name.trim()||d.busy} onClick={()=>{pick([]);note(false);void d.run('invite',{name});}}>创建一次性邀请</button></div>
-   <label>从这里发单<textarea value={invite} onChange={e=>paste(e.target.value)} placeholder="粘贴接单端生成的邀请"/></label>
-   <button className="btn primary" type="button" disabled={d.busy||!invite.trim()||!name.trim()} onClick={()=>void d.run('join',{name,invite:invite.trim()}).then(ok=>{if(ok)paste('');})}>添加设备</button>
-  </>}
-  {p&&<>
-   {p.invite?<><p>邀请仅交给自己的发单 Mac，有效至 {date(p.expires)}。</p>
-    <textarea aria-label="一次性邀请" readOnly value={p.invite} onFocus={e=>e.target.select()}/>
-    <button className="btn secondary" type="button" onClick={()=>void navigator.clipboard.writeText(p.invite!).then(()=>note(true),()=>note(false))}>{copied?'已复制':'复制邀请'}</button></>:
-    <><div className="dv-card">请核对两端短语一致<h2>{p.phrase}</h2>有效至 {date(p.expires)}</div>
-    {p.receiver&&<><strong>允许对方使用</strong><div className="dv-actions">{(['codex','qoder'] as const).map(t=><label key={t}>
-     <input type="checkbox" disabled={p.confirmed} checked={agents.includes(t)} onChange={e=>pick(e.target.checked?[...agents,t]:agents.filter(x=>x!==t))}/>{agentNames[t]}</label>)}</div>
-     <p>已核对工具账号、可用额度与费用设置。仅处理随单材料和隔离计算，结果只回原设备。</p></>}
-    {p.confirmed?<p>已确认，等待另一端。</p>:<button className="btn primary" type="button" disabled={d.busy||p.receiver&&!agents.length} onClick={()=>void d.run('confirm',{phrase:p.phrase,agents})}>短语一致，确认配对</button>}</>}
-   <button className="text-link" type="button" disabled={d.busy} onClick={()=>void d.run('cancel')}>取消配对</button>
-  </>}
-  {(d.error||d.data?.issue)&&<p role="alert">{d.error||d.data?.issue}</p>}
-  <DeviceProgress d={d}/>
+   {!d.data&&!d.error&&<p role="status">正在读取本机设备…</p>}
+   {d.data?.peers.map(x=><div className="dv-file" key={x.key}><div>
+    <strong>{x.name}</strong> · {x.receiver?'允许向我发单':'可以接我的任务'}
+    <p>{x.agents.map(t=>agentNames[t]).join('、')||'工具不可用'} · {x.disabled?'暂停发送':x.paused?'暂停接新':x.online?(x.receiver?'接单入口已开启':'在线'):'离线'}</p>
+    <small>上次确认 {date(x.last)}</small>{x.issue&&<p>{x.issue}</p>}</div>
+    <button className="btn secondary" type="button" onClick={()=>{edit(x.key);pick(x.agents);rename(x.name.replace(' · '+x.short,''));}}>管理</button></div>)}
+   {d.data&&!d.data.peers.length&&<div className="dv-card">还没有配对设备。请先在接单 Mac 上添加发单设备，再到另一端核对。</div>}
+   {d.data&&<button type="button" className="btn primary" disabled={d.busy||!!p} onClick={()=>{reset();add(true);}}>添加设备</button>}
+   {net&&!p&&<button className="text-link" type="button" onClick={()=>network('')}>关闭本机局域网直传</button>}
+   {!adding&&!p&&!a&&status}
+   <DeviceProgress d={d}/>
+   {a&&<Dialog title="管理接单设备" description={a.name} busy={d.busy} onClose={reset}>
+    <div className="dialog-body dv">
+     <label>设备名称<input value={name} maxLength={40} onChange={e=>rename(e.target.value)}/></label>
+     <details><summary>连接诊断</summary>设备关系 {a.short} · 上次确认 {date(a.last)} · {a.path||'尚未传递任务'}{a.issue&&<p>{a.issue}</p>}<p>地址变化时，两端用「添加设备」重新核对短语，更新原关系的连接方式。</p></details>
+     {a.receiver&&<><strong>允许处理随单材料与隔离计算</strong>{choose(false)}
+      <p>已核对工具登录与可用额度。取消勾选将收回该工具的新权限，并请求停止相关执行。停止须核实，不会撤回已发出的模型请求。</p></>}
+     <div className="dv-actions">
+      <button className="btn secondary" type="button" disabled={d.busy} onClick={()=>void d.run('pause',{peer:a.key})}>{a.receiver?(a.paused?'恢复接单':'暂停接新'):(a.disabled?'恢复发送':'暂停发送')}</button>
+      <button className="text-link" type="button" disabled={d.busy} onClick={()=>{if(confirm('请先处理在途委托、未取回成果和待核项。仅在本机解除，对端状态须另行核对。继续吗？'))void d.run('remove',{peer:a.key}).then(ok=>{if(ok)reset();});}}>解除配对</button>
+      <button className="text-link" type="button" disabled={d.busy} onClick={()=>{if(confirm('立即撤销本机信任并保留现场？撤销后无法继续取回旧成果，离线对端仍可能执行，请在对端核实。'))void d.run('revoke',{peer:a.key,confirmed:true}).then(ok=>{if(ok)reset();});}}>紧急撤销</button>
+     </div>{status}
+    </div>
+    <footer className="dialog-footer"><button type="button" className="btn secondary" onClick={reset}>取消</button>
+     <button className="btn primary" type="button" disabled={d.busy||!name.trim()||a.receiver&&!agents.length} onClick={async()=>{
+      if(a.receiver&&!await d.run('tools',{peer:a.key,agents}))return;
+      if(await d.run('rename',{peer:a.key,name}))reset();
+     }}>保存设置</button></footer>
+   </Dialog>}
+   {(adding||p)&&<Dialog title={p?.phrase?'核对两台设备':'添加设备'} description={p?'两端分别确认后才建立信任。':'只添加你控制的 Mac。反向发单需要另外配对。'} busy={d.busy} onClose={close}>
+    <div className="dialog-body dv">
+    {!p&&<>
+     <label>给对方设备起个名字<input value={name} maxLength={40} placeholder="例如 书房 Mac mini" onChange={e=>rename(e.target.value)}/></label>
+     <label>连接方式<select value={net||''} onChange={e=>network(e.target.value)} disabled={d.busy}>
+      <option value="">仅使用 Tailscale 私网</option>
+      {d.data?.networks?.map((n,i)=><option key={n} value={n}>当前可信局域网{d.data!.networks.length>1?' '+(i+1):''}</option>)}
+     </select></label>
+     {net&&<label><input type="checkbox" checked={tail} onChange={e=>allowFallback(e.target.checked)}/> 两端都允许时，局域网不可用可切到 Tailscale 私网</label>}
+     <div className="dv-card"><strong>允许这台设备接单</strong><p>工具须已登录，隔离计算环境可用。</p>
+      <button className="btn secondary" type="button" disabled={!name.trim()||d.busy} onClick={()=>start('invite',{lan:!!net})}>{net?'允许发现 5 分钟':'创建一次性邀请'}</button></div>
+     <strong>从这台设备发单</strong>
+     {net&&<><button className="btn secondary" type="button" disabled={d.busy} onClick={()=>void d.run('scan')}>查找附近设备</button>
+      {d.data?.candidates?.map(x=><button type="button" className="btn secondary" key={x} disabled={d.busy||!name.trim()} onClick={()=>start('join',{label:x})}>同一局域网 · {x.slice(-6)} · 去核对</button>)}</>}
+     <label>使用一次性邀请<textarea value={invite} onChange={e=>paste(e.target.value)} placeholder="粘贴接单端生成的邀请"/></label>
+     <button className="btn secondary" type="button" disabled={d.busy||!invite.trim()||!name.trim()} onClick={()=>start('join',{invite:invite.trim()})}>核对邀请</button>
+    </>}
+    {p?.invite&&<>
+     {p.label&&<div className="dv-card">在另一台 Mac 查找附近设备，选择尾号 <strong>{p.label.slice(-6)}</strong>。取消即停止发现。</div>}
+     <p>仅交给本人的发单 Mac，有效至 {date(p.expires)}。</p>
+     <textarea aria-label="一次性邀请" readOnly value={p.invite} onFocus={e=>e.target.select()}/>
+     <button className="btn secondary" type="button" onClick={()=>void navigator.clipboard.writeText(p.invite!).then(()=>note(true),()=>note(false))}>{copied?'已复制':'复制邀请'}</button>
+    </>}
+    {p?.phrase&&<>
+     <div className="dv-phrase">{p.phrase}</div>
+     <label><input type="checkbox" disabled={p.confirmed} checked={matched===p.phrase} onChange={e=>agree(e.target.checked?p.phrase:'')}/> 两端短语一致</label>
+     {p.renew&&<p>已识别这台设备。确认后仅更新连接方式，保留原名称、工具权限和暂停设置。</p>}
+     {p.receiver&&!p.renew&&<><strong>允许对方使用</strong>{choose(p.confirmed)}
+      <p>已核对工具账号、可用额度与费用设置。仅处理随单材料和隔离计算，结果只回原设备。</p></>}
+     {p.confirmed&&<p>已确认，等待另一端。</p>}
+    </>}
+    {status}</div>
+    <footer className="dialog-footer"><button className="btn secondary" type="button" disabled={d.busy} onClick={close}>取消</button>
+     {p?.phrase&&<button className="btn primary" type="button" disabled={d.busy||p.confirmed||matched!==p.phrase||p.receiver&&!p.renew&&!agents.length} onClick={()=>void d.run('confirm',{phrase:p.phrase,agents})}>确认配对</button>}</footer>
+   </Dialog>}
   </div>
  </Card>;
 }
@@ -125,7 +172,7 @@ export function SendDevice({d,v,brief,onClose,external,done,follow}:{d:Controlle
  return <Dialog title="外发任务" description={v.item.name} wide className="collaboration-dialog" busy={d.busy} onClose={onClose}>
   <form onSubmit={e=>{
    e.preventDefault();
-   if(!selected||loading||d.busy||peer?.paused)return;
+   if(!selected||loading||d.busy||peer?.disabled||peer?.paused)return;
    const order={task:v.item.id,revision:v.item.revision,collaboration:v.revision,version:brief.version,files,materials,
     tool:selected.tool,schedule:{hours,runMinutes},confirmed:true};
    void d.run(follow?'follow':'send',{peer:selected.peer.key,job:follow?.job,gap:follow?.gap,order}).then(ok=>{if(ok)done();});
@@ -133,7 +180,7 @@ export function SendDevice({d,v,brief,onClose,external,done,follow}:{d:Controlle
    <div className="dialog-body dv">
    {follow?<p>补充要求 · {follow.note}。原交付保留，请重新选择本轮材料。</p>:<ModeSwitch direct change={x=>{if(!x&&!d.busy)external();}}/>}
    <label>交给谁<select value={choice} disabled={loading||!!follow} onChange={e=>{select(e.target.value);attach([]);pick([]);fail('');}}>
-    <option value="">选择设备与 Agent</option>{targets.map(t=><option value={t.value} key={t.value}>{t.peer.name} · {agentNames[t.tool]}{t.peer.paused?' · 暂停接新':t.peer.online?'':' · 离线'}</option>)}
+    <option value="">选择设备与 Agent</option>{targets.map(t=><option value={t.value} key={t.value}>{t.peer.name} · {agentNames[t.tool]}{t.peer.disabled?' · 暂停发送':t.peer.paused?' · 暂停接新':t.peer.online?'':' · 离线'}</option>)}
    </select></label>
    {!targets.length&&<p>请先在设置 → 我的设备，添加一台接单 Mac。</p>}
    <div className="dv-card"><small>已保存</small><strong>任务说明书 · v{brief.version}</strong><div className="dv-brief">{brief.body}</div></div>
@@ -149,7 +196,7 @@ export function SendDevice({d,v,brief,onClose,external,done,follow}:{d:Controlle
    {(error||d.error)&&<p role="alert">{error||d.error}</p>}
    </div>
    <footer className="dialog-footer"><button type="button" className="btn secondary" disabled={d.busy} onClick={onClose}>取消</button>
-    <button className="btn primary" disabled={!selected||peer?.paused||d.busy||loading}><Icon name="send"/>{peer&&!peer.online?'上线后发送并执行':'发送并执行'}</button></footer>
+    <button className="btn primary" disabled={!selected||peer?.disabled||peer?.paused||d.busy||loading}><Icon name="send"/>{peer&&!peer.online?'上线后发送并执行':'发送并执行'}</button></footer>
   </form>
  </Dialog>;
 }

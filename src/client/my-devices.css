@@ -16,3 +16,4 @@
 .dv-modes [aria-pressed=true]{color:var(--accent);background:var(--surface)}
 .dv-progress{margin:12px 18px;line-height:1.8;overflow-wrap:anywhere}.dv-progress strong{display:block}.dv-progress button{margin-left:16px}
 .dv-flow{display:flex;padding:0;gap:5px;margin:12px 0;list-style:none}.dv-flow li{flex:1;text-align:center;color:var(--muted);border-top:3px solid var(--strong);padding-top:4px}.dv-flow li.passed{color:var(--green);border-color:currentColor}.dv-flow li.here{color:var(--accent);border-color:currentColor;font-weight:600}.dv-scope{background:var(--surface);border-radius:8px;padding:10px 13px;margin-bottom:12px;line-height:1.9}.dv-progress{min-width:0}
+.dv-phrase{font-size:20px;font-weight:650;letter-spacing:.1em;text-align:center;background:var(--accent-soft);color:var(--accent);padding:16px;border-radius:10px}.dv .dv-card .btn{margin-top:10px}.dv .dv-file .btn{align-self:center}
