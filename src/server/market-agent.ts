@@ -163,7 +163,7 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now,seal?:(ra
   const record=()=>store(join(dir,head+'.json'),JSON.stringify({agent,event,data}));
   // Mini rechecks its permission at the publisher's conditional write. A pause
   // before that check must not leave a pending operation for a request never made.
-  const defer=deferStartIntent&&!saved&&(kind==='claim'||kind==='start');
+  const defer=!saved&&(deferStartIntent&&(kind==='claim'||kind==='start')||kind==='deliver'&&reviewedFile!==undefined);
   if(!saved&&!defer)record();
   try{
    const sha=await ch.append(event,head,data,()=>{beforeCommit();if(defer)record();});

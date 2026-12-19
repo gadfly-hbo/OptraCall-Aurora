@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {type Access,type Compute,type AccessView,type ResourceType,kinds,available,conflict} from '../shared/agent-mail-access.ts';
 import {formatWorkspaceTime as time} from './workspace-time.ts';
 
-export type AccessAction={action:'inspectFile'|'sendFile';selection:string}|{action:'requestFile';selection:string;confirmed:true}
+export type AccessAction={action:'inspectFile'|'sendFile';selection:string;final?:boolean}|{action:'requestFile';selection:string;confirmed:true}
  |{action:'pollFile';job:string;notice:string}|{action:'decideFile';job:string;notice:string;selection:string;allow:boolean}|{action:'link'|'catalog'|'refreshAccess'}|{action:'addSource';kind:ResourceType;label:string;url:string}
  |{action:'toggleSource';selection:string}|{action:'decide';selection:string;allow:boolean}|{action:'pollAccess';job:string};
 export function AccessDirectory({view:v,mini,busy,apply,workspaceId}:{workspaceId:string;view:AccessView;mini:boolean;busy:boolean;apply:(x:AccessAction)=>void}){
@@ -43,14 +43,14 @@ export function AccessDirectory({view:v,mini,busy,apply,workspaceId}:{workspaceI
   <p role="status">{v.message}</p>
   {mini&&!!v.reports?.length&&<details><summary>本机报告 · 最近 {v.reports.length} 份</summary>
    {v.reports.map(r=><section key={r.id}><p>{time(r.at)} · {r.stage?'阶段稿':'报告'} · {r.size} 字节</p>
-    <p>{r.name} · SHA-256 {r.sha}</p>
+    {r.source&&<p>来源 · {r.source}</p>}<p>{r.name} · SHA-256 {r.sha}</p>
     <button className="text-link" disabled={busy} onClick={()=>preview?.id===r.id?show(undefined):void inspect(r.id)}>{preview?.id===r.id?'收起原文':'在本机核对原文'}</button>
     {preview?.id===r.id&&<pre>{preview.body}</pre>}
-    {r.releasable&&<button className="text-link" disabled={busy} onClick={()=>{review('');apply({action:'inspectFile',selection:r.id});}}>核对单件去向</button>}
+     {r.releasable&&<div className="am-row">{[false,true].map(final=><button key={String(final)} className="text-link" disabled={busy} onClick={()=>{review('');apply({action:'inspectFile',selection:r.id,final});}}>核对{final?'最终':'阶段'}成果去向</button>)}</div>}
     {v.releases?.filter(a=>a.report===r.id).map(({offer:q,state})=><div key={q.request} className="callout">
-     <strong>仅此文件 · 版本 {q.sequence} · {q.type} · {q.size} 字节</strong>
+     <strong>仅此{q.final?'最终':'阶段'}文件 · 版本 {q.sequence} · {q.type} · {q.size} 字节</strong>
      <p>私有市场成员可读 · {q.audience} · 有效至 {time(new Date(q.until).toISOString())}</p>
-     {state==='preview'?<><label className="checkbox-row"><input type="checkbox" checked={reviewed===q.request} onChange={e=>review(e.target.checked?q.request:'')}/>我已核实文件内容、权属、摘要和接收人</label>
+     {state==='preview'?<><label className="checkbox-row"><input type="checkbox" checked={reviewed===q.request} onChange={e=>review(e.target.checked?q.request:'')}/>我已核实文件内容、权属、摘要和接收人。不得发送原件、底稿、日志或未批准内容</label>
       <button className="btn secondary small" disabled={busy||reviewed!==q.request} onClick={()=>apply({action:'requestFile',selection:q.request,confirmed:true})}>申请单件放行</button></>:state==='sent'?'已提交，请对方接收':state==='declined'?'已拒绝，留在本机':
       <button className="btn secondary small" disabled={busy} onClick={()=>apply({action:'sendFile',selection:q.request})}>{state==='sending'?'核实原回执':'核对决定，获准后发送'}</button>}
     </div>)}
@@ -99,7 +99,8 @@ export function usePermissions(v:AccessView|undefined,tool:string|undefined,revo
     }}/>{r.label} · {kinds[r.kind]}{r.enabled?'':'（已停用）'}</label>)}
    {search&&<label className="field">公开查询词<input aria-label="公开查询词" maxLength={100} value={value.query} onChange={e=>change({...value,query:e.target.value})}/></label>}
    {compute&&<label className="checkbox-row"><input type="checkbox" checked={compute.local} onChange={e=>setting({local:e.target.checked})}/>允许本轮在隔离环境计算，只读所选 CSV</label>}
-   <label className="checkbox-row"><input type="checkbox" disabled={compute?.visibility==='local'} checked={value.share} onChange={e=>change({...value,share:e.target.checked},true)}/>允许回传核准成果至私有市场</label>
+   {compute&&compute.visibility!=='aggregate'&&<small>成果留在 Mini，脚本产物须逐件核对并另行放行。</small>}
+   <label className="checkbox-row"><input type="checkbox" disabled={!!compute&&compute.visibility!=='aggregate'} checked={value.share} onChange={e=>change({...value,share:e.target.checked},true)}/>允许回传核准成果至私有市场{compute?'（仅固定汇总 CSV）':''}</label>
    {issue&&<p role="alert">{issue}</p>}
    <small>只发提醒不授予工具权限。</small>
   </>}
@@ -107,8 +108,8 @@ export function usePermissions(v:AccessView|undefined,tool:string|undefined,revo
  const summary=value&&<div className="am-access-summary">
   <p>允许操作　{rows.map(r=>r.label+'（'+kinds[r.kind]+'）').join('、')||'尚未选择'}</p>
   <p>模型可见　{tool==='codex'?'Codex':'Qoder'} 可读说明书、随单材料{compute?(compute.visibility==='model'?'、选定 CSV 原文与脚本输出':compute.visibility==='aggregate'?'与核准汇总，不含原始行':'，不含本机数据或输出'):'和授权正文'}。{search?'检索仅发送「'+value.query+'」。':''}</p>
-  {compute&&<p>隔离计算　{compute.engine} · 无外网 · {compute.visibility==='model'?'回传时附最后选定的文件。':'脚本文件仅留 Mini。'}{compute.visibility==='aggregate'?'回传时附固定汇总表。':''}</p>}
-  <p>私有市场　成员可读说明书、选材与状态。{value.share?'允许回传报告及已授权的成果，可能包含模型可见内容。':'报告只留在 Mini。'}</p>
+  {compute&&<p>隔离计算　{compute.engine} · 无外网 · {compute.visibility==='model'?'脚本文件须另审。':'脚本文件仅留 Mini。'}{compute.visibility==='aggregate'?'回传时附固定汇总表。':''}</p>}
+  <p>私有市场　成员可读说明书、选材与状态。{value.share?'允许回传核准的成果。':'报告只留在 Mini。'}</p>
   <p>写入与限制　仅在独立目录或所选位置新建，不覆盖原件，不执行主机命令。</p>
  </div>;
  return {reset:()=>save(undefined),revokeShare,issue,value,panel,summary};

@@ -25,16 +25,16 @@ test('S65 predeclared store counts only, minimum ten per store, no extra fields 
  assert.deepEqual(rollup(raw),[['A',10,1,10],['B',10,2,20],['C',10,3,30],['D',10,4,40],['total',40,10,25]]);
  for(const x of [raw.slice(0,-4),raw+',raw',raw.replace('A,','other,'),raw.replace('A,1','A,2'),raw.replace('purchased','name')])assert.throws(()=>rollup(x));
 });
-test('S64 S66 invalid, oversized, executable, partial and ambiguous exports fail',()=>{
- assert.equal(decodeProduct('report.md','QQ==').toString(),'A');
- for(const name of ['../report.md','result.xlsm','report.md.exe','/report.md','..','x.html'])assert.throws(()=>decodeProduct(name,'QQ=='));
- for(const value of ['','Q','QQ=','QQ==\n',Buffer.alloc(600001).toString('base64')])assert.throws(()=>decodeProduct('report.md',value));
+test('S64 S66 invalid, oversized, executable, partial and ambiguous exports fail',async()=>{
+ assert.equal((await decodeProduct('report.md','QQ==')).toString(),'A');
+ for(const name of ['../report.md','result.xlsm','report.md.exe','/report.md','..','x.html'])await assert.rejects(decodeProduct(name,'QQ=='));
+ for(const value of ['','Q','QQ=','QQ==\n',Buffer.alloc(600001).toString('base64')])await assert.rejects(decodeProduct('report.md',value));
 });
 
 import {fileProof,checkRelease} from '../../src/server/agent-mail-release.ts';
 import {digest} from '../../src/server/market-protocol.ts';
 test('S67 only the reviewed file, pair, original destination and audience before expiry',()=>{
- const q={job:randomUUID(),head:'a'.repeat(40),tool:'codex' as const,notice:randomUUID(),request:randomUUID(),until:Date.now()+90000,
+ const q={final:false,job:randomUUID(),head:'a'.repeat(40),tool:'codex' as const,notice:randomUUID(),request:randomUUID(),until:Date.now()+90000,
   sha:digest('A'),size:1,type:'md',audience:'owner/test · @one',sequence:1};
  const approval={proof:fileProof(q),allow:true};
  checkRelease(q,approval,q.audience,Buffer.from('A'));
@@ -44,4 +44,14 @@ test('S67 only the reviewed file, pair, original destination and audience before
  assert.throws(()=>checkRelease(q,{...approval,allow:false},q.audience,Buffer.from('A')));
  assert.throws(()=>checkRelease(q,approval,'owner/test · @another',Buffer.from('A')));
  assert.throws(()=>checkRelease(q,approval,q.audience,Buffer.from('B')));
+});
+
+test('S66 reject truncated workbook and chart headers even with the expected magic bytes',async()=>{
+ for(const [name,h] of [['result.xlsx','504b0304'],['chart.png','89504e470d0a1a0a']] as const)
+  await assert.rejects(async()=>decodeProduct(name,Buffer.from(h,'hex').toString('base64')));
+});
+
+test('S65 model access never authorizes script outputs for automatic publication',()=>{
+ const x:Access={...access,compute:{engine:'python',visibility:'model',local:true},share:true};
+ assert.throws(()=>sandboxPlan(x));
 });

@@ -187,11 +187,11 @@ export function PermissionRequest({workspaceId,job,notice,disabled,release}:{wor
  },[workspaceId,notice]);
  const row=device?.access?.catalog.resources.find(r=>r.id===pending?.resource);
  return <div className="am-access">
-  <button className="text-link" disabled={busy||disabled||!device} onClick={()=>void run({action:'pollAccess',job})}>查看权限申请</button>
+  {!release&&<button className="text-link" disabled={busy||disabled||!device} onClick={()=>void run({action:'pollAccess',job})}>查看权限申请</button>}
   {release&&<>
    <button className="text-link" disabled={busy||disabled||!device} onClick={()=>void run({action:'pollFile',job,notice})}>核对单件申请</button>
    {device?.access?.releases?.filter(r=>r.offer.notice===notice&&r.offer.job===job).map(({offer:q,state})=><div className="callout" key={q.request}>
-    <strong>单件放行 · 版本 {q.sequence} · {q.type} · {q.size} 字节</strong>
+    <strong>单件放行 · {q.final?'最终':'阶段'} · 版本 {q.sequence} · {q.type} · {q.size} 字节</strong>
     <p>SHA-256 {q.sha} · 私有市场成员可读 · {q.audience}</p>
     <p>有效至 {time(new Date(q.until).toISOString())}。仅此文件，接收后另行验收，不授权重新执行。</p>
     {state==='pending'?[true,false].map(allow=><button className="btn secondary small" key={String(allow)} disabled={busy||disabled||Date.now()>=q.until}
@@ -199,7 +199,7 @@ export function PermissionRequest({workspaceId,job,notice,disabled,release}:{wor
    </div>)}
   </>}
   {error&&<p role="alert">{error}</p>}
-  {pending&&row?<div className="callout warning">
+  {release?null:pending&&row?<div className="callout warning">
    <strong>Mac mini · {pending.tool} 申请增加 · {row.label}</strong><p>{pending.reason}</p>
    <p>允许本轮模型读取，{pending.share?'报告可回传私有市场':'报告只留 Mini'}。拒绝后仅按原范围执行或受阻。截止 {time(new Date(pending.until).toISOString())}，不延长执行时间。</p>
    <div className="am-row">{[true,false].map(allow=><button disabled={disabled||busy} className="btn secondary small" key={String(allow)}

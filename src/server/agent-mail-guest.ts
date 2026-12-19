@@ -27,7 +27,7 @@ export type GuestResult={code:number;output:string;file:string};
 export function guest(dir:string,identity:string,engine:Compute['engine'],inputs:string[],guard:()=>void){
  let child:ChildProcessWithoutNullStreams|undefined,ended:Promise<void>|undefined;
  let answer:((x:unknown)=>void)|undefined,fail:((err:Error)=>void)|undefined;
- let pending='',bad=false,closed=false,offline=false,count=0;
+ let pending='',clean=true,bad=false,closed=false,offline=false,count=0;
  const error=()=>Error('GUEST_UNAVAILABLE');
  function halt(){
   bad=true;fail?.(error());answer=undefined;fail=undefined;
@@ -67,8 +67,8 @@ export function guest(dir:string,identity:string,engine:Compute['engine'],inputs
   const cp=child;
   ended=new Promise<void>(resolve=>{
    cp.once('close',code=>{
-    if(!closed||code!==0||!offline)halt();
-    try{unlinkSync(disk);rmdirSync(tmp);}catch{bad=true;}
+    if(!closed||code!==0||!offline){if(!bad)clean=false;halt();}
+    try{unlinkSync(disk);rmdirSync(tmp);}catch{clean=false;}
     resolve();
    });
   });
@@ -103,7 +103,7 @@ export function guest(dir:string,identity:string,engine:Compute['engine'],inputs
   if(child&&!bad)child.stdin.end('"stop"\n');
   const timer=setTimeout(halt,5000);
   try{await ended;}finally{clearTimeout(timer);}
-  ensure(!bad);
+  ensure(clean);
  }
  return {run,close};
 }

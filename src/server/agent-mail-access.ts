@@ -77,6 +77,7 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
     if(kind==='hello')return other as T;
     const data=openLetter(link,r.pair,other,subject,parts[1]!);
     r.other=other;
+    if(kind==='one'&&(Number((data as {until:number}).until)<=Date.now()||r.releases?.some(v=>v.offer.request===(data as {request:string}).request)))continue;
     return data as T;
    }catch{/* Unauthenticated messages cannot grant privileges. */}
   }
@@ -172,7 +173,7 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
   }
   function retain(name:string,body:string|Buffer,stage:boolean,target=''){
    check();
-   const row={id:randomUUID(),name,notice,target,stage,at:new Date().toISOString(),size:Buffer.byteLength(body),sha:digest(body)};
+   const row={id:randomUUID(),name,notice,target,stage,...(choice.compute?{source:'Alpine 3.25.1 · '+choice.compute.engine+' · '+tool+' · r'+serial+' · '+notice.slice(0,8)}:{}),at:new Date().toISOString(),size:Buffer.byteLength(body),sha:digest(body)};
    r.reports=[row,...r.reports??[]].slice(0,100);local().save();
   }
   return {choice,initial,extra,ask,check,log,retain};
@@ -209,9 +210,9 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
   ensure(link.role==='mini'&&item);
   const destination=r.sources.find(x=>x.id===item.target);
   ensure(!item.target||destination?.enabled);
-  if(destination&&!item.name.endsWith('.md')){
+  if(destination&&(!item.name.endsWith('.md')||item.size>120000)){
    const b=artifactBytes(destination,item.name,item.sha);
-   return {body:item.name.endsWith('.csv')?b.toString('utf8'):'摘要一致。请在已登记的目录中独立核对文件，勿启用宏或外部链接。'};
+   return {body:(/\.(md|csv)$/.test(item.name))?b.toString('utf8'):'摘要一致。请在已登记的目录中独立核对文件，勿启用宏或外部链接。'};
   }
   return {body:readReport(root,item.notice,item.name,item.sha,destination)};
  }
