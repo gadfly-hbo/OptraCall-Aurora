@@ -452,6 +452,10 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    case 'rename':ensure(a);a.name=clean(x.name);break;
    case 'tools':{
     ensure(a?.rights);
+    const original=x.original;
+    if(!Array.isArray(original)||original.length!==agents(a.rights).length||!agents(a.rights).every(t=>original.includes(t))){
+     throw Error('工具权限已有变化，请重新打开管理窗口核对。');
+    }
     const keep=x.agents as Agent[];
     ensure(Array.isArray(keep)&&keep.length>0&&keep.length<=2&&keep.every(t=>t==='codex'||t==='qoder'));
     const added=keep.filter(t=>!a.rights!.accounts[t]);

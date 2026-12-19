@@ -56,6 +56,7 @@ export function DeviceSettings(){
  const [agents,pick]=useState<Agent[]>([]),[invite,paste]=useState(''),[name,rename]=useState(''),[copied,note]=useState(false);
  const [adding,add]=useState(false),[manage,edit]=useState(''),[tail,allowFallback]=useState(false);
  const [matched,agree]=useState('');
+ const opened=useRef<Agent[]>([]);
  const net=d.data?.network,a=d.data?.peers.find(x=>x.key===manage);
  const reset=()=>{pick([]);rename('');paste('');allowFallback(false);note(false);agree('');edit('');add(false);};
  const choose=(disabled:boolean)=><div className="dv-actions">{(['codex','qoder'] as const).map(t=><label key={t}>
@@ -78,7 +79,7 @@ export function DeviceSettings(){
     <strong>{x.name}</strong> · {x.receiver?'允许向我发单':'可以接我的任务'}
     <p>{x.agents.map(t=>agentNames[t]).join('、')||'工具不可用'} · {x.disabled?'暂停发送':x.paused?'暂停接新':x.online?(x.receiver?'接单入口已开启':'在线'):'离线'}</p>
     <small>上次确认 {date(x.last)}</small>{x.issue&&<p>{x.issue}</p>}</div>
-    <button className="btn secondary" type="button" onClick={()=>{edit(x.key);pick(x.authorized??x.agents);rename(x.name.replace(' · '+x.short,''));}}>管理</button></div>)}
+    <button className="btn secondary" type="button" onClick={()=>{edit(x.key);opened.current=x.authorized??x.agents;pick(opened.current);rename(x.name.replace(' · '+x.short,''));}}>管理</button></div>)}
    {d.data&&!d.data.peers.length&&<div className="dv-card">还没有配对设备。请先在接单 Mac 上添加发单设备，再到另一端核对。</div>}
    {d.data&&<button type="button" className="btn primary" disabled={d.busy||!!p} onClick={()=>{reset();add(true);}}>添加设备</button>}
    {d.data?.networkAllowed&&!p&&<button className="text-link" type="button" onClick={()=>network('')}>关闭本机局域网直传</button>}
@@ -89,7 +90,7 @@ export function DeviceSettings(){
      <label>设备名称<input value={name} maxLength={40} onChange={e=>rename(e.target.value)}/></label>
      <details><summary>连接诊断</summary>设备关系 {a.short} · 上次确认 {date(a.last)} · {a.path||'尚未传递任务'}{a.issue&&<p>{a.issue}</p>}<p>地址变化时，两端用「添加设备」重新核对短语，更新原关系的连接方式。</p></details>
      {a.receiver&&<><strong>允许处理随单材料与隔离计算</strong>{choose(false)}
-      <p>已核对工具登录与可用额度。取消勾选将收回该工具的新权限，并请求停止相关执行。停止须核实，不会撤回已发出的模型请求。</p>
+      <p>请先核对工具登录与可用额度。取消勾选将收回该工具的新权限，并请求停止相关执行。停止须核实，不会撤回已发出的模型请求。</p>
       {a.issue&&<button type="button" className="btn secondary" disabled={d.busy} onClick={()=>{
        if(confirm('确认按当前工具账号和额度重新启用原先允许的工具？尚未保存的改动不会生效。'))void d.run('enable',{peer:a.key,confirmed:true});
       }}>重新核对原工具</button>}</>}
@@ -101,9 +102,9 @@ export function DeviceSettings(){
     </div>
     <footer className="dialog-footer"><button type="button" className="btn secondary" onClick={reset}>取消</button>
      <button className="btn primary" type="button" disabled={d.busy||!name.trim()||a.receiver&&!agents.length} onClick={async()=>{
-      const original=a.authorized??a.agents;
+      const original=opened.current;
       const changed=original.length!==agents.length||agents.some(t=>!original.includes(t));
-      if(a.receiver&&changed&&!await d.run('tools',{peer:a.key,agents}))return;
+      if(a.receiver&&changed&&!await d.run('tools',{peer:a.key,agents,original}))return;
       if(await d.run('rename',{peer:a.key,name}))reset();
      }}>保存设置</button></footer>
    </Dialog>}

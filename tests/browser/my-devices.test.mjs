@@ -75,11 +75,20 @@ test('D21/22/24 discovery requires consent and emergency revoke can be cancelled
  await p.keyboard.press('Escape');
  await button('管理').click();
  assert.ok(await p.getByLabel('Codex',{exact:true}).isChecked());
+ // Another tab revokes a tool while this user only edits the name.
+ view.peers[0].authorized=['qoder'];
+ view.peers[0].name='另一窗口已变更';
+ await p.getByText('另一窗口已变更',{exact:true}).first().waitFor();
  await p.getByLabel('设备名称').fill('新名字');
  await button('保存设置').click();
  await p.locator('dialog[open]').waitFor({state:'hidden'});
  assert.deepEqual(actions.map(x=>x.action),['network','scan','rename']);
  await button('管理').click();
+ assert.ok(!await p.getByLabel('Codex',{exact:true}).isChecked());
+ for(const action of ['解除配对','紧急撤销']){
+  const color=await button(action).evaluate(e=>getComputedStyle(e).color);
+  assert.equal(color,'rgb(177, 62, 74)');
+ }
  p.once('dialog',d=>d.dismiss());
  await button('紧急撤销').click();
  assert.deepEqual(actions.map(x=>x.action),['network','scan','rename']);
