@@ -25,8 +25,8 @@ export function validateMarketSeal(value:unknown,event:MarketEvent,parent:string
   seal.key===event.operation&&seal.task===event.job&&['publish','replace'].includes(event.kind)&&event.target!==null);
  const a=seal.mailAuthorization;
  const keys='authorizationId,confirmedAt,device,digest,expiresAt,handoff,issuer,job,operation,parent,publisher,repositoryId,root,signature,target,tool,v';
- ensure(a&&(a.v===1||a.v===2&&validPlan(a.plan))&&Object.keys(a).sort().join(',')===(a.v===1?keys:keys.replace('parent,','parent,plan,')));
- const plan=a.v===2&&validPlan(a.plan)?Object.freeze({...a.plan}):undefined;
+ ensure(a&&(a.v===1||validPlan(a.plan)&&a.v===(a.plan.access?3:2))&&Object.keys(a).sort().join(',')===(a.v===1?keys:keys.replace('parent,','parent,plan,')));
+ const plan=a.v!==1&&validPlan(a.plan)?Object.freeze({...a.plan}):undefined;
  ensure(a.root===route.anchor&&a.repositoryId===route.repositoryId&&a.publisher===route.publisher&&
   a.target===event.target&&a.job===event.job&&a.handoff===event.handoff&&a.operation===event.operation&&a.parent===parent);
  ensure(uuid(a.authorizationId)&&(a.tool==='codex'||a.tool==='qoder')&&

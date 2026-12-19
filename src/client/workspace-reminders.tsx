@@ -6,6 +6,7 @@ import type {AttentionQuery} from './workspace-attention.ts';import {selectWorks
 import {useHub} from './workspace-hub-state.ts';import {Dialog,Icon,Empty} from './ui.tsx';import {MaterialReader} from './material-sources.tsx';import './workspace-hub.css';
 import {useProvision} from './provision-api.ts';
 const types:['all'|AttentionType,string][]=[['all','全部类型'],['review','待验收'],['clarification','待澄清'],['blocked','阻塞与失败'],['knowledge','资料变化'],['sync','待同步'],['remote','远端交付']];
+import {MailApprovals} from './agent-mail-device.tsx';
 export function ReminderBell({onOpen}:{onOpen():void}){const h=useHub(),count=h?.data&&h.complete?attentionUnread(h.data.attention,h.personal):null;return <button className="icon-btn wh-bell" aria-label="查看待处理事项" aria-description={count===null?'未读数量尚待核全':`${count} 条本人可见未读提醒`} onClick={onOpen}><Icon name="bell"/>{count!==null&&count>0&&<small aria-hidden="true">{count>99?'99+':count}</small>}</button>;}
 export function WorkspaceReminders({initial,onClose,navigate}:{initial:Partial<AttentionQuery>;onClose():void;navigate(path:string):void}){
  const h=useHub(),[q,setQ]=useState<AttentionQuery>({...defaultAttentionQuery,...initial}),[reader,setReader]=useState<MaterialRef|null>(null),[snoozing,setSnoozing]=useState<AttentionItem|null>(null);
@@ -22,6 +23,7 @@ export function WorkspaceReminders({initial,onClose,navigate}:{initial:Partial<A
    <div className="wh-reminder-viewbar"><nav aria-label="提醒视图">{([['active','待处理'],['later','稍后'],['hidden','已隐藏']] as const).map(([value,label])=><button key={value} aria-pressed={q.view===value} className={q.view===value?'active':''} onClick={()=>patch({view:value})}>{label}{value!=='active'&&complete&&count(value)>0?' '+count(value):''}</button>)}</nav><select aria-label="提醒排序" value={q.sort} onChange={e=>patch({sort:e.target.value as AttentionQuery['sort']})}><option value="urgency">紧急程度优先</option><option value="time">最新时间优先</option></select><button className="text-link small" disabled={!canEdit||!items.length} onClick={()=>{void h.edit({kind:'read_many',ids:items.map(i=>i.id),at:new Date().toISOString()});}}>当前列表标为已读</button></div>
   </div>
   <section className="wh-reminder-list" aria-label="待处理提醒列表">
+   {q.view==='active'&&q.type==='all'&&!q.caseId&&h.data&&<MailApprovals workspaceId={h.data.workspaceId} job={q.taskId??''} open={job=>{onClose();navigate('/tasks/'+job);}}/>}
    {(h.readError||h.data&&!scoped.complete)&&<div className="callout warning" role="status">{h.readError??'部分本地来源尚未核全，以下仅显示已核实的事实，不把未知计为零。'}<button className="text-link" onClick={h.retry}>重试读取</button></div>}
    {h.personalError&&<div role="alert" className="callout warning">{h.personalError}<button className="text-link" onClick={h.retry}>重试个人偏好</button></div>}
    {!h.personalReady&&!h.personalError&&<p className="small muted">正在核对本人偏好，数量尚未核定。</p>}

@@ -4,11 +4,12 @@ import {ensure} from './market-protocol.ts';
 export const maxWindow=86_400_000;
 export const legacyWindow=7_200_000;
 const rank={high:0,normal:1,low:2};
-export type Plan=Readonly<{priority:Priority;runMinutes:number}>;
+export type Plan=Readonly<{priority:Priority;runMinutes:number;access?:string}>;
 export type Schedule=Readonly<{expiresAt:number;plan:Plan}>;
 export function validPlan(x:unknown):x is Plan{
  const p=x as Plan;
- return !!p&&Object.keys(p).sort().join(',')==='priority,runMinutes'&&typeof p.priority==='string'&&
+ return !!p&&Object.keys(p).sort().join(',')===(p.access===undefined?'priority,runMinutes':'access,priority,runMinutes')&&
+  (p.access===undefined||typeof p.access==='string'&&/^[A-Za-z0-9_-]{128,8192}$/.test(p.access))&&typeof p.priority==='string'&&
   Object.hasOwn(rank,p.priority)&&[30,60,120,240,480].includes(p.runMinutes);
 }
 export function validWindow(start:number,end:unknown,plan?:Plan):end is number{

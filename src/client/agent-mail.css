@@ -99,3 +99,11 @@
 .am-queued pre{max-height:260px;white-space:pre-wrap;overflow:auto}
 .am-queued summary{color:var(--accent);cursor:pointer}
 .am-running{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:8px;padding:12px 14px}
+
+.am-access{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere;min-width:0}
+.am-access>summary{font-weight:600;cursor:pointer}
+.am-access>:not(:first-child){margin-top:10px}
+.am-access .field,.am-access select,.am-access input:not([type=checkbox]){min-width:0;max-width:100%}
+.am-access .am-limits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px}
+.am-access-summary{background:var(--canvas);border-radius:8px;padding:10px 12px}
+.am-access-summary p+p{margin-top:5px}

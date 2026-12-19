@@ -593,3 +593,30 @@ test('Q02 本机时区拒绝夏令时跳过和重复的分钟，接受明确的�
   await page.keyboard.press('Escape');
  }
 });
+
+test('P52 单次授权与市场接收分开，资源、查询和工具变更清授权',async t=>{
+ const {page,open,state}=await marketFixture(t);
+ const resource={kind:'mdn',label:'技术文档',id:crypto.randomUUID(),enabled:true,revision:crypto.randomUUID()};
+ state.access={ready:true,requested:true,pending:[],history:[],message:'',catalog:{resources:[resource],at:Date.now(),serial:1,tools:['codex','qoder']}};
+ await open();
+ await page.locator('[name=handoffChannel]').selectOption('directed');
+ const who=page.getByLabel('市场协作对象',{exact:true});
+ await who.selectOption('mini:codex');
+ const mode=page.getByLabel('任务模式',{exact:true});
+ assert.equal(await mode.inputValue(),'basic');
+ await mode.selectOption('research');
+ const exec=page.getByLabel(/允许 Mac mini 自动领取并用/),recv=page.getByLabel('自动接收本轮交付',{exact:true});
+ await page.getByLabel('发布成功后发送邮件提醒').check();
+ assert(await exec.isDisabled());
+ await page.getByLabel(/技术文档/).check();
+ const query=page.getByLabel('公开查询词',{exact:true});
+ await query.fill('AbortSignal');
+ const share=page.getByLabel(/允许回传核准成果/);assert(!await share.isChecked());await share.check();
+ await exec.check();await recv.check();await query.fill('AbortController');
+ assert(!await exec.isChecked()&&!await recv.isChecked());
+ await exec.check();await page.getByLabel(/允许回传核准成果/).uncheck();
+ assert(!await exec.isChecked());await exec.check();assert(await recv.isDisabled());
+ await who.selectOption('mini:qoder');
+ assert(!await exec.isChecked()&&await exec.isDisabled());
+ assert.equal(await mode.inputValue(),'basic');
+});

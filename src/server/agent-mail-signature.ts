@@ -82,7 +82,7 @@ export function sealGrant(key:DeviceKey,receiver:string,route:MarketConnection,t
    materials:(s.materials??[]).map(({title,versionLabel,range,sourceFingerprint,body,bodySha256})=>({title,versionLabel,range,sourceFingerprint,body,bodySha256})),
    files:s.contents.map(({name,sha256,sizeBytes})=>({name,sha256,sizeBytes}))};
   ensure(canonical({...data,files})===canonical(expected));
-  const grant={v:schedule?2:1,...(schedule?{plan:schedule.plan}:{}),root:route.anchor,repositoryId:route.repositoryId,publisher:route.publisher,target:event.target,
+  const grant={v:schedule?.plan.access?3:schedule?2:1,...(schedule?{plan:schedule.plan}:{}),root:route.anchor,repositoryId:route.repositoryId,publisher:route.publisher,target:event.target,
    job:event.job,handoff:h.id,operation:event.operation,parent,digest:event.digest,authorizationId,device,issuer,tool,
    confirmedAt,expiresAt:schedule?schedule.expiresAt:confirmedAt+7_200_000};
   const mailAuthorization={...grant,signature:signed(key,proof('grant',{grant,event}))};

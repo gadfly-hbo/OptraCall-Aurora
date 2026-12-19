@@ -115,6 +115,7 @@ export function Hosting({value:v}:{value:NonNullable<MailThread['hosting']>}){
  return <div className="am-queued">
   <div className={v.timed?'callout warning':undefined}><strong>{v.stage}</strong></div>
   <p>优先级{priority(v.priority)} · {when(v.expiresAt)} 前启动 · 最长 {duration(v.minutes)}</p>
+  {v.access&&<p>{v.access.mode==='research'?'联网调研':'自定义'} · 目录 r{v.access.serial} · {v.access.resources.length} 项资源 · {v.access.share?'允许市场回传':'仅 Mini 留存'}</p>}
   {v.timed&&<Resume/>}
  </div>;
 }
