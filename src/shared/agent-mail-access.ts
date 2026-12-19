@@ -33,5 +33,5 @@ export function conflict(c:Catalog,f:Access,tool:string){
 }
 
 export type Retained={job:string;head:string;notice:string;tool:'codex'|'qoder'};
-export type FileOffer=Retained&{final:boolean;request:string;until:number;sha:string;size:number;type:string;audience:string;sequence:number};
-export type FileRelease={offer:FileOffer;report?:string;state:'preview'|'requesting'|'pending'|'declined'|'approving'|'allowed'|'sending'|'sent';receipt?:string};
+export type FileOffer=Retained&{parent:string;final:boolean;request:string;until:number;sha:string;size:number;type:string;audience:string;sequence:number};
+export type FileRelease={offer:FileOffer;report?:string;state:'preview'|'requesting'|'pending'|'declined'|'approving'|'allowed'|'sending'|'sent';receipt?:string;approved?:boolean};

@@ -34,11 +34,11 @@ test('S64 S66 invalid, oversized, executable, partial and ambiguous exports fail
 import {fileProof,checkRelease} from '../../src/server/agent-mail-release.ts';
 import {digest} from '../../src/server/market-protocol.ts';
 test('S67 only the reviewed file, pair, original destination and audience before expiry',()=>{
- const q={final:false,job:randomUUID(),head:'a'.repeat(40),tool:'codex' as const,notice:randomUUID(),request:randomUUID(),until:Date.now()+90000,
+ const q={final:false,parent:'a'.repeat(40),job:randomUUID(),head:'a'.repeat(40),tool:'codex' as const,notice:randomUUID(),request:randomUUID(),until:Date.now()+90000,
   sha:digest('A'),size:1,type:'md',audience:'owner/test · @one',sequence:1};
  const approval={proof:fileProof(q),allow:true};
  checkRelease(q,approval,q.audience,Buffer.from('A'));
- for(const bad of [{notice:randomUUID()},{head:'b'.repeat(40)},{job:randomUUID()},{sequence:2},{size:2},{type:'png'},{until:0}]){
+ for(const bad of [{notice:randomUUID()},{head:'b'.repeat(40)},{parent:'b'.repeat(40)},{job:randomUUID()},{sequence:2},{size:2},{type:'png'},{until:0}]){
   assert.throws(()=>checkRelease({...q,...bad},approval,q.audience,Buffer.from('A')));
  }
  assert.throws(()=>checkRelease(q,{...approval,allow:false},q.audience,Buffer.from('A')));

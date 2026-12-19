@@ -195,7 +195,7 @@ export function PermissionRequest({workspaceId,job,notice,disabled,release}:{wor
     <p>SHA-256 {q.sha} · 私有市场成员可读 · {q.audience}</p>
     <p>有效至 {time(new Date(q.until).toISOString())}。仅此文件，接收后另行验收，不授权重新执行。</p>
     {state==='pending'?[true,false].map(allow=><button className="btn secondary small" key={String(allow)} disabled={busy||disabled||Date.now()>=q.until}
-     onClick={()=>void run({action:'decideFile',selection:q.request,job,notice,allow})}>{allow?'允许此文件':'拒绝此文件'}</button>):state==='allowed'?'已允许，等待接单端发送':state==='declined'?'已拒绝':'决定待核'}
+     onClick={()=>void run({action:'decideFile',selection:q.request,job,notice,allow})}>{allow?'允许此文件':'拒绝此文件'}</button>):state==='sent'?'市场交付已核对，请在原交接查看接收和验收状态':state==='allowed'?'已允许，等待接单端发送':state==='declined'?'已拒绝':'决定待核'}
    </div>)}
   </>}
   {error&&<p role="alert">{error}</p>}

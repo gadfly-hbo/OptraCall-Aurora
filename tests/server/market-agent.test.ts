@@ -241,13 +241,14 @@ test('S67 missed first expiry, refusal, release, acknowledgment loss and reopen 
  const notice=randomUUID(),report:Exportable={id:randomUUID(),notice,name:'result.md',target:randomUUID(),size:1,
   stage:true,sha:digest('A'),at:new Date().toISOString(),retained:{tool:'codex',job,head,notice}};
  const mini:FileRelease[]=[],book:FileRelease[]=[],mail=new Map<string,object>();
+ let lostDecision=false;
  let audience='private · @owner',value='A';
  const ch={...f.ch,async audience(){return audience;},async append(event:MarketEvent,parent:string,data?:string,before?:()=>void){
   before?.();return f.ch.append(event,parent,data);
  }};
  const command=(rows:FileRelease[],action:string,choice:Record<string,unknown>={})=>releaseFile(f.root,ch,{
   book:rows===book,rows,reports:rows===book?[]:[report],guard(){},save(){},bytes:()=>Buffer.from(value),
-  async send(k,id,v){mail.set(k+id,structuredClone(v));},async read<T>(k:string,id:string){return structuredClone(mail.get(k+id)) as T;}
+  async send(k,id,v){mail.set(k+id,structuredClone(v));if(lostDecision&&k==='oneDecision')throw Error('lost decision');},async read<T>(k:string,id:string){return structuredClone(mail.get(k+id)) as T;}
  },{action,job,notice,...choice});
  async function request(){
   await command(mini,'inspectFile',{selection:report.id});
@@ -259,16 +260,37 @@ test('S67 missed first expiry, refusal, release, acknowledgment loss and reopen 
  await command(book,'pollFile');assert.equal(book[0]?.offer.sequence,2);
  await command(book,'decideFile',{selection:first,allow:false});
  await command(mini,'sendFile',{selection:first});assert.equal(mini.at(-1)?.state,'declined');
- const selection=await request();await command(book,'pollFile');await command(book,'decideFile',{selection,allow:true});
+ const selection=await request();await command(book,'pollFile');lostDecision=true;
+ await assert.rejects(command(book,'decideFile',{selection,allow:true}),/lost decision/);
+ assert.equal(book.at(-1)?.state,'approving');
  value='B';await assert.rejects(command(mini,'sendFile',{selection}));
  value='A';audience+=' @new';await assert.rejects(command(mini,'sendFile',{selection}));
  audience='private · @owner';assert.equal(f.rows.at(-1)?.sha,head);
  const append=ch.append;ch.append=async(...args)=>{await append(...args);throw Error('lost');};
  await assert.rejects(command(mini,'sendFile',{selection}));assert.equal(mini.at(-1)?.state,'sending');
+ const receipt=f.rows.at(-1)!,original=structuredClone(receipt);
+ receipt.event.digest=digest('wrong');
+ await assert.rejects(command(mini,'sendFile',{selection}));
+ await assert.rejects(command(book,'pollFile'));
+ receipt.event.digest=original.event.digest;
+ const data=f.payloads.get(receipt.sha)!;
+ f.payloads.set(receipt.sha,'wrong');
+ await assert.rejects(command(mini,'sendFile',{selection}));
+ f.payloads.set(receipt.sha,data);
+ receipt.parent='b'.repeat(40);await assert.rejects(command(mini,'sendFile',{selection}));
+ receipt.parent=original.parent;
+ assert.equal(mini.at(-1)?.state,'sending');
  await command(structuredClone(mini),'sendFile',{selection});
  await command(mini,'sendFile',{selection});
  assert.equal(mini.at(-1)?.state,'sent');
  assert.deepEqual(f.rows.map(r=>r.event.kind),['publish','claim','start','blocked','deliver']);
  const body=JSON.parse(f.payloads.get(f.rows.at(-1)!.sha)!);
  assert.equal(body.files.length,1);assert.equal(body.files[0].base64,'QQ==');
+ ch.append=append;lostDecision=false;report.sha=digest('B');value='B';
+ const second=await request();await command(book,'pollFile');
+ assert.equal(book.at(-2)?.state,'sent');assert.equal(book.at(-1)?.offer.request,second);
+ await command(book,'decideFile',{selection:second,allow:true});
+ await command(mini,'sendFile',{selection:second});
+ mail.clear();await command(book,'pollFile');
+ assert.equal(book.at(-1)?.state,'sent');assert.equal(f.rows.length,6);
 });
