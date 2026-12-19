@@ -59,7 +59,7 @@ test('D15–16 save, reopen, formal receipt, one response per supplement, no cha
  const task=h.management.createTask({workspaceId:w,operationId:randomUUID(),name:'核对',initialBrief:{body:spec.body,providedBy:'',references:[]}});
  const tasks=()=>deviceTask(w,h.management,h.contents);
  const id=task.id,order={task:id,version:1,revision:task.revision,collaboration:0,tool:spec.tool,
-   files:[],materials:[],schedule:{hours:24,runMinutes:120},confirmed:true};
+   files:[make(10,'a.csv')],materials:[],schedule:{hours:24,runMinutes:120},confirmed:true};
  let packet:typeof spec|undefined;
  await tasks().send(order,'书房',data=>{packet=data as typeof spec;});
  const p=packet!;
@@ -79,11 +79,22 @@ test('D15–16 save, reopen, formal receipt, one response per supplement, no cha
  assert.equal(v.item.status,'review');
  const rec=await acceptance.write({workspaceId:w,operationId:randomUUID(),taskId:id,deliveryId:d.id,version:1,expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision,
   decision:'supplement',note:'补充分区数据',completeTask:false,previousReviewId:null,correctionReason:null,stateEffect:'keep',supplementAndSend:false,opinions:[]});
- const follow=tasks().follow(id,p,rec.gap!.id);
+ const follow=tasks().follow(id,p,rec.gap!.id,ops[0]!,{materials:[],files:[make(5,'b.csv')],schedule:order.schedule});
  assert.notEqual(follow.authorizationId,p.authorizationId);
- await tasks().deliver(id,follow,'【交付】\n东区三十三件，西区九件，合计四十二件。',Array.from({length:22},()=>randomUUID()));
+ const secondOps=Array.from({length:22},()=>randomUUID());
+ await tasks().deliver(id,follow,'【交付】\n东区三十三件，西区九件，合计四十二件。',secondOps);
  assert.equal(deliveries.list(w,id).deliveries.length,2);
- assert.throws(()=>tasks().follow(id,p,rec.gap!.id));
+ assert.throws(()=>tasks().follow(id,p,rec.gap!.id,ops[0]!));
+ const current=collaboration.view(w,id);
+ const second=await acceptance.write({workspaceId:w,operationId:randomUUID(),taskId:id,deliveryId:d.id,version:2,
+  expectedRevision:current.item.revision,expectedCollaborationRevision:current.revision,decision:'supplement',note:'补充占比',
+  completeTask:false,previousReviewId:null,correctionReason:null,stateEffect:'keep',supplementAndSend:false,opinions:[]});
+ const key=second.gap!.id;
+ assert.equal(tasks().gap(id,p,ops[0]!),undefined);
+ assert.throws(()=>tasks().follow(id,p,key,ops[0]!));
+ const third=tasks().follow(id,follow,key,secondOps[0]!,{materials:['b.csv'],files:[],schedule:order.schedule});
+ assert.deepEqual(third.files.map(f=>f.name),['b.csv']);
+ assert.equal(third.follow?.version,2);
 });
 
 import {sameRound} from '../../src/server/device-transfer.ts';

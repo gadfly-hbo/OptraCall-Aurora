@@ -53,18 +53,20 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
   await r.mailCollaboration.directFact({...base(id),handoffId:p.handoff,kind,evidence,occurredAt:null,
    materialsProvided:kind==='sent',rightsDisposition:kind==='stopped'?'本轮不再执行':'',priorStateBasis:''});
  }
- function gap(id:string,p:Packet){
+ function gap(id:string,p:Packet,source?:string){
   const v=c.view(w,id);
   if(v.currentHandoffId!==p.handoff||v.adoptedHandoffId!==p.handoff||['done','terminated'].includes(v.item.status))return;
   for(const d of r.deliveries.list(w,id).deliveries){
    if(d.handoffId!==p.handoff||d.supersededBy||d.review?.decision!=='supplement')continue;
+   if(source!==undefined&&r.deliveries.metadata(w,id,d.id,d.version).operationId!==source)continue;
    const a=r.acceptance.view(w,id,d.id,d.version);
    const g=a.gaps.find(x=>x.reviewId===a.current?.id&&!a.responses.some(y=>y.gapId===x.id));
    if(g)return {gap:g.id,note:g.note,deliveryId:d.id,version:d.version};
   }
  }
- function follow(id:string,p:Packet,key:string,choice?:Pick<Order,'materials'|'schedule'|'files'>){
-  const g=gap(id,p);
+ function follow(id:string,p:Packet,key:string,source:string,choice?:Pick<Order,'materials'|'schedule'|'files'>){
+  ensure(source);
+  const g=gap(id,p,source);
   ensure(g&&g.gap===key);
   const now=Date.now();
   const files=choice?[...choice.materials.map(k=>{const file=p.files.find(f=>f.name===k);ensure(file);return file;}),...choice.files]:[];

@@ -284,7 +284,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
     ...(!p.pin?{invite:Buffer.from(JSON.stringify(p.invite)).toString('base64url')}:{})}}:{}),
    jobs:all().filter(j=>j.task||j.received).reverse().map(j=>{
     const data=parsed(j);
-    const follow=j.task&&j.acked&&j.imported&&!outgoing(j.task)&&peer(j.peer)?.to?tasks.gap(j.task,data):undefined;
+    const follow=j.task&&j.acked&&j.imported&&j.ops?.[0]&&!outgoing(j.task)&&peer(j.peer)?.to?tasks.gap(j.task,data,j.ops[0]):undefined;
     const review=j.imported?r.deliveries.list(w,j.task).deliveries.find(x=>x.handoffId===data.handoff&&r.deliveries.metadata(w,j.task,x.id,x.version).operationId===j.ops?.[0])?.review:null;
     const step=review?.decision==='accepted'?5:j.imported||j.acked&&j.result?4:j.status==='finished'?3:j.status==='running'||j.started?2:j.received?1:0;
     return {...(follow&&review?.decision==='supplement'?{follow:{...follow,body:data.body,target:j.peer+data.tool,names:data.files.map(f=>f.name)}}:{}),
@@ -345,10 +345,10 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
     const j=jobs.get(String(x.job));ensure(j);stop(j);break;
    }
    case 'follow':{
-    const prev=jobs.get(String(x.job));ensure(prev?.task&&prev.acked&&prev.imported&&!outgoing(prev.task));
+    const prev=jobs.get(String(x.job));ensure(prev?.task&&prev.acked&&prev.imported&&prev.ops?.[0]&&!outgoing(prev.task));
     const order=x.order as Order;
     ensure(order?.confirmed===true&&order.task===prev.task&&order.tool===parsed(prev).tool);
-    const a=peer(prev.peer),data=tasks.follow(prev.task,parsed(prev),String(x.gap),order);
+    const a=peer(prev.peer),data=tasks.follow(prev.task,parsed(prev),String(x.gap),prev.ops[0],order);
     ensure(a?.to&&!a.paused&&a.agents.includes(data.tool));
     await tasks.verify(prev.task,data);
     const raw=JSON.stringify(data);
