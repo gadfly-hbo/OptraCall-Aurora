@@ -78,31 +78,36 @@ export function DeviceSettings(){
     <strong>{x.name}</strong> · {x.receiver?'允许向我发单':'可以接我的任务'}
     <p>{x.agents.map(t=>agentNames[t]).join('、')||'工具不可用'} · {x.disabled?'暂停发送':x.paused?'暂停接新':x.online?(x.receiver?'接单入口已开启':'在线'):'离线'}</p>
     <small>上次确认 {date(x.last)}</small>{x.issue&&<p>{x.issue}</p>}</div>
-    <button className="btn secondary" type="button" onClick={()=>{edit(x.key);pick(x.agents);rename(x.name.replace(' · '+x.short,''));}}>管理</button></div>)}
+    <button className="btn secondary" type="button" onClick={()=>{edit(x.key);pick(x.authorized??x.agents);rename(x.name.replace(' · '+x.short,''));}}>管理</button></div>)}
    {d.data&&!d.data.peers.length&&<div className="dv-card">还没有配对设备。请先在接单 Mac 上添加发单设备，再到另一端核对。</div>}
    {d.data&&<button type="button" className="btn primary" disabled={d.busy||!!p} onClick={()=>{reset();add(true);}}>添加设备</button>}
-   {net&&!p&&<button className="text-link" type="button" onClick={()=>network('')}>关闭本机局域网直传</button>}
+   {d.data?.networkAllowed&&!p&&<button className="text-link" type="button" onClick={()=>network('')}>关闭本机局域网直传</button>}
    {!adding&&!p&&!a&&status}
    <DeviceProgress d={d}/>
-   {a&&<Dialog title="管理接单设备" description={a.name} busy={d.busy} onClose={reset}>
+   {a&&<Dialog wide title="管理接单设备" description={a.name} busy={d.busy} onClose={reset}>
     <div className="dialog-body dv">
      <label>设备名称<input value={name} maxLength={40} onChange={e=>rename(e.target.value)}/></label>
      <details><summary>连接诊断</summary>设备关系 {a.short} · 上次确认 {date(a.last)} · {a.path||'尚未传递任务'}{a.issue&&<p>{a.issue}</p>}<p>地址变化时，两端用「添加设备」重新核对短语，更新原关系的连接方式。</p></details>
      {a.receiver&&<><strong>允许处理随单材料与隔离计算</strong>{choose(false)}
-      <p>已核对工具登录与可用额度。取消勾选将收回该工具的新权限，并请求停止相关执行。停止须核实，不会撤回已发出的模型请求。</p></>}
+      <p>已核对工具登录与可用额度。取消勾选将收回该工具的新权限，并请求停止相关执行。停止须核实，不会撤回已发出的模型请求。</p>
+      {a.issue&&<button type="button" className="btn secondary" disabled={d.busy} onClick={()=>{
+       if(confirm('确认按当前工具账号和额度重新启用原先允许的工具？尚未保存的改动不会生效。'))void d.run('enable',{peer:a.key,confirmed:true});
+      }}>重新核对原工具</button>}</>}
      <div className="dv-actions">
       <button className="btn secondary" type="button" disabled={d.busy} onClick={()=>void d.run('pause',{peer:a.key})}>{a.receiver?(a.paused?'恢复接单':'暂停接新'):(a.disabled?'恢复发送':'暂停发送')}</button>
-      <button className="text-link" type="button" disabled={d.busy} onClick={()=>{if(confirm('请先处理在途委托、未取回成果和待核项。仅在本机解除，对端状态须另行核对。继续吗？'))void d.run('remove',{peer:a.key}).then(ok=>{if(ok)reset();});}}>解除配对</button>
-      <button className="text-link" type="button" disabled={d.busy} onClick={()=>{if(confirm('立即撤销本机信任并保留现场？撤销后无法继续取回旧成果，离线对端仍可能执行，请在对端核实。'))void d.run('revoke',{peer:a.key,confirmed:true}).then(ok=>{if(ok)reset();});}}>紧急撤销</button>
+      <button className="btn secondary dv-danger" type="button" disabled={d.busy} onClick={()=>{if(confirm('请先处理在途委托、未取回成果和待核项。仅在本机解除，对端状态须另行核对。继续吗？'))void d.run('remove',{peer:a.key}).then(ok=>{if(ok)reset();});}}>解除配对</button>
+      <button className="text-link dv-danger" type="button" disabled={d.busy} onClick={()=>{if(confirm('立即撤销本机信任并保留现场？撤销后无法继续取回旧成果，离线对端仍可能执行，请在对端核实。'))void d.run('revoke',{peer:a.key,confirmed:true}).then(ok=>{if(ok)reset();});}}>紧急撤销</button>
      </div>{status}
     </div>
     <footer className="dialog-footer"><button type="button" className="btn secondary" onClick={reset}>取消</button>
      <button className="btn primary" type="button" disabled={d.busy||!name.trim()||a.receiver&&!agents.length} onClick={async()=>{
-      if(a.receiver&&!await d.run('tools',{peer:a.key,agents}))return;
+      const original=a.authorized??a.agents;
+      const changed=original.length!==agents.length||agents.some(t=>!original.includes(t));
+      if(a.receiver&&changed&&!await d.run('tools',{peer:a.key,agents}))return;
       if(await d.run('rename',{peer:a.key,name}))reset();
      }}>保存设置</button></footer>
    </Dialog>}
-   {(adding||p)&&<Dialog title={p?.phrase?'核对两台设备':'添加设备'} description={p?'两端分别确认后才建立信任。':'只添加你控制的 Mac。反向发单需要另外配对。'} busy={d.busy} onClose={close}>
+   {(adding||p)&&<Dialog wide title={p?.phrase?'核对两台设备':'添加设备'} description={p?'两端分别确认后才建立信任。':'只添加你控制的 Mac。反向发单需要另外配对。'} busy={d.busy} onClose={close}>
     <div className="dialog-body dv">
     {!p&&<>
      <label>给对方设备起个名字<input value={name} maxLength={40} placeholder="例如 书房 Mac mini" onChange={e=>rename(e.target.value)}/></label>

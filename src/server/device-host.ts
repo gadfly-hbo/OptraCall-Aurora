@@ -9,7 +9,7 @@ import type {RootCommands} from './root-commands.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
 import type {agentMailHost} from './agent-mail-http.ts';
 import {agentNames,type Agent,type DeviceView} from '../shared/devices.ts';
-import {broadcast,candidate,discover,onNetwork,paths,physical,temporary,trusted,type Network} from './device-discovery.ts';
+import {broadcast,candidate,discover,identify,onNetwork,paths,physical,temporary,trusted,type Network} from './device-discovery.ts';
 import {privateIP,call,identity,listen,localIP,pin,type Endpoint,type Identity} from './device-link.ts';
 import {deviceTask,type Order} from './device-task.ts';
 import {compareJobs} from './agent-mail-schedule.ts';
@@ -223,7 +223,8 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   if(wantTail)try{desired.add(localIP());}catch{/* Never use a wildcard fallback. */}
   if(ad&&(!offer||p?.pin||offer.label!==ad.label||ad.ip!==lan?.ip))clearAd();
   for(const [ip,link] of listeners)if(!desired.has(ip)){link.close();listeners.delete(ip);}
-  if(wantLan&&!lan)issue='原局域网不可用，请在可信网络中重新启用。';
+  if(wantLan&&s.network&&!lan)issue='原局域网不可用，请在可信网络中重新启用。';
+  else if(issue==='原局域网不可用，请在可信网络中重新启用。')issue='';
   if(wantTail&&!desired.size)issue='请先连接 Tailscale 私网，再重试。';
   for(const ip of desired){
    if(listeners.has(ip))continue;
@@ -264,13 +265,17 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   }
   throw err;
  }
+ async function finishLocal(j:Job){
+  ensure(!j.attempted&&j.task);
+  await tasks.fact(j.task,parsed(j),'stopped',j.stop?'本地已取消，未送达':'已过期，未送达');
+  j.acked=true;j.status='stopped';j.detail=j.stop?'已取消，未发送':'已过期，未发送';put(j);
+ }
  async function sync(j:Job,a:Peer){
   const data=parsed(j);
   const ask=(action:string,extra:Input={})=>rpc(a,{job:j.key,sum:j.sum,tool:data.tool,action,...extra});
   if(a.disabled&&!j.stop&&!j.attempted&&Date.now()<data.expiresAt)throw new Blocked('已暂停发送。');
   if(!j.attempted&&(Date.now()>=data.expiresAt||j.stop)){
-   await tasks.fact(j.task,data,'stopped',j.stop?'本地已取消，未送达':'已过期，未送达');
-   j.acked=true;j.status='stopped';j.detail=j.stop?'已取消，未发送':'已过期，未发送';put(j);return;
+   await finishLocal(j);return;
   }
   let x=await ask('query');
   if(j.stop)x=await ask('stop');
@@ -312,6 +317,10 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
  async function tick(){
   if(!s||closed)return;
   for(const j of all()){
+   if(j.task&&live(j)&&!peer(j.peer)&&!j.attempted){
+    j.stop=true;
+    try{await finishLocal(j);}catch{issue='本机取消回执未写入，正在重试。';}
+   }
    if(!j.task&&j.status==='partial'&&Date.now()-j.updated>86400000){
     j.status='stopped';j.detail='部分材料逾期，未执行';j.raw='';j.acked=true;put(j);
    }
@@ -351,21 +360,22 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
  function view():DeviceView{
   const p=pending();
   for(const a of s?.peers??[])refresh(a);
-  return {issue,network:local()?.name??'',networks:physical().map(n=>n.name),candidates:cacheUntil>Date.now()?candidates.map(x=>x.label):[],peers:(s?.peers??[]).map(a=>({key:a.key,name:label(a),short:a.key.slice(0,6),path:a.path??'',disabled:!!a.disabled,receiver:!!a.rights,agents:a.agents,
+  return {issue,networkAllowed:!!s?.network,network:local()?.name??'',networks:physical().map(n=>n.name),candidates:cacheUntil>Date.now()?candidates.map(x=>x.label):[],peers:(s?.peers??[]).map(a=>({key:a.key,name:label(a),short:a.key.slice(0,6),path:a.path??'',disabled:!!a.disabled,receiver:!!a.rights,authorized:a.rights?agents(a.rights):[],agents:a.agents,
    paused:a.paused,online:a.rights?[...listeners.keys()].some(ip=>privateIP(ip)?a.tail!==false:!!a.lan):Date.now()-a.last<45000&&!a.issue,last:a.last,issue:a.issue})),
    ...(p?{pending:{renew:!!p.renew,...(p.invite.label?{label:p.invite.label}:{}),receiver:p.receiver,confirmed:p.confirmed,phrase:p.pin?match(p):'',expires:p.invite.expires,
     ...(!p.pin?{invite:Buffer.from(JSON.stringify(p.invite)).toString('base64url')}:{})}}:{}),
    jobs:all().filter(j=>j.task||j.received).reverse().map(j=>{
     const data=parsed(j);
+    const detached=!!j.task&&live(j)&&!peer(j.peer);
     const follow=j.task&&j.acked&&j.imported&&j.ops?.[0]&&!outgoing(j.task)&&peer(j.peer)?.to?tasks.gap(j.task,data,j.ops[0]):undefined;
     const review=j.imported?r.deliveries.list(w,j.task).deliveries.find(x=>x.handoffId===data.handoff&&r.deliveries.metadata(w,j.task,x.id,x.version).operationId===j.ops?.[0])?.review:null;
     const step=review?.decision==='accepted'?5:j.imported||j.acked&&j.result?4:j.status==='finished'?3:j.status==='running'||j.started?2:j.received?1:0;
     return {...(follow&&review?.decision==='supplement'?{follow:{...follow,body:data.body,target:j.peer+data.tool,names:data.files.map(f=>f.name)}}:{}),
      step,files:data.files.map(f=>f.name+' · '+f.sizeBytes.toLocaleString()+' 字节'),version:data.version,hours:(data.expiresAt-data.confirmedAt)/3600000,minutes:data.plan.runMinutes,
-     key:j.key,name:j.name+' · '+agentNames[data.tool],task:j.task,title:data.title,updated:j.updated,received:!!j.received,
-     status:j.stop&&live(j)&&!['stopped','finished'].includes(j.status)?'停止尚未确认，仍可能执行':
+     key:j.key,name:j.name+' · '+j.peer.slice(0,6)+' · '+agentNames[data.tool],task:j.task,title:data.title,updated:j.updated,received:!!j.received,
+     status:detached?(j.attempted?'已撤销，执行状态待核':'本地取消中'):j.stop&&live(j)&&!['stopped','finished'].includes(j.status)?'停止尚未确认，仍可能执行':
       j.status==='finished'&&(j.imported||j.acked)?'已取回，请在原任务核对':j.status==='waiting'?(j.attempted?'送达待核':peer(j.peer)?.issue?'离线待发':'等待发送'):states[j.status],
-     canStop:live(j)&&!j.stop&&!['unknown','finished','stopped'].includes(j.status),detail:j.detail};
+     canStop:!detached&&live(j)&&!j.stop&&!['unknown','finished','stopped'].includes(j.status),detail:detached&&j.attempted?'联系已解除，无法继续取回。请在接单设备核实执行与成果。':j.detail};
    })};
  }
  async function action(x:Input){
@@ -380,7 +390,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
     if(!x.name){delete s.network;break;}
     const link=physical().find(n=>n.name===x.name);
     if(!link)throw Error('未找到可用的局域网，请检查 Wi-Fi 或以太网。');
-    s.network=link;break;
+    s.network=identify(link);break;
    }
    case 'scan':{
     const net=local();ensure(net&&!p);
@@ -442,9 +452,15 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    case 'rename':ensure(a);a.name=clean(x.name);break;
    case 'tools':{
     ensure(a?.rights);
-    const rights=permissions(root,x.agents as Agent[]);
-    const removed=agents(a.rights).filter(t=>!rights.accounts[t]||rights.accounts[t]!==a.rights!.accounts[t]);
-    a.rights=rights;a.blocked=[];refresh(a);save();
+    const keep=x.agents as Agent[];
+    ensure(Array.isArray(keep)&&keep.length>0&&keep.length<=2&&keep.every(t=>t==='codex'||t==='qoder'));
+    const added=keep.filter(t=>!a.rights!.accounts[t]);
+    const removed=agents(a.rights).filter(t=>!keep.includes(t));
+    const rights=added.length?permissions(root,added):undefined;
+    if(rights)ensure(rights.machine===a.rights.machine);
+    for(const t of removed)delete a.rights.accounts[t];
+    Object.assign(a.rights.accounts,rights?.accounts);
+    a.blocked=(a.blocked??[]).filter(t=>keep.includes(t));refresh(a);save();
     if(removed.length)invalidate(a,removed);
     break;
    }

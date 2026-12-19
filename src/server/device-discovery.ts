@@ -1,12 +1,12 @@
-import {spawn} from 'node:child_process';
+import {execFileSync,spawn} from 'node:child_process';
 import {randomBytes,X509Certificate} from 'node:crypto';
 import {connect as tcp,isIPv4} from 'node:net';
 import {networkInterfaces} from 'node:os';
 import {connect} from 'node:tls';
 import type {Endpoint} from './device-link.ts';
-import {ensure} from './market-protocol.ts';
+import {digest,ensure} from './market-protocol.ts';
 
-export type Network={name:string;ip:string;mask:string};
+export type Network={name:string;ip:string;mask:string;signature?:string};
 const privateV4=(ip:string)=>typeof ip==='string'&&isIPv4(ip)&&/^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/.test(ip);
 const num=(ip:string)=>ip.split('.').reduce((n,v)=>n*256+Number(v),0);
 export function onNetwork(net:Network,ip:string){
@@ -20,8 +20,36 @@ export function physical(){
   return !a.internal&&onNetwork(n,n.ip)?[n]:[];
  }));
 }
+// Only a digest of macOS's network signature is kept. An en number and a
+// common private subnet can be identical on unrelated networks.
+export function signature(raw:string,name:string){
+ for(const entry of raw.split(/^<dictionary> \{/m)){
+  if(entry.match(/^  InterfaceName : (\S+)$/m)?.[1]!==name)continue;
+  const id=entry.match(/^  NetworkSignature : (.+)$/m)?.[1]?.trim();
+  if(id)return digest(id);
+ }
+}
+export function sameNetwork(a:Network,b:Network){
+ return !!a.signature&&a.signature===b.signature&&a.name===b.name&&a.mask===b.mask&&onNetwork(a,b.ip);
+}
+function readSignature(name:string){
+ const query=(input:string)=>execFileSync('/usr/sbin/scutil',{input,encoding:'utf8',timeout:800,stdio:['pipe','pipe','ignore']});
+ try{
+  const keys=query('list State:/Network/Service/.*/IPv4\n').match(/State:\/Network\/Service\/[a-fA-F0-9-]+\/IPv4\b/g);
+  if(keys?.length)return signature(query(keys.map(key=>'show '+key+'\n').join('')),name);
+ }catch{/* Never substitute an interface name for the signature. */}
+}
+export function identify(n:Network){
+ const id=readSignature(n.name);
+ if(!id)throw Error('暂时无法核实当前局域网。请检查网络连接，或改用私网。');
+ return {...n,signature:id};
+}
 export function trusted(n?:Network){
- return n&&physical().find(x=>x.name===n.name&&x.mask===n.mask&&onNetwork(x,n.ip));
+ if(!n?.signature)return;
+ const link=physical().find(x=>x.name===n.name&&x.mask===n.mask&&onNetwork(x,n.ip));
+ if(!link)return;
+ const id=readSignature(link.name);
+ if(id&&sameNetwork(n,{...link,signature:id}))return {...link,signature:id};
 }
 export function paths(to:Endpoint,lan:string|undefined,n:Network|undefined){
  const result:Endpoint[]=[];
@@ -69,20 +97,21 @@ async function lookup(n:Network,args:string[],delay:number){
   const p=command(n,args);
   let value='';
   const timer=setTimeout(()=>{p.kill();ok(value);},delay);
-  p.stdout.on('data',b=>{value+=String(b);if(value.length>65536)p.kill();});
-  function reject(){clearTimeout(timer);bad(Error('Bonjour 不可用，请检查系统的本地网络访问权限。'));}
+  p.stdout.on('data',b=>{value+=String(b);if(/PolicyDenied|NotPermitted|NoAuth/.test(value)||value.length>65536)p.kill();});
+  function reject(){clearTimeout(timer);bad(Error('无法使用本地发现，请在系统设置的隐私与安全性中核对本地网络访问权限。'));}
   p.once('error',reject);p.once('exit',reject);
  });
 }
 export async function discover(n:Network){
  const names=advertised(await lookup(n,['-B',service,local],2100));
+ if(!names.length)throw Error('查找超时。请确认对方已开启 5 分钟发现，双方在同一局域网，且路由器没有开启设备隔离。');
  const results=await Promise.allSettled(names.map(async label=>{
   const [srv,addr]=await Promise.all([lookup(n,['-L',label,service,local],1700),lookup(n,['-G','v4',label+'.local.'],1700)]);
   return {label,...endpoint(n,label,srv,addr)};
  }));
  const found=results.flatMap(x=>x.status==='fulfilled'?[x.value]:[]);
  if(!found.length)throw Error(results.some(r=>r.status==='rejected'&&String(r.reason).includes('版本'))?
-  '未发现协议版本兼容的设备。':'未发现设备。请核对同一局域网、系统本地网络权限及对方的发现开关，也可以使用一次性邀请。');
+  '未发现协议版本兼容的设备。':'已发现设备但无法解析地址，请检查局域网隔离设置、本地网络权限或改用一次性邀请。');
  return found;
 }
 // No client key, request or user data until a candidate is selected. This certificate

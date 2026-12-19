@@ -28,3 +28,14 @@ test('D25 a model process exit alone never means a successful delivery',()=>{
  assert.ok(packResult('已生成文件。',undefined,false).detail.includes('交付格式'));
  assert.equal(packResult('【交付】\n两家门店分别售出三十三件与九件，合计四十二件。',undefined,false).status,'finished');
 });
+
+import {sameNetwork,signature} from '../../src/server/device-discovery.ts';
+test('D21 equal private address ranges alone do not authorize a different network',()=>{
+ const state=(name:string,router:string)=>'<dictionary> {\n  InterfaceName : '+name+'\n  NetworkSignature : '+router+'\n}';
+ const one=signature(state('en0','wrong')+'\n'+state('en1','original'),link.name);
+ assert.equal(one?.length,64);
+ assert.ok(sameNetwork({...link,signature:one!},{...link,ip:'192.168.51.79',signature:one!}));
+ assert.ok(!sameNetwork({...link,signature:one!},{...link,signature:signature(state('en1','other'),link.name)!}));
+ assert.ok(!sameNetwork(link,link));
+ assert.equal(signature(state('en2','other'),link.name),undefined);
+});

@@ -50,7 +50,7 @@ test('D21/22/24 discovery requires consent and emergency revoke can be cancelled
  const button=name=>p.getByRole('button',{name,exact:true}).first();
  const actions=[];
  const view={network:'',networks:['en0'],candidates:[],jobs:[],issue:'',peers:[
-  {key:'test',short:'abcdef',name:'我的 Mac',receiver:true,agents:['qoder'],online:true,paused:false,last:Date.now()}]};
+  {key:'test',short:'abcdef',name:'我的 Mac',receiver:true,agents:['qoder'],authorized:['qoder','codex'],online:true,paused:false,last:Date.now()}]};
  await p.route('**/api/my-devices',async route=>{
   const x=route.request().postDataJSON();
   if(x.action!=='view')actions.push(x);
@@ -74,9 +74,15 @@ test('D21/22/24 discovery requires consent and emergency revoke can be cancelled
  assert.ok(await p.getByRole('button',{name:/去核对/}).isDisabled());
  await p.keyboard.press('Escape');
  await button('管理').click();
+ assert.ok(await p.getByLabel('Codex',{exact:true}).isChecked());
+ await p.getByLabel('设备名称').fill('新名字');
+ await button('保存设置').click();
+ await p.locator('dialog[open]').waitFor({state:'hidden'});
+ assert.deepEqual(actions.map(x=>x.action),['network','scan','rename']);
+ await button('管理').click();
  p.once('dialog',d=>d.dismiss());
  await button('紧急撤销').click();
- assert.deepEqual(actions.map(x=>x.action),['network','scan']);
+ assert.deepEqual(actions.map(x=>x.action),['network','scan','rename']);
  p.once('dialog',d=>d.accept());
  await button('紧急撤销').click();
  await p.getByText(/还没有配对设备/).waitFor();
