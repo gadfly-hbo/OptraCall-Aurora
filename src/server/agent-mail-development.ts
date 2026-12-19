@@ -43,6 +43,11 @@ export function publicationStep(d:Development,state:Phase,ci:boolean){
  }
 }
 
+export const progressUnconfirmed=' 配对进展未确认，工程操作以本机记录为准。';
+export function projectChanged(before:Phase,previous:string,after:Phase,message:string){
+ return before!==after||previous!==message&&previous!==message+progressUnconfirmed;
+}
+
 export async function reconcilePublication(phase:'push?'|'pr?',commit:string,lookup:()=>Promise<string>){
  const actual=await lookup();
  if(phase==='pr?')return actual?'opened':'pushed';

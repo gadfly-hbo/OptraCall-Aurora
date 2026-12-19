@@ -126,3 +126,11 @@ test('G74 G75 bind push budget and CI proof to one successful run for this exact
  assert.throws(()=>checkAllowance({total_count:4,workflow_runs:Array(4).fill(run)}));
  assert.throws(()=>checkAllowance({...pack,workflow_runs:[{...run,run_attempt:2}]}));
 });
+
+test('G76 new CI failure under the same phase replaces waiting, repeated status is quiet',async()=>{
+ const {projectChanged}=await import('../../src/server/agent-mail-development.ts');
+ assert(projectChanged('pushed','等待','pushed','失败'));
+ assert(!projectChanged('pushed','失败','pushed','失败'));
+ assert(!projectChanged('pushed','失败 配对进展未确认，工程操作以本机记录为准。','pushed','失败'));
+ assert(projectChanged('committed','待核','push?','待核'));
+});

@@ -4,7 +4,7 @@ import type {Approval,ProjectReceipt} from '../shared/agent-mail-development.ts'
 import {checkGuest,iterate} from './agent-mail-engineering-check.ts';
 import {localProject,projectGit} from './agent-mail-engineering-git.ts';
 import {budget} from './agent-mail-schedule.ts';
-import {manifest,assertReview,reconcilePublication,publicationStep} from './agent-mail-development.ts';
+import {projectChanged,progressUnconfirmed,manifest,assertReview,reconcilePublication,publicationStep} from './agent-mail-development.ts';
 import type {ToolSession} from './agent-mail-tools.ts';
 import {deviceFile} from './agent-mail-private.ts';
 import {digest,ensure,replayMarket,uuid} from './market-protocol.ts';
@@ -105,6 +105,9 @@ export async function advance(root:string,ch:AgentChannel,access:Service,key:Dev
  const file=deviceFile<Record>(root,'engineering-'+id),v=file.get();
  ensure(v&&proof(v)===expected&&v.grant.authorizationId===id);
  const {grant:g}=v,{job,tool}=g;
+ ensure(r.branch==='aurora/'+id&&r.tool===tool&&JSON.stringify(r.project)===JSON.stringify(v.project)&&
+  JSON.stringify(r.plan)===JSON.stringify(v.plan)&&r.share===v.share);
+ const previous=r.message;
  const p=r.project,git=projectGit(p.repo),local=localProject(root,r);
  function update(message:string){r!.message=message;save();}
  // Recovery is read-only. A stopped job may still have a remote receipt.
@@ -114,14 +117,25 @@ export async function advance(root:string,ch:AgentChannel,access:Service,key:Dev
   let url='';
   r.phase=await reconcilePublication(r.phase,r.commit,r.phase==='push?'?()=>git.branchHead(r.branch):async()=>url=await git.pull(r,false));
   if(url)r.pr=url;
-  update(url?'已核实原 PR，请核对后继续。':r.phase==='committed'?'未发现原分支，继续时须重新核对授权。':'已核实任务分支，继续前将重查权限与 CI。');
+  update(url?'已核实原 PR，请核对后继续。':r.phase==='committed'?'未发现原分支，继续时须重新核对授权。':phase==='pr?'?'未查到原 PR，继续前将重查分支、权限与 CI。':'已核实任务分支，继续前将重查权限与 CI。');
   return;
  }
+ if(r.phase==='delivery?'){
+  ensure(ch.connection.anchor===g.root&&ch.connection.publisher===g.publisher);
+  await ch.verify();
+  const history=await ch.read(job);replayMarket(job,g.publisher,g.root,history);
+  const row=history.find(x=>x.event.operation===v.delivery?.operation);
+  ensure(v.delivery&&row&&row.event.kind==='deliver'&&row.parent===v.head&&row.actor===g.publisher&&
+   row.event.digest===digest(v.delivery.raw)&&await ch.download(row)===v.delivery.raw);
+  r.phase='done';update('已核实原市场交付。');return;
+ }
  const rights=access.resolve(g.plan!.access!,id,job,tool);
- ensure(r.branch==='aurora/'+id&&r.tool===tool&&JSON.stringify(rights.choice.development)===JSON.stringify(r.plan)&&rights.choice.share===r.share&&
+ ensure(JSON.stringify(rights.choice.development)===JSON.stringify(r.plan)&&rights.choice.share===r.share&&
   JSON.stringify(rights.initial.find(x=>x.project)?.project)===JSON.stringify(p));
  function guard(){
-  policy(g);rights.check();ensure(Date.now()<Math.min(r!.until,v!.started+budget(g.plan))&&proof(file.get()!)===expected);
+  policy(g);rights.check();
+  requireMail(Date.now()<Math.min(r!.until,v!.started+budget(g.plan)),'原执行时限已到，停止写入。请核对原候选后接管。');
+  ensure(proof(file.get()!)===expected);
  }
  let authorized=false;
  async function current(){
@@ -137,13 +151,6 @@ export async function advance(root:string,ch:AgentChannel,access:Service,key:Dev
   return history.findLast(x=>x.event.kind==='claim')!.sha;
  }
  try{
-  if(r.phase==='delivery?'){
-   const history=await ch.read(job);replayMarket(job,g.publisher,g.root,history);
-   const row=history.find(x=>x.event.operation===v.delivery?.operation);
-   ensure(v.delivery&&row&&row.event.kind==='deliver'&&row.parent===v.head&&row.actor===g.publisher&&
-    row.event.digest===digest(v.delivery.raw)&&await ch.download(row)===v.delivery.raw);
-   r.phase='done';update('已核实原市场交付。');return;
-  }
   await current();
   const original=await git.read(p);
   ensure(JSON.stringify(manifest(original))===JSON.stringify(manifest(v.original)));guard();
@@ -199,13 +206,13 @@ export async function advance(root:string,ch:AgentChannel,access:Service,key:Dev
   r.phase='done';update('工程摘要已提交原交接，请在发单端接收和验收。');
  }catch(e){
   update(r.phase==='push?'?'推送待核，请查原分支，勿重推。':r.phase==='pr?'?'PR 待核，请查原请求。':
-   r.phase==='delivery?'?'市场回执待核，勿重发。':e instanceof MailError?e.message:r.phase==='pushed'?'分支或 CI 未通过核对，暂停开 PR。':'审核、身份、基线或授权不符，已暂停。');
+   v.delivery?'市场回执待核，勿重发。':e instanceof MailError?e.message:r.phase==='pushed'?'分支或 CI 未通过核对，暂停开 PR。':'审核、身份、基线或授权不符，已暂停。');
   throw e;
  }finally{
   // This paired snapshot cannot grant permissions, stand in for CI or mark the task delivered.
-  if(authorized&&r.share&&r.phase!=='done'&&r.phase!==phase){
+  if(authorized&&r.share&&r.phase!=='done'&&projectChanged(phase as ProjectReceipt['phase'],previous,r.phase,r.message)){
    try{guard();await access.projectUpdate(id,expected,r.phase,r.message);}
-   catch{update(r.message+' 配对进展未确认，工程操作以本机记录为准。');}
+   catch{update(r.message+progressUnconfirmed);}
   }
  }
 }
