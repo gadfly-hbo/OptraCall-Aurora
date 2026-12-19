@@ -98,3 +98,4 @@
 .am-queue{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .am-queued pre{max-height:260px;white-space:pre-wrap;overflow:auto}
 .am-queued summary{color:var(--accent);cursor:pointer}
+.am-running{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:8px;padding:12px 14px}

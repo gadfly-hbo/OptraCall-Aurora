@@ -41,7 +41,7 @@ test('A07 --mini is explicit, local only, cannot list, claim, start or retry, an
 
 const write=(path:string,value:object)=>writeFileSync(path,JSON.stringify(value),{mode:0o600});
 const result={kind:'final',title:'补交',summary:'补全明细',body:'分组 A 有 2 条，分组 B 有 3 条。',files:[]};
-async function fixture(t:TestContext,kind:'stage'|'final'|'blocked'|'expired'='stage'){
+async function fixture(t:TestContext,kind:'stage'|'final'|'blocked'|'expired'|'withheld'='stage'){
  const root=privateRoot(t),job=randomUUID(),handoff=randomUUID(),authorizationId=randomUUID();
  const tool:'codex'|'qoder'=kind==='blocked'?'qoder':'codex';
  const book=deviceKey(),mini=deviceKey(),confirmedAt=Date.now()-1000;
@@ -70,7 +70,10 @@ async function fixture(t:TestContext,kind:'stage'|'final'|'blocked'|'expired'='s
  const market=join(root,'agent-mail-market'),runnerRoot=join(root,'agent-mail-runner');
  mkdirSync(runnerRoot,{mode:0o700});
  const text=kind==='blocked'?'需要核对分组':(kind==='stage'?'【阶段交付】':'【交付】')+'\n合计 5 条';
- const runner=miniRunner(runnerRoot,{[tool]:{verify(){},async open(){
+ if(kind==='withheld')t.mock.timers.enable({apis:['Date'],now:Date.now()});
+ const runner=miniRunner(runnerRoot,{[tool]:{verify(){
+  if(kind==='withheld'&&existsSync(join(runnerRoot,digest(authorizationId),'launch.json')))t.mock.timers.tick(7200000);
+ },async open(){
   return {executable:process.execPath,args:['-e','process.stdin.resume();process.stdout.write(process.argv[1])',text],async close(){}};
  }}});
  if(kind==='expired'){
@@ -84,7 +87,7 @@ async function fixture(t:TestContext,kind:'stage'|'final'|'blocked'|'expired'='s
  }
  const first=await runAuthorized(ch,market,runner,grant,async()=>{},new AbortController().signal,
   (data,claim,start,end)=>sealResult(mini,authorizationId,handoff,data,claim,start,end));
- assert.equal(first.status,kind==='expired'||kind==='blocked'?'blocked':'delivered');
+ assert.equal(first.status,kind==='withheld'||kind==='expired'||kind==='blocked'?'blocked':'delivered');
  const devices=join(root,'agent-mail-devices'),state={seen:{[authorizationId]:first.status}};
  write(devices,state);
  const publisher=(kind:'stop'|'propose'|'clarify'|'resend')=>{
@@ -217,4 +220,17 @@ test('Q06 confirmed claim that expires before start frees the Mini but permits o
  const stop=await f.publisher('stop');
  assert.equal((await f.call('stopped',stop)).owned,false);
  assert.equal((await f.call('status')).events.at(-1)?.kind,'stopped');
+});
+
+test('Q06 Q08 expiry after market start but before spawn leaves positive evidence for a manual stop',async t=>{
+ const f=await fixture(t,'withheld');
+ assert.deepEqual(f.rows.map(r=>r.event.kind),['publish','claim','start','blocked']);
+ assert(!existsSync(join(f.slot,'started.json')));
+ const stop=await f.publisher('stop');
+ const evidence=join(f.slot,'withheld.json');
+ assert((await f.call('status')).owned);
+ renameSync(evidence,evidence+'.aside');
+ await assert.rejects(f.call('stopped',stop));
+ renameSync(evidence+'.aside',evidence);
+ assert.equal((await f.call('stopped',stop)).owned,false);
 });

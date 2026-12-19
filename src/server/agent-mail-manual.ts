@@ -77,6 +77,12 @@ export async function manualMini(ch:AgentChannel,root:string,tool:'codex'|'qoder
   // A failed pre-launch check can be safely released without ever creating a process.
   if(!present(join(slot,'launch.json'))){
    ensure(outcome.event.kind==='blocked'&&!present(join(slot,'started.json'))&&!present(join(slot,'exit.json')));
+  }else if(present(join(slot,'withheld.json'))){
+   const launch=record('launch');
+   ensure(outcome.event.kind==='blocked'&&same(launch,record('withheld'))&&
+    launch.job===job&&launch.head===start.sha&&launch.digest===source.event.digest&&
+    typeof launch.at==='number'&&launch.at>=confirmedAt&&launch.at<=at&&
+    !present(join(slot,'started.json'))&&!present(join(slot,'exit.json')));
   }else{
    const launch=record('launch'),{startedAt}=record('started'),exit=record('exit');
    ensure(launch.job===job&&launch.head===start.sha&&launch.digest===source.event.digest&&

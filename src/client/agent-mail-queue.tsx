@@ -1,3 +1,4 @@
+import {Dialog} from './ui.tsx';
 import {useEffect,useState} from 'react';
 import {formatWorkspaceTime as time} from './workspace-time.ts';
 import type {MailThread} from '../shared/agent-mail.ts';
@@ -60,6 +61,21 @@ function saveFile(file:Draft['files'][number]){
  const a=document.createElement('a');a.href=url;a.download=file.name+'.bin';a.click();
  setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
+function Resume({title}:{title?:string}){
+ const [open,show]=useState(false);
+ return <>
+  <button type="button" className="btn secondary small" onClick={()=>show(true)}>人工续办</button>
+  {open&&<Dialog title="人工续办" description="本轮不会自行重跑。" onClose={()=>show(false)} isolateCancel focusClose>
+   <div className="dialog-body">
+    {title&&<h3>{title}</h3>}
+    <p>在接单端按外发时间核对原要求、进展、阶段草稿与停妥记录。若原领取仍有效，可使用原工具按市场操作指南用 --mini 人工补交。</p>
+    <p>若要重新自动执行，发单人先在原任务的市场记录中请求停止。接单端核实退出并登记 stopped 后，发单人取得回执，重新确认材料、工具和时限，再授权外发。</p>
+    <p>已释放的领取不能继续写入。新授权不会恢复旧的模型会话。</p>
+   </div>
+   <footer className="dialog-footer"><button className="btn primary" onClick={()=>show(false)}>知道了</button></footer>
+  </Dialog>}
+ </>;
+}
 function Timeout({workspaceId,entry}:{workspaceId:string;entry:Entry}){
  const [draft,set]=useState<Draft>(),[busy,wait]=useState(false),[failed,fail]=useState(false);
  async function read(){
@@ -72,23 +88,24 @@ function Timeout({workspaceId,entry}:{workspaceId:string;entry:Entry}){
   }catch{fail(true);}finally{wait(false);}
  }
  return <div className="am-queued">
-  <Job entry={entry} label="执行超时"/>
+  <div className="callout warning"><Job entry={entry} label="执行超时"/></div>
   {entry.draft?<button className="text-link" disabled={busy} onClick={()=>draft?set(undefined):void read()}>{draft?'收起':'查看阶段草稿'}</button>:<p>没有可保留的完整阶段稿。</p>}
   {failed&&<p role="alert">草稿未能核验，请核对本机原件。</p>}
   {draft&&<div><strong>{draft.title} · 仅本机，尚未交付</strong><p>{draft.summary}</p><pre>{draft.body}</pre>
    {draft.files.map(f=><button className="text-link" key={f.name} onClick={()=>saveFile(f)}>另存为二进制文件 · {f.name}（{f.sizeBytes} 字节）</button>)}</div>}
-  <details><summary>人工续办</summary><p>按外发时间和原委托核对要求与进展。确认原领取仍有效后，在本机按市场操作指南用 --mini 人工补交。若已请求停止，请先确认退出并登记 stopped，由发单人重新授权。</p></details>
+  <Resume title={entry.title}/>
  </div>;
 }
 
 export function MiniQueue({workspaceId,device:d,busy,refresh,connected}:{workspaceId:string;device:QueueView&{paused:boolean};busy:boolean;refresh:()=>void;connected:boolean}){
- const waiting=d.queue??[];
+ const waiting=d.queue??[],ready=waiting.filter(x=>!x.pending);
  return <div className="am-queue">
   <div className="am-row"><strong>托管队列 · {d.paused?'已暂停接新':!connected?'连接待核':'每 60 秒检查'}</strong>
+   <span className="badge subtle">{ready.length} 项待领取</span>
    <button className="text-link" disabled={busy} onClick={refresh}>刷新队列</button></div>
   <p>{d.checkedAt?'最近核验 '+time(d.checkedAt):'暂无队列核验记录'} · 优先级相同按外发时间排队，不打断在途任务。</p>
-  {d.current?<Job entry={d.current} label={d.current.pending?'原单待核，暂缓接新':'正在领取或执行'}/>:<p>当前没有执行中的任务</p>}
-  <div className="am-addressbook">{waiting.map((entry,i)=><div className="am-queued" key={entry.id}><Job entry={entry} label={entry.pending?'待核':'排队 '+(i+1)}/></div>)}</div>
+  {d.current?<div className={d.current.pending?'callout warning':'am-running'}><Job entry={d.current} label={d.current.pending?'原单待核，暂缓接新':'正在领取或执行'}/></div>:<p>当前没有执行中的任务</p>}
+  <div className="am-addressbook">{ready.concat(waiting.filter(x=>x.pending)).map((entry,i)=><div className="am-queued" key={entry.id}><Job entry={entry} label={entry.pending?'待核':'排队 '+(i+1)}/></div>)}</div>
   {!waiting.length&&<p>{connected&&!d.paused?'暂无待领任务':'恢复检查后核对待领顺序'}</p>}
   {d.timeouts?.map(entry=><Timeout workspaceId={workspaceId} entry={entry} key={entry.id}/>)}
  </div>;
@@ -96,8 +113,8 @@ export function MiniQueue({workspaceId,device:d,busy,refresh,connected}:{workspa
 
 export function Hosting({value:v}:{value:NonNullable<MailThread['hosting']>}){
  return <div className="am-queued">
-  <strong>{v.stage}</strong>
+  <div className={v.timed?'callout warning':undefined}><strong>{v.stage}</strong></div>
   <p>优先级{priority(v.priority)} · {when(v.expiresAt)} 前启动 · 最长 {duration(v.minutes)}</p>
-  {v.timed&&<details><summary>人工续办</summary><p>联系接单端核对原要求、进展与本机阶段稿，可按原领取人工补交。若要重新自动执行，请先请求停止，取得停妥回执后重新核对材料、工具和时限，再授权外发。</p></details>}
+  {v.timed&&<Resume/>}
  </div>;
 }

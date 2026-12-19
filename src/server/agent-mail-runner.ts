@@ -86,10 +86,19 @@ export function miniRunner(root:string,tools:Partial<Record<MiniAuthorization['t
     command=await adapter!.open(work);
     const current=await checkLease(watch);
     if(!lease(current)||!lease(until)||signal.aborted)throw Error('MINI_START');
-    record(dir,'launch',{job,head,digest:sha,at:Date.now()});
-    verify();
-    settled=false;
-    const result=await supervise(command,dir,work,raw,signal,current,watch,auth,()=>adapter!.verify(auth));
+    const launch={job,head,digest:sha,at:Date.now()};
+    record(dir,'launch',launch);
+    let result:MiniResult;
+    try{
+     verify();
+     result=await supervise(command,dir,work,raw,signal,current,watch,auth,()=>adapter!.verify(auth),()=>{settled=false;});
+    }catch(error){
+     // Positive evidence only while we know spawn has never been called.
+     if(settled){
+      settled=false;record(dir,'withheld',launch);settled=true;
+     }
+     throw error;
+    }
     const {status,startedAt,endedAt}=result;
     record(dir,'exit',{status,startedAt,endedAt,reason:result.reason,...(result.draft?{draft:result.draft}:{})});
     settled=status!=='unknown';
@@ -141,12 +150,13 @@ function groupGone(pid:number){
  catch(error){return (error as NodeJS.ErrnoException).code==='ESRCH';}
 }
 async function supervise(command:MiniCommand,dir:string,work:string,raw:Buffer,signal:AbortSignal,
- until:number,watch:()=>Promise<number>,auth:MiniAuthorization,check:()=>void):Promise<MiniResult>{
+ until:number,watch:()=>Promise<number>,auth:MiniAuthorization,check:()=>void,beforeSpawn:()=>void):Promise<MiniResult>{
  const home=join(work,'home'),proxy=command.proxy;
  const env={PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8',HOME:home,CODEX_HOME:join(home,'.codex'),TMPDIR:join(work,'tmp'),
   ...(proxy?{SSL_CERT_FILE:'/private/etc/ssl/cert.pem',...(auth.tool==='codex'?{CODEX_CA_CERTIFICATE:'/private/etc/ssl/cert.pem'}:{}),HTTP_PROXY:proxy,HTTPS_PROXY:proxy,http_proxy:proxy,https_proxy:proxy}:{})};
  const startedAt=Date.now(),tick=performance.now();
  if(signal.aborted||!windowOpen(auth)||!lease(until))throw Error('MINI_START');
+ beforeSpawn();
  const child=spawn(command.executable,command.args,{cwd:work,env,detached:true,stdio:['pipe','pipe','pipe']});
  // Never retain the CLI diagnostic stream, prompts, private paths, or login output.
  let reason='tool-exit';

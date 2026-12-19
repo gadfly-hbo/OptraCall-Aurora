@@ -317,9 +317,10 @@ test('Q05 no reservation for a revoked or expired head during the final read',as
 });
 
 test('Q07 Q08 timeout produces a block, no signed delivery or draft upload and no replay',async t=>{
+ // Pin the clock before creating the publish event. Claim must never predate it.
+ t.mock.timers.enable({apis:['Date'],now:Date.now()});
  const f=fixture(t);
  const marker=join(f.chRoot,'ready');
- t.mock.timers.enable({apis:['Date'],now:f.a.confirmedAt});
  const open=f.tool.open;
  f.tool.open=async()=>{
   const cmd=await open();

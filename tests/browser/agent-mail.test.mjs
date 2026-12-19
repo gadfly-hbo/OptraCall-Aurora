@@ -567,6 +567,11 @@ test('Q04 Mini 已核队列、当前执行和超时分开，刷新不启用或�
  assert.match(await list.innerText(),/没有可保留/);
  await page.setViewportSize({width:390,height:844});
  assert(await list.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+ assert.match(await list.innerText(),/1 项待领取/);
+ await button('人工续办').click();
+ const modal=page.getByRole('dialog',{name:'人工续办'});
+ await modal.waitFor();assert.match(await modal.innerText(),/原领取/);
+ await page.keyboard.press('Escape');await modal.waitFor({state:'hidden'});
  await button('刷新队列').click();assert.deepEqual(deviceWrites,[]);
 });
 

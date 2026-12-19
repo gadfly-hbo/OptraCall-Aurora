@@ -287,10 +287,6 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
   const policy=()=>ensure(active()===p&&state.key===key&&state.enabled[grant.tool]>0&&state.enabled[grant.tool]<=grant.confirmedAt&&
     p.at<=grant.confirmedAt&&!running.signal.aborted&&checkIdentity(grant.tool));
   if(stale())return;
-  policy();
-  const dir=join(root,'agent-mail-runner');
-  mkdirSync(dir,{recursive:true,mode:0o700});
-  const runner=miniRunner(dir,{[grant.tool]:macMiniDefaults(grant.tool,policy)});
   const reserve=()=>{
    ensure(!stale());policy();
    state.queue=state.queue!.filter(x=>x.grant.authorizationId!==notice);
@@ -310,6 +306,10 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
   },60000);
   executing=true;
   try{
+   policy();
+   const dir=join(root,'agent-mail-runner');
+   mkdirSync(dir,{recursive:true,mode:0o700});
+   const runner=miniRunner(dir,{[grant.tool]:macMiniDefaults(grant.tool,policy)});
    const result=await runAuthorized(ch,join(root,'agent-mail-market'),runner,grant,async()=>policy(),running.signal,
     (raw,claim,start,end)=>sealResult(key,notice,grant.handoff,raw,claim,start,end,grant.plan),kind=>{
      if(kind==='claim')ensure(!state.paused);
@@ -333,7 +333,8 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
      state.message='领取前条件变化，未提交领取。请核对原任务，必要时重新授权。';
      return;
     }
-    entry.pending=true;
+    // No claim submitted. Persist the cooldown across restarts so other eligible jobs can run.
+    if(!stale()){entry.pending=true;entry.retryAt=Date.now()+120000;}
     throw Error('MINI_RECHECK');
    }
    state.seen[notice]='待核';state.message='自动执行未确认，暂停重复启动，请核对原市场记录。';

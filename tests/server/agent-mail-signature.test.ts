@@ -181,11 +181,20 @@ test('Q04–05 signed queue survives a reopen, deduplicates, skips stale heads a
  const ctx={sender:'mini@example.org',other:'book@example.org',issuer:book.publicKey,receiver:mini.publicKey,since:at,enabled:{codex:at,qoder:at},
   transport:{async list(){return incoming.map(id=>({id,subject:'【Aurora 市场提醒】'+JSON.parse(records.get(id)!.mail).notice}));},
    async read(id:string){const body=records.get(id)!.mail;return {subject:'【Aurora 市场提醒】'+JSON.parse(body).notice,body,from:'book@example.org',to:['mini@example.org'],attachments:[]};}},
-  ch:{connection:route,async read(id:string){if(id===down)throw Error('offline');return invalid===id?[]:[records.get(id)!.row];},
+  ch:{connection:route,async activation(){return Date.parse(stamp(at));},async read(id:string){if(id===down)throw Error('offline');return invalid===id?[]:[records.get(id)!.row];},
    async download(row:SignedEvent){return records.get(row.event.job)!.packet;}}};
  const scan=async(s:typeof state)=>scanQueue(ctx as unknown as Parameters<typeof scanQueue>[0],s);
  const first=await scan(state);
  assert.deepEqual(first.queue.map(r=>r.grant.plan?.priority),names.reverse());
+ // Activation compares the very first market event, even when a newer grant is otherwise valid.
+ const high=records.get(ids[2]!)!.row,issued=high.at;
+ high.at=stamp(at-1000);
+ const afterActivation=await scan({seen:{},deferred:{}});
+ assert.deepEqual(afterActivation.queue.map(r=>r.grant.plan?.priority),['normal','low']);
+ high.at=issued;
+ const cooling=first.queue.map((x,i)=>i?x:{...x,pending:true,retryAt:Date.now()+120000});
+ const next=await scan(Object.assign({seen:{},deferred:{}},{queue:cooling}));
+ assert.equal(next.queue.find(x=>!x.pending)?.grant.plan?.priority,'normal');
  incoming=[];invalid=ids[2]!;down=ids[1]!;
  const reopened=JSON.parse(JSON.stringify({...state,queue:first.queue}));
  const second=await scan(reopened);

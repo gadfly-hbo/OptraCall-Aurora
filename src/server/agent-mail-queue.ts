@@ -8,9 +8,9 @@ import {parseStrictJson} from './json-input.ts';
 
 type Tool=VerifiedGrant['tool'];
 export type Reminder={v:1;notice:string;job:string;handoff:string;head:string;target:Tool|'manual';expiresAt:number};
-export type QueueEntry={grant:VerifiedGrant;title:string;pending?:boolean};
+export type QueueEntry={grant:VerifiedGrant;title:string;pending?:boolean;retryAt?:number};
 type Context={sender:string;other:string;issuer:string;receiver:string;since:number;enabled:Record<Tool,number>;
- transport:Pick<MailTransport,'read'|'list'>;ch:Pick<AgentChannel,'connection'|'read'|'download'>;stale?:()=>boolean};
+ transport:Pick<MailTransport,'read'|'list'>;ch:Pick<AgentChannel,'connection'|'read'|'download'|'activation'>;stale?:()=>boolean};
 type Cache={seen:Record<string,string>;deferred?:Record<string,number>;queue?:QueueEntry[]};
 export const reminderTitle=(id:string)=>'【Aurora 市场提醒】'+id;
 export const eligibleTime=(g:VerifiedGrant,since:number,enabled:Record<Tool,number>)=>
@@ -26,6 +26,7 @@ export async function scanQueue(c:Context,state:Cache){
  const deferred=state.deferred??={};
  for(const id of Object.keys(deferred))if(!pending.has(id))delete deferred[id];
  const queue=new Map<string,QueueEntry>();
+ let activation:Promise<number>|undefined;
  let failed=false,remaining=50,incomplete=false;
  async function verify(n:Reminder){
   if(c.stale?.()||state.seen[n.notice]||queue.has(n.notice)||n.expiresAt<=Date.now())return;
@@ -33,6 +34,9 @@ export async function scanQueue(c:Context,state:Cache){
   if(!latest||latest.sha!==n.head||latest.event.handoff!==n.handoff)return;
   const route=ch.connection,view=replayMarket(n.job,route.publisher,route.anchor,events);
   if(view.head!==n.head||view.active!==n.handoff||view.worker||view.target!==route.publisher)return;
+  // Match the agent's activation gate before ranking. Idle polls need no market request.
+  activation??=ch.activation();
+  if(Date.parse(events[0]!.at)<await activation)return;
   const data=await ch.download(latest);
   if(!Object.hasOwn(JSON.parse(data),'mailAuthorization'))return;
   // A different pairing (including an isolated trial) is not a temporary outage.
@@ -44,6 +48,9 @@ export async function scanQueue(c:Context,state:Cache){
  for(const item of state.queue??[]){
   const {job,authorizationId:notice,handoff,head,expiresAt,tool:target}=item.grant;
   if(state.seen[notice]||!eligibleTime(item.grant,since,enabled))continue;
+  if(item.retryAt&&item.retryAt>Date.now()){
+   queue.set(notice,{...item,pending:true});failed=true;continue;
+  }
   try{await verify({v:1,job,notice,handoff,head,expiresAt,target});}
   catch{queue.set(notice,{...item,pending:true});failed=true;}
  }
