@@ -31,8 +31,8 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
   await r.mailCollaboration.prepareDirect(input,h=>{
    const files=o.files.slice();
    for(const m of h.snapshot.materials??[]){
-    ensure(m.body?.trim());
-    const b=Buffer.from(m.body!);
+    if(!m.body?.trim())throw Error('所选材料没有可外发的文字正文：'+m.title);
+    const b=Buffer.from(m.body);
     files.push({name:m.title+'.txt',sizeBytes:b.length,base64:b.toString('base64'),sha256:digest(b)});
    }
    commit(packet({workspace:w,handoff:h.id,job:randomUUID(),authorizationId:randomUUID(),confirmedAt,...plan,
@@ -44,7 +44,12 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
   return {workspaceId:w,id,operationId:randomUUID(),expectedRevision:v.item.revision,expectedCollaborationRevision:v.revision};
  }
  async function fact(id:string,p:Packet,kind:ManualFactKind,evidence:string){
-  if(c.view(w,id).facts.some(f=>f.handoffId===p.handoff&&f.kind===kind&&f.applied))return;
+  const follow=p.follow;
+  if(follow){
+   evidence='补交 · '+p.authorizationId.slice(0,12)+' · '+evidence;
+   kind='progress';
+  }
+  if(c.view(w,id).facts.some(f=>f.handoffId===p.handoff&&f.kind===kind&&f.applied&&(!follow||f.evidence===evidence)))return;
   await r.mailCollaboration.directFact({...base(id),handoffId:p.handoff,kind,evidence,occurredAt:null,
    materialsProvided:kind==='sent',rightsDisposition:kind==='stopped'?'本轮不再执行':'',priorStateBasis:''});
  }
@@ -58,11 +63,13 @@ export function deviceTask(w:string,r:RootCommands,contents:ContentCommands){
    if(g)return {gap:g.id,note:g.note,deliveryId:d.id,version:d.version};
   }
  }
- function follow(id:string,p:Packet,key:string){
+ function follow(id:string,p:Packet,key:string,choice?:Pick<Order,'materials'|'schedule'|'files'>){
   const g=gap(id,p);
   ensure(g&&g.gap===key);
   const now=Date.now();
-  return packet({...p,job:randomUUID(),authorizationId:randomUUID(),follow:g,confirmedAt:now,expiresAt:now+(p.expiresAt-p.confirmedAt)},now);
+  const files=choice?[...choice.materials.map(k=>{const file=p.files.find(f=>f.name===k);ensure(file);return file;}),...choice.files]:[];
+  const timing=schedule(choice?.schedule??{hours:24,runMinutes:120},now,c.view(w,id).item.priority);
+  return packet({...p,...timing,files,job:randomUUID(),authorizationId:randomUUID(),follow:g,confirmedAt:now},now);
  }
  async function verify(id:string,p:Packet){
   if(p.follow)ensure(gap(id,p)?.gap===p.follow.gap);

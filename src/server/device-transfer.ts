@@ -9,16 +9,27 @@ export type Packet={
 };
 export const uuid=(s:string)=>typeof s==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(s);
 export function checkedFiles(files:DeviceFile[],output=false){
- ensure(Array.isArray(files)&&files.length<=20);
+ if(!Array.isArray(files)||files.length>20)throw Error('随单材料最多 20 件。');
+ let total=0;
  const names=new Set<string>();
+ for(const f of files){
+  if(typeof f?.name!=='string')throw Error('请检查文件名。');
+  const name=f.name.normalize('NFC').toLowerCase();
+  if(names.has(name))throw Error('文件重名，请移除重复材料：'+f.name.slice(0,200));
+  if(!output&&(!f.sizeBytes||f.sizeBytes>100000))throw Error('材料须在 1 至 100000 字节之间：'+f.name.slice(0,200));
+  if(!output&&(total+=f.sizeBytes)>400000)throw Error('随单材料合计不能超过 400000 字节。');
+  names.add(name);
+ }
+ try{return decode(files,output);}catch{throw Error('请核对文件名、UTF-8 编码及材料内容。');}
+}
+function decode(files:DeviceFile[],output:boolean){
+ ensure(Array.isArray(files)&&files.length<=20);
  let total=0;
  return files.map(f=>{
   const {name,base64,sha256,sizeBytes}=f;
   ensure(typeof name==='string'&&name.trim()===name&&name.length<=200&&!/^[.]|[\\/:]|\p{C}/u.test(name)&&
     (output?/\.(csv|md)$/i:/\.(txt|md|csv)$/i).test(name));
-  const key=name.normalize('NFC').toLowerCase();
-  ensure(!names.has(key)&&typeof base64==='string'&&Object.keys(f).length===4);
-  names.add(key);
+  ensure(typeof base64==='string'&&Object.keys(f).length===4);
   const b=Buffer.from(base64,'base64');
   total+=b.length;
   ensure(b.length>0&&b.length<=(output?500000:100000)&&total<=(output?700000:400000)&&b.length===sizeBytes&&
@@ -56,4 +67,10 @@ export function receive(prefix:string,p:ReturnType<typeof part>){
  const raw=start===prefix.length?prefix+bytes:prefix,done=raw.length===size;
  ensure(raw.length<=size&&(!done||digest(raw)===sum));
  return {raw,done};
+}
+
+export function sameRound(previous:Packet,current:Packet,status:string){
+ if(previous.authorizationId===current.authorizationId)return true;
+ if(previous.workspace!==current.workspace||previous.handoff!==current.handoff||previous.follow?.gap!==current.follow?.gap)return false;
+ return !current.follow||status!=='stopped';
 }

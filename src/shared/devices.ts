@@ -5,5 +5,5 @@ export type DevicePeer={key:string;name:string;receiver:boolean;agents:Agent[];p
 export type DeviceView={
  pending?:{phrase:string;receiver:boolean;expires:number;invite?:string;confirmed:boolean};
  issue:string;peers:DevicePeer[];
- jobs:{key:string;task:string;name:string;title:string;status:string;updated:number;canStop:boolean;received:boolean;detail:string;follow?:{gap:string;note:string}}[];
+ jobs:{key:string;task:string;version:number;files:string[];hours:number;minutes:number;step:number;name:string;title:string;status:string;updated:number;canStop:boolean;received:boolean;detail:string;follow?:{gap:string;note:string;body:string;target:string;names:string[]}}[];
 };

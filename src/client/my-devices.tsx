@@ -35,15 +35,24 @@ export function useDevices(){
 type Controller=ReturnType<typeof useDevices>;
 const date=(ms:number)=>new Date(ms).toLocaleString('zh-CN');
 export function DeviceProgress({d,task}:{d:Controller;task?:string}){
- return <>{d.data?.jobs.filter(j=>task?j.task===task:!j.task).map(j=><div key={j.key} className="dv-progress">
-  <strong>{task?j.name:j.title+' · '+j.name} · {j.status}</strong>
+ const [follow,prepare]=useState<DeviceView['jobs'][number]>();
+ const rows=d.data?.jobs.filter(j=>task?j.task===task:!j.task)??[];
+ return <>{follow?.follow&&<SendDevice d={d} v={{item:{id:follow.task,name:follow.title,revision:0},revision:0}}
+  brief={{body:follow.follow.body,version:follow.version}} follow={{...follow.follow,job:follow.key}}
+  onClose={()=>prepare(undefined)} external={()=>{}} done={()=>prepare(undefined)}/>}
+ {rows.map((j,index)=><div key={j.key} className="dv-progress">
+  <strong>{task?'第 '+(rows.length-index)+' 轮 · ':j.title+' · '}{j.step===5?'已验收':j.status}</strong>
+  <ol className="dv-flow">{['传送','送达','执行','取回','验收'].map((label,i)=><li key={label} className={i<j.step?'passed':i===j.step?'here':''}>{label}</li>)}</ol>
+  <div className="dv-scope"><div>执行对象　{j.name}</div><div>本轮材料　说明书 v{j.version}　{j.files.join('、')}</div>
+   <div>执行时限　{j.hours} 小时内启动 · 最长 {j.minutes<60?'30 分钟':j.minutes/60+' 小时'}</div><div>成果去向　仅回到原任务</div></div>
   {task&&j.received&&j.canStop&&<div>已送达，现在可以合上 MacBook。接单端需保持运行。</div>}
   {j.detail&&<div>{j.detail}</div>}<small>上次确认 {date(j.updated)}</small>
-  {j.follow&&<div>补充要求 · {j.follow.note}<br/><button className="btn secondary" type="button" disabled={d.busy} onClick={()=>void d.run('follow',{job:j.key,gap:j.follow?.gap})}>按原材料和时限重新授权补交</button></div>}
-  {j.canStop&&<button type="button" disabled={d.busy} className="text-link" onClick={()=>void d.run('stop',{job:j.key})}>{j.received?'停止执行':'取消发送'}</button>}
+  {j.follow&&<div>补充要求 · {j.follow.note}<br/><button className="btn secondary" type="button" disabled={d.busy} onClick={()=>prepare(j)}>准备新一轮</button></div>}
+  {j.canStop&&<button type="button" disabled={d.busy} className="text-link" onClick={()=>{if(confirm('停止本轮任务？若对端离线，仍可能继续执行。已经发出的模型请求无法撤回。'))void d.run('stop',{job:j.key});}}>{j.received?'停止执行':'取消发送'}</button>}
  </div>)}</>;
 }
 export function DeviceSettings(){
+ const [editing,edit]=useState('');
  const d=useDevices(),p=d.data?.pending;
  const [agents,pick]=useState<Agent[]>([]),[invite,paste]=useState(''),[name,rename]=useState(''),[copied,note]=useState(false);
  return <Card title="我的设备" intro="在自己的两台 Mac 之间直传。接单端先创建邀请，发单端粘贴后，两端都要核对。">
@@ -52,7 +61,12 @@ export function DeviceSettings(){
   {d.data?.peers.map(a=><div key={a.key} className="dv-card">
    <strong>{a.name} · {a.receiver?'允许向我发单':'可以接我的任务'}</strong>
    <p>{a.agents.map(t=>agentNames[t]).join('、')} · {a.paused?'暂停接新':a.online?'已连接':'离线'} · 上次确认 {date(a.last)}</p>
-   {a.issue&&<p>{a.issue}</p>}
+   {a.issue&&<p>{a.issue}{a.receiver&&<button className="text-link" type="button" disabled={d.busy} onClick={()=>{if(confirm('已核对原工具的登录、隔离环境、费用与可用额度，重新允许接单？'))void d.run('enable',{peer:a.key,confirmed:true});}}>重新核对并启用</button>}</p>}
+   {a.receiver&&(editing===a.key?<div className="dv-actions">{(['codex','qoder'] as const).map(t=><label key={t}>
+    <input type="checkbox" checked={agents.includes(t)} onChange={e=>pick(e.target.checked?[...agents,t]:agents.filter(x=>x!==t))}/>{agentNames[t]}</label>)}
+    <button className="btn secondary" type="button" disabled={d.busy||!agents.length} onClick={()=>void d.run('tools',{peer:a.key,agents}).then(ok=>{if(ok)edit('');})}>已核对账号与额度，保存</button>
+    <button className="text-link" type="button" onClick={()=>edit('')}>取消</button></div>:
+    <button className="text-link" type="button" onClick={()=>{pick(a.agents);edit(a.key);}}>管理接单工具</button>)}
    <div className="dv-actions">{a.receiver&&<button className="btn secondary" type="button" disabled={d.busy} onClick={()=>void d.run('pause',{peer:a.key})}>{a.paused?'恢复接单':'暂停接新'}</button>}
     <button className="text-link" type="button" disabled={d.busy} onClick={()=>{if(confirm('只在本机解除配对，对端状态需单独核对。继续吗？'))void d.run('remove',{peer:a.key});}}>解除配对</button></div>
   </div>)}
@@ -90,9 +104,9 @@ async function read(file:File):Promise<DeviceFile>{
  let text='';for(const n of bytes)text+=String.fromCharCode(n);
  return {name:file.name,sizeBytes:file.size,base64:btoa(text),sha256};
 }
-export function SendDevice({d,v,brief,onClose,external,done}:{d:Controller;v:CollaborationView;brief:BriefVersion;onClose:()=>void;external:()=>void;done:()=>void}){
+export function SendDevice({d,v,brief,onClose,external,done,follow}:{d:Controller;v:{item:Pick<CollaborationView['item'],'id'|'name'|'revision'>;revision:number};brief:Pick<BriefVersion,'version'|'body'|'materials'>;follow?:{target:string;note:string;gap:string;job:string;names:string[]};onClose:()=>void;external:()=>void;done:()=>void}){
  const targets=(d.data?.peers??[]).filter(a=>!a.receiver).flatMap(a=>a.agents.map(tool=>({peer:a,tool,value:a.key+tool})));
- const [choice,select]=useState(targets.length===1?targets[0]!.value:''),[files,attach]=useState<DeviceFile[]>([]);
+ const [choice,select]=useState(follow?.target??(targets.length===1?targets[0]!.value:'')),[files,attach]=useState<DeviceFile[]>([]);
  const [hours,start]=useState(24),[runMinutes,duration]=useState(120),[materials,pick]=useState<string[]>([]);
  const [error,fail]=useState(''),[loading,wait]=useState(false);
  const selected=targets.find(a=>a.value===choice),peer=selected?.peer;
@@ -114,18 +128,19 @@ export function SendDevice({d,v,brief,onClose,external,done}:{d:Controller;v:Col
    if(!selected||loading||d.busy||peer?.paused)return;
    const order={task:v.item.id,revision:v.item.revision,collaboration:v.revision,version:brief.version,files,materials,
     tool:selected.tool,schedule:{hours,runMinutes},confirmed:true};
-   void d.run('send',{peer:selected.peer.key,order}).then(ok=>{if(ok)done();});
+   void d.run(follow?'follow':'send',{peer:selected.peer.key,job:follow?.job,gap:follow?.gap,order}).then(ok=>{if(ok)done();});
   }}>
    <div className="dialog-body dv">
-   <ModeSwitch direct change={x=>{if(!x&&!d.busy)external();}}/>
-   <label>交给谁<select value={choice} disabled={loading} onChange={e=>{select(e.target.value);attach([]);pick([]);fail('');}}>
+   {follow?<p>补充要求 · {follow.note}。原交付保留，请重新选择本轮材料。</p>:<ModeSwitch direct change={x=>{if(!x&&!d.busy)external();}}/>}
+   <label>交给谁<select value={choice} disabled={loading||!!follow} onChange={e=>{select(e.target.value);attach([]);pick([]);fail('');}}>
     <option value="">选择设备与 Agent</option>{targets.map(t=><option value={t.value} key={t.value}>{t.peer.name} · {agentNames[t.tool]}{t.peer.paused?' · 暂停接新':t.peer.online?'':' · 离线'}</option>)}
    </select></label>
    {!targets.length&&<p>请先在设置 → 我的设备，添加一台接单 Mac。</p>}
    <div className="dv-card"><small>已保存</small><strong>任务说明书 · v{brief.version}</strong><div className="dv-brief">{brief.body}</div></div>
    <div className="dv-actions"><strong>随单材料</strong><label className="text-link">添加文件<input type="file" aria-label="添加文件" multiple accept=".txt,.md,.csv" disabled={loading||!selected} onChange={e=>{void add(Array.from(e.target.files??[]));e.target.value='';}}/></label></div>
    <small>UTF-8 文本、Markdown 或 CSV。每件 1–100,000 字节，最多 20 件、合计 400,000 字节。</small>
-   {brief.materials?.map(m=><label key={m.key}><input type="checkbox" disabled={!selected} checked={materials.includes(m.key)} onChange={e=>pick(e.target.checked?[...materials,m.key]:materials.filter(k=>k!==m.key))}/>{m.title} · {m.versionLabel}</label>)}
+   {follow?.names.map(name=><label key={name}><input type="checkbox" checked={materials.includes(name)} onChange={e=>pick(e.target.checked?[...materials,name]:materials.filter(k=>k!==name))}/>{name} · 原轮材料</label>)}
+   {brief.materials?.map(m=><label key={m.key}><input type="checkbox" disabled={!selected||m.range.kind==='metadata'} checked={materials.includes(m.key)} onChange={e=>pick(e.target.checked?[...materials,m.key]:materials.filter(k=>k!==m.key))}/>{m.title} · {m.versionLabel} · {m.range.kind==='metadata'?'仅元数据，无法发送':m.range.kind==='summary'?'摘要':m.range.kind==='excerpt'?'选段':'全文'}</label>)}
    {files.map(f=><div key={f.name} className="dv-file"><div>{f.name}<br/><small>{f.sizeBytes.toLocaleString()} 字节</small></div><button type="button" className="text-link" onClick={()=>attach(files.filter(x=>x!==f))}>移除</button></div>)}
    <div className="callout"><strong>{selected?agentNames[selected.tool]:'所选 Agent'} 使用的模型可读本次说明和材料。</strong><p>仅在独立空间处理，CSV 可用隔离计算。结果只发回此任务，不发布到市场或邮箱。</p></div>
    {peer&&!peer.online&&<p>双方再次同时在线才会送达。收到确认前请勿合盖。</p>}

@@ -12,11 +12,11 @@ import {agentNames,type Agent,type DeviceView} from '../shared/devices.ts';
 import {call,identity,listen,localIP,pin,type Endpoint,type Identity} from './device-link.ts';
 import {deviceTask,type Order} from './device-task.ts';
 import {compareJobs} from './agent-mail-schedule.ts';
-import {execute,permissions,type Permission} from './device-execute.ts';
+import {availableAgents,execute,permissions,type Permission} from './device-execute.ts';
 import {digest,ensure} from './market-protocol.ts';
-import {packet,part,receive,uuid,width,type Packet} from './device-transfer.ts';
+import {sameRound,packet,part,receive,uuid,width,type Packet} from './device-transfer.ts';
 
-type Peer={key:string;name:string;pin:string;to?:Endpoint;rights?:Permission;agents:Agent[];paused:boolean;last:number;issue:string};
+type Peer={blocked?:Agent[];key:string;name:string;pin:string;to?:Endpoint;rights?:Permission;agents:Agent[];paused:boolean;last:number;issue:string};
 type Invite={v:1;to:Endpoint;token:string;expires:number};
 type Pending={invite:Invite;key:string;pin:string;confirmed:boolean;name:string;receiver:boolean;rights?:Permission};
 type State={id:Identity;port:number;peers:Peer[];pending?:Pending};
@@ -27,10 +27,11 @@ const states={waiting:'离线待发',partial:'接收中',queued:'排队中',runn
 const agents=(x:Permission)=>Object.keys(x.accounts) as Agent[];
 const phrase=(p:Pending,client:string)=>digest([p.key,p.invite.token,client,pin(p.invite.to.cert)].join('/'));
 const show=(s:string)=>s.slice(0,4)+' · '+s.slice(4,8)+' · '+s.slice(8,12);
-const reason=(e:unknown)=>e instanceof Error&&/^[\u4e00-\u9fff]/.test(e.message)?e.message:'操作未完成，请核对设备、工具登录和本轮任务版本。';
+const reason=(e:unknown)=>e instanceof Error&&'code' in e&&['FORBIDDEN','OUTBOUND_BLOCKED','MATERIAL_UNAVAILABLE','INVALID_REFERENCE'].includes(String(e.code))?'所选材料不可读或禁止外发，请逐件核对来源和权限。':e instanceof Error&&/^[\u4e00-\u9fff]/.test(e.message)?e.message:'操作未完成，请核对设备、工具登录和本轮任务版本。';
 const clean=(name:unknown)=>{ensure(typeof name==='string'&&name.trim()&&name.length<=40&&!/\p{C}/u.test(name));return name.trim();};
 const parsed=(j:Job)=>JSON.parse(j.raw) as Packet;
 const live=(j:Job)=>!j.acked;
+class Blocked extends Error{}
 type Input=Record<string,unknown>;
 export function deviceHost(root:string,scope:string,w:string,r:RootCommands,contents:ContentCommands,mail:ReturnType<typeof agentMailHost>){
  const dir=join(root,'my-devices-'+digest(JSON.stringify([scope,w])).slice(0,24)),file=join(dir,'private.sqlite');
@@ -83,6 +84,11 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   delete s!.pending;save();
  }
  function known(key:string){return !!s?.peers.some(p=>p.rights&&p.pin===key)||pending()?.pin===key;}
+ function refresh(a:Peer){
+  if(!a.rights)return;
+  a.agents=availableAgents(a.rights,a.blocked??[]);
+  a.issue=a.agents.length===agents(a.rights).length?'':'部分工具不可用，请核对版本、登录和额度后重新启用。';
+ }
  function incoming(key:string,m:Input){
   ensure(!closed&&s);
   const p=pending();
@@ -98,7 +104,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   }
   const a=peer(m.key);
   ensure(a?.rights&&a.pin===key);
-  a.last=Date.now();
+  a.last=Date.now();refresh(a);
   if(m.action==='ping'||m.action==='confirm')return {agents:a.agents,paused:a.paused,issue:a.issue};
   const k=m.job;
   ensure(uuid(k as string)&&typeof k==='string'&&typeof m.sum==='string'&&/^[a-f0-9]{64}$/.test(m.sum));
@@ -108,7 +114,8 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    j={key:k,peer:a.key,name:a.name,task:'',status:'stopped',sum:m.sum,raw:'',detail:'发送已取消',updated:Date.now()};put(j);
   }
   if(m.action==='chunk'&&(!j||j.status==='partial')){
-   if(a.paused)throw Error('暂停接单');
+   if(a.paused)return {blocked:'接单已暂停，恢复后再试。'};
+   if(!a.agents.includes(m.tool as Agent))return {blocked:'原工具不可用，请在接单端核对登录和额度。'};
    const fs=statfsSync(dir);
    if(fs.bavail*fs.bsize<16*1024**2)return {blocked:'接单端磁盘空间不足，请腾出空间。'};
    const chunk=m.chunk as ReturnType<typeof part>;
@@ -116,8 +123,8 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    const {raw,done}=receive(j?.raw??'',chunk);
    if(done){
     const data=packet(JSON.parse(raw),Date.now());
-    ensure(data.job===k&&a.agents.includes(data.tool)&&!all().some(x=>x.key!==k&&x.received&&!x.task&&x.peer===a.key&&
-      parsed(x).workspace===data.workspace&&parsed(x).handoff===data.handoff&&parsed(x).follow?.gap===data.follow?.gap));
+    ensure(data.job===k&&data.tool===m.tool&&a.agents.includes(data.tool)&&!all().some(x=>x.key!==k&&x.received&&!x.task&&x.peer===a.key&&
+      sameRound(parsed(x),data,x.status)));
    }
    j={key:k,peer:a.key,name:a.name,task:'',status:done?'queued':'partial',sum:m.sum,raw,received:done,detail:'',updated:Date.now()};
    put(j);if(done)setImmediate(dispatch);
@@ -151,8 +158,10 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   runner=(async()=>{
    try{
     if(Date.now()>=data.expiresAt){j.status='stopped';j.detail='启动有效期已过';return;}
+    refresh(a);ensure(a.agents.includes(data.tool));
     j.status='running';j.updated=Date.now();put(j);
     const result=await execute(root,data,a.rights!,()=>peer(j.peer)===a&&!j.stop&&a.agents.includes(data.tool),control.signal);
+    if(result.quota){(a.blocked??=[]).push(data.tool);refresh(a);save();}
     Object.assign(j,result);
    }catch(e){
     const code=(e as Error).message;
@@ -181,14 +190,14 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   const data=await call(s!.id,a.to!,{...m,key:a.key});
   ensure(peer(a.key)===a);
   a.last=Date.now();
-  if(data.blocked)throw Error(String(data.blocked));
+  if(data.blocked)throw new Blocked(String(data.blocked));
   return data;
  }
  async function sync(j:Job,a:Peer){
   const data=parsed(j);
-  const ask=(action:string,extra:Input={})=>rpc(a,{job:j.key,sum:j.sum,action,...extra});
+  const ask=(action:string,extra:Input={})=>rpc(a,{job:j.key,sum:j.sum,tool:data.tool,action,...extra});
   if(!j.attempted&&(Date.now()>=data.expiresAt||j.stop)){
-   if(!data.follow)await tasks.fact(j.task,data,'stopped',j.stop?'本地已取消，未送达':'已过期，未送达');
+   await tasks.fact(j.task,data,'stopped',j.stop?'本地已取消，未送达':'已过期，未送达');
    j.acked=true;j.status='stopped';j.detail=j.stop?'已取消，未发送':'已过期，未发送';put(j);return;
   }
   let x=await ask(j.stop?'stop':'query');
@@ -196,7 +205,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    if(j.received)throw Error('原收件记录不可读，请核对接单端，未重新发送。');
    if(Date.now()>=data.expiresAt||j.stop)x=await ask('stop');
    else{
-    if(a.paused||!a.agents.includes(data.tool))throw Error('接单已暂停或原工具未获准。');
+    if(a.paused||!a.agents.includes(data.tool))throw new Blocked('接单已暂停或原工具未获准。');
     const verify=await tasks.verify(j.task,data);
     let i=Number(x.next??0);
     ensure(Number.isInteger(i)&&i>=0);
@@ -213,7 +222,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   j.status=x.status as Status;j.updated=Number(x.updated);j.detail=String(x.detail??'');
   if(x.received){
    j.received=true;put(j);
-   if(!data.follow)await tasks.fact(j.task,data,'sent','已收齐，材料完整性核对通过');
+   await tasks.fact(j.task,data,'sent','已收齐，材料完整性核对通过');
    await tasks.fact(j.task,data,'accepted','接单端已持久入队');
    if(x.started||x.status==='finished')await tasks.fact(j.task,data,'started','工具已启动');
   }
@@ -223,8 +232,8 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    await tasks.deliver(j.task,data,x.result,j.ops);
    j.imported=true;put(j);
   }
-  if(j.status==='stopped'&&!data.follow)await tasks.fact(j.task,data,'stopped',j.detail||'已确认停止');
-  if(j.status==='stopped'||j.imported)j.acked=!!(await ask('ack')).acked;
+  if(j.status==='stopped')await tasks.fact(j.task,data,'stopped',j.detail||'已确认停止');
+  if((j.status==='stopped'||j.imported)&&!j.acked)j.acked=!!(await ask('ack')).acked;
   put(j);
  }
  async function tick(){
@@ -254,7 +263,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    for(const j of pendingJobs){
     try{await sync(j,a);}
     catch(e){
-     j.detail=j.stop?'停止尚未送达，仍可能执行':j.received?'进展或取回待核，原件保留在接单端':j.attempted?
+     j.detail=e instanceof Blocked?e.message:j.stop?'停止尚未送达，仍可能执行':j.received?'进展或取回待核，原件保留在接单端':j.attempted?
       '送达待核，将先查原回执':a.issue?'两端同时在线后自动重试，收到确认前请勿合盖。':reason(e);
      put(j);
     }
@@ -268,6 +277,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
  }
  function view():DeviceView{
   const p=pending();
+  for(const a of s?.peers??[])refresh(a);
   return {issue,peers:(s?.peers??[]).map(a=>({key:a.key,name:a.name,receiver:!!a.rights,agents:a.agents,
    paused:a.paused,online:a.rights?!!listener:Date.now()-a.last<45000&&!a.issue,last:a.last,issue:a.issue})),
    ...(p?{pending:{receiver:p.receiver,confirmed:p.confirmed,phrase:p.pin?match(p):'',expires:p.invite.expires,
@@ -275,9 +285,13 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    jobs:all().filter(j=>j.task||j.received).reverse().map(j=>{
     const data=parsed(j);
     const follow=j.task&&j.acked&&j.imported&&!outgoing(j.task)&&peer(j.peer)?.to?tasks.gap(j.task,data):undefined;
-    return {...(follow&&follow.gap!==data.follow?.gap?{follow}:{}),key:j.key,name:j.name+' · '+agentNames[data.tool],task:j.task,title:data.title,updated:j.updated,received:!!j.received,
+    const review=j.imported?r.deliveries.list(w,j.task).deliveries.find(x=>x.handoffId===data.handoff&&r.deliveries.metadata(w,j.task,x.id,x.version).operationId===j.ops?.[0])?.review:null;
+    const step=review?.decision==='accepted'?5:j.imported||j.acked&&j.result?4:j.status==='finished'?3:j.status==='running'||j.started?2:j.received?1:0;
+    return {...(follow&&review?.decision==='supplement'?{follow:{...follow,body:data.body,target:j.peer+data.tool,names:data.files.map(f=>f.name)}}:{}),
+     step,files:data.files.map(f=>f.name+' · '+f.sizeBytes.toLocaleString()+' 字节'),version:data.version,hours:(data.expiresAt-data.confirmedAt)/3600000,minutes:data.plan.runMinutes,
+     key:j.key,name:j.name+' · '+agentNames[data.tool],task:j.task,title:data.title,updated:j.updated,received:!!j.received,
      status:j.stop&&live(j)&&!['stopped','finished'].includes(j.status)?'停止尚未确认，仍可能执行':
-      j.status==='finished'&&(j.imported||j.acked)?'已取回，请在原任务核对':j.status==='waiting'&&j.attempted?'送达待核':states[j.status],
+      j.status==='finished'&&(j.imported||j.acked)?'已取回，请在原任务核对':j.status==='waiting'?(j.attempted?'送达待核':peer(j.peer)?.issue?'离线待发':'等待发送'):states[j.status],
      canStop:live(j)&&!j.stop&&!['unknown','finished','stopped'].includes(j.status),detail:j.detail};
    })};
  }
@@ -316,6 +330,12 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
     ensure(p);
     if(!p.receiver)await call(s.id,p.invite.to,{action:'cancel',key:p.key}).catch(()=>{});
     delete s.pending;break;
+   case 'tools':
+    ensure(a?.rights&&!current&&!all().some(j=>j.peer===a.key&&live(j)));
+    a.rights=permissions(root,x.agents as Agent[]);a.blocked=[];refresh(a);break;
+   case 'enable':
+    ensure(a?.rights&&x.confirmed===true&&!current);
+    a.rights=permissions(root,agents(a.rights));a.blocked=[];refresh(a);break;
    case 'pause':ensure(a?.rights);a.paused=!a.paused;break;
    case 'remove':
     ensure(a);
@@ -326,7 +346,9 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    }
    case 'follow':{
     const prev=jobs.get(String(x.job));ensure(prev?.task&&prev.acked&&prev.imported&&!outgoing(prev.task));
-    const a=peer(prev.peer),data=tasks.follow(prev.task,parsed(prev),String(x.gap));
+    const order=x.order as Order;
+    ensure(order?.confirmed===true&&order.task===prev.task&&order.tool===parsed(prev).tool);
+    const a=peer(prev.peer),data=tasks.follow(prev.task,parsed(prev),String(x.gap),order);
     ensure(a?.to&&!a.paused&&a.agents.includes(data.tool));
     await tasks.verify(prev.task,data);
     const raw=JSON.stringify(data);

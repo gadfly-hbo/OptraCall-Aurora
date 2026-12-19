@@ -85,3 +85,23 @@ test('D15–16 save, reopen, formal receipt, one response per supplement, no cha
  assert.equal(deliveries.list(w,id).deliveries.length,2);
  assert.throws(()=>tasks().follow(id,p,rec.gap!.id));
 });
+
+import {sameRound} from '../../src/server/device-transfer.ts';
+import {availableAgents} from '../../src/server/device-execute.ts';
+
+test('D11 changed login or known quota exhaustion withholds the affected tool',()=>{
+ const rights={accounts:{codex:'old',qoder:'same'},machine:'vm'};
+ const identity=(x:string)=>x==='codex'?'changed':'same';
+ assert.deepEqual(availableAgents(rights,[],identity),['qoder']);
+ assert.deepEqual(availableAgents(rights,['qoder'],identity),[]);
+});
+test('D13–15 cancel after receipt requires a distinct authorization, only stopped rounds may be followed',()=>{
+ const follow={gap:randomUUID(),note:'补充',deliveryId:randomUUID(),version:1};
+ const a={...spec,authorizationId:randomUUID(),follow},b={...a,authorizationId:randomUUID(),job:randomUUID()};
+ assert.ok(sameRound(a,b,'queued'));
+ assert.ok(sameRound(a,b,'finished'));
+ assert.ok(sameRound(a,a,'stopped'));
+ assert.ok(!sameRound(a,b,'stopped'));
+ assert.ok(!sameRound(spec,a,'finished'));
+ assert.ok(sameRound(spec,{...spec,job:randomUUID()},'stopped'));
+});
