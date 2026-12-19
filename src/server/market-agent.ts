@@ -5,7 +5,7 @@ import {parseStrictJson} from './json-input.ts';
 import type {AgentChannel} from './market-github.ts';
 import {contract,digest,ensure,replayMarket,uuid,type MarketEvent,type SignedEvent} from './market-protocol.ts';
 
-export function marketAgent(ch:AgentChannel,root:string,clock=Date.now,seal?:(raw:string)=>string,loadProposal=true,deferStartIntent=false){
+export function marketAgent(ch:AgentChannel,root:string,clock=Date.now,seal?:(raw:string)=>string,loadProposal=true,deferStartIntent=false,reviewedFile?:string){
  const {publisher,anchor}=ch.connection;
  const actor=ch.actor??{id:publisher,login:ch.connection.login};
  const identity=actor.id===publisher?ch.connection:{...ch.connection,worker:actor.id};
@@ -146,7 +146,7 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now,seal?:(ra
     await input(dir,current);
     if(kind==='deliver'){
      ensure(!state.offer);
-     data=saved?saved.data:delivery(directory(dir,'output-'+current.sha));
+     data=saved?saved.data:reviewedFile??delivery(directory(dir,'output-'+current.sha));
      if(!saved&&seal)data=seal(data!);
      ensure(data&&Buffer.byteLength(data)<980000);
      ensure(!rows.some(r=>r.event.handoff===handoff&&r.event.kind==='deliver'&&r.event.digest===digest(data!)));
@@ -163,7 +163,7 @@ export function marketAgent(ch:AgentChannel,root:string,clock=Date.now,seal?:(ra
   const record=()=>store(join(dir,head+'.json'),JSON.stringify({agent,event,data}));
   // Mini rechecks its permission at the publisher's conditional write. A pause
   // before that check must not leave a pending operation for a request never made.
-  const defer=deferStartIntent&&!saved&&(kind==='claim'||kind==='start');
+  const defer=!saved&&(deferStartIntent&&(kind==='claim'||kind==='start')||kind==='deliver'&&reviewedFile!==undefined);
   if(!saved&&!defer)record();
   try{
    const sha=await ch.append(event,head,data,()=>{beforeCommit();if(defer)record();});

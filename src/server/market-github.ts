@@ -44,6 +44,7 @@ const mutation='mutation($input:CreateCommitOnBranchInput!){createCommitOnBranch
 const encode=(s:string)=>Buffer.from(s).toString('base64');
 export interface AgentChannel extends Pick<Channel,'connection'|'verify'|'read'|'download'|'append'>{
  actor?:{id:number;login:string};
+ audience?:()=>Promise<string>;
  scopedJob?:string;
  activation():Promise<number>;
  jobs(since:number):Promise<string[]>;
@@ -149,6 +150,14 @@ function channel(connection:MarketConnection,actor:{login:string;id:number},requ
    ensure(v.oid===anchor&&v.signature?.isValid&&v.signature.wasSignedByGitHub&&v.author.user?.databaseId===publisher&&v.file?.object.text);
    const p=JSON.parse(v.file.object.text);
    ensure(p.protocol===contract&&p.publisher===publisher&&p.visibility==='private'&&p.branch==='jobs/'&&p.file==='event.json');
+  },
+  async audience(){
+   ensure(!scopedJob&&actor.id===publisher);
+   const r=await query('','owner{__typename login} collaborators(first:100,affiliation:ALL){totalCount nodes{login databaseId}}',{});
+   const {nodes,totalCount}=r.collaborators;
+   ensure(r.owner.__typename==='User'&&r.owner.login===owner&&Array.isArray(nodes)&&nodes.length===totalCount&&
+    nodes.every(u=>u.login&&Number.isSafeInteger(u.databaseId))&&nodes.some(u=>u.databaseId===publisher));
+   return repo+' · '+nodes.map(u=>'@'+u.login+' #'+u.databaseId).sort().join('、');
   },
   async activation(){
    const r=await query('$ref:String!','ref(qualifiedName:$ref){target{...on Commit{'+fields+' file(path:"agent.json"){'+file+'}}}}',{ref:'refs/heads/main'});

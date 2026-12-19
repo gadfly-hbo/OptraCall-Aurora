@@ -1,3 +1,4 @@
+import {calculation} from './agent-mail-sandbox.ts';
 import {ensure} from './market-protocol.ts';
 import {readPublic,search} from './agent-mail-research.ts';
 import {newReport,readSource} from './agent-mail-resources.ts';
@@ -8,6 +9,7 @@ type Rights=ReturnType<ReturnType<typeof accessService>['resolve']>;
 const index={type:'integer',minimum:1};
 const string={type:'string'};
 export function taskTools(root:string,notice:string,rights:Rights,policy:()=>void){
+ if(rights.choice.compute)return calculation(root,notice,rights,policy);
  const {choice,initial,extra,check,log}=rights;
  const selected=[...initial];
  const sources=selected.filter(r=>r.kind==='wiki'||r.kind==='mdn');

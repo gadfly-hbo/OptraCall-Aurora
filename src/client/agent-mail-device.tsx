@@ -117,9 +117,9 @@ function restoredExecution(raw:string){
   const {key,timing,choice}=JSON.parse(raw) as {key:string;timing:TimingDraft;choice?:Access};
   if(!['mini:qoder','mini:codex'].includes(key)||!['2','12','24','custom'].includes(timing.ttl)||
     ![30,60,120,240,480].includes(timing.minutes)||typeof timing.value!=='string')return;
-  if(choice&&(!['research','custom'].includes(choice.mode)||typeof choice.query!=='string'||!Number.isSafeInteger(choice.serial)||
+  if(choice&&(!['research','custom','analysis'].includes(choice.mode)||typeof choice.query!=='string'||!Number.isSafeInteger(choice.serial)||
     !Array.isArray(choice.resources)||!choice.resources.every(x=>typeof x==='string')))return;
-  return {key,timing,choice:choice?{mode:choice.mode,resources:choice.resources,query:choice.query,serial:choice.serial,confirmed:true as const,share:false}:undefined};
+  return {key,timing,choice:choice?{...(choice.compute?{compute:{...choice.compute,local:false}}:{}),mode:choice.mode,resources:choice.resources,query:choice.query,serial:choice.serial,confirmed:true as const,share:false}:undefined};
  }catch{return;}
 }
 export function useMarketNotice(workspaceId:string|undefined,mail:AgentMail,recipient:string,fixed:boolean,priority:string,
@@ -136,7 +136,7 @@ export function useMarketNotice(workspaceId:string|undefined,mail:AgentMail,reci
  const permissions=usePermissions(device?.access,target?.tool??undefined,()=>{allow(false);accept(false);},initial?.choice);
  const choice=permissions.value;
  const snapshot=selected.startsWith('mini:')?JSON.stringify({key:selected,timing:timing.draft,
-  choice:choice?{mode:choice.mode,resources:choice.resources,query:choice.query,serial:choice.serial}:undefined}):'';
+  choice:choice?{...(choice.compute?{compute:{...choice.compute,local:false}}:{}),mode:choice.mode,resources:choice.resources,query:choice.query,serial:choice.serial}:undefined}):'';
  useEffect(()=>{if(snapshot!==raw)save(snapshot);},[snapshot]);
  function reset(key?:string){if(key!==undefined){permissions.reset();select(key);timing.reset();}remind(false);allow(false);accept(false);}
  const badTime=notify&&!!target?.tool&&timing.invalid;
@@ -178,7 +178,7 @@ export function useMarketNotice(workspaceId:string|undefined,mail:AgentMail,reci
  return {request,invalid,reset,address,panel};
 }
 
-export function PermissionRequest({workspaceId,job,notice,disabled}:{workspaceId:string;job:string;notice:string;disabled:boolean}){
+export function PermissionRequest({workspaceId,job,notice,disabled,release}:{workspaceId:string;job:string;notice:string;disabled:boolean;release:boolean}){
  const {device,busy,run,error}=useDevice(workspaceId);
  const pending=device?.access?.pending.find(q=>q.job===job&&q.notice===notice);
  useEffect(()=>{
@@ -187,9 +187,19 @@ export function PermissionRequest({workspaceId,job,notice,disabled}:{workspaceId
  },[workspaceId,notice]);
  const row=device?.access?.catalog.resources.find(r=>r.id===pending?.resource);
  return <div className="am-access">
-  <button className="text-link" disabled={busy||disabled||!device} onClick={()=>void run({action:'pollAccess',job})}>查看权限申请</button>
+  {!release&&<button className="text-link" disabled={busy||disabled||!device} onClick={()=>void run({action:'pollAccess',job})}>查看权限申请</button>}
+  {release&&<>
+   <button className="text-link" disabled={busy||disabled||!device} onClick={()=>void run({action:'pollFile',job,notice})}>核对单件申请</button>
+   {device?.access?.releases?.filter(r=>r.offer.notice===notice&&r.offer.job===job).map(({offer:q,state})=><div className="callout" key={q.request}>
+    <strong>单件放行 · {q.final?'最终':'阶段'} · 版本 {q.sequence} · {q.type} · {q.size} 字节</strong>
+    <p>SHA-256 {q.sha} · 私有市场成员可读 · {q.audience}</p>
+    <p>有效至 {time(new Date(q.until).toISOString())}。仅此文件，接收后另行验收，不授权重新执行。</p>
+    {state==='pending'?[true,false].map(allow=><button className="btn secondary small" key={String(allow)} disabled={busy||disabled||Date.now()>=q.until}
+     onClick={()=>void run({action:'decideFile',selection:q.request,job,notice,allow})}>{allow?'允许此文件':'拒绝此文件'}</button>):state==='sent'?'市场交付已核对，请在原交接查看接收和验收状态':state==='allowed'?'已允许，等待接单端发送':state==='declined'?'已拒绝':'决定待核'}
+   </div>)}
+  </>}
   {error&&<p role="alert">{error}</p>}
-  {pending&&row?<div className="callout warning">
+  {release?null:pending&&row?<div className="callout warning">
    <strong>Mac mini · {pending.tool} 申请增加 · {row.label}</strong><p>{pending.reason}</p>
    <p>允许本轮模型读取，{pending.share?'报告可回传私有市场':'报告只留 Mini'}。拒绝后仅按原范围执行或受阻。截止 {time(new Date(pending.until).toISOString())}，不延长执行时间。</p>
    <div className="am-row">{[true,false].map(allow=><button disabled={disabled||busy} className="btn secondary small" key={String(allow)}

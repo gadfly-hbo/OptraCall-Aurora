@@ -29,7 +29,7 @@ function fixture(t:import('node:test').TestContext){
   files:[{name:'input.txt',sizeBytes:1,base64:'NQ==',sha256:digest('5')}]});
  const publish=(target:number|null=null)=>ch.append({contract,job,operation:randomUUID(),handoff,kind:'publish',attempt:0,target,message:'sample',digest:digest(source)},anchor,source);
  const agent=(name='one')=>marketAgent(ch,join(root,name),time);
- return {job,rows,agent,ch,publish,payloads,source,advance:(ms=86400001)=>{now+=ms;}};
+ return {root,job,rows,agent,ch,publish,payloads,source,advance:(ms=86400001)=>{now+=ms;}};
 }
 test('agent discovery checks activation, active target and signature',async t=>{
  const f=fixture(t),a=f.agent();const head=await f.publish(31);
@@ -228,4 +228,69 @@ test('a job-scoped app may only take the named signed directed offer',async t=>{
  await assert.rejects(w.act('external','claim',f.job,head));
  ch.scopedJob=f.job;
  assert.equal((await w.act('external','claim',f.job,head)).owned,true);
+});
+
+import {releaseFile,type Exportable} from '../../src/server/agent-mail-release.ts';
+import type {FileRelease} from '../../src/shared/agent-mail-access.ts';
+
+test('S67 missed first expiry, refusal, release, acknowledgment loss and reopen do not revive the worker',async t=>{
+ const f=fixture(t),a=f.agent('agent-mail-market'),job=f.job;
+ const claim=await a.act('codex','claim',job,await f.publish(31));
+ const start=await a.act('codex','start',job,claim.head);
+ const {head}=await a.act('codex','blocked',job,start.head,'local');
+ const notice=randomUUID(),report:Exportable={id:randomUUID(),notice,name:'result.md',target:randomUUID(),size:1,
+  stage:true,sha:digest('A'),at:new Date().toISOString(),retained:{tool:'codex',job,head,notice}};
+ const mini:FileRelease[]=[],book:FileRelease[]=[],mail=new Map<string,object>();
+ let lostDecision=false;
+ let audience='private · @owner',value='A';
+ const ch={...f.ch,async audience(){return audience;},async append(event:MarketEvent,parent:string,data?:string,before?:()=>void){
+  before?.();return f.ch.append(event,parent,data);
+ }};
+ const command=(rows:FileRelease[],action:string,choice:Record<string,unknown>={})=>releaseFile(f.root,ch,{
+  book:rows===book,rows,reports:rows===book?[]:[report],guard(){},save(){},bytes:()=>Buffer.from(value),
+  async send(k,id,v){mail.set(k+id,structuredClone(v));if(lostDecision&&k==='oneDecision')throw Error('lost decision');},async read<T>(k:string,id:string){return structuredClone(mail.get(k+id)) as T;}
+ },{action,job,notice,...choice});
+ async function request(){
+  await command(mini,'inspectFile',{selection:report.id});
+  const selection=mini.at(-1)!.offer.request;
+  await command(mini,'requestFile',{selection,confirmed:true});return selection;
+ }
+ await request();mini[0]!.offer.until=0;
+ const first=await request();
+ await command(book,'pollFile');assert.equal(book[0]?.offer.sequence,2);
+ await command(book,'decideFile',{selection:first,allow:false});
+ await command(mini,'sendFile',{selection:first});assert.equal(mini.at(-1)?.state,'declined');
+ const selection=await request();await command(book,'pollFile');lostDecision=true;
+ await assert.rejects(command(book,'decideFile',{selection,allow:true}),/lost decision/);
+ assert.equal(book.at(-1)?.state,'approving');
+ value='B';await assert.rejects(command(mini,'sendFile',{selection}));
+ value='A';audience+=' @new';await assert.rejects(command(mini,'sendFile',{selection}));
+ audience='private · @owner';assert.equal(f.rows.at(-1)?.sha,head);
+ const append=ch.append;ch.append=async(...args)=>{await append(...args);throw Error('lost');};
+ await assert.rejects(command(mini,'sendFile',{selection}));assert.equal(mini.at(-1)?.state,'sending');
+ const receipt=f.rows.at(-1)!,original=structuredClone(receipt);
+ receipt.event.digest=digest('wrong');
+ await assert.rejects(command(mini,'sendFile',{selection}));
+ await assert.rejects(command(book,'pollFile'));
+ receipt.event.digest=original.event.digest;
+ const data=f.payloads.get(receipt.sha)!;
+ f.payloads.set(receipt.sha,'wrong');
+ await assert.rejects(command(mini,'sendFile',{selection}));
+ f.payloads.set(receipt.sha,data);
+ receipt.parent='b'.repeat(40);await assert.rejects(command(mini,'sendFile',{selection}));
+ receipt.parent=original.parent;
+ assert.equal(mini.at(-1)?.state,'sending');
+ await command(structuredClone(mini),'sendFile',{selection});
+ await command(mini,'sendFile',{selection});
+ assert.equal(mini.at(-1)?.state,'sent');
+ assert.deepEqual(f.rows.map(r=>r.event.kind),['publish','claim','start','blocked','deliver']);
+ const body=JSON.parse(f.payloads.get(f.rows.at(-1)!.sha)!);
+ assert.equal(body.files.length,1);assert.equal(body.files[0].base64,'QQ==');
+ ch.append=append;lostDecision=false;report.sha=digest('B');value='B';
+ const second=await request();await command(book,'pollFile');
+ assert.equal(book.at(-2)?.state,'sent');assert.equal(book.at(-1)?.offer.request,second);
+ await command(book,'decideFile',{selection:second,allow:true});
+ await command(mini,'sendFile',{selection:second});
+ mail.clear();await command(book,'pollFile');
+ assert.equal(book.at(-1)?.state,'sent');assert.equal(f.rows.length,6);
 });
