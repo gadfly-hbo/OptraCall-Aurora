@@ -147,3 +147,15 @@ test('A06 identity fails closed for missing, empty, foreign, linked and non-file
  t.mock.method(posix,'getuid',()=>uid+1);
  assert.throws(()=>macMiniIdentity('codex'),/MINI_LOGIN/);
 });
+
+test('P53 Codex enhanced session fails closed without its exact bundled helper',{skip:process.platform!=='darwin'},async t=>{
+ const work=mkdtempSync(join(realpathSync(tmpdir()),'mini-host-'));
+ t.after(()=>rmSync(work,{recursive:true,force:true}));
+ const authFile=join(work,'fixture');writeFileSync(authFile,'{}');
+ const adapter=macMiniTool('codex',{executable:'/bin/false',sha256:'',authFile,hosts:['example.invalid'],verify(){},
+  session:{guard(){},tools:[]}});
+ await assert.rejects(async()=>{
+  const cmd=await adapter.open(work);
+  await cmd.close();
+ });
+});

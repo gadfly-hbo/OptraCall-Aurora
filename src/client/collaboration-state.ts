@@ -58,6 +58,7 @@ export function useCollaborationDraft<T extends CollaborationInput>(actorId:stri
  if('localChannel' in initial&&v.record(x)){
   if(!('localChannel' in x))x.localChannel='manual';
   if(!['manual','copy','open','directed','direct','invite'].includes(String(x.localChannel)))throw Error();
+  if('executionDraft' in initial&&!('executionDraft' in x))x.executionDraft='';
   if(!('mailKey' in x))Object.assign(x,{mailKey:'',mailRevision:0,inviteLine:''});
   if(x.localChannel==='direct'||x.localChannel==='invite')Object.assign(x,{contentIds:[],referenceKeys:[]});
  }

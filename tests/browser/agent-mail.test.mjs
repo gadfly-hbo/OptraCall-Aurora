@@ -297,7 +297,7 @@ async function marketFixture(t){
   }
   return r.fulfill({json:state});
  });
- return {...f,state,deviceWrites,published};
+ return {...f,state,deviceWrites,published,threads};
 }
 test('A01 默认关闭，配对后明确启用单一工具、暂停和解除（合成设备接口）',async t=>{
  const {page,button,origin,state,deviceWrites}=await marketFixture(t);
@@ -592,4 +592,100 @@ test('Q02 本机时区拒绝夏令时跳过和重复的分钟，接受明确的�
   assert.match(await page.locator('.am-schedule').innerText(),/GMT-/);
   await page.keyboard.press('Escape');
  }
+});
+
+test('P52 单次授权与市场接收分开，资源、查询和工具变更清授权',async t=>{
+ const {page,open,state}=await marketFixture(t);
+ const resource={kind:'mdn',label:'技术文档',id:crypto.randomUUID(),enabled:true,revision:crypto.randomUUID()};
+ state.access={ready:true,requested:true,pending:[],history:[],message:'',catalog:{resources:[resource],at:Date.now(),serial:1,tools:['codex','qoder']}};
+ await open();
+ await page.locator('[name=handoffChannel]').selectOption('directed');
+ const who=page.getByLabel('市场协作对象',{exact:true});
+ await who.selectOption('mini:codex');
+ const mode=page.getByLabel('任务模式',{exact:true});
+ assert.equal(await mode.inputValue(),'basic');
+ await page.locator('.am-schedule summary').click();
+ await mode.selectOption('research');
+ const exec=page.getByLabel(/允许 Mac mini 自动领取并用/),recv=page.getByLabel('自动接收本轮交付',{exact:true});
+ await page.getByLabel('发布成功后发送邮件提醒').check();
+ assert(await exec.isDisabled());
+ await page.getByLabel(/技术文档/).check();
+ const query=page.getByLabel('公开查询词',{exact:true});
+ await query.fill('AbortSignal');
+ const share=page.getByLabel(/允许回传核准成果/);assert(!await share.isChecked());await share.check();
+ await exec.check();await recv.check();await query.fill('AbortController');
+ assert(!await exec.isChecked()&&!await recv.isChecked());
+ assert(!await share.isChecked());await share.check();await exec.check();await share.uncheck();
+ assert(!await exec.isChecked());await exec.check();assert(await recv.isDisabled());
+ await who.selectOption('mini:qoder');
+ assert(!await exec.isChecked()&&await exec.isDisabled());
+ assert.equal(await mode.inputValue(),'basic');
+});
+
+test('P52 Esc retains non-authorizing choices only and permits a reminder without delegated tools',async t=>{
+ const {page,state,open,button,published}=await marketFixture(t);
+ const resource={kind:'mdn',label:'技术文档',id:crypto.randomUUID(),enabled:true,revision:crypto.randomUUID()};
+ state.access={ready:true,requested:true,pending:[],history:[],message:'',catalog:{resources:[resource],at:Date.now(),serial:1,tools:['codex','qoder']}};
+ await open();
+ await page.locator('[name=handoffChannel]').selectOption('directed');
+ const who=page.getByLabel('市场协作对象',{exact:true});
+ await who.selectOption('mini:qoder');
+ const config=page.locator('.am-schedule summary'),mode=page.getByLabel('任务模式',{exact:true});
+ await config.click();
+ await mode.selectOption('research');
+ await page.getByLabel(/技术文档/).check();
+ const query=page.getByLabel('公开查询词',{exact:true}),time=page.getByLabel('执行时长上限',{exact:true});
+ await query.fill('AbortSignal');await time.selectOption('240');
+ const notice=page.getByLabel('发布成功后发送邮件提醒'),share=page.getByLabel(/允许回传核准成果/);
+ const exec=page.getByLabel(/允许 Mac mini 自动领取并用/),receive=page.getByLabel('自动接收本轮交付',{exact:true});
+ await share.check();await notice.check();await exec.check();await receive.check();
+ await page.keyboard.press('Escape');await open();await who.locator('option[value="mini:qoder"]').waitFor({state:'attached'});
+ assert.equal(await who.inputValue(),'mini:qoder');await config.click();
+ assert.equal(await mode.inputValue(),'research');assert.equal(await query.inputValue(),'AbortSignal');assert.equal(await time.inputValue(),'240');
+ for(const x of [notice,share,exec,receive])assert(!await x.isChecked());
+ await notice.check();
+ await page.getByText(/准确正文、/).first().waitFor();
+ const warn=page.locator('[name=requirementsConfirmed]');if(await warn.count())await warn.check();
+ await button('发送 / 发布到市场').click();await page.getByRole('dialog').waitFor({state:'hidden'});
+ assert.equal(published.length,1);assert.equal(published[0].mail.execute,false);
+ assert(!('access' in published[0].mail)&&!('schedule' in published[0].mail)&&!('executionDraft' in published[0].input));
+});
+
+test('P51 P55 selected resource and report references pass the real common request parser',async t=>{
+ const {page,state,origin,button,deviceWrites}=await marketFixture(t);
+ const resource={kind:'mdn',label:'技术文档',id:crypto.randomUUID(),enabled:true,revision:crypto.randomUUID()};
+ const report={id:crypto.randomUUID(),name:'测试.md',at:new Date().toISOString(),size:3,sha:'A'.repeat(64),stage:false};
+ Object.assign(state,{role:'mini',access:{reports:[report],ready:true,requested:true,pending:[],history:[],message:'',catalog:{resources:[resource],at:Date.now(),serial:1,tools:['qoder']}}});
+ await page.goto(origin+'/mail');await button('设置').click();await button('外部协作').click();
+ const panel=page.locator('details.am-access');await panel.locator('summary').first().click();
+ await panel.getByRole('button',{name:'停用',exact:true}).click();
+ await panel.locator('details summary').filter({hasText:'本机报告'}).click();
+ await panel.getByRole('button',{name:'在本机核对原文'}).click();
+ await panel.getByText(/原件已变化/).waitFor();
+ assert.deepEqual(deviceWrites.map(x=>x.action),['toggleSource','report']);
+ for(const data of deviceWrites){
+  // The actual trial Host is unpaired. It must reject at device authorization, not request parsing.
+  const response=await page.request.post(origin+'/api/agent-mail/device',{headers:{Origin:origin,'X-Aurora-Request':'1'},data});
+  assert.equal((await response.json()).error.code,'MAIL_UNAVAILABLE');
+  assert.equal(data.selection,data.action==='report'?report.id:resource.id);
+ }
+});
+
+test('P56 both choices from the dispatch page reach device authorization through the real HTTP parser',async t=>{
+ const {page,origin,item,button,state,deviceWrites,threads}=await marketFixture(t);
+ const notice=crypto.randomUUID(),request=crypto.randomUUID();
+ const resources=['mdn','web'].map(kind=>({kind,label:kind,id:crypto.randomUUID(),enabled:true,revision:crypto.randomUUID()}));
+ const pending=[{title:'标准资料调研',tool:'qoder',share:false,sequence:1,notice,job:item.id,request,resource:resources[1].id,reason:'需第二来源',serial:5,until:Date.now()+90000}];
+ state.access={ready:true,requested:true,pending,history:[],message:'',catalog:{resources,at:Date.now(),serial:5,tools:['qoder']}};
+ threads.push({key:notice,code:'校验',entries:[],contact:{type:'agent',key:'mini',rev:0,github:'worker',enabled:true,preferred:false,name:'Mac mini',email:'worker@example.org'},mode:'notice',handoffId:null,status:'已发出',hosting:{authorization:notice,expiresAt:Date.now()+360000,minutes:120,priority:'normal',stage:'已领取',timed:false,access:{mode:'research',serial:5,resources:[resources[0].id],query:'AbortSignal',confirmed:true,share:false}}});
+ await page.goto(origin+'/tasks/'+item.id+'?tab=dispatch');
+ for(const allow of [true,false]){
+  const posted=page.waitForRequest(r=>r.url().endsWith('/agent-mail/device')&&r.method()==='POST');
+  await button(allow?'允许本次':'拒绝').click();
+  const data=(await posted).postDataJSON();
+  assert.deepEqual([data.action,data.selection,data.allow],['decide',request,allow]);
+  const response=await page.request.post(origin+'/api/agent-mail/device',{headers:{Origin:origin,'X-Aurora-Request':'1'},data});
+  assert.equal((await response.json()).error.code,'MAIL_UNAVAILABLE');
+ }
+ assert.equal(deviceWrites.length,2);
 });

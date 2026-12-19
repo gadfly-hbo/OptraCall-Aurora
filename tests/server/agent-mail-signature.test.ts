@@ -220,3 +220,15 @@ test('Q02 Q03 Q06 long execution remains verifiable after a short absolute deadl
  const list=[{confirmedAt:2,authorizationId:'a'},{confirmedAt:1,authorizationId:'c'},{confirmedAt:1,authorizationId:'b'}];
  assert.deepEqual(list.sort(compareJobs).map(v=>v.authorizationId),['b','c','a']);
 });
+
+test('P52 only a v3 envelope can bind enhanced task permissions',async()=>{
+ const {validateMarketSeal}=await import('../../src/server/market-store.ts');
+ const plan={priority:'normal' as const,runMinutes:30,access:'A'.repeat(256)};
+ const {row,packet,grant}=publication('qoder',{expiresAt:instant+3600000,plan});
+ const seal=JSON.parse(packet);
+ assert.equal(seal.mailAuthorization.v,3);
+ assert.deepEqual(grant.plan,plan);
+ for(const fields of [{v:2},{v:1},{plan:{priority:'normal',runMinutes:30}}]){
+  assert.throws(()=>validateMarketSeal({...seal,mailAuthorization:{...seal.mailAuthorization,...fields}},row.event,route.anchor,route));
+ }
+});

@@ -13,7 +13,7 @@ type Seal=(data:string,claim:string,startedAt:number,endedAt:number)=>string;
 // The Host has already verified the device signature, exact grant, mailbox and local policy.
 // Check again against the signed job, including immediately before each conditional write.
 export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnType<typeof miniRunner>,
- grant:Authorization,check:()=>Promise<void>,signal:AbortSignal,sign:Seal,beforeWrite?:(kind:string)=>void,beforeReserve?:()=>void,unclaimed?:(claimed?:boolean)=>void){
+ grant:Authorization,check:()=>Promise<void>,signal:AbortSignal,sign:Seal,beforeWrite?:(kind:string)=>void,beforeReserve?:()=>void,unclaimed?:(claimed?:boolean)=>void,toolStatus?:()=>string){
  const a=Object.freeze({...grant});
  const {job,tool,handoff,head}=a,{publisher,anchor}=ch.connection,actor=ch.actor?.id??publisher;
  const current=async(starting=false)=>{
@@ -164,9 +164,12 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
    observed.head===latest.head&&observed.questions.length?'有要求待澄清，已暂停自动执行，请在原任务核对。':
    control?.kind==='paused'?'已按暂停请求停止本次执行，未自动交付。':
    result?.reason==='timeout'?'执行超时，进程已退出。'+(result.draft?'阶段草稿保留在 Mac mini。':'没有可保留的阶段成果。')+'请人工续办或核实停妥后重新授权。':
+   result?.reason==='local'?'成果已保留在 Mac mini，未授权市场回传。请在接单端核对。':
+   result?.reason==='tool-proof'?'本单工具或交付证据不足，请核对接单端记录。':
    question?'请发单人澄清：'+question:
    result?.status==='exited'?'交付未通过核对，请检查正文、附件清单、大小、摘要和签名。':'自动执行或交付受阻，请核对。';
-  const response=await agent.act(tool,status,job,latest.head,message);
+  const summary=status==='blocked'&&toolStatus?message+' · '+toolStatus():message;
+  const response=await agent.act(tool,status,job,latest.head,summary);
   const receipt=response.events.at(-1)!;
   ensure(receipt.kind===status&&receipt.sha===response.head);
   slot.release();

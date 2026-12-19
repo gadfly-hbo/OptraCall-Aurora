@@ -10,10 +10,12 @@ export type MiniAuthorization=Readonly<{
 }>;
 export type MiniStart=Readonly<{job:string;head:string;until:number;input:string;digest:string}>;
 export type MiniCommand={
- executable:string;args:string[];proxy?:string;close:()=>Promise<void>;
+ executable:string;args:string[];proxy?:string;session?:string;bind?:(live:()=>boolean)=>void;close:()=>Promise<void>;
 };
 export type MiniResult={status:'exited'|'stopped'|'unknown';startedAt:number;endedAt:number;text?:string;reason?:string;draft?:string};
 export type MiniTool={
+ instructions?:string;
+ process?:(text:string)=>string|null;
  open:(work:string)=>Promise<MiniCommand>;
  verify:(grant:MiniAuthorization)=>void;
 };
@@ -45,7 +47,7 @@ export function miniRunner(root:string,tools:Partial<Record<MiniAuthorization['t
   const {job,tool,authorizationId,confirmedAt,expiresAt}=grant;
   const auth=Object.freeze({job,tool,authorizationId,confirmedAt,expiresAt,...(grant.plan?{plan:Object.freeze({...grant.plan})}:{})});
   const adapter=(tool==='codex'||tool==='qoder')&&Object.hasOwn(tools,tool)?tools[tool]:undefined;
-  if(!adapter||!job||!authorizationId)throw Error('MINI_DISABLED');
+  if(!adapter||!job||!authorizationId||auth.plan?.access&&(!adapter.process||!adapter.instructions))throw Error('MINI_DISABLED');
   function verify(){
    try{if(adapter!.verify(auth)!==undefined)throw Error();}catch{throw Error('MINI_DISABLED');}
    if(!windowOpen(auth))throw Error('MINI_WINDOW');
@@ -79,7 +81,8 @@ export function miniRunner(root:string,tools:Partial<Record<MiniAuthorization['t
     verify();
     if(start.job!==job||!/^[a-f0-9]{40}$/.test(head)||!lease(until)||signal.aborted)throw Error('MINI_START');
     privateDir(input);
-    const raw=readRequest(join(input,'request.json'),sha);
+    const request=readRequest(join(input,'request.json'),sha);
+    const raw=adapter!.instructions?Buffer.concat([Buffer.from(adapter!.instructions+'\n本单内容如下。\n'),request]):request;
     fresh(work,'MINI_REPLAY');created=true;
     for(const name of ['home','tmp','input'])fresh(join(work,name),'MINI_REPLAY');
     writeFileSync(join(work,'input/request.json'),raw,{mode:0o400,flag:'wx'});
@@ -98,6 +101,14 @@ export function miniRunner(root:string,tools:Partial<Record<MiniAuthorization['t
       settled=false;record(dir,'withheld',launch);settled=true;
      }
      throw error;
+    }
+    if(adapter!.process&&result.status==='exited'){
+     const {startedAt,endedAt}=result;
+     try{
+      if(signal.aborted||!result.text||!lease(await checkLease(watch))||signal.aborted)throw Error('STOPPED');
+      const text=adapter!.process(result.text);
+      result=text?{status:'exited',text,startedAt,endedAt}:{status:'stopped',reason:'local',startedAt,endedAt};
+     }catch{result={status:'stopped',reason:'tool-proof',startedAt,endedAt};}
     }
     const {status,startedAt,endedAt}=result;
     record(dir,'exit',{status,startedAt,endedAt,reason:result.reason,...(result.draft?{draft:result.draft}:{})});
@@ -153,6 +164,8 @@ async function supervise(command:MiniCommand,dir:string,work:string,raw:Buffer,s
  until:number,watch:()=>Promise<number>,auth:MiniAuthorization,check:()=>void,beforeSpawn:()=>void):Promise<MiniResult>{
  const home=join(work,'home'),proxy=command.proxy;
  const env={PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8',HOME:home,CODEX_HOME:join(home,'.codex'),TMPDIR:join(work,'tmp'),
+  ...(command.session!==undefined?{NO_PROXY:'127.0.0.1,localhost',no_proxy:'127.0.0.1,localhost',
+   ...(command.session?{AURORA_TOOL_SESSION:command.session}:{})}:{}),
   ...(proxy?{SSL_CERT_FILE:'/private/etc/ssl/cert.pem',...(auth.tool==='codex'?{CODEX_CA_CERTIFICATE:'/private/etc/ssl/cert.pem'}:{}),HTTP_PROXY:proxy,HTTPS_PROXY:proxy,http_proxy:proxy,https_proxy:proxy}:{})};
  const startedAt=Date.now(),tick=performance.now();
  if(signal.aborted||!windowOpen(auth)||!lease(until))throw Error('MINI_START');
@@ -173,6 +186,7 @@ async function supervise(command:MiniCommand,dir:string,work:string,raw:Buffer,s
  let stopped=false,bytes=0,closed=false,exit:number|null=null;
  const timedOut=()=>Date.now()-startedAt>=budget(auth.plan)||performance.now()-tick>=budget(auth.plan);
  const live=()=>lease(until)&&!signal.aborted&&Date.now()>=startedAt&&!timedOut();
+ command.bind?.(()=>!closed&&!revoked&&!stopped&&live());
  let finish!:()=>void,killTimeout:NodeJS.Timeout|undefined;
  const done=new Promise<void>(resolve=>{finish=resolve;});
  function stop(){
