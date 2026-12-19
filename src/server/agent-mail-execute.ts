@@ -191,7 +191,7 @@ function markedText(text:string):Output{
   kind:line[1]?'stage':'final',body:text.slice(line[0].length),files:[]};
 }
 
-function parseDelivery(text:string){
+export function parseDelivery(text:string){
  // Only a complete, explicit packet can name files. Malformed declarations never fall back to text.
  const marker=text.replace(/\\u([0-9a-f]{4})/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)));
  const structured=/["']contract["']\s*:\s*["']\s*aurora\.delivery\b/i.test(marker)||

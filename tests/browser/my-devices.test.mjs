@@ -1,0 +1,41 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,realpathSync,rmSync} from 'node:fs';
+import {randomUUID} from 'node:crypto';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {chromium} from 'playwright';
+import {startLocalHost} from '../../src/server/local-host.ts';
+
+test('D12/D16 device selection clears files, Esc never sends, existing external form remains',async t=>{
+ const dir=mkdtempSync(join(realpathSync(tmpdir()),'aurora-direct-ui-'));
+ const h=await startLocalHost({dataDir:dir,port:0,cloudEnvironment:{},modelEnvironment:{}});
+ let browser;
+ t.after(async()=>{await browser?.close();await h.close();rmSync(dir,{recursive:true,force:true});});
+ const w=h.workspace.id;
+ const task=h.management.createTask({workspaceId:w,operationId:randomUUID(),name:'区域销售核对',initialBrief:{body:'请核对并交付汇总。',references:[],providedBy:''}});
+ browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE});
+ const p=await browser.newPage({viewport:{width:390,height:844}});
+ const button=name=>p.getByRole('button',{name,exact:true}).first();
+ const actions=[];
+ await p.route('**/api/my-devices',async route=>{
+  actions.push(route.request().postDataJSON().action);
+  await route.fulfill({json:{jobs:[],peers:[{key:'test',name:'书房',receiver:false,agents:['codex','qoder'],online:false,paused:false}],issue:''}});
+ });
+ await p.goto(h.origin+'/tasks/'+task.id+'?tab=dispatch');
+ await button('外发任务').click();
+ await button('我的设备').click();
+ const select=p.locator('dialog .dv select').first();
+ await select.selectOption({index:1});
+ await p.getByLabel('添加文件').setInputFiles({name:'销售.csv',mimeType:'text/csv',buffer:Buffer.from('x,y\n1,2\n')});
+ await button('移除').waitFor();
+ assert.ok(await button('上线后发送并执行').isEnabled());
+ await select.selectOption({index:2});
+ assert.equal(await button('移除').count(),0);
+ await button('外部协作').click();
+ await p.locator('[name=handoffChannel]').first().waitFor();
+ await p.keyboard.press('Escape');
+ await p.locator('dialog[open]').waitFor({state:'hidden'});
+ assert.deepEqual([...new Set(actions)],['view']);
+ assert.equal(h.management.collaboration.view(w,task.id).handoffs.length,0);
+});

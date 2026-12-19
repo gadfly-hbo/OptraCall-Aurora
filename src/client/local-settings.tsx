@@ -1,3 +1,4 @@
+import {DeviceSettings} from './my-devices.tsx';
 import {MailDeviceSettings} from './agent-mail-device.tsx';
 import {MailSettings,useAgentMail} from './agent-mail.tsx';
 import {WorkspaceBackup,HistoryBoundary} from './workspace-backup.tsx';
@@ -14,8 +15,8 @@ import {ManagementClientError} from './management-api.ts';
 import type {Theme} from './device-preferences.ts';
 import {Icon} from './ui.tsx';
 
-const sections=['AI 辅助','外部协作','知识云连接','本地数据'] as const;
-const icons=['sparkle','send','globe','archive'] as const;
+const sections=['AI 辅助','外部协作','知识云连接','本地数据','我的设备'] as const;
+const icons=['sparkle','send','globe','archive','send'] as const;
 type Fields={changedAssistant:boolean;changedRecipient:boolean;changedChannel:boolean};
 type Pending=SaveSettings&Fields;
 function changes(values:LocalValues,base:LocalSettings):Fields{
@@ -238,6 +239,7 @@ export function SettingsPage({workspace,actor,theme,appearance}:Props){
      <MarketSettings w={w} a={a} channel={market}/>
      <MailDeviceSettings key={w+a+'device'+(mail.view?.from??'')} workspaceId={w} mail={mail}/>
     </Card></>}
+   {section===4&&<DeviceSettings/>}
    {section===2&&<CloudSettings key={w+a} w={w} a={a}/>}
    {section===3&&<>
     <Card title="本地保存与范围" intro={'当前工作空间 · '+workspace.name}>

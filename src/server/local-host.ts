@@ -1,3 +1,4 @@
+import {deviceHost} from './device-host.ts';
 import {backupHttp,backupRoute} from './backup-http.ts';
 import {mailWake} from './agent-mail-launch.ts';
 import {agentMailHost} from './agent-mail-http.ts';
@@ -97,7 +98,8 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
     const packages=store.packagesForActor(actor),handlePackages=createKnowledgePackageHttp(packages,store.workspace.id,receptions);
     const mail=agentMailHost(management,contents,store.mailForActor(actor),store.workspace.id,actor.id,store.rootDir,store.dataDir,options.cloudEnvironment??process.env,options.mailTransport);
     const market=marketHost(management.market,store.workspace.id,actor.id,options.cloudEnvironment??process.env,dataDir,mail);
-    return {store,management,mail,market,cloud,pi,semantic,contents,handlePackages};
+    const devices=deviceHost(store.rootDir,store.dataDir,store.workspace.id,management,contents,mail);
+    return {store,management,mail,devices,market,cloud,pi,semantic,contents,handlePackages};
    }catch(error){store.close();throw error;}
   }
   let runtime=mount(dataDir);
@@ -119,14 +121,14 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   let requests=0,exclusive=false,stopping=false;
   let token=generation(root).token;
   function switchTo(path:string,id:string){
-   if(stopping||requests!==1)throw Error('Busy');
+   if(stopping||requests!==1||runtime.devices.busy())throw Error('Busy');
    const next=mount(path),old=runtime;
    let durable:boolean;
    try{
     if(next.store.workspace.id!==old.store.workspace.id)throw Error('Workspace changed');
     durable=activate(root,old.store.dataDir,id);
    }catch(error){next.store.close();throw error;}
-   old.mail.close();runtime=next;token=id;
+   old.mail.close();void old.devices.close();runtime=next;runtime.devices.start();token=id;
    void runtime.mail.connect(schedule);
    void Promise.allSettled([old.semantic.close(),old.pi.close()]).then(results=>{
     if(results.some(r=>r.status==='rejected'))console.warn('Prior workspace cleanup incomplete.');
@@ -166,6 +168,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
         await backup(request,response,{dir:store.dataDir,actor,w:store.workspace.id,pi:pi.backup,switchTo});
         return;
       }
+      if(await runtime.devices.handle(request,response))return;
       if(await runtime.mail.handle(request,response))return;
       if(await market(request,response))return;
       if(await cloud.handle(request,response))return;
@@ -256,6 +259,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
   async function schedule(enabled:boolean){
     if(enabled&&!stopping)await agent.start();else await agent.close();
   }
+  runtime.devices.start();
   await runtime.mail.connect(schedule);
   const mailTimer=setInterval(()=>{if(!runtime.mail.monitorEnabled())wake();},60000);
   mailTimer.unref();
@@ -274,7 +278,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
           for (const socket of sockets) socket.destroy();
         }, 1_000);
         timeout.unref();
-        const drained=Promise.allSettled([semantic.close(),pi.close(),background,agent.close()]);
+        const drained=Promise.allSettled([semantic.close(),pi.close(),background,agent.close(),runtime.devices.close()]);
         server.close(async (error) => {
           clearTimeout(timeout);
           try {

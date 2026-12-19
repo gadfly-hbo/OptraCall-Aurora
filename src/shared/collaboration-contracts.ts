@@ -23,7 +23,7 @@ export type ManualFactKind='copied'|'exported'|'sent'|'resend'|'received'|'accep
  |'declined'|'expired'|'stopped'|'withdrawn'|'progress'|'blocked'|'unblocked'|'paused'|'resumed'|'local_terminated';
 export interface ManualFact {
  id:string;workspaceId:string;taskId:string;handoffId:string;kind:ManualFactKind;revision:number;
- actor:LocalActor;source:'manual'|'local-preparation'|'github';supersedes?:string;
+ actor:LocalActor;source:'manual'|'local-preparation'|'github'|'device';supersedes?:string;
  github?:{actor:number;login:string;sha:string;kind:string;continued:boolean;inheritedFrom?:string};evidence:string;occurredAt:string|null;recordedAt:string;
  materialsProvided:boolean;rightsDisposition:string;priorStateBasis:string;applied:boolean;
 }
