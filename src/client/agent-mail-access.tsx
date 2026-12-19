@@ -1,9 +1,11 @@
+import {emptyPlan,type Approval,type Registration} from '../shared/agent-mail-development.ts';
+import {DevelopmentFields,ProjectRegistration,ProjectReview} from './agent-mail-development.tsx';
 import {useState} from 'react';
 import {type Access,type Compute,type AccessView,type ResourceType,kinds,available,conflict} from '../shared/agent-mail-access.ts';
 import {formatWorkspaceTime as time} from './workspace-time.ts';
 
-export type AccessAction={action:'inspectFile'|'sendFile';selection:string;final?:boolean}|{action:'requestFile';selection:string;confirmed:true}
- |{action:'pollFile';job:string;notice:string}|{action:'decideFile';job:string;notice:string;selection:string;allow:boolean}|{action:'link'|'catalog'|'refreshAccess'}|{action:'addSource';kind:ResourceType;label:string;url:string}
+export type AccessAction={action:'advanceProject';selection:string;phase:string;proof:string;approval:Approval}|{action:'inspectFile'|'sendFile';selection:string;final?:boolean}|{action:'requestFile';selection:string;confirmed:true}
+ |{action:'pollFile'|'pollProject';job:string;notice:string}|{action:'decideFile';job:string;notice:string;selection:string;allow:boolean}|{action:'link'|'catalog'|'refreshAccess'}|{action:'addSource';kind:ResourceType;label:string;url:string;project?:Registration}
  |{action:'toggleSource';selection:string}|{action:'decide';selection:string;allow:boolean}|{action:'pollAccess';job:string};
 export function AccessDirectory({view:v,mini,busy,apply,workspaceId}:{workspaceId:string;view:AccessView;mini:boolean;busy:boolean;apply:(x:AccessAction)=>void}){
  const [kind,setKind]=useState<ResourceType>('mdn'),[label,rename]=useState(''),[url,type]=useState('');
@@ -29,18 +31,20 @@ export function AccessDirectory({view:v,mini,busy,apply,workspaceId}:{workspaceI
    <label className="field">本机资源<select value={kind} onChange={e=>setKind(e.target.value as ResourceType)}>
     {Object.entries(kinds).map(([k,name])=><option key={k} value={k}>{name}</option>)}</select></label>
    <label className="field">资源别名<input maxLength={40} value={label} onChange={e=>rename(e.target.value)}/></label></div>
+   {kind==='project'&&<ProjectRegistration label={label} busy={busy} apply={apply}/>}
    {kind==='guest'&&<p>按单启动独立 Linux，2 核、4 GiB 内存、5 GiB 临时盘。无外网或个人挂载。未安装或校验失败时无法登记。</p>}
    {['dataset','privateData'].includes(kind)&&<p>选择一份不超过 100 KB 的 UTF-8 CSV。明细只在 Mini 计算。{kind==='dataset'?'可按单释放门店 A–D 汇总，每组至少 10 名访客。字段固定为 store,purchased，每行一人，首购值 0 或 1。':'模型和市场均看不到计算结果。'}</p>}
    {kind==='web'&&<label className="field">公开 HTTPS 网址<input type="url" value={url} onChange={e=>type(e.target.value)}/></label>}
    {['folder','file','output'].includes(kind)&&<p>登记时在 Mini 选择专用位置。输入仅支持每份最多 100 KB 的文本，目录至多 20 份。只登记允许所选模型读取的内容。禁止密钥、个人目录或业务原件。</p>}
-   <div className="am-row"><button className="btn secondary small" disabled={busy||!label.trim()||kind==='web'&&!url.trim()}
-    onClick={()=>apply({action:'addSource',kind,label:label.trim(),url:url.trim()})}>登记资源</button>
+   <div className="am-row">{kind!=='project'&&<button className="btn secondary small" disabled={busy||!label.trim()||kind==='web'&&!url.trim()}
+    onClick={()=>apply({action:'addSource',kind,label:label.trim(),url:url.trim()})}>登记资源</button>}
     <button className="btn secondary small" disabled={busy||!c.resources.length} onClick={()=>apply({action:'catalog'})}>发布加密目录</button></div>
   </>:<div className="am-row">
    <button className="btn secondary small" disabled={busy} onClick={()=>apply({action:'link'})}>请求目录</button>
    <button className="btn secondary small" disabled={busy||!v.requested} onClick={()=>apply({action:'refreshAccess'})}>收取目录</button>
   </div>}
   <p role="status">{v.message}</p>
+  {mini&&v.projects?.map(r=><ProjectReview key={r.proof} r={r} busy={busy} apply={apply} workspaceId={workspaceId}/>)}
   {mini&&!!v.reports?.length&&<details><summary>本机报告 · 最近 {v.reports.length} 份</summary>
    {v.reports.map(r=><section key={r.id}><p>{time(r.at)} · {r.stage?'阶段稿':'报告'} · {r.size} 字节</p>
     {r.source&&<p>来源 · {r.source}</p>}<p>{r.name} · SHA-256 {r.sha}</p>
@@ -67,16 +71,19 @@ export function usePermissions(v:AccessView|undefined,tool:string|undefined,revo
  const c=v.catalog;
  const rows=value?available(c,value):[],search=rows.some(x=>x.kind==='mdn'||x.kind==='wiki');
  const issue=value?conflict(c,value,tool):'';
- const compute=value?.compute;
+ const compute=value?.compute,dev=value?.development,project=rows.find(r=>r.project)?.project;
  const defaults:Compute={engine:'python',visibility:'local',local:false};
  const setting=(patch:Partial<Compute>)=>{if(value&&compute)change({...value,compute:{...compute,local:false,...patch}});};
  const panel=<div className="am-access">
   <label className="field">任务模式<select aria-label="任务模式" value={value?.mode??'basic'} onChange={e=>{
    const mode=e.target.value;
-   change(mode==='basic'?undefined:{mode:mode==='research'?'research':mode==='analysis'?'analysis':'custom',...(mode==='analysis'?{compute:defaults}:{}),confirmed:true,share:false,query:'',serial:c.serial,resources:[]});
-  }}><option value="basic">基础处理</option><option value="research">联网调研</option><option value="analysis">数据分析</option><option disabled>软件开发 · v0.7 开放</option><option value="custom">自定义</option></select></label>
+   change(mode==='basic'?undefined:{mode:mode==='research'?'research':mode==='analysis'?'analysis':mode==='development'?'development':'custom',...(mode==='development'?{development:emptyPlan}:{}),...(mode==='analysis'?{compute:defaults}:{}),confirmed:true,share:false,query:'',serial:c.serial,resources:[]});
+  }}><option value="basic">基础处理</option><option value="research">联网调研</option><option value="analysis">数据分析</option><option value="development">软件开发</option><option value="custom">自定义</option></select></label>
   {value&&<>
-   {value.mode==='custom'&&<label className="checkbox-row"><input type="checkbox" checked={!!compute} onChange={e=>{
+   {value.mode==='custom'&&!compute&&<label className="checkbox-row"><input type="checkbox" checked={!!dev} onChange={e=>{
+    const {development:_,...rest}=value;change({...rest,resources:[],query:'',...(e.target.checked?{development:emptyPlan}:{})});
+   }}/>访问工程仓副本</label>}
+   {value.mode==='custom'&&!dev&&<label className="checkbox-row"><input type="checkbox" checked={!!compute} onChange={e=>{
     const {compute:_,...rest}=value;change({...rest,resources:[],query:'',...(e.target.checked?{compute:defaults}:{})});
    }}/>使用隔离终端</label>}
    {compute&&<>
@@ -91,23 +98,26 @@ export function usePermissions(v:AccessView|undefined,tool:string|undefined,revo
    </>}
    <strong>本次资源 · 目录 r{c.serial}</strong>
    {!c.resources.length&&<p>请先前往设置 → 外部协作 → 可用资源与权限，收取 Mini 目录。</p>}
-   {c.resources.filter(r=>compute?['dataset','privateData','file','folder','guest','output'].includes(r.kind):!['dataset','privateData','guest'].includes(r.kind)).map(r=><label key={r.id} className="checkbox-row"><input type="checkbox"
-    disabled={!r.enabled||value.mode==='research'&&['file','folder'].includes(r.kind)||r.kind==='output'&&rows.some(x=>x.kind==='output'&&x.id!==r.id)}
+   {c.resources.filter(r=>dev?['guest','project'].includes(r.kind):compute?['dataset','privateData','file','folder','guest','output'].includes(r.kind):!['dataset','privateData','guest','project'].includes(r.kind)).map(r=><label key={r.id} className="checkbox-row"><input type="checkbox"
+    disabled={!r.enabled||!!dev&&rows.some(x=>x.kind===r.kind&&x.id!==r.id)||value.mode==='research'&&['file','folder'].includes(r.kind)||r.kind==='output'&&rows.some(x=>x.kind==='output'&&x.id!==r.id)}
     checked={value.resources.includes(r.id)} onChange={e=>{
      const resources=e.target.checked?[...value.resources,r.id]:value.resources.filter(x=>x!==r.id);
-     change({...value,...(compute?{compute:{...compute,local:false}}:{}),resources,query:c.resources.some(x=>resources.includes(x.id)&&['mdn','wiki'].includes(x.kind))?value.query:''});
+     const base=c.resources.find(x=>resources.includes(x.id)&&x.project)?.project?.base??'';
+     change({...value,...(dev?{development:{...emptyPlan,base}}:{}),...(compute?{compute:{...compute,local:false}}:{}),resources,query:c.resources.some(x=>resources.includes(x.id)&&['mdn','wiki'].includes(x.kind))?value.query:''});
     }}/>{r.label} · {kinds[r.kind]}{r.enabled?'':'（已停用）'}</label>)}
+   {dev&&project&&<DevelopmentFields p={project} d={dev} change={development=>change({...value,development})}/>}
    {search&&<label className="field">公开查询词<input aria-label="公开查询词" maxLength={100} value={value.query} onChange={e=>change({...value,query:e.target.value})}/></label>}
    {compute&&<label className="checkbox-row"><input type="checkbox" checked={compute.local} onChange={e=>setting({local:e.target.checked})}/>允许本轮在隔离环境计算，只读所选 CSV</label>}
    {compute&&compute.visibility!=='aggregate'&&<small>成果留在 Mini，脚本产物须逐件核对并另行放行。</small>}
-   <label className="checkbox-row"><input type="checkbox" disabled={!!compute&&compute.visibility!=='aggregate'} checked={value.share} onChange={e=>change({...value,share:e.target.checked},true)}/>允许回传核准成果至私有市场{compute?'（仅固定汇总 CSV）':''}</label>
+   <label className="checkbox-row"><input type="checkbox" disabled={!!compute&&compute.visibility!=='aggregate'} checked={value.share} onChange={e=>change({...value,share:e.target.checked},true)}/>允许回传核准成果至私有市场{dev?'（仅工程摘要、提交与获准链接，配对邮箱另收加密进展）':compute?'（仅固定汇总 CSV）':''}</label>
    {issue&&<p role="alert">{issue}</p>}
    <small>只发提醒不授予工具权限。</small>
   </>}
  </div>;
  const summary=value&&<div className="am-access-summary">
   <p>允许操作　{rows.map(r=>r.label+'（'+kinds[r.kind]+'）').join('、')||'尚未选择'}</p>
-  <p>模型可见　{tool==='codex'?'Codex':'Qoder'} 可读说明书、随单材料{compute?(compute.visibility==='model'?'、选定 CSV 原文与脚本输出':compute.visibility==='aggregate'?'与核准汇总，不含原始行':'，不含本机数据或输出'):'和授权正文'}。{search?'检索仅发送「'+value.query+'」。':''}</p>
+  <p>模型可见　{tool==='codex'?'Codex':'Qoder'} 可读说明书、随单材料{dev?(dev.model?'、上述工程范围和检查输出':'，尚未授权工程读取'):compute?(compute.visibility==='model'?'、选定 CSV 原文与脚本输出':compute.visibility==='aggregate'?'与核准汇总，不含原始行':'，不含本机数据或输出'):'和授权正文'}。{search?'检索仅发送「'+value.query+'」。':''}</p>
+  {dev&&project&&<p>工程仓　{project.repo} #{project.issue} · {project.base} · {dev.pr?'提交、推送、审核后开 PR':dev.push?'提交并推送':dev.commit?'本地提交':dev.edit?'独立补丁':'只读'}。不合并、不部署。</p>}
   {compute&&<p>隔离计算　{compute.engine} · 无外网 · {compute.visibility==='model'?'脚本文件须另审。':'脚本文件仅留 Mini。'}{compute.visibility==='aggregate'?'回传时附固定汇总表。':''}</p>}
   <p>私有市场　成员可读说明书、选材与状态。{value.share?'允许回传核准的成果。':'报告只留在 Mini。'}</p>
   <p>写入与限制　仅在独立目录或所选位置新建，不覆盖原件，不执行主机命令。</p>

@@ -164,6 +164,7 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
    observed.head===latest.head&&observed.questions.length?'有要求待澄清，已暂停自动执行，请在原任务核对。':
    control?.kind==='paused'?'已按暂停请求停止本次执行，未自动交付。':
    result?.reason==='timeout'?'执行超时，进程已退出。'+(result.draft?'阶段草稿保留在 Mac mini。':'没有可保留的阶段成果。')+'请人工续办或核实停妥后重新授权。':
+   result?.reason==='local'&&toolStatus?.()==='工程候选已在 Mini 保留'?'工程候选待独立复核，请在接单端核对。':
    result?.reason==='local'?'成果已保留在 Mac mini，未授权市场回传。请在接单端核对。':
    result?.reason==='tool-proof'?'本单工具或交付证据不足，请核对接单端记录。':
    question?'请发单人澄清：'+question:
@@ -174,6 +175,7 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
   ensure(receipt.kind===status&&receipt.sha===response.head);
   slot.release();
   return {status,message,claim,head:receipt.sha,operation:receipt.operation,
+   ...(result?.reason==='local'?{timing:{startedAt:result.startedAt,endedAt:result.endedAt}}:{}),
    ...(result?.reason==='timeout'?{timeout:true,draft:result.draft??null}:{})} as const;
  }
 }

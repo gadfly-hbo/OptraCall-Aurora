@@ -1,5 +1,8 @@
 import {accessService} from './agent-mail-access.ts';
 import type {Access} from '../shared/agent-mail-access.ts';
+import {advance,retainProject,developmentTask,projectDetail} from './agent-mail-engineering.ts';
+import {projectGit} from './agent-mail-engineering-git.ts';
+import type {Approval} from '../shared/agent-mail-development.ts';
 import {taskTools} from './agent-mail-task-tools.ts';
 import {randomUUID} from 'node:crypto';
 import {mkdirSync,readFileSync,lstatSync,realpathSync} from 'node:fs';
@@ -109,9 +112,20 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
   state.message='已解除本机配对，旧授权不再生效。';save();await register?.(false);
  }
  async function configure(x:Record<string,unknown>){
-  if(['inspectFile','requestFile','pollFile','decideFile','sendFile','link','addSource','toggleSource','catalog','refreshAccess','decide','pollAccess'].includes(String(x.action))){
+  if(['advanceProject','pollProject','inspectFile','requestFile','pollFile','decideFile','sendFile','link','addSource','toggleSource','catalog','refreshAccess','decide','pollAccess'].includes(String(x.action))){
    const pair=active();
    requireMail(pair&&x.self===self()&&x.peer===code(pair.peer),'配对已变化，请重读。');
+   if(x.action==='pollProject'){
+    const o=state.out.find(o=>o.notice===x.notice&&o.job===x.job&&o.access?.development&&o.access.share&&o.execute);
+    ensure(pair.role==='book'&&o?.thread&&o.issuer===pair.peer.key&&o.sender===from());
+    await access.pollProject(o.notice);return;
+   }
+   if(x.action==='advanceProject'){
+    ensure(pair.role==='mini'&&state.key&&ch&&!executing&&!state.recovery);
+    await advance(root,ch,access,state.key,pair.peer.key,String(x.selection),String(x.proof),String(x.phase),x.approval as Approval,
+     g=>ensure(!running.signal.aborted&&active()===pair&&state.enabled[g.tool]>0&&state.enabled[g.tool]<=g.confirmedAt&&checkIdentity(g.tool)));
+    return;
+   }
    if(['inspectFile','requestFile','pollFile','decideFile','sendFile'].includes(String(x.action))){
     ensure(ch);
     if(pair.role==='book'){
@@ -253,6 +267,11 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
    ensure(opts.execute||opts.schedule===undefined);
    if(opts.access!==undefined){
     ensure(opts.execute&&timing&&mini&&opts.tool&&(!opts.receive||opts.access.share));
+    if(opts.access.development){
+     const project=access.view()?.catalog.resources.find(r=>r.project&&opts.access!.resources.includes(r.id))?.project;
+     ensure(project&&project.repo!==route.repo);await projectGit(project.repo).verify(project);
+     ensure(active()===p);
+    }
     const sealed=access.issue(opts.access,notice,input.id,opts.tool);
     timing={...timing,plan:{...timing.plan,access:sealed}};
    }
@@ -285,7 +304,9 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
   const v=await m.refresh(ch,o.job),h=o.thread!.handoffId;
   if(!v.current||v.current.active!==h||v.current.stopping||v.current.offer){o.closed=true;save();return;}
   if(!v.current.worker&&Date.now()>=deadline(o)){o.closed=true;save();return;}
-  if(o.access&&v.current.started&&v.events.at(-1)?.event.kind==='start')await access.requests(o.job,o.notice,o.confirmed);
+  if(o.access&&!o.access.development&&v.current.started&&v.events.at(-1)?.event.kind==='start')await access.requests(o.job,o.notice,o.confirmed);
+  if(o.receive&&o.access?.development&&v.events.at(-1)?.event.kind==='blocked'&&
+    v.events.at(-1)?.event.message.includes('工程候选待独立复核')&&v.current.until>Date.now())return;
   if(!o.receive||v.events.at(-1)?.event.kind==='blocked'&&(!!o.access||v.events.at(-1)?.event.message.includes('执行超时，进程已退出'))){
    if(v.events.some(x=>x.event.handoff===h&&['deliver','blocked'].includes(x.event.kind))){o.closed=true;save();}
    return;
@@ -314,6 +335,10 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
    if(result.status!=='unknown')state.message='已核实原任务状态，本机占用归属或释放回执待核对，保留占用。';
    state.failed=true;save();
    return false;
+  }
+  if(result.project&&deviceFile(root,'engineering-'+ref.authorizationId).get()){
+   retainProject(root,ref.authorizationId,ref.job,result.project.head,access.projects(),result.project);
+   if(result.status==='blocked')state.message='已恢复本机工程记录，请核对原候选。';
   }
   state.seen[ref.authorizationId]=result.status;
   if(state.current&&result.timeout)rememberTimeout(state.current,result.draft??null);
@@ -367,9 +392,12 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
    policy();
    const dir=join(root,'agent-mail-runner');
    mkdirSync(dir,{recursive:true,mode:0o700});
-   let delegated:ReturnType<typeof taskTools>|undefined;
+   let delegated:ReturnType<typeof taskTools>|ReturnType<typeof developmentTask>|undefined;
    if(grant.plan?.access){
-    try{delegated=taskTools(root,notice,access.resolve(grant.plan.access,notice,grant.job,grant.tool),policy);}
+    try{
+     const rights=access.resolve(grant.plan.access,notice,grant.job,grant.tool);
+     delegated=rights.choice.development?developmentTask(root,grant,rights,policy):taskTools(root,notice,rights,policy);
+    }
     catch{
      state.seen[notice]='未领取';
      state.queue=state.queue!.filter(x=>x.grant.authorizationId!==notice);
@@ -396,6 +424,10 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
     },delegated?.status);
    if(result.status==='blocked'&&result.head&&result.message.startsWith('成果已保留在 Mac mini')&&delegated&&'calculated' in delegated)
     access.retained({job:grant.job,head:result.head,tool:grant.tool,notice});
+   if(delegated&&'retain' in delegated&&result.head){
+    if(result.status==='delivered')delegated.retain(result.head,access.projects(),result);
+    else if(result.status==='blocked'&&'timing' in result&&result.timing)delegated.retain(result.head,access.projects(),result.timing);
+   }
    if('timeout'in result&&result.timeout)rememberTimeout(entry,result.draft??null);
    delete state.recovery;delete state.current;
    state.seen[notice]=result.status;state.message=result.status==='delivered'?(result.kind==='stage'?'阶段成果已提交，尚无最终交付。':'已通过市场交付，等待发单人验收。'):result.message;
@@ -468,7 +500,7 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
    return {...t,...hosting};
   });
  }
- return {view,report:access.report,draft,configure,tick,connect,monitorEnabled,publish,authorizeSeal,disconnect,threads,close:()=>running.abort(),
+ return {view,projectDetail:(id:unknown,proof:unknown)=>projectDetail(root,access,id,proof),report:access.report,draft,configure,tick,connect,monitorEnabled,publish,authorizeSeal,disconnect,threads,close:()=>running.abort(),
   reserved:()=>state.pair?[state.pair.peer.email]:[],
   async action(task:string,id:string,action:string){
    const item=state.out.find(o=>o.job===task&&o.notice===id);

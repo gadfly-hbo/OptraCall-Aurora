@@ -116,7 +116,8 @@ export function Hosting({value:v}:{value:NonNullable<MailThread['hosting']>}){
  return <div className="am-queued">
   <div className={v.timed?'callout warning':undefined}><strong>{v.stage}</strong></div>
   <p>优先级{priority(v.priority)} · {when(v.expiresAt)} 前启动 · 最长 {duration(v.minutes)}</p>
-  {v.access&&<p>{v.access.compute?'隔离计算 · '+v.access.compute.engine+' · '+({model:'原文可读',aggregate:'核准汇总',local:'仅本机'})[v.access.compute.visibility]:v.access.mode==='research'?'联网调研':'自定义'} · 目录 r{v.access.serial} · {v.access.resources.length} 项资源 · {v.access.share?'允许市场回传':'仅 Mini 留存'}</p>}
+  {v.access&&<p>{v.access.development?'软件开发 · '+v.access.development.base:v.access.compute?'隔离计算 · '+v.access.compute.engine+' · '+({model:'原文可读',aggregate:'核准汇总',local:'仅本机'})[v.access.compute.visibility]:v.access.mode==='research'?'联网调研':'自定义'} · 目录 r{v.access.serial} · {v.access.resources.length} 项资源 · {v.access.share?'允许市场回传':'仅 Mini 留存'}</p>}
+  {v.access?.development&&<p>本轮工程权限　{v.access.development.pr?'修改、提交、推送、核 CI 后开草稿 PR':v.access.development.push?'修改、提交、推送':v.access.development.commit?'修改及本地提交':v.access.development.edit?'仅修改独立副本':'只读检查'} · {v.access.development.native?'须独立核对 macOS 回执':'未要求 macOS 验证'}。工程复核在 Mini 的「设置 → 外部协作」办理。</p>}
   {v.aliases?.length?<p>原授权资源　{v.aliases.join('、')}</p>:null}
   {v.access?.query&&<p>本轮公开查询词　{v.access.query}</p>}
   {v.timed&&<Resume/>}

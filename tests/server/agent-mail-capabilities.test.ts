@@ -79,6 +79,15 @@ test('P51–56 two independent paired mailboxes, exact grant, reopen and revocat
  assert.throws(()=>mini.resolve(access,id,job,'qoder'));
  assert.throws(()=>mini.resolve(access,id,randomUUID(),'codex'));
  assert.deepEqual(makeMini().resolve(access,id,job,'codex').choice,input);
+ const proof='a'.repeat(64);
+ await mini.projectUpdate(id,proof,'pushed','等待准确提交 CI。');
+ assert(!JSON.stringify(letters).includes(proof));
+ await book.pollProject(randomUUID());
+ assert.equal(book.view()!.updates?.length,0);
+ await book.pollProject(id);
+ assert.deepEqual(book.view()!.updates?.map(r=>[r.id,r.proof,r.phase]),[[id,proof,'pushed']]);
+ await assert.rejects(book.projectUpdate(id,proof,'pushed','错误端'));
+ await assert.rejects(mini.pollProject(id));
  const privateDir=m+'/agent-mail-runner/'+digest(id);
  mkdirSync(privateDir,{recursive:true});
  const name=newReport(m,id,'local trial');
