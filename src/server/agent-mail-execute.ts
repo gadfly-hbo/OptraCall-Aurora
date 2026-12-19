@@ -71,10 +71,22 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
      throw error;
     }
     if(event.kind==='claim'){
-     ensure(!slot);beforeReserve?.();
-     slot=runner.reserve(a);claimOperation=event.operation;
+     ensure(!slot);
+     slot=runner.reserve(a);
+     claimOperation=event.operation;
     }
-    beforeCommit?.();
+    try{
+     if(event.kind==='claim')beforeReserve?.();
+     beforeCommit?.();
+     // Local durable writes may span the expiry instant. Check again before returning
+     // control to the channel for the actual conditional network mutation.
+     ensure(!signal.aborted&&(!starting||Date.now()<a.expiresAt));
+    }catch(error){
+     if(event.kind==='claim'&&slot){
+      slot.release();slot=undefined;unclaimed?.();
+     }
+     throw error;
+    }
     if(event.kind==='start')startSubmitted=true;
    });
    expected={sha,parent,event};pending=false;

@@ -356,3 +356,20 @@ test('Q05 losing a verified head race frees the slot, a pause before claim leave
   if(pause)assert.equal((await runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>{},f.signal,f.sign)).status,'delivered');
  }
 });
+
+test('Q05 expiry at reservation or tool refusal cannot strand a recovery marker before claim',async t=>{
+ for(const fail of ['expiry','disabled']){
+  const f=fixture(t);
+  t.mock.timers.enable({apis:['Date'],now:Date.now()});
+  let saved=false,cleared=false;
+  if(fail==='disabled')f.tool.verify=()=>{throw Error('disabled');};
+  await assert.rejects(runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>{},f.signal,f.sign,undefined,()=>{
+   saved=true;
+   if(fail==='expiry')t.mock.timers.tick(7200000);
+  },()=>{cleared=true;}));
+  assert(!saved||cleared);assert.equal(f.opens(),0);assert.equal(f.rows.length,1);
+  t.mock.timers.reset();
+  f.tool.verify=()=>{}; // Both tools share this fixture adapter.
+  f.runner.reserve({...f.a,tool:'qoder',authorizationId:randomUUID()}).release();
+ }
+});
