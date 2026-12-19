@@ -712,3 +712,31 @@ test('S61 S65 changing data purpose or guest clears authorization, no silent mod
  await page.getByLabel('隔离解释器').selectOption('shell');assert(!await exec.isChecked());
  await visible.selectOption('model');assert(await exec.isDisabled());
 });
+
+test('G71 G74 project grants spell out immutable scope, never cascade writes upwards or restore consent',async t=>{
+ const {page,open,state}=await marketFixture(t);
+ const base='a'.repeat(40),project={repo:'owner/order',base,owner:7,repository:8,issue:9,issueHash:'b'.repeat(64),
+  max:'pr',ci:true,scope:['src/a.py','tests/test_a.py'],write:['src/a.py','tests/test_a.py']};
+ const resources=['project','guest'].map((kind,i)=>({kind,label:i?'客体':'订单',...(i?{}:{project}),id:crypto.randomUUID(),enabled:true,revision:crypto.randomUUID()}));
+ state.access={ready:true,requested:true,pending:[],history:[],message:'',catalog:{resources,at:Date.now(),serial:1,tools:['codex','qoder']}};
+ await open();await page.locator('[name=handoffChannel]').selectOption('directed');
+ const label=s=>page.getByLabel(s,{exact:typeof s==='string'});
+ await label('市场协作对象').selectOption('mini:codex');
+ await page.locator('.am-schedule summary').click();
+ const mode=label('任务模式');
+ assert.equal(await mode.locator('[value=development]').count(),1);
+ await mode.selectOption('development');
+ await label('发布成功后发送邮件提醒').check();
+ for(const r of resources)await label(new RegExp(r.label+' · ')).check();
+ const exec=label(/允许 Mac mini 自动领取并用/);
+ assert(await exec.isDisabled());
+ assert((await page.locator('.am-access-summary').innerText()).includes(base));
+ await label(/允许所选模型读取工程/).check();
+ await exec.check();
+ const edit=label('修改独立副本'),commit=label('提交本地任务分支'),push=label('推送指定任务分支'),pr=label('通过项目门禁后创建 PR');
+ assert(await pr.isDisabled());assert(await commit.isDisabled());
+ await edit.check();assert(!await exec.isChecked());
+ await commit.check();await push.check();await pr.check();await exec.check();
+ await commit.uncheck();assert(!await pr.isChecked());assert(!await push.isChecked());assert(!await exec.isChecked());
+ await mode.selectOption('basic');assert.equal(await edit.count(),0);
+});

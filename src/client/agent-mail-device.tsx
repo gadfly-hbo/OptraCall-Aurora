@@ -1,3 +1,4 @@
+import {emptyPlan} from '../shared/agent-mail-development.ts';
 import {AccessDirectory,usePermissions,type AccessAction} from './agent-mail-access.tsx';
 import type {Access,AccessView} from '../shared/agent-mail-access.ts';
 import {useEffect,useRef,useState} from 'react';
@@ -117,9 +118,9 @@ function restoredExecution(raw:string){
   const {key,timing,choice}=JSON.parse(raw) as {key:string;timing:TimingDraft;choice?:Access};
   if(!['mini:qoder','mini:codex'].includes(key)||!['2','12','24','custom'].includes(timing.ttl)||
     ![30,60,120,240,480].includes(timing.minutes)||typeof timing.value!=='string')return;
-  if(choice&&(!['research','custom','analysis'].includes(choice.mode)||typeof choice.query!=='string'||!Number.isSafeInteger(choice.serial)||
+  if(choice&&(!['research','custom','analysis','development'].includes(choice.mode)||typeof choice.query!=='string'||!Number.isSafeInteger(choice.serial)||
     !Array.isArray(choice.resources)||!choice.resources.every(x=>typeof x==='string')))return;
-  return {key,timing,choice:choice?{...(choice.compute?{compute:{...choice.compute,local:false}}:{}),mode:choice.mode,resources:choice.resources,query:choice.query,serial:choice.serial,confirmed:true as const,share:false}:undefined};
+  return {key,timing,choice:choice?{...(choice.development?{development:{...emptyPlan,base:choice.development.base}}:{}),...(choice.compute?{compute:{...choice.compute,local:false}}:{}),mode:choice.mode,resources:choice.resources,query:choice.query,serial:choice.serial,confirmed:true as const,share:false}:undefined};
  }catch{return;}
 }
 export function useMarketNotice(workspaceId:string|undefined,mail:AgentMail,recipient:string,fixed:boolean,priority:string,
@@ -136,7 +137,7 @@ export function useMarketNotice(workspaceId:string|undefined,mail:AgentMail,reci
  const permissions=usePermissions(device?.access,target?.tool??undefined,()=>{allow(false);accept(false);},initial?.choice);
  const choice=permissions.value;
  const snapshot=selected.startsWith('mini:')?JSON.stringify({key:selected,timing:timing.draft,
-  choice:choice?{...(choice.compute?{compute:{...choice.compute,local:false}}:{}),mode:choice.mode,resources:choice.resources,query:choice.query,serial:choice.serial}:undefined}):'';
+  choice:choice?{...(choice.development?{development:{...emptyPlan,base:choice.development.base}}:{}),...(choice.compute?{compute:{...choice.compute,local:false}}:{}),mode:choice.mode,resources:choice.resources,query:choice.query,serial:choice.serial}:undefined}):'';
  useEffect(()=>{if(snapshot!==raw)save(snapshot);},[snapshot]);
  function reset(key?:string){if(key!==undefined){permissions.reset();select(key);timing.reset();}remind(false);allow(false);accept(false);}
  const badTime=notify&&!!target?.tool&&timing.invalid;

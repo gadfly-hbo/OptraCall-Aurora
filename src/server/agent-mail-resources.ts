@@ -11,7 +11,7 @@ import {requireMail} from './agent-mail-message.ts';
 
 type Entry={name:string;hash:string};
 export type Source=Resource&{location:string;identity:string;files:Entry[]};
-export function describe({id,kind,label,revision,enabled}:Source):Resource{return {id,kind,label,revision,enabled};}
+export function describe({id,kind,label,revision,enabled,project}:Source):Resource{return {id,kind,label,revision,enabled,...(project?{project}:{})};}
 export function inspectDirectory(path:string){
  const s=lstatSync(path);
  ensure(s.isDirectory()&&realpathSync(path)===path&&s.uid===process.getuid?.()&&!(s.mode&0o022));
@@ -35,7 +35,7 @@ export async function registerSource(kind:ResourceType,label:string,url:string):
  const item:Source={id:randomUUID(),revision:randomUUID(),kind,label,enabled:true,location:'',identity:'',files:[]};
  if(kind==='web'){item.location=webTarget(url).href;return item;}
  if(kind==='wiki'||kind==='mdn')return item;
- requireMail(kind!=='guest','请登记已核实的专用客体。');
+ requireMail(kind!=='guest'&&kind!=='project','请登记已核实的专用客体。');
  const single=['file','dataset','privateData'].includes(kind);
  requireMail(process.platform==='darwin','此资源需要在 Mac mini 上选择。');
  const script=kind==='dataset'||kind==='privateData'?'POSIX path of (choose file with prompt "Aurora · 选择仅在本机计算的 CSV")':single?'POSIX path of (choose file with prompt "Aurora · 选择一份允许本单模型读取的文本")':

@@ -3,6 +3,8 @@ import {setTimeout as wait} from 'node:timers/promises';
 import {available,conflict,type Access,type AccessView,type Catalog,type Extra,type LocalReport,type ResourceType} from '../shared/agent-mail-access.ts';
 import {announce,exchange,openLetter,resolveKey,sealLetter,type Link} from './agent-mail-link.ts';
 import {join} from 'node:path';
+import {projectGit} from './agent-mail-engineering-git.ts';
+import type {Registration,ProjectReceipt} from '../shared/agent-mail-development.ts';
 import {verifyGuest} from './agent-mail-guest.ts';
 import type {FileRelease,Retained} from '../shared/agent-mail-access.ts';
 import type {AgentChannel} from './market-github.ts';
@@ -17,12 +19,12 @@ import type {MailTransport} from './agent-mail-transport.ts';
 
 type Tool='codex'|'qoder';
 type Pair=Link&{role:'book'|'mini';from:string;to:string;since:number};
-type RecordState={counts?:number[][];epoch?:string;scope:string;pair:DeviceKey;other?:string;catalog:Catalog;sources:Source[];
+type RecordState={projects?:ProjectReceipt[];counts?:number[][];epoch?:string;scope:string;pair:DeviceKey;other?:string;catalog:Catalog;sources:Source[];
  releases?:FileRelease[];reports?:Exportable[];pending:Extra[];handled:string[];history:string[];message:string;requested:boolean};
 const day=86400000;
 function validate(c:Catalog,choice:Access,tool:Tool){
- ensure(choice&&Object.keys(choice).sort().join(',')===(choice.compute?'compute,':'')+'confirmed,mode,query,resources,serial,share'&&
-  ['research','custom','analysis'].includes(choice.mode)&&choice.confirmed===true&&typeof choice.share==='boolean'&&
+ ensure(choice&&Object.keys(choice).sort().join(',')===(choice.compute?'compute,':'')+(choice.development?'development,':'')+'confirmed,mode,query,resources,serial,share'&&
+  ['research','custom','analysis','development'].includes(choice.mode)&&choice.confirmed===true&&typeof choice.share==='boolean'&&
   typeof choice.query==='string'&&choice.query===choice.query.trim()&&Array.isArray(choice.resources)&&
   choice.resources.length<=12&&choice.resources.every(uuid));
  if(choice.compute)sandboxPlan(choice);
@@ -49,7 +51,7 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
   if(!active())return;
   const {record:r,link}=local();
   const changed=link.role==='mini'&&!!r.catalog.at&&r.epoch!==epoch();
-  return {releases:r.releases??[],reports:r.reports?.map(({notice,target,retained,...meta})=>({...meta,...(retained?{releasable:true}:{})}))??[],catalog:changed?{...r.catalog,at:0,tools:[]}:r.catalog,ready:!!r.other,requested:r.requested,history:r.history,message:changed?'工具或身份已变化，旧目录失效，请重新发布。':r.message,
+  return {projects:link.role==='mini'?r.projects??[]:[],releases:r.releases??[],reports:r.reports?.map(({notice,target,retained,...meta})=>({...meta,...(retained?{releasable:true}:{})}))??[],catalog:changed?{...r.catalog,at:0,tools:[]}:r.catalog,ready:!!r.other,requested:r.requested,history:r.history,message:changed?'工具或身份已变化，旧目录失效，请重新发布。':r.message,
    pending:r.pending.filter(x=>x.serial===r.catalog.serial&&x.until>Date.now()&&!r.handled.includes(x.request))};
  }
  const topic=(l:Link,kind:string,id:string)=>'Aurora '+kind+' '+digest([l.route,...[l.peer,l.key.publicKey].sort(),id].join('/')).slice(0,32);
@@ -97,7 +99,12 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
    ensure(!book);
    if(x.action==='addSource'){
     requireMail(r.sources.length<24&&!r.sources.some(q=>q.label===x.label),'别名重复或资源已达 24 项。');
-    const item:Source=x.kind==='guest'?await (async()=>{
+    const item:Source=x.kind==='project'?await (async()=>{
+     const input=x.project as Registration;
+     const project=await projectGit(input.repo).register(input);
+     const label=await registerSource('mdn',x.label as string,'');
+     return {...label,kind:'project' as const,project};
+    })():x.kind==='guest'?await (async()=>{
      const location=join(root,'agent-mail-guest');
      const {label,id,revision}=await registerSource('mdn',x.label as string,'');
      return {label,id,revision,kind:'guest',enabled:true,files:[],identity:verifyGuest(location,null),location};
@@ -149,7 +156,7 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
   const initial=r.sources.filter(x=>x.enabled&&choice.resources.includes(x.id));
   const canRead=(x:Source)=>choice.mode==='research'||initial.some(q=>['mdn','wiki','web'].includes(q.kind))?
    ['web','mdn','wiki'].includes(x.kind)&&!!(choice.query||x.kind==='web'):['file','folder'].includes(x.kind);
-  const extra=choice.compute?[]:r.sources.filter(x=>x.enabled&&canRead(x)&&!initial.includes(x));
+  const extra=choice.compute||choice.development?[]:r.sources.filter(x=>x.enabled&&canRead(x)&&!initial.includes(x));
   function check(){guard();ensure(r.catalog.serial===serial&&r.epoch===epoch()&&enabled().includes(tool)&&Date.now()-r.catalog.at<=day);}
   check();
   const asked=new Set<string>();
@@ -226,5 +233,9 @@ export function accessService(root:string,transport:MailTransport,active:()=>Pai
   }
   return {body:readReport(root,item.notice,item.name,item.sha,destination)};
  }
- return {view,command,issue,resolve,requests,report,retained,release};
+ function projects(){
+  const {record,save,link}=local();ensure(link.role==='mini');
+  return {rows:record.projects??=[],save};
+ }
+ return {projects,view,command,issue,resolve,requests,report,retained,release};
 }
