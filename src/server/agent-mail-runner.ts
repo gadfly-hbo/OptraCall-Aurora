@@ -3,14 +3,16 @@ import {createHash,randomUUID} from 'node:crypto';
 import {lstatSync,realpathSync,mkdirSync,rmdirSync,readdirSync,renameSync,writeFileSync,constants,openSync,fstatSync,closeSync,readSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 
+import {stageDraft} from './agent-mail-execute.ts';
+import {budget,validWindow,type Plan} from './agent-mail-schedule.ts';
 export type MiniAuthorization=Readonly<{
- job:string;tool:'codex'|'qoder';authorizationId:string;confirmedAt:number;expiresAt:number;
+ job:string;tool:'codex'|'qoder';authorizationId:string;confirmedAt:number;expiresAt:number;plan?:Plan;
 }>;
 export type MiniStart=Readonly<{job:string;head:string;until:number;input:string;digest:string}>;
 export type MiniCommand={
  executable:string;args:string[];proxy?:string;close:()=>Promise<void>;
 };
-export type MiniResult={status:'exited'|'stopped'|'unknown';startedAt:number;endedAt:number;text?:string;reason?:string};
+export type MiniResult={status:'exited'|'stopped'|'unknown';startedAt:number;endedAt:number;text?:string;reason?:string;draft?:string};
 export type MiniTool={
  open:(work:string)=>Promise<MiniCommand>;
  verify:(grant:MiniAuthorization)=>void;
@@ -34,14 +36,14 @@ function record(dir:string,name:string,value:object){
 function windowOpen(a:MiniAuthorization){
  const now=Date.now();
  return Number.isSafeInteger(a.confirmedAt)&&a.confirmedAt>0&&a.confirmedAt<=now&&
-  a.expiresAt===a.confirmedAt+7200000&&now<a.expiresAt;
+  validWindow(a.confirmedAt,a.expiresAt,a.plan)&&now<a.expiresAt;
 }
 
 // One private, local, non-restored directory per Mini. A crashed owner blocks both tools.
 export function miniRunner(root:string,tools:Partial<Record<MiniAuthorization['tool'],MiniTool>>={}){
  function reserve(grant:MiniAuthorization){
   const {job,tool,authorizationId,confirmedAt,expiresAt}=grant;
-  const auth=Object.freeze({job,tool,authorizationId,confirmedAt,expiresAt});
+  const auth=Object.freeze({job,tool,authorizationId,confirmedAt,expiresAt,...(grant.plan?{plan:Object.freeze({...grant.plan})}:{})});
   const adapter=(tool==='codex'||tool==='qoder')&&Object.hasOwn(tools,tool)?tools[tool]:undefined;
   if(!adapter||!job||!authorizationId)throw Error('MINI_DISABLED');
   function verify(){
@@ -57,13 +59,14 @@ export function miniRunner(root:string,tools:Partial<Record<MiniAuthorization['t
   record(dir,'owner',{job,authorizationId,dev,ino,marker});
   record(dir,'reserved',auth);
   let state:'ready'|'running'|'done'|'unknown'|'released'='ready';
-  function release(){
+  function release(unstartedClaim?:string){
+   if(unstartedClaim&&state!=='ready')throw Error('MINI_BUSY');
    if(state!=='ready'&&state!=='done')throw Error('MINI_BUSY');
    const current=privateDir(lock);
    if(dev!==current.dev||ino!==current.ino||readdirSync(lock).join()!==marker)throw Error('MINI_BUSY');
    privateDir(join(lock,marker));
    // This nonempty destination prevents a racing recovery from renaming a successor.
-   record(dir,'released',{at:Date.now()});
+   record(dir,'released',{at:Date.now(),...(unstartedClaim?{unstartedClaim}:{})});
    renameSync(lock,join(dir,'released-lock'));state='released';
   }
   async function run(start:MiniStart,watch:()=>Promise<number>,signal:AbortSignal):Promise<MiniResult>{
@@ -83,12 +86,21 @@ export function miniRunner(root:string,tools:Partial<Record<MiniAuthorization['t
     command=await adapter!.open(work);
     const current=await checkLease(watch);
     if(!lease(current)||!lease(until)||signal.aborted)throw Error('MINI_START');
-    record(dir,'launch',{job,head,digest:sha,at:Date.now()});
-    verify();
-    settled=false;
-    const result=await supervise(command,dir,work,raw,signal,current,watch,auth,()=>adapter!.verify(auth));
+    const launch={job,head,digest:sha,at:Date.now()};
+    record(dir,'launch',launch);
+    let result:MiniResult;
+    try{
+     verify();
+     result=await supervise(command,dir,work,raw,signal,current,watch,auth,()=>adapter!.verify(auth),()=>{settled=false;});
+    }catch(error){
+     // Positive evidence only while we know spawn has never been called.
+     if(settled){
+      settled=false;record(dir,'withheld',launch);settled=true;
+     }
+     throw error;
+    }
     const {status,startedAt,endedAt}=result;
-    record(dir,'exit',{status,startedAt,endedAt,reason:result.reason});
+    record(dir,'exit',{status,startedAt,endedAt,reason:result.reason,...(result.draft?{draft:result.draft}:{})});
     settled=status!=='unknown';
     return result;
    }finally{
@@ -138,12 +150,13 @@ function groupGone(pid:number){
  catch(error){return (error as NodeJS.ErrnoException).code==='ESRCH';}
 }
 async function supervise(command:MiniCommand,dir:string,work:string,raw:Buffer,signal:AbortSignal,
- until:number,watch:()=>Promise<number>,auth:MiniAuthorization,check:()=>void):Promise<MiniResult>{
+ until:number,watch:()=>Promise<number>,auth:MiniAuthorization,check:()=>void,beforeSpawn:()=>void):Promise<MiniResult>{
  const home=join(work,'home'),proxy=command.proxy;
  const env={PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8',HOME:home,CODEX_HOME:join(home,'.codex'),TMPDIR:join(work,'tmp'),
   ...(proxy?{SSL_CERT_FILE:'/private/etc/ssl/cert.pem',...(auth.tool==='codex'?{CODEX_CA_CERTIFICATE:'/private/etc/ssl/cert.pem'}:{}),HTTP_PROXY:proxy,HTTPS_PROXY:proxy,http_proxy:proxy,https_proxy:proxy}:{})};
  const startedAt=Date.now(),tick=performance.now();
  if(signal.aborted||!windowOpen(auth)||!lease(until))throw Error('MINI_START');
+ beforeSpawn();
  const child=spawn(command.executable,command.args,{cwd:work,env,detached:true,stdio:['pipe','pipe','pipe']});
  // Never retain the CLI diagnostic stream, prompts, private paths, or login output.
  let reason='tool-exit';
@@ -158,8 +171,8 @@ async function supervise(command:MiniCommand,dir:string,work:string,raw:Buffer,s
  const pid=child.pid;
  const chunks:Buffer[]=[];
  let stopped=false,bytes=0,closed=false,exit:number|null=null;
- const live=()=>lease(until)&&!signal.aborted&&Date.now()>=startedAt&&
-  Date.now()-startedAt<1800000&&performance.now()-tick<1800000;
+ const timedOut=()=>Date.now()-startedAt>=budget(auth.plan)||performance.now()-tick>=budget(auth.plan);
+ const live=()=>lease(until)&&!signal.aborted&&Date.now()>=startedAt&&!timedOut();
  let finish!:()=>void,killTimeout:NodeJS.Timeout|undefined;
  const done=new Promise<void>(resolve=>{finish=resolve;});
  function stop(){
@@ -188,7 +201,7 @@ async function supervise(command:MiniCommand,dir:string,work:string,raw:Buffer,s
   if(!live())return stop();
   if(refreshing||stopped||performance.now()<next)return;
   refreshing=checkLease(watch).then(freshUntil=>{
-   if(!live()||!lease(freshUntil)||check()!==undefined)throw Error('MINI_LEASE');
+   if(!lease(freshUntil)||check()!==undefined)throw Error('MINI_LEASE');
    until=freshUntil;
   }).catch(()=>{revoked=true;stop();}).finally(()=>{next=performance.now()+5000;refreshing=undefined;});
  },200);
@@ -205,6 +218,11 @@ async function supervise(command:MiniCommand,dir:string,work:string,raw:Buffer,s
    const text=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));
    if(text.trim()&&!text.includes('\0'))return {status:'exited',startedAt,endedAt,text};
   }catch{/* An invalid response is never a delivery. */}
+ }
+ if(timedOut()&&!signal.aborted&&!revoked&&lease(until)&&endedAt>=startedAt){
+  const draft=bytes<980000?stageDraft(Buffer.concat(chunks)):undefined;
+  if(draft)record(dir,'stage',draft);
+  return {status:'stopped',startedAt,endedAt,reason:'timeout',...(draft?{draft:digest(JSON.stringify(draft))}:{})};
  }
  return {status:'stopped',startedAt,endedAt,reason:revoked?'lease':stopped?'cancelled':reason};
 }

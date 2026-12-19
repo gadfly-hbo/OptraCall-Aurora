@@ -264,7 +264,9 @@ test('A08 disabling the selected tool while the conditional write is waiting pre
    return append(...args);
   };
   const guard=()=>{if(disabled)throw Error('revoked');};
-  await assert.rejects(runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>guard(),f.signal,f.sign,guard));
+  let unclaimed=false;
+  await assert.rejects(runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>guard(),f.signal,f.sign,guard,undefined,claimed=>{unclaimed=!claimed;}));
+  assert.equal(unclaimed,boundary==='claim');
   assert(!f.rows.some(x=>x.event.kind===boundary));
  }
 });
@@ -293,4 +295,82 @@ test('A07 a newly proposed version ends the old run without downloading or adopt
  assert.equal(f.rows.at(-1)!.event.handoff,f.a.handoff);
  assert.match(f.rows.at(-1)!.event.message,/新版/);
  assert(!f.rows.some(r=>r.event.kind==='adopt'));
+});
+
+test('Q05 no reservation for a revoked or expired head during the final read',async t=>{
+ for(const mode of ['expired','taken','paused']){
+  const f=fixture(t);
+  let reserved=false;
+  const read=f.ch.read;
+  f.ch.read=async id=>{
+   const rows=await read(id);
+   if(mode==='expired')t.mock.timers.enable({apis:['Date'],now:f.a.expiresAt});
+   if(mode==='taken')rows[0]!.sha='b'.repeat(40);
+   return rows;
+  };
+  await assert.rejects(runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>{},f.signal,f.sign,undefined,()=>{
+   if(mode==='paused')throw Error('paused');reserved=true;
+  }));
+  t.mock.timers.reset();
+  assert(!reserved);assert.equal(f.rows.length,1);assert.equal(f.opens(),0);
+ }
+});
+
+test('Q07 Q08 timeout produces a block, no signed delivery or draft upload and no replay',async t=>{
+ // Pin the clock before creating the publish event. Claim must never predate it.
+ t.mock.timers.enable({apis:['Date'],now:Date.now()});
+ const f=fixture(t);
+ const marker=join(f.chRoot,'ready');
+ const open=f.tool.open;
+ f.tool.open=async()=>{
+  const cmd=await open();
+  cmd.args[1]+='require("fs").writeFileSync('+JSON.stringify(marker)+',"ready");setTimeout(()=>{},15000)';
+  return cmd;
+ };
+ const grant={...f.a,plan:{priority:'high' as const,runMinutes:60}};
+ const go=()=>runAuthorized(f.ch,f.chRoot,f.runner,grant,async()=>{},f.signal,f.sign);
+ const result=go();
+ for(let n=0;n<250&&!existsSync(marker);n++)await new Promise(r=>setTimeout(r,20));
+ assert(existsSync(marker));t.mock.timers.tick(3600000);
+ const receipt=await result;
+ assert.equal(receipt.status,'blocked');assert.match(receipt.message,/执行超时.*没有可保留/);
+ assert.deepEqual(f.rows.map(x=>x.event.kind),['publish','claim','start','blocked']);
+ assert.deepEqual(f.sent,[]);
+ await assert.rejects(go());assert.equal(f.opens(),1);
+});
+
+test('Q05 losing a verified head race frees the slot, a pause before claim leaves the original available',async t=>{
+ for(const pause of [false,true]){
+  const f=fixture(t),append=f.ch.append;
+  f.ch.append=async(...args)=>{
+   if(!pause&&args[0].kind==='claim'){
+    args[3]?.();
+    await append({...args[0],operation:randomUUID()},args[1]);throw Error('conflict');
+   }
+   return append(...args);
+  };
+  await assert.rejects(runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>{},f.signal,f.sign,()=>{
+   if(pause)throw Error('paused');
+  }));
+  assert.equal(f.opens(),0);
+  f.runner.reserve({...f.a,authorizationId:randomUUID()}).release();
+  if(pause)assert.equal((await runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>{},f.signal,f.sign)).status,'delivered');
+ }
+});
+
+test('Q05 expiry at reservation or tool refusal cannot strand a recovery marker before claim',async t=>{
+ for(const fail of ['expiry','disabled']){
+  const f=fixture(t);
+  t.mock.timers.enable({apis:['Date'],now:Date.now()});
+  let saved=false,cleared=false;
+  if(fail==='disabled')f.tool.verify=()=>{throw Error('disabled');};
+  await assert.rejects(runAuthorized(f.ch,f.chRoot,f.runner,f.a,async()=>{},f.signal,f.sign,undefined,()=>{
+   saved=true;
+   if(fail==='expiry')t.mock.timers.tick(7200000);
+  },()=>{cleared=true;}));
+  assert(!saved||cleared);assert.equal(f.opens(),0);assert.equal(f.rows.length,1);
+  t.mock.timers.reset();
+  f.tool.verify=()=>{}; // Both tools share this fixture adapter.
+  f.runner.reserve({...f.a,tool:'qoder',authorizationId:randomUUID()}).release();
+ }
 });

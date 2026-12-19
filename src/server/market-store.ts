@@ -15,6 +15,7 @@ type Intent={checked_at:string|null;actor_id:string;task_id:string;operation:str
 export type MarketMail={seal:(h:Handoff,base:string,event:MarketEvent,parent:string)=>string};
 type AuthorizeSeal=(authorization:Record<string,unknown>)=>boolean;
 type Intake={head:string;valid:()=>boolean};
+import {validWindow,validPlan} from './agent-mail-schedule.ts';
 type Seal={key:string;task:string;mailAuthorization:Record<string,unknown>};
 
 // Storage checks the exact signed envelope. The paired recipient verifies the device signature.
@@ -23,15 +24,17 @@ export function validateMarketSeal(value:unknown,event:MarketEvent,parent:string
  ensure(seal&&Object.keys(seal).sort().join(',')==='key,mailAuthorization,task'&&
   seal.key===event.operation&&seal.task===event.job&&['publish','replace'].includes(event.kind)&&event.target!==null);
  const a=seal.mailAuthorization;
- ensure(a&&Object.keys(a).sort().join(',')==='authorizationId,confirmedAt,device,digest,expiresAt,handoff,issuer,job,operation,parent,publisher,repositoryId,root,signature,target,tool,v');
- ensure(a.v===1&&a.root===route.anchor&&a.repositoryId===route.repositoryId&&a.publisher===route.publisher&&
+ const keys='authorizationId,confirmedAt,device,digest,expiresAt,handoff,issuer,job,operation,parent,publisher,repositoryId,root,signature,target,tool,v';
+ ensure(a&&(a.v===1||a.v===2&&validPlan(a.plan))&&Object.keys(a).sort().join(',')===(a.v===1?keys:keys.replace('parent,','parent,plan,')));
+ const plan=a.v===2&&validPlan(a.plan)?Object.freeze({...a.plan}):undefined;
+ ensure(a.root===route.anchor&&a.repositoryId===route.repositoryId&&a.publisher===route.publisher&&
   a.target===event.target&&a.job===event.job&&a.handoff===event.handoff&&a.operation===event.operation&&a.parent===parent);
  ensure(uuid(a.authorizationId)&&(a.tool==='codex'||a.tool==='qoder')&&
   [a.digest,a.device,a.issuer].every(s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)));
  ensure(typeof a.signature==='string'&&/^[\w-]{86}$/.test(a.signature)&&Buffer.from(a.signature,'base64url').toString('base64url')===a.signature);
  ensure(typeof a.confirmedAt==='number'&&Number.isSafeInteger(a.confirmedAt)&&a.confirmedAt>0&&
-  a.expiresAt===a.confirmedAt+7_200_000&&Number.isSafeInteger(a.expiresAt));
- return {mailAuthorization:a,confirmedAt:a.confirmedAt,expiresAt:a.expiresAt as number};
+  validWindow(a.confirmedAt,a.expiresAt,plan));
+ return {mailAuthorization:a,confirmedAt:a.confirmedAt,expiresAt:a.expiresAt,...(plan?{plan}:{})};
 }
 
 function sealedData(data:string,seal:ReturnType<typeof validateMarketSeal>){
@@ -88,7 +91,7 @@ export function marketStore(db:DatabaseSync,p:Port){
    const delivery_id=local.get(receiptId(row,'delivery'));
    return row.event.kind==='deliver'&&delivery_id?[{operation_id:row.event.operation,delivery_id}]:[];
   });
-  return {contract:'aurora.market-view/1' as const,taskId:id,revision:v.item.revision,route,events,ops,received,
+  return {contract:'aurora.market-view/1' as const,taskId:id,revision:v.item.revision,priority:v.item.priority,route,events,ops,received,
    current:route?replay(id,route,events):null,intent:intent?{state:intent.state,operation:intent.operation,event:decode(intent).event,cancelling:decode(intent).cancelling}:null};
  }
  function enqueue(ch:Channel,e:MarketEvent,parent:string,hash:string){

@@ -8,7 +8,7 @@ import {digest,ensure,replayMarket,uuid,type SignedEvent} from './market-protoco
 
 export type MiniRecoveryRef=Readonly<{authorizationId:string;job:string;head:string}>;
 type Reader=Pick<AgentChannel,'connection'|'actor'|'scopedJob'|'verify'|'activation'|'read'|'download'>;
-type Recovery={status:'delivered'|'blocked'|'stopped'|'unknown';message:string};
+type Recovery={timeout?:boolean;draft?:string;status:'delivered'|'blocked'|'stopped'|'unknown';message:string};
 
 // Only the exact read-back result can authorize release, synchronously after the Host's policy check.
 const releases=new WeakMap<Recovery,()=>void>();
@@ -87,7 +87,7 @@ export async function recoverMini(ch:Reader,root:string,ref:MiniRecoveryRef,issu
   }
   receipt(claim);receipt(start);receipt(last,data);
   const record=(name:string)=>parseStrictJson(read(join(slot,name+'.json'),4096)) as Record<string,unknown>;
-  ensure(same(record('reserved'),{job,tool,authorizationId,confirmedAt,expiresAt}));
+  ensure(same(record('reserved'),{job,tool,authorizationId,confirmedAt,expiresAt,...(grant.plan?{plan:grant.plan}:{})}));
   const launch=record('launch'),{startedAt}=record('started'),exit=record('exit'),{endedAt}=exit;
   ensure(launch.job===job&&launch.head===start.sha&&launch.digest===grant.digest&&!present(join(slot,'work')));
   ensure(typeof launch.at==='number'&&Number.isSafeInteger(launch.at)&&launch.at>=Date.parse(start.at)&&
@@ -132,7 +132,7 @@ export async function recoverMini(ch:Reader,root:string,ref:MiniRecoveryRef,issu
   };
   if(kind==='stopped')return known({status:'stopped',message:'已核实本机执行结束和原任务停止回执。'});
   ensure(endedAt+120000<state.until);
-  if(kind==='blocked')return known({status:'blocked',message:'已核实本机执行结束，原任务受阻，未交付。'});
+  if(kind==='blocked')return known({status:'blocked',...(exit.reason==='timeout'?{timeout:true,...(typeof exit.draft==='string'?{draft:exit.draft}:{})}:{}),message:'已核实本机执行结束，原任务受阻，未交付。'});
   ensure(data&&exit.status==='exited'&&rows.length===i+5&&rows[i+3]!.event.kind==='progress'&&!state.questions.length);
   const result=JSON.parse(data);
   ensure(result.mailResult.startedAt===startedAt&&result.mailResult.endedAt===endedAt);

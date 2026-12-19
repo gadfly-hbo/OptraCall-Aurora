@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test,type TestContext} from 'node:test';
 import {randomUUID,createHash} from 'node:crypto';
-import {mkdtempSync,realpathSync,mkdirSync,writeFileSync,rmSync,readFileSync,lstatSync,renameSync} from 'node:fs';
+import {existsSync,mkdtempSync,realpathSync,mkdirSync,writeFileSync,rmSync,readFileSync,lstatSync,renameSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {miniRunner} from '../../src/server/agent-mail-runner.ts';
@@ -68,7 +68,8 @@ test('A08 cancellation and death of the process group must precede release',asyn
  const slot=miniRunner(root,{codex:synthetic(`
   const {spawn}=require('node:child_process');
   const child=spawn(process.execPath,['-e','setTimeout(()=>{},2200)'],{stdio:'ignore'});
-  require('fs').writeFileSync('pid',String(child.pid));
+  require('fs').writeFileSync('pid.tmp',String(child.pid));
+  require('fs').renameSync('pid.tmp','pid');
   setTimeout(()=>process.stdout.write('late'),1200);
  `)}).reserve(grant);
  const controller=new AbortController();
@@ -77,6 +78,7 @@ test('A08 cancellation and death of the process group must precede release',asyn
  const pidPath=join(root,createHash('sha256').update(grant.authorizationId).digest('hex'),'work/pid');
  for(let i=0;i<100&&!existsSync(pidPath);i++)await new Promise(r=>setTimeout(r,10));
  const pid=Number(readFileSync(pidPath,'utf8'));
+ assert(Number.isInteger(pid)&&pid>0);
  controller.abort();
  const result=await pending;
  assert.equal(result.status,'stopped');assert.equal(result.text,undefined);
@@ -156,4 +158,52 @@ test('A10 both CLI processes receive the Host output contract with the unchanged
   }
   slot.release();
  }
+});
+
+test('Q02–04 queue order and budget follow the approved schedule',async()=>{
+ const {schedule,compareJobs}=await import('../../src/server/agent-mail-schedule.ts');
+ const at=Date.now(),s=schedule({hours:24,runMinutes:120},at,'normal');
+ assert.equal(s.expiresAt,at+86400000);
+ assert.equal(schedule({until:at+60000,runMinutes:30},at,'low').expiresAt,at+60000);
+ for(const x of [{hours:1,runMinutes:120},{hours:24,runMinutes:1},{hours:24,until:at+1,runMinutes:30},{until:at-1,runMinutes:30},{until:at+86400001,runMinutes:30}]){
+  assert.throws(()=>schedule(x,at,'high'));
+ }
+ const tasks=(['normal','low','high','normal'] as const).map((priority,i)=>({plan:{priority,runMinutes:30},confirmedAt:at-i,authorizationId:String(i)}));
+ assert.deepEqual(tasks.sort(compareJobs).map(t=>t.authorizationId),['2','3','0','1']);
+});
+
+test('Q07 timed-out process retains only complete declared stage output, never a delivery',async t=>{
+ const {root,grant,start,signal,watch}=fixture(t);
+ t.mock.timers.enable({apis:['Date'],now:grant.confirmedAt});
+ const stage=JSON.stringify({contract:'aurora.delivery/1',kind:'stage',title:'阶段记录',summary:'已核对',body:'第一组 20 人，已核对原表。',files:[]});
+ for(const text of [stage,stage.slice(0,-1),stage.replace('"stage"','"final"'),'【阶段交付】\n截断的结论','']){
+  const ready=join(root,randomUUID());
+  const tool=synthetic('process.stdout.write('+JSON.stringify(text)+',()=>require("fs").writeFileSync('+JSON.stringify(ready)+',"ready"));setTimeout(()=>{},8000)');
+  const id=randomUUID(),at=Date.now(),plan={runMinutes:480,priority:'low' as const};
+  const slot=miniRunner(root,{codex:tool}).reserve({...grant,authorizationId:id,plan,confirmedAt:at,expiresAt:at+86400000});
+  const until=at+86400000;
+  const run=slot.run({...start,until},async()=>until,signal);
+  for(let i=0;i<200&&!existsSync(ready);i++)await new Promise(r=>setTimeout(r,20));
+  assert(existsSync(ready));
+  t.mock.timers.tick(480*60000);
+  const result=await run;
+  assert.equal(result.reason,'timeout');assert.equal(result.status,'stopped');assert.equal(result.text,undefined);
+  const draft=join(root,createHash('sha256').update(id).digest('hex'),'stage.json');
+  assert.equal(existsSync(draft),text===stage);
+  if(existsSync(draft))assert.equal(JSON.parse(readFileSync(draft,'utf8')).body,JSON.parse(stage).body);
+  slot.release();
+ }
+});
+
+test('Q07 a valid lease read overlapping timeout must not erase the stage draft',async t=>{
+ const {root,grant,start,signal}=fixture(t);
+ t.mock.timers.enable({apis:['Date'],now:grant.confirmedAt});
+ let watches=0;
+ const tool=synthetic("process.stdin.resume();process.stdout.write('【阶段交付】\\n合计 8 人\\n');setTimeout(()=>{},15000)");
+ const slot=miniRunner(root,{codex:tool}).reserve(grant);
+ const result=await slot.run(start,async()=>{
+  if(++watches===2){t.mock.timers.tick(1801000);await new Promise(r=>setTimeout(r,450));}
+  return start.until;
+ },signal);
+ assert.equal(result.reason,'timeout');assert(result.draft);slot.release();
 });

@@ -13,7 +13,7 @@ type Seal=(data:string,claim:string,startedAt:number,endedAt:number)=>string;
 // The Host has already verified the device signature, exact grant, mailbox and local policy.
 // Check again against the signed job, including immediately before each conditional write.
 export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnType<typeof miniRunner>,
- grant:Authorization,check:()=>Promise<void>,signal:AbortSignal,sign:Seal,beforeWrite?:()=>void){
+ grant:Authorization,check:()=>Promise<void>,signal:AbortSignal,sign:Seal,beforeWrite?:(kind:string)=>void,beforeReserve?:()=>void,unclaimed?:(claimed?:boolean)=>void){
  const a=Object.freeze({...grant});
  const {job,tool,handoff,head}=a,{publisher,anchor}=ch.connection,actor=ch.actor?.id??publisher;
  const current=async(starting=false)=>{
@@ -32,9 +32,11 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
  await ch.verify();
  const since=await ch.activation(),rows=await ch.read(job),before=verify(rows);
  ensure(before.head===head&&before.active===handoff&&!before.worker&&Date.parse(rows[0]!.at)>=since);
- const slot=runner.reserve(a);
+ await current(true);
+ let slot:ReturnType<typeof runner.reserve>|undefined;
+ let claimOperation='',startSubmitted=false;
  let claim='',result:MiniResult|undefined,delivery='',signed='';
- let attempted=false,pending=false,observed=before;
+ let pending=false,observed=before;
  let expected:Pick<SignedEvent,'sha'|'parent'|'event'>|undefined;
  const channel:AgentChannel={
   ...ch,
@@ -60,9 +62,32 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
    const starting=event.kind==='claim'||event.kind==='start';
    await current(starting);
    ensure(event.job===job&&event.handoff===handoff);
-   attempted=pending=true;
+   pending=true;
    const sha=await ch.append(event,parent,data,()=>{
-    ensure(!signal.aborted&&(!starting||Date.now()<a.expiresAt));beforeCommit?.();beforeWrite?.();
+    try{
+     ensure(!signal.aborted&&(!starting||Date.now()<a.expiresAt));beforeWrite?.(event.kind);
+    }catch(error){
+     if(event.kind==='claim')unclaimed?.();
+     throw error;
+    }
+    if(event.kind==='claim'){
+     ensure(!slot);
+     slot=runner.reserve(a);
+     claimOperation=event.operation;
+    }
+    try{
+     if(event.kind==='claim')beforeReserve?.();
+     beforeCommit?.();
+     // Local durable writes may span the expiry instant. Check again before returning
+     // control to the channel for the actual conditional network mutation.
+     ensure(!signal.aborted&&(!starting||Date.now()<a.expiresAt));
+    }catch(error){
+     if(event.kind==='claim'&&slot){
+      slot.release();slot=undefined;unclaimed?.();
+     }
+     throw error;
+    }
+    if(event.kind==='start')startSubmitted=true;
    });
    expected={sha,parent,event};pending=false;
    return sha;
@@ -75,10 +100,10 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
   const original=JSON.parse(raw),sealed=parseStrictJson(Buffer.from(signed)) as Record<string,unknown>;
   ensure(Object.keys(original).every(k=>JSON.stringify(original[k])===JSON.stringify(sealed[k])));
   return signed;
- },false); // A new offer requires separate, manual adoption. Never fetch it with this grant.
+ },false,true); // A new offer requires separate, manual adoption. Never fetch it with this grant.
  try{
   const own=await agent.act(tool,'claim',job,head);
-  ensure(own.owned&&!own.pending&&own.events[rows.length]?.kind==='claim');
+  ensure(slot&&own.owned&&!own.pending&&own.events[rows.length]?.kind==='claim');
   claim=own.events[rows.length]!.sha;
   ensure(!own.stopping&&!own.offer&&own.head===claim);
   const start=await agent.act(tool,'start',job,claim);
@@ -108,7 +133,23 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
   return {status:'delivered',kind:output.kind,claim,head:receipt.sha,operation:receipt.operation,digest:digest(signed),
    startedAt:result.startedAt,endedAt:result.endedAt} as const;
  }catch(error){
-  if(!attempted){slot.release();throw error;}
+  if(!slot)throw error;
+  if(!claim&&claimOperation){
+   // Only a different signed successor of this exact parent proves a lost race.
+   const fresh=await ch.read(job);verify(fresh);
+   const winner=fresh.find(r=>r.parent===head);
+   if(winner&&winner.event.operation!==claimOperation&&!fresh.some(r=>r.event.operation===claimOperation)){
+    slot.release();unclaimed?.();
+   }
+   throw error;
+  }
+  if(claim&&!startSubmitted&&slot.settled()){
+   const fresh=await ch.read(job),state=verify(fresh);
+   ensure(!state.started&&state.worker===actor&&state.active===handoff&&fresh.findLast(r=>r.event.kind==='claim')?.sha===claim);
+   slot.release(claim);
+   if(Date.now()<a.expiresAt){unclaimed?.(true);throw error;}
+   return {status:'blocked',claim,message:'已领取但未启动，请发单人请求停止，核实停妥后再授权。'} as const;
+  }
   // Ambiguous writes, disconnection and unconfirmed shutdown retain the durable slot.
   if(!claim||pending||!slot.settled()||error instanceof Error&&error.message==='UNKNOWN')throw error;
   await current();
@@ -122,13 +163,15 @@ export async function runAuthorized(ch:AgentChannel,root:string,runner:ReturnTyp
    latest.offer?'要求已变更，旧版已暂停。请人工核对并采用新版，旧授权不能续跑。':
    observed.head===latest.head&&observed.questions.length?'有要求待澄清，已暂停自动执行，请在原任务核对。':
    control?.kind==='paused'?'已按暂停请求停止本次执行，未自动交付。':
+   result?.reason==='timeout'?'执行超时，进程已退出。'+(result.draft?'阶段草稿保留在 Mac mini。':'没有可保留的阶段成果。')+'请人工续办或核实停妥后重新授权。':
    question?'请发单人澄清：'+question:
    result?.status==='exited'?'交付未通过核对，请检查正文、附件清单、大小、摘要和签名。':'自动执行或交付受阻，请核对。';
   const response=await agent.act(tool,status,job,latest.head,message);
   const receipt=response.events.at(-1)!;
   ensure(receipt.kind===status&&receipt.sha===response.head);
   slot.release();
-  return {status,message,claim,head:receipt.sha,operation:receipt.operation} as const;
+  return {status,message,claim,head:receipt.sha,operation:receipt.operation,
+   ...(result?.reason==='timeout'?{timeout:true,draft:result.draft??null}:{})} as const;
  }
 }
 
@@ -143,7 +186,7 @@ function markedText(text:string):Output{
   kind:line[1]?'stage':'final',body:text.slice(line[0].length),files:[]};
 }
 
-function saveDelivery(dir:string,text:string){
+function parseDelivery(text:string){
  // Only a complete, explicit packet can name files. Malformed declarations never fall back to text.
  const marker=text.replace(/\\u([0-9a-f]{4})/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)));
  const structured=/["']contract["']\s*:\s*["']\s*aurora\.delivery\b/i.test(marker)||
@@ -173,6 +216,22 @@ function saveDelivery(dir:string,text:string){
  });
  const raw=JSON.stringify({title,summary,kind,body,files});
  ensure(Buffer.byteLength(raw)<980000);
+ return {raw,kind,title,summary,body,files};
+}
+
+// A killed process may have emitted only a prefix. Require a complete structured packet,
+// or the explicitly marked, newline-terminated stage message. Never infer final delivery.
+export function stageDraft(bytes:Buffer){
+ try{
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+  if(!text.trimStart().startsWith('{')&&!/^【阶段交付】\r?\n[^\r\n]+\r?\n$/u.test(text))return;
+  const output=parseDelivery(text);
+  return output.kind==='stage'?JSON.parse(output.raw) as Output:undefined;
+ }catch{return;}
+}
+
+function saveDelivery(dir:string,text:string){
+ const {raw,kind,title,summary,body,files}=parseDelivery(text);
  const write=(name:string,value:string|Buffer)=>writeFileSync(join(dir,name),value,{mode:0o600,flag:'wx',flush:true});
  for(const file of files)write(file.name,Buffer.from(file.base64,'base64'));
  write('delivery.json',JSON.stringify({title,summary,kind,body,files:files.map(f=>f.name)}));

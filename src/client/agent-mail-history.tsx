@@ -5,6 +5,7 @@ import {Dialog} from './ui.tsx';
 import {gapIntro,MailEnvelope,type AgentMail} from './agent-mail.tsx';
 import {formatWorkspaceTime as time} from './workspace-time.ts';
 
+import {Hosting} from './agent-mail-queue.tsx';
 const label={direct:'邮件直发',invite:'仅邀请',notice:'市场提醒'};
 const states={pending:'待发送',unknown:'结果待核',failed:'明确未提交',sent:'已提交',check:'待核对',excluded:'已排除',applied:'已登记',partial:'内容不完整'};
 type Detail={thread:MailThread;entry:MailEntry;action:'read'|'inspect'|'reply'|'stop'|'retry'|'cancel'};
@@ -80,6 +81,7 @@ export function MailHistory({mail,collaboration:v,disabled}:{mail:AgentMail;coll
     </div>
     {direct&&<Progress thread={thread} collaboration={v}/>}
     <div className="am-row"><strong>{thread.status}</strong><span>{thread.code}{h&&' · 说明书 v'+h.briefVersion} · 待核 {pending}</span></div>
+    {thread.hosting&&<Hosting value={thread.hosting}/>}
     {direct&&first&&!['failed','unknown','excluded','pending'].includes(first.status)&&<>
     {reachable?<div className="am-row">
      <span>{thread.lastSync?'最近成功同步 '+time(thread.lastSync):'暂无成功同步记录'}</span>

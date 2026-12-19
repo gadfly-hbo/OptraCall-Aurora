@@ -35,9 +35,9 @@ function request(){
  const event:MarketEvent={contract,operation:randomUUID(),job,handoff:h.id,kind:'publish',target:73,message:raw.title,attempt:0,digest:digest(data)};
  return {book,mini,authorizationId,job,data,raw,h,event};
 }
-function publication(tool:'codex'|'qoder'='codex'){
+function publication(tool:'codex'|'qoder'='codex',schedule?:Parameters<typeof sealGrant>[6]){
  const f=request(),{book,mini,h,data,event,authorizationId}=f;
- const packet=sealGrant(book,mini.publicKey,route,tool,instant,authorizationId).seal(h,data,event,route.anchor);
+ const packet=sealGrant(book,mini.publicKey,route,tool,instant,authorizationId,schedule).seal(h,data,event,route.anchor);
  const row:SignedEvent={verified:true,sha:'b'.repeat(40),parent:route.anchor,actor:73,at:stamp(instant),login:'owner',event:{...event,digest:digest(packet)}};
  return {...f,packet,row,grant:verifyGrant(packet,row,route,book.publicKey,mini.publicKey)};
 }
@@ -80,8 +80,8 @@ test('signing rejects a mismatched keypair, open offers, a second account or mat
 import {sealResult,verifyResult} from '../../src/server/agent-mail-signature.ts';
 const outcome=JSON.stringify({title:'结果',summary:'已核对',kind:'final',body:'完成',files:[]});
 const started=instant+2300,ended=instant+4200;
-function executed(tool:'codex'|'qoder'='codex'){
- const {grant,row:source,mini}=publication(tool);
+function executed(tool:'codex'|'qoder'='codex',schedule?:Parameters<typeof sealGrant>[6],end=ended){
+ const {grant,row:source,mini}=publication(tool,schedule);
  const rows=[source];
  function add(kind:MarketEvent['kind'],at:number,data?:string){
   const event:MarketEvent={...source.event,operation:randomUUID(),attempt:1,target:null,kind,
@@ -90,9 +90,9 @@ function executed(tool:'codex'|'qoder'='codex'){
   rows.push(r);return r;
  }
  const claim=add('claim',instant+1100).sha;
- add('start',started);add('progress',ended);
- const data=sealResult(mini,grant.authorizationId,grant.handoff,outcome,claim,started,ended);
- const row=add('deliver',ended,data);
+ add('start',started);add('progress',end);
+ const data=sealResult(mini,grant.authorizationId,grant.handoff,outcome,claim,started,end,grant.plan);
+ const row=add('deliver',end,data);
  return {grant,mini,rows,row,claim,data};
 }
 test('a signed result accepts GitHub second precision and an expired but timely executed grant, only on its own chain',()=>{
@@ -140,4 +140,83 @@ test('result verification rejects a substitute device, operation, clock, claim a
  const tampered=JSON.parse(data);tampered.mailResult.signature='a'.repeat(86);
  rejected(JSON.stringify(tampered));
  for(const end of [started-1,started+1_800_001])assert.throws(()=>sealResult(mini,grant.authorizationId,grant.handoff,outcome,claim,started,end));
+});
+
+test('Q02–03 signed daily plan accepts a 24h queue and 8h cap without upgrading v1',()=>{
+ const {book,mini,h,data,event,authorizationId}=request();
+ const plan={priority:'high' as const,runMinutes:480};
+ const expiresAt=instant+86400000;
+ const packet=sealGrant(book,mini.publicKey,route,'codex',instant,authorizationId,{plan,expiresAt}).seal(h,data,event,route.anchor);
+ function check(bytes:string){
+  return verifyGrant(bytes,{verified:true,sha:'b'.repeat(40),parent:route.anchor,actor:73,at:stamp(instant),login:'owner',
+   event:{...event,digest:digest(bytes)}},route,book.publicKey,mini.publicKey);
+ }
+ assert.deepEqual(check(packet).plan,plan);
+ assert.equal(check(packet).expiresAt,expiresAt);
+ assert.equal(publication().grant.plan,undefined);
+ for(const changes of [{plan:{...plan,runMinutes:120}},{plan:{...plan,priority:'low'}},{plan:undefined},{v:1},{expiresAt:expiresAt-1}]){
+  const copy=JSON.parse(packet);Object.assign(copy.mailAuthorization,changes);
+  assert.throws(()=>check(JSON.stringify(copy)));
+ }
+ for(const changes of [{plan:{...plan,runMinutes:481},expiresAt},{plan,expiresAt:expiresAt+1},{plan,expiresAt:instant}]){
+  assert.throws(()=>sealGrant(book,mini.publicKey,route,'codex',instant,authorizationId,changes).seal(h,data,event,route.anchor));
+ }
+});
+
+test('Q04–05 signed queue survives a reopen, deduplicates, skips stale heads and honors priority',async()=>{
+ const {scanQueue}=await import('../../src/server/agent-mail-queue.ts');
+ const book=deviceKey(),mini=deviceKey(),at=Date.now()-10000;
+ const records=new Map<string,{row:SignedEvent;packet:string;mail:string}>();
+ for(const [i,priority] of (['low','normal','high'] as const).entries()){
+  const {h,data,event,authorizationId:notice}=request();
+  const expiresAt=at+86400000;
+  const packet=sealGrant(book,mini.publicKey,route,i===2?'qoder':'codex',at+i,notice,{plan:{priority,runMinutes:120},expiresAt}).seal(h,data,event,route.anchor);
+  const head=digest(packet).slice(0,40);
+  const row:SignedEvent={verified:true,sha:head,parent:route.anchor,actor:73,at:stamp(at+i),login:'owner',event:{...event,digest:digest(packet)}};
+  records.set(event.job,{row,packet,mail:JSON.stringify({v:1,notice,job:event.job,handoff:h.id,head,target:i===2?'qoder':'codex',expiresAt})});
+ }
+ const ids=[...records.keys()],names=['low','normal','high'];
+ const state={seen:{},deferred:{}};
+ let incoming=[...ids,ids[1]!],invalid='',down='';
+ const ctx={sender:'mini@example.org',other:'book@example.org',issuer:book.publicKey,receiver:mini.publicKey,since:at,enabled:{codex:at,qoder:at},
+  transport:{async list(){return incoming.map(id=>({id,subject:'【Aurora 市场提醒】'+JSON.parse(records.get(id)!.mail).notice}));},
+   async read(id:string){const body=records.get(id)!.mail;return {subject:'【Aurora 市场提醒】'+JSON.parse(body).notice,body,from:'book@example.org',to:['mini@example.org'],attachments:[]};}},
+  ch:{connection:route,async activation(){return Date.parse(stamp(at));},async read(id:string){if(id===down)throw Error('offline');return invalid===id?[]:[records.get(id)!.row];},
+   async download(row:SignedEvent){return records.get(row.event.job)!.packet;}}};
+ const scan=async(s:typeof state)=>scanQueue(ctx as unknown as Parameters<typeof scanQueue>[0],s);
+ const first=await scan(state);
+ assert.deepEqual(first.queue.map(r=>r.grant.plan?.priority),names.reverse());
+ // Activation compares the very first market event, even when a newer grant is otherwise valid.
+ const high=records.get(ids[2]!)!.row,issued=high.at;
+ high.at=stamp(at-1000);
+ const afterActivation=await scan({seen:{},deferred:{}});
+ assert.deepEqual(afterActivation.queue.map(r=>r.grant.plan?.priority),['normal','low']);
+ high.at=issued;
+ const cooling=first.queue.map((x,i)=>i?x:{...x,pending:true,retryAt:Date.now()+120000});
+ const next=await scan(Object.assign({seen:{},deferred:{}},{queue:cooling}));
+ assert.equal(next.queue.find(x=>!x.pending)?.grant.plan?.priority,'normal');
+ incoming=[];invalid=ids[2]!;down=ids[1]!;
+ const reopened=JSON.parse(JSON.stringify({...state,queue:first.queue}));
+ const second=await scan(reopened);
+ assert.equal(second.failed,true);
+ assert.deepEqual(second.queue.filter(x=>!x.pending).map(r=>r.grant.plan?.priority),['low']);
+ down='';ctx.enabled.codex=at+1;
+ const last=await scan({...reopened,queue:second.queue});
+ assert.deepEqual(last.queue.map(r=>r.grant.plan?.priority),['normal']);
+});
+
+test('Q02 Q03 Q06 long execution remains verifiable after a short absolute deadline, and cannot exceed the signed cap',async()=>{
+ const {schedule,compareJobs}=await import('../../src/server/agent-mail-schedule.ts');
+ const timing=schedule({until:started+1,runMinutes:240},instant,'high');
+ const {data,row,rows,mini,grant}=executed('qoder',timing,started+239*60000);
+ verifyResult(data,row,rows,grant,mini.publicKey);
+ assert.throws(()=>executed('qoder',timing,started+240*60000+1));
+ for(const duration of [30,60,120,240,480])for(const hours of [2,12,24]){
+  const s=schedule({hours,runMinutes:duration},instant,'normal');
+  assert.equal(s.expiresAt,instant+hours*3600000);
+ }
+ for(const bad of [{hours:4},{hours:2,until:instant+1},{until:instant},{until:instant+86400001},{hours:'2'}])
+  assert.throws(()=>schedule({...bad,runMinutes:120},instant,'high'));
+ const list=[{confirmedAt:2,authorizationId:'a'},{confirmedAt:1,authorizationId:'c'},{confirmedAt:1,authorizationId:'b'}];
+ assert.deepEqual(list.sort(compareJobs).map(v=>v.authorizationId),['b','c','a']);
 });
