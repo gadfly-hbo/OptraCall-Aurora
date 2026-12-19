@@ -112,3 +112,17 @@ test('G76 restart indexes a staged project only once and binds the actual execut
  assert.equal(rows.length,1);assert.equal(rows[0]!.until,startedAt+1800000);
  assert.throws(()=>retainProject(root,id,job,base,store,{startedAt,endedAt}));
 });
+
+test('G74 G75 bind push budget and CI proof to one successful run for this exact ref',async()=>{
+ const {checkAllowance,checkRun}=await import('../../src/server/agent-mail-engineering-git.ts');
+ const run={event:'push',repository:{id:profile.repository},run_attempt:1,head_sha:head,head_branch:'aurora/task',conclusion:'success',status:'completed'};
+ const receipt={commit:head,project:profile,branch:run.head_branch};
+ const pack={total_count:1,workflow_runs:[run]};
+ checkAllowance(pack);assert.equal(checkRun(pack,receipt),true);
+ assert.equal(checkRun({total_count:0,workflow_runs:[]},receipt),false);
+ for(const changes of [{event:'another'},{repository:{id:3}},{head_sha:base},{head_branch:'main'},{conclusion:'failure'},{run_attempt:2}])
+  assert.throws(()=>checkRun({...pack,workflow_runs:[{...run,...changes}]},receipt));
+ assert.throws(()=>checkRun({...pack,total_count:2},receipt));
+ assert.throws(()=>checkAllowance({total_count:4,workflow_runs:Array(4).fill(run)}));
+ assert.throws(()=>checkAllowance({...pack,workflow_runs:[{...run,run_attempt:2}]}));
+});

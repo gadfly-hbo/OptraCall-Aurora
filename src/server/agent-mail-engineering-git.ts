@@ -14,7 +14,10 @@ const oid=(v:string)=>typeof v==='string'&&/^[a-f0-9]{40}$/.test(v);
 const workflow='.github/workflows/synthetic.yml';
 const workflowHash='ebca5ba4cc254c9db93b79fcb7db06a3a9cedcd6284ef8aa3b7c7b27f510dca3';
 const api=async(path:string,fields?:string[])=>{
- const {stdout}=await promisify(execFile)('gh',['api',path,...(fields??[])],{env,timeout:20000,maxBuffer:2000000});
+ const {stdout}=await promisify(execFile)('gh',['api',path,...(fields??[])],{env,timeout:20000,maxBuffer:2000000}).catch((err:unknown)=>{
+  const auth=err instanceof Error&&/HTTP (401|403)|auth login/.test(err.message);
+  requireMail(false,auth?'GitHub 登录或权限失效，请重新核对身份。':'GitHub 回执未确认，请核对网络及原请求。');
+ });
  return JSON.parse(stdout);
 };
 export function checkRegistration(x:Registration){
@@ -41,6 +44,18 @@ export function checkTree(tree:{truncated:boolean;tree:Entry[]},scope:string[]){
  }
  for(const name of ['AGENTS.md','SPEC.md',...scope])ensure(files.has(name)&&files.get(name)!.size<=20000);
  return files;
+}
+type Runs={total_count:number;workflow_runs:{event:string;repository:{id:number};run_attempt:number;head_sha:string;head_branch:string;conclusion:string|null;status:string}[]};
+export function checkAllowance(runs:Runs){
+ requireMail(Number.isInteger(runs.total_count)&&runs.total_count===runs.workflow_runs.length&&runs.total_count<4&&
+  runs.workflow_runs.every(r=>r.run_attempt===1),'工程仓 CI 次数待核，未推送。');
+}
+export function checkRun(runs:Runs,r:Pick<ProjectReceipt,'commit'|'project'|'branch'>){
+ const [run]=runs.workflow_runs;
+ if(!run||run.status!=='completed')return false;
+ requireMail(runs.total_count===1&&runs.workflow_runs.length===1&&run.conclusion==='success'&&run.head_sha===r.commit&&run.head_branch===r.branch&&run.run_attempt===1&&
+  run.repository.id===r.project.repository&&run.event==='push','准确提交 CI 未通过或回执不唯一，未开 PR。');
+ return true;
 }
 export function projectGit(repo:string){
  ensure(/^[a-zA-Z0-9-]+\/[\w-][\w.-]*$/.test(repo));
@@ -102,15 +117,13 @@ export function projectGit(repo:string){
   ensure(w.total_count===Number(p.ci)&&(!p.ci||w.workflows[0].path===workflow&&w.workflows[0].state==='active'));
   if(p.ci){
    const runs=await api(path('actions/runs?per_page=5'));
-   requireMail(runs.total_count<4&&runs.workflow_runs.every((r:{run_attempt:number})=>r.run_attempt===1),'工程仓 CI 次数待核，未推送。');
+   checkAllowance(runs);
   }
  }
  async function ci(r:ProjectReceipt){
   const runs=await api(path('actions/workflows/synthetic.yml/runs?event=push&head_sha='+r.commit));
   const [run]=runs.workflow_runs;
-  if(!run||run.status!=='completed')return '';
-  requireMail(runs.total_count===1&&run.conclusion==='success'&&run.head_sha===r.commit&&run.head_branch===r.branch&&run.run_attempt===1&&
-   run.repository.id===r.project.repository&&run.event==='push','准确提交 CI 未通过或回执不唯一，未开 PR。');
+  if(!checkRun(runs,r))return '';
   const {jobs}=await api(path('actions/runs/'+run.id+'/jobs'));
   ensure(jobs.length===1&&jobs[0].head_sha===r.commit&&jobs[0].name==='synthetic'&&jobs[0].conclusion==='success');
   return 'https://github.com/'+repo+'/actions/runs/'+run.id;

@@ -2,10 +2,10 @@ import {guest,verifyGuest} from './agent-mail-guest.ts';
 import {candidateFiles,manifest,type Files} from './agent-mail-development.ts';
 import {digest,ensure} from './market-protocol.ts';
 import type {Project} from '../shared/agent-mail-development.ts';
-type Outcome={ok:boolean;red:boolean;output:string};
+type Outcome={environment?:string;ok:boolean;red:boolean;output:string};
 export function iterate(p:Project,base:Files,edit:boolean,run:(files:Files,signal:AbortSignal)=>Promise<Outcome>){
  let files={...base},failed=false,passing=false;
- const results:{label:string;tree:string;output:string}[]=[];
+ const results:{environment?:string;label:string;tree:string;output:string}[]=[];
  async function check(changes:unknown,signal:AbortSignal){
   ensure(results.length<8);
   const next=candidateFiles(p,files,changes);
@@ -15,7 +15,7 @@ export function iterate(p:Project,base:Files,edit:boolean,run:(files:Files,signa
   passing=false;
   const outcome=await run(next,signal);signal.throwIfAborted();
   const label=outcome.ok?'通过':outcome.red?'断言失败':'检查失败';
-  results.push({label,tree:digest(JSON.stringify(manifest(next))),output:outcome.output});
+  results.push({...(outcome.environment?{environment:outcome.environment}:{}),label,tree:digest(JSON.stringify(manifest(next))),output:outcome.output});
   files=next;
   passing=outcome.ok&&(!edit||failed&&p.write.some(n=>n.startsWith('src/')&&next[n]!==base[n]));
   if(edit&&!failed&&outcome.red&&!outcome.ok)failed=true;
@@ -55,6 +55,8 @@ export async function checkGuest(dir:string,identity:string,files:Files,guard:()
   const r=await vm.run(program.replace('tests/orders',suites[0]!),'',signal);
   const output=r.output.trim();
   const ran=/Ran [1-9]\d* tests? in /.test(output);
-  return {ok:r.code===0&&ran&&output.endsWith('OK'),red:r.code===1&&ran&&output.includes('AssertionError')&&/FAILED \(failures=\d+\)$/.test(output),output};
+  const environment='Alpine 3.25.1 arm64 · Python 3.14 标准库 · 离线客体 '+identity.split('-').at(-1)+
+   ' · python3 -B -m compileall -q src tests · 编译成功后 python3 -B -m unittest discover -s '+suites[0];
+  return {environment,ok:r.code===0&&ran&&output.endsWith('OK'),red:r.code===1&&ran&&output.includes('AssertionError')&&/FAILED \(failures=\d+\)$/.test(output),output};
  }finally{await vm.close();}
 }
