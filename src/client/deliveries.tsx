@@ -1,3 +1,4 @@
+import {SavedReports} from './saved-reports.tsx';
 import {DeliveryPreferences} from './assistant-policy.tsx';
 import type {BriefSummary} from '../shared/brief-contracts.ts';
 import {MarketInbox} from './task-market.tsx';
@@ -38,7 +39,8 @@ export function DeliveryPanel({round='',mail=false,controller,task,collaboration
  const filter=picked||(round?'round':focus&&focus.basisKind==='local-assessment'?'unbound':'current');
  const unbound=all.filter(d=>d.basisKind==='local-assessment'),rows=all.filter(d=>filter==='round'?d.id+':'+d.version===round:filter==='all'||filter==='current'&&d.supersededBy===null&&d.basisKind==='handoff'&&d.handoffId===collaboration?.adoptedHandoffId||filter==='unbound'&&d.basisKind==='local-assessment'||d.handoffId===filter),ready=!!data&&!failed&&data.item.revision>=task.revision;
  function changed(item:TaskRoot){saved(item);setTick(n=>n+1);}
- return <><Panel className="dw-delivery" title="交付与验收" action={<><span>{collaboration&&<DeliveryPreferences w={task.workspaceId} a={collaboration.actor.id}/>}</span><button className="btn secondary small" disabled={blocked||!ready||!collaboration} onClick={()=>setOpen(true)}>＋ 导入已有成果</button></>}><MarketInbox c={controller} blocked={blocked||!ready} received={()=>{setTick(n=>n+1);setFilter('all');}}/><div className="card-body stack">
+ return <>{!mail&&!round&&<SavedReports key={task.workspaceId+task.id} task={task} blocked={blocked||!ready}/>}
+ <Panel className="dw-delivery" title="交付与验收" action={<><span>{collaboration&&<DeliveryPreferences w={task.workspaceId} a={collaboration.actor.id}/>}</span><button className="btn secondary small" disabled={blocked||!ready||!collaboration} onClick={()=>setOpen(true)}>＋ 导入已有成果</button></>}><MarketInbox c={controller} blocked={blocked||!ready} received={()=>{setTick(n=>n+1);setFilter('all');}}/><div className="card-body stack">
   {failed&&<p role="alert" className="callout warning">交付分区暂不可读，不用零份替代；已有内容保留。<button className="text-link" onClick={()=>setTick(n=>n+1)}>重试交付列表</button></p>}{!data&&!failed&&<p role="status">正在读取已接收交付…</p>}
   <div className="delivery-filter"><label>交付来源 <select aria-label="交付来源筛选" value={filter} onChange={e=>setFilter(e.target.value)}>{round&&<option value="round">今日安排 · 指定交付</option>}<option value="current">当前有效委托</option><option value="all">全部交接记录</option><option value="unbound">本地核对 / 原交接待核对</option>{collaboration?.handoffs.map(h=><option value={h.id} key={h.id}>交接 {h.sequence} · 说明书 v{h.briefVersion} · {h.recipient}</option>)}</select></label><span className="small muted">{ready?`本次显示 ${rows.length} 份 · 本地已接收 ${all.length} 份`:'数量暂不可得'}</span></div>
   {filter==='current'&&unbound.length>0&&<p className="small muted">另有 {unbound.length} 份本地核对成果。<button className="text-link" onClick={()=>setFilter('unbound')}>查看这些成果</button></p>}

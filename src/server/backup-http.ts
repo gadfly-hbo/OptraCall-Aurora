@@ -20,6 +20,7 @@ async function receive(req:IncomingMessage,path:string){
 }
 interface Context extends Owner {
  dir:string;
+ previewDetails?(verifiedDirectory:string):Promise<object>;
  switchTo(dir:string,token:string):Promise<boolean>;
 }
 export function backupHttp(root:string){
@@ -75,8 +76,9 @@ export function backupHttp(root:string){
     if(confirm)staged=target;
     const result=await unpack(file,target,lock,ctx);
     if(!confirm){
+     const details=await ctx.previewDetails?.(target);
      preview={token,current:fingerprint,file:fileHash,expires:Date.now()+15*60_000};
-     json(res,200,{token,current,...result});
+     json(res,200,{...details,token,current,...result});
     }else{
      if(previous!.expires<Date.now()||res.destroyed)throw new RequestError(409,'STALE');
      const durable=await ctx.switchTo(target,token);
