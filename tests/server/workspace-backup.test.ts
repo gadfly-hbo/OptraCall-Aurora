@@ -491,3 +491,29 @@ test('Agent Mail rejects a changed authorization despite a syntactically valid s
   assert.equal(r.status,422);
  }finally{db.close();}
 });
+
+test('B07a failed generation preparation retains the original writer across subsequent restores',async t=>{
+ const f=await fixture(t),original=f.add('原记录'),file=await f.download();
+ const {token}=await f.preview(file),target=join(f.dataDir,'restored-'+token);
+ mkdirSync(target);
+ writeFileSync(join(target,'unknown'),'keep');
+ assert.equal((await f.confirm(file,token)).status,422);
+ assert.equal(readFileSync(join(target,'unknown'),'utf8'),'keep');
+ assert.deepEqual(f.host.management.get('case',f.w,original.id),original);
+ f.add('继续办理');
+ let current='';
+ for(let i=0;i<2;i++){
+  const headers={'X-Aurora-Generation':current};
+  const preview=await f.post('preview',file,headers);
+  assert.equal(preview.status,200);
+  const next=(await preview.json()).token;
+  assert.equal((await f.post('restore',file,{...headers,'X-Aurora-Preview':next,'X-Aurora-Confirm':'replace'})).status,200);
+  current=next;
+  assert.equal(readFileSync(join(f.dataDir,'aurora-active'),'utf8'),current);
+  await assert.rejects(startLocalHost({dataDir:f.dataDir,port:0}),/locked/);
+  await assert.rejects(startLocalHost({dataDir:join(f.dataDir,'restored-'+current),port:0}),/generation/i);
+  assert.deepEqual(f.host.management.get('case',f.w,original.id),original);
+ }
+ await f.reopen();
+ assert.deepEqual(f.host.management.get('case',f.w,original.id),original);
+});

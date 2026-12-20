@@ -1,3 +1,4 @@
+import {deviceDirectory,pendingDeviceJob} from './device-eligibility.ts';
 import {randomUUID} from 'node:crypto';
 import {existsSync,lstatSync,mkdirSync,realpathSync,statfsSync} from 'node:fs';
 import {join} from 'node:path';
@@ -34,14 +35,18 @@ const live=(j:Job)=>!j.acked;
 class Blocked extends Error{}
 type Input=Record<string,unknown>;
 export function deviceHost(root:string,scope:string,w:string,r:RootCommands,contents:ContentCommands,mail:ReturnType<typeof agentMailHost>){
- const dir=join(root,'my-devices-'+digest(JSON.stringify([scope,w])).slice(0,24)),file=join(dir,'private.sqlite');
+ const dir=deviceDirectory(root,scope,w),file=join(dir,'private.sqlite');
  const tasks=deviceTask(w,r,contents),jobs=new Map<string,Job>();
  let db:DatabaseSync|undefined,s:State|undefined,issue='',closed=false,mutating=false;
  let listener:Awaited<ReturnType<typeof listen>>|undefined,timer:NodeJS.Timeout|undefined;
+ let paused=false;
  let work:Promise<void>|undefined,runner:Promise<void>|undefined,current:{key:string;stop:AbortController}|undefined;
  const peer=(key:unknown)=>s?.peers.find(p=>p.key===key);
  const all=()=>Array.from(jobs.values());
- const outgoing=(task:string)=>all().some(j=>j.task===task&&live(j));
+ // After a restart, an earlier mount of this same generation may still
+ // own work. Observe occupancy only, without loading or resuming its jobs.
+ const pendingAtSwitch=(task?:string)=>root!==scope&&pendingDeviceJob(scope,scope,w,task);
+ const outgoing=(task:string)=>all().some(j=>j.task===task&&live(j))||pendingAtSwitch(task);
  r.mailCollaboration.bindDirect(outgoing);
  function persist(key:string,value:object){
   ensure(!closed&&db);
@@ -68,7 +73,6 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
     j.status='stopped';j.acked=true;j.detail='未完成原任务冻结，未发出。';put(j);
    }
   }
-  timer=setInterval(kick,4000);timer.unref();
  }
  function match(p:Pending){
   return show(phrase(p,p.receiver?p.pin:pin(s!.id.cert)));
@@ -90,7 +94,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   a.issue=a.agents.length===agents(a.rights).length?'':'部分工具不可用，请核对版本、登录和额度后重新启用。';
  }
  function incoming(key:string,m:Input){
-  ensure(!closed&&s);
+  ensure(!closed&&s&&(!paused||m.action==='stop'||m.action==='ack'||m.action==='ping'||m.action==='query'));
   const p=pending();
   if(m.action==='pair'){
    ensure(p?.receiver&&!p.pin&&m.token===p.invite.token&&typeof m.key==='string'&&uuid(m.key)&&key!==pin(s.id.cert));
@@ -147,9 +151,11 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   return all().filter(j=>!j.task&&j.status==='queued'&&!j.stop&&peer(j.peer)?.rights)
    .sort((a,b)=>compareJobs(parsed(a),parsed(b)))[0];
  }
- mail.setDirect(()=>{const j=next();return j&&parsed(j);});
+ // A lost terminal receipt is not a free execution slot, even after restart.
+ const unresolved=()=>all().some(j=>!j.task&&(j.status==='unknown'||j.status==='running'));
+ mail.setDirect(()=>{const j=next();return j&&parsed(j);},()=>paused||unresolved());
  function dispatch(){
-  if(closed||runner||mutating)return;
+  if(closed||paused||runner||mutating||unresolved()||mail.unsettled())return;
   const j=next();if(!j)return;
   const data=parsed(j),a=peer(j.peer)!,other=mail.mailNext();
   if(other&&compareJobs(other,data)<0)return;
@@ -205,12 +211,15 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
    if(j.received)throw Error('原收件记录不可读，请核对接单端，未重新发送。');
    if(Date.now()>=data.expiresAt||j.stop)x=await ask('stop');
    else{
+    if(paused)return;
     if(a.paused||!a.agents.includes(data.tool))throw new Blocked('接单已暂停或原工具未获准。');
     const verify=await tasks.verify(j.task,data);
     let i=Number(x.next??0);
     ensure(Number.isInteger(i)&&i>=0);
     for(;i*width<j.raw.length;i++){
      if(j.stop||Date.now()>=data.expiresAt){x=await ask('stop');break;}
+     // An awaited query, validation or preceding chunk may straddle maintenance.
+     if(paused)return;
      verify();ensure(peer(a.key)===a&&!a.paused);
      j.attempted=true;put(j);
      x=await ask('chunk',{chunk:part(j.raw,i)});
@@ -243,9 +252,9 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
     j.status='stopped';j.detail='部分材料逾期，未执行';j.raw='';j.acked=true;put(j);
    }
   }
-  try{await bind();}catch(e){issue=reason(e);}
+  if(!paused)try{await bind();}catch(e){issue=reason(e);}
   const p=pending();
-  if(p?.confirmed&&!p.receiver){
+  if(!paused&&p?.confirmed&&!p.receiver){
    try{
     const x=await call(s.id,p.invite.to,{action:'confirm',key:p.key,phrase:match(p)});
     if(!x.waiting){establish(p,x.agents as Agent[]);issue='';}
@@ -254,6 +263,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   for(const a of s.peers){
    if(!a.to)continue;
    const pendingJobs=all().filter(j=>j.peer===a.key&&live(j));
+   if(paused&&!pendingJobs.some(j=>j.attempted||j.stop))continue;
    try{
     if(pendingJobs.length||Date.now()-a.last>30000){
      const x=await rpc(a,{action:'ping'});
@@ -261,6 +271,7 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
     }
    }catch{a.issue='连接中断，请核对两端服务和私网。';}
    for(const j of pendingJobs){
+    if(paused&&!j.attempted&&!j.stop)continue;
     try{await sync(j,a);}
     catch(e){
      j.detail=e instanceof Blocked?e.message:j.stop?'停止尚未送达，仍可能执行':j.received?'进展或取回待核，原件保留在接单端':j.attempted?
@@ -271,7 +282,9 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   }
  }
  function kick(){
-  if(work||closed||mutating)return;
+  // During a handoff only reconcile attempted jobs. No fresh transmission.
+  if(work||closed||mutating||paused&&!all().some(j=>j.task&&live(j)&&(j.attempted||j.stop)))return;
+  if(db&&!timer){timer=setInterval(kick,4000);timer.unref();}
   dispatch();
   work=tick().catch(e=>{issue=reason(e);}).finally(()=>{work=undefined;});
  }
@@ -382,10 +395,15 @@ export function deviceHost(root:string,scope:string,w:string,r:RootCommands,cont
   }catch(e){json(res,409,{message:reason(e)});q.resume();}
   return true;
  }
- return {handle,busy:()=>!!(mutating||runner||work||all().some(live)),
-  start(){if(existsSync(file)){open();kick();}},
+ return {handle,
+  pause(value:boolean){paused=value;if(!paused&&db)kick();},
+  draining:()=>!!(mutating||runner||work||unresolved()||all().some(j=>j.task&&j.attempted&&!j.acked)||pendingAtSwitch()),
+  busy:()=>!!(mutating||runner||work||all().some(live)||pendingAtSwitch()),
+  // Validate persisted state without dispatching before Host startup or restore commits.
+  prepare(){if(existsSync(file))open();},
+  start(){if(db)kick();},
   async close(){
-   clearInterval(timer);listener?.close();current?.stop.abort();
+   paused=true;clearInterval(timer);listener?.close();current?.stop.abort();
    await Promise.allSettled([work,runner]);closed=true;db?.close();
   }};
 }

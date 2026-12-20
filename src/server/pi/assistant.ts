@@ -1,6 +1,7 @@
+import type {AssistantAccess} from '../assistant-tools.ts';
 import type {IncomingMessage,ServerResponse} from 'node:http';
 import {body,json,RequestError} from '../collaboration-http.ts';
-import {RootCommandError,type RootCommands} from '../root-commands.ts';
+import {RootCommandError} from '../root-commands.ts';
 import type {AssistantView,Topic,Thread,TextSelection} from '../../shared/assistant.ts';
 import {collectSources,digest} from '../assistant-sources.ts';
 import {turnTools,applyBrief} from '../assistant-tools.ts';
@@ -22,7 +23,7 @@ function category(error:unknown){
  return ['NETWORK','MODEL','CREDENTIAL','AUTH','CANCELLED','CLOSED','FORBIDDEN','HISTORY','BUSY','BALANCE','SUMMARY','PARAMETER','QUOTA','ORGANIZATION','CLEANUP_FAILED'].includes(message)?message:'FAILED';
 }
 
-export function assistantHandler(api:RootCommands,w:string,actorId:string,sessions:ReturnType<typeof createManagementSessions>){
+export function assistantHandler(api:AssistantAccess,w:string,actorId:string,sessions:ReturnType<typeof createManagementSessions>){
  const index=api.assistant;
  function reference(thread:Thread){return sessions.bind(identity(thread),true,{systemPrompt:prompt});}
  async function view(c:string):Promise<AssistantView>{

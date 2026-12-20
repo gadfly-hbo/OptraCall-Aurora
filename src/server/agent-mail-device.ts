@@ -1,3 +1,4 @@
+import {watchExecution} from './channel-checks.ts';
 import {accessService} from './agent-mail-access.ts';
 import type {Access} from '../shared/agent-mail-access.ts';
 import {advance,retainProject,developmentTask,projectDetail} from './agent-mail-engineering.ts';
@@ -41,7 +42,7 @@ const summary=({grant:g,title,pending}:QueueEntry)=>({id:g.authorizationId,title
 export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:RootCommands['market'],records:MailRecords,
  transport:MailTransport,from:()=>string|null,account:()=>Promise<string>){
  type Next=Parameters<typeof compareJobs>[0];
- let direct:()=>Next|undefined=()=>undefined;
+ let direct:()=>Next|undefined=()=>undefined,blocked=()=>false;
  function mailNext(){
   const pair=active();
   if(pair?.role==='mini'&&!state.paused)return state.queue?.find(x=>!x.pending&&eligibleTime(x.grant,pair.at,state.enabled))?.grant;
@@ -372,28 +373,23 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
   };
   const entry=await scan();
   if(!entry){ensure(!state.failed);return;}
+  if(blocked())return;
   const other=direct();if(other&&compareJobs(other,entry.grant)<0)return;
   const {grant}=entry,notice=grant.authorizationId;
   const policy=()=>ensure(active()===p&&state.key===key&&state.enabled[grant.tool]>0&&state.enabled[grant.tool]<=grant.confirmedAt&&
     p.at<=grant.confirmedAt&&!running.signal.aborted&&checkIdentity(grant.tool));
   if(stale())return;
   const reserve=()=>{
-   ensure(!stale());policy();
+   ensure(!stale()&&!blocked());policy();
    state.queue=state.queue!.filter(x=>x.grant.authorizationId!==notice);
    state.recovery={job:grant.job,head:grant.head,authorizationId:notice};
    state.seen[notice]='核实中';state.current=entry;state.message='正在核对本次领取与启动。';save();
   };
 
-  // The outer wake is still busy until the process tree settles. Keep discovery
-  // independent and read-only, without a second dispatcher or overlapping scans.
-  let discovering:Promise<void>|undefined;
-  const timer=setInterval(()=>{
-   if(stale()||discovering||!state.current)return;
-   discovering=(async()=>{
-    await account();
-    if(!stale())await scan();
-   })().catch(()=>{state.failed=true;}).finally(()=>{discovering=undefined;});
-  },60000);
+  const stopDiscovery=watchExecution(()=>!stale()&&!!state.current,async()=>{
+   await account();
+   if(!stale())await scan();
+  },()=>{state.failed=true;});
   executing=true;
   try{
    policy();
@@ -454,7 +450,8 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
    }
    state.seen[notice]='待核';state.message='自动执行未确认，暂停重复启动，请核对原市场记录。';
   }finally{
-   executing=false;clearInterval(timer);save();await discovering;
+   executing=false;const drained=stopDiscovery();
+   try{save();}finally{await drained;}
   }
  }
  async function tick(){
@@ -507,7 +504,8 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
    return {...t,...hosting};
   });
  }
- return {mailNext,setDirect:(get:typeof direct)=>{direct=get;},view,projectDetail:(id:unknown,proof:unknown)=>projectDetail(root,access,id,proof),report:access.report,draft,configure,tick,connect,monitorEnabled,publish,authorizeSeal,disconnect,threads,close:()=>running.abort(),
+ return {mailNext,unsettled:()=>!!(checking||publishing||executing||state.current||state.recovery),
+  setDirect:(get:typeof direct,hold:()=>boolean)=>{direct=get;blocked=hold;},view,projectDetail:(id:unknown,proof:unknown)=>projectDetail(root,access,id,proof),report:access.report,draft,configure,tick,connect,monitorEnabled,publish,authorizeSeal,disconnect,threads,close:()=>running.abort(),
   reserved:()=>state.pair?[state.pair.peer.email]:[],
   async action(task:string,id:string,action:string){
    const item=state.out.find(o=>o.job===task&&o.notice===id);

@@ -11,6 +11,31 @@ function conflict():never{throw new RootCommandError('REVISION_CONFLICT');}
 function invalid():never{throw new RootCommandError('INVALID_INPUT');}
 function requirePending(turn:Turn){if(turn.state!=='unknown')conflict();}
 
+// Hand the assistant only the methods used by its existing tools and history.
+export function assistantAccess(root:RootCommands){
+ const {get,update,workspaceHub,assistant}=root;
+ const operationResult:RootCommands['operationResult']=(space,id,expected)=>{
+  const r=root.operationResult(space,id,expected);
+  if(r&&'kind' in r&&(r.kind==='case'||r.kind==='task'))return r;
+  return r&&'contract' in r&&r.contract==='aurora.brief-draft-mutation/1'?r:null;
+ };
+ const {view,version,saveMaterialDraft}=root.briefs;
+ return Object.freeze({
+  get,update,operationResult,workspaceHub,assistant,
+  modelSettings:{read:root.modelSettings.read},
+  workspaceSettings:{read:root.workspaceSettings.read},
+  tasks:{update:root.tasks.update},briefs:{view,version,saveMaterialDraft},
+  casePlanning:{view:root.casePlanning.view},caseRecords:{view:root.caseRecords.view},
+  collaboration:{view:root.collaboration.view,handoff:root.collaboration.handoff},
+  deliveries:{metadata:root.deliveries.metadata},
+  goals:{caseView:root.goals.caseView,detail:root.goals.detail},
+  strategies:{history:root.strategies.history,view:root.strategies.view},
+  knowledge:{version:root.knowledge.version,management:{view:root.knowledge.management.view}},
+  materials:{read:root.materials.read},
+ });
+}
+export type AssistantAccess=ReturnType<typeof assistantAccess>;
+
 // Only the user's entire instruction can grant a change. The model gets a zero-argument tool.
 // Neither the retrieved text nor a proposed tool argument can supply the object, field or value.
 export function explicitAttribute(t:Topic,input:string){
@@ -40,7 +65,7 @@ function exactSelection(b:string,selection?:TextSelection){
     selection.end>b.length||selection.start>=selection.end||b.slice(selection.start,selection.end)!==selection.text)conflict();
  return selection;
 }
-export function turnTools(api:RootCommands,w:string,thread:Thread,op:string,scope:Context,selection?:TextSelection):ManagementTool[]{
+export function turnTools(api:AssistantAccess,w:string,thread:Thread,op:string,scope:Context,selection?:TextSelection):ManagementTool[]{
  const {conversation:c,target:t}=thread,store=api.assistant;
  const changes=explicitAttribute(t,thread.input),options=kinds(t,selection);
  const selected=scope.allowed.find(x=>x.key.startsWith('brief:'));
@@ -129,7 +154,7 @@ export function turnTools(api:RootCommands,w:string,thread:Thread,op:string,scop
  return tools;
 }
 
-export async function applyBrief(api:RootCommands,w:string,c:string,op:string,id:string,text:string){
+export async function applyBrief(api:AssistantAccess,w:string,c:string,op:string,id:string,text:string){
  const store=api.assistant,thread=store.read(c),target=thread.target;
  if(target.kind!=='task'||typeof text!=='string'||!text.trim()||text.length>200000)invalid();
  const turn=store.turns(c).find(x=>x.operationId===op),s=turn?.suggestions.find(x=>x.id===id);

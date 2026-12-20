@@ -7,8 +7,7 @@ import type {Entry,Thread} from './agent-mail-store.ts';
 import {address,mailSubject,containsResult,bundle,classify,contact,file,invitation,requireMail as ensure,safeName,same} from './agent-mail-message.ts';
 import {createContentCommands} from './content-commands.ts';
 import {parseStrictJson} from './json-input.ts';
-import {marketPackageData,validateMarketSeal} from './market-store.ts';
-import {connectionFrom,type MarketConnection} from './market-github.ts';
+import {marketPackageData,validateMarketSeal,parseMarketConnection,type MarketConnection} from './market-records.ts';
 import {digest,uuid,validateEvent,type MarketEvent} from './market-protocol.ts';
 
 const parse=(raw:unknown)=>parseStrictJson(Buffer.from(String(raw)));
@@ -133,7 +132,7 @@ export function verifyMailRecords(db:DatabaseSync,w:string,actor:LocalActor){
    ensure(intent);
    const {cancelling,...event}=parse(intent.event) as MarketEvent&{cancelling?:number};
    ensure((cancelling===undefined||cancelling===1)&&validateEvent(event)&&event.handoff===intent.handoff_id);
-   const route=connectionFrom({AURORA_MARKET_CONNECTION:String(intent.connection)});
+   const route=parseMarketConnection(String(intent.connection));
    ensure(route&&/^[0-9a-f]{40}$/.test(String(intent.parent)));
    validateMarketSeal(record,event,String(intent.parent),route);
    continue;

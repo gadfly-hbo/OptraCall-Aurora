@@ -20,9 +20,9 @@ const versionBytes='CAST(body AS BLOB) body_bytes,CAST(reason AS BLOB) reason_by
 const hash=(s:string)=>createHash('sha256').update(s,'utf8').digest('hex');
 /** Formal local identity is separate from future external producer identity/mapping. */
 export function knowledgeFingerprint(workspaceId:string,id:string,version:number,snapshot:KnowledgeSnapshot):string{return hash(canonicalJson({namespace:`aurora.local:${workspaceId}`,item_id:id,item_version:version,snapshot}));}
-export function createKnowledgeCommands(db:DatabaseSync,p:Port):KnowledgeCommands{
+// Active commands and read-only backup inspection decode and validate the same exact version.
+export function knowledgeReader(db:DatabaseSync,p:Pick<Port,'workspaceId'|'scope'|'uuid'|'fail'>){
  const w=p.workspaceId;
- function parse<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof KnowledgeInputError)p.fail('INVALID_INPUT');throw e;}}
  function asset(row:Row):KnowledgeAsset{return {id:String(row.id),workspaceId:String(row.workspace_id),revision:Number(row.revision),currentVersion:Number(row.current_version),createdAt:String(row.created_at),updatedAt:String(row.updated_at)};}
  function find(id:string){const row=db.prepare('SELECT * FROM knowledge_assets WHERE workspace_id=? AND id=?').get(w,p.uuid(id));return row?asset(row):null;}
  function get(space:string,id:string){p.scope(space);return find(id)??p.fail('NOT_FOUND');}
@@ -34,6 +34,13 @@ export function createKnowledgeCommands(db:DatabaseSync,p:Port):KnowledgeCommand
   return {contract:'aurora.knowledge-version/1' as const,item,version:v};
  }
  function read<T>(fn:()=>T):T{const own=!db.isTransaction;if(own)db.exec('BEGIN');try{const result=fn();if(own)db.exec('COMMIT');return result;}catch(e){if(own&&db.isTransaction)try{db.exec('ROLLBACK');}catch{try{db.close();}catch{}p.fail('STORAGE_UNKNOWN');}throw e;}}
+ return {find,get,version,read};
+}
+
+export function createKnowledgeCommands(db:DatabaseSync,p:Port):KnowledgeCommands{
+ const w=p.workspaceId;
+ function parse<T>(fn:()=>T):T{try{return fn();}catch(e){if(e instanceof KnowledgeInputError)p.fail('INVALID_INPUT');throw e;}}
+ const {find,get,version,read}=knowledgeReader(db,p);
  return {
   management:p.management,
   sources:p.sources,

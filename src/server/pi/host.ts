@@ -1,3 +1,4 @@
+import type {AssistantAccess} from '../assistant-tools.ts';
 import {assistantHandler} from './assistant.ts';
 import {createManagementSessions,sessionKey} from './management.ts';
 import type {IncomingMessage,ServerResponse} from 'node:http';
@@ -11,7 +12,7 @@ import {nativeManager,listRoutes,openRuntime,type BoundModel} from './sdk.ts';
 const states:Record<string,Exclude<CheckState,'unknown'>>={
  BALANCE:'balance',ORGANIZATION:'organization',SUMMARY:'summary',PARAMETER:'parameter',AUTH:'auth',MODEL:'model',CREDENTIAL:'credential',NETWORK:'network',QUOTA:'quota',CANCELLED:'cancelled'
 };
-export function createPiHost(dataDir:string,workspaceId:string,actorId:string,settings:RootCommands['modelSettings'],env:NodeJS.ProcessEnv,commands?:RootCommands){
+export function createPiHost(dataDir:string,workspaceId:string,actorId:string,settings:RootCommands['modelSettings'],env:NodeJS.ProcessEnv,commands?:AssistantAccess){
  const routes=hostRoutes(env);
  function capture():BoundModel{
   const saved=settings.read();

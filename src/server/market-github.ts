@@ -5,7 +5,8 @@ import {promisify} from 'node:util';
 import {parseStrictJson} from './json-input.ts';
 import {contract,digest,ensure,replayMarket,uuid,validateEvent,type MarketEvent,type SignedEvent} from './market-protocol.ts';
 
-export interface MarketConnection{repo:string;publisher:number;login:string;repositoryId:string;anchor:string}
+import {parseMarketConnection,type MarketConnection} from './market-records.ts';
+export type {MarketConnection};
 export class MarketNetworkError extends Error {}
 export interface Channel {
  connection:MarketConnection;
@@ -21,14 +22,7 @@ export function productMarket(dataDir:string,env:NodeJS.ProcessEnv){
  return launcherSetting(dataDir,'market.json');
 }
 export function connectionFrom(env:NodeJS.ProcessEnv):MarketConnection|null{
- if(!env.AURORA_MARKET_CONNECTION)return null;
- const value=parseStrictJson(Buffer.from(env.AURORA_MARKET_CONNECTION)) as MarketConnection;
- ensure(Object.keys(value).sort().join(',')==='anchor,login,publisher,repo,repositoryId');
- const {repo,publisher,login,repositoryId,anchor}=value;
- ensure(typeof repo==='string'&&typeof login==='string'&&typeof repositoryId==='string'&&typeof anchor==='string');
- ensure(/^[\w.-]+\/[\w.-]+$/.test(repo)&&!repo.split('/').some(x=>/^\.+$/.test(x))&&/^[a-z\d-]+$/i.test(login));
- ensure(Number.isSafeInteger(publisher)&&publisher>0&&/^[\w-]+$/.test(repositoryId)&&/^[a-f\d]{40}$/.test(anchor));
- return {repo,publisher,login,repositoryId,anchor};
+ return parseMarketConnection(env.AURORA_MARKET_CONNECTION);
 }
 type Commit={
  oid:string;committedDate:string;signature:null|{isValid:boolean;wasSignedByGitHub:boolean};

@@ -12,12 +12,16 @@ import {checkContentSignal} from './content-errors.ts';
 import {resolveAccurateReferences} from './accurate-references.ts';
 type Row=Record<string,SQLOutputValue>;
 interface Port {
+ assignedByMail(task:string,handoff:string):boolean;
  workspaceId:string;actor:LocalActor;scope(w:unknown):void;uuid(v:unknown):string;text(v:unknown,max?:number,empty?:boolean):string;canonical(v:unknown):string;
  fail(c:RootErrorCode,current?:TaskRoot):never;getTask(id:string):TaskRoot;getCase(id:string):CaseRoot;updateTask(t:TaskRoot,fields:Record<string,SQLInputValue>):TaskRoot;
  deliveries:DeliveryCommands;collaboration:CollaborationCommands;briefs:BriefCommands;contents?:ContentCommands;sourceHistory(ref:TaskReference):TaskSourceRecord[];
  operation<T extends RootStoredResult>(id:string,input:object,f:()=>T):T;
 }
-export function createAcceptanceCommands(db:DatabaseSync,p:Port):AcceptanceCommands {
+type HostAcceptance=Omit<AcceptanceCommands,'write'>&{
+ write(input:AcceptanceInput,options?:{signal?:AbortSignal;beforeCommit?:()=>void}):Promise<AcceptanceReceipt>;
+};
+export function createAcceptanceCommands(db:DatabaseSync,p:Port):HostAcceptance {
  const w=p.workspaceId;
  function keys(i:unknown,allowed:string[]){if(!i||typeof i!=='object'||Array.isArray(i)||Object.keys(i).some(k=>!allowed.includes(k)))p.fail('INVALID_INPUT');}
  function integer(n:unknown,min=1){if(!Number.isSafeInteger(n)||Number(n)<min)p.fail('INVALID_INPUT');return Number(n);}
@@ -32,8 +36,8 @@ export function createAcceptanceCommands(db:DatabaseSync,p:Port):AcceptanceComma
  function view(space:string,s:ReviewSource):AcceptanceView{return snapshot(()=>{const item=source(space,s),history=db.prepare('SELECT * FROM delivery_reviews WHERE workspace_id=? AND task_id=? AND delivery_id=? AND version=? ORDER BY task_revision DESC').all(w,s.taskId,s.deliveryId,s.version).map(record),gaps=db.prepare('SELECT * FROM delivery_gaps WHERE workspace_id=? AND task_id=? AND delivery_id=? AND version=? ORDER BY recorded_at,id').all(w,s.taskId,s.deliveryId,s.version).map(gap);return {contract:'aurora.acceptance/1',workspaceId:w,item,delivery:{deliveryId:s.deliveryId,version:s.version},current:history[0]??null,history,gaps,communications:gaps.flatMap(g=>db.prepare('SELECT * FROM gap_communications WHERE workspace_id=? AND task_id=? AND gap_id=? ORDER BY task_revision,id').all(w,s.taskId,g.id).map(communication)),responses:gaps.flatMap(g=>db.prepare('SELECT * FROM gap_responses WHERE workspace_id=? AND task_id=? AND gap_id=?').all(w,s.taskId,g.id).map(r=>({gapId:g.id,taskId:s.taskId,deliveryId:String(r.delivery_id),version:Number(r.version),operationId:String(r.operation_id)}))),reviewTasks:db.prepare('SELECT * FROM professional_review_sources WHERE workspace_id=? AND task_id=? AND delivery_id=? AND version=?').all(w,s.taskId,s.deliveryId,s.version).map(r=>({taskId:s.taskId,deliveryId:s.deliveryId,version:s.version,reviewTaskId:String(r.review_task_id),operationId:String(r.operation_id)}))};});}
  function mailEligible(d:DeliveryDetail,t:TaskRoot){
   const h=d.delivery.basis.handoffId;
-  if(!h||!db.prepare("SELECT 1 FROM sqlite_master WHERE name='agent_mail_records'").get())return true;
-  const assigned=db.prepare("SELECT 1 FROM agent_mail_records WHERE workspace_id=? AND task_id=? AND ((kind='thread' AND json_extract(payload,'$.handoffId')=?) OR (kind='seal' AND json_extract(payload,'$.mailAuthorization.handoff')=?))").get(w,t.id,h,h);
+  if(!h)return true;
+  const assigned=p.assignedByMail(t.id,h);
   return !assigned||!d.supersededBy&&d.delivery.kind==='final'&&p.collaboration.view(w,t.id).adoptedHandoffId===h&&
    !!db.prepare('SELECT 1 FROM task_origins WHERE workspace_id=? AND task_id=?').get(w,t.id);
  }
@@ -73,6 +77,7 @@ export function createAcceptanceCommands(db:DatabaseSync,p:Port):AcceptanceComma
    const opinionDetails:DeliveryDetail[]=[];for(const o of i.opinions){validateOpinion(i,o);if(o.deliveryId!==null){const read=await p.deliveries.detail(w,o.taskId,o.deliveryId,o.version!,options);if(!read.completeOriginal)p.fail('INVALID_STATE');opinionDetails.push(read);}}
    checkContentSignal(options.signal);
    return p.operation(i.operationId,{action:'delivery-acceptance',input:i},()=>{
+    options.beforeCommit?.();
     const before=baseline(i),now=view(w,i);if(now.current?.id!==initial.current?.id)p.fail('REVISION_CONFLICT',before);
     if(i.decision==='accepted'&&!mailEligible(detail,before)||i.completeTask&&completionReason(detail,before)!=='')p.fail('INVALID_STATE',before);
     if(i.stateEffect==='reopen'&&(!i.previousReviewId||!canReopen(before,i)||i.completeTask))p.fail(before.caseId&&p.getCase(before.caseId).status==='closed'?'PARENT_CLOSED':'INVALID_STATE',before);

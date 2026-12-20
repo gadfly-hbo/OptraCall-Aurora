@@ -8,7 +8,7 @@ import type {PackageSelectedFiles} from './knowledge-package-api.ts';
 import {holdPackage,pendingPackages,settlePackage,savePackageSelection,readPackageSelection} from './knowledge-package-storage.ts';
 import type {PackagePending} from './knowledge-package-storage.ts';
 import {canonicalJson} from '../shared/canonical-json.ts';
-import {ManagementClientError} from './management-api.ts';
+import {ManagementClientError,operationScope} from './management-api.ts';
 import type {PackageSource,PackagePreflight,KnowledgePackageInspection,PackageMaterialDirectory,PackageMaterialOperation,PackageMaterialReceipt,PackageMaterialInput} from '../shared/knowledge-package-contracts.ts';
 import './knowledge-packages.css';
 const api=createKnowledgePackageClient();
@@ -26,6 +26,7 @@ function PackageInspectionView({inspection}:{inspection:KnowledgePackageInspecti
  </section>;
 }
 function PackageForm({workspaceId,verified,initialPending,onClose,onSaved,onReceive,onOrdinary}:{workspaceId:string;onOrdinary():void;verified:boolean;onReceive(draft:ReceptionDraft):void;initialPending:PackagePending|null;onClose():void;onSaved(r:PackageMaterialReceipt,notice:string):void}){
+ const [renew,setRenew]=useState(false);
  const [restored]=useState(()=>{try{return {source:initialPending?.input.source??readPackageSelection(workspaceId),error:''};}catch{return {source:null,error:'本机规范包选择稿暂不可读，原数据保持；可重新选择材料，未自动覆盖或重放。'};}});
  const [source,setSource]=useState<PackageSource|null>(restored.source),[files,setFiles]=useState<PackageSelectedFiles>([]),[pre,setPre]=useState<PackagePreflight|null>(null),[selected,setSelected]=useState<string[]>(initialPending?.input.selectedPaths??[]),[pending,setPending]=useState(initialPending),[message,setMessage]=useState(restored.error),[busy,setBusy]=useState(false),[picker,setPicker]=useState(false);
  const alive=useRef(true),controller=useRef(new AbortController()),working=useRef(false),attempted=useRef<PackageMaterialInput|null>(initialPending?.input??null);
@@ -39,22 +40,51 @@ function PackageForm({workspaceId,verified,initialPending,onClose,onSaved,onRece
   }catch(e){if(alive.current)setMessage(errorText(e));}finally{working.current=false;if(alive.current)setBusy(false);}
  }
  async function choose(chosen:File[],directory=false){if(working.current||!verified)return;setMessage('');working.current=true;setBusy(true);let result:Awaited<ReturnType<typeof selectedPackageFiles>>|null=null;try{result=await selectedPackageFiles(chosen,directory,controller.current.signal);}catch(e){if(alive.current)setMessage(errorText(e));}finally{working.current=false;if(alive.current)setBusy(false);}if(result&&alive.current)await inspectSource(result.source,result.files);}
- function accepted(p:PackagePending,r:PackageMaterialReceipt){let notice='';try{if(!settlePackage(p))notice='材料已保存；其他窗口的原请求标记仍保留，没有改动其恢复信息。';}catch{notice='材料已保存，但本机原请求标记未能整理；原标记与实际后端回执均保留，可恢复存储后继续核对。';}if(alive.current)onSaved(r,notice);}
+ function accepted(p:PackagePending,r:PackageMaterialReceipt){operationScope(workspaceId,p.input.operationId).finish();let notice='';try{if(!settlePackage(p))notice='材料已保存；其他窗口的原请求标记仍保留，没有改动其恢复信息。';}catch{notice='材料已保存，但本机原请求标记未能整理；原标记与实际后端回执均保留，可恢复存储后继续核对。';}if(alive.current)onSaved(r,notice);}
  async function save(){if(working.current||!verified||!source||!pre||!selected.length)return;working.current=true;setBusy(true);setMessage('');let held:PackagePending|null=null;
-  try{const input=attempted.current??{workspaceId,source,operationId:crypto.randomUUID(),intent:'save_materials' as const,inspectionDigest:pre.inspectionDigest,selectedPaths:selected};attempted.current=input;held=holdPackage(input);setPending(held);const receipt=await api.save(input,files,controller.current.signal);accepted(held,receipt);}
+  try{
+   const prior=attempted.current;
+   if(prior&&pending&&!renew&&!operationScope(workspaceId,prior.operationId).current()){
+    try{
+     const found=await api.operation(workspaceId,prior.operationId,controller.current.signal);
+     if(canonicalJson(found.input)!==canonicalJson(prior))throw new ManagementClientError('REVISION_CONFLICT');
+     if(found.receipt){accepted(pending,found.receipt);return;}
+    }catch(e){
+     if(!alive.current)return;
+     if(e instanceof ManagementClientError&&e.code==='NOT_FOUND'){
+      setRenew(true);setMessage('恢复后未找到原材料记录，未保存。请核对原包和保存范围，再决定是否作为新操作重新保存。');
+     }else setMessage(errorText(e));
+     return;
+    }
+   }
+   const input=prior&&!renew?prior:{workspaceId,source,operationId:crypto.randomUUID(),intent:'save_materials' as const,inspectionDigest:pre.inspectionDigest,selectedPaths:selected};
+   held=holdPackage(input);attempted.current=input;setPending(held);setRenew(false);
+   if(renew&&pending)settlePackage(pending);
+   operationScope(workspaceId,input.operationId).start();
+   const receipt=await api.save(input,files,controller.current.signal);accepted(held,receipt);
+  }
   catch(e){if(alive.current)setMessage(held?errorText(e)+' 原请求已保全，请核对材料原结果。':'本机未能安全保全原请求，尚未派发材料保存；原选择与输入保持，可恢复存储后重试。');}
   finally{working.current=false;if(alive.current)setBusy(false);}
  }
- async function resolve(){if(working.current||!pending)return;working.current=true;setBusy(true);setMessage('');try{accepted(pending,await api.resume(pending.input,controller.current.signal));}catch(e){if(alive.current)setMessage(errorText(e));}finally{working.current=false;if(alive.current)setBusy(false);}}
+ async function resolve(){if(working.current||!pending)return;working.current=true;setBusy(true);setMessage('');try{
+  const input=pending.input;
+  if(operationScope(workspaceId,input.operationId).current())accepted(pending,await api.resume(input,controller.current.signal));
+  else{
+   const found=await api.operation(workspaceId,input.operationId,controller.current.signal);
+   if(canonicalJson(found.input)!==canonicalJson(input))throw new ManagementClientError('REVISION_CONFLICT');
+   if(found.receipt)accepted(pending,found.receipt);
+   else if(alive.current){setRenew(false);setMessage('已核对原材料请求，请补选同一包后续办。');}
+  }
+ }catch(e){if(alive.current)setMessage(errorText(e));}finally{working.current=false;if(alive.current)setBusy(false);}}
  return <Dialog title="接收规范知识包" description="选择本地 ZIP、同结构目录或已实际接收的准确文件；先核对材料，保存不会自动确认知识。" wide className="knowledge-form knowledge-package-form" onClose={close}>
   <div className="dialog-body knowledge-form-body">
    {message&&<p className="callout warning" role="alert">{message}</p>}{!verified&&<p role="alert" className="callout warning">工作空间尚未核对，已暂停新预检与保存。</p>}
-   {pending&&<p className="callout warning">原材料操作待核对，选择与操作号已冻结；补选须为同一包，不会覆盖已成功材料。</p>}
+   {pending&&!renew&&<p className="callout warning">原材料操作待核对，选择与操作号已冻结；补选须为同一包，不会覆盖已成功材料。</p>}
    <div className="package-inputs"><label className="package-file-choice"><Icon name="file"/><strong>{pending?'补选原 ZIP 续办':'本地 ZIP'}</strong><small>运输包最多50 MiB</small><input type="file" accept=".zip,application/zip" aria-label="选择规范知识 ZIP" disabled={busy||!verified} onChange={e=>{const chosen=[...e.currentTarget.files??[]];e.currentTarget.value='';if(chosen.length)void choose(chosen);}}/></label><label className="package-file-choice"><Icon name="folder"/><strong>同结构本地目录</strong><small>根部包含manifest.json</small><input type="file" multiple ref={e=>{e?.setAttribute('webkitdirectory','');}} aria-label="选择规范知识目录" disabled={busy||!verified} onChange={e=>{const chosen=[...e.currentTarget.files??[]];e.currentTarget.value='';if(chosen.length)void choose(chosen,true);}}/></label></div>
    <div className="knowledge-source-choice"><div><strong>已有交付中的准确包文件</strong><p>沿原材料版本、接收回执与当前资格读取，不取最新或同名替代。</p></div><button type="button" className="btn secondary small" disabled={busy||!verified} onClick={()=>setPicker(true)}>选择已接收包文件</button></div>
    {source&&<p className="knowledge-source-note">当前选择：{sourceName(source)}{!pre&&!busy?'；请重选原文件继续预检。':''}</p>}{busy&&<p role="status">正在核对规范包或保存原材料…</p>}
    {pre&&<>{pre.inspection.structure==='unsupported'&&<p className="callout warning">当前不支持此核心合同；可保原材料，不会完整导入。<button type="button" className="text-link" disabled={busy} onClick={onOrdinary}>用普通方式接收内容</button></p>}<PackageInspectionView inspection={pre.inspection}/><details className="knowledge-form-section"><summary>本次保存范围 · 已选{selected.length}项</summary>{['manifest.json',...pre.inspection.files.map(f=>f.path)].map(path=><label className="package-selection" key={path}><input type="checkbox" checked={selected.includes(path)} disabled={busy||!!attempted.current} onChange={e=>setSelected(rows=>e.target.checked?[...rows,path]:rows.filter(p=>p!==path))}/><span>{path}<small>{path==='manifest.json'?'原清单字节':pre.inspection.files.find(f=>f.path===path)?.state==='verified'?'实际字节已核对':'此项受阻，保留选择与原因'}</small></span></label>)}<p className="muted small">ZIP运输原包一并保存；目录只保存所选清单材料。正式知识接收与语义启用各自另有操作。</p></details></>}
-  </div><footer className="dialog-footer"><button type="button" className="btn secondary" onClick={close}>{busy?'取消后续并保留原操作':'取消'}</button>{pending&&<button type="button" className="btn secondary" disabled={busy} onClick={()=>void resolve()}>核对材料原结果</button>}<button type="button" className="btn secondary" disabled={busy||!verified||!pre||!pre.inspection.items.length||!!attempted.current} onClick={()=>{if(source&&pre)onReceive({material:{workspaceId,source,operationId:crypto.randomUUID(),intent:'save_materials',inspectionDigest:pre.inspectionDigest,selectedPaths:selected},files,inspection:pre.inspection});}}>接收所选知识</button><button type="button" className="btn primary" disabled={busy||!verified||!pre||!selected.length} onClick={()=>void save()}>{pending?'续办原材料保存':'保存所选材料'}</button></footer>
+  </div><footer className="dialog-footer"><button type="button" className="btn secondary" onClick={close}>{busy?'取消后续并保留原操作':'取消'}</button>{pending&&<button type="button" className="btn secondary" disabled={busy} onClick={()=>void resolve()}>核对材料原结果</button>}<button type="button" className="btn secondary" disabled={busy||!verified||!pre||!pre.inspection.items.length||!!attempted.current} onClick={()=>{if(source&&pre)onReceive({material:{workspaceId,source,operationId:crypto.randomUUID(),intent:'save_materials',inspectionDigest:pre.inspectionDigest,selectedPaths:selected},files,inspection:pre.inspection});}}>接收所选知识</button><button type="button" className="btn primary" disabled={busy||!verified||!pre||!selected.length} onClick={()=>void save()}>{renew?'重新保存所选材料':pending?'续办原材料保存':'保存所选材料'}</button></footer>
   {picker&&<KnowledgeSourcePicker workspaceId={workspaceId} initial={source?.kind==='delivery'?[source.reference]:[]} onlyDelivery single onClose={()=>setPicker(false)} onApply={items=>{const one=items[0];if(items.length!==1||one?.snapshot.reference.kind!=='delivery'||!one.snapshot.content){setMessage('请选择一份已实际接收的准确包文件。');return false;}setPicker(false);void inspectSource({kind:'delivery',reference:one.snapshot.reference},[]);return true;}}/>}
  </Dialog>;
 }

@@ -9,6 +9,7 @@ import {AssistantDestinations} from './assistant-destinations.ts';
 import type {BriefDraftInput,BriefSaveInput,BriefSelection,BriefView,BriefVersion,BriefReceipt} from '../shared/brief-contracts.ts';
 import type {TaskDetail} from '../shared/task-contracts.ts';
 import type {TaskRoot} from '../shared/root-contracts.ts';
+import {generation as workspaceGeneration} from './workspace-generation.ts';
 import {createBriefClient,briefSelection} from './brief-api.ts';
 import {ManagementClientError,managementValidation as v} from './management-api.ts';
 import {savePreference,readPreference} from './ui.tsx';
@@ -19,8 +20,8 @@ export interface BriefGuard {taskRevision:number;version:number;draftRevision:nu
 export function cancelBriefGuard(g:BriefGuard|null){if(g){g.cancelled=true;g.abort.abort();}}
 interface Replacement {body:string;providedBy:string;materials?:MaterialSelection[];references?:(BriefSelection|BriefVersion['references'][number])[];resetReason?:boolean}
 type Input=BriefDraftInput|BriefSaveInput;
-interface Pending {input:Input;thenSave:boolean;taskName?:string}
-function editorFrom(view:BriefView):BriefEditorState{const s=view.draft??view.current;return {body:s?.body??'',references:(s?.references??[]).map(briefSelection),...(s?.materials?.length?{materials:materialSelections(s.materials)}:{}),reason:view.draft?.reason??'',providedBy:s?.providedBy??'',baseVersion:view.draft?.baseVersion??view.current?.version??0,baseTaskRevision:view.draft?.baseTaskRevision??view.item.revision,draftRevision:view.draft?.revision??0};}
+interface Pending {workspaceGeneration?:string;input:Input;thenSave:boolean;taskName?:string}
+function editorFrom(view:BriefView):BriefEditorState{const s=view.draft??view.current;return {workspaceGeneration,body:s?.body??'',references:(s?.references??[]).map(briefSelection),...(s?.materials?.length?{materials:materialSelections(s.materials)}:{}),reason:view.draft?.reason??'',providedBy:s?.providedBy??'',baseVersion:view.draft?.baseVersion??view.current?.version??0,baseTaskRevision:view.draft?.baseTaskRevision??view.item.revision,draftRevision:view.draft?.revision??0};}
 
 function same(a:Pick<BriefEditorState,'body'|'references'|'materials'|'reason'|'providedBy'>,b:Pick<BriefEditorState,'body'|'references'|'materials'|'reason'|'providedBy'>){return a.body===b.body&&JSON.stringify(a.references.map(briefSelection))===JSON.stringify(b.references.map(briefSelection))&&sameMaterialSelections(a.materials,b.materials)&&a.reason===b.reason&&a.providedBy===b.providedBy;}
 function tabId(){try{const key='aurora.brief.editor-tab';let id=sessionStorage.getItem(key);if(!id){id=crypto.randomUUID();sessionStorage.setItem(key,id);}return id;}catch{return null;}}
@@ -53,10 +54,14 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
  function needsUpload(e:BriefEditorState){const v=viewRef.current;if(!v)return true;return !v.draft||v.draft.revision!==e.draftRevision||v.draft.baseVersion!==e.baseVersion||v.draft.baseTaskRevision!==e.baseTaskRevision||!same(e,v.draft);}
  async function perform(p:Pending,recover=false):Promise<BriefReceipt>{
   const life=lifetime.current;if(!live(life))throw new ManagementClientError('ABORTED');
-  if(!remember(p))throw new ManagementClientError('LOCAL_STORAGE');
+  if(!recover)p={...p,workspaceGeneration};
+  if(!recover&&!remember(p))throw new ManagementClientError('LOCAL_STORAGE');
   try{const receipt=recover?await api.resolve(p.input):await api.write(p.input),old=viewRef.current!;
    // A dispatched write may have committed. Leave its exact pending input for receipt recovery.
    if(!live(life))return receipt;
+   if(recover&&(p.workspaceGeneration??'')!==workspaceGeneration){
+    remember(null);setFailure(null);return receipt;
+   }
    accept({...old,item:receipt.item,current:receipt.current,knowledgeCategories:receipt.knowledgeCategories??{},draft:receipt.draft});
    const e=editorRef.current;
    if(e&&receipt.draft){if('body' in p.input){if(e.draftRevision===p.input.expectedDraftRevision)put({...e,draftRevision:receipt.draft.revision});}
@@ -65,21 +70,24 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
    }
    remember(null);setFailure(null);if(!('body' in p.input)){onSaved(receipt.item);setEpoch(n=>n+1);}return receipt;
   }catch(e){const error=e instanceof ManagementClientError?e:new ManagementClientError('OUTCOME_UNKNOWN');if(!live(life))throw error;setFailure(error.code);
-   if(error.code==='OUTCOME_UNKNOWN'||recover&&!error.knownUnapplied){pendingRef.current=p;setPending(p);}else remember(null);
+   if(error.code==='RESTORED_DRAFT'&&editorRef.current){remember(null);setFailure('REVISION_CONFLICT');}
+   else if(error.code==='OUTCOME_UNKNOWN'||recover&&!error.knownUnapplied){pendingRef.current=p;setPending(p);}else remember(null);
    if(error.code==='REVISION_CONFLICT')void refresh().catch(()=>{});throw error;
   }
  }
- async function upload(thenSave=false){const e=editorRef.current;if(!e)throw new ManagementClientError('INVALID_INPUT');if(!needsUpload(e))return;
+ async function upload(thenSave=false){const e=editorRef.current;if(!e)throw new ManagementClientError('INVALID_INPUT');
+  if((e.workspaceGeneration??'')!==workspaceGeneration)throw new ManagementClientError('REVISION_CONFLICT');
+  if(!needsUpload(e))return;
   await perform({input:{workspaceId:w,id,operationId:crypto.randomUUID(),expectedDraftRevision:e.draftRevision,baseVersion:e.baseVersion,baseTaskRevision:e.baseTaskRevision,body:e.body,references:e.references.map(briefSelection),...(e.materials===undefined?{}:{materials:materialSelections(e.materials)}),reason:e.reason,providedBy:e.providedBy},thenSave});
  }
  async function save(recover=false){const life=lifetime.current;if(!live(life)||started.current||stale||storageFailure||!viewRef.current||readFailure)return;started.current=true;setBusy(true);
-  try{if(recover&&pendingRef.current){const p=pendingRef.current;await perform(p,true);if(!live(life))return;if(!('body' in p.input)){setEditing(false);return;}if(!p.thenSave)return;}
-   else if(pendingRef.current)return;
+  try{if(recover&&pendingRef.current){const p=pendingRef.current;await perform(p,true);if(!live(life))return;if(!('body' in p.input)){setEditing(false);return;}if(!p.thenSave||(p.workspaceGeneration??'')!==workspaceGeneration)return;}
+   else if(pendingRef.current||conflict)return;
    await upload(true);if(!live(life))return;const e=editorRef.current!;await perform({input:{workspaceId:w,id,operationId:crypto.randomUUID(),expectedRevision:e.baseTaskRevision,expectedVersion:e.baseVersion,draftRevision:e.draftRevision},thenSave:false});if(live(life))setEditing(false);
   }catch{/* State retains the exact request and all text. */}finally{started.current=false;if(live(life))setBusy(false);}
  }
  // put() keeps the local editor durable. Do not replace the Host copy under review.
- const conflict=!!editor&&!!view&&(editor.baseVersion!==(view.current?.version??0)||editor.baseTaskRevision!==view.item.revision||editor.draftRevision!==(view.draft?.revision??0));
+ const conflict=!!editor&&!!view&&((editor.workspaceGeneration??'')!==workspaceGeneration||editor.baseVersion!==(view.current?.version??0)||editor.baseTaskRevision!==view.item.revision||editor.draftRevision!==(view.draft?.revision??0));
  useEffect(()=>{if(!editing||!editor||!view||conflict||pending||failure||busy||stale||storageFailure||readFailure||!needsUpload(editor))return;const life=lifetime.current,timer=setTimeout(()=>{if(!live(life)||started.current)return;started.current=true;setBusy(true);void upload().catch(()=>{}).finally(()=>{started.current=false;if(live(life))setBusy(false);});},650);return()=>clearTimeout(timer);},[editing,editor,view,conflict,pending,failure,busy,stale,storageFailure,readFailure]);
  async function rebase(){
   const life=lifetime.current,seen=guard();if(!seen||pendingRef.current||started.current||!editorRef.current)return;started.current=true;setBusy(true);
@@ -87,7 +95,7 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
    // The user reviewed `seen`. A newer response updates the comparison, never the input baseline.
    if(!e||seen.generation!==generation.current||!sameBaseline(seen,fresh)||!sameBaseline(seen,current)){setFailure('REVISION_CONFLICT');return;}
    const at=new Date().toISOString(),copies=[{at,label:'核对基准变化前保留的稿件',editor:structuredClone(e)},...(fresh.draft&&!same(e,fresh.draft)?[{at,label:'核对基准变化时保留的 Host 草稿',editor:editorFrom(fresh)}]:[])];
-   if(!keep(copies))return;put({...e,baseVersion:fresh.current?.version??0,baseTaskRevision:fresh.item.revision,draftRevision:fresh.draft?.revision??0});setFailure(null);
+   if(!keep(copies))return;put({...e,workspaceGeneration,baseVersion:fresh.current?.version??0,baseTaskRevision:fresh.item.revision,draftRevision:fresh.draft?.revision??0});setFailure(null);
   }catch{if(live(life)&&!seen.cancelled)setReadFailure(true);}finally{started.current=false;if(live(life))setBusy(false);}
  }
  async function replace(version:Replacement,label:string,g:BriefGuard|null){
@@ -134,7 +142,7 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
   return ()=>{if(destinations.brief===binding)delete destinations.brief;};
  });
  async function assistantBaseline(reviewed=false){
-  if(started.current||pendingRef.current||stale||readFailure||storageFailure||!viewRef.current)return null;
+  if(conflict||started.current||pendingRef.current||stale||readFailure||storageFailure||!viewRef.current)return null;
   const life=lifetime.current;
   started.current=true;setBusy(true);
   try{

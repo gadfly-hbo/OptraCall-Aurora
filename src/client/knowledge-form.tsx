@@ -1,3 +1,4 @@
+import {hasOriginalDraft,restoredDraftNotice} from './knowledge-storage.ts';
 import {MaterialPicker} from './material-sources.tsx';
 import {useEffect,useRef,useState} from 'react';
 import {Dialog} from './ui.tsx';
@@ -50,14 +51,15 @@ export function KnowledgeForm({initial,draftKey,verified,onClose,onSaved}:{initi
   }catch(e){
    if(!alive.current)return;
    if(!entry&&attempted){try{entry=knowledgeConfirmationRequest(state.workspaceId,attempted!.operationId)??undefined;if(entry){const held=JSON.parse(entry.draftRaw) as KnowledgeDraftState;ref.current=held;setState(held);}}catch{/* Preserve unreadable storage without dispatch. */}}
-   if(entry&&((resolve&&e instanceof ManagementClientError&&e.knownUnapplied)||!resolve&&known(e))){
+   if(entry&&((resolve&&e instanceof ManagementClientError&&(e.knownUnapplied||e.code==='RESTORED_DRAFT'&&hasOriginalDraft(entry)))||!resolve&&known(e))){
     try{settleKnowledge(entry,null);const kept=readKnowledgeDraft(draftKey,state.workspaceId);if(kept){ref.current=kept;setState(kept);}}catch{setStorageFailed(true);}
-    setMessage(e instanceof ManagementClientError&&e.code==='REVISION_CONFLICT'?'本地版本或来源已变化，完整原稿和原基准均已保留。请先核对准确来源与当前版。':'本次知识确认未生效，完整稿仍保留。请核对名称、正文、所选来源、原件与当前访问资格。');
+    setMessage(e instanceof ManagementClientError&&e.code==='RESTORED_DRAFT'?restoredDraftNotice:e instanceof ManagementClientError&&e.code==='REVISION_CONFLICT'?'本地版本或来源已变化，完整原稿和原基准均已保留。请先核对准确来源与当前版。':'本次知识确认未生效，完整稿仍保留。请核对名称、正文、所选来源、原件与当前访问资格。');
     if(e instanceof ManagementClientError&&e.code==='REVISION_CONFLICT')await conflictRead();
    }else if(entry){if(!dispatched)setStorageFailed(true);setMessage(dispatched?'确认结果尚待核对。原请求、准确基准与正文已保全，请核对原结果；不会换操作号或重复造版。':'原请求已保全，但本地稿标记未能更新，尚未派发确认；恢复存储后可核对原结果，保持同一请求。');}
    else{if(!(e instanceof ManagementClientError)&&!(e instanceof KnowledgeInputError))setStorageFailed(true);setMessage('当前输入或本地恢复信息不可用，尚未派发新确认。请检查名称、正文、适用期限、可选JSON声明与浏览器存储，原输入保持。');}
   }finally{if(alive.current)setBusy(false);}
  }
+ const restoredFile='原件尚不能确认已保存。恢复后未找到原保存记录，未重新上传。如需重新保存，请移出本稿，再选择原件。';
  async function upload(files:File[],reselect?:number){
   if(locked||!verified)return;setBusy(true);setMessage('');
   try{for(const file of files){
@@ -67,13 +69,13 @@ export function KnowledgeForm({initial,draftKey,verified,onClose,onSaved}:{initi
    const result=reselect===undefined?await contents.upload(prepared,file,abort.current.signal):await contents.resolve(prepared,file,abort.current.signal);if(!alive.current)return;
    const next=ref.current.files.map((item,i)=>i===index?{...item,content:result.content}:item),nextState={...ref.current,files:next,snapshot:{...ref.current.snapshot,originals:next.flatMap(x=>x.content?[x.content.id]:[])}};if(!persist(nextState))return;
    if(!ref.current.snapshot.body.trim()&&textOriginal(result.content))await originalText(result.content,await file.arrayBuffer());
-  }}catch{if(alive.current)setMessage('原件保存结果仍待核对。原文件身份已保留，可核对原保存结果；需要时补选同一文件，正文保持。');}finally{if(alive.current)setBusy(false);}
+  }}catch(e){if(alive.current)setMessage(e instanceof ManagementClientError&&e.code==='RESTORED_DRAFT'?restoredFile:'原件保存结果仍待核对。原文件身份已保留，可核对原保存结果；需要时补选同一文件，正文保持。');}finally{if(alive.current)setBusy(false);}
  }
  async function originalText(content:StoredContent,bytes?:ArrayBuffer,replace=false){
   if(!textOriginal(content)||!replace&&ref.current.snapshot.body.trim())return;
   try{if(!bytes){const response=await fetch(`/api/contents/${content.id}/bytes`,{signal:abort.current.signal});if(!response.ok)throw Error('Original unavailable');bytes=await response.arrayBuffer();}const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');if(bytes.byteLength!==content.sizeBytes||sha!==content.sha256)throw Error('Original changed');abort.current.signal.throwIfAborted();if(!alive.current)return;const text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);if(text.length>KNOWLEDGE_EDITOR_CHARACTERS)setMessage('原件已保全，正文超过当前编辑器容量，未自动载入。可以整理接收正文并保留原件。');else if(replace||!ref.current.snapshot.body.trim())persist({...ref.current,snapshot:{...ref.current.snapshot,body:text}});}catch{if(alive.current&&!abort.current.signal.aborted)setMessage('原件元数据已保留，但当前不能可靠读取为UTF-8正文；没有把原件冒充确认全文。');}
  }
- async function resolveFile(index:number){if(locked)return;setBusy(true);try{const item=ref.current.files[index]!,result=await contents.resolve(item.input,undefined,abort.current.signal);if(!alive.current)return;const files=ref.current.files.map((f,i)=>i===index?{...f,content:result.content}:f);if(!persist({...ref.current,files,snapshot:{...ref.current.snapshot,originals:files.flatMap(f=>f.content?[f.content.id]:[])}}))return;setMessage('原件原保存结果已核对。');if(!ref.current.snapshot.body.trim())await originalText(result.content);}catch{if(alive.current)setMessage('原件尚不能确认已保存。可补选同一文件核对恢复，不会换文件或操作号。');}finally{if(alive.current)setBusy(false);}}
+ async function resolveFile(index:number){if(locked)return;setBusy(true);try{const item=ref.current.files[index]!,result=await contents.resolve(item.input,undefined,abort.current.signal);if(!alive.current)return;const files=ref.current.files.map((f,i)=>i===index?{...f,content:result.content}:f);if(!persist({...ref.current,files,snapshot:{...ref.current.snapshot,originals:files.flatMap(f=>f.content?[f.content.id]:[])}}))return;setMessage('原件原保存结果已核对。');if(!ref.current.snapshot.body.trim())await originalText(result.content);}catch(e){if(alive.current)setMessage(e instanceof ManagementClientError&&e.code==='RESTORED_DRAFT'?restoredFile:'原件尚不能确认已保存。可补选同一文件核对恢复，不会换文件或操作号。');}finally{if(alive.current)setBusy(false);}}
  function applySources(items:KnowledgeSourceSelection[]){
   if(locked||!alive.current)return false;const current=ref.current;if(!items.length&&!current.snapshot.sources?.length)return true;
   const files=[...current.files];for(const item of items){const c=item.snapshot.content;if(c&&!files.some(f=>f.content?.id===c.id))files.push({content:c,input:{workspaceId:c.workspaceId,operationId:c.operationId,name:c.name,sizeBytes:c.sizeBytes,sha256:c.sha256,mediaType:c.mediaType,representation:c.representation}});}
