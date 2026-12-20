@@ -9,7 +9,9 @@ export const KNOWLEDGE_EDITOR_CHARACTERS=200000;
 export const KNOWLEDGE_BODY_BYTES=25*1024*1024;
 export type KnowledgeCategory=typeof KNOWLEDGE_CATEGORIES[number];
 export interface KnowledgeSemantics {concepts:string;aliases:string;entities:string;mappings:string;relations:string;note:string;rawJson:string|null}
+export interface Outcome {kind:'self'|'delivery';taskId:string;record:string;version:number}
 export interface KnowledgeFields {
+ outcomes?:Outcome[];
  name:string;body:string;category:KnowledgeCategory;summary:string;owner:string|null;tags:string[];scope:string;conditions:string;
  validFrom:string|null;validUntil:string|null;source:string;externalConfirmation:{by:string|null;at:string|null};semantics:KnowledgeSemantics;
 }

@@ -1,3 +1,4 @@
+import {assistantPolicy} from './assistant-policy.ts';
 import type {DatabaseSync,SQLOutputValue} from 'node:sqlite';
 import type {RootErrorCode} from './root-commands.ts';
 import type {SavedModel} from '../shared/model-settings.ts';
@@ -20,10 +21,15 @@ function asThread(row:Row):Thread{
   revision:Number(row.revision),updatedAt:String(row.updated_at),scope:JSON.parse(String(row.scope))};
 }
 function asTurn(row:Row):Turn{
+ // The same JSON column holds proposals. Structured task rows are never
+ // actionable as legacy single-item suggestions.
+ const proposals=JSON.parse(String(row.suggestions));
+ const daily=proposals.filter((x:{daily?:unknown})=>x.daily).map((x:{daily:unknown})=>x.daily);
+ const plans=proposals.filter((x:{plan?:unknown})=>x.plan).map((x:{plan:unknown})=>x.plan);
  return {operationId:String(row.operation_id),revision:Number(row.revision),state:row.state as Turn['state'],
   startedAt:String(row.started_at),finishedAt:row.finished_at as string|null,error:String(row.error),range:String(row.range_key),
   model:JSON.parse(String(row.model)),sources:JSON.parse(String(row.sources)),
-  suggestions:JSON.parse(String(row.suggestions)),activity:JSON.parse(String(row.activity))};
+  ...(daily.length?{daily}:{}),suggestions:daily.length||plans.length?proposals.filter((x:{plan?:unknown;daily?:unknown})=>!x.plan&&!x.daily):proposals,...(plans.length?{plans}:{}),activity:JSON.parse(String(row.activity))};
 }
 export function createAssistantIndex(db:DatabaseSync,p:Port){
  const {workspaceId,actor:{id:actorId},fail}=p;
@@ -43,9 +49,15 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
   if(!row)return fail('NOT_FOUND');
   return asThread(row);
  }
- function create(id:string,target:Topic){
+ function create(id:string,target:Topic,resume=false){
   check(id);
   const data=canonical(target);
+  // One local writer. Resolve the exact work after async authorization and before any yield.
+  if(resume){
+   const row=db.prepare('SELECT * FROM assistant_threads WHERE workspace_id=? AND actor_id=? AND target=? ORDER BY updated_at DESC,rowid DESC LIMIT 1')
+    .get(...owner,data);
+   if(row)return asThread(row);
+  }
   db.prepare('INSERT INTO assistant_threads VALUES(?,?,?,?,1,?,?,?) ON CONFLICT(conversation) DO NOTHING')
    .run(id,...owner,data,'',JSON.stringify(empty),time());
   const result=read(id);
@@ -99,7 +111,7 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
    const turn=asTurn(row);
    update(turn);
    db.prepare('UPDATE assistant_turns SET sources=?,suggestions=?,activity=? WHERE conversation=? AND operation_id=?')
-    .run(JSON.stringify(turn.sources),JSON.stringify(turn.suggestions),JSON.stringify(turn.activity),id,op);
+    .run(JSON.stringify(turn.sources),JSON.stringify([...turn.suggestions,...(turn.plans??[]).map(plan=>({plan})),...(turn.daily??[]).map(daily=>({daily}))]),JSON.stringify(turn.activity),id,op);
    return turn;
   },fail);
  }
@@ -120,5 +132,5 @@ export function createAssistantIndex(db:DatabaseSync,p:Port){
    db.prepare("UPDATE assistant_threads SET target=NULL,input='',scope='{}',revision=revision+1 WHERE conversation=?").run(id);
   },fail);
  }
- return {create,edit,list,read,turns,activity,begin,amend,finish,forget};
+ return {policy:assistantPolicy(db,workspaceId,actorId,p.scope),create,edit,list,read,turns,activity,begin,amend,finish,forget};
 }

@@ -51,6 +51,12 @@ export function createTaskClient(fetchRequest:typeof fetch=globalThis.fetch){
   detail:(w:string,id:string,signal?:AbortSignal)=>request(`/api/tasks/${encodeURIComponent(id)}`,(value):value is TaskDetail=>taskDetail(value,w,id),undefined,signal),
   history:(w:string,id:string,cursor?:string,signal?:AbortSignal)=>request(`/api/tasks/${encodeURIComponent(id)}/history${cursor?'?cursor='+encodeURIComponent(cursor):''}`,(value):value is TaskHistoryPage=>history(value,w,id),undefined,signal),
   write:(path:string,input:Payload)=>{guard(path,input);return request(path,(value):value is {contract:'aurora.task-mutation/1';item:TaskRoot}=>valid(value,path,input),input);},
+  async lookupCreation(input:Payload){
+   guard('/api/tasks',input);
+   const result=await request('/api/operations/'+input.operationId,(x):x is {item:TaskRoot|null}=>
+    v.record(x)&&x.contract==='aurora.operation/1'&&(x.state==='committed'&&expected(x.item,'/api/tasks',input)||x.state==='not_found'&&x.item===null));
+   return result.item;
+  },
   async resolve(path:string,input:Payload){
    guard(path,input);
    const result=await request(`/api/operations/${encodeURIComponent(input.operationId)}`,(value):value is {state:'committed'|'not_found';item:TaskRoot|null}=>v.record(value)&&value.contract==='aurora.operation/1'&&(value.state==='committed'&&expected(value.item,path,input)||value.state==='not_found'&&value.item===null));

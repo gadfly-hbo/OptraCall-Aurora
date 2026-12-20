@@ -1,3 +1,5 @@
+import {restrictedMethod} from './knowledge-impact.ts';
+import {readPolicy} from './assistant-policy.ts';
 import {outboundBlocked} from './knowledge-outbound.ts';
 import {randomUUID} from 'node:crypto';import type {DatabaseSync,SQLOutputValue} from 'node:sqlite';
 import type {KnowledgeAsset,KnowledgeDetail} from '../shared/knowledge-contracts.ts';
@@ -17,7 +19,7 @@ export function createKnowledgeManagement(db:DatabaseSync,p:Port):KnowledgeManag
  function current(id:string){return state(db.prepare('SELECT knowledge_id,asset_revision,archived,retired,CAST(retirement_note AS BLOB) retirement_note FROM knowledge_management_events WHERE workspace_id=? AND knowledge_id=? ORDER BY asset_revision DESC LIMIT 1').get(w,id));}
  function event(row:Row):KnowledgeManagementEvent{return {id:String(row.id),workspaceId:w,knowledgeId:String(row.knowledge_id),revision:Number(row.asset_revision),version:Number(row.base_version),action:row.outbound_change===1?'restrict':row.outbound_change===0?'unrestrict':row.action as KnowledgeManagementEvent['action'],text:text(row.text),state:state(row),actor:{kind:'local',id:String(row.actor_id),name:String(row.actor_name)},recordedAt:String(row.recorded_at),operationId:String(row.operation_id)};}
  return {
-  view(space,id){p.scope(space);return read(()=>({contract:'aurora.knowledge-management/1',workspaceId:w,id,item:p.get(w,id),state:current(id)}));},
+  view(space,id,version){p.scope(space);return read(()=>({contract:'aurora.knowledge-management/1',workspaceId:w,id,item:p.get(w,id),state:current(id),...(restrictedMethod(db,w,p.actor.id,id,version??p.get(w,id).currentVersion,readPolicy(db,w,p.actor.id).limits)?{restricted:true}:{})}));},
   write(value,signal){p.scope(value?.workspaceId);let input;try{input=parseKnowledgeManagement(value);}catch(e){if(e instanceof KnowledgeInputError)p.fail('INVALID_INPUT');throw e;}
    return p.operation(input.operationId,{action:'knowledge-management',input},()=>{
     signal?.throwIfAborted();const before=p.get(w,input.id);if(before.revision!==input.expectedRevision||before.currentVersion!==input.expectedVersion)p.fail('REVISION_CONFLICT');p.version(w,input.id,input.baseVersion);

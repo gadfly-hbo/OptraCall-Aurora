@@ -334,10 +334,10 @@ test('MARKET restores an exact schema 32 backup with original preferences and re
  assert.deepEqual((await fetch(f.host.origin+'/api/operations/'+request.operationId).then(r=>r.json())).item,original);
  const value=await fetch(f.host.origin+'/api/workspace/local-settings').then(r=>r.json());
  assert.equal(value.channel,'manual');assert.equal(value.revision,1);
- assert.equal((await fetch(f.host.origin+'/api/health').then(r=>r.json())).storage.schemaVersion,34);
+ assert.equal((await fetch(f.host.origin+'/api/health').then(r=>r.json())).storage.schemaVersion,35);
 });
 
-function mailArchive(file:Buffer,path:string,sql:string,schema=34){
+function mailArchive(file:Buffer,path:string,sql:string,schema=35){
  const offset=44+file.readUInt32BE(8);
  const manifest=JSON.parse(file.subarray(44,offset).toString());
  const end=offset+manifest.files[0].size;
@@ -354,7 +354,7 @@ function mailArchive(file:Buffer,path:string,sql:string,schema=34){
 
 test('Agent Mail restores an exact pre-mail archive and refuses it once mail history exists',async t=>{
  const f=await fixture(t),item=f.add('迁移前保留的记录');
- const prior=mailArchive(await f.download(),join(f.dataDir,'pre-mail.sqlite'),'DROP TABLE agent_mail_records;PRAGMA user_version=33;',33);
+ const prior=mailArchive(await f.download(),join(f.dataDir,'pre-mail.sqlite'),'DROP TABLE IF EXISTS assistant_preferences;DROP TABLE IF EXISTS assistant_usage;DROP TABLE agent_mail_records;PRAGMA user_version=33;',33);
  const preview=await f.preview(prior);
  assert.equal(preview.schema,33);
  assert.equal((await f.confirm(prior,preview.token)).status,200);
@@ -362,7 +362,7 @@ test('Agent Mail restores an exact pre-mail archive and refuses it once mail his
  assert.deepEqual(f.host.management.get('case',f.w,item.id),item);
  const active=new DatabaseSync(join(f.dataDir,'restored-'+preview.token,'aurora.sqlite'));
  try {
-  assert.equal(active.prepare('PRAGMA user_version').get()!.user_version,34);
+  assert.equal(active.prepare('PRAGMA user_version').get()!.user_version,35);
   const key=randomUUID();
   active.prepare("INSERT INTO agent_mail_records VALUES(?,?,'contact',?,NULL,?)").run(f.w,'local:'+userInfo().uid,key,JSON.stringify({key}));
  } finally { active.close(); }
@@ -422,7 +422,7 @@ test('Agent Mail backup keeps owner and operation history, including pending res
   const initial=JSON.parse(String(db.prepare("SELECT payload FROM agent_mail_records WHERE kind='thread'").get()!.payload)) as Thread;
   assert.equal(initial.entries[0]!.status,'unknown');
   const exact=await f.download();
-  assert.equal((await f.preview(exact)).schema,34);
+  assert.equal((await f.preview(exact)).schema,35);
   assert.equal((await f.post('preview',before)).status,409);
   db.prepare("UPDATE agent_mail_records SET payload=? WHERE kind='thread'").run(JSON.stringify({...initial,status:'结果待人工核对'}));
   assert.equal((await f.post('preview',exact)).status,409);
@@ -467,7 +467,7 @@ test('Agent Mail validates the original handoff, recipient, applied result, file
 test('Agent Mail keeps explicitly cancelled unsent invitations alongside the subsequent contact',async t=>{
  const {f,sends}=await mailFixture(t,false,true);
  const prior=await f.download();
- assert.equal((await f.preview(prior)).schema,34);
+ assert.equal((await f.preview(prior)).schema,35);
  assert.equal(sends(),3);
 });
 
@@ -483,7 +483,7 @@ test('Agent Mail rejects a changed authorization despite a syntactically valid s
   referenceKeys:[],contentIds:[],requirementsConfirmed:true,note:''},'directed',
   sealGrant(deviceKey(),deviceKey().publicKey,route,'codex',Date.now(),randomUUID()));
  assert.equal(pending.intent?.state,'pending');
- assert.equal((await f.preview(await f.download())).schema,34);
+ assert.equal((await f.preview(await f.download())).schema,35);
  const db=new DatabaseSync(join(f.dataDir,'aurora.sqlite'));
  try{
   db.exec("UPDATE agent_mail_records SET payload=json_set(payload,'$.mailAuthorization.tool','qoder') WHERE kind='seal'");
@@ -516,4 +516,61 @@ test('B07a failed generation preparation retains the original writer across subs
  }
  await f.reopen();
  assert.deepEqual(f.host.management.get('case',f.w,original.id),original);
+});
+test('W2 pre-policy backup cannot undo revocation, exact settings and notes restore with the workspace',async t=>{
+ const f=await fixture(t),actorId='local:'+userInfo().uid;
+ const task=f.host.management.createTask({workspaceId:f.w,operationId:randomUUID(),name:'回访'});
+ const old=mailArchive(await f.download(),join(f.dataDir,'v34.sqlite'),'DROP TABLE assistant_preferences;DROP TABLE assistant_usage;PRAGMA user_version=34;',34);
+ assert.equal((await f.preview(old)).schema,34);
+ let generation='';
+ const policy=async(data:object={})=>{
+  const r=await fetch(f.host.origin+'/api/assistant/'+('change' in data?'policy-save':'policy'),{method:'POST',
+   headers:{Origin:f.host.origin,'X-Aurora-Request':'1','Content-Type':'application/json','X-Aurora-Generation':generation},
+   body:JSON.stringify({workspaceId:f.w,actorId,conversation:'',...data})});
+  assert.equal(r.status,200);return r.json();
+ };
+ await policy({revision:0,change:{type:'note',task:task.id,text:'本人稿'}});
+ await policy({revision:1,change:{type:'revoke'}});
+ assert.equal((await f.post('preview',old)).status,409);
+ const current=await f.download(),preview=await f.preview(current);
+ assert((await f.confirm(current,preview.token)).ok);
+ await f.reopen();
+ generation=preview.token;
+ const restored=await policy();
+ assert.equal(restored.state,'revoked');assert.equal(restored.notes[task.id],'本人稿');
+});
+
+test('W7 restoring an older backup protects saved drafts, formal versions and changed personal notes across restart',async t=>{
+ const f=await fixture(t),op=()=>({workspaceId:f.w,operationId:randomUUID()});
+ const {briefs,assistant}=f.host.management;
+ const task=f.host.management.createTask({...op(),name:'同一份投资测算'});
+ const first=await f.download(),preview=await f.preview(first);
+ const guard=async(bytes:Uint8Array)=>{
+  const response=await f.post('preview',bytes);
+  assert.equal(response.status,409);
+  assert.equal((await response.json()).error,'OPERATIONS_CHANGED');
+ };
+ briefs.saveDraft({...op(),id:task.id,baseTaskRevision:task.revision,baseVersion:1,expectedDraftRevision:0,
+  body:'保留手写测算',references:[],reason:'',providedBy:''});
+ assert.equal((await f.confirm(first,preview.token)).status,409);
+ await guard(first);
+ const draft=briefs.view(f.w,task.id).draft!;
+ assert.equal(draft.body,'保留手写测算');
+ const edited=await f.download();
+ await f.preview(edited);
+ briefs.save({...op(),id:task.id,expectedRevision:task.revision,expectedVersion:1,draftRevision:draft.revision});
+ await guard(first);await guard(edited);
+ const c=randomUUID(),thread=assistant.create(c,{kind:'workspace',object:f.w,version:1});
+ const formal=await f.download();
+ const next=assistant.edit(c,thread.revision,{input:'本人输入',scope:thread.scope});
+ await guard(formal);
+ const note=await f.download();
+ assistant.edit(c,next.revision,{input:next.input,scope:{...next.scope,temporary:'另存于临时资料'}});
+ await guard(note);
+ const latest=await f.download(),checked=await f.preview(latest);
+ assert.equal((await f.confirm(latest,checked.token)).status,200);
+ await f.reopen();
+ const view=f.host.management.briefs.view(f.w,task.id);
+ assert.equal(view.current?.version,2);assert.equal(view.current.body,'保留手写测算');
+ assert.equal(f.host.management.assistant.read(c).scope.temporary,'另存于临时资料');
 });

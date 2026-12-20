@@ -1,3 +1,5 @@
+import {outcomeFact} from './knowledge-impact.ts';
+import {outcomeKey} from '../shared/knowledge-impact.ts';
 import {readBusinessMaterials,saveBusinessMaterials,materialField} from './business-material-relations.ts';
 import {qualifyMaterialSelections} from './material-consumers.ts';
 import type {MaterialWritePort} from './material-source-types.ts';
@@ -58,6 +60,19 @@ export function createKnowledgeCommands(db:DatabaseSync,p:Port):KnowledgeCommand
    const snapshot:KnowledgeSnapshot={...fields,originals,...materialField(qualifiedMaterials.materials),...(sources.length?{sources}:{})},snapshotHash=hash(canonicalJson(snapshot));
    return p.operation(input.operationId,request,()=>{
     signal?.throwIfAborted();qualifiedMaterials.verify();const before=baseline();for(const source of sources)p.sources.verify(w,source);for(const c of originals){if(!p.contents||canonicalJson(p.contents.get(w,c.id))!==canonicalJson(c))p.fail('REVISION_CONFLICT');}
+    const outcomes=snapshot.outcomes??[];
+    if(outcomes.length&&!snapshot.scope.trim())p.fail('INVALID_INPUT');
+    if(before&&version(w,input.id,before.currentVersion).version.snapshot.outcomes?.some(o=>!outcomes.some(n=>outcomeKey(n)===outcomeKey(o))))p.fail('INVALID_INPUT');
+    if(before&&outcomes.length){
+     const prior=version(w,input.id,before.currentVersion).version.snapshot;
+     if(prior.sources?.some(s=>!sources.some(x=>canonicalJson(s.reference)===canonicalJson(x.reference)))||
+        prior.materials?.some(m=>!snapshot.materials?.some(x=>m.key===x.key)))p.fail('INVALID_INPUT');
+    }
+    for(const o of outcomes){
+     if(!outcomeFact(db,w,p.actor.id,o))p.fail('REVISION_CONFLICT');
+     if(o.kind==='delivery'&&!sources.some(({reference:r})=>r.kind==='delivery'&&r.taskId===o.taskId&&r.deliveryId===o.record&&r.version===o.version&&
+       db.prepare("SELECT 1 FROM delivery_materials WHERE workspace_id=? AND id=? AND kind='body'").get(w,r.materialId)))p.fail('INVALID_INPUT');
+    }
     if(before&&version(w,input.id,before.currentVersion).version.snapshotHash===snapshotHash)return {contract:'aurora.knowledge-receipt/1',workspaceId:w,operationId:input.operationId,id:input.id,action:'confirm',expectedRevision:input.expectedRevision,expectedVersion:input.expectedVersion,baseVersion:input.baseVersion,changed:false,item:before,version:version(w,input.id,before.currentVersion).version};
     if(before&&!input.reason.trim())p.fail('INVALID_INPUT');
     const n=(before?.currentVersion??0)+1,at=new Date().toISOString(),revision=(before?.revision??0)+1;

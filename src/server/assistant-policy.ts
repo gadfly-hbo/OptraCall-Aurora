@@ -1,0 +1,110 @@
+import {confirmedMethod,availableOutcomes,methodImpact,outcomeFact} from './knowledge-impact.ts';
+import {outcomeKey} from '../shared/knowledge-impact.ts';
+import type {Outcome} from '../shared/knowledge-contracts.ts';
+import {queryKnowledgeDirectory} from './knowledge-query.ts';
+import {parseKnowledgeQuery} from '../shared/knowledge-input.ts';
+import {randomUUID} from 'node:crypto';
+import type {DatabaseSync} from 'node:sqlite';
+import type {Policy,PolicyChange,Usage} from '../shared/assistant.ts';
+import {RootCommandError} from './root-commands.ts';
+import {runTransaction} from './reliable-operations.ts';
+
+export function readPolicy(db:DatabaseSync,w:string,actor:string):Policy{
+ const row=db.prepare('SELECT settings FROM assistant_preferences WHERE workspace_id=? AND actor_id=?').get(w,actor);
+ return row?JSON.parse(String(row.settings)):{revision:0,epoch:0,state:'off',tips:true,auto:false,discovery:true,notes:{},limits:{}};
+}
+export function adoptedSources(db:DatabaseSync,w:string,actor:string,id:string){
+ const rows=db.prepare("SELECT DISTINCT k.value FROM assistant_usage a,json_each(a.payload,'$.sources') k WHERE a.workspace_id=? AND a.actor_id=? AND json_extract(a.payload,'$.state')='本人稿采用' AND json_extract(a.payload,'$.object')=?").all(w,actor,'task:'+id);
+ return rows.map(x=>String(x.value));
+}
+export function internalDraft(db:DatabaseSync,w:string,actor:string,id:string){
+ return !!db.prepare("SELECT 1 FROM assistant_usage WHERE workspace_id=? AND actor_id=? AND json_extract(payload,'$.object')=? AND json_extract(payload,'$.exception')=1 LIMIT 1").get(w,actor,'task:'+id);
+}
+function invalid():never{throw new RootCommandError('INVALID_INPUT');}
+export function assistantPolicy(db:DatabaseSync,w:string,actor:string,scope:(w:string)=>void){
+ function read(){scope(w);return readPolicy(db,w,actor);}
+ function record(entry:Usage){
+  scope(w);
+  db.prepare('INSERT INTO assistant_usage VALUES(?,?,?,?)').run(randomUUID(),w,actor,JSON.stringify(entry));
+ }
+ function history():Usage[]{
+  scope(w);
+  return db.prepare('SELECT payload FROM assistant_usage WHERE workspace_id=? AND actor_id=? ORDER BY rowid DESC LIMIT 100').all(w,actor).map(x=>JSON.parse(String(x.payload)));
+ }
+ function save(revision:number,x:PolicyChange,processor:string,object='',keys:string[]=[]){
+  return runTransaction(db,()=>{
+   const p=read(),at=new Date().toISOString();
+   if(revision!==p.revision)throw new RootCommandError('REVISION_CONFLICT');
+   switch(x.type){
+    case 'experience':
+     if(!x.origin||typeof x.text!=='string'||x.text.length>100000||typeof x.ignored!=='boolean'||!outcomeFact(db,w,actor,x.origin))invalid();
+     (p.experiences??={})[outcomeKey(x.origin)]={text:x.text,ignored:x.ignored};break;
+    case 'note':
+     if(typeof x.text!=='string'||x.text.length>5000)invalid();
+     p.notes[x.task]=x.text;break;
+    case 'limit':{
+     const m=x.limit;
+     if(!m||!['inherit','current','local'].includes(m.mode)||typeof m.outbound!=='boolean')invalid();
+     if(m.mode==='inherit'&&!m.outbound)delete p.limits[x.key];
+     else p.limits[x.key]={mode:m.mode,outbound:m.outbound};
+     break;
+    }
+    case 'grant':{
+     const g=x.grant;
+     if(!processor||!g||!['case','work','workspace','custom','once'].includes(g.mode)||
+       ![g.future,g.knowledge,g.business].every(b=>typeof b==='boolean')||
+       typeof x.operation!=='string'||!/^[-a-f0-9]{36}$/u.test(x.operation)||!object)invalid();
+     if(g.source!==undefined&&!['attached','space'].includes(g.source)||g.excluded!==undefined&&
+      (!Array.isArray(g.excluded)||g.excluded.length>256||g.excluded.some(k=>typeof k!=='string'||k.length>2000)))invalid();
+     p.grant={mode:g.mode,source:g.source??'attached',excluded:g.excluded??[],
+      ...(g.mode==='case'?{caseId:g.caseId!,excerpt:g.excerpt!}:{}),future:!['once','case'].includes(g.mode)&&g.future,knowledge:g.knowledge,business:g.business,
+      object,processor,at,operation:x.operation,keys:g.future&&!['once','case'].includes(g.mode)?[]:keys};
+     p.state='active';break;
+    }
+    case 'pause':if(p.state!=='active')invalid();p.state='paused';break;
+    case 'resume':if(p.state!=='paused'||!processor||p.grant?.processor!==processor)invalid();p.state='active';break;
+    case 'revoke':delete p.grant;p.state='revoked';p.auto=false;break;
+    case 'checks':{
+     if(![x.first,x.follow,x.draft].every(b=>typeof b==='boolean')||!x.first&&!x.follow||
+       !Number.isSafeInteger(x.requests)||x.requests<1||x.requests>1000||!processor)invalid();
+     p.checks={first:x.first,follow:x.follow,draft:x.draft,requests:x.requests,processor,id:randomUUID()};
+     p.auto=true;
+     break;
+    }
+    case 'auto':case 'tips':case 'discovery':
+     if(typeof x.value!=='boolean')invalid();
+     p[x.type]=x.value;break;
+    default:invalid();
+   }
+   if(!p.auto)delete p.checks;
+   if(!['experience','note','tips','auto','checks'].includes(x.type)){
+    p.epoch++;
+    record({at,object:x.type==='limit'?x.key:object,operation:x.type==='grant'?x.operation:'',recipient:'本机',purpose:x.type,
+     state:'权限变更',passages:[JSON.stringify(x)]});
+   }
+   p.revision++;
+   db.prepare('INSERT INTO assistant_preferences VALUES(?,?,?) ON CONFLICT(workspace_id,actor_id) DO UPDATE SET settings=excluded.settings').run(w,actor,JSON.stringify(p));
+   return p;
+  },code=>{throw new RootCommandError(code);});
+ }
+ function assets(offset:number){
+  scope(w);
+  const page=queryKnowledgeDirectory(db,w,parseKnowledgeQuery({offset}),actor);
+  return {nextOffset:page.nextOffset,items:page.items.map(({id,name,currentVersion,management})=>({id,name,currentVersion,management}))};
+ }
+ function dependencies(id:string){scope(w);return adoptedSources(db,w,actor,id);}
+ // Reserve each provider request, including tool continuations. Consumption changes
+ // the balance only, so closing the switch does not race a settings revision bump.
+ function consume(id:string,processor:string){
+  runTransaction(db,()=>{
+   const p=read(),checks=p.checks;
+   if(!p.auto||!checks||checks.id!==id||checks.processor!==processor||!processor||
+      p.state!=='active'||p.grant?.processor!==processor||!Number.isSafeInteger(checks.requests)||checks.requests<=0)
+    throw new RootCommandError('FORBIDDEN');
+   checks.requests--;
+   db.prepare('UPDATE assistant_preferences SET settings=? WHERE workspace_id=? AND actor_id=?').run(JSON.stringify(p),w,actor);
+  },code=>{throw new RootCommandError(code);});
+ }
+ return {confirmed(o:Outcome){scope(w);return confirmedMethod(db,w,actor,o);},outcomes(){scope(w);return availableOutcomes(db,w,actor);},fact(o:Outcome){scope(w);return outcomeFact(db,w,actor,o);},
+  impact(ids:string[]){return methodImpact(db,w,actor,ids,read().limits);},read,save,record,history,assets,dependencies,consume};
+}

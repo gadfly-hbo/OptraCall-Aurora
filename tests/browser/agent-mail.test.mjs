@@ -740,3 +740,20 @@ test('G71 G74 project grants spell out immutable scope, never cascade writes upw
  await commit.uncheck();assert(!await pr.isChecked());assert(!await push.isChecked());assert(!await exec.isChecked());
  await mode.selectOption('basic');assert.equal(await edit.count(),0);
 });
+
+test('W6 device updates, single approval and release return to the original dispatch without applying anything',async t=>{
+ const {page,origin,item,button,state,deviceWrites}=await marketFixture(t);
+ const job=item.id,notice=crypto.randomUUID(),until=Date.now()+90000;
+ state.access={ready:true,requested:true,history:[],message:'',catalog:{resources:[],at:Date.now(),serial:1,tools:['codex']},
+  pending:[{job,notice,title:'原申请',tool:'codex',request:crypto.randomUUID(),resource:'network',until}],
+  updates:[{id:notice,job,at:Date.now(),message:'已登记'}],
+  releases:[{offer:{job,notice,request:crypto.randomUUID(),sequence:1,until},state:'pending'}]};
+ for(const label of ['到原任务核对权限或停止','回原单核对放行','回原单查看进展']){
+  await page.goto(origin+'/mail');
+  await button('查看待处理事项').click();
+  await page.getByText(/3 项设备进展与申请/).waitFor();
+  await button(label).click();
+  await page.waitForURL(origin+'/tasks/'+job+'?tab=dispatch');
+ }
+ assert.deepEqual(deviceWrites,[]);
+});

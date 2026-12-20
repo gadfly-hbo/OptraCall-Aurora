@@ -144,8 +144,14 @@ export function createBriefCommands(db:DatabaseSync,p:Port):BriefCommands & {cre
  }
  return {
   created(t,operationId,initial,materials=[]){
-   if(initial!==undefined)keys(initial,['body','references','providedBy','materials']);
-   append(t,operationId,p.text(initial?.body??'',200000,true),references(t,initial?.references??p.creationReferences(t.id)),'',p.text(initial?.providedBy??'',200,true),undefined,materials);
+   if(initial!==undefined)keys(initial,['body','references','providedBy','materials','draftOnly']);
+   if(initial?.draftOnly!==undefined&&typeof initial.draftOnly!=='boolean')p.fail('INVALID_INPUT');
+   const body=p.text(initial?.body??'',200000,true),providedBy=p.text(initial?.providedBy??'',200,true);
+   const refs=references(t,initial?.references??p.creationReferences(t.id));
+   if(!initial?.draftOnly){append(t,operationId,body,refs,'',providedBy,undefined,materials);return;}
+   // The empty original and private editing copy share the task transaction and receipt.
+   append(t,operationId,'',[],'','',undefined,[]);
+   storeDraft(t,{expectedDraftRevision:0,baseVersion:1,baseTaskRevision:t.revision,body,reason:'',providedBy,references:initial.references},refs,materials);
   },
   view(workspace,id){const t=task(workspace,id);return {contract:'aurora.brief/1',item:t,actor:p.actor,...currentDisplay(t),draft:draft(t)};},
   version(workspace,id,number){const t=task(workspace,id);return {contract:'aurora.brief-version/1',item:t,version:readVersion(t,integer(number,1))};},

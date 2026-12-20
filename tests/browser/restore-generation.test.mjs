@@ -1,15 +1,36 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,rmSync} from 'node:fs';
+import {cpSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {mailHost} from './mail-host.mjs';
 import {releaseScenario} from './release-scenario.mjs';
 
+// Preserve the committed writes on the live copy. Exercise missing-receipt
+// recovery only on a separate pre-write copy, with the same browser origin.
+async function fixture(t){
+ const root=mkdtempSync(join(tmpdir(),'restore-tabs-')),dir=join(root,'current'),prior=join(root,'prior');
+ let host=await mailHost(dir);
+ const origin=host.origin,port=Number(new URL(origin).port);
+ t.after(async()=>{await host.close();rmSync(root,{recursive:true,force:true});});
+ return {origin,async fork(){
+  await host.close();cpSync(dir,prior,{recursive:true});host=await mailHost(dir,port);
+  assert.equal(host.origin,origin);
+ },async checkAndSwitch(settings,path){
+  const response=settings.waitForResponse(r=>r.url().endsWith('/backup/preview'));
+  await settings.getByLabel('选择备份文件').setInputFiles(path);
+  assert.equal((await response).status(),409);
+  await settings.getByText(/备份与当前成果/).waitFor();
+  assert.equal(await settings.getByRole('dialog').count(),0);
+  await host.close();host=await mailHost(prior,port);
+  assert.equal(host.origin,origin);
+  await settings.reload();await settings.getByRole('button',{name:'本地数据',exact:true}).click();
+ }};
+}
+
 test('B08 two tabs retain the original text and require a fresh decision after restore',{timeout:50000},async t=>{
- const dir=mkdtempSync(join(tmpdir(),'restore-tabs-')),host=await mailHost(dir),o=host.origin;
- t.after(async()=>{await host.close();rmSync(dir,{recursive:true,force:true});});
+ const space=await fixture(t),o=space.origin;
  const browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE});
  t.after(()=>browser.close());
  const context=await browser.newContext({viewport:{width:1440,height:960}});
@@ -31,6 +52,7 @@ test('B08 two tabs retain the original text and require a fresh decision after r
  const download=settings.waitForEvent('download');
  await button(settings,'下载本地业务备份').click();
  const path=await (await download).path();
+ await space.fork();
  const ids=[],drafts=[];
  for(const [page,route,log] of [[k,'**/api/knowledge/*/confirm',ids],[p,'**/brief/draft',drafts]]){
   await page.route(route,async r=>{
@@ -51,12 +73,16 @@ test('B08 two tabs retain the original text and require a fresh decision after r
  await input.fill('南京未交文字');
  await button(p,'核对说明书原结果').waitFor();
  assert.equal(await count(),initial+1);
- await settings.getByLabel('选择备份文件').setInputFiles(path);
+ const current=settings.waitForEvent('download');
+ await button(settings,'下载本地业务备份').click();
+ await settings.getByLabel('选择备份文件').setInputFiles(await (await current).path());
  const dialog=settings.getByRole('dialog',{name:'恢复本地业务备份'});
  await dialog.waitFor();
  await settings.keyboard.press('Escape');
  await dialog.waitFor({state:'hidden'});
  assert.equal(await count(),initial+1);
+ await space.checkAndSwitch(settings,path);
+ assert.equal(await count(),initial);
  await settings.getByLabel('选择备份文件').setInputFiles(path);
  await dialog.getByRole('checkbox').check();
  let applied='',restores=0;
@@ -121,8 +147,7 @@ test('B08 two tabs retain the original text and require a fresh decision after r
 });
 
 test('B08 restored original and ZIP require new operations when lookup finds neither receipt',{timeout:50000},async t=>{
- const dir=mkdtempSync(join(tmpdir(),'restore-materials-')),host=await mailHost(dir),o=host.origin;
- t.after(async()=>{await host.close();rmSync(dir,{recursive:true,force:true});});
+ const space=await fixture(t),o=space.origin;
  const browser=await chromium.launch({executablePath:process.env.AURORA_BROWSER_EXECUTABLE});
  t.after(()=>browser.close());
  const context=await browser.newContext();
@@ -134,6 +159,7 @@ test('B08 restored original and ZIP require new operations when lookup finds nei
  const download=settings.waitForEvent('download');
  await button(settings,'下载本地业务备份').click();
  const path=await (await download).path();
+ await space.fork();
  // Let the browser send the original multipart/binary request. Drop only its confirmed response.
  const file={name:'original.md',mimeType:'text/markdown',buffer:Buffer.from('# synthetic')};
  const zip='tests/fixtures/knowledge-delivery-packages/archives/normal-minimal.zip';
@@ -169,6 +195,7 @@ test('B08 restored original and ZIP require new operations when lookup finds nei
  await button(m,'接收规范包').click();await select();await button(m,'保存所选材料').click();
  await m.getByRole('alert').filter({hasText:'原请求已保全'}).waitFor();
  for(const ids of [originals,packages]){assert.equal(ids[0][0],201);assert.ok(ids[0][1]);}
+ await space.checkAndSwitch(settings,path);
  await settings.getByLabel('选择备份文件').setInputFiles(path);
  const dialog=settings.getByRole('dialog',{name:'恢复本地业务备份'});
  await dialog.getByRole('checkbox').check();

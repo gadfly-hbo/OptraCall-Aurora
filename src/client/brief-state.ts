@@ -27,6 +27,7 @@ function same(a:Pick<BriefEditorState,'body'|'references'|'materials'|'reason'|'
 function tabId(){try{const key='aurora.brief.editor-tab';let id=sessionStorage.getItem(key);if(!id){id=crypto.randomUUID();sessionStorage.setItem(key,id);}return id;}catch{return null;}}
 export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)=>void,recoveryId?:string){
  const w=detail.item.workspaceId,id=detail.item.id,c=detail.item.caseId;
+ const [reviewing,setReviewing]=useState(false);
  const [tab]=useState(tabId),[view,setView]=useState<BriefView|null>(null),[editor,setEditor]=useState<BriefEditorState|null>(null),[editing,setEditing]=useState(false),[pending,setPending]=useState<Pending|null>(null),[busy,setBusy]=useState(false),[failure,setFailure]=useState<string|null>(null),[readFailure,setReadFailure]=useState(false),[storageFailure,setStorageFailure]=useState(!tab),[epoch,setEpoch]=useState(0),[backups,setBackups]=useState<{at:string;label:string;editor:BriefEditorState}[]>([]);
  const editorRef=useRef<BriefEditorState|null>(null),viewRef=useRef<BriefView|null>(null),started=useRef(false),keyRef=useRef(''),initialized=useRef(false),pendingRef=useRef<Pending|null>(null),localBlocked=useRef(false),generation=useRef(0),backupsRef=useRef<typeof backups>([]),mounted=useRef(true),lifetime=useRef(0);
  // Qualify UI async continuations only; dispatched writes retain their durable operation receipt.
@@ -88,7 +89,7 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
  }
  // put() keeps the local editor durable. Do not replace the Host copy under review.
  const conflict=!!editor&&!!view&&((editor.workspaceGeneration??'')!==workspaceGeneration||editor.baseVersion!==(view.current?.version??0)||editor.baseTaskRevision!==view.item.revision||editor.draftRevision!==(view.draft?.revision??0));
- useEffect(()=>{if(!editing||!editor||!view||conflict||pending||failure||busy||stale||storageFailure||readFailure||!needsUpload(editor))return;const life=lifetime.current,timer=setTimeout(()=>{if(!live(life)||started.current)return;started.current=true;setBusy(true);void upload().catch(()=>{}).finally(()=>{started.current=false;if(live(life))setBusy(false);});},650);return()=>clearTimeout(timer);},[editing,editor,view,conflict,pending,failure,busy,stale,storageFailure,readFailure]);
+ useEffect(()=>{if(reviewing||!editing||!editor||!view||conflict||pending||failure||busy||stale||storageFailure||readFailure||!needsUpload(editor))return;const life=lifetime.current,timer=setTimeout(()=>{if(!live(life)||started.current)return;started.current=true;setBusy(true);void upload().catch(()=>{}).finally(()=>{started.current=false;if(live(life))setBusy(false);});},650);return()=>clearTimeout(timer);},[reviewing,editing,editor,view,conflict,pending,failure,busy,stale,storageFailure,readFailure]);
  async function rebase(){
   const life=lifetime.current,seen=guard();if(!seen||pendingRef.current||started.current||!editorRef.current)return;started.current=true;setBusy(true);
   try{const fresh=await api.view(w,id,seen.abort.signal);if(!live(life)||seen.cancelled)return;const current=viewRef.current!,e=editorRef.current;accept(fresh);setReadFailure(false);
@@ -153,6 +154,6 @@ export function useBrief(detail:TaskDetail,stale:boolean,onSaved:(item:TaskRoot)
   }catch{return null;}finally{started.current=false;if(live(life))setBusy(false);}
  }
  const dirty=!!editor&&(!view?.current||editor.body!==view.current.body||JSON.stringify(editor.references.map(briefSelection))!==JSON.stringify(view.current.references.map(briefSelection))||!sameMaterialSelections(editor.materials,view.current.materials));
- return {view,editor,editing,assistantBaseline,edit,change,setEditing,pending,busy,failure,readFailure,storageFailure,dirty,conflict,backups,backup,guard,replace,save,rebase,refresh:()=>{setEpoch(n=>n+1);},canRecover:!!view&&!stale&&!readFailure&&!storageFailure&&!busy,canWrite:!!view&&view.item.revision>=detail.item.revision&&!stale&&!readFailure&&!storageFailure&&!pending&&!busy};
+ return {view,editor,editing,setReviewing,adoption,assistantBaseline,edit,change,setEditing,pending,busy,failure,readFailure,storageFailure,dirty,conflict,backups,backup,guard,replace,save,rebase,refresh:()=>{setEpoch(n=>n+1);},canRecover:!!view&&!stale&&!readFailure&&!storageFailure&&!busy,canWrite:!!view&&view.item.revision>=detail.item.revision&&!stale&&!readFailure&&!storageFailure&&!pending&&!busy};
 }
 export type BriefController=ReturnType<typeof useBrief>;

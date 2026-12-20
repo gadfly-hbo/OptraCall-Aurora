@@ -24,7 +24,7 @@ function valid(x:unknown,w:string):x is SemanticResult{
    ['term','excerpt','category','summary','source','scope','conditions','recordedAt'].every(k=>typeof item[k]==='string')&&
    ['validFrom','validUntil'].every(k=>item[k]===null||typeof item[k]==='string')&&(item.basis==='source'?ref(item.from):item.from===null));
 }
-export function SemanticSearch({workspaceId,query,history,open,fallback}:{workspaceId:string;query:KnowledgeQuery;history:boolean;open(id:string,n:number):void;fallback():void}){
+export function SemanticSearch({hits,workspaceId,query,history,open,fallback}: {hits?(values:{id:string;version:number}[]):void;workspaceId:string;query:KnowledgeQuery;history:boolean;open(id:string,n:number):void;fallback():void}){
  const panel=useRef<HTMLElement|null>(null);
  const [result,setResult]=useState<SemanticResult|null>(null);
  const [status,setStatus]=useState<'running'|'cancelled'|'failed'|'forbidden'|'done'>('running');
@@ -35,7 +35,7 @@ export function SemanticSearch({workspaceId,query,history,open,fallback}:{worksp
   active.current?.abort();
   const ctrl=new AbortController();active.current=ctrl;
   const timer=setTimeout(()=>ctrl.abort(),55000);
-  setResult(null);setStatus('running');setOffset(start);
+  hits?.([]);setResult(null);setStatus('running');setOffset(start);
   panel.current?.scrollIntoView({block:'nearest'});
   panel.current?.focus({preventScroll:true});
   try{
@@ -44,7 +44,7 @@ export function SemanticSearch({workspaceId,query,history,open,fallback}:{worksp
    if(response.status===403){if(active.current===ctrl)setStatus('forbidden');return;}
    const value:unknown=await response.json();
    if(!response.ok||!valid(value,workspaceId))throw Error('unverified');
-   if(active.current===ctrl){setResult(value);setStatus('done');}
+   if(active.current===ctrl){hits?.(value.items.map(({id,version})=>({id,version})));setResult(value);setStatus('done');}
   }catch{if(active.current===ctrl)setStatus('failed');}
   finally{clearTimeout(timer);if(active.current===ctrl)active.current=null;}
  }

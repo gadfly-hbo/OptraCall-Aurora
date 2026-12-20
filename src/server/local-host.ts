@@ -105,6 +105,10 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
     const dataDir=store.dataDir;
     const management = store.forActor(actor);
     const pi=createPiHost(dataDir,store.workspace.id,actor.id,management.modelSettings,options.modelEnvironment??process.env,assistantAccess(management));
+    management.deliveries.observeReceipts(receipt=>{
+     if(ready&&!stopping&&runtime.store===store&&store.available)
+      void pi.received?.(receipt).catch(()=>{/* Receipt stands. Never retry automatically. */});
+    });
     const receptions=store.receptionsForActor(actor);
     const {search,directory,version,sources}=management.knowledge;
     const semantic=createSemanticIndex({dir:dataDir,w:store.workspace.id,actor:actor.id,python:process.env.AURORA_SEMANTICA_PYTHON,

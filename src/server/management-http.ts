@@ -147,7 +147,7 @@ export async function handleManagementRequest(request: IncomingMessage, response
         else {
           const outbound=action==='versions'&&number&&!contentId&&query.size===1&&query.get('purpose')==='outbound';
           if(query.size&&!outbound)throw new RequestError(400,'INVALID_INPUT');
-          if(outbound&&c.knowledge.management.view(workspace.id,id).state.outboundBlocked)throw new RequestError(409,'OUTBOUND_BLOCKED');
+          if(outbound&&c.knowledge.management.view(workspace.id,id,Number(number)).restricted)throw new RequestError(409,'OUTBOUND_BLOCKED');
           if(action==='versions'&&number&&contentId){const controller=new AbortController(),cancel=()=>{if(!response.writableEnded)controller.abort();};request.once('aborted',cancel);response.once('close',cancel);try{const original=await c.knowledge.original(workspace.id,id,Number(number),contentId,controller.signal);if(!response.destroyed){response.writeHead(200,{'Content-Type':'application/octet-stream','Content-Disposition':`attachment; filename*=UTF-8''${encodeURIComponent(original.content.name)}`,'Content-Length':original.bytes.byteLength,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"sandbox; default-src 'none'"});response.end(original.bytes);}}finally{request.removeListener('aborted',cancel);response.removeListener('close',cancel);}}
           else if(action==='versions'&&number)json(response,200,c.knowledge.version(workspace.id,id,Number(number)));
           else if(!action)json(response,200,{contract:'aurora.knowledge/1',item:c.knowledge.get(workspace.id,id)});

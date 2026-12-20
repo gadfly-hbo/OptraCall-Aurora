@@ -1,0 +1,42 @@
+.dw-bar,.dw-input{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.dw-trigger,.dw-row>span{background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:6px 10px;font-weight:600;border:0}
+.dw-trigger:disabled{opacity:.6}
+.mail-list-pane .dw-bar button:last-child:not(:nth-child(2)){margin-left:auto}
+.dw-host:empty{display:none}
+.dw-host:not(:empty){flex:1;min-height:0;overflow:auto;background:var(--surface)}
+.dw-host:not(:empty)~*{display:none}
+.dw-panel{padding:24px 28px;display:flex;flex-direction:column;align-items:flex-start;gap:16px;overflow-wrap:anywhere}
+.dw-panel>.btn{align-self:flex-end}
+.dw-panel>h2,.dw-panel>.card h2{font-size:19px}
+.dw-panel>.card,.dw-panel>.dw-input{width:100%}
+.dw-panel h2,.dw-panel p{margin:0;line-height:1.65}
+.dw-panel details,.dw-panel small{color:var(--muted);font-size:12px}
+.dw-panel .card-body{display:grid;gap:12px}
+.dw-panel .card-body>button{justify-self:end}
+.dw-input{border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--surface)}
+.dw-input input{flex:1;min-width:120px;background:transparent;color:inherit;border:none;padding:6px}
+.dw-row{display:grid;align-items:start;grid-template-columns:auto minmax(0,1fr);gap:14px;border-bottom:1px solid var(--line);padding:14px 0}
+.dw-row>div,.dw-add{display:grid;gap:8px;min-width:0}
+.dw-row .dw-bar{justify-content:space-between}
+.dw-add{font-size:12px;justify-items:start}
+.mail-reader-toolbar:has(.dw-add){flex-wrap:wrap}
+.dw-review{display:flex;flex-direction:column;gap:12px}
+.dw-review>*{flex-shrink:0}
+.dw-review .mail-envelope{order:-2}
+.dw-review .dw-delivery{order:-1;display:flex;flex-direction:column}
+.dw-review .delivery-receive-strip{order:2}
+.dw-review .mail-envelope{padding:12px 18px;margin:0}
+.dw-review .mail-envelope h2{margin:4px 0 8px}
+.dw-review .mail-envelope dl{gap:4px;padding-top:6px}
+.dw-review .delivery-card{padding:12px}
+.dw-review .delivery-filter{margin:0}
+.dw-review .wd-check{display:flex;flex-direction:column;gap:8px}
+.dw-review .wd-check>article{order:-1}
+.dw-review .wd-check>.wd-body{order:-2}
+@media(max-width:767px){
+ .mail-app .mail-shell:has(.dw-panel) .mail-reading-pane{display:flex}
+ .mail-app .mail-shell:has(.dw-panel) .mail-list-pane{display:none}
+ .dw-panel{padding:14px 14px 128px}
+ .dw-panel>.btn{align-self:flex-start}
+ .dw-panel .card-body>button{justify-self:start}
+}

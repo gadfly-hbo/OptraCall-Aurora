@@ -221,13 +221,21 @@ export function MailApprovals({workspaceId,job,open,count}:{count:(value:number)
   const timer=window.setInterval(()=>{if(!document.hidden)void run();},15000);
   return ()=>clearInterval(timer);
  },[workspaceId,device?.role]);
- const pending=device?.access?.pending.filter(q=>!job||job===q.job)??[];
- useEffect(()=>{count(pending.length);return ()=>count(0);},[pending.length,count]);
+ const pending=device?.access?.pending.filter(q=>q.until>Date.now()&&(!job||job===q.job))??[];
+ const releases=device?.role==='book'?device.access?.releases?.filter(x=>x.state==='pending'&&x.offer.until>Date.now()&&(!job||x.offer.job===job))??[]:[];
+ const updates=device?.access?.updates?.filter(x=>x.job&&(!job||job===x.job))??[];
+ const total=pending.length+releases.length+updates.length;
+ useEffect(()=>{count(total);return ()=>count(0);},[total,count]);
  if(error)return <p role="status">单次权限申请暂不可读，请到原任务核对。</p>;
- return pending.map(q=><article key={q.request} className="callout warning">
+ return <>{updates.map(x=><article key={x.id} className="callout">
+  <strong>设备进展 · {time(new Date(x.at).toISOString())}</strong><p>配对端登记，交付和验收另行核对。</p>
+  <button className="text-link" onClick={()=>open(x.job!)}>回原单查看进展</button></article>)}
+ {releases.map(({offer:x})=><article key={x.request} className="callout warning"><strong>单件成果待放行 · 版本 {x.sequence}</strong>
+  <p>放行不代表已接收或验收。</p><button className="text-link" onClick={()=>open(x.job)}>回原单核对放行</button></article>)}
+ {pending.map(q=><article key={q.request} className="callout warning">
   <strong>{q.title} · {q.tool} 申请增加 {device?.access?.catalog.resources.find(r=>r.id===q.resource)?.label}</strong>
   <p>{q.reason} · 有效至 {time(new Date(q.until).toISOString())}</p>
   <p>{q.share?'模型读取后报告可回传市场':'模型读取后报告只留 Mini'}。未批准则保持原范围，可能受阻。</p>
   <button className="text-link" onClick={()=>open(q.job)}>到原任务核对权限或停止</button>
- </article>);
+ </article>)}</>;
 }

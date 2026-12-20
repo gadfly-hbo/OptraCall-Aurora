@@ -4,3 +4,10 @@
 .delivery-dialog[open]{display:flex;flex-direction:column;overflow:hidden}.delivery-dialog>.dialog-header{flex-shrink:0;padding-bottom:20px;border-bottom:1px solid var(--line)}.delivery-dialog>form{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}.delivery-dialog .dialog-body{overflow:auto;min-height:0}.delivery-dialog .dialog-footer{flex-shrink:0}
 
 .delivery-filter select{border:1px solid var(--strong);border-radius:6px;padding:9px 12px;min-height:40px;background:var(--surface);color:var(--ink);font:inherit;font-size:11px}.delivery-filter select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.wd-check{display:grid;gap:12px;min-width:0;overflow-wrap:anywhere}
+.wd-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.wd-actions textarea{min-width:min(100%,180px);flex:1;border:1px solid var(--line);border-radius:6px;background:var(--subtle);color:inherit;padding:10px;font:inherit;resize:vertical}
+.wd-body{font-size:14px;line-height:1.75;max-height:340px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.wd-check summary{color:var(--accent);cursor:pointer;font-size:13px}
+.wd-check small{color:var(--muted)}

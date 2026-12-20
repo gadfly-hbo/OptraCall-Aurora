@@ -1,3 +1,4 @@
+import {handoffBody} from '../shared/handoff-body.ts';
 import type {DatabaseSync} from 'node:sqlite';
 import {isDeepStrictEqual as equal} from 'node:util';
 import type {LocalActor} from '../shared/root-contracts.ts';
@@ -162,7 +163,7 @@ export function verifyMailRecords(db:DatabaseSync,w:string,actor:LocalActor){
    const h=handoff.get(w,actor.id,t.task,t.handoffId,t.contact.email,t.version);
    ensure(h&&first.kind==='邮件委托'&&first.subject==='【任务委托 · '+t.code+' · v'+t.version+'】'&&first.files.length>0);
    const s=parse(h.snapshot_json) as HandoffSnapshot;
-   ensure(s.task.id===t.task&&s.brief.version===t.version&&s.brief.body===h.body&&s.brief.taskId===t.task);
+   ensure(s.task.id===t.task&&s.brief.version===t.version&&(s.brief.body===h.body||s.brief.body===handoffBody(String(h.body)).body)&&s.brief.taskId===t.task);
    if(first.recorded&&first.status==='sent')ensure(db.prepare(
     "SELECT 1 FROM collaboration_facts WHERE workspace_id=? AND task_id=? AND handoff_id=? AND operation_id=? AND kind='sent'")
     .get(w,t.task,t.handoffId,first.key));

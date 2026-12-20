@@ -52,9 +52,12 @@ export function counts(db:DatabaseSync,personal?:WorkspacePersonal):BackupCounts
 }
 export function verifyDatabase(db:DatabaseSync,w:string,actor:LocalActor,expected=SCHEMA_VERSION){
  const {version,workspace}=validateDatabase(db);
- ensure((expected===32||expected===33||expected===SCHEMA_VERSION)&&version===expected&&workspace.id===w&&db.prepare('PRAGMA integrity_check(1)').get()?.integrity_check==='ok');
+ ensure((expected===32||expected===33||expected===34||expected===SCHEMA_VERSION)&&version===expected&&workspace.id===w&&db.prepare('PRAGMA integrity_check(1)').get()?.integrity_check==='ok');
  // A local archive may not give the importing operator another user's history.
  for(const table of ['root_operations','content_intents','assistant_threads','local_settings','cloud_knowledge','market_intents']){
+  ensure(!db.prepare('SELECT 1 FROM '+table+' WHERE workspace_id<>? OR actor_id<>? LIMIT 1').get(w,actor.id));
+ }
+ if(version>=35)for(const table of ['assistant_preferences','assistant_usage']){
   ensure(!db.prepare('SELECT 1 FROM '+table+' WHERE workspace_id<>? OR actor_id<>? LIMIT 1').get(w,actor.id));
  }
  if(version>=34)verifyMailRecords(db,w,actor);
@@ -158,6 +161,21 @@ export function protectOperations(current:DatabaseSync,incoming:DatabaseSync){
    if(JSON.stringify(row)!==JSON.stringify(lookup.get(...keys.map(k=>row[k]!))))throw new RequestError(409,'OPERATIONS_CHANGED');
   }
  }
+ for(const table of ['assistant_preferences','assistant_usage']){
+  if(current.prepare('SELECT 1 FROM '+table+' LIMIT 1').get()){
+   if(Number(incoming.prepare('PRAGMA user_version').get()!.user_version)<35)throw new RequestError(409,'OPERATIONS_CHANGED');
+   retain(table);
+  }
+ }
+ // A snapshot can replace preferences and directory entries. Never drop a newer
+ // work product, its exact materials or a saved personal draft in that swap.
+ // Both preview and restore pass here, including after a concurrent save.
+ for(const table of ['brief_versions','brief_version_materials','brief_drafts','brief_draft_materials',
+  'task_self_completions','delivery_reviews','acceptance_events','stored_contents',
+  'knowledge_versions','knowledge_version_files','knowledge_version_sources','knowledge_version_package_sources',
+  'case_record_versions','case_strategy_versions','case_plan_versions','case_material_versions',
+  'project_record_versions','goal_definitions','goal_records'])retain(table);
+ retain('assistant_threads',"WHERE input<>'' OR json_extract(scope,'$.temporary')<>''");
  // Schema 32 and 33 archives have no mail ledger. Never discard a newer action or unknown receipt.
  if(current.prepare('SELECT 1 FROM agent_mail_records LIMIT 1').get()){
   if(Number(incoming.prepare('PRAGMA user_version').get()!.user_version)<34)throw new RequestError(409,'OPERATIONS_CHANGED');

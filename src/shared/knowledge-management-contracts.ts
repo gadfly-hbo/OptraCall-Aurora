@@ -7,12 +7,12 @@ export interface KnowledgeManagementState {outboundBlocked?:true;archived:boolea
 export function isKnowledgeManagementState(x:unknown):x is KnowledgeManagementState{return knowledgeObject(x)&&(!('outboundBlocked' in x)||x.outboundBlocked===true)&&Object.keys(x).length===(x.outboundBlocked===true?4:3)&&Object.keys(x).every(k=>['outboundBlocked','archived','retired','retirementNote'].includes(k))&&typeof x.archived==='boolean'&&typeof x.retired==='boolean'&&(x.retired?typeof x.retirementNote==='string'&&!!x.retirementNote.trim()&&x.retirementNote.length<=20000&&!/[\uD800-\uDFFF]/u.test(x.retirementNote):x.retirementNote===null);}
 export interface KnowledgeManagementInput {workspaceId:string;operationId:string;id:string;expectedRevision:number;expectedVersion:number;baseVersion:number;action:KnowledgeManagementAction;text:string}
 export interface KnowledgeManagementEvent {id:string;workspaceId:string;knowledgeId:string;revision:number;version:number;action:KnowledgeManagementAction;text:string;state:KnowledgeManagementState;actor:LocalActor;recordedAt:string;operationId:string}
-export interface KnowledgeManagementView {contract:'aurora.knowledge-management/1';workspaceId:string;id:string;item:KnowledgeAsset;state:KnowledgeManagementState}
+export interface KnowledgeManagementView {restricted?:boolean;contract:'aurora.knowledge-management/1';workspaceId:string;id:string;item:KnowledgeAsset;state:KnowledgeManagementState}
 export interface KnowledgeManagementReceipt {contract:'aurora.knowledge-management-receipt/1';workspaceId:string;id:string;operationId:string;action:KnowledgeManagementAction;expectedRevision:number;expectedVersion:number;baseVersion:number;text:string;changed:boolean;item:KnowledgeAsset;state:KnowledgeManagementState;event:KnowledgeManagementEvent|null}
 export interface KnowledgeManagementHistory {contract:'aurora.knowledge-management-history/1';workspaceId:string;id:string;item:KnowledgeAsset;events:KnowledgeManagementEvent[];next:number|null}
 export interface KnowledgeKnownReferences {contract:'aurora.knowledge-known-references/1';workspaceId:string;id:string;version:number;fingerprint:string;offset:number;total:number;items:({state:'ready';id:string;version:number;name:string;fingerprint:string}|{state:'unavailable';id:string;version:number})[];nextOffset:number|null;scope:'local-knowledge-source-links';unknownScope:string[]}
 export interface KnowledgeManagementCommands {
- view(workspaceId:string,id:string):KnowledgeManagementView;
+ view(workspaceId:string,id:string,version?:number):KnowledgeManagementView;
  write(input:KnowledgeManagementInput,signal?:AbortSignal):KnowledgeManagementReceipt;
  history(workspaceId:string,id:string,before?:number):KnowledgeManagementHistory;
  references(workspaceId:string,id:string,version:number,offset?:number):KnowledgeKnownReferences;

@@ -88,6 +88,10 @@ export function mailDevice(root:string,scope:string,env:NodeJS.ProcessEnv,m:Root
   const p=active(),{enabled,last}=state;
   const mini=p?.role==='mini';
   const rights=access.view();
+  if(rights?.updates)rights.updates=rights.updates.flatMap(({id,proof,phase,message,at})=>{
+   const out=state.out.find(o=>o.notice===id&&o.access?.development&&o.access.share&&o.execute&&o.thread&&p?.role==='book'&&o.issuer===p.peer.key&&o.sender===from());
+   return out?[{id,proof,phase,message,at,job:out.job}]:[];
+  });
   if(rights)rights.pending=rights.pending.flatMap(q=>{
    const o=state.out.find(x=>x.notice===q.notice&&eligible(x)&&x.access);
    if(!o||!o.tool)return [];
