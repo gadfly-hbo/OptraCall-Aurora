@@ -47,8 +47,34 @@ async function body(request: IncomingMessage,maxBytes=128*1024,strict=false): Pr
   } catch { throw new RequestError(400, 'INVALID_INPUT'); }
 }
 
+// The independent UI keeps its existing routes. Never hand a route the Host's root object.
+export function managementAccess(root:RootCommands){
+  function pick<T,K extends keyof T>(source:T,...keys:K[]):Pick<T,K>{
+    const methods={} as Pick<T,K>;
+    for(const key of keys)methods[key]=source[key];
+    return Object.freeze(methods);
+  }
+  return Object.freeze({
+    ...pick(root,'closeRoot','closures','createCase','createProject','createTaskWithMaterials','decisionMap','events','get','list','mailbox','operationResult','reopenRoot','setCaseStatus','update','workspaceHub','workspaceSearch'),
+    briefs:pick(root.briefs,'agreementUsage','caseAgreementUsage','history','saveMaterialDraft','saveMaterialVersion','version','view'),
+    caseMaterials:pick(root.caseMaterials,'view','write'),
+    casePlanning:pick(root.casePlanning,'history','view','writeWithMaterials'),
+    caseRecords:pick(root.caseRecords,'history','view','writeWithMaterials'),
+    goals:pick(root.goals,'caseView','confirm','detail','directory','history','link','list','manage','nameMatches','record','records','version'),
+    knowledge:{...pick(root.knowledge,'confirm','directory','get','history','nameMatches','original','search','version'),
+      management:pick(root.knowledge.management,'view')},
+    localSettings:pick(root.localSettings,'read','save'),
+    materials:pick(root.materials,'directory','read','usage','versions'),
+    projectRecords:pick(root.projectRecords,'history','view','write'),
+    selfCompletions:pick(root.selfCompletions,'caseFacts','view','write'),
+    strategies:pick(root.strategies,'assign','forTask','goal','history','reference','view','write'),
+    tasks:pick(root.tasks,'associate','detail','history','organize','restore','terminate','update'),
+    workspaceSettings:pick(root.workspaceSettings,'read','rename'),
+  });
+}
+
 export async function handleManagementRequest(request: IncomingMessage, response: ServerResponse, context: {
-  commands: RootCommands; workspace: WorkspaceInfo; actor: LocalActor;
+  commands: ReturnType<typeof managementAccess>; workspace: WorkspaceInfo; actor: LocalActor;
 }): Promise<boolean> {
   const pathname = request.url?.split('?', 1)[0] ?? '';
   const localSettings=pathname==='/api/workspace/local-settings';

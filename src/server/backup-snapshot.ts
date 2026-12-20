@@ -7,8 +7,8 @@ import type {BackupCounts,WorkspacePersonal} from '../shared/backup.ts';
 import type {LocalActor} from '../shared/root-contracts.ts';
 import {verifyMailRecords,verifyMailFiles} from './agent-mail-backup.ts';
 import {SCHEMA_VERSION} from './root-schema.ts';
-import {validateDatabase} from './storage.ts';
-import {createRootCommands} from './root-commands.ts';
+import {validateDatabase} from './core-storage.ts';
+import {snapshotOriginals} from './root-commands.ts';
 export interface SessionBackup {
  sessionKey(w:string,actor:string,identity:import('../shared/assistant.ts').Topic&{conversation:string}):string;
  validate(dir:string,id:string,file:string):Promise<void>;
@@ -65,17 +65,23 @@ export function verifyDatabase(db:DatabaseSync,w:string,actor:LocalActor,expecte
   LEFT JOIN knowledge_outbound_events o ON o.event_id=e.id
   WHERE o.blocked IS NOT CASE json_extract(r.result_json,'$.action') WHEN 'restrict' THEN 1 WHEN 'unrestrict' THEN 0 END
   OR (o.blocked IS NOT NULL AND (e.action<>'note' OR json_extract(r.result_json,'$.event.id') IS NOT e.id)) LIMIT 1`).get());
- const knowledge=createRootCommands(db,w,actor).knowledge;
+ const originalsAt=snapshotOriginals(db,w,actor);
  const related=db.prepare('SELECT content_id,sha256,size_bytes FROM knowledge_version_files f JOIN stored_contents c ON c.id=f.content_id WHERE knowledge_id=? AND version=? ORDER BY ordinal');
  for(const r of db.prepare('SELECT knowledge_id,version FROM knowledge_versions').iterate()){
   const id=String(r.knowledge_id),n=Number(r.version);
-  const {originals}=knowledge.version(w,id,n).version.snapshot;
+  const originals=originalsAt(id,n);
   const rows=related.all(id,n);
   ensure(rows.length===originals.length&&rows.every((row,i)=>row.content_id===originals[i]!.id&&row.sha256===originals[i]!.sha256&&row.size_bytes===originals[i]!.sizeBytes));
  }
  return workspace;
 }
-export function resources(db:DatabaseSync,w:string,actor:LocalActor,pi:SessionBackup){
+// The original Host supplies its own native reader. Never infer compatibility
+// from a model setting, directory name or an installed package alone.
+function sessionReader(pi:SessionBackup|undefined){
+ if(typeof pi?.sessionKey!=='function'||typeof pi.validate!=='function')throw new RequestError(422,'SESSION_VALIDATOR_REQUIRED');
+ return pi;
+}
+export function resources(db:DatabaseSync,w:string,actor:LocalActor,pi:SessionBackup|undefined){
  const contents=new Map<string,{size:number;sha:string;required:boolean}>();
  for(const row of db.prepare('SELECT i.*,s.id,s.sha256,s.size_bytes,r.result_json FROM content_intents i LEFT JOIN stored_contents s ON i.content_id=s.id LEFT JOIN root_operations r ON r.id=i.operation_id ORDER BY i.content_id').iterate()){
   const input=JSON.parse(String(row.input_json));
@@ -92,16 +98,18 @@ export function resources(db:DatabaseSync,w:string,actor:LocalActor,pi:SessionBa
  const sessions=new Map<string,string>();
  for(const row of db.prepare('SELECT conversation,target FROM assistant_threads WHERE target IS NOT NULL ORDER BY conversation').iterate()){
   const conversation=row.conversation;ensure(uuid(conversation));
-  const key=pi.sessionKey(w,actor.id,{...JSON.parse(String(row.target)),conversation});
+  const key=sessionReader(pi).sessionKey(w,actor.id,{...JSON.parse(String(row.target)),conversation});
   sessions.set(key,conversation);
  }
  return {contents,sessions};
 }
-export async function inspect(dir:string,db:DatabaseSync,w:string,actor:LocalActor,pi:SessionBackup,personal?:WorkspacePersonal,current=false){
+export async function inspect(dir:string,db:DatabaseSync,w:string,actor:LocalActor,pi:SessionBackup|undefined,personal?:WorkspacePersonal,current=false){
  const {contents,sessions}=resources(db,w,actor,pi);
  for(const name of ['contents','pi-sessions']){
   const path=join(dir,name);if(lstatSync(path,{throwIfNoEntry:false}))checkedDir(path);
  }
+ if(!pi&&lstatSync(join(dir,'pi-sessions'),{throwIfNoEntry:false})&&readdirSync(join(dir,'pi-sessions')).length)
+  throw new RequestError(422,'SESSION_VALIDATOR_REQUIRED');
  const stats=counts(db,personal),files:{path:string;entry:Part}[]=[];
  for(const [id,expected] of contents){
   const base=join(dir,'contents',id),path=join(base,'payload');
@@ -133,7 +141,7 @@ export async function inspect(dir:string,db:DatabaseSync,w:string,actor:LocalAct
   ensure(names.length===1&&name?.endsWith('_'+id+'.jsonl'));
   const path=join(base,name!);
   ensure(regular(path).size<=128*1024*1024);
-  await pi.validate(base,id,path);
+  await sessionReader(pi).validate(base,id,path);
   files.push({path,entry:part(path,key)});stats.sessions++;
  }
  return {stats,files};

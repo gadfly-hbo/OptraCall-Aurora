@@ -1,5 +1,4 @@
 import type {SignedEvent} from './market-protocol.ts';
-import {guardMailDispatch} from './agent-mail-store.ts';
 import {outboundBlocked} from './knowledge-outbound.ts';
 import type {MaterialWritePort} from './material-source-types.ts';
 import type {MaterialSnapshot} from '../shared/material-contracts.ts';
@@ -22,6 +21,8 @@ import {checkContentSignal} from './content-errors.ts';
 
 type Row=Record<string,SQLOutputValue>;
 interface Port {
+ guardDispatch(task:string,authorized?:string):void;
+ market(task:string,handoff:string):boolean;
  materialSources():MaterialWritePort;
  sourceHistory(ref:TaskReference):TaskSourceRecord[];
  workspaceId:string;actor:LocalActor;scope(value:unknown):void;uuid(value:unknown):string;text(value:unknown,max?:number,empty?:boolean):string;
@@ -60,9 +61,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
 } {
  let busy=(_id:string)=>false;
  const w=p.workspaceId;
- function market(id:string,h:string){
-  return Number(db.prepare('PRAGMA user_version').get()?.user_version)>=31&&!!db.prepare("SELECT 1 FROM market_intents WHERE workspace_id=? AND task_id=? AND (handoff_id=? OR state IN ('pending','unknown'))").get(w,id,h);
- }
+ const {market,guardDispatch}=p;
  function error(code:CollaborationError['code']):never{throw new CollaborationError(code);}
  function keys(value:unknown,allowed:string[]){if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!allowed.includes(k)))p.fail('INVALID_INPUT');}
  function integer(value:unknown,min=0){if(!Number.isSafeInteger(value)||Number(value)<min)p.fail('INVALID_INPUT');return Number(value);}
@@ -191,7 +190,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
    db.prepare('INSERT INTO handoffs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(h.id,w,t.id,t.caseId,t.projectId,h.sequence,h.kind,h.predecessorId,b!.id,b!.version,h.recipient,h.visibility,h.publicSummary,h.note,JSON.stringify(h.snapshot),p.actor.id,p.actor.name,at,i.operationId);
    for(const content of h.snapshot.contents)db.prepare('INSERT INTO handoff_contents VALUES(?,?,?)').run(w,h.id,content.id);
    if(busy(t.id))error('ACTIVE_EXECUTOR');
-   guardMailDispatch(db,w,t.id);
+   guardDispatch(t.id);
    if((mail||direct)&&(prospective(t,v,h)||market(t.id,h.id)||h.predecessorId&&i.kind==='update'&&market(t.id,h.predecessorId)))error('HANDOFF_CONFLICT');
    enqueue?.(h,v);
    return {recordId:h.id,handoff:h,description:direct?'已固定设备委托，等待收件回执':mail?'已冻结邮件委托，待核提交':enqueue?'已冻结市场请求，尚未核对发布回执':'准备手工交接准确材料，尚未登记发送'};
@@ -215,7 +214,7 @@ export function createCollaborationCommands(db:DatabaseSync,p:Port):Collaboratio
    if(['sent','resend','copied','exported'].includes(i.kind))checkOutbound(h.snapshot);
    const late=!!(i.occurredAt&&state.lastOccurredAt&&i.occurredAt<state.lastOccurredAt),ended=terminal(state),progression=['sent','received','accepted','started','adopted'].includes(i.kind),historical=late||ended&&progression;
    if(!direct&&(busy(t.id)||v.facts.some(f=>f.handoffId===h.id&&f.source==='device')&&['sent','resend','accepted','started'].includes(i.kind))&&!['copied','exported'].includes(i.kind))error('ACTIVE_EXECUTOR');
-   if(!local)guardMailDispatch(db,w,t.id,mail?i.operationId:undefined);
+   if(!local)guardDispatch(t.id,mail?i.operationId:undefined);
    if(!local&&(market(t.id,h.id)||h.predecessorId&&h.kind==='update'&&market(t.id,h.predecessorId)))error('HANDOFF_CONFLICT');
    if(!local&&!i.evidence.trim())p.fail('INVALID_INPUT');
    if(['stopped','withdrawn'].includes(i.kind)&&!i.rightsDisposition.trim())p.fail('INVALID_INPUT');

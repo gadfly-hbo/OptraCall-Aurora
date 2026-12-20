@@ -1,14 +1,14 @@
-import {deviceHost} from './device-host.ts';
+import {mountChannels} from './channel-host.ts';
+import {mailChecks,checkInterval} from './channel-checks.ts';
+import {restrictedAccess,type Active,type HostGrant,type Grant,type ReadGrant,type DecisionGrant} from './core-access.ts';
 import {backupHttp,backupRoute} from './backup-http.ts';
 import {mailWake} from './agent-mail-launch.ts';
-import {agentMailHost} from './agent-mail-http.ts';
 import type {MailTransport} from './agent-mail-transport.ts';
 import {activate,generation,regular} from './workspace-generation.ts';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
-import {lstatSync} from 'node:fs';
-import {marketHost} from './market-http.ts';
-import {cloudHost} from './cloud/host.ts';
+import {lstatSync,readdirSync} from 'node:fs';
+import {assistantAccess} from './assistant-tools.ts';
 import {createPiHost} from './pi/host.ts';
 import {createSemanticIndex} from './semantic-index.ts';
 import {handleSemanticRequest} from './semantic-http.ts';
@@ -17,7 +17,7 @@ import {createKnowledgePackageHttp} from './knowledge-package-http.ts';
 import {handleAcceptanceRequest} from './acceptance-http.ts';
 import {handleKnowledgeSourceRequest} from './knowledge-source-http.ts';
 import {handleDeliveryRequest} from './delivery-http.ts';
-import {handleCollaborationRequest} from './collaboration-http.ts';
+import {handleCollaborationRequest,RequestError} from './collaboration-http.ts';
 import {handleContentRequest} from './content-http.ts';
 import type {ContentCommands} from '../shared/content-contracts.ts';
 import { createServer } from 'node:http';
@@ -27,10 +27,10 @@ import { userInfo } from 'node:os';
 import { API_ROUTES } from '../shared/contracts.ts';
 import type { ApiErrorCode, ApiErrorResponse, HealthResponse, WorkspaceInfo, WorkspaceResponse } from '../shared/contracts.ts';
 import { validateDataDirectory, validatePort } from './config.ts';
-import { openWorkspaceStore } from './storage.ts';
+import { openWorkspaceStore, prepareWorkspaceRoot } from './storage.ts';
 import { SCHEMA_VERSION } from './root-schema.ts';
 import type { RootCommands } from './root-commands.ts';
-import { handleManagementRequest } from './management-http.ts';
+import { handleManagementRequest, managementAccess } from './management-http.ts';
 import { serveProductUi } from './ui-assets.ts';
 
 declare const __AURORA_BUILD_COMMIT__: string;
@@ -41,7 +41,21 @@ export interface LocalHost {
   /** Host-bound capability; HTTP exposes only explicitly supported management commands. */
   readonly management: RootCommands;
   readonly contents:ContentCommands;
+  /** Private product launcher only. No HTTP maintenance endpoint. */
+  recheckAfterUpdate():void;
+  beginUpdate():{ready():boolean;resume():void};
   close(): Promise<void>;
+}
+
+// Only trusted composition has a LocalHost. Restricted consumers get the returned methods alone.
+const activeHosts=new WeakMap<LocalHost,(authority:HostGrant<Grant>)=>Calls>();
+type Calls=ReturnType<typeof restrictedAccess>;
+export function bindRestricted(host:LocalHost,authority:HostGrant<ReadGrant>):Extract<Calls,{object:unknown}>;
+export function bindRestricted(host:LocalHost,authority:HostGrant<DecisionGrant>):Extract<Calls,{decide:unknown}>;
+export function bindRestricted(host:LocalHost,authority:HostGrant<Grant>){
+  const active=activeHosts.get(host);
+  if(!active)throw Error('Unknown local host.');
+  return active(authority);
 }
 
 const health: HealthResponse = {
@@ -90,50 +104,129 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
    try{
     const dataDir=store.dataDir;
     const management = store.forActor(actor);
-    const cloud=cloudHost(management,store.workspace.id,actor.id,options.cloudEnvironment??process.env);
-    const pi=createPiHost(dataDir,store.workspace.id,actor.id,management.modelSettings,options.modelEnvironment??process.env,management);
+    const pi=createPiHost(dataDir,store.workspace.id,actor.id,management.modelSettings,options.modelEnvironment??process.env,assistantAccess(management));
     const receptions=store.receptionsForActor(actor);
-    const semantic=createSemanticIndex({receptions,dir:dataDir,w:store.workspace.id,actor:actor.id,knowledge:management.knowledge,python:process.env.AURORA_SEMANTICA_PYTHON});
+    const {search,directory,version,sources}=management.knowledge;
+    const semantic=createSemanticIndex({dir:dataDir,w:store.workspace.id,actor:actor.id,python:process.env.AURORA_SEMANTICA_PYTHON,
+      current:():boolean=>ready&&!stopping&&runtime.store===store&&store.available,
+      knowledge:{search,directory,version,sources:{verify:sources.verify}},
+      receptions:{declaredSource:receptions.declaredSource,readDeclarations:receptions.readDeclarations}});
     const contents=store.contentsForActor(actor);
     const packages=store.packagesForActor(actor),handlePackages=createKnowledgePackageHttp(packages,store.workspace.id,receptions);
-    const mail=agentMailHost(management,contents,store.mailForActor(actor),store.workspace.id,actor.id,store.rootDir,store.dataDir,options.cloudEnvironment??process.env,options.mailTransport);
-    const market=marketHost(management.market,store.workspace.id,actor.id,options.cloudEnvironment??process.env,dataDir,mail);
-    const devices=deviceHost(store.rootDir,store.dataDir,store.workspace.id,management,contents,mail);
-    return {store,management,mail,devices,market,cloud,pi,semantic,contents,handlePackages};
+    const {cloud,mail,market,devices}=mountChannels(store,actor,management,contents,options.cloudEnvironment??process.env,options.mailTransport);
+    const {view,prepareReview,context,write,communicate}=management.acceptance;
+    const acceptanceHttp={view,prepareReview,context,write,communicate};
+    const deliveryHttp={list:management.deliveries.list,detail:management.deliveries.detail,caseFacts:management.deliveries.caseFacts,receive:management.deliveries.receive,repair:management.deliveries.repair};
+    const knowledgeSourceHttp={read:management.knowledge.sources.read,directory:management.knowledge.sources.directory};
+    return {acceptanceHttp,knowledgeSourceHttp,deliveryHttp,store,management,http:managementAccess(management),mail,devices,market,cloud,pi,semantic,contents,handlePackages};
    }catch(error){store.close();throw error;}
   }
-  let runtime=mount(dataDir);
-  const root=runtime.store.rootDir;
-  // Different ports must not keep competing writable Hosts across a restore.
-  function leaseRoot(){
-   const path=join(root,'host-lease.sqlite');
-   if(lstatSync(path,{throwIfNoEntry:false}))regular(path);
-   const lease=new DatabaseSync(path);
-   try{
-    lease.exec('BEGIN IMMEDIATE');
-    if(generation(root).dir!==runtime.store.dataDir)throw Error('Reload the restored workspace');
-    return lease;
-   }catch(error){lease.close();throw error;}
+  // A restored generation belongs to its parent, including while it is being prepared.
+  if(dataDir.split('/').some(part=>/^restored-[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(part))){
+    throw Error('Open the workspace root, not a restored generation.');
   }
-  let lease:DatabaseSync;
-  try{lease=leaseRoot();}catch(error){runtime.store.close();throw error;}
+  const root=prepareWorkspaceRoot(dataDir);
+  if(lstatSync(root).uid!==localUser.uid)throw Error('Unverified workspace owner.');
+  const leasePath=join(root,'host-lease.sqlite');
+  if(lstatSync(leasePath,{throwIfNoEntry:false})&&regular(leasePath).uid!==localUser.uid){
+    throw Error('Unverified lease owner.');
+  }
+  const lease=new DatabaseSync(leasePath);
+  let runtime:ReturnType<typeof mount>,token:string;
+  try{
+    // Same SQLite transaction as prior Hosts. Never infer ownership from a port or unlink a lock.
+    lease.exec('BEGIN IMMEDIATE');
+    regular(leasePath);
+    if(lstatSync(join(root,'launcher','operation.lock','handoff'),{throwIfNoEntry:false}))throw Error('Workspace updating.');
+    const active=generation(root);
+    token=active.token;
+    const file=lstatSync(join(active.dir,'aurora.sqlite'),{throwIfNoEntry:false});
+    if(lstatSync(active.dir).uid!==localUser.uid||file&&file.uid!==localUser.uid){
+      throw Error('Unverified workspace owner.');
+    }
+    if(token){
+      if(lstatSync(join(active.dir,'host-lease.sqlite'),{throwIfNoEntry:false})){
+        throw Error('Unverified generation owner.');
+      }
+    }else if(!file){
+      // The macOS launcher prepares its own operation directory even on first start.
+      const initial=new Set(['launcher','.DS_Store','host-lease.sqlite','host-lease.sqlite-journal']);
+      // A Host credential may have been provisioned before first launch. Never read its contents here.
+      const env=options.modelEnvironment??process.env;
+      for(const name of readdirSync(root)){
+        if(initial.has(name))continue;
+        const path=join(root,name);
+        if((path===env.AURORA_OPENAI_CREDENTIAL_FILE||path===env.AURORA_COMPATIBLE_CREDENTIAL_FILE)
+          &&regular(path).uid===localUser.uid)continue;
+        throw Error('Missing workspace database.');
+      }
+    }
+    runtime=mount(root);
+  }catch(error){lease.close();throw error;}
   const backup=backupHttp(root);
-  let requests=0,exclusive=false,stopping=false;
-  let token=generation(root).token;
-  function switchTo(path:string,id:string){
-   if(stopping||requests!==1||runtime.devices.busy())throw Error('Busy');
+  let requests=0,exclusive=false,stopping=false,ready=false;
+  let maintenance:symbol|undefined,drained:(()=>void)|undefined;
+  function leave(){
+   requests--;
+   if(!requests)drained?.();
+  }
+  function runnerFree(){return [root,runtime.store.dataDir].every(dir=>!lstatSync(join(dir,'agent-mail-runner','active'),{throwIfNoEntry:false}));}
+  function beginUpdate(){
+   if(!ready||stopping||exclusive||maintenance||!runtime.store.available)throw Error('Workspace busy.');
+   const ticket=maintenance=Symbol();
+   runtime.devices.pause(true);
+   return {
+    ready:()=>maintenance===ticket&&!stopping&&!exclusive&&!requests&&runtime.store.available&&
+     !runtime.mail.busy()&&!runtime.mail.unsettled()&&!runtime.devices.draining()&&
+     runnerFree(),
+    resume(){
+     if(maintenance!==ticket||stopping)return;
+     maintenance=undefined;
+     runtime.devices.pause(false);checks.resume();
+    }
+   };
+  }
+  async function retire(old:typeof runtime){
+   // A synchronous cleanup failure must not skip the remaining components.
+   old.devices.pause(true);
+   const results=await Promise.allSettled([
+    ()=>old.mail.close(),()=>old.devices.close(),()=>old.semantic.close(),()=>old.pi.close()
+   ].map(async close=>close()));
+   if(results.some(r=>r.status==='rejected'))console.warn('Prior workspace cleanup incomplete.');
+   try{old.store.close();}catch{console.warn('Prior workspace handle retained.');}
+  }
+  async function switchTo(path:string,id:string){
+   if(stopping||requests!==1||runtime.devices.busy()||runtime.mail.busy()||runtime.mail.unsettled()||!runnerFree())throw new RequestError(503,'BUSY');
    const next=mount(path),old=runtime;
    let durable:boolean;
    try{
     if(next.store.workspace.id!==old.store.workspace.id)throw Error('Workspace changed');
+    next.devices.prepare();
     durable=activate(root,old.store.dataDir,id);
-   }catch(error){next.store.close();throw error;}
-   old.mail.close();void old.devices.close();runtime=next;runtime.devices.start();token=id;
-   void runtime.mail.connect(schedule);
-   void Promise.allSettled([old.semantic.close(),old.pi.close()]).then(results=>{
-    if(results.some(r=>r.status==='rejected'))console.warn('Prior workspace cleanup incomplete.');
-   });
-   try{old.store.close();}catch{console.warn('Prior workspace handle retained.');}
+   }catch(error){
+    let actual:string|undefined;
+    try{actual=generation(root).dir;}catch{/* Preserve both directories until verified. */}
+    if(actual!==path){
+     if(actual!==old.store.dataDir){
+      ready=false;
+      old.devices.pause(true);
+      clearInterval(mailTimer);
+      void checks.stop();
+      old.mail.close();
+     }
+     await retire(next);
+     throw error;
+    }
+    durable=false;
+   }
+   // Publish authority before retiring the old components. No callback from
+   // the previous generation may commit a result into the new one.
+   runtime=next;token=id;
+   await retire(old);
+   if(!stopping){
+    try{next.devices.start();await next.mail.connect(schedule);}
+    catch{console.warn('Restored workspace channel reconnect incomplete.');}
+   }
    return durable;
   }
   const allowedHosts = new Set<string>();
@@ -155,7 +248,8 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
       }
       const {store,management,market,cloud,pi,semantic,contents,handlePackages}=runtime;
       const isBackup=request.url?.startsWith(backupRoute);
-      if(stopping||exclusive||isBackup&&requests>0){
+      const snapshot=request.method==='GET'&&(request.url===API_ROUTES.health||request.url===API_ROUTES.workspace);
+      if(!ready||stopping||exclusive||isBackup&&requests>0||maintenance&&!snapshot){
         sendError(response,503,'INTERNAL_ERROR','Workspace busy.');request.resume();return;
       }
       if(request.method!=='GET'&&(request.headers['x-aurora-generation']??'')!==token){
@@ -176,12 +270,12 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
       if(await handleSemanticRequest(request,response,semantic))return;
       if(await handleContentRequest(request,response,{contents,workspace:store.workspace}))return;
       if(await handlePackages(request,response))return;
-      if(await handleAcceptanceRequest(request,response,management,store.workspace.id))return;
-      if(await handleDeliveryRequest(request,response,management,store.workspace.id))return;
-      if(await handleKnowledgeSourceRequest(request,response,management,store.workspace.id))return;
+      if(await handleAcceptanceRequest(request,response,runtime.acceptanceHttp,store.workspace.id))return;
+      if(await handleDeliveryRequest(request,response,runtime.deliveryHttp,store.workspace.id))return;
+      if(await handleKnowledgeSourceRequest(request,response,runtime.knowledgeSourceHttp,store.workspace.id))return;
       if(await handleCollaborationRequest(request,response,{collaboration:management.collaboration,workspace:store.workspace}))return;
-      if(await handleKnowledgeManagementRequest(request,response,management,store.workspace.id))return;
-      if (await handleManagementRequest(request, response, { commands: management, workspace: store.workspace, actor })) return;
+      if(await handleKnowledgeManagementRequest(request,response,management.knowledge.management,store.workspace.id))return;
+      if (await handleManagementRequest(request, response, { commands: runtime.http, workspace: store.workspace, actor })) return;
       if (request.method !== 'GET') {
         response.setHeader('Allow', 'GET');
         sendError(response, 405, 'METHOD_NOT_ALLOWED', 'Only GET is supported.');
@@ -208,8 +302,9 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
       if (!response.headersSent) sendError(response, 500, 'INTERNAL_ERROR', 'The local service could not complete this read.');
       else response.destroy();
     } finally {
-      if(entered)requests--;
+      if(entered)leave();
       if(ownsBackup)exclusive=false;
+      if(entered)checks.resume();
     }
   });
   server.headersTimeout = 10_000;
@@ -226,6 +321,48 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
     if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
     else socket.destroy();
   });
+  // Background work excludes backup/switch, not ordinary foreground reads.
+  const checks=mailChecks(()=>exclusive||maintenance?'maintenance':runtime.mail.busy()?'mail':null,async()=>{
+    requests++;
+    try{await runtime.mail.tick();}finally{leave();}
+  });
+  function wake(){if(ready&&!stopping)checks.wake();}
+  const agent=mailWake(root,wake);
+  async function schedule(enabled:boolean){
+    if(enabled&&!stopping)await agent.start();else await agent.close();
+  }
+  let mailTimer:NodeJS.Timeout|undefined;
+  let closing:Promise<void>|undefined;
+  let connected=false;
+  async function shutdown(){
+    stopping=true;
+    runtime.devices.pause(true);
+    clearInterval(mailTimer);
+    const background=checks.stop();
+    runtime.mail.close();
+    const {store,semantic,pi,devices}=runtime;
+    // A failed bind owns no listener. A failed assembly must not leave a healthy socket.
+    const listener=new Promise<void>((resolve,reject)=>{
+      if(!server.listening){resolve();return;}
+      const timeout=setTimeout(()=>{for(const socket of sockets)socket.destroy();},1000);
+      timeout.unref();
+      server.close(error=>{
+        clearTimeout(timeout);
+        if(error)reject(error);else resolve();
+      });
+      server.closeIdleConnections();
+    });
+    try{
+      // A disconnected socket can outlive its HTTP response handler or vice versa.
+      // Keep the store and root lease until accepted commands have settled.
+      const handlers=new Promise<void>(resolve=>{if(requests)drained=resolve;else resolve();});
+      const results=await Promise.allSettled([listener,handlers.then(()=>devices.close()),background,
+        connected?agent.close():undefined,semantic.close(),pi.close()]);
+      if(results.some(r=>r.status==='rejected'))throw Error('Host cleanup failed.');
+    }finally{
+      try{store.close();}finally{lease.close();}
+    }
+  }
   try {
     await new Promise<void>((resolve, reject) => {
       const onError = (error: Error) => reject(error);
@@ -235,65 +372,38 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
         resolve();
       });
     });
-  } catch (error) {
-    runtime.store.close();lease.close();
+    const address=server.address();
+    if(!address||typeof address==='string')throw Error('Aurora local host did not bind.');
+    allowedHosts.add(`127.0.0.1:${address.port}`);
+    allowedHosts.add(`localhost:${address.port}`);
+    runtime.devices.prepare();
+    connected=true;
+    await runtime.mail.connect(schedule);
+    runtime.devices.start();
+    mailTimer=setInterval(()=>{if(!runtime.mail.monitorEnabled())wake();},checkInterval);
+    mailTimer.unref();
+    ready=true;
+    const host:LocalHost={
+      origin: `http://127.0.0.1:${address.port}`,
+      get workspace(){return runtime.store.workspace;},
+      get management(){return runtime.management;},
+      get contents(){return runtime.contents;},
+      beginUpdate,recheckAfterUpdate:wake,close(){return closing??=shutdown();},
+    };
+    const active=()=>ready&&!exclusive&&!maintenance&&!stopping&&runtime.store.available?
+      {commands:runtime.management,workspaceId:runtime.store.workspace.id,actorId:actor.id,generation:token}:null;
+    async function track<T>(run:()=>Promise<T>){
+      requests++;
+      try{return await run();}finally{leave();}
+    }
+    activeHosts.set(host,authority=>{
+      const calls=restrictedAccess(active,authority);
+      if('material' in calls)return Object.freeze({...calls,material:(id:string)=>track(()=>calls.material(id))});
+      return Object.freeze({...calls,decide:(input:Parameters<typeof calls.decide>[0])=>track(()=>calls.decide(input))});
+    });
+    return host;
+  }catch(error){
+    try{await shutdown();}catch(cleanup){throw new AggregateError([error,cleanup],'Host startup and cleanup failed.');}
     throw error;
   }
-  const address = server.address();
-  if (!address || typeof address === 'string') {
-    server.close();
-    runtime.store.close();lease.close();
-    throw new Error('Aurora local host did not bind.');
-  }
-  allowedHosts.add(`127.0.0.1:${address.port}`);
-  allowedHosts.add(`localhost:${address.port}`);
-  let background=Promise.resolve();
-  let lastWake=0;
-  function wake(){
-    if(stopping||requests||exclusive||performance.now()-lastWake<30000&&lastWake>0)return;
-    lastWake=performance.now();
-    requests++;
-    background=runtime.mail.tick().catch(()=>{}).finally(()=>{requests--;});
-  }
-  const agent=mailWake(root,wake);
-  async function schedule(enabled:boolean){
-    if(enabled&&!stopping)await agent.start();else await agent.close();
-  }
-  runtime.devices.start();
-  await runtime.mail.connect(schedule);
-  const mailTimer=setInterval(()=>{if(!runtime.mail.monitorEnabled())wake();},60000);
-  mailTimer.unref();
-  let closing: Promise<void> | undefined;
-  return {
-    origin: `http://127.0.0.1:${address.port}`,
-    get workspace() {return runtime.store.workspace;},
-    get management(){return runtime.management;},
-    get contents(){return runtime.contents;},
-    close() {
-      stopping=true;clearInterval(mailTimer);runtime.mail.close();
-      const {store,semantic,pi}=runtime;
-      closing ??= new Promise<void>((resolve, reject) => {
-        // Normal responses drain first; incomplete/cancelled clients cannot pin shutdown.
-        const timeout = setTimeout(() => {
-          for (const socket of sockets) socket.destroy();
-        }, 1_000);
-        timeout.unref();
-        const drained=Promise.allSettled([semantic.close(),pi.close(),background,agent.close(),runtime.devices.close()]);
-        server.close(async (error) => {
-          clearTimeout(timeout);
-          try {
-            const results=await drained;
-            try{store.close();}finally{lease.close();}
-            if(results.some(r=>r.status==='rejected'))reject(Error('Host cleanup failed.'));
-            else if (error) reject(error);
-            else resolve();
-          } catch (storageError) {
-            reject(storageError);
-          }
-        });
-        server.closeIdleConnections();
-      });
-      return closing;
-    },
-  };
 }

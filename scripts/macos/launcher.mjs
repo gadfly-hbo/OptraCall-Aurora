@@ -1,3 +1,4 @@
+import {waitForHandoff} from './maintenance.mjs';
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync, unlinkSync, rmdirSync, openSync, closeSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve, isAbsolute, parse } from 'node:path';
@@ -10,8 +11,9 @@ import { runSetup } from './setup-process.mjs';
 import { openProductPage, productUrl } from './open-product.mjs';
 const repo = realpathSync(join(dirname(fileURLToPath(import.meta.url)), '../..'));
 const action = process.argv[2];
+const operationId=randomUUID();
 let locked = false;
-let preserveLock = false;
+let preserveLock = false, ownerUnknown = false;
 let lockDir;
 const say = value => console.log(JSON.stringify(value));
 const git = (...args) => execFileSync('git', ['-C', repo, ...args], {encoding:'utf8', timeout:30_000}).trim();
@@ -108,7 +110,7 @@ async function stop() {
   }
   throw new Error('Graceful stop timed out; no force kill. Inspect the preserved Host log.');
 }
-async function start() {
+async function start(handoff=false) {
   const current = record();
   if (current) {const running=await health(current); say({...running,browser:await openProductPage(current)}); return;}
   const manifest = readJSON(join(repo,'dist/build.json'));
@@ -126,16 +128,24 @@ async function start() {
   checkStateFile(logPath);
   const log = openSync(logPath,'a',0o600);
   const child = spawn(nodePath(),[join(repo,'scripts/macos/instance.mjs'),token,repo,stateDir], {
-    cwd:repo, detached:true, stdio:['ignore',log,log],
+    cwd:repo, detached:true, stdio:handoff?['ignore',log,log,'ipc']:['ignore',log,log],
     env:{...process.env,AURORA_DATA_DIR:dataDir,AURORA_PORT:String(port),AURORA_HOST:'127.0.0.1'},
   });
   closeSync(log);
-  let spawnError; child.on('error',error=>{spawnError=error;}); child.unref();
+  let spawnError; child.on('error',error=>{spawnError=error;}); child.unref(); child.channel?.unref();
   for (let attempt=0;attempt<100;attempt++) {
     await delay(100);
     if (spawnError || child.exitCode !== null) throw new Error(`Host failed to start. Inspect ${logPath}; data and receipts preserved.`);
     const current = record();
-    if (current?.token === token) {try {say(await health(current));return;} catch { /* readiness is bounded, no business operation replay */ }}
+    if (current?.token === token) {
+      let running;
+      try {running=await health(current);} catch {continue;}
+      if(handoff){
+        await new Promise((ok,fail)=>child.send(token,error=>error?fail(error):ok()));
+        child.disconnect();
+      }
+      say(running);return;
+    }
   }
   // Only this invocation's positively identified child may be stopped after failed readiness.
   const failedInstance = record();
@@ -159,19 +169,45 @@ async function update() {
   if (!verifyCI(run,jobs,target)) throw new Error('Target main push CI/matrix is not successful. Running Host preserved.');
   // Recheck local state after network calls, before any service change.
   cleanMain();
-  record();
+  const {takeUpdateLease}=await import('./update-lease.mjs');
+  const instance=record(),handoff=join(lockDir,'handoff');
+  if(instance)await health(instance);
   say({event:'update_preflight_passed',target,ci:run.html_url});
-  await stop();
-  git('merge','--ff-only',target);
-  if (git('rev-parse','HEAD') !== target) throw new Error('Adopted HEAD differs from verified SHA.');
-  // Failed setup may leave descendants alive. Keep the lock until the exact
-  // recorded process group has been inspected, rather than guessing cleanup.
-  preserveLock = true;
-  await runSetup(repo, setupPID => {
-    writeFileSync(join(lockDir,'owner.json'), JSON.stringify({pid:process.pid,repo,snapshot:snapshot(process.pid),phase:'setup',setupPID,setupProcessGroup:setupPID}), {mode:0o600});
-  });
-  preserveLock = false;
-  await start();
+  if(instance){
+    say({event:'waiting_for_safe_window',pid:instance.pid});
+    try{
+      await waitForHandoff(lockDir,instance,operationId,()=>{
+        const state=processState(instance.pid);
+        return !!state&&!state.status.startsWith('Z');
+      });
+    }catch(error){
+      if(existsSync(handoff)||existsSync(join(lockDir,'request')))preserveLock=true;
+      throw error;
+    }
+    unlinkSync(join(stateDir,'instance.json'));
+    say({event:'drained',pid:instance.pid});
+  }
+  let lease;
+  try{
+    ownerUnknown=true;
+    lease=takeUpdateLease(dataDir);
+    ownerUnknown=false;
+    cleanMain();
+    git('merge-base','--is-ancestor','HEAD',target);
+    git('merge','--ff-only',target);
+    if (git('rev-parse','HEAD') !== target) throw new Error('Adopted HEAD differs from verified SHA.');
+    // Failed setup may leave descendants alive. Keep the lock until the exact
+    // recorded process group has been inspected, rather than guessing cleanup.
+    preserveLock = true;
+    await runSetup(repo, setupPID => {
+      writeFileSync(join(lockDir,'owner.json'), JSON.stringify({pid:process.pid,repo,snapshot:snapshot(process.pid),phase:'setup',setupPID,setupProcessGroup:setupPID}), {mode:0o600});
+    });
+    preserveLock = false;
+  }finally{
+    lease?.close();
+    if(instance&&!preserveLock)unlinkSync(handoff);
+  }
+  await start(Boolean(instance));
 }
 try {
   if (!['start','stop','update'].includes(action)) throw new Error('Use start, stop or update.');
@@ -191,7 +227,7 @@ try {
     if (error.code === 'EEXIST') throw new Error(`Another Aurora operation is running, or an interrupted lock was preserved: ${lockDir}. Do not remove it until its owner is confirmed stopped.`);
     throw error;
   }
-  writeFileSync(join(lockDir,'owner.json'),JSON.stringify({pid:process.pid,repo,snapshot:snapshot(process.pid)}),{mode:0o600});
+  writeFileSync(join(lockDir,'owner.json'),JSON.stringify({pid:process.pid,repo,id:operationId,snapshot:snapshot(process.pid)}),{mode:0o600});
   if (action==='start') await start();
   else if (action==='stop') await stop();
   else await update();
@@ -201,7 +237,7 @@ try {
     try {failure.currentHead=git('rev-parse','HEAD');} catch {failure.currentHead='unknown';}
     try {
       const current=stateDir ? record() : null;
-      failure.running = current ? await health(current) : {event:locked ? 'stopped' : 'unknown'};
+      failure.running = current ? await health(current) : {event:locked&&!ownerUnknown ? 'stopped' : 'unknown'};
     } catch {failure.running={event:'unknown'};}
     failure.lockPreserved=preserveLock || Boolean(!locked && lockDir && existsSync(lockDir));
     if (failure.lockPreserved) failure.lockDirectory=lockDir;

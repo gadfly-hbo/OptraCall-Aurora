@@ -8,12 +8,6 @@ import {affected,affects,validChange,type CloudAck,type CloudCatalogue,type Clou
  type ProvisionOperation,type ProvisionPhase,type ReleasedItem,type Selection} from '../../shared/cloud-knowledge.ts';
 import {checksum} from './publications.ts';
 
-export const PROVISION_SCHEMA='CREATE TABLE cloud_catalogues(workspace_id TEXT,actor_id TEXT,route TEXT,catalogue TEXT NOT NULL,PRIMARY KEY(workspace_id,actor_id,route)) STRICT;'+
- 'CREATE TABLE cloud_knowledge(operation_id TEXT PRIMARY KEY REFERENCES root_operations(id) DEFERRABLE INITIALLY DEFERRED,'+
- 'workspace_id TEXT NOT NULL,actor_id TEXT NOT NULL,route TEXT NOT NULL,asset_id TEXT NOT NULL,selection TEXT NOT NULL,'+
- 'destination TEXT NOT NULL,payload TEXT NOT NULL,phase TEXT NOT NULL,reason TEXT NOT NULL,updated_at TEXT NOT NULL,receipt TEXT) STRICT;'+
- 'CREATE INDEX cloud_knowledge_owner ON cloud_knowledge(workspace_id,actor_id,route,asset_id);';
-
 export type CheckRelease=(route:string,s:Extract<Selection,{action:'publish'}>)=>boolean;
 interface Port {
  workspaceId:string;actor:LocalActor;scope(w:unknown):void;fail(code:RootErrorCode):never;

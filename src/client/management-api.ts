@@ -1,3 +1,4 @@
+import {generation} from './workspace-generation.ts';
 import {materialReferences} from './material-api.ts';
 import {announceLocalChange} from './local-change.ts';
 import type { ManagementDirectory, ManagementDetail, ManagementMutation } from '../shared/management-contracts.ts';
@@ -155,9 +156,24 @@ function projectReceipt(value: unknown, workspaceId: string, projectId: string, 
     && value.record.kind === (input.action === 'save_agreement' ? 'agreement' : 'milestone');
 }
 
+// Missing from a restored snapshot says nothing about an earlier delivery.
+// Retain only the generation of an outstanding request, never its body or authority.
+// Existing drafts keep their original keys. Unreadable evidence permits lookup only.
+export function operationScope(w:string,id:string){
+  const key='aurora.pending-scope.'+w+'.'+id;
+  return {
+    current(){if(!generation)return true;try{return localStorage.getItem(key)===generation;}catch{return false;}},
+    start(){if(!generation)return;try{if(localStorage.getItem(key)===null)localStorage.setItem(key,generation);}catch{/* lookup only */}},
+    finish(){if(!generation)return;try{if(this.current())localStorage.removeItem(key);}catch{/* no business effect */}}
+  };
+}
+
 /** One transport for explicit management reads/commands. No automatic write retries. */
 export function createManagementClient(fetchRequest: typeof fetch = globalThis.fetch) {
   async function request<T>(path: string, validate: (value: unknown) => value is T, payload?: object, signal?: AbortSignal): Promise<T> {
+    const scope=generation&&record(payload)&&str(payload.workspaceId)&&id(payload.operationId)
+      ?operationScope(payload.workspaceId,payload.operationId):undefined;
+    scope?.start();
     let response: Response;
     const activeSignal = signal ? AbortSignal.any([signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000);
     try {
@@ -173,9 +189,17 @@ export function createManagementClient(fetchRequest: typeof fetch = globalThis.f
       const allowedCodes = ['MARKET_NETWORK','PROJECT_RETIRED','INVALID_INPUT', 'INVALID_HOST', 'INVALID_ORIGIN', 'INVALID_MEDIA_TYPE', 'BODY_TOO_LARGE', 'FORBIDDEN', 'NOT_FOUND', 'PARENT_CLOSED', 'INVALID_STATE', 'REVISION_CONFLICT', 'OPERATION_CONFLICT', 'STORAGE_UNKNOWN','OUTBOUND_BLOCKED','MATERIAL_UNAVAILABLE','REQUIREMENTS_CONFIRMATION','ACTIVE_EXECUTOR','INVALID_REFERENCE','HANDOFF_CONFLICT','CONTENT_NOT_READY','CONTENT_CHANGED','CONTENT_MISSING','ABORTED'];
       const code = record(value) && record(value.error) && str(value.error.code) && allowedCodes.includes(value.error.code) ? value.error.code : 'HTTP_ERROR';
       const current = record(value) && root(value.current) ? value.current : undefined;
+      if(response.status<500&&code!=='STORAGE_UNKNOWN')scope?.finish();
       throw new ManagementClientError(payload && (response.status >= 500 || code === 'STORAGE_UNKNOWN') ? 'OUTCOME_UNKNOWN' : code, response.status, current);
     }
     if (!validate(value)) throw new ManagementClientError(payload ? 'OUTCOME_UNKNOWN' : 'INVALID_RESPONSE', response.status);
+    scope?.finish();
+    if(generation&&record(value)&&value.contract==='aurora.operation/1'){
+      const original=str(value.workspaceId)&&id(value.operationId)&&path==='/api/operations/'+value.operationId
+        ?operationScope(value.workspaceId,value.operationId):undefined;
+      if(value.state==='not_found'&&!original?.current())throw new ManagementClientError('RESTORED_DRAFT');
+      if(value.state==='committed')original?.finish();
+    }
     const receipt=record(value)&&value.contract==='aurora.operation/1'?value.item:value;
     const privateWrite=path.startsWith('/api/workspace/model')||record(receipt)&&(receipt.contract==='aurora.model-settings/1'||receipt.contract==='aurora.model-check/1'||receipt.contract==='aurora.brief-draft-mutation/1'||receipt.contract==='aurora.local-settings/1');
     if(!privateWrite&&record(value)&&record(payload)&&str(payload.workspaceId)&&id(payload.operationId)&&(value.operationId===payload.operationId||['aurora.mutation/1','aurora.task-mutation/1'].includes(String(value.contract))))announceLocalChange(payload.workspaceId);

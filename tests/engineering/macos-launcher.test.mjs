@@ -189,11 +189,67 @@ syncBuiltinESMExports();`);
   const syntheticJobs=['25.9.0','26.14.0'].map(v=>({name:`check (Node ${v})`,status:'completed',conclusion:'success'}));
   writeFileSync(join(bin,'gh'),`#!/bin/sh\ncase "$*" in *'/jobs?'*) echo '${JSON.stringify({jobs:syntheticJobs})}' ;; *) echo '${JSON.stringify({workflow_runs:[syntheticRun]})}' ;; esac\n`,{mode:0o755});
   writeFileSync(join(bin,'npm'),'#!/bin/sh\nexit 42\n',{mode:0o755});
-  const setupFailure=entry('更新并启动'); assert.equal(setupFailure.status,1,setupFailure.stdout);
+  // A live, preflight-approved update may not use SIGTERM to manufacture an idle window.
+  assert.equal(entry('启动').status,0);
+  const active=receipt(),receiptFile=join(data,'launcher/instance.json');
+  const slot=join(data,'agent-mail-runner','active');
+  mkdirSync(slot,{recursive:true,mode:0o700});
+  try{
+    writeFileSync(receiptFile,JSON.stringify({...active,maintenance:undefined}));
+    const old=entry('更新并启动');
+    assert.equal(old.status,1);assert.match(old.stdout,/cannot prove a safe handoff/);
+    process.kill(active.pid,0);
+    writeFileSync(receiptFile,JSON.stringify(active));
+    const child=spawn(process.execPath,[join(repo,'scripts/macos/launcher.mjs'),'update'],{cwd:repo,env:{...env,PATH:bin+':'+env.PATH}});
+    const exit=once(child,'exit');let output='';
+    child.stdout.on('data',chunk=>{output+=chunk;});
+    const available=async()=>{const r=await fetch('http://127.0.0.1:'+port+'/api/management');await r.arrayBuffer();return r.status;};
+    async function until(expected){
+      for(let i=0;i<120;i++){
+        if(await available()===expected)return;
+        await new Promise(resolve=>setTimeout(resolve,50));
+      }
+      assert.fail('Expected '+expected+' during maintenance '+output);
+    }
+    try{
+      await until(503);
+      assert.match(output,/waiting_for_safe_window/);
+      assert.equal(receipt().pid,active.pid);
+      assert.equal((await fetch('http://127.0.0.1:'+port+'/api/health')).status,200);
+    }finally{child.kill('SIGINT');await exit;}
+    assert.match(output,/cancelled/);
+    await until(200);
+    assert.equal(receipt().pid,active.pid);
+  }finally{
+    rmSync(slot,{recursive:true});
+  }
+  const setupFailure=entry('更新并启动');
+  assert.match(setupFailure.stdout,/"event":"drained"/,setupFailure.stdout); assert.equal(setupFailure.status,1,setupFailure.stdout);
   let failure=JSON.parse(setupFailure.stdout.trim().split('\n').at(-1));
   assert.equal(failure.currentHead,instance.commit); assert.equal(failure.running.event,'stopped'); assert.equal(failure.lockPreserved,true);
   assert.equal(entry('启动').status,1); assert.ok(existsSync(join(data,'launcher/operation.lock')));
   rmSync(join(data,'launcher/operation.lock'),{recursive:true}); // this setup exited42 without children
+  // Resume from a confirmed failed installation on the same compatible build.
+  // Only a successful live handoff gets one immediate eligibility check.
+  const checks=join(root,'checks.txt'),observe=join(root,'checks.mjs');
+  writeFileSync(observe,`import {channel} from 'node:diagnostics_channel';import {appendFileSync} from 'node:fs';
+    channel('aurora.mail.check').subscribe(e=>{
+      if(e.phase==='start')appendFileSync(${JSON.stringify(checks)},process.pid+' '+Date.now()+'\\n');
+    });`);
+  const checked={env:{...env,NODE_OPTIONS:env.NODE_OPTIONS+' --import='+pathToFileURL(observe).href}};
+  const restart=entry('启动',checked);
+  assert.equal(restart.status,0,restart.stdout);
+  assert.equal(JSON.parse(restart.stdout.trim()).workspace,workspace);
+  assert.equal(existsSync(checks),false);
+  writeFileSync(join(bin,'npm'),'#!/bin/sh\nexit 0\n',{mode:0o755});
+  const updated=entry('更新并启动',checked);
+  assert.equal(updated.status,0,updated.stdout+updated.stderr);
+  assert.match(updated.stdout,/"event":"drained"/);
+  const updatedHost=JSON.parse(updated.stdout.trim().split('\n').at(-1));
+  assert.equal(updatedHost.workspace,workspace);
+  for(let i=0;i<100&&!existsSync(checks);i++)await new Promise(r=>setTimeout(r,40));
+  assert.equal(entry('停止').status,0);
+  assert.deepEqual(readFileSync(checks,'utf8').trim().split('\n').map(line=>Number(line.split(' ')[0])),[updatedHost.pid]);
   const timeoutFault=join(root,'setup-timeout.mjs');
   writeFileSync(timeoutFault,`const original=setTimeout;globalThis.setTimeout=(fn,ms,...args)=>original(fn,ms===600000?200:ms,...args);`);
   const setupChildFile=join(root,'setup-child.pid');
@@ -260,4 +316,37 @@ test('first update from the actual old launcher opens through the new worker wit
   assert.equal(events().length,1);assert.equal(events()[0].url,`http://127.0.0.1:${port}/mail`);
   assert.ok(['requested','manual'].includes(events()[0].state));assert.notEqual(events()[0].reason,'product_unavailable');
   assert.equal(entry('停止').status,0);assert.equal(events().length,1,'stop must not request a page');
+});
+
+test('B07b offline update must prove root release, readable schema and settled local execution',async t=>{
+  const {takeUpdateLease}=await import('../../scripts/macos/update-lease.mjs');
+  const {startLocalHost}=await import('../../src/server/local-host.ts');
+  const {deviceDirectory}=await import('../../src/server/device-eligibility.ts');
+  const {DatabaseSync}=await import('node:sqlite');
+  const root=realpathSync(mkdtempSync(join(tmpdir(),'aurora-offline-update-')));
+  const host=await startLocalHost({dataDir:root,port:0});
+  const w=host.workspace.id;
+  t.after(async()=>{await host.close();rmSync(root,{recursive:true,force:true});});
+  assert.throws(()=>takeUpdateLease(root),/locked/);
+  await host.close();
+  const privateDir=deviceDirectory(root,root,w);
+  mkdirSync(privateDir,{mode:0o700});
+  const file=join(privateDir,'private.sqlite');
+  const db=new DatabaseSync(file);
+  db.exec('CREATE TABLE records(k TEXT PRIMARY KEY,v TEXT NOT NULL)');
+  db.prepare('INSERT INTO records VALUES(?,?)').run('a',JSON.stringify({status:'unknown'}));
+  db.close();
+  const before=readFileSync(file);
+  assert.throws(()=>takeUpdateLease(root),/reconciliation/);
+  assert.deepEqual(readFileSync(file),before);
+  const settled=new DatabaseSync(file);
+  settled.prepare('UPDATE records SET v=?').run(JSON.stringify({status:'stopped',acked:true}));
+  settled.close();
+  const lease=takeUpdateLease(root);
+  try{await assert.rejects(startLocalHost({dataDir:root,port:0}),/locked/);}finally{lease.close();}
+  const path=join(root,'aurora.sqlite'),bad=new DatabaseSync(path);
+  bad.exec('PRAGMA user_version=4000');bad.close();
+  const frozen=readFileSync(path);
+  assert.throws(()=>takeUpdateLease(root),/Unsupported/);
+  assert.deepEqual(readFileSync(path),frozen);
 });

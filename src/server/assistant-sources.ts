@@ -1,8 +1,9 @@
+import type {AssistantAccess} from './assistant-tools.ts';
 import {createHash} from 'node:crypto';
 import type {Thread,Topic,Source} from '../shared/assistant.ts';
 import {knowledgeCode} from '../shared/knowledge-identity.ts';
 import {productGuides} from '../shared/product-guides.ts';
-import {RootCommandError,type RootCommands} from './root-commands.ts';
+import {RootCommandError} from './root-commands.ts';
 import {canonical} from './reliable-operations.ts';
 
 export const digest=(data:unknown)=>createHash('sha256').update(canonical(data)).digest('hex');
@@ -20,7 +21,7 @@ function validate(t:Topic,w:string){
 }
 export type ReadSource=Source&{text:string};
 export function metadata({text:_text,...source}:ReadSource){return source;}
-export async function collectSources(api:RootCommands,w:string,thread:Thread){
+export async function collectSources(api:AssistantAccess,w:string,thread:Thread){
  const {target:t,scope}=thread;
  validate(t,w);
  const {object:id,version:v}=t;

@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {isAbsolute,join} from 'node:path';
 
 export function runSemanticWorker(python:string,input:string,signal:AbortSignal):Promise<unknown>{
+ signal.throwIfAborted();
  if(!isAbsolute(python))throw Error('unconfigured interpreter');
  const script=fileURLToPath(new URL('../../scripts/semantica/worker.py',import.meta.url));
  const scratch=mkdtempSync(join(tmpdir(),'aurora-sem-job-'));

@@ -13,7 +13,7 @@ import {chunks,ensure,inspect,part,protectOperations,resources,verifyDatabase,ty
 const magic=Buffer.from('Aurora01');
 const manifestLimit=16*1024*1024;
 export const archiveLimit=2*1024*1024*1024;
-export interface Owner {w:string;actor:LocalActor;pi:SessionBackup}
+export interface Owner {w:string;actor:LocalActor;pi?:SessionBackup}
 const hash=(data:Buffer)=>createHash('sha256').update(data).digest();
 export async function pack(dir:string,database:string,owner:Owner,personal:WorkspacePersonal){
  const {w,actor,pi}=owner;

@@ -2,11 +2,6 @@ import type {DatabaseSync} from 'node:sqlite';
 import type {CloudRequest,CloudRoute,CloudReceipt,CloudState} from '../../shared/cloud.ts';
 import type {RootErrorCode} from '../root-commands.ts';
 
-// Keep the original operation as the only receipt. This index pins revision and owner.
-export const CLOUD_SCHEMA='CREATE TABLE cloud_connections ('+
- 'workspace_id TEXT NOT NULL REFERENCES workspaces(id), actor_id TEXT NOT NULL, revision INTEGER NOT NULL CHECK(revision>0),'+
- 'operation_id TEXT NOT NULL UNIQUE REFERENCES root_operations(id) DEFERRABLE INITIALLY DEFERRED,'+
- 'PRIMARY KEY(workspace_id,actor_id,revision)) STRICT;';
 interface Port {
  workspaceId:string;actor:{id:string};scope(w:unknown):void;fail(code:RootErrorCode):never;
  operation<T extends CloudReceipt>(id:string,request:object,action:()=>T):T;
