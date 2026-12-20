@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurora 工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#111827;font:14px/1.65 -apple-system,"PingFang SC",sans-serif;background:#fafbfd}
+header,nav,section{background:white;border-bottom:1px solid #e1e7ef;padding:0 16px;display:flex;align-items:center;gap:12px}
+header{height:52px}strong{font-size:16px}small{font-size:12px;color:#526074}header small{margin-left:auto}
+button{border:0;font:inherit;font-weight:500;cursor:pointer;color:#526074;background:none;padding:9px 0}
+nav button{border-bottom:2px solid transparent}button[aria-pressed=true]{color:#225fec;border-color:#225fec}
+section{margin:14px;padding:18px;align-items:flex-start;flex-direction:column;border:1px solid #e1e7ef;border-radius:10px;gap:10px}
+h1,p{margin:0}h1{font-size:19px}p{color:#526074}#launch{background:#225fec;color:white;border-radius:7px;padding:7px 14px}button:disabled{opacity:.55}
+#msg{color:#526074}footer{margin:15px;display:flex;gap:16px;flex-wrap:wrap}footer button{color:#225fec}
+</style>
+<header><svg width="25" height="25" viewBox="0 0 26 26" fill="white" stroke="#225fec" stroke-width="2"><circle cx="11" cy="11" r="9"/><circle cx="20" cy="19" r="4"/></svg><strong>Aurora</strong><small>本机工作空间</small></header>
+<nav><button data-mode="desk">任务信箱</button><button data-mode="cases">Case 总览</button><button data-mode="knowledge">知识资产</button></nav>
+<section><h1>我的工作台</h1><p>任务与知识在本机页面查看。连接器不会把业务记录发回对话。</p><button id="launch" disabled>在本机继续</button><small id="msg" role="status">正在连接…</small></section>
+<section id="assist" hidden style="display:none">
+ <strong>用当前对话起草</strong>
+ <p>仅使用你在 WorkBuddy 提供的信息，不会传入本机资料。可能消耗宿主额度。</p>
+ <button id="draft" style="color:#225fec">智能起草说明书</button>
+ <small id="status" role="status"></small>
+</section>
+<footer><button data-mode="note">记一项任务</button><button data-mode="find">仅查这次</button><button data-mode="current">当前工作</button></footer>
+<script>
+const launch=document.querySelector('#launch'),msg=document.querySelector('#msg'),head=document.querySelector('h1');
+const labels={draft:'核对说明书建议',report:'核对报告原件',desk:'我的工作台',cases:'Case 总览',knowledge:'知识资产',note:'预览独立任务',find:'仅查这次',link:'选择要关联的工作',current:'当前工作',clear:'解除关联',plan:'预览任务分工'};
+let intent,ready=false,seq=0;
+function notify(method,params){parent.postMessage({jsonrpc:'2.0',method,params},'*')}
+function request(method,params){
+ const id=++seq;
+ return new Promise((ok,fail)=>{
+  const timer=setTimeout(()=>finish(),10000);
+  function finish(result){clearTimeout(timer);removeEventListener('message',receive);result?ok(result):fail()}
+  function receive(e){if(e.source===parent&&e.data?.jsonrpc==='2.0'&&e.data.id===id&&!e.data.method)finish(e.data.result)}
+  addEventListener('message',receive);parent.postMessage({jsonrpc:'2.0',method,params,id},'*');
+ });
+}
+function show(item){
+ intent=item;head.textContent=labels[item.mode];
+ const area=document.querySelector('#assist');
+ area.hidden=!ready||item.mode!=='desk';
+ area.style.display=area.hidden?'none':'flex';
+ for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===item.mode));
+ launch.disabled=!ready;msg.textContent=ready?'请在浏览器中核对后办理。':'等待连接';
+}
+addEventListener('message',e=>{
+ if(e.source!==parent||e.data?.method!=='ui/notifications/tool-result'||intent)return;
+ const item=e.data.params?.structuredContent;
+ if(item?.ref&&Object.hasOwn(labels,item.mode))show(item);
+});
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>show({mode:b.dataset.mode,ref:crypto.randomUUID()});
+const draft=document.querySelector('#draft'),statusLine=document.querySelector('#status');
+draft.onclick=async e=>{
+ if(!ready||intent?.mode!=='desk'||!e.isTrusted||draft.disabled)return;
+ draft.disabled=true;
+ try{
+  const response=await request('ui/message',{role:'user',content:[{type:'text',text:'请用 Aurora 按我在本会话提供的要求起草任务说明书。缺失的事实请标待确认，只调用 aurora_panel，mode 选 draft，text 放完整建议，不读取文件或其他工具。'}]});
+  if(response.isError)throw Error();
+  statusLine.textContent='已请求起草。收到建议后请在新卡片中核对。';
+ }catch{statusLine.textContent='未确认发送，请核对当前对话。仍可在本机手写。';}
+};
+launch.onclick=async()=>{
+ launch.disabled=true;
+ try{const r=await request('tools/call',{name:'aurora_local_view',arguments:intent});
+ if(r.isError)throw Error();msg.textContent='请在本机浏览器中继续。未打开可重试。'}
+ catch{msg.textContent='未能确认打开，请检查连接后重试。'}
+ finally{launch.disabled=false}
+};
+request('ui/initialize',{protocolVersion:'2026-01-26',appCapabilities:{},appInfo:{name:'Aurora',version:'1.1.0'}}).then(()=>{
+ ready=true;notify('ui/notifications/initialized',{});if(intent)show(intent);else msg.textContent='请选择上方入口';
+}).catch(()=>msg.textContent='连接中断，请在原会话重新打开。');
+</script></html>

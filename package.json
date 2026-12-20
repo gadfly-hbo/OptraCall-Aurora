@@ -16,6 +16,8 @@
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "test": "node --test tests/server/*.test.ts tests/client/*.test.ts tests/engineering/*.test.mjs",
     "build": "node scripts/build.mjs",
+    "package:workbuddy": "node scripts/package-workbuddy.mjs",
+    "build:workbuddy": "node scripts/build-workbuddy.mjs",
     "smoke": "node scripts/smoke.mjs",
     "test:browser": "node --test tests/browser/*.test.mjs",
     "check": "npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run smoke",

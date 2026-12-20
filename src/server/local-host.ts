@@ -1,6 +1,7 @@
 import {mountChannels} from './channel-host.ts';
 import {mailChecks,checkInterval} from './channel-checks.ts';
 import {restrictedAccess,type Active,type HostGrant,type Grant,type ReadGrant,type DecisionGrant} from './core-access.ts';
+import {savedReportsHttp} from './saved-reports-http.ts';
 import {backupHttp,backupRoute} from './backup-http.ts';
 import {mailWake} from './agent-mail-launch.ts';
 import type {MailTransport} from './agent-mail-transport.ts';
@@ -275,6 +276,7 @@ export async function startLocalHost(options: { dataDir: string; port?: number; 
       if(await handleContentRequest(request,response,{contents,workspace:store.workspace}))return;
       if(await handlePackages(request,response))return;
       if(await handleAcceptanceRequest(request,response,runtime.acceptanceHttp,store.workspace.id))return;
+      if(await savedReportsHttp(request,response,management,contents,store.workspace.id,actor,store.dataDir))return;
       if(await handleDeliveryRequest(request,response,runtime.deliveryHttp,store.workspace.id))return;
       if(await handleKnowledgeSourceRequest(request,response,runtime.knowledgeSourceHttp,store.workspace.id))return;
       if(await handleCollaborationRequest(request,response,{collaboration:management.collaboration,workspace:store.workspace}))return;
