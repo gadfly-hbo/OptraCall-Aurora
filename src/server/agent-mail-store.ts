@@ -36,15 +36,3 @@ export function mailRecords(db:DatabaseSync,w:string,actor:string){
  return {contacts,save,threads,put:(t:Thread)=>write('thread',t,t.task)};
 }
 export type MailRecords=ReturnType<typeof mailRecords>;
-
-// A crash can leave an address without a recorded dispatch. The original
-// thread must first be reconciled before any other channel can take over.
-export function guardMailDispatch(db:DatabaseSync,w:string,task:string,authorized?:string){
- if(!db.prepare("SELECT 1 FROM sqlite_master WHERE name='agent_mail_records'").get())return;
- const rows=db.prepare("SELECT payload FROM agent_mail_records WHERE workspace_id=? AND task_id=? AND kind='thread'").all(w,task);
- for(const {payload} of rows){
-  const t=JSON.parse(String(payload)) as Thread;
-  if(t.mode==='direct'&&t.entries[0]?.key!==authorized&&!t.entries[0]?.recorded)
-   throw new Error('MAIL_IN_FLIGHT');
- }
-}

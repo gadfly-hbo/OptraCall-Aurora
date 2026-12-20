@@ -22,6 +22,7 @@ async function request(action:string,data:File|WorkspacePersonal,headers:Record<
   'Content-Type':data instanceof File?'application/octet-stream':'application/json',...headers},body:data instanceof File?data:JSON.stringify(data)});
  if(!response.ok){
   const error=await response.json().catch(()=>null);
+  if(error?.error==='SESSION_VALIDATOR_REQUIRED')throw Error('SESSION_VALIDATOR_REQUIRED');
   if(error?.error==='OPERATIONS_CHANGED')throw Error('OPERATIONS_CHANGED');
   throw Error(response.status===409?'STALE':response.status===503?'BUSY':'FAILED');
  }
@@ -42,7 +43,8 @@ export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean
   try{await fn();}
   catch(e){
    const code=e instanceof Error?e.message:'';
-   setError(code==='OPERATIONS_CHANGED'?'有不同的外部记录或待核操作。请先按原操作核对，当前资料已保留。':
+   setError(code==='SESSION_VALIDATOR_REQUIRED'?'缺少助手会话校验组件。请保留原备份，在本机兼容的 Aurora 独立端核验后再恢复。':
+    code==='OPERATIONS_CHANGED'?'有不同的外部记录或待核操作。请先按原操作核对，当前资料已保留。':
     code==='STALE'?'资料、文件或预览已变化，请重新选择备份。':
     code==='BUSY'?'本机还有操作正在进行，完成后请重试。':
     code==='HOLD'?'无法保留恢复操作标识，尚未提交。请检查浏览器存储后重试。':
@@ -64,7 +66,7 @@ export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean
     setLast(JSON.parse(response.headers.get('X-Aurora-Counts')!));
     setMessage('已生成 · '+formatWorkspaceTime(time)+'。请在浏览器下载记录中确认保存。');
    });
-  }catch{setMessage('');throw Error('EXPORT');}
+  }catch(e){setMessage('');if(e instanceof Error&&e.message==='SESSION_VALIDATOR_REQUIRED')throw e;throw Error('EXPORT');}
  });}
  function select(file:File){void run(async()=>{
   setMessage('正在检查备份，尚未替换…');
@@ -102,7 +104,7 @@ export function WorkspaceBackup({w,a,blocked}:{w:string;a:string;blocked:boolean
      }
      settle(item.token);location.replace('/settings');
     }catch(e){
-     if(e instanceof Error&&['STALE','BUSY','OPERATIONS_CHANGED'].includes(e.message)){settle(item.token);throw e;}
+     if(e instanceof Error&&['STALE','BUSY','OPERATIONS_CHANGED','SESSION_VALIDATOR_REQUIRED'].includes(e.message)){settle(item.token);throw e;}
      await query(item.token);
     }
    });

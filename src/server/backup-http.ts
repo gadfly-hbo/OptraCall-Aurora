@@ -20,7 +20,7 @@ async function receive(req:IncomingMessage,path:string){
 }
 interface Context extends Owner {
  dir:string;
- switchTo(dir:string,token:string):boolean;
+ switchTo(dir:string,token:string):Promise<boolean>;
 }
 export function backupHttp(root:string){
  let preview:{token:string;current:string;file:string;expires:number}|undefined;
@@ -79,7 +79,7 @@ export function backupHttp(root:string){
      json(res,200,{token,current,...result});
     }else{
      if(previous!.expires<Date.now()||res.destroyed)throw new RequestError(409,'STALE');
-     const durable=ctx.switchTo(target,token);
+     const durable=await ctx.switchTo(target,token);
      staged=undefined;preview=undefined;
      json(res,200,{token,durable});
     }
@@ -89,6 +89,9 @@ export function backupHttp(root:string){
    if(!res.headersSent)json(res,e instanceof RequestError?e.status:422,{error:e instanceof RequestError?e.code:'BACKUP_FAILED'});
    else res.destroy();
   }finally{
+   // A thrown switch may already have published the target. Only discard
+   // our own staging directory if the original pointer is still verifiable.
+   if(staged)try{if(generation(root).dir!==dir)staged=undefined;}catch{staged=undefined;}
    for(const path of [staged,temp])if(path)try{rmSync(path,{recursive:true});}catch{console.warn('Backup temporary directory retained.');}
   }
  };

@@ -1,11 +1,13 @@
-import {marketStore} from './market-store.ts';
-import {provisionStore} from './cloud/provision-store.ts';
+import {channelEligibility} from './channel-eligibility.ts';
+import {createKnowledgeReception} from './knowledge-reception.ts';
+import type {marketStore} from './market-store.ts';
+import type {provisionStore} from './cloud/provision-store.ts';
 import type {Enqueued} from '../shared/cloud-knowledge.ts';
-import {cloudConnections} from './cloud/connections.ts';
+import type {cloudConnections} from './cloud/connections.ts';
 import type {CloudReceipt} from '../shared/cloud.ts';
-import {createAssistantIndex,type TurnReceipt} from './assistant-index.ts';
+import type {createAssistantIndex,TurnReceipt} from './assistant-index.ts';
 import type {SavedModel,CheckReceipt} from '../shared/model-settings.ts';
-import {createModelSettings} from './model-settings.ts';
+import type {createModelSettings} from './model-settings.ts';
 import {readMailbox} from './mail.ts';
 import type {MailDirectory} from '../shared/mail-contracts.ts';
 import {readWorkspaceHub} from './workspace-hub.ts';
@@ -31,11 +33,11 @@ import {createPackageMaterialCommands} from './knowledge-package-materials.ts';
 import {createPackageSourceReader} from './knowledge-package-source.ts';
 import {createKnowledgeManagement} from './knowledge-management.ts';
 import type {KnowledgeManagementReceipt} from '../shared/knowledge-management-contracts.ts';
-import {createKnowledgeCommands} from './knowledge.ts';
+import {createKnowledgeCommands,knowledgeReader} from './knowledge.ts';
 import {createKnowledgeSources} from './knowledge-sources.ts';
 import type {KnowledgeCommands,KnowledgeReceipt} from '../shared/knowledge-contracts.ts';
 import {createAcceptanceCommands} from './acceptance.ts';
-import type {AcceptanceCommands,AcceptanceReceipt,GapCommunicationReceipt} from '../shared/acceptance-contracts.ts';
+import type {AcceptanceReceipt,GapCommunicationReceipt} from '../shared/acceptance-contracts.ts';
 import {deliveryTableExists} from './delivery-schema.ts';
 import {createDeliveryCommands} from './deliveries.ts';
 import type {DeliveryCommands,DeliveryReceipt} from '../shared/delivery-contracts.ts';
@@ -57,7 +59,7 @@ import type {ContentCommands} from '../shared/content-contracts.ts';
 import { createBriefCommands } from './brief-commands.ts';
 import type { BriefCommands,BriefReceipt } from '../shared/brief-contracts.ts';
 import { randomUUID } from 'node:crypto';
-import {runOperation,isStoragePoisoned,storageAvailable,canonical} from './reliable-operations.ts';
+import {runOperation,requestDigest,isStoragePoisoned,storageAvailable,canonical} from './reliable-operations.ts';
 import type {ContentReceipt} from '../shared/content-contracts.ts';
 import type { DatabaseSync, SQLInputValue, SQLOutputValue } from 'node:sqlite';
 import { createProjectRecordCommands } from './project-records.ts';
@@ -188,7 +190,7 @@ export interface RootCommands {
   readonly workspaceSettings:WorkspaceSettingsCommands;
   readonly materials:MaterialCommands;
   readonly knowledge:KnowledgeCommands;
-  readonly acceptance:AcceptanceCommands;
+  readonly acceptance:ReturnType<typeof createAcceptanceCommands>;
   readonly deliveries:DeliveryCommands;
   decisionMap(workspaceId:string):DecisionMap;
   readonly selfCompletions:SelfCompletionCommands;
@@ -201,7 +203,7 @@ export interface RootCommands {
   readonly tasks: TaskManagementCommands;
   readonly briefs: BriefCommands;
   readonly collaboration:CollaborationCommands;
-  readonly mailCollaboration:Pick<ReturnType<typeof createCollaborationCommands>,'prepareMail'|'mailFact'|'verifyMarket'>;
+  readonly mailCollaboration:Pick<ReturnType<typeof createCollaborationCommands>,'prepareDirect'|'directFact'|'bindDirect'|'prepareMail'|'mailFact'|'verifyMarket'>;
   newOperationId(): string;
   createCase(input: CreateCaseInput): RootByKind['case'];
   createProject(input: CreateProjectInput): RootByKind['project'];
@@ -216,20 +218,34 @@ export interface RootCommands {
   closeRoot<K extends 'case' | 'project'>(kind: K, input: CloseRootInput): RootByKind[K];
   reopenRoot<K extends 'case' | 'project'>(kind: K, input: LifecycleInput): RootByKind[K];
   closures(kind: 'case' | 'project', workspaceId: string, id: string): RootClosure[];
-  operationResult(workspaceId: string, operationId: string): RootStoredResult | null;
+  operationResult(workspaceId: string, operationId: string, expectedRequest?: object): RootStoredResult | null;
 }
 
-/** Call only from trusted Host composition. This capability is never serialized to HTTP/Pi. */
-export function createRootCommands(db: DatabaseSync, workspaceId: string, suppliedActor: LocalActor,contents?:ContentCommands): RootCommands {
+// Bind the same local identity and storage fault boundary for active and snapshot reads.
+function bindWorkspace(db:DatabaseSync,workspaceId:string,suppliedActor:LocalActor){
   uuid(workspaceId);
   const parsedActor = owner(suppliedActor);
   if (parsedActor?.kind !== 'local') fail('FORBIDDEN');
   const actor = Object.freeze(parsedActor);
-  const repos = { case: repository(db, workspaceId, 'case'), project: repository(db, workspaceId, 'project'), task: repository(db, workspaceId, 'task') };
   function scope(input: unknown): void {
     if (input !== workspaceId) fail('FORBIDDEN');
     if (isStoragePoisoned(db)) fail('STORAGE_UNKNOWN');
   }
+  return {actor,scope};
+}
+
+export function snapshotOriginals(db:DatabaseSync,workspaceId:string,actor:LocalActor){
+  const {scope}=bindWorkspace(db,workspaceId,actor);
+  const {version,read}=knowledgeReader(db,{workspaceId,scope,uuid,fail});
+  return (id:string,n:number)=>read(()=>version(workspaceId,id,n).version.snapshot.originals);
+}
+
+type BusinessCommands=Omit<RootCommands,'mailCollaboration'|'market'|'provision'|'cloud'|'assistant'|'modelSettings'|'localSettings'>;
+
+function assembleBusiness(db:DatabaseSync,workspaceId:string,suppliedActor:LocalActor,contents?:ContentCommands){
+  const {actor,scope}=bindWorkspace(db,workspaceId,suppliedActor);
+  const {market,guardDispatch,assignedByMail}=channelEligibility(db,workspaceId);
+  const repos = { case: repository(db, workspaceId, 'case'), project: repository(db, workspaceId, 'project'), task: repository(db, workspaceId, 'task') };
   function rootKind(value: RootKind): void { if (!Object.hasOwn(tables, value)) fail('INVALID_INPUT'); }
   function operation<T extends RootStoredResult>(operationId: string, request: object, action: () => T): T {
     return runOperation(db,workspaceId,actor,operationId,request,action,fail);
@@ -379,36 +395,34 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
     getTask:id=>repos.task.get(id),projectCase:id=>repos.project.get(id).caseId,creationReferences:id=>taskManagement.detail(workspaceId,id).references.map(r=>r.ref),
     qualifyCorrection:taskManagement.qualifyCorrection,updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),
   });
-  const collaboration=createCollaborationCommands(db,{materialSources:()=>materials,workspaceId,actor,scope,operation,fail,uuid,text,canonical,briefs:briefCommands,caseRecords,projectRecords,sourceHistory,
+  const collaboration=createCollaborationCommands(db,{market,guardDispatch,materialSources:()=>materials,workspaceId,actor,scope,operation,fail,uuid,text,canonical,briefs:briefCommands,caseRecords,projectRecords,sourceHistory,
     getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),getProject:id=>repos.project.get(id),
     updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),...(contents?{contents}:{}),
   });
   const deliveries=createDeliveryCommands(db,{validateResponse:(taskId,gapId,basis,replaces)=>acceptance.validateResponse(taskId,gapId,basis,replaces),receivedResponse:(taskId,gapId,deliveryId,version,op)=>acceptance.receivedResponse(taskId,gapId,deliveryId,version,op),tasks:()=>repos.task.list(),strategies,workspaceId,actor,scope,operation,fail,uuid,text,canonical,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),sourceHistory,briefs:briefCommands,collaboration,...(contents?{contents}:{})});
-  const knowledge:KnowledgeCommands=createKnowledgeCommands(db,{materialSources:()=>materials,workspaceId,actor,scope,operation,fail,uuid,management:createKnowledgeManagement(db,{workspaceId,actor,scope,operation,fail,uuid,get:(space,id)=>knowledge.get(space,id),version:(space,id,n)=>knowledge.version(space,id,n)}),...(contents?{contents}:{}),sources:createKnowledgeSources(db,{workspaceId,actor,scope,fail,deliveries,...(contents?{packages:createPackageSourceReader(db,workspaceId,actor.id,()=>createPackageMaterialCommands(db,workspaceId,actor,contents,knowledge.sources),contents)}:{}),knowledge:(id,n)=>knowledge.version(workspaceId,id,n)})});
-  const acceptance=createAcceptanceCommands(db,{workspaceId,actor,scope,operation,fail,uuid,text,canonical,sourceHistory,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),deliveries,collaboration,briefs:briefCommands,...(contents?{contents}:{})});
+  function packageMaterials(){
+    if(!contents)fail('FORBIDDEN');
+    return createPackageMaterialCommands(db,workspaceId,actor,contents,knowledge.sources);
+  }
+  const knowledge:KnowledgeCommands=createKnowledgeCommands(db,{materialSources:()=>materials,workspaceId,actor,scope,operation,fail,uuid,management:createKnowledgeManagement(db,{workspaceId,actor,scope,operation,fail,uuid,get:(space,id)=>knowledge.get(space,id),version:(space,id,n)=>knowledge.version(space,id,n)}),...(contents?{contents}:{}),sources:createKnowledgeSources(db,{workspaceId,actor,scope,fail,deliveries,...(contents?{packages:createPackageSourceReader(db,workspaceId,actor.id,packageMaterials,contents)}:{}),knowledge:(id,n)=>knowledge.version(workspaceId,id,n)})});
+  const acceptance=createAcceptanceCommands(db,{assignedByMail,workspaceId,actor,scope,operation,fail,uuid,text,canonical,sourceHistory,getTask:id=>repos.task.get(id),getCase:id=>repos.case.get(id),updateTask:(before,fields)=>repos.task.update(before,fields,new Date().toISOString()),deliveries,collaboration,briefs:briefCommands,...(contents?{contents}:{})});
   const materials=createMaterialSources({uses:ref=>readMaterialUsage(db,workspaceId,ref,fail,(taskId,id)=>{
     try{collaboration.checkHandoffAccess(taskId,id);return true;}
     catch(error){if(error instanceof RootCommandError&&error.code==='FORBIDDEN')return false;throw error;}
   }),knowledge:()=>knowledge,workspaceId,scope,uuid,text,fail,goals:()=>goals,cases:()=>repos.case.list(),tasks:()=>repos.task.list(),strategies:()=>strategies,records:()=>caseRecords,planning:()=>casePlanning,briefs:()=>briefCommands});
-  return {
+  const business:BusinessCommands={
     workspaceHub(space){scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});},
     mailbox(space){scope(space);return readMailbox({list:(_kind,space)=>{scope(space);return repos.task.list();},fail,tasks:taskManagement,deliveries,collaboration,workspaceHub:space=>{scope(space);return readWorkspaceHub(db,workspaceId,actor,{cases:()=>repos.case.list(),tasks:()=>repos.task.list(),collaboration,deliveries,acceptance,fail});}},createWorkspaceSettings(db,{workspaceId,scope,uuid,text,fail,operation}).read(space).workspace,actor,db);},
     workspaceSearch(space,query){scope(space);return readWorkspaceSearch(db,workspaceId,query,fail);},
-    mailCollaboration:collaboration,
-    market:marketStore(db,{workspaceId,actor,collaboration,contents,deliveries,fail}),
-    provision:provisionStore(db,{workspaceId,actor,scope,operation,fail,knowledge,collaboration}),
-    cloud:cloudConnections(db,{workspaceId,scope,actor,fail,operation}),
-    assistant:createAssistantIndex(db,{workspaceId,scope,actor,fail,operation}),
-    modelSettings:createModelSettings(db,{workspaceId,scope,actor,fail,operation}),
-    localSettings:createLocalSettings(db,{scope,actor,fail,operation}),
     workspaceSettings:createWorkspaceSettings(db,{workspaceId,scope,uuid,text,fail,operation}),
     caseMaterials,materials,knowledge,acceptance,deliveries,
     decisionMap(space){scope(space);const own=!db.isTransaction;if(own)db.exec('BEGIN');try{const result=readDecisionMap({workspaceId,cases:()=>repos.case.list(),tasks:()=>repos.task.list(),goals:()=>goals.list(workspaceId),caseGoal:id=>goals.caseView(workspaceId,id),caseGSA:id=>strategies.view(workspaceId,id),accepted:id=>collaboration.accepted(workspaceId,id)});if(own)db.exec('COMMIT');return result;}catch(e){if(own&&db.isTransaction){try{db.exec('ROLLBACK');}catch{try{db.close();}catch{}fail('STORAGE_UNKNOWN');}}throw e;}},
     selfCompletions,strategies,goals,casePlanning,caseRecords, projectRecords, tasks:taskManagement,briefs:briefCommands,collaboration,
     newOperationId: () => randomUUID(),
-    operationResult(targetWorkspace, operationId) {
+    operationResult(targetWorkspace, operationId, expectedRequest) {
       scope(targetWorkspace);
-      const row = db.prepare('SELECT result_json FROM root_operations WHERE workspace_id=? AND actor_id=? AND id=?').get(workspaceId, actor.id, uuid(operationId));
+      const row = db.prepare('SELECT result_json, request_digest FROM root_operations WHERE workspace_id=? AND actor_id=? AND id=?').get(workspaceId, actor.id, uuid(operationId));
+      if(row&&expectedRequest&&row.request_digest!==requestDigest(workspaceId,actor,expectedRequest))fail('OPERATION_CONFLICT');
       return row ? JSON.parse(String(row.result_json)) as RootStoredResult : null;
     },
     createCase: input => create('case', input),
@@ -532,6 +546,52 @@ export function createRootCommands(db: DatabaseSync, workspaceId: string, suppli
         ...(row.reason === null ? {} : { reason: String(row.reason) }), ...(row.record_id === null ? {} : { recordId: String(row.record_id) }),
       })).filter(event => projectId === undefined || event.projectId === projectId
         || event.action==='task_organized' && event.changes.projectId?.after===projectId);
+    },
+  };
+  return {business,actor,scope,operation,collaboration,packageMaterials};
+}
+
+// Package ingestion shares the business graph, without constructing independent-app services.
+export function packageAccess(db:DatabaseSync,workspaceId:string,suppliedActor:LocalActor,contents:ContentCommands){
+  const {business,actor,packageMaterials}=assembleBusiness(db,workspaceId,suppliedActor,contents);
+  const materials=packageMaterials();
+  return {materials,receptions:()=>createKnowledgeReception(db,workspaceId,actor,materials,business.knowledge)};
+}
+
+type PrivateRecords=Pick<RootCommands,'assistant'|'modelSettings'|'market'|'mailCollaboration'|'cloud'|'provision'>;
+export type CoreCommands=Omit<RootCommands,keyof PrivateRecords>;
+export type RecordBinder=(db:DatabaseSync,port:{
+  workspaceId:string;actor:LocalActor;scope(value:unknown):void;fail:typeof fail;
+  collaboration:ReturnType<typeof createCollaborationCommands>;contents:ContentCommands|undefined;
+  knowledge:RootCommands['knowledge'];deliveries:RootCommands['deliveries'];
+  operation<T extends RootStoredResult>(id:string,request:object,action:()=>T):T;
+})=>PrivateRecords;
+
+/** Trusted Host composition only. The independent app binds its own private records. */
+export function createRootCommands(db:DatabaseSync,workspaceId:string,suppliedActor:LocalActor,contents:ContentCommands,records:RecordBinder):RootCommands;
+export function createRootCommands(db:DatabaseSync,workspaceId:string,suppliedActor:LocalActor,contents?:ContentCommands,local?:{deviceBusy(id:string):boolean}):CoreCommands;
+export function createRootCommands(db:DatabaseSync,workspaceId:string,suppliedActor:LocalActor,contents?:ContentCommands,records?:RecordBinder|{deviceBusy(id:string):boolean}):CoreCommands & Partial<PrivateRecords>{
+  const {business,actor,scope,operation,collaboration}=assembleBusiness(db,workspaceId,suppliedActor,contents);
+  const localSettings=createLocalSettings(db,{scope,actor,fail,operation});
+  if(typeof records==='function'){
+    const {knowledge,deliveries}=business;
+    return {...business,...records(db,{workspaceId,scope,actor,fail,operation,knowledge,deliveries,collaboration,contents}),localSettings};
+  }
+  if(records)collaboration.bindDirect(records.deviceBusy);
+  // Exclude channel methods and the internal enqueue/source arguments of prepare and fact.
+  const {accepted,view,handoff,preview,prepare,fact,request,updateRequest,inspect,markdown}=collaboration;
+  return {
+    ...business,localSettings,
+    collaboration:{accepted,view,handoff,preview,request,updateRequest,inspect,markdown,
+      prepare:(input,options)=>prepare(input,options),
+      fact:(input,options)=>fact(input,options)},
+    operationResult(space,id,expected){
+      const receipt=business.operationResult(space,id,expected);
+      if(receipt&&'contract' in receipt&&[
+        'aurora.model-settings/1','aurora.model-check/1','aurora.assistant-intent/1',
+        'aurora.cloud-receipt/1','aurora.provision-intent/1',
+      ].includes(receipt.contract))fail('FORBIDDEN');
+      return receipt;
     },
   };
 }

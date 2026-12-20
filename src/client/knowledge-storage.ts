@@ -78,3 +78,9 @@ function mutableManagementDraft(key:string,w:string,raw:string,storage:Storage){
 export function discardKnowledgeManagementDraft(key:string,w:string,win:string,raw:string,storage:Storage=localStorage){if(!knowledgeId(win)||!key.startsWith(knowledgeManagementDraftPrefix(w)+win+'.'))throw Error('Cannot discard another window draft');mutableManagementDraft(key,w,raw,storage);if(storage.getItem(key)!==raw)throw Error('Management draft changed');storage.removeItem(key);changed();}
 export function copyKnowledgeManagementDraft(key:string,w:string,win:string,raw:string,storage:Storage=localStorage){if(!knowledgeId(win))throw Error('Invalid window');const state=mutableManagementDraft(key,w,raw,storage),copyKey=knowledgeManagementDraftKey(w,win,state.id,state.action,crypto.randomUUID());if(storage.getItem(copyKey)!==null)throw Error('Draft copy slot exists');saveKnowledgeManagementDraft(copyKey,state,storage);return {key:copyKey,state};}
 function settleKnowledgeEnvelope(entry:KnowledgePending|KnowledgeManagementPending,keepDraft:boolean,storage:Storage){const key=knowledgePendingPrefix(entry.input.workspaceId)+entry.input.operationId;if(storage.getItem(key)!==JSON.stringify(entry))throw Error('Original knowledge request changed');if(storage.getItem(entry.draftKey)===entry.draftRaw){if(keepDraft){const s=JSON.parse(entry.draftRaw);storage.setItem(entry.draftKey,JSON.stringify({...s,pendingOperation:null}));}else storage.removeItem(entry.draftKey);}storage.removeItem(key);changed();}
+
+// After restore the envelope may be the only remaining copy of the user's text.
+export function hasOriginalDraft(entry:KnowledgePending|KnowledgeManagementPending){
+ try{return localStorage.getItem(entry.draftKey)===entry.draftRaw;}catch{return false;}
+}
+export const restoredDraftNotice='恢复后的空间没有这条回执，未重发。原稿已保留，核对后可重新确认。';

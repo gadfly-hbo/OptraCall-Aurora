@@ -30,7 +30,7 @@ function launchOptions(profile: LaunchProfile): Parameters<typeof startLocalHost
   return { ...config, modelEnvironment: environment, cloudEnvironment: environment };
 }
 
-export async function runLocalHost(profile: LaunchProfile = 'standard'): Promise<void> {
+export async function runLocalHost(profile: LaunchProfile = 'standard') {
   const host = await startLocalHost(launchOptions(profile));
   let stopping = false;
   const stop = (): void => {
@@ -48,11 +48,16 @@ export async function runLocalHost(profile: LaunchProfile = 'standard'): Promise
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
   process.stdout.write(`${JSON.stringify({ event: 'listening', origin: host.origin })}\n`);
+  return {beginUpdate:host.beginUpdate,recheckAfterUpdate:host.recheckAfterUpdate,async finishUpdate(){
+    if(stopping)throw Error('Already stopping.');
+    stop();
+    await host.close();
+  }};
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const args = process.argv.slice(2);
-  const start = async (): Promise<void> => {
+  const start = async () => {
     if (!args.length) return runLocalHost();
     if (args.length === 1 && args[0] === '--model-trial') return runLocalHost('model-trial');
     throw new Error('Unsupported launch arguments.');

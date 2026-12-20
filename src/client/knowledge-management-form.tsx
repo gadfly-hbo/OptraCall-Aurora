@@ -1,3 +1,4 @@
+import {hasOriginalDraft,restoredDraftNotice} from './knowledge-storage.ts';
 import {useEffect,useRef,useState} from 'react';
 import {Dialog} from './ui.tsx';import {KnowledgeDialogPortal} from './knowledge-sources.tsx';import {ManagementClientError} from './management-api.ts';import {createKnowledgeManagementClient} from './knowledge-management-api.ts';
 import {knowledgeWindow,knowledgeManagementDraftPrefix,copyKnowledgeManagementDraft,discardKnowledgeManagementDraft,readKnowledgeManagementDraft,saveKnowledgeManagementDraft,readKnowledgeManagementDrafts,knowledgeManagementRequest,holdKnowledgeManagement,settleKnowledgeManagement,readAllKnowledgeRequests} from './knowledge-storage.ts';
@@ -45,7 +46,7 @@ export function KnowledgeManagementForm({initial,draftKey,onClose,onSaved,verifi
    try{settleKnowledgeManagement(entry,receipt);}catch{setStorageFailed(true);setMessage('原管理操作已提交，但本地恢复标记未能整理，原请求仍保留；不会重建新操作。');return;}onSaved(receipt);
   }catch(e){if(!alive.current)return;
    if(!entry&&attempted)try{entry=knowledgeManagementRequest(state.workspaceId,attempted)??undefined;if(entry){const held=JSON.parse(entry.draftRaw) as KnowledgeManagementDraft;ref.current=held;setState(held);}}catch{/* Original raw record remains untouched. */}
-   if(entry&&(!resolve&&known(e)||resolve&&e instanceof ManagementClientError&&e.knownUnapplied)){try{settleKnowledgeManagement(entry,null);const kept=readKnowledgeManagementDraft(draftKey,state.workspaceId);if(kept){ref.current=kept;setState(kept);}}catch{setStorageFailed(true);}setMessage(e instanceof ManagementClientError&&e.code==='REVISION_CONFLICT'?'知识内容或管理状态已有变化，完整说明和原基准保留；请核对当前状态，再明确使用新基准。':'原管理请求未生效，完整说明及原基准保留；请核对输入和当前资格。');setTick(x=>x+1);}
+   if(entry&&(!resolve&&known(e)||resolve&&e instanceof ManagementClientError&&(e.knownUnapplied||e.code==='RESTORED_DRAFT'&&hasOriginalDraft(entry)))){try{settleKnowledgeManagement(entry,null);const kept=readKnowledgeManagementDraft(draftKey,state.workspaceId);if(kept){ref.current=kept;setState(kept);}}catch{setStorageFailed(true);}setMessage(e instanceof ManagementClientError&&e.code==='RESTORED_DRAFT'?restoredDraftNotice:e instanceof ManagementClientError&&e.code==='REVISION_CONFLICT'?'知识内容或管理状态已有变化，完整说明和原基准保留；请核对当前状态，再明确使用新基准。':'原管理请求未生效，完整说明及原基准保留；请核对输入和当前资格。');setTick(x=>x+1);}
    else if(entry){if(!dispatched)setStorageFailed(true);setMessage(dispatched?'管理结果待核对，原操作号、说明及准确基准已保全；请核对原结果，不会重复创建说明或状态事件。':'原请求已保全，但本地标记未能更新，尚未派发；恢复存储后可核对同一原操作。');}
    else{if(!(e instanceof ManagementClientError))setStorageFailed(true);setMessage('输入或本地恢复信息尚不可用，未派发管理操作；说明保持，请检查或恢复存储后重试。');}
   }finally{if(alive.current)setBusy(false);}}
